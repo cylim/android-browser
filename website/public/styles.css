@@ -384,6 +384,11 @@ h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -0.01em; }
 .gaps a { font-family: var(--f-mono); font-size: 0.85rem; white-space: nowrap; }
 #limits .actions, #download .actions { margin-top: var(--s5); }
 
+/* A bulleted list, as in the privacy policy */
+.release > ul { display: grid; gap: var(--s2); }
+.release > ul li { position: relative; padding-left: 20px; }
+.release > ul li::before { content: ""; position: absolute; left: 2px; top: 0.7em; width: 7px; height: 7px; border-radius: 2px; background: var(--accent-ink); }
+
 /* Footer */
 .site-foot { background: linear-gradient(var(--line), var(--line)) top center / calc(100% - 2 * var(--gutter)) 1px no-repeat; padding-block: var(--s5) var(--s6); display: grid; gap: var(--s3); font-size: 0.95rem; color: var(--muted); }
 .foot-brand { display: flex; align-items: center; gap: 10px; }

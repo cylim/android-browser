@@ -66,7 +66,7 @@ Added to v1 after Milestone 5:
 
 ## Milestone 6: First public release
 
-- Signed release APK built by GitHub Actions and published on GitHub Releases, for `arm64-v8a` (`-PgeckoAbi=arm64-v8a`), as `okapi-arm64-v8a.apk`. The website's download button links to that name in the latest release ([#31](https://github.com/cylim/android-browser/issues/31)).
+- Signed release APK built by GitHub Actions and published on GitHub Releases, for `arm64-v8a` (`-PgeckoAbi=arm64-v8a`), as `okapi-arm64-v8a.apk`. The website's download buttons open the latest release, and its install steps name that file ([#31](https://github.com/cylim/android-browser/issues/31)).
 - Check that the build meets F-Droid's requirements. F-Droid usually builds GeckoView from source, and the build downloads uBlock Origin's release file.
 - A routine for taking each GeckoView security release, about every 4 weeks, and each uBlock Origin release ([#32](https://github.com/cylim/android-browser/issues/32)).
 
@@ -77,6 +77,7 @@ Each item closes a gap between Okapi and Chrome or Firefox for Android. Items th
 - Web notifications, through GeckoView, without a Google push service ([#35](https://github.com/cylim/android-browser/issues/35)).
 - Passkeys, after approval as a privileged browser ([#36](https://github.com/cylim/android-browser/issues/36)).
 - Custom Tabs service ([#37](https://github.com/cylim/android-browser/issues/37)).
+- Downloads that keep running after Android ends the app ([#48](https://github.com/cylim/android-browser/issues/48)).
 - Memory use and download size measured on real phones, with the live-Tab limit set from the device's memory ([#45](https://github.com/cylim/android-browser/issues/45)).
 - Android versions older than 15. GeckoView supports Android 8 and later ([#44](https://github.com/cylim/android-browser/issues/44)).
 - Extensions per Profile, if GeckoView allows it ([#43](https://github.com/cylim/android-browser/issues/43)).

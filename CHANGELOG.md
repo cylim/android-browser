@@ -185,4 +185,4 @@ Everything below is new in 0.1.0, in the order it landed.
 - Extensions work in every Profile at once. uBlock Origin's trusted sites and settings apply in every Profile.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Not in v1: sync, a built-in password manager and a lock per Profile.
-- Each gap the roadmap plans to close has a GitHub issue, listed in [ROADMAP.md](docs/ROADMAP.md).
+- [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

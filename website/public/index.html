@@ -54,7 +54,7 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="hero-text">
-        <p class="eyebrow">Okapi for Android, version 0.1.0</p>
+        <p class="eyebrow">Okapi for Android</p>
         <h1 id="hero-title">Sign in to the same site twice.</h1>
         <p class="lede">Okapi keeps separate Profiles, and each one has its own cookies, Tabs, history, bookmarks and downloads. Work mail in one Profile, personal mail in another, both signed in. Nothing in one Profile is visible from another.</p>
 
@@ -69,10 +69,10 @@
         </fieldset>
 
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest/download/okapi-arm64-v8a.apk">Download the APK <span class="soon">95 MB</span></a>
+          <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">95 MB</span></a>
           <a class="btn btn-quiet" href="#download">How to install</a>
         </div>
-        <p class="fine">Free and open source. For Android 15 or later on 64-bit ARM. Not on Google Play yet.</p>
+        <p class="fine">Free and open source. For Android 15 or later on 64-bit ARM. Not on Google Play yet. The first release isn't out yet. Follow <a href="https://github.com/cylim/android-browser/issues/31">issue #31</a> to hear when it is.</p>
       </div>
 
       <div class="hero-art">
@@ -352,7 +352,7 @@
     <section id="download" class="band wrap" aria-labelledby="download-title">
       <div class="section-head">
         <h2 id="download-title">Download and install</h2>
-        <p>Okapi isn't on Google Play yet. Each version is an APK on GitHub Releases, built by GitHub Actions from the code in this repository.</p>
+        <p>Okapi isn't on Google Play yet. Each version is an APK on GitHub Releases, built by GitHub Actions from the code in this repository. The first release isn't out yet. Follow <a href="https://github.com/cylim/android-browser/issues/31">issue #31</a> to hear when it is.</p>
       </div>
       <dl class="reqs">
         <div><dt>Android</dt><dd>15 or later</dd></div>
@@ -361,14 +361,14 @@
         <div><dt>Google Play Services</dt><dd>Not needed</dd></div>
       </dl>
       <ol class="steps">
-        <li>On your phone or tablet, tap <a href="https://github.com/cylim/android-browser/releases/latest/download/okapi-arm64-v8a.apk">Download the APK</a>.</li>
+        <li>On your phone or tablet, open the <a href="https://github.com/cylim/android-browser/releases/latest">latest release</a> and tap <code>okapi-arm64-v8a.apk</code> under <b>Assets</b>.</li>
         <li>Open the downloaded file. Android asks whether your browser may install apps. Allow it.</li>
         <li>Tap <b>Install</b>, then open Okapi.</li>
         <li>To open links from other apps in Okapi, make it your default browser. The page menu offers <b>Set as default browser</b>.</li>
       </ol>
       <p class="note">Okapi doesn't update itself yet. Each new version goes on <a href="https://github.com/cylim/android-browser/releases">GitHub Releases</a>. Install it over the old one, and your Profiles, Tabs and sign-ins stay. Okapi ships each security fix of its engine in a new version, so keep it up to date.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest/download/okapi-arm64-v8a.apk">Download the APK <span class="soon">95 MB</span></a>
+        <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">95 MB</span></a>
         <a class="btn btn-quiet" href="https://github.com/cylim/android-browser/releases">All releases</a>
       </div>
     </section>
@@ -376,7 +376,7 @@
     <section id="limits" class="band wrap" aria-labelledby="limits-title">
       <div class="section-head">
         <h2 id="limits-title">What Okapi doesn't do yet</h2>
-        <p>Okapi is new, and Chrome and Firefox still do some things it can't. Each gap has an issue on GitHub, and the roadmap says when it comes.</p>
+        <p>Okapi is new, and Chrome and Firefox still do some things it can't. Each gap links its issue on GitHub, or the decision that explains why it stays. The roadmap says when each issue comes.</p>
       </div>
       <ul class="gaps">
         <li><b>No sync between devices.</b> Backup moves your data by file instead. <a href="https://github.com/cylim/android-browser/issues/38">#38</a></li>
@@ -388,7 +388,9 @@
         <li><b>Android 15 or later only.</b> <a href="https://github.com/cylim/android-browser/issues/44">#44</a></li>
         <li><b>Large, and heavy on memory.</b> At most 5 Tabs stay loaded. The others reload when you open them. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
         <li><b>Sign-in is still being checked</b> on the new engine, with two Accounts each on Google, Microsoft, GitHub and Apple. <a href="https://github.com/cylim/android-browser/issues/33">#33</a></li>
-        <li><b>A download stops</b> if Android ends the app while it runs.</li>
+        <li><b>A download stops</b> if Android ends the app while it runs. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
+        <li><b>Back and Forward start over</b> after Android ends the app. Tabs come back with their address and scroll position, but Okapi never writes page content to disk. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#tabs">Spec</a></li>
+        <li><b>A Move reloads the page.</b> Unsaved form input stays behind, and Okapi warns you first. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0003-move-carries-only-the-address.md">ADR 0003</a></li>
       </ul>
       <div class="actions">
         <a class="btn btn-quiet" href="https://github.com/cylim/android-browser/blob/main/docs/ROADMAP.md">Read the roadmap</a>
