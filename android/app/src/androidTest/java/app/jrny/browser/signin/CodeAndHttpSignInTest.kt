@@ -44,7 +44,8 @@ class CodeAndHttpSignInTest {
             driver.submit(tab, "signin", "username" to account, "password" to "$account-password")
             driver.awaitTitle(tab, "App: two-step code")
             // Past the password only: not signed in yet.
-            assertTrue(driver.status(place, APP).first.values.all { it.isEmpty() })
+            val rows = driver.status(place, APP).first
+            assertTrue("After the password only, $place's status page says $rows", rows.values.all { it.isEmpty() })
             val code = driver.load(place, site.url(APP, "/signin/twostep/code")) { it == "App: two-step code" }
             driver.submit(code, "code", "code" to "000000")
             driver.awaitTitle(code, "App: two-step code, refused")
