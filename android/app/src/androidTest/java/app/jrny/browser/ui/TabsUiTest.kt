@@ -270,6 +270,21 @@ class TabsUiTest {
     fun theTabOverviewCanBeSearched() = searchTabs(PHONE_PORTRAIT)
 
     @Test
+    fun tabSearchFindsNoPrivateTabWhileANormalTabShows() {
+        // Private Tabs may be locked while a normal Tab shows: their titles stay out of the search.
+        val secret = TestTabs.tab(-1, "Secret plans", "https://secret.example.org/").copy(isPrivate = true)
+        val many = (11L..16L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.org/") }
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, secret) + many, selectedIds = selected), TestProfiles.ui()) }
+            }
+        }
+        search("secret")
+        compose.onNodeWithTag("no-matching-tabs").assertExists()
+        compose.onNodeWithText("Secret plans", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun theOverviewClosesTabsOpensOneAndGoesBack() {
         show(PHONE_PORTRAIT)
         compose.onNodeWithTag("tab-count").performClick()
