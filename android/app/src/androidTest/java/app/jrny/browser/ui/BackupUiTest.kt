@@ -19,7 +19,9 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.Assert.assertEquals
@@ -130,6 +132,17 @@ class BackupUiTest {
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
         compose.onNodeWithText("These settings change: Safe Browsing: Off, Search engine: Bing").assertExists()
+    }
+
+    @Test
+    fun replacingNamesTheProtectionsItTurnsOff() {
+        val here = Settings(httpsOnly = true, secureDns = SecureDns(DnsProvider.Quad9, strict = true))
+        showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, settings = Settings(globalPrivacyControl = false))), here = here)
+        compose.onNodeWithTag("import-Replace").performClick()
+        compose.onNodeWithTag("backup-replace-settings").performScrollTo()
+        compose.onNodeWithText(
+            "These settings change: Only secure connections: Off, Secure DNS: Off, Tell sites not to sell or share my data: Off",
+        ).assertExists()
     }
 
     @Test

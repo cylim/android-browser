@@ -50,6 +50,7 @@ import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
 
@@ -385,6 +386,12 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
     fun Boolean.word() = if (this) on else off
     return buildList {
         if (incoming.safeBrowsing != here.safeBrowsing) add("${stringResource(R.string.safe_browsing)}: ${incoming.safeBrowsing.word()}")
+        if (incoming.httpsOnly != here.httpsOnly) add("${stringResource(R.string.https_only)}: ${incoming.httpsOnly.word()}")
+        if (incoming.secureDns != here.secureDns) {
+            val strict = if (incoming.secureDns.strict && incoming.secureDns.provider != DnsProvider.Off) " (${stringResource(R.string.secure_dns_strict)})" else ""
+            add("${stringResource(R.string.secure_dns)}: ${secureDnsLabel(incoming.secureDns)}$strict")
+        }
+        if (incoming.globalPrivacyControl != here.globalPrivacyControl) add("${stringResource(R.string.global_privacy_control)}: ${incoming.globalPrivacyControl.word()}")
         if (incoming.searchEngine != here.searchEngine) add("${stringResource(R.string.search_engine)}: ${incoming.searchEngine.label}")
         if (incoming.suggestions != here.suggestions) add("${stringResource(R.string.search_suggestions)}: ${incoming.suggestions.word()}")
         if (incoming.theme != here.theme) {
@@ -395,6 +402,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
             }
             add("${stringResource(R.string.theme)}: ${stringResource(theme)}")
         }
+        if (incoming.textFollowsDevice != here.textFollowsDevice) add("${stringResource(R.string.text_follows_device)}: ${incoming.textFollowsDevice.word()}")
         if (incoming.textZoom != here.textZoom) add("${stringResource(R.string.text_size)}: ${stringResource(R.string.percent, incoming.textZoom)}")
         if (incoming.darkenPages != here.darkenPages) add("${stringResource(R.string.darken_pages)}: ${incoming.darkenPages.word()}")
         if (incoming.pullToRefresh != here.pullToRefresh) add("${stringResource(R.string.pull_to_refresh)}: ${incoming.pullToRefresh.word()}")

@@ -14,7 +14,9 @@ import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperList
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.LinkWrappers
+import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.ThemeChoice
 import kotlinx.coroutines.flow.first
@@ -77,7 +79,12 @@ class BackupsTest {
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
         db.tabs().open(work, "https://mail.work.example/")
         db.siteRules().save(null, "work.example", work, createdAt = 7)
-        device.settings.update { it.copy(searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, textFollowsDevice = false, textZoom = 130) }
+        device.settings.update {
+            it.copy(
+                searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, textFollowsDevice = false, textZoom = 130,
+                httpsOnly = true, globalPrivacyControl = false, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
+            )
+        }
         return device
     }
 
