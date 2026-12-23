@@ -8,7 +8,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Switch
 import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -401,7 +403,8 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
 
 /**
  * A short message floating over the page with one action and a close button. Text starts 16dp
- * in and takes a second line when it needs one; the close icon ends 16dp in.
+ * in and takes a second line when it needs one; the close icon ends 16dp in. A screen reader reads
+ * it out once it shows.
  */
 @Composable
 private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier) {
@@ -409,7 +412,8 @@ private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDi
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 6.dp,
-        modifier = modifier.widthIn(max = 480.dp).testTag("$tag-prompt"),
+        // Read out when it appears, as a snackbar is, without taking the screen reader's focus.
+        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-prompt"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
             Text(

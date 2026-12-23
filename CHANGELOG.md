@@ -187,6 +187,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Private Tab is marked with a crossed-out eye instead of a lock, so its mark never looks like a secure connection on an `http` page.
 - The address field shows the page's site until you tap it, with the part that says who owns the site always in full, so a long look-alike name can't hide it.
 - In a Private Tab, the keyboard is asked not to learn what you type in the address field, Find in page and the page's dialogs.
+- Closing a Tab in the Tab Overview offers Undo there too. Undo and the other bars over the page are read out by a screen reader, and stay longer when Android's "Time to take action" asks for it.
 
 ### Known limits
 

@@ -1,5 +1,10 @@
 package app.jrny.browser
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -100,5 +105,40 @@ class TabsEndToEndTest {
         compose.onNodeWithContentDescription("Close second page").performClick()
         compose.waitUntil(10_000) { tabs().size == before }
         assertEquals(first, selected().id)
+    }
+
+    @Test
+    fun aTabClosedFromTheListOffersUndoThereAndUndoPutsItBack() = TestServer(
+        mapOf("/keep" to "<title>keep page</title>", "/gone" to "<title>closed page</title>"),
+    ).use { server ->
+        // Web pages: only those go on the list of closed Tabs.
+        val keep = server.url("/keep")
+        val gone = server.url("/gone")
+        load(keep, "keep page")
+        val before = tabs().size
+        openTabFromTheUi()
+        compose.waitUntil(10_000) { tabs().size == before + 1 }
+        Espresso.closeSoftKeyboard()
+        load(gone, "closed page")
+        val closed = selected().id
+        // A notice of another kind is up at the same time: "Undo" still shows.
+        compose.runOnUiThread { browser().openInNewTab(selected(), keep) }
+        compose.waitUntil(10_000) { tabs().size == before + 2 }
+
+        // On a phone, from the Tab Overview, which stays open.
+        if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("tab-count").performClick()
+        }
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription("Close closed page").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Close closed page").performClick()
+        compose.waitUntil(10_000) { tabs().size == before + 1 }
+        // Shown, and read out by a screen reader as it appears.
+        compose.onNodeWithTag("tab-closed-prompt").assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+
+        compose.onNodeWithTag("tab-closed-action").performClick()
+        compose.waitUntil(10_000) { tabs().size == before + 2 }
+        assertEquals(closed, selected().id)
+        compose.onNodeWithTag("tab-closed-prompt").assertDoesNotExist()
     }
 }

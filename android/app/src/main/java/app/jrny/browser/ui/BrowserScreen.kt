@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.BrowserState
@@ -52,6 +53,8 @@ class WindowSlots(
     val pageMenu: @Composable () -> Unit,
     /** The Incoming Link prompt, floating at the bottom of the page. Empty when there's nothing to offer. */
     val pagePrompt: @Composable () -> Unit,
+    /** "Undo" for the Tab that just closed, for the Tab Overview, where the page's prompt doesn't show. Empty otherwise. */
+    val closedPrompt: @Composable () -> Unit = {},
     /**
      * The open panel (history or bookmarks), which the layout shows in the page's place, or null.
      * The layout passes the space its list must keep clear at the bottom.
@@ -411,8 +414,13 @@ fun BrowserWindow(
             // A Bottom Bar at least this wide (a tablet in portrait) has room for the Forward
             // button. A narrower one keeps Forward in the page menu.
             val forwardInBar = maxWidth >= BOTTOM_BAR_FORWARD_MIN_WIDTH
+            // It goes by itself after a while (BrowserState).
+            val closedPrompt: @Composable () -> Unit = {
+                links.justClosed?.let { JustClosedPrompt(it.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
+            }
             val slots = WindowSlots(
                 addressField = addressField,
+                closedPrompt = closedPrompt,
                 pageMenu = {
                     PageMenu(
                         tab,
@@ -496,12 +504,13 @@ fun BrowserWindow(
                             onDismiss = tab::dismissHandoff,
                         )
                     } else if (closed != null) {
-                        // It goes by itself after a while (BrowserState).
-                        JustClosedPrompt(closed.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed)
+                        closedPrompt()
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.
+                        val accessibility = LocalAccessibilityManager.current
                         LaunchedEffect(behind) {
-                            delay(OPENED_BEHIND_MS)
+                            // Longer when the person asked Android for more time to act.
+                            delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
                             links.dismissOpenedBehind()
                         }
                         OpenedBehindPrompt(

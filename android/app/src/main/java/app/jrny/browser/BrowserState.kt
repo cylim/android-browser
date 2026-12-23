@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import android.view.accessibility.AccessibilityManager
 import android.content.Context
 import android.net.Uri
 import app.jrny.browser.backup.Backup
@@ -232,14 +233,18 @@ class BrowserState(
         justClosed = null
     }
 
-    /** Ends the "Undo" offer after a while, even while a panel hides it. */
+    /**
+     * Ends the "Undo" offer after a while, even while a panel hides it: longer when the person
+     * asked Android for more time to act (Accessibility, "Time to take action").
+     */
     private var undoExpiry: Job? = null
 
     private fun offerUndo(closed: ClosedTab) {
         justClosed = closed
         undoExpiry?.cancel()
         undoExpiry = scope.launch {
-            delay(UNDO_MS)
+            val accessibility = context.getSystemService(AccessibilityManager::class.java)
+            delay(accessibility.getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong())
             if (justClosed == closed) justClosed = null
         }
     }
@@ -1353,7 +1358,7 @@ class BrowserState(
         private const val SAVED_CHECK_MS = 250L
 
         /** How long "Undo" for a closed Tab is offered. */
-        private const val UNDO_MS = 6_000L
+        private const val UNDO_MS = 6_000
         private const val MAX_PAGE_SUGGESTIONS = 3
         private const val MAX_SEARCH_SUGGESTIONS = 5
 
