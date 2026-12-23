@@ -213,10 +213,10 @@ private fun PermissionDialog(
         confirmButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 if (private) {
-                    TextButton(onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
+                    ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
                 } else {
-                    TextButton(onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
-                    TextButton(onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.always_allow)) }
+                    ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
+                    ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.always_allow)) }
                 }
                 TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) }
             }
@@ -236,7 +236,7 @@ private fun StorageAccessDialog(ask: StorageAccessAsk, onAnswer: (allow: Boolean
         title = { Text(stringResource(R.string.storage_access_title, ask.embedded, ask.site)) },
         text = { Text(stringResource(R.string.storage_access_body, ask.embedded, ask.site)) },
         confirmButton = {
-            TextButton(onClick = { onAnswer(true) }, modifier = Modifier.testTag("storage-access-allow")) { Text(stringResource(R.string.allow)) }
+            ArmedButton(ask, onClick = { onAnswer(true) }, modifier = Modifier.testTag("storage-access-allow")) { Text(stringResource(R.string.allow)) }
         },
         dismissButton = {
             TextButton(onClick = { onAnswer(false) }, modifier = Modifier.testTag("storage-access-block")) { Text(stringResource(R.string.block)) }
@@ -503,7 +503,7 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSignIn(username, password) }, modifier = Modifier.testTag("http-auth-sign-in")) { Text(stringResource(R.string.sign_in)) }
+            ArmedButton(ask, onClick = { onSignIn(username, password) }, modifier = Modifier.testTag("http-auth-sign-in")) { Text(stringResource(R.string.sign_in)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )

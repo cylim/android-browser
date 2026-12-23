@@ -104,7 +104,7 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
                 title = heading?.let { { Text(it) } },
                 text = { ScriptMessage(prompt, stop, { stop = it }) { Text(prompt.message) } },
                 confirmButton = {
-                    TextButton(onClick = answer { prompt.answer(true) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                    ArmedButton(prompt, onClick = answer { prompt.answer(true) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
                 },
                 dismissButton = {
                     TextButton(onClick = answer { prompt.answer(false) }, modifier = Modifier.testTag("page-prompt-cancel")) { Text(stringResource(R.string.cancel)) }
@@ -133,7 +133,7 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = answer { prompt.answer(text) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                    ArmedButton(prompt, onClick = answer { prompt.answer(text) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
                 },
                 dismissButton = { TextButton(onClick = answer(prompt::dismiss)) { Text(stringResource(R.string.cancel)) } },
             )
@@ -143,7 +143,7 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             modifier = Modifier.testTag("page-leave"),
             title = { Text(stringResource(R.string.leave_page_title)) },
             text = { Text(stringResource(R.string.leave_page_body)) },
-            confirmButton = { TextButton(onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.leave)) } },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.leave)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.stay)) } },
         )
         is PagePrompt.Resend -> AlertDialog(
@@ -151,7 +151,7 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             modifier = Modifier.testTag("page-resend"),
             title = { Text(stringResource(R.string.resend_title)) },
             text = { Text(stringResource(R.string.resend_body)) },
-            confirmButton = { TextButton(onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.resend)) } },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.resend)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.cancel)) } },
         )
         // A list field is the page's form, not a message from the site: no heading.

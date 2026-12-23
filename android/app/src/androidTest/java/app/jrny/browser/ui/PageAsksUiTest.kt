@@ -24,6 +24,7 @@ import androidx.core.content.FileProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
+import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
@@ -202,6 +203,24 @@ class PageAsksUiTest {
         load(serve(askForCamera))
         compose.waitUntil(15_000) { exists("permission-dialog") }
         compose.onNodeWithTag("permission-always").performClick()
+        awaitTitle("granted")
+        assertEquals(listOf(Triple(SiteOrigin.of(tab.url)!!, setOf(SiteSetting.Camera), true)), remembered)
+    }
+
+    /** A page can raise its ask under a finger about to tap: a tap the moment it shows does nothing. */
+    @Test
+    fun aSitesAskTakesNoTapTheMomentItShows() {
+        show()
+        load(serve(askForCamera))
+        compose.stopClockUntilShown("permission-always")
+        compose.onNodeWithTag("permission-always").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("permission-dialog").assertExists()
+        assertEquals(emptyList<Any>(), remembered)
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("permission-always").performClick()
+        compose.mainClock.autoAdvance = true
         awaitTitle("granted")
         assertEquals(listOf(Triple(SiteOrigin.of(tab.url)!!, setOf(SiteSetting.Camera), true)), remembered)
     }

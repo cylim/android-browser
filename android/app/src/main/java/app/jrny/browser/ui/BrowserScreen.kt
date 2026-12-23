@@ -470,6 +470,7 @@ fun BrowserWindow(
                         )
                     } else if (handoff != null) {
                         HandoffPrompt(
+                            link = handoff,
                             appName = remember(handoff) { handoff.appName(context) },
                             canOpen = handoff.openable,
                             onOpen = {
