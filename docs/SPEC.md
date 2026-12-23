@@ -255,9 +255,18 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - For location, Okapi asks Android for precise location, and Android's dialog lets the person choose approximate instead.
 - A site can only ask from a page the person is looking at. A site in a background Tab or an unloaded Tab gets a refusal.
 - A video or sound with audio waits for a tap before it plays; one without sound plays by itself. "Sound autoplay" set to Allow for a site in a Profile lets that site's media play with sound by itself, in that Profile's Tabs and its Private Tabs.
-- Settings → Site settings lists the Active Profile's sites that have a permission, a sound autoplay, a Desktop site choice or a zoom. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- Settings → Site settings lists the Active Profile's sites that have a permission (camera, microphone, location, notifications), a sound autoplay, a Desktop site choice or a zoom. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
 - The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay says "Blocked" and Desktop site "Off" until they are set.
 - Deleting a Profile deletes its Site settings.
+
+### Web notifications
+
+- A site's page can ask to show notifications after a tap on it. The dialog says "Let example.com show notifications?" and that its notifications name the Profile and show while one of its pages is open, with "Allow" and "Block". Android is asked for its notifications permission only after "Allow". Each Profile keeps the answer with the site's Site settings, where it can be changed or reset; a blocked site gets a refusal at once and isn't asked again.
+- A notification shows the site's title and text, and under them "example.com in <Profile>". On the lock screen it reads only "A site sent a notification". A tap shows the Tab at the page that sent it, or another of the site's Tabs in that Profile, or opens that page in a new Tab there, and the page hears the click. A site's notification with the same tag replaces its last one, and one the page closes goes.
+- A Private Tab is never asked and never shows one. A locked Profile's notification reads "A site in a locked Profile has a notification": no site, text or Profile name.
+- Blocking or resetting a site in Site settings, "Reset all", Clear browsing data's Site settings and deleting the Profile take its notifications back, and the engine's own answer follows.
+- Notifications come only from open pages: there is no push yet ([ADR 0013](adr/0013-web-notifications-and-push-without-google.md), [#35](https://github.com/cylim/android-browser/issues/35)). A notification left from an earlier run of the app goes at the next start.
+- `WebNotificationsTest` asks, allows, checks the notification's text and lock-screen version, taps it from another Tab, blocks the site, and checks a locked Profile's and a Private Tab's. `NotificationSourceTest` checks which origins name a Profile.
 
 ### File upload
 

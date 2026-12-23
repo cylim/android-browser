@@ -42,6 +42,8 @@ import app.jrny.browser.library.Visit
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.notify.NotificationPermissions
+import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
@@ -413,7 +415,20 @@ class BrowserState(
         )
     }
 
+    /**
+     * Sites' notifications, while one of their pages is open (SPEC, "Web notifications"). Each
+     * names its Profile, unless the Profile is locked, and only a site its Profile allows shows one.
+     */
+    private val siteNotifications = SiteNotifications(
+        context,
+        scope,
+        profileOf = { id -> profiles.value.firstOrNull { it.id == id } },
+        allowed = { profile, site -> siteSettingsRepository.get(profile, site, SiteSetting.Notifications) == true },
+    )
+
     init {
+        Engine.runtime(context).webNotificationDelegate = siteNotifications
+        siteNotifications.cancelLeftOver()
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -857,19 +872,58 @@ class BrowserState(
         scope.launch { settings.forEach { siteSettingsRepository.set(tab.profileId, origin, it, allowed) } }
     }
 
+    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
+    private suspend fun openLinkInProfileId(profile: ProfileId, url: String) {
+        val opened = tabRepository.openIn(profile, url) ?: return
+        privateTabs.select(profile, null)
+        visitFirstPage(opened)
+    }
+
     /** Changes [profile]'s [setting] for [origin], in Site settings. */
     fun setSiteSetting(profile: Profile, origin: SiteOrigin, setting: SiteSetting, enabled: Boolean) {
         scope.launch { siteSettingsRepository.set(profile.id, origin, setting, enabled) }
+        if (setting == SiteSetting.Notifications) notificationsChanged(profile.id, origin, enabled)
+    }
+
+    /** The engine follows the Site settings for [origin]'s notifications, and a site no longer allowed has none on screen. */
+    private fun notificationsChanged(profile: ProfileId, origin: SiteOrigin?, allowed: Boolean?) {
+        if (origin == null) NotificationPermissions.resetAll(context, profile) else NotificationPermissions.set(context, profile, origin, allowed)
+        if (allowed != true) siteNotifications.cancel(profile, origin)
+    }
+
+    /**
+     * The person tapped a site's notification: the page hears of it, and its site's Tab in its
+     * Profile shows, the one shown last, or a new Tab at the page that sent it (SPEC, "Web
+     * notifications"). A key this process didn't make opens nothing.
+     */
+    fun openWebNotification(key: String) {
+        val tapped = siteNotifications.tap(key) ?: return
+        val profile = tapped.source.profile
+        scope.launch {
+            // The Tab at the page that sent it, else another of the site's.
+            val tabs = tabRepository.tabs(profile).first()
+            val tab = tabs.firstOrNull { tapped.page != null && currentUrl(it) == tapped.page }
+                ?: tabs.firstOrNull { SiteOrigin.of(currentUrl(it)) == tapped.source.site }
+            if (tab != null) {
+                profileRepository.activate(profile)
+                tabRepository.select(tab.id)
+                privateTabs.select(profile, null)
+            } else {
+                openLinkInProfileId(profile, tapped.page ?: tapped.source.site.text)
+            }
+        }
     }
 
     /** Unsets [profile]'s [setting] for [origin]: the site asks again. */
     fun resetSiteSetting(profile: Profile, origin: SiteOrigin, setting: SiteSetting) {
         scope.launch { siteSettingsRepository.reset(profile.id, origin, setting) }
+        if (setting == SiteSetting.Notifications) notificationsChanged(profile.id, origin, null)
     }
 
     /** Unsets every Site setting of [profile]. */
     fun resetAllSiteSettings(profile: Profile) {
         scope.launch { siteSettingsRepository.resetAll(profile.id) }
+        notificationsChanged(profile.id, null, null)
     }
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
@@ -991,6 +1045,7 @@ class BrowserState(
      * web data and site icons go. Its Home Screen Shortcuts are the caller's to disable.
      */
     private suspend fun forget(profile: ProfileId) {
+        siteNotifications.cancel(profile)
         live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
         unloadedStates.values.removeAll { it.first == profile }
         // Its web data goes at once. The next cold start wipes it again, in case a page
@@ -1568,7 +1623,10 @@ class BrowserState(
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         scope.launch {
             if (BrowsingData.History in choices) history.clear(profile.id)
-            if (BrowsingData.SiteSettings in choices) siteSettingsRepository.resetAll(profile.id)
+            if (BrowsingData.SiteSettings in choices) {
+                siteSettingsRepository.resetAll(profile.id)
+                notificationsChanged(profile.id, null, null)
+            }
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
                 closedTabRepository.clear(profile.id)
                 if (justClosed?.profileId == profile.id) justClosed = null

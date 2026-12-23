@@ -263,6 +263,7 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Camera -> R.string.site_setting_camera
     SiteSetting.Microphone -> R.string.site_setting_microphone
     SiteSetting.Location -> R.string.site_setting_location
+    SiteSetting.Notifications -> R.string.site_setting_notifications
     SiteSetting.DesktopSite -> R.string.site_setting_desktop
     SiteSetting.Autoplay -> R.string.site_setting_autoplay
 }

@@ -73,7 +73,7 @@ Added to v1 after Milestone 5:
 
 Each item closes a gap between Okapi and Chrome or Firefox for Android. Items that add a network service need an ADR first ([ADR 0002](adr/0002-no-proprietary-dependencies-or-telemetry.md)).
 
-- Web notifications, through GeckoView, without a Google push service ([#35](https://github.com/cylim/android-browser/issues/35)).
+- Push for web notifications, through UnifiedPush, without a Google push service. Notifications from open pages work ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](adr/0013-web-notifications-and-push-without-google.md)).
 - Passkeys, after approval as a privileged browser ([#36](https://github.com/cylim/android-browser/issues/36)).
 - Custom Tabs service ([#37](https://github.com/cylim/android-browser/issues/37)).
 - Memory use and download size measured on real phones, with the live-Tab limit set from the device's memory ([#45](https://github.com/cylim/android-browser/issues/45)).

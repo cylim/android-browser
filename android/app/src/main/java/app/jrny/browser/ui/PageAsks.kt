@@ -196,7 +196,10 @@ private fun PermissionDialog(
     onDismiss: () -> Unit,
 ) {
     val site = ask.origin.host
+    // A site's notifications come later, from its open pages: an answer for once means nothing there.
+    val notifications = SiteSetting.Notifications in ask.wanted
     val title = when {
+        notifications -> R.string.permission_ask_notifications
         SiteSetting.Location in ask.wanted -> R.string.permission_ask_location
         ask.wanted.containsAll(listOf(SiteSetting.Camera, SiteSetting.Microphone)) -> R.string.permission_ask_camera_microphone
         SiteSetting.Camera in ask.wanted -> R.string.permission_ask_camera
@@ -207,12 +210,20 @@ private fun PermissionDialog(
         modifier = Modifier.testTag("permission-dialog"),
         title = { Text(stringResource(title, site)) },
         text = {
-            Text(if (private) stringResource(R.string.permission_ask_private) else stringResource(R.string.permission_ask_profile, profileName))
+            Text(
+                when {
+                    notifications -> stringResource(R.string.permission_ask_notifications_profile, profileName)
+                    private -> stringResource(R.string.permission_ask_private)
+                    else -> stringResource(R.string.permission_ask_profile, profileName)
+                },
+            )
         },
         // Three answers don't fit side by side, so they stand one above the other, the safe one last.
         confirmButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                if (private) {
+                if (notifications) {
+                    ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
+                } else if (private) {
                     ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
                 } else {
                     ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
@@ -250,6 +261,7 @@ private fun AndroidRefusedDialog(what: Set<SiteSetting>, onDismiss: () -> Unit) 
     val context = LocalContext.current
     val title = when {
         SiteSetting.Location in what -> R.string.android_refused_location
+        SiteSetting.Notifications in what -> R.string.android_refused_notifications
         what.containsAll(listOf(SiteSetting.Camera, SiteSetting.Microphone)) -> R.string.android_refused_camera_microphone
         SiteSetting.Camera in what -> R.string.android_refused_camera
         else -> R.string.android_refused_microphone
@@ -279,6 +291,7 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
         SiteSetting.Camera -> listOf(Manifest.permission.CAMERA)
         SiteSetting.Microphone -> listOf(Manifest.permission.RECORD_AUDIO)
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        SiteSetting.Notifications -> listOf(Manifest.permission.POST_NOTIFICATIONS)
         SiteSetting.DesktopSite, SiteSetting.Autoplay -> emptyList()
     }
 }
@@ -291,6 +304,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Camera -> has(Manifest.permission.CAMERA)
             SiteSetting.Microphone -> has(Manifest.permission.RECORD_AUDIO)
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
+            SiteSetting.Notifications -> has(Manifest.permission.POST_NOTIFICATIONS)
             SiteSetting.DesktopSite, SiteSetting.Autoplay -> true
         }
     }

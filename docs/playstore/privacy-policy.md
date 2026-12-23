@@ -101,6 +101,10 @@ When you add an extension from addons.mozilla.org, the engine downloads it from 
 
 Extensions you add are made by their developers, not by us. An extension can see and change the pages its permissions allow, in every Profile, and can send data to its developer under the developer's own policy. Before you add one, Okapi lists what it can do and what it says it sends its developer. To stop an extension, turn it off or remove it in Settings → Extensions. Removing it deletes the data it kept on your device.
 
+### Site notifications
+
+Sites you allow can show notifications while one of their pages is open. Okapi shows them as Android notifications, which name the site and the Profile and stay on your device; on the lock screen each says only that a site sent one. A Profile with its lock on gets notifications that name nothing, and Private Tabs get none. No notification server is contacted: Okapi has no push service yet, so a site can't notify you once its pages are closed. To stop a site, block it in Settings → Site settings.
+
 ### Page translation
 
 Okapi translates pages on your device, with the engine's own translator and Mozilla's language models. The page's text never leaves your device. A language's models download only when you ask for a translation, after Okapi has shown their size, or when you tap Download in Settings → Translations. The engine downloads them, and the translator itself, from Mozilla's `firefox-settings-attachments.cdn.mozilla.net`, which it also uses for its security lists. Mozilla signs them, and the engine checks the signature. That server receives your IP address and the files asked for, so it can tell which languages you translate. It receives no cookies of any Profile and nothing about the pages you open.

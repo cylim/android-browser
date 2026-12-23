@@ -24,7 +24,7 @@ Status: not submitted. [ROADMAP.md](../ROADMAP.md) puts the Google Play release 
 The debug build's merged manifest on 2026-12-23 (`android/app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml`) asks for:
 
 - `INTERNET`, and `ACCESS_NETWORK_STATE` and `WAKE_LOCK`, which GeckoView's own manifest adds
-- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, for downloads that go on after the person leaves the app (`download/DownloadService.kt`)
+- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, for downloads that go on after the person leaves the app (`download/DownloadService.kt`). `POST_NOTIFICATIONS` also shows the notifications of sites the person allowed, while one of their pages is open (`notify/SiteNotifications.kt`); they contact no server
 - `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, for the media notification and lock screen controls while a page plays sound or video (`media/MediaPlaybackService.kt`)
 - `USE_BIOMETRIC`, for the Profile and Private Tab locks (`ui/Unlock.kt`)
 - `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which a page gets only after the person allows it (SPEC, "Site permissions and Site settings"). The QR code scanner in the address field also asks for `CAMERA` when it opens (`scan/ScanActivity.kt`)

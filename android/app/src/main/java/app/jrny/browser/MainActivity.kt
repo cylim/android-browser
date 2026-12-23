@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import android.app.SearchManager
+import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.SharedText
 import app.jrny.browser.address.WebAddress
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             openIncomingLink(intent)
             openShortcut(intent)
+            openWebNotification(intent)
             openNewTab(intent)
             openSharedText(intent)
         }
@@ -99,8 +101,20 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         openIncomingLink(intent)
         openShortcut(intent)
+        openWebNotification(intent)
         openNewTab(intent)
         openSharedText(intent)
+    }
+
+    /**
+     * A site's notification was tapped (SPEC, "Web notifications"). The intent carries only a
+     * random key that this process made; any other key, from another app too, opens nothing.
+     */
+    private fun openWebNotification(intent: Intent?) {
+        if (intent?.action != SiteNotifications.ACTION_TAP) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val key = intent.getStringExtra(SiteNotifications.EXTRA_KEY) ?: return
+        browser?.openWebNotification(key)
     }
 
     /**

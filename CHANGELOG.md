@@ -286,6 +286,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Translations and notifications, 2026-12-24
 
 - Translate pages on the device: a bar offers to translate a page in another language, and page menu → "Translate page…" chooses the languages. The page's text never leaves the device. The engine downloads a language's models from Mozilla only after you tap Translate, which shows their size first, and Settings → Translations downloads or deletes them ([#39](https://github.com/cylim/android-browser/issues/39), [ADR 0012](docs/adr/0012-translate-pages-on-the-device.md)).
+- Web notifications: a site you allow, once per Profile with its Site settings, shows Android notifications while one of its pages is open. Each names the site and the Profile, a tap shows the site's Tab, a locked Profile's name nothing, and Private Tabs get none. Push without Google is proposed in [ADR 0013](docs/adr/0013-web-notifications-and-push-without-google.md) ([#35](https://github.com/cylim/android-browser/issues/35)).
 
 ### Known limits
 

@@ -16,14 +16,17 @@ enum class SiteSetting(val key: String) {
     Microphone("microphone"),
     Location("location"),
 
+    /** The site may show notifications while one of its pages is open (SPEC, "Web notifications"). */
+    Notifications("notifications"),
+
     /** The site gets its desktop version (SPEC, "Desktop site"). */
     DesktopSite("desktop"),
 
     /** The site's video and sound play by themselves; blocked until set (SPEC, "Site permissions and Site settings"). */
     Autoplay("autoplay");
 
-    /** True for what a site asks the person for: the camera, the microphone and location. */
-    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location
+    /** True for what a site asks the person for: the camera, the microphone, location and notifications. */
+    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications
 
     companion object {
         fun fromKey(key: String): SiteSetting? = entries.firstOrNull { it.key == key }

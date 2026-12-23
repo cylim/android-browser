@@ -1339,6 +1339,17 @@ class Tab(
                         raise(ask, perm)
                     }
                 }
+                // Notifications, which the engine keeps allowed or blocked for the Profile's site,
+                // so a page can show one without asking again. A Private Tab never shows any
+                // (SPEC, "Web notifications").
+                PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> {
+                    val site = SiteOrigin.of(perm.uri)
+                    if (site == null || profile.isPrivate || !shows(session)) {
+                        answer.complete(deny)
+                    } else {
+                        raise(PermissionAsk(site, setOf(SiteSetting.Notifications), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
+                    }
+                }
                 // A video without sound plays; one with sound waits for a tap, unless the
                 // Profile lets the site play it.
                 PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE -> answer.complete(allow)

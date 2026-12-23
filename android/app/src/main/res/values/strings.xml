@@ -217,6 +217,8 @@
     <string name="permission_ask_microphone">Let %1$s use your microphone?</string>
     <string name="permission_ask_camera_microphone">Let %1$s use your camera and microphone?</string>
     <string name="permission_ask_location">Let %1$s know your location?</string>
+    <string name="permission_ask_notifications">Let %1$s show notifications?</string>
+    <string name="permission_ask_notifications_profile">Its notifications say they come from %1$s, and show while one of its pages is open. Other Profiles ask on their own.</string>
     <string name="permission_ask_profile">Your choice counts in %1$s only. Other Profiles ask on their own.</string>
     <string name="permission_ask_private">This Private Tab forgets your choice when it leaves the site or closes.</string>
     <string name="allow_once">Allow once</string>
@@ -225,6 +227,7 @@
     <string name="block">Block</string>
     <string name="android_refused_camera">Okapi can\'t use the camera</string>
     <string name="android_refused_microphone">Okapi can\'t use the microphone</string>
+    <string name="android_refused_notifications">Okapi can\'t show notifications</string>
     <string name="android_refused_camera_microphone">Okapi can\'t use the camera and microphone</string>
     <string name="android_refused_location">Okapi can\'t use your location</string>
     <string name="android_refused_body">Android doesn\'t allow Okapi this, so the site can\'t have it either. You can allow it in Android\'s settings for Okapi, under Permissions.</string>
@@ -329,6 +332,11 @@
     <string name="site_setting_camera">Camera</string>
     <string name="site_setting_microphone">Microphone</string>
     <string name="site_setting_location">Location</string>
+    <string name="site_setting_notifications">Notifications</string>
+    <string name="web_notification_channel">Notifications from sites</string>
+    <string name="web_notification_public">A site sent a notification</string>
+    <string name="web_notification_locked">A site in a locked Profile has a notification</string>
+    <string name="web_notification_from">%1$s in %2$s</string>
     <string name="site_setting_desktop">Desktop site</string>
     <string name="site_setting_allowed">Allowed</string>
     <string name="site_setting_blocked">Blocked</string>
