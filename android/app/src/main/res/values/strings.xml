@@ -565,4 +565,5 @@
     <string name="custom_search_explanation" formatted="false">An https address with %s where the search goes, such as https://kagi.com/search?q=%s</string>
     <string name="custom_search_use">Use</string>
     <string name="search_suggestions_custom_explanation">%1$s is not asked for suggestions. The address field suggests only your Tabs, bookmarks and history.</string>
+    <string name="paste_and_go">Paste and go</string>
 </resources>

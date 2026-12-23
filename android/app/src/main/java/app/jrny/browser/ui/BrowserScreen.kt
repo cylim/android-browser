@@ -394,8 +394,10 @@ fun BrowserWindow(
             }
         }
     }
+    // "Paste and go" while nothing is typed yet, never in a Private Tab (SPEC, "Browsing features").
+    val pasteOffered = !private && rememberCopiedTextOffered()
     val focusManager = LocalFocusManager.current
-    val openSuggestion: (Suggestion) -> Unit = { suggestion ->
+    val openSuggestion:(Suggestion) -> Unit = { suggestion ->
         val open = suggestion.tab
         if (open != null) {
             draft.value = null
@@ -576,6 +578,8 @@ fun BrowserWindow(
                 },
                 suggestions = if (suggestions.isNotEmpty() && draft.value != null) {
                     { modifier -> SuggestionList(suggestions, openSuggestion, modifier) }
+                } else if (pasteOffered && typed.let { it != null && (it.isEmpty() || it == tab.url) }) {
+                    { modifier -> PasteAndGoRow(onPaste = { openSuggestion(Suggestion(it, null, Suggestion.Kind.Search)) }, modifier) }
                 } else {
                     null
                 },
