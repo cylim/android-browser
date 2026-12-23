@@ -1129,6 +1129,30 @@ class BrowserStateTest {
     }
 
     @Test
+    fun theFilesAPrivateTabsPagesGotGoWithItsLastPrivateTab() {
+        val browser = newBrowser()
+        val first = active(browser).selected.id
+        show(browser, first)
+        val (private, tab) = openPrivate(browser)
+        val captures = java.io.File(context.cacheDir, app.jrny.browser.tab.UploadFiles.CAPTURE_FOLDER).apply { mkdirs() }
+        val photo = java.io.File(captures, "private-photo-${System.nanoTime()}.jpg").apply { writeText("a photo") }
+        val normal = java.io.File(captures, "normal-photo-${System.nanoTime()}.jpg").apply { writeText("a photo") }
+        try {
+            val store = onMain { tab.profile }
+            assertEquals(android.net.Uri.fromFile(photo), app.jrny.browser.tab.UploadFiles.readable(context, android.net.Uri.fromFile(photo), store))
+            app.jrny.browser.tab.UploadFiles.readable(context, android.net.Uri.fromFile(normal))
+
+            onMain { browser.closeTab(private) }
+            show(browser, first)
+            await("the private photo deleted") { !photo.exists() }
+            assertTrue("a normal Tab's photo stays until the next start", normal.exists())
+        } finally {
+            photo.delete()
+            normal.delete()
+        }
+    }
+
+    @Test
     fun aPageAnExtensionOpensInAPrivateStoreIsPrivate() {
         val browser = newBrowser()
         val profile = active(browser).profile

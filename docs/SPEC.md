@@ -88,7 +88,8 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Private Tabs are kept in memory only: they survive the app's window being rebuilt, but not the app being closed or killed. Closing the app's window ends them even while Android keeps the app's process around.
 - A Private Tab is listed after the Profile's other Tabs, marked with a lock. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
 - A Private Tab can't be Moved or opened in another Profile. Its downloads are saved to the device but not put on the Profile's list of downloads.
-- In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
+- In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Android's print service, whose notification shows on the lock screen too, gets the page as "Okapi page", never its title, so a saved PDF has that name until the person changes it.
+- A photo taken for a Private Tab's file field, and a copy of a file chosen for one, are deleted when the last Private Tab of the Profile closes. An image handed to another app by Share image stays until the next start, because the other app may still be reading it. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
 - A web page an extension opens while a Private Tab is shown, such as uBlock Origin's form to report the page, opens as a Private Tab.
 - Links held in a Private Tab open only in Private Tabs, and handing a link to another app always asks first (see "Links to other apps").
@@ -176,7 +177,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 - A page's file field opens Android's file picker. The picker shows the kinds of file the page accepts, and allows several files if the page does.
 - When the page accepts images or video, the picker also offers "Take photo" or "Record video", which open the camera app. With `capture` set, the page still gets the choice, not the camera straight away.
-- A photo or video the camera app makes is kept in the app's cache, where the page can read it, and removed the next time the app starts.
+- A photo or video the camera app makes is kept in the app's cache, where the page can read it, and removed the next time the app starts, or for a Private Tab when its private session ends (see "Private Tabs"). So is a page's file that a save or a print left behind when Android ended the app mid-way.
 - The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed the next time the app starts. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder, and not through a link or a `..` out of it.
 
 ### Fullscreen video

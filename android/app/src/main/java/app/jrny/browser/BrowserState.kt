@@ -56,6 +56,7 @@ import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.PrivateSession
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.UploadFiles
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1029,6 +1030,7 @@ class BrowserState(
         if (store !in endedStores || live.values.any { it.tab.profile == store }) return
         endedStores -= store
         store.clear(context)
+        UploadFiles.discard(context, store)
     }
 
     /**

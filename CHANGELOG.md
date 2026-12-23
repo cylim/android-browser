@@ -215,6 +215,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: tapping Open for an `intent:` link to a file ended the app. Such a link now opens in no app.
 - The engine blocks known fingerprinters and cryptominers in every Profile, as Firefox does. Page menu → "Block fingerprinters" turns that off for a site that breaks.
 - Tests now hold the engine to what Okapi relies on: WebRTC hides the device's addresses, pages can't reach your own network, and other sites get only a page's origin as referrer.
+- A Private Tab's photos and file copies for file fields are deleted when its last Private Tab closes, and Android's print notification names a Private Tab's page only "Okapi page".
 
 ### Known limits
 

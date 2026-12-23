@@ -59,7 +59,7 @@ fun PageView(
     val context = LocalContext.current
     LaunchedEffect(tab, tab.pagePrint) {
         val asked = tab.takePagePrint() ?: return@LaunchedEffect
-        Sharing.printPdf(context, tab.pageTitle ?: tab.displayHost, asked.pdf) {
+        Sharing.printPdf(context, Sharing.printName(context, tab), asked.pdf) {
             asked.finish(printed = true)
             tab.printEnded()
         }

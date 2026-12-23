@@ -1352,7 +1352,7 @@ class Tab(
             if (asking || prompt.type == PromptDelegate.FilePrompt.Type.FOLDER || !shows(session)) {
                 answer.dismiss()
             } else {
-                fileChooser = FileChooserAsk(context, answer)
+                fileChooser = FileChooserAsk(context, answer, profile)
             }
             return answer.result
         }

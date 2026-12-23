@@ -195,7 +195,7 @@ fun PageMenu(
                 modifier = Modifier.testTag("menu-fingerprinters"),
             )
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
-                Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)
+                Sharing.print(context, tab)
             }
             if (onAddToHome != null) {
                 Item(R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)

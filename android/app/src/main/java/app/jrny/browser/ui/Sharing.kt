@@ -70,11 +70,18 @@ object Sharing {
      * Opens Android's print dialog for [tab]'s page, which can also save it as a PDF. The engine
      * lays the page out as a PDF first, and the dialog prints that.
      */
-    fun print(context: Context, tab: app.jrny.browser.tab.Tab, title: String) {
+    fun print(context: Context, tab: app.jrny.browser.tab.Tab) {
         tab.print { pdf ->
-            if (pdf == null) Toast.makeText(context, R.string.print_failed, Toast.LENGTH_LONG).show() else printPdf(context, title, pdf)
+            if (pdf == null) Toast.makeText(context, R.string.print_failed, Toast.LENGTH_LONG).show() else printPdf(context, printName(context, tab), pdf)
         }
     }
+
+    /**
+     * The name Android's print service shows in its notification and job list, and gives a saved
+     * PDF: the page's title, or for a Private Tab only "Okapi page" (SPEC, "Private Tabs").
+     */
+    fun printName(context: Context, tab: app.jrny.browser.tab.Tab): String =
+        if (tab.profile.isPrivate) context.getString(R.string.print_private_name) else tab.pageTitle ?: tab.displayHost
 
     /** Opens Android's print dialog for [pdf], a page named [title]. [onEnd] runs once the dialog has closed. */
     fun printPdf(context: Context, title: String, pdf: InputStream, onEnd: () -> Unit = {}) {

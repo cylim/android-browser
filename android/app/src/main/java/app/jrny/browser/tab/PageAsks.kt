@@ -2,6 +2,7 @@ package app.jrny.browser.tab
 
 import android.content.Context
 import android.net.Uri
+import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import kotlinx.coroutines.Dispatchers
@@ -97,7 +98,12 @@ internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P, privat
  * page, or none when the person cancelled; the page waits until it is called, and can't ask again
  * before.
  */
-class FileChooserAsk internal constructor(private val context: Context, private val reply: PromptAnswer<PromptDelegate.FilePrompt>) {
+class FileChooserAsk internal constructor(
+    private val context: Context,
+    private val reply: PromptAnswer<PromptDelegate.FilePrompt>,
+    /** A Private Tab's store, whose files go when it ends; null for any other page. */
+    private val store: WebProfile? = null,
+) {
     private val field: PromptDelegate.FilePrompt = reply.prompt
 
     /** The kinds of file the page accepts: MIME types and `.ext` suffixes, as the page wrote them. */
@@ -115,7 +121,7 @@ class FileChooserAsk internal constructor(private val context: Context, private 
      */
     suspend fun answer(files: List<Uri>) {
         val wanted = if (multiple) files else files.take(1)
-        val chosen = withContext(Dispatchers.IO) { wanted.mapNotNull { UploadFiles.readable(context, it) } }
+        val chosen = withContext(Dispatchers.IO) { wanted.mapNotNull { UploadFiles.readable(context, it, store) } }
         if (chosen.isEmpty()) return reply.dismiss()
         reply.confirm { if (multiple) it.confirm(context, chosen.toTypedArray()) else it.confirm(context, chosen.first()) }
     }
