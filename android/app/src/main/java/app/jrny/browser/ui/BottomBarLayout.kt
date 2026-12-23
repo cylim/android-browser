@@ -1,6 +1,5 @@
 package app.jrny.browser.ui
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -222,8 +221,9 @@ private fun BarAndPage(
  */
 @Composable
 private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () -> Unit, onClose: () -> Unit) {
-    BackHandler(onBack = onClose)
-    Surface(color = tint, modifier = Modifier.fillMaxSize().testTag("tab-overview")) {
+    // It follows a back swipe, and the page shows again behind it (SPEC, "Layout").
+    val back = rememberPredictiveBack(enabled = true, onBack = onClose)
+    Surface(color = tint, modifier = Modifier.fillMaxSize().backPreview(back).testTag("tab-overview")) {
         Column(
             Modifier
                 .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))

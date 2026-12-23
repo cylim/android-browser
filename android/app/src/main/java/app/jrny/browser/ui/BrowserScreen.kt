@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -327,7 +328,7 @@ fun BrowserWindow(
     // The file whose download just started, named over the page with a way to the Downloads list.
     var downloading by remember(tab) { mutableStateOf<String?>(null) }
     // The Site Rules and Site settings are reached from the settings, and Back leads there again.
-    BackHandler(enabled = panel != null) {
+    val panelBack = rememberPredictiveBack(enabled = panel != null) {
         panel = when (panel) {
             Panel.SiteRules, Panel.SiteSettings -> Panel.Settings
             Panel.LinkWrappers -> Panel.SiteRules
@@ -613,7 +614,8 @@ fun BrowserWindow(
                 panel = if (Extensions.pages.isNotEmpty()) {
                     { padding -> ExtensionPagePanel(padding) }
                 } else panel?.let { open ->
-                    { padding ->
+                    // The panel follows a back swipe (SPEC, "Layout").
+                    { padding -> Box(Modifier.backPreview(panelBack)) {
                         if (open == Panel.Settings) {
                             SettingsPanel(
                                 settings,
@@ -698,7 +700,7 @@ fun BrowserWindow(
                                 panel = null
                             },
                         )
-                    }
+                    } }
                 },
             )
             when (layout) {

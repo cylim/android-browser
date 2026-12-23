@@ -204,6 +204,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Holding Okapi's icon offers New Tab and New Private Tab, and a search widget for the Home screen opens a New Tab. Both open with the address field ready to type in.
 - A microphone in the address field searches by voice through the device's own speech recognizer, where there is one. Private Tabs don't show it.
 - Okapi is in the share sheet and in the menu of selected text ("Search in Okapi"), and takes other apps' web searches. A shared address opens as an Incoming Link, through the Site Rules; other text is searched for.
+- Panels and the Tab Overview follow Android's predictive back gesture: they shrink as you swipe back, and stay if you give the swipe up.
 
 ### Known limits
 

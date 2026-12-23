@@ -150,6 +150,8 @@ The layout depends on window width, not device type. It switches live when the w
 
 In both layouts, the address field shows a web page's site, not its whole address, until it is tapped. The site's registrable domain (who owns it, by the Public Suffix List) always shows whole, on one line in smaller text if it must, and wrapped only if even that doesn't fit; only the part before it is cut, from its start, so `accounts.google.com.signin-verify.com` shows `…signin-verify.com`. A host is written left to right in every language, and a name that mixes scripts shows as the engine gives it, in punycode (`xn--pple-43d.com`). Tapping the field shows and selects the whole address. A screen reader always reads the whole address.
 
+Back follows Android's predictive back gesture. While the person swipes back, an open panel (History, Bookmarks, Downloads, Settings and the pages under it) and the Tab Overview shrink with the swipe and show what Back leads to; letting go closes them, and giving up the swipe leaves them as they were. Sheets, such as the connection sheet and the Profile sheet, follow the swipe the same way.
+
 ### Sidebar (window width ≥ 840dp)
 
 - An Arc-style vertical list that shows only the Active Profile's Tabs: its Pinned Tabs and Folders first, then its other Tabs. When a Tab out of view is selected, such as a new Tab at the end, the list scrolls to it.
