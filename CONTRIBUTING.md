@@ -94,6 +94,37 @@ adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk
 ANDROID_SERIAL=<serial> ./gradlew connectedDebugAndroidTest
 ```
 
+### The sign-in test site
+
+`android/signin-site` is a small sign-in site with made-up Accounts, for checking that each Profile keeps its own Account. One server on 127.0.0.1 answers three sites: `app.localhost` and `forum.localhost`, which you sign in to, and `accounts.localhost`, the identity provider both use. GeckoView sends every `*.localhost` name to 127.0.0.1 and treats each one as a separate site and a secure origin, so the site needs no certificate.
+
+The device tests in `app.jrny.browser.signin` start the site themselves. To sign in by hand in Okapi on a device or an emulator:
+
+1. From `android/`, start the site. It listens on port 8790 until you stop it with Ctrl+C:
+
+   ```sh
+   ./gradlew :signin-site:run
+   ```
+
+   For another port, add `--args=<port>`.
+
+2. Let the device reach the port on your machine:
+
+   ```sh
+   adb -s <serial> reverse tcp:8790 tcp:8790
+   ```
+
+3. In Okapi, open `http://app.localhost:8790/`. Its status page says which Account each cookie, token store and HTTP sign-in holds, and links to every way of signing in. Open the same address in another Profile or a Private Tab and sign in as another Account.
+
+The Accounts are `ana`, `ben`, `cleo`, `dev`, `eli` and `fay`. Each password is the username followed by `-password`, such as `ana-password`. The two-step code is `246810`.
+
+A device test can't outlive its own process, so the check that Profiles stay signed in after Android ends the app takes two runs of the instrumentation. Build the debug and test APKs, then run both:
+
+```sh
+./gradlew assembleDebug assembleDebugAndroidTest
+./signin-restart-test.sh <serial>
+```
+
 ### The website
 
 The product website is in `website/`. It needs only Python 3, with no Android tools. [website/README.md](website/README.md) explains how to preview it and how GitHub Pages publishes it. CI skips the Android jobs for a pull request that only changes `website/`, and skips the website job for one that only changes `android/`.
