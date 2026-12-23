@@ -57,7 +57,11 @@ class WebAppLinkTest {
                     }
                 }
                 // The Tab goes to the link, and the bar offers the app: nothing leaves without "Open".
-                TestPages.await("the app offered") { tab.url == linkTo && !tab.isLoading && tab.handoff?.appName(context) == "Test link app" }
+                try {
+                    TestPages.await("the app offered") { tab.url == linkTo && !tab.isLoading && tab.handoff?.appName(context) == "Test link app" }
+                } catch (e: AssertionError) {
+                    throw AssertionError("${e.message} in ${profile.name}, but the Tab has " + TestPages.onMain { "url=${tab.url} loading=${tab.isLoading} handoff=${tab.handoff?.appName(context)}" })
+                }
             }
         }
     }

@@ -20,7 +20,9 @@ class TestLinkApp : Activity() {
 fun approve() {
     val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
     automation.executeShellCommand("pm set-app-links-user-selection --user 0 --package app.jrny.browser.test true $SITE").close()
-    Thread.sleep(500)
+    // Android takes the choice a moment later, longer right after an install.
+    val context = InstrumentationRegistry.getInstrumentation().targetContext
+    app.jrny.browser.TestPages.await("Android lets the test app open its site's links", 10_000) { AppLink.forWeb(context, "https://$SITE/") != null }
 }
 
 /** The site [TestLinkApp] opens. `.test` names no real site, so no page ever loads from it. */
