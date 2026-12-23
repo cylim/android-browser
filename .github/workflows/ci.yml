@@ -79,7 +79,7 @@ jobs:
           files=$(git diff --name-only --no-renames "$BASE...$HEAD")
           printf '%s\n' "$files"
           touched() { printf '%s\n' "$files" | grep -qE "$1" && echo true || echo false; }
-          echo "android=$(touched '^(android/|\.github/workflows/ci\.yml$)')" >> "$GITHUB_OUTPUT"
+          echo "android=$(touched '^(android/|\.github/(scripts/|workflows/ci\.yml$))')" >> "$GITHUB_OUTPUT"
           echo "website=$(touched '^(website/|\.github/workflows/(ci|pages)\.yml$)')" >> "$GITHUB_OUTPUT"
 
   android:
@@ -105,6 +105,13 @@ jobs:
 
       - name: Build, lint and unit test
         run: ./gradlew assembleDebug lintDebug testDebugUnitTest
+
+      # The build people get: R8, for arm64 phones. Unsigned, because the key isn't here.
+      - name: Build and check the release APK
+        run: |
+          ./gradlew assembleRelease lintRelease -PgeckoAbi=arm64-v8a
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ../.github/scripts/check-release-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools"
 
   # The device tests (android/app/src/androidTest) on a phone and a tablet emulator, Android 17.
   device-tests:

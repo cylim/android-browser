@@ -77,6 +77,16 @@ Build, lint and run the unit tests, the same as CI:
 ./gradlew assembleDebug lintDebug testDebugUnitTest
 ```
 
+CI also builds the release APK for `arm64-v8a` and checks it with `.github/scripts/check-release-apk.sh`: no debug log call may be left in it, because GeckoView writes page addresses to them.
+
+Gradle checks every dependency against its SHA-256 hash in `gradle/verification-metadata.xml`, and refuses one that doesn't match. After you change a version, write the hashes again and read the diff:
+
+```sh
+./update-verification.sh
+```
+
+To update GeckoView or uBlock Origin, follow [docs/engine-releases.md](docs/engine-releases.md).
+
 Install the app and run the device tests on the phone, then on the tablet. CI does the same on every pull request that changes `android/`. Run them on **one** device at a time: without `ANDROID_SERIAL`, `installDebug` and `connectedDebugAndroidTest` use every connected device and emulator.
 
 ```sh

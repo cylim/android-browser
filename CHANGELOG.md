@@ -8,6 +8,14 @@ There is no release yet. Version 0.1.0 is what the app builds as today. It ships
 
 Everything below is new in 0.1.0, in the order it landed.
 
+### Engine and build, 2026-12-23
+
+- GeckoView 162 and uBlock Origin 1.78.0. A daily check opens an issue while Okapi ships an older one, and Dependabot now sees GeckoView.
+- The APK is about 100 MB to download, down from 208 MB: its native libraries are compressed.
+- Okapi no longer asks the device's font provider for an emoji font at start.
+- Gradle checks every dependency against its SHA-256 hash. CI builds the release APK and checks that no debug log call is left in it.
+- Compose is back at the version it was held at. A newer one left the page without room after the keyboard closed.
+
 ### Browsing in one Profile (Milestone 1, #1), 2026-11-16
 
 - Load a page, go back and forward, reload, and stop loading.

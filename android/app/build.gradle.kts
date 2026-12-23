@@ -11,12 +11,17 @@ plugins {
 // GeckoView ships one AAR per ABI. x86_64 runs on the emulators (locally and in CI); build for a
 // phone or tablet with -PgeckoAbi=arm64-v8a.
 val geckoAbi = (findProperty("geckoAbi") as String?) ?: "x86_64"
+val geckoview = when (geckoAbi) {
+    "x86_64" -> libs.geckoview.x64
+    "arm64-v8a" -> libs.geckoview.arm64
+    else -> error("No GeckoView for the ABI $geckoAbi: use x86_64 or arm64-v8a")
+}
 
 // uBlock Origin, built in as the content blocker (ADR 0008): the signed Firefox build from its
 // GitHub release, checked against this SHA-256 and put into the APK's assets unchanged. To update,
 // change both lines: `sha256sum uBlock0_<version>.firefox.signed.xpi`.
-val ublockVersion = "1.77.2"
-val ublockSha256 = "c9186bcbb5ef542465187ce52aa7d76b5315e8a020c360e3e701f678ad47d776"
+val ublockVersion = "1.78.0"
+val ublockSha256 = "47351e2b1a14e7843153a2b8a7dc16d58b9152348abbf81562b631c818d06c2d"
 
 /** Downloads uBlock Origin's release and refuses it unless its hash matches. */
 abstract class FetchUblock : DefaultTask() {
@@ -86,6 +91,12 @@ android {
     // Room writes each database version's schema here, for migrations and their tests.
     sourceSets["androidTest"].assets.directories.add("$projectDir/schemas")
 
+    // Compressed inside the APK, which people download as it is from GitHub Releases: about 100 MB
+    // instead of over 200 MB. Android unpacks the libraries when it installs the app.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -95,7 +106,7 @@ android {
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
-    implementation("org.mozilla.geckoview:geckoview-$geckoAbi:${libs.versions.geckoview.get()}") {
+    implementation(geckoview) {
         // ADR 0002: GeckoView declares Google's proprietary FIDO library for passkeys. Without it,
         // passkeys go through Android's Credential Manager only, which needs no Google library.
         exclude(group = "com.google.android.gms", module = "play-services-fido")

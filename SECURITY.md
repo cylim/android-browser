@@ -31,3 +31,5 @@ Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mo
 ## Supported versions
 
 Only the latest release receives security fixes.
+
+Okapi ships its own engine, GeckoView, so it also has to ship Mozilla's fixes. We aim to release each new GeckoView within 7 days, and within 2 days when Mozilla says that attackers already use one of the holes it fixes. The release notes name the GeckoView version and Mozilla's advisories. [docs/engine-releases.md](docs/engine-releases.md) describes the routine, and a daily check opens an issue while Okapi is behind.
