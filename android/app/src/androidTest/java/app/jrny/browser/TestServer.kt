@@ -19,6 +19,7 @@ import kotlin.concurrent.thread
  * - `echo-cookies` has the Cookie header it received as its title, "cookies: …";
  * - `echo-agent` has the User-Agent header it received as its title, "agent: …";
  * - `download:name:content` answers with `content` as a file to save under `name`;
+ * - `script:code` answers with `code` as JavaScript, such as a service worker;
  * - `auth:user:password:html` answers with `html` only to that HTTP sign-in, and asks for one
  *   (realm "Test realm") otherwise.
  *
@@ -94,6 +95,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
             val redirect = page?.removePrefix("redirect:")?.takeIf { page.startsWith("redirect:") }
             val setCookie = page?.removePrefix("set-cookie:")?.takeIf { page.startsWith("set-cookie:") }
             val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") }
+            val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
             val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
             val signedIn = auth != null &&
                 authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
@@ -112,11 +114,16 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 page == "echo-agent" -> "<title>agent: $agent</title>"
                 auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
                 download != null -> download.substringAfter(':')
+                script != null -> script
                 else -> page.orEmpty()
             }
             val bytes = body.toByteArray()
             client.getOutputStream().write(
-                ("HTTP/1.1 $status\r\nContent-Type: ${if (download != null) "application/octet-stream" else "text/html; charset=utf-8"}\r\n" +
+                ("HTTP/1.1 $status\r\nContent-Type: ${when {
+                    download != null -> "application/octet-stream"
+                    script != null -> "text/javascript"
+                    else -> "text/html; charset=utf-8"
+                }}\r\n" +
                     "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray() + bytes,
             )
         }

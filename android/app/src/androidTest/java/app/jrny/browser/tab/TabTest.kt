@@ -57,6 +57,35 @@ class TabTest {
     }
 
     @Test
+    fun profilesDontSeeEachOthersStorageDatabasesOrServiceWorkers() {
+        // 127.0.0.1 is a secure origin, where a page may register a service worker.
+        val pages = mapOf(
+            "/sw.js" to "script:self.addEventListener('fetch',function(){})",
+            "/store" to "<title>storing</title><script>" +
+                "localStorage.setItem('k','a');" +
+                "var open=indexedDB.open('okapi-iso');open.onupgradeneeded=function(){open.result.createObjectStore('s')};" +
+                "open.onsuccess=function(){navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready})" +
+                ".then(function(){document.title='stored'},function(e){document.title='failed '+e})}</script>",
+            "/check" to "<title>checking</title><script>" +
+                "Promise.all([indexedDB.databases(),navigator.serviceWorker.getRegistrations()]).then(function(r){" +
+                "document.title='seen '+JSON.stringify([localStorage.getItem('k'),r[0].map(function(d){return d.name}),r[1].length])})</script>",
+        )
+        TestServer(pages, loopback = true).use { server ->
+            val a = newTab("test-iso-store-a")
+            val b = newTab("test-iso-store-b")
+            onMain { a.load(server.url("/store")) }
+            awaitPage(a, server.url("/store"), "stored")
+            // Profile A sees what it stored, so the check below can see it.
+            onMain { a.load(server.url("/check")) }
+            awaitPage(a, server.url("/check"), "seen [\"a\",[\"okapi-iso\"],1]")
+
+            onMain { b.load(server.url("/check")) }
+            await("B checked") { !b.isLoading && b.url == server.url("/check") && b.title.startsWith("seen ") }
+            assertEquals("seen [null,[],0]", onMain { b.title })
+        }
+    }
+
+    @Test
     fun loadGoBackGoForwardAndReload() {
         val tab = newTab("test-nav")
         val one = titled("one")
@@ -409,6 +438,37 @@ class TabTest {
                 awaitInPage("darkened again", tab, darkened, "true")
                 onMain { tab.darkPages = false }
                 awaitInPage("light again", tab, darkened, "false")
+            } finally {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+            }
+        }
+    }
+
+    @Test
+    fun darkPagesTurnBackStyleSheetImagesAndFollowALateTheme() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val pages = mapOf(
+            // A background image from a style sheet, as most sites set their pictures and logos.
+            "/picture" to "<title>picture</title><style>body{background:#fff}#p{width:50px;height:50px;background-image:url(data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=)}</style><div id=p></div>",
+            // A page that turns to its dark theme once its script has run, a second after it loads.
+            "/late" to "<title>late</title><style>body{background:#fff}html.dark body{background:#111}</style><p>text</p>" +
+                "<script>setTimeout(function(){document.documentElement.classList.add('dark')},1500)</script>",
+        )
+        val darkened = "getComputedStyle(document.documentElement).filter.indexOf('invert')>=0"
+        TestServer(pages).use { server ->
+            try {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
+                val tab = newTab("test-dark-late")
+                onMain { tab.darkPages = true }
+                onMain { tab.load(server.url("/picture")) }
+                awaitPage(tab, server.url("/picture"), "picture")
+                awaitInPage("picture page darkened", tab, darkened, "true")
+                awaitInPage("its picture turned back", tab, "getComputedStyle(document.getElementById('p')).filter.indexOf('invert')>=0", "true")
+
+                onMain { tab.load(server.url("/late")) }
+                awaitPage(tab, server.url("/late"), "late")
+                awaitInPage("light at first", tab, darkened, "true")
+                awaitInPage("its own dark theme once it has one", tab, darkened, "false")
             } finally {
                 onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
             }

@@ -299,7 +299,7 @@ Holding a link or an image opens a menu:
 ### Dark pages
 
 - Settings → "Darken pages without a dark theme" is off by default. It applies only while the app's theme is dark.
-- When it's on, pages are asked for their dark theme. A web page whose background is still light once it has loaded has no dark theme of its own, and Okapi darkens it: its colors are inverted, and its images and videos are turned back so they keep theirs. Turning it on or off, or a change of the app's theme while it's on, reaches open pages at once, without loading them again.
+- When it's on, pages are asked for their dark theme. A web page whose background is still light once it has loaded has no dark theme of its own, and Okapi darkens it: its colors are inverted, and its images and videos, background images from its style sheets included, are turned back so they keep theirs. A page that turns to a dark theme of its own after it has loaded, with a class or style on its `<html>` or `<body>`, is no longer darkened. Turning it on or off, or a change of the app's theme while it's on, reaches open pages at once, without loading them again.
 
 ### Pull to refresh
 
