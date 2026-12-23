@@ -228,6 +228,37 @@ class BrowserStateTest {
     }
 
     @Test
+    fun anUnloadedTabKeepsItsBackPagesUntilTheAppEnds() {
+        val browser = newBrowser()
+        val personal = active(browser).profile.id
+        val first = runBlocking { tabs.open(personal) }
+        val tab = show(browser, first)
+        load(tab, titled("one"), "one navigate")
+        load(tab, titled("two"), "two navigate")
+        awaitSaved(browser, first, titled("two"), "two navigate")
+        // The engine describes the Tab's pages a moment after they load.
+        await("both pages described") { tab.sessionState?.size == 2 }
+        // Five other Tabs shown: the first one unloads.
+        repeat(BrowserState.MAX_LIVE_TABS) { show(browser, runBlocking { tabs.open(personal) }) }
+        assertFalse(onMain { browser.isLive(first) })
+
+        runBlocking { tabs.select(first) }
+        val back = show(browser, first)
+        await("page two back") { !back.isLoading && back.url == titled("two") && back.title.startsWith("two") }
+        await("Back works") { back.canGoBack }
+        onMain { back.goBack() }
+        await("page one") { !back.isLoading && back.url == titled("one") && back.title.startsWith("one") }
+
+        // A new run of the app has only the saved address: page content never reaches the disk.
+        val restarted = newBrowser()
+        repeat(BrowserState.MAX_LIVE_TABS) { show(restarted, runBlocking { tabs.open(personal) }) }
+        runBlocking { tabs.select(first) }
+        val fresh = show(restarted, first)
+        await("restored") { !fresh.isLoading && fresh.url == titled("one") }
+        assertFalse(onMain { fresh.canGoBack })
+    }
+
+    @Test
     fun theLimitCountsTabsInEveryProfile() {
         val browser = newBrowser()
         val personal = active(browser).profile.id

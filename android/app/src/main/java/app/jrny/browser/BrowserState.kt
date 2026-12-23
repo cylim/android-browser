@@ -290,6 +290,12 @@ class BrowserState(
 
     fun updateSettings(change: (Settings) -> Settings) = settingsRepository.update(change)
 
+    /**
+     * The pages and Back and Forward pages of the Tabs unloaded in this run, to bring them back
+     * when shown. Kept in memory only, never on disk (SPEC, "Tabs").
+     */
+    private val unloadedStates = mutableMapOf<TabId, Pair<ProfileId, GeckoSession.SessionState>>()
+
     /** Live Tabs, least recently shown first. */
     private val live = LinkedHashMap<TabId, LiveTab>(MAX_LIVE_TABS + 1, 0.75f, true)
 
@@ -456,7 +462,7 @@ class BrowserState(
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
         }
-        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY) }
+        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second) }
         live[saved.id] = LiveTab(tab, saving, saved, opener)
         return tab
     }
@@ -480,7 +486,7 @@ class BrowserState(
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
         )
-        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY) }
+        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second) }
         live[saved.id] = LiveTab(tab, saving = null, saved, opener)
         return tab
     }
@@ -771,6 +777,7 @@ class BrowserState(
      */
     private suspend fun forget(profile: ProfileId) {
         live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
+        unloadedStates.values.removeAll { it.first == profile }
         // Its web data goes at once. The next cold start wipes it again, in case a page
         // that was still on screen wrote something meanwhile, and only then forgets it.
         WebProfile.of(profile).clear(context)
@@ -1380,10 +1387,14 @@ class BrowserState(
     private fun unload(id: TabId) {
         val entry = live[id] ?: return
         saveScroll(entry)
+        val state = entry.tab.sessionState
         destroy(id)
+        state?.let { unloadedStates[id] = entry.saved.profileId to it }
     }
 
+    /** Frees [id]'s session and forgets its pages: it closed, or it is being unloaded. */
     private fun destroy(id: TabId) {
+        unloadedStates.remove(id)
         val entry = live.remove(id) ?: return
         entry.saving?.cancel()
         entry.tab.destroy()

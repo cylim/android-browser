@@ -441,7 +441,10 @@ class Tab(
     private var loadFailed = false
 
     /** Loads [address] in the Tab. */
-    fun load(address: String) {
+    fun load(address: String) = start(address) { loadInto(session, address) }
+
+    /** Starts the Tab on a page at [address], which [go] then loads. */
+    private fun start(address: String, go: () -> Unit) {
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -452,21 +455,33 @@ class Tab(
         personLoadUri = address
         url = address
         onPageChanged(this)
-        loadInto(session, address)
+        go()
     }
 
     /**
      * Brings back a saved Tab: loads [address] and, once it has loaded, scrolls to [scrollY].
      * The page itself is never saved, so it loads afresh (SPEC, "Tabs"). The Tab keeps its saved
      * [title] until the page reports its own, so a page that fails to load doesn't lose its name.
+     *
+     * With [state], a [sessionState] kept in memory since the Tab was unloaded, the Tab gets its Back and Forward pages back too, and the scroll position the state
+     * holds. The engine describes the pages a moment after they load, so a state whose page
+     * isn't [address] is too old, and only the address loads.
      */
-    fun restore(address: String, title: String, scrollY: Int) {
+    fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null) {
         this.title = title
-        load(address)
+        val current = state?.takeIf { it.getOrNull(it.currentIndex)?.uri == address }
+        if (current == null) load(address) else start(address) { session.restoreState(current) }
         restoring = true
         restoringTitle = title
-        restoreScrollY = scrollY
+        restoreScrollY = if (current == null) scrollY else 0
     }
+
+    /**
+     * The Tab's page and its Back and Forward pages, as the engine last described them, to bring
+     * them back with [restore]. Kept in memory only, never on disk (SPEC, "Tabs").
+     */
+    var sessionState: GeckoSession.SessionState? = null
+        private set
 
     fun goBack() {
         if (!canGoBack) return
@@ -880,6 +895,10 @@ class Tab(
 
         override fun onProgressChange(session: GeckoSession, progress: Int) {
             if (session == this@Tab.session) this@Tab.progress = progress
+        }
+
+        override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
+            if (session == this@Tab.session) this@Tab.sessionState = sessionState
         }
 
         override fun onPageStop(session: GeckoSession, success: Boolean) {
