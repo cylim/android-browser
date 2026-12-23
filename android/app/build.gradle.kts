@@ -138,6 +138,9 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Small enough that BackupFileTest fails if reading a backup ever builds a tree of the file.
+    testOptions.unitTests.all { it.maxHeapSize = "256m" }
 }
 
 dependencies {

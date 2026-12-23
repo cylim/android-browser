@@ -11,6 +11,7 @@ import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebExtension
+import java.io.File
 
 /**
  * The browser engine: one GeckoView runtime for the whole app (ADR 0006). Every Tab's
@@ -65,6 +66,7 @@ object Engine {
                     .build(),
             )
             .build()
+        deleteFormHistory(app)
         val created = GeckoRuntime.create(app, settings)
         runtime = created
         setPrefs()
@@ -106,7 +108,8 @@ object Engine {
      * network checks, a plain-http fetch from firefox-portal-detection.com and DNS lookups of
      * example.org, cloudflare-dns.com and ipv4only.arpa, which Android already makes for every app;
      * and a fetch of each added extension's store listing from services.addons.mozilla.org, which
-     * Okapi never shows.
+     * Okapi never shows. Form history is off: the engine would keep what people type into forms,
+     * every Profile's in one file for 180 days, and Okapi never offers it (SPEC, "Data protection").
      */
     internal val PREFS = mapOf(
         "browser.download.open_pdf_attachments_inline" to false,
@@ -114,7 +117,19 @@ object Engine {
         "pdfjs.openAttachmentsInNewTab" to false,
         "network.connectivity-service.enabled" to false,
         "extensions.getAddons.cache.enabled" to false,
+        "browser.formfill.enable" to false,
     )
+
+    /**
+     * Deletes the form history the engine kept before Okapi turned it off ([PREFS]). Its file
+     * holds every Profile's entries at once, and no call of GeckoView's clears it. Runs before
+     * Gecko opens the file, at every start.
+     */
+    internal fun deleteFormHistory(app: Context) {
+        File(app.filesDir, "mozilla").walkTopDown().maxDepth(2)
+            .filter { it.isFile && it.name.startsWith("formhistory.sqlite") }
+            .forEach { it.delete() }
+    }
 
     /** Runs [then] with the bridge extension, now if it is installed, else once it is. */
     fun withBridge(then: (WebExtension) -> Unit) {

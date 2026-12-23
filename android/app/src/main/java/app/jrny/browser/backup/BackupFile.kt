@@ -3,10 +3,6 @@ package app.jrny.browser.backup
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.util.Base64
@@ -114,9 +110,9 @@ object BackupFile {
     fun read(bytes: ByteArray): OpenedBackup {
         if (bytes.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)
         val text = bytes.toString(Charsets.UTF_8)
-        val fields = decoding { json.parseToJsonElement(text).jsonObject }
-        val format = fields["format"]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
-        val version = fields["version"]?.let { runCatching { it.jsonPrimitive.intOrNull }.getOrNull() } ?: throw BackupException(BackupProblem.NotABackup)
+        // Only the header, read as it streams past: a tree of the whole file could fill the memory.
+        val (format, version) = decoding { json.decodeFromString(Header.serializer(), text) }
+        if (version == null) throw BackupException(BackupProblem.NotABackup)
         return when (format) {
             Backup.FORMAT -> {
                 checkVersion(version, Backup.VERSION)
@@ -202,6 +198,10 @@ object BackupFile {
 
     private fun decode(text: String): ByteArray = Base64.getDecoder().decode(text)
 }
+
+/** What every backup file starts with, plain or encrypted: which kind it is, and its version. */
+@Serializable
+private data class Header(val format: String? = null, val version: Int? = null)
 
 /** An encrypted backup file. [data] is the ciphertext with GCM's tag at its end, in Base64. */
 @Serializable

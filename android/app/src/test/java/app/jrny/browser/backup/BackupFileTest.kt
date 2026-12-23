@@ -105,6 +105,14 @@ class BackupFileTest {
     }
 
     @Test
+    fun aLargeFileThatIsNoBackupIsToldWithoutFillingTheMemory() {
+        // 8 million numbers would be a tree of several hundred MB; unit tests run with 256 MB.
+        val zeros = "0,".repeat(BackupFile.MAX_BYTES / 2 - 16)
+        val file = "{\"a\":[${zeros}0]}".toByteArray()
+        assertEquals(BackupProblem.NotABackup, problemOf { BackupFile.read(file) })
+    }
+
+    @Test
     fun whatIsNotABackupIsTold() {
         assertEquals(BackupProblem.NotABackup, problemOf { BackupFile.read("not json".toByteArray()) })
         assertEquals(BackupProblem.NotABackup, problemOf { BackupFile.read("[1,2]".toByteArray()) })
