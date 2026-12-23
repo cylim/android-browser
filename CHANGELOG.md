@@ -268,6 +268,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Page privacy and safety, 2026-12-23
 
+- A locked Profile's page is never named in the media notification or on the lock screen, and a floating video opened again from picture-in-picture shows the lock's screen first.
 - Settings → "Hide cookie notices" opens uBlock Origin's cookie notice list, where one tap on Subscribe hides cookie notices on every site.
 - Fixed: a web page an extension opened while a Private Tab was shown, such as uBlock Origin's report form with the page's address, opened as a normal Tab and went into the history. It is now a Private Tab.
 - Fixed: tapping Open for an `intent:` link to a file ended the app. Such a link now opens in no app.

@@ -110,6 +110,22 @@ class MediaPlaybackTest {
     }
 
     @Test
+    fun aLockedProfilesPageIsNeverNamed() {
+        TestPages.onMain { MediaPlayback.locked = { true } }
+        try {
+            playIn(WebProfile.of(ProfileId("test-media")))
+            val shown = notification()!!.extras
+            val metadata = lockScreen().metadata!!
+            assertEquals("A page is playing", shown.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+            assertEquals("A page is playing", metadata.getString(MediaMetadata.METADATA_KEY_TITLE))
+            assertEquals(null, metadata.getString(MediaMetadata.METADATA_KEY_ARTIST))
+            assertEquals(null, shown.getCharSequence(Notification.EXTRA_TEXT))
+        } finally {
+            TestPages.onMain { MediaPlayback.locked = { false } }
+        }
+    }
+
+    @Test
     fun aPrivateTabsPageIsNeverNamed() {
         playIn(WebProfile.privateOf(ProfileId("test-media"), session = 1))
 

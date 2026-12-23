@@ -258,13 +258,13 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - On a phone the screen turns to match the video: a wide video shows in landscape, and a tall one in portrait, even with auto-rotate off. The orientation goes back to normal afterwards.
 - On a large screen (600dp and wider, such as a tablet or an unfolded foldable) Android 17 ignores an app's orientation, so the video fills the screen the way the screen is held.
 - Back, or the video's own button, leaves fullscreen.
-- Leaving the app while a fullscreen video plays shrinks it to a floating window (picture-in-picture), shaped like the video. Closing the floating window pauses the video; opening it again brings the window back.
+- Leaving the app while a fullscreen video plays shrinks it to a floating window (picture-in-picture), shaped like the video. Closing the floating window pauses the video; opening it again brings the window back, and since the person had left the app, the locks that are on close (see "Locks").
 - A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the registrable domain of the page on screen ("example.com is full screen") and says that going back leaves full screen.
 
 ### Media playback
 
 - A page that plays sound or video gets Android's media notification and the lock screen's controls: play, pause, and the seek and track buttons the page offers. A headset's buttons reach it too. The controls belong to the Tab whose page last started playing.
-- The notification names what the page says it plays (the Media Session API), or else the page's title and site. A Private Tab's page is never named: the notification and the lock screen say only "A Private Tab is playing".
+- The notification names what the page says it plays (the Media Session API), or else the page's title and site. A Private Tab's page is never named: the notification and the lock screen say only "A Private Tab is playing". A locked Profile's page isn't either: they say "A page is playing".
 - While the page plays, the sound goes on with the screen off or another app in front. Other apps' sound pauses, and a call pauses the page. The notification goes when the page's media ends, or the Tab closes.
 - A page that starts playing by itself while Okapi is in the background gets the lock screen's controls, but no notification, until the person opens the app again: Android lets an app keep playing in the background only from the moment the person was in it.
 

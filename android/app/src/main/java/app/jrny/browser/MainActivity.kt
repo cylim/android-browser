@@ -3,6 +3,7 @@ package app.jrny.browser
 import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
@@ -17,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import android.app.SearchManager
 import app.jrny.browser.address.AddressInput
@@ -215,6 +217,16 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         browser?.flush()
         browser?.lockAll()
+    }
+
+    /**
+     * A window that floated in picture-in-picture is opened again: the person had left the app,
+     * though Android only paused it, so every lock that is on closes now. Closing the floating
+     * window stops the app instead (SPEC, "Locks").
+     */
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (!isInPictureInPictureMode && !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) browser?.lockAll()
     }
 
     override fun onDestroy() {

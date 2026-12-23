@@ -41,6 +41,7 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
@@ -407,6 +408,8 @@ class BrowserState(
     }
 
     init {
+        // The media notification and the lock screen never name a locked Profile's page.
+        MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
         applyEngineSettings()
         scope.launch {

@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.profile.Lock
@@ -71,6 +72,39 @@ class MainActivityTest {
             compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
             compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
             compose.onNodeWithTag("locked-screen").assertExists()
+        } finally {
+            compose.runOnUiThread {
+                browser!!.unlock(setOf(Lock.Profile(profile.id)))
+                browser!!.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser!!.activeProfile.value?.locked == false }
+        }
+    }
+
+    @Test
+    fun aWindowOpenedAgainFromPictureInPictureCoversALockedProfile() {
+        tab()
+        var browser: BrowserState? = null
+        compose.activityRule.scenario.onActivity { browser = it.browser }
+        val profile = browser!!.activeProfile.value!!
+        compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
+        fun floating(): Boolean {
+            var floating = false
+            compose.activityRule.scenario.onActivity { floating = it.isInPictureInPictureMode }
+            return floating
+        }
+        try {
+            await("lock saved") { browser!!.activeProfile.value?.locked == true }
+            // The person leaves while a video plays: the window floats, paused but never stopped.
+            compose.activityRule.scenario.onActivity { it.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build()) }
+            await("floating") { floating() }
+            // The floating window still shows the page: nothing covers it.
+            fun covered() = TestPages.onMain { browser!!.covering(browser!!.active.value!!) }
+            assertEquals(emptySet<Lock>(), covered())
+            // The person opens it again. A test can't tap Android's floating window, so it gives the
+            // activity the call Android makes then.
+            compose.activityRule.scenario.onActivity { it.onPictureInPictureModeChanged(false, it.resources.configuration) }
+            assertEquals(setOf(Lock.Profile(profile.id)), covered())
         } finally {
             compose.runOnUiThread {
                 browser!!.unlock(setOf(Lock.Profile(profile.id)))

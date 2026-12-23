@@ -678,6 +678,7 @@
     <!-- Media playback (SPEC, "Media playback"). -->
     <string name="media_channel">Media playing</string>
     <string name="media_private_tab">A Private Tab is playing</string>
+    <string name="media_unnamed">A page is playing</string>
     <!-- Sound autoplay, a site's settings (SPEC, "Site permissions and Site settings"). -->
     <string name="site_setting_autoplay">Sound autoplay</string>
     <string name="site_setting_ask">Ask</string>

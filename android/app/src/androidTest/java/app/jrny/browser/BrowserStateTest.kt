@@ -1237,6 +1237,17 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aLockedProfilesPageIsNeverNamedByTheMediaControls() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val tab = show(browser, active(browser).selected.id)
+        assertFalse(onMain { app.jrny.browser.media.MediaPlayback.locked(tab) })
+        onMain { browser.update(personal.copy(locked = true)) }
+        await("locked") { browser.activeProfile.value?.locked == true }
+        assertTrue(onMain { app.jrny.browser.media.MediaPlayback.locked(tab) })
+    }
+
+    @Test
     fun aLockedProfilesDownloadIsNeverNamedInANotification() {
         val browser = newBrowser()
         val personal = active(browser).profile

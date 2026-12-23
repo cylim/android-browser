@@ -23,7 +23,8 @@ import org.mozilla.geckoview.MediaSession.Feature
  * controls, which reach the page through the engine's [PageMedia.controls]. While the page plays,
  * [MediaPlaybackService] keeps the app running in the background, so the sound goes on.
  *
- * A Private Tab's page is never named: its notification says only that a Private Tab plays.
+ * A Private Tab's page is never named: its notification says only that a Private Tab plays. A
+ * locked Profile's page isn't either, as the lock screen shows the controls (SPEC, "Locks").
  *
  * Use it on the main thread.
  */
@@ -102,15 +103,18 @@ object MediaPlayback {
             .build()
     }
 
+    /** Whether [tab] belongs to a Profile with a lock on. The app sets it. */
+    var locked: (Tab) -> Boolean = { false }
+
     /**
-     * Whether the notification and the lock screen may name [tab]'s page: not a Private Tab's.
-     * Everything they show about the page goes through here.
+     * Whether the notification and the lock screen may name [tab]'s page: not a Private Tab's,
+     * nor a locked Profile's. Everything they show about the page goes through here.
      */
-    internal fun named(tab: Tab): Boolean = !tab.profile.isPrivate
+    internal fun named(tab: Tab): Boolean = !tab.profile.isPrivate && !locked(tab)
 
     /** The title and the line under it: what the page names, else its title and site. A page that isn't [named] gets neither. */
     private fun title(context: Context, tab: Tab): Pair<String, String?> {
-        if (!named(tab)) return context.getString(R.string.media_private_tab) to null
+        if (!named(tab)) return context.getString(if (tab.profile.isPrivate) R.string.media_private_tab else R.string.media_unnamed) to null
         val named = tab.media?.metadata
         val title = named?.title?.takeIf { it.isNotBlank() } ?: tab.pageTitle ?: tab.displayHost
         val artist = named?.artist?.takeIf { it.isNotBlank() } ?: tab.displayHost
