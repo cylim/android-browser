@@ -20,3 +20,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "jrny-browser"
 include(":app")
+// The sign-in test site, for device tests and for signing in by hand (CONTRIBUTING.md).
+include(":signin-site")
