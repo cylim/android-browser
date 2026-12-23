@@ -22,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -424,7 +423,7 @@ private fun NoteCard(title: String, paragraphs: List<String>, cardColor: Color, 
     }
 }
 
-/** What a Private Tab keeps and what it discards (SPEC, "Private Tabs"), with the lock that marks it in the Tab list. */
+/** What a Private Tab keeps and what it discards (SPEC, "Private Tabs"), with the mark it has in the Tab list. */
 @Composable
 private fun PrivateNote(profile: Profile, cardColor: Color) {
     NoteCard(
@@ -439,10 +438,10 @@ private fun PrivateNote(profile: Profile, cardColor: Color) {
         tag = "start-page-private",
         mark = {
             Icon(
-                Icons.Filled.Lock,
+                JrnyIcons.Private,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp).testTag("start-page-lock"),
+                modifier = Modifier.size(20.dp).testTag("start-page-private-mark"),
             )
         },
     )

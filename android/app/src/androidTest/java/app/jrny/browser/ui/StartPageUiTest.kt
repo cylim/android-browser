@@ -211,7 +211,7 @@ class StartPageUiTest {
         show(PHONE_PORTRAIT, selected = private)
         compose.onNodeWithTag("start-page-private").assertIsDisplayed()
         compose.onNodeWithTag("start-page-private").assert(contains("history"))
-        compose.onNodeWithTag("start-page-lock", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("start-page-private-mark", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("start-page-pinned").assertDoesNotExist()
         compose.onNodeWithTag("start-page-recent").assertDoesNotExist()
         compose.onNodeWithText("News").assertDoesNotExist()

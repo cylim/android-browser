@@ -36,6 +36,7 @@ import app.jrny.browser.address.AddressInput
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
+import app.jrny.browser.site.SiteOrigin
 import kotlinx.coroutines.delay
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.Tab
@@ -309,6 +310,8 @@ fun BrowserWindow(
     // Settings when it was opened there, else the page.
     var extensionId by rememberSaveable { mutableStateOf<String?>(null) }
     var extensionsBack by rememberSaveable { mutableStateOf<Panel?>(null) }
+    // The site Site settings opened at, from the page's connection sheet.
+    var siteSettingsAt by remember { mutableStateOf<SiteOrigin?>(null) }
     // The file whose download just started, named over the page with a way to the Downloads list.
     var downloading by remember(tab) { mutableStateOf<String?>(null) }
     // The Site Rules and Site settings are reached from the settings, and Back leads there again.
@@ -345,7 +348,14 @@ fun BrowserWindow(
     val searchTemplate = settings.settings.searchEngine.searchTemplate
     val movableAddressField = remember(tab, private, searchTemplate) {
         movableContentOf { modifier: Modifier, shape: Shape, layout: BrowserLayout ->
-            AddressField(tab, draft, modifier, shape, layout, private, searchTemplate)
+            AddressField(
+                tab, draft, modifier, shape, layout, private, searchTemplate,
+                // A Private Tab remembers nothing for its sites (SPEC, "Private Tabs").
+                onSiteSettings = if (private) null else ({
+                    siteSettingsAt = SiteOrigin.of(tab.url)
+                    panel = Panel.SiteSettings
+                }),
+            )
         }
     }
 
@@ -569,7 +579,10 @@ fun BrowserWindow(
                                 onSiteRules = { panel = Panel.SiteRules },
                                 profileName = profiles.active.name,
                                 sites = siteSettings.sites.size,
-                                onSiteSettings = { panel = Panel.SiteSettings },
+                                onSiteSettings = {
+                                    siteSettingsAt = null
+                                    panel = Panel.SiteSettings
+                                },
                                 extensions = Extensions.installed.size,
                                 onExtensions = {
                                     extensionsBack = Panel.Settings
@@ -601,6 +614,7 @@ fun BrowserWindow(
                             SiteSettingsPanel(
                                 siteSettings,
                                 profileName = profiles.active.name,
+                                at = siteSettingsAt,
                                 onBack = { panel = Panel.Settings },
                                 onClose = { panel = null },
                                 contentPadding = padding,

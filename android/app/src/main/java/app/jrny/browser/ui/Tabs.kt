@@ -37,7 +37,6 @@ import app.jrny.browser.library.Folder
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -113,7 +112,7 @@ fun tabLabel(tab: SavedTab): String =
 /**
  * The Active Profile's Tab list, for the Sidebar and the Tab Overview: its Pinned Tabs and
  * Folders under "Pinned", then its other Tabs, oldest first, then its Private Tabs, each marked
- * with a lock. The selected Tab sits on a [selectedColor] card. In every row the site mark starts
+ * with the Private Tab mark. The selected Tab sits on a [selectedColor] card. In every row the site mark starts
  * [LIST_TEXT_INSET] in, the text follows [LIST_ICON_GAP] after it, and the close button sits in a
  * 48dp slot [LIST_ICON_INSET] from the end.
  *
@@ -400,10 +399,10 @@ private fun TabRow(
         ) {
             ListRow(height = if (compact) COMPACT_ROW_HEIGHT else ROW_HEIGHT) {
                 if (tab.isPrivate) {
-                    // The lock sits where another row's site mark does.
+                    // The Private Tab mark sits where another row's site mark does.
                     Box(Modifier.padding(start = LIST_TEXT_INSET).size(listIconSize()), contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Filled.Lock,
+                            JrnyIcons.Private,
                             contentDescription = if (named) stringResource(R.string.private_tab) else null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(if (compact) 12.dp else 16.dp).testTag("private-tab-mark"),
@@ -519,7 +518,7 @@ private val ROW_HEIGHT: Dp = 56.dp
  */
 val COMPACT_ROW_HEIGHT: Dp = 32.dp
 
-/** A row's site mark, lock or Folder icon with compact rows. */
+/** A row's site mark, Private Tab mark or Folder icon with compact rows. */
 private val COMPACT_ICON_SIZE: Dp = 16.dp
 
 /** Between a compact row's mark and its text. */
@@ -531,7 +530,7 @@ private val COMPACT_BUTTON_SIZE: Dp = COMPACT_ROW_HEIGHT
 /** The icon in a compact row's button. */
 private val COMPACT_BUTTON_ICON: Dp = 18.dp
 
-/** The size of a row's mark: its site icon, the lock of a Private Tab, a Folder's icon. */
+/** The size of a row's mark: its site icon, the mark of a Private Tab, a Folder's icon. */
 @Composable
 fun listIconSize(): Dp = if (LocalCompactTabs.current) COMPACT_ICON_SIZE else SITE_ICON_SIZE
 

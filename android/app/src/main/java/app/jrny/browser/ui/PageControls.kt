@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.tab.PageSecurity
 import app.jrny.browser.tab.Tab
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
@@ -79,7 +80,7 @@ fun PageView(
         tab.popup?.let { popup ->
             key(popup) {
                 Column(Modifier.fillMaxSize().testTag("popup")) {
-                    PopupBar(tab.popupUrl.orEmpty(), onClose = tab::closePopup)
+                    PopupBar(tab.popupUrl.orEmpty(), tab.popupSecurity, private = tab.profile.isPrivate, onClose = tab::closePopup)
                     SessionHost(popup, Modifier.weight(1f))
                 }
             }
@@ -96,10 +97,11 @@ fun PageView(
  * - the full address below it, on one line, or after a tap in a box of at most five lines that
  *   scrolls, so a long address never hides the popup;
  * - a close button.
- * Text starts 16dp in, and the close icon ends 16dp in.
+ * Text starts 16dp in, and the close icon ends 16dp in. Before the text, the popup's connection
+ * shows as in the address field (SPEC, "Connection security"), in a 48dp slot 4dp in, like the close button.
  */
 @Composable
-fun PopupBar(address: String, onClose: () -> Unit) {
+fun PopupBar(address: String, security: PageSecurity? = null, private: Boolean = false, onClose: () -> Unit) {
     var expanded by remember(address) { mutableStateOf(false) }
     val host = WebAddress.hostOf(address)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.testTag("popup-bar")) {
@@ -108,8 +110,9 @@ fun PopupBar(address: String, onClose: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .padding(start = 16.dp, end = 4.dp),
+                .padding(start = if (connectionOf(address, security) != null) 4.dp else 16.dp, end = 4.dp),
         ) {
+            SiteSecurityButton(address, security, private, onSiteSettings = null)
             Column(
                 Modifier
                     .weight(1f)

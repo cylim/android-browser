@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -213,7 +212,7 @@ fun PageMenu(
 
             Section(R.string.menu_browser)
             Item(R.string.new_tab, Icons.Filled.Add, "menu-new-tab", onClick = tabs.open)
-            Item(R.string.new_private_tab, Icons.Filled.Lock, "menu-new-private-tab", onClick = tabs.openPrivate)
+            Item(R.string.new_private_tab, JrnyIcons.Private, "menu-new-private-tab", onClick = tabs.openPrivate)
             Item(R.string.bookmarks, Icons.Filled.Star, "menu-bookmarks") { onPanel(Panel.Bookmarks) }
             Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
             Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }

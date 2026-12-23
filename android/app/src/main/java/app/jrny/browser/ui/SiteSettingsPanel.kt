@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -64,6 +65,8 @@ fun SiteSettingsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    /** The site to show first, as when it is opened from the page's connection sheet. */
+    at: SiteOrigin? = null,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
     PanelFrame(
@@ -87,7 +90,8 @@ fun SiteSettingsPanel(
                 modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("site-settings-empty"),
             )
         } else {
-            LazyColumn(contentPadding = contentPadding) {
+            val first = ui.sites.indexOfFirst { it.origin == at }.coerceAtLeast(0)
+            LazyColumn(contentPadding = contentPadding, state = rememberLazyListState(initialFirstVisibleItemIndex = first)) {
                 items(ui.sites, key = { it.origin.text }) { site ->
                     Text(
                         siteLabel(site.origin),

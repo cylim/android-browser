@@ -178,6 +178,10 @@ class Tab(
     var popupUrl: String? by mutableStateOf(null)
         private set
 
+    /** How the [popup]'s page came over the network, as for the Tab's own page ([security]). */
+    var popupSecurity: PageSecurity? by mutableStateOf(null)
+        private set
+
     /**
      * A file the page offers for download, until the person has answered. Only the response's
      * headers have arrived: nothing of the file is read before they agree.
@@ -361,6 +365,9 @@ class Tab(
     /** True after the page's content process stopped. [reload] loads the page again. */
     var crashed by mutableStateOf(false)
         private set
+    /** How the shown page came over the network, or null until the engine says (SPEC, "Connection security"). */
+    var security: PageSecurity? by mutableStateOf(null)
+        private set
 
     /** The page's own title, or null when it has none (or only repeats the address). */
     val pageTitle: String? get() = pageTitle(title, url)
@@ -542,6 +549,7 @@ class Tab(
         popup = null
         openingPopup = null
         popupUrl = null
+        popupSecurity = null
         popupBridge?.detach()
         popupBridge = null
         if (window.isOpen) window.close()
@@ -584,7 +592,17 @@ class Tab(
     }
 
     /** A session for a popup the page opens. */
-    private fun newPopupSession(): GeckoSession = newSession(PopupNavigation(), PopupContent())
+    private fun newPopupSession(): GeckoSession = newSession(PopupNavigation(), PopupContent()).apply {
+        progressDelegate = object : ProgressDelegate {
+            override fun onPageStart(session: GeckoSession, url: String) {
+                if (session == popup || session == openingPopup) popupSecurity = null
+            }
+
+            override fun onSecurityChange(session: GeckoSession, securityInfo: ProgressDelegate.SecurityInformation) {
+                if (session == popup || session == openingPopup) popupSecurity = PageSecurity.of(securityInfo)
+            }
+        }
+    }
 
     private fun newSession(navigation: NavigationDelegate, content: ContentDelegate): GeckoSession {
         val settings = GeckoSessionSettings.Builder()
@@ -705,6 +723,7 @@ class Tab(
         applyMode(fresh, desktopSite)
         session = fresh
         crashed = true
+        security = null
         isLoading = false
         canGoBack = false
         canGoForward = false
@@ -847,6 +866,8 @@ class Tab(
             isLoading = true
             progress = 0
             loadFailed = false
+            // The page before's connection says nothing about this one.
+            security = null
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -881,6 +902,11 @@ class Tab(
 
         override fun onProgressChange(session: GeckoSession, progress: Int) {
             if (session == this@Tab.session) this@Tab.progress = progress
+        }
+
+        override fun onSecurityChange(session: GeckoSession, securityInfo: ProgressDelegate.SecurityInformation) {
+            if (session != this@Tab.session || loadingOwnBlank) return
+            security = PageSecurity.of(securityInfo)
         }
 
         override fun onPageStop(session: GeckoSession, success: Boolean) {

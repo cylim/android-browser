@@ -511,4 +511,15 @@
     <string name="backup_replace_explanation">Deletes every Profile here and puts the backup\'s in their place, with its settings.</string>
     <string name="backup_replace_warning">Every Account signed in on Okapi will be signed out, and the Tabs, history and bookmarks here will be deleted.</string>
     <string name="backup_import">Import</string>
+    <!-- Browser chrome (score lane "chrome") -->
+    <string name="connection_secure">Connection is secure</string>
+    <string name="connection_partly_secure">Connection is not fully secure</string>
+    <string name="connection_not_secure">Connection is not secure</string>
+    <string name="connection_secure_body">What you send to this site, such as passwords or card numbers, is encrypted on its way, so others on the network can\'t read it.</string>
+    <string name="connection_partly_secure_body">Parts of this page, such as images, come over a connection others on the network can read or change.</string>
+    <string name="connection_not_secure_body">Others on the network can read or change what you send to this site and what it shows you. Don\'t type passwords or card numbers here.</string>
+    <string name="certificate">Certificate</string>
+    <string name="certificate_issued_to">Issued to</string>
+    <string name="certificate_issued_by">Issued by</string>
+    <string name="certificate_valid_until">Valid until</string>
 </resources>

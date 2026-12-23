@@ -2,8 +2,8 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -30,6 +31,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.tab.Tab
@@ -62,6 +64,8 @@ fun AddressField(
     private: Boolean = false,
     /** The chosen search engine's address for a search, with `%s` for the query. */
     searchTemplate: String = AddressInput.GOOGLE_SEARCH,
+    /** Opens the Profile's Site settings at the page's site, or null where there is no such way (a Private Tab). */
+    onSiteSettings: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
@@ -101,9 +105,20 @@ fun AddressField(
         // One line, cut short if it must be: in a phone's narrow field the hint would wrap and
         // make the whole bar taller.
         placeholder = { Text(stringResource(R.string.address_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        // A lock marks a Private Tab's address field, in both layouts.
-        leadingIcon = if (private) {
-            { Icon(Icons.Filled.Lock, stringResource(R.string.private_tab), modifier = Modifier.testTag("private-mark")) }
+        // A Private Tab's mark, then, while not typing, the page's connection (SPEC, "Connection security").
+        leadingIcon = if (private || (editing == null && connectionOf(tab.url, tab.security) != null)) {
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (private) {
+                        Icon(
+                            JrnyIcons.Private,
+                            stringResource(R.string.private_tab),
+                            modifier = Modifier.padding(start = 12.dp, end = if (editing == null) 0.dp else 12.dp).testTag("private-mark"),
+                        )
+                    }
+                    if (editing == null) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings)
+                }
+            }
         } else {
             null
         },

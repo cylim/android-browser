@@ -48,7 +48,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - "Pinned" shows the Profile's bookmarks as tiles, in the Tab list's order, with each Folder's tiles under its name. Choosing a tile works like choosing that Pinned Tab, except that a bookmark without an open Tab opens in this Tab, which becomes its Pinned Tab, so no empty Tab is left behind. A bookmark with an open Tab shows that Tab, and this one closes.
 - "Recent" lists the Profile's latest 6 pages, each page once, newest first. Choosing one loads it in this Tab. "Show all" opens the history.
 - With nothing pinned and no history, a short note says how to pin a Tab and what a Profile is, in place of both sections.
-- A Private Tab's Start Page shows neither section. It shows the lock and says what a Private Tab keeps and what it discards (see "Private Tabs").
+- A Private Tab's Start Page shows neither section. It shows the Private Tab mark, a crossed-out eye, and says what a Private Tab keeps and what it discards (see "Private Tabs").
 - The Start Page makes no network requests. A tile or row shows a site's icon only if the Profile already keeps it (see "Site icons"), and the first letter otherwise.
 
 ### Pinned Tabs
@@ -84,7 +84,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Private Tabs never write to history, are never restored after the app is killed, and block screenshots and recent-apps previews (`FLAG_SECURE`).
 - Their storage is kept in memory, and is discarded once the last Private Tab of the Profile closes. The next Private Tab gets a new, empty store. The one exception is site databases (IndexedDB): the engine writes them to disk encrypted, with a key it holds only in memory, under names that don't say the site. They are deleted once no Private Tab is open in any Profile. If Android ends the app first, the key goes with it, so what is left can't be read.
 - Private Tabs are kept in memory only: they survive the app's window being rebuilt, but not the app being closed or killed. Closing the app's window ends them even while Android keeps the app's process around.
-- A Private Tab is listed after the Profile's other Tabs, marked with a lock. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
+- A Private Tab is listed after the Profile's other Tabs, marked with a crossed-out eye, never a lock, which means a secure connection (see "Connection security"). The address field shows the same mark. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
 - A Private Tab can't be Moved or opened in another Profile. Its downloads are saved to the device but not put on the Profile's list of downloads.
 - In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
@@ -203,6 +203,13 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A dangerous site, reported by Safe Browsing, isn't opened. Its page offers only "Go back".
 - A site whose security certificate can't be trusted isn't opened, and there is no way past it. Certificates are checked against Mozilla's list of trusted authorities, which comes with the engine. Authorities installed on the device by the person or an employer aren't trusted.
 - The error page is made by Okapi and needs nothing from the network.
+
+### Connection security
+
+- The address field starts with a mark for the page's connection, in both layouts, and the bar over a popup shows its own: a lock when the page and everything it loaded came over `https`; an info mark when the page came over `https` but loaded images or other files over plain `http`; and a crossed-out lock, read out as "Connection is not secure", for a plain `http` page, or an `https` page that loaded a script over `http`. An `http` page shows the crossed-out lock from the start of its load; an `https` page shows its lock only once the engine has checked the connection.
+- The Start Page and pages that aren't on the web (`data:`, `about:blank`) have no mark. While the person types, the mark gives way to the text.
+- Tapping the mark opens a sheet with the site's host, the connection in plain words (an `http` page warns not to type passwords or card numbers), the certificate's owner, issuer and expiry date when the site has one, and "Site settings", which opens the Profile's Site settings at that site. A Private Tab's sheet has no "Site settings", since a Private Tab remembers nothing for its sites.
+- In a Private Tab the Private Tab mark comes first, then the connection's.
 
 ### Links to other apps
 

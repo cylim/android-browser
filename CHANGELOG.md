@@ -181,6 +181,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - uBlock Origin is installed on the first start and blocks ads, trackers and known malware sites, in every Profile and in Private Tabs. You can turn it off or remove it like any extension. It updates its lists from each list's own servers, which the privacy policy names.
 - The APK is about 7 MB larger.
 
+### Browser chrome, 2026-12-23
+
+- The address field and the popup bar show whether the page's connection is secure: a lock, an info mark for `http` images in an `https` page, and a crossed-out lock for a plain `http` page. Tapping it shows the site, the connection, the certificate and the way to the site's settings.
+- A Private Tab is marked with a crossed-out eye instead of a lock, so its mark never looks like a secure connection on an `http` page.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
