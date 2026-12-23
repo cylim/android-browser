@@ -130,7 +130,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ## Layout
 
-The layout depends on window width, not device type. It switches live when the window resizes (rotation, split screen, folding), and Tabs survive the switch.
+The layout depends on window width, not device type. It switches live when the window resizes (rotation, split screen, folding), and Tabs survive the switch. Changing Android's dark mode, text size, bold text or language doesn't rebuild the window either: live Tabs keep their pages, their Back history and what was typed in them.
 
 In both layouts, the address field shows a web page's site, not its whole address, until it is tapped. The site's registrable domain (who owns it, by the Public Suffix List) always shows whole, on one line in smaller text if it must, and wrapped only if even that doesn't fit; only the part before it is cut, from its start, so `accounts.google.com.signin-verify.com` shows `…signin-verify.com`. A host is written left to right in every language, and a name that mixes scripts shows as the engine gives it, in punycode (`xn--pple-43d.com`). Tapping the field shows and selects the whole address. A screen reader always reads the whole address.
 

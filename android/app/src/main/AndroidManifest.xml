@@ -72,13 +72,14 @@
         android:theme="@style/Theme.Jrny">
 
         <!--
-            configChanges: rotation, resizing and dark mode must not recreate the window and its pages.
+            configChanges: rotation, resizing, dark mode, text size, bold text and language must not
+            recreate the window and its pages: a rebuilt window would reload every live Tab.
             singleTask: one browser window, so a link from another app opens a Tab in it
             (onNewIntent) instead of starting a second copy of the activity.
         -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">

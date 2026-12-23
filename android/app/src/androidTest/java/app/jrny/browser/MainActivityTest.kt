@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.profile.ProfileId
@@ -74,5 +75,35 @@ class MainActivityTest {
         // The person closes the window: it ends, though this process lives on.
         compose.activityRule.scenario.moveToState(Lifecycle.State.DESTROYED)
         assertEquals(null, privateTabs!!.current(profile!!))
+    }
+
+    @Test
+    fun changingTheTextSizeKeepsTheWindowAndItsPages() {
+        val tab = tab()
+        compose.runOnUiThread { tab.load(titled("one")) }
+        await("one") { !tab.isLoading && tab.title == "one navigate" }
+        compose.runOnUiThread { tab.load(titled("two")) }
+        await("two") { !tab.isLoading && tab.title == "two navigate" && tab.canGoBack }
+        var before: MainActivity? = null
+        compose.activityRule.scenario.onActivity { before = it }
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        fun shell(command: String) = automation.executeShellCommand(command).close()
+        try {
+            shell("settings put system font_scale 1.3")
+            await("text size changed") {
+                var scale = 0f
+                compose.activityRule.scenario.onActivity { scale = it.resources.configuration.fontScale }
+                scale == 1.3f
+            }
+        } finally {
+            shell("settings put system font_scale 1.0")
+        }
+        var after: MainActivity? = null
+        compose.activityRule.scenario.onActivity { after = it }
+        assertTrue("the same window", after === before)
+        // The same live page, its history and all.
+        assertTrue(tab() === tab)
+        assertTrue(tab.canGoBack)
+        assertEquals("two navigate", tab.title)
     }
 }
