@@ -296,6 +296,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: Retry on a download from a site that took more than 2 seconds to answer found no file and said it couldn't be had. The engine's first empty page in the retry's hidden session ended the wait early. It may also be why a test of the retry's cookies failed now and then.
 - The privacy policy now says that search suggestions use your device's DNS even with Secure DNS on, as the Secure DNS dialog does, and no longer says that Okapi doesn't use DNS over HTTPS.
 
+### Review of the security work, 2026-12-24
+
+- Fixed: a page could raise the ask to install an extension by itself, by sending the person to an extension file through a redirect with a tracking parameter such as `fbclid`. Okapi loads such an address again without the parameter, and that load counted as the person's. It now counts as theirs only after a tap or their own load.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

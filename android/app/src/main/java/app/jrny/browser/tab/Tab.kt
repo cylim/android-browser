@@ -528,9 +528,9 @@ class Tab(
 
     /**
      * Starts the Tab on a page at [address], which [go] then loads. The address shows at once only
-     * when [shown], for one the person asked for.
+     * when [shown], for one the person asked for. The load is the person's unless [byPerson] is false.
      */
-    private fun start(address: String, shown: Boolean = true, go: () -> Unit) {
+    private fun start(address: String, shown: Boolean = true, byPerson: Boolean = true, go: () -> Unit) {
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -538,7 +538,7 @@ class Tab(
         restoring = false
         restoringTitle = null
         addressRequested = true
-        personLoadUri = address
+        personLoadUri = address.takeIf { byPerson }
         if (shown) {
             url = address
             // The address shows at once: the page before's connection must not show beside it.
@@ -936,7 +936,9 @@ class Tab(
             if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
                 val clean = TrackingParameters.strip(request.uri)
                 if (clean != request.uri) {
-                    main.post { if (from == session) start(clean, shown = false) { loadInto(session, clean) } }
+                    // Still the person's only when they tapped it, or it redirects their own load.
+                    val byPerson = request.hasUserGesture || personLoadUri != null
+                    main.post { if (from == session) start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) } }
                     return GeckoResult.deny()
                 }
             }

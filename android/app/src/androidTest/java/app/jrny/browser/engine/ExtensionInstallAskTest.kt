@@ -58,4 +58,20 @@ class ExtensionInstallAskTest {
         Thread.sleep(3_000)
         assertEquals(1, server.fetches("/sent.xpi"))
     }
+
+    /** The Tab loads a redirect's address again without its tracking parameters: that load is still the page's. */
+    @Test
+    fun anExtensionAPageRedirectsToWithATrackingParameterIsDropped() = TestServer(
+        mapOf(
+            "/start" to "<title>start</title><script>setTimeout(() => location = '/hop', 300)</script>",
+            "/hop" to "redirect:/sent.xpi?fbclid=1",
+            "/sent.xpi" to "xpi:not an extension",
+        ),
+    ).use { server ->
+        val page = newTab()
+        onMain { page.load(server.url("/start")) }
+        await("the page sent the file", timeoutMs = 30_000) { server.fetches("/sent.xpi") >= 1 }
+        Thread.sleep(3_000)
+        assertEquals(1, server.fetches("/sent.xpi"))
+    }
 }
