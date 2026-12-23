@@ -98,6 +98,23 @@ class KeyboardShortcutsTest {
     }
 
     @Test
+    fun reloadAndFindRightAfterTheLastPrivateTabClosesDoNothing() {
+        val before = tabs().size
+        press(KeyEvent.KEYCODE_N, shift = true)
+        compose.waitUntil(10_000) { selected().isPrivate }
+        Espresso.closeSoftKeyboard()
+        compose.waitForIdle()
+        // Pressed straight after each other, before the closed Tab leaves the Tab list.
+        val meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON
+        val now = SystemClock.uptimeMillis()
+        for (key in listOf(KeyEvent.KEYCODE_W, KeyEvent.KEYCODE_R, KeyEvent.KEYCODE_F)) {
+            InstrumentationRegistry.getInstrumentation().sendKeySync(KeyEvent(now, now, KeyEvent.ACTION_DOWN, key, 0, meta))
+            InstrumentationRegistry.getInstrumentation().sendKeySync(KeyEvent(now, now, KeyEvent.ACTION_UP, key, 0, meta))
+        }
+        compose.waitUntil(10_000) { tabs().size == before && tabs().none { it.isPrivate } }
+    }
+
+    @Test
     fun theShortcutsAreListedForMetaSlash() {
         val groups = mutableListOf<KeyboardShortcutGroup>()
         compose.activityRule.scenario.onActivity { it.onProvideKeyboardShortcuts(groups, null, -1) }
