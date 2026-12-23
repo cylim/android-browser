@@ -293,6 +293,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Tests now hold the engine to keeping each Profile's connections and HTTP sign-ins apart, and [docs/security-observations.md](docs/security-observations.md) records that HSTS is kept for each Profile.
 - A site that only redirects you on, setting a cookie as it does, loses its cookies an hour later (the engine's bounce tracking protection, which the engine's default only records). Sites you use keep theirs, and sign-ins work as before.
 - Fixed: Okapi's request for a page's icon on another origin carried the cookies of the page's host. It now carries none, and only the page's origin as referrer.
+- The privacy policy now says that search suggestions use your device's DNS even with Secure DNS on, as the Secure DNS dialog does, and no longer says that Okapi doesn't use DNS over HTTPS.
 
 ### Known limits
 

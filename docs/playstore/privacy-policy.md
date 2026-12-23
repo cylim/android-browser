@@ -85,7 +85,7 @@ The engine downloads Google Safe Browsing's lists of dangerous sites and checks 
 
 ### Secure DNS
 
-Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't.
+Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't. Search suggestions don't go through it: Okapi asks the search engine for them itself, so your device's own resolver looks up the search engine's name. It never sees what you type.
 
 ### Filter lists for ad and tracker blocking
 
@@ -105,7 +105,7 @@ Extensions you add are made by their developers, not by us. An extension can see
 
 GeckoView keeps its security data current by itself. At the first start and then once a day, it downloads Mozilla's Remote Settings from `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: lists of revoked and intermediate certificates, of blocked extensions and graphics drivers, and of tracker addresses that the engine reads to label requests. Mozilla signs each list, and the engine checks the signature. These servers receive your IP address, the engine's version and which lists it already has. They receive no cookies of any Profile and nothing about the pages you open.
 
-We recorded every host a fresh install contacts with no page open, over its first 10 minutes. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Okapi doesn't use DNS over HTTPS: your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
+We recorded every host a fresh install contacts with no page open, over its first 10 minutes. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Unless you turn on Secure DNS, your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
 
 Okapi sets up no telemetry and no crash reporting in the engine, so the engine sends Mozilla no usage statistics or crash reports.
 
