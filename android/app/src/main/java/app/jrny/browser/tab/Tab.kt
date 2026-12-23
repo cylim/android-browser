@@ -235,7 +235,7 @@ class Tab(
      * "Save image": the image is then fetched from the page, as the page would fetch it.
      */
     fun offerFile(url: String, mimeType: String = "") {
-        val name = DownloadRequest.safeFileName(URLUtil.guessFileName(url, null, mimeType.ifBlank { null }))
+        val name = DownloadRequest.fileName(URLUtil.guessFileName(url, null, mimeType.ifBlank { null }), mimeType)
         val page = loadedUrl?.takeIf { WebAddress.isWebAddress(it) }?.substringBefore('#')
         download?.let(::discard)
         download = DownloadRequest(url, name, mimeType, -1, page, DownloadSource.FromPage)

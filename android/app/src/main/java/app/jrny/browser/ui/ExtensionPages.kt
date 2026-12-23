@@ -176,6 +176,14 @@ private fun ExtensionRow(extension: WebExtension, onOpen: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (extension.id in Extensions.updatesWaiting) {
+                Text(
+                    stringResource(R.string.extension_update_waiting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("extension-update-waiting-${extension.id}"),
+                )
+            }
         }
         Switch(
             checked = on,
@@ -219,14 +227,23 @@ fun ExtensionPanel(id: String, onBack: () -> Unit, onClose: () -> Unit, contentP
                 Link(R.string.extension_settings, "", "", "extension-settings") { Extensions.openSettings(extension) }
             }
             Section(R.string.extension_permissions)
+            val permissions = meta.requiredPermissions + meta.grantedOptionalPermissions
             PermissionList(
                 ExtensionPermissions.of(
-                    meta.requiredPermissions + meta.grantedOptionalPermissions,
+                    permissions,
                     meta.requiredOrigins + meta.grantedOptionalOrigins,
                     meta.requiredDataCollectionPermissions + meta.grantedOptionalDataCollectionPermissions,
                 ),
                 Modifier.padding(horizontal = PANEL_TEXT_INSET),
             )
+            if ("cookies" in permissions) {
+                Text(
+                    stringResource(R.string.extension_cookies_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("extension-cookies-note"),
+                )
+            }
             TextButton(
                 onClick = { confirmRemove = true },
                 modifier = Modifier.padding(horizontal = PANEL_ICON_INSET, vertical = 16.dp).testTag("extension-remove"),
@@ -283,6 +300,7 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
         title = { Text(stringResource(R.string.add_extension_title, nameOf(ask.extension))) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                ExtensionSource(ask.source)
                 PermissionList(ask.permissions)
                 Text(stringResource(R.string.extension_every_profile), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
                 Row(
@@ -298,6 +316,25 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
             TextButton(onClick = { ask.answer(true, privateTabs) }, modifier = Modifier.testTag("extension-add-confirm")) { Text(stringResource(R.string.add_extension)) }
         },
         dismissButton = { TextButton(onClick = { ask.answer(false, false) }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/**
+ * Where an extension to add comes from (SPEC, "Extensions"): addons.mozilla.org, or a warning
+ * that names the other site, or says it isn't from a site.
+ */
+@Composable
+private fun ExtensionSource(source: String?) {
+    val (text, warn) = when (source) {
+        Extensions.ADDONS_HOST -> stringResource(R.string.extension_from_addons) to false
+        null -> stringResource(R.string.extension_from_file) to true
+        else -> stringResource(R.string.extension_from_site, source) to true
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp).testTag("extension-source"),
     )
 }
 
@@ -355,7 +392,10 @@ private fun failureReason(code: Int?): Int = when (code) {
 private fun PermissionList(asked: ExtensionPermissions, modifier: Modifier = Modifier) {
     val lines = buildList {
         if (asked.allSites) add(stringResource(R.string.perm_all_sites))
-        if (asked.sites.isNotEmpty()) add(stringResource(R.string.perm_sites, asked.sites.joinToString(", ")))
+        if (asked.sites.isNotEmpty()) {
+            val sites = asked.sites.map { if (it.subdomains) stringResource(R.string.perm_site_and_subdomains, it.host) else it.host }
+            add(stringResource(R.string.perm_sites, sites.joinToString(", ")))
+        }
         asked.permissions.mapNotNull(PERMISSION_TEXT::get).distinct().forEach { add(stringResource(it)) }
     }
     val sends = asked.dataCollection.map { name -> COLLECTION_TEXT[name]?.let { stringResource(it) } ?: name }
@@ -389,6 +429,9 @@ fun nameOf(extension: WebExtension): String = extension.metaData.name?.takeIf { 
 /** Permissions Firefox warns about, in the person's words. The others aren't listed, as in Firefox. */
 private val PERMISSION_TEXT = mapOf(
     "tabs" to R.string.perm_tabs,
+    // The engine's cookie queries without an address read every Profile's jar, but its changes
+    // reach only the jar that belongs to no Profile (SPEC, "Extensions").
+    "cookies" to R.string.perm_cookies,
     "history" to R.string.perm_history,
     "topSites" to R.string.perm_history,
     "bookmarks" to R.string.perm_bookmarks,

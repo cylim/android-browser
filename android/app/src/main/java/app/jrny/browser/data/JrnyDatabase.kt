@@ -16,6 +16,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -36,12 +38,16 @@ data class ProfileEntity(
     val pendingDeletion: Boolean = false,
     /** How strongly the Profile's color tints the browser: a `ProfileTint` name. */
     @ColumnInfo(defaultValue = "Medium") val tint: String = "Medium",
+    /** Its place in the Profile list: lower comes first, then the older Profile. */
+    @ColumnInfo(defaultValue = "0") val position: Long = 0,
+    /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
+    @ColumnInfo(defaultValue = "0") val locked: Boolean = false,
 )
 
 @Dao
 abstract class ProfileDao {
-    /** Live Profiles, oldest first: the order the switcher shows them in. */
-    @Query("SELECT * FROM profiles WHERE pendingDeletion = 0 ORDER BY id")
+    /** Live Profiles in the order the switcher shows them in, which the person can change. */
+    @Query("SELECT * FROM profiles WHERE pendingDeletion = 0 ORDER BY position, id")
     abstract fun observeLive(): Flow<List<ProfileEntity>>
 
     @Query("SELECT * FROM profiles WHERE pendingDeletion = 0 ORDER BY activation DESC LIMIT 1")
@@ -62,11 +68,17 @@ abstract class ProfileDao {
     @Query("SELECT COALESCE(MAX(activation), 0) FROM profiles")
     protected abstract suspend fun maxActivation(): Long
 
+    @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM profiles")
+    abstract suspend fun nextPosition(): Long
+
+    @Query("UPDATE profiles SET position = :position WHERE id = :id")
+    protected abstract suspend fun setPosition(id: Long, position: Long)
+
     @Insert
     protected abstract suspend fun insertRow(profile: ProfileEntity): Long
 
-    @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint WHERE id = :id AND pendingDeletion = 0")
-    abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String)
+    @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint, locked = :locked WHERE id = :id AND pendingDeletion = 0")
+    abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String, locked: Boolean)
 
     @Query("UPDATE profiles SET activation = :activation WHERE id = :id AND pendingDeletion = 0")
     protected abstract suspend fun setActivation(id: Long, activation: Long)
@@ -104,10 +116,17 @@ abstract class ProfileDao {
     @Query("DELETE FROM profiles WHERE id = :id AND pendingDeletion = 1")
     abstract suspend fun purge(id: Long)
 
-    /** Inserts [profile] as the Active Profile and returns its id. */
+    /** Inserts [profile] as the Active Profile, at the end of the list, and returns its id. */
     @Transaction
     open suspend fun insertActive(profile: ProfileEntity): Long =
-        insertRow(profile.copy(activation = maxActivation() + 1))
+        insertRow(profile.copy(activation = maxActivation() + 1, position = nextPosition()))
+
+    /** Gives the Profiles [ids] new places, in the order given. */
+    @Transaction
+    open suspend fun reorder(ids: List<Long>) {
+        var position = nextPosition()
+        ids.forEach { setPosition(it, position++) }
+    }
 
     @Transaction
     open suspend fun activate(id: Long) = setActivation(id, maxActivation() + 1)
@@ -163,12 +182,16 @@ data class TabEntity(
      * Tabs"). A bookmark has at most one. Not a foreign key: the DAOs clear it when the bookmark goes.
      */
     val bookmarkId: Long? = null,
+    /** Its place in the Tab list: lower comes first, then the older Tab. */
+    @ColumnInfo(defaultValue = "0") val position: Long = 0,
+    /** When it was last shown, or opened, in milliseconds since the epoch: Inactive Tabs go by it (SPEC, "Inactive Tabs"). */
+    @ColumnInfo(defaultValue = "0") val shownAt: Long = System.currentTimeMillis(),
 )
 
 @Dao
 abstract class TabDao {
-    /** A Profile's Tabs, oldest first: the order the Tab list shows them in. */
-    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY id")
+    /** A Profile's Tabs in the order the Tab list shows them in, which the person can change. */
+    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY position, id")
     abstract fun observe(profileId: Long): Flow<List<TabEntity>>
 
     @Query("SELECT * FROM tabs WHERE id = :id")
@@ -180,11 +203,28 @@ abstract class TabDao {
     @Query("UPDATE tabs SET scrollY = :scrollY WHERE id = :id")
     abstract suspend fun saveScroll(id: Long, scrollY: Int)
 
+    @Query("UPDATE tabs SET shownAt = :shownAt WHERE id = :id")
+    abstract suspend fun setShownAt(id: Long, shownAt: Long)
+
     @Query("SELECT COALESCE(MAX(lastUsed), 0) FROM tabs")
     protected abstract suspend fun maxLastUsed(): Long
 
     @Query("SELECT COUNT(*) FROM tabs WHERE profileId = :profileId")
     protected abstract suspend fun count(profileId: Long): Int
+
+    /** The place after every Tab [profileId] has. */
+    @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM tabs WHERE profileId = :profileId")
+    abstract suspend fun nextPosition(profileId: Long): Long
+
+    @Query("UPDATE tabs SET position = :position WHERE id = :id AND profileId = :profileId")
+    protected abstract suspend fun setPosition(profileId: Long, id: Long, position: Long)
+
+    /** Gives [profileId]'s Tabs [ids] new places, in the order given. */
+    @Transaction
+    open suspend fun reorder(profileId: Long, ids: List<Long>) {
+        var position = nextPosition(profileId)
+        ids.forEach { setPosition(profileId, it, position++) }
+    }
 
     @Insert
     protected abstract suspend fun insertRow(tab: TabEntity): Long
@@ -213,7 +253,16 @@ abstract class TabDao {
             select(open)
             return open
         }
-        return insertRow(TabEntity(profileId = pinned.profileId, url = pinned.url, title = pinned.title, lastUsed = maxLastUsed() + 1, bookmarkId = bookmarkId))
+        return insertRow(
+            TabEntity(
+                profileId = pinned.profileId,
+                url = pinned.url,
+                title = pinned.title,
+                lastUsed = maxLastUsed() + 1,
+                bookmarkId = bookmarkId,
+                position = nextPosition(pinned.profileId),
+            ),
+        )
     }
 
     @Query("UPDATE tabs SET url = :url, title = :title, scrollY = 0, bookmarkId = :bookmarkId WHERE id = :id")
@@ -277,7 +326,7 @@ abstract class TabDao {
         val row = get(id) ?: return null
         close(id)
         if (!profileIsLive(row.profileId)) return null
-        val closed = ClosedTabEntity(profileId = row.profileId, tabId = id, url = url, title = title, closedAt = closedAt)
+        val closed = ClosedTabEntity(profileId = row.profileId, tabId = id, url = url, title = title, closedAt = closedAt, position = row.position)
         val closedId = insertClosed(closed)
         trimClosed(row.profileId, ClosedTabDao.KEEP)
         return closed.copy(id = closedId)
@@ -285,15 +334,21 @@ abstract class TabDao {
 
     /**
      * Opens the closed Tab [closedId] again and takes it off the list, in one step: in its old
-     * place when [atEnd] is false and that id is free, else at the end. Returns the Tab's id, or
-     * null when the row is gone (already reopened or cleared) or its Profile is.
+     * place when [atEnd] is false, with its old id when that is free, else at the end. Returns the
+     * Tab's id, or null when the row is gone (already reopened or cleared) or its Profile is.
      */
     @Transaction
     open suspend fun reopenClosed(closedId: Long, atEnd: Boolean): Long? {
         val closed = closedRow(closedId) ?: return null
         if (!profileIsLive(closed.profileId)) return null
         val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = maxLastUsed() + 1)
-        val id = insertRow(if (atEnd || exists(closed.tabId)) row else row.copy(id = closed.tabId))
+        val id = insertRow(
+            when {
+                atEnd -> row.copy(position = nextPosition(closed.profileId))
+                exists(closed.tabId) -> row.copy(position = closed.position)
+                else -> row.copy(id = closed.tabId, position = closed.position)
+            },
+        )
         deleteClosed(closedId)
         return id
     }
@@ -301,7 +356,7 @@ abstract class TabDao {
     /** Opens a Tab at the end of [profileId]'s list, selects it, and returns its id. */
     @Transaction
     open suspend fun open(profileId: Long, url: String?): Long =
-        insertRow(TabEntity(profileId = profileId, url = url, lastUsed = maxLastUsed() + 1))
+        insertRow(TabEntity(profileId = profileId, url = url, lastUsed = maxLastUsed() + 1, position = nextPosition(profileId)))
 
     @Transaction
     open suspend fun select(id: Long) = setLastUsed(id, maxLastUsed() + 1)
@@ -313,7 +368,7 @@ abstract class TabDao {
      */
     @Transaction
     open suspend fun openBehind(profileId: Long, url: String): Long? =
-        if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0)) else null
+        if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId))) else null
 
     /** Opens an empty Tab in [profileId] if it has none, so every Profile always has one. */
     @Transaction
@@ -394,6 +449,27 @@ abstract class HistoryDao {
     @Query("SELECT * FROM history WHERE profileId = :profileId ORDER BY visitedAt DESC, id DESC LIMIT :limit")
     abstract fun observe(profileId: Long, limit: Int): Flow<List<HistoryEntity>>
 
+    /**
+     * A Profile's visits whose address or title matches [pattern], a LIKE pattern with `\` as its
+     * escape, newest first. LIKE ignores the case of ASCII letters.
+     */
+    @Query(
+        "SELECT * FROM history WHERE profileId = :profileId AND (url LIKE :pattern ESCAPE '\\' OR title LIKE :pattern ESCAPE '\\') " +
+            "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
+    )
+    abstract fun search(profileId: Long, pattern: String, limit: Int): Flow<List<HistoryEntity>>
+
+    /**
+     * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
+     * differ only after `#` are one page.
+     */
+    @Query(
+        "SELECT * FROM history WHERE profileId = :profileId AND $PAGE IN " +
+            "(SELECT $PAGE FROM history WHERE profileId = :profileId GROUP BY 1 ORDER BY MAX(visitedAt) DESC LIMIT :pages) " +
+            "ORDER BY visitedAt DESC, id DESC",
+    )
+    abstract fun recentPages(profileId: Long, pages: Int): Flow<List<HistoryEntity>>
+
     @Insert
     protected abstract suspend fun insertRow(visit: HistoryEntity): Long
 
@@ -443,6 +519,9 @@ abstract class HistoryDao {
     @Query("SELECT EXISTS(SELECT 1 FROM profiles WHERE id = :profileId AND pendingDeletion = 0)")
     protected abstract suspend fun profileIsLive(profileId: Long): Boolean
 }
+
+/** A visit's address without its fragment, in SQL: the page it is of. */
+private const val PAGE = "(CASE WHEN instr(url, '#') > 0 THEN substr(url, 1, instr(url, '#') - 1) ELSE url END)"
 
 /**
  * What [HistoryDao.record] wrote: a new row, or, with [previousVisitedAt], only a new time on the
@@ -667,8 +746,9 @@ abstract class BookmarkDao {
 data class Placed(val id: Long, val folder: Boolean)
 
 /**
- * One row per download a Profile started. The file itself is with Android's download service,
- * which [downloadId] names; this row is the Profile's own list of what it downloaded.
+ * One row per download a Profile started: the Profile's own list of what it downloaded. Okapi
+ * writes the file itself, at [fileUri]; a row from before GeckoView names a file of Android's
+ * system downloader by [downloadId] instead.
  */
 @Entity(
     tableName = "downloads",
@@ -688,6 +768,12 @@ data class DownloadEntity(
     /** A file Okapi saved itself, a page's own, at this address in the Downloads folder; [downloadId] is then 0. */
     @ColumnInfo(defaultValue = "NULL")
     val fileUri: String? = null,
+    /** True when [url] is the file's own web address, which a retry fetches again; false for a file a page made. */
+    @ColumnInfo(defaultValue = "0")
+    val webFile: Boolean = false,
+    /** The site's ETag or Last-Modified for the file, which a retry sends to go on where it stopped. */
+    @ColumnInfo(defaultValue = "NULL")
+    val validator: String? = null,
 )
 
 @Dao
@@ -823,7 +909,7 @@ abstract class SiteSettingDao {
 
 /**
  * One row per recently closed Tab of a Profile (SPEC, "Reopen closed Tab"): its address and
- * title, and the id it had, so Undo puts it back in its place. A Profile keeps its latest
+ * title, and the id and place it had, so Undo puts it back there. A Profile keeps its latest
  * [ClosedTabDao.KEEP].
  */
 @Entity(
@@ -840,6 +926,8 @@ data class ClosedTabEntity(
     val url: String,
     val title: String,
     val closedAt: Long,
+    /** Its [TabEntity.position] when it closed. */
+    @ColumnInfo(defaultValue = "0") val position: Long = 0,
 )
 
 @Dao
@@ -910,7 +998,7 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
     ],
-    version = 10,
+    version = 14,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -922,9 +1010,20 @@ abstract class ShortcutDao {
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10),
+        AutoMigration(from = 10, to = 11),
+        AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14, spec = JrnyDatabase.ShownWhenUpdated::class),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
+    /** The Tabs from before version 14 count as shown when the app updated, so none is inactive at once. */
+    class ShownWhenUpdated : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE tabs SET shownAt = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
+        }
+    }
+
     abstract fun profiles(): ProfileDao
     abstract fun tabs(): TabDao
     abstract fun history(): HistoryDao

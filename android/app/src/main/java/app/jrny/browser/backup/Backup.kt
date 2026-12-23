@@ -1,5 +1,10 @@
 package app.jrny.browser.backup
 
+import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.Settings
+import app.jrny.browser.settings.ThemeChoice
+import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.site.SiteSetting
 import kotlinx.serialization.Serializable
 
 /**
@@ -43,7 +48,22 @@ data class BackupSettings(
     val textZoom: Int? = null,
     val darkenPages: Boolean? = null,
     val pullToRefresh: Boolean? = null,
-)
+) {
+    /** The settings a Replace takes. A value this version doesn't know is the default. */
+    fun toSettings(): Settings {
+        val defaults = Settings()
+        return Settings(
+            searchEngine = SearchEngine.entries.firstOrNull { it.name == searchEngine } ?: defaults.searchEngine,
+            suggestions = suggestions ?: defaults.suggestions,
+            safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
+            theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,
+            compactTabs = compactTabs ?: defaults.compactTabs,
+            textZoom = (textZoom ?: defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
+            darkenPages = darkenPages ?: defaults.darkenPages,
+            pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
+        )
+    }
+}
 
 @Serializable
 data class BackupProfile(
@@ -109,8 +129,45 @@ data class BackupSiteRule(val pattern: String, val createdAt: Long = 0)
 @Serializable
 data class BackupSiteSetting(val origin: String, val setting: String, val enabled: Boolean)
 
-/** What a backup holds, for the person to see before importing it. */
-data class BackupSummary(val profiles: List<String>, val bookmarks: Int, val visits: Int, val tabs: Int)
+/**
+ * The most a backup holds (SPEC, "Backup"). Okapi saves no backup beyond them and refuses one
+ * beyond them, so a crafted file can't fill the app with thousands of Profiles.
+ */
+object BackupLimits {
+    const val PROFILES = 100
+    const val TABS = 2_000
+    const val BOOKMARKS = 10_000
+    const val FOLDERS = 1_000
+    const val SITE_RULES = 1_000
+    const val SITE_SETTINGS = 10_000
+    const val LINK_WRAPPERS = 1_000
+}
+
+/** Whether this backup stays within [BackupLimits]. */
+val Backup.withinLimits: Boolean
+    get() = profiles.size <= BackupLimits.PROFILES &&
+        profiles.all {
+            it.tabs.size <= BackupLimits.TABS &&
+                it.bookmarks.size <= BackupLimits.BOOKMARKS &&
+                it.folders.size <= BackupLimits.FOLDERS &&
+                it.siteRules.size <= BackupLimits.SITE_RULES &&
+                it.siteSettings.size <= BackupLimits.SITE_SETTINGS
+        } &&
+        (linkWrappers?.let { it.own.size + it.removed.size } ?: 0) <= BackupLimits.LINK_WRAPPERS
+
+/**
+ * What a backup holds, for the person to see before importing it. [allowedSites] are the sites
+ * it allows the camera, the microphone or location, which an import takes only when the person
+ * ticks them. [settings] are the app settings a Replace takes.
+ */
+data class BackupSummary(
+    val profiles: List<String>,
+    val bookmarks: Int,
+    val visits: Int,
+    val tabs: Int,
+    val allowedSites: List<String> = emptyList(),
+    val settings: Settings = Settings(),
+)
 
 val Backup.summary: BackupSummary
     get() = BackupSummary(
@@ -118,4 +175,9 @@ val Backup.summary: BackupSummary
         bookmarks = profiles.sumOf { it.bookmarks.size },
         visits = profiles.sumOf { it.history.size },
         tabs = profiles.sumOf { profile -> profile.tabs.count { it.url != null } },
+        allowedSites = profiles.flatMap { it.siteSettings }.filter { it.isAllow }.mapNotNull { SiteOrigin.of(it.origin)?.host }.distinct(),
+        settings = settings.toSettings(),
     )
+
+/** True for a permission the site is given without asking: what an import takes only when the person ticks it. */
+val BackupSiteSetting.isAllow: Boolean get() = enabled && SiteSetting.fromKey(setting)?.isPermission == true

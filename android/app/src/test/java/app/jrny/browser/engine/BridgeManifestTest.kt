@@ -7,8 +7,8 @@ import java.io.File
 
 /**
  * The built-in extension comes in two copies: the release one (`src/main/assets/okapi`) and the
- * debug one (`src/debug/assets/okapi`), which also lets tests run scripts in a page. Only that
- * may differ between them.
+ * debug one (`src/debug/assets/okapi`), which also lets tests run scripts in a page and read and
+ * remove cookies. Only that may differ between them.
  */
 class BridgeManifestTest {
     // Gradle runs unit tests from the module's folder.
@@ -19,14 +19,18 @@ class BridgeManifestTest {
     fun releaseCantRunCodeItIsSent() {
         assertFalse(release.contains("unsafe-eval"))
         assertFalse(release.contains("test.js"))
+        assertFalse(release.contains("test-background.js"))
+        assertFalse(release.contains("\"cookies\""))
         assertFalse(File("src/main/assets/okapi/page.js").readText().contains("eval("))
     }
 
     @Test
-    fun debugDiffersOnlyByTheTestScript() {
+    fun debugDiffersOnlyByTheTestScripts() {
         val expected = release
             .replace("\"script-src 'self'; object-src 'self'\"", "\"script-src 'self' 'unsafe-eval'; object-src 'self'\"")
             .replace("\"js\": [\"page.js\"]", "\"js\": [\"page.js\", \"test.js\"]")
+            .replace("\"scripts\": [\"background.js\"]", "\"scripts\": [\"background.js\", \"test-background.js\"]")
+            .replace("\"geckoViewAddons\", \"<all_urls>\"]", "\"geckoViewAddons\", \"<all_urls>\", \"cookies\"]")
         assertEquals(expected, debug)
     }
 }

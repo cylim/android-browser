@@ -2,7 +2,11 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +14,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -68,6 +75,8 @@ class ProfilesUi(
     val switchTo: (Profile) -> Unit,
     /** Opens the Profile editor: for [Profile], to change it; for null, to create one. */
     val edit: (Profile?) -> Unit,
+    /** Puts the Profiles in this order: the list's and the swipe's. */
+    val reorder: (List<Profile>) -> Unit = {},
 ) {
     /** The Profile after the active one, or before it with [step] -1, for swiping. Null at either end. */
     fun neighbour(step: Int): Profile? {
@@ -80,44 +89,68 @@ class ProfilesUi(
 /**
  * The Profiles to switch between, each with an edit button, then "New Profile". Shared by the
  * Sidebar's menu and the Bottom Bar's Profile sheet. Rows are 56dp; avatars sit in 48dp slots
- * 4dp in, so they line up with the avatars around them. [onDone] runs after any choice.
+ * 4dp in, so they line up with the avatars around them. A long press on a row offers "Move up"
+ * and "Move down". [onDone] runs after any choice.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    val moreActions = stringResource(R.string.more_actions)
     Column(modifier.testTag("profile-list")) {
-        profiles.all.forEach { profile ->
+        profiles.all.forEachIndexed { index, profile ->
             val active = profile.id == profiles.active.id
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .semantics { selected = active }
-                    .clickable(role = Role.Button) {
-                        profiles.switchTo(profile)
-                        onDone()
-                    }
-                    .padding(start = 4.dp, end = 4.dp)
-                    .testTag("profile-row-${profile.id.value}"),
-            ) {
-                ProfileAvatar(profile)
-                Text(
-                    profile.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(start = 4.dp),
-                )
-                if (active) {
-                    Icon(
-                        Icons.Filled.Check,
-                        contentDescription = stringResource(R.string.active_profile),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 12.dp),
+            var menu by remember { mutableStateOf(false) }
+            fun moved(by: Int): (() -> Unit)? =
+                if (index + by !in profiles.all.indices) null else ({ profiles.reorder(profiles.all.toMutableList().apply { add(index + by, removeAt(index)) }) })
+            Box {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .semantics { selected = active }
+                        .combinedClickable(
+                            role = Role.Button,
+                            onLongClickLabel = if (profiles.all.size > 1) moreActions else null,
+                            onLongClick = if (profiles.all.size > 1) ({ menu = true }) else null,
+                        ) {
+                            profiles.switchTo(profile)
+                            onDone()
+                        }
+                        .padding(start = 4.dp, end = 4.dp)
+                        .testTag("profile-row-${profile.id.value}"),
+                ) {
+                    ProfileAvatar(profile)
+                    Text(
+                        profile.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 4.dp),
                     )
+                    if (active) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = stringResource(R.string.active_profile),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
+                    IconButton(onClick = { profiles.edit(profile); onDone() }) {
+                        Icon(Icons.Filled.Edit, stringResource(R.string.edit_profile_named, profile.name))
+                    }
                 }
-                IconButton(onClick = { profiles.edit(profile); onDone() }) {
-                    Icon(Icons.Filled.Edit, stringResource(R.string.edit_profile_named, profile.name))
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+                    listOf(Triple(R.string.move_up, "profile-up", moved(-1)), Triple(R.string.move_down, "profile-down", moved(1))).forEach { (text, tag, action) ->
+                        if (action != null) DropdownMenuItem(
+                            text = { Text(stringResource(text)) },
+                            onClick = {
+                                menu = false
+                                action()
+                            },
+                            modifier = Modifier.testTag(tag),
+                        )
+                    }
                 }
             }
         }
@@ -151,21 +184,25 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
 }
 
 /**
- * Creates a Profile ([profile] null) or changes one: its name and its look. The look is the
- * Profile's theme: its color, how strongly that colors the browser, and an icon or an emoji for
- * its avatar. A Profile being changed can also be deleted, unless it's the last one ([canDelete]
- * false).
+ * Creates a Profile ([profile] null) or changes one: its name, its look and its lock. The look is
+ * the Profile's theme: its color, how strongly that colors the browser, and an icon or an emoji
+ * for its avatar. A Profile being changed can also be deleted, unless it's the last one
+ * ([canDelete] false). Taking a Profile's lock off runs through [unlockFirst], which asks the
+ * person; the lock can be turned on only while the device has a screen lock ([canLock]).
  */
 @Composable
 fun ProfileEditorDialog(
     profile: Profile?,
     canDelete: Boolean,
-    onSave: (name: String, look: ProfileLook) -> Unit,
+    onSave: (name: String, look: ProfileLook, locked: Boolean) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
+    canLock: Boolean = true,
+    unlockFirst: (then: () -> Unit) -> Unit = { it() },
 ) {
     var name by remember { mutableStateOf(profile?.name.orEmpty()) }
     var look by remember { mutableStateOf(profile?.look ?: ProfileLook()) }
+    var locked by remember { mutableStateOf(profile?.locked == true) }
     // What is typed for an emoji of one's own. The avatar takes its first emoji.
     var typedEmoji by remember { mutableStateOf(profile?.emoji?.takeIf { it !in ProfileEmoji.suggested }.orEmpty()) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -278,6 +315,27 @@ fun ProfileEditorDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp).testTag("profile-emoji-field"),
                 )
+                Spacer(Modifier.height(8.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .toggleable(value = locked, enabled = canLock || locked, role = Role.Switch) { on ->
+                            if (on) locked = true else unlockFirst { locked = false }
+                        }
+                        .testTag("profile-lock"),
+                ) {
+                    Column(Modifier.weight(1f).padding(end = 16.dp)) {
+                        Text(stringResource(R.string.lock_profile), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(if (canLock || locked) R.string.lock_profile_explanation else R.string.lock_needs_screen_lock),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Switch(checked = locked, onCheckedChange = null, enabled = canLock || locked)
+                }
                 if (profile != null) {
                     Spacer(Modifier.height(16.dp))
                     TextButton(
@@ -300,7 +358,7 @@ fun ProfileEditorDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(cleanName!!, look) },
+                onClick = { onSave(cleanName!!, look, locked) },
                 enabled = cleanName != null,
                 modifier = Modifier.testTag("save-profile"),
             ) { Text(stringResource(if (profile == null) R.string.create else R.string.save)) }

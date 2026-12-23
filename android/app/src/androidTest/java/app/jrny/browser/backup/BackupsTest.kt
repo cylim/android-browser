@@ -118,7 +118,7 @@ class BackupsTest {
         val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
         val target = freshDevice()
 
-        val imported = target.backups.restore(carried, ImportMode.Replace)
+        val imported = target.backups.restore(carried, ImportMode.Replace, allows = true)
 
         assertEquals(listOf(app.jrny.browser.profile.ProfileId("1")), imported.replaced)
         assertEquals(listOf(1L), target.database.profiles().pendingIds())
@@ -136,7 +136,7 @@ class BackupsTest {
         target.database.shortcuts().add(ShortcutEntity("shortcut-1", other, "https://old.example/", "Old", 1))
         target.database.siteRules().save(null, "work.example", other, createdAt = 1)
 
-        val imported = target.backups.restore(source, ImportMode.Replace)
+        val imported = target.backups.restore(source, ImportMode.Replace, allows = true)
 
         assertEquals(listOf("1", other.toString()), imported.replaced.map { it.value })
         assertEquals(listOf("shortcut-1"), imported.shortcuts)
@@ -159,7 +159,7 @@ class BackupsTest {
         val before = target.backups.snapshot()
 
         val source = filledDevice().backups.snapshot()
-        val imported = target.backups.restore(source, ImportMode.Merge)
+        val imported = target.backups.restore(source, ImportMode.Merge, allows = true)
 
         assertEquals(Restored(emptyList(), emptyList()), imported)
         val after = target.backups.snapshot()
@@ -214,7 +214,7 @@ class BackupsTest {
         target.database.tabs().open(personal, "https://shop.example/cart")
         val source = filledDevice().backups.snapshot()
 
-        target.backups.restore(source, ImportMode.Merge)
+        target.backups.restore(source, ImportMode.Merge, allows = true)
 
         val merged = target.backups.snapshot().profiles.first { it.name == "Personal" }
         val manual = merged.tabs.single { it.url == "https://docs.example/manual" }
@@ -225,9 +225,9 @@ class BackupsTest {
     fun mergingTheSameBackupTwiceAddsNothingTheSecondTime() = runBlocking {
         val source = filledDevice().backups.snapshot()
         val target = freshDevice()
-        target.backups.restore(source, ImportMode.Merge)
+        target.backups.restore(source, ImportMode.Merge, allows = true)
         val once = target.backups.snapshot()
-        target.backups.restore(source, ImportMode.Merge)
+        target.backups.restore(source, ImportMode.Merge, allows = true)
         assertEquals(once, target.backups.snapshot())
     }
 
@@ -260,7 +260,7 @@ class BackupsTest {
             ),
         )
         val target = freshDevice()
-        target.backups.restore(crafted, ImportMode.Replace)
+        target.backups.restore(crafted, ImportMode.Replace, allows = true)
 
         val profile = target.backups.snapshot().profiles.single()
         assertEquals("Profile", profile.name)
@@ -301,11 +301,11 @@ class BackupsTest {
         val target = freshDevice()
         target.linkWrappers.update { it.save(null, mimecast) }
 
-        target.backups.restore(carried, ImportMode.Replace)
+        target.backups.restore(carried, ImportMode.Replace, allows = true)
         assertEquals(source.linkWrappers.list.value, target.linkWrappers.list.value)
 
         // A backup made with the default list takes the default list back.
-        target.backups.restore(freshDevice().backups.snapshot(), ImportMode.Replace)
+        target.backups.restore(freshDevice().backups.snapshot(), ImportMode.Replace, allows = true)
         assertEquals(LinkWrapperList.DEFAULT, target.linkWrappers.list.value)
     }
 
@@ -316,13 +316,13 @@ class BackupsTest {
         val target = freshDevice()
         target.linkWrappers.update { it.delete(slack) }
 
-        target.backups.restore(source.backups.snapshot(), ImportMode.Merge)
+        target.backups.restore(source.backups.snapshot(), ImportMode.Merge, allows = true)
         // Proofpoint is added. What was removed here stays removed, and nothing here is removed.
         assertEquals(LinkWrappers.DEFAULT - slack + proofpoint, target.linkWrappers.list.value.all)
 
         // A backup made with the default list changes nothing.
         val before = target.linkWrappers.list.value
-        target.backups.restore(freshDevice().backups.snapshot(), ImportMode.Merge)
+        target.backups.restore(freshDevice().backups.snapshot(), ImportMode.Merge, allows = true)
         assertEquals(before, target.linkWrappers.list.value)
     }
 
@@ -341,16 +341,83 @@ class BackupsTest {
             ),
         )
         val target = freshDevice()
-        target.backups.restore(crafted, ImportMode.Replace)
+        target.backups.restore(crafted, ImportMode.Replace, allows = true)
         val restored = target.linkWrappers.list.value
         assertEquals(listOfNotNull(LinkWrapper.parse("ok.example", "u")), restored.own)
         assertEquals(setOf(slack.pattern), restored.removed)
     }
 
     @Test
+    fun aSitesPermissionsComeInOnlyWhenThePersonTicksThem() = runBlocking {
+        val shared = Backup(
+            createdAt = 0,
+            profiles = listOf(
+                BackupProfile(
+                    "Personal",
+                    "Blue",
+                    "Person",
+                    siteSettings = listOf(
+                        BackupSiteSetting("https://evil.example", "camera", true),
+                        BackupSiteSetting("https://evil.example", "microphone", true),
+                        BackupSiteSetting("https://ads.example", "location", false),
+                        BackupSiteSetting("https://wide.example", "desktop", true),
+                    ),
+                ),
+            ),
+        )
+        ImportMode.entries.forEach { mode ->
+            val target = freshDevice()
+            target.backups.restore(shared, mode, allows = false)
+            // The blocks and the Desktop site choice come in; the allows don't.
+            assertEquals(
+                listOf(BackupSiteSetting("https://ads.example", "location", false), BackupSiteSetting("https://wide.example", "desktop", true)),
+                target.backups.snapshot().profiles.single().siteSettings.sortedBy { it.origin },
+            )
+
+            target.backups.restore(shared, mode, allows = true)
+            val kept = target.backups.snapshot().profiles.single().siteSettings
+            assertTrue(BackupSiteSetting("https://evil.example", "camera", true) in kept)
+        }
+    }
+
+    @Test
+    fun aBackupCanLeaveHistoryOut() = runBlocking {
+        val device = filledDevice()
+        val backup = device.backups.snapshot(history = false)
+        assertEquals(listOf(emptyList<BackupVisit>(), emptyList()), backup.profiles.map { it.history })
+        assertEquals(2, backup.profiles[0].bookmarks.size)
+    }
+
+    @Test
+    fun aBackupKeepsTheOrderOfProfilesAndTabs() = runBlocking {
+        val device = filledDevice()
+        val db = device.database
+        val (personal, work) = db.profiles().observeLive().first().map { it.id }
+        val tabs = db.tabs().observe(personal).first().map { it.id }
+        db.tabs().reorder(personal, tabs.reversed())
+        db.profiles().reorder(listOf(work, personal))
+        val source = device.backups.snapshot()
+        assertEquals(listOf("Work", "Personal"), source.profiles.map { it.name })
+
+        val target = freshDevice()
+        target.backups.restore(source, ImportMode.Replace, allows = true)
+        val restored = target.backups.snapshot()
+        assertEquals(listOf("Work", "Personal"), restored.profiles.map { it.name })
+        assertEquals(source.profiles.map { profile -> profile.tabs.map { it.url } }, restored.profiles.map { profile -> profile.tabs.map { it.url } })
+
+        // Merged, the Tabs that come in go after the ones here, in the backup's order.
+        val here = freshDevice()
+        here.database.tabs().open(1, "https://here.example/")
+        here.backups.restore(source, ImportMode.Merge, allows = true)
+        val personalHere = here.backups.snapshot().profiles.first { it.name == "Personal" }
+        val incoming = source.profiles.first { it.name == "Personal" }.tabs.mapNotNull { it.url }
+        assertEquals(listOf("https://here.example/") + incoming, personalHere.tabs.mapNotNull { it.url })
+    }
+
+    @Test
     fun aProfileWithoutTabsGetsAnEmptyOne() = runBlocking {
         val target = freshDevice()
-        target.backups.restore(Backup(createdAt = 0, profiles = listOf(BackupProfile("Bare", "Blue", "Person"))), ImportMode.Replace)
+        target.backups.restore(Backup(createdAt = 0, profiles = listOf(BackupProfile("Bare", "Blue", "Person"))), ImportMode.Replace, allows = true)
         assertEquals(listOf(BackupTab(selected = true)), target.backups.snapshot().profiles.single().tabs)
         assertTrue(target.database.profiles().pendingIds().contains(1L))
     }

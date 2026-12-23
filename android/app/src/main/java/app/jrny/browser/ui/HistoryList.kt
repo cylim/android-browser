@@ -1,0 +1,224 @@
+package app.jrny.browser.ui
+
+import android.text.format.DateUtils
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import app.jrny.browser.R
+import app.jrny.browser.library.Visit
+import app.jrny.browser.tab.ClosedTab
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+/** A row of the history list: a day's heading, or a visit under it. */
+sealed interface HistoryRow {
+    /** The day [date], in the device's time zone. */
+    data class Day(val date: LocalDate) : HistoryRow
+
+    data class Page(val visit: Visit) : HistoryRow
+}
+
+/** [visits], newest first, with a [HistoryRow.Day] before the first visit of each day in [zone]. */
+fun historyRows(visits: List<Visit>, zone: ZoneId): List<HistoryRow> {
+    var day: LocalDate? = null
+    return buildList {
+        visits.forEach { visit ->
+            val date = Instant.ofEpochMilli(visit.visitedAt).atZone(zone).toLocalDate()
+            if (date != day) add(HistoryRow.Day(date))
+            day = date
+            add(HistoryRow.Page(visit))
+        }
+    }
+}
+
+/**
+ * What the history panel shows: the text searched for, and the visits that match, read
+ * [HISTORY_PAGE] more at a time as the list nears its end. [visits] is null until the first read.
+ */
+class HistoryState {
+    var query by mutableStateOf("")
+    var limit by mutableIntStateOf(HISTORY_PAGE)
+    var visits: List<Visit>? by mutableStateOf(null)
+
+    /** True when the history has visits, or a search is under way: "Clear history" is offered then. */
+    val hasHistory: Boolean get() = query.isNotEmpty() || !visits.isNullOrEmpty()
+}
+
+/**
+ * Follows [LibraryUi.history] for the search and limit in a [HistoryState]. A new search starts
+ * again at one page; the list keeps what it shows until the next read arrives.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+@Composable
+fun rememberHistoryState(library: LibraryUi): HistoryState {
+    val state = remember { HistoryState() }
+    val source = library.history
+    LaunchedEffect(source) {
+        snapshotFlow { state.query to state.limit }
+            .flatMapLatest { (text, limit) -> source(text, limit) }
+            .collect { state.visits = it }
+    }
+    return state
+}
+
+/**
+ * The Profile's history (SPEC, "Browsing features"): a search field, "Recently closed" while
+ * nothing is searched for, then every kept visit under the day it was made, newest first, each
+ * with its time. Choosing a visit opens it in the shown Tab.
+ */
+@Composable
+fun HistoryList(
+    state: HistoryState,
+    recentlyClosed: List<ClosedTab>,
+    onOpen: (String) -> Unit,
+    onDeleteVisit: (Visit) -> Unit,
+    onReopen: (ClosedTab) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    val visits = state.visits ?: return
+    val zone = ZoneId.systemDefault()
+    val closed = recentlyClosed.takeIf { state.query.isEmpty() }.orEmpty()
+    val days = remember(visits, zone) { historyRows(visits, zone) }
+    val list = rememberLazyListState()
+    // Near the end of what was read, and the database may hold more: read the next page.
+    LaunchedEffect(list, visits.size) {
+        snapshotFlow { list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect { last ->
+            if (visits.size >= state.limit && last >= list.layoutInfo.totalItemsCount - HISTORY_PAGE / 4) state.limit += HISTORY_PAGE
+        }
+    }
+    PanelSearchField(state.query, { state.query = it; state.limit = HISTORY_PAGE }, R.string.search_history, "history-search")
+    if (visits.isEmpty() && closed.isEmpty()) {
+        Text(
+            stringResource(if (state.query.isEmpty()) R.string.history_empty else R.string.history_no_match),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = PANEL_TEXT_INSET, vertical = 48.dp).testTag("history-empty"),
+        )
+        return
+    }
+    LazyColumn(state = list, contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
+        if (closed.isNotEmpty()) {
+            item(key = "heading-closed") { PanelHeading(stringResource(R.string.recently_closed)) }
+            items(closed, key = { "closed-${it.id}" }) { tab ->
+                PanelRow(
+                    title = tab.title,
+                    url = tab.url,
+                    detail = null,
+                    deleteLabel = R.string.reopen_tab,
+                    deleteIcon = Icons.Filled.Add,
+                    onOpen = { onReopen(tab) },
+                    onDelete = { onReopen(tab) },
+                )
+            }
+        }
+        items(
+            days,
+            key = {
+                when (it) {
+                    is HistoryRow.Day -> "day-${it.date}"
+                    is HistoryRow.Page -> it.visit.id
+                }
+            },
+        ) { row ->
+            when (row) {
+                is HistoryRow.Day -> PanelHeading(dayName(row.date, zone))
+                is HistoryRow.Page -> PanelRow(
+                    title = row.visit.title,
+                    url = row.visit.url,
+                    detail = DateUtils.formatDateTime(LocalContext.current, row.visit.visitedAt, DateUtils.FORMAT_SHOW_TIME),
+                    deleteLabel = R.string.delete_from_history,
+                    onOpen = { onOpen(row.visit.url) },
+                    onDelete = { onDeleteVisit(row.visit) },
+                )
+            }
+        }
+    }
+}
+
+/** "Today", "Yesterday", or the date with its weekday, and its year when it isn't this year. */
+@Composable
+private fun dayName(date: LocalDate, zone: ZoneId): String {
+    val today = LocalDate.now(zone)
+    return when (date) {
+        today -> stringResource(R.string.history_today)
+        today.minusDays(1) -> stringResource(R.string.history_yesterday)
+        else -> DateUtils.formatDateTime(
+            LocalContext.current,
+            date.atStartOfDay(zone).toInstant().toEpochMilli(),
+            DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_MONTH,
+        )
+    }
+}
+
+/** A heading in a panel's list, on the panel's text line. */
+@Composable
+internal fun PanelHeading(text: String, tag: String = "history-heading") {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        maxLines = 1,
+        modifier = Modifier
+            .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
+            .semantics { heading() }
+            .testTag(tag),
+    )
+}
+
+/** A field at the top of a panel that narrows its list as the person types. Its button clears it. */
+@Composable
+internal fun PanelSearchField(query: String, onChange: (String) -> Unit, placeholder: Int, tag: String) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onChange,
+        singleLine = true,
+        placeholder = { Text(stringResource(placeholder)) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = if (query.isEmpty()) null else {
+            {
+                IconButton(onClick = { onChange("") }, modifier = Modifier.testTag("$tag-clear")) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.clear_search))
+                }
+            }
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        shape = MaterialTheme.shapes.extraLarge,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp).testTag(tag),
+    )
+}
+
+/** How many visits the history list reads at a time. */
+const val HISTORY_PAGE = 200

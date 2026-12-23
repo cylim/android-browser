@@ -17,7 +17,6 @@ import app.jrny.browser.ui.clearPageFiles
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlin.coroutines.resume
 
@@ -45,8 +44,10 @@ class JrnyApplication : Application() {
     /**
      * Before any activity, in the app's own process: starts the browser engine and creates the
      * first Profile on first launch. GeckoView's content processes start the Application too, and
-     * do none of this. The database is tiny, so blocking here costs a few milliseconds. The web
-     * data of Profiles deleted since the last cold start is wiped once the engine has started.
+     * do none of this. The first Profile is made off the main thread, as Room's suspending calls
+     * are, so opening and migrating the database never holds up the first frame: the window waits
+     * for the Active Profile without blocking. The web data of Profiles deleted since the last cold
+     * start is wiped once the engine has started.
      */
     private companion object {
         /** How long a Profile's wipe gets to finish before the Profile is forgotten. A wipe takes well under a second. */
@@ -60,8 +61,8 @@ class JrnyApplication : Application() {
         // next start (SPEC, "File upload" and "Link and image menu").
         clearPageFiles(this)
         Engine.runtime(this)
-        runBlocking { repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name)) }
         MainScope().launch {
+            repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name))
             ProfileCleanup(repositories.profiles) { id ->
                 suspendCancellableCoroutine { handed -> WebProfile.of(id).clear(this@JrnyApplication) { handed.resume(Unit) } }
                 // GeckoView gives no word when the wipe is done. The Profile is forgotten only

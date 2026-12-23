@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -57,6 +59,8 @@ import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.displayHost
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * What takes the page's place: the Active Profile's history, bookmarks or downloads, the app's
@@ -67,6 +71,13 @@ enum class Panel { History, Bookmarks, Downloads, Settings, SiteRules, LinkWrapp
 /** The Active Profile's history, bookmarks and downloads, and what can be done with them. */
 class LibraryUi(
     val visits: List<Visit> = emptyList(),
+    /**
+     * The Profile's visits whose address or title contains the text, newest first, at most the
+     * number given. At first, [visits] filtered.
+     */
+    val history: (query: String, limit: Int) -> Flow<List<Visit>> = { query, limit ->
+        flowOf(visits.filter { it.url.contains(query, ignoreCase = true) || it.title.contains(query, ignoreCase = true) }.take(limit))
+    },
     val bookmarks: List<Bookmark> = emptyList(),
     /** Bookmarks the address with that title, or removes its bookmark. */
     val toggleBookmark: (url: String, title: String) -> Unit = { _, _ -> },
@@ -82,6 +93,8 @@ class LibraryUi(
     val openDownload: (Download) -> Boolean = { false },
     /** Takes a download off the list, stopping it first if it is still running. */
     val removeDownload: (Download) -> Unit = {},
+    /** Tries a failed download again. */
+    val retryDownload: (Download) -> Unit = {},
     /** The Profile's recently closed Tabs, newest first (SPEC, "Reopen closed Tab"). */
     val recentlyClosed: List<ClosedTab> = emptyList(),
     /** Opens a closed Tab again, at the end of the Tab list, and shows it. */
@@ -115,6 +128,7 @@ fun LibraryPanel(
     onOpenBookmark: (Bookmark) -> Unit = { onOpen(it.url) },
 ) {
     var confirmClear by remember { mutableStateOf(false) }
+    val history = if (panel == Panel.History) rememberHistoryState(library) else null
     val title = when (panel) {
         Panel.History -> R.string.history
         Panel.Bookmarks -> R.string.bookmarks
@@ -132,7 +146,7 @@ fun LibraryPanel(
         onClose = onClose,
         modifier = modifier,
         action = {
-            if (panel == Panel.History && (library.visits.isNotEmpty() || library.recentlyClosed.isNotEmpty())) {
+            if (history != null && (history.hasHistory || library.recentlyClosed.isNotEmpty())) {
                 TextButton(onClick = { confirmClear = true }, modifier = Modifier.testTag("clear-history")) {
                     Text(stringResource(R.string.clear_history))
                 }
@@ -140,98 +154,18 @@ fun LibraryPanel(
         },
     ) {
                 when (panel) {
-                    Panel.History -> {
-                        // "Recently closed" first, under its heading, then the history under its own.
-                        val closed = library.recentlyClosed
-                        val rows: List<Any> = if (closed.isEmpty()) {
-                            library.visits
-                        } else {
-                            listOf(R.string.recently_closed) + closed + (if (library.visits.isEmpty()) emptyList() else listOf(R.string.history_heading) + library.visits)
-                        }
-                        PanelList(
-                            items = rows,
-                            key = {
-                                when (it) {
-                                    is Int -> "heading-$it"
-                                    is ClosedTab -> "closed-${it.id}"
-                                    else -> (it as Visit).id
-                                }
-                            },
-                            emptyText = R.string.history_empty,
-                            contentPadding = contentPadding,
-                        ) { row ->
-                            when (row) {
-                                is Int -> Text(
-                                    stringResource(row),
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier
-                                        .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
-                                        .semantics { heading() }
-                                        .testTag("history-heading"),
-                                )
-                                is ClosedTab -> PanelRow(
-                                    title = row.title,
-                                    url = row.url,
-                                    detail = null,
-                                    deleteLabel = R.string.reopen_tab,
-                                    deleteIcon = Icons.Filled.Add,
-                                    onOpen = {
-                                        library.reopenClosed(row)
-                                        onClose()
-                                    },
-                                    onDelete = {
-                                        library.reopenClosed(row)
-                                        onClose()
-                                    },
-                                )
-                                is Visit -> PanelRow(
-                                    title = row.title,
-                                    url = row.url,
-                                    detail = visitTime(row.visitedAt),
-                                    deleteLabel = R.string.delete_from_history,
-                                    onOpen = { onOpen(row.url) },
-                                    onDelete = { library.deleteVisit(row) },
-                                )
-                            }
-                        }
-                    }
-                    Panel.Bookmarks -> {
-                        // The bookmarks outside a Folder first, then each Folder under its name.
-                        val folders = pins.folders
-                        val inFolders = folders.map { it.id }.toSet()
-                        val rows: List<Any> = library.bookmarks.filter { it.folderId !in inFolders } +
-                            folders.flatMap { folder -> listOf(folder) + library.bookmarks.filter { it.folderId == folder.id } }
-                        PanelList(
-                            items = rows,
-                            key = { if (it is Folder) "folder-${it.id}" else (it as Bookmark).id },
-                            emptyText = R.string.bookmarks_empty,
-                            contentPadding = contentPadding,
-                        ) { row ->
-                            when (row) {
-                                is Folder -> Text(
-                                    row.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
-                                        .semantics { heading() }
-                                        .testTag("bookmark-folder"),
-                                )
-                                is Bookmark -> PanelRow(
-                                    title = row.title,
-                                    url = row.url,
-                                    detail = null,
-                                    deleteLabel = R.string.delete_bookmark,
-                                    // A bookmark opens as its Pinned Tab, not over the page in the shown Tab.
-                                    onOpen = { onOpenBookmark(row) },
-                                    onDelete = { library.deleteBookmark(row) },
-                                )
-                            }
-                        }
-                    }
+                    Panel.History -> HistoryList(
+                        state = checkNotNull(history),
+                        recentlyClosed = library.recentlyClosed,
+                        onOpen = onOpen,
+                        onDeleteVisit = library.deleteVisit,
+                        onReopen = {
+                            library.reopenClosed(it)
+                            onClose()
+                        },
+                        contentPadding = contentPadding,
+                    )
+                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
                     Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension -> Unit
@@ -333,7 +267,7 @@ private fun <T> PanelList(
  * it isn't [enabled] yet, and the button at the end removes it.
  */
 @Composable
-private fun PanelRow(
+internal fun PanelRow(
     title: String,
     url: String,
     detail: String?,
@@ -342,6 +276,8 @@ private fun PanelRow(
     onDelete: () -> Unit,
     deleteIcon: ImageVector = Icons.Filled.Delete,
     enabled: Boolean = true,
+    /** Another button, before the one that removes the row. */
+    extra: (@Composable () -> Unit)? = null,
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
@@ -370,6 +306,7 @@ private fun PanelRow(
                 )
             }
         }
+        extra?.invoke()
         IconButton(onClick = onDelete, modifier = Modifier.padding(end = PANEL_ICON_INSET)) {
             Icon(deleteIcon, stringResource(deleteLabel, name))
         }
@@ -379,14 +316,16 @@ private fun PanelRow(
 /**
  * The Profile's downloads with where each stands, asked again every second while the list shows.
  * A tap opens a finished file; the row's button stops a running download or takes a finished one
- * off the list (the file stays on the device).
+ * off the list (the file stays on the device). A failed one has "Retry" too.
  */
 @Composable
 private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     val context = LocalContext.current
     var statuses by remember { mutableStateOf(emptyMap<Long, DownloadStatus>()) }
     var cantOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(library.downloads) {
+    // Counts the retries, so the list is asked again after one: the retried row runs once more.
+    var retries by remember { mutableIntStateOf(0) }
+    LaunchedEffect(library.downloads, retries) {
         while (true) {
             statuses = library.downloadStatuses(library.downloads)
             // Nothing changes any more once every download has ended.
@@ -414,6 +353,13 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             enabled = status is DownloadStatus.Done,
             onOpen = { if (!library.openDownload(download)) cantOpen = true },
             onDelete = { library.removeDownload(download) },
+            extra = if (status != DownloadStatus.Failed) null else {
+                {
+                    IconButton(onClick = { library.retryDownload(download); retries++ }, modifier = Modifier.testTag("retry-download")) {
+                        Icon(Icons.Filled.Refresh, stringResource(R.string.retry_download, download.fileName))
+                    }
+                }
+            },
         )
     }
     if (cantOpen) {

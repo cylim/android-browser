@@ -22,10 +22,8 @@ import app.jrny.browser.profile.ProfileTint
 import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
-import app.jrny.browser.settings.SearchEngine
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
-import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 
@@ -53,8 +51,9 @@ class Backups(
     private val now: () -> Long = System::currentTimeMillis,
 ) {
 
-    suspend fun snapshot(): Backup {
-        val rows = dao.snapshot()
+    /** Every live Profile, with its history unless [history] is false, and the settings. */
+    suspend fun snapshot(history: Boolean = true): Backup {
+        val rows = dao.snapshot().let { rows -> if (history) rows else rows.map { it.copy(history = emptyList()) } }
         val active = rows.maxByOrNull { it.profile.activation }?.profile?.id
         return Backup(
             createdAt = now(),
@@ -66,8 +65,13 @@ class Backups(
         )
     }
 
-    suspend fun restore(backup: Backup, mode: ImportMode): Restored {
-        val incoming = backup.profiles.withOneActive().map { it.toRows() }
+    /**
+     * Brings [backup] back as [mode] says. A site the backup allows the camera, the microphone or
+     * location keeps that only with [allows]; its blocks and Desktop site choices always come in,
+     * so a shared file can't give a site a permission the person didn't see (SPEC, "Backup").
+     */
+    suspend fun restore(backup: Backup, mode: ImportMode, allows: Boolean): Restored {
+        val incoming = backup.profiles.withOneActive().map { it.toRows(allows) }
         val outcome = dao.restore(incoming, replace = mode == ImportMode.Replace, keepVisits = HistoryRepository.MAX_VISITS)
         // As a Site Rule's pattern, each wrapper is checked as if a person had typed it.
         val changes = backup.linkWrappers
@@ -75,7 +79,8 @@ class Backups(
         val removed = changes?.removed.orEmpty().mapNotNull(SitePattern::parse)
         if (mode == ImportMode.Replace) {
             val restored = backup.settings.toSettings()
-            settings.update { restored }
+            // What a backup doesn't carry stays as it is here, such as the Private Tabs' lock (SPEC, "Locks").
+            settings.update { restored.copy(lockPrivateTabs = it.lockPrivateTabs, inactiveTabs = it.inactiveTabs) }
             linkWrappers.update { LinkWrapperRepository.restore(it.useDefault(), own, removed) }
         } else if (changes != null) {
             // Like Site Rules: what is missing here is added, and nothing here is changed or removed.
@@ -113,7 +118,7 @@ class Backups(
     }
 
     /** The backup's Profile as rows to restore, with ids local to the backup (see [ProfileRows]). */
-    private fun BackupProfile.toRows(): ProfileRows {
+    private fun BackupProfile.toRows(allows: Boolean): ProfileRows {
         val emoji = emoji?.let(ProfileEmoji::clean)
         val icon = if (emoji != null) ProfileRepository.EMOJI + emoji else enumName<ProfileIcon>(icon) ?: ProfileIcon.Person.name
         val profile = ProfileEntity(
@@ -166,7 +171,7 @@ class Backups(
         val siteRules = siteRules.mapNotNull { rule ->
             SitePattern.parse(rule.pattern)?.let { SiteRuleEntity(pattern = it.text, profileId = 0, createdAt = rule.createdAt) }
         }.distinctBy { it.pattern }
-        val siteSettings = siteSettings.mapNotNull { row ->
+        val siteSettings = siteSettings.filter { allows || !it.isAllow }.mapNotNull { row ->
             val origin = SiteOrigin.of(row.origin) ?: return@mapNotNull null
             val setting = SiteSetting.fromKey(row.setting) ?: return@mapNotNull null
             SiteSettingEntity(profileId = 0, origin = origin.text, setting = setting.key, enabled = row.enabled)
@@ -188,20 +193,6 @@ class Backups(
         darkenPages = darkenPages,
         pullToRefresh = pullToRefresh,
     )
-
-    private fun BackupSettings.toSettings(): Settings {
-        val defaults = Settings()
-        return Settings(
-            searchEngine = SearchEngine.entries.firstOrNull { it.name == searchEngine } ?: defaults.searchEngine,
-            suggestions = suggestions ?: defaults.suggestions,
-            safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
-            theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,
-            compactTabs = compactTabs ?: defaults.compactTabs,
-            textZoom = (textZoom ?: defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
-            darkenPages = darkenPages ?: defaults.darkenPages,
-            pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
-        )
-    }
 
     private companion object {
         /** Longer addresses and titles than any page gives aren't kept. */

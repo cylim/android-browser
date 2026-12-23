@@ -2,57 +2,42 @@
 
 This page answers the Data safety form in Play Console (**Policy** → **App content** → **Data safety**) for Okapi, a browser by JRNY (`app.jrny.browser`), one question at a time. Each answer gives the reason and the code or spec that supports it. The public policy is [privacy-policy.md](privacy-policy.md), published as [website/public/privacy.html](../../website/public/privacy.html). Keep the three in step.
 
-Status: not submitted. [ROADMAP.md](../ROADMAP.md) puts the Google Play release under "After v1". The answers describe the code on 2026-11-17 (`main` at `58e7f11`, plus the uncommitted Start Page work, which makes no network requests, the WebView usage statistics opt-out and the suggestion fix for credential-shaped text).
+Status: not submitted. [ROADMAP.md](../ROADMAP.md) puts the Google Play release after the first public release. The answers describe the code on 2026-12-23: GeckoView 162 as the engine ([ADR 0006](../adr/0006-geckoview-as-engine.md)), uBlock Origin installed by default ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)), extensions people add ([ADR 0009](../adr/0009-people-install-extensions.md)) and downloads written by the app itself.
 
 ## How to read this page
 
 - **Answer** is what to select in Play Console.
-- Every answer assumes a build with the WebView usage statistics opt-out from [Blocker 1](#1-turn-off-webview-usage-statistics). It is in the manifest, and a device test fails any build without it.
 - **Confidence** comes from Google's help pages: *verified* means a page says it, *likely* means it follows from a page's definitions, and *uncertain* means Google's pages don't settle it. Confirm every *uncertain* answer in Play Console before you submit, and record what you decided here.
 - `TODO(owner)` marks a decision only the owner can make.
+- Code is cited by file and function, not by line, because lines move.
 
-## Blockers before you submit
+## Before you submit
 
-### 1. Turn off WebView usage statistics
+### 1. Publish the policy and fill in its placeholders
 
-Done. `android/app/src/main/AndroidManifest.xml` sets `android.webkit.WebView.MetricsOptOut` to `true` inside `<application>`, and `ManifestTest.webViewMetricsAreOptedOut` (`android/app/src/androidTest/java/app/jrny/browser/ManifestTest.kt`) reads it back from the installed app. Android System WebView now sends no usage statistics (system information, feature use, performance, memory) from inside Okapi, whatever the device's usage and diagnostics setting is. Google's WebView documentation says an app uploads them only if the person consents and the app doesn't opt out.
-
-The opt-out doesn't stop WebView crash reports. Those follow the device's own setting and, according to Google, contain no page addresses. See D2.
-
-Both copies of the privacy policy now say this.
-
-Source: <https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy>
-
-### 2. Fix the suggestion bug for credential-shaped text
-
-Done. `AddressInput.isSearch` (`android/app/src/main/java/app/jrny/browser/address/AddressInput.kt:36`) now also refuses text with a colon before the first `/`, `?` or `#` (after the scheme, if there is one). An `@` typed later would make what follows the colon a password, so `admin:hunter2` stays on the device at a pause in typing, before the `@router.example` arrives. Tests: `AddressInputTest.onlyTextThatWouldBeSearchedForMayGoToTheSearchEngineWhileTyping` (unit) and `BrowserStateTest.whatIsTypedGoesToTheSearchEngineOnlyWhenItMay` (device).
-
-The cost: a search with an early colon, such as `python: list comprehension`, gets no suggestions from the search engine while it is typed. Bookmark and history suggestions still show, and Go still searches. Both copies of the privacy policy no longer have the "Known bug" paragraph.
-
-### 3. Link the privacy policy inside the app
-
-Google Play requires a privacy policy link in Play Console and inside the app. The app has no such link yet. A row in Settings that opens the published page in a new Tab is enough.
-
-Source: <https://support.google.com/googleplay/android-developer/answer/10144311>
-
-### 4. Publish the policy and fill in its placeholders
-
-- Merge `website/public/privacy.html`. The Pages workflow publishes it at `https://cy.my/android-browser/privacy.html` until the site has its own domain. Enter that address in **App content** → **Privacy policy**.
+- The Pages workflow publishes `website/public/privacy.html` at `https://cy.my/android-browser/privacy.html` until the site has its own domain. Enter that address in **App content** → **Privacy policy**. Settings → About in the app links to the same address (`ui/AboutSection.kt`).
 - TODO(owner): add the developer name, exactly as Google Play shows it, to both copies of the policy. Play requires the policy to name the entity on the store listing. Both copies mark the place with `TODO(owner)`.
-- TODO(owner): resolve the `X-Requested-With` and emoji font comments in [privacy-policy.md](privacy-policy.md).
 - Before you enter the address, `grep -n "TODO(owner)" docs/playstore/privacy-policy.md website/public/privacy.html` must print nothing.
 
-### 5. Check the final build's merged manifest
+### 2. Check the final build's merged manifest
 
-A local release build on 2026-11-17 (`android/app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml`) has two permissions: `android.permission.INTERNET` and the `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` that AndroidX adds. Since the web capabilities change, the manifest also asks for `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which pages get only after the person allows them (SPEC, "Site permissions and Site settings"). It has no `com.google.android.gms.permission.AD_ID`. Check the merged manifest of the bundle you upload again, because a new dependency can add permissions.
+The debug build's merged manifest on 2026-12-23 (`android/app/build/intermediates/merged_manifest/debug/processDebugMainManifest/AndroidManifest.xml`) asks for:
+
+- `INTERNET`, and `ACCESS_NETWORK_STATE` and `WAKE_LOCK`, which GeckoView's own manifest adds
+- `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, for downloads that go on after the person leaves the app (`download/DownloadService.kt`)
+- `USE_BIOMETRIC`, for the Profile and Private Tab locks (`ui/Unlock.kt`)
+- `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which a page gets only after the person allows it (SPEC, "Site permissions and Site settings")
+- `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds
+
+It has no `com.google.android.gms.permission.AD_ID`. Check the merged manifest of the bundle you upload again, because a new dependency can add permissions. The `dataSync` foreground service also needs Play Console's foreground service declaration (**App content** → **Foreground service permissions**), with a short video of a download going on after the person leaves the app.
 
 ## Decisions for the owner
 
 These change answers below. Record each decision here when you make it.
 
 - **D1. Search suggestions.** TODO(owner): declare them (recommended) or claim an exemption. See [In-app search history](#in-app-search-history).
-- **D2. Android System WebView's own traffic.** TODO(owner): confirm that Safe Browsing lookups and WebView crash reports are left out of the form. See [Web browsing history](#web-browsing-history) and [App info and performance](#app-info-and-performance).
-- **D3. Disclosure for suggestions.** Search suggestions are on by default (`settings/Settings.kt:31`, `suggestions: Boolean = true`). Settings explains them ("What you type in the address field is sent to %1$s to suggest searches…", `res/values/strings.xml:158`), but only in Settings. Google's Prominent Disclosure rule asks for an in-app notice during normal use when data handling may surprise people. TODO(owner): decide whether to add a first-run notice or turn suggestions off by default. Google's pages don't settle whether the rule applies here (confidence: uncertain).
+- **D2. The engine's own traffic.** TODO(owner): confirm that Safe Browsing and the engine's own security updates stay out of the form. See [Web browsing history](#web-browsing-history) and [the engine's own traffic](#the-engines-own-traffic).
+- **D3. Disclosure for suggestions.** Search suggestions are on by default (`settings/Settings.kt`, `suggestions = true`). Settings explains them, but only in Settings. Google's Prominent Disclosure rule asks for an in-app notice during normal use when data handling may surprise people. TODO(owner): decide whether to add a first-run notice or turn suggestions off by default. Google's pages don't settle whether the rule applies here (confidence: uncertain).
 
 Source for D3: <https://support.google.com/googleplay/android-developer/answer/9888076>
 
@@ -67,8 +52,8 @@ Nothing to answer. The form covers every version and every region of `app.jrny.b
 | | |
 | --- | --- |
 | Answer | **Yes**, if D1 is "declare" (recommended): only **App activity → In-app search history**. **No**, if D1 is "exempt". |
-| Why | Google defines "collect" as sending data off the device from the app, to the developer or to a third party. Search suggestions are the only data Okapi's own code sends off the device that the open-web exemption doesn't clearly cover. Everything else stays on the device or is open-web browsing in WebView. |
-| Evidence | `settings/Suggestions.kt:30` (`HttpSearchSuggestions`), `BrowserState.kt:500-517` (`suggest`), and the [data types table](#step-3-data-types) |
+| Why | Google defines "collect" as sending data off the device from the app, to the developer or to a third party. Search suggestions are the only data Okapi's own code sends off the device that the open-web exemption doesn't clearly cover. Everything else stays on the device, or is the open web the person browses in the engine. |
+| Evidence | `settings/Suggestions.kt` (`HttpSearchSuggestions`), `BrowserState.suggest`, and the [data types table](#step-3-data-types) |
 | Confidence | Uncertain, because of D1 and D2 |
 
 If the answer is No, Play Console skips the next two questions.
@@ -79,7 +64,7 @@ If the answer is No, Play Console skips the next two questions.
 | --- | --- |
 | Answer | **Yes** |
 | Why | The only declared data, suggestion requests, goes over HTTPS to all four engines: `suggestqueries.google.com`, `api.bing.com`, `duckduckgo.com/ac/` and `search.brave.com/api/suggest`. The request doesn't follow redirects, so a redirect can't downgrade it to `http`. |
-| Evidence | `settings/Settings.kt:13-22` (`SearchEngine.suggestTemplate`), `settings/Suggestions.kt:40` (`instanceFollowRedirects = false`) |
+| Evidence | `settings/Settings.kt` (`SearchEngine.suggestTemplate`), `settings/Suggestions.kt` (`instanceFollowRedirects = false`) |
 | Confidence | Verified for the code. Google: the answer must cover all collected data, including SDK traffic. |
 
 ### Do you provide a way for users to request that their data is deleted?
@@ -108,39 +93,39 @@ Answer **No**, or leave it unanswered. Okapi has had no independent security rev
 
 ## Step 3: Data types
 
-"Declare" means "select this type as collected or shared". The open-web exemption is Google's rule that "you do not need to declare data collection from a webview in which users are navigating the open web".
+"Declare" means "select this type as collected or shared". The open-web exemption is Google's rule that "you do not need to declare data collection from a webview in which users are navigating the open web". Okapi's pages render in GeckoView, which is a webview in that sense: an engine inside the app that shows the open web.
 
 | Data type | Declare | Why | Evidence |
 | --- | --- | --- | --- |
-| Location: approximate, precise | No | Okapi holds the location permissions only to pass a location to a site the person allowed, while they browse it: open-web browsing, under the open-web exemption. Okapi never reads, keeps or sends a location itself. | `tab/Tab.kt` (`onGeolocationPermissionsShowPrompt`), `ui/PageAsks.kt` |
+| Location: approximate, precise | No | Okapi holds the location permissions only to pass a location to a site the person allowed, while they browse it: open-web browsing. Okapi never reads, keeps or sends a location itself. | `tab/PageAsks.kt`, `ui/PageAsks.kt` |
 | Personal info: name, email, user IDs, address, phone, race, political or religious beliefs, sexual orientation, other | No | No account and no forms of its own. What people type into sites is open-web browsing. Profile names stay on the device. | `profile/ProfileRepository.kt` (Room, on device) |
 | Financial info | No | No purchases or payments | No billing library in `android/app/build.gradle.kts` |
 | Health and fitness | No | None handled | |
 | Messages: emails, SMS, other in-app messages | No | None handled | |
-| Photos and videos, Audio | No | The camera and microphone reach only a site the person allowed, and a file only the site whose file field the person chose it for: open-web browsing. A photo or video the camera app takes for a file field stays in the app's cache until the next start. Nothing goes to us. No media or storage permission. | `tab/Tab.kt` (`onPermissionRequest`, `onShowFileChooser`), `ui/PageAsks.kt` |
-| Files and docs | No | Downloads are files the person asked a site for. Android's download service fetches them from that site to the device's Downloads folder. Nothing goes to us or to a third party. | `download/SystemDownloader.kt:19-31`, `download/DownloadRedirects.kt` |
+| Photos and videos, Audio | No | The camera and microphone reach only a site the person allowed, and a file only the site whose file field the person chose it for: open-web browsing. A photo or video the camera app takes for a file field stays in the app's cache until the next start. Nothing goes to us. No media or storage permission. | `tab/UploadFiles.kt`, `ui/PageAsks.kt` |
+| Files and docs | No | Downloads are files the person asked a site for. The engine fetches each one from that site with the Profile's cookies, and Okapi writes it to the device's Downloads folder through MediaStore, in its own process. Nothing goes to us or to a third party. | `download/SystemDownloader.kt`, `download/Refetched.kt`, `BrowserState.saveDownload` |
 | Calendar, Contacts | No | No permission, none handled | `AndroidManifest.xml` |
-| App activity: App interactions | No | No analytics, and WebView's usage statistics, which include feature use, are turned off ([Blocker 1](#1-turn-off-webview-usage-statistics)). | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md) |
-| App activity: In-app search history | See [below](#in-app-search-history) | Typed text goes to the chosen search engine for suggestions | `BrowserState.kt:512` |
-| App activity: Installed apps | No | The app doesn't query installed apps | `AndroidManifest.xml` (no `QUERY_ALL_PACKAGES`) |
+| App activity: App interactions | No | No analytics. The engine has no telemetry set up. | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md), `engine/Engine.kt` |
+| App activity: In-app search history | See [below](#in-app-search-history) | Typed text goes to the chosen search engine for suggestions | `BrowserState.suggest` |
+| App activity: Installed apps | No | The app doesn't list installed apps | `AndroidManifest.xml` (no `QUERY_ALL_PACKAGES`) |
 | App activity: Other user-generated content, Other actions | No | Bookmarks, Folders, Site Rules and settings stay on the device | `data/JrnyDatabase.kt`, `settings/Settings.kt` |
-| Web browsing: Web browsing history | No | History stays on the device, per Profile. Requests to pages fall under the open-web exemption. Safe Browsing: see [below](#web-browsing-history). uBlock Origin decides what to block on the device. Its filter list downloads carry only the list's address, nothing about the pages opened ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Extension update checks send each extension's update server, addons.mozilla.org or one that a file-installed extension names, its id and version, not browsing data ([ADR 0009](../adr/0009-people-install-extensions.md)). Extensions the person adds are their developers' own apps; each declares what it sends, and the add dialog shows it. | `library/Library.kt`, `res/xml/data_extraction_rules.xml` |
-| App info and performance: Crash logs, Diagnostics, Other app performance data | No | No crash-reporting SDK, and WebView's usage statistics are turned off. See [below](#app-info-and-performance). | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md) |
-| Device or other IDs | No | The app reads no device ID and has no advertising ID. WebView's crash reports carry a random pseudonymous token (D2). | Merged manifest: no `AD_ID` ([Blocker 5](#5-check-the-final-builds-merged-manifest)) |
+| Web browsing: Web browsing history | No | See [below](#web-browsing-history) | `library/Library.kt`, `res/xml/data_extraction_rules.xml` |
+| App info and performance: Crash logs, Diagnostics, Other app performance data | No | See [below](#app-info-and-performance) | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md) |
+| Device or other IDs | No | The app reads no device ID and has no advertising ID. | Merged manifest: no `AD_ID` ([section 2](#2-check-the-final-builds-merged-manifest)) |
 
 Sources: <https://support.google.com/googleplay/android-developer/answer/10787469> for the data types, the definition of "collect" and the open-web exemption.
 
 ### In-app search history
 
-While someone types in the address field, `BrowserState.suggest` sends the trimmed text to the chosen engine's suggestion address, 150 ms after the last keystroke. The open-web exemption doesn't clearly cover this, because the app's own code sends the request (`HttpURLConnection` in `settings/Suggestions.kt`), not the WebView, and it happens before the person searches.
+While someone types in the address field, `BrowserState.suggest` sends the trimmed text to the chosen engine's suggestion address, 150 ms after the last keystroke. The open-web exemption doesn't clearly cover this, because the app's own code sends the request (`HttpURLConnection` in `settings/Suggestions.kt`), not the engine, and it happens before the person searches.
 
 It is not sent:
 
-- when **Search suggestions** is off (`BrowserState.kt:512`, `current.suggestions`)
-- from a Private Tab (`BrowserState.kt:502`, `tab.isPrivate`)
-- for an address, credential-shaped text, or text with a colon before the first `/`, `?` or `#` that an `@` could still turn into credentials (`AddressInput.isSearch`, [Blocker 2](#2-fix-the-suggestion-bug-for-credential-shaped-text))
+- when **Search suggestions** is off
+- from a Private Tab (`BrowserState.suggest`, `tab.isPrivate`)
+- for an address, credential-shaped text, or text with a colon before the first `/`, `?` or `#` that an `@` could still turn into credentials (`AddressInput.isSearch`)
 
-The request carries no cookies and a generic user agent that names no device (`settings/Suggestions.kt:26-29` and `USER_AGENT`).
+The request carries no cookies and a generic user agent that names no device (`settings/Suggestions.kt`, `USER_AGENT`).
 
 **D1, option A: declare it (recommended).** It matches Google's definition of "collect", which counts data sent to a third party whether or not the developer receives it. A listing that admits it can't be called misleading later.
 
@@ -163,18 +148,22 @@ Confidence for both: uncertain. Google gives no browser example.
 | | |
 | --- | --- |
 | Answer | **Not declared** |
-| Why | History, bookmarks, Tabs, downloads and site icons stay in the app's private storage, per Profile, and are left out of cloud backup and device transfer. Requests to the pages someone opens fall under the open-web exemption. That includes site icons, which the WebView loads with the page (`onReceivedIcon`), and downloads, which the person asks for. Safe Browsing lookups are made by Android System WebView, a system component that Google updates, not by code Okapi bundles, while the person browses the open web. The app only switches them on or off. |
-| Evidence | `android:allowBackup="false"` and `res/xml/data_extraction_rules.xml` (everything excluded). `icons/SiteIcons.kt`. `tab/Tab.kt:440` (`onReceivedIcon`). `tab/Tab.kt:57-67` (`setSafeBrowsingEnabled`). |
-| Confidence | Verified for on-device data. Likely for icons and downloads. Uncertain for Safe Browsing (D2): Google's Data safety page doesn't address system WebView features. |
+| Why | History, bookmarks, Tabs, downloads and site icons stay in the app's private storage, per Profile, and are left out of cloud backup and device transfer. Requests to the pages someone opens fall under the open-web exemption. That includes site icons, which come with the page, and downloads, which the person asks for. Safe Browsing: the engine downloads Google's lists of dangerous sites and checks addresses on the device; for an address that matches, it sends Google a short hash prefix, not the address. uBlock Origin decides what to block on the device, and its filter list downloads carry only the list's address ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Extension update checks send each extension's update server its id and version, not browsing data ([ADR 0009](../adr/0009-people-install-extensions.md)). Extensions the person adds are their developers' own software; the add dialog shows what each says it sends. |
+| Evidence | `android:allowBackup="false"` and `res/xml/data_extraction_rules.xml` (everything excluded). `icons/SiteIcons.kt`. `engine/Engine.kt` (`ContentBlocking.SafeBrowsing`). `engine/Extensions.kt`. |
+| Confidence | Verified for on-device data. Likely for icons and downloads. Uncertain for Safe Browsing (D2): Google's page doesn't say how a browser engine's own lookups count. |
 
 ### App info and performance
 
 | | |
 | --- | --- |
 | Answer | **Not declared** |
-| Why | Okapi has no crash-reporting SDK or analytics, and crash reports come from people who paste a log into a GitHub issue. WebView's usage statistics are turned off ([Blocker 1](#1-turn-off-webview-usage-statistics)), so the only remaining reports are WebView's crash reports. Android System WebView sends them under the device's own usage-and-diagnostics consent, and Google says they contain no page addresses. |
-| Evidence | `android.webkit.WebView.MetricsOptOut` in `AndroidManifest.xml`, checked by `ManifestTest`. [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md). [SPEC.md](../SPEC.md), "Data protection". The dependencies in `android/app/build.gradle.kts`: AndroidX, Compose, Room, Guava and kotlinx-serialization, with no crash or analytics library. |
-| Confidence | Uncertain (D2). Google's pages require declaring what an app's SDKs send, but don't say whether a system component's uploads count. |
+| Why | Okapi has no crash-reporting SDK and no analytics, and crash reports come from people who paste a log into a GitHub issue. GeckoView sends telemetry and crash reports only when the app sets them up, and Okapi sets up neither (`engine/Engine.kt` builds `GeckoRuntimeSettings` without a crash handler or telemetry delegate). |
+| Evidence | `engine/Engine.kt`. [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md). [SPEC.md](../SPEC.md), "Data protection". The dependencies in `android/app/build.gradle.kts`: AndroidX, Compose, Room, GeckoView and kotlinx-serialization, with no crash or analytics library. |
+| Confidence | Likely. |
+
+### The engine's own traffic
+
+The privacy policy, section "The engine's own updates", lists each host the engine contacted on a fresh start and in 10 minutes idle on an emulator, and what it is for ([#34](https://github.com/cylim/android-browser/issues/34)). None of it carries browsing data, a Profile's cookies or an identifier of the person. TODO(owner) under D2: confirm that these requests, which keep the engine's security data current, need no declaration.
 
 ## Step 4: Data usage and handling
 
@@ -195,5 +184,4 @@ If the preview shows anything else, a data type was selected by mistake.
 - Privacy policy requirements: <https://support.google.com/googleplay/android-developer/answer/10144311>
 - Account deletion requirements: <https://support.google.com/googleplay/android-developer/answer/13327111>
 - User Data policy and prominent disclosure: <https://support.google.com/googleplay/android-developer/answer/9888076>
-- WebView privacy, `MetricsOptOut` and crash reports: <https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy>
-- WebView Safe Browsing: <https://developer.android.com/develop/ui/views/layout/webapps/managing-webview>
+- Foreground service declaration: <https://support.google.com/googleplay/android-developer/answer/13392821>

@@ -9,11 +9,9 @@ Each answer carries one of two labels:
 - **Verified**: Google's help page states the rule, and the repo shows the fact Okapi's answer rests on.
 - **Confirm in Play Console**: Google's pages don't settle the wording or the outcome. Read the form before you answer.
 
-## Fixes these answers depend on
+## Facts these answers depend on
 
-Two answers below, and the store listing, depend on these fixes. Both are in the code.
-
-1. **WebView usage statistics.** `android/app/src/main/AndroidManifest.xml` sets the `android.webkit.WebView.MetricsOptOut` meta-data, and `ManifestTest.webViewMetricsAreOptedOut` checks it on a device. Android System WebView sends no usage statistics from inside Okapi, whatever the person's usage and diagnostics setting is. The opt-out doesn't stop WebView crash reports, which contain no URLs.
+1. **The engine.** Pages render in GeckoView, Mozilla's engine, which ships inside the app ([ADR 0006](../adr/0006-geckoview-as-engine.md)). Okapi sets up neither telemetry nor crash reporting in it (`engine/Engine.kt`).
 2. **Search suggestions and credentials.** `AddressInput.isSearch` keeps text with a colon before its first `/`, `?` or `#` on the device while it is typed, so `admin:hunter2` isn't sent before the `@` arrives. `AddressInputTest` and `BrowserStateTest.whatIsTypedGoesToTheSearchEngineOnlyWhenItMay` test it. A search with an early colon, such as `python: list comprehension`, gets no search engine suggestions as a result.
 
 ## Answers at a glance
@@ -31,15 +29,15 @@ Two answers below, and the store listing, depend on these fixes. Both are in the
 | COVID-19 contact tracing and status apps | Not a COVID-19 contact tracing or status app | Confirm in Play Console |
 | Data deletion and accounts | No account creation. No deletion URL | Verified |
 | Advertising ID | Doesn't use the advertising ID | Verified |
-| Sensitive permissions | No declaration today. Besides `INTERNET`, Okapi requests `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` for sites the person allows. `ACCESS_FINE_LOCATION` needs a declaration for API 37 apps from 27 January 2027 | Check before release |
-| Foreground services | No declaration. No foreground service | Verified |
+| Sensitive permissions | No declaration today. Okapi requests `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION` for sites the person allows. `ACCESS_FINE_LOCATION` needs a declaration for API 37 apps from 27 January 2027 | Check before release |
+| Foreground services | Declare `FOREGROUND_SERVICE_DATA_SYNC`: downloads that go on after the person leaves the app | Confirm in Play Console |
 | Default browser role | No declaration exists for it | Verified |
 
 ## Ads
 
 **Answer:** No, the app doesn't contain ads.
 
-**Why:** Okapi has no ad SDK, no house ads and no sponsored content. Its own screens are its UI and the Start Page, which shows the Profile's Pinned Tabs and recent pages and makes no network requests. The dependencies in `android/app/build.gradle.kts` are AndroidX, Compose, Room, Guava and kotlinx.serialization. None of them serves ads.
+**Why:** Okapi has no ad SDK, no house ads and no sponsored content. Its own screens are its UI and the Start Page, which shows the Profile's Pinned Tabs and recent pages and makes no network requests. The dependencies in `android/app/build.gradle.kts` are AndroidX, Compose, Room, GeckoView, Guava and kotlinx.serialization, and the APK carries uBlock Origin. None of them serves ads.
 
 Ads on websites the person opens belong to those sites. Google's ads help page doesn't discuss browsers, so this answer rests on the plain meaning of "your app contains ads". If a later version adds anything Okapi itself promotes, such as sponsored tiles on the Start Page, the answer becomes Yes.
 
@@ -176,10 +174,7 @@ Every developer must still answer the data deletion questions. If the Data safet
 
 **Why:** Apps that target Android 13 or higher and use the advertising ID must declare `com.google.android.gms.permission.AD_ID`, and SDKs can merge it in without the developer noticing. The answer must match the merged manifest.
 
-On 2026-11-17 the merged release manifest had no `AD_ID` and no other ads permission. Its only `uses-permission` entries are these two:
-
-- `android.permission.INTERNET`
-- `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX Core adds. Okapi defines it itself with `protectionLevel="signature"`, so it covers only Okapi's own broadcast receivers.
+On 2026-12-23 the merged debug manifest had no `AD_ID` and no other ads permission. Its `uses-permission` entries are `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION`, `ACCESS_FINE_LOCATION`, and `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. AndroidX Core adds the last one, and Okapi defines it itself with `protectionLevel="signature"`, so it covers only Okapi's own broadcast receivers.
 
 Okapi also has no Google Play Services ([ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md)), so nothing in it can read the advertising ID.
 
@@ -199,9 +194,9 @@ If the output names `AD_ID`, find the dependency that adds it before you answer.
 
 **Answer:** No permission declaration applies today. Play Console shows these forms only for restricted permissions, and Okapi requests none. From 27 January 2027, `ACCESS_FINE_LOCATION` needs one (see below).
 
-**Why:** Play's declaration forms cover SMS and Call Log, `QUERY_ALL_PACKAGES`, background location, `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`, `MANAGE_EXTERNAL_STORAGE`, Accessibility services, `REQUEST_INSTALL_PACKAGES`, `USE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT` and Health Connect. Okapi requests `INTERNET` and `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`. None of them is on the list: the location permissions are foreground only, with no `ACCESS_BACKGROUND_LOCATION`. The AndroidX permission above is Okapi's own signature permission and isn't on it either.
+**Why:** Play's declaration forms cover SMS and Call Log, `QUERY_ALL_PACKAGES`, background location, `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`, `MANAGE_EXTERNAL_STORAGE`, Accessibility services, `REQUEST_INSTALL_PACKAGES`, `USE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT` and Health Connect. Okapi requests the permissions listed under "Advertising ID". None of them is on the list: the location permissions are foreground only, with no `ACCESS_BACKGROUND_LOCATION`. The AndroidX permission above is Okapi's own signature permission and isn't on it either.
 
-Okapi holds the camera, microphone and location permissions only for sites. A site gets them only after the person allows that site in that Profile, and Android asks for its own permission the first time a site needs it, never before (SPEC, "Site permissions and Site settings"). Okapi doesn't request storage or notification permissions. Downloads don't need a storage permission, because Android's DownloadManager saves them to the Downloads folder.
+Okapi holds the camera, microphone and location permissions only for sites. A site gets them only after the person allows that site in that Profile, and Android asks for its own permission the first time a site needs it, never before (SPEC, "Site permissions and Site settings"). Okapi doesn't request a storage permission: it writes downloads to the Downloads folder through MediaStore, which needs none for an app's own files. It asks for `POST_NOTIFICATIONS` at the first download, for the download's progress and end, and the download runs either way. `USE_BIOMETRIC` lets "Lock this Profile" and "Lock Private Tabs when you leave" show Android's own prompt; Okapi never sees a fingerprint or face.
 
 **Coming for apps that target API 37:** Okapi targets API 37, and Play's permissions policy announces two declarations for such apps:
 
@@ -214,11 +209,11 @@ Okapi requests `ACCESS_FINE_LOCATION`, so its declaration applies: sites such as
 
 ## Foreground services
 
-**Answer:** No declaration. Okapi has no foreground service.
+**Answer:** Declare `FOREGROUND_SERVICE_DATA_SYNC` for `DownloadService`.
 
-**Why:** The merged release manifest has no `FOREGROUND_SERVICE` permission and no service with a `foregroundServiceType`. Its one service is `androidx.room.MultiInstanceInvalidationService`, which Room adds. It isn't exported and doesn't run in the foreground. Downloads run in Android's DownloadManager, a system service with its own notification, so Okapi keeps no service of its own alive for them. Okapi doesn't request `POST_NOTIFICATIONS`.
+**Why:** Okapi writes a download in its own process, from the response the engine fetched with the Profile's cookies. `download/DownloadService.kt` is a foreground service of type `dataSync` that keeps the process alive while files are written, with one progress notification, and stops when the last file ends. The person started each download and agreed to it. Android limits `dataSync` to six hours a day; a download it ends stays failed with "Retry" (SPEC, "Browsing features"). Play asks for a description of the task and a short video of it: start a large download, leave the app, and show the notification.
 
-**Label:** Verified.
+**Label:** Confirm in Play Console. Check that Play's page still accepts `dataSync` for user-started downloads, or whether it asks for a user-initiated data transfer job instead.
 
 ## Default browser role
 
@@ -231,7 +226,7 @@ Okapi requests `ACCESS_FINE_LOCATION`, so its declaration applies: sites such as
 - Play's default-handler rules cover only the SMS and Call Log permission groups, which require the app to be the default SMS, Phone or Assistant handler. Okapi requests neither group.
 - The Deceptive Behavior policy's only browser rule is not to change a person's browser settings or bookmarks without consent. Okapi changes no other browser's settings, and Android's dialog is the consent for the role.
 
-**Passkeys are separate.** Passkeys need approval as a privileged browser from Google Password Manager and from each other credential provider ([ADR 0001](../adr/0001-system-webview-as-engine.md)). That approval isn't a Play Console declaration, and Okapi doesn't claim passkey support until it has it.
+**Passkeys are separate.** Passkeys need approval as a privileged browser from Google Password Manager and from each other credential provider ([ADR 0006](../adr/0006-geckoview-as-engine.md)). That approval isn't a Play Console declaration, and Okapi doesn't claim passkey support until it has it.
 
 **Label:** Verified.
 
@@ -243,21 +238,22 @@ These aren't App content forms, but a reviewer checks them, and a browser touche
 
 Play doesn't allow apps that wrap one website in a webview without the site owner's permission, or that exist to drive affiliate traffic. Okapi opens any site the person chooses, wraps no single site and earns no referral credit. Describe it in the listing as a web browser, not as a front end for any one site.
 
-### JavaScript interfaces and executable code
+### JavaScript bridges, extensions and executable code
 
-Apps may not download executable code from outside Google Play. JavaScript in a webview or browser is exempt. A listed violation is a webview with a JavaScript interface that loads untrusted content. `android/app/src/main` has no `addJavascriptInterface` or `addWebMessageListener` call. Keep it that way, or limit any future bridge to trusted origins.
+Apps may not download executable code from outside Google Play. JavaScript run by a browser is exempt. A listed violation is a webview with a JavaScript interface that loads untrusted content. Okapi talks to pages only through its own built-in extension (`engine/PageBridge.kt`), whose messages reach the app through GeckoView's `setMessageDelegate`. The app answers only that extension, and only the messages it knows. Extensions people add from addons.mozilla.org are JavaScript run by the engine, signed by Mozilla, as Firefox for Android installs them ([ADR 0009](../adr/0009-people-install-extensions.md)). No dex, JAR or native code is downloaded.
 
 ### Accurate claims
 
 The Deceptive Behavior policy requires the title, description, icon and screenshots to match what the app does. Claim only what `docs/SPEC.md` and `CHANGELOG.md` support:
 
-- "No telemetry" is accurate now that the `MetricsOptOut` opt-out is in. The system component still sends Google Safe Browsing lookups while Safe Browsing is on, and crash reports if the device shares usage and diagnostics with Google. The privacy policy says so.
+- "No telemetry" is accurate: Okapi sets up neither telemetry nor crash reports in GeckoView. The engine still keeps its security data current and checks Safe Browsing while it is on; the privacy policy names each host.
+- Ad blocking is accurate: uBlock Origin is installed and on by default ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)).
 - Typed credentials are never sent for suggestions, including before the `@` is typed.
-- Don't claim the known limits away. Okapi has no passkeys, no Custom Tabs service, and no `blob:` or `data:` downloads.
+- Don't claim the known limits away. Okapi has no passkeys and no Custom Tabs service.
 
 ### Impersonation
 
-Okapi renders pages with Android System WebView. Saying so is a fact and is fine. The developer name, title, icon and screenshots must not suggest a link with Google or Chromium. Show Okapi's own UI and the Start Page in screenshots rather than third-party sites and logos. The screenshot advice is an inference from the policy, not policy text.
+Okapi renders pages with GeckoView, Mozilla's engine. Saying so is a fact and is fine. The developer name, title, icon and screenshots must not suggest a link with Mozilla, Firefox, Google or Chromium. Show Okapi's own UI and the Start Page in screenshots rather than third-party sites and logos. The screenshot advice is an inference from the policy, not policy text.
 
 ### Repetitive content
 
@@ -279,9 +275,9 @@ Today the disclosure is in Settings only. With Google chosen, the text under the
 
 ## Owner to-do list
 
-- [x] Add `android.webkit.WebView.MetricsOptOut` to the manifest before writing the Data safety answers or the listing.
 - [x] Fix the bug that sends credential-shaped text before the `@` is typed.
-- [ ] Link the privacy policy from inside the app, for example a row in Settings. Play requires it.
+- [x] Link the privacy policy from inside the app: Settings → About.
+- [ ] Record the video for the `dataSync` foreground service declaration.
 - [ ] TODO(owner): add the developer name, exactly as Google Play shows it, to both copies of the privacy policy ([privacy-policy.md](privacy-policy.md) and `website/public/privacy.html`).
 - [ ] TODO(owner): IARC contact email, entered in Play Console only.
 - [ ] Confirm the target age groups: 18 and over, or 13 and over.
@@ -312,4 +308,4 @@ Google pages, as gathered for this document. Re-read them before you submit, bec
 - [Deceptive behavior](https://support.google.com/googleplay/android-developer/answer/9888077), [impersonation](https://support.google.com/googleplay/android-developer/answer/9888374) and [misrepresentation](https://support.google.com/googleplay/android-developer/answer/9888689)
 - [User generated content](https://support.google.com/googleplay/android-developer/answer/9876937)
 - [User data and prominent disclosure](https://support.google.com/googleplay/android-developer/answer/9888076)
-- [WebView privacy](https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy)
+- [Foreground service declaration](https://support.google.com/googleplay/android-developer/answer/13392821)

@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshDefaultBrowser()
+        app.jrny.browser.engine.Extensions.checkUpdatesIfDue()
     }
 
     /**
@@ -118,9 +119,11 @@ class MainActivity : ComponentActivity() {
         defaultBrowserRequest.launch(getSystemService(RoleManager::class.java).createRequestRoleIntent(RoleManager.ROLE_BROWSER))
     }
 
+    /** Leaving the app closes every lock that is on (SPEC, "Locks"). */
     override fun onStop() {
         super.onStop()
         browser?.flush()
+        browser?.lockAll()
     }
 
     override fun onDestroy() {

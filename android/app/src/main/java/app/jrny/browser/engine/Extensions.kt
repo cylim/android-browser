@@ -90,6 +90,13 @@ object Extensions {
     var checkingUpdates by mutableStateOf(false)
         private set
 
+    /**
+     * The extensions whose downloaded update applies only at the app's next start, as uBlock
+     * Origin's does, by id. Their rows say so, as a quiet daily check tells nobody (SPEC, "Extensions").
+     */
+    var updatesWaiting: Set<String> by mutableStateOf(emptySet())
+        internal set
+
     /** Opens a web address that an extension asks for, in a new Tab. The app sets it. */
     var openWeb: (String) -> Unit = {}
 
@@ -108,6 +115,12 @@ object Extensions {
     /** The ids of extensions Okapi is adding by default, which need no question. */
     private val addingByDefault = mutableSetOf<String>()
 
+    /** The installs the person started, by address, with the site each comes from: null for a file. */
+    private val sources = mutableMapOf<String, String?>()
+
+    /** True once the engine has listed the extensions, so a check for updates knows them all. */
+    private var listed = false
+
     /**
      * Starts following the engine's extensions: lists them, adds the defaults not added before, and
      * checks for updates once a day.
@@ -122,8 +135,18 @@ object Extensions {
         controller.list().accept({ all ->
             show(all.orEmpty())
             addDefaults(all.orEmpty())
-            if (dueForUpdates()) checkUpdates(quiet = true)
+            listed = true
+            checkUpdatesIfDue()
         }, {})
+    }
+
+    /**
+     * Checks for updates quietly when the last check that reached every extension's server was a
+     * day ago or more. The app calls it each time it comes to the front, so a check that failed
+     * offline is tried again (SPEC, "Extensions").
+     */
+    fun checkUpdatesIfDue() {
+        if (listed && dueForUpdates()) checkUpdates(quiet = true)
     }
 
     // ---- What the person does ----
@@ -206,7 +229,6 @@ object Extensions {
         val controller = runtime?.webExtensionController ?: return
         if (checkingUpdates) return
         checkingUpdates = true
-        prefs?.edit { putLong(LAST_UPDATE_CHECK, System.currentTimeMillis()) }
         val all = installed.toList()
         var left = all.size
         var updated = 0
@@ -215,6 +237,8 @@ object Extensions {
         fun done() {
             if (--left > 0) return
             checkingUpdates = false
+            // Only a check that reached every server counts: one that failed is tried again.
+            if (failed == 0) prefs?.edit { putLong(LAST_UPDATE_CHECK, System.currentTimeMillis()) }
             refresh()
             if (!quiet) notice = if (failed > 0) ExtensionNotice.UpdateCheckFailed else ExtensionNotice.Updated(updated, waiting)
         }
@@ -228,7 +252,12 @@ object Extensions {
                 done()
             }, { error ->
                 // An extension may hold its update until the next start, as uBlock Origin does.
-                if ((error as? WebExtension.InstallException)?.code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED) waiting++ else failed++
+                if ((error as? WebExtension.InstallException)?.code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED) {
+                    waiting++
+                    updatesWaiting = updatesWaiting + extension.id
+                } else {
+                    failed++
+                }
                 done()
             })
         }
@@ -278,11 +307,14 @@ object Extensions {
 
     private fun install(url: String, method: String?, then: () -> Unit = {}) {
         val controller = runtime?.webExtensionController ?: return
+        sources[url] = WebAddress.hostOf(url).takeIf { it.isNotEmpty() }
         controller.install(url, method).accept({ added ->
+            sources.remove(url)
             then()
             refresh()
             if (added != null) notice = ExtensionNotice.Added(added)
         }, { error ->
+            sources.remove(url)
             then()
             val code = (error as? WebExtension.InstallException)?.code
             // The person said no: nothing to tell them.
@@ -507,7 +539,9 @@ object Extensions {
                 answer.complete(WebExtension.PermissionPromptResponse(false, false, false))
                 return answer
             }
-            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions)) { add, privateTabs ->
+            // The engine names the address it installs from; with one install under way, it is that one.
+            val source = if (extension.location in sources) sources[extension.location] else sources.values.singleOrNull()
+            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source) { add, privateTabs ->
                 ask = null
                 answer.complete(WebExtension.PermissionPromptResponse(add, privateTabs, false))
             }
@@ -567,6 +601,9 @@ object Extensions {
     private const val UPDATE_EVERY_MS = 24L * 60 * 60 * 1000
     private const val EXTENSION_SCHEME = "moz-extension"
     private const val XPI_TYPE = "application/x-xpinstall"
+
+    /** Mozilla's site for extensions, where Okapi's "Find extensions" leads. */
+    const val ADDONS_HOST = "addons.mozilla.org"
 }
 
 /** An extension Okapi installs on the first start, from the signed file at [location] in the APK. */
@@ -580,10 +617,14 @@ sealed class ExtensionAsk {
     abstract val extension: WebExtension
     abstract val permissions: ExtensionPermissions
 
-    /** Add it? It works in Private Tabs only if the person says so. */
+    /**
+     * Add it? It works in Private Tabs only if the person says so. [source] is the site it comes
+     * from, or null for a file or a source the engine didn't name.
+     */
     class Add(
         override val extension: WebExtension,
         override val permissions: ExtensionPermissions,
+        val source: String?,
         val answer: (add: Boolean, privateTabs: Boolean) -> Unit,
     ) : ExtensionAsk()
 

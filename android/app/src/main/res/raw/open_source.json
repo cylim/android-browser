@@ -1,0 +1,9 @@
+[
+  {"name": "GeckoView", "by": "Mozilla", "license": "Mozilla Public License 2.0", "text": "about:license", "groups": ["org.mozilla.geckoview"]},
+  {"name": "uBlock Origin", "by": "Raymond Hill", "license": "GNU General Public License 3.0", "text": "license_gpl_3_0", "groups": []},
+  {"name": "AndroidX and Jetpack Compose", "by": "Google", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["androidx"]},
+  {"name": "Kotlin and kotlinx", "by": "JetBrains", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.jetbrains"]},
+  {"name": "Guava", "by": "Google", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["com.google.guava", "com.google.errorprone", "com.google.j2objc"]},
+  {"name": "JSpecify", "by": "The JSpecify authors", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.jspecify"]},
+  {"name": "SnakeYAML", "by": "Andrey Somov", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.yaml"]}
+]

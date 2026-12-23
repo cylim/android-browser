@@ -41,6 +41,7 @@ class PageToolsUiTest {
     private lateinit var tab: Tab
     private var server: TestServer? = null
     private val desktopChoices = mutableListOf<Boolean>()
+    private var pdfs = 0
     private var settings by mutableStateOf(Settings())
 
     @Before
@@ -66,7 +67,7 @@ class PageToolsUiTest {
                     TestTabs.ui(),
                     TestProfiles.ui(),
                     settings = SettingsUi(settings, update = { settings = it(settings) }),
-                    links = LinksUi(setDesktopSite = { desktopChoices += it }),
+                    links = LinksUi(setDesktopSite = { desktopChoices += it }, savePdf = { pdfs++ }),
                 )
             }
         }
@@ -116,6 +117,15 @@ class PageToolsUiTest {
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-desktop-site").performScrollTo().assertIsEnabled().performClick()
         assertEquals(listOf(true), desktopChoices)
+    }
+
+    @Test
+    fun saveAsPdfIsInThePageMenuBesidePrint() {
+        show(TABLET_LANDSCAPE)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-print").performScrollTo().assertIsEnabled()
+        compose.onNodeWithTag("menu-save-pdf").performScrollTo().assertIsEnabled().performClick()
+        assertEquals(1, pdfs)
     }
 
     @Test

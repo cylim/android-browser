@@ -11,6 +11,7 @@ import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
 import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebExtension
+import java.io.File
 
 /**
  * The browser engine: one GeckoView runtime for the whole app (ADR 0006). Every Tab's
@@ -65,6 +66,7 @@ object Engine {
                     .build(),
             )
             .build()
+        deleteFormHistory(app)
         val created = GeckoRuntime.create(app, settings)
         runtime = created
         setPrefs()
@@ -73,37 +75,80 @@ object Engine {
         return created
     }
 
+    /** Whether the engine downloads Google's Safe Browsing lists, as last set in this process. */
+    private var googleLists: Boolean? = null
+
     /**
      * Applies [pages] to every page, open or not: these settings belong to the whole engine.
+     *
+     * Safe Browsing off stops every contact with Google: pages aren't checked, and Google's lists
+     * are no longer downloaded, which GeckoView's own setting leaves on. Mozilla's list of harmful
+     * extensions stays on, since it comes from Remote Settings, not from Google (SPEC, "What the
+     * engine contacts by itself").
      */
+    @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     fun applyPageSettings(context: Context, pages: PageSettings) {
         val settings = runtime(context).settings
         val factor = pages.textZoom / 100f
         if (settings.fontSizeFactor != factor) settings.setFontSizeFactor(factor)
-        val categories = if (pages.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT else ContentBlocking.SafeBrowsing.NONE
+        val categories = if (pages.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT else ContentBlocking.SafeBrowsing.HARMFULADDON
         if (settings.contentBlocking.safeBrowsingCategories != categories) settings.contentBlocking.setSafeBrowsing(categories)
+        // A user preference outlives the process, so it is set once in each, whichever way it goes.
+        if (googleLists != pages.safeBrowsing) {
+            googleLists = pages.safeBrowsing
+            for (name in GOOGLE_LIST_UPDATES) {
+                GeckoPreferenceController.setGeckoPref(name, pages.safeBrowsing, GeckoPreferenceController.PREF_BRANCH_USER)
+            }
+        }
         val scheme = if (pages.dark) GeckoRuntimeSettings.COLOR_SCHEME_DARK else GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
         if (settings.preferredColorScheme != scheme) settings.setPreferredColorScheme(scheme)
     }
 
     /** True while Safe Browsing checks pages. */
     fun safeBrowsing(context: Context): Boolean =
-        runtime(context).settings.contentBlocking.safeBrowsingCategories != ContentBlocking.SafeBrowsing.NONE
+        runtime(context).settings.contentBlocking.safeBrowsingCategories and ContentBlocking.SafeBrowsing.PHISHING != 0
 
-    /**
-     * Engine preferences GeckoView has no setting for. A PDF the site sends as a file to save
-     * (an attachment) is offered as a download, as any file is; one it sends as a page still
-     * shows in the engine's PDF viewer (SPEC, "Browsing features").
-     */
+    /** The engine preferences that download Google's Safe Browsing lists. */
+    internal val GOOGLE_LIST_UPDATES = listOf("browser.safebrowsing.features.phishing.update", "browser.safebrowsing.features.malware.update")
+
+    /** Sets [PREFS], the engine preferences GeckoView has no setting for. */
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     private fun setPrefs() {
-        for (name in PDF_ATTACHMENT_PREFS) {
-            GeckoPreferenceController.setGeckoPref(name, false, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
+        for ((name, value) in PREFS) {
+            GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
         }
     }
 
-    /** The engine's preferences that open a PDF attachment in its viewer, all turned off. */
-    internal val PDF_ATTACHMENT_PREFS = listOf("browser.download.open_pdf_attachments_inline", "pdfjs.handleOctetStream", "pdfjs.openAttachmentsInNewTab")
+    /**
+     * The engine preferences Okapi changes, all turned off. A PDF the site sends as a file to save
+     * (an attachment) is offered as a download, as any file is; one it sends as a page still shows
+     * in the engine's PDF viewer (SPEC, "Browsing features"). The last two stop requests the engine
+     * makes by itself that Okapi has no use for (SPEC, "What the engine contacts by itself"): its
+     * network checks, a plain-http fetch from firefox-portal-detection.com and DNS lookups of
+     * example.org, cloudflare-dns.com and ipv4only.arpa, which Android already makes for every app;
+     * and a fetch of each added extension's store listing from services.addons.mozilla.org, which
+     * Okapi never shows. Form history is off: the engine would keep what people type into forms,
+     * every Profile's in one file for 180 days, and Okapi never offers it (SPEC, "Data protection").
+     */
+    internal val PREFS = mapOf(
+        "browser.download.open_pdf_attachments_inline" to false,
+        "pdfjs.handleOctetStream" to false,
+        "pdfjs.openAttachmentsInNewTab" to false,
+        "network.connectivity-service.enabled" to false,
+        "extensions.getAddons.cache.enabled" to false,
+        "browser.formfill.enable" to false,
+    )
+
+    /**
+     * Deletes the form history the engine kept before Okapi turned it off ([PREFS]). Its file
+     * holds every Profile's entries at once, and no call of GeckoView's clears it. Runs before
+     * Gecko opens the file, at every start.
+     */
+    internal fun deleteFormHistory(app: Context) {
+        File(app.filesDir, "mozilla").walkTopDown().maxDepth(2)
+            .filter { it.isFile && it.name.startsWith("formhistory.sqlite") }
+            .forEach { it.delete() }
+    }
 
     /** Runs [then] with the bridge extension, now if it is installed, else once it is. */
     fun withBridge(then: (WebExtension) -> Unit) {

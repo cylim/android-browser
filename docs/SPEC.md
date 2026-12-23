@@ -14,8 +14,9 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
 - App settings (search engine, suggestions, Safe Browsing, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
-- On first launch the app creates one Profile, which becomes the **Active Profile**.
+- On first launch the app creates one Profile, which becomes the **Active Profile**. It does so off the main thread, so opening or migrating the database never holds up the first frame.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
+- The Profile list shows Profiles in the order the person gives them, and swiping between Profiles follows it. A new Profile goes last. Holding a Profile's row offers "Move up" and "Move down".
 - Deleting a Profile:
   1. The person confirms. The dialog warns that every **Account** signed in within that Profile will be signed out.
   2. The Profile disappears from the UI and its Tabs close.
@@ -31,6 +32,14 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - At most 5 Tabs are live at once, across all Profiles: the visible Tab and the 4 most recently used. Other Tabs are unloaded and reload when opened.
 - After Android kills the app, each normal Tab is restored with its address, title and scroll position. Back/forward history is not restored, and page content is never written to disk.
 - A Tab without a web page shows the **Start Page**.
+- A new Tab goes at the end of its Profile's Tab list. A Tab that is held follows the finger, and dragged past the row next to it, the two change places. Let go without having been dragged, the row opens its menu: "Pin Tab", "Move up", "Move down" and "Close Tab". A screen reader's long press opens the menu at once. Private Tabs stay after the other Tabs, in the order they opened, and can't be moved.
+
+### Inactive Tabs
+
+- An ordinary Tab not shown for 14 days is an Inactive Tab. The Tab list gathers them at its end, under "Inactive", with their count, hidden until the label is tapped. The shown Tab, Pinned Tabs and Private Tabs never are.
+- "Close all" on the label closes every Inactive Tab. They go on "Recently closed" like any closed Tab.
+- Showing a Tab, or opening one, makes it active again. Tabs from before this version count as shown when the app updated.
+- Settings → Theme → "Inactive Tabs", on at first, turns it off, and every Tab is listed as before. A backup carries neither the setting nor when a Tab was shown.
 
 ### Reopen closed Tab
 
@@ -62,6 +71,8 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - New bookmarks and Folders go to the end. A bookmark moved into or out of a Folder goes to that list's end.
 - A Pinned Tab or a Folder that is held follows the finger. Dragged past the row next to it, the two change places; a Pinned Tab let go on a Folder's row goes into that Folder, and one dragged past its Folder's first or last row leaves it. Let go without having been dragged, the row opens its menu, where "Move up" and "Move down" do the same without dragging.
 - The Bookmarks panel lists the same bookmarks, each Folder under its name. Choosing one there opens its Pinned Tab.
+- A search field at the top of the Bookmarks panel shows only the bookmarks whose name or address contains what is typed, ignoring case, in one list.
+- Each bookmark's edit button there offers "Rename…" and "Move to Folder…", as its Pinned Tab's menu does.
 
 ### Styling
 
@@ -89,6 +100,15 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
 - Links held in a Private Tab open only in Private Tabs, and handing a link to another app always asks first (see "Links to other apps").
+
+### Locks
+
+- "Lock this Profile", in the Profile editor, and Settings → Safety → "Lock Private Tabs when you leave" are off at first. Each needs a screen lock on the device; without one the switch is off and says to set one in Android's settings.
+- Once the person leaves the app, every lock that is on closes. A locked Profile, while it is the Active Profile, and a locked Private Tab, while it is the one showing, are covered by a screen that names only the Profile and offers "Unlock". Unlock shows Android's own prompt: a fingerprint or face the device knows, or the screen lock's PIN, pattern or password. One unlock opens everything that screen covers, until the person leaves the app again.
+- While covered, nothing of the Profile shows: no page, title, address, Tab list, history, bookmark, download, icon or suggestion. Its page isn't loaded either: an Incoming Link or a Home Screen Shortcut that opens in it, a Tab moved into it and an address opened in it with Open in Profile all wait behind the screen until the unlock. The screen offers the other Profiles to switch to, and for Private Tabs "Show other Tabs".
+- A Profile with its lock on is kept out of the recent apps' previews. Its downloads' notifications name no file, as a Private Tab's don't, and a tap on a finished one opens Okapi, behind the lock, not the file. The same holds for a Private Tab's file while Private Tabs lock. A lock can't hide files already in the shared Downloads folder, where a file manager shows them; the switch's explanation says so.
+- Turning a lock off, deleting a locked Profile, exporting a backup while a Profile is locked, and importing one with Replace all ask for the unlock first. A backup carries no lock, and Replace keeps the Private Tabs' lock as it is here.
+- Turning a lock on doesn't close it at once: the person who turned it on is looking at what it covers.
 
 ## Incoming Links
 
@@ -147,7 +167,7 @@ The layout depends on window width, not device type. It switches live when the w
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -228,6 +248,7 @@ Holding a link or an image opens a menu:
 
 - Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Nothing else from the page goes with them.
 - Print lays the page out as a PDF, then opens Android's print dialog for it, which can also save the PDF. A page that can't be laid out says so in a short message.
+- Save as PDF lays the page out the same way and saves it straight to the Downloads folder, named by the page's title, such as `Report.pdf`. It goes on the Profile's list of downloads, under the page's address, and a bar says once it is saved. From a Private Tab it is saved but not listed (see "Private Tabs"). Retry on a failed one opens the page again.
 
 ### Find in page
 
@@ -263,6 +284,7 @@ Holding a link or an image opens a menu:
 - It offers checkboxes for: history, cookies and site data, cached files, site permissions and Desktop site choices, recently closed Tabs, and site icons. History and cached files are checked at first.
 - It clears everything stored, from all time. The engine can't clear a Profile's cookies for a time range, so the dialog offers no range.
 - With "cookies and site data" checked, the dialog warns that every Account signed in within the Profile will be signed out. It clears everything sites stored in the Profile's store: cookies, site storage, service workers, Cache Storage and its cached files, and the access to their cookies that embedded sign-ins were given.
+- It doesn't clear the engine's list of sites that asked to be reached only over HTTPS (HSTS), which it keeps for each Profile on disk: GeckoView's call for one session context skips it, as it does in Firefox for Android. A site could read back a mark it set there, so the warning says the names stay until Okapi's storage is cleared in Android's settings. Deleting a Profile leaves them too, with the same sentence in its dialog; a deleted Profile's store is never reused, so no site can read them back. Observed on emulator-5560 on 2026-12-23: after a wipe, `SiteSecurityServiceState` still held the Profile's entries for `github.com` and its subdomains.
 - "Cached files" clears the engine's cache of pages and images. Each Profile's cache is kept apart, so no Profile can read another's, but the engine can only clear it for every Profile at once. While it is checked, the dialog says so.
 - Site icons of the Profile's bookmarks and open Tabs are kept, as when history is cleared.
 - Bookmarks, downloaded files and Site Rules are never cleared here.
@@ -280,33 +302,43 @@ Holding a link or an image opens a menu:
 - History, bookmarks and downloads, each per Profile.
   - History keeps web pages the person goes to, not reloads, Back, Forward, or pages restored with a Tab. A redirect's stops on the way are left out. Each Profile keeps its latest 5,000 visits.
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
+  - The history lists every visit the Profile keeps, newest first, under a heading for each day: "Today", "Yesterday", then the date. Each visit shows its time. It reads 200 visits at a time as the person scrolls.
+  - A search field at the top of the history shows only the visits whose address or title contains what is typed, ignoring case. "Recently closed" is hidden while it has text.
   - Deleting a Profile removes its history, its bookmarks, its Folders and its list of downloads at once. Downloaded files stay on the device.
-  - A page can only offer a file: it downloads once the person agrees. The engine asks for it as the page would, with the Profile's cookies, and Okapi starts reading the file only once the person agrees; declining drops it. Okapi saves it to the device's Downloads folder and lists it at once, with its progress. The download belongs to the app: if Android ends the app while it runs, the file is left unfinished and listed as failed. A file that can't be saved at all says so in a bar. A Private Tab's download isn't listed, so a bar says once it is saved, or that it couldn't be.
+  - A page can only offer a file: it downloads once the person agrees. The engine asks for it as the page would, with the Profile's cookies, and Okapi starts reading the file only once the person agrees; declining drops it. Okapi saves it to the device's Downloads folder and lists it at once, with its progress. A file that can't be saved at all says so in a bar. A Private Tab's download isn't listed, so a bar says once it is saved, or that it couldn't be.
+  - A download goes on after the person leaves the app: a foreground service keeps the app running while files are written, for up to the six hours a day Android allows it, with a notification of the progress. At the first download Okapi asks Android whether it may post notifications; the download runs either way.
+  - When a file is whole, a notification says so, and tapping it opens the file. One that fails says so too. Neither shows a file's name on the lock screen, and a file from a Private Tab or a locked Profile is never named in one: it reads "A file".
+  - A download that fails, or that Android ends with the app, keeps what it got and stays listed as failed after a restart, with "Retry". Android removes such a file after a while if it is never retried, and it is listed as removed then. A Private Tab's download that fails is deleted at once, since nothing lists it to retry; one Android ends with the app is left unfinished, hidden from other apps, until Android removes it.
+  - "Retry" fetches the file again in its Profile's own store, so the site gets the Profile's cookies. When the site gave the file an ETag or a date, the retry asks only for the rest (`Range` with `If-Range`) and goes on where the file stopped; a site that sends the whole file again replaces what was there. The row shows it running from the tap, and a second tap does nothing. A file a page made, or one the site doesn't send again (a form's file, an address that has expired), opens its address in a new Tab instead, where the site can offer it anew.
   - A file the page makes itself (a `blob:` or `data:` address) downloads the same way, with the name the page's link gives it (`download`).
+  - A file keeps the name the site gives it, without folders, bidi controls (such as U+202E, which shows `invoice\u202Efdp.html` as a PDF), runs of spaces or a leading dot. When its extension says another kind of file than the site's content type, Okapi adds the type's extension, as Firefox does: `invoice.pdf` sent as HTML is saved and shown as `invoice.pdf.html`, since it opens as HTML. A generic type, such as `application/octet-stream`, leaves the name.
   - "Save image" fetches the image from the page, as the page would, once the person agrees. A bar says once it is saved.
 - A PDF a site shows as a page opens in the engine's own PDF viewer, in the Tab. A PDF the site sends as a file to save is offered as a download, like any file.
 - Protected video (DRM), as on streaming sites, plays without asking, through Android's own media DRM.
 - Search: Google by default, and the engine can be changed in settings (Google, Bing, DuckDuckGo, Brave Search). Address-bar suggestions are on by default and can be turned off.
   - While the person types, the address field offers matching pages from the Active Profile's bookmarks and history, then searches the search engine suggests.
   - Typed text goes to the search engine only when it would be searched for anyway and typing on can't turn it into credentials. An address, text shaped like credentials, or text with a colon before its first `/`, `?` or `#` (`admin:hunter2`, where an `@` may come next) is never sent. So a search with an early colon, such as `python: list comprehension`, gets only bookmark and history suggestions while it is typed, and Go still searches for it. The request carries no cookies. A Private Tab offers no suggestions at all.
-- Safe Browsing: on by default and can be turned off. The change also reaches pages that are already open.
+- Safe Browsing: on by default and can be turned off. The change also reaches pages that are already open. Off, nothing goes to Google: pages aren't checked, and the engine no longer downloads Google's lists, which GeckoView's own switch leaves on. The engine still blocks requests from extensions Mozilla lists as harmful, a list that comes from Remote Settings.
 - Theme: the device's, light or dark. It sets the browser's own bars and lists; pages keep following the device's setting, unless "Darken pages without a dark theme" is on (see "Dark pages").
-- Settings open in the page's place, like history and bookmarks.
+- Settings open in the page's place, like history and bookmarks. Their sections, in order: Search engine, Safety, Theme (with Compact rows), Pages, Links from other apps, Extensions, then "Only in <Profile>" with the Active Profile's Site settings and Clear browsing data, then Backup and About.
+- About shows Okapi's version and its engine's, and leads to the privacy policy and the source code, which open in a new Tab of the Active Profile, and to the open-source licenses: each library Okapi ships, with its license. The licenses of uBlock Origin and the Apache-licensed libraries show in the app; GeckoView's opens `about:license`, the engine's own page with its license and every notice it carries. The build fails when a library the app ships has no entry in that list.
+- Okapi doesn't update itself. Once its engine is more than 28 days past its build date, which GeckoView's build ID carries, About says "The engine in this version was built on <date>. Newer versions with security fixes may be out." with "Get the newest version", which opens the latest release on GitHub in a new Tab of the Active Profile. A bar says the same at start, at most once every 7 days. Okapi asks no server for this: nothing leaves the device until the person taps. Mozilla has shipped a GeckoView build at most 19 days after the one before, so 28 days leaves a margin.
 - Password managers work through the Android Autofill framework. Okapi does not store passwords itself.
 - Passkeys are not supported until the app is approved as a privileged browser ([ADR 0006](adr/0006-geckoview-as-engine.md)).
 
 ## Extensions
 
-- People can add extensions that Mozilla has signed and that work in Firefox for Android ([ADR 0009](adr/0009-people-install-extensions.md)). The engine runs one set of extensions for the whole app, so every extension works in every Profile and can see the pages open in all of them. Okapi says so wherever an extension is added or listed.
+- People can add extensions that Mozilla has signed and that work in Firefox for Android ([ADR 0009](adr/0009-people-install-extensions.md)). The engine runs one set of extensions for the whole app, so every extension works in every Profile and can read and change the pages of all of them, as its permissions allow. Okapi says so wherever an extension is added or listed. An extension with the cookies permission reads the cookies of every Profile, sign-ins included, when it asks for all cookies, as most do; the add dialog says so. Its changes to cookies reach none of the Profiles, so a cookie cleaner deletes nothing there; its page in Settings says so. `ExtensionCookiesTest` checks both with the debug build's own extension.
+- An update that an extension holds until the app's next start, as uBlock Origin does, says "Update ready. It applies the next time Okapi starts." on its row in the list of extensions, after the daily check too.
 - Settings → "Extensions", or Page menu → "Manage extensions", lists them in the page's place, each with its icon, its version and a switch that turns it on or off. From the list:
   - "Find extensions" opens addons.mozilla.org's extensions for Android in a new Tab of the Active Profile. Its "Add to Firefox" button starts the install: Okapi hands the file to the engine instead of offering a download. An extension file that a page loads without the person's tap is dropped.
   - "Install from file" takes a signed `.xpi` file from Android's file picker.
   - "Check for updates" asks every extension's update server, addons.mozilla.org for the ones from there, and says what happened: up to date, updated, ready at the next start (an extension may hold its update until then, as uBlock Origin does), or that it couldn't check.
-- Before an extension is added, a dialog shows its icon and lists what it can do in plain words: every site or which sites, and permissions such as seeing the Tabs open in every Profile or reading browsing history. It also says what the extension says it sends its developer, and that it works in every Profile. "Run in Private Tabs" is off unless the person ticks it. An update that asks for more permissions, and an extension that asks for an optional one, ask first the same way.
+- Before an extension is added, a dialog shows its icon and says where it comes from: "From addons.mozilla.org", or a warning that names the other site that offers it, or says that it is a file. It lists what it can do in plain words: every site or which sites, and permissions such as seeing the Tabs open in every Profile or reading browsing history. A site with a `*.` before it reads "example.com and its subdomains", and every site under a name that a registry hands out, such as `*.com` or `*.co.uk`, counts as every site. It also says what the extension says it sends its developer, and that it works in every Profile. "Run in Private Tabs" is off unless the person ticks it. An update that asks for more permissions, and an extension that asks for an optional one, ask first the same way.
 - Tapping an extension opens its panel: its description and author, "On", "Run in Private Tabs", "Extension settings" when it has a settings page, what it can do, and "Remove", which asks first and deletes its data.
 - The page menu lists every extension that is on and has a popup. Tapping one opens its popup for the shown page in a sheet, under the extension's name and "Works in every Profile".
 - An extension's settings page, and any page of its own that it opens, open in the page's place. Back shows the page before it, and Close closes them all. Their dialogs look like a page's. Their file fields open Android's file picker, and a file they make, such as an extension's own backup, is saved where the person chooses with Android's file picker. A web page that an extension opens, or that one of its pages links to, opens in a new Tab of the Active Profile.
-- Okapi checks for updates once a day, when the app starts. An extension from addons.mozilla.org updates from there. One installed from a file may name its own update server in its manifest, and the check goes there.
+- Okapi checks for updates once a day, when the app starts or comes back to the front. A check that couldn't reach every extension's update server, such as one made offline, is tried again the next time the app comes to the front. An extension from addons.mozilla.org updates from there. One installed from a file may name its own update server in its manifest, and the check goes there.
 - Okapi's backup holds no extensions or their settings.
 
 ### uBlock Origin, installed by default
@@ -324,17 +356,21 @@ Holding a link or an image opens a menu:
 
 ## Backup
 
-- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list,, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- "Include history" is on at first. Turned off, the backup holds no history, so a backup that would be too large with it still fits. A backup larger than 16 MB isn't saved, and the message says to leave history out.
+- A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules and 10,000 Site settings, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
 - Never in a backup: cookies, site storage and other web data, so no sign-in; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.
 - A backup is encrypted by default, with a password typed twice, of at least 8 characters: AES-256-GCM with a key derived by PBKDF2-HMAC-SHA256 (600,000 iterations). The dialog says that a forgotten password can't be recovered. Turning the password off saves plain JSON, and the dialog warns that anyone with the file can read it.
 - Settings → "Import backup" opens a file with Android's file picker. An encrypted one asks for its password and says when it's wrong. The dialog then names the backup's Profiles and counts its bookmarks, visits and open Tabs, and offers two ways to import it, Merge first:
-  - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern or a site's setting stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The Active Profile, the selected Tabs and the app settings stay.
-  - **Replace** deletes every Profile here, as deleting a Profile does, and adds the backup's Profiles with its settings and its changes to the Link Wrappers (none, when it has the default list); the backup's Active Profile becomes the Active Profile. The dialog warns that every Account will be signed out.
-- The Profiles and what they hold are imported in one database transaction: all of it or none of it. Replace's app settings and the Link Wrappers are written right after. The file format is in [ADR 0007](adr/0007-backup-file-format.md). What Okapi wouldn't store itself is left out, such as an address that isn't a web address or an unknown Site setting. A file from a later version of Okapi, or one that isn't a backup, is refused with a message.
+  - The sites the backup allows the camera, the microphone or location are named under "Also allow these sites", which is unticked. Unticked, either way of importing leaves those permissions out, so the sites ask again. A site's blocks and its Desktop site choice always come in.
+  - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern or a site's setting stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs and the app settings stay.
+  - **Replace** deletes every Profile here, as deleting a Profile does, and adds the backup's Profiles with its settings and its changes to the Link Wrappers (none, when it has the default list); the backup's Active Profile becomes the Active Profile. The dialog warns that every Account will be signed out, and lists each app setting the backup sets otherwise, such as "Safe Browsing: Off".
+- The Profiles and what they hold are imported in one database transaction: all of it or none of it. Replace's app settings and the Link Wrappers are written right after. The file format is in [ADR 0007](adr/0007-backup-file-format.md). What Okapi wouldn't store itself is left out, such as an address that isn't a web address or an unknown Site setting. A file from a later version of Okapi, or one that isn't a backup, is refused with a message. So is an encrypted file that asks for more than 2,000,000 PBKDF2 iterations, which would keep the phone busy for minutes. Okapi reads only a file's header before it knows the file is a backup, so a large file that isn't one can't fill the memory.
 
 ## Data protection
 
-- `android:allowBackup="false"`, and `dataExtractionRules` exclude everything from cloud backup and device-to-device transfer. Session cookies must never leave the device, and a backup the person exports holds none (see "Backup").
+- `android:allowBackup="false"`, and `dataExtractionRules` exclude everything from cloud backup and device-to-device transfer. Session cookies must never leave the device, and a backup the person exports holds none (see "Backup"). `ManifestTest` checks both in the installed app.
+- The engine keeps no form history. It would keep what people type into a page's forms for 180 days, every Profile's in one file that deleting a Profile or clearing its data can't reach, and Okapi never offers those entries. Okapi turns it off (`Engine.PREFS`) and deletes the file at every start, so entries kept before are gone too.
 - The app has no telemetry and no crash-reporting SDK.
 - The engine sends no telemetry and no crash reports: Okapi sets up neither in GeckoView.
 - Logs never contain addresses, page titles or cookies in release builds. GeckoView's console output and debug logging are off, and release builds strip debug and verbose log calls, GeckoView's included.
@@ -343,6 +379,26 @@ Holding a link or an image opens a menu:
 - Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
 - The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.
 
+### What the engine contacts by itself
+
+With no page open, a fresh install contacts only these hosts in its first 10 minutes. The engine's own DNS log on emulator-5560 on 2026-12-23 shows them ([#34](https://github.com/cylim/android-browser/issues/34)); the privacy policy names each one.
+
+- `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: Mozilla's Remote Settings, at the first start and then once a day. They carry revoked certificates (CRLite, OneCRL), intermediate certificates, blocked extensions, graphics driver blocks and the lists of tracker addresses the engine reads to label requests. Mozilla signs them; the requests carry no cookies and nothing about pages.
+- `safebrowsing.googleapis.com`: Safe Browsing's lists, while Safe Browsing is on. Off, Okapi also turns off the engine's downloads of them (`Engine.GOOGLE_LIST_UPDATES`). `SafeBrowsingListsTest` runs the engine for 90 seconds after a page loads with Safe Browsing off and sees no update of Google's lists, then sees one come once it is on; without `GOOGLE_LIST_UPDATES` they come while it is off.
+- uBlock Origin's filter-list servers (see "uBlock Origin, installed by default").
+
+Remote Settings stays on: it keeps revoked and intermediate certificates, the list of blocked extensions, Mozilla's list of harmful extensions and the tracker lists current, and every one of them comes from the same host, so turning one off would remove no contact. `ManifestTest#theEngineKeepsItsSecurityLists` fails when one is turned off.
+
+Okapi turns off two things the engine would also contact (`Engine.PREFS`, checked by `ManifestTest`):
+
+- The network checks: a plain-http fetch from `firefox-portal-detection.com` and DNS lookups of `example.org`, `cloudflare-dns.com` and `ipv4only.arpa`, at each start and network change. They tell the engine whether IPv4, IPv6 and DNS over HTTPS can work. Okapi doesn't use DNS over HTTPS, and Android already checks the network for every app. The lookup of `cloudflare-dns.com` is only a DNS question to the device's resolver; no DNS over HTTPS is sent.
+- The store listing of each extension from `services.addons.mozilla.org`, which Okapi never shows. Extensions still update from addons.mozilla.org once a day (see "Extensions").
+
 ## Out of scope for v1
 
-Sync, our own password manager, per-Profile biometric lock, Custom Tabs, and passkeys.
+Sync, our own password manager, Custom Tabs, and passkeys.
+
+Two features other browsers have are left out on purpose:
+
+- **Tab groups.** A Profile already groups Tabs by who the person is, with their own Accounts, and a Folder groups the Pinned Tabs a Profile keeps. A third kind of group, for open Tabs that aren't kept, would put two kinds of Folder in one list and leave a group with no clear end: closing its Tabs would have to either keep it, as a Folder does, or drop it, as a Tab does. What a group of open Tabs is for is served without it: Tabs can be put side by side (see "Tabs"), Tabs left alone fold away under "Inactive", a set worth naming is pinned into a Folder, and a separate piece of work, such as a trip, can have its own Profile, which Delete clears in one step.
+- **Clear browsing data when the app closes.** Android tells an app neither reliably nor in time that it is being closed: swiping it out of the recent apps, and Android ending it for memory, give the app no moment to finish wiping a Profile's store, so a Profile's cookies could outlive a "quit" without the person knowing. Keeping the app running until the wipe ends would need a foreground service and a notification each time. Private Tabs are the reliable form of this: their store is in memory, and goes with the app whenever and however it ends (see "Private Tabs"). Clear browsing data clears a Profile at any time.

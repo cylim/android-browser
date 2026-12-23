@@ -35,6 +35,8 @@ data class DownloadRequest(
     /** The web page that offered it, for the list when the file's own address isn't a web one. */
     val page: String? = null,
     val source: DownloadSource = DownloadSource.Response(null),
+    /** The site's strong ETag for the file, else its Last-Modified: what a retry asks to go on from. */
+    val validator: String? = null,
 ) {
     /** True when the file can be saved at all. */
     val supported: Boolean get() = source !is DownloadSource.Response || source.body != null
@@ -61,11 +63,41 @@ data class DownloadRequest(
             val size = header("Content-Length")?.trim()?.toLongOrNull() ?: -1
             val suggested = suggestedFileName(disposition)
                 ?: URLUtil.guessFileName(response.uri, disposition, mimeType.ifBlank { null })
-            return DownloadRequest(response.uri, safeFileName(suggested), mimeType, size, page, DownloadSource.Response(response.body))
+            val validator = header("ETag")?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("W/") } ?: header("Last-Modified")?.trim()
+            return DownloadRequest(response.uri, fileName(suggested, mimeType), mimeType, size, page, DownloadSource.Response(response.body), validator)
         }
 
         private const val MAX_NAME_LENGTH = 120
         private val LEADING_DOTS = Regex("^[._]*\\.[._]*")
+
+        // Bidi controls reorder what the name shows, so "invoice\u202Efdp.html" reads as a PDF.
+        // Joiners (U+200C, U+200D) stay: Persian and Indic names and emoji need them.
+        private val BIDI_CONTROLS = Regex("[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]")
+        private val SPACES = Regex("[ \u00A0\u2000-\u200A\u202F\u205F\u3000]+")
+        private val GENERIC_TYPES = setOf("", "application/octet-stream", "binary/octet-stream", "application/unknown")
+
+        /**
+         * The name to save a file of [mimeType] under, from the name a site suggests: [safeFileName],
+         * with the extension of the file's real type added when the name's own extension says another
+         * type, as Firefox does. The file opens as [mimeType], so `invoice.pdf` sent as HTML is saved
+         * and shown as `invoice.pdf.html`. A generic type, or one Android has no extension for,
+         * leaves the name as it is.
+         */
+        fun fileName(suggested: String, mimeType: String): String {
+            val map = android.webkit.MimeTypeMap.getSingleton()
+            return fileName(suggested, mimeType, map::getExtensionFromMimeType, map::getMimeTypeFromExtension)
+        }
+
+        /** [fileName], with Android's MIME map given as [extensionFor] and [typeFor]. */
+        internal fun fileName(suggested: String, mimeType: String, extensionFor: (String) -> String?, typeFor: (String) -> String?): String {
+            val safe = safeFileName(suggested)
+            val type = mimeType.lowercase()
+            if (type in GENERIC_TYPES) return safe
+            val typeExtension = extensionFor(type) ?: return safe
+            val extension = safe.substringAfterLast('.', "").lowercase()
+            if (extension == typeExtension || typeFor(extension) == type) return safe
+            return safeFileName("$safe.$typeExtension")
+        }
 
         // RFC 6266: filename*=UTF-8''percent-encoded, filename="quoted" or filename=token.
         private val ENCODED_NAME = Regex("""filename\*\s*=\s*[^';]*'[^']*'([^;]+)""", RegexOption.IGNORE_CASE)
@@ -92,13 +124,16 @@ data class DownloadRequest(
         /**
          * A file name that is safe to save under, from the name a site suggests: no folders, no
          * characters a file system rejects, no leading dots (hidden files), and not too long. The
-         * extension is kept when the name has to be cut.
+         * extension is kept when the name has to be cut. Nothing in it can hide its real extension: no
+         * bidi controls and no runs of spaces (SPEC, "Downloads").
          */
         fun safeFileName(suggested: String): String {
             val cleaned = suggested
                 .substringAfterLast('/').substringAfterLast('\\')
+                .replace(BIDI_CONTROLS, "")
                 .map { if (it.isISOControl() || it in "\"*:<>?|") '_' else it }
                 .joinToString("")
+                .replace(SPACES, " ")
                 .trim()
                 // Leading dots (hidden files), and the "_" GeckoView leaves where a "../" was.
                 .replace(LEADING_DOTS, "").trim()
@@ -122,6 +157,10 @@ data class Download(
     val mimeType: String,
     val startedAt: Long,
     val fileUri: String? = null,
+    /** True when [url] is the file's own web address, which a retry fetches again. */
+    val webFile: Boolean = false,
+    /** What a retry sends as If-Range, to go on where the file stopped. */
+    val validator: String? = null,
 )
 
 /** Where a download stands. */
@@ -136,6 +175,22 @@ sealed interface DownloadStatus {
 }
 
 /**
+ * Whose a file being written is, which decides what its notifications say and what becomes of it.
+ * A [private] file, a Private Tab's, is never named and never listed, so one that fails is deleted:
+ * nothing could retry it (SPEC, "Private Tabs"). A [locked] file, of a Profile with its lock on or
+ * of a Private Tab while Private Tabs lock, is never named, and a tap on its finished notification
+ * opens Okapi, which shows the file only after the unlock (SPEC, "Locks"). Any other file is named,
+ * and a tap opens it.
+ */
+data class FileNotice(val private: Boolean, val locked: Boolean) {
+    val named: Boolean get() = !private && !locked
+
+    companion object {
+        val NAMED = FileNotice(private = false, locked = false)
+    }
+}
+
+/**
  * What keeps the files, in the device's Downloads folder ([SystemDownloader]); tests use a fake.
  * Downloads that Android's download service started before Okapi used GeckoView still have a
  * [Download.downloadId] and are asked about with [statuses].
@@ -144,9 +199,19 @@ interface Downloader {
     /**
      * Starts writing [body], a file of [size] bytes (or -1), into a new file named [fileName] in
      * the Downloads folder, and returns that file's address at once, or null when it can't be made.
-     * The writing goes on in the background, and [savedStatus] tells how far it got.
+     * The writing goes on in the background, and [savedStatus] tells how far it got. Its
+     * notifications follow [notice].
      */
-    fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream): String?
+    fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, notice: FileNotice): String?
+
+    /**
+     * Writes [body] into [fileUri], a file that failed, after what it holds when [append] and in
+     * its place otherwise. [size] is the whole file's size, or -1. Its notifications follow [notice].
+     */
+    fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, notice: FileNotice)
+
+    /** How many bytes of the file at [fileUri] are written. */
+    fun written(fileUri: String): Long
 
     /** Where each of [ids], downloads of Android's download service, stands. */
     fun statuses(ids: List<Long>): Map<Long, DownloadStatus>
@@ -178,7 +243,7 @@ class DownloadRepository(private val dao: DownloadDao, private val now: () -> Lo
 
     /** [profile]'s downloads, newest first. */
     fun downloads(profile: ProfileId): Flow<List<Download>> = dao.observe(profile.toLong()).map { rows ->
-        rows.map { Download(it.id, it.downloadId, it.url, it.fileName, it.mimeType, it.startedAt, it.fileUri) }
+        rows.map { Download(it.id, it.downloadId, it.url, it.fileName, it.mimeType, it.startedAt, it.fileUri, it.webFile, it.validator) }
     }
 
     /**
@@ -195,6 +260,8 @@ class DownloadRepository(private val dao: DownloadDao, private val now: () -> Lo
             mimeType = request.mimeType,
             startedAt = now(),
             fileUri = fileUri,
+            webFile = WebAddress.isWebAddress(request.url),
+            validator = request.validator,
         ),
     )
 

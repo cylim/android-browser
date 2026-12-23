@@ -63,6 +63,43 @@ androidComponents {
     }
 }
 
+/**
+ * Fails when a library the app ships has no entry in res/raw/open_source.json, which Settings →
+ * About → Open-source licenses lists (SPEC, "Browsing features"). Each entry names the Maven
+ * groups it covers; a group covers the groups under it.
+ */
+abstract class CheckLicenses : DefaultTask() {
+    @get:Input abstract val groups: SetProperty<String>
+    @get:InputFile abstract val list: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        @Suppress("UNCHECKED_CAST")
+        val entries = groovy.json.JsonSlurper().parse(list.get().asFile) as List<Map<String, Any>>
+        val covered = entries.flatMap { it["groups"] as List<String> }
+        val missing = groups.get().filter { group -> covered.none { group == it || group.startsWith("$it.") } }
+        check(missing.isEmpty()) { "Add these groups to ${list.get().asFile.name}, with their licenses: ${missing.sorted()}" }
+    }
+}
+
+/** Every Maven group in [root]'s dependency graph. */
+fun groupsOf(root: org.gradle.api.artifacts.result.ResolvedComponentResult): Set<String> {
+    val seen = mutableSetOf<org.gradle.api.artifacts.result.ResolvedComponentResult>()
+    val queue = ArrayDeque(listOf(root))
+    while (queue.isNotEmpty()) {
+        val component = queue.removeFirst()
+        if (!seen.add(component)) continue
+        component.dependencies.filterIsInstance<org.gradle.api.artifacts.result.ResolvedDependencyResult>().forEach { queue += it.selected }
+    }
+    return seen.filter { it != root }.mapNotNull { it.moduleVersion?.group }.toSet()
+}
+
+val checkLicenses = tasks.register<CheckLicenses>("checkLicenses") {
+    groups = configurations.named("releaseRuntimeClasspath").flatMap { it.incoming.resolutionResult.rootComponent }.map(::groupsOf)
+    list = layout.projectDirectory.file("src/main/res/raw/open_source.json")
+}
+tasks.matching { it.name == "testDebugUnitTest" }.configureEach { dependsOn(checkLicenses) }
+
 android {
     namespace = "app.jrny.browser"
     // GeckoView's AAR metadata asks for compileSdk 37.2.
@@ -101,6 +138,9 @@ android {
         compose = true
         buildConfig = true
     }
+
+    // Small enough that BackupFileTest fails if reading a backup ever builds a tree of the file.
+    testOptions.unitTests.all { it.maxHeapSize = "256m" }
 }
 
 dependencies {

@@ -90,6 +90,8 @@ fun PageMenu(
     onDesktopSite: ((Boolean) -> Unit)? = null,
     /** Add to Home screen, or null where it isn't offered: a Private Tab, or a launcher without pinned shortcuts. */
     onAddToHome: (() -> Unit)? = null,
+    /** Saves the page as a PDF in Downloads. */
+    onSavePdf: () -> Unit = {},
     /** The extensions with a popup, in the order to list them. */
     extensions: List<WebExtension> = emptyList(),
     /** Opens an extension's popup for the page. */
@@ -184,6 +186,7 @@ fun PageMenu(
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
                 Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)
             }
+            Item(R.string.save_as_pdf, JrnyIcons.Print, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
             if (onAddToHome != null) {
                 Item(R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)
             }
@@ -383,6 +386,19 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
         onAction = onShow,
         onDismiss = onDismiss,
         tag = "opened-behind",
+        modifier = modifier,
+    )
+}
+
+/** Shown at start while the engine is old, at most once a week, with a way to the newest version (SPEC, "About"). */
+@Composable
+fun EngineOldPrompt(onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.engine_old_prompt),
+        action = stringResource(R.string.get_newest_version),
+        onAction = onGet,
+        onDismiss = onDismiss,
+        tag = "engine-old",
         modifier = modifier,
     )
 }

@@ -7,6 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.Tab
@@ -52,6 +53,30 @@ class MainActivityTest {
         await("reloaded") { !after.isLoading && after.title == "one navigate" }
         // A restored Tab has an address, so the field doesn't grab focus and open the keyboard.
         compose.onNodeWithTag("address").assertIsNotFocused()
+    }
+
+    @Test
+    fun leavingTheAppCoversALockedProfile() {
+        tab()
+        var browser: BrowserState? = null
+        compose.activityRule.scenario.onActivity { browser = it.browser }
+        val profile = browser!!.activeProfile.value!!
+        compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser!!.activeProfile.value?.locked == true }
+            compose.onNodeWithTag("locked-screen").assertDoesNotExist()
+
+            // The person leaves the app and comes back: onStop closed the lock (SPEC, "Locks").
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.onNodeWithTag("locked-screen").assertExists()
+        } finally {
+            compose.runOnUiThread {
+                browser!!.unlock(setOf(Lock.Profile(profile.id)))
+                browser!!.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser!!.activeProfile.value?.locked == false }
+        }
     }
 
     @Test

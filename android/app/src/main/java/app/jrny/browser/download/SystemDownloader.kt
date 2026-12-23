@@ -19,9 +19,10 @@ import java.util.concurrent.Executors
  *
  * A file a page offers comes as GeckoView's response, fetched with the page's Profile, so the
  * file arrives as the page would get it. Okapi writes it out in the background ([receive]) while
- * the file is marked pending, so no other app sees half of it. The writing belongs to the app's
- * process: if Android ends the process meanwhile, the file is left unfinished and is reported as
- * failed.
+ * the file is marked pending, so no other app sees half of it. [DownloadService] keeps the app's
+ * process running meanwhile, with a notification of the progress. A file that fails, or that the
+ * process leaves unfinished, stays pending with what it got: it is listed as failed until it is
+ * retried ([resume]) or removed.
  *
  * Downloads Android's own download service made for earlier versions are still shown, opened
  * and removed through it.
@@ -30,32 +31,36 @@ class SystemDownloader(private val context: Context) : Downloader {
 
     private val manager: DownloadManager get() = context.getSystemService(DownloadManager::class.java)
 
-    /** How far each file being written has got. */
-    private class Writing(val size: Long) {
-        @Volatile var written = 0L
-        @Volatile var cancelled = false
-    }
-
-    private val writing = ConcurrentHashMap<String, Writing>()
-    private val failed = ConcurrentHashMap.newKeySet<String>()
-    private val writer = Executors.newCachedThreadPool()
-
-    override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream): String? {
-        val resolver = context.contentResolver
+    override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream, notice: FileNotice): String? {
         val file = newPendingFile(fileName, mimeType)
         if (file == null) {
             runCatching { body.close() }
             return null
         }
+        write(file, Writing(fileName, mimeType, size, notice), body, append = false)
+        return file.toString()
+    }
+
+    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean, notice: FileNotice) {
+        write(fileUri.toUri(), Writing(fileName, mimeType, size, notice, written = if (append) written(fileUri) else 0), body, append)
+    }
+
+    override fun written(fileUri: String): Long =
+        runCatching { context.contentResolver.openFileDescriptor(fileUri.toUri(), "r")?.use { it.statSize } }.getOrNull() ?: 0
+
+    /** Writes [body] into [file], after what it holds when [append], and shows it to other apps once it is whole. */
+    private fun write(file: Uri, progress: Writing, body: InputStream, append: Boolean) {
         val address = file.toString()
-        val progress = Writing(size)
         writing[address] = progress
+        DownloadService.start(context)
         writer.execute {
+            val resolver = context.contentResolver
+            var done = false
             try {
                 // The response is closed however this ends, even if the file can't be opened.
-                val done = try {
+                done = try {
                     body.use { input ->
-                        resolver.openOutputStream(file)?.use { out ->
+                        resolver.openOutputStream(file, if (append) "wa" else "wt")?.use { out ->
                             val buffer = ByteArray(BUFFER)
                             while (!progress.cancelled) {
                                 val read = input.read(buffer)
@@ -68,15 +73,14 @@ class SystemDownloader(private val context: Context) : Downloader {
                 } catch (_: Exception) {
                     false
                 }
-                if (!done) {
-                    runCatching { resolver.delete(file, null, null) }
-                    if (!progress.cancelled) failed += address
-                }
+                // A stopped download goes, and so does a Private Tab's that failed, which nothing
+                // lists. Any other failed one keeps what it got, for a retry.
+                if (progress.cancelled || (!done && progress.notice.private)) runCatching { resolver.delete(file, null, null) }
             } finally {
                 writing.remove(address)
+                if (!progress.cancelled) DownloadNotifications.ended(context, address, progress, done)
             }
         }
-        return address
     }
 
     override fun cancelSaved(fileUri: String) {
@@ -91,7 +95,7 @@ class SystemDownloader(private val context: Context) : Downloader {
             context.contentResolver.query(fileUri.toUri(), columns, null, null, null)?.use { it.moveToFirst() && it.getInt(0) == 1 }
         }.getOrNull() == true
         if (unfinished) runCatching { context.contentResolver.delete(fileUri.toUri(), null, null) }
-        failed -= fileUri
+        DownloadNotifications.cancel(context, fileUri)
     }
 
     override fun statuses(ids: List<Long>): Map<Long, DownloadStatus> {
@@ -148,13 +152,12 @@ class SystemDownloader(private val context: Context) : Downloader {
         writing[fileUri]?.let { progress ->
             return DownloadStatus.Running(if (progress.size > 0) (progress.written.toFloat() / progress.size).coerceIn(0f, 1f) else null)
         }
-        if (fileUri in failed) return DownloadStatus.Failed
         val columns = arrayOf(MediaStore.Downloads.SIZE, MediaStore.Downloads.IS_PENDING)
         return runCatching {
             context.contentResolver.query(fileUri.toUri(), columns, null, null, null)?.use { rows ->
                 when {
                     !rows.moveToFirst() -> null
-                    // Left unfinished when the app's process ended.
+                    // It failed, or the app's process ended while it was written.
                     rows.getInt(1) == 1 -> DownloadStatus.Failed
                     else -> DownloadStatus.Done(rows.getLong(0))
                 }
@@ -180,7 +183,18 @@ class SystemDownloader(private val context: Context) : Downloader {
         manager.remove(downloadId)
     }
 
-    private companion object {
-        const val BUFFER = 64 * 1024
+    /** How far a file being written has got, and what its notification may say of it. */
+    class Writing(val fileName: String, val mimeType: String, val size: Long, val notice: FileNotice, written: Long = 0) {
+        @Volatile var written = written
+        @Volatile var cancelled = false
+    }
+
+    companion object {
+        private const val BUFFER = 64 * 1024
+
+        /** Every file being written in this process, by its address. One app has one Downloads folder. */
+        val writing = ConcurrentHashMap<String, Writing>()
+
+        private val writer = Executors.newCachedThreadPool()
     }
 }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -51,6 +52,42 @@ class TabRepositoryTest {
         assertEquals(second, selected())
         tabs.select(first)
         assertEquals(first, selected())
+    }
+
+    @Test
+    fun tabsKeepTheOrderThePersonGivesThemAndANewOneGoesAfter() = runBlocking {
+        val a = tabs.open(personal)
+        val b = tabs.open(personal)
+        val c = tabs.open(personal)
+        tabs.reorder(personal, listOf(c, a, b))
+        assertEquals(listOf(c, a, b), tabsOf().map { it.id })
+        val d = tabs.open(personal, "https://example.com/")
+        val e = tabs.openBehind(personal, "https://example.org/")!!
+        assertEquals(listOf(c, a, b, d, e), tabsOf().map { it.id })
+    }
+
+    @Test
+    fun aTabIsShownWhenOpenedAndWhenShownAgain() = runBlocking {
+        val before = System.currentTimeMillis()
+        val a = tabs.open(personal, "https://a.example/")
+        assertTrue(tabsOf().single { it.id == a }.shownAt >= before)
+        tabs.markShown(a, now = 42)
+        assertEquals(42L, tabsOf().single { it.id == a }.shownAt)
+    }
+
+    @Test
+    fun undoPutsAClosedTabBackInTheOrderThePersonGaveIt() = runBlocking {
+        val a = tabs.open(personal, "https://a.example/")
+        val b = tabs.open(personal, "https://b.example/")
+        val c = tabs.open(personal, "https://c.example/")
+        tabs.reorder(personal, listOf(c, a, b))
+        val closed = tabs.closeRemembering(a, "https://a.example/", "A")!!
+        val back = tabs.reopen(closed, atEnd = false)!!
+        assertEquals(listOf(c, back, b), tabsOf().map { it.id })
+
+        val again = tabs.closeRemembering(back, "https://a.example/", "A")!!
+        val atEnd = tabs.reopen(again, atEnd = true)!!
+        assertEquals(listOf(c, b, atEnd), tabsOf().map { it.id })
     }
 
     @Test

@@ -52,14 +52,13 @@ This checklist recommends option A. It is the only option where a person can mov
 
 Do these before any upload to a testing track. The Data safety answers and the privacy policy describe what the app sends, so the app has to be right first.
 
-- [x] Turn off WebView usage statistics. `android/app/src/main/AndroidManifest.xml` sets `android.webkit.WebView.MetricsOptOut` to `true` inside `<application>`, and `ManifestTest.webViewMetricsAreOptedOut` checks it on a device. The opt-out doesn't stop WebView crash reports, which contain no URLs.
+- [x] Set up neither telemetry nor crash reports in the engine. `engine/Engine.kt` builds GeckoView's runtime without either ([ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md)).
 - [x] Fix the bug where search suggestions sent credential-shaped text before the `@` was typed. `AddressInput.isSearch` now keeps text with a colon before its first `/`, `?` or `#` on the device. Tests: `AddressInputTest` and `BrowserStateTest.whatIsTypedGoesToTheSearchEngineOnlyWhenItMay`.
-- [x] Write the privacy policy. The canonical text is [privacy-policy.md](privacy-policy.md), and `website/public/privacy.html` publishes it. It covers on-device data per Profile, Private Tabs, search suggestions, Safe Browsing, downloads, site icons, WebView's own reports, deletion, and what the app doesn't have.
-- [ ] Merge `website/public/privacy.html`, so `.github/workflows/pages.yml` publishes it at `https://cy.my/android-browser/privacy.html`.
+- [x] Write the privacy policy. The canonical text is [privacy-policy.md](privacy-policy.md), and `website/public/privacy.html` publishes it. It covers on-device data per Profile, Private Tabs, search suggestions, Safe Browsing, downloads, site icons, the engine's own traffic, deletion, and what the app doesn't have.
+- [x] Publish `website/public/privacy.html`: `.github/workflows/pages.yml` publishes it at `https://cy.my/android-browser/privacy.html`.
 - [ ] `TODO(owner)`: add the developer name, exactly as Google Play shows it, to both copies of the policy. Each copy marks the place with `TODO(owner)`.
-- [x] Replace the last paragraph of "Android System WebView's own reports" in both copies, now that the MetricsOptOut fix is in.
 - [x] Delete the "Known bug" paragraph from both copies, now that the suggestion bug is fixed.
-- [ ] `TODO(owner)`: resolve the two open checks in [privacy-policy.md](privacy-policy.md). One is whether androidx.webkit's `setRequestedWithHeaderOriginAllowList` can stop the `X-Requested-With` header. The other is whether androidx.emoji2's `EmojiCompatInitializer`, which the merged manifest registers, fetches an emoji font from Google Play Services. Change the policy, the listing and the website to match the result.
+- [x] Capture what the engine contacts by itself on a fresh start and while idle, and name each host in both copies of the policy ([#34](https://github.com/cylim/android-browser/issues/34)). The emoji font request is gone: the manifest removes androidx.emoji2's initializer.
 - [ ] Before you enter the policy's address in Play Console, check that no placeholder is left. This command must print nothing:
 
     ```sh
@@ -67,8 +66,8 @@ Do these before any upload to a testing track. The Data safety answers and the p
     ```
 
 - [ ] `TODO(owner)`: confirm the privacy contact. Both copies of the policy use GitHub issues for questions and the private **Report a vulnerability** route from SECURITY.md for privacy problems. Change both copies if you want an email address instead.
-- [x] Make the home page agree with `privacy.html` about telemetry. With the MetricsOptOut fix in, the "No telemetry" claims in `website/public/index.html` and README.md are accurate. The home page says that WebView's crash reports follow the device's setting.
-- [ ] Link the privacy policy from inside the app, for example from Settings. Play requires a link or text in the app, and the app has none yet.
+- [x] Make the home page agree with `privacy.html` about telemetry. The "No telemetry" claims in `website/public/index.html` and README.md are accurate for GeckoView.
+- [x] Link the privacy policy from inside the app: Settings → About.
 - [ ] `TODO(owner)`: decide whether search suggestions need a prominent in-app disclosure, such as a first-run notice or a line next to the setting. Play requires one when data handling is outside a person's reasonable expectation. Google's pages don't settle this for browser suggestions.
 
 ## 4. Generate the keys
@@ -205,7 +204,7 @@ This describes the job's shape. The workflow is not added here. Milestone 6 need
 
 Every item here lives in Play Console under Grow users → Store presence, or under Policy → App content. The values to enter are in [store-listing.md](store-listing.md), [app-content.md](app-content.md) and [data-safety.md](data-safety.md). The listing text is in `listing/en-US/`, and the graphics are in `graphics/`.
 
-- [ ] Store listing: a short description of 80 characters or fewer and a full description of 4,000 characters or fewer. Use GLOSSARY.md terms (Profile, Tab, Private Tab, Move, Open in Profile, Site Rule, Pinned Tab, Folder) and lead with what is specific to Okapi, so Play's spam policy doesn't read it as a generic WebView shell. Claim only what SPEC.md and CHANGELOG.md support. Don't claim passkeys, a Custom Tabs service or `blob:` and `data:` downloads. Claim "no telemetry" only for a build with the MetricsOptOut opt-out, which `ManifestTest` checks.
+- [ ] Store listing: a short description of 80 characters or fewer and a full description of 4,000 characters or fewer. Use GLOSSARY.md terms (Profile, Tab, Private Tab, Move, Open in Profile, Site Rule, Pinned Tab, Folder) and lead with what is specific to Okapi, so Play's spam policy doesn't read it as a generic browser shell. Claim only what SPEC.md and CHANGELOG.md support. Don't claim passkeys or a Custom Tabs service.
 - [ ] Graphics: upload `graphics/icon-512.png` (512 × 512) and `graphics/feature-graphic.png` (1024 × 500). `TODO(owner)`: capture at least 2 phone screenshots and at least 4 tablet screenshots, following the shot list in [graphics/README.md](graphics/README.md). A full Pixel 7 capture is 1080 × 2400, which breaks the 2:1 limit, so the capture commands set the display to 9:16. Private Tabs can't be captured. Show Okapi's own UI and Start Page, not third-party logos.
 - [ ] `TODO(owner)`: category and up to 5 tags. Google's category list names browsers under Communications.
 - [ ] `TODO(owner)`: the listing's support email. Play shows it publicly. The website is `https://cy.my/android-browser/` until a custom domain is chosen.
@@ -221,7 +220,7 @@ Every item here lives in Play Console under Grow users → Store presence, or un
 - [ ] News apps declaration: answer that Okapi is not a news app, if Play Console asks.
 - [ ] `TODO(owner)`: Data safety form. Answer it for a build with the section 3 fixes. Browsing data never leaves the device, so it is not "collected". Pages people open in a Tab are open-web browsing and need no declaration. Two answers are open, and Play's pages don't settle them:
   - Search suggestions. Either declare App activity → In-app search history as collected and shared, optional, for app functionality and encrypted in transit, or rely on the user-initiated exemption. All four suggestion endpoints in `android/app/src/main/java/app/jrny/browser/settings/Settings.kt` use HTTPS.
-  - Safe Browsing lookups, and WebView crash reports when the device shares usage and diagnostics. The system component sends both to Google.
+  - Safe Browsing lookups and the engine's own security updates, which the privacy policy lists host by host.
   - Write your reasoning down, and confirm both answers in Play Console's help at the time you fill in the form.
 - [ ] Permissions: no declaration form applies before 27 January 2027. After it, fill in the `ACCESS_FINE_LOCATION` declaration: a browser passes a precise location to a site the person allowed (see app-content.md, "Sensitive permissions").
 
@@ -314,7 +313,6 @@ Google's pages, read for this checklist. Play Console wording changes, so confir
 - Target audience: <https://support.google.com/googleplay/android-developer/answer/9867159>
 - Permissions policy: <https://support.google.com/googleplay/android-developer/answer/9888170>
 - Play Console requirements, package registration: <https://support.google.com/googleplay/android-developer/answer/17125096>
-- WebView privacy and MetricsOptOut: <https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy>
 - Android developer verification: <https://developer.android.com/developer-verification/guides>
 - Developer verification FAQ: <https://developer.android.com/developer-verification/guides/faq>
 - Open-source app registration: <https://developer.android.com/developer-verification/guides/open-source-app-registration>

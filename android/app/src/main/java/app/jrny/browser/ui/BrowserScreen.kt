@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.EngineAge
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -38,6 +39,10 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
 import kotlinx.coroutines.delay
 import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.Lock
+import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.R
+import androidx.compose.ui.res.stringResource
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.theme.ProfileTheme
 
@@ -85,7 +90,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val profile = current.profile
     // Some(null) creates a Profile, Some(profile) changes one.
     var editing by remember { mutableStateOf<EditorTarget?>(null) }
-    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) })
+    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
     val pinned by browser.pinned.collectAsState()
     val startPagePages by browser.startPagePages.collectAsState()
     val tabs = TabsUi(
@@ -93,6 +98,9 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         selected = current.selected,
         select = { browser.selectTab(profile, it) },
         close = browser::closeTab,
+        reorder = { browser.reorderTabs(profile, it) },
+        inactiveTabs = browser.settings.collectAsState().value.inactiveTabs,
+        closeAll = browser::closeTabs,
         open = { browser.openTab(profile) },
         openPrivate = { browser.openPrivateTab(profile) },
         move = { browser.moveTab(current.selected, it) },
@@ -123,34 +131,57 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         ),
     )
 
+    val askNotifications = rememberNotificationAsk()
     val visits by browser.visits.collectAsState()
     val bookmarks by browser.bookmarks.collectAsState()
     val downloads by browser.downloads.collectAsState()
     val library = LibraryUi(
         visits = visits,
+        history = browser::history,
         bookmarks = bookmarks,
         toggleBookmark = { url, title -> browser.toggleBookmark(current.selected, url, title) },
         deleteBookmark = browser::deleteBookmark,
         deleteVisit = browser::deleteVisit,
         clearHistory = { browser.clearHistory(profile) },
         downloads = downloads,
-        startDownload = { browser.saveDownload(current.selected, browser.tabFor(current.selected), it) },
+        startDownload = {
+            askNotifications()
+            browser.saveDownload(current.selected, browser.tabFor(current.selected), it)
+        },
         downloadStatuses = browser::downloadStatuses,
         openDownload = browser::openDownload,
         removeDownload = browser::removeDownload,
+        retryDownload = { browser.retryDownload(profile, it) },
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,
     )
 
     val appSettings by browser.settings.collectAsState()
+    // A lock that is on asks the person before what would show or remove what it keeps (SPEC, "Locks").
+    val authenticator = rememberAuthenticator()
+    val unlockTitle = stringResource(R.string.unlock_title)
+    fun guarded(locks: Set<Lock>, action: () -> Unit) {
+        if (locks.isEmpty()) {
+            action()
+        } else {
+            authenticator.ask(unlockTitle) {
+                browser.unlock(locks)
+                action()
+            }
+        }
+    }
     val backup = BackupUi(
         step = browser.backupStep,
-        export = browser::exportBackup,
+        export = { target, password, history -> guarded(browser.locksBeforeBackup()) { browser.exportBackup(target, password, history) } },
         open = browser::openBackup,
         unlock = browser::unlockBackup,
-        import = browser::importBackup,
+        import = { mode, allows ->
+            val locks = if (mode == ImportMode.Replace) browser.locksBeforeBackup() else emptySet()
+            guarded(locks) { browser.importBackup(mode, allows) }
+        },
         dismiss = browser::dismissBackup,
+        here = appSettings,
     )
     val settings = SettingsUi(
         appSettings,
@@ -159,6 +190,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         BuildConfig.VERSION_NAME,
         clearBrowsingData = { browser.clearBrowsingData(profile, it) },
         backup = backup,
+        lockPrivateTabs = { on -> guarded(if (on) emptySet() else browser.locksBeforePrivateLockOff()) { browser.setLockPrivateTabs(on) } },
+        canLock = authenticator.available,
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -183,12 +216,15 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Only in the Tab the file came from.
         pageFileSaved = browser.pageFileSaved?.takeIf { it.tab == current.selected.id }?.let { it.fileName to it.saved },
         dismissPageFileSaved = browser::dismissPageFileSaved,
+        engineOld = browser.engineNoticeDue,
+        dismissEngineOld = browser::dismissEngineNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
         } else {
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
+        savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
         justClosed = browser.justClosed?.takeIf { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
@@ -206,6 +242,47 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile.
     SideEffect { Extensions.openWeb = { browser.openLinkInProfile(profile, it) } }
+
+    @Composable
+    fun Editor() = editing?.let { target ->
+        val existing = target.profile
+        ProfileEditorDialog(
+            profile = existing,
+            canDelete = all.size > 1,
+            onSave = { name, look, locked ->
+                if (existing == null) {
+                    browser.create(name, look, locked)
+                } else {
+                    browser.update(existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = locked))
+                }
+                editing = null
+            },
+            onDelete = {
+                existing?.let { guarded(browser.locksBefore(it)) { browser.delete(it) } }
+                editing = null
+            },
+            onDismiss = { editing = null },
+            canLock = authenticator.available,
+            unlockFirst = { then -> guarded(existing?.let(browser::locksBefore).orEmpty(), then) },
+        )
+    }
+
+    HiddenFromRecents(profile.locked)
+    // While locked, nothing of the Profile is drawn, and its Tab isn't made live: a link that
+    // opened in it waits for the unlock.
+    val covering = browser.unlocked.covering(profile.id, profile.locked, current.selected.isPrivate, appSettings.lockPrivateTabs)
+    if (covering.isNotEmpty()) {
+        ProfileTheme(profile.color.color) {
+            LockedScreen(
+                covering,
+                profiles,
+                onUnlock = { guarded(covering) {} },
+                onLeavePrivate = { browser.leavePrivateTabs(profile) },
+            )
+            Editor()
+        }
+        return
+    }
 
     val selected = current.selected.id
     val tab = browser.tabFor(current.selected)
@@ -237,26 +314,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Outside the Settings panel: replacing every Profile can take the window elsewhere.
         BackupStepDialog(backup)
 
-        editing?.let { target ->
-            val existing = target.profile
-            ProfileEditorDialog(
-                profile = existing,
-                canDelete = all.size > 1,
-                onSave = { name, look ->
-                    if (existing == null) {
-                        browser.create(name, look)
-                    } else {
-                        browser.update(existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint))
-                    }
-                    editing = null
-                },
-                onDelete = {
-                    existing?.let(browser::delete)
-                    editing = null
-                },
-                onDismiss = { editing = null },
-            )
-        }
+        Editor()
     }
     }
 }
@@ -424,6 +482,7 @@ fun BrowserWindow(
                         },
                         onDesktopSite = links.setDesktopSite,
                         onAddToHome = links.addToHomeScreen,
+                        onSavePdf = links.savePdf,
                         extensions = Extensions.installed.filter { it.metaData.enabled && Extensions.actions.containsKey(it.id) },
                         onExtension = Extensions::openPopup,
                     )
@@ -520,7 +579,15 @@ fun BrowserWindow(
                             },
                             onDismiss = tabs.dismissIncomingLink,
                         )
-                        null -> Unit
+                        null -> if (links.engineOld) {
+                            EngineOldPrompt(
+                                onGet = {
+                                    links.dismissEngineOld()
+                                    links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
+                                },
+                                onDismiss = links.dismissEngineOld,
+                            )
+                        }
                     }
                 },
                 suggestions = if (suggestions.isNotEmpty() && draft.value != null) {
@@ -574,6 +641,10 @@ fun BrowserWindow(
                                 onExtensions = {
                                     extensionsBack = Panel.Settings
                                     panel = Panel.Extensions
+                                },
+                                onOpenWeb = {
+                                    panel = null
+                                    links.openInProfile(profiles.active, it)
                                 },
                             )
                         } else if (open == Panel.Extensions) {

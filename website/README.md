@@ -7,6 +7,7 @@ The product page for Okapi, a browser by JRNY. It is a static site with no JavaS
 | `public/index.html`, `public/styles.css`, `public/assets/` | The page. Its paths are relative, so it works from any folder. |
 | `public/404.html` | Shown for any address that has no file. Its paths start with `__BASE_PATH__`, because it can be shown at any depth. |
 | `build.py` | Checks the site and copies it, with `__BASE_PATH__` filled in, into a folder ready to publish. Python 3.9+ standard library only. |
+| `claims.json` | What proves each protective sentence on the site. A sentence marked `data-claim="id"` needs an entry that names a test (`Class#method`) or a check script, and `build.py` fails when one is missing or renamed. |
 
 ## Preview it locally
 

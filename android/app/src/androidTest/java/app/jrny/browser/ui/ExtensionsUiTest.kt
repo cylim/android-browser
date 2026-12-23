@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso
@@ -85,6 +86,20 @@ class ExtensionsUiTest {
     }
 
     @Test
+    fun anUpdateThatWaitsForTheNextStartIsToldOnItsRow() {
+        compose.runOnUiThread { Extensions.updatesWaiting = setOf(ublock.id) }
+        try {
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
+            compose.onNodeWithTag("setting-extensions").performScrollTo().performClick()
+            compose.onNodeWithTag("extension-${ublock.id}").performScrollTo()
+            compose.onNodeWithTag("extension-update-waiting-${ublock.id}", useUnmergedTree = true).assertIsDisplayed()
+        } finally {
+            compose.runOnUiThread { Extensions.updatesWaiting = emptySet() }
+        }
+    }
+
+    @Test
     fun settingsLeadToTheListAndAnExtensionsPanelAndBackLeadsBack() {
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
@@ -123,6 +138,8 @@ class ExtensionsUiTest {
         compose.waitUntil(30_000) { Extensions.ask != null }
         compose.onNodeWithTag("extension-add-dialog").assertIsDisplayed()
         compose.onNodeWithTag("extension-permissions").assertIsDisplayed()
+        // A file in the APK, not addons.mozilla.org: the dialog says so.
+        compose.onNodeWithText("Not from addons.mozilla.org. Add it only if you trust where the file came from.").assertIsDisplayed()
         compose.onNodeWithTag("extension-add-private").performClick()
         compose.onNodeWithTag("extension-add-confirm").performClick()
 

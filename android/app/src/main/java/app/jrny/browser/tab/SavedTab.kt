@@ -23,10 +23,23 @@ data class SavedTab(
     val isPrivate: Boolean = false,
     /** The bookmark this Tab is the open Pinned Tab of, or null for an ordinary Tab. */
     val bookmarkId: Long? = null,
+    /** When it was last shown, or opened, in milliseconds since the epoch. A Private Tab's is 0. */
+    val shownAt: Long = 0,
 ) {
     /** True for a bookmark's open Pinned Tab, which the Sidebar lists under "Pinned". */
     val isPinned: Boolean get() = bookmarkId != null
 
     val pageTitle: String? get() = pageTitle(title, url)
     val displayHost: String get() = displayHost(url)
+
+    /**
+     * Whether it is an Inactive Tab at [now] (SPEC, "Inactive Tabs"): an ordinary Tab, not the one
+     * shown, that hasn't been shown for [INACTIVE_AFTER_MS].
+     */
+    fun isInactive(now: Long): Boolean = !isPrivate && !isPinned && !selected && now - shownAt >= INACTIVE_AFTER_MS
+
+    companion object {
+        /** 14 days. */
+        const val INACTIVE_AFTER_MS = 14L * 24 * 60 * 60 * 1000
+    }
 }

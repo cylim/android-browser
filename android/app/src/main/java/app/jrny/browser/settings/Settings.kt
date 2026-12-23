@@ -39,6 +39,10 @@ data class Settings(
     val darkenPages: Boolean = false,
     /** Whether pulling down on a page scrolled to its top reloads it (SPEC, "Pull to refresh"). */
     val pullToRefresh: Boolean = true,
+    /** Whether Private Tabs need the person's fingerprint, face or screen lock after they leave the app (SPEC, "Locks"). */
+    val lockPrivateTabs: Boolean = false,
+    /** Whether Tabs not shown for 14 days gather under "Inactive" in the Tab list (SPEC, "Inactive Tabs"). */
+    val inactiveTabs: Boolean = true,
 ) {
     companion object {
         const val MIN_TEXT_ZOOM = 50
@@ -68,8 +72,18 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putInt(TEXT_ZOOM, changed.textZoom)
             putBoolean(DARKEN_PAGES, changed.darkenPages)
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
+            putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
+            putBoolean(INACTIVE_TABS, changed.inactiveTabs)
         }
     }
+
+    /**
+     * When the person last dismissed the bar that says the engine is old (SPEC, "About"), or null.
+     * Not a setting, so no backup carries it.
+     */
+    var engineNoticeDismissedAt: java.time.Instant?
+        get() = preferences.getLong(ENGINE_NOTICE_DISMISSED, 0).takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli)
+        set(value) = preferences.edit { putLong(ENGINE_NOTICE_DISMISSED, value?.toEpochMilli() ?: 0) }
 
     private fun read(): Settings {
         val defaults = Settings()
@@ -82,6 +96,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             textZoom = preferences.getInt(TEXT_ZOOM, defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
             darkenPages = preferences.getBoolean(DARKEN_PAGES, defaults.darkenPages),
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
+            lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
+            inactiveTabs = preferences.getBoolean(INACTIVE_TABS, defaults.inactiveTabs),
         )
     }
 
@@ -94,5 +110,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val TEXT_ZOOM = "text_zoom"
         const val DARKEN_PAGES = "darken_pages"
         const val PULL_TO_REFRESH = "pull_to_refresh"
+        const val LOCK_PRIVATE_TABS = "lock_private_tabs"
+        const val INACTIVE_TABS = "inactive_tabs"
+        const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
     }
 }

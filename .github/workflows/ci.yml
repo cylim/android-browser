@@ -49,6 +49,21 @@ jobs:
         with:
           fail-on-severity: moderate
 
+  # The README, SPEC, store kit and website must not describe the engine or downloader Okapi
+  # used before GeckoView. It reads only text, so it runs for every change.
+  docs-words:
+    name: Docs describe today's engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for words that must not come back
+        run: .github/scripts/check-docs-words.sh
+      # What the daily engine check (engine-releases.yml) would put in its issue, with no network.
+      - name: Test the engine check
+        run: python3 -I .github/scripts/test_engine_releases.py
+
   # Which parts of the monorepo a pull request touches, so a website-only change skips the
   # Android jobs and the other way round. Pushes to main run everything. A job skipped by its
   # `if` still counts as passing for branch protection, so the jobs below fail closed: they
@@ -80,7 +95,8 @@ jobs:
           printf '%s\n' "$files"
           touched() { printf '%s\n' "$files" | grep -qE "$1" && echo true || echo false; }
           echo "android=$(touched '^(android/|\.github/(scripts/|workflows/ci\.yml$))')" >> "$GITHUB_OUTPUT"
-          echo "website=$(touched '^(website/|\.github/workflows/(ci|pages)\.yml$)')" >> "$GITHUB_OUTPUT"
+          # The site's claims name tests (website/claims.json), so renaming a test checks the site too.
+          echo "website=$(touched '^(website/|android/app/src/(test|androidTest)/|\.github/workflows/(ci|pages)\.yml$)')" >> "$GITHUB_OUTPUT"
 
   android:
     name: Android build

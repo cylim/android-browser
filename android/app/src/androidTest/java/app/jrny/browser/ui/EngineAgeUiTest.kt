@@ -1,0 +1,106 @@
+package app.jrny.browser.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.Tab
+import app.jrny.browser.ui.theme.JrnyTheme
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Duration
+
+/** What About and the bar at start say about an old engine (SPEC, "About"). */
+@RunWith(AndroidJUnit4::class)
+class EngineAgeUiTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val opened = mutableListOf<String>()
+    private val built = EngineAge.builtAt!!
+    private var tab: Tab? = null
+
+    @After
+    fun destroyTab() {
+        tab?.let { compose.runOnUiThread { it.destroy() } }
+    }
+
+    private fun showAbout(daysAfterBuild: Long) = compose.setContent {
+        JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, now = built + Duration.ofDays(daysAfterBuild)) } }
+    }
+
+    @Test
+    fun anOldEngineIsToldWithAWayToTheNewestVersion() {
+        showAbout(daysAfterBuild = 40)
+        compose.onNodeWithTag("about-engine-old").assertIsDisplayed().performClick()
+        assertEquals(listOf(EngineAge.LATEST_RELEASE), opened)
+    }
+
+    @Test
+    fun aRecentEngineIsNotMentioned() {
+        showAbout(daysAfterBuild = 1)
+        compose.onNodeWithTag("about-engine-old").assertDoesNotExist()
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    @Test
+    fun theBarAtStartOpensTheNewestVersionInTheActiveProfile() {
+        val page = compose.runOnUiThread { Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-engine-age"))).also { tab = it } }
+        var size by mutableStateOf(PHONE_PORTRAIT)
+        var due by mutableStateOf(true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme {
+                    BrowserWindow(
+                        page,
+                        TestTabs.ui(),
+                        TestProfiles.ui(),
+                        links = LinksUi(
+                            openInProfile = { profile, url -> opened += "${profile.id.value} $url" },
+                            engineOld = due,
+                            dismissEngineOld = { due = false },
+                        ),
+                    )
+                }
+            }
+        }
+        // The Bottom Bar layout on a phone, the Sidebar layout on a tablet: CI runs this suite on both.
+        for (layout in listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).filter(::fitsTheScreen)) {
+            size = layout
+            due = true
+            opened.clear()
+            compose.onNodeWithTag("engine-old-prompt").assertIsDisplayed()
+            compose.onNodeWithTag("engine-old-action").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("engine-old-prompt").fetchSemanticsNodes().isEmpty() }
+            assertEquals(listOf("${TestProfiles.personal.id.value} ${EngineAge.LATEST_RELEASE}"), opened)
+        }
+    }
+
+    private fun fitsTheScreen(size: DpSize): Boolean {
+        val metrics = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics
+        return size.width.value <= metrics.widthPixels / metrics.density && size.height.value <= metrics.heightPixels / metrics.density
+    }
+
+    private companion object {
+        val PHONE_PORTRAIT = DpSize(411.dp, 891.dp)
+        val TABLET_LANDSCAPE = DpSize(1280.dp, 800.dp)
+    }
+}

@@ -16,6 +16,7 @@ import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.profile.ProfileColor
@@ -162,7 +163,7 @@ class BrowserStateTest {
         val file = java.io.File(context.cacheDir, "test-backup-${System.nanoTime()}.json")
         val uri = android.net.Uri.fromFile(file)
         try {
-            onMain { browser.exportBackup(uri, "correct horse".toCharArray()) }
+            onMain { browser.exportBackup(uri, "correct horse".toCharArray(), history = true) }
             await("exported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Exported }
             assertFalse(file.readText().contains("kept.example"))
 
@@ -175,9 +176,9 @@ class BrowserStateTest {
             await("told it's wrong", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.NeedsPassword(wrong = true) }
             onMain { browser.unlockBackup("correct horse".toCharArray()) }
             await("opened", BACKUP_WAIT_MS) { browser.backupStep is BackupStep.Ready }
-            assertEquals(BackupSummary(listOf("Personal"), bookmarks = 1, visits = 0, tabs = 0), (onMain { browser.backupStep } as BackupStep.Ready).summary)
+            assertEquals(BackupSummary(listOf("Personal"), bookmarks = 1, visits = 0, tabs = 0), (onMain { browser.backupStep } as BackupStep.Ready).summary.copy(settings = app.jrny.browser.settings.Settings()))
 
-            onMain { browser.importBackup(ImportMode.Replace) }
+            onMain { browser.importBackup(ImportMode.Replace, allows = false) }
             await("imported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Imported(ImportMode.Replace) }
             // The same Profile again, under a new id; the one that was here waits for its web data to go.
             await("replaced") { browser.active.value?.profile?.let { it.name == "Personal" && it.id != first.id } == true }
@@ -196,7 +197,7 @@ class BrowserStateTest {
         try {
             onMain { browser.openBackup(android.net.Uri.fromFile(file)) }
             await("told") { browser.backupStep == BackupStep.Failed(BackupFailure.NotABackup) }
-            onMain { browser.importBackup(ImportMode.Replace) }
+            onMain { browser.importBackup(ImportMode.Replace, allows = false) }
             assertEquals(BackupStep.Failed(BackupFailure.NotABackup), onMain { browser.backupStep })
         } finally {
             file.delete()
@@ -1108,6 +1109,34 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aLockedProfilesDownloadIsNeverNamedInANotification() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        onMain { browser.update(personal.copy(locked = true)) }
+        await("locked") { browser.activeProfile.value?.locked == true }
+        val shown = active(browser).selected
+        val tab = show(browser, shown.id)
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/plan.pdf", "plan.pdf")) }
+        await("download kept") { downloader.received.size == 1 }
+        assertEquals(FileNotice(private = false, locked = true), downloader.notice[downloader.received.single().address])
+        // It is still on the Profile's own list.
+        await("listed") { browser.downloads.value.size == 1 }
+    }
+
+    @Test
+    fun aPrivateTabsDownloadIsLockedWhilePrivateTabsLock() {
+        val browser = newBrowser()
+        show(browser, active(browser).selected.id)
+        onMain { browser.setLockPrivateTabs(true) }
+        await("lock on") { browser.settings.value.lockPrivateTabs }
+        val (_, tab) = openPrivate(browser)
+        val private = active(browser).selected
+        onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
+        await("download kept") { downloader.received.size == 1 }
+        assertEquals(FileNotice(private = true, locked = true), downloader.notice[downloader.received.single().address])
+    }
+
+    @Test
     fun aPrivateTabStaysPrivate() {
         val browser = newBrowser()
         val personal = active(browser).profile
@@ -1130,6 +1159,8 @@ class BrowserStateTest {
         // Its download is kept, but isn't put on the Profile's list.
         onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
         await("download kept") { downloader.received.size == 1 }
+        // Its notification won't name it.
+        assertEquals(FileNotice(private = true, locked = false), downloader.notice[downloader.received.single().address])
         Thread.sleep(300)
         assertEquals(emptyList<Download>(), onMain { browser.downloads.value })
 
@@ -1139,6 +1170,82 @@ class BrowserStateTest {
         onMain { browser.delete(personal) }
         await("personal gone") { browser.profiles.value.none { it.id == personal.id } }
         await("private tabs closed") { privateTabs.current(personal.id) == null }
+    }
+
+    @Test
+    fun savingAPageAsPdfPutsItInDownloadsAndOnTheListExceptFromAPrivateTab() {
+        TestServer(mapOf("/report" to "<title>Report</title><p>numbers</p>", "/secret" to "<title>Secret</title><p>hidden</p>")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            load(tab, server.url("/report"), "Report")
+            val shown = active(browser).selected
+            onMain { browser.savePageAsPdf(shown, tab) }
+            await("saved", 30_000) { browser.pageFileSaved != null }
+            assertEquals(SavedFileNotice(shown.id, "Report.pdf", saved = true), onMain { browser.pageFileSaved })
+            val pdf = downloader.received.single()
+            assertEquals("application/pdf", pdf.mimeType)
+            assertEquals("%PDF", String(pdf.bytes.copyOf(4)))
+            await("listed") { browser.downloads.value.size == 1 }
+            val listed = onMain { browser.downloads.value.single() }
+            assertEquals("Report.pdf" to server.url("/report"), listed.fileName to listed.url)
+            assertEquals(false, listed.webFile)
+
+            val (privateId, privateTab) = openPrivate(browser)
+            load(privateTab, server.url("/secret"), "Secret")
+            val privateSaved = active(browser).selected
+            assertEquals(privateId, privateSaved.id)
+            onMain {
+                browser.dismissPageFileSaved()
+                browser.savePageAsPdf(privateSaved, privateTab)
+            }
+            await("private saved", 30_000) { browser.pageFileSaved?.saved == true }
+            assertEquals(2, downloader.received.size)
+            assertEquals(FileNotice(private = true, locked = false), downloader.notice[downloader.received[1].address])
+            Thread.sleep(300)
+            assertEquals(1, onMain { browser.downloads.value.size })
+        }
+    }
+
+    @Test
+    fun aFailedDownloadIsRetriedInItsProfileFromWhereItStopped() {
+        TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(server.url("/report.txt")) }
+            await("offered") { tab.download != null }
+            val request = onMain { tab.download!! }
+            val shown = active(browser).selected
+            onMain {
+                browser.saveDownload(shown, tab, request)
+                tab.dismissDownload(kept = true)
+            }
+            await("listed") { browser.downloads.value.size == 1 }
+            val listed = onMain { browser.downloads.value.single() }
+            assertTrue(listed.webFile)
+            assertEquals("\"v1\"", listed.validator)
+
+            // The connection dropped after 4 bytes.
+            val file = listed.fileUri!!
+            downloader.status[file] = DownloadStatus.Failed
+            downloader.partial[file] = 4
+            val profile = active(browser).profile
+            // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
+            onMain {
+                browser.retryDownload(profile, listed)
+                browser.retryDownload(profile, listed)
+            }
+            assertEquals(DownloadStatus.Running(null), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            Thread.sleep(1_000)
+            val (resumed, append, bytes) = downloader.resumed.single()
+            assertEquals(file, resumed)
+            assertTrue(append)
+            assertEquals("456789", String(bytes))
+
+            // A file a page made can't be fetched again: its page opens in a new Tab instead.
+            onMain { browser.retryDownload(profile, listed.copy(webFile = false)) }
+            await("opened behind") { browser.openedBehind?.url == listed.url }
+        }
     }
 
     @Test
@@ -1200,10 +1307,21 @@ class BrowserStateTest {
         val browser = newBrowser()
         show(browser, active(browser).selected.id)
         assertTrue(onMain { Engine.safeBrowsing(context) })
+        assertEquals(listOf(true, true), googleListUpdates())
         onMain { browser.updateSettings { it.copy(safeBrowsing = false) } }
         await("off for every page") { !Engine.safeBrowsing(context) }
+        // Off, nothing reaches Google: its lists stop downloading too. Mozilla's list of harmful
+        // extensions, from Remote Settings, stays on.
+        assertEquals(org.mozilla.geckoview.ContentBlocking.SafeBrowsing.HARMFULADDON, onMain { Engine.runtime(context).settings.contentBlocking.safeBrowsingCategories })
+        assertEquals(listOf(false, false), googleListUpdates())
         onMain { browser.updateSettings { it.copy(safeBrowsing = true) } }
         await("on again") { Engine.safeBrowsing(context) }
+        assertEquals(listOf(true, true), googleListUpdates())
+    }
+
+    @androidx.annotation.OptIn(markerClass = [org.mozilla.geckoview.ExperimentalGeckoViewApi::class])
+    private fun googleListUpdates(): List<Any?> = Engine.GOOGLE_LIST_UPDATES.map { name ->
+        onMain { org.mozilla.geckoview.GeckoPreferenceController.getGeckoPref(name) }.poll(10_000)?.value
     }
 
     @Test

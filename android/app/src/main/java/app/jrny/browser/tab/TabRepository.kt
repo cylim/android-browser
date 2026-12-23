@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.map
 /** Each Profile's Tabs and which one it shows. A Profile always has at least one Tab. */
 class TabRepository(private val dao: TabDao) {
 
-    /** [profile]'s Tabs in the order they were opened, with its selected Tab marked. */
+    /** [profile]'s Tabs in their order, with its selected Tab marked. */
     fun tabs(profile: ProfileId): Flow<List<SavedTab>> = dao.observe(profile.toLong()).map { rows ->
         val selected = rows.maxByOrNull { it.lastUsed }?.id
         rows.map { it.toSavedTab(selected = it.id == selected) }
@@ -19,6 +19,9 @@ class TabRepository(private val dao: TabDao) {
     suspend fun open(profile: ProfileId, url: String? = null): TabId = TabId(dao.open(profile.toLong(), url))
 
     suspend fun select(id: TabId) = dao.select(id.value)
+
+    /** Puts [profile]'s Tabs [order] in that order, after any Tab of it not named. */
+    suspend fun reorder(profile: ProfileId, order: List<TabId>) = dao.reorder(profile.toLong(), order.map { it.value })
 
     /** Closes [id]. The Profile's most recently used remaining Tab takes over; the last leaves an empty one. */
     suspend fun close(id: TabId) = dao.close(id.value)
@@ -78,6 +81,9 @@ class TabRepository(private val dao: TabDao) {
 
     suspend fun saveScroll(id: TabId, scrollY: Int) = dao.saveScroll(id.value, scrollY)
 
+    /** Notes that [id] is shown now, so it isn't an Inactive Tab. */
+    suspend fun markShown(id: TabId, now: Long = System.currentTimeMillis()) = dao.setShownAt(id.value, now)
+
     private fun TabEntity.toSavedTab(selected: Boolean) = SavedTab(
         id = TabId(id),
         profileId = ProfileId(profileId.toString()),
@@ -86,6 +92,7 @@ class TabRepository(private val dao: TabDao) {
         scrollY = scrollY,
         selected = selected,
         bookmarkId = bookmarkId,
+        shownAt = shownAt,
     )
 
     private fun ProfileId.toLong(): Long = value.toLong()

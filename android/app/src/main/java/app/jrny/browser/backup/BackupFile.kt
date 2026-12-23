@@ -3,10 +3,6 @@ package app.jrny.browser.backup
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.security.GeneralSecurityException
 import java.security.SecureRandom
 import java.util.Base64
@@ -28,7 +24,7 @@ enum class BackupProblem {
     /** The password doesn't open it, or the file was changed after it was made. */
     WrongPassword,
 
-    /** Larger than any backup Okapi makes. */
+    /** Larger than any backup Okapi makes, or holding more than [BackupLimits] allow. */
     TooLarge,
 }
 
@@ -60,8 +56,11 @@ object BackupFile {
     /** PBKDF2's work factor: OWASP's 2023 figure for HMAC-SHA256. */
     const val ITERATIONS = 600_000
 
-    /** A file that asks for more than this is refused, so a crafted file can't stall the app. */
-    private const val MAX_ITERATIONS = 10_000_000
+    /**
+     * A file that asks for more than this is refused, so a crafted file can't keep the phone busy
+     * for minutes after the password is typed: a little over three times [ITERATIONS].
+     */
+    private const val MAX_ITERATIONS = 2_000_000
 
     const val MIN_PASSWORD_LENGTH = 8
 
@@ -88,6 +87,7 @@ object BackupFile {
      * [BackupException] with [BackupProblem.TooLarge] for a file [read] would refuse.
      */
     fun write(backup: Backup, password: CharArray?, iterations: Int = ITERATIONS): ByteArray {
+        if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
         val plain = json.encodeToString(Backup.serializer(), backup).toByteArray(Charsets.UTF_8)
         if (password == null) return plain.also(::fitsTheLimit)
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
@@ -110,9 +110,9 @@ object BackupFile {
     fun read(bytes: ByteArray): OpenedBackup {
         if (bytes.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)
         val text = bytes.toString(Charsets.UTF_8)
-        val fields = decoding { json.parseToJsonElement(text).jsonObject }
-        val format = fields["format"]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
-        val version = fields["version"]?.let { runCatching { it.jsonPrimitive.intOrNull }.getOrNull() } ?: throw BackupException(BackupProblem.NotABackup)
+        // Only the header, read as it streams past: a tree of the whole file could fill the memory.
+        val (format, version) = decoding { json.decodeFromString(Header.serializer(), text) }
+        if (version == null) throw BackupException(BackupProblem.NotABackup)
         return when (format) {
             Backup.FORMAT -> {
                 checkVersion(version, Backup.VERSION)
@@ -167,6 +167,7 @@ object BackupFile {
     private fun decodeBackup(text: String): Backup {
         val backup = decoding { json.decodeFromString(Backup.serializer(), text) }
         if (backup.profiles.isEmpty()) throw BackupException(BackupProblem.NotABackup)
+        if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
         return backup
     }
 
@@ -197,6 +198,10 @@ object BackupFile {
 
     private fun decode(text: String): ByteArray = Base64.getDecoder().decode(text)
 }
+
+/** What every backup file starts with, plain or encrypted: which kind it is, and its version. */
+@Serializable
+private data class Header(val format: String? = null, val version: Int? = null)
 
 /** An encrypted backup file. [data] is the ciphertext with GCM's tag at its end, in Base64. */
 @Serializable

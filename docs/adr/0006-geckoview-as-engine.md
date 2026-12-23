@@ -21,7 +21,7 @@ We chose GeckoView because Android System WebView can't be made into a full brow
 
 ## Consequences
 
-- **Okapi ships the engine's security fixes.** GeckoView has a release about every 4 weeks, with security fixes between them. Each one must be taken and released promptly, or people browse with publicly known holes. The version is in `android/gradle/libs.versions.toml`, a daily check opens an issue when it is behind, and [docs/engine-releases.md](../engine-releases.md) is the routine.
+- **Okapi ships the engine's security fixes.** GeckoView has a new major version about every 2 weeks, with fixes between them. Each one must be taken and released promptly, or people browse with publicly known holes. The version is in `android/gradle/libs.versions.toml`, a daily check opens an issue when it is behind, and [docs/engine-releases.md](../engine-releases.md) is the routine.
 - **The APK is large.** About 100 MB to download and about 250 MB installed, for one ABI. The build compresses the native libraries inside the APK, which people download as it is from GitHub Releases. Uncompressed, the file is over 200 MB. The build picks the ABI with `-PgeckoAbi` (x86_64 by default, for the emulators); release builds use `arm64-v8a`.
 - **Memory.** The spike measured about 3× WebView's memory for one page. The limit of 5 live Tabs stays, and is the first thing to lower if devices struggle.
 - **Every GeckoView upgrade can force others.** GeckoView 160 needs `compileSdk` 37.2 and Kotlin 2.4.
@@ -32,4 +32,4 @@ We chose GeckoView because Android System WebView can't be made into a full brow
 - **Logs.** GeckoView logs page addresses at debug level, and no setting stops it. Release builds strip debug and verbose log calls with R8 (`android/app/proguard-rules.pro`).
 - **No `play-services-fido`.** GeckoView declares Google's FIDO library for passkeys. The build leaves it out (ADR 0002), so passkeys go through Android's Credential Manager only, once a provider approves Okapi as a privileged browser.
 - **Sign-in is still to be checked** with real Accounts: Google, Microsoft (personal and work), GitHub and Apple, two Accounts each, as for ADR 0001.
-- **Network traffic of the engine itself** (Mozilla's services for security lists, Safe Browsing updates) is not yet captured and documented. The privacy policy must say what it is before the first release.
+- **Network traffic of the engine itself** was captured on 2026-12-23 ([#34](https://github.com/cylim/android-browser/issues/34)): Mozilla's Remote Settings for certificate revocation and blocklists, and Safe Browsing's lists. Okapi turns off the engine's network checks and its fetch of extension listings. SPEC.md, "What the engine contacts by itself", lists each host, and so does the privacy policy.

@@ -12,6 +12,7 @@ import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.backup.OpenedBackup
 import app.jrny.browser.backup.summary
 import java.io.IOException
+import java.time.Instant
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -19,10 +20,13 @@ import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DataAddress
+import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.EngineAge
 import app.jrny.browser.engine.PageSettings
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
@@ -40,6 +44,8 @@ import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.profile.ProfileLook
+import app.jrny.browser.profile.Lock
+import app.jrny.browser.profile.Unlocked
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.LinkWrapper
@@ -60,6 +66,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -168,11 +175,19 @@ class BrowserState(
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** The Active Profile's history, newest first. */
+    /** The Active Profile's latest visits, newest first, which address-field suggestions look through. */
     val visits: StateFlow<List<Visit>> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { history.visits(it.id) }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * The Active Profile's visits whose address or title contains [query], newest first, at most
+     * [limit]. It reads the database only while the history panel collects it.
+     */
+    fun history(query: String, limit: Int): Flow<List<Visit>> = profileRepository.activeProfile
+        .filterNotNull()
+        .flatMapLatest { history.search(it.id, query, limit) }
 
     /** All of the Active Profile's bookmarks, in their order. */
     val bookmarks: StateFlow<List<Bookmark>> = profileRepository.activeProfile
@@ -197,7 +212,7 @@ class BrowserState(
     val startPagePages: StateFlow<ProfilePages?> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { profile ->
-            combine(bookmarkRepository.pinned(profile.id), history.visits(profile.id)) { pinned, visits ->
+            combine(bookmarkRepository.pinned(profile.id), history.recentPages(profile.id, app.jrny.browser.ui.StartPage.MAX_RECENT)) { pinned, visits ->
                 ProfilePages(profile.id, pinned, visits)
             }
         }
@@ -275,6 +290,10 @@ class BrowserState(
         return url to (live[tab.id]?.tab?.pageTitle ?: tab.pageTitle.orEmpty())
     }
 
+    /** What the notifications of [tab]'s file may say of it (SPEC, "Private Tabs" and "Locks"). */
+    private fun notice(tab: SavedTab) =
+        FileNotice(private = tab.isPrivate, locked = isLocked(tab.profileId) || (tab.isPrivate && settings.value.lockPrivateTabs))
+
     /** The Active Profile's Site settings: its sites with a permission or a Desktop site choice. */
     val siteSettings: StateFlow<Pair<ProfileId, List<SiteSettingsEntry>>?> = profileRepository.activeProfile
         .filterNotNull()
@@ -287,6 +306,15 @@ class BrowserState(
     val settings: StateFlow<Settings> = settingsRepository.settings
 
     fun updateSettings(change: (Settings) -> Settings) = settingsRepository.update(change)
+
+    /** True while the bar that says the engine is old shows, at most once a week (SPEC, "About"). */
+    var engineNoticeDue by mutableStateOf(EngineAge.noticeDue(EngineAge.builtAt, Instant.now(), settingsRepository.engineNoticeDismissedAt))
+        private set
+
+    fun dismissEngineNotice() {
+        engineNoticeDue = false
+        settingsRepository.engineNoticeDismissedAt = Instant.now()
+    }
 
     /** Live Tabs, least recently shown first. */
     private val live = LinkedHashMap<TabId, LiveTab>(MAX_LIVE_TABS + 1, 0.75f, true)
@@ -583,12 +611,32 @@ class BrowserState(
     }
 
     /**
+     * Saves the page [live] shows as a PDF in Downloads, named by its title (SPEC, "Share, Copy
+     * link and Print"). It is listed like a download, except from a Private Tab, and a bar says
+     * once it is saved.
+     */
+    fun savePageAsPdf(tab: SavedTab, live: Tab) {
+        val url = live.url ?: return
+        val name = DownloadRequest.safeFileName((live.pageTitle ?: live.displayHost).ifBlank { "page" } + ".pdf")
+        pageFileSaved = null
+        live.print { pdf ->
+            if (pdf == null) {
+                pageFileSaved = SavedFileNotice(tab.id, name, saved = false)
+            } else {
+                // Listed under the page's address; a retry opens the page again, since only it can make the file.
+                saveDownload(tab, live, DownloadRequest("", name, PDF, -1, url, DownloadSource.Response(pdf)), announce = true)
+            }
+        }
+    }
+
+    /**
      * Saves the file [live] offered, which the person agreed to keep (SPEC, "Browsing features"),
      * into the Downloads folder. A file the page offered itself goes on the Profile's list at once
      * and is written out there in the background; one fetched from the page ("Save image") is
-     * saved whole, then listed. A Private Tab's file is kept but never listed.
+     * saved whole, then listed. A Private Tab's file is kept but never listed. A bar says once a
+     * Private Tab's file, or one to [announce], is saved.
      */
-    fun saveDownload(tab: SavedTab, live: Tab, request: DownloadRequest) {
+    fun saveDownload(tab: SavedTab, live: Tab, request: DownloadRequest, announce: Boolean = false) {
         // The screen hears of a result only when the notice changes, and the same file failing
         // again would leave it as it was.
         pageFileSaved = null
@@ -596,20 +644,24 @@ class BrowserState(
             is DownloadSource.Response -> {
                 val body = source.body ?: return
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body) }
-                    when {
-                        file == null -> pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
-                        // A Private Tab's files aren't listed, so the person hears when it is saved.
-                        tab.isPrivate -> {
-                            var status: DownloadStatus
-                            do {
-                                delay(SAVED_CHECK_MS)
-                                status = withContext(Dispatchers.IO) { downloader.savedStatus(file) }
-                            } while (status is DownloadStatus.Running)
-                            pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = status is DownloadStatus.Done)
-                        }
-                        // The Profile was deleted meanwhile: nothing of it is fetched or listed any more.
-                        !downloadRepository.addSaved(tab.profileId, file, request) -> withContext(Dispatchers.IO) { downloader.cancelSaved(file) }
+                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice(tab)) }
+                    if (file == null) {
+                        pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
+                        return@launch
+                    }
+                    // The Profile was deleted meanwhile: nothing of it is fetched or listed any more.
+                    if (!tab.isPrivate && !downloadRepository.addSaved(tab.profileId, file, request)) {
+                        withContext(Dispatchers.IO) { downloader.cancelSaved(file) }
+                        return@launch
+                    }
+                    // A Private Tab's files aren't listed, so the person hears when it is saved.
+                    if (tab.isPrivate || announce) {
+                        var status: DownloadStatus
+                        do {
+                            delay(SAVED_CHECK_MS)
+                            status = withContext(Dispatchers.IO) { downloader.savedStatus(file) }
+                        } while (status is DownloadStatus.Running)
+                        pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = status is DownloadStatus.Done)
                     }
                 }
             }
@@ -671,6 +723,7 @@ class BrowserState(
     fun shown(id: TabId) {
         live[id] ?: return
         shownId = id
+        if (!id.isPrivate) scope.launch { tabRepository.markShown(id) }
         if (id == linkOffer?.tab) {
             linkOfferSeen = true
         } else if (linkOfferSeen) {
@@ -689,12 +742,72 @@ class BrowserState(
         scope.launch { profileRepository.activate(profile.id) }
     }
 
-    fun create(name: String, look: ProfileLook) {
-        scope.launch { profileRepository.create(name, look.color, look.icon, look.emoji, look.tint) }
+    /** Puts the Profiles in the order of [order], for the switcher and swiping. */
+    fun reorderProfiles(order: List<Profile>) {
+        scope.launch { profileRepository.reorder(order.map { it.id }) }
     }
 
+    /** Closes the Inactive Tabs [ids] together, from the Tab list's "Close all" (SPEC, "Inactive Tabs"). */
+    fun closeTabs(ids: List<TabId>) = ids.forEach(::closeTab)
+
+    /** Puts [profile]'s ordinary Tabs in the order of [order]. */
+    fun reorderTabs(profile: Profile, order: List<TabId>) {
+        scope.launch { tabRepository.reorder(profile.id, order) }
+    }
+
+    fun create(name: String, look: ProfileLook, locked: Boolean = false) {
+        scope.launch {
+            val created = profileRepository.create(name, look.color, look.icon, look.emoji, look.tint, locked)
+            // The person who just made it is the one looking at it.
+            if (locked) unlock(setOf(Lock.Profile(created.id)))
+        }
+    }
+
+    /** What the person has unlocked since they came back to the app (SPEC, "Locks"). */
+    var unlocked: Unlocked by mutableStateOf(Unlocked.NONE)
+        private set
+
+    /** The person left the app: every lock that is on closes. */
+    fun lockAll() {
+        unlocked = Unlocked.NONE
+    }
+
+    /** The person proved it is them: [locks] stay open until they leave the app. */
+    fun unlock(locks: Set<Lock>) {
+        unlocked = unlocked.with(locks)
+    }
+
+    /** Whether [profile], as stored, has its lock on: a caller's copy may be stale. */
+    private fun isLocked(profile: ProfileId): Boolean = profiles.value.firstOrNull { it.id == profile }?.locked == true
+
+    /** What must be unlocked before [profile] is deleted, or its lock turned off. */
+    fun locksBefore(profile: Profile): Set<Lock> = unlocked.before(listOf(profile.id).filter(::isLocked))
+
+    /**
+     * Turns "Lock Private Tabs when you leave" on or off. Off only once Private Tabs are unlocked,
+     * so it is no way past the lock; turned on, they stay open until the person leaves the app.
+     */
+    fun setLockPrivateTabs(on: Boolean) {
+        if (!on && locksBeforePrivateLockOff().isNotEmpty()) return
+        if (on) unlock(setOf(Lock.PrivateTabs))
+        updateSettings { it.copy(lockPrivateTabs = on) }
+    }
+
+    /** What must be unlocked before "Lock Private Tabs when you leave" is turned off. */
+    fun locksBeforePrivateLockOff(): Set<Lock> = if (settings.value.lockPrivateTabs) setOf(Lock.PrivateTabs) - unlocked.locks else emptySet()
+
+    /** Shows [profile]'s selected saved Tab in place of its Private Tab, as from a locked Private Tab. */
+    fun leavePrivateTabs(profile: Profile) = privateTabs.select(profile.id, null)
+
+    /** What must be unlocked before a backup reads or replaces every Profile: each one with its lock on. */
+    fun locksBeforeBackup(): Set<Lock> = unlocked.before(profiles.value.filter { it.locked }.map { it.id })
+
     fun update(profile: Profile) {
-        scope.launch { profileRepository.update(profile) }
+        // Only the person who can unlock a Profile can take its lock off.
+        val kept = if (!profile.locked && locksBefore(profile).isNotEmpty()) profile.copy(locked = true) else profile
+        // Turned on, it stays open until the person leaves the app.
+        if (kept.locked && !isLocked(kept.id)) unlock(setOf(Lock.Profile(kept.id)))
+        scope.launch { profileRepository.update(kept) }
     }
 
     /**
@@ -702,6 +815,7 @@ class BrowserState(
      * start. Nothing happens for the last Profile.
      */
     fun delete(profile: Profile) {
+        if (locksBefore(profile).isNotEmpty()) return
         scope.launch {
             // Its Home Screen Shortcuts stop working with it. Their ids go with its rows, so read them first.
             val shortcuts = shortcutRepository.idsOf(profile.id)
@@ -740,14 +854,16 @@ class BrowserState(
 
     /**
      * Writes a backup of every Profile and the settings to [target], a file the person chose:
-     * encrypted with [password], or plain JSON without one. The password is wiped once used.
+     * encrypted with [password], or plain JSON without one, and without history unless
+     * [history]. The password is wiped once used.
      */
-    fun exportBackup(target: Uri, password: CharArray?) {
+    fun exportBackup(target: Uri, password: CharArray?, history: Boolean) {
+        if (locksBeforeBackup().isNotEmpty()) return
         backupWork?.cancel()
         backupStep = BackupStep.Exporting
         backupWork = scope.launch {
             backupStep = try {
-                val backup = backups.snapshot()
+                val backup = backups.snapshot(history)
                 val bytes = withContext(Dispatchers.Default) { BackupFile.write(backup, password) }
                 withContext(Dispatchers.IO) { writeTo(target, bytes) }
                 BackupStep.Exported
@@ -837,17 +953,20 @@ class BrowserState(
     }
 
     /**
-     * Imports the backup the person opened, as [mode] says. Replacing deletes every Profile that
-     * was here, as deleting one does: Accounts signed in to them are signed out.
+     * Imports the backup the person opened, as [mode] says, with the sites it allows a permission
+     * only when [allows]. Replacing deletes every Profile that was here, as deleting one does:
+     * Accounts signed in to them are signed out.
      */
-    fun importBackup(mode: ImportMode) {
+    fun importBackup(mode: ImportMode, allows: Boolean) {
         val backup = openedBackup ?: return
+        // Replacing deletes every Profile, the locked ones too.
+        if (mode == ImportMode.Replace && locksBeforeBackup().isNotEmpty()) return
         backupWork?.cancel()
         backupStep = BackupStep.Importing
         backupWork = scope.launch {
             // One transaction: when the database refuses it, nothing was imported.
             val imported = try {
-                backups.restore(backup, mode)
+                backups.restore(backup, mode, allows)
             } catch (_: android.database.SQLException) {
                 backupStep = BackupStep.Failed(BackupFailure.CantImport)
                 return@launch
@@ -1257,8 +1376,52 @@ class BrowserState(
         val byDownloadId = downloader.statuses(downloads.filter { it.fileUri == null }.map { it.downloadId })
         downloads.associate { download ->
             val saved = download.fileUri
-            download.id to (if (saved != null) downloader.savedStatus(saved) else byDownloadId[download.downloadId] ?: DownloadStatus.Gone)
+            download.id to when {
+                download.id in retrying -> DownloadStatus.Running(null)
+                saved != null -> downloader.savedStatus(saved)
+                else -> byDownloadId[download.downloadId] ?: DownloadStatus.Gone
+            }
         }
+    }
+
+    /**
+     * Tries a failed download of [profile] again (SPEC, "Browsing features"): fetches its file
+     * again in the Profile's store, going on where it stopped when the site allows that, and
+     * writes it into the same file. A file a page made, or one the site doesn't send again, opens
+     * its address in a new Tab instead, where the site can offer it anew.
+     */
+    fun retryDownload(profile: Profile, download: Download) {
+        // A second tap while the file is fetched again would write it twice.
+        if (!retrying.add(download.id)) return
+        scope.launch {
+            try {
+                retry(profile, download)
+            } finally {
+                retrying -= download.id
+            }
+        }
+    }
+
+    /** The downloads being fetched again by [retryDownload], by list id; they count as running. */
+    private val retrying = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
+
+    private suspend fun retry(profile: Profile, download: Download) {
+        val file = download.fileUri?.takeIf { download.webFile }
+        val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
+        val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+        val append = fetched?.follows(offset)
+        val body = fetched?.response?.body
+        if (file == null || fetched == null || append == null || body == null) {
+            fetched?.response?.body?.let { runCatching { it.close() } }
+            fetched?.close()
+            val id = tabRepository.openBehind(profile.id, download.url) ?: return
+            openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
+            return
+        }
+        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id))) }
+        // The session holds the body until it is read.
+        while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
+        fetched.close()
     }
 
     /** Opens a finished download. False when no app can show it, or the file is gone. */
@@ -1351,6 +1514,7 @@ class BrowserState(
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L
+        private const val PDF = "application/pdf"
 
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000L

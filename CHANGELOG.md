@@ -181,16 +181,45 @@ Everything below is new in 0.1.0, in the order it landed.
 - uBlock Origin is installed on the first start and blocks ads, trackers and known malware sites, in every Profile and in Private Tabs. You can turn it off or remove it like any extension. It updates its lists from each list's own servers, which the privacy policy names.
 - The APK is about 7 MB larger.
 
+### Library, downloads, backup, settings and extensions, 2026-12-23
+
+- Importing a backup names the sites it allows the camera, the microphone or location, and leaves those permissions out unless you tick "Also allow these sites". Replace lists the settings it changes, such as Safe Browsing.
+- A backup can leave history out, so a large one still fits. Okapi refuses a backup with more than 100 Profiles, or an encrypted one that asks for more than 2,000,000 key iterations.
+- Adding an extension says where it comes from, and warns when that isn't addons.mozilla.org. An extension that asks for every site under `.com` is listed as reading every site.
+- History lists every visit a Profile keeps, not only the latest 500, under Today, Yesterday and each date, and has a search field.
+- A download goes on after you leave the app, with a notification of its progress and one when it ends, which opens the file. A Private Tab's file is never named in them.
+- A failed download stays failed after a restart and has Retry, which goes on where it stopped when the site allows it. The row runs again from the tap, and a second tap can't write the file twice. A Private Tab's download that fails is deleted, since nothing lists it.
+- The Bookmarks panel has a search field, and each bookmark can be renamed or moved to a Folder from it.
+- Settings → About shows the version and the engine's, the privacy policy, the source code and the open-source licenses. Settings are grouped by what they are for, and the Active Profile's own ones sit under its name.
+- Okapi no longer opens the database on the main thread at start, so an update that migrates it can't delay the first frame.
+- Page menu → Save as PDF saves the page to Downloads in one tap, on the Profile's list of downloads.
+- A check for extension updates that fails offline is tried again when the app comes back to the front, not a day later.
+- Tabs can be put in any order: hold one and drag it, or use "Move up" and "Move down" in its menu. Profiles move up and down from their row's menu. Undo puts a closed Tab back in its place, and a backup keeps both orders.
+- Tabs you haven't looked at for 14 days gather under "Inactive" at the end of the Tab list, with "Close all". Settings → "Inactive Tabs" turns it off.
+- "Lock this Profile" in the Profile editor, and "Lock Private Tabs when you leave" in Settings, cover a Profile or its Private Tabs once you leave the app, until your fingerprint, face or screen lock opens them. Nothing of a locked Profile shows meanwhile, in the app, the recent apps or a download's notification, and deleting it or exporting a backup asks first.
+- A finished download's notification opens Okapi, behind its lock, instead of the file when the file belongs to a locked Profile or to Private Tabs that lock.
+- The engine no longer checks the network at start, which looked up `cloudflare-dns.com` and fetched a page from `firefox-portal-detection.com`, and no longer fetches each extension's store listing. The privacy policy names every host a fresh start contacts (#34).
+- The store kit, the README and the privacy policy describe GeckoView and Okapi's own downloads. CI fails if they name the old engine or Android's download service again.
+- A download's name can't hide what kind of file it is: Okapi drops right-to-left override characters and runs of spaces from it, and adds the extension of the file's real type when the site's name claims another, so an HTML page sent as `invoice.pdf` is `invoice.pdf.html`.
+- The engine no longer keeps what you type into forms. It kept every Profile's entries in one file for 180 days, out of reach of deleting a Profile; Okapi deletes that file at start.
+- Opening a large file that isn't a backup says so instead of running out of memory.
+- Safe Browsing off now stops the engine's downloads of Google's lists too, which went on before. Mozilla's block of harmful extensions stays on.
+- Adding an extension says that it can read and change the pages of every Profile, not only see them, and one with the cookies permission says it reads every Profile's cookies. Its page says it can't delete them.
+- Once its engine is four weeks old, Okapi says that newer versions with security fixes may be out, in Settings → About and in a bar at start once a week, with "Get the newest version". It asks no server. The website and SECURITY.md say how to hear of each new version.
+- An extension update that waits for the next start, as uBlock Origin's do, says so on the extension's row.
+- The website no longer says that nothing in one Profile is visible from another, since extensions work in all of them. Each of its protective sentences names the test that proves it, and the site's build fails when that test is gone.
+- Clearing a Profile's cookies, and deleting a Profile, say that the engine still keeps the names of sites that asked for HTTPS only, until Okapi's storage is cleared in Android's settings. GeckoView can't clear them for one Profile.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
 - There is no Custom Tabs service. An app that asks for a Custom Tab gets a normal Tab.
-- A download stops if Android ends the app while it runs.
+- A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
 - Back/forward history isn't restored after Android kills the app.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile at once. uBlock Origin's trusted sites and settings apply in every Profile.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
-- Not in v1: sync, a built-in password manager and a lock per Profile.
+- Not in v1: sync and a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

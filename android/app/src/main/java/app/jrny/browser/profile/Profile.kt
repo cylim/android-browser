@@ -13,6 +13,8 @@ data class Profile(
     /** An emoji shown on the avatar in the icon's place, or null to show [icon]. */
     val emoji: String? = null,
     val tint: ProfileTint = ProfileTint.Medium,
+    /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
+    val locked: Boolean = false,
 ) {
     val look: ProfileLook get() = ProfileLook(color, icon, emoji, tint)
 }

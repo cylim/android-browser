@@ -33,7 +33,7 @@ abstract class BackupDao(private val database: RoomDatabase) {
 
     private val jrny: JrnyDatabase get() = database as JrnyDatabase
 
-    @Query("SELECT * FROM profiles WHERE pendingDeletion = 0 ORDER BY id")
+    @Query("SELECT * FROM profiles WHERE pendingDeletion = 0 ORDER BY position, id")
     protected abstract suspend fun liveProfiles(): List<ProfileEntity>
 
     @Query("SELECT * FROM folders WHERE profileId = :profileId ORDER BY position, id")
@@ -45,7 +45,7 @@ abstract class BackupDao(private val database: RoomDatabase) {
     @Query("SELECT * FROM history WHERE profileId = :profileId ORDER BY visitedAt, id")
     protected abstract suspend fun history(profileId: Long): List<HistoryEntity>
 
-    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY id")
+    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY position, id")
     protected abstract suspend fun tabs(profileId: Long): List<TabEntity>
 
     @Query("SELECT * FROM site_rules WHERE profileId = :profileId ORDER BY id")
@@ -132,7 +132,8 @@ abstract class BackupDao(private val database: RoomDatabase) {
         var active: Long? = null
         val targets = incoming.map { rows ->
             val same = if (replace) null else before.firstOrNull { it.id !in taken && it.name.equals(rows.profile.name, ignoreCase = true) }
-            val id = same?.id ?: insertProfile(rows.profile.copy(id = 0, activation = 0, pendingDeletion = false))
+            // An added Profile goes at the end of the list, the backup's in their order.
+            val id = same?.id ?: insertProfile(rows.profile.copy(id = 0, activation = 0, pendingDeletion = false, position = jrny.profiles().nextPosition()))
             taken += id
             if (rows.profile.activation > 0 && active == null) active = id
             Target(id, merged = same != null, rows)
@@ -209,7 +210,8 @@ abstract class BackupDao(private val database: RoomDatabase) {
             if (target.merged && (tab.url == null || tab.url in open)) return@forEach
             tab.url?.let(open::add)
             val pinned = tab.bookmarkId?.let(bookmarkIds::get)?.takeIf { it in added && !isOpen(it) }
-            val id = insertTab(tab.copy(id = 0, profileId = profileId, lastUsed = 0, bookmarkId = pinned))
+            // At the end of the Tab list, in the backup's order.
+            val id = insertTab(tab.copy(id = 0, profileId = profileId, lastUsed = 0, bookmarkId = pinned, position = jrny.tabs().nextPosition(profileId)))
             if (!target.merged && tab.lastUsed > 0) selected = id
         }
         if (!target.merged) {

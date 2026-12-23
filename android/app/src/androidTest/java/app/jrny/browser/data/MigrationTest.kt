@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -197,6 +198,73 @@ class MigrationTest {
                     rows.moveToFirst()
                     assertEquals(table, 0, rows.getInt(0))
                 }
+            }
+        }
+    }
+
+    @Test
+    fun version11KeepsDownloadsAndTheyCantGoOnWhereTheyStopped() {
+        helper.createDatabase(DB, 10).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium')")
+            db.execSQL(
+                "INSERT INTO downloads (id, profileId, downloadId, url, fileName, mimeType, startedAt, fileUri) " +
+                    "VALUES (1, 1, 0, 'https://example.com/a.zip', 'a.zip', 'application/zip', 5, 'content://media/external/downloads/9')",
+            )
+        }
+        helper.runMigrationsAndValidate(DB, 11, true).use { db ->
+            db.query("SELECT fileName, fileUri, webFile, validator FROM downloads").use { rows ->
+                rows.moveToFirst()
+                assertEquals("a.zip", rows.getString(0))
+                assertEquals("content://media/external/downloads/9", rows.getString(1))
+                // Older rows are retried by opening their address.
+                assertEquals(0, rows.getInt(2))
+                assertEquals(true, rows.isNull(3))
+            }
+        }
+    }
+
+    @Test
+    fun version12KeepsTheOrderOfProfilesAndTabs() {
+        helper.createDatabase(DB, 11).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium')")
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint) VALUES (2, 'Work', 'Teal', 'Build', 2, 0, 'Medium')")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed) VALUES (3, 1, 'https://a.example/', 'A', 0, 1)")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed) VALUES (4, 1, 'https://b.example/', 'B', 0, 2)")
+        }
+        helper.runMigrationsAndValidate(DB, 12, true).use { db ->
+            db.query("SELECT name FROM profiles ORDER BY position, id").use { rows ->
+                assertEquals(listOf("Personal", "Work"), buildList { while (rows.moveToNext()) add(rows.getString(0)) })
+            }
+            db.query("SELECT id FROM tabs ORDER BY position, id").use { rows ->
+                assertEquals(listOf(3L, 4L), buildList { while (rows.moveToNext()) add(rows.getLong(0)) })
+            }
+        }
+    }
+
+    @Test
+    fun version13LeavesEveryProfileUnlocked() {
+        helper.createDatabase(DB, 12).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 13, true).use { db ->
+            db.query("SELECT name, locked FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Personal" to 0, rows.getString(0) to rows.getInt(1))
+            }
+        }
+    }
+
+    @Test
+    fun version14CountsEveryTabAsShownWhenTheAppUpdated() {
+        helper.createDatabase(DB, 13).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position) VALUES (3, 1, 'https://a.example/', 'A', 0, 1, 0)")
+        }
+        val before = System.currentTimeMillis() / 1000 * 1000
+        helper.runMigrationsAndValidate(DB, 14, true).use { db ->
+            db.query("SELECT shownAt FROM tabs WHERE id = 3").use { rows ->
+                rows.moveToFirst()
+                assertTrue(rows.getLong(0) >= before)
             }
         }
     }

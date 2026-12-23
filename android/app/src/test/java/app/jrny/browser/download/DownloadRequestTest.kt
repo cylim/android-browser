@@ -37,6 +37,36 @@ class DownloadRequestTest {
     }
 
     @Test
+    fun aNameCantHideItsRealExtension() {
+        // U+202E would show "invoicelmth.pdf"; a run of spaces would push ".html" out of sight.
+        assertEquals("invoicefdp.html", safe("invoice\u202Efdp.html"))
+        assertEquals("ab.txt", safe("a\u2066\u200Fb\u061C.txt"))
+        assertEquals("statement.pdf .html", safe("statement.pdf" + " ".repeat(80) + ".html"))
+        assertEquals("a b c.txt", safe("a\u00A0\u00A0b\u3000\u2009c.txt"))
+        // Joiners that Persian names and emoji need stay.
+        assertEquals("\u0646\u0627\u0645\u200C\u0647.txt", safe("\u0646\u0627\u0645\u200C\u0647.txt"))
+    }
+
+    @Test
+    fun aNameThatClaimsAnotherTypeGetsTheTypesExtension() {
+        val types = mapOf("html" to "text/html", "pdf" to "application/pdf", "apk" to "application/vnd.android.package-archive", "jpg" to "image/jpeg", "jpeg" to "image/jpeg", "txt" to "text/plain")
+        fun name(suggested: String, mimeType: String) = DownloadRequest.fileName(
+            suggested,
+            mimeType,
+            extensionFor = { type -> types.entries.firstOrNull { it.value == type }?.key },
+            typeFor = types::get,
+        )
+        assertEquals("invoice.pdf.html", name("invoice.pdf", "text/html"))
+        assertEquals("x.pdf.apk", name("x.pdf", "application/vnd.android.package-archive"))
+        assertEquals("report.pdf", name("report", "application/pdf"))
+        assertEquals("report.pdf", name("report.pdf", "Application/PDF"))
+        assertEquals("photo.JPEG", name("photo.JPEG", "image/jpeg"))
+        assertEquals("notes.txt", name("notes.txt", "application/octet-stream"))
+        assertEquals("notes.txt", name("notes.txt", ""))
+        assertEquals("data.bin", name("data.bin", "application/x-unknown-to-android"))
+    }
+
+    @Test
     fun aLongNameIsCutButKeepsItsExtension() {
         val cut = safe("a".repeat(300) + ".pdf")
         assertEquals(120, cut.length)
