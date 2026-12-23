@@ -4,6 +4,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Keeps a page's sound playing with the app in the background (SPEC, "Media playback"). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
     <!--
         A download goes on after the person leaves the app, with a notification of its progress
         (SPEC, "Browsing features"). The notification is asked for at the first download.
@@ -29,12 +33,22 @@
     <!--
         Lets the app name the app a phone, mail, message, map or store link would open in (SPEC,
         "Links to other apps"). Android hides other apps from an app unless it says which links it
-        asks about.
+        asks about. Web links: to offer the app, other than a browser, that opens a tapped link.
     -->
     <queries>
         <!-- The device's speech recognizer, for voice search (SPEC, "Browsing features"). -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
         </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -97,6 +111,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -184,6 +199,11 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/search_widget_info" />
         </receiver>
+        <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
+        <service
+            android:name=".media.MediaPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!--
             Hands the camera app a file in the app's cache to write a photo or video into, for a

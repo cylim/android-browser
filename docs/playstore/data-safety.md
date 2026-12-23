@@ -25,11 +25,12 @@ The debug build's merged manifest on 2026-12-23 (`android/app/build/intermediate
 
 - `INTERNET`, and `ACCESS_NETWORK_STATE` and `WAKE_LOCK`, which GeckoView's own manifest adds
 - `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, for downloads that go on after the person leaves the app (`download/DownloadService.kt`)
+- `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, for the media notification and lock screen controls while a page plays sound or video (`media/MediaPlaybackService.kt`)
 - `USE_BIOMETRIC`, for the Profile and Private Tab locks (`ui/Unlock.kt`)
 - `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which a page gets only after the person allows it (SPEC, "Site permissions and Site settings")
 - `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds
 
-It has no `com.google.android.gms.permission.AD_ID`. Check the merged manifest of the bundle you upload again, because a new dependency can add permissions. The `dataSync` foreground service also needs Play Console's foreground service declaration (**App content** → **Foreground service permissions**), with a short video of a download going on after the person leaves the app.
+It has no `com.google.android.gms.permission.AD_ID`. Check the merged manifest of the bundle you upload again, because a new dependency can add permissions. The `dataSync` and `mediaPlayback` foreground services also need Play Console's foreground service declaration (**App content** → **Foreground service permissions**), with a short video of a download going on after the person leaves the app, and one of a page's video playing on with the screen off.
 
 ## Decisions for the owner
 
@@ -148,7 +149,7 @@ Confidence for both: uncertain. Google gives no browser example.
 | | |
 | --- | --- |
 | Answer | **Not declared** |
-| Why | History, bookmarks, Tabs, downloads and site icons stay in the app's private storage, per Profile, and are left out of cloud backup and device transfer. Requests to the pages someone opens fall under the open-web exemption. That includes site icons, which come with the page, and downloads, which the person asks for. Safe Browsing: the engine downloads Google's lists of dangerous sites and checks addresses on the device; for an address that matches, it sends Google a short hash prefix, not the address. uBlock Origin decides what to block on the device, and its filter list downloads carry only the list's address ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Extension update checks send each extension's update server its id and version, not browsing data ([ADR 0009](../adr/0009-people-install-extensions.md)). Extensions the person adds are their developers' own software; the add dialog shows what each says it sends. |
+| Why | History, bookmarks, Tabs, downloads and site icons stay in the app's private storage, per Profile, and are left out of cloud backup and device transfer. Requests to the pages someone opens fall under the open-web exemption. That includes site icons, which come with the page, and downloads, which the person asks for. Safe Browsing: the engine downloads Google's lists of dangerous sites and checks addresses on the device; for an address that matches, it sends Google a short hash prefix, not the address. uBlock Origin decides what to block on the device, and its filter list downloads carry only the list's address ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Extension update checks send each extension's update server its id and version, not browsing data ([ADR 0009](../adr/0009-people-install-extensions.md)). Secure DNS is off by default. When the person chooses a resolver, the engine sends it the name of each site looked up, which is part of opening the page, as the network's own resolver gets it otherwise ([ADR 0011](../adr/0011-secure-dns-through-a-chosen-resolver.md)). Extensions the person adds are their developers' own software; the add dialog shows what each says it sends. |
 | Evidence | `android:allowBackup="false"` and `res/xml/data_extraction_rules.xml` (everything excluded). `icons/SiteIcons.kt`. `engine/Engine.kt` (`ContentBlocking.SafeBrowsing`). `engine/Extensions.kt`. |
 | Confidence | Verified for on-device data. Likely for icons and downloads. Uncertain for Safe Browsing (D2): Google's page doesn't say how a browser engine's own lookups count. |
 

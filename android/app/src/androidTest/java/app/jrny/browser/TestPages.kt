@@ -1,8 +1,13 @@
 package app.jrny.browser
 
 import android.net.Uri
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyEvent
+import android.view.MotionEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.ui.SessionViews
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import java.util.concurrent.CountDownLatch
@@ -57,17 +62,28 @@ object TestPages {
         return result
     }
 
-    /** Runs [script] in [tab]'s popup, as [runInPage] does in its page. */
-    fun runInPopup(tab: Tab, script: String, timeoutMs: Long = 15_000): String? {
-        val done = CountDownLatch(1)
-        var result: String? = null
-        onMain {
-            MainScope().launch {
-                result = tab.evaluateInPopup(script)
-                done.countDown()
-            }
+    /**
+     * Taps the middle of [tab]'s page, as a person would: a page may open a window or share only
+     * on a tap. The touch goes to the page's view itself, so it lands whatever the window's size.
+     */
+    fun tapPage(tab: Tab) = onMain {
+        val view = SessionViews.viewOf(tab.session)!!
+        val down = SystemClock.uptimeMillis()
+        for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 50)) {
+            val event = MotionEvent.obtain(down, time, action, view.width / 2f, view.height / 2f, 0)
+            event.source = InputDevice.SOURCE_TOUCHSCREEN
+            view.dispatchTouchEvent(event)
+            event.recycle()
         }
-        if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) throw AssertionError("Script didn't finish: $script")
-        return result
+    }
+
+    /** Presses each of [keys], key codes of [KeyEvent], on [tab]'s page, as a keyboard would. */
+    fun pressKeys(tab: Tab, vararg keys: Int) = onMain {
+        val view = SessionViews.viewOf(tab.session)!!
+        view.requestFocus()
+        for (key in keys) {
+            view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+            view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+        }
     }
 }

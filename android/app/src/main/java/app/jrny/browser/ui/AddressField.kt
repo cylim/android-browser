@@ -118,7 +118,7 @@ fun AddressField(
     val showsConnection = editing == null && connectionOf(tab.url, tab.security) != null
     val site = if (editing == null) WebAddress.hostOf(tab.url).ifEmpty { null } else null
     TextField(
-        value = editing ?: TextFieldValue(shownAddress(tab.url)),
+        value = editing ?: TextFieldValue(shownAddress(tab)),
         onValueChange = { value ->
             // Not editing: ignore. The landscape fullscreen keyboard sends a last, empty value
             // after Go, once the edit has ended, which would blank the address.
@@ -199,7 +199,7 @@ fun AddressField(
                     if (editing == null) {
                         // Read the Tab's address now, not one captured at the last composition:
                         // a load may have just started.
-                        val address = shownAddress(tab.url)
+                        val address = shownAddress(tab)
                         editing = TextFieldValue(address, TextRange(0, address.length))
                         keepSelectAll = true
                     }
@@ -287,5 +287,9 @@ private fun SiteOwner(site: String) {
 /** The least size the site's owner is made in the address field before it wraps. */
 private val SITE_OWNER_MIN_SIZE = 12.sp
 
-/** The address the field shows: none while the Tab has no web page and shows the Start Page. */
-private fun shownAddress(url: String?): String = url?.takeUnless(StartPage::shows).orEmpty()
+/**
+ * The address the field shows: none while the Tab has no web page and shows the Start Page. A
+ * new window's Tab never shows the Start Page, so its empty page, which its opener may write
+ * into, shows as `about:blank` (SPEC, "New windows").
+ */
+private fun shownAddress(tab: Tab): String = tab.url?.takeUnless { StartPage.shows(it) && !tab.isWindow }.orEmpty()

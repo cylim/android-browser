@@ -80,7 +80,7 @@ _Avoid_: Redirector, tracker, unwrapper, link shortener
 ### Sites
 
 **Site settings**:
-What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location) and whether it gets its desktop version. Each Profile has its own.
+What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location), whether it may play sound by itself, and whether it gets its desktop version. Each Profile has its own.
 _Avoid_: Site permissions (for the whole list), content settings
 
 **Extension**:
@@ -89,7 +89,7 @@ _Avoid_: Add-on (except when naming addons.mozilla.org), plugin
 
 **Content blocker**:
 uBlock Origin, the Extension Okapi installs by default, which stops pages from loading what its filter lists name, such as ads and trackers. Its settings and trusted sites apply in every Profile.
-_Avoid_: Ad blocker, tracking protection (the engine's own feature, which is off)
+_Avoid_: Ad blocker, tracking protection (the engine's own feature, which blocks only fingerprinters and cryptominers)
 
 ### Layout
 

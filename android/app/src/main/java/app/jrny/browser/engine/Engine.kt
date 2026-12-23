@@ -48,19 +48,23 @@ object Engine {
             .extensionsWebAPIEnabled(false)
             // Okapi keeps no passwords itself; Android Autofill fills them (SPEC, "Browsing features").
             .loginAutofillEnabled(false)
-            .automaticFontSizeAdjustment(false)
+            // Pinch zoom works on every page, also one that asks to stop it (SPEC, "Text size").
+            .forceUserScalableEnabled(true)
             .doubleTapZoomingEnabled(true)
             .inputAutoZoomEnabled(true)
             .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM)
+            // On by default, before the app's settings arrive (SPEC, "Global Privacy Control").
+            .globalPrivacyControlEnabled(true)
             .contentBlocking(
                 ContentBlocking.Settings.Builder()
                     // Sites can't follow the person across sites with cookies: each site gets its own
                     // jar for what it embeds (Total Cookie Protection). Sign-in popups still work.
                     .cookieBehavior(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS)
                     .cookieBehaviorPrivateMode(ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS)
-                    // uBlock Origin, a default extension, blocks ads and trackers (ADR 0008); the
-                    // engine's own tracking protection stays off, so one list decides what a page loads.
-                    .antiTracking(ContentBlocking.AntiTracking.NONE)
+                    // uBlock Origin, a default extension, blocks ads and trackers (ADR 0008). The
+                    // engine blocks only the fingerprinters and cryptominers on its own lists, as
+                    // Firefox for Android does by default (SPEC, "Fingerprinters and cryptominers").
+                    .antiTracking(ContentBlocking.AntiTracking.FINGERPRINTING or ContentBlocking.AntiTracking.CRYPTOMINING)
                     .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.NONE)
                     .safeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
                     .build(),
@@ -89,8 +93,10 @@ object Engine {
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     fun applyPageSettings(context: Context, pages: PageSettings) {
         val settings = runtime(context).settings
-        val factor = pages.textZoom / 100f
-        if (settings.fontSizeFactor != factor) settings.setFontSizeFactor(factor)
+        // The engine follows Android's font size by itself, and takes no factor while it does.
+        val zoom = pages.textZoom
+        if (settings.automaticFontSizeAdjustment != (zoom == null)) settings.setAutomaticFontSizeAdjustment(zoom == null)
+        if (zoom != null && settings.fontSizeFactor != zoom / 100f) settings.setFontSizeFactor(zoom / 100f)
         val categories = if (pages.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT else ContentBlocking.SafeBrowsing.HARMFULADDON
         if (settings.contentBlocking.safeBrowsingCategories != categories) settings.contentBlocking.setSafeBrowsing(categories)
         // A user preference outlives the process, so it is set once in each, whichever way it goes.
@@ -102,7 +108,30 @@ object Engine {
         }
         val scheme = if (pages.dark) GeckoRuntimeSettings.COLOR_SCHEME_DARK else GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
         if (settings.preferredColorScheme != scheme) settings.setPreferredColorScheme(scheme)
+        // HTTPS-Only: an http address is upgraded, and one that has no secure connection fails
+        // with ERROR_HTTPS_ONLY instead of falling back (SPEC, "Secure connections").
+        val insecure = if (pages.httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
+        if (settings.allowInsecureConnections != insecure) settings.setAllowInsecureConnections(insecure)
+        // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
+        if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
+        // Secure DNS: the engine asks the chosen resolver over https, and with [PageSettings.dnsStrict]
+        // never the network's own (SPEC, "Secure DNS").
+        val resolver = pages.dnsResolver
+        val mode = when {
+            resolver == null -> GeckoRuntimeSettings.TRR_MODE_OFF
+            pages.dnsStrict -> GeckoRuntimeSettings.TRR_MODE_ONLY
+            else -> GeckoRuntimeSettings.TRR_MODE_FIRST
+        }
+        // GeckoView's getters for these throw until they are set, so Okapi keeps what it set.
+        if (appliedDns != resolver to mode) {
+            if (resolver != null) settings.setTrustedRecursiveResolverUri(resolver)
+            settings.setTrustedRecursiveResolverMode(mode)
+            appliedDns = resolver to mode
+        }
     }
+
+    /** The Secure DNS resolver and mode last given to the engine, or null before any. */
+    private var appliedDns: Pair<String?, Int>? = null
 
     /** True while Safe Browsing checks pages. */
     fun safeBrowsing(context: Context): Boolean =
@@ -120,15 +149,23 @@ object Engine {
     }
 
     /**
-     * The engine preferences Okapi changes, all turned off. A PDF the site sends as a file to save
-     * (an attachment) is offered as a download, as any file is; one it sends as a page still shows
-     * in the engine's PDF viewer (SPEC, "Browsing features"). The last two stop requests the engine
-     * makes by itself that Okapi has no use for (SPEC, "What the engine contacts by itself"): its
-     * network checks, a plain-http fetch from firefox-portal-detection.com and DNS lookups of
-     * example.org, cloudflare-dns.com and ipv4only.arpa, which Android already makes for every app;
-     * and a fetch of each added extension's store listing from services.addons.mozilla.org, which
-     * Okapi never shows. Form history is off: the engine would keep what people type into forms,
-     * every Profile's in one file for 180 days, and Okapi never offers it (SPEC, "Data protection").
+     * The engine preferences Okapi sets.
+     * - A PDF the site sends as a file to save (an attachment) is offered as a download, as any
+     *   file is; one it sends as a page still shows in the engine's PDF viewer (SPEC, "Browsing
+     *   features").
+     * - The engine's network checks are off: a plain-http fetch from firefox-portal-detection.com
+     *   and DNS lookups of example.org, cloudflare-dns.com and ipv4only.arpa, which Android already
+     *   makes for every app. So is the fetch of each added extension's store listing from
+     *   services.addons.mozilla.org, which Okapi never shows (SPEC, "What the engine contacts by
+     *   itself").
+     * - Form history is off: the engine would keep what people type into forms, every Profile's in
+     *   one file for 180 days, and Okapi never offers it (SPEC, "Data protection").
+     * - HTTPS-First: every http address, in normal and Private Tabs, is tried over https first,
+     *   and the engine falls back to http by itself when the site has no secure connection
+     *   (SPEC, "Secure connections").
+     * - A site embedded in a page that asks for its cookies there (the Storage Access API) is
+     *   never given them by the engine alone: the person is asked. Sign-in popups and sign-in
+     *   redirects still get them without asking, as in Firefox (SPEC, "Data protection").
      */
     internal val PREFS = mapOf(
         "browser.download.open_pdf_attachments_inline" to false,
@@ -137,6 +174,9 @@ object Engine {
         "network.connectivity-service.enabled" to false,
         "extensions.getAddons.cache.enabled" to false,
         "browser.formfill.enable" to false,
+        "dom.security.https_first" to true,
+        "dom.security.https_first_pbm" to true,
+        "dom.storage_access.auto_grants" to false,
     )
 
     /**
@@ -160,6 +200,7 @@ object Engine {
         runtime.webExtensionController.ensureBuiltIn(PageBridge.LOCATION, PageBridge.ID).accept({ extension ->
             if (extension != null) {
                 bridge = extension
+                InsecureSites.listen(extension)
                 val waiting = waitingForBridge.toList()
                 waitingForBridge.clear()
                 waiting.forEach { it(extension) }
@@ -216,10 +257,18 @@ object Engine {
 
 /** The app's settings that belong to the engine, so to every page at once. */
 data class PageSettings(
-    /** How large pages' text is, in percent (SPEC, "Text size"). */
-    val textZoom: Int,
+    /** How large pages' text is, in percent, or null to follow Android's font size (SPEC, "Text size"). */
+    val textZoom: Int?,
     /** Whether Safe Browsing checks pages. */
     val safeBrowsing: Boolean,
     /** Whether pages are asked for their dark theme (SPEC, "Dark pages"). */
     val dark: Boolean,
+    /** Whether only secure connections open: an http page that has no https one doesn't (SPEC, "Secure connections"). */
+    val httpsOnly: Boolean = false,
+    /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
+    val globalPrivacyControl: Boolean = true,
+    /** The Secure DNS resolver's address, or null while Secure DNS is off (SPEC, "Secure DNS"). */
+    val dnsResolver: String? = null,
+    /** Whether pages load only through [dnsResolver], never the network's own resolver. */
+    val dnsStrict: Boolean = false,
 )

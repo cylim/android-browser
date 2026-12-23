@@ -20,6 +20,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -52,6 +53,35 @@ class TabTest {
             onMain { b.load(server.url("/echo")) }
             await("B asked") { !b.isLoading && b.url == server.url("/echo") && b.title.startsWith("cookies:") }
             assertEquals("B sees A's cookie", "cookies:", onMain { b.title.trim() })
+        }
+    }
+
+    @Test
+    fun profilesDontSeeEachOthersStorageDatabasesOrServiceWorkers() {
+        // 127.0.0.1 is a secure origin, where a page may register a service worker.
+        val pages = mapOf(
+            "/sw.js" to "script:self.addEventListener('fetch',function(){})",
+            "/store" to "<title>storing</title><script>" +
+                "localStorage.setItem('k','a');" +
+                "var open=indexedDB.open('okapi-iso');open.onupgradeneeded=function(){open.result.createObjectStore('s')};" +
+                "open.onsuccess=function(){navigator.serviceWorker.register('/sw.js').then(function(){return navigator.serviceWorker.ready})" +
+                ".then(function(){document.title='stored'},function(e){document.title='failed '+e})}</script>",
+            "/check" to "<title>checking</title><script>" +
+                "Promise.all([indexedDB.databases(),navigator.serviceWorker.getRegistrations()]).then(function(r){" +
+                "document.title='seen '+JSON.stringify([localStorage.getItem('k'),r[0].map(function(d){return d.name}),r[1].length])})</script>",
+        )
+        TestServer(pages, loopback = true).use { server ->
+            val a = newTab("test-iso-store-a")
+            val b = newTab("test-iso-store-b")
+            onMain { a.load(server.url("/store")) }
+            awaitPage(a, server.url("/store"), "stored")
+            // Profile A sees what it stored, so the check below can see it.
+            onMain { a.load(server.url("/check")) }
+            awaitPage(a, server.url("/check"), "seen [\"a\",[\"okapi-iso\"],1]")
+
+            onMain { b.load(server.url("/check")) }
+            await("B checked") { !b.isLoading && b.url == server.url("/check") && b.title.startsWith("seen ") }
+            assertEquals("seen [null,[],0]", onMain { b.title })
         }
     }
 
@@ -142,29 +172,103 @@ class TabTest {
     }
 
     @Test
-    fun aDeadContentProcessGivesTheTabANewSession() {
+    fun aPageThatDiesAgainRightAfterComingBackWaitsForAReload() {
         val visits = java.util.Collections.synchronizedList(mutableListOf<String>())
         val tab = onMain {
             Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-crash")), onVisited = { visits += it })
                 .also { tabs += it }
         }
+        val zero = titled("zero")
         val one = titled("one")
+        onMain { tab.load(zero) }
+        awaitPage(tab, zero, "zero navigate")
         onMain { tab.load(one) }
         awaitPage(tab, one, "one navigate")
-        val first = onMain { tab.session }
+        // The engine describes the pages a moment after they load.
+        await("both pages described") { tab.sessionState?.size == 2 }
 
-        // Gecko's own address for crashing the page's content process.
-        onMain { first.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
-        await("content process gone") { tab.crashed }
-        assertTrue(onMain { tab.session } !== first)
-
-        // The reload brings the same page back in the new session, with its title kept meanwhile.
-        onMain { tab.reload() }
-        assertEquals("one navigate", onMain { tab.title })
-        awaitPage(tab, one, "one navigate")
+        // Gecko's own address for crashing the page's content process. Without a crash report,
+        // the engine can't tell it from Android ending the process, so it stands for both: the
+        // page comes back once shown. (Ending the processes from the test instead leaves the
+        // engine unable to start new ones for the tests after it.)
+        fun crash() {
+            val dying = onMain { tab.session }
+            onMain { dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
+            await("content process gone") { tab.session !== dying }
+        }
+        crash()
         assertFalse(onMain { tab.crashed })
+        onMain { tab.showing() }
+        awaitHistoryStep(tab, one, "one")
+        // The page comes back with the page before it.
+        await("Back works after the page came back") { tab.canGoBack }
+
+        // Dying again so soon, it is a crash: the Tab waits for the person, so it can't loop.
+        crash()
+        assertTrue(onMain { tab.crashed })
+        onMain { tab.showing() }
+        assertFalse(onMain { tab.isLoading })
+
+        // The reload brings the same page back in the new session, with its title kept meanwhile,
+        // and the page before it.
+        val title = onMain { tab.title }
+        onMain { tab.reload() }
+        assertEquals(title, onMain { tab.title })
+        awaitHistoryStep(tab, one, "one")
+        assertFalse(onMain { tab.crashed })
+        await("Back works after the reload") { tab.canGoBack }
         // It is the same visit as before, not a new one.
-        assertEquals(listOf(one), visits.toList())
+        assertEquals(listOf(zero, one), visits.toList())
+    }
+
+    @Test
+    fun aWindowClosedBeforeTheEngineOpensItIsNotClosedAgainLater() {
+        var closeAsks = 0
+        val window = onMain {
+            Tab(
+                InstrumentationRegistry.getInstrumentation().targetContext,
+                WebProfile.of(ProfileId("test-window")),
+                onCloseWindow = { closeAsks++ },
+                window = page("<p>never handed to the engine</p>"),
+            )
+        }
+        assertTrue(onMain { window.opening })
+        onMain { window.destroy() }
+        // Past the 2 seconds a window waits for the engine to open its session.
+        Thread.sleep(3_000)
+        assertEquals(0, onMain { closeAsks })
+    }
+
+    @Test
+    fun printLaysThePageOutAsAPdf() {
+        val tab = newTab("test-print")
+        val page = page("<title>receipt</title><h1>Receipt</h1>")
+        onMain { tab.load(page) }
+        awaitPage(tab, page, "receipt")
+        val start = java.util.concurrent.CompletableFuture<ByteArray?>()
+        // Read off the main thread: the engine writes the PDF as it is read.
+        onMain { tab.print { pdf -> Thread { start.complete(pdf?.use { it.readNBytes(5) }) }.start() } }
+        assertEquals("%PDF-", start.get(30, java.util.concurrent.TimeUnit.SECONDS)?.decodeToString())
+    }
+
+    @Test
+    fun aPagesOwnPrintButtonHandsOverThePageAsAPdfButNotAgainRightAfterTheDialogCloses() {
+        val tab = newTab("test-window-print")
+        val page = page("<title>receipt</title><script>onload=function(){setTimeout(function(){print()},0)}</script>")
+        onMain { tab.load(page) }
+        await("asked to print") { tab.pagePrint != null }
+        // The window opens the print dialog with the engine's PDF; the person closes it.
+        val asked = onMain { tab.takePagePrint()!! }
+        assertEquals("%PDF-", asked.pdf.readNBytes(5).decodeToString())
+        onMain {
+            asked.finish(printed = true)
+            tab.printEnded()
+        }
+        // The page asks again at once, as one that loops would: that is refused for a while.
+        onMain { tab.reload() }
+        await("reloaded") { !tab.isLoading && tab.title == "receipt" }
+        Thread.sleep(1_000)
+        assertNull(onMain { tab.pagePrint })
     }
 
     @Test
@@ -307,6 +411,22 @@ class TabTest {
     }
 
     @Test
+    fun pagesTextFollowsAndroidsFontSize() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val shell = InstrumentationRegistry.getInstrumentation().uiAutomation
+        try {
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = null, safeBrowsing = true, dark = false)) }
+            shell.executeShellCommand("settings put system font_scale 1.5").close()
+            await("engine follows font scale") { Engine.runtime(context).settings.fontSizeFactor == 1.5f }
+        } finally {
+            shell.executeShellCommand("settings put system font_scale 1.0").close()
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+        }
+        // A size of the person's own, again: Android's font size no longer reaches pages.
+        assertEquals(1f, onMain { Engine.runtime(context).settings.fontSizeFactor })
+    }
+
+    @Test
     fun textSizeReachesEveryPage() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         try {
@@ -349,6 +469,57 @@ class TabTest {
             } finally {
                 onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
             }
+        }
+    }
+
+    @Test
+    fun darkPagesTurnBackStyleSheetImagesAndFollowALateTheme() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val pages = mapOf(
+            // A background image from a style sheet, as most sites set their pictures and logos.
+            "/picture" to "<title>picture</title><style>body{background:#fff}#p{width:50px;height:50px;background-image:url(data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=)}</style><div id=p></div>",
+            // A page that turns to its dark theme once its script has run, a second after it loads.
+            "/late" to "<title>late</title><style>body{background:#fff}html.dark body{background:#111}</style><p>text</p>" +
+                "<script>setTimeout(function(){document.documentElement.classList.add('dark')},1500)</script>",
+        )
+        val darkened = "getComputedStyle(document.documentElement).filter.indexOf('invert')>=0"
+        TestServer(pages).use { server ->
+            try {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
+                val tab = newTab("test-dark-late")
+                onMain { tab.darkPages = true }
+                onMain { tab.load(server.url("/picture")) }
+                awaitPage(tab, server.url("/picture"), "picture")
+                awaitInPage("picture page darkened", tab, darkened, "true")
+                awaitInPage("its picture turned back", tab, "getComputedStyle(document.getElementById('p')).filter.indexOf('invert')>=0", "true")
+
+                onMain { tab.load(server.url("/late")) }
+                awaitPage(tab, server.url("/late"), "late")
+                awaitInPage("light at first", tab, darkened, "true")
+                awaitInPage("its own dark theme once it has one", tab, darkened, "false")
+            } finally {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+            }
+        }
+    }
+
+    @Test
+    fun safeBrowsingStopsAListedSiteAndOffLetsItThrough() {
+        // Mozilla's test address, which the engine's own test lists name as phishing. Those lists
+        // are seeded on the device at start, so no list needs downloading.
+        val trap = "https://itisatrap.org/firefox/its-a-trap.html"
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val tab = newTab("test-safe-browsing")
+        onMain { tab.load(trap) }
+        await("the dangerous site page", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous }
+        assertEquals(trap, onMain { tab.url })
+        try {
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = false, dark = false)) }
+            onMain { tab.load(trap) }
+            // The site's own page, or with no network an error of another kind.
+            await("let through with Safe Browsing off", 30_000) { !tab.isLoading && tab.loadError != ErrorPages.Kind.Dangerous }
+        } finally {
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
         }
     }
 

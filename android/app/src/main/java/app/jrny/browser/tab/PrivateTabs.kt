@@ -43,16 +43,18 @@ class PrivateTabs {
 
     /**
      * Opens a Private Tab in [profile], showing [url] or nothing, and selects it, unless [select]
-     * is false. The first one starts a session.
+     * is false. It goes at the end of the list, or right after the open Private Tab [after]. The
+     * first one starts a session.
      */
     @Synchronized
-    fun open(profile: ProfileId, url: String? = null, select: Boolean = true): TabId {
+    fun open(profile: ProfileId, url: String? = null, select: Boolean = true, after: TabId? = null): TabId {
         val id = TabId(nextId--)
         val tab = SavedTab(id, profile, url, title = "", scrollY = 0, selected = select, isPrivate = true)
         sessions.update { all ->
             val session = all[profile] ?: PrivateSession(profile, nextSession++, emptyList())
             val others = if (select) session.tabs.map { it.copy(selected = false) } else session.tabs
-            all + (profile to session.copy(tabs = others + tab))
+            val at = others.indexOfFirst { it.id == after }.takeIf { it >= 0 }?.plus(1) ?: others.size
+            all + (profile to session.copy(tabs = others.take(at) + tab + others.drop(at)))
         }
         return id
     }

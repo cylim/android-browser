@@ -212,7 +212,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Browser chrome, 2026-12-23
 
-- The address field and the popup bar show whether the page's connection is secure: a lock, an info mark for `http` images in an `https` page, and a crossed-out lock for a plain `http` page. Tapping it shows the site, the connection, the certificate and the way to the site's settings.
+- The address field shows whether the page's connection is secure: a lock, an info mark for `http` images in an `https` page, and a crossed-out lock for a plain `http` page. Tapping it shows the site, the connection, the certificate and the way to the site's settings.
 - A Private Tab is marked with a crossed-out eye instead of a lock, so its mark never looks like a secure connection on an `http` page.
 - The address field shows the page's site until you tap it, with the part that says who owns the site always in full, so a long look-alike name can't hide it.
 - In a Private Tab, the keyboard is asked not to learn what you type in the address field, Find in page and the page's dialogs.
@@ -238,6 +238,42 @@ Everything below is new in 0.1.0, in the order it landed.
 - A link or text dragged from another app onto the address field opens or is searched for, and a link dropped on the page opens in its Tab.
 - Behind a lock's screen, keyboard shortcuts do nothing, so Ctrl+W, Ctrl+Tab and Ctrl+R can't close, switch or load a locked Profile's Tabs. A New Tab from the launcher or the search widget no longer loads the page of the locked Tab it was opened from.
 - The address field has a QR code scanner. It asks for the camera when it opens, reads codes on the device, and shows what a code says before anything opens. Over a Private Tab its screen can't be captured, and the camera closes when the screen goes.
+### Page engine, 2026-12-23
+
+- A page that shows dialog after dialog can't trap the person: from the third in a row, and from the first after its Tab comes back, the dialog offers "Don't let this site show more dialogs".
+- A page that goes full screen is named over it for a few seconds, with how to leave, so it can't pass a copy of the browser off as Okapi.
+- A link that opens a new window, and a page's `window.open`, open a new Tab right after the page's Tab, in the same Profile, in place of the popup over the page. It has its own address, menu, progress and history. A sign-in window that closes itself, or Back past its first page, shows the page that opened it again.
+- When Android ends the engine's page process to free memory, a Tab loads its page again by itself once it is shown, with its Back and Forward pages, instead of saying "This page stopped working." A reload after a crash keeps them too.
+- A Tab unloaded for the live limit keeps its Back and Forward pages while the app runs. They stay in memory only.
+- A link from another app that redirects, such as a newsletter's click tracking, leaves the article in the history, with its title, not the tracking address.
+- A page's own Print button opens Android's print dialog. A page that asks to print again right after is ignored.
+- Pull to refresh no longer reloads the page when the pull scrolls a part of the page, such as a chat's messages, or moves a map.
+- Copy image and Share image say so when the image can't be loaded, instead of doing nothing.
+- "Go back" on a dangerous site's page shows the Start Page when the Tab has no page before, as when a link from another app opened it.
+- Every `http` page is tried over `https` first, and opens over `http` only when the site has no secure connection. An address typed without a scheme still reaches a site that only has `http`.
+- Settings → "Only secure connections", off by default, keeps `http` pages from opening. Their error page offers "Continue over http" for that site, in that Profile, until the app is closed.
+- A site embedded in a page that asks for its cookies there now asks you first, with "Allow" and "Block". Sign-in windows and sign-in redirects still work without asking.
+- Pages are told not to sell or share your data (Global Privacy Control), with a switch in Settings, on by default. Private Tabs always tell them.
+- A tapped link or a redirect loads without the click ids sites use to follow you, such as `fbclid` and `gclid`. Copy link and Share leave them out too.
+- Settings → "Secure DNS", off by default, looks up sites through Cloudflare, Quad9, NextDNS or a resolver you name, over https. "Only use secure DNS" never falls back to the network's resolver.
+- A page that plays sound or video gets Android's media notification and lock screen controls, and keeps playing with the screen off or in another app. A Private Tab's page is never named there.
+- A fullscreen video floats in picture-in-picture when you leave the app while it plays.
+- Pages' text follows Android's font size, with "Use Android's font size" in Settings, on by default. Pinch zoom works on every page, also one that asks not to be zoomed.
+- Site settings has "Sound autoplay" for each site: a site you allow plays its video and sound by itself.
+- A tapped link to a site whose app you have, such as a video site's, offers "Open" in that app under the page. The page still loads in the Tab.
+- Darkened pages keep the colors of pictures set as backgrounds by their style sheets, and a page that turns dark by itself after it loads is no longer darkened twice.
+- Fixed: a page could raise a permission ask, a download offer or another question under a finger about to tap, and the tap answered yes. The yes of a question a page raises now waits half a second after it shows.
+- Fixed: a page could put another site's address in the address field, in its dialogs and in the full screen note, with a load that never brings a page, such as a 204 response or a stopped load, or in a window it opened and wrote into. A load the page starts now shows its address only once its page arrives.
+- Fixed: a fullscreen video could fall back to the page at once. The address field took the focus the page gave up, and its keyboard shrank the page, which ends fullscreen. The fullscreen video now keeps the focus.
+
+### Page privacy and safety, 2026-12-23
+
+- Settings → "Hide cookie notices" opens uBlock Origin's cookie notice list, where one tap on Subscribe hides cookie notices on every site.
+- Fixed: a web page an extension opened while a Private Tab was shown, such as uBlock Origin's report form with the page's address, opened as a normal Tab and went into the history. It is now a Private Tab.
+- Fixed: tapping Open for an `intent:` link to a file ended the app. Such a link now opens in no app.
+- The engine blocks known fingerprinters and cryptominers in every Profile, as Firefox does. Page menu → "Block fingerprinters" turns that off for a site that breaks.
+- Tests now hold the engine to what Okapi relies on: WebRTC hides the device's addresses, pages can't reach your own network, and other sites get only a page's origin as referrer.
+- A Private Tab's photos and file copies for file fields are deleted when its last Private Tab closes, and Android's print notification names a Private Tab's page only "Okapi page".
 
 ### Known limits
 

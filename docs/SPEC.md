@@ -13,7 +13,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ## Profiles
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
-- App settings (search engine, suggestions, Safe Browsing, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
+- App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, Secure DNS, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**. It does so off the main thread, so opening or migrating the database never holds up the first frame.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
 - The Profile list shows Profiles in the order the person gives them, and swiping between Profiles follows it. A new Profile goes last. Holding a Profile's row offers "Move up" and "Move down".
@@ -29,10 +29,12 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Every **Tab** belongs to exactly one Profile.
 - **Move**: carries only the Tab's current address. The original Tab closes, and the page reloads in the target Profile ([ADR 0003](adr/0003-move-carries-only-the-address.md)). Before the Move, the UI warns that unsaved form input will be lost.
 - **Open in Profile**: opens the current address as a new Tab in another Profile and keeps the original.
-- At most 5 Tabs are live at once, across all Profiles: the visible Tab and the 4 most recently used. Other Tabs are unloaded and reload when opened.
+- At most 5 Tabs are live at once, across all Profiles: the visible Tab and the 4 most recently used. Other Tabs are unloaded and reload when opened, with their Back and Forward pages and scroll position, which are kept in memory only while the app runs. A Tab whose page opened a new window that is still live stays live too, so the window can still reach it (see "New windows").
+- Android can end the engine's page process to free memory while the app lives on. A live Tab then loads its page again by itself, with its Back and Forward pages and scrolled to where it was, once it is shown. A page whose process ends again within 30 seconds of that has crashed: the Tab says "This page stopped working." and waits for the person to reload it, so a page that crashes can't do so in a loop. The engine tells a crash apart only by a crash report, which Okapi never makes.
 - After Android kills the app, each normal Tab is restored with its address, title and scroll position. Back/forward history is not restored, and page content is never written to disk.
 - A Tab without a web page shows the **Start Page**.
-- A new Tab goes at the end of its Profile's Tab list. A Tab that is held follows the finger, and dragged past the row next to it, the two change places. Let go without having been dragged, the row opens its menu: "Pin Tab", "Move up", "Move down" and "Close Tab". A screen reader's long press opens the menu at once. Private Tabs stay after the other Tabs, in the order they opened, and can't be moved.
+- A new Tab goes at the end of its Profile's Tab list, and a new window's Tab right after the Tab whose page opened it (see "New windows"). A Tab that is held follows the finger, and dragged past the row next to it, the two change places. Let go without having been dragged, the row opens its menu: "Pin Tab", "Move up", "Move down" and "Close Tab". A screen reader's long press opens the menu at once. Private Tabs stay after the other Tabs, in the order they opened, and can't be moved.
+- The address field shows the address of the page on screen. An address the person typed, or a Tab coming back, shows at once while it loads. A load the page starts, through a link, a script or a redirect, shows its address only once its page arrives. A load that brings no page, such as a 204 response, a stopped load or a file, leaves the address of the page still on screen. So a page can't put another site's address over its own content.
 
 ### Inactive Tabs
 
@@ -113,9 +115,11 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Private Tabs are kept in memory only: they survive the app's window being rebuilt, but not the app being closed or killed. Closing the app's window ends them even while Android keeps the app's process around.
 - A Private Tab is listed after the Profile's other Tabs, marked with a crossed-out eye, never a lock, which means a secure connection (see "Connection security"). The address field shows the same mark. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
 - A Private Tab can't be Moved or opened in another Profile. Its downloads are saved to the device but not put on the Profile's list of downloads.
-- In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
+- In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Android's print service, whose notification shows on the lock screen too, gets the page as "Okapi page", never its title, so a saved PDF has that name until the person changes it.
+- A photo taken for a Private Tab's file field, and a copy of a file chosen for one, are deleted when the last Private Tab of the Profile closes. An image handed to another app by Share image stays until the next start, because the other app may still be reading it. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
 - In a Private Tab, the keyboard is asked not to learn what is typed (`IME_FLAG_NO_PERSONALIZED_LEARNING`): in the address field, Find in page and every dialog a page opens, as the engine asks for the page's own fields. Keyboards that honor it don't suggest those words later in other apps.
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
+- A web page an extension opens while a Private Tab is shown, such as uBlock Origin's form to report the page, opens as a Private Tab.
 - Links held in a Private Tab open only in Private Tabs, and handing a link to another app always asks first (see "Links to other apps").
 
 ### Locks
@@ -219,7 +223,7 @@ A page doesn't get these keys.
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch, which a screen reader reads as on or off), Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site (a switch, which a screen reader reads as on or off), Block fingerprinters (a switch), Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -236,15 +240,17 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Android is asked for its own runtime permission when a site the person allowed needs it and the app doesn't have it, never before. If the person refuses there, the site gets a refusal, and the prompt says how to allow it in Android's settings.
 - For location, Okapi asks Android for precise location, and Android's dialog lets the person choose approximate instead.
 - A site can only ask from a page the person is looking at. A site in a background Tab or an unloaded Tab gets a refusal.
-- Settings → Site settings lists the Active Profile's sites that have a permission or a Desktop site choice. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- A video or sound with audio waits for a tap before it plays; one without sound plays by itself. "Sound autoplay" set to Allow for a site in a Profile lets that site's media play with sound by itself, in that Profile's Tabs and its Private Tabs.
+- Settings → Site settings lists the Active Profile's sites that have a permission, a sound autoplay or a Desktop site choice. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay says "Blocked" and Desktop site "Off" until they are set.
 - Deleting a Profile deletes its Site settings.
 
 ### File upload
 
 - A page's file field opens Android's file picker. The picker shows the kinds of file the page accepts, and allows several files if the page does.
 - When the page accepts images or video, the picker also offers "Take photo" or "Record video", which open the camera app. With `capture` set, the page still gets the choice, not the camera straight away.
-- A photo or video the camera app makes is kept in the app's cache, where the page can read it, and removed the next time the app starts.
-- The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed the next time the app starts. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder.
+- A photo or video the camera app makes is kept in the app's cache, where the page can read it, and removed the next time the app starts, or for a Private Tab when its private session ends (see "Private Tabs"). So is a page's file that a save or a print left behind when Android ended the app mid-way.
+- The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed the next time the app starts. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder, and not through a link or a `..` out of it.
 
 ### Fullscreen video
 
@@ -252,6 +258,15 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - On a phone the screen turns to match the video: a wide video shows in landscape, and a tall one in portrait, even with auto-rotate off. The orientation goes back to normal afterwards.
 - On a large screen (600dp and wider, such as a tablet or an unfolded foldable) Android 17 ignores an app's orientation, so the video fills the screen the way the screen is held.
 - Back, or the video's own button, leaves fullscreen.
+- Leaving the app while a fullscreen video plays shrinks it to a floating window (picture-in-picture), shaped like the video. Closing the floating window pauses the video; opening it again brings the window back.
+- A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the registrable domain of the page on screen ("example.com is full screen") and says that going back leaves full screen.
+
+### Media playback
+
+- A page that plays sound or video gets Android's media notification and the lock screen's controls: play, pause, and the seek and track buttons the page offers. A headset's buttons reach it too. The controls belong to the Tab whose page last started playing.
+- The notification names what the page says it plays (the Media Session API), or else the page's title and site. A Private Tab's page is never named: the notification and the lock screen say only "A Private Tab is playing".
+- While the page plays, the sound goes on with the screen off or another app in front. Other apps' sound pauses, and a call pauses the page. The notification goes when the page's media ends, or the Tab closes.
+- A page that starts playing by itself while Okapi is in the background gets the lock screen's controls, but no notification, until the person opens the app again: Android lets an app keep playing in the background only from the moment the person was in it.
 
 ### HTTP sign-in
 
@@ -261,31 +276,78 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 ### Page dialogs
 
-- What a page's scripts ask the person shows as a dialog: an alert, a question with OK and Cancel, and a line of text to type. Each names the site it comes from, so a page can't pass its words off as Okapi's.
+- What a page's scripts ask the person shows as a dialog: an alert, a question with OK and Cancel, and a line of text to type. Each names the site of the page on screen, not of one still loading, so a page can't pass its words off as Okapi's or another site's.
+- A dialog from a frame of another site embedded in the page, such as an ad, also names the page's site, as in Firefox for Android: GeckoView 162 tells Okapi only a dialog's title, message and default text, not the frame it came from. Chrome and Brave say "An embedded page at <site> says".
 - A list field (`<select>`) shows its items in a dialog, grouped as the page groups them. A list that takes several items has checkboxes and OK.
 - Date, month, week, time and date-and-time fields open Android-style pickers; "Clear" empties the field. A color field offers a set of colors and a color code.
 - A page that wants to stop the person leaving (it may have unsaved changes) asks "Leave this page?". Reloading a page a form made asks before the form is sent again.
-- Dismissing a dialog is the page's "Cancel". One question shows at a time, and only for the Tab on screen: a page dialog, a site's ask for a permission, a sign-in, a file field or a download offer. One that comes while another is open is dismissed or refused.
+- When a site's alerts, questions or text prompts come one right after another (the third within 3 seconds of the one before it being answered), the dialog offers "Don't let this site show more dialogs". So does a page's first one after the page came back with its Tab, as after the app was restarted to get away from it. Once it's ticked, the site's dialogs are dismissed at once until the Tab shows a page of another site.
+- Dismissing a dialog is the page's "Cancel". One question shows at a time, and only for the Tab on screen: a page dialog, a site's ask for a permission or for its cookies, a sign-in, a file field or a download offer. One that comes while another is open is dismissed or refused.
+- A page can raise a question when it chooses, under a finger that was about to tap the page. So the yes of every such question (Allow, Always allow, Download, Open in another app, Sign in, OK on a question or a text prompt, Leave, Resend, adding or allowing an extension) takes no tap for half a second after it shows, and again after its window gets focus back. Block, Cancel and Not now take a tap at once. With TalkBack on there is no wait: a tap only moves the focus there.
 - A page's own Share button opens Android's share sheet with what the page shares.
-- A popup a page opens without a tap stays blocked.
+- A popup a page opens without a tap stays blocked (see "New windows").
+
+### New windows
+
+- A link that opens a new window (`target=_blank`) and a page's `window.open` after a tap open a new Tab of the same Profile, right after the Tab that opened it, and show it. From a Private Tab it is a Private Tab.
+- It is a Tab like any other: it has its own address, progress, page menu and link menu, and its pages go into the history.
+- It starts as an empty page that the page that opened it may write into. Until the address it asked for brings a page, its address field says `about:blank` and its dialogs name no site.
+- When its page closes itself (`window.close()`), as a sign-in window does once it is done, the Tab closes and the Tab that opened it shows again. So does Back past its first page. It doesn't go on the Recently closed list.
+- A window opened without a tap stays blocked.
 
 ### Error pages
 
 - A page that can't be loaded shows Okapi's own page in the Tab: what went wrong in plain words (no connection, no such site, a connection that isn't secure, a site that refused, a dangerous site) and "Try again". The Tab keeps the page's address, and the Tab list shows its site, not the error.
-- A dangerous site, reported by Safe Browsing, isn't opened. Its page offers only "Go back".
+- A dangerous site, reported by Safe Browsing, isn't opened. Its page offers only "Go back", which goes to the page before, or shows the Start Page in a Tab with no page before, such as one a link from another app opened.
 - A site whose security certificate can't be trusted isn't opened, and there is no way past it. Certificates are checked against Mozilla's list of trusted authorities, which comes with the engine. Authorities installed on the device by the person or an employer aren't trusted.
 - The error page is made by Okapi and needs nothing from the network.
 
 ### Connection security
 
-- The address field starts with a mark for the page's connection, in both layouts, and the bar over a popup shows its own: a lock when the page and everything it loaded came over `https`; an info mark when the page came over `https` but loaded images or other files over plain `http`; and a crossed-out lock, read out as "Connection is not secure", for a plain `http` page, or an `https` page that loaded a script over `http`. An `http` page shows the crossed-out lock from the start of its load; an `https` page shows its lock only once the engine has checked the connection. A new address never shows the mark of the page before it.
+- The address field starts with a mark for the page's connection, in both layouts: a lock when the page and everything it loaded came over `https`; an info mark when the page came over `https` but loaded images or other files over plain `http`; and a crossed-out lock, read out as "Connection is not secure", for a plain `http` page, or an `https` page that loaded a script over `http`. An `http` page shows the crossed-out lock from the start of its load; an `https` page shows its lock only once the engine has checked the connection. A new address never shows the mark of the page before it. The mark belongs to the page on screen, as the address does: a load that brings no page leaves the page's own mark.
 - The Start Page and pages that aren't on the web (`data:`, `about:blank`) have no mark. While the person types, the mark gives way to the text.
 - Tapping the mark opens a sheet with the site's host, the connection in plain words (an `http` page warns not to type passwords or card numbers), the certificate's owner, issuer and expiry date when the site has one, and "Site settings", which opens the Profile's Site settings at that site. A Private Tab's sheet has no "Site settings", since a Private Tab remembers nothing for its sites.
 - In a Private Tab the Private Tab mark comes first, then the connection's.
 
+### Secure connections
+
+- Every `http` address, in normal and Private Tabs, is tried over `https` first (the engine's HTTPS-First). A site that has no secure connection opens over `http`, which the engine falls back to by itself.
+- That fallback is what Firefox and Chrome do, and it has their weakness: someone on the network who blocks a site's `https` makes it open over `http`, and the engine then keeps that site on `http` for 7 days. "Only secure connections" closes it.
+- An address typed without a scheme, such as `example.com` or `nas:8080`, is an `http` address, so it gets the same: `https` first, and a site that only has `http` still opens. One typed with credentials (`name:secret@host`) goes to `https` only.
+- Settings → "Only secure connections" is off by default. When it's on, a page opens only over `https` (the engine's HTTPS-Only): a site that has no secure connection shows Okapi's error page, which says so, with "Go back" and "Continue over http".
+- "Continue over http" lets that site (scheme, host and port) open over `http` in the Tab's store, the Profile's own or its Private Tabs', until the app's process ends. Other Profiles and the Private Tabs still get the error page. GeckoView has no call for this, so Okapi's built-in extension gives the site the engine's own exception, the one Firefox's "Continue to HTTP Site" gives.
+
+### Secure DNS
+
+- Settings → "Secure DNS" is off by default: the engine looks up sites through the network's own resolver ([ADR 0011](adr/0011-secure-dns-through-a-chosen-resolver.md), proposed).
+- Its dialog offers Off, Cloudflare, Quad9, NextDNS and Custom. Custom takes an `https` address with a host, and OK stays off until it has one. The Settings row names the provider, or a custom resolver's host.
+- With a resolver chosen, the engine looks up every site through it, over `https`, for every Profile and for Private Tabs. When it fails, the network's own resolver answers, unless "Only use secure DNS" is ticked: then a page whose site can't be looked up through it doesn't load.
+- The dialog says that the chosen resolver learns every site looked up, in every Profile.
+- Search suggestions are fetched by Okapi itself, not the engine, so they look up the search engine's host through Android's own DNS, or Android's Private DNS when it is set. The network learns which search engine is used, never what is typed. The dialog says so.
+
+### Global Privacy Control
+
+- Every page is told that the person doesn't want their data sold or shared: requests carry `Sec-GPC: 1` and pages see `navigator.globalPrivacyControl`. In some places, such as California, the law makes sites follow it.
+- Settings → "Tell sites not to sell or share my data" is on by default. Turning it off reaches pages loaded from then on. Private Tabs always send it.
+
+### Tracking parameters
+
+- A tracking parameter is a query parameter that carries an id for one click or one person, such as `fbclid`, `gclid` or `msclkid`. Okapi's list is in `TrackingParameters.kt`. Campaign tags, such as `utm_source`, say the same for everyone who follows a link, so they stay.
+- A link the person taps, and a redirect, load without them: the Tab loads the same address with the rest of its query, as written. A load the page starts by itself without a tap keeps them, as does a new window.
+- Share, Copy link and the link menu's Copy link and Share link give the address without them.
+- The engine has its own stripping, but it fetches its list from Mozilla's servers, so it stays off.
+
+### Fingerprinters and cryptominers
+
+- The engine blocks the scripts on its own lists of fingerprinters and cryptominers when another site embeds them, in every Profile and in Private Tabs, as Firefox for Android does by default. The lists come from Mozilla's servers with Safe Browsing's updates, which the engine fetches anyway. Ads and other trackers are left to uBlock Origin.
+- Page menu → "Block fingerprinters" is on for every site. Turned off, the shown site loads them, in that Profile's store or its Private Tabs' (in memory only), and the page loads again. It works the same for an `http` page: the engine keeps its exception under the site's host over `https`, so Okapi sets both.
+- The engine's stronger fingerprinting protection (it hides or rounds what scripts read, such as screen size and fonts) is on in Private Tabs only, its default, as in Firefox: in ordinary Profiles it breaks some sites.
+
 ### Links to other apps
 
-- A web address (`http` or `https`) always stays in the Tab.
+- A web address (`http` or `https`) always loads in the Tab.
+- When the person taps a link to another site that an app opens, such as a video site's own app, the page loads in the Tab and the bar under it offers "Open" in that app, naming it when only one app opens it. A browser never counts as such an app. Android lets an app open a site's links only once the app is verified or approved for that site. The bar stays while the Tab shows that site. In a Private Tab too, nothing leaves the Tab until "Open" is tapped.
+- An `intent:` link whose data is a `file:` or `content:` address opens in no app, as in Chrome: the bar says that no app can open it.
 - `tel:`, `mailto:`, `sms:`, `smsto:` and `geo:` links that the person taps go to the app that handles them at once.
 - Any other scheme, `intent:` and `market:` links included, shows a bar under the page with an "Open" button. It names the app that would open the link when Android tells Okapi which one: Android hides most apps from other apps, so for many links the bar only says that the page wants to open another app. Nothing leaves the browser until "Open" is tapped. The bar goes when the page moves on.
 - A link for another app that a page opens without a tap, such as a redirect to `tel:`, also waits for "Open", whatever its scheme. A web address opened without a tap still loads in the Tab.
@@ -299,15 +361,17 @@ Holding a link or an image opens a menu:
 
 - On a link: Open in new Tab, Open in Private Tab, Open in Profile…, Copy link, Share link.
 - On an image: Open image in new Tab, Save image, Copy image, Share image. An image that is also a link gets both sets.
+- Copy image and Share image fetch the image as the page would. An image that can't be fetched, such as one its site refuses to hand over, says so in a short message.
 - "Open in new Tab" opens the address as a new Tab at the end of the Profile's Tab list and stays on the current Tab. A bar offers "Show" to go to it.
 - In a Private Tab, "Open in new Tab" opens a Private Tab, "Open in Private Tab" is not offered, and "Open in Profile…" is hidden.
 - "Save image" works like a download from the page: it asks first, and it uses the Tab's Profile.
 
 ### Share, Copy link and Print
 
-- Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Nothing else from the page goes with them.
+- Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Both leave out its tracking parameters (see "Tracking parameters"). Nothing else from the page goes with them.
 - Print lays the page out as a PDF, then opens Android's print dialog for it, which can also save the PDF. A page that can't be laid out says so in a short message.
 - Save as PDF lays the page out the same way and saves it straight to the Downloads folder, named by the page's title, such as `Report.pdf`. It goes on the Profile's list of downloads, under the page's address, and a bar says once it is saved. From a Private Tab it is saved but not listed (see "Private Tabs"). Retry on a failed one opens the page again.
+- A page's own Print button (`window.print()`) opens the same print dialog. A page that asks again while its dialog is open, or within 5 seconds of it closing, is ignored, so it can't hold the person in print dialogs.
 
 ### Find in page
 
@@ -318,23 +382,24 @@ Holding a link or an image opens a menu:
 ### Desktop site
 
 - "Desktop site" asks sites for their desktop version: the Tab sends the user agent of Firefox on a Linux desktop, and lays out a page that asks for the device's width as a desktop browser would.
-- The Tab switches before a page of the site loads, including a link followed or a form sent to that site, and a popup of that site.
+- The Tab switches before a page of the site loads, including a link followed or a form sent to that site, and a new window of that site.
 - The choice is remembered for each site, in each Profile, and shows in Site settings. It applies to every Tab of that Profile on that site.
 - In a Private Tab the choice lasts until the Tab closes.
 
 ### Text size
 
-- Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. It is one setting for all Profiles.
-- Pinch zoom still works on top of it.
+- Settings → "Use Android's font size" is on by default: pages' text follows the font size in Android's settings, and changes with it.
+- Turned off, Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. A text size other than 100% chosen before "Use Android's font size" existed stays. It is one setting for all Profiles.
+- Pinch zoom works on top of it, on every page, also one that asks not to be zoomed (`user-scalable=no`), as in Safari.
 
 ### Dark pages
 
 - Settings → "Darken pages without a dark theme" is off by default. It applies only while the app's theme is dark.
-- When it's on, pages are asked for their dark theme. A web page whose background is still light once it has loaded has no dark theme of its own, and Okapi darkens it: its colors are inverted, and its images and videos are turned back so they keep theirs. Turning it on or off, or a change of the app's theme while it's on, reaches open pages at once, without loading them again.
+- When it's on, pages are asked for their dark theme. A web page whose background is still light once it has loaded has no dark theme of its own, and Okapi darkens it: its colors are inverted, and its images and videos, background images from its style sheets included, are turned back so they keep theirs. A page that turns to a dark theme of its own after it has loaded, with a class or style on its `<html>` or `<body>`, is no longer darkened. Turning it on or off, or a change of the app's theme while it's on, reaches open pages at once, without loading them again.
 
 ### Pull to refresh
 
-- Pulling down on a page that is scrolled to its very top reloads it. A page that scrolls inside itself instead of as a whole counts as at its top, so for such sites the setting below turns it off.
+- Pulling down on a page that is scrolled to its very top reloads it. The engine tells, for each touch, whether the page takes it: a pull in a part of the page that scrolls by itself and can still scroll up, such as a chat's message list, scrolls that part, and a pull on a map or another part whose script takes the touch moves it. Neither reloads.
 - Settings → "Pull to refresh" turns it off, for sites with their own pull gesture.
 
 ### Clear browsing data
@@ -359,7 +424,7 @@ Holding a link or an image opens a menu:
 ## Browsing features
 
 - History, bookmarks and downloads, each per Profile.
-  - History keeps web pages the person goes to, not reloads, Back, Forward, or pages restored with a Tab. A redirect's stops on the way are left out. Each Profile keeps its latest 5,000 visits.
+  - History keeps web pages the person goes to, not reloads, Back, Forward, or pages restored with a Tab. A redirect's stops on the way are left out, also for a Tab opened for an Incoming Link, a Home Screen Shortcut, Open in Profile or a Move: its visit is the page the link leads to, with that page's title. Each Profile keeps its latest 5,000 visits.
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
   - The history lists every visit the Profile keeps, newest first, under a heading for each day: "Today", "Yesterday", then the date. Each visit shows its time. It reads 200 visits at a time as the person scrolls.
   - A search field at the top of the history shows only the visits whose address or title contains what is typed, ignoring case. "Recently closed" is hidden while it has text.
@@ -373,7 +438,7 @@ Holding a link or an image opens a menu:
   - A file keeps the name the site gives it, without folders, bidi controls (such as U+202E, which shows `invoice\u202Efdp.html` as a PDF), runs of spaces or a leading dot. When its extension says another kind of file than the site's content type, Okapi adds the type's extension, as Firefox does: `invoice.pdf` sent as HTML is saved and shown as `invoice.pdf.html`, since it opens as HTML. A generic type, such as `application/octet-stream`, leaves the name.
   - "Save image" fetches the image from the page, as the page would, once the person agrees. A bar says once it is saved.
 - A PDF a site shows as a page opens in the engine's own PDF viewer, in the Tab. A PDF the site sends as a file to save is offered as a download, like any file.
-- Protected video (DRM), as on streaming sites, plays without asking, through Android's own media DRM.
+- Protected video (DRM), as on streaming sites, plays without asking, through Android's own media DRM, in Private Tabs too. Firefox for Android asks once per site. Okapi doesn't, because a question on every streaming site is one people learn to tap through. The cost: the DRM provider's license server can tell the device apart, in every Profile and in Private Tabs, as the privacy policy says.
 - Search: Google by default, and the engine can be changed in settings: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant, or "Your own…", any `https` search address with `%s` once, after the site, where the search goes (`https://kagi.com/search?q=%s`), which the row then names by its site ([ADR 0010](adr/0010-more-search-engines-and-your-own.md)). Your own engine is never asked for suggestions, so what is typed reaches it only on Go. A backup carries the choice, your own address included. Address-bar suggestions are on by default and can be turned off.
   - While the person types, the address field offers up to 3 matching pages from the Active Profile's bookmarks and whole history, then searches the search engine suggests.
   - Pages are ordered first by how they match: a site that starts with the text (`git` for `github.com`, with or without `www.`), then a word of the site or the title (`google` in `mail.google.com`, `hacker ne` in "Hacker News"), then the text anywhere in the address or title. The scheme and `www.` alone match nothing, so `https` doesn't offer every page; typed with its scheme, the text is matched against the whole address. Among pages that match alike, the one visited more often and more lately comes first: the log of its visits, a bookmark counting as one more, halved for every 30 days since its last visit.
@@ -400,7 +465,7 @@ Holding a link or an image opens a menu:
 - Before an extension is added, a dialog shows its icon and says where it comes from: "From addons.mozilla.org", or a warning that names the other site that offers it, or says that it is a file. It lists what it can do in plain words: every site or which sites, and permissions such as seeing the Tabs open in every Profile or reading browsing history. A site with a `*.` before it reads "example.com and its subdomains", and every site under a name that a registry hands out, such as `*.com` or `*.co.uk`, counts as every site. It also says what the extension says it sends its developer, and that it works in every Profile. "Run in Private Tabs" is off unless the person ticks it. An update that asks for more permissions, and an extension that asks for an optional one, ask first the same way.
 - Tapping an extension opens its panel: its description and author, "On", "Run in Private Tabs", "Extension settings" when it has a settings page, what it can do, and "Remove", which asks first and deletes its data.
 - The page menu lists every extension that is on and has a popup. Tapping one opens its popup for the shown page in a sheet, under the extension's name and "Works in every Profile".
-- An extension's settings page, and any page of its own that it opens, open in the page's place. Back shows the page before it, and Close closes them all. Their dialogs look like a page's. Their file fields open Android's file picker, and a file they make, such as an extension's own backup, is saved where the person chooses with Android's file picker. A web page that an extension opens, or that one of its pages links to, opens in a new Tab of the Active Profile.
+- An extension's settings page, and any page of its own that it opens, open in the page's place. Back shows the page before it, and Close closes them all. Their dialogs look like a page's. Their file fields open Android's file picker, and a file they make, such as an extension's own backup, is saved where the person chooses with Android's file picker. A web page that an extension opens, or that one of its pages links to, opens in a new Tab of the Active Profile. While a Private Tab is shown, or when the extension asks for a private one, it opens as a Private Tab and stays out of the history.
 - Okapi checks for updates once a day, when the app starts or comes back to the front. A check that couldn't reach every extension's update server, such as one made offline, is tried again the next time the app comes to the front. An extension from addons.mozilla.org updates from there. One installed from a file may name its own update server in its manifest, and the check goes there.
 - Okapi's backup holds no extensions or their settings.
 
@@ -414,7 +479,8 @@ Holding a link or an image opens a menu:
 - It can't tell which Profile a request comes from. Its trusted sites, filters and settings apply in every Profile.
 - It downloads list updates by itself, from each list's own servers (see the privacy policy). It checks every hour while the app runs, and fetches a list again once the list's own expiry has passed.
 - After any start but the first, it holds a page's requests until its lists are ready. In the first seconds after the app's first install, while it installs and reads its lists, a page can load unblocked.
-- The engine's own tracking protection stays off, so only uBlock Origin's lists decide what a page loads.
+- The engine's own tracking protection blocks only fingerprinters and cryptominers (see "Fingerprinters and cryptominers"). Everything else a page loads is for uBlock Origin's lists to decide.
+- Settings → "Hide cookie notices", shown while uBlock Origin is on, opens uBlock Origin's page for its "EasyList – Cookie Notices" list. Its Subscribe button turns the list on, and uBlock Origin then hides cookie notices and consent walls on every site, in every Profile and in Private Tabs. Hiding a notice answers nothing for the person. The list is off until then: uBlock Origin takes no settings from Okapi, and GeckoView 162 has no cookie banner handling of its own ([ADR 0008](adr/0008-ublock-origin-as-content-blocker.md)).
 - No other extension is installed by default. ADR 0008 says which ones were considered and why.
 
 ## Backup
@@ -437,9 +503,16 @@ Holding a link or an image opens a menu:
 - The app has no telemetry and no crash-reporting SDK.
 - The engine sends no telemetry and no crash reports: Okapi sets up neither in GeckoView.
 - Logs never contain addresses, page titles or cookies in release builds. GeckoView's console output and debug logging are off, and release builds strip debug and verbose log calls, GeckoView's included.
-- Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for.
+- Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for, after trying `https` (see "Secure connections").
 - A site's cookies reach the disk within seconds of being set, so a sign-in survives Android ending the app.
-- Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
+- Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-ins still work:
+  - A sign-in window a page opens and a sign-in page a site sends the person through and back get their cookies from the engine, as in Firefox.
+  - An embedded site that asks for its cookies on the page (`document.requestStorageAccess()`, after a tap in it) gets a dialog: "Let <embedded site> use its cookies on <site>?", with "Allow" and "Block". The engine keeps "Allow" for that pair of sites in the Tab's store, the Profile's or its Private Tabs', and Clear browsing data takes it back. "Block", or dismissing the dialog, refuses this time only. Like a site's other asks, it shows only for the Tab on screen, one at a time (see "Page dialogs").
+- WebRTC never gives a page the device's own addresses: a page sees each as a random name ending in `.local` (the engine's default).
+- A page can't reach devices on the person's network or on this device, such as a router, a printer or a server on the phone. The engine asks first, and Okapi always refuses without asking the person: a page on the web that wants them is very rarely the person's own, and Firefox's prompt is one more question a page can raise under a finger. A site on the local network itself, opened by its address, still loads.
+- Another site that a page loads something from gets only the page's origin as referrer, never its path or query (the engine's default, `strict-origin-when-cross-origin`).
+- The engine uses Encrypted Client Hello when a site offers it, so the network doesn't see which site of a shared server a page is from. Recorded on 2026-12-23 with GeckoView 162 on the emulator: https://tls-ech.dev said "You are using ECH". `docs/engine-releases.md` has the check for each engine update.
+- `NetworkProtectionsTest` checks the first three, so an engine update that changes them fails.
 - The app asks Android for the camera, microphone and location permissions to pass them on to a site the person allowed (see "Site permissions and Site settings"). It uses only the camera itself, for the QR code scanner while its screen is open (see "Scan a QR code"), and keeps no picture.
 
 ### What the engine contacts by itself
@@ -454,7 +527,7 @@ Remote Settings stays on: it keeps revoked and intermediate certificates, the li
 
 Okapi turns off two things the engine would also contact (`Engine.PREFS`, checked by `ManifestTest`):
 
-- The network checks: a plain-http fetch from `firefox-portal-detection.com` and DNS lookups of `example.org`, `cloudflare-dns.com` and `ipv4only.arpa`, at each start and network change. They tell the engine whether IPv4, IPv6 and DNS over HTTPS can work. Okapi doesn't use DNS over HTTPS, and Android already checks the network for every app. The lookup of `cloudflare-dns.com` is only a DNS question to the device's resolver; no DNS over HTTPS is sent.
+- The network checks: a plain-http fetch from `firefox-portal-detection.com` and DNS lookups of `example.org`, `cloudflare-dns.com` and `ipv4only.arpa`, at each start and network change. They tell the engine whether IPv4, IPv6 and DNS over HTTPS can work. Android already checks the network for every app, and Secure DNS works without them (`SecureDnsTest` runs with them off). The lookup of `cloudflare-dns.com` is only a DNS question to the device's resolver; no DNS over HTTPS is sent.
 - The store listing of each extension from `services.addons.mozilla.org`, which Okapi never shows. Extensions still update from addons.mozilla.org once a day (see "Extensions").
 
 ## Out of scope for v1

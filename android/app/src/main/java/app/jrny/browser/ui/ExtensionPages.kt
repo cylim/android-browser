@@ -313,7 +313,7 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { ask.answer(true, privateTabs) }, modifier = Modifier.testTag("extension-add-confirm")) { Text(stringResource(R.string.add_extension)) }
+            ArmedButton(ask, onClick = { ask.answer(true, privateTabs) }, modifier = Modifier.testTag("extension-add-confirm")) { Text(stringResource(R.string.add_extension)) }
         },
         dismissButton = { TextButton(onClick = { ask.answer(false, false) }) { Text(stringResource(R.string.cancel)) } },
     )
@@ -347,7 +347,7 @@ private fun AllowDialog(ask: ExtensionAsk.Allow) {
         icon = { ExtensionIcon(ask.extension, 40.dp) },
         title = { Text(stringResource(if (ask.update) R.string.extension_update_title else R.string.extension_optional_title, name)) },
         text = { Column(Modifier.verticalScroll(rememberScrollState())) { PermissionList(ask.permissions) } },
-        confirmButton = { TextButton(onClick = { ask.answer(true) }) { Text(stringResource(R.string.allow)) } },
+        confirmButton = { ArmedButton(ask, onClick = { ask.answer(true) }) { Text(stringResource(R.string.allow)) } },
         dismissButton = { TextButton(onClick = { ask.answer(false) }) { Text(stringResource(R.string.not_now)) } },
     )
 }

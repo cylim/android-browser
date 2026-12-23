@@ -18,12 +18,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,6 +36,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,7 +56,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -60,12 +68,15 @@ import androidx.compose.runtime.key
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import app.jrny.browser.R
+import app.jrny.browser.address.WebAddress
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.FileTypes
+import app.jrny.browser.tab.FullscreenVideo
 import app.jrny.browser.tab.HttpAuthAsk
 import app.jrny.browser.tab.PermissionAsk
+import app.jrny.browser.tab.StorageAccessAsk
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.UploadFiles
 import kotlinx.coroutines.delay
@@ -80,6 +91,12 @@ import java.io.File
 @Composable
 fun PageAsks(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit) {
     PermissionAskHost(tab, profileName, private, onRemember)
+    tab.storageAccess?.let { ask ->
+        StorageAccessDialog(ask, onAnswer = { allow ->
+            ask.answer(allow)
+            tab.closeStorageAccess()
+        })
+    }
     FileChooserHost(tab)
     tab.httpAuth?.let { ask ->
         HttpAuthDialog(
@@ -196,13 +213,33 @@ private fun PermissionDialog(
         confirmButton = {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
                 if (private) {
-                    TextButton(onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
+                    ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
                 } else {
-                    TextButton(onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
-                    TextButton(onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.always_allow)) }
+                    ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
+                    ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.always_allow)) }
                 }
                 TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) }
             }
+        },
+    )
+}
+
+/**
+ * A site embedded in the page asks to use its cookies there, as an embedded sign-in does (SPEC,
+ * "Data protection"). Dismissing it blocks, this time.
+ */
+@Composable
+private fun StorageAccessDialog(ask: StorageAccessAsk, onAnswer: (allow: Boolean) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAnswer(false) },
+        modifier = Modifier.testTag("storage-access-dialog"),
+        title = { Text(stringResource(R.string.storage_access_title, ask.embedded, ask.site)) },
+        text = { Text(stringResource(R.string.storage_access_body, ask.embedded, ask.site)) },
+        confirmButton = {
+            ArmedButton(ask, onClick = { onAnswer(true) }, modifier = Modifier.testTag("storage-access-allow")) { Text(stringResource(R.string.allow)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { onAnswer(false) }, modifier = Modifier.testTag("storage-access-block")) { Text(stringResource(R.string.block)) }
         },
     )
 }
@@ -242,7 +279,7 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
         SiteSetting.Camera -> listOf(Manifest.permission.CAMERA)
         SiteSetting.Microphone -> listOf(Manifest.permission.RECORD_AUDIO)
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        SiteSetting.DesktopSite -> emptyList()
+        SiteSetting.DesktopSite, SiteSetting.Autoplay -> emptyList()
     }
 }
 
@@ -254,7 +291,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Camera -> has(Manifest.permission.CAMERA)
             SiteSetting.Microphone -> has(Manifest.permission.RECORD_AUDIO)
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
-            SiteSetting.DesktopSite -> true
+            SiteSetting.DesktopSite, SiteSetting.Autoplay -> true
         }
     }
 }
@@ -412,13 +449,16 @@ private fun captureFile(context: Context, kind: Capture): File {
 
 /**
  * Removes the files made for pages and other apps before this start: photos and videos the camera
- * app took for file fields, copies of files handed to file fields, and images handed to other apps
- * by Copy image and Share image.
+ * app took for file fields, copies of files handed to file fields, images handed to other apps
+ * by Copy image and Share image, and pages' files a save or a print left behind.
  */
 fun clearPageFiles(context: Context) {
     File(context.cacheDir, UploadFiles.CAPTURE_FOLDER).deleteRecursively()
     File(context.cacheDir, UploadFiles.COPY_FOLDER).deleteRecursively()
     File(context.cacheDir, Sharing.SHARED_FOLDER).deleteRecursively()
+    // Left by a process that ended mid-way: a page's file being saved, and a page being printed.
+    context.cacheDir.listFiles { file -> file.name.startsWith("page-file") || (file.name.startsWith("temp") && file.name.endsWith(".pdf")) }
+        ?.forEach { it.delete() }
 }
 
 /**
@@ -466,7 +506,7 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
             }
         },
         confirmButton = {
-            TextButton(onClick = { onSignIn(username, password) }, modifier = Modifier.testTag("http-auth-sign-in")) { Text(stringResource(R.string.sign_in)) }
+            ArmedButton(ask, onClick = { onSignIn(username, password) }, modifier = Modifier.testTag("http-auth-sign-in")) { Text(stringResource(R.string.sign_in)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
@@ -480,17 +520,21 @@ private const val MAX_REALM_LENGTH = 120
  * session moves here from the layout, and the page shows its video across it. The screen turns
  * to match the video: a wide one shows in landscape, a tall one in portrait, and one that can't
  * be measured in landscape. Back ends fullscreen, and the orientation goes back to normal.
+ * Leaving the app while the video plays floats it in picture-in-picture ([floatsWhilePlaying]).
  */
 @Composable
 fun FullscreenVideoHost(tab: Tab) {
     val video = tab.fullscreen ?: return
     val activity = LocalActivity.current
+    var size by remember(video) { mutableStateOf<Pair<Int, Int>?>(null) }
+    val floating = floatsWhilePlaying(tab, size)
     BackHandler { tab.exitFullscreen() }
     LaunchedEffect(video) {
         // The video may still be loading its size when the page goes fullscreen.
         repeat(MEASURE_ATTEMPTS) { attempt ->
             delay(MEASURE_INTERVAL_MS)
             val found = tab.measureFullscreenVideo()
+            size = found
             if (found != null || attempt == MEASURE_ATTEMPTS - 1) {
                 activity?.requestedOrientation = if (found != null && found.second > found.first) {
                     ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -504,10 +548,54 @@ fun FullscreenVideoHost(tab: Tab) {
     DisposableEffect(video) {
         onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     }
-    key(tab.session) {
-        SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
+    Box(Modifier.fillMaxSize()) {
+        key(tab.session) {
+            SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
+            // The page view the layout gave up had the focus, which would otherwise go to the
+            // address field: its keyboard would shrink the page, and the engine leave fullscreen.
+            LaunchedEffect(Unit) { focusPage(tab) }
+        }
+        if (!floating) FullscreenNotice(video)
     }
 }
+
+/**
+ * Says for a few seconds which site fills the screen and how to leave, over the top of it. A
+ * page can go fullscreen with any element, and draw a copy of the browser and another site's
+ * address in it. The site is its registrable domain, the part a page can't fake.
+ */
+@Composable
+private fun BoxScope.FullscreenNotice(video: FullscreenVideo) {
+    var visible by remember(video) { mutableStateOf(true) }
+    LaunchedEffect(video) {
+        delay(NOTICE_MS)
+        visible = false
+    }
+    if (!visible) return
+    val site = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(video.url)).second
+    Surface(
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(16.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .testTag("fullscreen-notice"),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(
+                if (site.isEmpty()) stringResource(R.string.fullscreen_page) else stringResource(R.string.fullscreen_site, site),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(stringResource(R.string.fullscreen_leave), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** How long [FullscreenNotice] shows. */
+private const val NOTICE_MS = 4_000L
 
 private const val MEASURE_ATTEMPTS = 4
 private const val MEASURE_INTERVAL_MS = 250L

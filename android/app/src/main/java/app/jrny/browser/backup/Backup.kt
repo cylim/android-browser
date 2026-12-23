@@ -1,6 +1,8 @@
 package app.jrny.browser.backup
 
+import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchChoice
+import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.site.SiteOrigin
@@ -46,9 +48,16 @@ data class BackupSettings(
     val safeBrowsing: Boolean? = null,
     val theme: String? = null,
     val compactTabs: Boolean? = null,
+    val textFollowsDevice: Boolean? = null,
     val textZoom: Int? = null,
     val darkenPages: Boolean? = null,
     val pullToRefresh: Boolean? = null,
+    val httpsOnly: Boolean? = null,
+    val globalPrivacyControl: Boolean? = null,
+    /** A `DnsProvider` name. */
+    val dnsProvider: String? = null,
+    val dnsCustomAddress: String? = null,
+    val dnsStrict: Boolean? = null,
 ) {
     /** The settings a Replace takes. A value this version doesn't know is the default. */
     fun toSettings(): Settings {
@@ -59,9 +68,17 @@ data class BackupSettings(
             safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
             theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,
             compactTabs = compactTabs ?: defaults.compactTabs,
+            textFollowsDevice = textFollowsDevice ?: defaults.textFollowsDevice,
             textZoom = (textZoom ?: defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
             darkenPages = darkenPages ?: defaults.darkenPages,
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
+            httpsOnly = httpsOnly ?: defaults.httpsOnly,
+            globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
+            secureDns = SecureDns(
+                provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,
+                customAddress = dnsCustomAddress ?: defaults.secureDns.customAddress,
+                strict = dnsStrict ?: defaults.secureDns.strict,
+            ),
         )
     }
 }

@@ -370,6 +370,26 @@ abstract class TabDao {
     open suspend fun openBehind(profileId: Long, url: String): Long? =
         if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId))) else null
 
+    /** [profileId]'s Tab ids in the order the Tab list shows them in. */
+    @Query("SELECT id FROM tabs WHERE profileId = :profileId ORDER BY position, id")
+    protected abstract suspend fun orderedIds(profileId: Long): List<Long>
+
+    /**
+     * Opens [url], or nothing, as a new Tab right after [openerId] in its Profile's list, and
+     * selects it: the window [openerId]'s page opened. Returns its id, or null when the opener
+     * or its Profile is gone.
+     */
+    @Transaction
+    open suspend fun openNextTo(openerId: Long, url: String?): Long? {
+        val opener = get(openerId) ?: return null
+        if (!profileIsLive(opener.profileId)) return null
+        val id = insertRow(TabEntity(profileId = opener.profileId, url = url, lastUsed = maxLastUsed() + 1))
+        val ids = orderedIds(opener.profileId) - id
+        val after = ids.indexOf(openerId) + 1
+        reorder(opener.profileId, ids.take(after) + id + ids.drop(after))
+        return id
+    }
+
     /**
      * Opens an empty Tab in [profileId] if it has none, so every Profile always has one. A Profile
      * being deleted gets none: its Tab list empties as it goes, and a Tab opened then would be left

@@ -6,26 +6,32 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.webkit.URLUtil
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
+import app.jrny.browser.engine.InsecureSites
 import app.jrny.browser.engine.PageBridge
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
+import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.media.PageMedia
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -38,6 +44,7 @@ import org.mozilla.geckoview.GeckoSession.PromptDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate.PromptResponse
 import org.mozilla.geckoview.GeckoSession.ScrollDelegate
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.PanZoomController
 import org.mozilla.geckoview.ScreenLength
 import org.mozilla.geckoview.WebRequestError
@@ -78,8 +85,22 @@ class Tab(
     private val onHandoff: (Tab, AppLink, tapped: Boolean) -> Unit = { tab, link, _ -> tab.offerHandoff(link) },
     /** Whether the Tab's Profile asks [SiteOrigin] for its desktop version (SPEC, "Desktop site"). */
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
+    /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
+    private val autoplayFor: (SiteOrigin) -> Boolean = { false },
     /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     darkPages: Boolean = false,
+    /**
+     * The page opens a new window at [uri] (`target=_blank`, `window.open`). The owner makes it a
+     * Tab of the same Profile with [window], and gives its session, or null to open none.
+     */
+    private val onNewWindow: (opener: Tab, uri: String) -> GeckoResult<GeckoSession>? = { _, _ -> null },
+    /** The page asks to close its window (`window.close()`), which a page may only for a window it opened. */
+    private val onCloseWindow: (Tab) -> Unit = {},
+    /**
+     * Non-null for a Tab made for a window another Tab's page opens at this address: the engine
+     * opens its session and loads the page itself.
+     */
+    window: String? = null,
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -92,7 +113,6 @@ class Tab(
         set(value) {
             field = value
             bridge.dark = value
-            popupBridge?.dark = value
         }
 
     /** The Desktop site choices a Private Tab made: it keeps them only here. A normal Tab follows its Profile's. */
@@ -101,6 +121,26 @@ class Tab(
     /** True while the Tab asks the shown page's site for its desktop version. */
     var desktopSite by mutableStateOf(false)
         private set
+
+    /** False once the person let the shown page's site load fingerprinters and cryptominers (SPEC, "Fingerprinters and cryptominers"). */
+    var blocksFingerprinters by mutableStateOf(true)
+        private set
+
+    /** The engine's exception for the shown page's site, which it hands over with each page; null before one. */
+    private var trackingException: PermissionDelegate.ContentPermission? = null
+
+    /**
+     * Blocks the engine's list of fingerprinters and cryptominers on the shown page's site, or
+     * lets them load there, in this Tab's store, and loads the page again. The engine keeps the
+     * exception, in memory only for a Private Tab.
+     */
+    fun blockFingerprinters(on: Boolean) {
+        val exception = trackingException ?: return
+        val value = if (on) PermissionDelegate.ContentPermission.VALUE_DENY else PermissionDelegate.ContentPermission.VALUE_ALLOW
+        TrackingExceptions.forSite(exception).forEach { runtime.storageController.setPermission(it, value) }
+        blocksFingerprinters = on
+        reload()
+    }
 
     /**
      * Asks [origin] for its desktop version, or its mobile one, from now on in this Tab only: a
@@ -148,39 +188,48 @@ class Tab(
         prompt = null
     }
 
+    /** Counts the page's alerts and questions, so a page can't trap the person in them (SPEC, "Page dialogs"). */
+    private val dialogGuard = DialogGuard(SystemClock::elapsedRealtime)
+
     /** Talks to the page's content script: its icon, dark pages, files it can fetch. */
     private var bridge: PageBridge = newBridge()
-
-    private var popupBridge: PageBridge? = null
 
     /**
      * The session showing this Tab. It is replaced with a new one if its content process dies, so
      * observe it rather than keeping a reference.
      */
-    var session: GeckoSession by mutableStateOf(newPageSession().also { open(it, bridge) })
+    var session: GeckoSession by mutableStateOf(newPageSession())
         private set
 
     /**
-     * A window the page opened with `window.open`, such as a "Sign in with Google" popup. It
-     * shows over the page in the same Profile, and closes with Back or `window.close()`. It is
-     * set once GeckoView has opened it, so it can be shown.
+     * True for a Tab made for a window its opener's page opened, until the person goes back past
+     * its first page: Back then closes it, and its opener shows again.
      */
-    var popup: GeckoSession? by mutableStateOf(null)
-        private set
+    val isWindow: Boolean = window != null
 
-    /** The popup GeckoView is opening, until it is open and becomes [popup]. */
-    private var openingPopup: GeckoSession? = null
+    /** True while the engine is still opening a [window]'s session, which can't be shown before. */
+    var opening by mutableStateOf(window != null)
+        private set
 
     /**
-     * The [popup]'s own address, which the browser shows above it. Without it, a popup could put
-     * a sign-in form under the page's address.
+     * Listens to the window's page once the engine has opened its session, which happens only
+     * after the session was handed over. A window that never opens closes, unless its Tab
+     * already has.
      */
-    var popupUrl: String? by mutableStateOf(null)
-        private set
+    private fun attachWhenOpen(left: Int) {
+        if (!scope.isActive) return
+        if (session.isOpen) {
+            bridge.attach(session)
+            opening = false
+        } else if (left > 0) {
+            main.postDelayed({ attachWhenOpen(left - 1) }, WINDOW_OPEN_POLL_MS)
+        } else {
+            onCloseWindow(this)
+        }
+    }
 
-    /** How the [popup]'s page came over the network, as for the Tab's own page ([security]). */
-    var popupSecurity: PageSecurity? by mutableStateOf(null)
-        private set
+    /** Closes the Tab of a window, as its page's `window.close()` would. */
+    fun closeWindow() = onCloseWindow(this)
 
     /**
      * A file the page offers for download, until the person has answered. Only the response's
@@ -200,6 +249,15 @@ class Tab(
     var fileChooser: FileChooserAsk? by mutableStateOf(null)
         private set
 
+    /** A site embedded in the page asks to use its cookies there, until [closeStorageAccess]. */
+    var storageAccess: StorageAccessAsk? by mutableStateOf(null)
+        private set
+
+    /** The [storageAccess] ask has been answered. */
+    fun closeStorageAccess() {
+        storageAccess = null
+    }
+
     /** A site asks for a username and password before it sends the page, until [closeHttpAuth]. */
     var httpAuth: HttpAuthAsk? by mutableStateOf(null)
         private set
@@ -207,6 +265,20 @@ class Tab(
     /** The page shows a video fullscreen, until [exitFullscreen] or the page ends it. */
     var fullscreen: FullscreenVideo? by mutableStateOf(null)
         private set
+
+    /**
+     * What the page plays, while the engine's media session for it is active, for the media
+     * notification and picture-in-picture (SPEC, "Media playback").
+     */
+    var media: PageMedia? by mutableStateOf(null)
+        private set
+
+    /** The page's media ended, or the page did: the notification goes. */
+    private fun endMedia() {
+        if (media == null) return
+        media = null
+        MediaPlayback.changed(context, this)
+    }
 
     /**
      * A link to another app the page opened, offered under the page with "Open" until the person
@@ -221,6 +293,24 @@ class Tab(
 
     /** The page that opened the offered link: only another page's start ends the offer. */
     private var handoffPage: String? = null
+
+    /** For an app offered for a web link, its site: the offer stays while the Tab shows that site. */
+    private var handoffSite: String? = null
+
+    /**
+     * A tapped link to another site that an app opens, such as a video site's own app: the page
+     * loads in the Tab, and the bar under it offers the app (SPEC, "Links to other apps").
+     */
+    private fun offerAppFor(address: String) {
+        val site = siteOf(address)
+        if (site.isEmpty() || site == siteOf(loadedUrl)) return
+        val link = AppLink.forWeb(context, address) ?: return
+        handoffPage = address
+        handoffSite = site
+        offerHandoff(link)
+    }
+
+    private fun siteOf(url: String?): String = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second
 
     fun dismissHandoff() {
         handoff = null
@@ -251,9 +341,6 @@ class Tab(
      * main thread.
      */
     suspend fun evaluate(script: String): String? = bridge.evaluate(script)
-
-    /** Runs [script] in the [popup]'s page, as [evaluate] does in the Tab's. Null without a popup. */
-    suspend fun evaluateInPopup(script: String): String? = popupBridge?.evaluate(script)
 
     /** Fetches [url] as the page would, with the Tab's Profile, or null when it can't be had. */
     suspend fun fetchFromPage(url: String): PageFile? = bridge.fetch(url)
@@ -331,13 +418,15 @@ class Tab(
      * dialogs"), so anything else the page asks meanwhile is refused.
      */
     private val asking: Boolean
-        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || fileChooser != null || httpAuth != null || download != null
+        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null || download != null
 
     /** Refuses or drops whatever the page is waiting on, when the page or the Tab goes away. */
     private fun endAsks() {
         permissionAsk?.deny()
         pendingAsk?.deny()
         closePermissionAsk()
+        storageAccess?.answer(allow = false)
+        closeStorageAccess()
         answerFileChooser(null)
         httpAuth?.cancel()
         closeHttpAuth()
@@ -348,7 +437,12 @@ class Tab(
         pressed = null
     }
 
-    /** The page's address, or null before anything has loaded. Set as soon as a load starts. */
+    /**
+     * The address of the page on screen, or null before anything has loaded. Only a load the
+     * person asked for, with [load] or [restore], shows its address before its page arrives: a
+     * load the page starts never does, so a page can't put another site's address over its own
+     * content (SPEC, "Tabs").
+     */
     var url: String? by mutableStateOf(null)
         private set
     var title by mutableStateOf("")
@@ -362,12 +456,33 @@ class Tab(
         private set
     var canGoForward by mutableStateOf(false)
         private set
-    /** True after the page's content process stopped. [reload] loads the page again. */
+    /** True after the page's content process crashed. [reload] loads the page again. */
     var crashed by mutableStateOf(false)
         private set
     /** How the shown page came over the network, or null until the engine says (SPEC, "Connection security"). */
     var security: PageSecurity? by mutableStateOf(null)
         private set
+
+    /**
+     * True after Android ended the page's content process to free memory, until the Tab is shown
+     * again ([showing]): nothing went wrong with the page, so it then loads again by itself.
+     */
+    private var killed = false
+
+    /** When [showing] last loaded a page again by itself, on the clock of [SystemClock.elapsedRealtime]. */
+    private var revivedAt: Long? = null
+
+    /**
+     * The Tab is on screen. A page whose content process Android ended meanwhile loads again,
+     * with its Back and Forward pages and scrolled to where it was, as when the person reloads
+     * after a crash.
+     */
+    fun showing() {
+        if (!killed) return
+        killed = false
+        revivedAt = SystemClock.elapsedRealtime()
+        url?.let { restore(it, title, restoreScrollY, sessionState) }
+    }
 
     /** The page's own title, or null when it has none (or only repeats the address). */
     val pageTitle: String? get() = pageTitle(title, url)
@@ -385,9 +500,6 @@ class Tab(
      */
     val scrollY: Int
         get() = if (restoreScrollY > 0) restoreScrollY else pageScrollY
-
-    /** True while the page is scrolled to its very top, so a pull down can reload it. */
-    val atTop: Boolean get() = pageScrollY <= 0
 
     /** Where to scroll once the page being restored has loaded and is laid out, or 0. */
     private var restoreScrollY = 0
@@ -407,9 +519,18 @@ class Tab(
     /** True once the page's own load failed, while Okapi's error page shows in its place. */
     private var loadFailed = false
 
-    /** Loads [address] in the Tab. A popup over the page closes, so the new page is what shows. */
-    fun load(address: String) {
-        closePopup()
+    /** Why the shown page failed to load, while Okapi's error page shows in its place, or null (SPEC, "Error pages"). */
+    var loadError: ErrorPages.Kind? by mutableStateOf(null)
+        private set
+
+    /** Loads [address] in the Tab. */
+    fun load(address: String) = start(address) { loadInto(session, address) }
+
+    /**
+     * Starts the Tab on a page at [address], which [go] then loads. The address shows at once only
+     * when [shown], for one the person asked for.
+     */
+    private fun start(address: String, shown: Boolean = true, go: () -> Unit) {
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -418,25 +539,40 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address
-        url = address
-        // The address shows at once: the page before's connection must not show beside it.
-        security = null
+        if (shown) {
+            url = address
+            // The address shows at once: the page before's connection must not show beside it.
+            security = null
+        }
         onPageChanged(this)
-        loadInto(session, address)
+        go()
     }
 
     /**
      * Brings back a saved Tab: loads [address] and, once it has loaded, scrolls to [scrollY].
      * The page itself is never saved, so it loads afresh (SPEC, "Tabs"). The Tab keeps its saved
      * [title] until the page reports its own, so a page that fails to load doesn't lose its name.
+     *
+     * With [state], a [sessionState] kept in memory since the Tab was unloaded or its content
+     * process ended, the Tab gets its Back and Forward pages back too, and the scroll position
+     * the state holds. The engine describes the pages a moment after they load, so a state whose page
+     * isn't [address] is too old, and only the address loads.
      */
-    fun restore(address: String, title: String, scrollY: Int) {
+    fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null) {
         this.title = title
-        load(address)
+        val current = state?.takeIf { it.getOrNull(it.currentIndex)?.uri == address }
+        if (current == null) load(address) else start(address) { session.restoreState(current) }
         restoring = true
         restoringTitle = title
-        restoreScrollY = scrollY
+        restoreScrollY = if (current == null) scrollY else 0
     }
+
+    /**
+     * The Tab's page and its Back and Forward pages, as the engine last described them, to bring
+     * them back with [restore]. Kept in memory only, never on disk (SPEC, "Tabs").
+     */
+    var sessionState: GeckoSession.SessionState? = null
+        private set
 
     fun goBack() {
         if (!canGoBack) return
@@ -509,9 +645,10 @@ class Tab(
     fun reload() {
         val address = url
         if (crashed && address != null) {
-            // The new session loads the page afresh, like a saved page coming back: it keeps its
-            // title, scrolls back to where the old one was, and is no new visit.
-            restore(address, title, restoreScrollY)
+            // The new session loads the page afresh, like an unloaded page coming back: it keeps
+            // its title and its Back and Forward pages, scrolls back to where the old one was,
+            // and is no new visit.
+            restore(address, title, restoreScrollY, sessionState)
         } else if (loadFailed && address != null && WebAddress.isWebAddress(address)) {
             // The error page is what's loaded: the page itself is asked for again.
             loadInto(session, address)
@@ -545,18 +682,6 @@ class Tab(
         (request.source as? DownloadSource.Response)?.discard()
     }
 
-    /** Closes the [popup], if one is open. */
-    fun closePopup() {
-        val window = popup ?: openingPopup ?: return
-        popup = null
-        openingPopup = null
-        popupUrl = null
-        popupSecurity = null
-        popupBridge?.detach()
-        popupBridge = null
-        if (window.isOpen) window.close()
-    }
-
     /** Frees the sessions. The Tab can't be used afterwards. */
     fun destroy() {
         scope.cancel()
@@ -564,17 +689,58 @@ class Tab(
         endAsks()
         download?.let(::discard)
         download = null
+        pagePrint?.finish(printed = false)
         findInPage.close()
         allowedOnce.clear()
-        closePopup()
+        endMedia()
         bridge.detach()
         session.stop()
         session.close()
     }
 
-    /** Asks the page to print, through Android's print dialog, which can also save a PDF. */
+    /** Lays the page out as a PDF for Android's print dialog, which can also save it: [then] gets it, or null. */
     fun print(then: (java.io.InputStream?) -> Unit) {
         session.saveAsPdf().accept({ then(it) }, { then(null) })
+    }
+
+    /**
+     * The page's own Print button (`window.print()`): the engine has laid the page out as a PDF,
+     * which waits for the window to open Android's print dialog with [takePagePrint] (SPEC,
+     * "Share, Copy link and Print").
+     */
+    var pagePrint: PagePrint? by mutableStateOf(null)
+        private set
+
+    /** True from [takePagePrint] until [printEnded]: the page's print dialog is open. */
+    private var printing = false
+
+    /** When the page's last print dialog closed, on the clock of [SystemClock.elapsedRealtime]. */
+    private var printEndedAt: Long? = null
+
+    /** Takes the [pagePrint] to open the print dialog with. Call [printEnded] once it has closed. */
+    fun takePagePrint(): PagePrint? {
+        val asked = pagePrint ?: return null
+        pagePrint = null
+        printing = true
+        return asked
+    }
+
+    /** The print dialog the page asked for has closed. */
+    fun printEnded() {
+        printing = false
+        printEndedAt = SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * The page asks to be printed. A page that asks again while its print dialog is open, or
+     * within [PRINT_QUIET_MS] of it closing, is refused, so it can't hold the person in print
+     * dialogs.
+     */
+    private fun askToPrint(pdf: java.io.InputStream): GeckoResult<Boolean> {
+        val quiet = printEndedAt?.let { SystemClock.elapsedRealtime() - it < PRINT_QUIET_MS } == true
+        val asked = PagePrint(pdf)
+        if (printing || quiet || pagePrint != null) asked.finish(printed = false) else pagePrint = asked
+        return asked.result
     }
 
     private fun newBridge() = PageBridge(onIcon = { page, icon ->
@@ -593,19 +759,6 @@ class Tab(
         }
     }
 
-    /** A session for a popup the page opens. */
-    private fun newPopupSession(): GeckoSession = newSession(PopupNavigation(), PopupContent()).apply {
-        progressDelegate = object : ProgressDelegate {
-            override fun onPageStart(session: GeckoSession, url: String) {
-                if (session == popup || session == openingPopup) popupSecurity = null
-            }
-
-            override fun onSecurityChange(session: GeckoSession, securityInfo: ProgressDelegate.SecurityInformation) {
-                if (session == popup || session == openingPopup) popupSecurity = PageSecurity.of(securityInfo)
-            }
-        }
-    }
-
     private fun newSession(navigation: NavigationDelegate, content: ContentDelegate): GeckoSession {
         val settings = GeckoSessionSettings.Builder()
             // The Profile's own store (ADR 0004), in memory only for a Private Tab.
@@ -618,18 +771,18 @@ class Tab(
             contentDelegate = content
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
+            mediaSessionDelegate = PageMediaSession()
+            val of = this
+            printDelegate = object : GeckoSession.PrintDelegate {
+                // `window.print()`: the engine hands over the page laid out as a PDF.
+                override fun onPrintWithStatus(pdf: java.io.InputStream): GeckoResult<Boolean> =
+                    if (of == this@Tab.session) askToPrint(pdf) else GeckoResult.fromValue(false)
+            }
         }
     }
 
-    /** True for the Tab's own session and its open popup: the pages the person can see. */
-    private fun shows(session: GeckoSession): Boolean = session == this.session || session == popup
-
-    /**
-     * The site [session] shows, for display. A popup that has no address of its own yet shows what
-     * its opener wrote into it, so it counts as the opener's site.
-     */
-    private fun siteOf(session: GeckoSession): String =
-        if (session == popup) displayHost(popupUrl).ifEmpty { displayHost } else displayHost
+    /** True for the Tab's own session, the page the person can see. */
+    private fun shows(session: GeckoSession): Boolean = session == this.session
 
     private fun open(session: GeckoSession, bridge: PageBridge) {
         session.open(runtime)
@@ -664,8 +817,7 @@ class Tab(
 
     /**
      * A link turned out to be a file, not a page. The Tab offers the download and still shows the
-     * page before, so its address and loading state go back to that page. A popup that only
-     * started a download has nothing to show, and closes.
+     * page before, so its address and loading state go back to that page.
      */
     private fun offerDownload(from: GeckoSession, response: WebResponse) {
         val request = downloadRequest(response)
@@ -683,7 +835,6 @@ class Tab(
                 url = loadedUrl
                 onPageChanged(this)
             }
-            popup, openingPopup -> closePopup()
             else -> return discard(request)
         }
         // An extension, such as addons.mozilla.org's "Add to Firefox": the engine fetches it
@@ -708,15 +859,22 @@ class Tab(
     }
 
     /**
-     * The content process stopped (a crash, or Android reclaiming memory). The session can't be
-     * used again. The Tab gets a fresh one and waits for the person to reload, so a page that
-     * crashes doesn't crash it in a loop.
+     * The content process stopped: it [crashed], or Android ended it to free memory. The session
+     * can't be used again, so the Tab gets a fresh one. After Android ended it, the page loads
+     * again once the Tab is [showing]. After a crash the Tab waits for the person to reload, so a
+     * page that crashes doesn't crash it in a loop.
+     *
+     * GeckoView tells a crash apart only by its crash report, and Okapi makes none (ADR 0002), so
+     * a crash mostly comes as Android ending the process. A page whose process ends again within
+     * [REVIVED_MS] of loading again by itself counts as crashed.
      */
-    private fun replaceDeadSession(dead: GeckoSession) {
+    private fun replaceDeadSession(dead: GeckoSession, crashed: Boolean) {
         if (dead != session) return
+        val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
+        val crash = crashed || again
         restoreScrollY = scrollY
         endAsks()
-        closePopup()
+        endMedia()
         bridge.detach()
         bridge = newBridge()
         history = null
@@ -724,11 +882,25 @@ class Tab(
         open(fresh, bridge)
         applyMode(fresh, desktopSite)
         session = fresh
-        crashed = true
+        this.crashed = crash
+        killed = !crash && url != null
         security = null
         isLoading = false
         canGoBack = false
         canGoForward = false
+    }
+
+    /**
+     * "Continue over http" on the error page of a site without a secure connection, while "Only
+     * secure connections" is on: the site may use http in this Profile's store until the app's
+     * process ends, and its page loads again (SPEC, "Secure connections"). Only while an error
+     * page shows.
+     */
+    internal fun continueOverHttp() {
+        // The engine names the failed page by its http address or by the https one it tried.
+        fun insecureFailed(): String? = url?.takeIf { loadFailed && WebAddress.isWebAddress(it) }?.let { "http:" + it.substringAfter(':') }
+        val insecure = insecureFailed() ?: return
+        InsecureSites.allow(insecure, profile) { allowed -> if (allowed && insecureFailed() == insecure) load(insecure) }
     }
 
     /** Only these load as a Tab's page. Anything else is handed to another app, or dropped. */
@@ -745,23 +917,44 @@ class Tab(
     private fun decideLoad(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
         // GeckoView asks once more, with no address, while it turns a response into a download.
         if (request.uri.isBlank()) return GeckoResult.allow()
+        // A dangerous site's "Go back": to the page before, or to the Start Page in a Tab with
+        // none (SPEC, "Error pages"). Only Okapi's error page, shown in place of a page, has it.
+        if (request.uri == ErrorPages.GO_BACK) {
+            if (from == session && loadFailed) main.post { if (canGoBack) goBack() else load("about:blank") }
+            return GeckoResult.deny()
+        }
+        if (request.uri == ErrorPages.OPEN_INSECURE) {
+            if (from == session) main.post(::continueOverHttp)
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
-            // A load into a new window is the popup's, which gets its own mode once it opens.
+            // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
+            // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
+            // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
+            // The page chose the link, so its address waits for its page, as any link's does.
+            if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
+                val clean = TrackingParameters.strip(request.uri)
+                if (clean != request.uri) {
+                    main.post { if (from == session) start(clean, shown = false) { loadInto(session, clean) } }
+                    return GeckoResult.deny()
+                }
+            }
             if (from == session && !request.isRedirect) {
                 nextLoadByPerson = request.hasUserGesture
                 personLoadUri = request.uri.takeIf { request.hasUserGesture }
             } else if (from == session && personLoadUri != null) {
                 personLoadUri = request.uri
             }
-            // The Tab's page and its popup alike.
             if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
+            if (from == session && request.hasUserGesture && !request.isRedirect) offerAppFor(request.uri)
             return GeckoResult.allow()
         }
         val scheme = schemeOf(request.uri)
         if (HandoffRules.isForAnotherApp(scheme)) {
             AppLink.of(request.uri)?.let {
                 handoffPage = loadedUrl
+                handoffSite = null
                 onHandoff(this, it, request.hasUserGesture)
             }
         }
@@ -778,6 +971,8 @@ class Tab(
 
         override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
+            trackingException = perms.firstOrNull { it.permission == PermissionDelegate.PERMISSION_TRACKING }
+            blocksFingerprinters = trackingException?.value != PermissionDelegate.ContentPermission.VALUE_ALLOW
             // A page has arrived: what loads from here on wasn't the person's tap.
             personLoadUri = null
             // Okapi's error page shows in the failed page's place: the address stays the page's.
@@ -794,6 +989,9 @@ class Tab(
             val newPage = pageStarting
             val isReload = reloading || (newPage && url == loadedUrl)
             reloading = false
+            // The page before's connection says nothing about this one, whose own the engine
+            // reports next. It stays while the address does, for a load that brings no page.
+            if (newPage) security = null
             this@Tab.url = url
             loadedUrl = url
             pageStarting = false
@@ -817,43 +1015,21 @@ class Tab(
             if (session == this@Tab.session) this@Tab.canGoForward = canGoForward
         }
 
-        override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? {
-            if (session != this@Tab.session) return null
-            closePopup()
-            // Same Profile as the page, so the popup sees the page's sign-ins.
-            val window = newPopupSession()
-            // As its site wants it, or as the page that wrote into it, when it has no address yet.
-            applyMode(window, SiteOrigin.of(uri)?.let(::wantsDesktop) ?: desktopSite)
-            openingPopup = window
-            popupUrl = uri.ifBlank { "about:blank" }
-            val windowBridge = newBridge()
-            popupBridge = windowBridge
-            // GeckoView opens the session itself once it has it, and only then can it be shown.
-            fun shownWhenOpen(left: Int) {
-                if (openingPopup != window) return
-                if (window.isOpen) {
-                    openingPopup = null
-                    popup = window
-                    windowBridge.attach(window)
-                } else if (left > 0) {
-                    main.postDelayed({ shownWhenOpen(left - 1) }, POPUP_OPEN_POLL_MS)
-                } else {
-                    closePopup()
-                }
-            }
-            main.post { shownWhenOpen(POPUP_OPEN_POLLS) }
-            return GeckoResult.fromValue(window)
-        }
+        /** A new window opens as a Tab of the same Profile, next to this one (SPEC, "New windows"). */
+        override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? =
+            if (session == this@Tab.session) onNewWindow(this@Tab, uri) else null
 
         override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
             if (session != this@Tab.session || uri == null) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
+            loadError = ErrorPages.kindOf(error)
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri
+            security = null
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, error, darkPages))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, darkPages))
         }
     }
 
@@ -868,8 +1044,7 @@ class Tab(
             isLoading = true
             progress = 0
             loadFailed = false
-            // The page before's connection says nothing about this one.
-            security = null
+            loadError = null
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -890,15 +1065,19 @@ class Tab(
                 restoringTitle = null
                 restoreDone = false
             }
-            if (url != "about:blank") this@Tab.url = url
+            // The address stays the shown page's until this one arrives (see [url]).
             // Find in page belongs to the page it was opened on.
             if (url != loadedUrl) findInPage.close()
             // An offer to open another app belongs to the page that made it.
-            if (url != handoffPage) handoff = null
+            if (url != handoffPage && (handoffSite == null || siteOf(url) != handoffSite)) handoff = null
+            // A print the page asked for belongs to it.
+            if (url != loadedUrl) pagePrint?.let { pagePrint = null; it.finish(printed = false) }
             // A grant for once ends when the page leaves its site.
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()
             pageOrigin = origin
+            // Dialogs the person stopped stay stopped for the site, until another site's page starts.
+            dialogGuard.pageStarted(displayHost(url))
             onPageChanged(this@Tab)
         }
 
@@ -911,6 +1090,10 @@ class Tab(
             security = PageSecurity.of(securityInfo)
         }
 
+        override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
+            if (session == this@Tab.session) this@Tab.sessionState = sessionState
+        }
+
         override fun onPageStop(session: GeckoSession, success: Boolean) {
             if (session != this@Tab.session) return
             if (loadingOwnBlank) {
@@ -918,12 +1101,13 @@ class Tab(
                 return
             }
             isLoading = false
-            pageStarting = false
-            // The address was a file, not a page: the Tab goes back to the page it shows.
-            if (download != null && url == download?.url) {
+            // No page arrived: a 204, a stop, a file. The Tab goes back to the page it shows.
+            if (pageStarting) {
+                titleBeforeStart?.let { title = it }
                 url = loadedUrl
                 addressRequested = false
             }
+            pageStarting = false
             onPageChanged(this@Tab)
             if (loadFailed) return
             // Seen once it has stayed a moment: a page whose script sends the person on as it loads
@@ -948,13 +1132,15 @@ class Tab(
         }
     }
 
-    /** The Tab's page: its title, files, the link menu, fullscreen and crashes. */
+    /** The Tab's page: its title, files, the link menu, fullscreen, closing its window and crashes. */
     private inner class PageContent : ContentDelegate {
         override fun onTitleChange(session: GeckoSession, title: String?) {
             if (session != this@Tab.session || loadFailed) return
             // A restored page keeps its saved title until it has one of its own.
             if (restoringTitle != null && title.isNullOrBlank()) return
             this@Tab.title = title.orEmpty()
+            // While a load is on its way, the title is the shown page's, unless that load arrives.
+            if (pageStarting) titleBeforeStart = this@Tab.title
             onPageChanged(this@Tab)
             // Before the new page has arrived, its address isn't known yet: it is reported then.
             if (!title.isNullOrBlank() && !pageStarting) loadedUrl?.let { onPageSeen(it, title) }
@@ -974,49 +1160,46 @@ class Tab(
 
         override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
             if (session != this@Tab.session) return
-            fullscreen = if (fullScreen) fullscreen ?: FullscreenVideo { session.exitFullScreen() } else null
+            fullscreen = if (fullScreen) fullscreen ?: FullscreenVideo(loadedUrl) { session.exitFullScreen() } else null
         }
 
-        override fun onCrash(session: GeckoSession) = replaceDeadSession(session)
-
-        override fun onKill(session: GeckoSession) = replaceDeadSession(session)
-    }
-
-    /** Navigation of a popup: its address, and a popup of its own loads in it. */
-    private inner class PopupNavigation : NavigationDelegate {
-        override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
-            if (request.target == NavigationDelegate.TARGET_WINDOW_NEW && loadsHere(request.uri)) {
-                main.post { if (session == popup) session.loadUri(request.uri) }
-                return GeckoResult.deny()
-            }
-            return decideLoad(session, request)
-        }
-
-        override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
-            if ((session == popup || session == openingPopup) && url != null && !ErrorPages.isErrorPage(url)) popupUrl = url
-        }
-
-        override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? = null
-
-        override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? =
-            uri?.let { GeckoResult.fromValue(ErrorPages.page(context, it, error, darkPages)) }
-    }
-
-    /** Lets a popup close itself with `window.close()`, as sign-in popups do when they finish. */
-    private inner class PopupContent : ContentDelegate {
         override fun onCloseRequest(session: GeckoSession) {
-            if (session == popup || session == openingPopup) closePopup()
+            if (session == this@Tab.session) onCloseWindow(this@Tab)
         }
 
-        override fun onExternalResponse(session: GeckoSession, response: WebResponse) = offerDownload(session, response)
+        override fun onCrash(session: GeckoSession) = replaceDeadSession(session, crashed = true)
 
-        override fun onCrash(session: GeckoSession) {
-            if (session == popup) closePopup()
+        override fun onKill(session: GeckoSession) = replaceDeadSession(session, crashed = false)
+    }
+
+    /** The page's media, as the engine's media session reports it, for [media]. */
+    private inner class PageMediaSession : MediaSession.Delegate {
+        /** Changes [media] when it is the shown session's [mediaSession], and tells [MediaPlayback]. */
+        private fun change(session: GeckoSession, mediaSession: MediaSession, change: PageMedia.() -> Unit) {
+            val current = media?.takeIf { shows(session) && it.controls == mediaSession } ?: return
+            current.change()
+            MediaPlayback.changed(context, this@Tab)
         }
 
-        override fun onKill(session: GeckoSession) {
-            if (session == popup) closePopup()
+        override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
+            if (shows(session)) media = PageMedia(mediaSession)
         }
+
+        override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
+            if (shows(session) && media?.controls == mediaSession) endMedia()
+        }
+
+        override fun onMetadata(session: GeckoSession, mediaSession: MediaSession, meta: MediaSession.Metadata) = change(session, mediaSession) { metadata = meta }
+
+        override fun onFeatures(session: GeckoSession, mediaSession: MediaSession, features: Long) = change(session, mediaSession) { this.features = features }
+
+        override fun onPlay(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = true }
+
+        override fun onPause(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = false }
+
+        override fun onStop(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = false }
+
+        override fun onPositionState(session: GeckoSession, mediaSession: MediaSession, state: MediaSession.PositionState) = change(session, mediaSession) { position = state }
     }
 
     /**
@@ -1030,7 +1213,7 @@ class Tab(
         onPermissionAsk(this, ask)
     }
 
-    /** What the page and its popup ask to use. */
+    /** What the page asks to use. */
     private inner class Permissions : PermissionDelegate {
         /**
          * GeckoView asks for Android's own permissions before it asks about the site. Okapi asks
@@ -1059,12 +1242,28 @@ class Tab(
                         raise(ask, perm)
                     }
                 }
-                // A video with sound waits for a tap; one without plays.
+                // A video without sound plays; one with sound waits for a tap, unless the
+                // Profile lets the site play it.
                 PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE -> answer.complete(allow)
+                PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> answer.complete(if (SiteOrigin.of(perm.uri)?.let(autoplayFor) == true) allow else deny)
                 // Protected video (DRM), as on streaming sites.
                 PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
-                // An embedded sign-in asking for its own cookies under Total Cookie Protection.
-                PermissionDelegate.PERMISSION_STORAGE_ACCESS -> answer.complete(allow)
+                // A site embedded in the page asks for its own cookies there, under Total Cookie
+                // Protection: the person decides (SPEC, "Data protection"). Sign-in popups get
+                // them from the engine without asking.
+                PermissionDelegate.PERMISSION_STORAGE_ACCESS -> {
+                    // GeckoView names the embedded site's page; the page around it is the Tab's.
+                    val embedded = displayHost(perm.uri)
+                    val site = displayHost(loadedUrl)
+                    if (!shows(session) || asking || site.isEmpty() || embedded.isEmpty()) {
+                        answer.complete(deny)
+                    } else {
+                        storageAccess = StorageAccessAsk(site, embedded, answer)
+                    }
+                }
+                // A page can't reach devices on the person's network or on this device, such as a
+                // router or a printer, and the person isn't asked (SPEC, "Data protection").
+                PermissionDelegate.PERMISSION_LOCAL_NETWORK_ACCESS, PermissionDelegate.PERMISSION_LOCAL_DEVICE_ACCESS -> answer.complete(deny)
                 else -> answer.complete(deny)
             }
             return answer
@@ -1098,19 +1297,35 @@ class Tab(
         }
     }
 
-    /** What the page's scripts and forms ask the person, for the page and its popup. */
+    /** What the page's scripts and forms ask the person. */
     private inner class Prompts : PromptDelegate {
-        private fun <P : PromptDelegate.BasePrompt> show(session: GeckoSession, prompt: P, make: (PromptAnswer<P>) -> PagePrompt): GeckoResult<PromptResponse> {
-            val answer = PromptAnswer(prompt)
+        /**
+         * Shows [prompt]. A [script] dialog (an alert, a question, a text prompt) counts for
+         * [dialogGuard], and one from a site the person stopped is dismissed at once.
+         */
+        private fun <P : PromptDelegate.BasePrompt> show(
+            session: GeckoSession,
+            prompt: P,
+            script: Boolean = false,
+            make: (PromptAnswer<P>) -> PagePrompt,
+        ): GeckoResult<PromptResponse> {
+            // The page on screen asks, not one still on its way.
+            val site = displayHost(loadedUrl)
+            val answer = PromptAnswer(prompt, onAnswered = { if (script) dialogGuard.ended() })
             // One at a time, and only from a page that is shown.
-            if (asking || !shows(session)) {
+            if (asking || !shows(session) || (script && dialogGuard.refuses(site))) {
                 answer.dismiss()
                 return answer.result
             }
             val shown = make(answer)
-            shown.site = siteOf(session)
+            shown.site = site
+            if (script) {
+                shown.offersStop = dialogGuard.shows(site, restored = restoring || restoreDone)
+                shown.onStop = { dialogGuard.block(site) }
+            }
             prompt.delegate = object : PromptDelegate.PromptInstanceDelegate {
                 override fun onPromptDismiss(prompt: PromptDelegate.BasePrompt) {
+                    if (script) dialogGuard.ended()
                     if (this@Tab.prompt === shown) this@Tab.prompt = null
                 }
             }
@@ -1118,11 +1333,11 @@ class Tab(
             return answer.result
         }
 
-        override fun onAlertPrompt(session: GeckoSession, prompt: PromptDelegate.AlertPrompt) = show(session, prompt) { PagePrompt.Alert(it) }
+        override fun onAlertPrompt(session: GeckoSession, prompt: PromptDelegate.AlertPrompt) = show(session, prompt, script = true) { PagePrompt.Alert(it) }
 
-        override fun onButtonPrompt(session: GeckoSession, prompt: PromptDelegate.ButtonPrompt) = show(session, prompt) { PagePrompt.Confirm(it) }
+        override fun onButtonPrompt(session: GeckoSession, prompt: PromptDelegate.ButtonPrompt) = show(session, prompt, script = true) { PagePrompt.Confirm(it) }
 
-        override fun onTextPrompt(session: GeckoSession, prompt: PromptDelegate.TextPrompt) = show(session, prompt) { PagePrompt.Text(it) }
+        override fun onTextPrompt(session: GeckoSession, prompt: PromptDelegate.TextPrompt) = show(session, prompt, script = true) { PagePrompt.Text(it) }
 
         override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: PromptDelegate.BeforeUnloadPrompt) = show(session, prompt) { PagePrompt.LeavePage(it) }
 
@@ -1160,7 +1375,7 @@ class Tab(
             if (asking || prompt.type == PromptDelegate.FilePrompt.Type.FOLDER || !shows(session)) {
                 answer.dismiss()
             } else {
-                fileChooser = FileChooserAsk(context, answer)
+                fileChooser = FileChooserAsk(context, answer, profile)
             }
             return answer.result
         }
@@ -1183,6 +1398,20 @@ class Tab(
         }
     }
 
+    // Last, once every property above has its first value.
+    init {
+        if (window == null) {
+            open(session, bridge)
+        } else {
+            // The window starts as an empty page its opener may write into, whatever address it
+            // asked for: that address shows only once its page arrives.
+            url = "about:blank"
+            loadedUrl = "about:blank"
+            applyMode(session, wantsDesktop(SiteOrigin.of(window)))
+            attachWhenOpen(WINDOW_OPEN_POLLS)
+        }
+    }
+
     private companion object {
         /** The scheme of any address, `mailto:` and `data:` too, lowercased. */
         fun schemeOf(uri: String): String? = runCatching { uri.toUri().scheme?.lowercase() }.getOrNull()
@@ -1192,8 +1421,15 @@ class Tab(
         /** How long a page has to stay, after it stops loading, to count as seen and not a redirect's stop. */
         const val REDIRECT_GRACE_MS = 500L
         const val SCROLL_RETRY_MS = 150L
-        const val POPUP_OPEN_POLLS = 100
-        const val POPUP_OPEN_POLL_MS = 20L
+
+        /** How long after its print dialog closes a page's next request to print is ignored. */
+        const val PRINT_QUIET_MS = 5_000L
+
+        /** How soon after loading again by itself a page that dies again counts as crashing. */
+        const val REVIVED_MS = 30_000L
+        /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
+        const val WINDOW_OPEN_POLLS = 100
+        const val WINDOW_OPEN_POLL_MS = 20L
 
         /** The realm in GeckoView's sign-in message: “…”. */
         val REALM = Regex("[“\"]([^”\"]*)[”\"]")

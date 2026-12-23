@@ -189,9 +189,15 @@ class Backups(
         safeBrowsing = safeBrowsing,
         theme = theme.name,
         compactTabs = compactTabs,
+        textFollowsDevice = textFollowsDevice,
         textZoom = textZoom,
         darkenPages = darkenPages,
         pullToRefresh = pullToRefresh,
+        httpsOnly = httpsOnly,
+        globalPrivacyControl = globalPrivacyControl,
+        dnsProvider = secureDns.provider.name,
+        dnsCustomAddress = secureDns.customAddress,
+        dnsStrict = secureDns.strict,
     )
 
     private companion object {

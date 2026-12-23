@@ -32,6 +32,7 @@ import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 import java.io.File
+import java.net.URLEncoder
 
 /**
  * The extensions the person installed, and the ones Okapi installs by default (ADR 0009). They
@@ -50,7 +51,7 @@ object Extensions {
      */
     val DEFAULTS = listOf(
         // uBlock Origin blocks ads and trackers (ADR 0008), in Private Tabs too.
-        DefaultExtension("uBlock0@raymondhill.net", "resource://android/assets/extensions/uBlock0@raymondhill.net.xpi", privateTabs = true),
+        DefaultExtension(UBLOCK_ID, "resource://android/assets/extensions/$UBLOCK_ID.xpi", privateTabs = true),
     )
 
     /** Where people find more: addons.mozilla.org's extensions for Firefox for Android. */
@@ -97,8 +98,11 @@ object Extensions {
     var updatesWaiting: Set<String> by mutableStateOf(emptySet())
         internal set
 
-    /** Opens a web address that an extension asks for, in a new Tab. The app sets it. */
-    var openWeb: (String) -> Unit = {}
+    /**
+     * Opens a web address that an extension asks for, in a new Tab: a Private Tab when the
+     * extension asked for one or a Private Tab is shown. The app sets it.
+     */
+    var openWeb: (url: String, private: Boolean) -> Unit = { _, _ -> }
 
     /** What one of the extensions' pages asks in a dialog. One at a time. */
     var prompt: PagePrompt? by mutableStateOf(null)
@@ -210,6 +214,20 @@ object Extensions {
     fun openSettings(extension: WebExtension) {
         val url = extension.metaData.optionsPageUrl ?: return
         pages += ExtensionPage(extension, newSession(extension).apply { loadUri(url) })
+    }
+
+    /** uBlock Origin, while it is installed and on: the one that can hide cookie notices. */
+    val cookieNoticeBlocker: WebExtension?
+        get() = installed.firstOrNull { it.id == UBLOCK_ID && it.metaData.enabled }
+
+    /**
+     * Opens uBlock Origin's own page for its "EasyList – Cookie Notices" list, whose Subscribe
+     * button turns the list on (SPEC, "uBlock Origin, installed by default"). GeckoView 162 has no
+     * cookie banner handling, and uBlock Origin takes no settings from an app (ADR 0008).
+     */
+    fun openCookieNotices() {
+        val ublock = cookieNoticeBlocker ?: return
+        pages += ExtensionPage(ublock, newSession(ublock).apply { loadUri(cookieNoticesAddress(ublock.metaData.baseUrl)) })
     }
 
     /** Closes the shown page, which shows the one under it, if any. */
@@ -433,7 +451,7 @@ object Extensions {
             val url = createDetails.url ?: return null
             // A web page opens as a Tab of the Active Profile, where the person browses.
             if (WebAddress.isWebScheme(WebAddress.schemeOf(url))) {
-                openWeb(url)
+                openWeb(url, createDetails.cookieStoreId == PRIVATE_STORE)
                 closePopup()
                 return null
             }
@@ -460,7 +478,7 @@ object Extensions {
             val scheme = WebAddress.schemeOf(request.uri)
             if (scheme.equals(EXTENSION_SCHEME, ignoreCase = true)) return GeckoResult.allow()
             if (WebAddress.isWebScheme(scheme)) {
-                openWeb(request.uri)
+                openWeb(request.uri, false)
                 closePopup()
                 closePages()
             }
@@ -594,6 +612,20 @@ object Extensions {
 
         override fun onOptionalPermissionsChanged(extension: WebExtension) = refresh()
     }
+
+    private const val UBLOCK_ID = "uBlock0@raymondhill.net"
+
+    /** The cookie store an extension names in `tabs.create` for a private tab. */
+    private const val PRIVATE_STORE = "firefox-private"
+
+    /** The list Brave also uses to hide cookie notices. uBlock Origin knows this address as its stock list. */
+    private const val COOKIE_NOTICE_LIST = "https://ublockorigin.github.io/uAssets/thirdparties/easylist-cookies.txt"
+    private const val COOKIE_NOTICE_LIST_TITLE = "EasyList – Cookie Notices"
+
+    /** uBlock Origin's page that shows a list with a Subscribe button, under its [baseUrl]. */
+    internal fun cookieNoticesAddress(baseUrl: String): String =
+        baseUrl.trimEnd('/') + "/asset-viewer.html?url=" + URLEncoder.encode(COOKIE_NOTICE_LIST, "UTF-8") +
+            "&title=" + URLEncoder.encode(COOKIE_NOTICE_LIST_TITLE, "UTF-8") + "&subscribe=1"
 
     private const val PREFS = "extensions"
     private const val OFFERED = "default-offered:"

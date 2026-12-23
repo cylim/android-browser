@@ -16,10 +16,13 @@ enum class SiteSetting(val key: String) {
     Location("location"),
 
     /** The site gets its desktop version (SPEC, "Desktop site"). */
-    DesktopSite("desktop");
+    DesktopSite("desktop"),
+
+    /** The site's video and sound play by themselves; blocked until set (SPEC, "Site permissions and Site settings"). */
+    Autoplay("autoplay");
 
     /** True for what a site asks the person for: the camera, the microphone and location. */
-    val isPermission: Boolean get() = this != DesktopSite
+    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location
 
     companion object {
         fun fromKey(key: String): SiteSetting? = entries.firstOrNull { it.key == key }
@@ -45,8 +48,8 @@ class SiteSettingsRepository(private val dao: SiteSettingDao) {
         }
     }
 
-    /** For every Profile, its sites that get their desktop version (SPEC, "Desktop site"). */
-    fun desktopSites(): Flow<Map<ProfileId, Set<SiteOrigin>>> = dao.observeOn(SiteSetting.DesktopSite.key).map { rows ->
+    /** For every Profile, its sites that have [setting] on, such as those that get their desktop version. */
+    fun sitesOn(setting: SiteSetting): Flow<Map<ProfileId, Set<SiteOrigin>>> = dao.observeOn(setting.key).map { rows ->
         rows.groupBy { ProfileId(it.profileId.toString()) }.mapValues { (_, sites) -> sites.mapNotNull { SiteOrigin.of(it.origin) }.toSet() }
     }
 

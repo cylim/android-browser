@@ -21,11 +21,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
-import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.jrny.browser.TestPages
 import app.jrny.browser.TestServer
+import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
@@ -35,6 +34,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
+import org.mozilla.geckoview.GeckoSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -59,9 +59,6 @@ class PageAsksUiTest {
     private lateinit var tab: Tab
     private var server: TestServer? = null
 
-    /** The sites the Profile asks for their desktop version. */
-    private val desktopSites = mutableSetOf<SiteOrigin>()
-
     /** The answers the window asked the Profile to keep: site, settings, allowed. */
     private val remembered = mutableListOf<Triple<SiteOrigin, Set<SiteSetting>, Boolean>>()
 
@@ -75,7 +72,6 @@ class PageAsksUiTest {
                 WebProfile.of(ProfileId("test-page-asks")),
                 // As BrowserState does for the Tab on screen with nothing remembered: ask the person.
                 onPermissionAsk = { tab, ask -> tab.showPermissionAsk(ask) },
-                desktopFor = { it in desktopSites },
             )
         }
     }
@@ -84,11 +80,7 @@ class PageAsksUiTest {
     fun destroy() {
         if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
         server?.close()
-        otherServer?.close()
     }
-
-    /** A second site, for a popup of another site than its page. */
-    private var otherServer: TestServer? = null
 
     private fun serve(html: String, loopback: Boolean = true): String {
         val started = TestServer(mapOf("/page" to html), loopback)
@@ -149,6 +141,50 @@ class PageAsksUiTest {
             "function(e){document.title='denied '+e.name})</script>"
 
     @Test
+    fun aSiteEmbeddedInThePageGetsItsCookiesThereOnlyOnceThePersonAllowsIt() {
+        // A Profile of its own: the engine keeps an allowed answer, so a rerun would ask nothing.
+        compose.runOnUiThread {
+            tab.destroy()
+            tab = Tab(instrumentation.targetContext, WebProfile.of(ProfileId("test-storage-access-${System.nanoTime()}")))
+        }
+        // The frame is another site, localhost, on the same server; a tap in it asks.
+        val frame = "<body style='margin:0;height:100vh' onclick=\"document.requestStorageAccess()" +
+            ".then(function(){parent.postMessage('granted','*')},function(){parent.postMessage('denied','*')})\">tap</body>"
+        val started = TestServer(
+            mapOf(
+                "/page" to "<title>page</title><script>var n=0;onmessage=function(e){document.title=e.data+' '+(++n)}</script>" +
+                    "<iframe id=f style='position:fixed;inset:0;width:100%;height:100%;border:0'></iframe>" +
+                    "<script>f.src=location.href.replace('127.0.0.1','localhost').replace('/page','/frame')</script>",
+                "/frame" to frame,
+                "/first" to "<title>first</title><body style='height:100vh'>first</body>",
+            ),
+            loopback = true,
+        )
+        server = started
+        show()
+        // The engine asks only for a site the person has used as a page of its own, as when they
+        // signed in there once.
+        load(started.url("/first").replace("127.0.0.1", "localhost"))
+        awaitTitle("first")
+        tapPage()
+        Thread.sleep(500)
+        load(started.url("/page"))
+        awaitTitle("page")
+        Thread.sleep(1_000)
+
+        tapPage()
+        compose.waitUntil(15_000) { exists("storage-access-dialog") }
+        compose.onNodeWithText("Let localhost use its cookies on 127.0.0.1?").assertExists()
+        compose.onNodeWithTag("storage-access-block").performClick()
+        awaitTitle("denied 1")
+
+        tapPage()
+        compose.waitUntil(15_000) { exists("storage-access-dialog") }
+        compose.onNodeWithTag("storage-access-allow").performClick()
+        awaitTitle("granted 2")
+    }
+
+    @Test
     fun allowOnceGivesTheCameraAndKeepsNothing() {
         show()
         load(serve(askForCamera))
@@ -167,6 +203,24 @@ class PageAsksUiTest {
         load(serve(askForCamera))
         compose.waitUntil(15_000) { exists("permission-dialog") }
         compose.onNodeWithTag("permission-always").performClick()
+        awaitTitle("granted")
+        assertEquals(listOf(Triple(SiteOrigin.of(tab.url)!!, setOf(SiteSetting.Camera), true)), remembered)
+    }
+
+    /** A page can raise its ask under a finger about to tap: a tap the moment it shows does nothing. */
+    @Test
+    fun aSitesAskTakesNoTapTheMomentItShows() {
+        show()
+        load(serve(askForCamera))
+        compose.stopClockUntilShown("permission-always")
+        compose.onNodeWithTag("permission-always").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("permission-dialog").assertExists()
+        assertEquals(emptyList<Any>(), remembered)
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("permission-always").performClick()
+        compose.mainClock.autoAdvance = true
         awaitTitle("granted")
         assertEquals(listOf(Triple(SiteOrigin.of(tab.url)!!, setOf(SiteSetting.Camera), true)), remembered)
     }
@@ -294,28 +348,31 @@ class PageAsksUiTest {
         }
     }
 
-    @Test
-    fun aVideoGoesFullscreenTurnedToItsShapeAndBackEndsIt() {
-        // A video drawn from a canvas, shaped like the screen is held now: tall on a phone in
-        // portrait, wide on a tablet in landscape. Asking for the orientation the screen already
-        // has changes nothing, so the test's window isn't rebuilt by a rotation.
-        val landscape = instrumentation.targetContext.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    /**
+     * A page with a video drawn from a canvas, shaped like the screen is held now: tall on a phone
+     * in portrait, wide on a tablet in landscape. Asking for the orientation the screen already
+     * has changes nothing, so the test's window isn't rebuilt by a rotation. A tap makes
+     * [fullscreen] (a script expression for an element) fullscreen.
+     */
+    private fun videoPage(fullscreen: String = "v"): String {
         val (width, height) = if (landscape) 200 to 100 else 100 to 200
-        show()
-        load(
-            serve(
-                // Named "video" once the video knows its size: a slow emulator can take longer
-                // than Okapi waits to measure it, and then the screen rightly turns to landscape.
-                "<title>loading</title><canvas id=c width=$width height=$height></canvas>" +
-                    "<video id=v muted autoplay playsinline style='position:fixed;inset:0;width:100%;height:100%'></video>" +
-                    "<script>var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,$width,$height);requestAnimationFrame(draw)})();" +
-                    "var v=document.getElementById('v');v.srcObject=c.captureStream();" +
-                    "v.onloadedmetadata=v.onresize=function(){if(v.videoWidth>0)document.title='video'};" +
-                    "v.onclick=function(){v.requestFullscreen()}</script>",
-            ),
+        // Named "video" once the video knows its size: a slow emulator can take longer than
+        // Okapi waits to measure it, and then the screen rightly turns to landscape.
+        return serve(
+            "<title>loading</title><canvas id=c width=$width height=$height></canvas>" +
+                "<video id=v muted autoplay playsinline style='position:fixed;inset:0;width:100%;height:100%'></video>" +
+                "<script>var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,$width,$height);requestAnimationFrame(draw)})();" +
+                "var v=document.getElementById('v');v.srcObject=c.captureStream();" +
+                "v.onloadedmetadata=v.onresize=function(){if(v.videoWidth>0)document.title='video'};" +
+                "v.onclick=function(){$fullscreen.requestFullscreen()}</script>",
         )
+    }
+
+    private val landscape get() = instrumentation.targetContext.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Taps the page until it is fullscreen. A page that has only just loaded may not take touches yet: a person would tap again. */
+    private fun tapUntilFullscreen() {
         awaitTitle("video")
-        // A page that has only just loaded may not take touches yet: a person would tap again.
         repeat(5) {
             if (!exists("fullscreen-video")) {
                 tapPage()
@@ -323,6 +380,13 @@ class PageAsksUiTest {
             }
         }
         compose.waitUntil(15_000) { exists("fullscreen-video") }
+    }
+
+    @Test
+    fun aVideoGoesFullscreenTurnedToItsShapeAndBackEndsIt() {
+        show()
+        load(videoPage())
+        tapUntilFullscreen()
         val expected = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         compose.waitUntil(15_000) { activity?.requestedOrientation == expected }
 
@@ -332,6 +396,41 @@ class PageAsksUiTest {
         compose.waitUntil(15_000) { !exists("fullscreen-video") }
         assertNull(compose.runOnUiThread { tab.fullscreen })
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+    }
+
+    @Test
+    fun aPageFullscreenNamesItsSite() {
+        // Any element can go fullscreen, the whole page too, and draw a fake browser in it.
+        show()
+        load(videoPage(fullscreen = "document.documentElement"))
+        tapUntilFullscreen()
+        compose.onNodeWithText("127.0.0.1 is full screen").assertExists()
+        compose.onNodeWithText("Go back to leave full screen").assertExists()
+        // It goes after a few seconds, so it doesn't hide the page for long.
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.waitUntil(5_000) { !exists("fullscreen-notice") }
+        assertTrue(exists("fullscreen-video"))
+        compose.runOnUiThread { tab.exitFullscreen() }
+    }
+
+    @Test
+    fun aShownPageWhoseProcessAndroidEndedLoadsAgainByItself() {
+        show()
+        // Each load names itself anew, so the test sees that the page loaded again.
+        load(serve("<title>page</title><script>document.title='loaded '+performance.timeOrigin</script>"))
+        compose.waitUntil(15_000) { tab.title.startsWith("loaded ") }
+        val before = tab.title
+        val first = compose.runOnUiThread { tab.session }
+        // Without a crash report the engine takes this for Android ending the process (TabTest).
+        compose.runOnUiThread {
+            first.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+        }
+        compose.waitUntil(15_000) { tab.session !== first }
+        // The page view recomposes with the new session on the next frame, and the test's clock
+        // doesn't move by itself while a page draws.
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitUntil(15_000) { tab.title.startsWith("loaded ") && tab.title != before }
+        compose.onNodeWithText("This page stopped working.").assertDoesNotExist()
     }
 
     @Test
@@ -356,41 +455,39 @@ class PageAsksUiTest {
     }
 
     @Test
-    fun aPopupsDialogNamesThePopupsOwnSite() {
-        val other = TestServer(mapOf("/popup" to "<title>popup</title><script>onload=function(){setTimeout(function(){alert('From the popup')},0)}</script>"), loopback = false)
-        otherServer = other
-        val popupHost = other.url("/popup").toUri().host!!
+    fun alertsInARowOfferToStopThemAndTheBoxStopsThem() {
         show()
-        load(serve("<title>opener</title><button style='position:fixed;inset:0;width:100%;height:100%' onclick=\"window.open('${other.url("/popup")}')\">open</button>"))
-        awaitTitle("opener")
-        tapPage()
-        compose.waitUntil(15_000) { exists("page-alert") }
-        // The popup's site, not the page's that opened it.
-        compose.onNodeWithText("$popupHost says").assertExists()
-        compose.onNodeWithText("127.0.0.1 says").assertDoesNotExist()
+        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){for(var i=0;i<5;i++)alert('Call support');document.title='after'},0)}</script>"))
+        // The first two have no box: a page may show a dialog or two.
+        repeat(2) {
+            compose.waitUntil(15_000) { exists("page-alert") }
+            compose.onNodeWithTag("page-stop-dialogs").assertDoesNotExist()
+            compose.onNodeWithTag("page-prompt-ok").performClick()
+        }
+        compose.waitUntil(15_000) { exists("page-alert") && exists("page-stop-dialogs") }
+        compose.onNodeWithTag("page-stop-dialogs").performClick()
         compose.onNodeWithTag("page-prompt-ok").performClick()
+        // The other two are dismissed at once, and the page runs on.
+        awaitTitle("after")
+        assertNull(compose.runOnUiThread { tab.prompt })
+        assertTrue(!exists("page-alert"))
     }
 
     @Test
-    fun aPopupOfADesktopSiteGetsItsDesktopVersion() {
-        val other = TestServer(mapOf("/agent" to "echo-agent"), loopback = false)
-        otherServer = other
-        desktopSites += SiteOrigin.of(other.url("/"))!!
+    fun aRestoredPagesFirstDialogOffersToStopThem() {
+        // After the app restarts, the page that trapped the person comes back with its Tab.
         show()
-        load(serve("<title>opener</title><button style='position:fixed;inset:0;width:100%;height:100%' onclick=\"window.open('${other.url("/agent")}')\">open</button>"))
-        awaitTitle("opener")
-        tapPage()
-        compose.waitUntil(15_000) { tab.popup != null && tab.popupUrl == other.url("/agent") }
-        // The popup's page names the agent it was asked with.
-        val deadline = System.currentTimeMillis() + 15_000
-        var agent = TestPages.runInPopup(tab, "document.title").orEmpty()
-        while (!agent.startsWith("\"agent: ") && System.currentTimeMillis() < deadline) {
-            Thread.sleep(200)
-            agent = TestPages.runInPopup(tab, "document.title").orEmpty()
-        }
-        assertTrue(agent, "X11; Linux x86_64" in agent)
-        // The Tab's own page stays as its site wants it.
-        assertTrue(!tab.desktopSite)
+        val page = serve("<title>trap</title><script>onload=function(){(function nag(){alert('Call support');setTimeout(nag,0)})()}</script>")
+        compose.runOnUiThread { tab.restore(page, "trap", 0) }
+        compose.waitUntil(15_000) { exists("page-alert") && exists("page-stop-dialogs") }
+        compose.onNodeWithTag("page-stop-dialogs").performClick()
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.waitForIdle()
+        Thread.sleep(1_000)
+        assertTrue(!exists("page-alert"))
+        // The page can still be left: its loop doesn't hold the Tab.
+        load(server!!.url("/page") + "?again")
+        compose.waitUntil(15_000) { tab.url?.endsWith("?again") == true && !tab.isLoading }
     }
 
     private companion object {

@@ -99,6 +99,8 @@ val checkLicenses = tasks.register<CheckLicenses>("checkLicenses") {
     list = layout.projectDirectory.file("src/main/res/raw/open_source.json")
 }
 tasks.matching { it.name == "testDebugUnitTest" }.configureEach { dependsOn(checkLicenses) }
+// CookieNoticeListTest reads the bundled uBlock Origin.
+tasks.withType<Test>().configureEach { dependsOn(fetchUblock) }
 
 android {
     namespace = "app.jrny.browser"

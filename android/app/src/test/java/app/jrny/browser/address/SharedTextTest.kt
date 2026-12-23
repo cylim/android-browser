@@ -9,7 +9,7 @@ class SharedTextTest {
     fun theOneAddressInAMessageOpens() {
         assertEquals(SharedText.Link("https://youtu.be/abc"), SharedText.of("Watch this: https://youtu.be/abc."))
         assertEquals(SharedText.Link("https://example.com/a?b=1"), SharedText.of("  https://example.com/a?b=1\n"))
-        assertEquals(SharedText.Link("https://example.com"), SharedText.of("example.com"))
+        assertEquals(SharedText.Link("http://example.com"), SharedText.of("example.com"))
     }
 
     @Test

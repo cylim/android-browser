@@ -53,7 +53,7 @@ Settings → Export backup saves a copy of every Profile's name and look, bookma
 
 ### Sites you open
 
-Okapi shows pages with GeckoView, Mozilla's web engine, which is part of the app. When you open a page, the engine requests it from that site's server, as any browser does. The site receives your IP address, the address you asked for, the Profile's cookies for that site and the browser details the engine sends, which name Firefox for Android. A site embedded in another site gets its own cookies there, so it can't use its cookies to follow you from site to site. The exception is an embedded site that asks for its cookies, as an embedded sign-in does: Okapi gives it them, so it can recognise you on the site that embeds it. Clearing the Profile's cookies and site data takes that access back. None of this stops other ways of recognising a device, such as fingerprinting.
+Okapi shows pages with GeckoView, Mozilla's web engine, which is part of the app. When you open a page, the engine requests it from that site's server, as any browser does. The site receives your IP address, the address you asked for, the Profile's cookies for that site and the browser details the engine sends, which name Firefox for Android. Unless you turn it off in Settings, the engine also tells every site that you don't want your data sold or shared (Global Privacy Control); Private Tabs always tell them. A site embedded in another site gets its own cookies there, so it can't use its cookies to follow you from site to site. The exceptions are sign-ins. A sign-in window a site opens, or a sign-in page it sends you through and back, gets its cookies, as in Firefox. An embedded site that asks for its cookies, as an embedded sign-in button may, gets them only if you choose Allow when Okapi asks, and can then recognise you on the site that embeds it. Clearing the Profile's cookies and site data takes that access back. None of this stops other ways of recognising a device, such as fingerprinting.
 
 A site can store cookies and other data in the Profile you opened it in. What a site does with your data is up to that site and its own privacy policy.
 
@@ -82,6 +82,10 @@ With Search suggestions off, the address field still suggests pages from the Pro
 ### Google Safe Browsing
 
 The engine downloads Google Safe Browsing's lists of dangerous sites and checks the addresses of pages against them on your device, and warns you before a page known to be dangerous opens. When an address matches an entry, the engine sends Google a short part of a hash of the address to confirm it, not the address itself. Google runs the service; the engine uses Mozilla's access to it. Safe Browsing is on by default. To turn it off, turn off Safe Browsing in Settings. The change also applies to pages that are already open. Off, the engine no longer checks pages with Google or downloads Google's lists. Mozilla's list of harmful extensions, which comes from Mozilla's servers, stays on.
+
+### Secure DNS
+
+Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't.
 
 ### Filter lists for ad and tracker blocking
 
@@ -156,7 +160,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - It has no analytics and no crash reporting, and sets up neither in its engine.
 - It contains no Google Play Services or Firebase libraries.
 - It sends none of your data to us, and we don't sell data.
-- It asks Android for internet access, and for notifications to show a download's progress. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
+- It asks Android for internet access, and for notifications to show a download's progress and the controls of a page playing sound or video. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
 
 ## Children
 

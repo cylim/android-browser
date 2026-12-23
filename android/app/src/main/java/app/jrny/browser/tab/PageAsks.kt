@@ -2,12 +2,14 @@ package app.jrny.browser.tab
 
 import android.content.Context
 import android.net.Uri
+import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession.PermissionDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate.PromptResponse
 
@@ -53,22 +55,40 @@ class PermissionAsk(
 }
 
 /**
+ * A site embedded in the page at [site], [embedded], asks to use its own cookies there
+ * (`document.requestStorageAccess()`), as an embedded sign-in does (SPEC, "Data protection"). The
+ * engine keeps an allowed answer for the page's site, in the Tab's store; a blocked one only
+ * refuses this time. Answered exactly once.
+ */
+class StorageAccessAsk internal constructor(val site: String, val embedded: String, private val reply: GeckoResult<Int>) {
+    private var answered = false
+
+    fun answer(allow: Boolean) {
+        if (answered) return
+        answered = true
+        reply.complete(if (allow) PermissionDelegate.ContentPermission.VALUE_ALLOW else PermissionDelegate.ContentPermission.VALUE_DENY)
+    }
+}
+
+/**
  * Answers one of GeckoView's prompts exactly once: with what [answer] makes of the prompt, or
  * dismissed. A prompt the page already took back gets nothing.
  */
-internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P) {
+internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P, private val onAnswered: () -> Unit = {}) {
     val result = GeckoResult<PromptResponse>()
     private var answered = false
 
     fun confirm(answer: (P) -> PromptResponse) {
         if (answered || prompt.isComplete) return
         answered = true
+        onAnswered()
         result.complete(answer(prompt))
     }
 
     fun dismiss() {
         if (answered || prompt.isComplete) return
         answered = true
+        onAnswered()
         result.complete(prompt.dismiss())
     }
 }
@@ -78,7 +98,12 @@ internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P) {
  * page, or none when the person cancelled; the page waits until it is called, and can't ask again
  * before.
  */
-class FileChooserAsk internal constructor(private val context: Context, private val reply: PromptAnswer<PromptDelegate.FilePrompt>) {
+class FileChooserAsk internal constructor(
+    private val context: Context,
+    private val reply: PromptAnswer<PromptDelegate.FilePrompt>,
+    /** A Private Tab's store, whose files go when it ends; null for any other page. */
+    private val store: WebProfile? = null,
+) {
     private val field: PromptDelegate.FilePrompt = reply.prompt
 
     /** The kinds of file the page accepts: MIME types and `.ext` suffixes, as the page wrote them. */
@@ -96,7 +121,7 @@ class FileChooserAsk internal constructor(private val context: Context, private 
      */
     suspend fun answer(files: List<Uri>) {
         val wanted = if (multiple) files else files.take(1)
-        val chosen = withContext(Dispatchers.IO) { wanted.mapNotNull { UploadFiles.readable(context, it) } }
+        val chosen = withContext(Dispatchers.IO) { wanted.mapNotNull { UploadFiles.readable(context, it, store) } }
         if (chosen.isEmpty()) return reply.dismiss()
         reply.confirm { if (multiple) it.confirm(context, chosen.toTypedArray()) else it.confirm(context, chosen.first()) }
     }
@@ -112,8 +137,27 @@ class HttpAuthAsk internal constructor(val host: String, val realm: String, priv
     fun cancel() = prompt.dismiss()
 }
 
-/** The page shows its video, or another element, fullscreen (SPEC, "Fullscreen video"). */
-class FullscreenVideo(private val onEnd: () -> Unit) {
+/**
+ * The page asked to be printed (`window.print()`), laid out as a [pdf] for Android's print
+ * dialog. The engine waits until [finish] says whether it was printed.
+ */
+class PagePrint internal constructor(val pdf: java.io.InputStream) {
+    internal val result = GeckoResult<Boolean>()
+    private var finished = false
+
+    fun finish(printed: Boolean) {
+        if (finished) return
+        finished = true
+        if (!printed) runCatching { pdf.close() }
+        result.complete(printed)
+    }
+}
+
+/**
+ * The page at [url], the one on screen when it asked, shows its video, or another element,
+ * fullscreen (SPEC, "Fullscreen video").
+ */
+class FullscreenVideo(val url: String?, private val onEnd: () -> Unit) {
     private var ended = false
 
     /** Asks the page to leave fullscreen. */
@@ -133,11 +177,22 @@ sealed class PagePrompt {
     internal abstract val answer: PromptAnswer<*>
 
     /**
-     * The site that asks, for display: the Tab's page or its popup, whichever made the dialog.
-     * Empty when it has no web address.
+     * The site that asks, for display. Empty when it has no web address.
      */
     var site: String = ""
         internal set
+
+    /**
+     * True when the dialog offers to stop the site's dialogs: they came one right after another,
+     * or the page came back with its Tab and may be what trapped the person before.
+     */
+    var offersStop: Boolean = false
+        internal set
+
+    internal var onStop: () -> Unit = {}
+
+    /** Dismisses the site's later dialogs at once, until the Tab shows another site. Call it before answering. */
+    fun stopDialogs() = onStop()
 
     fun dismiss() = answer.dismiss()
 

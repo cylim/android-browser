@@ -22,6 +22,7 @@ class ErrorPagesTest {
         fun kind(code: Int, category: Int = WebRequestError.ERROR_CATEGORY_NETWORK) = ErrorPages.kindOf(WebRequestError(code, category))
         assertEquals(ErrorPages.Kind.Dangerous, kind(WebRequestError.ERROR_SAFEBROWSING_PHISHING_URI, WebRequestError.ERROR_CATEGORY_SAFEBROWSING))
         assertEquals(ErrorPages.Kind.Insecure, kind(WebRequestError.ERROR_SECURITY_BAD_CERT, WebRequestError.ERROR_CATEGORY_SECURITY))
+        assertEquals(ErrorPages.Kind.HttpOnly, kind(WebRequestError.ERROR_HTTPS_ONLY, WebRequestError.ERROR_CATEGORY_SECURITY))
         assertEquals(ErrorPages.Kind.NotFound, kind(WebRequestError.ERROR_UNKNOWN_HOST, WebRequestError.ERROR_CATEGORY_URI))
         assertEquals(ErrorPages.Kind.Offline, kind(WebRequestError.ERROR_OFFLINE))
         assertEquals(ErrorPages.Kind.Refused, kind(WebRequestError.ERROR_CONNECTION_REFUSED))
@@ -47,6 +48,17 @@ class ErrorPagesTest {
         assertTrue(page, context.getString(app.jrny.browser.R.string.error_go_back) in page)
         assertFalse(page, context.getString(app.jrny.browser.R.string.error_try_again) in page)
         assertFalse("no link to the site", "href=\"$failed\"" in page)
+        // The Tab takes the button, so it works in a Tab with no page before (IncomingLinkTest).
+        assertTrue(page, "href=\"${ErrorPages.GO_BACK}\"" in page)
+    }
+
+    @Test
+    fun aSiteWithoutASecureConnectionOffersGoingBackAndContinuingOverHttp() {
+        val page = html(ErrorPages.page(context, "http://plain.example/", ErrorPages.Kind.HttpOnly, dark = false))
+        assertTrue(page, "href=\"${ErrorPages.GO_BACK}\"" in page)
+        assertTrue(page, "href=\"${ErrorPages.OPEN_INSECURE}\"" in page)
+        assertTrue(page, context.getString(app.jrny.browser.R.string.error_open_insecure) in page)
+        assertFalse("no plain link to the site", "href=\"http://plain.example/\"" in page)
     }
 
     @Test

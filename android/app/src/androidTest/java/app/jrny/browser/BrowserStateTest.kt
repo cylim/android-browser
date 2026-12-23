@@ -230,6 +230,53 @@ class BrowserStateTest {
     }
 
     @Test
+    fun anUnloadedTabKeepsItsBackPagesUntilTheAppEnds() {
+        val browser = newBrowser()
+        val personal = active(browser).profile.id
+        val first = runBlocking { tabs.open(personal) }
+        val tab = show(browser, first)
+        load(tab, titled("one"), "one navigate")
+        load(tab, titled("two"), "two navigate")
+        awaitSaved(browser, first, titled("two"), "two navigate")
+        // The engine describes the Tab's pages a moment after they load.
+        await("both pages described") { tab.sessionState?.size == 2 }
+        // Five other Tabs shown: the first one unloads.
+        repeat(BrowserState.MAX_LIVE_TABS) { show(browser, runBlocking { tabs.open(personal) }) }
+        assertFalse(onMain { browser.isLive(first) })
+
+        runBlocking { tabs.select(first) }
+        val back = show(browser, first)
+        await("page two back") { !back.isLoading && back.url == titled("two") && back.title.startsWith("two") }
+        await("Back works") { back.canGoBack }
+        onMain { back.goBack() }
+        await("page one") { !back.isLoading && back.url == titled("one") && back.title.startsWith("one") }
+
+        // A new run of the app has only the saved address: page content never reaches the disk.
+        val restarted = newBrowser()
+        repeat(BrowserState.MAX_LIVE_TABS) { show(restarted, runBlocking { tabs.open(personal) }) }
+        runBlocking { tabs.select(first) }
+        val fresh = show(restarted, first)
+        await("restored") { !fresh.isLoading && fresh.url == titled("one") }
+        assertFalse(onMain { fresh.canGoBack })
+    }
+
+    @Test
+    fun anIncomingLinkThroughARedirectLeavesOnlyThePageItLeadsToInTheHistory() {
+        // As a newsletter's click tracking or t.co sends the person on to the article.
+        TestServer(mapOf("/click" to "redirect:/hop", "/hop" to "<script>location.replace('/article')</script>", "/article" to "<title>The article</title>")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            onMain { browser.openIncomingLink(server.url("/click")) }
+            await("link opened") { browser.incomingLinkTab != null }
+            val tab = show(browser, onMain { browser.incomingLinkTab!! })
+            await("article loaded") { !tab.isLoading && tab.title == "The article" }
+            await("article in the history, titled") { browser.visits.value.map { it.url to it.title } == listOf(server.url("/article") to "The article") }
+            Thread.sleep(1_000)
+            assertEquals(listOf(server.url("/article")), onMain { browser.visits.value.map { it.url } })
+        }
+    }
+
+    @Test
     fun theLimitCountsTabsInEveryProfile() {
         val browser = newBrowser()
         val personal = active(browser).profile.id
@@ -337,6 +384,8 @@ class BrowserStateTest {
             // No rule covers this one: it opens in the Active Profile.
             onMain { browser.openIncomingLink(server.url("/news")) }
             await("news opened") { browser.active.value?.selected?.url == server.url("/news") }
+            // The page it leads to is the visit, once it loads.
+            show(browser, active(browser).selected.id)
             assertEquals(personal.id, active(browser).profile.id)
             assertEquals(null, (onMain { browser.linkOffer } as LinkOffer.Opened).rule)
 
@@ -350,8 +399,11 @@ class BrowserStateTest {
             val offer = onMain { browser.linkOffer } as LinkOffer.Opened
             assertEquals(active(browser).selected.id, offer.tab)
             assertEquals("$site/work", offer.rule?.pattern?.text)
+            show(browser, offer.tab)
             // The visit is in Work's history, and Personal has only its own link.
             await("visit recorded") { browser.visits.value.any { it.url == server.url("/work/board?card=7") } }
+            // The news page counts as seen a moment after it loads, which may be after Work opened.
+            await("news visit recorded") { runBlocking { repositories.history.visits(personal.id).first() }.isNotEmpty() }
             assertEquals(listOf(server.url("/news")), runBlocking { repositories.history.visits(personal.id).first() }.map { it.url })
         }
     }
@@ -690,6 +742,7 @@ class BrowserStateTest {
             val saved = active(restarted).selected
             onMain { restarted.openInProfile(saved, work) }
             await("work active") { restarted.active.value?.profile?.id == work.id }
+            show(restarted, active(restarted).selected.id)
             await("work history") { restarted.visits.value.map { it.url } == listOf(server.url("/b")) }
             assertEquals(2, runBlocking { repositories.history.visits(personal).first() }.size)
         }
@@ -1081,6 +1134,58 @@ class BrowserStateTest {
         val shown = active(browser).selected
         assertFalse(shown.isPrivate)
         assertTrue(active(browser).tabs.any { it.id == private })
+    }
+
+    @Test
+    fun aPageAnExtensionOpensFromAPrivateTabIsPrivate() {
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        val normal = active(browser).selected.id
+        show(browser, normal)
+        openPrivate(browser)
+        val saved = active(browser).tabs.count { !it.isPrivate }
+
+        val reported = "https://example.com/report?page=secret"
+        onMain { browser.openFromExtension(profile, reported, private = false) }
+        await("opened as a Private Tab") { browser.active.value?.selected?.let { it.isPrivate && it.url == reported } == true }
+        Thread.sleep(300)
+        assertEquals(saved, active(browser).tabs.count { !it.isPrivate })
+        assertEquals(listOf(normal), runBlocking { tabs.tabs(profile.id).first() }.map { it.id })
+        assertEquals(emptyList<Visit>(), runBlocking { repositories.history.visits(profile.id).first() })
+    }
+
+    @Test
+    fun theFilesAPrivateTabsPagesGotGoWithItsLastPrivateTab() {
+        val browser = newBrowser()
+        val first = active(browser).selected.id
+        show(browser, first)
+        val (private, tab) = openPrivate(browser)
+        val captures = java.io.File(context.cacheDir, app.jrny.browser.tab.UploadFiles.CAPTURE_FOLDER).apply { mkdirs() }
+        val photo = java.io.File(captures, "private-photo-${System.nanoTime()}.jpg").apply { writeText("a photo") }
+        val normal = java.io.File(captures, "normal-photo-${System.nanoTime()}.jpg").apply { writeText("a photo") }
+        try {
+            val store = onMain { tab.profile }
+            assertEquals(android.net.Uri.fromFile(photo), app.jrny.browser.tab.UploadFiles.readable(context, android.net.Uri.fromFile(photo), store))
+            app.jrny.browser.tab.UploadFiles.readable(context, android.net.Uri.fromFile(normal))
+
+            onMain { browser.closeTab(private) }
+            show(browser, first)
+            await("the private photo deleted") { !photo.exists() }
+            assertTrue("a normal Tab's photo stays until the next start", normal.exists())
+        } finally {
+            photo.delete()
+            normal.delete()
+        }
+    }
+
+    @Test
+    fun aPageAnExtensionOpensInAPrivateStoreIsPrivate() {
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        show(browser, active(browser).selected.id)
+
+        onMain { browser.openFromExtension(profile, "https://example.com/", private = true) }
+        await("opened as a Private Tab") { browser.active.value?.selected?.isPrivate == true }
     }
 
     @Test

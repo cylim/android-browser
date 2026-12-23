@@ -252,8 +252,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
     )
 
-    // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile.
-    SideEffect { Extensions.openWeb = { browser.openLinkInProfile(profile, it) } }
+    // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
+    SideEffect { Extensions.openWeb = { url, private -> browser.openFromExtension(profile, url, private) } }
 
     @Composable
     fun Editor() = editing?.let { target ->
@@ -359,9 +359,10 @@ fun BrowserWindow(
     siteSettings: SiteSettingsUi = SiteSettingsUi(),
     links: LinksUi = LinksUi(),
 ) {
-    // Back closes an open popup first, then goes back in the page's history.
-    BackHandler(enabled = tab.popup != null || tab.canGoBack) {
-        if (tab.popup != null) tab.closePopup() else tab.goBack()
+    // Back goes back in the page's history. Past a new window's first page, it closes the
+    // window's Tab, and its opener shows again.
+    BackHandler(enabled = tab.canGoBack || tab.isWindow) {
+        if (tab.canGoBack) tab.goBack() else tab.closeWindow()
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
@@ -399,9 +400,11 @@ fun BrowserWindow(
     BackHandler(enabled = Extensions.pages.isNotEmpty(), onBack = Extensions::closePage)
     // Extensions' popups and their "active tab" are the page's that shows.
     val engine = Engine.runtime(context).webExtensionController
-    DisposableEffect(tab.session) {
-        engine.setTabActive(tab.session, true)
-        onDispose { engine.setTabActive(tab.session, false) }
+    DisposableEffect(tab.session, tab.opening) {
+        // A new window's session isn't open yet.
+        val session = tab.session.takeIf { !tab.opening }
+        session?.let { engine.setTabActive(it, true) }
+        onDispose { session?.let { engine.setTabActive(it, false) } }
     }
     // A link from another app shows at once, with its Move offer, not behind an open panel.
     LaunchedEffect(tabs.incomingLink) {
@@ -579,6 +582,7 @@ fun BrowserWindow(
                         )
                     } else if (handoff != null) {
                         HandoffPrompt(
+                            link = handoff,
                             appName = remember(handoff) { handoff.appName(context) },
                             canOpen = handoff.openable,
                             onOpen = {
@@ -652,8 +656,9 @@ fun BrowserWindow(
                     null
                 },
                 // A Tab without a web page shows the Start Page in the page's place. A dead
-                // dead page's message and a popup come first, though neither is likely there.
-                startPage = if (StartPage.shows(tab.url) && !tab.crashed && tab.popup == null) {
+                // page's message comes first, though it is unlikely there, and a new window its
+                // opener writes into has no address but is a page.
+                startPage = if (StartPage.shows(tab.url) && !tab.crashed && !tab.isWindow) {
                     { padding, insets ->
                         StartPage(
                             profile = profiles.active,
@@ -706,6 +711,7 @@ fun BrowserWindow(
                                     panel = null
                                     links.openInProfile(profiles.active, it)
                                 },
+                                onCookieNotices = Extensions.cookieNoticeBlocker?.let { { Extensions.openCookieNotices() } },
                             )
                         } else if (open == Panel.Extensions) {
                             ExtensionsPanel(
@@ -714,7 +720,7 @@ fun BrowserWindow(
                                     panel = Panel.Extension
                                 },
                                 onFindMore = {
-                                    Extensions.openWeb(Extensions.FIND_MORE)
+                                    Extensions.openWeb(Extensions.FIND_MORE, false)
                                     panel = null
                                 },
                                 onBack = { panel = extensionsBack },

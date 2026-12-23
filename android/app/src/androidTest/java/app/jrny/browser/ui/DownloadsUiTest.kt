@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
+import app.jrny.browser.stopClockUntilShown
 import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
@@ -100,6 +101,22 @@ class DownloadsUiTest {
     }
 
     private fun download(id: Long, name: String) = Download(id, 100 + id, server.url("/$name"), name, "application/pdf", startedAt = 1_700_000_000_000)
+
+    /** A page can offer a file under a finger about to tap: a tap the moment the offer shows does nothing. */
+    @Test
+    fun aDownloadOfferTakesNoTapTheMomentItShows() {
+        show(PHONE_PORTRAIT)
+        compose.mainClock.autoAdvance = false
+        clickLink("f")
+        compose.stopClockUntilShown("confirm-download")
+        compose.onNodeWithTag("confirm-download").performClick()
+        assertEquals(emptyList<DownloadRequest>(), started)
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("confirm-download").performClick()
+        assertEquals(listOf("report.pdf"), started.map { it.fileName })
+        compose.mainClock.autoAdvance = true
+    }
 
     @Test
     fun aFileDownloadsOnlyAfterThePersonAgrees() {

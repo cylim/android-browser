@@ -2,6 +2,7 @@ package app.jrny.browser
 
 import android.content.Intent
 import android.net.Uri
+import android.view.KeyEvent
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -59,6 +60,31 @@ class IncomingLinkTest {
             // The same activity took the link: there is still one browser window.
             compose.waitUntil(15_000) { tabs().single { it.id == opened.id }.title == "linked" }
         }
+    }
+
+    @Test
+    fun goBackOnADangerousSiteALinkOpenedShowsTheStartPage() {
+        // A test page that Safe Browsing lists in the engine itself, so no list has to be fetched.
+        val trap = "http://itisatrap.org/firefox/its-a-trap.html"
+        val before = tabs().map { it.id }
+        view(trap)
+        compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+        val opened = tabs().single { it.id !in before }
+        var tab: app.jrny.browser.tab.Tab? = null
+        compose.runOnUiThread { tab = browser().tabFor(opened) }
+        compose.waitUntil(15_000) { !tab!!.isLoading && tab!!.url == trap && tab!!.title.isEmpty() }
+        assertEquals(false, tab!!.canGoBack)
+
+        // The page's only button, reached with the keyboard: the Tab has no page before, so the
+        // button shows the Start Page.
+        repeat(5) {
+            if (tab!!.url == trap) {
+                compose.waitForIdle()
+                TestPages.pressKeys(tab!!, KeyEvent.KEYCODE_TAB, KeyEvent.KEYCODE_ENTER)
+                runCatching { compose.waitUntil(3_000) { tab!!.url != trap } }
+            }
+        }
+        assertEquals("about:blank", tab!!.url)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -123,7 +124,7 @@ fun LinkMenu(
                     }
                 }
                 if (link != null) {
-                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copy(context, label, link, private) })
+                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copyAddress(context, label, link, private) })
                     MenuRow(Icons.Filled.Share, R.string.share_link, "link-share", act { Sharing.shareAddress(context, link, null) })
                 }
                 if (image != null) {
@@ -132,12 +133,14 @@ fun LinkMenu(
                         MenuRow(JrnyIcons.OpenInNew, R.string.open_image_in_new_tab, "image-new-tab", act { links.openInNewTab(image) })
                     }
                     MenuRow(JrnyIcons.Download, R.string.save_image, "image-save", act { onSaveImage(image) })
-                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_image, "image-copy", act {
-                        scope.launch { links.fetchImage(image)?.let { Sharing.copyImage(context, it, private) } }
-                    })
-                    MenuRow(Icons.Filled.Share, R.string.share_image, "image-share", act {
-                        scope.launch { links.fetchImage(image)?.let { Sharing.shareImage(context, it) } }
-                    })
+                    // An image that can't be had, such as one its site refuses to hand over, says so.
+                    fun withImage(use: (FetchedImage) -> Unit) = act {
+                        scope.launch {
+                            links.fetchImage(image)?.let(use) ?: Toast.makeText(context, R.string.image_not_available, Toast.LENGTH_LONG).show()
+                        }
+                    }
+                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_image, "image-copy", withImage { Sharing.copyImage(context, it, private) })
+                    MenuRow(Icons.Filled.Share, R.string.share_image, "image-share", withImage { Sharing.shareImage(context, it) })
                 }
             }
         },

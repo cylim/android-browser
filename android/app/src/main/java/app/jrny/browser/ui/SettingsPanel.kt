@@ -93,6 +93,8 @@ fun SettingsPanel(
     onExtensions: () -> Unit = {},
     /** Opens a web address in a new Tab of the Active Profile: the privacy policy, the source code. */
     onOpenWeb: (String) -> Unit = {},
+    /** Opens uBlock Origin's cookie notice list to subscribe to; null while it is off or removed. */
+    onCookieNotices: (() -> Unit)? = null,
 ) {
     val settings = ui.settings
     var editingCustomSearch by remember { mutableStateOf(false) }
@@ -107,6 +109,17 @@ fun SettingsPanel(
         )
     }
     var clearing by remember(profileId) { mutableStateOf(false) }
+    var choosingDns by remember { mutableStateOf(false) }
+    if (choosingDns) {
+        SecureDnsDialog(
+            settings.secureDns,
+            onChoose = { dns ->
+                ui.update { it.copy(secureDns = dns) }
+                choosingDns = false
+            },
+            onDismiss = { choosingDns = false },
+        )
+    }
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
@@ -210,6 +223,34 @@ fun SettingsPanel(
                 tag = "setting-safe-browsing",
             ) { on -> ui.update { it.copy(safeBrowsing = on) } }
             Toggle(
+                title = R.string.https_only,
+                explanation = stringResource(R.string.https_only_explanation),
+                checked = settings.httpsOnly,
+                tag = "setting-https-only",
+            ) { on -> ui.update { it.copy(httpsOnly = on) } }
+            Link(
+                title = R.string.secure_dns,
+                explanation = stringResource(R.string.secure_dns_explanation),
+                value = secureDnsLabel(settings.secureDns),
+                tag = "setting-secure-dns",
+                onClick = { choosingDns = true },
+            )
+            Toggle(
+                title = R.string.global_privacy_control,
+                explanation = stringResource(R.string.global_privacy_control_explanation),
+                checked = settings.globalPrivacyControl,
+                tag = "setting-gpc",
+            ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
+            if (onCookieNotices != null) {
+                Link(
+                    title = R.string.hide_cookie_notices,
+                    explanation = stringResource(R.string.hide_cookie_notices_explanation),
+                    value = "",
+                    tag = "setting-cookie-notices",
+                    onClick = onCookieNotices,
+                )
+            }
+            Toggle(
                 title = R.string.lock_private_tabs,
                 explanation = stringResource(if (ui.canLock || settings.lockPrivateTabs) R.string.lock_private_tabs_explanation else R.string.lock_needs_screen_lock),
                 checked = settings.lockPrivateTabs,
@@ -244,7 +285,13 @@ fun SettingsPanel(
             ) { on -> ui.update { it.copy(inactiveTabs = on) } }
 
             Section(R.string.pages)
-            TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
+            Toggle(
+                title = R.string.text_follows_device,
+                explanation = stringResource(R.string.text_follows_device_explanation),
+                checked = settings.textFollowsDevice,
+                tag = "setting-text-follows-device",
+            ) { on -> ui.update { it.copy(textFollowsDevice = on) } }
+            if (!settings.textFollowsDevice) TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
             Toggle(
                 title = R.string.darken_pages,
                 explanation = stringResource(R.string.darken_pages_explanation),

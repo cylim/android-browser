@@ -145,15 +145,43 @@ class LinksUiTest {
     }
 
     @Test
-    fun copyLinkPutsThePagesAddressOnTheClipboard() {
-        loadServed("<title>copy me</title>")
+    fun copyLinkPutsThePagesAddressOnTheClipboardWithoutItsTrackingParameters() {
+        // The page puts the click id in its own address. A load with it would lose it, once uBlock
+        // Origin has read its lists, before the page arrived.
+        loadServed("<title>copy me</title><script>history.replaceState(null, '', '?fbclid=IwAR0&id=7')</script>")
+        compose.waitUntil(15_000) { tab.url?.substringAfter('?') == "fbclid=IwAR0&id=7" }
         show()
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-copy-link").performScrollTo().assertIsEnabled().performClick()
         val clip = compose.runOnUiThread {
             instrumentation.targetContext.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString()
         }
-        assertEquals(tab.url, clip)
+        assertEquals(tab.url!!.replace("fbclid=IwAR0&", ""), clip)
+    }
+
+    @Test
+    fun aTappedLinkToAnotherSiteLosesItsClickIdsButKeepsTheRest() {
+        // The target answers only the address without the click id. localhost is another site
+        // than 127.0.0.1.
+        val target = TestServer(mapOf("/target?id=7&utm_source=mail" to "<title>target</title>"), loopback = true)
+        try {
+            val link = target.url("/target").replace("127.0.0.1", "localhost") + "?fbclid=IwAR0&id=7&utm_source=mail"
+            val started = TestServer(mapOf("/page" to "<title>page</title><a href='$link' style='display:block;height:100vh'>go</a>"), loopback = true)
+            server = started
+            compose.runOnUiThread { tab.load(started.url("/page")) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "page" }
+            show()
+            compose.waitForIdle()
+            app.jrny.browser.TestPages.tapPage(tab)
+            try {
+                compose.waitUntil(15_000) { !tab.isLoading && tab.title == "target" }
+            } catch (e: Throwable) {
+                throw AssertionError("The server got ${target.requests.map { it.first }}", e)
+            }
+            assertEquals(link.replace("fbclid=IwAR0&", ""), tab.url)
+        } finally {
+            target.close()
+        }
     }
 
     @Test
@@ -177,6 +205,33 @@ class LinksUiTest {
         compose.onNodeWithTag("link-private-tab").assertDoesNotExist()
         compose.onNodeWithTag("link-open-in").assertDoesNotExist()
         compose.onNodeWithTag("link-new-tab").assertExists()
+    }
+
+    @Test
+    fun anImageThatCantBeFetchedSaysSoOnCopyAndShare() {
+        // Android shows a short message outside the app, and tells accessibility services about it.
+        val messages = java.util.Collections.synchronizedList(mutableListOf<String>())
+        instrumentation.uiAutomation.setOnAccessibilityEventListener { event ->
+            if (event.eventType == android.view.accessibility.AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) messages += event.text.joinToString()
+        }
+        try {
+            // A one-pixel image over the whole page. The test's LinksUi fetches no image, as when
+            // the image's site refuses it.
+            loadServed(
+                "<title>image</title><img style='position:fixed;inset:0;width:100%;height:100%' " +
+                    "src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'>",
+            )
+            show()
+            val said = instrumentation.targetContext.getString(app.jrny.browser.R.string.image_not_available)
+            for (action in listOf("image-copy", "image-share")) {
+                messages.clear()
+                holdForLinkMenu()
+                compose.onNodeWithTag(action).performScrollTo().performClick()
+                compose.waitUntil(5_000) { messages.toList().any { said in it } }
+            }
+        } finally {
+            instrumentation.uiAutomation.setOnAccessibilityEventListener(null)
+        }
     }
 
     @Test

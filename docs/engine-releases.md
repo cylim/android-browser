@@ -16,4 +16,5 @@ The target is a release within 7 days of a GeckoView release, and within 2 days 
 
 4. Read the diff of `android/gradle/verification-metadata.xml`. Only artifacts that belong to the update may change.
 5. Build, and run the device tests on the phone and the tablet ([CONTRIBUTING.md](../CONTRIBUTING.md)).
+   `NetworkProtectionsTest` and `FingerprintersTest` fail when an engine default Okapi relies on changes. Also open https://tls-ech.dev in Okapi: it must say "You are using ECH" (last seen 2026-12-23, GeckoView 162).
 6. Merge, then publish a release. Name the GeckoView and Firefox versions and the advisories it fixes in the release notes and in [CHANGELOG.md](../CHANGELOG.md). The release notes start with a "Security" heading (see SECURITY.md, "How fixes are announced").

@@ -209,8 +209,6 @@
     <string name="remove_download">Remove %1$s from the list</string>
     <string name="cancel_download">Cancel the download of %1$s</string>
     <string name="cant_open_file">No app on this device can open this file.</string>
-    <string name="close_popup">Close popup</string>
-    <string name="show_full_address">Show the full address</string>
     <string name="page_crashed">This page stopped working.</string>
 
     <!-- Site permissions and Site settings (SPEC, "Site permissions and Site settings") -->
@@ -320,7 +318,7 @@
     <string name="collects_website_activity">activity on websites</string>
     <string name="collects_website_content">website content</string>
     <string name="collects_technical">technical and interaction data</string>
-    <string name="site_settings_explanation">Camera, microphone and location for each site in %1$s</string>
+    <string name="site_settings_explanation">Camera, microphone, location and sound autoplay for each site in %1$s</string>
     <string name="site_settings_none">None yet</string>
     <plurals name="site_count">
         <item quantity="one">%d site</item>
@@ -338,7 +336,7 @@
     <string name="reset">Reset</string>
     <string name="reset_all">Reset all</string>
     <string name="reset_all_sites_title">Reset every site in %1$s?</string>
-    <string name="reset_all_sites_body">Each site asks again before it uses the camera, the microphone or your location, and gets its mobile version.</string>
+    <string name="reset_all_sites_body">Each site asks again before it uses the camera, the microphone or your location, plays no sound by itself, and gets its mobile version.</string>
     <string name="change_site_setting">Change %1$s for %2$s</string>
 
     <!-- File upload (SPEC, "File upload") -->
@@ -649,4 +647,47 @@
     <string name="scan_open">Open</string>
     <string name="scan_search">Search</string>
     <string name="scan_again">Scan again</string>
+    <!-- Page engine: dialogs, new windows, printing, fullscreen. -->
+    <string name="fullscreen_site">%1$s is full screen</string>
+    <string name="fullscreen_page">This page is full screen</string>
+    <string name="fullscreen_leave">Go back to leave full screen</string>
+    <string name="stop_page_dialogs">Don\'t let this site show more dialogs</string>
+    <string name="image_not_available">This image couldn\'t be loaded</string>
+    <!-- Secure connections (SPEC, "Secure connections"). -->
+    <string name="https_only">Only secure connections</string>
+    <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi still tries https first.</string>
+    <string name="error_http_only_title">No secure connection</string>
+    <string name="error_http_only_body">%1$s doesn\'t offer a secure connection, so Okapi didn\'t open it. Over http, anyone on the network can read and change the page and what you send.</string>
+    <string name="error_open_insecure">Continue over http</string>
+    <!-- Global Privacy Control (SPEC, "Global Privacy Control"). -->
+    <string name="global_privacy_control">Tell sites not to sell or share my data</string>
+    <string name="global_privacy_control_explanation">Sends Global Privacy Control with every page. In some places, such as California, the law makes sites follow it. Private Tabs always send it.</string>
+    <!-- Secure DNS (SPEC, "Secure DNS"). -->
+    <string name="secure_dns">Secure DNS</string>
+    <string name="secure_dns_explanation">Looks up sites through a resolver you choose, over https, so the network can\'t see or change which sites you look up.</string>
+    <string name="secure_dns_dialog_body">The resolver you choose learns every site you look up, in every Profile. Off, the network\'s own resolver does, as it always has. Search suggestions still use Android\'s DNS, which shows only which search engine you use.</string>
+    <string name="secure_dns_off">Off</string>
+    <string name="secure_dns_custom">Custom</string>
+    <string name="secure_dns_custom_address">Resolver address</string>
+    <string name="secure_dns_custom_hint">An https address, as your resolver gives it</string>
+    <string name="secure_dns_strict">Only use secure DNS</string>
+    <string name="secure_dns_strict_explanation">When the resolver can\'t be reached, pages don\'t load. Otherwise the network\'s own resolver answers.</string>
+    <!-- A site embedded in a page asks for its cookies there (SPEC, "Data protection"). -->
+    <string name="storage_access_title">Let %1$s use its cookies on %2$s?</string>
+    <string name="storage_access_body">A sign-in button or a comment box from %1$s may need this to keep you signed in. %1$s can then recognize you when you visit %2$s.</string>
+    <!-- Media playback (SPEC, "Media playback"). -->
+    <string name="media_channel">Media playing</string>
+    <string name="media_private_tab">A Private Tab is playing</string>
+    <!-- Sound autoplay, a site's settings (SPEC, "Site permissions and Site settings"). -->
+    <string name="site_setting_autoplay">Sound autoplay</string>
+    <string name="site_setting_ask">Ask</string>
+    <!-- Text size (SPEC, "Text size"). -->
+    <string name="text_follows_device">Use Android\'s font size</string>
+    <string name="text_follows_device_explanation">Pages\' text follows the font size in Android\'s settings. Turn off to choose a size for pages only.</string>
+    <!-- Page lane, 2026-12-23: cookie notices (SPEC, "uBlock Origin, installed by default"). -->
+    <string name="hide_cookie_notices">Hide cookie notices</string>
+    <string name="block_fingerprinters">Block fingerprinters</string>
+    <!-- The print job of a Private Tab's page, which Android shows in its notification (SPEC, "Private Tabs"). -->
+    <string name="print_private_name">Okapi page</string>
+    <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
 </resources>

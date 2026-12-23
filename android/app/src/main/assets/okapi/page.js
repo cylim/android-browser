@@ -170,10 +170,51 @@ var okapiQuestions = {};
 
   function updateDark() {
     const want = dark && !pageIsDark();
+    if (want) markImages(document.body);
     if (want === darkened) return;
     darkened = want;
     browser.runtime.sendMessage({ type: want ? "darken" : "undarken" }).catch(() => {});
   }
+
+  // An element whose style sheet gives it a background image is marked, so the darkening turns
+  // it back as it does an <img>. The first MAX_MARKED of a page are, to keep a huge page fast.
+  const MAX_MARKED = 500;
+  let marked = 0;
+
+  function markImages(root) {
+    if (!root || marked >= MAX_MARKED) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
+    for (let node = walker.currentNode; node && marked < MAX_MARKED; node = walker.nextNode()) {
+      if (!node.hasAttribute("data-okapi-img") && getComputedStyle(node).backgroundImage.indexOf("url(") >= 0) {
+        node.setAttribute("data-okapi-img", "");
+        marked++;
+      }
+    }
+  }
+
+  // A page may set its theme after it has loaded, with a class or style on <html> or <body>, and
+  // add images later. Each is looked at a moment after the last change.
+  let darkTimer = 0;
+  let themeChanged = false;
+  let added = [];
+  const watcher = new MutationObserver((changes) => {
+    if (!dark) return;
+    for (const change of changes) {
+      if (change.type === "attributes") themeChanged = true;
+      else if (darkened) change.addedNodes.forEach((node) => node.nodeType === 1 && added.push(node));
+    }
+    clearTimeout(darkTimer);
+    darkTimer = setTimeout(() => {
+      if (themeChanged) updateDark();
+      else added.forEach(markImages);
+      themeChanged = false;
+      added = [];
+    }, 100);
+  });
+  const theme = { attributes: true, attributeFilter: ["class", "style"] };
+  watcher.observe(document, { subtree: true, childList: true });
+  if (document.documentElement) watcher.observe(document.documentElement, theme);
+  document.addEventListener("DOMContentLoaded", () => document.body && watcher.observe(document.body, theme));
 
   // --- Files --------------------------------------------------------------------------------
   function base64(bytes) {

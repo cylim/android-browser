@@ -21,8 +21,11 @@ import kotlin.concurrent.thread
  * - `download:name:content` answers with `content` as a file to save under `name`;
  * - `ranged:name:content` does the same with the ETag `"v1"`, and answers a `Range: bytes=N-`
  *   whose `If-Range` is that ETag with only what follows the first N bytes (206);
+ * - `script:code` answers with `code` as JavaScript, such as a service worker;
  * - `auth:user:password:html` answers with `html` only to that HTTP sign-in, and asks for one
- *   (realm "Test realm") otherwise.
+ *   (realm "Test realm") otherwise;
+ * - `no-content` answers 204 No Content, a response with no page;
+ * - `slow:millis:html` answers with `html` after waiting `millis` milliseconds.
  *
  * With [loopback] the server listens on 127.0.0.1 instead, which pages treat as a secure origin:
  * only there may they ask for the camera or location.
@@ -96,12 +99,18 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
             }
             requests += path to cookies
             referrers += path to referrer
-            val page = pages[path]
+            val page = pages[path]?.let { found ->
+                if (!found.startsWith("slow:")) return@let found
+                val slow = found.removePrefix("slow:")
+                Thread.sleep(slow.substringBefore(':').toLong())
+                slow.substringAfter(':')
+            }
             val redirect = page?.removePrefix("redirect:")?.takeIf { page.startsWith("redirect:") }
             val setCookie = page?.removePrefix("set-cookie:")?.takeIf { page.startsWith("set-cookie:") }
             val ranged = page?.removePrefix("ranged:")?.takeIf { page.startsWith("ranged:") }
             val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") } ?: ranged
             val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
+            val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
             val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
             val signedIn = auth != null &&
                 authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
@@ -112,6 +121,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 from != null -> "206 Partial Content\r\nETag: \"v1\"\r\nContent-Range: bytes $from-${download!!.substringAfter(':').length - 1}/${download.substringAfter(':').length}" +
                     "\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
                 ranged != null -> "200 OK\r\nETag: \"v1\"\r\nContent-Disposition: attachment; filename=\"${download!!.substringBefore(':')}\""
+                page == "no-content" -> "204 No Content"
                 download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
                 page != null -> "200 OK"
                 else -> "404 Not Found"
@@ -121,13 +131,19 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 setCookie != null -> "<title>cookie set</title>"
                 page == "echo-cookies" -> "<title>cookies: $cookies</title>"
                 page == "echo-agent" -> "<title>agent: $agent</title>"
+                page == "no-content" -> ""
                 auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
                 download != null -> download.substringAfter(':').substring(from ?: 0)
+                script != null -> script
                 else -> page.orEmpty()
             }
             val bytes = body.toByteArray()
             client.getOutputStream().write(
-                ("HTTP/1.1 $status\r\nContent-Type: ${if (download != null) "application/octet-stream" else "text/html; charset=utf-8"}\r\n" +
+                ("HTTP/1.1 $status\r\nContent-Type: ${when {
+                    download != null -> "application/octet-stream"
+                    script != null -> "text/javascript"
+                    else -> "text/html; charset=utf-8"
+                }}\r\n" +
                     "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray() + bytes,
             )
         }

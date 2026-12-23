@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DatePicker
@@ -79,50 +82,60 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
     // Okapi names the site itself. GeckoView's own wording is long, and a page can't set it.
     val heading = if (site.isNotEmpty()) stringResource(R.string.page_says, site) else null
     when (prompt) {
-        is PagePrompt.Alert -> AlertDialog(
-            onDismissRequest = dismiss,
-            modifier = Modifier.testTag("page-alert"),
-            title = heading?.let { { Text(it) } },
-            text = { Text(prompt.message) },
-            confirmButton = {
-                TextButton(onClick = { prompt.ok(); close() }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
-            },
-        )
-        is PagePrompt.Confirm -> AlertDialog(
-            onDismissRequest = dismiss,
-            modifier = Modifier.testTag("page-confirm"),
-            title = heading?.let { { Text(it) } },
-            text = { Text(prompt.message) },
-            confirmButton = {
-                TextButton(onClick = { prompt.answer(true); close() }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { prompt.answer(false); close() }, modifier = Modifier.testTag("page-prompt-cancel")) { Text(stringResource(R.string.cancel)) }
-            },
-        )
+        is PagePrompt.Alert -> {
+            var stop by remember(prompt) { mutableStateOf(false) }
+            val answer = answering(prompt, { stop }, close)
+            AlertDialog(
+                onDismissRequest = answer(prompt::dismiss),
+                modifier = Modifier.testTag("page-alert"),
+                title = heading?.let { { Text(it) } },
+                text = { ScriptMessage(prompt, stop, { stop = it }) { Text(prompt.message) } },
+                confirmButton = {
+                    TextButton(onClick = answer(prompt::ok), modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                },
+            )
+        }
+        is PagePrompt.Confirm -> {
+            var stop by remember(prompt) { mutableStateOf(false) }
+            val answer = answering(prompt, { stop }, close)
+            AlertDialog(
+                onDismissRequest = answer(prompt::dismiss),
+                modifier = Modifier.testTag("page-confirm"),
+                title = heading?.let { { Text(it) } },
+                text = { ScriptMessage(prompt, stop, { stop = it }) { Text(prompt.message) } },
+                confirmButton = {
+                    ArmedButton(prompt, onClick = answer { prompt.answer(true) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = answer { prompt.answer(false) }, modifier = Modifier.testTag("page-prompt-cancel")) { Text(stringResource(R.string.cancel)) }
+                },
+            )
+        }
         is PagePrompt.Text -> {
             var text by remember(prompt) { mutableStateOf(prompt.defaultValue) }
+            var stop by remember(prompt) { mutableStateOf(false) }
+            val answer = answering(prompt, { stop }, close)
             AlertDialog(
-                onDismissRequest = dismiss,
+                onDismissRequest = answer(prompt::dismiss),
                 modifier = Modifier.testTag("page-text-prompt"),
                 title = heading?.let { { Text(it) } },
                 text = {
-                    Column {
+                    ScriptMessage(prompt, stop, { stop = it }) {
                         if (prompt.message.isNotBlank()) Text(prompt.message, modifier = Modifier.padding(bottom = 8.dp))
                         OutlinedTextField(
                             value = text,
                             onValueChange = { text = it },
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                            keyboardActions = KeyboardActions(onDone = { prompt.answer(text); close() }),
+                            keyboardActions = KeyboardActions(onDone = { answer { prompt.answer(text) }() }),
                             modifier = Modifier.fillMaxWidth().testTag("page-prompt-field"),
                         )
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = { prompt.answer(text); close() }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
+                    ArmedButton(prompt, onClick = answer { prompt.answer(text) }, modifier = Modifier.testTag("page-prompt-ok")) { Text(stringResource(R.string.ok)) }
                 },
-                dismissButton = { TextButton(onClick = dismiss) { Text(stringResource(R.string.cancel)) } },
+                dismissButton = { TextButton(onClick = answer(prompt::dismiss)) { Text(stringResource(R.string.cancel)) } },
             )
         }
         is PagePrompt.LeavePage -> AlertDialog(
@@ -130,7 +143,7 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             modifier = Modifier.testTag("page-leave"),
             title = { Text(stringResource(R.string.leave_page_title)) },
             text = { Text(stringResource(R.string.leave_page_body)) },
-            confirmButton = { TextButton(onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.leave)) } },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.leave)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.stay)) } },
         )
         is PagePrompt.Resend -> AlertDialog(
@@ -138,13 +151,50 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             modifier = Modifier.testTag("page-resend"),
             title = { Text(stringResource(R.string.resend_title)) },
             text = { Text(stringResource(R.string.resend_body)) },
-            confirmButton = { TextButton(onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.resend)) } },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.resend)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.cancel)) } },
         )
         // A list field is the page's form, not a message from the site: no heading.
         is PagePrompt.Choice -> ChoiceDialog(prompt, null, close, dismiss)
         is PagePrompt.DateTime -> DateTimeDialog(prompt, close, dismiss)
         is PagePrompt.Color -> ColorDialog(prompt, close, dismiss)
+    }
+}
+
+/**
+ * Makes the answers of a script's dialog: each stops the site's dialogs first when the person
+ * ticked [stop], then answers and closes.
+ */
+private fun answering(prompt: PagePrompt, stop: () -> Boolean, close: () -> Unit): (() -> Unit) -> () -> Unit = { action ->
+    {
+        if (stop()) prompt.stopDialogs()
+        action()
+        close()
+    }
+}
+
+/**
+ * A script's dialog text, with "Don't let this site show more dialogs" under it when the dialog
+ * offers it ([PagePrompt.offersStop]).
+ */
+@Composable
+private fun ScriptMessage(prompt: PagePrompt, stop: Boolean, onStop: (Boolean) -> Unit, content: @Composable () -> Unit) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        content()
+        if (prompt.offersStop) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp)
+                    .heightIn(min = 48.dp)
+                    .toggleable(value = stop, role = Role.Checkbox, onValueChange = onStop)
+                    .testTag("page-stop-dialogs"),
+            ) {
+                Checkbox(checked = stop, onCheckedChange = null)
+                Text(stringResource(R.string.stop_page_dialogs), modifier = Modifier.padding(start = 16.dp))
+            }
+        }
     }
 }
 

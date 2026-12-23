@@ -44,12 +44,12 @@ class AddressInputTest {
     }
 
     @Test
-    fun `addresses without a scheme get https`() {
-        assertEquals("https://example.com", address("example.com"))
-        assertEquals("https://www.example.co.uk/path?q=1", address("www.example.co.uk/path?q=1"))
-        assertEquals("https://example.com:8443/x", address("example.com:8443/x"))
-        assertEquals("https://xn--bcher-kva.example", address("xn--bcher-kva.example"))
-        assertEquals("https://bücher.de", address("bücher.de"))
+    fun `addresses without a scheme get http, which the engine tries over https first`() {
+        assertEquals("http://example.com", address("example.com"))
+        assertEquals("http://www.example.co.uk/path?q=1", address("www.example.co.uk/path?q=1"))
+        assertEquals("http://example.com:8443/x", address("example.com:8443/x"))
+        assertEquals("http://xn--bcher-kva.example", address("xn--bcher-kva.example"))
+        assertEquals("http://bücher.de", address("bücher.de"))
     }
 
     @Test
@@ -103,22 +103,22 @@ class AddressInputTest {
 
     @Test
     fun `single-label hosts load when a port or slash makes them an address`() {
-        assertEquals("https://nas:8080", address("nas:8080"))
-        assertEquals("https://nas/", address("nas/"))
-        assertEquals("https://router/admin", address("router/admin"))
+        assertEquals("http://nas:8080", address("nas:8080"))
+        assertEquals("http://nas/", address("nas/"))
+        assertEquals("http://router/admin", address("router/admin"))
         assertEquals(search("news"), address("news"))
     }
 
     @Test
     fun `surrounding whitespace is ignored`() {
-        assertEquals("https://example.com", address("  example.com \n"))
+        assertEquals("http://example.com", address("  example.com \n"))
     }
 
     @Test
     fun `localhost and IP addresses are addresses`() {
-        assertEquals("https://localhost:8080", address("localhost:8080"))
-        assertEquals("https://192.168.1.1/admin", address("192.168.1.1/admin"))
-        assertEquals("https://[::1]:8080/", address("[::1]:8080/"))
+        assertEquals("http://localhost:8080", address("localhost:8080"))
+        assertEquals("http://192.168.1.1/admin", address("192.168.1.1/admin"))
+        assertEquals("http://[::1]:8080/", address("[::1]:8080/"))
     }
 
     @Test

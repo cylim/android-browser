@@ -34,13 +34,14 @@ class SettingsRepositoryTest {
         val repository = SettingsRepository(preferences)
         repository.update { it.copy(searchEngine = SearchEngine.DuckDuckGo, suggestions = false) }
         repository.update { it.copy(safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true) }
-        repository.update { it.copy(textZoom = 130, darkenPages = true, pullToRefresh = false) }
+        repository.update { it.copy(textFollowsDevice = false, textZoom = 130, darkenPages = true, pullToRefresh = false) }
         val changed = Settings(
             SearchEngine.DuckDuckGo,
             suggestions = false,
             safeBrowsing = false,
             theme = ThemeChoice.Dark,
             compactTabs = true,
+            textFollowsDevice = false,
             textZoom = 130,
             darkenPages = true,
             pullToRefresh = false,
@@ -48,6 +49,14 @@ class SettingsRepositoryTest {
         assertEquals(changed, repository.settings.value)
         // As after the app restarts: read again from the same file.
         assertEquals(changed, SettingsRepository(preferences).settings.value)
+    }
+
+    @Test
+    fun aTextSizeChosenBeforeTextFollowedAndroidStays() {
+        preferences.edit().putInt("text_zoom", 130).commit()
+        assertEquals(false, SettingsRepository(preferences).settings.value.textFollowsDevice)
+        preferences.edit().putInt("text_zoom", 100).commit()
+        assertEquals(true, SettingsRepository(preferences).settings.value.textFollowsDevice)
     }
 
     @Test

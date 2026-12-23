@@ -55,7 +55,7 @@ fun connectionOf(url: String?, security: PageSecurity?): Connection? = when {
 }
 
 /**
- * The mark for the page's connection at the start of the address field and the popup bar (SPEC,
+ * The mark for the page's connection at the start of the address field (SPEC,
  * "Connection security"): a lock for a secure one, an info mark for one partly secure, and a
  * crossed lock for one that isn't. A tap shows the site, the connection and its certificate, and
  * with [onSiteSettings] the way to the site's settings.

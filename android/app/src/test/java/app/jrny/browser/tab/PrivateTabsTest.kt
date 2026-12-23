@@ -28,6 +28,18 @@ class PrivateTabsTest {
     }
 
     @Test
+    fun aPrivateTabCanOpenRightAfterAnother() {
+        val a = tabs.open(personal)
+        val b = tabs.open(personal)
+        val window = tabs.open(personal, "https://example.com/", after = a)
+        assertEquals(listOf(a, window, b), open(personal).map { it.id })
+        assertEquals(window, open(personal).single { it.selected }.id)
+        // After one that is gone, it goes at the end.
+        val last = tabs.open(personal, after = TabId(-999))
+        assertEquals(last, open(personal).last().id)
+    }
+
+    @Test
     fun selectingNoneLeavesTheProfilesNormalTabToShow() {
         val a = tabs.open(personal)
         val b = tabs.open(personal)

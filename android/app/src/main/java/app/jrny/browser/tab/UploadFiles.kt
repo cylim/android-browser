@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
+import app.jrny.browser.profile.WebProfile
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -22,14 +23,36 @@ object UploadFiles {
     /** Where the copies of shared files go. */
     const val COPY_FOLDER = "uploads"
 
+    /** The files handed to pages of each private store, by its name, until the store ends. */
+    private val privateFiles = mutableMapOf<String, MutableList<File>>()
+
     /**
      * [file] as the page may read it, or null when it can't be read. A file on disk is taken only
      * from the camera's folder: an app answering the picker can't hand the page Okapi's own data.
+     * For a Private Tab's page, [store] is its store, and the file goes when the store does ([discard]).
      */
-    fun readable(context: Context, file: Uri): Uri? = when (file.scheme) {
-        ContentResolver.SCHEME_FILE -> file.takeIf { inCaptures(context, it) }
-        ContentResolver.SCHEME_CONTENT -> copy(context, file)
-        else -> null
+    fun readable(context: Context, file: Uri, store: WebProfile? = null): Uri? {
+        val readable = when (file.scheme) {
+            ContentResolver.SCHEME_FILE -> file.takeIf { inCaptures(context, it) }
+            ContentResolver.SCHEME_CONTENT -> copy(context, file)
+            else -> null
+        }
+        val path = readable?.path
+        if (store != null && store.isPrivate && path != null) synchronized(privateFiles) { privateFiles.getOrPut(store.name) { mutableListOf() } += File(path) }
+        return readable
+    }
+
+    /**
+     * Deletes the photos and copies handed to the pages of [store], a private store that has
+     * ended (SPEC, "Private Tabs"). Each copy's own folder goes with it.
+     */
+    fun discard(context: Context, store: WebProfile) {
+        val files = synchronized(privateFiles) { privateFiles.remove(store.name) } ?: return
+        val copies = File(context.cacheDir, COPY_FOLDER).canonicalFile
+        for (file in files) {
+            file.delete()
+            file.parentFile?.takeIf { it.canonicalFile.parentFile == copies }?.delete()
+        }
     }
 
     private fun inCaptures(context: Context, file: Uri): Boolean {

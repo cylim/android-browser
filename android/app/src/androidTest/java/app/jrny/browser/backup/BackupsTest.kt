@@ -77,7 +77,7 @@ class BackupsTest {
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
         db.tabs().open(work, "https://mail.work.example/")
         db.siteRules().save(null, "work.example", work, createdAt = 7)
-        device.settings.update { it.copy(searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, textZoom = 130) }
+        device.settings.update { it.copy(searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, textFollowsDevice = false, textZoom = 130) }
         return device
     }
 
@@ -109,6 +109,7 @@ class BackupsTest {
         assertEquals(listOf(BackupSiteRule("work.example", createdAt = 7)), work.siteRules)
         assertEquals("Brave", backup.settings.searchEngine)
         assertEquals(130, backup.settings.textZoom)
+        assertEquals(false, backup.settings.textFollowsDevice)
     }
 
     @Test

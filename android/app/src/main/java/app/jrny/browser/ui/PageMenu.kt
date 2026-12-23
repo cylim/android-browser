@@ -18,6 +18,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -172,7 +173,7 @@ fun PageMenu(
 
             Section(R.string.menu_page)
             Item(R.string.copy_link, JrnyIcons.ContentCopy, "menu-copy-link", enabled = url != null) {
-                Sharing.copy(context, linkLabel, url!!, private)
+                Sharing.copyAddress(context, linkLabel, url!!, private)
             }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
             // A switch: it shows whether the site gets its desktop version, and changes it.
@@ -193,8 +194,20 @@ fun PageMenu(
                     }
                     .testTag("menu-desktop-site"),
             )
+            // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.block_fingerprinters)) },
+                leadingIcon = { Icon(JrnyIcons.Shield, contentDescription = null) },
+                trailingIcon = { Switch(checked = tab.blocksFingerprinters, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
+                enabled = url != null,
+                onClick = {
+                    open = false
+                    tab.blockFingerprinters(!tab.blocksFingerprinters)
+                },
+                modifier = Modifier.testTag("menu-fingerprinters"),
+            )
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
-                Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)
+                Sharing.print(context, tab)
             }
             Item(R.string.save_as_pdf, JrnyIcons.Print, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
             if (onAddToHome != null) {
@@ -356,10 +369,11 @@ fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () ->
 /**
  * Shown under a page that opened a link for another app (SPEC, "Links to other apps"): the app it
  * would open, when Android names it, and "Open". Nothing leaves the browser before "Open". When
- * no app can open it, it says so instead.
+ * no app can open it, it says so instead. A page can raise it, so "Open" waits a moment, for
+ * each [link] ([ArmedButton]).
  */
 @Composable
-fun HandoffPrompt(appName: String?, canOpen: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun HandoffPrompt(link: Any, appName: String?, canOpen: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     PagePrompt(
         text = when {
             !canOpen -> stringResource(R.string.handoff_none)
@@ -370,6 +384,7 @@ fun HandoffPrompt(appName: String?, canOpen: Boolean, onOpen: () -> Unit, onDism
         onAction = onOpen,
         onDismiss = onDismiss,
         tag = "handoff",
+        question = link,
         modifier = modifier,
     )
 }
@@ -441,11 +456,11 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
 
 /**
  * A short message floating over the page with one action and a close button. Text starts 16dp
- * in and takes a second line when it needs one; the close icon ends 16dp in. A screen reader reads
- * it out once it shows.
+ * in and takes a second line when it needs one; the close icon ends 16dp in. For a [question] a
+ * page raised, the action is an [ArmedButton]. A screen reader reads it out once it shows.
  */
 @Composable
-private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier) {
+private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
@@ -462,8 +477,12 @@ private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDi
                 modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
             )
             if (action != null) {
-                TextButton(onClick = onAction, modifier = Modifier.padding(start = 8.dp).testTag("$tag-action")) {
-                    Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = 1)
+                val label: @Composable RowScope.() -> Unit = { Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = 1) }
+                val actionModifier = Modifier.padding(start = 8.dp).testTag("$tag-action")
+                if (question != null) {
+                    ArmedButton(question, onClick = onAction, modifier = actionModifier, content = label)
+                } else {
+                    TextButton(onClick = onAction, modifier = actionModifier, content = label)
                 }
             }
             IconButton(onClick = onDismiss) {
@@ -507,7 +526,7 @@ fun DownloadDialog(request: DownloadRequest, onDownload: () -> Unit, onDismiss: 
         },
         confirmButton = {
             if (request.supported) {
-                TextButton(onClick = onDownload, modifier = Modifier.testTag("confirm-download")) { Text(stringResource(R.string.download)) }
+                ArmedButton(request, onClick = onDownload, modifier = Modifier.testTag("confirm-download")) { Text(stringResource(R.string.download)) }
             } else {
                 TextButton(onClick = onDismiss) { Text(stringResource(R.string.ok)) }
             }
