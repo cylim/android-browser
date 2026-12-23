@@ -28,7 +28,7 @@ class SystemDownloaderTest {
     @Test
     fun aFileIsWrittenOutAndThenDone() {
         val content = "hello from a page".toByteArray()
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", content.size.toLong(), content.inputStream(), private = false)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", content.size.toLong(), content.inputStream(), notice = FileNotice.NAMED)!!
         try {
             assertEquals(DownloadStatus.Done(content.size.toLong()), awaitStatus(file) { it is DownloadStatus.Done })
             val written = context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }
@@ -49,7 +49,7 @@ class SystemDownloaderTest {
                 return len
             }
         }
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, private = false)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, notice = FileNotice.NAMED)!!
         assertTrue(awaitStatus(file) { it is DownloadStatus.Running } is DownloadStatus.Running)
         downloader.cancelSaved(file)
         assertEquals(DownloadStatus.Gone, awaitStatus(file) { it == DownloadStatus.Gone })
@@ -72,14 +72,14 @@ class SystemDownloaderTest {
     fun aFileThatFailsStaysFailedAfterARestartAndGoesOnWhereItStopped() {
         val start = "first half, ".toByteArray()
         val rest = "second half".toByteArray()
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", (start.size + rest.size).toLong(), dropsAfter(start), private = false)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", (start.size + rest.size).toLong(), dropsAfter(start), notice = FileNotice.NAMED)!!
         try {
             assertEquals(DownloadStatus.Failed, awaitStatus(file) { it == DownloadStatus.Failed })
             // As after Android ended the app: a new downloader knows only what is on disk.
             assertEquals(DownloadStatus.Failed, SystemDownloader(context).savedStatus(file))
             assertEquals(start.size.toLong(), downloader.written(file))
 
-            downloader.resume(file, "x.txt", "text/plain", (start.size + rest.size).toLong(), rest.inputStream(), append = true, private = false)
+            downloader.resume(file, "x.txt", "text/plain", (start.size + rest.size).toLong(), rest.inputStream(), append = true, notice = FileNotice.NAMED)
             assertEquals(DownloadStatus.Done((start.size + rest.size).toLong()), awaitStatus(file) { it is DownloadStatus.Done })
             val written = context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }
             assertEquals("first half, second half", written.decodeToString())
@@ -90,10 +90,10 @@ class SystemDownloaderTest {
 
     @Test
     fun aRetryThatGetsTheWholeFileAgainWritesItInPlaceOfWhatWasThere() {
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("old part".toByteArray()), private = false)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("old part".toByteArray()), notice = FileNotice.NAMED)!!
         try {
             assertEquals(DownloadStatus.Failed, awaitStatus(file) { it == DownloadStatus.Failed })
-            downloader.resume(file, "x.txt", "text/plain", -1, "whole".byteInputStream(), append = false, private = false)
+            downloader.resume(file, "x.txt", "text/plain", -1, "whole".byteInputStream(), append = false, notice = FileNotice.NAMED)
             awaitStatus(file) { it is DownloadStatus.Done }
             assertEquals("whole", context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }.decodeToString())
         } finally {

@@ -3,6 +3,7 @@ package app.jrny.browser
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Downloader
+import app.jrny.browser.download.FileNotice
 
 /** A [Downloader] that keeps files in memory and records what it was asked. */
 class FakeDownloader : Downloader {
@@ -19,14 +20,14 @@ class FakeDownloader : Downloader {
 
     private val next = java.util.concurrent.atomic.AtomicLong(1)
 
-    /** Whether each received file came from a Private Tab, by its address. */
-    val private = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    /** What each received file's notifications may say, by its address. */
+    val notice = java.util.concurrent.ConcurrentHashMap<String, FileNotice>()
 
-    override fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, private: Boolean): String {
+    override fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, notice: FileNotice): String {
         val address = "content://test/received/${next.getAndIncrement()}/$fileName"
         val bytes = body.use { it.readBytes() }
         received += Received(address, fileName, mimeType, size, bytes)
-        this.private[address] = private
+        this.notice[address] = notice
         return address
     }
 
@@ -36,7 +37,7 @@ class FakeDownloader : Downloader {
     /** How many bytes each file holds, when a test wants a file part-written. */
     val partial = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
-    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, private: Boolean) {
+    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, notice: FileNotice) {
         resumed += Triple(fileUri, append, body.use { it.readBytes() })
         status.remove(fileUri)
     }

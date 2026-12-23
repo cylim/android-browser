@@ -16,6 +16,7 @@ import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.profile.ProfileColor
@@ -1117,9 +1118,22 @@ class BrowserStateTest {
         val tab = show(browser, shown.id)
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/plan.pdf", "plan.pdf")) }
         await("download kept") { downloader.received.size == 1 }
-        assertEquals(true, downloader.private[downloader.received.single().address])
+        assertEquals(FileNotice.LOCKED, downloader.notice[downloader.received.single().address])
         // It is still on the Profile's own list.
         await("listed") { browser.downloads.value.size == 1 }
+    }
+
+    @Test
+    fun aPrivateTabsDownloadIsLockedWhilePrivateTabsLock() {
+        val browser = newBrowser()
+        show(browser, active(browser).selected.id)
+        onMain { browser.setLockPrivateTabs(true) }
+        await("lock on") { browser.settings.value.lockPrivateTabs }
+        val (_, tab) = openPrivate(browser)
+        val private = active(browser).selected
+        onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
+        await("download kept") { downloader.received.size == 1 }
+        assertEquals(FileNotice.LOCKED, downloader.notice[downloader.received.single().address])
     }
 
     @Test
@@ -1146,7 +1160,7 @@ class BrowserStateTest {
         onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
         await("download kept") { downloader.received.size == 1 }
         // Its notification won't name it.
-        assertEquals(true, downloader.private[downloader.received.single().address])
+        assertEquals(FileNotice.UNNAMED, downloader.notice[downloader.received.single().address])
         Thread.sleep(300)
         assertEquals(emptyList<Download>(), onMain { browser.downloads.value })
 
@@ -1186,7 +1200,7 @@ class BrowserStateTest {
             }
             await("private saved", 30_000) { browser.pageFileSaved?.saved == true }
             assertEquals(2, downloader.received.size)
-            assertEquals(true, downloader.private[downloader.received[1].address])
+            assertEquals(FileNotice.UNNAMED, downloader.notice[downloader.received[1].address])
             Thread.sleep(300)
             assertEquals(1, onMain { browser.downloads.value.size })
         }

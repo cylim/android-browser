@@ -142,6 +142,21 @@ sealed interface DownloadStatus {
     data object Gone : DownloadStatus
 }
 
+/** What a download's notifications may say of its file, and what a tap on the finished one does. */
+enum class FileNotice {
+    /** Names the file; a tap opens it. */
+    NAMED,
+
+    /** A Private Tab's file: never named (SPEC, "Private Tabs"); a tap opens it. */
+    UNNAMED,
+
+    /**
+     * A file of a Profile with its lock on, or of a Private Tab while Private Tabs lock: never
+     * named, and a tap opens Okapi, which shows the file only after the unlock (SPEC, "Locks").
+     */
+    LOCKED,
+}
+
 /**
  * What keeps the files, in the device's Downloads folder ([SystemDownloader]); tests use a fake.
  * Downloads that Android's download service started before Okapi used GeckoView still have a
@@ -151,17 +166,16 @@ interface Downloader {
     /**
      * Starts writing [body], a file of [size] bytes (or -1), into a new file named [fileName] in
      * the Downloads folder, and returns that file's address at once, or null when it can't be made.
-     * The writing goes on in the background, and [savedStatus] tells how far it got. A [private]
-     * file, one from a Private Tab or a locked Profile, is never named in a notification.
+     * The writing goes on in the background, and [savedStatus] tells how far it got. Its
+     * notifications follow [notice].
      */
-    fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, private: Boolean): String?
+    fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, notice: FileNotice): String?
 
     /**
      * Writes [body] into [fileUri], a file that failed, after what it holds when [append] and in
-     * its place otherwise. [size] is the whole file's size, or -1. A [private] file is never named
-     * in a notification.
+     * its place otherwise. [size] is the whole file's size, or -1. Its notifications follow [notice].
      */
-    fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, private: Boolean)
+    fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, notice: FileNotice)
 
     /** How many bytes of the file at [fileUri] are written. */
     fun written(fileUri: String): Long

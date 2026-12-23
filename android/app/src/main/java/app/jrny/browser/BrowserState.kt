@@ -19,6 +19,7 @@ import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DataAddress
+import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
@@ -287,8 +288,12 @@ class BrowserState(
         return url to (live[tab.id]?.tab?.pageTitle ?: tab.pageTitle.orEmpty())
     }
 
-    /** Whether a notification about [tab]'s file must not name it: a Private Tab's, or a locked Profile's (SPEC, "Locks"). */
-    private fun unnamed(tab: SavedTab): Boolean = tab.isPrivate || isLocked(tab.profileId)
+    /** What the notifications of [tab]'s file may say of it (SPEC, "Private Tabs" and "Locks"). */
+    private fun notice(tab: SavedTab): FileNotice = when {
+        isLocked(tab.profileId) || (tab.isPrivate && settings.value.lockPrivateTabs) -> FileNotice.LOCKED
+        tab.isPrivate -> FileNotice.UNNAMED
+        else -> FileNotice.NAMED
+    }
 
     /** The Active Profile's Site settings: its sites with a permission or a Desktop site choice. */
     val siteSettings: StateFlow<Pair<ProfileId, List<SiteSettingsEntry>>?> = profileRepository.activeProfile
@@ -631,7 +636,7 @@ class BrowserState(
             is DownloadSource.Response -> {
                 val body = source.body ?: return
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, unnamed(tab)) }
+                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice(tab)) }
                     if (file == null) {
                         pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
                         return@launch
@@ -1387,7 +1392,7 @@ class BrowserState(
                 openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
                 return@launch
             }
-            withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, isLocked(profile.id)) }
+            withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, if (isLocked(profile.id)) FileNotice.LOCKED else FileNotice.NAMED) }
             // The session holds the body until it is read.
             while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
             fetched.close()

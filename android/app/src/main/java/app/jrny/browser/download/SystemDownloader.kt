@@ -31,18 +31,18 @@ class SystemDownloader(private val context: Context) : Downloader {
 
     private val manager: DownloadManager get() = context.getSystemService(DownloadManager::class.java)
 
-    override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream, private: Boolean): String? {
+    override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream, notice: FileNotice): String? {
         val file = newPendingFile(fileName, mimeType)
         if (file == null) {
             runCatching { body.close() }
             return null
         }
-        write(file, Writing(fileName, mimeType, size, private), body, append = false)
+        write(file, Writing(fileName, mimeType, size, notice), body, append = false)
         return file.toString()
     }
 
-    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean, private: Boolean) {
-        write(fileUri.toUri(), Writing(fileName, mimeType, size, private, written = if (append) written(fileUri) else 0), body, append)
+    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean, notice: FileNotice) {
+        write(fileUri.toUri(), Writing(fileName, mimeType, size, notice, written = if (append) written(fileUri) else 0), body, append)
     }
 
     override fun written(fileUri: String): Long =
@@ -183,7 +183,7 @@ class SystemDownloader(private val context: Context) : Downloader {
     }
 
     /** How far a file being written has got, and what its notification may say of it. */
-    class Writing(val fileName: String, val mimeType: String, val size: Long, val private: Boolean, written: Long = 0) {
+    class Writing(val fileName: String, val mimeType: String, val size: Long, val notice: FileNotice, written: Long = 0) {
         @Volatile var written = written
         @Volatile var cancelled = false
     }

@@ -81,8 +81,8 @@ class DownloadService : Service() {
 
 /**
  * The notifications of downloads: one for the files being written, and one for each that ended,
- * which opens the file once it is whole. A Private Tab's file is never named in them (SPEC,
- * "Private Tabs"), and no notification shows a file's name on the lock screen.
+ * which opens the file once it is whole. Each follows its file's [FileNotice], and no notification
+ * shows a file's name on the lock screen.
  */
 object DownloadNotifications {
     const val PROGRESS_ID = 1
@@ -106,7 +106,7 @@ object DownloadNotifications {
         val single = files.singleOrNull()
         val title = when {
             single == null -> context.resources.getQuantityString(R.plurals.notification_downloading_files, files.size, files.size)
-            single.private -> context.getString(R.string.notification_downloading_private)
+            single.notice != FileNotice.NAMED -> context.getString(R.string.notification_downloading_private)
             else -> context.getString(R.string.downloading_file, single.fileName)
         }
         val total = files.sumOf { it.size }
@@ -122,12 +122,15 @@ object DownloadNotifications {
             .build()
     }
 
-    /** Says that the file at [address] is whole, which opens it, or that it failed, which opens the app. */
+    /**
+     * Says that the file at [address] is whole, which opens it, or that it failed, which opens the
+     * app. A locked file's opens the app either way.
+     */
     fun ended(context: Context, address: String, file: SystemDownloader.Writing, done: Boolean) {
-        val name = if (file.private) context.getString(R.string.notification_private_file) else file.fileName
+        val name = if (file.notice == FileNotice.NAMED) file.fileName else context.getString(R.string.notification_private_file)
         val title = context.getString(if (done) R.string.notification_download_done else R.string.notification_download_failed, name)
         val publicTitle = context.getString(if (done) R.string.notification_download_done_public else R.string.notification_download_failed_public)
-        val open = if (done) openFile(context, address, file.mimeType) else openApp(context)
+        val open = if (done && file.notice != FileNotice.LOCKED) openFile(context, address, file.mimeType) else openApp(context)
         val notification = builder(context, ENDED, title)
             .setPublicVersion(builder(context, ENDED, publicTitle).build())
             .setContentIntent(open)
