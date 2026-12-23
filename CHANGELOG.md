@@ -194,6 +194,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Keyboard shortcuts work with a hardware keyboard, also while the page has the focus: Ctrl+T, Ctrl+Shift+N, Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+L, Ctrl+R and Ctrl+F. Meta+/ lists them.
 - A site whose only icon is an SVG now shows it in the Tab list. Loading another page of a site no longer writes its icon again or redraws the list.
 - A Start Page with hundreds of Pinned Tabs opens as quickly as one with a few: it draws only the rows on screen.
+- A Pinned Tab or Folder dragged to the top or bottom of the Tab list scrolls the list, so it can go anywhere in one drag.
 
 ### Known limits
 
