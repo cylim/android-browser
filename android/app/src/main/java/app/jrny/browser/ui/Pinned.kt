@@ -104,6 +104,10 @@ class PinsUi(
      * that Tab, so no empty Tab is left behind, and an open one is shown while that Tab closes.
      */
     val openHere: (Bookmark) -> Unit = open,
+    /** Groups an ordinary Tab in a Folder, or takes it out with null (SPEC, "Tabs in Folders"). */
+    val moveTab: (SavedTab, Folder?) -> Unit = { _, _ -> },
+    /** A new Folder with that name, the Tab grouped in it. */
+    val addFolderWithTab: (name: String, SavedTab) -> Unit = { _, _ -> },
 ) {
     val folders: List<Folder> get() = items.filterIsInstance<PinnedItem.Group>().map { it.folder }
 
@@ -128,6 +132,12 @@ sealed interface PinDialog {
     /** A new Folder, which [first] moves into right away. */
     data class NewFolder(val first: Bookmark?) : PinDialog
     data class RenameFolder(val folder: Folder) : PinDialog
+
+    /** An ordinary Tab to group in a Folder, or to take out of one (SPEC, "Tabs in Folders"). */
+    data class MoveTab(val tab: SavedTab) : PinDialog
+
+    /** A new Folder, which [tab] is grouped in right away. */
+    data class NewFolderForTab(val tab: SavedTab) : PinDialog
 }
 
 /**
@@ -274,8 +284,12 @@ fun FolderRow(
     /** As for a Pinned Tab's row: makes the Folder one that can be held and dragged. */
     drag: ((openMenu: () -> Unit) -> Modifier)? = null,
     lifted: Boolean = false,
-    /** True while a Pinned Tab is held over the Folder: let go, it goes in. */
+    /** True while a Pinned Tab or a Tab is held over the Folder: let go, it goes in. */
     dropTarget: Boolean = false,
+    /** How many open Tabs it groups (SPEC, "Tabs in Folders"). */
+    tabCount: Int = 0,
+    /** Closes every open Tab in it, or null when it has none. */
+    onCloseTabs: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
     val state = stringResource(if (folder.collapsed) R.string.folder_collapsed else R.string.folder_expanded)
@@ -323,9 +337,9 @@ fun FolderRow(
                 modifier = Modifier.weight(1f).padding(start = listIconGap()),
             )
             // How many it holds, while they are hidden.
-            if (folder.collapsed && folder.bookmarks.isNotEmpty()) {
+            if (folder.collapsed && folder.bookmarks.size + tabCount > 0) {
                 Text(
-                    folder.bookmarks.size.toString(),
+                    (folder.bookmarks.size + tabCount).toString(),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(start = 8.dp),
@@ -361,6 +375,16 @@ fun FolderRow(
                         onMoveDown()
                     },
                     modifier = Modifier.testTag("folder-down"),
+                )
+            }
+            if (onCloseTabs != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.close_folder_tabs)) },
+                    onClick = {
+                        menu = false
+                        onCloseTabs()
+                    },
+                    modifier = Modifier.testTag("folder-close-tabs"),
                 )
             }
             DropdownMenuItem(
@@ -414,6 +438,28 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             },
             onDismiss = onDone,
         )
+        is PinDialog.NewFolderForTab -> NameDialog(
+            title = R.string.new_folder,
+            label = R.string.folder_name,
+            initial = "",
+            confirm = R.string.create,
+            maxLength = FolderName.MAX_LENGTH,
+            onConfirm = {
+                pins.addFolderWithTab(it, dialog.tab)
+                onDone()
+            },
+            onDismiss = onDone,
+        )
+        is PinDialog.MoveTab -> MoveToFolderDialog(
+            current = dialog.tab.folderId,
+            folders = pins.folders,
+            onMove = {
+                pins.moveTab(dialog.tab, it)
+                onDone()
+            },
+            onNewFolder = { onDialog(PinDialog.NewFolderForTab(dialog.tab)) },
+            onDismiss = onDone,
+        )
         is PinDialog.RenameFolder -> NameDialog(
             title = R.string.rename_folder,
             label = R.string.folder_name,
@@ -427,7 +473,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             onDismiss = onDone,
         )
         is PinDialog.Move -> MoveToFolderDialog(
-            bookmark = dialog.bookmark,
+            current = dialog.bookmark.folderId,
             folders = pins.folders,
             onMove = {
                 pins.move(dialog.bookmark, it)
@@ -479,7 +525,7 @@ private fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, ma
  * new Folder. Rows are 56dp, with the icon on the dialog's text line.
  */
 @Composable
-private fun MoveToFolderDialog(bookmark: Bookmark, folders: List<Folder>, onMove: (Folder?) -> Unit, onNewFolder: () -> Unit, onDismiss: () -> Unit) {
+private fun MoveToFolderDialog(current: Long?, folders: List<Folder>, onMove: (Folder?) -> Unit, onNewFolder: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("move-to-folder"),
@@ -508,10 +554,10 @@ private fun MoveToFolderDialog(bookmark: Bookmark, folders: List<Folder>, onMove
                         )
                     }
                 }
-                if (bookmark.folderId != null) {
+                if (current != null) {
                     Destination(JrnyIcons.Pin, stringResource(R.string.out_of_folder), "move-to-top") { onMove(null) }
                 }
-                folders.filter { it.id != bookmark.folderId }.forEach { folder ->
+                folders.filter { it.id != current }.forEach { folder ->
                     Destination(JrnyIcons.Folder, folder.name, "move-to-folder-${folder.id}") { onMove(folder) }
                 }
                 Destination(Icons.Filled.Add, stringResource(R.string.new_folder_ellipsis), "move-to-new-folder", onNewFolder)

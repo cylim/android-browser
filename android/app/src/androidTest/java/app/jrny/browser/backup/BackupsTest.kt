@@ -70,7 +70,8 @@ class BackupsTest {
         db.tabs().open(personal, null)
         val pinned = db.tabs().openPinned(manual)!!
         db.tabs().saveScroll(pinned, 640)
-        db.tabs().open(personal, "https://shop.example/cart")
+        val shop = db.tabs().open(personal, "https://shop.example/cart")
+        db.tabs().setFolder(shop, docs)
         db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", title = "News", visitedAt = 10), keep = 100)
         db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), keep = 100)
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "camera", true))
@@ -113,6 +114,7 @@ class BackupsTest {
         assertEquals("https://docs.example/manual", personal.tabs[1].pinned)
         assertEquals(640, personal.tabs[1].scrollY)
         assertEquals(listOf(false, false, true), personal.tabs.map { it.selected })
+        assertEquals(listOf(null, null, 0), personal.tabs.map { it.folder })
         assertEquals(listOf(10L, 20L), personal.history.map { it.visitedAt })
         assertEquals(3, personal.siteSettings.size)
         assertTrue(BackupSiteSetting("https://news.example", "zoom", true, level = 125) in personal.siteSettings)

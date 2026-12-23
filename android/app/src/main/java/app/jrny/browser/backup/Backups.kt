@@ -108,7 +108,9 @@ class Backups(
             folders = folders.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt) },
             bookmarks = bookmarks.map { BackupBookmark(it.url, it.title, it.createdAt, it.folderId?.let(folderIndex::get), it.position) },
             history = history.map { BackupVisit(it.url, it.title, it.visitedAt) },
-            tabs = tabs.map { BackupTab(it.url, it.title, it.scrollY, selected = it.id == selected, pinned = it.bookmarkId?.let(bookmarkUrl::get)) },
+            tabs = tabs.map {
+                BackupTab(it.url, it.title, it.scrollY, selected = it.id == selected, pinned = it.bookmarkId?.let(bookmarkUrl::get), folder = it.folderId?.let(folderIndex::get))
+            },
             siteRules = siteRules.map { BackupSiteRule(it.pattern, it.createdAt) },
             siteSettings = siteSettings.map { BackupSiteSetting(it.origin, it.setting, it.enabled, it.level) },
             readingList = readingList.map { BackupReading(it.url, it.title, it.addedAt, it.readAt) },
@@ -169,6 +171,7 @@ class Backups(
                     scrollY = tab.scrollY.coerceAtLeast(0),
                     lastUsed = if (index == selected) 1 else 0,
                     bookmarkId = tab.pinned?.let(bookmarkIds::get),
+                    folderId = tab.folder?.takeIf { it in folders.indices }?.let { it + 1L },
                 )
             }
         }

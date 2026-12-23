@@ -281,6 +281,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Reader view: a book button in the address field shows an article alone, in the browser's colors and text size, with Mozilla's Readability. The article's HTML is cleaned and shown with scripts off, so a page can't run anything in it, and the address stays the page's. It works in Private Tabs too ([#40](https://github.com/cylim/android-browser/issues/40)).
 - Reading list: page menu → "Add to reading list" saves a page to read later without pinning it, and "Reading list" shows each Profile's unread and read pages. Backups carry it.
 - Zoom for each site: page menu → "Zoom" makes a site's pages smaller or larger, from 50% to 300%, and each Profile remembers it with the site's Site settings and in backups.
+- Tabs in Folders: a Folder also holds open Tabs. Hold a Tab, then "Move to Folder…", or drag it onto a Folder. The Folder's menu → "Close its Tabs" closes them all and keeps the Folder. Backups carry it.
 
 ### Known limits
 

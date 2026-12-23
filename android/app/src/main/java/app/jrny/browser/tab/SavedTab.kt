@@ -25,6 +25,8 @@ data class SavedTab(
     val bookmarkId: Long? = null,
     /** When it was last shown, or opened, in milliseconds since the epoch. A Private Tab's is 0. */
     val shownAt: Long = 0,
+    /** The Folder this ordinary Tab is grouped in, or null (SPEC, "Tabs in Folders"). */
+    val folderId: Long? = null,
 ) {
     /** True for a bookmark's open Pinned Tab, which the Sidebar lists under "Pinned". */
     val isPinned: Boolean get() = bookmarkId != null

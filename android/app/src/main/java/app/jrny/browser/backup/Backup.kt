@@ -129,10 +129,18 @@ data class BackupVisit(val url: String, val title: String = "", val visitedAt: L
 
 /**
  * An open Tab: its address, or none for a Tab that shows the Start Page. [pinned] is the address
- * of the bookmark it is the Pinned Tab of. [selected] marks the Tab the Profile showed.
+ * of the bookmark it is the Pinned Tab of. [selected] marks the Tab the Profile showed. [folder]
+ * is the index, in its Profile's folders, of the Folder it is grouped in (SPEC, "Tabs in Folders").
  */
 @Serializable
-data class BackupTab(val url: String? = null, val title: String = "", val scrollY: Int = 0, val selected: Boolean = false, val pinned: String? = null)
+data class BackupTab(
+    val url: String? = null,
+    val title: String = "",
+    val scrollY: Int = 0,
+    val selected: Boolean = false,
+    val pinned: String? = null,
+    val folder: Int? = null,
+)
 
 /**
  * The person's changes to the default list of Link Wrappers: the wrappers they added or changed

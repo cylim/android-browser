@@ -34,6 +34,8 @@
     <string name="folder_name">Folder name</string>
     <string name="rename_folder">Rename Folder</string>
     <string name="delete_folder">Delete Folder</string>
+    <string name="move_tab_to_folder">Move to Folder…</string>
+    <string name="close_folder_tabs">Close its Tabs</string>
     <string name="folder_empty">Nothing here yet. Hold a Pinned Tab and choose \"Move to Folder…\".</string>
     <string name="folder_expanded">Showing its Tabs</string>
     <string name="folder_collapsed">Hiding its Tabs</string>

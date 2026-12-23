@@ -96,6 +96,9 @@ class PinnedUiTest {
     private val deletedFolders = mutableListOf<Folder>()
     private val reorderedTop = mutableListOf<List<PinnedItem>>()
     private val reorderedInFolder = mutableListOf<List<Bookmark>>()
+    private val movedTabs = mutableListOf<Pair<TabId, Folder?>>()
+    private val foldersWithTab = mutableListOf<Pair<String, TabId>>()
+    private val closedTogether = mutableListOf<List<TabId>>()
 
     @Before
     fun createTab() {
@@ -121,6 +124,7 @@ class PinnedUiTest {
                         all,
                         selectedIds = selected,
                         closed = closed,
+                        closedInactive = closedTogether,
                         pins = PinsUi(
                             items = items,
                             open = { opened += it },
@@ -135,6 +139,8 @@ class PinnedUiTest {
                             deleteFolder = { deletedFolders += it },
                             reorder = { reorderedTop += it },
                             reorderIn = { reorderedInFolder += it },
+                            moveTab = { tab, folder -> movedTabs += tab.id to folder },
+                            addFolderWithTab = { name, tab -> foldersWithTab += name to tab.id },
                         ),
                     ),
                     TestProfiles.ui(),
@@ -550,5 +556,82 @@ class PinnedUiTest {
     private companion object {
         val PHONE_PORTRAIT = DpSize(411.dp, 891.dp)
         val TABLET_LANDSCAPE = DpSize(1280.dp, 800.dp)
+    }
+
+    /** Shop is grouped in the open Work Folder, Essays in the collapsed Reading one (SPEC, "Tabs in Folders"). */
+    private val shop = TestTabs.tab(14, "Shop", "https://shop.example.com/").copy(folderId = 5)
+    private val essays = TestTabs.tab(15, "Essays", "https://essays.example.org/").copy(folderId = 6)
+    private val withGrouped = listOf(docsTab, news, boardTab, empty, shop, essays)
+
+    @Test
+    fun aFoldersTabsAreListedUnderItAndClosedTogether() {
+        show(TABLET_LANDSCAPE, all = withGrouped)
+        assertTrue(top("folder-row-5") < top("tab-row-14"))
+        assertTrue(top("pinned-row-3") < top("tab-row-14"))
+        assertTrue(top("tab-row-14") < top("folder-row-6"))
+        // A collapsed Folder hides its Tab and counts it with its Pinned Tabs.
+        compose.onNodeWithTag("tab-row-15").assertDoesNotExist()
+        folder(reading).assertTextContains("3")
+
+        folder(work).performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-close-tabs").performClick()
+        // Its own Tab and its Pinned Tab's open Tab; the bookmark stays.
+        assertEquals(listOf(listOf(TabId(14), TabId(12))), closedTogether)
+        assertEquals(emptyList<Folder>(), deletedFolders)
+
+        // A Folder with no open Tab has nothing to close.
+        items = listOf(PinnedItem.Group(Folder(8, "Empty one")))
+        compose.onNodeWithTag("folder-row-8").performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-delete").assertExists()
+        compose.onNodeWithTag("folder-close-tabs").assertDoesNotExist()
+    }
+
+    @Test
+    fun aTabGoesIntoAFolderAndOutOfItFromItsRow() {
+        show(TABLET_LANDSCAPE, all = withGrouped)
+        compose.onNodeWithTag("tab-row-11").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-folder").performClick()
+        compose.onNodeWithTag("move-to-top").assertDoesNotExist()
+        compose.onNodeWithTag("move-to-folder-5").performClick()
+        assertEquals(listOf<Pair<TabId, Folder?>>(TabId(11) to work), movedTabs)
+
+        compose.onNodeWithTag("tab-row-14").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-folder").performClick()
+        compose.onNodeWithTag("move-to-folder-5").assertDoesNotExist()
+        compose.onNodeWithTag("move-to-top").performClick()
+        assertEquals(TabId(14) to null, movedTabs.last())
+
+        compose.onNodeWithTag("tab-row-11").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-folder").performClick()
+        compose.onNodeWithTag("move-to-new-folder").performClick()
+        compose.onNodeWithTag("name-field").performTextReplacement("Shopping")
+        confirmName()
+        assertEquals(listOf("Shopping" to TabId(11)), foldersWithTab)
+
+        // A Pinned Tab's open Tab is in its bookmark's Folder already, and a Private Tab is never grouped.
+        compose.onNodeWithTag("pinned-row-3").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-folder").assertDoesNotExist()
+    }
+
+    @Test
+    fun aTabDroppedOnAFolderGoesInAndDraggedOutLeavesIt() {
+        show(TABLET_LANDSCAPE, all = withGrouped)
+        val toReading = top("folder-row-6") - top("tab-row-11")
+        compose.onNodeWithTag("tab-row-11").holdAndDrag(toReading)
+        assertEquals(listOf<Pair<TabId, Folder?>>(TabId(11) to reading), movedTabs)
+
+        // Shop is the Work Folder's last row: two rows down is past the Folder.
+        compose.onNodeWithTag("tab-row-14").holdAndDrag(110.dp)
+        assertEquals(TabId(14) to null, movedTabs.last())
+    }
+
+    @Test
+    fun onAPhoneTheTabOverviewListsAFoldersTabsUnderIt() {
+        show(PHONE_PORTRAIT, all = withGrouped)
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("tab-overview").assertExists()
+        assertTrue(top("folder-row-5") < top("tab-row-14"))
+        assertTrue(top("tab-row-14") < top("folder-row-6"))
+        compose.onNodeWithTag("tab-row-15").assertDoesNotExist()
     }
 }

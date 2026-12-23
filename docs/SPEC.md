@@ -89,6 +89,13 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A search field at the top of the Bookmarks panel shows only the bookmarks whose name or address contains what is typed, ignoring case, in one list.
 - Each bookmark's edit button there offers "Rename…" and "Move to Folder…", as its Pinned Tab's menu does.
 
+### Tabs in Folders
+
+- A Folder also holds open Tabs that aren't pinned. They are listed under its Pinned Tabs, set in as those are, in the Sidebar and in the Tab Overview, and collapsing the Folder hides them too. A collapsed Folder's count includes them.
+- A Tab goes into a Folder from its row: hold it, then "Move to Folder…", which offers the Profile's Folders, "Out of Folder" for a Tab already in one, and "New Folder…". A Tab held and let go on a Folder's row goes into it; a Folder's Tab dragged above its Folder's row or past its last row leaves it.
+- A Folder's menu offers "Close its Tabs" while it has open Tabs: it closes its Tabs and its Pinned Tabs' open Tabs together, and keeps the Folder and its bookmarks. So a group of Tabs ends the way a Tab does, and the Folder stays, as it does for Pinned Tabs.
+- A Folder holds only its own Profile's Tabs, and never a Private Tab. A Tab in a Folder isn't an Inactive Tab. A closed Tab that is reopened goes back in its Folder, if that is still there. Deleting a Folder leaves its Tabs open, outside any Folder.
+
 ### Reading list
 
 - Each Profile has a **Reading list**: pages saved to read later, which aren't bookmarks, so they don't show as Pinned Tabs and stay out of the Tab list. A "Read later" Folder couldn't do this: a Profile's bookmarks are its Pinned Tabs, so every saved article would sit in the Tab list until removed.
@@ -512,7 +519,7 @@ Holding a link or an image opens a menu:
 
 ## Backup
 
-- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, reading list, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, reading list, history, open Tabs (address, title, scroll position, which is selected, which are Pinned Tabs and which Folder each is in), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
 - "Include history" is on at first. Turned off, the backup holds no history, so a backup that would be too large with it still fits. A backup larger than 16 MB isn't saved, and the message says to leave history out.
 - A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules, 10,000 Site settings and 10,000 pages on the reading list, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
 - Never in a backup: cookies, site storage and other web data, so no sign-in; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.
@@ -561,7 +568,6 @@ Okapi turns off two things the engine would also contact (`Engine.PREFS`, checke
 
 Sync, our own password manager, Custom Tabs, and passkeys.
 
-Two features other browsers have are left out on purpose:
+One feature other browsers have is left out on purpose:
 
-- **Tab groups.** A Profile already groups Tabs by who the person is, with their own Accounts, and a Folder groups the Pinned Tabs a Profile keeps. A third kind of group, for open Tabs that aren't kept, would put two kinds of Folder in one list and leave a group with no clear end: closing its Tabs would have to either keep it, as a Folder does, or drop it, as a Tab does. What a group of open Tabs is for is served without it: Tabs can be put side by side (see "Tabs"), Tabs left alone fold away under "Inactive", a set worth naming is pinned into a Folder, and a separate piece of work, such as a trip, can have its own Profile, which Delete clears in one step.
 - **Clear browsing data when the app closes.** Android tells an app neither reliably nor in time that it is being closed: swiping it out of the recent apps, and Android ending it for memory, give the app no moment to finish wiping a Profile's store, so a Profile's cookies could outlive a "quit" without the person knowing. Keeping the app running until the wipe ends would need a foreground service and a notification each time. Private Tabs are the reliable form of this: their store is in memory, and goes with the app whenever and however it ends (see "Private Tabs"). Clear browsing data clears a Profile at any time.

@@ -1497,6 +1497,21 @@ class BrowserState(
         }
     }
 
+    /** Groups [tab] in [folder], or takes it out with null (SPEC, "Tabs in Folders"). A Private Tab never is. */
+    fun moveTabToFolder(tab: SavedTab, folder: Folder?) {
+        if (tab.isPrivate) return
+        scope.launch { tabRepository.setFolder(tab.id, folder?.id) }
+    }
+
+    /** A new Folder named [name], with [tab] grouped in it. */
+    fun addFolderWithTab(profile: Profile, name: String, tab: SavedTab) {
+        if (tab.isPrivate) return
+        scope.launch {
+            val id = bookmarkRepository.addFolder(profile.id, name) ?: return@launch
+            tabRepository.setFolder(tab.id, id)
+        }
+    }
+
     fun renameFolder(folder: Folder, name: String) {
         scope.launch { bookmarkRepository.renameFolder(folder, name) }
     }

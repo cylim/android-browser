@@ -95,7 +95,7 @@ class TabsUi(
     val reorder: (List<TabId>) -> Unit = {},
     /** Whether Tabs not shown for 14 days gather under "Inactive" (SPEC, "Inactive Tabs"). */
     val inactiveTabs: Boolean = false,
-    /** Closes these Tabs together: "Close all" of the Inactive Tabs. */
+    /** Closes these Tabs together: "Close all" of the Inactive Tabs, or a Folder's "Close its Tabs". */
     val closeInactive: (List<TabId>) -> Unit = {},
     /** Closes every Tab of the Active Profile, once the person has confirmed it. */
     val closeAll: () -> Unit = {},
@@ -167,9 +167,13 @@ fun TabList(
     // Ordinary Tabs can be put in another order; Private Tabs follow, in the order they opened,
     // and the Inactive Tabs come last, under their own label, hidden at first.
     val now = remember(tabs.all) { System.currentTimeMillis() }
-    val inactive = if (tabs.inactiveTabs) others.filter { it.isInactive(now) } else emptyList()
+    // A Folder's open Tabs are listed under it, after its Pinned Tabs (SPEC, "Tabs in Folders").
+    val folderIds = pins.folders.map { it.id }.toSet()
+    val grouped = others.filter { !it.isPrivate && it.folderId in folderIds }.groupBy { it.folderId!! }
+    val groupedIds = grouped.values.flatten().map { it.id }.toSet()
+    val inactive = if (tabs.inactiveTabs) others.filter { it.id !in groupedIds && it.isInactive(now) } else emptyList()
     val inactiveIds = inactive.map { it.id }.toSet()
-    val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds }
+    val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds && it.id !in groupedIds }
     val privateTabs = others.filter { it.isPrivate }
     var showInactive by remember { mutableStateOf(false) }
 
@@ -202,7 +206,9 @@ fun TabList(
                     add("folder-${entry.folder.id}")
                     if (!entry.folder.collapsed) {
                         entry.folder.bookmarks.forEach { add("pin-${it.id}") }
-                        if (entry.folder.bookmarks.isEmpty()) add("folder-empty-${entry.folder.id}")
+                        val inIt = grouped[entry.folder.id].orEmpty()
+                        inIt.forEach { add(tabKey(it)) }
+                        if (entry.folder.bookmarks.isEmpty() && inIt.isEmpty()) add("folder-empty-${entry.folder.id}")
                     }
                 }
             }
@@ -348,9 +354,11 @@ fun TabList(
         }
     }
 
-    /** An ordinary Tab's row is being dragged: it changes places with the rows next to it. */
+    /** An ordinary Tab's row is being dragged: over a Folder's row it would go in, else it changes places with the rows next to it. */
     fun dragTab(key: String) {
         val center = drag.center() ?: return
+        dropFolder = latestPins.folders.firstOrNull { drag.bounds(folderKey(it))?.contains(center) == true }?.id
+        if (dropFolder != null) return
         val order = draggedTabs ?: latestTabs
         val index = order.indexOfFirst { tabKey(it) == key }
         if (index < 0) return
@@ -362,8 +370,15 @@ fun TabList(
         }
     }
 
-    /** Let go: the Tabs keep the order the drag gave them. */
-    fun dropTab() {
+    /** Let go: into the Folder it was over, or the Tabs keep the order the drag gave them. */
+    fun dropTab(key: String) {
+        val folder = latestPins.folders.firstOrNull { it.id == dropFolder }
+        dropFolder = null
+        val held = latestTabs.firstOrNull { tabKey(it) == key }
+        if (folder != null && held != null) {
+            draggedTabs = null
+            return latestPins.moveTab(held, folder)
+        }
         val order = draggedTabs
         if (order != null && order.map { it.id } != latestTabs.map { it.id }) tabs.reorder(order.map { it.id }) else draggedTabs = null
     }
@@ -404,6 +419,18 @@ fun TabList(
         )
     }
 
+    /**
+     * A Folder's Tab is let go: dragged above the Folder's row or below its last row, it leaves the
+     * Folder (SPEC, "Tabs in Folders").
+     */
+    fun dropGrouped(folder: Folder, tab: SavedTab) {
+        val center = drag.center() ?: return
+        val inIt = grouped[folder.id].orEmpty()
+        val top = drag.bounds(folderKey(folder))?.start ?: return
+        val bottom = (folder.bookmarks.map(::pinKey) + inIt.map(::tabKey)).mapNotNull { drag.bounds(it)?.endInclusive }.maxOrNull() ?: return
+        if (center < top || center > bottom) latestPins.moveTab(tab, null)
+    }
+
     /** A row of a Tab not listed under "Pinned", or of any Tab found by the search. */
     @Composable
     fun Ordinary(
@@ -412,6 +439,7 @@ fun TabList(
         onMoveDown: (() -> Unit)? = null,
         drag: ((openMenu: () -> Unit) -> Modifier)? = null,
         lifted: Boolean = false,
+        indent: Dp = 0.dp,
     ) {
         SwipeToClose(swipeToClose, onClose = { tabs.close(tab.id) }) { TabRow(
             tab,
@@ -427,10 +455,13 @@ fun TabList(
             onClose = { tabs.close(tab.id) },
             // Only a saved Tab with a web page can be pinned.
             onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
+            // An ordinary Tab can be grouped in a Folder; a Private Tab never is.
+            onFolder = if (!tab.isPrivate && !tab.isPinned) ({ dialog = PinDialog.MoveTab(tab) }) else null,
             onMoveUp = onMoveUp,
             onMoveDown = onMoveDown,
             drag = drag,
             lifted = lifted,
+            indent = indent,
         ) }
     }
 
@@ -464,10 +495,15 @@ fun TabList(
                             val folder = entry.folder
                             val key = folderKey(folder)
                             item(key = key) {
+                                val inIt = grouped[folder.id].orEmpty()
+                                // Its Tabs and its Pinned Tabs' open ones; their bookmarks stay.
+                                val open = inIt.map { it.id } + folder.bookmarks.mapNotNull { openTabs[it.id]?.id }
                                 FolderRow(
                                     folder,
                                     shape,
                                     pins,
+                                    tabCount = inIt.size,
+                                    onCloseTabs = if (open.isNotEmpty()) ({ tabs.closeInactive(open) }) else null,
                                     onDialog = { dialog = it },
                                     onMoveUp = up,
                                     onMoveDown = down,
@@ -487,7 +523,19 @@ fun TabList(
                                         onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
                                     )
                                 }
-                                if (folder.bookmarks.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+                                val inIt = grouped[folder.id].orEmpty()
+                                items(inIt, key = { tabKey(it) }) { tab ->
+                                    val key = tabKey(tab)
+                                    Ordinary(
+                                        tab,
+                                        drag = { openMenu ->
+                                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = {}, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
+                                        },
+                                        lifted = drag.key == key && drag.moved,
+                                        indent = FOLDER_INDENT,
+                                    )
+                                }
+                                if (folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
                             }
                         }
                     }
@@ -508,7 +556,7 @@ fun TabList(
                         tab,
                         onMoveUp = moved(-1),
                         onMoveDown = moved(1),
-                        drag = { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTab(key) }, onDrop = ::dropTab) },
+                        drag = { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTab(key) }, onDrop = { dropTab(key) }) },
                         lifted = drag.key == key && drag.moved,
                     )
                 }
@@ -551,15 +599,19 @@ private fun TabRow(
     onSelect: () -> Unit,
     onClose: () -> Unit,
     onPin: (() -> Unit)?,
+    /** Opens "Move to Folder…" for an ordinary Tab (SPEC, "Tabs in Folders"). */
+    onFolder: (() -> Unit)? = null,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     drag: ((openMenu: () -> Unit) -> Modifier)? = null,
     lifted: Boolean = false,
+    /** How far it is set in: a Folder's Tab is, as its Pinned Tabs are. */
+    indent: Dp = 0.dp,
 ) {
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
     var menu by remember { mutableStateOf(false) }
     val compact = LocalCompactTabs.current
-    val hasMenu = onPin != null || onMoveUp != null || onMoveDown != null
+    val hasMenu = onPin != null || onFolder != null || onMoveUp != null || onMoveDown != null
     val moreActions = stringResource(R.string.more_actions)
     Box(drag?.invoke { menu = true } ?: Modifier) {
         Surface(
@@ -607,7 +659,7 @@ private fun TabRow(
                         )
                     }
                 } else {
-                    SiteIcon(tab.url, Modifier.padding(start = LIST_TEXT_INSET), size = listIconSize())
+                    SiteIcon(tab.url, Modifier.padding(start = LIST_TEXT_INSET + indent), size = listIconSize())
                 }
                 Column(
                     verticalArrangement = Arrangement.Center,
@@ -640,6 +692,7 @@ private fun TabRow(
                     modifier = Modifier.testTag(tag),
                 )
                 if (onPin != null) Item(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, onPin)
+                if (onFolder != null) Item(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, onFolder)
                 if (onMoveUp != null) Item(R.string.move_up, "tab-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
                 if (onMoveDown != null) Item(R.string.move_down, "tab-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
                 DropdownMenuItem(

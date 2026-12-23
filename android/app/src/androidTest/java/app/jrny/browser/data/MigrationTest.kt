@@ -300,6 +300,25 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version17LeavesEveryTabOutOfAFolderOpenOrClosed() {
+        helper.createDatabase(DB, 16).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position) VALUES (3, 1, 'https://a.example/', 'A', 0, 1, 0)")
+            db.execSQL("INSERT INTO closed_tabs (id, profileId, tabId, url, title, closedAt, position) VALUES (1, 1, 4, 'https://b.example/', 'B', 5, 1)")
+        }
+        helper.runMigrationsAndValidate(DB, 17, true).use { db ->
+            db.query("SELECT url, folderId FROM tabs").use { rows ->
+                rows.moveToFirst()
+                assertEquals("https://a.example/" to true, rows.getString(0) to rows.isNull(1))
+            }
+            db.query("SELECT folderId FROM closed_tabs").use { rows ->
+                rows.moveToFirst()
+                assertTrue(rows.isNull(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -44,7 +44,7 @@ A Profile's list of pages saved to read later, each unread or read. Unlike a boo
 _Avoid_: Read later, saved pages, Pocket
 
 **Folder**:
-A named group of a Profile's bookmarks, which the Tab list can show or hide. Folders don't nest.
+A named group of a Profile's bookmarks and open Tabs, which the Tab list can show or hide. Folders don't nest.
 _Avoid_: Group, collection
 
 **Move**:

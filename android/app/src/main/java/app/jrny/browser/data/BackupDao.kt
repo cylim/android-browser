@@ -12,7 +12,7 @@ import app.jrny.browser.library.ReadingEntity
  * One Profile's rows, as a backup holds them (SPEC, "Backup"). Read from the database, ids are
  * the database's own. Handed to [BackupDao.restore], ids are the backup's: a bookmark's
  * [BookmarkEntity.folderId] names one of [folders] by its id, a Tab's [TabEntity.bookmarkId] one
- * of [bookmarks], the Active Profile has an [ProfileEntity.activation] above 0, and the selected
+ * of [bookmarks] and its [TabEntity.folderId] one of [folders], the Active Profile has an [ProfileEntity.activation] above 0, and the selected
  * Tab a [TabEntity.lastUsed] above 0. Every `profileId` is ignored.
  */
 data class ProfileRows(
@@ -222,7 +222,16 @@ abstract class BackupDao(private val database: RoomDatabase) {
             tab.url?.let(open::add)
             val pinned = tab.bookmarkId?.let(bookmarkIds::get)?.takeIf { it in added && !isOpen(it) }
             // At the end of the Tab list, in the backup's order.
-            val id = insertTab(tab.copy(id = 0, profileId = profileId, lastUsed = 0, bookmarkId = pinned, position = jrny.tabs().nextPosition(profileId)))
+            val id = insertTab(
+                tab.copy(
+                    id = 0,
+                    profileId = profileId,
+                    lastUsed = 0,
+                    bookmarkId = pinned,
+                    folderId = tab.folderId?.let(folderIds::get),
+                    position = jrny.tabs().nextPosition(profileId),
+                ),
+            )
             if (!target.merged && tab.lastUsed > 0) selected = id
         }
         if (!target.merged) {

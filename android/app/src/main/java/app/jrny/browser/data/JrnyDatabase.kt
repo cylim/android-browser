@@ -190,6 +190,11 @@ data class TabEntity(
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
     /** When it was last shown, or opened, in milliseconds since the epoch: Inactive Tabs go by it (SPEC, "Inactive Tabs"). */
     @ColumnInfo(defaultValue = "0") val shownAt: Long = System.currentTimeMillis(),
+    /**
+     * The Folder this ordinary Tab is grouped in, or null (SPEC, "Tabs in Folders"). Not a foreign
+     * key: deleting the Folder clears it, and its Tabs stay open.
+     */
+    val folderId: Long? = null,
 )
 
 @Dao
@@ -209,6 +214,10 @@ abstract class TabDao {
 
     @Query("UPDATE tabs SET shownAt = :shownAt WHERE id = :id")
     abstract suspend fun setShownAt(id: Long, shownAt: Long)
+
+    /** Groups the Tab in a Folder of its own Profile, or takes it out with null. */
+    @Query("UPDATE tabs SET folderId = (SELECT id FROM folders WHERE id = :folderId AND profileId = tabs.profileId) WHERE id = :id")
+    abstract suspend fun setFolder(id: Long, folderId: Long?)
 
     @Query("SELECT COALESCE(MAX(lastUsed), 0) FROM tabs")
     protected abstract suspend fun maxLastUsed(): Long
@@ -310,6 +319,9 @@ abstract class TabDao {
     @Query("SELECT * FROM closed_tabs WHERE id = :id")
     protected abstract suspend fun closedRow(id: Long): ClosedTabEntity?
 
+    @Query("SELECT EXISTS(SELECT 1 FROM folders WHERE id = :folderId AND profileId = :profileId)")
+    protected abstract suspend fun hasFolder(profileId: Long, folderId: Long): Boolean
+
     @Query("DELETE FROM closed_tabs WHERE id = :id")
     protected abstract suspend fun deleteClosed(id: Long)
 
@@ -330,7 +342,7 @@ abstract class TabDao {
         val row = get(id) ?: return null
         close(id)
         if (!profileIsLive(row.profileId)) return null
-        val closed = ClosedTabEntity(profileId = row.profileId, tabId = id, url = url, title = title, closedAt = closedAt, position = row.position)
+        val closed = ClosedTabEntity(profileId = row.profileId, tabId = id, url = url, title = title, closedAt = closedAt, position = row.position, folderId = row.folderId)
         val closedId = insertClosed(closed)
         trimClosed(row.profileId, ClosedTabDao.KEEP)
         return closed.copy(id = closedId)
@@ -345,7 +357,9 @@ abstract class TabDao {
     open suspend fun reopenClosed(closedId: Long, atEnd: Boolean): Long? {
         val closed = closedRow(closedId) ?: return null
         if (!profileIsLive(closed.profileId)) return null
-        val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = maxLastUsed() + 1)
+        // Back in its Folder, if that is still there (SPEC, "Tabs in Folders").
+        val folderId = closed.folderId?.takeIf { hasFolder(closed.profileId, it) }
+        val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = maxLastUsed() + 1, folderId = folderId)
         val id = insertRow(
             when {
                 atEnd -> row.copy(position = nextPosition(closed.profileId))
@@ -676,6 +690,10 @@ abstract class BookmarkDao {
     @Query("UPDATE bookmarks SET folderId = NULL WHERE folderId = :folderId")
     protected abstract suspend fun emptyFolder(folderId: Long)
 
+    /** The Folder's open Tabs stay open, as ordinary Tabs. */
+    @Query("UPDATE tabs SET folderId = NULL WHERE folderId = :folderId")
+    protected abstract suspend fun ungroupTabs(folderId: Long)
+
     @Query("UPDATE folders SET name = :name WHERE id = :id")
     abstract suspend fun renameFolder(id: Long, name: String)
 
@@ -802,6 +820,7 @@ abstract class BookmarkDao {
     @Transaction
     open suspend fun deleteFolder(id: Long) {
         emptyFolder(id)
+        ungroupTabs(id)
         deleteFolderRow(id)
     }
 
@@ -1010,6 +1029,8 @@ data class ClosedTabEntity(
     val closedAt: Long,
     /** Its [TabEntity.position] when it closed. */
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
+    /** The Folder it was grouped in when it closed (SPEC, "Tabs in Folders"). */
+    val folderId: Long? = null,
 )
 
 @Dao
@@ -1081,7 +1102,7 @@ abstract class ShortcutDao {
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class,
     ],
-    version = 16,
+    version = 17,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1099,6 +1120,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 13, to = 14, spec = JrnyDatabase.ShownWhenUpdated::class),
         AutoMigration(from = 14, to = 15),
         AutoMigration(from = 15, to = 16),
+        AutoMigration(from = 16, to = 17),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

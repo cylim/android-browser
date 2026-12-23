@@ -87,6 +87,9 @@ class TabRepository(private val dao: TabDao) {
 
     suspend fun saveScroll(id: TabId, scrollY: Int) = dao.saveScroll(id.value, scrollY)
 
+    /** Groups [id] in the Folder [folderId] of its Profile, or takes it out with null (SPEC, "Tabs in Folders"). */
+    suspend fun setFolder(id: TabId, folderId: Long?) = dao.setFolder(id.value, folderId)
+
     /** Notes that [id] is shown now, so it isn't an Inactive Tab. */
     suspend fun markShown(id: TabId, now: Long = System.currentTimeMillis()) = dao.setShownAt(id.value, now)
 
@@ -99,6 +102,7 @@ class TabRepository(private val dao: TabDao) {
         selected = selected,
         bookmarkId = bookmarkId,
         shownAt = shownAt,
+        folderId = folderId,
     )
 
     private fun ProfileId.toLong(): Long = value.toLong()

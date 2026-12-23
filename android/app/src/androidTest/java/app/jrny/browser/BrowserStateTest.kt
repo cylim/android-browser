@@ -902,6 +902,33 @@ class BrowserStateTest {
         await("work has nothing pinned") { browser.pinned.value.isEmpty() }
     }
 
+    @Test
+    fun aTabIsGroupedInANewFolderAndAPrivateTabNeverIs() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val saved = active(browser).selected
+        onMain { browser.addFolderWithTab(personal, "Trip", saved) }
+        await("grouped") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId != null }
+        val trip = (onMain { browser.pinned.value }.single() as PinnedItem.Group).folder
+        assertEquals("Trip" to trip.id, trip.name to active(browser).tabs.single { it.id == saved.id }.folderId)
+        val grouped = active(browser).tabs.single { it.id == saved.id }
+        onMain { browser.moveTabToFolder(grouped, null) }
+        await("out of it") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId == null }
+
+        openPrivate(browser)
+        val private = active(browser).selected
+        onMain {
+            browser.addFolderWithTab(personal, "Secret", private)
+            browser.moveTabToFolder(private, trip)
+        }
+        // Both are refused. A Folder made for them would show by the time this later change does.
+        val out = active(browser).tabs.single { it.id == saved.id }
+        onMain { browser.moveTabToFolder(out, trip) }
+        await("grouped again") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId == trip.id }
+        assertEquals(listOf("Trip"), onMain { browser.pinned.value }.map { (it as PinnedItem.Group).folder.name })
+        assertTrue(active(browser).tabs.filter { it.isPrivate }.all { it.folderId == null })
+    }
+
     /** A file the page offered, as GeckoView hands it over: [content] is its response's body. */
     private fun offered(url: String, name: String, content: String = "content") =
         DownloadRequest(url, name, "application/octet-stream", content.length.toLong(), source = DownloadSource.Response(content.byteInputStream()))
