@@ -1584,20 +1584,24 @@ class BrowserState(
 
     /**
      * Pins a shortcut to the page [live] shows to the launcher, which opens it in [tab]'s Profile
-     * (SPEC, "Add to Home screen"). Never for a Private Tab.
+     * (SPEC, "Add to Home screen"). A page whose manifest asks for a window of its own pins its
+     * web app, with the manifest's start, name and icon (SPEC, "Web apps"). Never for a Private Tab.
      */
     fun addToHomeScreen(tab: SavedTab, live: Tab, profile: Profile) {
         if (tab.isPrivate) return
         val url = live.url?.takeIf(WebAddress::isWebAddress) ?: return
         val title = live.pageTitle ?: live.displayHost
+        val webApp = live.webApp
         scope.launch {
-            val shortcut = shortcutRepository.add(tab.profileId, url, title) ?: return@launch
+            val shortcut = shortcutRepository.add(tab.profileId, url, title, webApp) ?: return@launch
             // Android takes a pin request only from an app in the foreground. If the person left
             // while the icon was made, nothing is asked, and nothing is kept.
             fun foreground() = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) != false
             val (letter, color) = app.jrny.browser.ui.siteLetterMark(url) ?: ("?" to androidx.compose.ui.graphics.Color.Gray)
             val mark = profile.emoji ?: profile.name.take(1).uppercase()
-            val icon = siteIcons.load(tab.profileId, url)
+            // The manifest's icon, fetched from the page as the page would, else the site's.
+            val icon = webApp?.icon?.let { live.fetchFromPage(it) }?.let { HomeShortcuts.decodeIcon(it.bytes) }
+                ?: siteIcons.load(tab.profileId, url)
             val asked = foreground() && HomeShortcuts.pin(
                 context,
                 shortcut,

@@ -1068,6 +1068,15 @@ data class ShortcutEntity(
     val url: String,
     val title: String,
     val createdAt: Long,
+    /**
+     * For a web app's shortcut (SPEC, "Web apps"): the addresses that are its own, at or under
+     * this one. Null for a page's shortcut, which opens a Tab.
+     */
+    val scope: String? = null,
+    /** A web app's name, and its bar's and background's opaque colors, or null for Okapi's. */
+    val appName: String? = null,
+    val themeColor: Int? = null,
+    val backgroundColor: Int? = null,
 )
 
 @Dao
@@ -1102,7 +1111,7 @@ abstract class ShortcutDao {
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class,
     ],
-    version = 17,
+    version = 18,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1121,6 +1130,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 14, to = 15),
         AutoMigration(from = 15, to = 16),
         AutoMigration(from = 16, to = 17),
+        AutoMigration(from = 17, to = 18),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

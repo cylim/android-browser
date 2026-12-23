@@ -485,6 +485,17 @@ Holding a link or an image opens a menu:
 - The shortcut carries only an id the app made. The address and the Profile stay in the app, so another app can't use a shortcut's form to open a page in a chosen Profile.
 - Deleting the Profile disables its shortcuts. Tapping one then says "This Profile was deleted", and so does a shortcut the app no longer knows.
 - The action is hidden in Private Tabs.
+- A page whose manifest asks for a window of its own (`display` is `standalone`, `fullscreen` or `minimal-ui`) is installed as a web app instead: the page menu says "Install app" (see "Web apps"). The engine fetches a page's manifest from the page's own site once it has loaded.
+
+### Web apps
+
+- A **web app**'s Home Screen Shortcut opens it in a window and task of its own, the same task each time, apart from the browser window, in the Profile it was installed from. It opens at the manifest's start, named by its name (at most 64 characters), with its icon, the plain one closest to 192 pixels, fetched from the page as the page would, and its Profile's badge. Recents names it, in its theme color.
+- The manifest comes from the site, so Okapi takes its start and scope only on the page's own origin, and a scope that doesn't hold the start becomes the start's folder. Its colors are made opaque, and an icon from another site isn't taken.
+- On the app's own pages, those at or under its scope, the window shows only the app's name and a menu, in its theme color with black or white on it. Pages see `display-mode: standalone`. A page outside the scope, such as a sign-in on another site, shows the bar of a Custom Tab: close, the connection mark and the site. Close goes back to the app's start, or closes a window the page opened.
+- The menu has Share, Find in page and "Open in Okapi", which opens the page on screen as a new Tab of the Profile and keeps the web app open.
+- Everything a page can ask works as in a Custom Tab, and is refused where a Custom Tab refuses it (see "Custom Tabs"). Its pages go into the Profile's history.
+- A locked Profile's web app shows only the Profile's name and "Unlock", and loads nothing before the unlock. Leaving it locks it again (see "Locks").
+- The shortcut carries only its random id. A shortcut the app doesn't know, or one whose Profile was deleted, opens nothing and says "This Profile was deleted".
 
 ## Browsing features
 

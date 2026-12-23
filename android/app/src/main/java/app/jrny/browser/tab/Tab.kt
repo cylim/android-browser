@@ -533,6 +533,10 @@ class Tab(
     var security: PageSecurity? by mutableStateOf(null)
         private set
 
+    /** The web app the page's manifest describes, when it asks for a window of its own, or null (SPEC, "Web apps"). */
+    var webApp: app.jrny.browser.window.WebApp? by mutableStateOf(null)
+        private set
+
     /**
      * True after Android ended the page's content process to free memory, until the Tab is shown
      * again ([showing]): nothing went wrong with the page, so it then loads again by itself.
@@ -1139,6 +1143,7 @@ class Tab(
             // Reader view belongs to the page that was there, as does whether it has an article.
             closeReader()
             readerable = false
+            webApp = null
             translation.reset()
             isLoading = true
             progress = 0
@@ -1247,6 +1252,11 @@ class Tab(
         }
 
         override fun onExternalResponse(session: GeckoSession, response: WebResponse) = offerDownload(session, response)
+
+        // The page's web app, for Add to Home screen (SPEC, "Web apps").
+        override fun onWebAppManifest(session: GeckoSession, manifest: org.json.JSONObject) {
+            if (session == this@Tab.session) webApp = app.jrny.browser.window.WebApp.fromManifest(manifest, loadedUrl)
+        }
 
         override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: ContentDelegate.ContextElement) {
             if (session != this@Tab.session) return

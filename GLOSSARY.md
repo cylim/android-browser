@@ -75,7 +75,11 @@ _Avoid_: Outgoing link, external app
 
 **Home Screen Shortcut**:
 A page pinned to the launcher from a Profile. It opens in that Profile, whatever the Active Profile is, and stops working when the Profile is deleted.
-_Avoid_: Bookmark, web app, PWA
+_Avoid_: Bookmark
+
+**Web app**:
+A Home Screen Shortcut of a site whose manifest asks for a window of its own. It opens in its own task and window, in its Profile, with the app's name and color and no address while it stays on the app's own pages.
+_Avoid_: PWA, installed site
 
 **Site Rule**:
 A person's rule that sends Incoming Links for matching addresses to a specific Profile instead of the Active Profile. It names a site, optionally with a path, and `*` stands for anything.

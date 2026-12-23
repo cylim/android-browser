@@ -319,6 +319,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version18KeepsEveryShortcutAPagesShortcut() {
+        helper.createDatabase(DB, 17).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO shortcuts (id, profileId, url, title, createdAt) VALUES ('okapi-1', 1, 'https://a.example/', 'A', 5)")
+        }
+        helper.runMigrationsAndValidate(DB, 18, true).use { db ->
+            db.query("SELECT url, scope, appName, themeColor, backgroundColor FROM shortcuts").use { rows ->
+                rows.moveToFirst()
+                assertEquals("https://a.example/", rows.getString(0))
+                assertTrue((1..4).all(rows::isNull))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

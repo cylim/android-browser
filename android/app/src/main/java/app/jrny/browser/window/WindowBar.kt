@@ -71,6 +71,10 @@ fun WindowBar(
     onClose: () -> Unit,
     items: List<WindowMenuItem> = emptyList(),
     button: WindowBarButton? = null,
+    /** A web app's name, shown alone in place of close, the connection mark and the site, on its own pages. */
+    appName: String? = null,
+    /** Whether "Open in Okapi" closes the window: a Custom Tab's does, a web app's stays. */
+    closesForOkapi: Boolean = true,
 ) {
     val tab = window.tab
     val context = LocalContext.current
@@ -84,20 +88,30 @@ fun WindowBar(
                 .fillMaxWidth()
                 .background(background)
                 .windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)))
-                .heightIn(min = 56.dp)
+                .heightIn(min = if (appName != null) 48.dp else 56.dp)
                 .padding(horizontal = 4.dp)
                 .testTag("window-bar"),
         ) {
-            IconButton(onClick = onClose, modifier = Modifier.testTag("window-close")) {
-                Icon(Icons.Filled.Close, stringResource(R.string.close))
-            }
-            SiteSecurityButton(tab.url, tab.security, private = false, onSiteSettings = null)
-            Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-                val title = tab.pageTitle
-                if (showTitle && title != null) {
-                    Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("window-title"))
+            if (appName != null) {
+                Text(
+                    appName,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f).padding(horizontal = 12.dp).testTag("window-app-name"),
+                )
+            } else {
+                IconButton(onClick = onClose, modifier = Modifier.testTag("window-close")) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.close))
                 }
-                SiteName(tab.displayHost, prefixColor = content.copy(alpha = 0.8f))
+                SiteSecurityButton(tab.url, tab.security, private = false, onSiteSettings = null)
+                Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+                    val title = tab.pageTitle
+                    if (showTitle && title != null) {
+                        Text(title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("window-title"))
+                    }
+                    SiteName(tab.displayHost, prefixColor = content.copy(alpha = 0.8f))
+                }
             }
             if (button != null) {
                 IconButton(onClick = button.onClick, modifier = Modifier.testTag("window-action")) {
@@ -138,7 +152,7 @@ fun WindowBar(
                         leadingIcon = { Icon(JrnyIcons.OpenInNew, null) },
                         onClick = pick {
                             window.openInOkapi()
-                            onClose()
+                            if (closesForOkapi) onClose()
                         },
                         modifier = Modifier.testTag("window-open-in-okapi"),
                     )

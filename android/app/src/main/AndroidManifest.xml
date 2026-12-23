@@ -162,6 +162,18 @@
             android:windowSoftInputMode="adjustResize" />
 
         <!--
+            A web app (SPEC, "Web apps"): its Home Screen Shortcut opens it in a task of its own,
+            the same one each time, named by the shortcut's id in the intent's data. Exported for
+            the launcher; the intent carries only that random id.
+        -->
+        <activity
+            android:name=".window.WebAppActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:documentLaunchMode="intoExisting"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
             Apps look for this service to know that a browser shows Custom Tabs. It keeps only which
             app made each session, and refuses preloading and messages to pages.
         -->

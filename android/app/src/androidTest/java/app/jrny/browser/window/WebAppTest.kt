@@ -1,0 +1,174 @@
+package app.jrny.browser.window
+
+import android.content.Intent
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import app.jrny.browser.JrnyApplication
+import app.jrny.browser.MainActivity
+import app.jrny.browser.TestPages
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestServer
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.shortcut.HomeShortcut
+import app.jrny.browser.shortcut.HomeShortcuts
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Web apps (SPEC, "Web apps"): a page's manifest makes it installable, and its Home Screen
+ * Shortcut opens a window of its own, in its own task and Profile, with the app's name and color,
+ * the address once a page leaves its scope, and its Profile's lock.
+ */
+@RunWith(AndroidJUnit4::class)
+class WebAppTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val app = context.applicationContext as JrnyApplication
+    private val profiles = app.repositories.profiles
+    private lateinit var personal: Profile
+
+    private val manifest = """{"name": "Test Mail", "short_name": "Mail", "start_url": "/app/", "scope": "/app/", "display": "standalone", "theme_color": "#123456", "background_color": "#ffffff"}"""
+    private val pages = mapOf(
+        "/app/" to "<html><head><title>Inbox</title><link rel=manifest href=/app/manifest.json></head><body><a id=out href=/other>out</a></body></html>",
+        "/app/manifest.json" to manifest,
+        "/other" to "<title>Elsewhere</title>",
+    )
+
+    @Before
+    fun setUp() {
+        personal = runBlocking { profiles.activeProfile.filterNotNull().first() }
+    }
+
+    @After
+    fun tearDown() {
+        onMain { webApp()?.finish() }
+        runBlocking { profiles.update(personal.copy(locked = false)) }
+    }
+
+    private fun webApp(): WebAppActivity? =
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<WebAppActivity>().firstOrNull()
+
+    /** Installs [server]'s app as Add to Home screen keeps it, and opens its shortcut as the launcher does. */
+    private fun install(server: TestServer): HomeShortcut {
+        val webApp = WebApp.of(server.url("/app/"), server.url("/app/"), server.url("/app/"), "Test Mail", null, "standalone", "#123456", null)!!
+        val shortcut = runBlocking { app.repositories.shortcuts.add(personal.id, server.url("/app/"), "Inbox", webApp) }!!
+        context.startActivity(HomeShortcuts.intent(context, shortcut).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        return shortcut
+    }
+
+    @Test
+    fun aPageWithAStandaloneManifestIsAWebAppItsShortcutKeeps() {
+        TestServer(pages).use { server ->
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                var browser: app.jrny.browser.BrowserState? = null
+                await("the browser") { scenario.onActivity { browser = it.browser }; browser?.active?.value != null }
+                // Opened in the Active Profile, whatever Site Rules other tests left.
+                onMain { browser!!.openLinkInProfile(browser!!.active.value!!.profile, server.url("/app/")) }
+                fun live() = browser!!.active.value?.tabs?.firstOrNull { it.url == server.url("/app/") && it.selected }?.let(browser!!::tabFor)
+                await("the page's manifest is read", 30_000) { live()?.webApp != null }
+                val found = onMain { live()!!.webApp!! }
+                assertEquals("Test Mail", found.name)
+                assertEquals(server.url("/app/"), found.start)
+                assertEquals(server.url("/app/"), found.scope)
+                assertEquals(0xFF123456.toInt(), found.themeColor)
+                // The shortcut keeps the app.
+                val kept = runBlocking { app.repositories.shortcuts.add(personal.id, server.url("/app/"), "Inbox", found)!!.let { app.repositories.shortcuts.find(it.id) } }!!
+                assertEquals(found.copy(icon = null), kept.webApp)
+            }
+        }
+    }
+
+    @Test
+    fun itsShortcutOpensAStandaloneWindowInItsOwnTaskAndProfile() {
+        TestServer(pages).use { server ->
+            install(server)
+            await("the web app shows its start", 20_000) { webApp()?.pages?.tab?.url == server.url("/app/") }
+            val activity = onMain { webApp()!! }
+            val window = onMain { activity.pages!! }
+            assertEquals(personal.id, window.profile.id)
+            assertEquals("jrny-profile-${personal.id.value}", window.tab.profile.name)
+            // The page sees a window of its own.
+            await("the page has loaded") { !window.tab.isLoading }
+            assertEquals("true", TestPages.runInPage(window.tab, "matchMedia('(display-mode: standalone)').matches"))
+            // Only the app's name shows, in its color: no address, no close.
+            compose.onNodeWithTag("window-app-name").assertExists()
+            compose.onNodeWithText("Test Mail").assertExists()
+            assertTrue(compose.onAllNodesWithTagCount("window-close") == 0)
+            // In a task of its own, which Recents names after the app.
+            assertEquals("Test Mail", onMain { activity.taskDescriptionLabel() })
+            // A page outside its scope shows its site and a way back.
+            onMain { window.tab.load(server.url("/other")) }
+            await("the page outside the scope") { window.tab.url == server.url("/other") }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTagCount("window-close") == 1 }
+            compose.onNodeWithTag("site-security").assertExists()
+            compose.onNodeWithTag("window-close").performClick()
+            await("back at the app's start") { window.tab.url == server.url("/app/") }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTagCount("window-app-name") == 1 }
+        }
+    }
+
+    @Test
+    fun itsOwnTaskIsNotTheBrowserWindows() {
+        TestServer(pages).use { server ->
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                var browserTask = -1
+                scenario.onActivity { browserTask = it.taskId }
+                install(server)
+                await("the web app opens", 20_000) { webApp()?.pages != null }
+                assertNotEquals(browserTask, onMain { webApp()!!.taskId })
+            }
+        }
+    }
+
+    @Test
+    fun aLockedProfilesWebAppLoadsNothingBeforeTheUnlock() {
+        TestServer(pages).use { server ->
+            runBlocking { profiles.update(personal.copy(locked = true)) }
+            install(server)
+            compose.waitUntil(15_000) { compose.onAllNodesWithTagCount("locked-screen") == 1 }
+            Thread.sleep(1_000)
+            assertTrue(server.requests.none { it.first.startsWith("/app/") })
+            assertNull(onMain { webApp()?.pages })
+            // The emulator has no screen lock, so Android's prompt lets the person through at once.
+            compose.onNodeWithTag("unlock").performClick()
+            await("the web app shows its start", 20_000) { webApp()?.pages?.tab?.url == server.url("/app/") }
+        }
+    }
+
+    @Test
+    fun aShortcutTheAppDoesntKnowOpensNothing() {
+        context.startActivity(
+            android.content.Intent(context, WebAppActivity::class.java).setAction(HomeShortcuts.ACTION_OPEN)
+                .putExtra(HomeShortcuts.EXTRA_ID, "okapi-not-a-shortcut").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        Thread.sleep(3_000)
+        assertNull(onMain { webApp()?.pages })
+    }
+
+    private fun androidx.compose.ui.test.junit4.ComposeTestRule.onAllNodesWithTagCount(tag: String): Int =
+        onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().size
+}
+
+/** The label Recents shows for the activity's task. */
+private fun android.app.Activity.taskDescriptionLabel(): String? =
+    getSystemService(android.app.ActivityManager::class.java).appTasks.firstOrNull { it.taskInfo?.taskId == taskId }?.taskInfo?.taskDescription?.label?.toString()

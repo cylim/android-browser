@@ -55,6 +55,8 @@ object Engine {
             .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM)
             // On by default, before the app's settings arrive (SPEC, "Global Privacy Control").
             .globalPrivacyControlEnabled(true)
+            // A page's web app manifest, fetched from its own site, for Add to Home screen (SPEC, "Web apps").
+            .webManifest(true)
             .contentBlocking(
                 ContentBlocking.Settings.Builder()
                     // Sites can't follow the person across sites with cookies: each site gets its own
