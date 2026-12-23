@@ -213,6 +213,12 @@ fun SettingsPanel(
                 checked = settings.compactTabs,
                 tag = "setting-compact-tabs",
             ) { on -> ui.update { it.copy(compactTabs = on) } }
+            Toggle(
+                title = R.string.inactive_tabs_setting,
+                explanation = stringResource(R.string.inactive_tabs_explanation),
+                checked = settings.inactiveTabs,
+                tag = "setting-inactive-tabs",
+            ) { on -> ui.update { it.copy(inactiveTabs = on) } }
 
             Section(R.string.pages)
             TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }

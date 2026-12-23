@@ -16,6 +16,8 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import androidx.room.Upsert
+import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -182,6 +184,8 @@ data class TabEntity(
     val bookmarkId: Long? = null,
     /** Its place in the Tab list: lower comes first, then the older Tab. */
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
+    /** When it was last shown, or opened, in milliseconds since the epoch: Inactive Tabs go by it (SPEC, "Inactive Tabs"). */
+    @ColumnInfo(defaultValue = "0") val shownAt: Long = System.currentTimeMillis(),
 )
 
 @Dao
@@ -198,6 +202,9 @@ abstract class TabDao {
 
     @Query("UPDATE tabs SET scrollY = :scrollY WHERE id = :id")
     abstract suspend fun saveScroll(id: Long, scrollY: Int)
+
+    @Query("UPDATE tabs SET shownAt = :shownAt WHERE id = :id")
+    abstract suspend fun setShownAt(id: Long, shownAt: Long)
 
     @Query("SELECT COALESCE(MAX(lastUsed), 0) FROM tabs")
     protected abstract suspend fun maxLastUsed(): Long
@@ -990,7 +997,7 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
     ],
-    version = 13,
+    version = 14,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1005,9 +1012,17 @@ abstract class ShortcutDao {
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
+        AutoMigration(from = 13, to = 14, spec = JrnyDatabase.ShownWhenUpdated::class),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
+    /** The Tabs from before version 14 count as shown when the app updated, so none is inactive at once. */
+    class ShownWhenUpdated : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE tabs SET shownAt = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
+        }
+    }
+
     abstract fun profiles(): ProfileDao
     abstract fun tabs(): TabDao
     abstract fun history(): HistoryDao

@@ -34,6 +34,13 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A Tab without a web page shows the **Start Page**.
 - A new Tab goes at the end of its Profile's Tab list. A Tab that is held follows the finger, and dragged past the row next to it, the two change places. Let go without having been dragged, the row opens its menu: "Pin Tab", "Move up", "Move down" and "Close Tab". A screen reader's long press opens the menu at once. Private Tabs stay after the other Tabs, in the order they opened, and can't be moved.
 
+### Inactive Tabs
+
+- An ordinary Tab not shown for 14 days is an Inactive Tab. The Tab list gathers them at its end, under "Inactive", with their count, hidden until the label is tapped. The shown Tab, Pinned Tabs and Private Tabs never are.
+- "Close all" on the label closes every Inactive Tab. They go on "Recently closed" like any closed Tab.
+- Showing a Tab, or opening one, makes it active again. Tabs from before this version count as shown when the app updated.
+- Settings → Theme → "Inactive Tabs", on at first, turns it off, and every Tab is listed as before. A backup carries neither the setting nor when a Tab was shown.
+
 ### Reopen closed Tab
 
 - Each Profile remembers its last 10 closed Tabs, newest first, with only their address and title. Back/forward history is not kept.

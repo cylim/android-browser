@@ -710,6 +710,7 @@ class BrowserState(
     fun shown(id: TabId) {
         live[id] ?: return
         shownId = id
+        if (!id.isPrivate) scope.launch { tabRepository.markShown(id) }
         if (id == linkOffer?.tab) {
             linkOfferSeen = true
         } else if (linkOfferSeen) {
@@ -732,6 +733,9 @@ class BrowserState(
     fun reorderProfiles(order: List<Profile>) {
         scope.launch { profileRepository.reorder(order.map { it.id }) }
     }
+
+    /** Closes the Inactive Tabs [ids] together, from the Tab list's "Close all" (SPEC, "Inactive Tabs"). */
+    fun closeTabs(ids: List<TabId>) = ids.forEach(::closeTab)
 
     /** Puts [profile]'s ordinary Tabs in the order of [order]. */
     fun reorderTabs(profile: Profile, order: List<TabId>) {

@@ -12,6 +12,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -63,6 +64,15 @@ class TabRepositoryTest {
         val d = tabs.open(personal, "https://example.com/")
         val e = tabs.openBehind(personal, "https://example.org/")!!
         assertEquals(listOf(c, a, b, d, e), tabsOf().map { it.id })
+    }
+
+    @Test
+    fun aTabIsShownWhenOpenedAndWhenShownAgain() = runBlocking {
+        val before = System.currentTimeMillis()
+        val a = tabs.open(personal, "https://a.example/")
+        assertTrue(tabsOf().single { it.id == a }.shownAt >= before)
+        tabs.markShown(a, now = 42)
+        assertEquals(42L, tabsOf().single { it.id == a }.shownAt)
     }
 
     @Test

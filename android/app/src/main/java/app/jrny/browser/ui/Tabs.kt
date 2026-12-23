@@ -84,6 +84,10 @@ class TabsUi(
     val close: (TabId) -> Unit,
     /** Puts the Profile's ordinary Tabs in this order (SPEC, "Tabs"). */
     val reorder: (List<TabId>) -> Unit = {},
+    /** Whether Tabs not shown for 14 days gather under "Inactive" (SPEC, "Inactive Tabs"). */
+    val inactiveTabs: Boolean = false,
+    /** Closes these Tabs together: "Close all" of the Inactive Tabs. */
+    val closeAll: (List<TabId>) -> Unit = {},
     /** Opens an empty Tab and shows it. */
     val open: () -> Unit,
     /** Move: the selected Tab goes to that Profile, carrying only its address. */
@@ -144,9 +148,14 @@ fun TabList(
     // A bookmark's open Tab is listed in the bookmark's row, not among the other Tabs.
     val openTabs = tabs.all.filter { it.bookmarkId in listed }.associateBy { it.bookmarkId }
     val others = tabs.all.filter { it.bookmarkId !in listed }
-    // Ordinary Tabs can be put in another order; Private Tabs stay last, in the order they opened.
-    val ordinary = others.filterNot { it.isPrivate }
+    // Ordinary Tabs can be put in another order; Private Tabs follow, in the order they opened,
+    // and the Inactive Tabs come last, under their own label, hidden at first.
+    val now = remember(tabs.all) { System.currentTimeMillis() }
+    val inactive = if (tabs.inactiveTabs) others.filter { it.isInactive(now) } else emptyList()
+    val inactiveIds = inactive.map { it.id }.toSet()
+    val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds }
     val privateTabs = others.filter { it.isPrivate }
+    var showInactive by remember { mutableStateOf(false) }
 
     /**
      * What moves the entry at [index] of [list] [by] places and hands the new order to [reorder],
@@ -405,6 +414,28 @@ fun TabList(
                 },
                 lifted = drag.key == key && drag.moved,
             )
+        }
+        if (inactive.isNotEmpty()) {
+            item(key = "inactive-label") {
+                InactiveLabel(inactive.size, showInactive, onToggle = { showInactive = !showInactive }, onCloseAll = { tabs.closeAll(inactive.map { it.id }) })
+            }
+            if (showInactive) {
+                items(inactive, key = { tabKey(it) }) { tab ->
+                    TabRow(
+                        tab,
+                        selected = false,
+                        named = true,
+                        shape = shape,
+                        selectedColor = selectedColor,
+                        onSelect = {
+                            tabs.select(tab.id)
+                            onChosen()
+                        },
+                        onClose = { tabs.close(tab.id) },
+                        onPin = if (WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
+                    )
+                }
+            }
         }
     }
     dialog?.let { open -> PinDialogs(open, pins, onDialog = { dialog = it }, onDone = { dialog = null }) }

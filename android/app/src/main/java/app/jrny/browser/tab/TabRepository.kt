@@ -81,6 +81,9 @@ class TabRepository(private val dao: TabDao) {
 
     suspend fun saveScroll(id: TabId, scrollY: Int) = dao.saveScroll(id.value, scrollY)
 
+    /** Notes that [id] is shown now, so it isn't an Inactive Tab. */
+    suspend fun markShown(id: TabId, now: Long = System.currentTimeMillis()) = dao.setShownAt(id.value, now)
+
     private fun TabEntity.toSavedTab(selected: Boolean) = SavedTab(
         id = TabId(id),
         profileId = ProfileId(profileId.toString()),
@@ -89,6 +92,7 @@ class TabRepository(private val dao: TabDao) {
         scrollY = scrollY,
         selected = selected,
         bookmarkId = bookmarkId,
+        shownAt = shownAt,
     )
 
     private fun ProfileId.toLong(): Long = value.toLong()

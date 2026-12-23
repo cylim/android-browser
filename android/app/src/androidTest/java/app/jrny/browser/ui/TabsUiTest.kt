@@ -118,6 +118,34 @@ class TabsUiTest {
     }
 
     @Test
+    fun tabsNotShownFor14DaysGatherUnderInactiveAndCloseTogether() {
+        val old = TestTabs.tab(4, "Old news", "https://old.example.com/", shownAt = System.currentTimeMillis() - 15L * 24 * 60 * 60 * 1000)
+        val closedAll = mutableListOf<List<TabId>>()
+        var inactiveOn by mutableStateOf(true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, old), selectedIds = selected, inactiveTabs = inactiveOn, closedAll = closedAll), TestProfiles.ui())
+                }
+            }
+        }
+        compose.onNodeWithText("Inactive · 1 Tab").assertExists()
+        row(old).assertDoesNotExist()
+        compose.onNodeWithTag("inactive-label").performClick()
+        row(old).assertExists()
+        row(old).performClick()
+        assertEquals(listOf(old.id), selected)
+
+        compose.onNodeWithTag("close-inactive").performClick()
+        assertEquals(listOf(listOf(old.id)), closedAll)
+
+        // Turned off, every Tab is an ordinary one again.
+        inactiveOn = false
+        compose.onNodeWithTag("inactive-label").assertDoesNotExist()
+        row(old).assertExists()
+    }
+
+    @Test
     fun aScreenReadersLongPressOffersMoveUpAndMoveDown() {
         show(TABLET_LANDSCAPE)
         row(empty).performSemanticsAction(SemanticsActions.OnLongClick)

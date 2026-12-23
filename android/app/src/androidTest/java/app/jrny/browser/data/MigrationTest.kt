@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -249,6 +250,21 @@ class MigrationTest {
             db.query("SELECT name, locked FROM profiles").use { rows ->
                 rows.moveToFirst()
                 assertEquals("Personal" to 0, rows.getString(0) to rows.getInt(1))
+            }
+        }
+    }
+
+    @Test
+    fun version14CountsEveryTabAsShownWhenTheAppUpdated() {
+        helper.createDatabase(DB, 13).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position) VALUES (3, 1, 'https://a.example/', 'A', 0, 1, 0)")
+        }
+        val before = System.currentTimeMillis() / 1000 * 1000
+        helper.runMigrationsAndValidate(DB, 14, true).use { db ->
+            db.query("SELECT shownAt FROM tabs WHERE id = 3").use { rows ->
+                rows.moveToFirst()
+                assertTrue(rows.getLong(0) >= before)
             }
         }
     }

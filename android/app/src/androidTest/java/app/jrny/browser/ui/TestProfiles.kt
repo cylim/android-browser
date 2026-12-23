@@ -24,8 +24,8 @@ object TestProfiles {
 
 /** Tabs for UI tests that don't need a database, recording what was asked. */
 object TestTabs {
-    fun tab(id: Long, title: String = "", url: String? = null, selected: Boolean = false, bookmarkId: Long? = null) =
-        SavedTab(TabId(id), TestProfiles.personal.id, url, title, scrollY = 0, selected = selected, bookmarkId = bookmarkId)
+    fun tab(id: Long, title: String = "", url: String? = null, selected: Boolean = false, bookmarkId: Long? = null, shownAt: Long = System.currentTimeMillis()) =
+        SavedTab(TabId(id), TestProfiles.personal.id, url, title, scrollY = 0, selected = selected, bookmarkId = bookmarkId, shownAt = shownAt)
 
     val one = tab(1, "one navigate", "http://example.com/one", selected = true)
 
@@ -41,12 +41,16 @@ object TestTabs {
         dismissIncomingLink: () -> Unit = {},
         pins: PinsUi = PinsUi(),
         reordered: MutableList<List<TabId>> = mutableListOf(),
+        inactiveTabs: Boolean = false,
+        closedAll: MutableList<List<TabId>> = mutableListOf(),
     ) = TabsUi(
         all,
         selected,
         select = { selectedIds += it },
         close = { closed += it },
         reorder = { reordered += it },
+        inactiveTabs = inactiveTabs,
+        closeAll = { closedAll += it },
         open = { opened += Unit },
         move = { moved += it },
         openIn = { openedIn += it },

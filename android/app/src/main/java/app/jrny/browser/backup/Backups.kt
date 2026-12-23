@@ -79,8 +79,8 @@ class Backups(
         val removed = changes?.removed.orEmpty().mapNotNull(SitePattern::parse)
         if (mode == ImportMode.Replace) {
             val restored = backup.settings.toSettings()
-            // A backup carries no lock: the one here stays (SPEC, "Locks").
-            settings.update { restored.copy(lockPrivateTabs = it.lockPrivateTabs) }
+            // What a backup doesn't carry stays as it is here, such as the Private Tabs' lock (SPEC, "Locks").
+            settings.update { restored.copy(lockPrivateTabs = it.lockPrivateTabs, inactiveTabs = it.inactiveTabs) }
             linkWrappers.update { LinkWrapperRepository.restore(it.useDefault(), own, removed) }
         } else if (changes != null) {
             // Like Site Rules: what is missing here is added, and nothing here is changed or removed.

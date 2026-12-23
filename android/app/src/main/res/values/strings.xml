@@ -566,4 +566,12 @@
     <string name="unlock_title">Unlock Okapi</string>
     <string name="locked_switch_profile">Or switch to another Profile</string>
     <string name="show_other_tabs">Show other Tabs</string>
+    <!-- Inactive Tabs (SPEC, "Inactive Tabs") -->
+    <plurals name="inactive_tabs">
+        <item quantity="one">Inactive · %d Tab</item>
+        <item quantity="other">Inactive · %d Tabs</item>
+    </plurals>
+    <string name="close_all">Close all</string>
+    <string name="inactive_tabs_setting">Inactive Tabs</string>
+    <string name="inactive_tabs_explanation">Tabs you haven\'t looked at for 14 days gather under \"Inactive\" at the end of the Tab list</string>
 </resources>
