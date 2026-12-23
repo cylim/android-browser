@@ -745,4 +745,8 @@
     <!-- The print job of a Private Tab's page, which Android shows in its notification (SPEC, "Private Tabs"). -->
     <string name="print_private_name">Okapi page</string>
     <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
+    <!-- Custom Tabs and web apps (SPEC, "Custom Tabs", "Web apps"). -->
+    <string name="open_in_okapi">Open in Okapi</string>
+    <string name="window_download_started">Downloading %1$s</string>
+    <string name="window_download_failed">Couldn\'t save %1$s</string>
 </resources>

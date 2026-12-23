@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The Custom Tab client below binds Okapi's service and opens its Custom Tabs. -->
+    <queries>
+        <package android:name="app.jrny.browser" />
+    </queries>
     <application>
+        <!-- Another app that opens Custom Tabs, with its own user id (CustomTabTest). -->
+        <activity
+            android:name="app.jrny.browser.window.TestCustomTabClient"
+            android:exported="true"
+            android:label="Test Custom Tab client" />
+        <activity
+            android:name="app.jrny.browser.window.TestCustomTabItem"
+            android:exported="false" />
         <!-- Stands in for a password manager: Android lists what it asks it to fill (AutofillTest). -->
         <service
             android:name="app.jrny.browser.autofill.TestPasswordManager"

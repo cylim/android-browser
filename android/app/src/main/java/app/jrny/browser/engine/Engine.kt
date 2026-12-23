@@ -272,3 +272,18 @@ data class PageSettings(
     /** Whether pages load only through [dnsResolver], never the network's own resolver. */
     val dnsStrict: Boolean = false,
 )
+
+/**
+ * Whether pages are shown dark: "Darken pages" is on and the app's theme is dark, with [deviceDark]
+ * for a theme that follows the device (SPEC, "Dark pages").
+ */
+fun app.jrny.browser.settings.Settings.pagesDark(deviceDark: Boolean): Boolean =
+    darkenPages && when (theme) {
+        app.jrny.browser.settings.ThemeChoice.Dark -> true
+        app.jrny.browser.settings.ThemeChoice.Light -> false
+        app.jrny.browser.settings.ThemeChoice.System -> deviceDark
+    }
+
+/** The engine's part of these settings, which every window that shows pages gives it. */
+fun app.jrny.browser.settings.Settings.pageSettings(deviceDark: Boolean): PageSettings =
+    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, pagesDark(deviceDark), httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict)

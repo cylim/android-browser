@@ -43,8 +43,8 @@ import kotlinx.coroutines.launch
 class LinksUi(
     /** Opens the address as a new Tab behind the shown one, in its Profile (a Private Tab from a Private Tab). */
     val openInNewTab: (String) -> Unit = {},
-    /** Opens the address in a new Private Tab and shows it. */
-    val openInPrivateTab: (String) -> Unit = {},
+    /** Opens the address in a new Private Tab and shows it, or null where there are none (a Custom Tab). */
+    val openInPrivateTab: ((String) -> Unit)? = {},
     /** Opens the address as a new Tab in that Profile, which becomes the Active Profile. */
     val openInProfile: (Profile, String) -> Unit = { _, _ -> },
     /** The image at the address, with the cookies of the shown Tab's store, or null. */
@@ -120,8 +120,9 @@ fun LinkMenu(
                 }
                 if (webLink != null) {
                     MenuRow(Icons.Filled.Add, R.string.open_in_new_tab, "link-new-tab", act { links.openInNewTab(webLink) })
-                    if (!private) {
-                        MenuRow(JrnyIcons.Private, R.string.open_in_private_tab, "link-private-tab", act { links.openInPrivateTab(webLink) })
+                    val openInPrivateTab = links.openInPrivateTab
+                    if (!private && openInPrivateTab != null) {
+                        MenuRow(JrnyIcons.Private, R.string.open_in_private_tab, "link-private-tab", act { openInPrivateTab(webLink) })
                         if (canUseOtherProfile) MenuRow(Icons.Filled.AccountCircle, R.string.open_in_profile, "link-open-in", act { onPickProfile(webLink) })
                     }
                 }

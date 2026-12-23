@@ -288,10 +288,13 @@ Everything below is new in 0.1.0, in the order it landed.
 - Translate pages on the device: a bar offers to translate a page in another language, and page menu → "Translate page…" chooses the languages. The page's text never leaves the device. The engine downloads a language's models from Mozilla only after you tap Translate, which shows their size first, and Settings → Translations downloads or deletes them ([#39](https://github.com/cylim/android-browser/issues/39), [ADR 0012](docs/adr/0012-translate-pages-on-the-device.md)).
 - Web notifications: a site you allow, once per Profile with its Site settings, shows Android notifications while one of its pages is open. Each names the site and the Profile, a tap shows the site's Tab, a locked Profile's name nothing, and Private Tabs get none. Push without Google is proposed in [ADR 0013](docs/adr/0013-web-notifications-and-push-without-google.md) ([#35](https://github.com/cylim/android-browser/issues/35)).
 
+### Custom Tabs and web apps, 2026-12-24
+
+- Custom Tabs: a link another app opens as an in-app tab now shows over that app, in the Profile a Site Rule names, with the app's color and items, Share, Find in page and "Open in Okapi". The app learns nothing about your Profiles, sign-ins or locks, and can't preload pages ([#37](https://github.com/cylim/android-browser/issues/37)).
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
-- There is no Custom Tabs service. An app that asks for a Custom Tab gets a normal Tab.
 - A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
 - Back/forward history isn't restored after Android kills the app.
 - A Move loses unsaved form input and pages reached by submitting a form.

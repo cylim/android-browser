@@ -1,0 +1,201 @@
+package app.jrny.browser.window
+
+import android.app.Activity
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import app.jrny.browser.JrnyApplication
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestServer
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileColor
+import app.jrny.browser.profile.ProfileIcon
+import app.jrny.browser.rules.SitePattern
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.CopyOnWriteArrayList
+
+/**
+ * Custom Tabs (SPEC, "Custom Tabs") opened by another app, [TestCustomTabClient], which runs as an
+ * app of its own: the Profile a Site Rule names, the caller's bar and items, "Open in Okapi", a
+ * locked Profile, and that the caller learns nothing and can't preload a page.
+ */
+@RunWith(AndroidJUnit4::class)
+class CustomTabTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val app = context.applicationContext as JrnyApplication
+    private val profiles = app.repositories.profiles
+    private val results = CopyOnWriteArrayList<Intent>()
+    private val items = CopyOnWriteArrayList<Intent>()
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == TestCustomTabClient.ACTION_RESULT) results += intent else items += intent
+        }
+    }
+    private lateinit var personal: Profile
+    private var work: Profile? = null
+
+    @Before
+    fun setUp() {
+        val filter = IntentFilter(TestCustomTabClient.ACTION_RESULT).apply { addAction(TestCustomTabClient.ACTION_ITEM) }
+        context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED)
+        // The app makes its first Profile as it starts.
+        personal = runBlocking { profiles.activeProfile.filterNotNull().first() }
+    }
+
+    @After
+    fun tearDown() {
+        context.unregisterReceiver(receiver)
+        onMain { customTab()?.finish() }
+        runBlocking {
+            work?.let { profiles.delete(it.id) }
+            profiles.activate(personal.id)
+        }
+    }
+
+    private fun customTab(): CustomTabActivity? =
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<CustomTabActivity>().firstOrNull()
+
+    /** Waits for the Custom Tab to show [url], and gives its window. */
+    private fun shown(url: String): PageWindowState {
+        await("the Custom Tab shows $url", 20_000) {
+            results.firstNotNullOfOrNull { it.getStringExtra("error") }?.let { throw AssertionError("The client failed: $it") }
+            customTab()?.pages?.tab?.url == url
+        }
+        return onMain { customTab()!!.pages!! }
+    }
+
+    private fun makeWork(): Profile = runBlocking {
+        profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also {
+            work = it
+            profiles.activate(personal.id)
+        }
+    }
+
+    @Test
+    fun aSiteRulesAddressOpensInItsProfileAndLeavesTheActiveProfile() {
+        TestServer(mapOf("/work" to "<title>Work page</title>")).use { server ->
+            val work = makeWork()
+            val pattern = SitePattern.parse(android.net.Uri.parse(server.url("/work")).host!!)!!
+            runBlocking { app.repositories.siteRules.save(null, pattern, work.id) }
+            try {
+                TestCustomTabClient.start(context, server.url("/work"), true)
+                val window = shown(server.url("/work"))
+                assertEquals(work.id, window.profile.id)
+                // The page is in the Work Profile's store and history, and Personal stays the Active Profile.
+                assertEquals("jrny-profile-${work.id.value}", window.tab.profile.name)
+                await("the visit is in Work's history") { runBlocking { app.repositories.history.visits(work.id).first() }.any { it.url == server.url("/work") } }
+                assertEquals(personal.id, runBlocking { profiles.activeProfile.first() }!!.id)
+                // The caller's title and colors show, with its button.
+                compose.waitUntil(10_000) { runCatching { compose.onNodeWithText("Work page").assertExists() }.isSuccess }
+                compose.onNodeWithTag("window-action").assertExists()
+            } finally {
+                runBlocking { app.repositories.siteRules.ruleFor(server.url("/work"), app.services.linkWrappers.list.value.wrappers)?.let { app.repositories.siteRules.delete(it) } }
+            }
+        }
+    }
+
+    @Test
+    fun theCallersItemGetsOnlyTheAddressAndTheCallerHearsNothingBack() {
+        TestServer(mapOf("/a" to "<title>A</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/a"), true)
+            val window = shown(server.url("/a"))
+            assertEquals(personal.id, window.profile.id)
+            compose.onNodeWithTag("window-menu").performClick()
+            compose.onNodeWithTag("window-item-0").performClick()
+            await("the caller's item opens") { items.isNotEmpty() }
+            assertEquals(server.url("/a"), items.single().getStringExtra("data"))
+            // Closing gives the caller no result and no data, and its session was never called.
+            await("the Custom Tab is back after the item") { customTab() != null }
+            compose.onNodeWithTag("window-close").performClick()
+            await("the caller hears the Custom Tab closed") { results.isNotEmpty() }
+            assertEquals(Activity.RESULT_CANCELED, results.single().getIntExtra("code", 99))
+            assertNull(results.single().getStringExtra("data"))
+            assertEquals(0, results.single().getIntExtra("calls", -1))
+        }
+    }
+
+    @Test
+    fun openInOkapiOpensTheAddressAsAFullTabOfTheProfile() {
+        TestServer(mapOf("/o" to "<title>O</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/o"), false)
+            shown(server.url("/o"))
+            compose.onNodeWithTag("window-menu").performClick()
+            compose.onNodeWithTag("window-open-in-okapi").performClick()
+            await("a Tab of Personal opens the address", 20_000) {
+                runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/o") && it.selected }
+            }
+            await("the Custom Tab closed") { customTab() == null }
+        }
+    }
+
+    @Test
+    fun aLockedProfileAsksForTheUnlockBeforeAnythingLoads() {
+        TestServer(mapOf("/locked" to "<title>Secret</title>")).use { server ->
+            runBlocking { profiles.update(personal.copy(locked = true)) }
+            try {
+                TestCustomTabClient.start(context, server.url("/locked"), false)
+                compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("locked-screen").assertExists() }.isSuccess }
+                Thread.sleep(1_000)
+                assertTrue("nothing loads behind the lock", server.requests.none { it.first == "/locked" })
+                assertNull(onMain { customTab()?.pages })
+                // The emulator has no screen lock, so Android's prompt lets the person through at once.
+                compose.onNodeWithTag("unlock").performClick()
+                shown(server.url("/locked"))
+            } finally {
+                runBlocking { profiles.update(personal.copy(locked = false)) }
+            }
+        }
+    }
+
+    @Test
+    fun aPlainLinkStillOpensAsATabInTheBrowserWindow() {
+        TestServer(mapOf("/plain" to "<title>plain</title>")).use { server ->
+            // As another app sends a link without asking for a Custom Tab.
+            context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(server.url("/plain"))).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            await("a Tab of Personal opens the link", 20_000) {
+                runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/plain") && it.selected }
+            }
+            assertNull(onMain { customTab() })
+        }
+    }
+
+    @Test
+    fun theServiceRefusesToPreloadOrTalkToPages() {
+        TestServer(mapOf("/pre" to "<title>pre</title>")).use { server ->
+            val callback = RecordingCallback()
+            CustomTabsClient.bind(context).use {
+                assertTrue(it.warmup())
+                assertTrue(it.newSession(callback))
+                assertFalse(it.mayLaunchUrl(callback, server.url("/pre")))
+                assertFalse(it.requestPostMessageChannel(callback, server.url("/pre")))
+            }
+            Thread.sleep(2_000)
+            assertTrue(server.requests.isEmpty())
+            assertEquals(emptyList<Int>(), callback.calls)
+        }
+    }
+}

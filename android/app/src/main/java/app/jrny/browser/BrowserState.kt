@@ -17,20 +17,19 @@ import java.time.Instant
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
-import app.jrny.browser.download.DataAddress
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
+import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
-import app.jrny.browser.engine.PageSettings
-import app.jrny.browser.engine.PageFile
+import app.jrny.browser.engine.pageSettings
+import app.jrny.browser.engine.pagesDark
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.Bookmark
@@ -39,6 +38,7 @@ import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
+import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
@@ -46,7 +46,6 @@ import app.jrny.browser.notify.NotificationPermissions
 import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
-import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.profile.ProfileLook
@@ -92,8 +91,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
@@ -391,13 +388,8 @@ class BrowserState(
     private fun isDeviceDark(): Boolean =
         context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
-    /** Whether pages are shown dark now: "Darken pages" is on and the app's theme is dark (SPEC, "Dark pages"). */
-    private fun pagesDark(current: Settings = settings.value): Boolean =
-        current.darkenPages && when (current.theme) {
-            ThemeChoice.Dark -> true
-            ThemeChoice.Light -> false
-            ThemeChoice.System -> deviceDark
-        }
+    /** Whether pages are shown dark now (SPEC, "Dark pages"). */
+    private fun pagesDark(current: Settings = settings.value): Boolean = current.pagesDark(deviceDark)
 
     /** The device switched between light and dark: with the app's theme following it, so do dark pages. */
     fun deviceThemeChanged() {
@@ -409,10 +401,7 @@ class BrowserState(
 
     /** Gives the engine the settings that belong to every page: Safe Browsing, text size, dark pages, secure connections, Global Privacy Control, Secure DNS. */
     private fun applyEngineSettings(current: Settings = settings.value) {
-        Engine.applyPageSettings(
-            context,
-            PageSettings(current.textZoom.takeUnless { current.textFollowsDevice }, current.safeBrowsing, pagesDark(current), current.httpsOnly, current.globalPrivacyControl, current.secureDns.address, current.secureDns.strict),
-        )
+        Engine.applyPageSettings(context, current.pageSettings(deviceDark))
     }
 
     /**
@@ -547,33 +536,13 @@ class BrowserState(
         // Keep the saved address and title current, so a kill loses at most the scroll position.
         // Saved one at a time, latest first: a burst of changes during a load writes only the last.
         val page = MutableStateFlow(saved.url to saved.title)
-        // The Tab's newest visit until the Tab reports its page as seen: it got a title, or it
-        // finished loading. If the next visit arrives first, it was only a redirect's stop on the
-        // way, and leaves the history again.
-        var unconfirmed: Pair<RecordedVisit, String>? = null
-        // A visit is written before its title, and before the visit after it: one at a time, in
-        // the order the Tab reported them. Without this, a title could arrive before its row.
-        val historyOrder = Mutex()
+        val visits = VisitRecorder(history, scope, saved.profileId)
         val tab = Tab(
             context,
             WebProfile.of(saved.profileId),
             onPageChanged = { page.value = it.url to it.title },
-            onVisited = { url ->
-                scope.launch {
-                    historyOrder.withLock {
-                        unconfirmed?.let { (recorded, _) -> history.takeBack(recorded) }
-                        unconfirmed = history.record(saved.profileId, url)?.let { it to url }
-                    }
-                }
-            },
-            onPageSeen = { url, title ->
-                scope.launch {
-                    historyOrder.withLock {
-                        history.setTitle(saved.profileId, url, title)
-                        if (unconfirmed?.second == url) unconfirmed = null
-                    }
-                }
-            },
+            onVisited = visits::visited,
+            onPageSeen = visits::seen,
             // Kept with the Profile the page was shown in. A Private Tab's are never kept.
             onIcon = { url, icon -> scope.launch { siteIcons.save(saved.profileId, url, icon) } },
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
@@ -752,19 +721,8 @@ class BrowserState(
         }
     }
 
-    /**
-     * The image at [url] that the person held in [live], for "Copy image" and "Share image":
-     * decoded from a `data:` address, or fetched from the page as the page would, with the
-     * cookies of the Tab's own store. Null when it can't be had.
-     */
-    suspend fun fetchImage(live: Tab, url: String): FetchedImage? {
-        if (url.startsWith("data:", ignoreCase = true)) {
-            return DataAddress.decode(url)?.takeIf { it.mimeType.startsWith("image/") }?.let { FetchedImage(it.bytes, it.mimeType) }
-        }
-        val file = live.fetchFromPage(url) ?: return null
-        val type = file.mimeType.ifBlank { "image/png" }
-        return if (type.startsWith("image/")) FetchedImage(file.bytes, type) else null
-    }
+    /** The image at [url] that the person held in [live], for "Copy image" and "Share image". */
+    suspend fun fetchImage(live: Tab, url: String): FetchedImage? = FetchedImage.fromPage(live, url)
 
     /**
      * What happened to a file Okapi saved without listing it first ("Save image", or any file of a
@@ -834,29 +792,7 @@ class BrowserState(
                 }
             }
             DownloadSource.FromPage -> scope.launch {
-                val fetched = if (request.url.startsWith("data:", ignoreCase = true)) {
-                    DataAddress.decode(request.url)?.let { PageFile(it.bytes, it.mimeType) }
-                } else {
-                    live.fetchFromPage(request.url)
-                }
-                val mimeType = request.mimeType.ifBlank { fetched?.mimeType.orEmpty() }
-                val file = fetched?.let { found ->
-                    withContext(Dispatchers.IO) {
-                        // Written to the app's cache first, then moved into Downloads. A full
-                        // device is reported as a file that wasn't saved.
-                        try {
-                            val staged = java.io.File.createTempFile("page-file", null, context.cacheDir)
-                            try {
-                                staged.writeBytes(found.bytes)
-                                downloader.save(request.fileName, mimeType, staged)
-                            } finally {
-                                staged.delete()
-                            }
-                        } catch (_: java.io.IOException) {
-                            null
-                        }
-                    }
-                }
+                val (file, mimeType) = saveFromPage(context, downloader, live, request) ?: (null to request.mimeType)
                 if (file != null && !tab.isPrivate) downloadRepository.addSaved(tab.profileId, file, request.copy(mimeType = mimeType))
                 pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = file != null)
             }
@@ -870,6 +806,11 @@ class BrowserState(
     fun rememberPermission(tab: SavedTab, origin: SiteOrigin, settings: Set<SiteSetting>, allowed: Boolean) {
         if (tab.isPrivate) return
         scope.launch { settings.forEach { siteSettingsRepository.set(tab.profileId, origin, it, allowed) } }
+    }
+
+    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
+    fun openInProfile(profile: ProfileId, url: String) {
+        scope.launch { openLinkInProfileId(profile, url) }
     }
 
     /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */

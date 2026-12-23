@@ -252,14 +252,14 @@ fun AddressField(
  * screen reader reads the address itself, so this is hidden from it.
  */
 @Composable
-internal fun SiteName(host: String) {
+internal fun SiteName(host: String, prefixColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant) {
     val (beforeSite, site) = WebAddress.splitAtRegistrableDomain(host)
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(Modifier.fillMaxWidth().semantics { hideFromAccessibility() }.testTag("address-site")) {
             if (beforeSite.isNotEmpty()) {
                 Text(
                     beforeSite,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = prefixColor,
                     maxLines = 1,
                     overflow = TextOverflow.StartEllipsis,
                     modifier = Modifier.weight(1f, fill = false).testTag("address-site-prefix"),

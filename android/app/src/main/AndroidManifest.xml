@@ -116,17 +116,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
             <!--
-                Incoming Links (SPEC). Exactly this filter, web links with no host, is what makes
-                Android list the app as a browser and offer it as the default one.
-            -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-            </intent-filter>
-            <!--
                 Text another app shares, and its web searches (SPEC, "Incoming Links"). Only the
                 text is read.
             -->
@@ -144,6 +133,45 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <!--
+            Incoming Links and Custom Tabs (SPEC). Exactly this filter, web links with no host, is
+            what makes Android list the app as a browser and offer it as the default one. It shows
+            nothing: a Custom Tab opens over the app that asked, in that app's task, and any other
+            link goes on to the browser window. Not singleTask, so it can start in the caller's task.
+        -->
+        <activity
+            android:name=".window.LinkActivity"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="http" />
+                <data android:scheme="https" />
+            </intent-filter>
+        </activity>
+
+        <!-- A Custom Tab (SPEC, "Custom Tabs"). Only LinkActivity opens it. -->
+        <activity
+            android:name=".window.CustomTabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
+            Apps look for this service to know that a browser shows Custom Tabs. It keeps only which
+            app made each session, and refuses preloading and messages to pages.
+        -->
+        <service
+            android:name=".window.CustomTabsService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.support.customtabs.action.CustomTabsService" />
+            </intent-filter>
+        </service>
 
         <!-- Keeps the process running while downloads are written (DownloadService). -->
         <service

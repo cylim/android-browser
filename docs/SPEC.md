@@ -152,7 +152,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Only `http` and `https` links are accepted.
 - Okapi also takes text: text another app shares with it, a web search another app asks for, and "Search in Okapi" in the menu of text selected in another app. Only the text is read, at most 16,384 characters of it. Text that holds one `http` or `https` address, such as "Look at this: https://example.com/a.", or that is an address as typed (`example.com`), opens that address as an Incoming Link, Site Rules and all. Any other text, two addresses included, is searched for on one line, at most 1,000 characters, with the search engine, in a new normal Tab of the Active Profile. Anything else another app sends is ignored.
 - A Home Screen Shortcut is not an Incoming Link: it opens in its own Profile (see "Add to Home screen").
-- v1 does not provide a Custom Tabs service. Apps that ask for Custom Tabs fall back to opening a normal Tab.
+- An app that asks for a Custom Tab gets one over itself instead (see "Custom Tabs").
 
 ### Site Rules
 
@@ -181,6 +181,17 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Site Rules belong to the app, not to one Profile. They are listed, added, changed and deleted under Settings → Site Rules, where "Check a link" says which Profile a given link would open in.
 - After an Incoming Link is Moved to another Profile, the page offers a rule with one tap ("Always"): for that link's site, or, when a rule sent the link elsewhere, a change of that rule.
 - Deleting a Profile deletes the rules that name it. Their links open in the Active Profile again.
+
+### Custom Tabs
+
+- A **Custom Tab** is a page another app opens over itself, such as a link tapped in a mail or chat app, when Okapi is the default browser. It opens in the Profile a Site Rule names for its address, or else the Active Profile, which stays the Active Profile. It is never a Private Tab.
+- Its bar shows a close button, the page's connection mark (see "Connection security"), its site, with its title above when the app asks for it, the app's one action button when its icon is small (at most 256 pixels a side), and a menu: Share, Find in page, "Open in Okapi" with the Profile's name, then the app's own items, at most 5. The bar takes the app's color, opaque, with black or white on it, whichever stands out more.
+- "Open in Okapi" opens the page as a new Tab of the same Profile in the browser window, and closes the Custom Tab. A link's menu offers it too, as "Open in new Tab"; Open in Private Tab and Open in Profile aren't offered.
+- Back goes back in the page's history, then closes the Custom Tab. A window its page opens (a sign-in window) shows on top, up to 3 pages, and closes back to the page under it.
+- Its pages go into the Profile's history, and its downloads, site permissions and Site settings are the Profile's. Page dialogs, file fields, sign-ins, downloads, fullscreen video and links for other apps work as in a Tab. A site's ask to show notifications is refused there; it is asked in the browser window. A Custom Tab doesn't float in picture-in-picture.
+- A Profile with its lock on shows only its name and "Unlock" until the person unlocks, and loads nothing before. Leaving the Custom Tab locks it again, and it stays out of the recent apps' previews (see "Locks").
+- The app learns nothing about the Profile, its sign-ins or its lock. It gets no result and Okapi never calls it back. Its own item or button, when the person taps it, gets the address of the page on screen, nothing else. The Custom Tabs service, which apps bind to first, keeps only which app made each session, so the app's items count only when its own session came with them. It refuses to load or preload a page ("may launch", prefetch), to open a message channel to a page, to take a file and to report what the page does. Headers, a referrer and other extras the app sends are ignored.
+- At most 3 Custom Tabs or web app windows are open; a new one closes the oldest.
 
 ## Layout
 
@@ -588,7 +599,7 @@ Okapi turns off two things the engine would also contact (`Engine.PREFS`, checke
 
 ## Out of scope for v1
 
-Sync, our own password manager, Custom Tabs, and passkeys.
+Sync, our own password manager, and passkeys.
 
 One feature other browsers have is left out on purpose:
 

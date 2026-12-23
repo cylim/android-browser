@@ -103,6 +103,8 @@ class Tab(
      * opens its session and loads the page itself.
      */
     window: String? = null,
+    /** How pages see their window (`display-mode`), as GeckoSessionSettings names it, or null for a browser's (SPEC, "Web apps"). */
+    private val displayMode: Int? = null,
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -850,6 +852,7 @@ class Tab(
             .contextId(profile.name)
             .usePrivateMode(profile.isPrivate)
             .useTrackingProtection(false)
+            .apply { this@Tab.displayMode?.let { displayMode(it) } }
             .build()
         return GeckoSession(settings).apply {
             navigationDelegate = navigation

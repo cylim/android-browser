@@ -75,7 +75,6 @@ Each item closes a gap between Okapi and Chrome or Firefox for Android. Items th
 
 - Push for web notifications, through UnifiedPush, without a Google push service. Notifications from open pages work ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](adr/0013-web-notifications-and-push-without-google.md)).
 - Passkeys, after approval as a privileged browser ([#36](https://github.com/cylim/android-browser/issues/36)).
-- Custom Tabs service ([#37](https://github.com/cylim/android-browser/issues/37)).
 - Memory use and download size measured on real phones, with the live-Tab limit set from the device's memory ([#45](https://github.com/cylim/android-browser/issues/45)).
 - Android versions older than 15. GeckoView supports Android 8 and later ([#44](https://github.com/cylim/android-browser/issues/44)).
 - Extensions per Profile, if GeckoView allows it ([#43](https://github.com/cylim/android-browser/issues/43)).

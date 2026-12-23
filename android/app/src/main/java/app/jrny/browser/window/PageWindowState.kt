@@ -1,0 +1,216 @@
+package app.jrny.browser.window
+
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.runtime.mutableStateListOf
+import app.jrny.browser.JrnyApplication
+import app.jrny.browser.R
+import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.DownloadSource
+import app.jrny.browser.download.FileNotice
+import app.jrny.browser.download.saveFromPage
+import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.pageSettings
+import app.jrny.browser.engine.pagesDark
+import app.jrny.browser.handoff.AppLink
+import app.jrny.browser.handoff.HandoffRules
+import app.jrny.browser.library.VisitRecorder
+import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.tab.PermissionAsk
+import app.jrny.browser.tab.Tab
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession
+
+/**
+ * The pages of one Custom Tab or web app window, all in [profile] (SPEC, "Custom Tabs", "Web
+ * apps"). Its first page is [tabs]' first; a page it opens as a new window (`target=_blank`, a
+ * sign-in window) goes on top, and closes back to the page under it. Its pages go into the
+ * Profile's history, and its answers into the Profile's Site settings, as a Tab's do; the window
+ * itself is never saved and is never a Private Tab.
+ *
+ * At most [MAX_PAGES] pages are live in one window, and [OpenWindows] keeps at most
+ * [OpenWindows.MAX] windows open, so they add a few sessions to the browser's own.
+ *
+ * [displayMode] is the engine's: a web app's pages see themselves as `standalone`. Create and use
+ * it on the main thread, and [destroy] it with its activity.
+ */
+class PageWindowState(
+    private val context: Context,
+    val profile: Profile,
+    private val scope: CoroutineScope,
+    /** Runs when the window's first page closes itself (`window.close()`). */
+    private val onClosed: () -> Unit,
+    private val displayMode: Int? = null,
+) {
+    private val app = context.applicationContext as JrnyApplication
+    private val repositories = app.repositories
+    private val settings = app.services.settings.settings
+
+    /** The window's pages, its first page first and the one on screen last. */
+    val tabs = mutableStateListOf<Tab>()
+
+    /** The page on screen. */
+    val tab: Tab get() = tabs.last()
+
+    private var desktopSites: Set<SiteOrigin> = emptySet()
+    private var autoplaySites: Set<SiteOrigin> = emptySet()
+    private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
+
+    private fun deviceDark(): Boolean =
+        context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+    init {
+        // The engine's settings are every window's: the browser window may not be open.
+        applyEngineSettings()
+        scope.launch { settings.drop(1).collect { applyEngineSettings() } }
+        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
+        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it[profile.id].orEmpty() } }
+        scope.launch {
+            repositories.siteSettings.zooms().collect {
+                zoomedSites = it[profile.id].orEmpty()
+                tabs.forEach(Tab::zoomChoicesChanged)
+            }
+        }
+    }
+
+    /** The device switched between light and dark. */
+    fun deviceThemeChanged() {
+        applyEngineSettings()
+        val dark = settings.value.pagesDark(deviceDark())
+        tabs.forEach { it.darkPages = dark }
+    }
+
+    private fun applyEngineSettings() = Engine.applyPageSettings(context, settings.value.pageSettings(deviceDark()))
+
+    /** Opens the window's first page at [url]. */
+    fun open(url: String) {
+        if (tabs.isNotEmpty()) return
+        newTab(window = null).load(url)
+    }
+
+    private fun newTab(window: String?): Tab {
+        val visits = VisitRecorder(repositories.history, scope, profile.id)
+        val tab = Tab(
+            context,
+            WebProfile.of(profile.id),
+            onVisited = visits::visited,
+            onPageSeen = visits::seen,
+            onIcon = { url, icon -> scope.launch { app.services.siteIcons.save(profile.id, url, icon) } },
+            onPermissionAsk = ::answerPermissionAsk,
+            onHandoff = ::handOff,
+            desktopFor = { it in desktopSites },
+            autoplayFor = { it in autoplaySites },
+            zoomFor = { zoomedSites[it] },
+            darkPages = settings.value.pagesDark(deviceDark()),
+            onNewWindow = { _, uri -> openWindow(uri) },
+            onCloseWindow = ::closeWindow,
+            window = window,
+            displayMode = displayMode,
+        )
+        // The lock screen's media controls never name a locked Profile's page.
+        if (profile.locked) MediaPlayback.hidden += tab
+        tabs += tab
+        return tab
+    }
+
+    /** A page opens a new window: it goes on top, while the window has room for it. */
+    private fun openWindow(uri: String): GeckoResult<GeckoSession> {
+        if (tabs.size >= MAX_PAGES) return GeckoResult.fromValue(null)
+        return GeckoResult.fromValue(newTab(window = uri).session)
+    }
+
+    /** [tab]'s page closed its window, or Back left its first page: the page under it shows again. */
+    fun closeWindow(tab: Tab) {
+        if (tab === tabs.firstOrNull()) return onClosed()
+        if (tabs.remove(tab)) tab.destroy()
+    }
+
+    /**
+     * Answers a site's ask from the Profile's Site settings, or shows it (SPEC, "Site permissions
+     * and Site settings"), as for a Tab. A page under another one is refused. Notifications are
+     * refused here without a question: they are asked for in the browser window, which shows them.
+     */
+    private fun answerPermissionAsk(tab: Tab, ask: PermissionAsk) {
+        if (tab !== this.tab || SiteSetting.Notifications in ask.wanted) {
+            ask.deny()
+            return tab.closePermissionAsk()
+        }
+        fun allowed(kept: Map<SiteSetting, Boolean?>) = ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        scope.launch {
+            val kept = ask.wanted.associateWith { repositories.siteSettings.get(profile.id, ask.origin, it) }
+            when {
+                tab !== this@PageWindowState.tab || kept.values.any { it == false } -> {
+                    ask.deny()
+                    tab.closePermissionAsk()
+                }
+                allowed(kept) -> tab.showPermissionAsk(ask.asDecided())
+                else -> tab.showPermissionAsk(ask)
+            }
+        }
+    }
+
+    /** Keeps the person's "Always allow" or "Block" in the Profile's Site settings. */
+    fun rememberPermission(origin: SiteOrigin, wanted: Set<SiteSetting>, allowed: Boolean) {
+        scope.launch { wanted.forEach { repositories.siteSettings.set(profile.id, origin, it, allowed) } }
+    }
+
+    /** A link for another app, as in a Tab (SPEC, "Links to other apps"). */
+    private fun handOff(tab: Tab, link: AppLink, tapped: Boolean) {
+        link.webAddress?.let { address ->
+            android.os.Handler(android.os.Looper.getMainLooper()).post { tab.load(address) }
+            return
+        }
+        if (tab === this.tab && HandoffRules.goesAtOnce(link.scheme, tapped, private = false) && link.open(context)) return
+        tab.offerHandoff(link)
+    }
+
+    /**
+     * Saves the file [tab] offered, which the person agreed to keep, into Downloads and the
+     * Profile's list of downloads, as from a Tab (SPEC, "Browsing features"). A short message
+     * says when it is saved, or that it couldn't be.
+     */
+    fun saveDownload(tab: Tab, request: DownloadRequest) {
+        val notice = FileNotice(private = false, locked = profile.locked)
+        scope.launch {
+            val saved = when (val source = request.source) {
+                is DownloadSource.Response -> {
+                    val body = source.body ?: return@launch
+                    withContext(Dispatchers.IO) { app.downloader.receive(request.fileName, request.mimeType, request.size, body, notice) }
+                        ?.let { it to request.mimeType }
+                }
+                DownloadSource.FromPage -> saveFromPage(context, app.downloader, tab, request)
+            }
+            if (saved != null) repositories.downloads.addSaved(profile.id, saved.first, request.copy(mimeType = saved.second))
+            val message = if (saved != null) R.string.window_download_started else R.string.window_download_failed
+            Toast.makeText(context, context.getString(message, request.fileName), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** "Open in Okapi": the page on screen as a full Tab of the Profile, in the browser window. */
+    fun openInOkapi() {
+        val url = tab.url ?: return
+        OpenInOkapi.open(context, profile.id, url)
+    }
+
+    fun destroy() {
+        tabs.forEach {
+            MediaPlayback.hidden -= it
+            it.destroy()
+        }
+        tabs.clear()
+    }
+
+    companion object {
+        /** The most pages one window keeps: its own, and the windows its pages open on top. */
+        const val MAX_PAGES = 3
+    }
+}
