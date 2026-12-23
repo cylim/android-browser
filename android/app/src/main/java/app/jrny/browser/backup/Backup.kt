@@ -143,9 +143,12 @@ data class BackupLinkWrapper(val pattern: String, val parameters: List<String>)
 @Serializable
 data class BackupSiteRule(val pattern: String, val createdAt: Long = 0)
 
-/** A Site setting: [setting] is a `SiteSetting` key, [enabled] allowed or blocked. */
+/**
+ * A Site setting: [setting] is a `SiteSetting` key, [enabled] allowed or blocked. A site's zoom is
+ * the setting `zoom` with its percentage in [level] (SPEC, "Zoom"), which an older Okapi leaves out.
+ */
 @Serializable
-data class BackupSiteSetting(val origin: String, val setting: String, val enabled: Boolean)
+data class BackupSiteSetting(val origin: String, val setting: String, val enabled: Boolean, val level: Int? = null)
 
 /**
  * The most a backup holds (SPEC, "Backup"). Okapi saves no backup beyond them and refuses one

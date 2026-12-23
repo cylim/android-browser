@@ -75,6 +75,7 @@ class BackupsTest {
         db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), keep = 100)
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "camera", true))
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "desktop", false))
+        db.siteSettings().set(SiteSettingEntity(personal, "https://news.example", "zoom", true, level = 125))
 
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
         db.tabs().open(work, "https://mail.work.example/")
@@ -112,7 +113,8 @@ class BackupsTest {
         assertEquals(640, personal.tabs[1].scrollY)
         assertEquals(listOf(false, false, true), personal.tabs.map { it.selected })
         assertEquals(listOf(10L, 20L), personal.history.map { it.visitedAt })
-        assertEquals(2, personal.siteSettings.size)
+        assertEquals(3, personal.siteSettings.size)
+        assertTrue(BackupSiteSetting("https://news.example", "zoom", true, level = 125) in personal.siteSettings)
         assertEquals(listOf(BackupSiteRule("work.example", createdAt = 7)), work.siteRules)
         assertEquals("Brave", backup.settings.searchEngine)
         assertEquals(130, backup.settings.textZoom)
@@ -200,7 +202,7 @@ class BackupsTest {
         assertEquals("https://shop.example/cart", merged.tabs.single { it.selected }.url)
         assertEquals("https://docs.example/manual", merged.tabs[1].pinned)
         assertEquals(listOf(10L, 20L), merged.history.map { it.visitedAt })
-        assertEquals(2, merged.siteSettings.size)
+        assertEquals(3, merged.siteSettings.size)
         // A pattern names one Profile: the rule here wins.
         assertEquals(listOf("work.example"), merged.siteRules.map { it.pattern })
         assertEquals(emptyList<BackupSiteRule>(), after.profiles[1].siteRules)
@@ -380,6 +382,10 @@ class BackupsTest {
                         BackupSiteSetting("https://evil.example", "microphone", true),
                         BackupSiteSetting("https://ads.example", "location", false),
                         BackupSiteSetting("https://wide.example", "desktop", true),
+                        BackupSiteSetting("https://big.example", "zoom", true, level = 150),
+                        // Not a level the menu offers, or none: left out.
+                        BackupSiteSetting("https://odd.example", "zoom", true, level = 9999),
+                        BackupSiteSetting("https://none.example", "zoom", true),
                     ),
                 ),
             ),
@@ -389,7 +395,11 @@ class BackupsTest {
             target.backups.restore(shared, mode, allows = false)
             // The blocks and the Desktop site choice come in; the allows don't.
             assertEquals(
-                listOf(BackupSiteSetting("https://ads.example", "location", false), BackupSiteSetting("https://wide.example", "desktop", true)),
+                listOf(
+                    BackupSiteSetting("https://ads.example", "location", false),
+                    BackupSiteSetting("https://big.example", "zoom", true, level = 150),
+                    BackupSiteSetting("https://wide.example", "desktop", true),
+                ),
                 target.backups.snapshot().profiles.single().siteSettings.sortedBy { it.origin },
             )
 

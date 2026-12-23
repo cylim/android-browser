@@ -68,6 +68,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabSearch
 import app.jrny.browser.tab.UploadFiles
+import app.jrny.browser.tab.Zoom
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -374,6 +375,9 @@ class BrowserState(
     /** Every Profile's desktop sites, kept here so a Tab can ask before each page loads. */
     private var desktopSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** Every Profile's zoomed sites, in percent, so each page gets its site's zoom as it starts (SPEC, "Zoom"). */
+    private var zoomedSites: Map<ProfileId, Map<SiteOrigin, Int>> = emptyMap()
+
     /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
     private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
@@ -426,11 +430,35 @@ class BrowserState(
             siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
         }
         scope.launch {
+            siteSettingsRepository.zooms().collect { sites ->
+                zoomedSites = sites
+                live.values.filter { !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
+            }
+        }
+        scope.launch {
             siteSettingsRepository.sitesOn(SiteSetting.DesktopSite).collect { sites ->
                 desktopSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
             }
         }
+    }
+
+    /**
+     * Zooms the site [tab] shows to [percent] (SPEC, "Zoom"). A Profile remembers it for the site;
+     * a Private Tab only until it closes. Every Tab of the Profile on that site takes it at once.
+     */
+    fun setZoom(tab: SavedTab, live: Tab, percent: Int) {
+        val origin = SiteOrigin.of(live.url) ?: return
+        if (tab.isPrivate) return live.setZoom(origin, percent)
+        val sites = zoomedSites[tab.profileId].orEmpty()
+        zoomedSites = zoomedSites + (tab.profileId to if (percent == Zoom.DEFAULT) sites - origin else sites + (origin to percent))
+        this.live.values.filter { it.saved.profileId == tab.profileId && !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
+        scope.launch { siteSettingsRepository.setZoom(tab.profileId, origin, percent) }
+    }
+
+    /** Forgets [profile]'s zoom for [origin], in Site settings: its pages show at 100%. */
+    fun resetZoom(profile: Profile, origin: SiteOrigin) {
+        scope.launch { siteSettingsRepository.setZoom(profile.id, origin, Zoom.DEFAULT) }
     }
 
     /**
@@ -535,6 +563,7 @@ class BrowserState(
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
@@ -567,6 +596,7 @@ class BrowserState(
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },

@@ -5,7 +5,8 @@
 //   - "dark": darken the page while it has no dark theme of its own;
 //   - "fetch": a file the person chose to save or share, fetched as the page would;
 //   - "measureVideo": the size of the video the page shows fullscreen;
-//   - "scrollTo": scroll a page that comes back to where it was.
+//   - "scrollTo": scroll a page that comes back to where it was;
+//   - "zoom": zoom the page as the app chose for its site.
 // The page itself can't reach the port, so nothing on the page can send the app anything.
 //
 // The questions the app may ask, by type. Each gets the message and gives its answer, or a
@@ -31,6 +32,8 @@ var okapiQuestions = {};
     if (message.type === "dark") {
       dark = !!message.on;
       updateDark();
+    } else if (message.type === "zoom") {
+      browser.runtime.sendMessage({ type: "zoom", zoom: message.zoom }).catch(() => {});
     } else if (message.type === "fetch") {
       fetchFile(message);
     } else if (Object.hasOwn(okapiQuestions, message.type)) {

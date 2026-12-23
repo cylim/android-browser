@@ -931,7 +931,8 @@ abstract class SiteRuleDao {
 /**
  * One row per thing a Profile remembers about a site (SPEC, "Site permissions and Site
  * settings"): [setting] is a `SiteSetting` key, and [enabled] says allowed (or desktop version
- * on) or blocked. A setting without a row is unset.
+ * on) or blocked. A setting without a row is unset. The site's zoom is the setting `zoom`, with
+ * its percentage in [level] (SPEC, "Zoom").
  */
 @Entity(
     tableName = "site_settings",
@@ -945,6 +946,7 @@ data class SiteSettingEntity(
     val origin: String,
     val setting: String,
     val enabled: Boolean,
+    val level: Int? = null,
 )
 
 @Dao
@@ -956,6 +958,10 @@ abstract class SiteSettingDao {
     /** Every Profile's sites that have [setting] on, such as all desktop sites. */
     @Query("SELECT * FROM site_settings WHERE setting = :setting AND enabled = 1")
     abstract fun observeOn(setting: String): Flow<List<SiteSettingEntity>>
+
+    /** Every Profile's rows for [setting], such as all zoomed sites. */
+    @Query("SELECT * FROM site_settings WHERE setting = :setting")
+    abstract fun observeAll(setting: String): Flow<List<SiteSettingEntity>>
 
     @Query("SELECT enabled FROM site_settings WHERE profileId = :profileId AND origin = :origin AND setting = :setting")
     abstract suspend fun get(profileId: Long, origin: String, setting: String): Boolean?
@@ -1070,7 +1076,7 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1086,6 +1092,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14, spec = JrnyDatabase.ShownWhenUpdated::class),
+        AutoMigration(from = 14, to = 15),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

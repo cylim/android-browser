@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.tab.Zoom
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsEntry
@@ -48,6 +49,8 @@ class SiteSettingsUi(
     val set: (SiteOrigin, SiteSetting, Boolean) -> Unit = { _, _, _ -> },
     val reset: (SiteOrigin, SiteSetting) -> Unit = { _, _ -> },
     val resetAll: () -> Unit = {},
+    /** Forgets a site's zoom (SPEC, "Zoom"). */
+    val resetZoom: (SiteOrigin) -> Unit = {},
     /** Keeps the person's answer to a site's ask in the Profile of the Tab it came from. */
     val rememberPermission: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit = { _, _, _ -> },
 )
@@ -115,6 +118,7 @@ fun SiteSettingsPanel(
                             )
                         }
                     }
+                    site.zoom?.let { ZoomRow(site.origin, it) { ui.resetZoom(site.origin) } }
                 }
             }
         }
@@ -151,6 +155,7 @@ fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
         SiteSetting.entries.forEach { setting ->
             SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) })
         }
+        ZoomRow(origin, ui.sites.firstOrNull { it.origin == origin }?.zoom ?: Zoom.DEFAULT) { ui.resetZoom(origin) }
     }
 }
 
@@ -206,6 +211,42 @@ private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolea
                 },
                 modifier = Modifier.testTag("site-setting-block"),
             )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.reset)) },
+                onClick = {
+                    open = false
+                    onReset()
+                },
+                modifier = Modifier.testTag("site-setting-reset"),
+            )
+        }
+    }
+}
+
+/**
+ * A site's zoom, as its percentage (SPEC, "Zoom"). The page menu changes it; a tap here offers
+ * only to reset it to 100%.
+ */
+@Composable
+private fun ZoomRow(origin: SiteOrigin, percent: Int, onReset: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val name = stringResource(R.string.site_setting_zoom)
+    Box {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(enabled = percent != Zoom.DEFAULT, onClickLabel = stringResource(R.string.change_site_setting, name, origin.host), role = Role.DropdownList) { open = true }
+                .padding(horizontal = PANEL_TEXT_INSET)
+                .testTag("site-setting-${origin.host}-zoom"),
+        ) {
+            Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.zoom_percent, percent), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.reset)) },
                 onClick = {

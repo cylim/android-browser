@@ -269,6 +269,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version15KeepsSiteSettingsWithNoZoomLevel() {
+        helper.createDatabase(DB, 14).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO site_settings (profileId, origin, setting, enabled) VALUES (1, 'https://meet.example', 'camera', 1)")
+        }
+        helper.runMigrationsAndValidate(DB, 15, true).use { db ->
+            db.query("SELECT setting, enabled, level FROM site_settings").use { rows ->
+                rows.moveToFirst()
+                assertEquals(Triple("camera", 1, true), Triple(rows.getString(0), rows.getInt(1), rows.isNull(2)))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

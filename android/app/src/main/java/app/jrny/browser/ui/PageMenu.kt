@@ -93,6 +93,8 @@ fun PageMenu(
     onFind: () -> Unit = {},
     /** Desktop site on or off for the page's site, or null where it can't be set. */
     onDesktopSite: ((Boolean) -> Unit)? = null,
+    /** Zooms the page's site to a percentage, or null where it can't be set (SPEC, "Zoom"). */
+    onZoom: ((Int) -> Unit)? = null,
     /** Add to Home screen, or null where it isn't offered: a Private Tab, or a launcher without pinned shortcuts. */
     onAddToHome: (() -> Unit)? = null,
     /** Saves the page as a PDF in Downloads. */
@@ -201,6 +203,7 @@ fun PageMenu(
             SwitchItem(R.string.site_setting_desktop, JrnyIcons.Desktop, "menu-desktop-site", tab.desktopSite, enabled = url != null && onDesktopSite != null) {
                 onDesktopSite?.invoke(it)
             }
+            ZoomControl(tab.zoom, onZoom?.takeIf { url != null })
             // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
             SwitchItem(R.string.block_fingerprinters, JrnyIcons.Shield, "menu-fingerprinters", tab.blocksFingerprinters, enabled = url != null) {
                 tab.blockFingerprinters(it)

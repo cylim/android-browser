@@ -87,6 +87,8 @@ class Tab(
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
     private val autoplayFor: (SiteOrigin) -> Boolean = { false },
+    /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
+    private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     darkPages: Boolean = false,
     /**
@@ -162,6 +164,29 @@ class Tab(
         if (desktop == desktopSite && isDesktop(session) == desktop) return
         applyMode(session, desktop)
         if (!crashed && WebAddress.isWebAddress(shown)) session.reload()
+    }
+
+    /** A Private Tab's own zoom choices, which it keeps to itself until it closes (SPEC, "Zoom"). */
+    private val zoomHere = mutableMapOf<SiteOrigin, Int>()
+
+    /** The zoom of the shown page's site, in percent (SPEC, "Zoom"). */
+    var zoom by mutableIntStateOf(Zoom.DEFAULT)
+        private set
+
+    private fun wantsZoom(origin: SiteOrigin?): Int = origin?.let { zoomHere[it] ?: zoomFor(it) } ?: Zoom.DEFAULT
+
+    /** Zooms [origin] to [percent] in this Tab only: a Private Tab's choice. A normal Tab follows its Profile's. */
+    fun setZoom(origin: SiteOrigin, percent: Int) {
+        zoomHere[origin] = percent
+        zoomChoicesChanged()
+    }
+
+    /** The site's zoom may have changed: the shown page takes it at once, without loading again. */
+    fun zoomChoicesChanged() {
+        val wanted = wantsZoom(SiteOrigin.of(loadedUrl ?: return))
+        if (wanted == zoom) return
+        zoom = wanted
+        bridge.zoom(wanted)
     }
 
     private fun wantsDesktop(origin: SiteOrigin?): Boolean = origin != null && (desktopHere[origin] ?: desktopFor(origin))
@@ -797,10 +822,13 @@ class Tab(
         }
     }
 
-    private fun newBridge() = PageBridge(onIcon = { page, icon ->
-        // The page's own, not an error page's.
-        if (!loadFailed && page == loadedUrl) onIcon(page, icon)
-    }).also { it.dark = darkPages }
+    private fun newBridge() = PageBridge(
+        onIcon = { page, icon ->
+            // The page's own, not an error page's.
+            if (!loadFailed && page == loadedUrl) onIcon(page, icon)
+        },
+        zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
+    ).also { it.dark = darkPages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
@@ -1052,6 +1080,7 @@ class Tab(
             if (url != reader?.address) closeReader()
             this@Tab.url = url
             loadedUrl = url
+            zoom = wantsZoom(SiteOrigin.of(url))
             pageStarting = false
             addressRequested = false
             onPageChanged(this@Tab)

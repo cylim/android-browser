@@ -228,6 +228,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         engineOld = browser.engineNoticeDue,
         dismissEngineOld = browser::dismissEngineNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
+        setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
         } else {
@@ -249,6 +250,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         set = { origin, setting, enabled -> browser.setSiteSetting(profile, origin, setting, enabled) },
         reset = { origin, setting -> browser.resetSiteSetting(profile, origin, setting) },
         resetAll = { browser.resetAllSiteSettings(profile) },
+        resetZoom = { origin -> browser.resetZoom(profile, origin) },
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
     )
 
@@ -537,6 +539,7 @@ fun BrowserWindow(
                             tab.findInPage.open()
                         },
                         onDesktopSite = links.setDesktopSite,
+                        onZoom = links.setZoom,
                         onAddToHome = links.addToHomeScreen,
                         onSavePdf = links.savePdf,
                         extensions = Extensions.installed.filter { it.metaData.enabled && Extensions.actions.containsKey(it.id) },

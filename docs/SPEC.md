@@ -223,7 +223,7 @@ A page doesn't get these keys.
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") between them, Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, Bookmarks, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -241,7 +241,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - For location, Okapi asks Android for precise location, and Android's dialog lets the person choose approximate instead.
 - A site can only ask from a page the person is looking at. A site in a background Tab or an unloaded Tab gets a refusal.
 - A video or sound with audio waits for a tap before it plays; one without sound plays by itself. "Sound autoplay" set to Allow for a site in a Profile lets that site's media play with sound by itself, in that Profile's Tabs and its Private Tabs.
-- Settings → Site settings lists the Active Profile's sites that have a permission, a sound autoplay or a Desktop site choice. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- Settings → Site settings lists the Active Profile's sites that have a permission, a sound autoplay, a Desktop site choice or a zoom. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
 - The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay says "Blocked" and Desktop site "Off" until they are set.
 - Deleting a Profile deletes its Site settings.
 
@@ -392,6 +392,14 @@ Holding a link or an image opens a menu:
 - Turned off, Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. A text size other than 100% chosen before "Use Android's font size" existed stays. It is one setting for all Profiles.
 - Pinch zoom works on top of it, on every page, also one that asks not to be zoomed (`user-scalable=no`), as in Safari.
 
+### Zoom
+
+- Page menu → "Zoom" zooms the shown site: smaller and larger step through 50%, 67%, 75%, 80%, 90%, 100%, 110%, 125%, 150%, 175%, 200%, 250% and 300%, as in Chrome, and the percentage between them resets it to 100%. The menu stays open, so the page can be watched as it changes.
+- It scales the whole page, text, pictures and layout, and the page reflows to its new width, as Firefox's zoom on a computer does. It works on top of Settings → Text size, and pinch zoom on top of both.
+- The zoom is remembered for each site (scheme, host and port), in each Profile, with its Site settings, where a tap resets it. Every Tab of the Profile on that site takes it at once, without loading again. 100% keeps nothing. A backup carries it, and Clear browsing data clears it with the site permissions.
+- In a Private Tab the choice lasts until the Tab closes. A Private Tab starts with its Profile's zooms.
+- GeckoView 162 has no zoom call, and its `tabs.setZoom` for extensions is unsupported. Okapi's built-in extension sets the engine's own full zoom on the Tab's session as each page starts, since the engine keeps it from page to page; `ZoomTest` checks a site's zoom and that another site's page doesn't get it. Firefox for Android has no zoom for each site, only "Zoom on all websites", which lets pinch zoom work everywhere, as Okapi's does.
+
 ### Reader view
 
 - When a web page looks like an article, as Mozilla's Readability (version 0.6.0, Apache 2.0, in Okapi's built-in extension) judges it once the page has loaded, the address field shows a book button, "Show in Reader view", in both layouts. In the Rail, which has no address field, it shows once the Sidebar is expanded. Tapping it shows the article alone over the page: its site, title, byline, text and pictures, in the browser's theme colors, its text at the size Settings → Text size gives every page. The button, now "Close Reader view", or Back closes it, and the page beneath is as it was, never loaded again.
@@ -417,7 +425,7 @@ Holding a link or an image opens a menu:
 ### Clear browsing data
 
 - Settings → "Clear browsing data" clears data of the Active Profile only. It names the Profile.
-- It offers checkboxes for: history, cookies and site data, cached files, site permissions and Desktop site choices, recently closed Tabs, and site icons. History and cached files are checked at first.
+- It offers checkboxes for: history, cookies and site data, cached files, site permissions with Desktop site and zoom choices, recently closed Tabs, and site icons. History and cached files are checked at first.
 - It clears everything stored, from all time. The engine can't clear a Profile's cookies for a time range, so the dialog offers no range.
 - With "cookies and site data" checked, the dialog warns that every Account signed in within the Profile will be signed out. It clears everything sites stored in the Profile's store: cookies, site storage, service workers, Cache Storage and its cached files, and the access to their cookies that embedded sign-ins were given.
 - It doesn't clear the engine's list of sites that asked to be reached only over HTTPS (HSTS), which it keeps for each Profile on disk: GeckoView's call for one session context skips it, as it does in Firefox for Android. A site could read back a mark it set there, so the warning says the names stay until Okapi's storage is cleared in Android's settings. Deleting a Profile leaves them too, with the same sentence in its dialog; a deleted Profile's store is never reused, so no site can read them back. Observed on emulator-5560 on 2026-12-23: after a wipe, `SiteSecurityServiceState` still held the Profile's entries for `github.com` and its subdomains.
@@ -503,7 +511,7 @@ Holding a link or an image opens a menu:
 - Never in a backup: cookies, site storage and other web data, so no sign-in; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.
 - A backup is encrypted by default, with a password typed twice, of at least 8 characters: AES-256-GCM with a key derived by PBKDF2-HMAC-SHA256 (600,000 iterations). The dialog says that a forgotten password can't be recovered. Turning the password off saves plain JSON, and the dialog warns that anyone with the file can read it.
 - Settings → "Import backup" opens a file with Android's file picker. An encrypted one asks for its password and says when it's wrong. The dialog then names the backup's Profiles and counts its bookmarks, visits and open Tabs, and offers two ways to import it, Merge first:
-  - The sites the backup allows the camera, the microphone or location are named under "Also allow these sites", which is unticked. Unticked, either way of importing leaves those permissions out, so the sites ask again. A site's blocks and its Desktop site choice always come in.
+  - The sites the backup allows the camera, the microphone or location are named under "Also allow these sites", which is unticked. Unticked, either way of importing leaves those permissions out, so the sites ask again. A site's blocks, its Desktop site choice and its zoom always come in.
   - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern or a site's setting stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs and the app settings stay.
   - **Replace** deletes every Profile here, as deleting a Profile does, and adds the backup's Profiles with its settings and its changes to the Link Wrappers (none, when it has the default list); the backup's Active Profile becomes the Active Profile. The dialog warns that every Account will be signed out, and lists each app setting the backup sets otherwise, such as "Safe Browsing: Off".
 - The Profiles and what they hold are imported in one database transaction: all of it or none of it. Replace's app settings and the Link Wrappers are written right after. The file format is in [ADR 0007](adr/0007-backup-file-format.md). What Okapi wouldn't store itself is left out, such as an address that isn't a web address or an unknown Site setting. A file from a later version of Okapi, or one that isn't a backup, is refused with a message. So is an encrypted file that asks for more than 2,000,000 PBKDF2 iterations, which would keep the phone busy for minutes. Okapi reads only a file's header before it knows the file is a backup, so a large file that isn't one can't fill the memory.

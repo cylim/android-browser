@@ -26,6 +26,8 @@ import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.site.SiteSettingsRepository
+import app.jrny.browser.tab.Zoom
 
 /** What importing a backup does with what is already here (SPEC, "Backup"). */
 enum class ImportMode {
@@ -107,7 +109,7 @@ class Backups(
             history = history.map { BackupVisit(it.url, it.title, it.visitedAt) },
             tabs = tabs.map { BackupTab(it.url, it.title, it.scrollY, selected = it.id == selected, pinned = it.bookmarkId?.let(bookmarkUrl::get)) },
             siteRules = siteRules.map { BackupSiteRule(it.pattern, it.createdAt) },
-            siteSettings = siteSettings.map { BackupSiteSetting(it.origin, it.setting, it.enabled) },
+            siteSettings = siteSettings.map { BackupSiteSetting(it.origin, it.setting, it.enabled, it.level) },
         )
     }
 
@@ -173,6 +175,10 @@ class Backups(
         }.distinctBy { it.pattern }
         val siteSettings = siteSettings.filter { allows || !it.isAllow }.mapNotNull { row ->
             val origin = SiteOrigin.of(row.origin) ?: return@mapNotNull null
+            if (row.setting == SiteSettingsRepository.ZOOM) {
+                val level = row.level?.takeIf { Zoom.isLevel(it) && it != Zoom.DEFAULT } ?: return@mapNotNull null
+                return@mapNotNull SiteSettingEntity(profileId = 0, origin = origin.text, setting = row.setting, enabled = true, level = level)
+            }
             val setting = SiteSetting.fromKey(row.setting) ?: return@mapNotNull null
             SiteSettingEntity(profileId = 0, origin = origin.text, setting = setting.key, enabled = row.enabled)
         }.distinctBy { it.origin to it.setting }

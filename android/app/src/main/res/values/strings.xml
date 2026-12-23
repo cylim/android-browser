@@ -386,6 +386,12 @@
 
     <!-- Page tools (SPEC, "Find in page", "Desktop site", "Text size", "Dark pages", "Pull to refresh") -->
     <string name="find_in_page">Find in page</string>
+    <string name="zoom">Zoom</string>
+    <string name="zoom_percent">%1$d%%</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="zoom_reset">Reset zoom to 100%</string>
+    <string name="site_setting_zoom">Zoom</string>
     <string name="reader_view_open">Show in Reader view</string>
     <string name="reader_view_close">Close Reader view</string>
     <string name="reader_view_none">This page has no article to show in Reader view.</string>
@@ -415,7 +421,7 @@
     <string name="data_history">History</string>
     <string name="data_cookies">Cookies and site data</string>
     <string name="data_cache">Cached images and files</string>
-    <string name="data_site_settings">Site permissions and Desktop site choices</string>
+    <string name="data_site_settings">Site permissions, Desktop site and zoom choices</string>
     <string name="data_closed_tabs">Recently closed Tabs</string>
     <string name="data_site_icons">Site icons</string>
     <string name="clear_cache_note">Cached images and files are cleared in every Profile.</string>

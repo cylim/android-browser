@@ -15,6 +15,9 @@ browser.runtime.onMessage.addListener((message, sender) => {
   const css = { code: DARKEN, cssOrigin: "user" };
   if (message.type === "darken") return browser.tabs.insertCSS(sender.tab.id, css).catch(() => {});
   if (message.type === "undarken") return browser.tabs.removeCSS(sender.tab.id, css).catch(() => {});
+  // The zoom the app chose for the page's site (SPEC, "Zoom"), which the engine keeps for the
+  // session until it is set again.
+  if (message.type === "zoom") return browser.okapiEngine.setZoom(sender.tab.id, message.zoom).catch(() => {});
   return undefined;
 });
 

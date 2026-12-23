@@ -46,6 +46,21 @@ class SiteSettingsRepositoryTest {
     }
 
     @Test
+    fun aSitesZoomIsKeptPerProfileAndOneHundredPercentForgetsIt() = runBlocking {
+        sites.setZoom(work, meet, 150)
+        sites.setZoom(personal, maps, 80)
+        assertEquals(mapOf(work to mapOf(meet to 150), personal to mapOf(maps to 80)), sites.zooms().first())
+        assertEquals(150, sites.sites(work).first().single().zoom)
+        assertEquals(emptyMap<SiteSetting, Boolean>(), sites.sites(work).first().single().settings)
+
+        sites.setZoom(work, meet, 100)
+        assertEquals(listOf<SiteSettingsEntry>(), sites.sites(work).first())
+        // A level that isn't one of the menu's is never kept.
+        sites.setZoom(work, meet, 133)
+        assertEquals(listOf<SiteSettingsEntry>(), sites.sites(work).first())
+    }
+
+    @Test
     fun sitesAreListedWithTheirSettings() = runBlocking {
         sites.set(work, meet, SiteSetting.Camera, true)
         sites.set(work, meet, SiteSetting.Microphone, false)

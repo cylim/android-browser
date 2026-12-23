@@ -33,6 +33,9 @@ import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.theme.JrnyTheme
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,6 +58,7 @@ class PageToolsUiTest {
     /** A test's own pages. */
     private var server: TestServer? = null
     private val desktopChoices = mutableListOf<Boolean>()
+    private val zooms = mutableListOf<Int>()
     private var pdfs = 0
     private var settings by mutableStateOf(Settings())
 
@@ -80,7 +84,7 @@ class PageToolsUiTest {
                     TestTabs.ui(),
                     TestProfiles.ui(),
                     settings = SettingsUi(settings, update = { settings = it(settings) }),
-                    links = LinksUi(setDesktopSite = { desktopChoices += it }, savePdf = { pdfs++ }, addToHomeScreen = {}),
+                    links = LinksUi(setDesktopSite = { desktopChoices += it }, setZoom = { zooms += it }, savePdf = { pdfs++ }, addToHomeScreen = {}),
                 )
             }
         }
@@ -134,11 +138,25 @@ class PageToolsUiTest {
     }
 
     @Test
+    fun theZoomRowStepsTheSitesZoomAndStaysOpen() {
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-zoom-level").performScrollTo().assertTextEquals("100%")
+        // At 100% there is nothing to reset.
+        compose.onNodeWithTag("menu-zoom-level").assertIsNotEnabled()
+        compose.onNodeWithTag("menu-zoom-in").assertIsDisplayed().performClick()
+        compose.onNodeWithTag("menu-zoom-out").assertIsDisplayed().performClick()
+        assertEquals(listOf(110, 90), zooms)
+        compose.onNodeWithContentDescription("Zoom in").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Zoom out").assertIsDisplayed()
+    }
+
+    @Test
     fun atTwiceTheFontSizeThePageMenuHoldsEveryRowInItsGroup() {
         show(PHONE_PORTRAIT, fontScale = 2f)
         compose.onNodeWithTag("page-menu").performClick()
         val rows = listOf(
-            "menu-copy-link", "menu-find", "menu-desktop-site", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
+            "menu-copy-link", "menu-find", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
             "menu-extensions",
             "menu-move", "menu-open-in",
             "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-history", "menu-downloads", "menu-settings",
