@@ -279,6 +279,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Security of the locks, 2026-12-24
 
 - Fixed: an extension with access to Tabs, such as uBlock Origin, could list the addresses and titles of a locked Profile's live Tabs, and of locked Private Tabs, from another Profile. A closed lock now unloads the Tabs it covers. The Tab on screen keeps its page until the person switches away, so an unlock finds it as it was.
+- Fixed: typing the address of an extension file (`.xpi`), or opening one from another app, didn't ask to install it. The engine reports such a load with no tap, and a new Tab's own empty page arrived after it; both made Okapi treat the file as one the page sent by itself. A file a page loads by itself is still dropped.
 
 ### Known limits
 

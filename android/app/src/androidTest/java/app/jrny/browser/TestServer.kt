@@ -22,6 +22,7 @@ import kotlin.concurrent.thread
  * - `ranged:name:content` does the same with the ETag `"v1"`, and answers a `Range: bytes=N-`
  *   whose `If-Range` is that ETag with only what follows the first N bytes (206);
  * - `script:code` answers with `code` as JavaScript, such as a service worker;
+ * - `xpi:content` answers with `content` as an extension to install (`application/x-xpinstall`);
  * - `auth:user:password:html` answers with `html` only to that HTTP sign-in, and asks for one
  *   (realm "Test realm") otherwise;
  * - `no-content` answers 204 No Content, a response with no page;
@@ -111,6 +112,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
             val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") } ?: ranged
             val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
             val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
+            val xpi = page?.removePrefix("xpi:")?.takeIf { page.startsWith("xpi:") }
             val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
             val signedIn = auth != null &&
                 authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
@@ -135,6 +137,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
                 download != null -> download.substringAfter(':').substring(from ?: 0)
                 script != null -> script
+                xpi != null -> xpi
                 else -> page.orEmpty()
             }
             val bytes = body.toByteArray()
@@ -142,6 +145,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 ("HTTP/1.1 $status\r\nContent-Type: ${when {
                     download != null -> "application/octet-stream"
                     script != null -> "text/javascript"
+                    xpi != null -> "application/x-xpinstall"
                     else -> "text/html; charset=utf-8"
                 }}\r\n" +
                     "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray() + bytes,

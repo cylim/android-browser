@@ -940,7 +940,11 @@ class Tab(
                     return GeckoResult.deny()
                 }
             }
-            if (from == session && !request.isRedirect) {
+            // A load Okapi started, from an address the person typed or Tab.load, comes with no
+            // gesture: start() has already marked it as the person's.
+            if (from == session && request.isDirectNavigation && !request.isRedirect) {
+                nextLoadByPerson = false
+            } else if (from == session && !request.isRedirect) {
                 nextLoadByPerson = request.hasUserGesture
                 personLoadUri = request.uri.takeIf { request.hasUserGesture }
             } else if (from == session && personLoadUri != null) {
@@ -973,12 +977,14 @@ class Tab(
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
             trackingException = perms.firstOrNull { it.permission == PermissionDelegate.PERMISSION_TRACKING }
             blocksFingerprinters = trackingException?.value != PermissionDelegate.ContentPermission.VALUE_ALLOW
+            // A new session starts at an empty page of its own, which no one went to. It can
+            // arrive after the load the person started, which stays theirs.
+            val ownBlank = url == "about:blank" && this@Tab.url != "about:blank"
             // A page has arrived: what loads from here on wasn't the person's tap.
-            personLoadUri = null
+            if (!ownBlank) personLoadUri = null
             // Okapi's error page shows in the failed page's place: the address stays the page's.
             if (ErrorPages.isErrorPage(url) || (loadFailed && url == "about:blank")) return
-            // A new session starts at an empty page of its own, which no one went to.
-            if (url == "about:blank" && this@Tab.url != "about:blank") return
+            if (ownBlank) return
             if (loadFailed) {
                 // GeckoView names the failed page itself while the error page shows. No visit.
                 this@Tab.url = url
