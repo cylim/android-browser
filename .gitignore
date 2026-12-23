@@ -23,6 +23,7 @@ google-services.json
 captures/
 
 # --- Gradle and build output ---
+__pycache__/
 .gradle/
 .kotlin/
 build/
