@@ -80,15 +80,20 @@ class ScanUiTest {
         assertEquals(1, allowed.size)
     }
 
-    @Test
-    fun theAddressFieldOpensWhatTheScannerHandsBack() {
+    /**
+     * Scans from the address field of a Tab, or a Private Tab, with a stand-in for the scanner:
+     * the person chose to open a code. Gives the scanner's intent.
+     */
+    private fun scanFromAddressField(private: Boolean): Intent {
         assumeTrue("this device has no camera", canScan(context))
         lateinit var tab: Tab
-        compose.runOnUiThread { tab = Tab(context, WebProfile.of(ProfileId("test-scan"))) }
-        // Stands in for the scanner: the person chose to open this code.
+        val id = ProfileId("test-scan")
+        compose.runOnUiThread { tab = Tab(context, if (private) WebProfile.privateOf(id, 1) else WebProfile.of(id)) }
+        val asked = mutableListOf<Intent>()
         val scanner = object : ActivityResultRegistryOwner {
             override val activityResultRegistry = object : ActivityResultRegistry() {
                 override fun <I, O> onLaunch(requestCode: Int, contract: ActivityResultContract<I, O>, input: I, options: ActivityOptionsCompat?) {
+                    asked += contract.createIntent(context, input)
                     dispatchResult(requestCode, Activity.RESULT_OK, Intent().putExtra(ScanActivity.EXTRA_TEXT, "https://example.com/scanned"))
                 }
             }
@@ -97,7 +102,7 @@ class ScanUiTest {
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides scanner) {
                 DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
                     JrnyTheme {
-                        val saved = SavedTab(TabId(1), TestProfiles.personal.id, null, "", 0, selected = true)
+                        val saved = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, null, "", 0, selected = true, isPrivate = private)
                         BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
                     }
                 }
@@ -110,6 +115,17 @@ class ScanUiTest {
         } finally {
             compose.runOnUiThread { tab.destroy() }
         }
+        return asked.single()
+    }
+
+    @Test
+    fun theAddressFieldOpensWhatTheScannerHandsBack() {
+        assertEquals(false, scanFromAddressField(private = false).getBooleanExtra(ScanActivity.EXTRA_PRIVATE, true))
+    }
+
+    @Test
+    fun aPrivateTabOpensTheScannerAsPrivate() {
+        assertEquals(true, scanFromAddressField(private = true).getBooleanExtra(ScanActivity.EXTRA_PRIVATE, false))
     }
 
     @Test

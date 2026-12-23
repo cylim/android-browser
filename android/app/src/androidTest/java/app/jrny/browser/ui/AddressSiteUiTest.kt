@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
@@ -100,22 +101,37 @@ class AddressSiteUiTest {
         }
     }
 
+    /**
+     * The address the Tab ends up showing for [address], which never loads: .invalid never
+     * resolves. The Tab shows what was typed at once, and the engine reports the host in punycode
+     * while the load fails; only its last report, once the error page shows, is the address as it
+     * is shown. So this waits until the reports have stopped.
+     */
+    private fun engineAddressFor(address: String): String? {
+        var reports = 0
+        var lastReport = 0L
+        compose.runOnUiThread {
+            tab = Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-address-site")), onPageChanged = {
+                reports++
+                lastReport = SystemClock.uptimeMillis()
+            })
+            tab.load(address)
+        }
+        compose.waitUntil(20_000) { reports >= 2 && !tab.isLoading && SystemClock.uptimeMillis() - lastReport > 2_000 }
+        return tab.url
+    }
+
     @Test
     fun aMixedScriptHostShowsInPunycode() {
-        newTab()
-        // Cyrillic "а" among Latin letters: a look-alike of "apple". .invalid never resolves.
-        compose.runOnUiThread { tab.load("https://\u0430pple.jrny-test.invalid/") }
-        compose.waitUntil(15_000) { !tab.isLoading && WebAddress.hostOf(tab.url).startsWith("xn--") }
-        assertEquals("xn--pple-43d.jrny-test.invalid", WebAddress.hostOf(tab.url))
+        // Cyrillic "а" among Latin letters: a look-alike of "apple".
+        assertEquals("xn--pple-43d.jrny-test.invalid", WebAddress.hostOf(engineAddressFor("https://\u0430pple.jrny-test.invalid/")))
     }
 
     @Test
     fun aWholeScriptCyrillicLookalikeShowsInPunycode() {
-        newTab()
         // Every letter Cyrillic, yet it reads "apple": the engine's guard against such labels
         // (network.idn.punycode_cyrillic_confusables) keeps it in punycode.
-        compose.runOnUiThread { tab.load("https://\u0430\u0440\u0440\u04CF\u0435.jrny-test.invalid/") }
-        compose.waitUntil(15_000) { !tab.isLoading && tab.url.orEmpty().contains("jrny-test.invalid") }
-        assertTrue(tab.url, WebAddress.hostOf(tab.url).startsWith("xn--"))
+        val url = engineAddressFor("https://\u0430\u0440\u0440\u04CF\u0435.jrny-test.invalid/")
+        assertTrue(url, WebAddress.hostOf(url).startsWith("xn--"))
     }
 }
