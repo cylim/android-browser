@@ -1,0 +1,19 @@
+[
+  {
+    "namespace": "okapiEngine",
+    "description": "Engine settings GeckoView has no call for. Only Okapi's built-in extension has it.",
+    "functions": [
+      {
+        "name": "allowInsecure",
+        "type": "function",
+        "async": true,
+        "description": "Lets a site load over http under HTTPS-Only, in one session context, until the app's process ends.",
+        "parameters": [
+          { "name": "url", "type": "string" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      }
+    ]
+  }
+]

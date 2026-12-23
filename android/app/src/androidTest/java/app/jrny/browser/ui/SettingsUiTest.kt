@@ -128,8 +128,9 @@ class SettingsUiTest {
         compose.onNodeWithTag("theme-Dark").performScrollTo().performClick()
 
         compose.onNodeWithTag("setting-compact-tabs").performScrollTo().assertIsOff().performClick()
+        compose.onNodeWithTag("setting-https-only").performScrollTo().assertIsOff().performClick()
 
-        assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true), settings)
+        assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true, httpsOnly = true), settings)
         compose.onNodeWithTag("setting-compact-tabs").assertIsOn()
         compose.onNodeWithTag("engine-DuckDuckGo").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("setting-suggestions").assertIsOff()

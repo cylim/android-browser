@@ -18,6 +18,7 @@ import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
+import app.jrny.browser.engine.InsecureSites
 import app.jrny.browser.engine.PageBridge
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
@@ -791,6 +792,19 @@ class Tab(
         canGoForward = false
     }
 
+    /**
+     * "Continue over http" on the error page of a site without a secure connection, while "Only
+     * secure connections" is on: the site may use http in this Profile's store until the app's
+     * process ends, and its page loads again (SPEC, "Secure connections"). Only while an error
+     * page shows.
+     */
+    internal fun continueOverHttp() {
+        // The engine names the failed page by its http address or by the https one it tried.
+        fun insecureFailed(): String? = url?.takeIf { loadFailed && WebAddress.isWebAddress(it) }?.let { "http:" + it.substringAfter(':') }
+        val insecure = insecureFailed() ?: return
+        InsecureSites.allow(insecure, profile) { allowed -> if (allowed && insecureFailed() == insecure) load(insecure) }
+    }
+
     /** Only these load as a Tab's page. Anything else is handed to another app, or dropped. */
     private fun loadsHere(uri: String): Boolean {
         val scheme = schemeOf(uri)
@@ -809,6 +823,10 @@ class Tab(
         // none (SPEC, "Error pages"). Only Okapi's error page, shown in place of a page, has it.
         if (request.uri == ErrorPages.GO_BACK) {
             if (from == session && loadFailed) main.post { if (canGoBack) goBack() else load("about:blank") }
+            return GeckoResult.deny()
+        }
+        if (request.uri == ErrorPages.OPEN_INSECURE) {
+            if (from == session) main.post(::continueOverHttp)
             return GeckoResult.deny()
         }
         if (loadsHere(request.uri)) {

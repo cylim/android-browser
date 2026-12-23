@@ -16,3 +16,17 @@ browser.runtime.onMessage.addListener((message, sender) => {
   if (message.type === "undarken") return browser.tabs.removeCSS(sender.tab.id, css).catch(() => {});
   return undefined;
 });
+
+// Lets one site open over http while "Only secure connections" is on, when the app asks
+// (InsecureSites.kt). Each request gets its id back, with whether it worked.
+const engine = browser.runtime.connectNative("okapi_engine");
+engine.onMessage.addListener(async message => {
+  if (!message || message.type !== "allowInsecure") return;
+  let ok = true;
+  try {
+    await browser.okapiEngine.allowInsecure(message.url, message.contextId, message.private);
+  } catch (e) {
+    ok = false;
+  }
+  engine.postMessage({ id: message.id, ok });
+});

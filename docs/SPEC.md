@@ -13,7 +13,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ## Profiles
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
-- App settings (search engine, suggestions, Safe Browsing, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
+- App settings (search engine, suggestions, Safe Browsing, Only secure connections, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
 - Deleting a Profile:
@@ -214,6 +214,13 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A site whose security certificate can't be trusted isn't opened, and there is no way past it. Certificates are checked against Mozilla's list of trusted authorities, which comes with the engine. Authorities installed on the device by the person or an employer aren't trusted.
 - The error page is made by Okapi and needs nothing from the network.
 
+### Secure connections
+
+- Every `http` address, in normal and Private Tabs, is tried over `https` first (the engine's HTTPS-First). A site that has no secure connection opens over `http`, which the engine falls back to by itself.
+- An address typed without a scheme, such as `example.com` or `nas:8080`, is an `http` address, so it gets the same: `https` first, and a site that only has `http` still opens. One typed with credentials (`name:secret@host`) goes to `https` only.
+- Settings → "Only secure connections" is off by default. When it's on, a page opens only over `https` (the engine's HTTPS-Only): a site that has no secure connection shows Okapi's error page, which says so, with "Go back" and "Continue over http".
+- "Continue over http" lets that site (scheme, host and port) open over `http` in the Tab's store, the Profile's own or its Private Tabs', until the app's process ends. Other Profiles and the Private Tabs still get the error page. GeckoView has no call for this, so Okapi's built-in extension gives the site the engine's own exception, the one Firefox's "Continue to HTTP Site" gives.
+
 ### Links to other apps
 
 - A web address (`http` or `https`) always stays in the Tab.
@@ -350,7 +357,7 @@ Holding a link or an image opens a menu:
 - The app has no telemetry and no crash-reporting SDK.
 - The engine sends no telemetry and no crash reports: Okapi sets up neither in GeckoView.
 - Logs never contain addresses, page titles or cookies in release builds. GeckoView's console output and debug logging are off, and release builds strip debug and verbose log calls, GeckoView's included.
-- Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for.
+- Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for, after trying `https` (see "Secure connections").
 - A site's cookies reach the disk within seconds of being set, so a sign-in survives Android ending the app.
 - Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
 - The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.

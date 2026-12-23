@@ -187,6 +187,7 @@ class Backups(
         textZoom = textZoom,
         darkenPages = darkenPages,
         pullToRefresh = pullToRefresh,
+        httpsOnly = httpsOnly,
     )
 
     private fun BackupSettings.toSettings(): Settings {
@@ -200,6 +201,7 @@ class Backups(
             textZoom = (textZoom ?: defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
             darkenPages = darkenPages ?: defaults.darkenPages,
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
+            httpsOnly = httpsOnly ?: defaults.httpsOnly,
         )
     }
 

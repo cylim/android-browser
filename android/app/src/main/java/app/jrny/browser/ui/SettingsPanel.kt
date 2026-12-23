@@ -194,6 +194,12 @@ fun SettingsPanel(
                 checked = settings.safeBrowsing,
                 tag = "setting-safe-browsing",
             ) { on -> ui.update { it.copy(safeBrowsing = on) } }
+            Toggle(
+                title = R.string.https_only,
+                explanation = stringResource(R.string.https_only_explanation),
+                checked = settings.httpsOnly,
+                tag = "setting-https-only",
+            ) { on -> ui.update { it.copy(httpsOnly = on) } }
             Link(
                 title = R.string.clear_browsing_data,
                 explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),

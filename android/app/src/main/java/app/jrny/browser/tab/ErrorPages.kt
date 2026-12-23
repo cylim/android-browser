@@ -13,12 +13,13 @@ import org.mozilla.geckoview.WebRequestError
  */
 object ErrorPages {
     /** Why a page didn't load, as the error page says it. */
-    enum class Kind { Offline, NotFound, Insecure, Dangerous, Refused, Other }
+    enum class Kind { Offline, NotFound, Insecure, HttpOnly, Dangerous, Refused, Other }
 
     fun kindOf(error: WebRequestError): Kind = when {
         error.category == WebRequestError.ERROR_CATEGORY_SAFEBROWSING -> Kind.Dangerous
+        error.code == WebRequestError.ERROR_HTTPS_ONLY -> Kind.HttpOnly
         error.category == WebRequestError.ERROR_CATEGORY_SECURITY -> Kind.Insecure
-        error.code == WebRequestError.ERROR_HTTPS_ONLY || error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
+        error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
         error.code == WebRequestError.ERROR_UNKNOWN_HOST -> Kind.NotFound
         error.code == WebRequestError.ERROR_OFFLINE || error.code == WebRequestError.ERROR_NET_TIMEOUT ||
             error.code == WebRequestError.ERROR_NET_INTERRUPT || error.code == WebRequestError.ERROR_NET_RESET -> Kind.Offline
@@ -32,6 +33,7 @@ object ErrorPages {
             Kind.Offline -> R.string.error_offline_title to R.string.error_offline_body
             Kind.NotFound -> R.string.error_not_found_title to R.string.error_not_found_body
             Kind.Insecure -> R.string.error_insecure_title to R.string.error_insecure_body
+            Kind.HttpOnly -> R.string.error_http_only_title to R.string.error_http_only_body
             Kind.Dangerous -> R.string.error_dangerous_title to R.string.error_dangerous_body
             Kind.Refused -> R.string.error_refused_title to R.string.error_refused_body
             Kind.Other -> R.string.error_other_title to R.string.error_other_body
@@ -39,6 +41,9 @@ object ErrorPages {
         val host = failed.toUri().host.orEmpty()
         val action = if (kind == Kind.Dangerous) {
             """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>"""
+        } else if (kind == Kind.HttpOnly) {
+            """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>
+<a class="other" href="$OPEN_INSECURE">${escape(context.getString(R.string.error_open_insecure))}</a>"""
         } else {
             """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>"""
         }
@@ -56,6 +61,7 @@ main{max-width:520px;margin:0 auto;padding:64px 24px}
 h1{font-size:22px;font-weight:500;margin:0 0 12px}
 p{font-size:16px;line-height:1.5;color:$muted;margin:0 0 8px;word-wrap:break-word}
 .button{display:inline-block;margin-top:24px;padding:10px 24px;border-radius:20px;background:$accent;color:$background;text-decoration:none;font-weight:500}
+.other{display:inline-block;margin-top:24px;padding:10px 16px;color:$accent;text-decoration:none;font-weight:500}
 </style></head><body><main>
 <h1>${escape(context.getString(title))}</h1>
 <p>${escape(context.getString(body, host.ifEmpty { failed }))}</p>
@@ -78,6 +84,12 @@ $action
      * which does nothing in a Tab with no page before, such as one a link from another app opened.
      */
     const val GO_BACK = "okapi-error:go-back"
+
+    /**
+     * The address of "Continue over http" on a page that has no secure connection while "Only
+     * secure connections" is on. The Tab takes it, lets the site use http and loads it again.
+     */
+    const val OPEN_INSECURE = "okapi-error:open-insecure"
 
     private val PREFIX = "data:text/html;charset=utf-8;okapi-error=${java.util.UUID.randomUUID().toString().replace("-", "")};base64,"
 

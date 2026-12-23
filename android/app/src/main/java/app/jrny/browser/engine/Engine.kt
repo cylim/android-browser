@@ -84,6 +84,10 @@ object Engine {
         if (settings.contentBlocking.safeBrowsingCategories != categories) settings.contentBlocking.setSafeBrowsing(categories)
         val scheme = if (pages.dark) GeckoRuntimeSettings.COLOR_SCHEME_DARK else GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
         if (settings.preferredColorScheme != scheme) settings.setPreferredColorScheme(scheme)
+        // HTTPS-Only: an http address is upgraded, and one that has no secure connection fails
+        // with ERROR_HTTPS_ONLY instead of falling back (SPEC, "Secure connections").
+        val insecure = if (pages.httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
+        if (settings.allowInsecureConnections != insecure) settings.setAllowInsecureConnections(insecure)
     }
 
     /** True while Safe Browsing checks pages. */
@@ -91,16 +95,25 @@ object Engine {
         runtime(context).settings.contentBlocking.safeBrowsingCategories != ContentBlocking.SafeBrowsing.NONE
 
     /**
-     * Engine preferences GeckoView has no setting for. A PDF the site sends as a file to save
-     * (an attachment) is offered as a download, as any file is; one it sends as a page still
-     * shows in the engine's PDF viewer (SPEC, "Browsing features").
+     * Engine preferences GeckoView has no setting for:
+     * - A PDF the site sends as a file to save (an attachment) is offered as a download, as any
+     *   file is; one it sends as a page still shows in the engine's PDF viewer (SPEC, "Browsing
+     *   features").
+     * - HTTPS-First: every http address, in normal and Private Tabs, is tried over https first,
+     *   and the engine falls back to http by itself when the site has no secure connection
+     *   (SPEC, "Secure connections").
      */
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     private fun setPrefs() {
         for (name in PDF_ATTACHMENT_PREFS) {
             GeckoPreferenceController.setGeckoPref(name, false, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
         }
+        for (name in HTTPS_FIRST_PREFS) {
+            GeckoPreferenceController.setGeckoPref(name, true, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
+        }
     }
+
+    private val HTTPS_FIRST_PREFS = listOf("dom.security.https_first", "dom.security.https_first_pbm")
 
     /** The engine's preferences that open a PDF attachment in its viewer, all turned off. */
     internal val PDF_ATTACHMENT_PREFS = listOf("browser.download.open_pdf_attachments_inline", "pdfjs.handleOctetStream", "pdfjs.openAttachmentsInNewTab")
@@ -115,6 +128,7 @@ object Engine {
         runtime.webExtensionController.ensureBuiltIn(PageBridge.LOCATION, PageBridge.ID).accept({ extension ->
             if (extension != null) {
                 bridge = extension
+                InsecureSites.listen(extension)
                 val waiting = waitingForBridge.toList()
                 waitingForBridge.clear()
                 waiting.forEach { it(extension) }
@@ -177,4 +191,6 @@ data class PageSettings(
     val safeBrowsing: Boolean,
     /** Whether pages are asked for their dark theme (SPEC, "Dark pages"). */
     val dark: Boolean,
+    /** Whether only secure connections open: an http page that has no https one doesn't (SPEC, "Secure connections"). */
+    val httpsOnly: Boolean = false,
 )

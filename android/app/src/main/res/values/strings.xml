@@ -515,4 +515,10 @@
     <string name="fullscreen_leave">Go back to leave full screen</string>
     <string name="stop_page_dialogs">Don\'t let this site show more dialogs</string>
     <string name="image_not_available">This image couldn\'t be loaded</string>
+    <!-- Secure connections (SPEC, "Secure connections"). -->
+    <string name="https_only">Only secure connections</string>
+    <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi still tries https first.</string>
+    <string name="error_http_only_title">No secure connection</string>
+    <string name="error_http_only_body">%1$s doesn\'t offer a secure connection, so Okapi didn\'t open it. Over http, anyone on the network can read and change the page and what you send.</string>
+    <string name="error_open_insecure">Continue over http</string>
 </resources>

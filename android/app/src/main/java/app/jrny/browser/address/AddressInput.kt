@@ -80,14 +80,19 @@ object AddressInput {
         return "https://$text"
     }
 
+    /**
+     * A host typed without a scheme loads as `http://`. The engine tries https first and falls
+     * back to http by itself (HTTPS-First), so a site that only has http still opens, unless
+     * "Only secure connections" is on (SPEC, "Secure connections").
+     */
     private fun webAddressWithoutScheme(text: String): String? {
         // A bare email address, such as me@example.com, is a search, not an address.
         if (text.substringBefore('/').contains('@')) return null
         val host = WebAddress.authorityHost(text)
-        if (isPublicHost(host)) return "https://$text"
+        if (isPublicHost(host)) return "http://$text"
         // A single-label host, such as a router or NAS, counts as an address when a port or a
         // slash makes it clear: "nas:8080", "nas/". A bare word is a search.
-        if (SINGLE_LABEL.matches(host) && text.length > host.length) return "https://$text"
+        if (SINGLE_LABEL.matches(host) && text.length > host.length) return "http://$text"
         return null
     }
 
