@@ -180,6 +180,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - On a phone the screen turns to match the video: a wide video shows in landscape, and a tall one in portrait, even with auto-rotate off. The orientation goes back to normal afterwards.
 - On a large screen (600dp and wider, such as a tablet or an unfolded foldable) Android 17 ignores an app's orientation, so the video fills the screen the way the screen is held.
 - Back, or the video's own button, leaves fullscreen.
+- A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the site's registrable domain ("example.com is full screen") and says that going back leaves full screen.
 
 ### HTTP sign-in
 

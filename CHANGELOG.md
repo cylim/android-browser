@@ -184,6 +184,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Page engine, 2026-12-23
 
 - A page that shows dialog after dialog can't trap the person: from the third in a row, and from the first after its Tab comes back, the dialog offers "Don't let this site show more dialogs".
+- A page that goes full screen is named over it for a few seconds, with how to leave, so it can't pass a copy of the browser off as Okapi.
 
 ### Known limits
 

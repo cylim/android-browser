@@ -18,12 +18,17 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,6 +36,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,7 +56,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -60,10 +68,12 @@ import androidx.compose.runtime.key
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import app.jrny.browser.R
+import app.jrny.browser.address.WebAddress
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.FileTypes
+import app.jrny.browser.tab.FullscreenVideo
 import app.jrny.browser.tab.HttpAuthAsk
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.Tab
@@ -504,10 +514,51 @@ fun FullscreenVideoHost(tab: Tab) {
     DisposableEffect(video) {
         onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     }
-    key(tab.session) {
-        SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
+    Box(Modifier.fillMaxSize()) {
+        key(tab.session) {
+            SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
+        }
+        FullscreenNotice(video, tab.url)
     }
 }
+
+/**
+ * Says for a few seconds which site fills the screen and how to leave, over the top of it. A
+ * page can go fullscreen with any element, and draw a copy of the browser and another site's
+ * address in it. The site is its registrable domain, the part a page can't fake.
+ */
+@Composable
+private fun BoxScope.FullscreenNotice(video: FullscreenVideo, url: String?) {
+    var visible by remember(video) { mutableStateOf(true) }
+    LaunchedEffect(video) {
+        delay(NOTICE_MS)
+        visible = false
+    }
+    if (!visible) return
+    val site = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second
+    Surface(
+        color = MaterialTheme.colorScheme.inverseSurface,
+        contentColor = MaterialTheme.colorScheme.inverseOnSurface,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier
+            .align(Alignment.TopCenter)
+            .windowInsetsPadding(WindowInsets.safeDrawing)
+            .padding(16.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .testTag("fullscreen-notice"),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+            Text(
+                if (site.isEmpty()) stringResource(R.string.fullscreen_page) else stringResource(R.string.fullscreen_site, site),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(stringResource(R.string.fullscreen_leave), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** How long [FullscreenNotice] shows. */
+private const val NOTICE_MS = 4_000L
 
 private const val MEASURE_ATTEMPTS = 4
 private const val MEASURE_INTERVAL_MS = 250L

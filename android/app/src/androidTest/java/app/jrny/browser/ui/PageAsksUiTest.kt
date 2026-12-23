@@ -294,28 +294,31 @@ class PageAsksUiTest {
         }
     }
 
-    @Test
-    fun aVideoGoesFullscreenTurnedToItsShapeAndBackEndsIt() {
-        // A video drawn from a canvas, shaped like the screen is held now: tall on a phone in
-        // portrait, wide on a tablet in landscape. Asking for the orientation the screen already
-        // has changes nothing, so the test's window isn't rebuilt by a rotation.
-        val landscape = instrumentation.targetContext.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    /**
+     * A page with a video drawn from a canvas, shaped like the screen is held now: tall on a phone
+     * in portrait, wide on a tablet in landscape. Asking for the orientation the screen already
+     * has changes nothing, so the test's window isn't rebuilt by a rotation. A tap makes
+     * [fullscreen] (a script expression for an element) fullscreen.
+     */
+    private fun videoPage(fullscreen: String = "v"): String {
         val (width, height) = if (landscape) 200 to 100 else 100 to 200
-        show()
-        load(
-            serve(
-                // Named "video" once the video knows its size: a slow emulator can take longer
-                // than Okapi waits to measure it, and then the screen rightly turns to landscape.
-                "<title>loading</title><canvas id=c width=$width height=$height></canvas>" +
-                    "<video id=v muted autoplay playsinline style='position:fixed;inset:0;width:100%;height:100%'></video>" +
-                    "<script>var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,$width,$height);requestAnimationFrame(draw)})();" +
-                    "var v=document.getElementById('v');v.srcObject=c.captureStream();" +
-                    "v.onloadedmetadata=v.onresize=function(){if(v.videoWidth>0)document.title='video'};" +
-                    "v.onclick=function(){v.requestFullscreen()}</script>",
-            ),
+        // Named "video" once the video knows its size: a slow emulator can take longer than
+        // Okapi waits to measure it, and then the screen rightly turns to landscape.
+        return serve(
+            "<title>loading</title><canvas id=c width=$width height=$height></canvas>" +
+                "<video id=v muted autoplay playsinline style='position:fixed;inset:0;width:100%;height:100%'></video>" +
+                "<script>var c=document.getElementById('c');(function draw(){c.getContext('2d').fillRect(0,0,$width,$height);requestAnimationFrame(draw)})();" +
+                "var v=document.getElementById('v');v.srcObject=c.captureStream();" +
+                "v.onloadedmetadata=v.onresize=function(){if(v.videoWidth>0)document.title='video'};" +
+                "v.onclick=function(){$fullscreen.requestFullscreen()}</script>",
         )
+    }
+
+    private val landscape get() = instrumentation.targetContext.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+
+    /** Taps the page until it is fullscreen. A page that has only just loaded may not take touches yet: a person would tap again. */
+    private fun tapUntilFullscreen() {
         awaitTitle("video")
-        // A page that has only just loaded may not take touches yet: a person would tap again.
         repeat(5) {
             if (!exists("fullscreen-video")) {
                 tapPage()
@@ -323,6 +326,13 @@ class PageAsksUiTest {
             }
         }
         compose.waitUntil(15_000) { exists("fullscreen-video") }
+    }
+
+    @Test
+    fun aVideoGoesFullscreenTurnedToItsShapeAndBackEndsIt() {
+        show()
+        load(videoPage())
+        tapUntilFullscreen()
         val expected = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
         compose.waitUntil(15_000) { activity?.requestedOrientation == expected }
 
@@ -332,6 +342,21 @@ class PageAsksUiTest {
         compose.waitUntil(15_000) { !exists("fullscreen-video") }
         assertNull(compose.runOnUiThread { tab.fullscreen })
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+    }
+
+    @Test
+    fun aPageFullscreenNamesItsSite() {
+        // Any element can go fullscreen, the whole page too, and draw a fake browser in it.
+        show()
+        load(videoPage(fullscreen = "document.documentElement"))
+        tapUntilFullscreen()
+        compose.onNodeWithText("127.0.0.1 is full screen").assertExists()
+        compose.onNodeWithText("Go back to leave full screen").assertExists()
+        // It goes after a few seconds, so it doesn't hide the page for long.
+        compose.mainClock.advanceTimeBy(5_000)
+        compose.waitUntil(5_000) { !exists("fullscreen-notice") }
+        assertTrue(exists("fullscreen-video"))
+        compose.runOnUiThread { tab.exitFullscreen() }
     }
 
     @Test
