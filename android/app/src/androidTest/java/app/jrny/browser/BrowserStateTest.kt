@@ -803,6 +803,28 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aSiteWhoseOnlyIconIsAnSvgGetsItDrawn() {
+        val redSvg = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='red'/%3E%3C/svg%3E"
+        val page = "<title>Svg page</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml,$redSvg\"><p>hi</p>"
+        TestServer(mapOf("/svg" to page)).use { server ->
+            val browser = newBrowser()
+            val personal = active(browser).profile
+            val tab = show(browser, runBlocking { tabs.open(personal.id) })
+            var icon: android.graphics.Bitmap? = null
+            repeat(4) {
+                if (icon == null) {
+                    load(tab, server.url("/svg"), "Svg page")
+                    runCatching { await("icon kept", timeoutMs = 8_000) { browser.siteIcons.cached(personal.id, server.url("/")) != null } }
+                    icon = onMain { browser.siteIcons.cached(personal.id, server.url("/")) }
+                }
+            }
+            val kept = icon ?: error("the SVG icon was never drawn")
+            assertEquals(app.jrny.browser.icons.SiteIconStore.MAX_SIZE, kept.width)
+            assertEquals(android.graphics.Color.RED, kept.getPixel(kept.width / 2, kept.height / 2))
+        }
+    }
+
+    @Test
     fun aPrivateTabIsNeverPinnedAndFoldersBelongToTheirProfile() {
         val browser = newBrowser()
         val personal = active(browser).profile

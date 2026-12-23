@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -48,6 +49,9 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
      * Keeps [icon] as the icon of the site of [url] in [profile], scaled down to [MAX_SIZE]. An
      * address that isn't a web page's has no site, and nothing is kept. Returns whether it was
      * kept: an icon is a nicety, so a full disk only leaves the letter in its place.
+     *
+     * Every page load of a site reports its icon again. The same picture is not written again and
+     * doesn't grow [version], so the Tab list doesn't redraw its marks on each load.
      */
     suspend fun save(profile: ProfileId, url: String, icon: Bitmap): Boolean {
         val key = key(profile, url) ?: return false
@@ -59,18 +63,25 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
         }
         val written = withContext(io) {
             val file = file(profile, displayHost(url))
+            val png = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            if (runCatching { file.readBytes() }.getOrNull()?.contentEquals(png) == true) return@withContext null
             // Written beside the file and moved over it, so a reader never sees half a picture.
             // Each save has a draft of its own: two Tabs can report the same site's icon at once.
             var draft: File? = null
             try {
                 file.parentFile?.mkdirs()
                 draft = File.createTempFile("icon", ".tmp", file.parentFile)
-                draft.outputStream().use { small.compress(Bitmap.CompressFormat.PNG, 100, it) } && draft.renameTo(file)
+                draft.writeBytes(png)
+                draft.renameTo(file)
             } catch (_: IOException) {
                 false
             } finally {
                 draft?.delete()
             }
+        }
+        if (written == null) {
+            memory.put(key, small)
+            return true
         }
         if (!written) return false
         memory.put(key, small)

@@ -84,9 +84,11 @@ var okapiQuestions = {};
   // --- Icon -------------------------------------------------------------------------------
   function iconCandidates() {
     const links = Array.from(document.querySelectorAll("link[rel][href]"))
-      .filter((l) => /(^|\s)(icon|apple-touch-icon|apple-touch-icon-precomposed)(\s|$)/i.test(l.rel))
-      .filter((l) => !/svg/i.test(l.type || "") && !/\.svg(\?|#|$)/i.test(l.href));
+      .filter((l) => /(^|\s)(icon|apple-touch-icon|apple-touch-icon-precomposed)(\s|$)/i.test(l.rel));
+    const svg = (l) => /svg/i.test(l.type || "") || /\.svg(\?|#|$)/i.test(l.href);
+    // A picture at its own size comes first; an SVG, drawn at any size, only when there is none.
     const size = (l) => {
+      if (svg(l)) return 1000;
       const m = /(\d+)x(\d+)/.exec(l.getAttribute("sizes") || "");
       return m ? parseInt(m[1], 10) : (/apple-touch/i.test(l.rel) ? 180 : 32);
     };
@@ -97,16 +99,37 @@ var okapiQuestions = {};
     return Array.from(new Set(hrefs));
   }
 
+  // The SVG picture [blob] drawn as a PNG of the largest size kept. The engine's
+  // createImageBitmap refuses SVG, so it goes through an image element and a canvas.
+  async function drawSvg(blob) {
+    const url = URL.createObjectURL(blob);
+    try {
+      const image = new Image(96, 96);
+      image.src = url;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 96;
+      canvas.getContext("2d").drawImage(image, 0, 0, 96, 96);
+      return await new Promise((resolve, reject) => canvas.toBlob((png) => (png ? resolve(png) : reject()), "image/png"));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
   async function sendIcon() {
     if (!/^https?:$/.test(location.protocol)) return;
     for (const href of iconCandidates()) {
       try {
         const response = await fetch(href, { credentials: "include", referrer: location.href });
         if (!response.ok) continue;
-        const blob = await response.blob();
-        if (!blob.size || blob.size > 512 * 1024 || /svg/i.test(blob.type)) continue;
-        // Not an image, such as a page sent in its place: the next candidate.
-        await createImageBitmap(blob);
+        let blob = await response.blob();
+        if (!blob.size || blob.size > 512 * 1024) continue;
+        if (/svg/i.test(blob.type)) {
+          blob = await drawSvg(blob);
+        } else {
+          // Not an image, such as a page sent in its place: the next candidate.
+          await createImageBitmap(blob);
+        }
         const data = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result);
