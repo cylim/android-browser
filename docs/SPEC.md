@@ -485,7 +485,7 @@ Holding a link or an image opens a menu:
 
 ## Backup
 
-- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list,, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
 - "Include history" is on at first. Turned off, the backup holds no history, so a backup that would be too large with it still fits. A backup larger than 16 MB isn't saved, and the message says to leave history out.
 - A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules and 10,000 Site settings, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
 - Never in a backup: cookies, site storage and other web data, so no sign-in; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.

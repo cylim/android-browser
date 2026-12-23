@@ -188,7 +188,6 @@
     <string name="theme_dark">Dark</string>
     <string name="compact_tabs">Compact rows</string>
     <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, 32dp, so they are harder to hit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
-    <string name="profiles">Profiles</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
     <string name="downloads">Downloads</string>
@@ -420,7 +419,6 @@
     <string name="clear_cookies_warning">Every Account signed in within %1$s will be signed out. The engine still keeps the names of sites that asked to be reached only over HTTPS, until Okapi\'s storage is cleared in Android\'s settings.</string>
     <string name="add_to_home_screen">Add to Home screen</string>
     <string name="shortcut_profile_deleted">This Profile was deleted</string>
-    <string name="shortcut_requested">Your launcher asks before it adds %1$s.</string>
     <!-- What a page's own scripts and form fields ask (SPEC, "Page dialogs"). -->
     <string name="page_says">%1$s says</string>
     <string name="leave_page_title">Leave this page?</string>

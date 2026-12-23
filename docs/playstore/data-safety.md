@@ -27,7 +27,7 @@ The debug build's merged manifest on 2026-12-23 (`android/app/build/intermediate
 - `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_DATA_SYNC` and `POST_NOTIFICATIONS`, for downloads that go on after the person leaves the app (`download/DownloadService.kt`)
 - `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, for the media notification and lock screen controls while a page plays sound or video (`media/MediaPlaybackService.kt`)
 - `USE_BIOMETRIC`, for the Profile and Private Tab locks (`ui/Unlock.kt`)
-- `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which a page gets only after the person allows it (SPEC, "Site permissions and Site settings")
+- `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which a page gets only after the person allows it (SPEC, "Site permissions and Site settings"). The QR code scanner in the address field also asks for `CAMERA` when it opens (`scan/ScanActivity.kt`)
 - `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds
 
 It has no `com.google.android.gms.permission.AD_ID`. Check the merged manifest of the bundle you upload again, because a new dependency can add permissions. The `dataSync` and `mediaPlayback` foreground services also need Play Console's foreground service declaration (**App content** → **Foreground service permissions**), with a short video of a download going on after the person leaves the app, and one of a page's video playing on with the screen off.

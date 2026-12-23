@@ -4,15 +4,13 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
-    <!-- Keeps a page's sound playing with the app in the background (SPEC, "Media playback"). -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-
     <!--
-        A download goes on after the person leaves the app, with a notification of its progress
+        A page's sound keeps playing with the app in the background (SPEC, "Media playback"), and
+        a download goes on after the person leaves the app, with a notification of its progress
         (SPEC, "Browsing features"). The notification is asked for at the first download.
     -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
