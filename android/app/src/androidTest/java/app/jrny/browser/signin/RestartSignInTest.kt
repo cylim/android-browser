@@ -5,17 +5,18 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.MainActivity
+import app.jrny.browser.engine.PurgeBounceTrackersAtOnce
 import app.jrny.browser.profile.ProfileId
 import app.jrny.signin.APP
 import app.jrny.signin.PROVIDER
 import app.jrny.signin.SignInSite
+import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.io.File
 
 /**
  * Staying signed in after Android ends the app. A test can't outlive its process, so this takes
@@ -31,6 +32,10 @@ class RestartSignInTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    /** Bounce trackers are purged within a second, so a sign-in the purge would break fails here. */
+    @get:Rule
+    val purge = PurgeBounceTrackersAtOnce()
 
     private val folder = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "signin-restart")
     private val siteFile = File(folder, "site.txt")

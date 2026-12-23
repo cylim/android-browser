@@ -67,6 +67,9 @@ object Engine {
                     .antiTracking(ContentBlocking.AntiTracking.FINGERPRINTING or ContentBlocking.AntiTracking.CRYPTOMINING)
                     .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.NONE)
                     .safeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
+                    // A site that only redirected the person on, and that they never used, loses
+                    // its cookies and site data after an hour (SPEC, "Bounce tracking").
+                    .bounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED)
                     .build(),
             )
             .build()

@@ -345,6 +345,12 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Page menu → "Block fingerprinters" is on for every site. Turned off, the shown site loads them, in that Profile's store or its Private Tabs' (in memory only), and the page loads again. It works the same for an `http` page: the engine keeps its exception under the site's host over `https`, so Okapi sets both.
 - The engine's stronger fingerprinting protection (it hides or rounds what scripts read, such as screen size and fonts) is on in Private Tabs only, its default, as in Firefox: in ordinary Profiles it breaks some sites.
 
+### Bounce tracking
+
+- The engine's bounce tracking protection is on, which Firefox turns on only in its Strict mode. A site that sets a cookie while it redirects the person on, and that the person never taps, types in or scrolls on, loses its cookies and site data an hour later, in that Profile's store or its Private Tabs'. A link in a mail that goes through a tracker before the shop is the case it stops.
+- A site the person used in the last 45 days keeps its data, so sign-in providers that redirect back on their own, once the person signed in there, still work. The sign-in tests run with the purge every second instead of every hour (`PurgeBounceTrackersAtOnce`), and every way of signing in still works.
+- The engine keeps only which sites bounced and when, on the device. It contacts nothing for it.
+
 ### Links to other apps
 
 - A web address (`http` or `https`) always loads in the Tab.
