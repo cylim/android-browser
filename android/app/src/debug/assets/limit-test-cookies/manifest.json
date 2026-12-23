@@ -1,0 +1,12 @@
+{
+  "manifest_version": 2,
+  "name": "Okapi cookies test",
+  "version": "1.0",
+  "description": "Debug builds only, installed only by ExtensionProfilesTest: an extension with the cookies permission, which can't be limited to some Profiles.",
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "limit-test-cookies@okapi.jrny.app"
+    }
+  },
+  "permissions": ["cookies", "<all_urls>"]
+}

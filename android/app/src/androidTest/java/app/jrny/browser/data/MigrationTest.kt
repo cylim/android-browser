@@ -269,6 +269,36 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version15LetsExtensionsBeLimitedAndKeepsProfiles() {
+        helper.createDatabase(DB, 14).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (2, 'Work', 'Teal', 'Build', 0, 0, 'Medium', 1, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 15, true).use { db ->
+            db.query("SELECT COUNT(*) FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals(2, rows.getInt(0))
+            }
+            // Every extension works in every Profile until the person chooses.
+            for (table in listOf("limited_extensions", "extension_profiles")) {
+                db.query("SELECT COUNT(*) FROM $table").use { rows ->
+                    rows.moveToFirst()
+                    assertEquals(table, 0, rows.getInt(0))
+                }
+            }
+            // A deleted Profile leaves the extension limited to the others.
+            db.execSQL("INSERT INTO limited_extensions (extensionId) VALUES ('x@example')")
+            db.execSQL("INSERT INTO extension_profiles (extensionId, profileId) VALUES ('x@example', 1), ('x@example', 2)")
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("DELETE FROM profiles WHERE id = 2")
+            db.query("SELECT profileId FROM extension_profiles").use { rows ->
+                val left = buildList { while (rows.moveToNext()) add(rows.getLong(0)) }
+                assertEquals(listOf(1L), left)
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

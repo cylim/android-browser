@@ -440,4 +440,26 @@ class BackupsTest {
         assertEquals(listOf(BackupTab(selected = true)), target.backups.snapshot().profiles.single().tabs)
         assertTrue(target.database.profiles().pendingIds().contains(1L))
     }
+
+    @Test
+    fun theProfilesAnExtensionWorksInGoWithTheBackupAndOnlyAReplaceTakesThem() = runBlocking {
+        val device = filledDevice()
+        val work = device.database.backup().snapshot().first { it.profile.name == "Work" }.profile.id
+        device.database.extensionLimits().set("pm@example", setOf(work))
+        val source = device.backups.snapshot()
+        // By the Profile's place in the backup: Work is the second.
+        assertEquals(listOf(BackupExtensionLimit("pm@example", listOf(1))), source.extensionLimits)
+        val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
+
+        // A merge leaves the extensions' Profiles as they are here.
+        val merged = freshDevice()
+        merged.backups.restore(carried, ImportMode.Merge, allows = false)
+        assertEquals(emptyList<BackupExtensionLimit>(), merged.backups.snapshot().extensionLimits)
+
+        // A replace limits it to the new Work.
+        val replaced = freshDevice()
+        replaced.backups.restore(carried, ImportMode.Replace, allows = false)
+        val after = replaced.backups.snapshot()
+        assertEquals(listOf(BackupExtensionLimit("pm@example", listOf(after.profiles.indexOfFirst { it.name == "Work" }))), after.extensionLimits)
+    }
 }

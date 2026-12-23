@@ -32,6 +32,11 @@ data class Backup(
      * Backups made before Link Wrappers have none, and so hold the default list.
      */
     val linkWrappers: BackupLinkWrappers? = null,
+    /**
+     * The extensions limited to some Profiles, by id, each with the places in [profiles] of the
+     * Profiles it works in (SPEC, "Extensions"). The extensions themselves aren't in a backup.
+     */
+    val extensionLimits: List<BackupExtensionLimit> = emptyList(),
 ) {
     companion object {
         const val FORMAT = "okapi-backup"
@@ -199,3 +204,7 @@ val Backup.summary: BackupSummary
 
 /** True for a permission the site is given without asking: what an import takes only when the person ticks it. */
 val BackupSiteSetting.isAllow: Boolean get() = enabled && SiteSetting.fromKey(setting)?.isPermission == true
+
+/** An extension that works only in some of the backup's Profiles: their places in its list. */
+@Serializable
+data class BackupExtensionLimit(val extension: String, val profiles: List<Int>)

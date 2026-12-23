@@ -65,6 +65,8 @@ class SettingsUi(
     val lockPrivateTabs: (Boolean) -> Unit = {},
     /** Whether the device has a screen lock, which a lock needs. */
     val canLock: Boolean = true,
+    /** Lets an extension work in the chosen Profiles only, or in every Profile when null (SPEC, "Extensions"). */
+    val setExtensionProfiles: (org.mozilla.geckoview.WebExtension, Set<app.jrny.browser.profile.ProfileId>?) -> Unit = { _, _ -> },
 )
 
 /**

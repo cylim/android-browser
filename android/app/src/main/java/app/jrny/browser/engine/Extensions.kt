@@ -16,9 +16,11 @@ import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.PagePrompt
 import app.jrny.browser.tab.PromptAnswer
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -37,6 +39,8 @@ import java.net.URLEncoder
 /**
  * The extensions the person installed, and the ones Okapi installs by default (ADR 0009). They
  * run in the engine for every Profile at once: GeckoView has one set of extensions per runtime.
+ * An extension the person limits to some Profiles is turned on and off by [ExtensionGate] as the
+ * Profile shown changes, apart from the person's own switch.
  *
  * Okapi shows each extension's own pages: its popup for the shown Tab, in a sheet, and its other
  * pages, such as its settings, in the page's place. It asks the person before an extension is
@@ -44,7 +48,7 @@ import java.net.URLEncoder
  */
 // It holds the application's context, which lives as long as the process: no leak.
 @SuppressLint("StaticFieldLeak")
-object Extensions {
+object Extensions : ExtensionSwitch {
     /**
      * Installed on the first start, from a signed copy in the APK. After that each is an extension
      * like any other: the person can turn it off or remove it, and a removed one stays removed.
@@ -124,6 +128,19 @@ object Extensions {
 
     /** True once the engine has listed the extensions, so a check for updates knows them all. */
     private var listed = false
+    private val listedSignal = CompletableDeferred<Unit>()
+
+    /**
+     * The Profiles each extension works in, as the person chose (SPEC, "Extensions"). The app
+     * keeps it current.
+     */
+    var limits: ExtensionLimits by mutableStateOf(ExtensionLimits.NONE)
+
+    /**
+     * Forgets the limit of the extension with this id: it was removed, or the person let it read
+     * cookies, so it works in every Profile. The app sets it.
+     */
+    var forgetLimit: (String) -> Unit = {}
 
     /**
      * Starts following the engine's extensions: lists them, adds the defaults not added before, and
@@ -140,6 +157,7 @@ object Extensions {
             show(all.orEmpty())
             addDefaults(all.orEmpty())
             listed = true
+            listedSignal.complete(Unit)
             checkUpdatesIfDue()
         }, {})
     }
@@ -178,6 +196,36 @@ object Extensions {
         }
     }
 
+    // ---- The gate (ExtensionGate) ----
+
+    override val extensions: List<GatedExtension>?
+        get() = if (listed) installed.map { GatedExtension(it.id, it.metaData.disabledFlags and WebExtension.DisabledFlags.APP == 0) } else null
+
+    override suspend fun awaitListed() = listedSignal.await()
+
+    override suspend fun setAppOn(id: String, on: Boolean) {
+        val controller = runtime?.webExtensionController ?: return
+        val extension = installed.firstOrNull { it.id == id } ?: return
+        val source = WebExtensionController.EnableSource.APP
+        val changed = suspendCancellableCoroutine { done ->
+            (if (on) controller.enable(extension, source) else controller.disable(extension, source))
+                .accept({ done.resumeWith(Result.success(it)) }, { done.resumeWith(Result.success(null)) })
+        }
+        // Known at once, so the gate's next look sees it before the list is read again.
+        if (changed != null) {
+            val at = installed.indexOfFirst { it.id == id }
+            if (at >= 0) installed[at] = changed
+        }
+        refresh()
+    }
+
+    /** Whether the person's own switch for [extension] is on, whatever the gate does with it. */
+    fun isOnForPerson(extension: WebExtension): Boolean = extension.metaData.disabledFlags and WebExtension.DisabledFlags.USER == 0
+
+    /** Whether [extension] can be limited to some Profiles: not with the cookies permission (ADR 0009). */
+    fun canLimit(extension: WebExtension): Boolean =
+        ExtensionLimits.canLimit((extension.metaData.requiredPermissions + extension.metaData.grantedOptionalPermissions).toList())
+
     fun setEnabled(extension: WebExtension, on: Boolean) {
         val controller = runtime?.webExtensionController ?: return
         val change = if (on) {
@@ -196,6 +244,7 @@ object Extensions {
     /** Removes [extension] with everything it kept. A default one isn't added again. */
     fun remove(extension: WebExtension) {
         closePagesOf(extension.id)
+        forgetLimit(extension.id)
         runtime?.webExtensionController?.uninstall(extension)?.accept({ refresh() }, { refresh() })
     }
 
@@ -373,7 +422,8 @@ object Extensions {
     }
 
     private fun show(all: List<WebExtension>) {
-        val shown = all.filter { !it.isBuiltIn }.sortedBy { it.metaData.name?.lowercase() ?: it.id }
+        // Okapi's own built-in extension is part of the browser. Any other is listed, and gated.
+        val shown = all.filter { it.id != PageBridge.ID }.sortedBy { it.metaData.name?.lowercase() ?: it.id }
         shown.forEach { extension ->
             extension.setActionDelegate(Actions)
             extension.setTabDelegate(NewPages)
@@ -592,8 +642,11 @@ object Extensions {
                 answer.complete(AllowOrDeny.DENY)
                 return answer
             }
-            ask = ExtensionAsk.Allow(extension, ExtensionPermissions.of(permissions, origins, data), update) { allow ->
+            // A limited extension that may read cookies reads every Profile's: its limit ends.
+            val endsLimit = limits.isLimited(extension.id) && !ExtensionLimits.canLimit(permissions.toList())
+            ask = ExtensionAsk.Allow(extension, ExtensionPermissions.of(permissions, origins, data), update, endsLimit) { allow ->
                 ask = null
+                if (allow && endsLimit) forgetLimit(extension.id)
                 answer.complete(if (allow) AllowOrDeny.ALLOW else AllowOrDeny.DENY)
             }
             return answer
@@ -665,6 +718,8 @@ sealed class ExtensionAsk {
         override val extension: WebExtension,
         override val permissions: ExtensionPermissions,
         val update: Boolean,
+        /** Allowing it ends the extension's limit to some Profiles, as it asks for cookies. */
+        val endsLimit: Boolean,
         val answer: (Boolean) -> Unit,
     ) : ExtensionAsk()
 }
