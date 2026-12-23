@@ -511,4 +511,6 @@
     <string name="backup_replace_explanation">Deletes every Profile here and puts the backup\'s in their place, with its settings.</string>
     <string name="backup_replace_warning">Every Account signed in on Okapi will be signed out, and the Tabs, history and bookmarks here will be deleted.</string>
     <string name="backup_import">Import</string>
+    <!-- Page engine: dialogs, new windows, printing, fullscreen. -->
+    <string name="stop_page_dialogs">Don\'t let this site show more dialogs</string>
 </resources>

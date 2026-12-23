@@ -56,19 +56,21 @@ class PermissionAsk(
  * Answers one of GeckoView's prompts exactly once: with what [answer] makes of the prompt, or
  * dismissed. A prompt the page already took back gets nothing.
  */
-internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P) {
+internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P, private val onAnswered: () -> Unit = {}) {
     val result = GeckoResult<PromptResponse>()
     private var answered = false
 
     fun confirm(answer: (P) -> PromptResponse) {
         if (answered || prompt.isComplete) return
         answered = true
+        onAnswered()
         result.complete(answer(prompt))
     }
 
     fun dismiss() {
         if (answered || prompt.isComplete) return
         answered = true
+        onAnswered()
         result.complete(prompt.dismiss())
     }
 }
@@ -138,6 +140,18 @@ sealed class PagePrompt {
      */
     var site: String = ""
         internal set
+
+    /**
+     * True when the dialog offers to stop the site's dialogs: they came one right after another,
+     * or the page came back with its Tab and may be what trapped the person before.
+     */
+    var offersStop: Boolean = false
+        internal set
+
+    internal var onStop: () -> Unit = {}
+
+    /** Dismisses the site's later dialogs at once, until the Tab shows another site. Call it before answering. */
+    fun stopDialogs() = onStop()
 
     fun dismiss() = answer.dismiss()
 

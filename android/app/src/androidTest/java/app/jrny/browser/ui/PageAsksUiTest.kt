@@ -356,6 +356,42 @@ class PageAsksUiTest {
     }
 
     @Test
+    fun alertsInARowOfferToStopThemAndTheBoxStopsThem() {
+        show()
+        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){for(var i=0;i<5;i++)alert('Call support');document.title='after'},0)}</script>"))
+        // The first two have no box: a page may show a dialog or two.
+        repeat(2) {
+            compose.waitUntil(15_000) { exists("page-alert") }
+            compose.onNodeWithTag("page-stop-dialogs").assertDoesNotExist()
+            compose.onNodeWithTag("page-prompt-ok").performClick()
+        }
+        compose.waitUntil(15_000) { exists("page-alert") && exists("page-stop-dialogs") }
+        compose.onNodeWithTag("page-stop-dialogs").performClick()
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        // The other two are dismissed at once, and the page runs on.
+        awaitTitle("after")
+        assertNull(compose.runOnUiThread { tab.prompt })
+        assertTrue(!exists("page-alert"))
+    }
+
+    @Test
+    fun aRestoredPagesFirstDialogOffersToStopThem() {
+        // After the app restarts, the page that trapped the person comes back with its Tab.
+        show()
+        val page = serve("<title>trap</title><script>onload=function(){(function nag(){alert('Call support');setTimeout(nag,0)})()}</script>")
+        compose.runOnUiThread { tab.restore(page, "trap", 0) }
+        compose.waitUntil(15_000) { exists("page-alert") && exists("page-stop-dialogs") }
+        compose.onNodeWithTag("page-stop-dialogs").performClick()
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.waitForIdle()
+        Thread.sleep(1_000)
+        assertTrue(!exists("page-alert"))
+        // The page can still be left: its loop doesn't hold the Tab.
+        load(server!!.url("/page") + "?again")
+        compose.waitUntil(15_000) { tab.url?.endsWith("?again") == true && !tab.isLoading }
+    }
+
+    @Test
     fun aPopupsDialogNamesThePopupsOwnSite() {
         val other = TestServer(mapOf("/popup" to "<title>popup</title><script>onload=function(){setTimeout(function(){alert('From the popup')},0)}</script>"), loopback = false)
         otherServer = other

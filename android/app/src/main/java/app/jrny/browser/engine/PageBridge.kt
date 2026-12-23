@@ -61,11 +61,9 @@ class PageBridge(private val onIcon: (page: String, icon: Bitmap) -> Unit = { _,
         override fun onConnect(port: WebExtension.Port) {
             // Only the page itself: the content script runs in no frame.
             if (!port.sender.isTopLevel) return port.disconnect()
-            this@PageBridge.port?.let { old ->
-                this@PageBridge.port = null
-                endAll()
-                old.disconnect()
-            }
+            // The page before has gone, and its port closes with it ([detach] says why it isn't
+            // closed from here). Its messages are ignored from now on.
+            if (this@PageBridge.port != null) endAll()
             this@PageBridge.port = port
             port.setDelegate(portDelegate)
             port.postMessage(JSONObject().put("type", "dark").put("on", dark))
@@ -80,9 +78,13 @@ class PageBridge(private val onIcon: (page: String, icon: Bitmap) -> Unit = { _,
         Engine.withBridge { extension -> session.webExtensionController.setMessageDelegate(extension, messageDelegate, NATIVE_APP) }
     }
 
-    /** Forgets the page: what it was asked for gets no answer. */
+    /**
+     * Forgets the page: what it was asked for gets no answer. Call it as the session closes or
+     * has died. The page's port closes with its page, so it isn't closed from here: GeckoView
+     * 162 shuts a port down again when its own "disconnect" was already on the way, and the app
+     * crashes (`WebExtension.Port.disconnectFromExtension`).
+     */
     fun detach() {
-        port?.disconnect()
         port = null
         endAll()
         waitingForPort.clear()

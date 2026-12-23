@@ -193,6 +193,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A list field (`<select>`) shows its items in a dialog, grouped as the page groups them. A list that takes several items has checkboxes and OK.
 - Date, month, week, time and date-and-time fields open Android-style pickers; "Clear" empties the field. A color field offers a set of colors and a color code.
 - A page that wants to stop the person leaving (it may have unsaved changes) asks "Leave this page?". Reloading a page a form made asks before the form is sent again.
+- When a site's alerts, questions or text prompts come one right after another (the third within 3 seconds of the one before it being answered), the dialog offers "Don't let this site show more dialogs". So does a page's first one after the page came back with its Tab, as after the app was restarted to get away from it. Once it's ticked, the site's dialogs are dismissed at once until the Tab shows a page of another site.
 - Dismissing a dialog is the page's "Cancel". One question shows at a time, and only for the Tab on screen: a page dialog, a site's ask for a permission, a sign-in, a file field or a download offer. One that comes while another is open is dismissed or refused.
 - A page's own Share button opens Android's share sheet with what the page shares.
 - A popup a page opens without a tap stays blocked.

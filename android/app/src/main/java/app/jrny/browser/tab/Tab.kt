@@ -148,6 +148,9 @@ class Tab(
         prompt = null
     }
 
+    /** Counts the page's alerts and questions, so a page can't trap the person in them (SPEC, "Page dialogs"). */
+    private val dialogGuard = DialogGuard(android.os.SystemClock::elapsedRealtime)
+
     /** Talks to the page's content script: its icon, dark pages, files it can fetch. */
     private var bridge: PageBridge = newBridge()
 
@@ -876,6 +879,8 @@ class Tab(
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()
             pageOrigin = origin
+            // Dialogs the person stopped stay stopped for the site, until another site's page starts.
+            dialogGuard.pageStarted(displayHost(url))
             onPageChanged(this@Tab)
         }
 
@@ -1072,17 +1077,32 @@ class Tab(
 
     /** What the page's scripts and forms ask the person, for the page and its popup. */
     private inner class Prompts : PromptDelegate {
-        private fun <P : PromptDelegate.BasePrompt> show(session: GeckoSession, prompt: P, make: (PromptAnswer<P>) -> PagePrompt): GeckoResult<PromptResponse> {
-            val answer = PromptAnswer(prompt)
+        /**
+         * Shows [prompt]. A [script] dialog (an alert, a question, a text prompt) counts for
+         * [dialogGuard], and one from a site the person stopped is dismissed at once.
+         */
+        private fun <P : PromptDelegate.BasePrompt> show(
+            session: GeckoSession,
+            prompt: P,
+            script: Boolean = false,
+            make: (PromptAnswer<P>) -> PagePrompt,
+        ): GeckoResult<PromptResponse> {
+            val site = siteOf(session)
+            val answer = PromptAnswer(prompt, onAnswered = { if (script) dialogGuard.ended() })
             // One at a time, and only from a page that is shown.
-            if (asking || !shows(session)) {
+            if (asking || !shows(session) || (script && dialogGuard.refuses(site))) {
                 answer.dismiss()
                 return answer.result
             }
             val shown = make(answer)
-            shown.site = siteOf(session)
+            shown.site = site
+            if (script) {
+                shown.offersStop = dialogGuard.shows(site, restored = restoring || restoreDone)
+                shown.onStop = { dialogGuard.block(site) }
+            }
             prompt.delegate = object : PromptDelegate.PromptInstanceDelegate {
                 override fun onPromptDismiss(prompt: PromptDelegate.BasePrompt) {
+                    if (script) dialogGuard.ended()
                     if (this@Tab.prompt === shown) this@Tab.prompt = null
                 }
             }
@@ -1090,11 +1110,11 @@ class Tab(
             return answer.result
         }
 
-        override fun onAlertPrompt(session: GeckoSession, prompt: PromptDelegate.AlertPrompt) = show(session, prompt) { PagePrompt.Alert(it) }
+        override fun onAlertPrompt(session: GeckoSession, prompt: PromptDelegate.AlertPrompt) = show(session, prompt, script = true) { PagePrompt.Alert(it) }
 
-        override fun onButtonPrompt(session: GeckoSession, prompt: PromptDelegate.ButtonPrompt) = show(session, prompt) { PagePrompt.Confirm(it) }
+        override fun onButtonPrompt(session: GeckoSession, prompt: PromptDelegate.ButtonPrompt) = show(session, prompt, script = true) { PagePrompt.Confirm(it) }
 
-        override fun onTextPrompt(session: GeckoSession, prompt: PromptDelegate.TextPrompt) = show(session, prompt) { PagePrompt.Text(it) }
+        override fun onTextPrompt(session: GeckoSession, prompt: PromptDelegate.TextPrompt) = show(session, prompt, script = true) { PagePrompt.Text(it) }
 
         override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: PromptDelegate.BeforeUnloadPrompt) = show(session, prompt) { PagePrompt.LeavePage(it) }
 
