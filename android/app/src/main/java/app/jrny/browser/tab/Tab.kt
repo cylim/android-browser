@@ -1238,6 +1238,9 @@ class Tab(
                         storageAccess = StorageAccessAsk(site, embedded, answer)
                     }
                 }
+                // A page can't reach devices on the person's network or on this device, such as a
+                // router or a printer, and the person isn't asked (SPEC, "Data protection").
+                PermissionDelegate.PERMISSION_LOCAL_NETWORK_ACCESS, PermissionDelegate.PERMISSION_LOCAL_DEVICE_ACCESS -> answer.complete(deny)
                 else -> answer.complete(deny)
             }
             return answer

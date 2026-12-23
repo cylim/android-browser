@@ -232,6 +232,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 ### Secure connections
 
 - Every `http` address, in normal and Private Tabs, is tried over `https` first (the engine's HTTPS-First). A site that has no secure connection opens over `http`, which the engine falls back to by itself.
+- That fallback is what Firefox and Chrome do, and it has their weakness: someone on the network who blocks a site's `https` makes it open over `http`, and the engine then keeps that site on `http` for 7 days. "Only secure connections" closes it.
 - An address typed without a scheme, such as `example.com` or `nas:8080`, is an `http` address, so it gets the same: `https` first, and a site that only has `http` still opens. One typed with credentials (`name:secret@host`) goes to `https` only.
 - Settings → "Only secure connections" is off by default. When it's on, a page opens only over `https` (the engine's HTTPS-Only): a site that has no secure connection shows Okapi's error page, which says so, with "Go back" and "Continue over http".
 - "Continue over http" lets that site (scheme, host and port) open over `http` in the Tab's store, the Profile's own or its Private Tabs', until the app's process ends. Other Profiles and the Private Tabs still get the error page. GeckoView has no call for this, so Okapi's built-in extension gives the site the engine's own exception, the one Firefox's "Continue to HTTP Site" gives.
@@ -242,6 +243,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Its dialog offers Off, Cloudflare, Quad9, NextDNS and Custom. Custom takes an `https` address with a host, and OK stays off until it has one. The Settings row names the provider, or a custom resolver's host.
 - With a resolver chosen, the engine looks up every site through it, over `https`, for every Profile and for Private Tabs. When it fails, the network's own resolver answers, unless "Only use secure DNS" is ticked: then a page whose site can't be looked up through it doesn't load.
 - The dialog says that the chosen resolver learns every site looked up, in every Profile.
+- Search suggestions are fetched by Okapi itself, not the engine, so they look up the search engine's host through Android's own DNS, or Android's Private DNS when it is set. The network learns which search engine is used, never what is typed. The dialog says so.
 
 ### Global Privacy Control
 
@@ -347,7 +349,7 @@ Holding a link or an image opens a menu:
   - A file the page makes itself (a `blob:` or `data:` address) downloads the same way, with the name the page's link gives it (`download`).
   - "Save image" fetches the image from the page, as the page would, once the person agrees. A bar says once it is saved.
 - A PDF a site shows as a page opens in the engine's own PDF viewer, in the Tab. A PDF the site sends as a file to save is offered as a download, like any file.
-- Protected video (DRM), as on streaming sites, plays without asking, through Android's own media DRM.
+- Protected video (DRM), as on streaming sites, plays without asking, through Android's own media DRM, in Private Tabs too. Firefox for Android asks once per site. Okapi doesn't, because a question on every streaming site is one people learn to tap through. The cost: the DRM provider's license server can tell the device apart, in every Profile and in Private Tabs, as the privacy policy says.
 - Search: Google by default, and the engine can be changed in settings (Google, Bing, DuckDuckGo, Brave Search). Address-bar suggestions are on by default and can be turned off.
   - While the person types, the address field offers matching pages from the Active Profile's bookmarks and history, then searches the search engine suggests.
   - Typed text goes to the search engine only when it would be searched for anyway and typing on can't turn it into credentials. An address, text shaped like credentials, or text with a colon before its first `/`, `?` or `#` (`admin:hunter2`, where an `@` may come next) is never sent. So a search with an early colon, such as `python: list comprehension`, gets only bookmark and history suggestions while it is typed, and Go still searches for it. The request carries no cookies. A Private Tab offers no suggestions at all.
@@ -406,6 +408,11 @@ Holding a link or an image opens a menu:
 - Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-ins still work:
   - A sign-in window a page opens and a sign-in page a site sends the person through and back get their cookies from the engine, as in Firefox.
   - An embedded site that asks for its cookies on the page (`document.requestStorageAccess()`, after a tap in it) gets a dialog: "Let <embedded site> use its cookies on <site>?", with "Allow" and "Block". The engine keeps "Allow" for that pair of sites in the Tab's store, the Profile's or its Private Tabs', and Clear browsing data takes it back. "Block", or dismissing the dialog, refuses this time only. Like a site's other asks, it shows only for the Tab on screen, one at a time (see "Page dialogs").
+- WebRTC never gives a page the device's own addresses: a page sees each as a random name ending in `.local` (the engine's default).
+- A page can't reach devices on the person's network or on this device, such as a router, a printer or a server on the phone. The engine asks first, and Okapi always refuses without asking the person: a page on the web that wants them is very rarely the person's own, and Firefox's prompt is one more question a page can raise under a finger. A site on the local network itself, opened by its address, still loads.
+- Another site that a page loads something from gets only the page's origin as referrer, never its path or query (the engine's default, `strict-origin-when-cross-origin`).
+- The engine uses Encrypted Client Hello when a site offers it, so the network doesn't see which site of a shared server a page is from. Recorded on 2026-12-23 with GeckoView 162 on the emulator: https://tls-ech.dev said "You are using ECH". `docs/engine-releases.md` has the check for each engine update.
+- `NetworkProtectionsTest` checks the first three, so an engine update that changes them fails.
 - The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.
 
 ## Out of scope for v1

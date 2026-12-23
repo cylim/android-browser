@@ -214,6 +214,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: a web page an extension opened while a Private Tab was shown, such as uBlock Origin's report form with the page's address, opened as a normal Tab and went into the history. It is now a Private Tab.
 - Fixed: tapping Open for an `intent:` link to a file ended the app. Such a link now opens in no app.
 - The engine blocks known fingerprinters and cryptominers in every Profile, as Firefox does. Page menu → "Block fingerprinters" turns that off for a site that breaks.
+- Tests now hold the engine to what Okapi relies on: WebRTC hides the device's addresses, pages can't reach your own network, and other sites get only a page's origin as referrer.
 
 ### Known limits
 
