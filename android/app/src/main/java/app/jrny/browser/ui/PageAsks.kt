@@ -551,6 +551,9 @@ fun FullscreenVideoHost(tab: Tab) {
     Box(Modifier.fillMaxSize()) {
         key(tab.session) {
             SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
+            // The page view the layout gave up had the focus, which would otherwise go to the
+            // address field: its keyboard would shrink the page, and the engine leave fullscreen.
+            LaunchedEffect(Unit) { focusPage(tab) }
         }
         if (!floating) FullscreenNotice(video)
     }

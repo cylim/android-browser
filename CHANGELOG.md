@@ -209,6 +209,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: a page could put another site's address in the address field, in its dialogs and in the full screen note, with a load that never brings a page, such as a 204 response or a stopped load, or in a window it opened and wrote into. A load the page starts now shows its address only once its page arrives.
 
 ### Page lane: privacy and safety, 2026-12-23
+- Fixed: a fullscreen video could fall back to the page at once. The address field took the focus the page gave up, and its keyboard shrank the page, which ends fullscreen. The fullscreen video now keeps the focus.
 
 - Settings → "Hide cookie notices" opens uBlock Origin's cookie notice list, where one tap on Subscribe hides cookie notices on every site.
 - Fixed: a web page an extension opened while a Private Tab was shown, such as uBlock Origin's report form with the page's address, opened as a normal Tab and went into the history. It is now a Private Tab.
