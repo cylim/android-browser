@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -162,6 +163,18 @@ class StartPageUiTest {
         // Each tile has its site's mark: the letter, until the Profile keeps the site's icon.
         val tile = SemanticsMatcher("a tile") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("start-tile-") == true }
         assertEquals(3, compose.onAllNodes(hasTestTag("site-icon") and hasAnyAncestor(tile), useUnmergedTree = true).fetchSemanticsNodes().size)
+    }
+
+    @Test
+    fun hundredsOfPinnedTabsComposeOnlyTheRowsOnScreen() {
+        pinned = (1L..400L).map { PinnedItem.Page(Bookmark(it, "https://site$it.example.com/", "Site $it")) }
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("start-tile-1").assertIsDisplayed()
+        val tile = SemanticsMatcher("a tile") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("start-tile-") == true }
+        assertTrue(compose.onAllNodes(tile).fetchSemanticsNodes().size < 100)
+        compose.onNodeWithTag("start-tile-400").assertDoesNotExist()
+        compose.onNodeWithTag("start-page-list").performScrollToNode(hasTestTag("start-tile-400"))
+        compose.onNodeWithTag("start-tile-400").assertIsDisplayed()
     }
 
     @Test

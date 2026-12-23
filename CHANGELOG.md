@@ -193,6 +193,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Tab Overview opens at the selected Tab, a Tab's row swipes away to close it, and its menu has Close all Tabs, which asks first. The Sidebar scrolls to a Tab selected out of view, such as a new one. Swipes between Tabs and Profiles follow a right-to-left language's direction.
 - Keyboard shortcuts work with a hardware keyboard, also while the page has the focus: Ctrl+T, Ctrl+Shift+N, Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+L, Ctrl+R and Ctrl+F. Meta+/ lists them.
 - A site whose only icon is an SVG now shows it in the Tab list. Loading another page of a site no longer writes its icon again or redraws the list.
+- A Start Page with hundreds of Pinned Tabs opens as quickly as one with a few: it draws only the rows on screen.
 
 ### Known limits
 
