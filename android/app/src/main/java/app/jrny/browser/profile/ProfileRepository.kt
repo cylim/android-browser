@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.map
 /** The Profiles and which one is active (SPEC, "Profiles"). */
 class ProfileRepository(private val dao: ProfileDao) {
 
-    /** Live Profiles, in the order they were created. */
+    /** Live Profiles, in the order the person put them in, else the order they were created. */
     val profiles: Flow<List<Profile>> = dao.observeLive().map { rows -> rows.map(::toProfile) }
 
     /** The Active Profile. Null only before [ensureFirstProfile] has run. */
@@ -48,6 +48,9 @@ class ProfileRepository(private val dao: ProfileDao) {
     }
 
     suspend fun activate(id: ProfileId) = dao.activate(id.toLong())
+
+    /** Puts the Profiles in the order of [order]. */
+    suspend fun reorder(order: List<ProfileId>) = dao.reorder(order.map { it.toLong() })
 
     /**
      * Deletes [id]: it disappears at once and its web data is wiped at the next cold start. If it

@@ -2,7 +2,11 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -68,6 +72,8 @@ class ProfilesUi(
     val switchTo: (Profile) -> Unit,
     /** Opens the Profile editor: for [Profile], to change it; for null, to create one. */
     val edit: (Profile?) -> Unit,
+    /** Puts the Profiles in this order: the list's and the swipe's. */
+    val reorder: (List<Profile>) -> Unit = {},
 ) {
     /** The Profile after the active one, or before it with [step] -1, for swiping. Null at either end. */
     fun neighbour(step: Int): Profile? {
@@ -80,44 +86,68 @@ class ProfilesUi(
 /**
  * The Profiles to switch between, each with an edit button, then "New Profile". Shared by the
  * Sidebar's menu and the Bottom Bar's Profile sheet. Rows are 56dp; avatars sit in 48dp slots
- * 4dp in, so they line up with the avatars around them. [onDone] runs after any choice.
+ * 4dp in, so they line up with the avatars around them. A long press on a row offers "Move up"
+ * and "Move down". [onDone] runs after any choice.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = Modifier) {
+    val moreActions = stringResource(R.string.more_actions)
     Column(modifier.testTag("profile-list")) {
-        profiles.all.forEach { profile ->
+        profiles.all.forEachIndexed { index, profile ->
             val active = profile.id == profiles.active.id
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp)
-                    .semantics { selected = active }
-                    .clickable(role = Role.Button) {
-                        profiles.switchTo(profile)
-                        onDone()
-                    }
-                    .padding(start = 4.dp, end = 4.dp)
-                    .testTag("profile-row-${profile.id.value}"),
-            ) {
-                ProfileAvatar(profile)
-                Text(
-                    profile.name,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(start = 4.dp),
-                )
-                if (active) {
-                    Icon(
-                        Icons.Filled.Check,
-                        contentDescription = stringResource(R.string.active_profile),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 12.dp),
+            var menu by remember { mutableStateOf(false) }
+            fun moved(by: Int): (() -> Unit)? =
+                if (index + by !in profiles.all.indices) null else ({ profiles.reorder(profiles.all.toMutableList().apply { add(index + by, removeAt(index)) }) })
+            Box {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .semantics { selected = active }
+                        .combinedClickable(
+                            role = Role.Button,
+                            onLongClickLabel = if (profiles.all.size > 1) moreActions else null,
+                            onLongClick = if (profiles.all.size > 1) ({ menu = true }) else null,
+                        ) {
+                            profiles.switchTo(profile)
+                            onDone()
+                        }
+                        .padding(start = 4.dp, end = 4.dp)
+                        .testTag("profile-row-${profile.id.value}"),
+                ) {
+                    ProfileAvatar(profile)
+                    Text(
+                        profile.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 4.dp),
                     )
+                    if (active) {
+                        Icon(
+                            Icons.Filled.Check,
+                            contentDescription = stringResource(R.string.active_profile),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 12.dp),
+                        )
+                    }
+                    IconButton(onClick = { profiles.edit(profile); onDone() }) {
+                        Icon(Icons.Filled.Edit, stringResource(R.string.edit_profile_named, profile.name))
+                    }
                 }
-                IconButton(onClick = { profiles.edit(profile); onDone() }) {
-                    Icon(Icons.Filled.Edit, stringResource(R.string.edit_profile_named, profile.name))
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+                    listOf(Triple(R.string.move_up, "profile-up", moved(-1)), Triple(R.string.move_down, "profile-down", moved(1))).forEach { (text, tag, action) ->
+                        if (action != null) DropdownMenuItem(
+                            text = { Text(stringResource(text)) },
+                            onClick = {
+                                menu = false
+                                action()
+                            },
+                            modifier = Modifier.testTag(tag),
+                        )
+                    }
                 }
             }
         }

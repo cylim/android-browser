@@ -16,6 +16,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -50,6 +54,7 @@ class TabsUiTest {
     private val closed = mutableListOf<TabId>()
     private val opened = mutableListOf<Unit>()
     private var incomingLink by mutableStateOf(false)
+    private val reordered = mutableListOf<List<TabId>>()
 
     private val news = TestTabs.tab(1, "News of the day", "https://news.example.com/today")
     private val mail = TestTabs.tab(2, "Inbox", "https://mail.example.com/", selected = true)
@@ -74,7 +79,7 @@ class TabsUiTest {
             JrnyTheme {
                 BrowserWindow(
                     tab,
-                    TestTabs.ui(all, selectedIds = selected, closed = closed, opened = opened, incomingLink = incomingLink),
+                    TestTabs.ui(all, selectedIds = selected, closed = closed, opened = opened, incomingLink = incomingLink, reordered = reordered),
                     TestProfiles.ui(),
                 )
             }
@@ -91,6 +96,34 @@ class TabsUiTest {
         compose.onNodeWithText("New Tab").assertExists()
         row(mail).assertIsSelected()
         row(news).assertIsNotSelected()
+    }
+
+    @Test
+    fun aTabMovesDownFromItsMenuOrWhenDraggedPastTheNextOne() {
+        show(TABLET_LANDSCAPE)
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-up").assertDoesNotExist()
+        compose.onNodeWithTag("tab-down").performClick()
+        assertEquals(listOf(listOf(mail.id, news.id, empty.id)), reordered)
+
+        row(mail).performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(10) { moveBy(Offset(0f, 60.dp.toPx() / 10)) }
+            up()
+        }
+        assertEquals(listOf(news.id, empty.id, mail.id), reordered.last())
+        // The hold was a drag, so no menu opened.
+        compose.onNodeWithTag("tab-down").assertDoesNotExist()
+    }
+
+    @Test
+    fun aScreenReadersLongPressOffersMoveUpAndMoveDown() {
+        show(TABLET_LANDSCAPE)
+        row(empty).performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.onNodeWithTag("tab-down").assertDoesNotExist()
+        compose.onNodeWithTag("tab-up").performClick()
+        assertEquals(listOf(listOf(news.id, empty.id, mail.id)), reordered)
     }
 
     @Test

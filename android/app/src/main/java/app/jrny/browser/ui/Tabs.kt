@@ -37,6 +37,9 @@ import app.jrny.browser.library.Folder
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -79,6 +82,8 @@ class TabsUi(
     val selected: SavedTab,
     val select: (TabId) -> Unit,
     val close: (TabId) -> Unit,
+    /** Puts the Profile's ordinary Tabs in this order (SPEC, "Tabs"). */
+    val reorder: (List<TabId>) -> Unit = {},
     /** Opens an empty Tab and shows it. */
     val open: () -> Unit,
     /** Move: the selected Tab goes to that Profile, carrying only its address. */
@@ -139,6 +144,9 @@ fun TabList(
     // A bookmark's open Tab is listed in the bookmark's row, not among the other Tabs.
     val openTabs = tabs.all.filter { it.bookmarkId in listed }.associateBy { it.bookmarkId }
     val others = tabs.all.filter { it.bookmarkId !in listed }
+    // Ordinary Tabs can be put in another order; Private Tabs stay last, in the order they opened.
+    val ordinary = others.filterNot { it.isPrivate }
+    val privateTabs = others.filter { it.isPrivate }
 
     /**
      * What moves the entry at [index] of [list] [by] places and hands the new order to [reorder],
@@ -159,6 +167,11 @@ fun TabList(
     // The order as it stands this instant, for the drag: a change made by the last move of the
     // finger counts before the list has been drawn again.
     fun orderNow(): List<PinnedItem> = draggedOrder ?: latestPins.items
+    // An ordinary Tab's row is dragged the same way, in a list of its own.
+    var draggedTabs by remember { mutableStateOf<List<SavedTab>?>(null) }
+    LaunchedEffect(ordinary.map { it.id }) { draggedTabs = null }
+    val shownTabs = draggedTabs ?: ordinary
+    val latestTabs by rememberUpdatedState(ordinary)
     /** The Folder a held Pinned Tab is over: let go there, it goes in. */
     var dropFolder by remember { mutableStateOf<Long?>(null) }
     val slop = LocalViewConfiguration.current.touchSlop
@@ -258,6 +271,28 @@ fun TabList(
         }
     }
 
+    fun tabKey(tab: SavedTab) = "tab-${tab.id.value}"
+
+    /** An ordinary Tab's row is being dragged: it changes places with the rows next to it. */
+    fun dragTab(key: String) {
+        val center = drag.center() ?: return
+        val order = draggedTabs ?: latestTabs
+        val index = order.indexOfFirst { tabKey(it) == key }
+        if (index < 0) return
+        val down = order.getOrNull(index + 1)?.let { drag.bounds(tabKey(it)) }?.middle()
+        val up = order.getOrNull(index - 1)?.let { drag.bounds(tabKey(it)) }?.middle()
+        when {
+            down != null && center > down -> draggedTabs = order.swapped(index, index + 1)
+            up != null && center < up -> draggedTabs = order.swapped(index, index - 1)
+        }
+    }
+
+    /** Let go: the Tabs keep the order the drag gave them. */
+    fun dropTab() {
+        val order = draggedTabs
+        if (order != null && order.map { it.id } != latestTabs.map { it.id }) tabs.reorder(order.map { it.id }) else draggedTabs = null
+    }
+
     @Composable
     fun Pinned(bookmark: Bookmark, inFolder: Folder? = null, onMoveUp: (() -> Unit)?, onMoveDown: (() -> Unit)?) {
         val open = openTabs[bookmark.id]
@@ -345,7 +380,9 @@ fun TabList(
         } else if (items.isNotEmpty()) {
             item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
         }
-        items(others, key = { it.id.value }) { tab ->
+        itemsIndexed(shownTabs + privateTabs, key = { _, tab -> tabKey(tab) }) { index, tab ->
+            val key = tabKey(tab)
+            fun moved(by: Int) = mover(shownTabs, index, by) { order -> tabs.reorder(order.map { it.id }) }
             TabRow(
                 tab,
                 selected = tab.id == tabs.selected.id,
@@ -359,13 +396,25 @@ fun TabList(
                 onClose = { tabs.close(tab.id) },
                 // Only a saved Tab with a web page can be pinned.
                 onPin = if (!tab.isPrivate && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
+                onMoveUp = if (tab.isPrivate) null else moved(-1),
+                onMoveDown = if (tab.isPrivate) null else moved(1),
+                drag = if (tab.isPrivate) {
+                    null
+                } else {
+                    { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTab(key) }, onDrop = ::dropTab) }
+                },
+                lifted = drag.key == key && drag.moved,
             )
         }
     }
     dialog?.let { open -> PinDialogs(open, pins, onDialog = { dialog = it }, onDone = { dialog = null }) }
 }
 
-/** A Tab's row. With [onPin], a long press opens its menu: pin it, or close it. */
+/**
+ * A Tab's row. A long press opens its menu: pin it, move it up or down, or close it. With [drag],
+ * it can be held and dragged to another place, and the menu opens when it is let go unmoved, as a
+ * Pinned Tab's does. A Private Tab's row has no menu.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TabRow(
@@ -377,22 +426,43 @@ private fun TabRow(
     onSelect: () -> Unit,
     onClose: () -> Unit,
     onPin: (() -> Unit)?,
+    onMoveUp: (() -> Unit)? = null,
+    onMoveDown: (() -> Unit)? = null,
+    drag: ((openMenu: () -> Unit) -> Modifier)? = null,
+    lifted: Boolean = false,
 ) {
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
     var menu by remember { mutableStateOf(false) }
     val compact = LocalCompactTabs.current
-    Box {
+    val hasMenu = onPin != null || onMoveUp != null || onMoveDown != null
+    val moreActions = stringResource(R.string.more_actions)
+    Box(drag?.invoke { menu = true } ?: Modifier) {
         Surface(
-            color = if (selected) selectedColor else Color.Transparent,
-            contentColor = if (selected) MaterialTheme.colorScheme.onSurface else LocalContentColor.current,
+            color = if (selected || lifted) selectedColor else Color.Transparent,
+            contentColor = if (selected || lifted) MaterialTheme.colorScheme.onSurface else LocalContentColor.current,
             shape = shape,
+            shadowElevation = if (lifted) 6.dp else 0.dp,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
+                // A screen reader's "long press" opens the menu at once, as for a Pinned Tab.
+                .then(
+                    if (hasMenu) {
+                        Modifier.semantics {
+                            onLongClick(moreActions) {
+                                menu = true
+                                true
+                            }
+                        }
+                    } else {
+                        Modifier
+                    },
+                )
                 .combinedClickable(
                     role = Role.Tab,
-                    onLongClickLabel = if (onPin != null) stringResource(R.string.more_actions) else null,
-                    onLongClick = if (onPin != null) ({ menu = true }) else null,
+                    onLongClickLabel = if (hasMenu) moreActions else null,
+                    // With dragging, the hold is the drag's to answer.
+                    onLongClick = if (hasMenu) ({ if (drag == null) menu = true }) else null,
                     onClick = onSelect,
                 )
                 .semantics { this.selected = selected }
@@ -430,17 +500,21 @@ private fun TabRow(
                 CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
             }
         }
-        if (onPin != null) {
+        if (hasMenu) {
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.pin_tab)) },
-                    leadingIcon = { Icon(JrnyIcons.Pin, contentDescription = null) },
+                @Composable
+                fun Item(text: Int, tag: String, icon: ImageVector, onClick: () -> Unit) = DropdownMenuItem(
+                    text = { Text(stringResource(text)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
                     onClick = {
                         menu = false
-                        onPin()
+                        onClick()
                     },
-                    modifier = Modifier.testTag("tab-pin"),
+                    modifier = Modifier.testTag(tag),
                 )
+                if (onPin != null) Item(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, onPin)
+                if (onMoveUp != null) Item(R.string.move_up, "tab-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
+                if (onMoveDown != null) Item(R.string.move_down, "tab-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.close_tab)) },
                     leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },

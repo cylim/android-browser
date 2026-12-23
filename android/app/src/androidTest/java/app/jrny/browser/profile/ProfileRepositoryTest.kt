@@ -34,6 +34,18 @@ class ProfileRepositoryTest {
     }
 
     @Test
+    fun profilesKeepTheOrderThePersonGivesThemAndANewOneGoesLast() = runBlocking {
+        repository.ensureFirstProfile("Personal")
+        val shopping = repository.create("Shopping", ProfileColor.Teal, ProfileIcon.ShoppingCart)
+        val work = repository.create("Work", ProfileColor.Red, ProfileIcon.Build)
+        val personal = repository.profiles.first().first()
+        repository.reorder(listOf(personal.id, work.id, shopping.id))
+        assertEquals(listOf("Personal", "Work", "Shopping"), names())
+        repository.create("Travel", ProfileColor.Green, ProfileIcon.Star)
+        assertEquals(listOf("Personal", "Work", "Shopping", "Travel"), names())
+    }
+
+    @Test
     fun aNewProfileBecomesTheActiveProfile() = runBlocking {
         repository.ensureFirstProfile("Personal")
         val work = repository.create("  Work ", ProfileColor.Teal, ProfileIcon.Build)

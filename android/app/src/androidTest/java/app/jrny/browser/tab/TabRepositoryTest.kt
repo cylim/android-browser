@@ -54,6 +54,33 @@ class TabRepositoryTest {
     }
 
     @Test
+    fun tabsKeepTheOrderThePersonGivesThemAndANewOneGoesAfter() = runBlocking {
+        val a = tabs.open(personal)
+        val b = tabs.open(personal)
+        val c = tabs.open(personal)
+        tabs.reorder(personal, listOf(c, a, b))
+        assertEquals(listOf(c, a, b), tabsOf().map { it.id })
+        val d = tabs.open(personal, "https://example.com/")
+        val e = tabs.openBehind(personal, "https://example.org/")!!
+        assertEquals(listOf(c, a, b, d, e), tabsOf().map { it.id })
+    }
+
+    @Test
+    fun undoPutsAClosedTabBackInTheOrderThePersonGaveIt() = runBlocking {
+        val a = tabs.open(personal, "https://a.example/")
+        val b = tabs.open(personal, "https://b.example/")
+        val c = tabs.open(personal, "https://c.example/")
+        tabs.reorder(personal, listOf(c, a, b))
+        val closed = tabs.closeRemembering(a, "https://a.example/", "A")!!
+        val back = tabs.reopen(closed, atEnd = false)!!
+        assertEquals(listOf(c, back, b), tabsOf().map { it.id })
+
+        val again = tabs.closeRemembering(back, "https://a.example/", "A")!!
+        val atEnd = tabs.reopen(again, atEnd = true)!!
+        assertEquals(listOf(c, b, atEnd), tabsOf().map { it.id })
+    }
+
+    @Test
     fun closingTheSelectedTabSelectsTheMostRecentlyUsedOne() = runBlocking {
         val a = tabs.open(personal)
         val b = tabs.open(personal)

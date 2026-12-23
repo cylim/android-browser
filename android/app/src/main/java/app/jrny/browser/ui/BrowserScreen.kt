@@ -85,7 +85,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val profile = current.profile
     // Some(null) creates a Profile, Some(profile) changes one.
     var editing by remember { mutableStateOf<EditorTarget?>(null) }
-    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) })
+    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
     val pinned by browser.pinned.collectAsState()
     val startPagePages by browser.startPagePages.collectAsState()
     val tabs = TabsUi(
@@ -93,6 +93,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         selected = current.selected,
         select = { browser.selectTab(profile, it) },
         close = browser::closeTab,
+        reorder = { browser.reorderTabs(profile, it) },
         open = { browser.openTab(profile) },
         openPrivate = { browser.openPrivateTab(profile) },
         move = { browser.moveTab(current.selected, it) },

@@ -389,6 +389,32 @@ class BackupsTest {
     }
 
     @Test
+    fun aBackupKeepsTheOrderOfProfilesAndTabs() = runBlocking {
+        val device = filledDevice()
+        val db = device.database
+        val (personal, work) = db.profiles().observeLive().first().map { it.id }
+        val tabs = db.tabs().observe(personal).first().map { it.id }
+        db.tabs().reorder(personal, tabs.reversed())
+        db.profiles().reorder(listOf(work, personal))
+        val source = device.backups.snapshot()
+        assertEquals(listOf("Work", "Personal"), source.profiles.map { it.name })
+
+        val target = freshDevice()
+        target.backups.restore(source, ImportMode.Replace, allows = true)
+        val restored = target.backups.snapshot()
+        assertEquals(listOf("Work", "Personal"), restored.profiles.map { it.name })
+        assertEquals(source.profiles.map { profile -> profile.tabs.map { it.url } }, restored.profiles.map { profile -> profile.tabs.map { it.url } })
+
+        // Merged, the Tabs that come in go after the ones here, in the backup's order.
+        val here = freshDevice()
+        here.database.tabs().open(1, "https://here.example/")
+        here.backups.restore(source, ImportMode.Merge, allows = true)
+        val personalHere = here.backups.snapshot().profiles.first { it.name == "Personal" }
+        val incoming = source.profiles.first { it.name == "Personal" }.tabs.mapNotNull { it.url }
+        assertEquals(listOf("https://here.example/") + incoming, personalHere.tabs.mapNotNull { it.url })
+    }
+
+    @Test
     fun aProfileWithoutTabsGetsAnEmptyOne() = runBlocking {
         val target = freshDevice()
         target.backups.restore(Backup(createdAt = 0, profiles = listOf(BackupProfile("Bare", "Blue", "Person"))), ImportMode.Replace, allows = true)

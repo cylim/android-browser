@@ -18,7 +18,8 @@ object TestProfiles {
         all: List<Profile> = listOf(personal, work),
         switched: MutableList<Profile> = mutableListOf(),
         edited: MutableList<Profile?> = mutableListOf(),
-    ) = ProfilesUi(all, active, pendingDeletions = 0, switchTo = { switched += it }, edit = { edited += it })
+        reordered: MutableList<List<Profile>> = mutableListOf(),
+    ) = ProfilesUi(all, active, pendingDeletions = 0, switchTo = { switched += it }, edit = { edited += it }, reorder = { reordered += it })
 }
 
 /** Tabs for UI tests that don't need a database, recording what was asked. */
@@ -39,11 +40,13 @@ object TestTabs {
         incomingLink: Boolean = false,
         dismissIncomingLink: () -> Unit = {},
         pins: PinsUi = PinsUi(),
+        reordered: MutableList<List<TabId>> = mutableListOf(),
     ) = TabsUi(
         all,
         selected,
         select = { selectedIds += it },
         close = { closed += it },
+        reorder = { reordered += it },
         open = { opened += Unit },
         move = { moved += it },
         openIn = { openedIn += it },

@@ -222,6 +222,24 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version12KeepsTheOrderOfProfilesAndTabs() {
+        helper.createDatabase(DB, 11).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium')")
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint) VALUES (2, 'Work', 'Teal', 'Build', 2, 0, 'Medium')")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed) VALUES (3, 1, 'https://a.example/', 'A', 0, 1)")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed) VALUES (4, 1, 'https://b.example/', 'B', 0, 2)")
+        }
+        helper.runMigrationsAndValidate(DB, 12, true).use { db ->
+            db.query("SELECT name FROM profiles ORDER BY position, id").use { rows ->
+                assertEquals(listOf("Personal", "Work"), buildList { while (rows.moveToNext()) add(rows.getString(0)) })
+            }
+            db.query("SELECT id FROM tabs ORDER BY position, id").use { rows ->
+                assertEquals(listOf(3L, 4L), buildList { while (rows.moveToNext()) add(rows.getLong(0)) })
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

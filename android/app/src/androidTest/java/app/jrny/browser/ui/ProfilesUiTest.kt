@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -56,6 +57,7 @@ class ProfilesUiTest {
     private lateinit var tab: Tab
     private val switched = mutableListOf<Profile>()
     private val edited = mutableListOf<Profile?>()
+    private val reordered = mutableListOf<List<Profile>>()
 
     @Before
     fun createTab() {
@@ -73,7 +75,7 @@ class ProfilesUiTest {
 
     private fun show(size: DpSize, active: Profile = TestProfiles.personal) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
-            JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(active = active, switched = switched, edited = edited)) }
+            JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(active = active, switched = switched, edited = edited, reordered = reordered)) }
         }
     }
 
@@ -87,6 +89,18 @@ class ProfilesUiTest {
         compose.onNodeWithTag("profile-row-test-2").performClick()
         assertEquals(listOf(TestProfiles.work), switched)
         compose.onNodeWithTag("profile-list").assertDoesNotExist()
+    }
+
+    @Test
+    fun aProfileMovesUpFromItsRowsMenuInEitherLayout() {
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("profile-avatar").performClick()
+        compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-down").assertDoesNotExist()
+        compose.onNodeWithTag("profile-up").performClick()
+        assertEquals(listOf(listOf(TestProfiles.work, TestProfiles.personal)), reordered)
+        // Choosing it from the menu switched nothing.
+        assertEquals(emptyList<Profile>(), switched)
     }
 
     @Test

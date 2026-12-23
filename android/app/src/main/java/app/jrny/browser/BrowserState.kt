@@ -723,6 +723,16 @@ class BrowserState(
         scope.launch { profileRepository.activate(profile.id) }
     }
 
+    /** Puts the Profiles in the order of [order], for the switcher and swiping. */
+    fun reorderProfiles(order: List<Profile>) {
+        scope.launch { profileRepository.reorder(order.map { it.id }) }
+    }
+
+    /** Puts [profile]'s ordinary Tabs in the order of [order]. */
+    fun reorderTabs(profile: Profile, order: List<TabId>) {
+        scope.launch { tabRepository.reorder(profile.id, order) }
+    }
+
     fun create(name: String, look: ProfileLook) {
         scope.launch { profileRepository.create(name, look.color, look.icon, look.emoji, look.tint) }
     }
