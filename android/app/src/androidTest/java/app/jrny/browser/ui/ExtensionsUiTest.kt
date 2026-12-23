@@ -86,6 +86,20 @@ class ExtensionsUiTest {
     }
 
     @Test
+    fun anUpdateThatWaitsForTheNextStartIsToldOnItsRow() {
+        compose.runOnUiThread { Extensions.updatesWaiting = setOf(ublock.id) }
+        try {
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
+            compose.onNodeWithTag("setting-extensions").performScrollTo().performClick()
+            compose.onNodeWithTag("extension-${ublock.id}").performScrollTo()
+            compose.onNodeWithTag("extension-update-waiting-${ublock.id}", useUnmergedTree = true).assertIsDisplayed()
+        } finally {
+            compose.runOnUiThread { Extensions.updatesWaiting = emptySet() }
+        }
+    }
+
+    @Test
     fun settingsLeadToTheListAndAnExtensionsPanelAndBackLeadsBack() {
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-settings").performScrollTo().performClick()

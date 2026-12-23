@@ -580,5 +580,6 @@
     <string name="engine_old_prompt">Okapi\'s engine is over four weeks old. Newer versions with security fixes may be out.</string>
     <!-- Extensions and cookies (SPEC, "Extensions") -->
     <string name="perm_cookies">Read the cookies of every Profile, sign-ins included</string>
+    <string name="extension_update_waiting">Update ready. It applies the next time Okapi starts.</string>
     <string name="extension_cookies_note">It can\'t delete or set a Profile\'s cookies, so a cookie cleaner has no effect on them.</string>
 </resources>

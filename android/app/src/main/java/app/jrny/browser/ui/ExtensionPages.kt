@@ -176,6 +176,14 @@ private fun ExtensionRow(extension: WebExtension, onOpen: () -> Unit) {
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (extension.id in Extensions.updatesWaiting) {
+                Text(
+                    stringResource(R.string.extension_update_waiting),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("extension-update-waiting-${extension.id}"),
+                )
+            }
         }
         Switch(
             checked = on,

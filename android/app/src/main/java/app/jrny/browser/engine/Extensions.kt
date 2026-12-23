@@ -90,6 +90,13 @@ object Extensions {
     var checkingUpdates by mutableStateOf(false)
         private set
 
+    /**
+     * The extensions whose downloaded update applies only at the app's next start, as uBlock
+     * Origin's does, by id. Their rows say so, as a quiet daily check tells nobody (SPEC, "Extensions").
+     */
+    var updatesWaiting: Set<String> by mutableStateOf(emptySet())
+        internal set
+
     /** Opens a web address that an extension asks for, in a new Tab. The app sets it. */
     var openWeb: (String) -> Unit = {}
 
@@ -245,7 +252,12 @@ object Extensions {
                 done()
             }, { error ->
                 // An extension may hold its update until the next start, as uBlock Origin does.
-                if ((error as? WebExtension.InstallException)?.code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED) waiting++ else failed++
+                if ((error as? WebExtension.InstallException)?.code == WebExtension.InstallException.ErrorCodes.ERROR_POSTPONED) {
+                    waiting++
+                    updatesWaiting = updatesWaiting + extension.id
+                } else {
+                    failed++
+                }
                 done()
             })
         }

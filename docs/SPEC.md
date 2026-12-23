@@ -328,6 +328,7 @@ Holding a link or an image opens a menu:
 ## Extensions
 
 - People can add extensions that Mozilla has signed and that work in Firefox for Android ([ADR 0009](adr/0009-people-install-extensions.md)). The engine runs one set of extensions for the whole app, so every extension works in every Profile and can read and change the pages of all of them, as its permissions allow. Okapi says so wherever an extension is added or listed. An extension with the cookies permission reads the cookies of every Profile, sign-ins included, when it asks for all cookies, as most do; the add dialog says so. Its changes to cookies reach none of the Profiles, so a cookie cleaner deletes nothing there; its page in Settings says so.
+- An update that an extension holds until the app's next start, as uBlock Origin does, says "Update ready. It applies the next time Okapi starts." on its row in the list of extensions, after the daily check too.
 - Settings → "Extensions", or Page menu → "Manage extensions", lists them in the page's place, each with its icon, its version and a switch that turns it on or off. From the list:
   - "Find extensions" opens addons.mozilla.org's extensions for Android in a new Tab of the Active Profile. Its "Add to Firefox" button starts the install: Okapi hands the file to the engine instead of offering a download. An extension file that a page loads without the person's tap is dropped.
   - "Install from file" takes a signed `.xpi` file from Android's file picker.
