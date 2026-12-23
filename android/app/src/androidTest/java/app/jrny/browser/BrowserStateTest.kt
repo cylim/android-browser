@@ -1383,6 +1383,30 @@ class BrowserStateTest {
     }
 
     @Test
+    fun closeAllTabsClosesEveryTabRemembersThePagesAndLeavesAnEmptyOne() {
+        TestServer(mapOf("/first" to "<title>first</title>", "/second" to "<title>second</title>")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val first = active(browser).selected
+            load(show(browser, first.id), server.url("/first"), "first")
+            onMain { browser.openTab(profile) }
+            await("second tab") { browser.active.value?.tabs?.size == 2 }
+            val second = active(browser).selected
+            load(show(browser, second.id), server.url("/second"), "second")
+            awaitSaved(browser, first.id, server.url("/first"), "first")
+            awaitSaved(browser, second.id, server.url("/second"), "second")
+            onMain { browser.openPrivateTab(profile) }
+            await("private tab") { browser.active.value?.tabs?.size == 3 }
+
+            onMain { browser.closeAllTabs() }
+            await("one empty Tab left") { browser.active.value?.tabs?.let { it.size == 1 && it.single().url == null } == true }
+            await("both pages listed") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == setOf(server.url("/first"), server.url("/second")) }
+            // Confirmed first, so no "Undo" for the last of them.
+            assertEquals(null, browser.justClosed)
+        }
+    }
+
+    @Test
     fun aClosedTabReopenedFromTheListCantBeReopenedAgainWithUndo() {
         TestServer(mapOf("/page" to "<title>page</title>")).use { server ->
             val browser = newBrowser()

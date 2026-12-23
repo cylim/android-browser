@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -210,7 +215,8 @@ private fun BarAndPage(
 /**
  * The Tab Overview: all the Active Profile's Tabs, full screen over the page. Choosing a Tab shows
  * it; the bar at the bottom opens a new Tab or goes back to the page, as Back does. Above the
- * bar, closing a Tab offers "Undo" (SPEC, "Reopen closed Tab"). The list's
+ * bar, closing a Tab offers "Undo" (SPEC, "Reopen closed Tab"). A Tab's row swipes away to close
+ * it, and the bar's menu closes them all. The list's
  * text and close buttons line up with the bar's icons, [OVERVIEW_GUTTER] plus a row's own inset
  * from the screen's edges.
  */
@@ -230,6 +236,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, closedPrompt: @Composable () 
                 contentPadding = PaddingValues(top = OVERVIEW_GUTTER) + overviewTopSpace(),
                 onChosen = onClose,
                 modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
+                swipeToClose = true,
             )
             // "Undo" for a Tab closed here, above the bar, as over the page.
             Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { closedPrompt() }
@@ -257,11 +264,53 @@ private fun TabOverview(tabs: TabsUi, tint: Color, closedPrompt: @Composable () 
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
+                CloseAllTabsButton(tabs)
                 TextButton(onClick = onClose, modifier = Modifier.testTag("close-overview")) {
                     Text(stringResource(R.string.done))
                 }
             }
         }
+    }
+}
+
+/** The Tab Overview's menu, with "Close all Tabs", which asks first. */
+@Composable
+private fun CloseAllTabsButton(tabs: TabsUi) {
+    var menu by remember { mutableStateOf(false) }
+    var confirm by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { menu = true }, modifier = Modifier.testTag("overview-menu")) {
+            Icon(Icons.Filled.MoreVert, stringResource(R.string.more))
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.close_all_tabs)) },
+                leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },
+                onClick = {
+                    menu = false
+                    confirm = true
+                },
+                modifier = Modifier.testTag("close-all-tabs"),
+            )
+        }
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            modifier = Modifier.testTag("close-all-tabs-dialog"),
+            title = { Text(pluralStringResource(R.plurals.close_all_tabs_title, tabs.all.size, tabs.all.size)) },
+            text = { Text(stringResource(R.string.close_all_tabs_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirm = false
+                        tabs.closeAll()
+                    },
+                    modifier = Modifier.testTag("confirm-close-all-tabs"),
+                ) { Text(stringResource(R.string.close_all)) }
+            },
+            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
 }
 

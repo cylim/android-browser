@@ -926,6 +926,27 @@ class BrowserState(
     private val TabId.isPrivate: Boolean get() = value < 0
 
     /**
+     * Close all Tabs (SPEC, "Tab Overview"): closes every Tab of the Active Profile, its Private
+     * Tabs and open Pinned Tabs included. Pinned Tabs keep their bookmarks, and the web pages go on
+     * the list of recently closed Tabs, oldest first, so the newest are the ones it keeps. No
+     * "Undo" is offered: the person confirmed first. An empty Tab takes their place.
+     */
+    fun closeAllTabs() {
+        val tabs = active.value?.tabs ?: return
+        val pages = tabs.associate { it.id to closedPage(it) }
+        tabs.forEach { retire(it.id) }
+        tabs.filter { it.id.isPrivate }.forEach { tab ->
+            privateTabs.find(tab.id)?.let { privateTabs.close(it.profileId, tab.id) }?.let(::discard)
+        }
+        scope.launch {
+            for (tab in tabs.filterNot { it.id.isPrivate }) {
+                val page = pages[tab.id]
+                if (page != null) tabRepository.closeRemembering(tab.id, page.first, page.second) else tabRepository.close(tab.id)
+            }
+        }
+    }
+
+    /**
      * Discards an ended private session's store: now, if none of its pages is still on screen,
      * or as soon as the last one is gone.
      */

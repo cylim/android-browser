@@ -5,6 +5,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.LayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.then
 import androidx.compose.ui.test.captureToImage
@@ -215,6 +218,66 @@ class TabsUiTest {
         val edge = bitmap.getPixel(bitmap.width / 2, 1)
         val inside = bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)
         assertNotEquals(inside, edge)
+    }
+
+    private val many = (1L..40L).map { TestTabs.tab(it, "Tab number $it", "https://site$it.example.com/", selected = it == 35L) }
+
+    @Test
+    fun theOverviewOpensWithTheSelectedTabInView() {
+        show(PHONE_PORTRAIT, all = many)
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("tab-row-35").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSidebarScrollsToATabSelectedOutOfView() {
+        var all by mutableStateOf(many.map { it.copy(selected = it.id.value == 1L) })
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(all), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("tab-row-1").assertIsDisplayed()
+        // A new Tab at the end of the list, as the + button opens one.
+        all = many.map { it.copy(selected = false) } + TestTabs.tab(41, "The new one", selected = true)
+        compose.waitForIdle()
+        compose.onNodeWithTag("tab-row-41").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTabSwipedAwayInTheOverviewCloses() {
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("tab-count").performClick()
+        row(news).performTouchInput { swipeLeft() }
+        compose.waitUntil(5_000) { closed == listOf(news.id) }
+    }
+
+    @Test
+    fun closeAllTabsAsksFirst() {
+        val closedAll = mutableListOf<Unit>()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), closedAll = closedAll), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("overview-menu").performClick()
+        compose.onNodeWithTag("close-all-tabs").performClick()
+        compose.onNodeWithText("Close all 3 Tabs?").assertExists()
+        assertEquals(0, closedAll.size)
+        compose.onNodeWithTag("confirm-close-all-tabs").performClick()
+        assertEquals(1, closedAll.size)
+    }
+
+    @Test
+    fun inARightToLeftLanguageSwipingRightGoesToTheNextTab() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.LayoutDirection(LayoutDirection.Rtl)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("bottom-bar").performTouchInput { swipeRight() }
+        assertEquals(listOf(empty.id), selected)
     }
 
     @Test

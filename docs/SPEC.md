@@ -138,15 +138,16 @@ In both layouts, the address field shows a web page's site, not its whole addres
 
 ### Sidebar (window width ≥ 840dp)
 
-- An Arc-style vertical list that shows only the Active Profile's Tabs: its Pinned Tabs and Folders first, then its other Tabs.
-- The Profile switcher sits at the bottom of the Sidebar. Choosing a Profile, or swiping between Profiles, replaces the whole Tab list.
+- An Arc-style vertical list that shows only the Active Profile's Tabs: its Pinned Tabs and Folders first, then its other Tabs. When a Tab out of view is selected, such as a new Tab at the end, the list scrolls to it.
+- The Profile switcher sits at the bottom of the Sidebar. Choosing a Profile, or swiping between Profiles (toward the start edge for the next one), replaces the whole Tab list.
 - The Sidebar can be collapsed to give the page the full width.
 
 ### Bottom Bar (window width < 840dp)
 
 - A Safari-style address and search field along the bottom edge.
 - The Active Profile's avatar sits at the left of the field. Tapping it opens the Profile sheet (switch, create, manage).
-- Swiping along the bar switches between the Active Profile's Tabs. A tab overview button shows them all, with their number in a square that keeps its size at any font size.
+- Swiping along the bar switches between the Active Profile's Tabs: toward the screen's start edge to the next one (to the left, or to the right in a right-to-left language). A tab overview button shows them all, with their number in a square that keeps its size at any font size.
+- The Tab Overview opens with the selected Tab in view. Swiping a Tab's row to either side closes it, as its close button does. Its menu has "Close all Tabs", which asks first, then closes every Tab of the Active Profile, its Private Tabs and open Pinned Tabs included; Pinned Tabs keep their bookmarks, the web pages go on Recently closed (which keeps the last 10), and an empty Tab takes their place.
 
 ### Page menu
 

@@ -97,6 +97,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         selected = current.selected,
         select = { browser.selectTab(profile, it) },
         close = browser::closeTab,
+        closeAll = browser::closeAllTabs,
         open = { browser.openTab(profile) },
         openPrivate = { browser.openPrivateTab(profile) },
         move = { browser.moveTab(current.selected, it) },

@@ -542,4 +542,11 @@
     <string name="icon_star">Star</string>
     <string name="icon_heart">Heart</string>
     <string name="icon_face">Face</string>
+    <string name="close_all_tabs">Close all Tabs</string>
+    <plurals name="close_all_tabs_title">
+        <item quantity="one">Close %1$d Tab?</item>
+        <item quantity="other">Close all %1$d Tabs?</item>
+    </plurals>
+    <string name="close_all_tabs_body">Pinned Tabs keep their bookmarks. The last 10 pages you close can be opened again from Recently closed, in the history.</string>
+    <string name="close_all">Close all</string>
 </resources>

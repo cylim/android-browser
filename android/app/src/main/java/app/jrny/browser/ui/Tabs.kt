@@ -5,6 +5,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,6 +58,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.composed
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.positionChange
 import kotlin.math.abs
 import androidx.compose.ui.platform.LocalDensity
@@ -81,6 +86,8 @@ class TabsUi(
     val selected: SavedTab,
     val select: (TabId) -> Unit,
     val close: (TabId) -> Unit,
+    /** Closes every Tab of the Active Profile, once the person has confirmed it. */
+    val closeAll: () -> Unit = {},
     /** Opens an empty Tab and shows it. */
     val open: () -> Unit,
     /** Move: the selected Tab goes to that Profile, carrying only its address. */
@@ -135,6 +142,8 @@ fun TabList(
     contentPadding: PaddingValues = PaddingValues(),
     onChosen: () -> Unit = {},
     tabsHeader: (@Composable () -> Unit)? = null,
+    /** True in the Tab Overview: a Tab's row can be swiped away to close it. */
+    swipeToClose: Boolean = false,
 ) {
     val pins = tabs.pins
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
@@ -142,6 +151,30 @@ fun TabList(
     // A bookmark's open Tab is listed in the bookmark's row, not among the other Tabs.
     val openTabs = tabs.all.filter { it.bookmarkId in listed }.associateBy { it.bookmarkId }
     val others = tabs.all.filter { it.bookmarkId !in listed }
+
+    /**
+     * The list's keys in their order, as the LazyColumn below lays them out, for finding the
+     * selected Tab's row: its labels, Pinned Tabs, Folders and their rows, then the other Tabs.
+     */
+    fun keys(items: List<PinnedItem>): List<Any> = buildList {
+        if (items.isNotEmpty()) add("pinned-label")
+        items.forEach { entry ->
+            when (entry) {
+                is PinnedItem.Page -> add("pin-${entry.bookmark.id}")
+                is PinnedItem.Group -> {
+                    add("folder-${entry.folder.id}")
+                    if (!entry.folder.collapsed) {
+                        entry.folder.bookmarks.forEach { add("pin-${it.id}") }
+                        if (entry.folder.bookmarks.isEmpty()) add("folder-empty-${entry.folder.id}")
+                    }
+                }
+            }
+        }
+        if (tabsHeader != null || items.isNotEmpty()) add("tabs-label")
+        others.forEach { add(it.id.value) }
+    }
+    val selectedKey: Any = tabs.selected.bookmarkId?.takeIf { it in listed }?.let { "pin-$it" } ?: tabs.selected.id.value
+    val selectedIndex = keys(pins.items).indexOf(selectedKey)
 
     /**
      * What moves the entry at [index] of [list] [by] places and hands the new order to [reorder],
@@ -153,7 +186,17 @@ fun TabList(
     // Dragging: a row of the Pinned section that is held follows the finger. While it does, the
     // list shows the order it would have if let go now, and keeps showing it until the saved
     // order arrives, so the row doesn't jump back for a moment.
-    val listState = rememberLazyListState()
+    // The list opens with the selected Tab in view, a row or two below the top (SPEC, "Tab
+    // Overview"), and scrolls to it when another one is selected out of view, as a new Tab is.
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 2).coerceAtLeast(0))
+    var scrolledTo by remember { mutableStateOf(selectedKey) }
+    LaunchedEffect(selectedKey) {
+        if (selectedKey == scrolledTo) return@LaunchedEffect
+        scrolledTo = selectedKey
+        val layout = listState.layoutInfo
+        val inView = layout.visibleItemsInfo.any { it.key == selectedKey && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset }
+        if (selectedIndex >= 0 && !inView) listState.animateScrollToItem(selectedIndex)
+    }
     val drag = remember(listState) { PinnedDragState(listState) }
     var draggedOrder by remember { mutableStateOf<List<PinnedItem>?>(null) }
     LaunchedEffect(pins.items) { draggedOrder = null }
@@ -349,7 +392,7 @@ fun TabList(
             item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
         }
         items(others, key = { it.id.value }) { tab ->
-            TabRow(
+            SwipeToClose(swipeToClose, onClose = { tabs.close(tab.id) }) { TabRow(
                 tab,
                 selected = tab.id == tabs.selected.id,
                 named = !tab.isPrivate || tabs.selected.isPrivate,
@@ -362,10 +405,21 @@ fun TabList(
                 onClose = { tabs.close(tab.id) },
                 // Only a saved Tab with a web page can be pinned.
                 onPin = if (!tab.isPrivate && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
-            )
+            ) }
         }
     }
     dialog?.let { open -> PinDialogs(open, pins, onDialog = { dialog = it }, onDone = { dialog = null }) }
+}
+
+/**
+ * With [enabled], [content] can be swiped toward either side to call [onClose]. The row slides
+ * out over the list's own color; its close button and long-press menu still close it too.
+ */
+@Composable
+private fun SwipeToClose(enabled: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+    if (!enabled) return content()
+    val state = rememberSwipeToDismissBoxState()
+    SwipeToDismissBox(state, backgroundContent = {}, onDismiss = { onClose() }) { content() }
 }
 
 /** A Tab's row. With [onPin], a long press opens its menu: pin it, or close it. */
@@ -487,16 +541,18 @@ fun TabCountButton(count: Int, onClick: () -> Unit) {
 }
 
 /**
- * A horizontal swipe of at least [SWIPE_DISTANCE] calls [onSwipe] with 1 for a swipe to the left
- * (the next item) or -1 for one to the right (the previous item). [key] restarts the gesture
- * detector when what a swipe would pick changes.
+ * A horizontal swipe of at least [SWIPE_DISTANCE] calls [onSwipe] with 1 for a swipe toward the
+ * start edge (the next item: to the left, or to the right in a right-to-left language) or -1 for
+ * one toward the end edge (the previous item). [key] restarts the gesture detector when what a
+ * swipe would pick changes.
  *
  * With [beforeChildren], the swipe is claimed before the content under it sees the drag, so a
  * swipe that starts on the address field switches Tabs instead of scrolling the field's text.
  * Taps still reach the content: only a drag that turns horizontal is claimed.
  */
-fun Modifier.horizontalSwipe(vararg key: Any?, beforeChildren: Boolean = false, onSwipe: (step: Int) -> Unit): Modifier =
-    pointerInput(*key, beforeChildren) {
+fun Modifier.horizontalSwipe(vararg key: Any?, beforeChildren: Boolean = false, onSwipe: (step: Int) -> Unit): Modifier = composed {
+    val toStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    pointerInput(*key, beforeChildren, toStart) {
         val pass = if (beforeChildren) PointerEventPass.Initial else PointerEventPass.Main
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
@@ -512,12 +568,13 @@ fun Modifier.horizontalSwipe(vararg key: Any?, beforeChildren: Boolean = false, 
             }
             if (swiping) {
                 when {
-                    dragged.x <= -SWIPE_DISTANCE.toPx() -> onSwipe(1)
-                    dragged.x >= SWIPE_DISTANCE.toPx() -> onSwipe(-1)
+                    dragged.x <= -SWIPE_DISTANCE.toPx() -> onSwipe(toStart)
+                    dragged.x >= SWIPE_DISTANCE.toPx() -> onSwipe(-toStart)
                 }
             }
         }
     }
+}
 
 /** How far a swipe has to travel to switch Tabs or Profiles. */
 private val SWIPE_DISTANCE = 64.dp
