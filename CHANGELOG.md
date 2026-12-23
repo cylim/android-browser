@@ -293,7 +293,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Tests now hold the engine to keeping each Profile's connections and HTTP sign-ins apart, and [docs/security-observations.md](docs/security-observations.md) records that HSTS is kept for each Profile, that Android's backup takes nothing from Okapi, and that with Safe Browsing off the engine doesn't contact Google's list server.
 - A site that only redirects you on, setting a cookie as it does, loses its cookies an hour later (the engine's bounce tracking protection, which the engine's default only records). Sites you use keep theirs, and sign-ins work as before.
 - Fixed: Okapi's request for a page's icon on another origin carried the cookies of the page's host. It now carries none, and only the page's origin as referrer.
-- Fixed: Retry on a download from a site that took more than 2 seconds to answer found no file and said it couldn't be had. The engine's first empty page in the retry's hidden session ended the wait early. This also made a test of the retry's cookies fail now and then.
+- Fixed: Retry on a download from a site that took more than 2 seconds to answer found no file and said it couldn't be had. The engine's first empty page in the retry's hidden session ended the wait early. It may also be why a test of the retry's cookies failed now and then.
 - The privacy policy now says that search suggestions use your device's DNS even with Secure DNS on, as the Secure DNS dialog does, and no longer says that Okapi doesn't use DNS over HTTPS.
 
 ### Known limits
