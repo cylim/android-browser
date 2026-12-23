@@ -177,16 +177,20 @@ class NewWindowTest {
         val opener = load(server.url("/opener"), "opener")
         val openerTab = selected()
         val child = openWindowFrom(opener, openerTab)
+        // Each Tab goes live and counts as shown only once the screen shows it: a Tab selected
+        // and left before the next frame does neither, and the limit would unload another.
         fun openOther(): app.jrny.browser.tab.TabId {
             val last = selected().id
             compose.runOnUiThread { browser().openTab(profile) }
             compose.waitUntil(10_000) { selected().id != last }
+            compose.waitForIdle()
             return selected().id
         }
         // Three other Tabs, then the window again: the opener is the least recently shown.
         val others = List(3) { openOther() }
         compose.runOnUiThread { browser().selectTab(profile, child.id) }
         compose.waitUntil(10_000) { selected().id == child.id }
+        compose.waitForIdle()
         // A sixth live Tab: the oldest that isn't an opener unloads instead.
         val sixth = openOther()
         compose.waitUntil(10_000) { browser().isLive(sixth) && browser().liveTabCount <= 5 }
