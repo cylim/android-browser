@@ -106,7 +106,7 @@ object DownloadNotifications {
         val single = files.singleOrNull()
         val title = when {
             single == null -> context.resources.getQuantityString(R.plurals.notification_downloading_files, files.size, files.size)
-            single.notice != FileNotice.NAMED -> context.getString(R.string.notification_downloading_private)
+            !single.notice.named -> context.getString(R.string.notification_downloading_private)
             else -> context.getString(R.string.downloading_file, single.fileName)
         }
         val total = files.sumOf { it.size }
@@ -127,10 +127,10 @@ object DownloadNotifications {
      * app. A locked file's opens the app either way.
      */
     fun ended(context: Context, address: String, file: SystemDownloader.Writing, done: Boolean) {
-        val name = if (file.notice == FileNotice.NAMED) file.fileName else context.getString(R.string.notification_private_file)
+        val name = if (file.notice.named) file.fileName else context.getString(R.string.notification_private_file)
         val title = context.getString(if (done) R.string.notification_download_done else R.string.notification_download_failed, name)
         val publicTitle = context.getString(if (done) R.string.notification_download_done_public else R.string.notification_download_failed_public)
-        val open = if (done && file.notice != FileNotice.LOCKED) openFile(context, address, file.mimeType) else openApp(context)
+        val open = if (done && !file.notice.locked) openFile(context, address, file.mimeType) else openApp(context)
         val notification = builder(context, ENDED, title)
             .setPublicVersion(builder(context, ENDED, publicTitle).build())
             .setContentIntent(open)

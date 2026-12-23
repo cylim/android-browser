@@ -49,14 +49,14 @@ class DownloadNotificationsTest {
 
     @Test
     fun aLockedFileIsNotNamedAndItsTapOpensOkapiNotTheFile() {
-        val notification = finished(FileNotice.LOCKED)
+        val notification = finished(FileNotice(private = false, locked = true))
         assertFalse(title(notification), title(notification).contains("salary"))
         assertEquals(openApp, notification.contentIntent)
     }
 
     @Test
     fun aPrivateTabsFileIsNotNamedButItsTapOpensIt() {
-        val notification = finished(FileNotice.UNNAMED)
+        val notification = finished(FileNotice(private = true, locked = false))
         assertFalse(title(notification), title(notification).contains("salary"))
         assertNotEquals(openApp, notification.contentIntent)
     }

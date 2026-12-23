@@ -142,19 +142,20 @@ sealed interface DownloadStatus {
     data object Gone : DownloadStatus
 }
 
-/** What a download's notifications may say of its file, and what a tap on the finished one does. */
-enum class FileNotice {
-    /** Names the file; a tap opens it. */
-    NAMED,
+/**
+ * Whose a file being written is, which decides what its notifications say and what becomes of it.
+ * A [private] file, a Private Tab's, is never named and never listed, so one that fails is deleted:
+ * nothing could retry it (SPEC, "Private Tabs"). A [locked] file, of a Profile with its lock on or
+ * of a Private Tab while Private Tabs lock, is never named, and a tap on its finished notification
+ * opens Okapi, which shows the file only after the unlock (SPEC, "Locks"). Any other file is named,
+ * and a tap opens it.
+ */
+data class FileNotice(val private: Boolean, val locked: Boolean) {
+    val named: Boolean get() = !private && !locked
 
-    /** A Private Tab's file: never named (SPEC, "Private Tabs"); a tap opens it. */
-    UNNAMED,
-
-    /**
-     * A file of a Profile with its lock on, or of a Private Tab while Private Tabs lock: never
-     * named, and a tap opens Okapi, which shows the file only after the unlock (SPEC, "Locks").
-     */
-    LOCKED,
+    companion object {
+        val NAMED = FileNotice(private = false, locked = false)
+    }
 }
 
 /**

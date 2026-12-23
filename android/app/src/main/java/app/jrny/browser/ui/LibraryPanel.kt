@@ -32,6 +32,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -322,7 +323,9 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     val context = LocalContext.current
     var statuses by remember { mutableStateOf(emptyMap<Long, DownloadStatus>()) }
     var cantOpen by remember { mutableStateOf(false) }
-    LaunchedEffect(library.downloads) {
+    // Counts the retries, so the list is asked again after one: the retried row runs once more.
+    var retries by remember { mutableIntStateOf(0) }
+    LaunchedEffect(library.downloads, retries) {
         while (true) {
             statuses = library.downloadStatuses(library.downloads)
             // Nothing changes any more once every download has ended.
@@ -352,7 +355,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             onDelete = { library.removeDownload(download) },
             extra = if (status != DownloadStatus.Failed) null else {
                 {
-                    IconButton(onClick = { library.retryDownload(download) }, modifier = Modifier.testTag("retry-download")) {
+                    IconButton(onClick = { library.retryDownload(download); retries++ }, modifier = Modifier.testTag("retry-download")) {
                         Icon(Icons.Filled.Refresh, stringResource(R.string.retry_download, download.fileName))
                     }
                 }

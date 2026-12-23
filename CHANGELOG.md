@@ -188,7 +188,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Adding an extension says where it comes from, and warns when that isn't addons.mozilla.org. An extension that asks for every site under `.com` is listed as reading every site.
 - History lists every visit a Profile keeps, not only the latest 500, under Today, Yesterday and each date, and has a search field.
 - A download goes on after you leave the app, with a notification of its progress and one when it ends, which opens the file. A Private Tab's file is never named in them.
-- A failed download stays failed after a restart and has Retry, which goes on where it stopped when the site allows it.
+- A failed download stays failed after a restart and has Retry, which goes on where it stopped when the site allows it. The row runs again from the tap, and a second tap can't write the file twice. A Private Tab's download that fails is deleted, since nothing lists it.
 - The Bookmarks panel has a search field, and each bookmark can be renamed or moved to a Folder from it.
 - Settings → About shows the version and the engine's, the privacy policy, the source code and the open-source licenses. Settings are grouped by what they are for, and the Active Profile's own ones sit under its name.
 - Okapi no longer opens the database on the main thread at start, so an update that migrates it can't delay the first frame.

@@ -289,11 +289,8 @@ class BrowserState(
     }
 
     /** What the notifications of [tab]'s file may say of it (SPEC, "Private Tabs" and "Locks"). */
-    private fun notice(tab: SavedTab): FileNotice = when {
-        isLocked(tab.profileId) || (tab.isPrivate && settings.value.lockPrivateTabs) -> FileNotice.LOCKED
-        tab.isPrivate -> FileNotice.UNNAMED
-        else -> FileNotice.NAMED
-    }
+    private fun notice(tab: SavedTab) =
+        FileNotice(private = tab.isPrivate, locked = isLocked(tab.profileId) || (tab.isPrivate && settings.value.lockPrivateTabs))
 
     /** The Active Profile's Site settings: its sites with a permission or a Desktop site choice. */
     val siteSettings: StateFlow<Pair<ProfileId, List<SiteSettingsEntry>>?> = profileRepository.activeProfile
@@ -1368,7 +1365,11 @@ class BrowserState(
         val byDownloadId = downloader.statuses(downloads.filter { it.fileUri == null }.map { it.downloadId })
         downloads.associate { download ->
             val saved = download.fileUri
-            download.id to (if (saved != null) downloader.savedStatus(saved) else byDownloadId[download.downloadId] ?: DownloadStatus.Gone)
+            download.id to when {
+                download.id in retrying -> DownloadStatus.Running(null)
+                saved != null -> downloader.savedStatus(saved)
+                else -> byDownloadId[download.downloadId] ?: DownloadStatus.Gone
+            }
         }
     }
 
@@ -1379,24 +1380,37 @@ class BrowserState(
      * its address in a new Tab instead, where the site can offer it anew.
      */
     fun retryDownload(profile: Profile, download: Download) {
+        // A second tap while the file is fetched again would write it twice.
+        if (!retrying.add(download.id)) return
         scope.launch {
-            val file = download.fileUri?.takeIf { download.webFile }
-            val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
-            val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
-            val append = fetched?.follows(offset)
-            val body = fetched?.response?.body
-            if (file == null || fetched == null || append == null || body == null) {
-                fetched?.response?.body?.let { runCatching { it.close() } }
-                fetched?.close()
-                val id = tabRepository.openBehind(profile.id, download.url) ?: return@launch
-                openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
-                return@launch
+            try {
+                retry(profile, download)
+            } finally {
+                retrying -= download.id
             }
-            withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, if (isLocked(profile.id)) FileNotice.LOCKED else FileNotice.NAMED) }
-            // The session holds the body until it is read.
-            while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
-            fetched.close()
         }
+    }
+
+    /** The downloads being fetched again by [retryDownload], by list id; they count as running. */
+    private val retrying = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
+
+    private suspend fun retry(profile: Profile, download: Download) {
+        val file = download.fileUri?.takeIf { download.webFile }
+        val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
+        val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+        val append = fetched?.follows(offset)
+        val body = fetched?.response?.body
+        if (file == null || fetched == null || append == null || body == null) {
+            fetched?.response?.body?.let { runCatching { it.close() } }
+            fetched?.close()
+            val id = tabRepository.openBehind(profile.id, download.url) ?: return
+            openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
+            return
+        }
+        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id))) }
+        // The session holds the body until it is read.
+        while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
+        fetched.close()
     }
 
     /** Opens a finished download. False when no app can show it, or the file is gone. */

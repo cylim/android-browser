@@ -1118,7 +1118,7 @@ class BrowserStateTest {
         val tab = show(browser, shown.id)
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/plan.pdf", "plan.pdf")) }
         await("download kept") { downloader.received.size == 1 }
-        assertEquals(FileNotice.LOCKED, downloader.notice[downloader.received.single().address])
+        assertEquals(FileNotice(private = false, locked = true), downloader.notice[downloader.received.single().address])
         // It is still on the Profile's own list.
         await("listed") { browser.downloads.value.size == 1 }
     }
@@ -1133,7 +1133,7 @@ class BrowserStateTest {
         val private = active(browser).selected
         onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
         await("download kept") { downloader.received.size == 1 }
-        assertEquals(FileNotice.LOCKED, downloader.notice[downloader.received.single().address])
+        assertEquals(FileNotice(private = true, locked = true), downloader.notice[downloader.received.single().address])
     }
 
     @Test
@@ -1160,7 +1160,7 @@ class BrowserStateTest {
         onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
         await("download kept") { downloader.received.size == 1 }
         // Its notification won't name it.
-        assertEquals(FileNotice.UNNAMED, downloader.notice[downloader.received.single().address])
+        assertEquals(FileNotice(private = true, locked = false), downloader.notice[downloader.received.single().address])
         Thread.sleep(300)
         assertEquals(emptyList<Download>(), onMain { browser.downloads.value })
 
@@ -1200,7 +1200,7 @@ class BrowserStateTest {
             }
             await("private saved", 30_000) { browser.pageFileSaved?.saved == true }
             assertEquals(2, downloader.received.size)
-            assertEquals(FileNotice.UNNAMED, downloader.notice[downloader.received[1].address])
+            assertEquals(FileNotice(private = true, locked = false), downloader.notice[downloader.received[1].address])
             Thread.sleep(300)
             assertEquals(1, onMain { browser.downloads.value.size })
         }
@@ -1229,8 +1229,14 @@ class BrowserStateTest {
             downloader.status[file] = DownloadStatus.Failed
             downloader.partial[file] = 4
             val profile = active(browser).profile
-            onMain { browser.retryDownload(profile, listed) }
+            // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
+            onMain {
+                browser.retryDownload(profile, listed)
+                browser.retryDownload(profile, listed)
+            }
+            assertEquals(DownloadStatus.Running(null), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
             await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            Thread.sleep(1_000)
             val (resumed, append, bytes) = downloader.resumed.single()
             assertEquals(file, resumed)
             assertTrue(append)

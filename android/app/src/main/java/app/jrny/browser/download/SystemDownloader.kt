@@ -73,8 +73,9 @@ class SystemDownloader(private val context: Context) : Downloader {
                 } catch (_: Exception) {
                     false
                 }
-                // A stopped download goes. A failed one keeps what it got, for a retry.
-                if (progress.cancelled) runCatching { resolver.delete(file, null, null) }
+                // A stopped download goes, and so does a Private Tab's that failed, which nothing
+                // lists. Any other failed one keeps what it got, for a retry.
+                if (progress.cancelled || (!done && progress.notice.private)) runCatching { resolver.delete(file, null, null) }
             } finally {
                 writing.remove(address)
                 if (!progress.cancelled) DownloadNotifications.ended(context, address, progress, done)

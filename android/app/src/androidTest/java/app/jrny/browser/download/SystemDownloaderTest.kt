@@ -89,6 +89,16 @@ class SystemDownloaderTest {
     }
 
     @Test
+    fun aPrivateTabsFileThatFailsIsDeletedSinceNothingListsIt() {
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("secret".toByteArray()), FileNotice(private = true, locked = false))!!
+        try {
+            assertEquals(DownloadStatus.Gone, awaitStatus(file) { it == DownloadStatus.Gone })
+        } finally {
+            runCatching { context.contentResolver.delete(file.toUri(), null, null) }
+        }
+    }
+
+    @Test
     fun aRetryThatGetsTheWholeFileAgainWritesItInPlaceOfWhatWasThere() {
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("old part".toByteArray()), notice = FileNotice.NAMED)!!
         try {
