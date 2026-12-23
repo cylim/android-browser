@@ -315,10 +315,14 @@ abstract class TabDao {
     open suspend fun openBehind(profileId: Long, url: String): Long? =
         if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0)) else null
 
-    /** Opens an empty Tab in [profileId] if it has none, so every Profile always has one. */
+    /**
+     * Opens an empty Tab in [profileId] if it has none, so every Profile always has one. A Profile
+     * being deleted gets none: its Tab list empties as it goes, and a Tab opened then would be left
+     * behind until the next cold start.
+     */
     @Transaction
     open suspend fun ensureOne(profileId: Long) {
-        if (count(profileId) == 0) open(profileId, null)
+        if (profileIsLive(profileId) && count(profileId) == 0) open(profileId, null)
     }
 
     @Query("SELECT EXISTS(SELECT 1 FROM profiles WHERE id = :profileId AND pendingDeletion = 0)")
