@@ -528,6 +528,7 @@
     <string name="bookmarks_no_match">No bookmark in this Profile matches.</string>
     <string name="history_today">Today</string>
     <string name="history_yesterday">Yesterday</string>
+    <string name="save_as_pdf">Save as PDF</string>
     <string name="retry_download">Retry the download of %1$s</string>
     <string name="notification_channel_running">Downloads under way</string>
     <string name="notification_channel_ended">Finished downloads</string>

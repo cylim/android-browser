@@ -196,6 +196,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         } else {
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
+        savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
         justClosed = browser.justClosed?.takeIf { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
@@ -431,6 +432,7 @@ fun BrowserWindow(
                         },
                         onDesktopSite = links.setDesktopSite,
                         onAddToHome = links.addToHomeScreen,
+                        onSavePdf = links.savePdf,
                         extensions = Extensions.installed.filter { it.metaData.enabled && Extensions.actions.containsKey(it.id) },
                         onExtension = Extensions::openPopup,
                     )

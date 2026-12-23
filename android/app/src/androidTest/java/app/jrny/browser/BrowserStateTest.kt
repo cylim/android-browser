@@ -1144,6 +1144,40 @@ class BrowserStateTest {
     }
 
     @Test
+    fun savingAPageAsPdfPutsItInDownloadsAndOnTheListExceptFromAPrivateTab() {
+        TestServer(mapOf("/report" to "<title>Report</title><p>numbers</p>", "/secret" to "<title>Secret</title><p>hidden</p>")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            load(tab, server.url("/report"), "Report")
+            val shown = active(browser).selected
+            onMain { browser.savePageAsPdf(shown, tab) }
+            await("saved", 30_000) { browser.pageFileSaved != null }
+            assertEquals(SavedFileNotice(shown.id, "Report.pdf", saved = true), onMain { browser.pageFileSaved })
+            val pdf = downloader.received.single()
+            assertEquals("application/pdf", pdf.mimeType)
+            assertEquals("%PDF", String(pdf.bytes.copyOf(4)))
+            await("listed") { browser.downloads.value.size == 1 }
+            val listed = onMain { browser.downloads.value.single() }
+            assertEquals("Report.pdf" to server.url("/report"), listed.fileName to listed.url)
+            assertEquals(false, listed.webFile)
+
+            val (privateId, privateTab) = openPrivate(browser)
+            load(privateTab, server.url("/secret"), "Secret")
+            val privateSaved = active(browser).selected
+            assertEquals(privateId, privateSaved.id)
+            onMain {
+                browser.dismissPageFileSaved()
+                browser.savePageAsPdf(privateSaved, privateTab)
+            }
+            await("private saved", 30_000) { browser.pageFileSaved?.saved == true }
+            assertEquals(2, downloader.received.size)
+            assertEquals(true, downloader.private[downloader.received[1].address])
+            Thread.sleep(300)
+            assertEquals(1, onMain { browser.downloads.value.size })
+        }
+    }
+
+    @Test
     fun aFailedDownloadIsRetriedInItsProfileFromWhereItStopped() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->
             val browser = newBrowser()

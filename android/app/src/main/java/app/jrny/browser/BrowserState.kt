@@ -593,12 +593,32 @@ class BrowserState(
     }
 
     /**
+     * Saves the page [live] shows as a PDF in Downloads, named by its title (SPEC, "Share, Copy
+     * link and Print"). It is listed like a download, except from a Private Tab, and a bar says
+     * once it is saved.
+     */
+    fun savePageAsPdf(tab: SavedTab, live: Tab) {
+        val url = live.url ?: return
+        val name = DownloadRequest.safeFileName((live.pageTitle ?: live.displayHost).ifBlank { "page" } + ".pdf")
+        pageFileSaved = null
+        live.print { pdf ->
+            if (pdf == null) {
+                pageFileSaved = SavedFileNotice(tab.id, name, saved = false)
+            } else {
+                // Listed under the page's address; a retry opens the page again, since only it can make the file.
+                saveDownload(tab, live, DownloadRequest("", name, PDF, -1, url, DownloadSource.Response(pdf)), announce = true)
+            }
+        }
+    }
+
+    /**
      * Saves the file [live] offered, which the person agreed to keep (SPEC, "Browsing features"),
      * into the Downloads folder. A file the page offered itself goes on the Profile's list at once
      * and is written out there in the background; one fetched from the page ("Save image") is
-     * saved whole, then listed. A Private Tab's file is kept but never listed.
+     * saved whole, then listed. A Private Tab's file is kept but never listed. A bar says once a
+     * Private Tab's file, or one to [announce], is saved.
      */
-    fun saveDownload(tab: SavedTab, live: Tab, request: DownloadRequest) {
+    fun saveDownload(tab: SavedTab, live: Tab, request: DownloadRequest, announce: Boolean = false) {
         // The screen hears of a result only when the notice changes, and the same file failing
         // again would leave it as it was.
         pageFileSaved = null
@@ -607,19 +627,23 @@ class BrowserState(
                 val body = source.body ?: return
                 scope.launch {
                     val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, tab.isPrivate) }
-                    when {
-                        file == null -> pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
-                        // A Private Tab's files aren't listed, so the person hears when it is saved.
-                        tab.isPrivate -> {
-                            var status: DownloadStatus
-                            do {
-                                delay(SAVED_CHECK_MS)
-                                status = withContext(Dispatchers.IO) { downloader.savedStatus(file) }
-                            } while (status is DownloadStatus.Running)
-                            pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = status is DownloadStatus.Done)
-                        }
-                        // The Profile was deleted meanwhile: nothing of it is fetched or listed any more.
-                        !downloadRepository.addSaved(tab.profileId, file, request) -> withContext(Dispatchers.IO) { downloader.cancelSaved(file) }
+                    if (file == null) {
+                        pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
+                        return@launch
+                    }
+                    // The Profile was deleted meanwhile: nothing of it is fetched or listed any more.
+                    if (!tab.isPrivate && !downloadRepository.addSaved(tab.profileId, file, request)) {
+                        withContext(Dispatchers.IO) { downloader.cancelSaved(file) }
+                        return@launch
+                    }
+                    // A Private Tab's files aren't listed, so the person hears when it is saved.
+                    if (tab.isPrivate || announce) {
+                        var status: DownloadStatus
+                        do {
+                            delay(SAVED_CHECK_MS)
+                            status = withContext(Dispatchers.IO) { downloader.savedStatus(file) }
+                        } while (status is DownloadStatus.Running)
+                        pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = status is DownloadStatus.Done)
                     }
                 }
             }
@@ -1390,6 +1414,7 @@ class BrowserState(
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L
+        private const val PDF = "application/pdf"
 
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000L

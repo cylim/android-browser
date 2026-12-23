@@ -147,7 +147,7 @@ The layout depends on window width, not device type. It switches live when the w
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -228,6 +228,7 @@ Holding a link or an image opens a menu:
 
 - Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Nothing else from the page goes with them.
 - Print lays the page out as a PDF, then opens Android's print dialog for it, which can also save the PDF. A page that can't be laid out says so in a short message.
+- Save as PDF lays the page out the same way and saves it straight to the Downloads folder, named by the page's title, such as `Report.pdf`. It goes on the Profile's list of downloads, under the page's address, and a bar says once it is saved. From a Private Tab it is saved but not listed (see "Private Tabs"). Retry on a failed one opens the page again.
 
 ### Find in page
 

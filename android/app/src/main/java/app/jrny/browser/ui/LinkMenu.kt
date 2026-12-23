@@ -59,6 +59,8 @@ class LinksUi(
     val setDesktopSite: ((Boolean) -> Unit)? = null,
     /** Pins a shortcut to the shown page, in its Profile, or null where there can be none (a Private Tab). */
     val addToHomeScreen: (() -> Unit)? = null,
+    /** Saves the shown page as a PDF in Downloads (SPEC, "Share, Copy link and Print"). */
+    val savePdf: () -> Unit = {},
     /** The Tab that just closed, while "Undo" is offered, or null. */
     val justClosed: app.jrny.browser.tab.ClosedTab? = null,
     val undoClose: () -> Unit = {},
