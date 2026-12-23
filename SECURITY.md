@@ -33,3 +33,9 @@ Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mo
 Only the latest release receives security fixes.
 
 Okapi ships its own engine, GeckoView, so it also has to ship Mozilla's fixes. We aim to release each new GeckoView within 7 days, and within 2 days when Mozilla says that attackers already use one of the holes it fixes. The release notes name the GeckoView version and Mozilla's advisories. [docs/engine-releases.md](docs/engine-releases.md) describes the routine, and a daily check opens an issue while Okapi is behind.
+
+Okapi doesn't update itself. Once the engine in an installed version is four weeks old, Okapi says at start, once a week, and in Settings → About that newer versions with security fixes may be out. It reads the engine's build date from the app and asks no server. To hear of each new version as it comes out:
+
+- On GitHub, choose **Watch**, then **Custom**, then **Releases**.
+- Follow the feed <https://github.com/cylim/android-browser/releases.atom>.
+- Add the repository to [Obtainium](https://github.com/ImranR98/Obtainium). Each release's APK is named `okapi-arm64-v8a.apk`.

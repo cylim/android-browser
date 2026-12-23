@@ -574,6 +574,10 @@
     <string name="close_all">Close all</string>
     <string name="inactive_tabs_setting">Inactive Tabs</string>
     <string name="inactive_tabs_explanation">Tabs you haven\'t looked at for 14 days gather under \"Inactive\" at the end of the Tab list</string>
+    <!-- The engine's age (SPEC, "About") -->
+    <string name="get_newest_version">Get the newest version</string>
+    <string name="engine_old">The engine in this version was built on %1$s. Newer versions with security fixes may be out.</string>
+    <string name="engine_old_prompt">Okapi\'s engine is over four weeks old. Newer versions with security fixes may be out.</string>
     <!-- Extensions and cookies (SPEC, "Extensions") -->
     <string name="perm_cookies">Read the cookies of every Profile, sign-ins included</string>
     <string name="extension_cookies_note">It can\'t delete or set a Profile\'s cookies, so a cookie cleaner has no effect on them.</string>

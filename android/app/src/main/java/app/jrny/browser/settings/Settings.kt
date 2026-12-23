@@ -77,6 +77,14 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         }
     }
 
+    /**
+     * When the person last dismissed the bar that says the engine is old (SPEC, "About"), or null.
+     * Not a setting, so no backup carries it.
+     */
+    var engineNoticeDismissedAt: java.time.Instant?
+        get() = preferences.getLong(ENGINE_NOTICE_DISMISSED, 0).takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli)
+        set(value) = preferences.edit { putLong(ENGINE_NOTICE_DISMISSED, value?.toEpochMilli() ?: 0) }
+
     private fun read(): Settings {
         val defaults = Settings()
         return Settings(
@@ -104,5 +112,6 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
+        const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
     }
 }

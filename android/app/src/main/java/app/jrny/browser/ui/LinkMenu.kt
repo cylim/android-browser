@@ -65,6 +65,9 @@ class LinksUi(
     val justClosed: app.jrny.browser.tab.ClosedTab? = null,
     val undoClose: () -> Unit = {},
     val dismissJustClosed: () -> Unit = {},
+    /** True while the bar that says the engine is old shows (SPEC, "About"). */
+    val engineOld: Boolean = false,
+    val dismissEngineOld: () -> Unit = {},
 )
 
 /**

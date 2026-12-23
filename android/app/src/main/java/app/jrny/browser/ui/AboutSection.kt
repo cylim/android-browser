@@ -27,6 +27,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.engine.EngineAge
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -45,10 +50,11 @@ const val SOURCE_CODE = "https://github.com/cylim/android-browser"
 /**
  * The end of the settings (SPEC, "Browsing features"): Okapi's version and its engine's, the
  * privacy policy and the source code, which open in a new Tab ([onOpenWeb]), and the open-source
- * licenses, which open in a dialog.
+ * licenses, which open in a dialog. While the engine is old at [now], it says so, with a way to the
+ * newest version.
  */
 @Composable
-fun AboutSection(version: String, onOpenWeb: (String) -> Unit) {
+fun AboutSection(version: String, onOpenWeb: (String) -> Unit, now: Instant = Instant.now()) {
     var licenses by remember { mutableStateOf(false) }
     if (licenses) LicensesDialog(onOpenWeb, onDismiss = { licenses = false })
     Section(R.string.about)
@@ -59,6 +65,12 @@ fun AboutSection(version: String, onOpenWeb: (String) -> Unit) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+    val built = EngineAge.builtAt
+    if (built != null && EngineAge.isOld(built, now)) {
+        // Okapi doesn't update itself, and asks no server: the date is in the app (SPEC, "About").
+        val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }
+        Link(R.string.get_newest_version, stringResource(R.string.engine_old, date), "", "about-engine-old") { onOpenWeb(EngineAge.LATEST_RELEASE) }
     }
     Link(R.string.privacy_policy, stringResource(R.string.privacy_policy_explanation), "", "about-privacy") { onOpenWeb(PRIVACY_POLICY) }
     Link(R.string.source_code, stringResource(R.string.source_code_explanation), "", "about-source") { onOpenWeb(SOURCE_CODE) }

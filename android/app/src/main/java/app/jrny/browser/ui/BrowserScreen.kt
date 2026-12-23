@@ -5,6 +5,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.EngineAge
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -215,6 +216,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Only in the Tab the file came from.
         pageFileSaved = browser.pageFileSaved?.takeIf { it.tab == current.selected.id }?.let { it.fileName to it.saved },
         dismissPageFileSaved = browser::dismissPageFileSaved,
+        engineOld = browser.engineNoticeDue,
+        dismissEngineOld = browser::dismissEngineNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
@@ -576,7 +579,15 @@ fun BrowserWindow(
                             },
                             onDismiss = tabs.dismissIncomingLink,
                         )
-                        null -> Unit
+                        null -> if (links.engineOld) {
+                            EngineOldPrompt(
+                                onGet = {
+                                    links.dismissEngineOld()
+                                    links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
+                                },
+                                onDismiss = links.dismissEngineOld,
+                            )
+                        }
                     }
                 },
                 suggestions = if (suggestions.isNotEmpty() && draft.value != null) {

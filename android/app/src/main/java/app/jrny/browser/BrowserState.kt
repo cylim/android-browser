@@ -12,6 +12,7 @@ import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.backup.OpenedBackup
 import app.jrny.browser.backup.summary
 import java.io.IOException
+import java.time.Instant
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -25,6 +26,7 @@ import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.EngineAge
 import app.jrny.browser.engine.PageSettings
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
@@ -304,6 +306,15 @@ class BrowserState(
     val settings: StateFlow<Settings> = settingsRepository.settings
 
     fun updateSettings(change: (Settings) -> Settings) = settingsRepository.update(change)
+
+    /** True while the bar that says the engine is old shows, at most once a week (SPEC, "About"). */
+    var engineNoticeDue by mutableStateOf(EngineAge.noticeDue(EngineAge.builtAt, Instant.now(), settingsRepository.engineNoticeDismissedAt))
+        private set
+
+    fun dismissEngineNotice() {
+        engineNoticeDue = false
+        settingsRepository.engineNoticeDismissedAt = Instant.now()
+    }
 
     /** Live Tabs, least recently shown first. */
     private val live = LinkedHashMap<TabId, LiveTab>(MAX_LIVE_TABS + 1, 0.75f, true)

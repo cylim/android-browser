@@ -390,6 +390,19 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
     )
 }
 
+/** Shown at start while the engine is old, at most once a week, with a way to the newest version (SPEC, "About"). */
+@Composable
+fun EngineOldPrompt(onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.engine_old_prompt),
+        action = stringResource(R.string.get_newest_version),
+        onAction = onGet,
+        onDismiss = onDismiss,
+        tag = "engine-old",
+        modifier = modifier,
+    )
+}
+
 /** Shown once a file the page made was saved to the Downloads folder, or couldn't be. */
 @Composable
 fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
