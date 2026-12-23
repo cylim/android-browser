@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.jrny.browser.tab.ErrorPages
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import org.junit.After
@@ -16,6 +17,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mozilla.geckoview.ExperimentalGeckoViewApi
+import org.mozilla.geckoview.GeckoPreferenceController
 
 /**
  * A page's new windows (SPEC, "New windows"), in the real app: a `target=_blank` link or
@@ -23,6 +26,7 @@ import org.junit.runner.RunWith
  * Back shows the opener again.
  */
 @RunWith(AndroidJUnit4::class)
+@androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
 class NewWindowTest {
 
     @get:Rule
@@ -242,5 +246,48 @@ class NewWindowTest {
             window.closePrompt()
             browser().closeTab(selected().id)
         }
+    }
+
+    @Test
+    fun aWindowCantTakeItsOpenerPastOnlySecureConnections() {
+        // The opener's site has no https: under "Only secure connections" it shows the error page,
+        // whose "Continue over http" only the person may tap, not a window the opener opened.
+        val server = serve(
+            mapOf(
+                "/opener" to fullPage("opener", "<button style='position:fixed;inset:0;width:100%;height:100%' onclick=\"window.open('/child')\">open</button>"),
+                "/child" to "<title>child</title><script>function go(u){opener.location=u}</script>",
+                "/page" to "<title>plain http</title>",
+            ),
+            loopback = true,
+        )
+        val insecure = server.url("/page").replace("127.0.0.1", INSECURE_HOST)
+        compose.runOnUiThread {
+            GeckoPreferenceController.setGeckoPref("network.dns.localDomains", INSECURE_HOST, GeckoPreferenceController.PREF_BRANCH_USER)
+        }
+        try {
+            val opener = load(server.url("/opener"), "opener")
+            val child = openWindowFrom(opener, selected())
+            val window = shownTab()
+            compose.waitUntil(15_000) { window.title == "child" }
+            compose.runOnUiThread { browser().updateSettings { it.copy(httpsOnly = true) } }
+            Thread.sleep(500)
+            TestPages.runInPage(window, "window.wrappedJSObject.go('$insecure'); true")
+            compose.waitUntil(30_000) { opener.loadError != null && !opener.isLoading }
+            TestPages.runInPage(window, "window.wrappedJSObject.go('${ErrorPages.OPEN_INSECURE}'); true")
+            Thread.sleep(3_000)
+            assertTrue(opener.loadError != null)
+            assertTrue(server.requests.none { it.first == "/page" })
+            compose.runOnUiThread { browser().closeTab(child.id) }
+        } finally {
+            compose.runOnUiThread {
+                browser().updateSettings { it.copy(httpsOnly = false) }
+                GeckoPreferenceController.clearGeckoUserPref("network.dns.localDomains")
+            }
+        }
+    }
+
+    private companion object {
+        /** A name for the loopback server, which "Only secure connections" treats as a site on the web. */
+        const val INSECURE_HOST = "okapi-http.test"
     }
 }

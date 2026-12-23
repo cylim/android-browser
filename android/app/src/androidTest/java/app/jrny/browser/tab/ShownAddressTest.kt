@@ -144,6 +144,26 @@ class ShownAddressTest {
     }
 
     @Test
+    fun aLoadThePageStartsInPlaceOfThePersonsShowsTheShownPagesAddress() {
+        // As the person leaves, the page sends the Tab to a page of its own, which takes the
+        // place of the person's load. Its content stays on screen, so the bank's address mustn't.
+        val evil = evil(
+            "",
+            mapOf(
+                "/hook" to "<title>hook</title><script>onbeforeunload=function(){setTimeout(function(){location='/next'},0)}</script>",
+                "/next" to "slow:3000:<title>next</title>",
+            ),
+        )
+        val tab = newTab()
+        loaded(tab, evil.url("/hook"), "hook")
+        onMain { tab.load(bank.url("/slow")) }
+        await("the page's own load") { evil.requests.any { it.first == "/next" } }
+        Thread.sleep(500)
+        assertEquals(evil.url("/hook"), onMain { tab.url })
+        await("its page") { !tab.isLoading && tab.url == evil.url("/next") }
+    }
+
+    @Test
     fun aLoadThePersonStartsThatBringsNoPageGoesBackToTheShownPage() {
         val evil = evil("")
         val tab = newTab()
