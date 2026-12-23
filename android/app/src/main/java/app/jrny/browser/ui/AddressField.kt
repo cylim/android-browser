@@ -24,6 +24,7 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import app.jrny.browser.LocalAddressFocusRequests
 import app.jrny.browser.R
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.tab.Tab
@@ -190,6 +192,18 @@ fun AddressField(
             }
             .testTag("address"),
     )
+
+    // Ctrl+L: the field takes the focus, which selects the whole address (SPEC, "Keyboard shortcuts").
+    // Only a request made while this field is shown: a field that comes later, for another Tab,
+    // doesn't take one made before.
+    val requests = LocalAddressFocusRequests.current.count
+    val handled = remember { mutableIntStateOf(requests.intValue) }
+    LaunchedEffect(requests.intValue) {
+        if (requests.intValue > handled.intValue) {
+            handled.intValue = requests.intValue
+            focusRequester.requestFocus()
+        }
+    }
 
     // A new, empty Tab opens with the keyboard up, ready for an address. After a move to the
     // other layout, an unfinished edit takes focus back.

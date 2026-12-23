@@ -3,6 +3,10 @@ package app.jrny.browser
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -47,9 +51,32 @@ class MainActivity : ComponentActivity() {
             val settings by browser.settings.collectAsState()
             SystemBarsFollowTheme(settings.theme.isDark())
             JrnyTheme(settings.theme) {
-                BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)
+                CompositionLocalProvider(LocalAddressFocusRequests provides addressFocus) {
+                    BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)
+                }
             }
         }
+    }
+
+    /** Ctrl+L's requests for the address field. */
+    private val addressFocus = AddressFocusRequests()
+
+    /**
+     * The browser's keyboard shortcuts ([Shortcut]), seen here before any view: the page's view
+     * would otherwise take them while it has the focus. Both the press and the release are kept
+     * from the views.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val shortcut = Shortcut.of(event) ?: return super.dispatchKeyEvent(event)
+        val browser = browser ?: return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) browser.run(shortcut, addressFocus)
+        return true
+    }
+
+    /** Lists the shortcuts in Android's keyboard shortcut helper (Meta+/). */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += Shortcut.group(this)
     }
 
     /** The activity is singleTask, so a link from another app arrives here while it's open. */

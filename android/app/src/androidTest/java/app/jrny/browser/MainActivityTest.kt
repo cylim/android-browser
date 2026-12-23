@@ -78,12 +78,12 @@ class MainActivityTest {
     }
 
     @Test
-    fun changingTheTextSizeKeepsTheWindowAndItsPages() {
+    fun changingTheTextSizeKeepsTheWindowAndItsPages() = TestServer(mapOf("/one" to "<title>one</title>", "/two" to "<title>two</title>")).use { server ->
         val tab = tab()
-        compose.runOnUiThread { tab.load(titled("one")) }
-        await("one") { !tab.isLoading && tab.title == "one navigate" }
-        compose.runOnUiThread { tab.load(titled("two")) }
-        await("two") { !tab.isLoading && tab.title == "two navigate" && tab.canGoBack }
+        compose.runOnUiThread { tab.load(server.url("/one")) }
+        await("one") { !tab.isLoading && tab.title == "one" }
+        compose.runOnUiThread { tab.load(server.url("/two")) }
+        await("two") { !tab.isLoading && tab.title == "two" && tab.canGoBack }
         var before: MainActivity? = null
         compose.activityRule.scenario.onActivity { before = it }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
@@ -104,6 +104,6 @@ class MainActivityTest {
         // The same live page, its history and all.
         assertTrue(tab() === tab)
         assertTrue(tab.canGoBack)
-        assertEquals("two navigate", tab.title)
+        assertEquals("two", tab.title)
     }
 }

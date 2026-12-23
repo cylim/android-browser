@@ -149,6 +149,18 @@ In both layouts, the address field shows a web page's site, not its whole addres
 - Swiping along the bar switches between the Active Profile's Tabs: toward the screen's start edge to the next one (to the left, or to the right in a right-to-left language). A tab overview button shows them all, with their number in a square that keeps its size at any font size.
 - The Tab Overview opens with the selected Tab in view. Swiping a Tab's row to either side closes it, as its close button does. Its menu has "Close all Tabs", which asks first, then closes every Tab of the Active Profile, its Private Tabs and open Pinned Tabs included; Pinned Tabs keep their bookmarks, the web pages go on Recently closed (which keeps the last 10), and an empty Tab takes their place.
 
+### Keyboard shortcuts
+
+With a hardware keyboard, these work in both layouts, also while the page has the focus, and Android's shortcut list (Meta+/) shows them:
+
+- Ctrl+T: New Tab. Ctrl+Shift+N: New Private Tab. Ctrl+W: close the Tab.
+- Ctrl+Shift+T: open the Tab that just closed again, or else the newest of Recently closed.
+- Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous Tab, round the list.
+- Ctrl+L: the address field, with the whole address selected. In the Rail, which has none, it does nothing.
+- Ctrl+R: Reload. Ctrl+F: Find in page, on a web page.
+
+A page doesn't get these keys.
+
 ### Page menu
 
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:

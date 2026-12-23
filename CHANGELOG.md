@@ -191,6 +191,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Changing Android's text size, bold text or language no longer reloads every open page.
 - The selected Tab is ringed in the Profile's color, not only tinted. Orange and Cyan are a little darker, so text in them is readable. The Tab count stays in its square at large font sizes, compact rows' buttons are wider, the Profile editor's choices are 48dp and named in words, and the Desktop site switch says whether it is on.
 - The Tab Overview opens at the selected Tab, a Tab's row swipes away to close it, and its menu has Close all Tabs, which asks first. The Sidebar scrolls to a Tab selected out of view, such as a new one. Swipes between Tabs and Profiles follow a right-to-left language's direction.
+- Keyboard shortcuts work with a hardware keyboard, also while the page has the focus: Ctrl+T, Ctrl+Shift+N, Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+L, Ctrl+R and Ctrl+F. Meta+/ lists them.
 
 ### Known limits
 

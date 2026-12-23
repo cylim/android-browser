@@ -549,4 +549,8 @@
     </plurals>
     <string name="close_all_tabs_body">Pinned Tabs keep their bookmarks. The last 10 pages you close can be opened again from Recently closed, in the history.</string>
     <string name="close_all">Close all</string>
+    <string name="shortcut_reopen_closed_tab">Open the last closed Tab again</string>
+    <string name="shortcut_next_tab">Next Tab</string>
+    <string name="shortcut_previous_tab">Previous Tab</string>
+    <string name="shortcut_address">Go to the address field</string>
 </resources>
