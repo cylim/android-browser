@@ -85,7 +85,6 @@ Each item closes a gap between Okapi and Chrome or Firefox for Android. Items th
 - Reader view ([#40](https://github.com/cylim/android-browser/issues/40)).
 - QR code scanning ([#41](https://github.com/cylim/android-browser/issues/41)).
 - Voice search ([#42](https://github.com/cylim/android-browser/issues/42)).
-- Biometric lock per Profile.
 - Bookmark export and import.
 - Google Play release.
 - A decision on a news or content feed for the Start Page ([#46](https://github.com/cylim/android-browser/issues/46)).

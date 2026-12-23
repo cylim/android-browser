@@ -38,6 +38,10 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
 import kotlinx.coroutines.delay
 import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.Lock
+import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.R
+import androidx.compose.ui.res.stringResource
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.theme.ProfileTheme
 
@@ -151,12 +155,28 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     )
 
     val appSettings by browser.settings.collectAsState()
+    // A lock that is on asks the person before what would show or remove what it keeps (SPEC, "Locks").
+    val authenticator = rememberAuthenticator()
+    val unlockTitle = stringResource(R.string.unlock_title)
+    fun guarded(locks: Set<Lock>, action: () -> Unit) {
+        if (locks.isEmpty()) {
+            action()
+        } else {
+            authenticator.ask(unlockTitle) {
+                browser.unlock(locks)
+                action()
+            }
+        }
+    }
     val backup = BackupUi(
         step = browser.backupStep,
-        export = browser::exportBackup,
+        export = { target, password, history -> guarded(browser.locksBeforeBackup()) { browser.exportBackup(target, password, history) } },
         open = browser::openBackup,
         unlock = browser::unlockBackup,
-        import = browser::importBackup,
+        import = { mode, allows ->
+            val locks = if (mode == ImportMode.Replace) browser.locksBeforeBackup() else emptySet()
+            guarded(locks) { browser.importBackup(mode, allows) }
+        },
         dismiss = browser::dismissBackup,
         here = appSettings,
     )
@@ -167,6 +187,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         BuildConfig.VERSION_NAME,
         clearBrowsingData = { browser.clearBrowsingData(profile, it) },
         backup = backup,
+        lockPrivateTabs = { on -> guarded(if (on) emptySet() else browser.locksBeforePrivateLockOff()) { browser.setLockPrivateTabs(on) } },
+        canLock = authenticator.available,
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -216,6 +238,47 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile.
     SideEffect { Extensions.openWeb = { browser.openLinkInProfile(profile, it) } }
 
+    @Composable
+    fun Editor() = editing?.let { target ->
+        val existing = target.profile
+        ProfileEditorDialog(
+            profile = existing,
+            canDelete = all.size > 1,
+            onSave = { name, look, locked ->
+                if (existing == null) {
+                    browser.create(name, look, locked)
+                } else {
+                    browser.update(existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = locked))
+                }
+                editing = null
+            },
+            onDelete = {
+                existing?.let { guarded(browser.locksBefore(it)) { browser.delete(it) } }
+                editing = null
+            },
+            onDismiss = { editing = null },
+            canLock = authenticator.available,
+            unlockFirst = { then -> guarded(existing?.let(browser::locksBefore).orEmpty(), then) },
+        )
+    }
+
+    HiddenFromRecents(profile.locked)
+    // While locked, nothing of the Profile is drawn, and its Tab isn't made live: a link that
+    // opened in it waits for the unlock.
+    val covering = browser.unlocked.covering(profile.id, profile.locked, current.selected.isPrivate, appSettings.lockPrivateTabs)
+    if (covering.isNotEmpty()) {
+        ProfileTheme(profile.color.color) {
+            LockedScreen(
+                covering,
+                profiles,
+                onUnlock = { guarded(covering) {} },
+                onLeavePrivate = { browser.leavePrivateTabs(profile) },
+            )
+            Editor()
+        }
+        return
+    }
+
     val selected = current.selected.id
     val tab = browser.tabFor(current.selected)
     LaunchedEffect(selected) { browser.shown(selected) }
@@ -246,26 +309,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Outside the Settings panel: replacing every Profile can take the window elsewhere.
         BackupStepDialog(backup)
 
-        editing?.let { target ->
-            val existing = target.profile
-            ProfileEditorDialog(
-                profile = existing,
-                canDelete = all.size > 1,
-                onSave = { name, look ->
-                    if (existing == null) {
-                        browser.create(name, look)
-                    } else {
-                        browser.update(existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint))
-                    }
-                    editing = null
-                },
-                onDelete = {
-                    existing?.let(browser::delete)
-                    editing = null
-                },
-                onDismiss = { editing = null },
-            )
-        }
+        Editor()
     }
     }
 }

@@ -1108,6 +1108,21 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aLockedProfilesDownloadIsNeverNamedInANotification() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        onMain { browser.update(personal.copy(locked = true)) }
+        await("locked") { browser.activeProfile.value?.locked == true }
+        val shown = active(browser).selected
+        val tab = show(browser, shown.id)
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/plan.pdf", "plan.pdf")) }
+        await("download kept") { downloader.received.size == 1 }
+        assertEquals(true, downloader.private[downloader.received.single().address])
+        // It is still on the Profile's own list.
+        await("listed") { browser.downloads.value.size == 1 }
+    }
+
+    @Test
     fun aPrivateTabStaysPrivate() {
         val browser = newBrowser()
         val personal = active(browser).profile

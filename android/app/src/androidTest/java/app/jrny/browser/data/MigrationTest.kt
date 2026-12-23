@@ -240,6 +240,19 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version13LeavesEveryProfileUnlocked() {
+        helper.createDatabase(DB, 12).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 13, true).use { db ->
+            db.query("SELECT name, locked FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Personal" to 0, rows.getString(0) to rows.getInt(1))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

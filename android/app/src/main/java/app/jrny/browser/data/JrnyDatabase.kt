@@ -38,6 +38,8 @@ data class ProfileEntity(
     @ColumnInfo(defaultValue = "Medium") val tint: String = "Medium",
     /** Its place in the Profile list: lower comes first, then the older Profile. */
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
+    /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
+    @ColumnInfo(defaultValue = "0") val locked: Boolean = false,
 )
 
 @Dao
@@ -73,8 +75,8 @@ abstract class ProfileDao {
     @Insert
     protected abstract suspend fun insertRow(profile: ProfileEntity): Long
 
-    @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint WHERE id = :id AND pendingDeletion = 0")
-    abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String)
+    @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint, locked = :locked WHERE id = :id AND pendingDeletion = 0")
+    abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String, locked: Boolean)
 
     @Query("UPDATE profiles SET activation = :activation WHERE id = :id AND pendingDeletion = 0")
     protected abstract suspend fun setActivation(id: Long, activation: Long)
@@ -988,7 +990,7 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
     ],
-    version = 12,
+    version = 13,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1002,6 +1004,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 9, to = 10),
         AutoMigration(from = 10, to = 11),
         AutoMigration(from = 11, to = 12),
+        AutoMigration(from = 12, to = 13),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

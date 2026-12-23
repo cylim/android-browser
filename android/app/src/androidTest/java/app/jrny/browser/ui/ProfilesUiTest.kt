@@ -150,7 +150,7 @@ class ProfilesUiTest {
     fun theEditorsButtonsStayAboveTheKeyboard() {
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(null, canDelete = false, onSave = { _, _ -> }, onDelete = {}, onDismiss = {})
+                ProfileEditorDialog(null, canDelete = false, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
             }
         }
         // Typing a name brings up the keyboard, which on a landscape tablet takes half the screen.
@@ -205,7 +205,7 @@ class ProfilesUiTest {
         var saved: Pair<String, ProfileLook>? = null
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(null, canDelete = false, onSave = { name, look -> saved = name to look }, onDelete = {}, onDismiss = {})
+                ProfileEditorDialog(null, canDelete = false, onSave = { name, look, _ -> saved = name to look }, onDelete = {}, onDismiss = {})
             }
         }
         compose.onNodeWithTag("save-profile").assertIsNotEnabled()
@@ -223,7 +223,7 @@ class ProfilesUiTest {
         var saved: Pair<String, ProfileLook>? = null
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { name, look -> saved = name to look }, onDelete = {}, onDismiss = {})
+                ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { name, look, _ -> saved = name to look }, onDelete = {}, onDismiss = {})
             }
         }
         // As it is: its icon, and the middle strength.
@@ -260,7 +260,7 @@ class ProfilesUiTest {
         var canDelete by mutableStateOf(false)
         compose.setContent {
             JrnyTheme {
-                ProfileEditorDialog(TestProfiles.work, canDelete = canDelete, onSave = { _, _ -> }, onDelete = { deleted++ }, onDismiss = {})
+                ProfileEditorDialog(TestProfiles.work, canDelete = canDelete, onSave = { _, _, _ -> }, onDelete = { deleted++ }, onDismiss = {})
             }
         }
         compose.onNodeWithTag("delete-profile").performScrollTo().assertIsNotEnabled()

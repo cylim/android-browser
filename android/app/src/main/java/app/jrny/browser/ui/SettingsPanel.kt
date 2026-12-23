@@ -60,6 +60,10 @@ class SettingsUi(
     /** Clears what is chosen from the Active Profile (SPEC, "Clear browsing data"). */
     val clearBrowsingData: (Set<BrowsingData>) -> Unit = {},
     val backup: BackupUi = BackupUi(),
+    /** Turns "Lock Private Tabs when you leave" on or off, asking first to turn it off (SPEC, "Locks"). */
+    val lockPrivateTabs: (Boolean) -> Unit = {},
+    /** Whether the device has a screen lock, which a lock needs. */
+    val canLock: Boolean = true,
 )
 
 /**
@@ -182,6 +186,13 @@ fun SettingsPanel(
                 checked = settings.safeBrowsing,
                 tag = "setting-safe-browsing",
             ) { on -> ui.update { it.copy(safeBrowsing = on) } }
+            Toggle(
+                title = R.string.lock_private_tabs,
+                explanation = stringResource(if (ui.canLock || settings.lockPrivateTabs) R.string.lock_private_tabs_explanation else R.string.lock_needs_screen_lock),
+                checked = settings.lockPrivateTabs,
+                tag = "setting-lock-private-tabs",
+                enabled = ui.canLock || settings.lockPrivateTabs,
+            ) { on -> ui.lockPrivateTabs(on) }
 
             Section(R.string.theme)
             Column(Modifier.selectableGroup()) {
@@ -447,14 +458,14 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
 
 /** An on/off setting with what it means underneath. The whole row is the target. */
 @Composable
-internal fun Toggle(title: Int, explanation: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+internal fun Toggle(title: Int, explanation: String, checked: Boolean, tag: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp)
             .testTag(tag),
     ) {
@@ -462,6 +473,6 @@ internal fun Toggle(title: Int, explanation: String, checked: Boolean, tag: Stri
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
             Text(explanation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, enabled = enabled)
     }
 }

@@ -41,6 +41,8 @@ import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.profile.ProfileLook
+import app.jrny.browser.profile.Lock
+import app.jrny.browser.profile.Unlocked
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.LinkWrapper
@@ -284,6 +286,9 @@ class BrowserState(
         val url = currentUrl(tab)?.takeIf(WebAddress::isWebAddress) ?: return null
         return url to (live[tab.id]?.tab?.pageTitle ?: tab.pageTitle.orEmpty())
     }
+
+    /** Whether a notification about [tab]'s file must not name it: a Private Tab's, or a locked Profile's (SPEC, "Locks"). */
+    private fun unnamed(tab: SavedTab): Boolean = tab.isPrivate || isLocked(tab.profileId)
 
     /** The Active Profile's Site settings: its sites with a permission or a Desktop site choice. */
     val siteSettings: StateFlow<Pair<ProfileId, List<SiteSettingsEntry>>?> = profileRepository.activeProfile
@@ -626,7 +631,7 @@ class BrowserState(
             is DownloadSource.Response -> {
                 val body = source.body ?: return
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, tab.isPrivate) }
+                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, unnamed(tab)) }
                     if (file == null) {
                         pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
                         return@launch
@@ -733,12 +738,59 @@ class BrowserState(
         scope.launch { tabRepository.reorder(profile.id, order) }
     }
 
-    fun create(name: String, look: ProfileLook) {
-        scope.launch { profileRepository.create(name, look.color, look.icon, look.emoji, look.tint) }
+    fun create(name: String, look: ProfileLook, locked: Boolean = false) {
+        scope.launch {
+            val created = profileRepository.create(name, look.color, look.icon, look.emoji, look.tint, locked)
+            // The person who just made it is the one looking at it.
+            if (locked) unlock(setOf(Lock.Profile(created.id)))
+        }
     }
 
+    /** What the person has unlocked since they came back to the app (SPEC, "Locks"). */
+    var unlocked: Unlocked by mutableStateOf(Unlocked.NONE)
+        private set
+
+    /** The person left the app: every lock that is on closes. */
+    fun lockAll() {
+        unlocked = Unlocked.NONE
+    }
+
+    /** The person proved it is them: [locks] stay open until they leave the app. */
+    fun unlock(locks: Set<Lock>) {
+        unlocked = unlocked.with(locks)
+    }
+
+    /** Whether [profile], as stored, has its lock on: a caller's copy may be stale. */
+    private fun isLocked(profile: ProfileId): Boolean = profiles.value.firstOrNull { it.id == profile }?.locked == true
+
+    /** What must be unlocked before [profile] is deleted, or its lock turned off. */
+    fun locksBefore(profile: Profile): Set<Lock> = unlocked.before(listOf(profile.id).filter(::isLocked))
+
+    /**
+     * Turns "Lock Private Tabs when you leave" on or off. Off only once Private Tabs are unlocked,
+     * so it is no way past the lock; turned on, they stay open until the person leaves the app.
+     */
+    fun setLockPrivateTabs(on: Boolean) {
+        if (!on && locksBeforePrivateLockOff().isNotEmpty()) return
+        if (on) unlock(setOf(Lock.PrivateTabs))
+        updateSettings { it.copy(lockPrivateTabs = on) }
+    }
+
+    /** What must be unlocked before "Lock Private Tabs when you leave" is turned off. */
+    fun locksBeforePrivateLockOff(): Set<Lock> = if (settings.value.lockPrivateTabs) setOf(Lock.PrivateTabs) - unlocked.locks else emptySet()
+
+    /** Shows [profile]'s selected saved Tab in place of its Private Tab, as from a locked Private Tab. */
+    fun leavePrivateTabs(profile: Profile) = privateTabs.select(profile.id, null)
+
+    /** What must be unlocked before a backup reads or replaces every Profile: each one with its lock on. */
+    fun locksBeforeBackup(): Set<Lock> = unlocked.before(profiles.value.filter { it.locked }.map { it.id })
+
     fun update(profile: Profile) {
-        scope.launch { profileRepository.update(profile) }
+        // Only the person who can unlock a Profile can take its lock off.
+        val kept = if (!profile.locked && locksBefore(profile).isNotEmpty()) profile.copy(locked = true) else profile
+        // Turned on, it stays open until the person leaves the app.
+        if (kept.locked && !isLocked(kept.id)) unlock(setOf(Lock.Profile(kept.id)))
+        scope.launch { profileRepository.update(kept) }
     }
 
     /**
@@ -746,6 +798,7 @@ class BrowserState(
      * start. Nothing happens for the last Profile.
      */
     fun delete(profile: Profile) {
+        if (locksBefore(profile).isNotEmpty()) return
         scope.launch {
             // Its Home Screen Shortcuts stop working with it. Their ids go with its rows, so read them first.
             val shortcuts = shortcutRepository.idsOf(profile.id)
@@ -788,6 +841,7 @@ class BrowserState(
      * [history]. The password is wiped once used.
      */
     fun exportBackup(target: Uri, password: CharArray?, history: Boolean) {
+        if (locksBeforeBackup().isNotEmpty()) return
         backupWork?.cancel()
         backupStep = BackupStep.Exporting
         backupWork = scope.launch {
@@ -888,6 +942,8 @@ class BrowserState(
      */
     fun importBackup(mode: ImportMode, allows: Boolean) {
         val backup = openedBackup ?: return
+        // Replacing deletes every Profile, the locked ones too.
+        if (mode == ImportMode.Replace && locksBeforeBackup().isNotEmpty()) return
         backupWork?.cancel()
         backupStep = BackupStep.Importing
         backupWork = scope.launch {
@@ -1327,7 +1383,7 @@ class BrowserState(
                 openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
                 return@launch
             }
-            withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append) }
+            withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, isLocked(profile.id)) }
             // The session holds the body until it is read.
             while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
             fetched.close()

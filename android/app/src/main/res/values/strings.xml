@@ -543,9 +543,9 @@
         <item quantity="one">Downloading %d file</item>
         <item quantity="other">Downloading %d files</item>
     </plurals>
-    <string name="notification_downloading_private">Downloading a file from a Private Tab</string>
+    <string name="notification_downloading_private">Downloading a file</string>
     <string name="notification_downloading_public">Downloading</string>
-    <string name="notification_private_file">A file from a Private Tab</string>
+    <string name="notification_private_file">A file</string>
     <string name="notification_download_done">%1$s is downloaded</string>
     <string name="notification_download_failed">%1$s didn\'t download</string>
     <string name="notification_download_done_public">Download finished</string>
@@ -554,4 +554,16 @@
     <string name="extension_from_addons">From addons.mozilla.org</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>
     <string name="extension_from_file">Not from addons.mozilla.org. Add it only if you trust where the file came from.</string>
+    <!-- Locks (SPEC, "Locks") -->
+    <string name="lock_profile">Lock this Profile</string>
+    <string name="lock_profile_explanation">After you leave the app, its Tabs, history, bookmarks and downloads show only after your fingerprint, face or screen lock</string>
+    <string name="lock_private_tabs">Lock Private Tabs when you leave</string>
+    <string name="lock_private_tabs_explanation">Private Tabs show again only after your fingerprint, face or screen lock</string>
+    <string name="lock_needs_screen_lock">Set a screen lock in Android\'s settings first</string>
+    <string name="profile_locked">%1$s is locked</string>
+    <string name="private_tabs_locked">Private Tabs are locked</string>
+    <string name="unlock">Unlock</string>
+    <string name="unlock_title">Unlock Okapi</string>
+    <string name="locked_switch_profile">Or switch to another Profile</string>
+    <string name="show_other_tabs">Show other Tabs</string>
 </resources>

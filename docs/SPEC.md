@@ -94,6 +94,15 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
 - Links held in a Private Tab open only in Private Tabs, and handing a link to another app always asks first (see "Links to other apps").
 
+### Locks
+
+- "Lock this Profile", in the Profile editor, and Settings → Safety → "Lock Private Tabs when you leave" are off at first. Each needs a screen lock on the device; without one the switch is off and says to set one in Android's settings.
+- Once the person leaves the app, every lock that is on closes. A locked Profile, while it is the Active Profile, and a locked Private Tab, while it is the one showing, are covered by a screen that names only the Profile and offers "Unlock". Unlock shows Android's own prompt: a fingerprint or face the device knows, or the screen lock's PIN, pattern or password. One unlock opens everything that screen covers, until the person leaves the app again.
+- While covered, nothing of the Profile shows: no page, title, address, Tab list, history, bookmark, download, icon or suggestion. Its page isn't loaded either: an Incoming Link or a Home Screen Shortcut that opens in it, a Tab moved into it and an address opened in it with Open in Profile all wait behind the screen until the unlock. The screen offers the other Profiles to switch to, and for Private Tabs "Show other Tabs".
+- A Profile with its lock on is kept out of the recent apps' previews. Its downloads' notifications name no file, as a Private Tab's don't.
+- Turning a lock off, deleting a locked Profile, exporting a backup while a Profile is locked, and importing one with Replace all ask for the unlock first. A backup carries no lock, and Replace keeps the Private Tabs' lock as it is here.
+- Turning a lock on doesn't close it at once: the person who turned it on is looking at what it covers.
+
 ## Incoming Links
 
 - When Okapi is the default browser, an **Incoming Link** opens as a new normal Tab in the Active Profile, unless a Site Rule names another Profile for it. It never opens in a Private Tab, even if the person left the app from one.
@@ -290,7 +299,7 @@ Holding a link or an image opens a menu:
   - Deleting a Profile removes its history, its bookmarks, its Folders and its list of downloads at once. Downloaded files stay on the device.
   - A page can only offer a file: it downloads once the person agrees. The engine asks for it as the page would, with the Profile's cookies, and Okapi starts reading the file only once the person agrees; declining drops it. Okapi saves it to the device's Downloads folder and lists it at once, with its progress. A file that can't be saved at all says so in a bar. A Private Tab's download isn't listed, so a bar says once it is saved, or that it couldn't be.
   - A download goes on after the person leaves the app: a foreground service keeps the app running while files are written, for up to the six hours a day Android allows it, with a notification of the progress. At the first download Okapi asks Android whether it may post notifications; the download runs either way.
-  - When a file is whole, a notification says so, and tapping it opens the file. One that fails says so too. Neither shows a file's name on the lock screen, and a Private Tab's file is never named in one: it reads "A file from a Private Tab".
+  - When a file is whole, a notification says so, and tapping it opens the file. One that fails says so too. Neither shows a file's name on the lock screen, and a file from a Private Tab or a locked Profile is never named in one: it reads "A file".
   - A download that fails, or that Android ends with the app, keeps what it got and stays listed as failed after a restart, with "Retry". Android removes such a file after a while if it is never retried, and it is listed as removed then.
   - "Retry" fetches the file again in its Profile's own store, so the site gets the Profile's cookies. When the site gave the file an ETag or a date, the retry asks only for the rest (`Range` with `If-Range`) and goes on where the file stopped; a site that sends the whole file again replaces what was there. A file a page made, or one the site doesn't send again (a form's file, an address that has expired), opens its address in a new Tab instead, where the site can offer it anew.
   - A file the page makes itself (a `blob:` or `data:` address) downloads the same way, with the name the page's link gives it (`download`).
@@ -360,4 +369,4 @@ Holding a link or an image opens a menu:
 
 ## Out of scope for v1
 
-Sync, our own password manager, per-Profile biometric lock, Custom Tabs, and passkeys.
+Sync, our own password manager, Custom Tabs, and passkeys.

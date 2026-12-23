@@ -152,15 +152,16 @@ interface Downloader {
      * Starts writing [body], a file of [size] bytes (or -1), into a new file named [fileName] in
      * the Downloads folder, and returns that file's address at once, or null when it can't be made.
      * The writing goes on in the background, and [savedStatus] tells how far it got. A [private]
-     * file's name never shows in a notification.
+     * file, one from a Private Tab or a locked Profile, is never named in a notification.
      */
     fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, private: Boolean): String?
 
     /**
      * Writes [body] into [fileUri], a file that failed, after what it holds when [append] and in
-     * its place otherwise. [size] is the whole file's size, or -1.
+     * its place otherwise. [size] is the whole file's size, or -1. A [private] file is never named
+     * in a notification.
      */
-    fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean)
+    fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, private: Boolean)
 
     /** How many bytes of the file at [fileUri] are written. */
     fun written(fileUri: String): Long

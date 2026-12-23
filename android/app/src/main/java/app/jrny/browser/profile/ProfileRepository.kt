@@ -33,18 +33,19 @@ class ProfileRepository(private val dao: ProfileDao) {
         icon: ProfileIcon,
         emoji: String? = null,
         tint: ProfileTint = ProfileTint.Medium,
+        locked: Boolean = false,
     ): Profile {
         val clean = requireNotNull(ProfileName.clean(name)) { "Not a Profile name" }
         val shown = emoji?.let(ProfileEmoji::clean)
-        val id = dao.insertActive(ProfileEntity(name = clean, color = color.name, icon = stored(icon, shown), tint = tint.name))
+        val id = dao.insertActive(ProfileEntity(name = clean, color = color.name, icon = stored(icon, shown), tint = tint.name, locked = locked))
         // An emoji takes the icon's place for good: only one of the two is kept.
-        return Profile(ProfileId(id.toString()), clean, color, if (shown != null) ProfileIcon.Person else icon, shown, tint)
+        return Profile(ProfileId(id.toString()), clean, color, if (shown != null) ProfileIcon.Person else icon, shown, tint, locked)
     }
 
-    /** Renames [profile] or changes its look. */
+    /** Renames [profile], changes its look, or turns its lock on or off. */
     suspend fun update(profile: Profile) {
         val clean = requireNotNull(ProfileName.clean(profile.name)) { "Not a Profile name" }
-        dao.update(profile.id.toLong(), clean, profile.color.name, stored(profile.icon, profile.emoji?.let(ProfileEmoji::clean)), profile.tint.name)
+        dao.update(profile.id.toLong(), clean, profile.color.name, stored(profile.icon, profile.emoji?.let(ProfileEmoji::clean)), profile.tint.name, profile.locked)
     }
 
     suspend fun activate(id: ProfileId) = dao.activate(id.toLong())
@@ -71,6 +72,7 @@ class ProfileRepository(private val dao: ProfileDao) {
         icon = enumValueOrNull<ProfileIcon>(row.icon) ?: ProfileIcon.Person,
         emoji = row.icon.takeIf { it.startsWith(EMOJI) }?.removePrefix(EMOJI)?.let(ProfileEmoji::clean),
         tint = enumValueOrNull<ProfileTint>(row.tint) ?: ProfileTint.Medium,
+        locked = row.locked,
     )
 
     /** The icon column holds an icon's name, or an emoji behind [EMOJI]. */

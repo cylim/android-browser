@@ -79,7 +79,7 @@ class SystemDownloaderTest {
             assertEquals(DownloadStatus.Failed, SystemDownloader(context).savedStatus(file))
             assertEquals(start.size.toLong(), downloader.written(file))
 
-            downloader.resume(file, "x.txt", "text/plain", (start.size + rest.size).toLong(), rest.inputStream(), append = true)
+            downloader.resume(file, "x.txt", "text/plain", (start.size + rest.size).toLong(), rest.inputStream(), append = true, private = false)
             assertEquals(DownloadStatus.Done((start.size + rest.size).toLong()), awaitStatus(file) { it is DownloadStatus.Done })
             val written = context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }
             assertEquals("first half, second half", written.decodeToString())
@@ -93,7 +93,7 @@ class SystemDownloaderTest {
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("old part".toByteArray()), private = false)!!
         try {
             assertEquals(DownloadStatus.Failed, awaitStatus(file) { it == DownloadStatus.Failed })
-            downloader.resume(file, "x.txt", "text/plain", -1, "whole".byteInputStream(), append = false)
+            downloader.resume(file, "x.txt", "text/plain", -1, "whole".byteInputStream(), append = false, private = false)
             awaitStatus(file) { it is DownloadStatus.Done }
             assertEquals("whole", context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }.decodeToString())
         } finally {

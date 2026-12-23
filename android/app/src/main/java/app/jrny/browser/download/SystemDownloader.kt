@@ -41,8 +41,8 @@ class SystemDownloader(private val context: Context) : Downloader {
         return file.toString()
     }
 
-    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean) {
-        write(fileUri.toUri(), Writing(fileName, mimeType, size, private = false, written = if (append) written(fileUri) else 0), body, append)
+    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean, private: Boolean) {
+        write(fileUri.toUri(), Writing(fileName, mimeType, size, private, written = if (append) written(fileUri) else 0), body, append)
     }
 
     override fun written(fileUri: String): Long =

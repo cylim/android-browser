@@ -36,7 +36,7 @@ class FakeDownloader : Downloader {
     /** How many bytes each file holds, when a test wants a file part-written. */
     val partial = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
-    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean) {
+    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, private: Boolean) {
         resumed += Triple(fileUri, append, body.use { it.readBytes() })
         status.remove(fileUri)
     }

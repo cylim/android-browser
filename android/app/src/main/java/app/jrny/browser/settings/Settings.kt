@@ -39,6 +39,8 @@ data class Settings(
     val darkenPages: Boolean = false,
     /** Whether pulling down on a page scrolled to its top reloads it (SPEC, "Pull to refresh"). */
     val pullToRefresh: Boolean = true,
+    /** Whether Private Tabs need the person's fingerprint, face or screen lock after they leave the app (SPEC, "Locks"). */
+    val lockPrivateTabs: Boolean = false,
 ) {
     companion object {
         const val MIN_TEXT_ZOOM = 50
@@ -68,6 +70,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putInt(TEXT_ZOOM, changed.textZoom)
             putBoolean(DARKEN_PAGES, changed.darkenPages)
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
+            putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
         }
     }
 
@@ -82,6 +85,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             textZoom = preferences.getInt(TEXT_ZOOM, defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
             darkenPages = preferences.getBoolean(DARKEN_PAGES, defaults.darkenPages),
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
+            lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
         )
     }
 
@@ -94,5 +98,6 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val TEXT_ZOOM = "text_zoom"
         const val DARKEN_PAGES = "darken_pages"
         const val PULL_TO_REFRESH = "pull_to_refresh"
+        const val LOCK_PRIVATE_TABS = "lock_private_tabs"
     }
 }
