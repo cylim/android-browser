@@ -543,6 +543,8 @@ With no page open, a fresh install contacts only these hosts in its first 10 min
 - `safebrowsing.googleapis.com`: Safe Browsing's lists, while Safe Browsing is on. Off, Okapi also turns off the engine's downloads of them (`Engine.GOOGLE_LIST_UPDATES`). `SafeBrowsingListsTest` runs the engine for 90 seconds after a page loads with Safe Browsing off and sees no update of Google's lists, then sees one come once it is on; without `GOOGLE_LIST_UPDATES` they come while it is off.
 - uBlock Origin's filter-list servers (see "uBlock Origin, installed by default").
 
+[security-observations.md](security-observations.md) records the engine's lookups over 4 minutes with Safe Browsing off and on, with the list updates made due at once, and what Android's backup takes from Okapi: nothing.
+
 Remote Settings stays on: it keeps revoked and intermediate certificates, the list of blocked extensions, Mozilla's list of harmful extensions and the tracker lists current, and every one of them comes from the same host, so turning one off would remove no contact. `ManifestTest#theEngineKeepsItsSecurityLists` fails when one is turned off.
 
 Okapi turns off two things the engine would also contact (`Engine.PREFS`, checked by `ManifestTest`):

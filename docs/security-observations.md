@@ -24,4 +24,20 @@ A test proves a protection only if it fails without it. Each row names the prote
 - **Claim.** What a Private Tab lets a site do stays in memory (SPEC, "Fingerprinters and cryptominers").
 - **Test.** `FingerprintersTest#aPrivateTabsExceptionNeverReachesDisk` lets a site load fingerprinters in a Private Tab and another site in the Profile's own Tab. It waits until the engine's `permissions.sqlite` or its write-ahead log names the Profile's site, then checks that neither names the Private Tab's.
 - **Check of the test.** With the Private Tab made an ordinary Profile Tab, the test failed: "A Private Tab's exception was written to disk".
-- **Other permissions.** Okapi gives the engine no other site permission to keep. The answers to camera, microphone and location asks go to Site settings, which a Private Tab never writes (`PageAsksUiTest#aPrivateTabOffersNoAlwaysAndKeepsNothing`).
+- **Other permissions.** The answers to camera, microphone and location asks go to Site settings, which a Private Tab never writes (`PageAsksUiTest#aPrivateTabOffersNoAlwaysAndKeepsNothing`), and Okapi sets the engine's own location answer back to "ask" at once. An embedded site's storage access, once the person allows it, is the one other permission the engine keeps. In a Private Tab the engine keeps it in memory, as it does every private permission, but no test checks that one.
+
+## Android's backup takes nothing from Okapi
+
+- **Claim.** Okapi's data never goes to Android's cloud backup or a device-to-device transfer (`allowBackup="false"`, and `data_extraction_rules.xml` excludes every domain).
+- **Seen.** 2026-12-24, emulator-5560, debug build of `score/security`.
+- **Method.** With Android's backup turned on for the check and the local transport chosen, `adb shell bmgr backupnow app.jrny.browser`. The emulator's backup was turned off again and its transport set back afterwards.
+- **Result.** `Package app.jrny.browser with result: Backup is not allowed`. `dumpsys package` lists no `ALLOW_BACKUP` flag for the app.
+
+## What the engine contacts with Safe Browsing off
+
+- **Claim.** With Safe Browsing off, the engine stops asking Google for its lists (SPEC, "What the engine contacts by itself"). Mozilla's own lists and Remote Settings go on.
+- **Seen.** 2026-12-24, emulator-5560, debug build of `score/security` on GeckoView 162.
+- **Method.** An hour of watching was planned, because the lists update on the engine's own timers. Instead, a GeckoView debug configuration (`/data/local/tmp/app.jrny.browser-geckoview-config.yaml`, read only by a debuggable app named with `am set-debug-app`) set `urlclassifier.updateinterval` to 60 seconds and made both list providers due at once (`browser.safebrowsing.provider.google4.nextupdatetime` and `.mozilla.nextupdatetime` set to `"1"`). It also logged every host lookup (`MOZ_LOG=nsHostResolver:3`). A temporary device test, on a fresh install, set Safe Browsing on or off and let the engine save it, then in a second start opened one Tab and waited 4 minutes. The host lookups of the app's process were read from logcat.
+- **Result with Safe Browsing on (the control).** `safebrowsing.googleapis.com` was looked up 33 seconds after the start, along with Remote Settings (`firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net`, `content-signature-2.cdn.mozilla.net`) and uBlock Origin's filter-list hosts.
+- **Result with Safe Browsing off.** The same hosts, except `safebrowsing.googleapis.com`, which wasn't looked up in the 4 minutes.
+- **Limit.** The shorter interval stands for the hour. A Google update that the engine schedules only on the server's own longer wait isn't covered.
