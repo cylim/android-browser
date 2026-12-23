@@ -6,17 +6,21 @@ import android.content.pm.ShortcutManager
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.profile.Lock
+import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.shortcut.LauncherShortcuts
 import app.jrny.browser.shortcut.NewTabActivity
 import app.jrny.browser.shortcut.SearchWidget
 import app.jrny.browser.tab.SavedTab
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -140,4 +144,41 @@ class LauncherShortcutsTest {
             await("lock off") { browser.activeProfile.value?.locked == false }
         }
     }
+
+    /**
+     * A Home Screen Shortcut into a locked Profile, and a tap on a notification, as a download's
+     * or the media controls' opens the app: the cover shows and the shortcut's page waits for the
+     * unlock (SPEC, "Locks").
+     */
+    @Test
+    fun aHomeScreenShortcutOrANotificationIntoALockedProfileLoadsNothingBehindTheCover() = TestServer(mapOf("/page" to "<title>linked</title>")).use { server ->
+        val browser = browser()
+        val profile = browser.activeProfile.value!!
+        val app = context.applicationContext as JrnyApplication
+        val shortcut = runBlocking { app.repositories.shortcuts.add(profile.id, server.url("/page"), "linked") }!!
+        compose.runOnUiThread { browser.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser.activeProfile.value?.locked == true }
+            compose.runOnUiThread { browser.lockAll() }
+            context.startActivity(
+                Intent(context, MainActivity::class.java).setAction(HomeShortcuts.ACTION_OPEN)
+                    .putExtra(HomeShortcuts.EXTRA_ID, shortcut.id).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            await("shortcut opened") { browser.active.value?.selected?.url == server.url("/page") }
+            context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            Thread.sleep(2_000)
+            compose.onNodeWithTag("locked-screen").assertExists()
+            compose.onNodeWithText("linked", substring = true).assertDoesNotExist()
+            assertTrue(server.requests.none { it.first == "/page" })
+            assertFalse(browser.isLive(browser.active.value!!.selected.id))
+        } finally {
+            compose.runOnUiThread {
+                browser.unlock(setOf(Lock.Profile(profile.id)))
+                browser.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser.activeProfile.value?.locked == false }
+            runBlocking { app.repositories.shortcuts.remove(shortcut) }
+        }
+    }
+
 }

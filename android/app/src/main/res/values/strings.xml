@@ -553,7 +553,7 @@
     <string name="extension_from_file">Not from addons.mozilla.org. Add it only if you trust where the file came from.</string>
     <!-- Locks (SPEC, "Locks") -->
     <string name="lock_profile">Lock this Profile</string>
-    <string name="lock_profile_explanation">After you leave the app, its Tabs, history, bookmarks and downloads show only after your fingerprint, face or screen lock. Files it saved stay in your Downloads folder.</string>
+    <string name="lock_profile_explanation">After you leave the app, its Tabs, history, bookmarks and downloads show only after your fingerprint, face or screen lock. Files it saved stay in your Downloads folder, and an extension keeps what it already read.</string>
     <string name="lock_private_tabs">Lock Private Tabs when you leave</string>
     <string name="lock_private_tabs_explanation">Private Tabs show again only after your fingerprint, face or screen lock</string>
     <string name="lock_needs_screen_lock">Set a screen lock in Android\'s settings first</string>

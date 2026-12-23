@@ -853,6 +853,7 @@ class BrowserState(
         // A closed Tab can come back with its id (Undo): then it is no longer to be destroyed.
         retired.remove(id)
         retired.filter { it != id }.forEach { destroy(it); retired.remove(it) }
+        unloadCovered()
         // A Tab whose page opened a window that is still live stays live, so the window can
         // still reach it, as a sign-in window does.
         while (live.size > MAX_LIVE_TABS) {
@@ -898,6 +899,25 @@ class BrowserState(
     /** The person left the app: every lock that is on closes. */
     fun lockAll() {
         unlocked = Unlocked.NONE
+        unloadCovered()
+    }
+
+    /**
+     * Unloads every live Tab that a closed lock covers, except the one on screen and the Tabs
+     * whose windows it is (SPEC, "Locks"). An extension lists every live Tab of every Profile,
+     * so a covered Tab must not stay live behind the screen. The one on screen keeps its page
+     * for the unlock: while the screen covers it, no extension's menu can be opened. It unloads
+     * once another Tab shows. The unloaded Tabs load again, with their Back and Forward pages,
+     * when they are shown after the unlock.
+     */
+    private fun unloadCovered() {
+        val kept = generateSequence(shownId) { live[it]?.opener }.toSet()
+        val lockPrivate = settings.value.lockPrivateTabs
+        live.values
+            .filter { it.saved.id !in kept }
+            .filter { unlocked.covering(it.saved.profileId, isLocked(it.saved.profileId), it.saved.isPrivate, lockPrivate).isNotEmpty() }
+            .map { it.saved.id }
+            .forEach(::unload)
     }
 
     /** The person proved it is them: [locks] stay open until they leave the app. */
