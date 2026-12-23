@@ -41,6 +41,7 @@ import org.mozilla.geckoview.GeckoSession
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -156,19 +157,34 @@ class BrowserLayoutUiTest {
     }
 
     @Test
-    fun aDeadContentProcessShowsAMessageAndReloadBringsThePageBack() {
+    fun aPageWhoseProcessDiesAgainRightAfterComingBackShowsAMessageAndReloadBringsItBack() {
         val one = titled("one")
         loadAndWait(one, "one navigate")
         show(TABLET_LANDSCAPE)
-        val first = tab.session
 
-        compose.runOnUiThread {
-            first.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+        // Gecko's own address for crashing the page's content process. Without a crash report
+        // the engine takes it for Android ending the process (TabTest), so the shown page first
+        // comes back by itself, and only a second end within 30 seconds counts as a crash.
+        fun crash(): GeckoSession {
+            val dying = tab.session
+            compose.runOnUiThread {
+                dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+            }
+            compose.waitUntil(15_000) { tab.session !== dying }
+            return dying
         }
-        compose.waitUntil(15_000) { tab.crashed }
+        val first = crash()
+        // The page view takes the new session on the next frame, and the test's clock doesn't
+        // move by itself while a page draws.
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "one navigate" && tab.session !== first }
+        assertFalse(tab.crashed)
+
+        val second = crash()
+        compose.waitUntil(5_000) { tab.crashed }
         compose.onNodeWithText("This page stopped working.").assertIsDisplayed()
         // The new session is already in the window, behind the message.
-        compose.waitUntil(5_000) { tab.session !== first && SessionViews.viewOf(tab.session)?.isAttachedToWindow == true }
+        compose.waitUntil(5_000) { tab.session !== second && SessionViews.viewOf(tab.session)?.isAttachedToWindow == true }
 
         compose.onNodeWithText("Reload").performClick()
         compose.waitUntil(15_000) { !tab.crashed && !tab.isLoading && tab.title == "one navigate" }
