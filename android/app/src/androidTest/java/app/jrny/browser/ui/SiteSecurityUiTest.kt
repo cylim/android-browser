@@ -96,6 +96,16 @@ class SiteSecurityUiTest {
     }
 
     @Test
+    fun aNewAddressNeverShowsThePageBeforesConnection() {
+        loadHttpPage(private = false)
+        compose.runOnUiThread {
+            tab.load("https://jrny-test.invalid/")
+            // The field shows the new address at once; the old page's mark must not stand beside it.
+            assertEquals(null, tab.security)
+        }
+    }
+
+    @Test
     fun theStartPageHasNoConnectionMark() {
         compose.runOnUiThread { tab = Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-site-security"))) }
         show(PHONE_PORTRAIT, private = false)

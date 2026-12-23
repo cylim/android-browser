@@ -419,6 +419,8 @@ class Tab(
         addressRequested = true
         personLoadUri = address
         url = address
+        // The address shows at once: the page before's connection must not show beside it.
+        security = null
         onPageChanged(this)
         loadInto(session, address)
     }
