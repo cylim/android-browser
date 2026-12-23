@@ -570,4 +570,13 @@
     <string name="search_widget_open">Okapi: search or type an address</string>
     <string name="voice_search">Voice search</string>
     <string name="search_in_okapi">Search in Okapi</string>
+    <string name="scan_qr_code">Scan a QR code</string>
+    <string name="scan_hint">Point the camera at a QR code</string>
+    <string name="scan_needs_camera">Okapi needs the camera to scan a QR code. It uses the camera only while this screen is open, and keeps no picture.</string>
+    <string name="scan_allow_camera">Allow the camera</string>
+    <string name="scan_found_link">The code links to</string>
+    <string name="scan_found_text">The code says</string>
+    <string name="scan_open">Open</string>
+    <string name="scan_search">Search</string>
+    <string name="scan_again">Scan again</string>
 </resources>

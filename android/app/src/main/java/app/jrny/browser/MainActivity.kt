@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Bundle
@@ -74,7 +75,10 @@ class MainActivity : ComponentActivity() {
      * The browser's keyboard shortcuts ([Shortcut]), seen here before any view: the page's view
      * would otherwise take them while it has the focus. Both the press and the release are kept
      * from the views.
+     *
+     * androidx.core marks its own override restricted; calling the activity's own super is meant.
      */
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val shortcut = Shortcut.of(event) ?: return super.dispatchKeyEvent(event)
         val browser = browser ?: return super.dispatchKeyEvent(event)

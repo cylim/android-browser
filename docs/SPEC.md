@@ -187,6 +187,11 @@ A page doesn't get these keys.
 - A link dropped on the page opens in its Tab. Anything else dropped on the page, such as a phrase dropped into one of its fields, goes on to the page.
 - Only the dragged text is read. A dragged file, or a `content:` address another app holds, is never opened.
 
+### Scan a QR code
+
+- While the person types, a QR code button sits in the address field, on a device with a camera. It opens a screen of its own that shows what the back camera sees. Android is asked for the camera as the screen opens, the first time; if the person refuses, the screen says why it needs it and offers to allow it, in Android's settings once Android no longer asks.
+- A code is read on the device, with the open-source ZXing decoder, from frames kept in memory only. Once one is read, the screen shows its text whole: "Open" for a web address, "Search" for other text, and "Scan again". Nothing opens until the person chooses; then it goes as if typed and sent with Go, in the Tab the scanner was opened from.
+
 ### Page menu
 
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
@@ -397,7 +402,7 @@ Holding a link or an image opens a menu:
 - Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for.
 - A site's cookies reach the disk within seconds of being set, so a sign-in survives Android ending the app.
 - Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
-- The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.
+- The app asks Android for the camera, microphone and location permissions to pass them on to a site the person allowed (see "Site permissions and Site settings"). It uses only the camera itself, for the QR code scanner while its screen is open (see "Scan a QR code"), and keeps no picture.
 
 ## Out of scope for v1
 

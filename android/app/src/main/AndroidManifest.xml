@@ -6,8 +6,8 @@
 
     <!--
         Passed on to sites only, after the person allowed the site (SPEC, "Site permissions and
-        Site settings"). The app never uses them itself. MODIFY_AUDIO_SETTINGS lets a video call
-        route its sound.
+        Site settings"). The app itself uses only the camera, for the QR code scanner while it is
+        open (SPEC, "Scan a QR code"). MODIFY_AUDIO_SETTINGS lets a video call route its sound.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -120,6 +120,12 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <!-- The QR code scanner (SPEC, "Scan a QR code"). Only the address field opens it. -->
+        <activity
+            android:name=".scan.ScanActivity"
+            android:exported="false"
+            android:label="@string/scan_qr_code" />
 
         <!--
             "Search in Okapi" in the menu of selected text in other apps. An alias, so the menu

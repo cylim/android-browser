@@ -207,6 +207,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Panels and the Tab Overview follow Android's predictive back gesture: they shrink as you swipe back, and stay if you give the swipe up.
 - With a mouse, the Tab list's rows show a hand pointer, the right button opens a row's menu and the middle button closes its Tab.
 - A link or text dragged from another app onto the address field opens or is searched for, and a link dropped on the page opens in its Tab.
+- The address field has a QR code scanner. It asks for the camera when it opens, reads codes on the device, and shows what a code says before anything opens.
 
 ### Known limits
 

@@ -50,6 +50,10 @@ import androidx.compose.ui.unit.dp
 import app.jrny.browser.LocalAddressFocusRequests
 import app.jrny.browser.R
 import app.jrny.browser.address.AddressInput
+import app.jrny.browser.scan.ScanActivity
+import app.jrny.browser.scan.canScan
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.IconButton
 import app.jrny.browser.tab.Tab
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -108,6 +112,9 @@ fun AddressField(
     val context = LocalContext.current
     val voiceAvailable = remember { VoiceSearch.available(context) }
     val askVoice = VoiceSearch.rememberAsk(onSpoken = { submit(it) })
+    // A QR code's text, once the person chose to open it on the scanner's screen (SPEC, "Scan a QR code").
+    val canScanCodes = remember { canScan(context) }
+    val scan = rememberLauncherForActivityResult(ScanActivity.Contract) { text -> text?.let { submit(it) } }
     val showsConnection = editing == null && connectionOf(tab.url, tab.security) != null
     val site = if (editing == null) WebAddress.hostOf(tab.url).ifEmpty { null } else null
     TextField(
@@ -149,12 +156,21 @@ fun AddressField(
         prefix = site?.let { { SiteName(it) } },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
-        // While typing, voice search where the device has a recognizer; not in a Private Tab,
-        // whose words would go to another app.
+        // While typing, the QR code scanner where there is a camera, and voice search where the
+        // device has a recognizer; not in a Private Tab, whose words would go to another app.
         trailingIcon = if (layout == BrowserLayout.BottomBar && editing == null) {
             { ReloadOrStopButton(tab) }
-        } else if (editing != null && !private && voiceAvailable) {
-            { VoiceSearch.Button(onClick = askVoice) }
+        } else if (editing != null && (canScanCodes || (!private && voiceAvailable))) {
+            {
+                Row {
+                    if (canScanCodes) {
+                        IconButton(onClick = { scan.launch(Unit) }, modifier = Modifier.testTag("scan-qr")) {
+                            Icon(JrnyIcons.QrCode, stringResource(R.string.scan_qr_code))
+                        }
+                    }
+                    if (!private && voiceAvailable) VoiceSearch.Button(onClick = askVoice)
+                }
+            }
         } else {
             null
         },
