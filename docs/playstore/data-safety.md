@@ -78,7 +78,7 @@ If the answer is No, Play Console skips the next two questions.
 | | |
 | --- | --- |
 | Answer | **Yes** |
-| Why | The only declared data, suggestion requests, goes over HTTPS to all four engines: `suggestqueries.google.com`, `api.bing.com`, `duckduckgo.com/ac/` and `search.brave.com/api/suggest`. The request doesn't follow redirects, so a redirect can't downgrade it to `http`. |
+| Why | The only declared data, suggestion requests, goes over HTTPS to the seven built-in engines: `suggestqueries.google.com`, `api.bing.com`, `duckduckgo.com/ac/`, `search.brave.com/api/suggest`, `www.startpage.com/osuggestions`, `ac.ecosia.org` and `api.qwant.com/api/suggest`. A search engine the person gives by its address gets no suggestion requests. The request doesn't follow redirects, so a redirect can't downgrade it to `http`. |
 | Evidence | `settings/Settings.kt:13-22` (`SearchEngine.suggestTemplate`), `settings/Suggestions.kt:40` (`instanceFollowRedirects = false`) |
 | Confidence | Verified for the code. Google: the answer must cover all collected data, including SDK traffic. |
 

@@ -23,7 +23,7 @@ data class Suggestion(
 /** Where search suggestions come from. In the app, the chosen search engine; in tests, a fake. */
 fun interface SearchSuggestions {
     /** Searches the engine suggests for [query]. Empty when it can't be reached. */
-    suspend fun fetch(engine: SearchEngine, query: String): List<String>
+    suspend fun fetch(engine: SearchChoice, query: String): List<String>
 }
 
 /**
@@ -31,7 +31,7 @@ fun interface SearchSuggestions {
  * tied to any Account or Profile, and a user agent that names a browser but no device.
  */
 class HttpSearchSuggestions : SearchSuggestions {
-    override suspend fun fetch(engine: SearchEngine, query: String): List<String> = fetch(engine.suggestTemplate, query)
+    override suspend fun fetch(engine: SearchChoice, query: String): List<String> = engine.suggestTemplate?.let { fetch(it, query) } ?: emptyList()
 
     /** Asks the address made from [template], with `%s` replaced by the encoded [query]. */
     internal suspend fun fetch(template: String, query: String): List<String> = withContext(Dispatchers.IO) {

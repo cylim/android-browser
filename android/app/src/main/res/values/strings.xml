@@ -558,4 +558,11 @@
     <string name="search_tabs">Search Tabs</string>
     <string name="clear_search">Clear search</string>
     <string name="no_matching_tabs">No Tab matches</string>
+    <string name="custom_search">Your own…</string>
+    <string name="custom_search_named">Your own: %1$s</string>
+    <string name="custom_search_title">Your own search engine</string>
+    <string name="custom_search_address">Search address</string>
+    <string name="custom_search_explanation" formatted="false">An https address with %s where the search goes, such as https://kagi.com/search?q=%s</string>
+    <string name="custom_search_use">Use</string>
+    <string name="search_suggestions_custom_explanation">%1$s is not asked for suggestions. The address field suggests only your Tabs, bookmarks and history.</string>
 </resources>

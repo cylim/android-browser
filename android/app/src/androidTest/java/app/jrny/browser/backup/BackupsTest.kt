@@ -129,6 +129,17 @@ class BackupsTest {
     }
 
     @Test
+    fun theirOwnSearchEngineGoesWithTheBackup() = runBlocking {
+        val kagi = app.jrny.browser.settings.CustomSearch.parse("https://kagi.com/search?q=%s")!!
+        val source = filledDevice().apply { settings.update { it.copy(searchEngine = kagi) } }.backups.snapshot()
+        assertEquals("https://kagi.com/search?q=%s", source.settings.searchEngine)
+        val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
+        val target = freshDevice()
+        target.backups.restore(carried, ImportMode.Replace)
+        assertEquals(kagi, target.settings.settings.value.searchEngine)
+    }
+
+    @Test
     fun replacingDeletesTheProfilesHereAndTellsTheirShortcuts() = runBlocking {
         val source = filledDevice().backups.snapshot()
         val target = freshDevice()

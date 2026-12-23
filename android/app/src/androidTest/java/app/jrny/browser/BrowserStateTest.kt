@@ -27,6 +27,7 @@ import app.jrny.browser.rules.SiteRule
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.Visit
 import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.SearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.Suggestion
@@ -70,7 +71,7 @@ class BrowserStateTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
 
     /** Suggests "<query> one" and "<query> two", and records what it was asked. */
-    private val asked = java.util.Collections.synchronizedList(mutableListOf<Pair<SearchEngine, String>>())
+    private val asked = java.util.Collections.synchronizedList(mutableListOf<Pair<SearchChoice, String>>())
     private val suggestions = SearchSuggestions { engine, query ->
         asked += engine to query
         listOf("$query one", "$query two")
@@ -1239,11 +1240,16 @@ class BrowserStateTest {
         // Nothing is sent with the setting off.
         onMain { browser.updateSettings { it.copy(suggestions = false) } }
         assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "weather") })
-        assertEquals(emptyList<Pair<SearchEngine, String>>(), asked.toList())
+        assertEquals(emptyList<Pair<SearchChoice, String>>(), asked.toList())
 
         onMain { browser.updateSettings { it.copy(suggestions = true) } }
         assertEquals(2, runBlocking { browser.suggest(tab, "weather") }.size)
         assertEquals(listOf(SearchEngine.Google to "weather"), asked.toList())
+
+        // Nor to the person's own search engine, which is asked for no suggestions.
+        onMain { browser.updateSettings { it.copy(searchEngine = app.jrny.browser.settings.CustomSearch.parse("https://kagi.com/search?q=%s")!!) } }
+        assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "weather") })
+        assertEquals(1, asked.size)
     }
 
     @Test

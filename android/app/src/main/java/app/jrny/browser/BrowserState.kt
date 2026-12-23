@@ -1126,7 +1126,8 @@ class BrowserState(
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         val current = settings.value
-        val searches = if (current.suggestions && AddressInput.isSearch(query)) {
+        // A custom search engine is asked for none.
+        val searches = if (current.suggestions && current.searchEngine.suggestTemplate != null && AddressInput.isSearch(query)) {
             searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
         } else {
             emptyList()

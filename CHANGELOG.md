@@ -199,6 +199,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - The address field's page suggestions come from the whole history, and the site you type the start of comes first, then the pages you visit most and most lately. Typing `https` no longer matches every page.
 - The address field offers your open Tabs first, as "Switch to Tab", so a page already open isn't opened twice. With 8 Tabs or more, the Tab list and the Tab Overview have a field to search them.
 - Typing the start of a site you have been to completes it in the address field, so Go opens it. Backspace takes the completion away. Private Tabs complete nothing.
+- Settings → Search engine adds Startpage, Ecosia and Qwant, and "Your own…" for any `https` search address with `%s`, such as Kagi's. Your own engine gets searches only, never what you type before Go. A backup carries it.
 
 ### Known limits
 

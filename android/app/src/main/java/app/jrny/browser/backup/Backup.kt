@@ -35,6 +35,7 @@ data class Backup(
 /** The app's settings, by name. A value this version doesn't know falls back to the default. */
 @Serializable
 data class BackupSettings(
+    /** A built-in engine's name, or the address of the person's own search engine, with `%s`. */
     val searchEngine: String? = null,
     val suggestions: Boolean? = null,
     val safeBrowsing: Boolean? = null,

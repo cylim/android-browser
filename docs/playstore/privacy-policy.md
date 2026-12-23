@@ -62,7 +62,7 @@ If you use a password manager through Android Autofill, that app sees the forms 
 
 ### Your search engine
 
-Your search engine is Google, unless you choose Bing, DuckDuckGo or Brave Search in Settings. It receives your text in two ways:
+Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or give your own search engine's address. It receives your text in two ways:
 
 - **When you search.** The search opens as a page in the Tab, like any other site you open.
 - **Search suggestions.** While you type in the address field, the app sends what you have typed to the search engine, a moment (150 milliseconds) after you stop typing, and shows the searches it suggests. The request goes over HTTPS and carries no cookies, so the search engine can't link it to an Account or a Profile. Its user agent names a browser, but not your device. The search engine still sees your IP address.
@@ -71,6 +71,7 @@ The app doesn't send text to the search engine for suggestions:
 
 - when Search suggestions is off in Settings
 - from a Private Tab
+- when your own search engine is chosen: it receives only your searches
 - when the text starts with `http://` or `https://`, or reads as a web address
 - when the text is shaped like credentials, such as `name:secret@example.com`
 - when the text has a colon before its first `/`, `?` or `#`, such as `admin:hunter2`, because an `@` typed next would make it credentials

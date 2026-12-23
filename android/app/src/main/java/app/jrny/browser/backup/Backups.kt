@@ -22,7 +22,7 @@ import app.jrny.browser.profile.ProfileTint
 import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
-import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.ThemeChoice
@@ -179,7 +179,7 @@ class Backups(
     private inline fun <reified T : Enum<T>> enumName(name: String): String? = enumValues<T>().firstOrNull { it.name == name }?.name
 
     private fun Settings.toBackup() = BackupSettings(
-        searchEngine = searchEngine.name,
+        searchEngine = searchEngine.key,
         suggestions = suggestions,
         safeBrowsing = safeBrowsing,
         theme = theme.name,
@@ -192,7 +192,7 @@ class Backups(
     private fun BackupSettings.toSettings(): Settings {
         val defaults = Settings()
         return Settings(
-            searchEngine = SearchEngine.entries.firstOrNull { it.name == searchEngine } ?: defaults.searchEngine,
+            searchEngine = SearchChoice.fromKey(searchEngine) ?: defaults.searchEngine,
             suggestions = suggestions ?: defaults.suggestions,
             safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
             theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,

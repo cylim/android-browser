@@ -128,7 +128,7 @@
           <h3 id="l-search">Your search engine</h3>
         </div>
         <div class="feature-body">
-          <p>Your search engine is Google, unless you choose Bing, DuckDuckGo or Brave Search in Settings. It receives your text in two ways.</p>
+          <p>Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or give your own search engine's address. It receives your text in two ways.</p>
           <p><b>When you search.</b> The search opens as a page in the Tab, like any other site you open.</p>
           <p><b>Search suggestions.</b> While you type in the address field, the app sends what you have typed to the search engine, a moment (150 milliseconds) after you stop typing, and shows the searches it suggests. The request goes over HTTPS and carries no cookies, so the search engine can't link it to an Account or a Profile. Its user agent names a browser, but not your device. The search engine still sees your IP address.</p>
           <p>The app doesn't send text to the search engine for suggestions:</p>
@@ -136,6 +136,7 @@
             <ul>
               <li>when Search suggestions is off in Settings</li>
               <li>from a Private Tab</li>
+              <li>when your own search engine is chosen: it receives only your searches</li>
               <li>when the text starts with <code>http://</code> or <code>https://</code>, or reads as a web address</li>
               <li>when the text is shaped like credentials, such as <code>name:secret@example.com</code></li>
               <li>when the text has a colon before its first <code>/</code>, <code>?</code> or <code>#</code>, such as <code>admin:hunter2</code>, because an <code>@</code> typed next would make it credentials</li>
