@@ -115,7 +115,7 @@ fun AddressField(
             editing = if (keepSelectAll && value.text == previous.text) {
                 value.copy(selection = TextRange(0, value.text.length))
             } else {
-                value
+                InlineCompletion.keep(previous, value)
             }
             keepSelectAll = false
         },

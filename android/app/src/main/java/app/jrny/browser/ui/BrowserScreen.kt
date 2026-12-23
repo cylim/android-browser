@@ -374,14 +374,24 @@ fun BrowserWindow(
     // Suggestions for what is typed, asked for a moment after the last keystroke. Just focusing
     // the field, which selects the page's own address, asks for nothing.
     var suggestions by remember(tab) { mutableStateOf(emptyList<Suggestion>()) }
-    val typed = draft.value?.text
+    // What was typed, without the inline completion, and what was typed before it.
+    val typed = draft.value?.let(InlineCompletion::typed)
+    val typedBefore = remember(tab) { arrayOf("") }
     LaunchedEffect(tab, typed) {
         val text = typed?.trim().orEmpty()
+        // Typed on, not cut back as backspace does: only then is the text completed.
+        val grew = typed != null && !typedBefore[0].startsWith(typed)
+        typedBefore[0] = typed.orEmpty()
         if (text.isEmpty() || text == tab.url) {
             suggestions = emptyList()
         } else {
             delay(SUGGESTION_DELAY_MS)
             suggestions = suggest(text)
+            // The best page's site completes the text, while the field still holds what was asked
+            // about. Never in a Private Tab, which draws on no history.
+            draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
+                draft.value = InlineCompletion.complete(current, grew, suggestions.mapNotNull { it.url })
+            }
         }
     }
     val focusManager = LocalFocusManager.current
