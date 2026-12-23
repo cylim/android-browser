@@ -105,6 +105,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Icons are kept on the device, per Profile, in the app's private storage. A Profile never shows an icon another Profile fetched.
 - A site's icon is the picture its page names closest to 96 pixels, or its `/favicon.ico`. A site that offers only an SVG icon gets it drawn at 96 pixels. An icon that hasn't changed isn't written again when the site's next page loads.
 - A Private Tab's icons are never kept.
+- Okapi asks for the icon itself, as the page would ask for its own image. An icon on another origin gets no cookies and, as referrer, only the page's origin, never its address.
 - Clearing a Profile's history removes the icons of every site it has no bookmark or open Tab of. Deleting a Profile removes all of its icons at once.
 
 ### Private Tabs
@@ -347,7 +348,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 ### Bounce tracking
 
-- The engine's bounce tracking protection is on, which Firefox turns on only in its Strict mode. A site that sets a cookie while it redirects the person on, and that the person never taps, types in or scrolls on, loses its cookies and site data an hour later, in that Profile's store or its Private Tabs'. A link in a mail that goes through a tracker before the shop is the case it stops.
+- The engine's bounce tracking protection is on. Its default, which Firefox's standard protection keeps, only records bounce trackers. A site that sets a cookie while it redirects the person on, and that the person never taps or types in, loses its cookies and site data an hour later, in that Profile's store or its Private Tabs'. A link in a mail that goes through a tracker before the shop is the case it stops.
 - A site the person used in the last 45 days keeps its data, so sign-in providers that redirect back on their own, once the person signed in there, still work. The sign-in tests run with the purge every second instead of every hour (`PurgeBounceTrackersAtOnce`), and every way of signing in still works.
 - The engine keeps only which sites bounced and when, on the device. It contacts nothing for it.
 
