@@ -33,6 +33,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
+import org.mozilla.geckoview.GeckoSession
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -357,8 +358,10 @@ class PageAsksUiTest {
         compose.waitUntil(15_000) { tab.title.startsWith("loaded ") }
         val before = tab.title
         val first = compose.runOnUiThread { tab.session }
-        val manager = instrumentation.targetContext.getSystemService(android.app.ActivityManager::class.java)
-        manager.runningAppProcesses.filter { it.processName.contains("tab", ignoreCase = true) }.forEach { android.os.Process.killProcess(it.pid) }
+        // Without a crash report the engine takes this for Android ending the process (TabTest).
+        compose.runOnUiThread {
+            first.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE))
+        }
         compose.waitUntil(15_000) { tab.session !== first }
         // The page view recomposes with the new session on the next frame, and the test's clock
         // doesn't move by itself while a page draws.

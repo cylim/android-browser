@@ -14,7 +14,9 @@ import android.widget.Toast
 import androidx.core.content.FileProvider
 import app.jrny.browser.R
 import app.jrny.browser.download.FetchedImage
+import org.mozilla.geckoview.GeckoViewPrintDocumentAdapter
 import java.io.File
+import java.io.InputStream
 
 /**
  * Share, Copy and Print for a page, a link or an image (SPEC, "Share, Copy link and Print" and
@@ -64,12 +66,20 @@ object Sharing {
      * lays the page out as a PDF first, and the dialog prints that.
      */
     fun print(context: Context, tab: app.jrny.browser.tab.Tab, title: String) {
-        val name = title.ifBlank { "Page" }
         tab.print { pdf ->
-            if (pdf == null) return@print Toast.makeText(context, R.string.print_failed, Toast.LENGTH_LONG).show()
-            context.getSystemService(PrintManager::class.java)
-                .print(name, org.mozilla.geckoview.GeckoViewPrintDocumentAdapter(pdf, context), PrintAttributes.Builder().build())
+            if (pdf == null) Toast.makeText(context, R.string.print_failed, Toast.LENGTH_LONG).show() else printPdf(context, title, pdf)
         }
+    }
+
+    /** Opens Android's print dialog for [pdf], a page named [title]. [onEnd] runs once the dialog has closed. */
+    fun printPdf(context: Context, title: String, pdf: InputStream, onEnd: () -> Unit = {}) {
+        val adapter = object : GeckoViewPrintDocumentAdapter(pdf, context) {
+            override fun onFinish() {
+                super.onFinish()
+                onEnd()
+            }
+        }
+        context.getSystemService(PrintManager::class.java).print(title.ifBlank { "Page" }, adapter, PrintAttributes.Builder().build())
     }
 
     /**

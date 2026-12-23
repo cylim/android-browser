@@ -597,6 +597,7 @@ class Tab(
         endAsks()
         download?.let(::discard)
         download = null
+        pagePrint?.finish(printed = false)
         findInPage.close()
         allowedOnce.clear()
         bridge.detach()
@@ -604,9 +605,49 @@ class Tab(
         session.close()
     }
 
-    /** Asks the page to print, through Android's print dialog, which can also save a PDF. */
+    /** Lays the page out as a PDF for Android's print dialog, which can also save it: [then] gets it, or null. */
     fun print(then: (java.io.InputStream?) -> Unit) {
         session.saveAsPdf().accept({ then(it) }, { then(null) })
+    }
+
+    /**
+     * The page's own Print button (`window.print()`): the engine has laid the page out as a PDF,
+     * which waits for the window to open Android's print dialog with [takePagePrint] (SPEC,
+     * "Share, Copy link and Print").
+     */
+    var pagePrint: PagePrint? by mutableStateOf(null)
+        private set
+
+    /** True from [takePagePrint] until [printEnded]: the page's print dialog is open. */
+    private var printing = false
+
+    /** When the page's last print dialog closed, on the clock of [SystemClock.elapsedRealtime]. */
+    private var printEndedAt: Long? = null
+
+    /** Takes the [pagePrint] to open the print dialog with. Call [printEnded] once it has closed. */
+    fun takePagePrint(): PagePrint? {
+        val asked = pagePrint ?: return null
+        pagePrint = null
+        printing = true
+        return asked
+    }
+
+    /** The print dialog the page asked for has closed. */
+    fun printEnded() {
+        printing = false
+        printEndedAt = SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * The page asks to be printed. A page that asks again while its print dialog is open, or
+     * within [PRINT_QUIET_MS] of it closing, is refused, so it can't hold the person in print
+     * dialogs.
+     */
+    private fun askToPrint(pdf: java.io.InputStream): GeckoResult<Boolean> {
+        val quiet = printEndedAt?.let { SystemClock.elapsedRealtime() - it < PRINT_QUIET_MS } == true
+        val asked = PagePrint(pdf)
+        if (printing || quiet || pagePrint != null) asked.finish(printed = false) else pagePrint = asked
+        return asked.result
     }
 
     private fun newBridge() = PageBridge(onIcon = { page, icon ->
@@ -637,6 +678,12 @@ class Tab(
             contentDelegate = content
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
+            val of = this
+            printDelegate = object : GeckoSession.PrintDelegate {
+                // `window.print()`: the engine hands over the page laid out as a PDF.
+                override fun onPrintWithStatus(pdf: java.io.InputStream): GeckoResult<Boolean> =
+                    if (of == this@Tab.session) askToPrint(pdf) else GeckoResult.fromValue(false)
+            }
         }
     }
 
@@ -884,6 +931,8 @@ class Tab(
             if (url != loadedUrl) findInPage.close()
             // An offer to open another app belongs to the page that made it.
             if (url != handoffPage) handoff = null
+            // A print the page asked for belongs to it.
+            if (url != loadedUrl) pagePrint?.let { pagePrint = null; it.finish(printed = false) }
             // A grant for once ends when the page leaves its site.
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()
@@ -1176,6 +1225,9 @@ class Tab(
         /** How long a page has to stay, after it stops loading, to count as seen and not a redirect's stop. */
         const val REDIRECT_GRACE_MS = 500L
         const val SCROLL_RETRY_MS = 150L
+
+        /** How long after its print dialog closes a page's next request to print is ignored. */
+        const val PRINT_QUIET_MS = 5_000L
 
         /** How soon after loading again by itself a page that dies again counts as crashing. */
         const val REVIVED_MS = 30_000L

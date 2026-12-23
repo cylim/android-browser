@@ -1,13 +1,9 @@
 package app.jrny.browser
 
-import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
-import app.jrny.browser.ui.SessionViews
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -62,27 +58,13 @@ class NewWindowTest {
         return tab
     }
 
-    /** Taps the middle of [tab]'s page, as a person would: a page may open a window only on a tap. */
-    private fun tapPage(tab: Tab) {
-        compose.waitForIdle()
-        compose.runOnUiThread {
-            val view = SessionViews.viewOf(tab.session)!!
-            val down = SystemClock.uptimeMillis()
-            for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 50)) {
-                val event = MotionEvent.obtain(down, time, action, view.width / 2f, view.height / 2f, 0)
-                event.source = InputDevice.SOURCE_TOUCHSCREEN
-                view.dispatchTouchEvent(event)
-                event.recycle()
-            }
-        }
-    }
-
     /** Taps [opener]'s page until another Tab is selected, its window, and returns that one. */
     private fun openWindowFrom(opener: Tab, openerId: SavedTab): SavedTab {
         // A page that has only just loaded may not take touches yet: a person would tap again.
         repeat(5) {
             if (selected().id == openerId.id) {
-                tapPage(opener)
+                compose.waitForIdle()
+                TestPages.tapPage(opener)
                 runCatching { compose.waitUntil(3_000) { selected().id != openerId.id } }
             }
         }

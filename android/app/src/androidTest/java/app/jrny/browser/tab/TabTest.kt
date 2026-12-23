@@ -20,6 +20,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -153,7 +154,9 @@ class TabTest {
         awaitPage(tab, one, "one navigate")
 
         // Gecko's own address for crashing the page's content process. Without a crash report,
-        // the engine can't tell it from Android ending the process: the page comes back once shown.
+        // the engine can't tell it from Android ending the process, so it stands for both: the
+        // page comes back once shown. (Ending the processes from the test instead leaves the
+        // engine unable to start new ones for the tests after it.)
         fun crash() {
             val dying = onMain { tab.session }
             onMain { dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
@@ -180,30 +183,35 @@ class TabTest {
     }
 
     @Test
-    fun aPageWhoseProcessAndroidEndedLoadsAgainOnceShown() {
-        val visits = java.util.Collections.synchronizedList(mutableListOf<String>())
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val tab = onMain { Tab(context, WebProfile.of(ProfileId("test-kill")), onVisited = { visits += it }).also { tabs += it } }
-        val one = titled("one")
-        onMain { tab.load(one) }
-        awaitPage(tab, one, "one navigate")
-        val first = onMain { tab.session }
+    fun printLaysThePageOutAsAPdf() {
+        val tab = newTab("test-print")
+        val page = page("<title>receipt</title><h1>Receipt</h1>")
+        onMain { tab.load(page) }
+        awaitPage(tab, page, "receipt")
+        val start = java.util.concurrent.CompletableFuture<ByteArray?>()
+        // Read off the main thread: the engine writes the PDF as it is read.
+        onMain { tab.print { pdf -> Thread { start.complete(pdf?.use { it.readNBytes(5) }) }.start() } }
+        assertEquals("%PDF-", start.get(30, java.util.concurrent.TimeUnit.SECONDS)?.decodeToString())
+    }
 
-        // As Android ends a background app's content processes to free memory. They run as the app.
-        val manager = context.getSystemService(android.app.ActivityManager::class.java)
-        val pages = manager.runningAppProcesses.filter { it.processName.contains("tab", ignoreCase = true) }
-        assertTrue("no content process among ${manager.runningAppProcesses.map { it.processName }}", pages.isNotEmpty())
-        pages.forEach { android.os.Process.killProcess(it.pid) }
-        await("content process gone") { tab.session !== first }
-
-        // No "page stopped working": nothing went wrong with the page. It waits to be shown.
-        assertFalse(onMain { tab.crashed })
-        assertEquals(one, onMain { tab.url })
-        onMain { tab.showing() }
-        awaitPage(tab, one, "one navigate")
-        assertFalse(onMain { tab.crashed })
-        // It is the same visit as before, not a new one.
-        assertEquals(listOf(one), visits.toList())
+    @Test
+    fun aPagesOwnPrintButtonHandsOverThePageAsAPdfButNotAgainRightAfterTheDialogCloses() {
+        val tab = newTab("test-window-print")
+        val page = page("<title>receipt</title><script>onload=function(){setTimeout(function(){print()},0)}</script>")
+        onMain { tab.load(page) }
+        await("asked to print") { tab.pagePrint != null }
+        // The window opens the print dialog with the engine's PDF; the person closes it.
+        val asked = onMain { tab.takePagePrint()!! }
+        assertEquals("%PDF-", asked.pdf.readNBytes(5).decodeToString())
+        onMain {
+            asked.finish(printed = true)
+            tab.printEnded()
+        }
+        // The page asks again at once, as one that loops would: that is refused for a while.
+        onMain { tab.reload() }
+        await("reloaded") { !tab.isLoading && tab.title == "receipt" }
+        Thread.sleep(1_000)
+        assertNull(onMain { tab.pagePrint })
     }
 
     @Test

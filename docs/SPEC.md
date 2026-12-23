@@ -238,6 +238,7 @@ Holding a link or an image opens a menu:
 
 - Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Nothing else from the page goes with them.
 - Print lays the page out as a PDF, then opens Android's print dialog for it, which can also save the PDF. A page that can't be laid out says so in a short message.
+- A page's own Print button (`window.print()`) opens the same print dialog. A page that asks again while its dialog is open, or within 5 seconds of it closing, is ignored, so it can't hold the person in print dialogs.
 
 ### Find in page
 

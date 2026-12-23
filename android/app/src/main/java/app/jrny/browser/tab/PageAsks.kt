@@ -114,6 +114,22 @@ class HttpAuthAsk internal constructor(val host: String, val realm: String, priv
     fun cancel() = prompt.dismiss()
 }
 
+/**
+ * The page asked to be printed (`window.print()`), laid out as a [pdf] for Android's print
+ * dialog. The engine waits until [finish] says whether it was printed.
+ */
+class PagePrint internal constructor(val pdf: java.io.InputStream) {
+    internal val result = GeckoResult<Boolean>()
+    private var finished = false
+
+    fun finish(printed: Boolean) {
+        if (finished) return
+        finished = true
+        if (!printed) runCatching { pdf.close() }
+        result.complete(printed)
+    }
+}
+
 /** The page shows its video, or another element, fullscreen (SPEC, "Fullscreen video"). */
 class FullscreenVideo(private val onEnd: () -> Unit) {
     private var ended = false

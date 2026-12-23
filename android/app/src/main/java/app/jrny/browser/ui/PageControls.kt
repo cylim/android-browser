@@ -28,6 +28,7 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -56,6 +57,15 @@ fun PageView(
 ) {
     // Shown, or shown again with a new session: a page Android ended meanwhile loads again.
     LaunchedEffect(tab, tab.session) { tab.showing() }
+    // The page's own Print button (`window.print()`).
+    val context = LocalContext.current
+    LaunchedEffect(tab, tab.pagePrint) {
+        val asked = tab.takePagePrint() ?: return@LaunchedEffect
+        Sharing.printPdf(context, tab.pageTitle ?: tab.displayHost, asked.pdf) {
+            asked.finish(printed = true)
+            tab.printEnded()
+        }
+    }
     Box(modifier.testTag("page")) {
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
         // While the page shows a video fullscreen, it is shown over the whole window instead. A

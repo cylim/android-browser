@@ -189,6 +189,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - When Android ends the engine's page process to free memory, a Tab loads its page again by itself once it is shown, instead of saying "This page stopped working."
 - A Tab unloaded for the live limit keeps its Back and Forward pages while the app runs. They stay in memory only.
 - A link from another app that redirects, such as a newsletter's click tracking, leaves the article in the history, with its title, not the tracking address.
+- A page's own Print button opens Android's print dialog. A page that asks to print again right after is ignored.
 
 ### Known limits
 
