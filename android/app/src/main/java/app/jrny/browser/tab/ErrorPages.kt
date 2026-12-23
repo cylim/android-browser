@@ -70,9 +70,6 @@ $action
         return PREFIX + Base64.encodeToString(html.toByteArray(), Base64.NO_WRAP)
     }
 
-    /** The error page for [failed], which didn't load because of [error]. */
-    fun page(context: Context, failed: String, error: WebRequestError, dark: Boolean): String = page(context, failed, kindOf(error), dark)
-
     /**
      * True for an address [page] made. Its media type carries a token made at each start of the
      * app, so a `data:` page that a site or the person opens can't pass for one.

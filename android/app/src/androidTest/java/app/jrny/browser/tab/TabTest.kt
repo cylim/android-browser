@@ -476,6 +476,26 @@ class TabTest {
     }
 
     @Test
+    fun safeBrowsingStopsAListedSiteAndOffLetsItThrough() {
+        // Mozilla's test address, which the engine's own test lists name as phishing. Those lists
+        // are seeded on the device at start, so no list needs downloading.
+        val trap = "https://itisatrap.org/firefox/its-a-trap.html"
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val tab = newTab("test-safe-browsing")
+        onMain { tab.load(trap) }
+        await("the dangerous site page", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous }
+        assertEquals(trap, onMain { tab.url })
+        try {
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = false, dark = false)) }
+            onMain { tab.load(trap) }
+            // The site's own page, or with no network an error of another kind.
+            await("let through with Safe Browsing off", 30_000) { !tab.isLoading && tab.loadError != ErrorPages.Kind.Dangerous }
+        } finally {
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+        }
+    }
+
+    @Test
     fun pageAddressesStayOutOfTheSystemLog() {
         val nonce = System.nanoTime().toString()
         TestServer(mapOf("/jrny-page-$nonce" to "<title>logged?</title><a id='go' href='/jrny-next-$nonce'>next</a>", "/jrny-next-$nonce" to "<title>next</title>")).use { server ->

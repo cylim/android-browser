@@ -469,6 +469,10 @@ class Tab(
     /** True once the page's own load failed, while Okapi's error page shows in its place. */
     private var loadFailed = false
 
+    /** Why the shown page failed to load, while Okapi's error page shows in its place, or null (SPEC, "Error pages"). */
+    var loadError: ErrorPages.Kind? by mutableStateOf(null)
+        private set
+
     /** Loads [address] in the Tab. */
     fun load(address: String) = start(address) { loadInto(session, address) }
 
@@ -951,11 +955,12 @@ class Tab(
             if (session != this@Tab.session || uri == null) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
+            loadError = ErrorPages.kindOf(error)
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, error, darkPages))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, darkPages))
         }
     }
 
@@ -970,6 +975,7 @@ class Tab(
             isLoading = true
             progress = 0
             loadFailed = false
+            loadError = null
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
