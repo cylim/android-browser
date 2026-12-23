@@ -98,6 +98,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         all = current.tabs,
         selected = current.selected,
         select = { browser.selectTab(profile, it) },
+        switchTo = { browser.switchToTab(profile, current.selected, it) },
         close = browser::closeTab,
         closeAll = browser::closeAllTabs,
         open = { browser.openTab(profile) },
@@ -385,13 +386,21 @@ fun BrowserWindow(
     }
     val focusManager = LocalFocusManager.current
     val openSuggestion: (Suggestion) -> Unit = { suggestion ->
-        (suggestion.url ?: AddressInput.toAddress(suggestion.text, searchTemplate))?.let { address ->
-            tab.load(address)
+        val open = suggestion.tab
+        if (open != null) {
             draft.value = null
             suggestions = emptyList()
-            // As after Go: the page takes the focus, and the keyboard closes.
             focusManager.clearFocus(force = true)
-            focusPage(tab)
+            tabs.switchTo(open)
+        } else {
+            (suggestion.url ?: AddressInput.toAddress(suggestion.text, searchTemplate))?.let { address ->
+                tab.load(address)
+                draft.value = null
+                suggestions = emptyList()
+                // As after Go: the page takes the focus, and the keyboard closes.
+                focusManager.clearFocus(force = true)
+                focusPage(tab)
+            }
         }
     }
     // Leaving the Start Page gives up an address being typed, and the keyboard closes.

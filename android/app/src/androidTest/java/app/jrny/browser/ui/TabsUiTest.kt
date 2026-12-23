@@ -19,10 +19,13 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import app.jrny.browser.settings.Suggestion
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -134,6 +137,76 @@ class TabsUiTest {
         assertEquals(listOf(news.id), selected)
         compose.onNodeWithTag("tab-overview").assertDoesNotExist()
     }
+
+    /**
+     * From 8 Tabs on, the list has a field that finds Tabs by title and site, in the layout of
+     * [size]: the Sidebar's list, or the Tab Overview's.
+     */
+    /**
+     * Types [text] in the Tab list's search field, in its place, and puts the keyboard away: a
+     * tablet-sized window forced onto a phone's screen has no room for the list beside it.
+     */
+    private fun search(text: String) {
+        compose.onNodeWithTag("tab-search").performTextReplacement(text)
+        Espresso.closeSoftKeyboard()
+        compose.waitForIdle()
+    }
+
+    private fun searchTabs(size: DpSize) {
+        val many = (11L..15L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.org/") }
+        var all by mutableStateOf(listOf(news, mail, empty) + many.drop(1))
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(all, selectedIds = selected), TestProfiles.ui()) }
+            }
+        }
+        if (size == PHONE_PORTRAIT) compose.onNodeWithTag("tab-count").performClick()
+        // Under 8 Tabs, no field.
+        compose.onNodeWithTag("tab-search").assertDoesNotExist()
+        all = listOf(news, mail, empty) + many
+
+        search("inbox")
+        row(mail).assertExists()
+        row(news).assertDoesNotExist()
+        search("news.example")
+        row(news).assertExists()
+        row(mail).assertDoesNotExist()
+        search("nothing like it")
+        compose.onNodeWithTag("no-matching-tabs").assertExists()
+        // Cleared, every Tab is back.
+        compose.onNodeWithTag("tab-search-clear").performClick()
+        row(news).assertExists()
+        row(mail).assertExists()
+
+        // A Tab found is chosen like any other.
+        search("site13")
+        row(many[2]).performClick()
+        assertEquals(listOf(many[2].id), selected)
+    }
+
+    @Test
+    fun anOpenTabSuggestedInTheAddressFieldIsShownNotLoadedAgain() {
+        val offered = Suggestion("News of the day", news.url, Suggestion.Kind.OpenTab, news.id)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected), TestProfiles.ui(), suggest = { listOf(offered) }) }
+            }
+        }
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("news")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("suggestion").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Switch to Tab · news.example.com").assertExists()
+        compose.onNodeWithTag("suggestion").performClick()
+        assertEquals(listOf(news.id), selected)
+        assertEquals(titled("one"), tab.url)
+        compose.onNodeWithTag("suggestions").assertDoesNotExist()
+    }
+
+    @Test
+    fun theSidebarsTabListCanBeSearched() = searchTabs(TABLET_LANDSCAPE)
+
+    @Test
+    fun theTabOverviewCanBeSearched() = searchTabs(PHONE_PORTRAIT)
 
     @Test
     fun theOverviewClosesTabsOpensOneAndGoesBack() {

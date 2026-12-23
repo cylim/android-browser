@@ -79,6 +79,8 @@ import app.jrny.browser.R
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.TabSearch
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Everything the layouts need to show and change the Active Profile's Tabs. */
 class TabsUi(
@@ -103,6 +105,8 @@ class TabsUi(
     val acceptRuleOffer: () -> Unit = {},
     /** The Profile's bookmarks as its Pinned Tabs. */
     val pins: PinsUi = PinsUi(),
+    /** "Switch to Tab" from the address field: shows that Tab, and closes the selected one if it is empty. */
+    val switchTo: (TabId) -> Unit = select,
 ) {
     /** True while the selected Tab is one an Incoming Link just opened. */
     val incomingLink: Boolean get() = linkOffer is LinkOffer.Opened
@@ -151,12 +155,23 @@ fun TabList(
     // A bookmark's open Tab is listed in the bookmark's row, not among the other Tabs.
     val openTabs = tabs.all.filter { it.bookmarkId in listed }.associateBy { it.bookmarkId }
     val others = tabs.all.filter { it.bookmarkId !in listed }
+    // From [TabSearch.LIST_SEARCH_MIN_TABS] Tabs on, a field above the list finds Tabs by title and
+    // site (SPEC, "Tab search"). While it holds text, only the open Tabs that match are listed,
+    // without sections. A Private Tab is found only while a Private Tab shows, as it is named.
+    val searchable = tabs.all.size >= TabSearch.LIST_SEARCH_MIN_TABS
+    var search by rememberSaveable { mutableStateOf("") }
+    val found = if (searchable && search.isNotBlank()) TabSearch.filter(search, tabs.all.filter { !it.isPrivate || tabs.selected.isPrivate }) else null
 
     /**
      * The list's keys in their order, as the LazyColumn below lays them out, for finding the
      * selected Tab's row: its labels, Pinned Tabs, Folders and their rows, then the other Tabs.
      */
     fun keys(items: List<PinnedItem>): List<Any> = buildList {
+        if (searchable) add("tab-search")
+        if (found != null) {
+            found.forEach { add(it.id.value) }
+            return@buildList
+        }
         if (items.isNotEmpty()) add("pinned-label")
         items.forEach { entry ->
             when (entry) {
@@ -173,7 +188,7 @@ fun TabList(
         if (tabsHeader != null || items.isNotEmpty()) add("tabs-label")
         others.forEach { add(it.id.value) }
     }
-    val selectedKey: Any = tabs.selected.bookmarkId?.takeIf { it in listed }?.let { "pin-$it" } ?: tabs.selected.id.value
+    val selectedKey: Any = tabs.selected.bookmarkId?.takeIf { it in listed && found == null }?.let { "pin-$it" } ?: tabs.selected.id.value
     val selectedIndex = keys(pins.items).indexOf(selectedKey)
 
     /**
@@ -340,72 +355,91 @@ fun TabList(
         )
     }
 
+    /** A row of a Tab not listed under "Pinned", or of any Tab found by the search. */
+    @Composable
+    fun Ordinary(tab: SavedTab) {
+        SwipeToClose(swipeToClose, onClose = { tabs.close(tab.id) }) { TabRow(
+            tab,
+            selected = tab.id == tabs.selected.id,
+            named = !tab.isPrivate || tabs.selected.isPrivate,
+            shape = shape,
+            selectedColor = selectedColor,
+            onSelect = {
+                tabs.select(tab.id)
+                search = ""
+                onChosen()
+            },
+            onClose = { tabs.close(tab.id) },
+            // Only a saved Tab with a web page can be pinned.
+            onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
+        ) }
+    }
+
     LazyColumn(modifier.testTag("tab-list"), state = listState, contentPadding = contentPadding) {
-        if (items.isNotEmpty()) {
-            item(key = "pinned-label") {
-                SectionLabel(stringResource(R.string.pinned)) {
-                    ListActionButton(JrnyIcons.NewFolder, stringResource(R.string.new_folder), onClick = { dialog = PinDialog.NewFolder(null) }, modifier = Modifier.testTag("new-folder"))
+        if (searchable) item(key = "tab-search") { TabSearchField(search, onChange = { search = it }) }
+        if (found != null) {
+            items(found, key = { it.id.value }) { tab -> Ordinary(tab) }
+            if (found.isEmpty()) {
+                item(key = "no-match") {
+                    Text(
+                        stringResource(R.string.no_matching_tabs),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = LIST_TEXT_INSET, vertical = 16.dp).testTag("no-matching-tabs"),
+                    )
                 }
             }
-            items.forEachIndexed { index, entry ->
-                // The top level in its new order, when this entry can go that way.
-                val up = mover(items, index, -1, pins.reorder)
-                val down = mover(items, index, 1, pins.reorder)
-                when (entry) {
-                    is PinnedItem.Page -> item(key = pinKey(entry.bookmark)) { Pinned(entry.bookmark, onMoveUp = up, onMoveDown = down) }
-                    is PinnedItem.Group -> {
-                        val folder = entry.folder
-                        val key = folderKey(folder)
-                        item(key = key) {
-                            FolderRow(
-                                folder,
-                                shape,
-                                pins,
-                                onDialog = { dialog = it },
-                                onMoveUp = up,
-                                onMoveDown = down,
-                                drag = { openMenu ->
-                                    Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) })
-                                },
-                                lifted = drag.key == key && drag.moved,
-                                dropTarget = dropFolder == folder.id,
-                            )
-                        }
-                        if (!folder.collapsed) {
-                            itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
-                                Pinned(
-                                    bookmark,
-                                    inFolder = folder,
-                                    onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
-                                    onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
+        } else {
+            if (items.isNotEmpty()) {
+                item(key = "pinned-label") {
+                    SectionLabel(stringResource(R.string.pinned)) {
+                        ListActionButton(JrnyIcons.NewFolder, stringResource(R.string.new_folder), onClick = { dialog = PinDialog.NewFolder(null) }, modifier = Modifier.testTag("new-folder"))
+                    }
+                }
+                items.forEachIndexed { index, entry ->
+                    // The top level in its new order, when this entry can go that way.
+                    val up = mover(items, index, -1, pins.reorder)
+                    val down = mover(items, index, 1, pins.reorder)
+                    when (entry) {
+                        is PinnedItem.Page -> item(key = pinKey(entry.bookmark)) { Pinned(entry.bookmark, onMoveUp = up, onMoveDown = down) }
+                        is PinnedItem.Group -> {
+                            val folder = entry.folder
+                            val key = folderKey(folder)
+                            item(key = key) {
+                                FolderRow(
+                                    folder,
+                                    shape,
+                                    pins,
+                                    onDialog = { dialog = it },
+                                    onMoveUp = up,
+                                    onMoveDown = down,
+                                    drag = { openMenu ->
+                                        Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) })
+                                    },
+                                    lifted = drag.key == key && drag.moved,
+                                    dropTarget = dropFolder == folder.id,
                                 )
                             }
-                            if (folder.bookmarks.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+                            if (!folder.collapsed) {
+                                itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
+                                    Pinned(
+                                        bookmark,
+                                        inFolder = folder,
+                                        onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
+                                        onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
+                                    )
+                                }
+                                if (folder.bookmarks.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+                            }
                         }
                     }
                 }
             }
-        }
-        if (tabsHeader != null) {
-            item(key = "tabs-label") { tabsHeader() }
-        } else if (items.isNotEmpty()) {
-            item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
-        }
-        items(others, key = { it.id.value }) { tab ->
-            SwipeToClose(swipeToClose, onClose = { tabs.close(tab.id) }) { TabRow(
-                tab,
-                selected = tab.id == tabs.selected.id,
-                named = !tab.isPrivate || tabs.selected.isPrivate,
-                shape = shape,
-                selectedColor = selectedColor,
-                onSelect = {
-                    tabs.select(tab.id)
-                    onChosen()
-                },
-                onClose = { tabs.close(tab.id) },
-                // Only a saved Tab with a web page can be pinned.
-                onPin = if (!tab.isPrivate && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
-            ) }
+            if (tabsHeader != null) {
+                item(key = "tabs-label") { tabsHeader() }
+            } else if (items.isNotEmpty()) {
+                item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
+            }
+            items(others, key = { it.id.value }) { tab -> Ordinary(tab) }
         }
     }
     dialog?.let { open -> PinDialogs(open, pins, onDialog = { dialog = it }, onDone = { dialog = null }) }

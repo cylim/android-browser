@@ -1,5 +1,6 @@
 package app.jrny.browser.settings
 
+import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -13,8 +14,10 @@ data class Suggestion(
     /** The page to open, or null for a search for [text]. */
     val url: String?,
     val kind: Kind,
+    /** For [Kind.OpenTab], the open Tab to show instead of loading [url] again. */
+    val tab: TabId? = null,
 ) {
-    enum class Kind { Search, History, Bookmark }
+    enum class Kind { Search, History, Bookmark, OpenTab }
 }
 
 /** Where search suggestions come from. In the app, the chosen search engine; in tests, a fake. */

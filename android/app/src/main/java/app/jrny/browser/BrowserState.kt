@@ -59,6 +59,7 @@ import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.PrivateSession
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.TabSearch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -916,6 +917,24 @@ class BrowserState(
         privateTabs.open(profile.id)
     }
 
+    /**
+     * "Switch to Tab", chosen among the address field's suggestions in [from]: shows the Tab [to],
+     * and closes [from] if it had no page yet, so a new Tab opened to find one isn't left behind
+     * (SPEC, "Tab search").
+     */
+    fun switchToTab(profile: Profile, from: SavedTab, to: TabId) {
+        val choice = ++tabChoices
+        val empty = !from.isPrivate && !from.isPinned && currentUrl(from).let { it.isNullOrEmpty() || it == "about:blank" }
+        scope.launch {
+            tabRepository.select(to)
+            if (choice == tabChoices) privateTabs.select(profile.id, null)
+            if (empty && from.id != to) {
+                retire(from.id)
+                tabRepository.close(from.id)
+            }
+        }
+    }
+
     /** Shows the Tab [id], one of [profile]'s. */
     fun selectTab(profile: Profile, id: TabId) {
         val choice = ++tabChoices
@@ -1095,12 +1114,17 @@ class BrowserState(
     suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
+        // The Profile's other open Tabs come first: a page already open is shown, not opened twice.
+        val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
+            .take(MAX_TAB_SUGGESTIONS)
+            .map { Suggestion(it.pageTitle ?: it.displayHost, it.url, Suggestion.Kind.OpenTab, it.id) }
         val candidates = PageRanking.candidates(history.matching(tab.profileId, query), bookmarks.value)
-        val pages = PageRanking.rank(query, candidates, System.currentTimeMillis())
+        val pages = open + PageRanking.rank(query, candidates, System.currentTimeMillis())
+            .filter { page -> open.none { it.url == page.url } }
             .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
             // One page can be on record under more than one address. It is offered once.
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
-            .take(MAX_PAGE_SUGGESTIONS)
+            .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         val current = settings.value
         val searches = if (current.suggestions && AddressInput.isSearch(query)) {
             searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
@@ -1411,6 +1435,7 @@ class BrowserState(
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000
         private const val MAX_PAGE_SUGGESTIONS = 3
+        private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
 
         /** At most this many Tabs are live at once, across all Profiles (SPEC, "Tabs"). */

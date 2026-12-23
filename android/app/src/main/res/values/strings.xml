@@ -554,4 +554,8 @@
     <string name="shortcut_previous_tab">Previous Tab</string>
     <string name="shortcut_address">Go to the address field</string>
     <string name="unpinned">Unpinned %1$s</string>
+    <string name="switch_to_tab">Switch to Tab</string>
+    <string name="search_tabs">Search Tabs</string>
+    <string name="clear_search">Clear search</string>
+    <string name="no_matching_tabs">No Tab matches</string>
 </resources>

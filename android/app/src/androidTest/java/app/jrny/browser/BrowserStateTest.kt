@@ -1190,6 +1190,35 @@ class BrowserStateTest {
     }
 
     @Test
+    fun openTabsAreOfferedFirstAndSwitchingFromAnEmptyTabClosesIt() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val invoice = runBlocking {
+            tabs.open(personal.id, "https://billing.example.com/invoices/42").also { tabs.savePage(it, "https://billing.example.com/invoices/42", "Invoice 42") }
+        }
+        runBlocking { repositories.history.record(personal.id, "https://billing.example.com/invoices/42") }
+        val empty = runBlocking { tabs.open(personal.id) }
+        show(browser, empty)
+        openPrivate(browser)
+        val private = active(browser).selected
+        await("pages loaded") { browser.active.value?.tabs.orEmpty().any { it.id == invoice && it.title == "Invoice 42" } }
+
+        // A Private Tab offers nothing; and from a normal one, no Private Tab is offered.
+        assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(private, "invoice") })
+        val from = active(browser).tabs.single { it.id == empty }
+        val offered = runBlocking { browser.suggest(from, "invoice") }.filter { it.kind != Suggestion.Kind.Search }
+        // The open Tab, and not its page a second time from the history.
+        assertEquals(listOf(Suggestion("Invoice 42", "https://billing.example.com/invoices/42", Suggestion.Kind.OpenTab, invoice)), offered)
+
+        onMain { browser.selectTab(personal, empty) }
+        await("empty tab shown") { browser.active.value?.selected?.id == empty }
+        val shown = active(browser).selected
+        onMain { browser.switchToTab(personal, shown, invoice) }
+        await("switched") { browser.active.value?.selected?.id == invoice }
+        await("empty tab closed") { browser.active.value?.tabs?.none { it.id == empty } == true }
+    }
+
+    @Test
     fun whatIsTypedGoesToTheSearchEngineOnlyWhenItMay() {
         val browser = newBrowser()
         show(browser, active(browser).selected.id)
