@@ -62,6 +62,8 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - New bookmarks and Folders go to the end. A bookmark moved into or out of a Folder goes to that list's end.
 - A Pinned Tab or a Folder that is held follows the finger. Dragged past the row next to it, the two change places; a Pinned Tab let go on a Folder's row goes into that Folder, and one dragged past its Folder's first or last row leaves it. Let go without having been dragged, the row opens its menu, where "Move up" and "Move down" do the same without dragging.
 - The Bookmarks panel lists the same bookmarks, each Folder under its name. Choosing one there opens its Pinned Tab.
+- A search field at the top of the Bookmarks panel shows only the bookmarks whose name or address contains what is typed, ignoring case, in one list.
+- Each bookmark's edit button there offers "Rename…" and "Move to Folder…", as its Pinned Tab's menu does.
 
 ### Styling
 

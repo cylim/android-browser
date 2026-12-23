@@ -164,42 +164,7 @@ fun LibraryPanel(
                         },
                         contentPadding = contentPadding,
                     )
-                    Panel.Bookmarks -> {
-                        // The bookmarks outside a Folder first, then each Folder under its name.
-                        val folders = pins.folders
-                        val inFolders = folders.map { it.id }.toSet()
-                        val rows: List<Any> = library.bookmarks.filter { it.folderId !in inFolders } +
-                            folders.flatMap { folder -> listOf(folder) + library.bookmarks.filter { it.folderId == folder.id } }
-                        PanelList(
-                            items = rows,
-                            key = { if (it is Folder) "folder-${it.id}" else (it as Bookmark).id },
-                            emptyText = R.string.bookmarks_empty,
-                            contentPadding = contentPadding,
-                        ) { row ->
-                            when (row) {
-                                is Folder -> Text(
-                                    row.name,
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier
-                                        .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
-                                        .semantics { heading() }
-                                        .testTag("bookmark-folder"),
-                                )
-                                is Bookmark -> PanelRow(
-                                    title = row.title,
-                                    url = row.url,
-                                    detail = null,
-                                    deleteLabel = R.string.delete_bookmark,
-                                    // A bookmark opens as its Pinned Tab, not over the page in the shown Tab.
-                                    onOpen = { onOpenBookmark(row) },
-                                    onDelete = { library.deleteBookmark(row) },
-                                )
-                            }
-                        }
-                    }
+                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
                     Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension -> Unit

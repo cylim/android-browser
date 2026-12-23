@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
@@ -219,6 +220,50 @@ class LibraryUiTest {
         val folder = compose.onNodeWithTag("bookmark-folder").assertTextEquals("Every morning").fetchSemanticsNode().boundsInRoot.top
         val inFolder = compose.onNodeWithText("Mail").fetchSemanticsNode().boundsInRoot.top
         assertTrue("News $news, Start $start, folder $folder, Mail $inFolder", news < start && start < folder && folder < inFolder)
+    }
+
+    @Test
+    fun theBookmarksPanelFindsBookmarksByNameOrAddress() {
+        bookmarks = bookmarks + Bookmark(6, server.url("/mail"), "Inbox") + Bookmark(7, "https://docs.example/manual", "Manual")
+        show(PHONE_PORTRAIT)
+        openFromMenu("menu-bookmarks")
+        compose.onNodeWithTag("bookmark-search").performTextReplacement("INBOX")
+        compose.onNodeWithText("Inbox").assertExists()
+        compose.onNodeWithText("News").assertDoesNotExist()
+        compose.onNodeWithTag("bookmark-search").performTextReplacement("docs.example")
+        compose.onNodeWithText("Manual").assertExists()
+        compose.onNodeWithText("Inbox").assertDoesNotExist()
+        compose.onNodeWithTag("bookmark-search").performTextReplacement("nothing like it")
+        compose.onNodeWithText("No bookmark in this Profile matches.").assertExists()
+    }
+
+    @Test
+    fun aBookmarkIsRenamedAndMovedFromTheBookmarksPanel() {
+        val renamed = mutableListOf<Pair<Bookmark, String>>()
+        val moved = mutableListOf<Pair<Bookmark, Folder?>>()
+        folders = listOf(Folder(9, "Every morning"))
+        compose.setContent {
+            JrnyTheme {
+                LibraryPanel(
+                    panel = Panel.Bookmarks,
+                    library = LibraryUi(bookmarks = bookmarks),
+                    profileName = "Personal",
+                    onOpen = {},
+                    onClose = {},
+                    pins = PinsUi(items = folders.map { PinnedItem.Group(it) }, rename = { b, name -> renamed += b to name }, move = { b, f -> moved += b to f }),
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Edit the bookmark News").performClick()
+        compose.onNodeWithTag("bookmark-rename").performClick()
+        compose.onNodeWithTag("name-field").performTextReplacement("Morning news")
+        compose.onNodeWithTag("confirm-name").performClick()
+        assertEquals(listOf(bookmarks[0] to "Morning news"), renamed)
+
+        compose.onNodeWithContentDescription("Edit the bookmark News").performClick()
+        compose.onNodeWithTag("bookmark-move").performClick()
+        compose.onNodeWithTag("move-to-folder-9").performClick()
+        assertEquals(listOf(bookmarks[0] to folders[0]), moved)
     }
 
     @Test

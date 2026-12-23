@@ -185,7 +185,7 @@ private fun dayName(date: LocalDate, zone: ZoneId): String {
 
 /** A heading in a panel's list, on the panel's text line. */
 @Composable
-internal fun PanelHeading(text: String) {
+internal fun PanelHeading(text: String, tag: String = "history-heading") {
     Text(
         text,
         style = MaterialTheme.typography.labelLarge,
@@ -194,7 +194,7 @@ internal fun PanelHeading(text: String) {
         modifier = Modifier
             .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
             .semantics { heading() }
-            .testTag("history-heading"),
+            .testTag(tag),
     )
 }
 
