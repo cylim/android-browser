@@ -200,6 +200,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A finished download's notification opens Okapi, behind its lock, instead of the file when the file belongs to a locked Profile or to Private Tabs that lock.
 - The engine no longer checks the network at start, which looked up `cloudflare-dns.com` and fetched a page from `firefox-portal-detection.com`, and no longer fetches each extension's store listing. The privacy policy names every host a fresh start contacts (#34).
 - The store kit, the README and the privacy policy describe GeckoView and Okapi's own downloads. CI fails if they name the old engine or Android's download service again.
+- A download's name can't hide what kind of file it is: Okapi drops right-to-left override characters and runs of spaces from it, and adds the extension of the file's real type when the site's name claims another, so an HTML page sent as `invoice.pdf` is `invoice.pdf.html`.
 
 ### Known limits
 

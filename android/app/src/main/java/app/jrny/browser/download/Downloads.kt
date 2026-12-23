@@ -64,11 +64,40 @@ data class DownloadRequest(
             val suggested = suggestedFileName(disposition)
                 ?: URLUtil.guessFileName(response.uri, disposition, mimeType.ifBlank { null })
             val validator = header("ETag")?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("W/") } ?: header("Last-Modified")?.trim()
-            return DownloadRequest(response.uri, safeFileName(suggested), mimeType, size, page, DownloadSource.Response(response.body), validator)
+            return DownloadRequest(response.uri, fileName(suggested, mimeType), mimeType, size, page, DownloadSource.Response(response.body), validator)
         }
 
         private const val MAX_NAME_LENGTH = 120
         private val LEADING_DOTS = Regex("^[._]*\\.[._]*")
+
+        // Bidi controls reorder what the name shows, so "invoice\u202Efdp.html" reads as a PDF.
+        // Joiners (U+200C, U+200D) stay: Persian and Indic names and emoji need them.
+        private val BIDI_CONTROLS = Regex("[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]")
+        private val SPACES = Regex("[ \u00A0\u2000-\u200A\u202F\u205F\u3000]+")
+        private val GENERIC_TYPES = setOf("", "application/octet-stream", "binary/octet-stream", "application/unknown")
+
+        /**
+         * The name to save a file of [mimeType] under, from the name a site suggests: [safeFileName],
+         * with the extension of the file's real type added when the name's own extension says another
+         * type, as Firefox does. The file opens as [mimeType], so `invoice.pdf` sent as HTML is saved
+         * and shown as `invoice.pdf.html`. A generic type, or one Android has no extension for,
+         * leaves the name as it is.
+         */
+        fun fileName(suggested: String, mimeType: String): String {
+            val map = android.webkit.MimeTypeMap.getSingleton()
+            return fileName(suggested, mimeType, map::getExtensionFromMimeType, map::getMimeTypeFromExtension)
+        }
+
+        /** [fileName], with Android's MIME map given as [extensionFor] and [typeFor]. */
+        internal fun fileName(suggested: String, mimeType: String, extensionFor: (String) -> String?, typeFor: (String) -> String?): String {
+            val safe = safeFileName(suggested)
+            val type = mimeType.lowercase()
+            if (type in GENERIC_TYPES) return safe
+            val typeExtension = extensionFor(type) ?: return safe
+            val extension = safe.substringAfterLast('.', "").lowercase()
+            if (extension == typeExtension || typeFor(extension) == type) return safe
+            return safeFileName("$safe.$typeExtension")
+        }
 
         // RFC 6266: filename*=UTF-8''percent-encoded, filename="quoted" or filename=token.
         private val ENCODED_NAME = Regex("""filename\*\s*=\s*[^';]*'[^']*'([^;]+)""", RegexOption.IGNORE_CASE)
@@ -95,13 +124,16 @@ data class DownloadRequest(
         /**
          * A file name that is safe to save under, from the name a site suggests: no folders, no
          * characters a file system rejects, no leading dots (hidden files), and not too long. The
-         * extension is kept when the name has to be cut.
+         * extension is kept when the name has to be cut. Nothing in it can hide its real extension: no
+         * bidi controls and no runs of spaces (SPEC, "Downloads").
          */
         fun safeFileName(suggested: String): String {
             val cleaned = suggested
                 .substringAfterLast('/').substringAfterLast('\\')
+                .replace(BIDI_CONTROLS, "")
                 .map { if (it.isISOControl() || it in "\"*:<>?|") '_' else it }
                 .joinToString("")
+                .replace(SPACES, " ")
                 .trim()
                 // Leading dots (hidden files), and the "_" GeckoView leaves where a "../" was.
                 .replace(LEADING_DOTS, "").trim()
