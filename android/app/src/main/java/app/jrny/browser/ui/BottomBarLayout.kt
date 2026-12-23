@@ -107,7 +107,7 @@ fun BottomBarLayout(
     // keyboard focus and be read by a screen reader.
     val panel = slots.panel
     if (overview) {
-        TabOverview(tabs, profileTint(profiles.active), slots.closedPrompt, onClose = { overview = false })
+        TabOverview(tabs, profileTint(profiles.active), slots.undoPrompt, onClose = { overview = false })
     } else if (panel != null) {
         // Full screen, like the Tab Overview: clear of side buttons, cutouts and what's at the top,
         // with the list running to the bottom edge under the gesture handle.
@@ -221,7 +221,7 @@ private fun BarAndPage(
  * from the screen's edges.
  */
 @Composable
-private fun TabOverview(tabs: TabsUi, tint: Color, closedPrompt: @Composable () -> Unit, onClose: () -> Unit) {
+private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () -> Unit, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     Surface(color = tint, modifier = Modifier.fillMaxSize().testTag("tab-overview")) {
         Column(
@@ -239,7 +239,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, closedPrompt: @Composable () 
                 swipeToClose = true,
             )
             // "Undo" for a Tab closed here, above the bar, as over the page.
-            Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { closedPrompt() }
+            Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { undoPrompt() }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(

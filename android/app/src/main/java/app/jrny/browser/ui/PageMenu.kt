@@ -384,6 +384,19 @@ fun JustClosedPrompt(title: String, onUndo: () -> Unit, onDismiss: () -> Unit, m
     )
 }
 
+/** Shown once a Pinned Tab was unpinned, with "Undo" to pin it again in its place (SPEC, "Pinned Tabs"). */
+@Composable
+fun UnpinnedPrompt(name: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.unpinned, name),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "unpinned",
+        modifier = modifier,
+    )
+}
+
 /** Shown once "Open in new Tab" opened a link behind the shown Tab, with a way to it. */
 @Composable
 fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {

@@ -499,6 +499,9 @@ data class FolderEntity(
     val createdAt: Long,
 )
 
+/** A bookmark as it was when it was removed, with the Tab that showed it as its Pinned Tab: what "Undo" puts back. */
+data class RemovedBookmark(val row: BookmarkEntity, val pinnedTab: Long?)
+
 @Dao
 abstract class BookmarkDao {
     /** A Profile's bookmarks, in their order. */
@@ -586,11 +589,35 @@ abstract class BookmarkDao {
         return insertRow(bookmark.copy(position = nextPosition(bookmark.profileId)))
     }
 
-    /** Removes the bookmark. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab. */
+    @Query("SELECT id FROM tabs WHERE bookmarkId = :bookmarkId LIMIT 1")
+    protected abstract suspend fun pinnedTabOf(bookmarkId: Long): Long?
+
+    /**
+     * Removes the bookmark. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab.
+     * Returns what was removed, for [restore], or null when it was gone already.
+     */
     @Transaction
-    open suspend fun delete(id: Long) {
+    open suspend fun delete(id: Long): RemovedBookmark? {
+        val row = get(id) ?: return null
+        val tab = pinnedTabOf(id)
         unpinTabs(id)
         deleteRow(id)
+        return RemovedBookmark(row, tab)
+    }
+
+    /**
+     * Puts back a bookmark that [delete] removed: its id, name, place and Folder, and its Pinned
+     * Tab if that Tab is still open and pinned to nothing else. Nothing comes back when its Profile
+     * is gone or has bookmarked the address again. A Folder deleted since leaves it at the top
+     * level. Returns whether it came back.
+     */
+    @Transaction
+    open suspend fun restore(removed: RemovedBookmark): Boolean {
+        val row = removed.row
+        if (!profileIsLive(row.profileId) || has(row.profileId, row.url)) return false
+        if (insertRow(row.copy(folderId = row.folderId?.takeIf { folder(it) != null })) == -1L) return false
+        removed.pinnedTab?.let { tab(it) }?.takeIf { it.profileId == row.profileId && it.bookmarkId == null }?.let { setTabBookmark(it.id, row.id) }
+        return true
     }
 
     @Transaction

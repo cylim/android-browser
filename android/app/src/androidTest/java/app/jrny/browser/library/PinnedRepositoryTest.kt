@@ -144,6 +144,48 @@ class PinnedRepositoryTest {
     }
 
     @Test
+    fun anUnpinnedTabComesBackInItsPlaceAndFolderWithItsTab() = runBlocking {
+        bookmarks.add(personal, "https://a.example/", "A")
+        val folder = bookmarks.addFolder(personal, "Reading")!!
+        bookmarks.add(personal, "https://c.example/", "C")
+        val tab = tabs.open(personal, "https://b.example/")
+        bookmarks.pin(tab, "https://b.example/", "Bee")
+        bookmarks.move(bookmark("https://b.example/"), Folder(folder, "Reading"))
+        bookmarks.move(bookmark("https://c.example/"), Folder(folder, "Reading"))
+        val before = bookmark("https://b.example/")
+        assertEquals(listOf("A", "Reading[Bee, C]"), shape())
+
+        val removed = bookmarks.delete(before)!!
+        assertEquals(listOf("A", "Reading[C]"), shape())
+        assertNull(open().single { it.id == tab }.bookmarkId)
+
+        assertTrue(bookmarks.restore(removed))
+        assertEquals(listOf("A", "Reading[Bee, C]"), shape())
+        assertEquals(before, bookmark("https://b.example/"))
+        assertEquals(before.id, open().single { it.id == tab }.bookmarkId)
+        // Once only.
+        assertFalse(bookmarks.restore(removed))
+    }
+
+    @Test
+    fun anUnpinnedTabWhoseFolderOrAddressChangedSinceComesBackAsWellAsItCan() = runBlocking {
+        val folder = bookmarks.addFolder(personal, "Reading")!!
+        bookmarks.add(personal, "https://a.example/", "A")
+        bookmarks.add(personal, "https://b.example/", "B")
+        bookmarks.move(bookmark("https://a.example/"), Folder(folder, "Reading"))
+        val a = bookmarks.delete(bookmark("https://a.example/"))!!
+        val b = bookmarks.delete(bookmark("https://b.example/"))!!
+        // Its Folder is gone: it comes back at the top level.
+        bookmarks.deleteFolder(Folder(folder, "Reading"))
+        assertTrue(bookmarks.restore(a))
+        assertEquals(listOf("A"), shape())
+        // Its address was bookmarked again: the new bookmark stays, and the old one doesn't come back.
+        bookmarks.add(personal, "https://b.example/", "B again")
+        assertFalse(bookmarks.restore(b))
+        assertEquals(listOf("A", "B again"), shape())
+    }
+
+    @Test
     fun aClosedPinnedTabOpensInANewTabAndAnOpenOneIsOnlyShown() = runBlocking {
         val other = tabs.open(personal, "https://other.example/")
         bookmarks.add(personal, "https://a.example/", "A")

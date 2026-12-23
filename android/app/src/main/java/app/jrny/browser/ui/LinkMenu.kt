@@ -62,6 +62,10 @@ class LinksUi(
     val justClosed: app.jrny.browser.tab.ClosedTab? = null,
     val undoClose: () -> Unit = {},
     val dismissJustClosed: () -> Unit = {},
+    /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
+    val justUnpinned: String? = null,
+    val undoUnpin: () -> Unit = {},
+    val dismissJustUnpinned: () -> Unit = {},
 )
 
 /**

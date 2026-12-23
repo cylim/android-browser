@@ -5,12 +5,17 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.TestPages.page
@@ -140,5 +145,36 @@ class TabsEndToEndTest {
         compose.waitUntil(10_000) { tabs().size == before + 2 }
         assertEquals(closed, selected().id)
         compose.onNodeWithTag("tab-closed-prompt").assertDoesNotExist()
+    }
+
+    @Test
+    fun anUnpinnedTabOffersUndoAndUndoPinsItAgainInItsPlace() = TestServer(mapOf("/pin" to "<title>pinned page</title>")).use { server ->
+        val url = server.url("/pin")
+        load(url, "pinned page")
+        val tab = selected()
+        compose.runOnUiThread { browser().pinTab(tab) }
+        compose.waitUntil(10_000) { selected().isPinned }
+        val bookmark = browser().bookmarks.value.single { it.url == url }
+
+        // On a phone, from the Tab Overview.
+        if (compose.onAllNodesWithTag("tab-count").fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("tab-count").performClick()
+        }
+        compose.onNodeWithTag("pinned-row-${bookmark.id}").performTouchInput { longClick() }
+        compose.onNodeWithTag("pinned-unpin").performClick()
+        compose.waitUntil(10_000) { !selected().isPinned }
+        compose.onNodeWithTag("unpinned-prompt").assertIsDisplayed()
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
+        compose.onNode(hasText("Unpinned pinned page") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
+
+        compose.onNodeWithTag("unpinned-action").performClick()
+        compose.waitUntil(10_000) { selected().isPinned }
+        assertEquals(bookmark, browser().bookmarks.value.single { it.url == url })
+        compose.onNodeWithTag("unpinned-prompt").assertDoesNotExist()
+
+        // The app's data as it was.
+        compose.runOnUiThread { browser().deleteBookmark(bookmark) }
+        compose.waitUntil(10_000) { browser().justUnpinned != null }
+        compose.runOnUiThread { browser().dismissJustUnpinned() }
     }
 }

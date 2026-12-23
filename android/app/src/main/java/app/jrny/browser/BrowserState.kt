@@ -17,6 +17,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RecordedVisit
+import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DataAddress
@@ -239,13 +240,32 @@ class BrowserState(
      */
     private var undoExpiry: Job? = null
 
+    /** The bookmark just unpinned, while the window offers "Undo" for it. One "Undo" shows at a time, the newest. */
+    var justUnpinned: RemovedBookmark? by mutableStateOf(null)
+        private set
+
+    fun dismissJustUnpinned() {
+        justUnpinned = null
+    }
+
     private fun offerUndo(closed: ClosedTab) {
+        justUnpinned = null
         justClosed = closed
+        endUndoLater { if (justClosed == closed) justClosed = null }
+    }
+
+    private fun offerUndo(unpinned: RemovedBookmark) {
+        justClosed = null
+        justUnpinned = unpinned
+        endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
+    }
+
+    private fun endUndoLater(end: () -> Unit) {
         undoExpiry?.cancel()
         undoExpiry = scope.launch {
             val accessibility = context.getSystemService(AccessibilityManager::class.java)
             delay(accessibility.getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong())
-            if (justClosed == closed) justClosed = null
+            end()
         }
     }
 
@@ -917,7 +937,7 @@ class BrowserState(
             privateTabs.close(tab.profileId, id)?.let(::discard)
         } else if (page != null) {
             // Closed and remembered in one step; "Undo" once both are written.
-            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let(::offerUndo) }
+            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let { offerUndo(it) } }
         } else {
             scope.launch { tabRepository.close(id) }
         }
@@ -1143,9 +1163,19 @@ class BrowserState(
         }
     }
 
-    /** Removes [bookmark]: unpins it. A Tab that showed it stays open as an ordinary Tab. */
+    /**
+     * Removes [bookmark]: unpins it. A Tab that showed it stays open as an ordinary Tab. "Undo" is
+     * offered for a while (SPEC, "Pinned Tabs").
+     */
     fun deleteBookmark(bookmark: Bookmark) {
-        scope.launch { bookmarkRepository.delete(bookmark) }
+        scope.launch { bookmarkRepository.delete(bookmark)?.let { offerUndo(it) } }
+    }
+
+    /** Undo: puts the bookmark just unpinned back in its place, with its Pinned Tab. */
+    fun undoUnpin() {
+        val unpinned = justUnpinned ?: return
+        justUnpinned = null
+        scope.launch { bookmarkRepository.restore(unpinned) }
     }
 
     fun renameBookmark(bookmark: Bookmark, title: String) {

@@ -40,7 +40,9 @@ import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.site.SiteOrigin
 import kotlinx.coroutines.delay
 import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tab.displayHost
 import app.jrny.browser.ui.theme.ProfileTheme
 
 /** The address field, placed by a layout with its own modifier and shape. */
@@ -53,8 +55,8 @@ class WindowSlots(
     val pageMenu: @Composable () -> Unit,
     /** The Incoming Link prompt, floating at the bottom of the page. Empty when there's nothing to offer. */
     val pagePrompt: @Composable () -> Unit,
-    /** "Undo" for the Tab that just closed, for the Tab Overview, where the page's prompt doesn't show. Empty otherwise. */
-    val closedPrompt: @Composable () -> Unit = {},
+    /** "Undo" for the Tab that just closed or the Pinned Tab just unpinned, for the Tab Overview, where the page's prompt doesn't show. Empty otherwise. */
+    val undoPrompt: @Composable () -> Unit = {},
     /**
      * The open panel (history or bookmarks), which the layout shows in the page's place, or null.
      * The layout passes the space its list must keep clear at the bottom.
@@ -197,6 +199,9 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         justClosed = browser.justClosed?.takeIf { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
+        justUnpinned = browser.justUnpinned?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.let { it.title.ifBlank { displayHost(it.url) } },
+        undoUnpin = browser::undoUnpin,
+        dismissJustUnpinned = browser::dismissJustUnpinned,
     )
 
     val sitesOfProfile by browser.siteSettings.collectAsState()
@@ -416,12 +421,17 @@ fun BrowserWindow(
             // button. A narrower one keeps Forward in the page menu.
             val forwardInBar = maxWidth >= BOTTOM_BAR_FORWARD_MIN_WIDTH
             // It goes by itself after a while (BrowserState).
-            val closedPrompt: @Composable () -> Unit = {
-                links.justClosed?.let { JustClosedPrompt(it.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
+            val undoPrompt: @Composable () -> Unit = {
+                val unpinned = links.justUnpinned
+                if (unpinned != null) {
+                    UnpinnedPrompt(unpinned, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
+                } else {
+                    links.justClosed?.let { JustClosedPrompt(it.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
+                }
             }
             val slots = WindowSlots(
                 addressField = addressField,
-                closedPrompt = closedPrompt,
+                undoPrompt = undoPrompt,
                 pageMenu = {
                     PageMenu(
                         tab,
@@ -504,8 +514,8 @@ fun BrowserWindow(
                             },
                             onDismiss = tab::dismissHandoff,
                         )
-                    } else if (closed != null) {
-                        closedPrompt()
+                    } else if (closed != null || links.justUnpinned != null) {
+                        undoPrompt()
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.
                         val accessibility = LocalAccessibilityManager.current

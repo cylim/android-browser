@@ -7,6 +7,7 @@ import app.jrny.browser.data.HistoryDao
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
+import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.flow.Flow
@@ -143,8 +144,14 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
         return dao.pin(tab.value, BookmarkEntity(profileId = 0, url = url, title = title, createdAt = now())) != null
     }
 
-    /** Removes [bookmark]. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab. */
-    suspend fun delete(bookmark: Bookmark) = dao.delete(bookmark.id)
+    /**
+     * Removes [bookmark]. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab.
+     * Returns what [restore] needs to put it back, or null when it was gone already.
+     */
+    suspend fun delete(bookmark: Bookmark): RemovedBookmark? = dao.delete(bookmark.id)
+
+    /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
+    suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
 
     /** Gives [bookmark] another name. A blank one is refused. */
     suspend fun rename(bookmark: Bookmark, title: String) {

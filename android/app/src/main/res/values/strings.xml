@@ -553,4 +553,5 @@
     <string name="shortcut_next_tab">Next Tab</string>
     <string name="shortcut_previous_tab">Previous Tab</string>
     <string name="shortcut_address">Go to the address field</string>
+    <string name="unpinned">Unpinned %1$s</string>
 </resources>
