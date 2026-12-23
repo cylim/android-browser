@@ -1,9 +1,12 @@
 package app.jrny.browser.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -40,7 +43,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.ui.semantics.onLongClick
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -59,9 +61,14 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.composed
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.input.pointer.positionChange
 import kotlin.math.abs
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -75,6 +82,8 @@ import app.jrny.browser.R
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.TabSearch
+import androidx.compose.runtime.saveable.rememberSaveable
 
 /** Everything the layouts need to show and change the Active Profile's Tabs. */
 class TabsUi(
@@ -87,7 +96,9 @@ class TabsUi(
     /** Whether Tabs not shown for 14 days gather under "Inactive" (SPEC, "Inactive Tabs"). */
     val inactiveTabs: Boolean = false,
     /** Closes these Tabs together: "Close all" of the Inactive Tabs. */
-    val closeAll: (List<TabId>) -> Unit = {},
+    val closeInactive: (List<TabId>) -> Unit = {},
+    /** Closes every Tab of the Active Profile, once the person has confirmed it. */
+    val closeAll: () -> Unit = {},
     /** Opens an empty Tab and shows it. */
     val open: () -> Unit,
     /** Move: the selected Tab goes to that Profile, carrying only its address. */
@@ -103,6 +114,8 @@ class TabsUi(
     val acceptRuleOffer: () -> Unit = {},
     /** The Profile's bookmarks as its Pinned Tabs. */
     val pins: PinsUi = PinsUi(),
+    /** "Switch to Tab" from the address field: shows that Tab, and closes the selected one if it is empty. */
+    val switchTo: (TabId) -> Unit = select,
 ) {
     /** True while the selected Tab is one an Incoming Link just opened. */
     val incomingLink: Boolean get() = linkOffer is LinkOffer.Opened
@@ -122,7 +135,8 @@ fun tabLabel(tab: SavedTab): String =
 /**
  * The Active Profile's Tab list, for the Sidebar and the Tab Overview: its Pinned Tabs and
  * Folders under "Pinned", then its other Tabs, oldest first, then its Private Tabs, each marked
- * with a lock. The selected Tab sits on a [selectedColor] card. In every row the site mark starts
+ * with the Private Tab mark. The selected Tab sits on a [selectedColor] card ringed by
+ * [selectedBorder]. In every row the site mark starts
  * [LIST_TEXT_INSET] in, the text follows [LIST_ICON_GAP] after it, and the close button sits in a
  * 48dp slot [LIST_ICON_INSET] from the end.
  *
@@ -141,6 +155,8 @@ fun TabList(
     contentPadding: PaddingValues = PaddingValues(),
     onChosen: () -> Unit = {},
     tabsHeader: (@Composable () -> Unit)? = null,
+    /** True in the Tab Overview: a Tab's row can be swiped away to close it. */
+    swipeToClose: Boolean = false,
 ) {
     val pins = tabs.pins
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
@@ -157,6 +173,48 @@ fun TabList(
     val privateTabs = others.filter { it.isPrivate }
     var showInactive by remember { mutableStateOf(false) }
 
+    /** A Tab row's key in the list below. */
+    fun tabKey(tab: SavedTab) = "tab-${tab.id.value}"
+
+    // From [TabSearch.LIST_SEARCH_MIN_TABS] Tabs on, a field above the list finds Tabs by title and
+    // site (SPEC, "Tab search"). While it holds text, only the open Tabs that match are listed,
+    // without sections. A Private Tab is found only while a Private Tab shows, as it is named.
+    val searchable = tabs.all.size >= TabSearch.LIST_SEARCH_MIN_TABS
+    var search by rememberSaveable { mutableStateOf("") }
+    val found = if (searchable && search.isNotBlank()) TabSearch.filter(search, tabs.all.filter { !it.isPrivate || tabs.selected.isPrivate }) else null
+
+    /**
+     * The list's keys in their order, as the LazyColumn below lays them out, for finding the
+     * selected Tab's row: its labels, Pinned Tabs, Folders and their rows, the other Tabs, then the
+     * Inactive Tabs.
+     */
+    fun keys(items: List<PinnedItem>): List<Any> = buildList {
+        if (searchable) add("tab-search")
+        if (found != null) {
+            found.forEach { add(tabKey(it)) }
+            return@buildList
+        }
+        if (items.isNotEmpty()) add("pinned-label")
+        items.forEach { entry ->
+            when (entry) {
+                is PinnedItem.Page -> add("pin-${entry.bookmark.id}")
+                is PinnedItem.Group -> {
+                    add("folder-${entry.folder.id}")
+                    if (!entry.folder.collapsed) {
+                        entry.folder.bookmarks.forEach { add("pin-${it.id}") }
+                        if (entry.folder.bookmarks.isEmpty()) add("folder-empty-${entry.folder.id}")
+                    }
+                }
+            }
+        }
+        if (tabsHeader != null || items.isNotEmpty()) add("tabs-label")
+        (ordinary + privateTabs).forEach { add(tabKey(it)) }
+        if (inactive.isNotEmpty()) add("inactive-label")
+        if (showInactive) inactive.forEach { add(tabKey(it)) }
+    }
+    val selectedKey: Any = tabs.selected.bookmarkId?.takeIf { it in listed && found == null }?.let { "pin-$it" } ?: tabKey(tabs.selected)
+    val selectedIndex = keys(pins.items).indexOf(selectedKey)
+
     /**
      * What moves the entry at [index] of [list] [by] places and hands the new order to [reorder],
      * or null when that would leave the list. The new order is made only when it is asked for.
@@ -167,7 +225,17 @@ fun TabList(
     // Dragging: a row of the Pinned section that is held follows the finger. While it does, the
     // list shows the order it would have if let go now, and keeps showing it until the saved
     // order arrives, so the row doesn't jump back for a moment.
-    val listState = rememberLazyListState()
+    // The list opens with the selected Tab in view, a row or two below the top (SPEC, "Tab
+    // Overview"), and scrolls to it when another one is selected out of view, as a new Tab is.
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = (selectedIndex - 2).coerceAtLeast(0))
+    var scrolledTo by remember { mutableStateOf(selectedKey) }
+    LaunchedEffect(selectedKey) {
+        if (selectedKey == scrolledTo) return@LaunchedEffect
+        scrolledTo = selectedKey
+        val layout = listState.layoutInfo
+        val inView = layout.visibleItemsInfo.any { it.key == selectedKey && it.offset >= 0 && it.offset + it.size <= layout.viewportEndOffset }
+        if (selectedIndex >= 0 && !inView) listState.animateScrollToItem(selectedIndex)
+    }
     val drag = remember(listState) { PinnedDragState(listState) }
     var draggedOrder by remember { mutableStateOf<List<PinnedItem>?>(null) }
     LaunchedEffect(pins.items) { draggedOrder = null }
@@ -280,8 +348,6 @@ fun TabList(
         }
     }
 
-    fun tabKey(tab: SavedTab) = "tab-${tab.id.value}"
-
     /** An ordinary Tab's row is being dragged: it changes places with the rows next to it. */
     fun dragTab(key: String) {
         val center = drag.center() ?: return
@@ -338,107 +404,135 @@ fun TabList(
         )
     }
 
+    /** A row of a Tab not listed under "Pinned", or of any Tab found by the search. */
+    @Composable
+    fun Ordinary(
+        tab: SavedTab,
+        onMoveUp: (() -> Unit)? = null,
+        onMoveDown: (() -> Unit)? = null,
+        drag: ((openMenu: () -> Unit) -> Modifier)? = null,
+        lifted: Boolean = false,
+    ) {
+        SwipeToClose(swipeToClose, onClose = { tabs.close(tab.id) }) { TabRow(
+            tab,
+            selected = tab.id == tabs.selected.id,
+            named = !tab.isPrivate || tabs.selected.isPrivate,
+            shape = shape,
+            selectedColor = selectedColor,
+            onSelect = {
+                tabs.select(tab.id)
+                search = ""
+                onChosen()
+            },
+            onClose = { tabs.close(tab.id) },
+            // Only a saved Tab with a web page can be pinned.
+            onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
+            onMoveUp = onMoveUp,
+            onMoveDown = onMoveDown,
+            drag = drag,
+            lifted = lifted,
+        ) }
+    }
+
     LazyColumn(modifier.testTag("tab-list"), state = listState, contentPadding = contentPadding) {
-        if (items.isNotEmpty()) {
-            item(key = "pinned-label") {
-                SectionLabel(stringResource(R.string.pinned)) {
-                    ListActionButton(JrnyIcons.NewFolder, stringResource(R.string.new_folder), onClick = { dialog = PinDialog.NewFolder(null) }, modifier = Modifier.testTag("new-folder"))
+        if (searchable) item(key = "tab-search") { TabSearchField(search, onChange = { search = it }) }
+        if (found != null) {
+            items(found, key = { tabKey(it) }) { tab -> Ordinary(tab) }
+            if (found.isEmpty()) {
+                item(key = "no-match") {
+                    Text(
+                        stringResource(R.string.no_matching_tabs),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = LIST_TEXT_INSET, vertical = 16.dp).testTag("no-matching-tabs"),
+                    )
                 }
             }
-            items.forEachIndexed { index, entry ->
-                // The top level in its new order, when this entry can go that way.
-                val up = mover(items, index, -1, pins.reorder)
-                val down = mover(items, index, 1, pins.reorder)
-                when (entry) {
-                    is PinnedItem.Page -> item(key = pinKey(entry.bookmark)) { Pinned(entry.bookmark, onMoveUp = up, onMoveDown = down) }
-                    is PinnedItem.Group -> {
-                        val folder = entry.folder
-                        val key = folderKey(folder)
-                        item(key = key) {
-                            FolderRow(
-                                folder,
-                                shape,
-                                pins,
-                                onDialog = { dialog = it },
-                                onMoveUp = up,
-                                onMoveDown = down,
-                                drag = { openMenu ->
-                                    Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) })
-                                },
-                                lifted = drag.key == key && drag.moved,
-                                dropTarget = dropFolder == folder.id,
-                            )
-                        }
-                        if (!folder.collapsed) {
-                            itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
-                                Pinned(
-                                    bookmark,
-                                    inFolder = folder,
-                                    onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
-                                    onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
+        } else {
+            if (items.isNotEmpty()) {
+                item(key = "pinned-label") {
+                    SectionLabel(stringResource(R.string.pinned)) {
+                        ListActionButton(JrnyIcons.NewFolder, stringResource(R.string.new_folder), onClick = { dialog = PinDialog.NewFolder(null) }, modifier = Modifier.testTag("new-folder"))
+                    }
+                }
+                items.forEachIndexed { index, entry ->
+                    // The top level in its new order, when this entry can go that way.
+                    val up = mover(items, index, -1, pins.reorder)
+                    val down = mover(items, index, 1, pins.reorder)
+                    when (entry) {
+                        is PinnedItem.Page -> item(key = pinKey(entry.bookmark)) { Pinned(entry.bookmark, onMoveUp = up, onMoveDown = down) }
+                        is PinnedItem.Group -> {
+                            val folder = entry.folder
+                            val key = folderKey(folder)
+                            item(key = key) {
+                                FolderRow(
+                                    folder,
+                                    shape,
+                                    pins,
+                                    onDialog = { dialog = it },
+                                    onMoveUp = up,
+                                    onMoveDown = down,
+                                    drag = { openMenu ->
+                                        Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) })
+                                    },
+                                    lifted = drag.key == key && drag.moved,
+                                    dropTarget = dropFolder == folder.id,
                                 )
                             }
-                            if (folder.bookmarks.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+                            if (!folder.collapsed) {
+                                itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
+                                    Pinned(
+                                        bookmark,
+                                        inFolder = folder,
+                                        onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
+                                        onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
+                                    )
+                                }
+                                if (folder.bookmarks.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+                            }
                         }
                     }
                 }
             }
-        }
-        if (tabsHeader != null) {
-            item(key = "tabs-label") { tabsHeader() }
-        } else if (items.isNotEmpty()) {
-            item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
-        }
-        itemsIndexed(shownTabs + privateTabs, key = { _, tab -> tabKey(tab) }) { index, tab ->
-            val key = tabKey(tab)
-            fun moved(by: Int) = mover(shownTabs, index, by) { order -> tabs.reorder(order.map { it.id }) }
-            TabRow(
-                tab,
-                selected = tab.id == tabs.selected.id,
-                named = !tab.isPrivate || tabs.selected.isPrivate,
-                shape = shape,
-                selectedColor = selectedColor,
-                onSelect = {
-                    tabs.select(tab.id)
-                    onChosen()
-                },
-                onClose = { tabs.close(tab.id) },
-                // Only a saved Tab with a web page can be pinned.
-                onPin = if (!tab.isPrivate && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
-                onMoveUp = if (tab.isPrivate) null else moved(-1),
-                onMoveDown = if (tab.isPrivate) null else moved(1),
-                drag = if (tab.isPrivate) {
-                    null
-                } else {
-                    { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTab(key) }, onDrop = ::dropTab) }
-                },
-                lifted = drag.key == key && drag.moved,
-            )
-        }
-        if (inactive.isNotEmpty()) {
-            item(key = "inactive-label") {
-                InactiveLabel(inactive.size, showInactive, onToggle = { showInactive = !showInactive }, onCloseAll = { tabs.closeAll(inactive.map { it.id }) })
+            if (tabsHeader != null) {
+                item(key = "tabs-label") { tabsHeader() }
+            } else if (items.isNotEmpty()) {
+                item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
             }
-            if (showInactive) {
-                items(inactive, key = { tabKey(it) }) { tab ->
-                    TabRow(
+            itemsIndexed(shownTabs + privateTabs, key = { _, tab -> tabKey(tab) }) { index, tab ->
+                val key = tabKey(tab)
+                fun moved(by: Int) = mover(shownTabs, index, by) { order -> tabs.reorder(order.map { it.id }) }
+                if (tab.isPrivate) {
+                    Ordinary(tab)
+                } else {
+                    Ordinary(
                         tab,
-                        selected = false,
-                        named = true,
-                        shape = shape,
-                        selectedColor = selectedColor,
-                        onSelect = {
-                            tabs.select(tab.id)
-                            onChosen()
-                        },
-                        onClose = { tabs.close(tab.id) },
-                        onPin = if (WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
+                        onMoveUp = moved(-1),
+                        onMoveDown = moved(1),
+                        drag = { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTab(key) }, onDrop = ::dropTab) },
+                        lifted = drag.key == key && drag.moved,
                     )
                 }
+            }
+            if (inactive.isNotEmpty()) {
+                item(key = "inactive-label") {
+                    InactiveLabel(inactive.size, showInactive, onToggle = { showInactive = !showInactive }, onCloseAll = { tabs.closeInactive(inactive.map { it.id }) })
+                }
+                if (showInactive) items(inactive, key = { tabKey(it) }) { tab -> Ordinary(tab) }
             }
         }
     }
     dialog?.let { open -> PinDialogs(open, pins, onDialog = { dialog = it }, onDone = { dialog = null }) }
+}
+
+/**
+ * With [enabled], [content] can be swiped toward either side to call [onClose]. The row slides
+ * out over the list's own color; its close button and long-press menu still close it too.
+ */
+@Composable
+private fun SwipeToClose(enabled: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+    if (!enabled) return content()
+    val state = rememberSwipeToDismissBoxState()
+    SwipeToDismissBox(state, backgroundContent = {}, onDismiss = { onClose() }) { content() }
 }
 
 /**
@@ -473,9 +567,11 @@ private fun TabRow(
             contentColor = if (selected || lifted) MaterialTheme.colorScheme.onSurface else LocalContentColor.current,
             shape = shape,
             shadowElevation = if (lifted) 6.dp else 0.dp,
+            border = if (selected) selectedBorder() else null,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
+                .mouseActions(onMenu = if (hasMenu) ({ menu = true }) else null, onMiddle = onClose)
                 // A screen reader's "long press" opens the menu at once, as for a Pinned Tab.
                 .then(
                     if (hasMenu) {
@@ -501,10 +597,10 @@ private fun TabRow(
         ) {
             ListRow(height = if (compact) COMPACT_ROW_HEIGHT else ROW_HEIGHT) {
                 if (tab.isPrivate) {
-                    // The lock sits where another row's site mark does.
+                    // The Private Tab mark sits where another row's site mark does.
                     Box(Modifier.padding(start = LIST_TEXT_INSET).size(listIconSize()), contentAlignment = Alignment.Center) {
                         Icon(
-                            Icons.Filled.Lock,
+                            JrnyIcons.Private,
                             contentDescription = if (named) stringResource(R.string.private_tab) else null,
                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(if (compact) 12.dp else 16.dp).testTag("private-tab-mark"),
@@ -562,34 +658,44 @@ private fun TabRow(
 
 /**
  * The Bottom Bar's button for the Tab Overview: the number of Tabs in a rounded square, as
- * browsers show it, capped at "99+".
+ * browsers show it, capped at "99+". The number is sized in dp, like an icon, so a large font
+ * size doesn't push it out of its square; the square widens for "99+".
  */
 @Composable
 fun TabCountButton(count: Int, onClick: () -> Unit) {
     val description = pluralStringResource(R.plurals.show_tabs, count, count)
     IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = description }.testTag("tab-count")) {
+        val size = with(LocalDensity.current) { 11.dp.toSp() }
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(22.dp)
-                .border(2.dp, LocalContentColor.current, RoundedCornerShape(6.dp)),
+                .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+                .border(2.dp, LocalContentColor.current, RoundedCornerShape(6.dp))
+                .padding(horizontal = 4.dp),
         ) {
-            Text(if (count > 99) "99+" else count.toString(), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Text(
+                if (count > 99) "99+" else count.toString(),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = size, lineHeight = size),
+                maxLines = 1,
+                modifier = Modifier.testTag("tab-count-number"),
+            )
         }
     }
 }
 
 /**
- * A horizontal swipe of at least [SWIPE_DISTANCE] calls [onSwipe] with 1 for a swipe to the left
- * (the next item) or -1 for one to the right (the previous item). [key] restarts the gesture
- * detector when what a swipe would pick changes.
+ * A horizontal swipe of at least [SWIPE_DISTANCE] calls [onSwipe] with 1 for a swipe toward the
+ * start edge (the next item: to the left, or to the right in a right-to-left language) or -1 for
+ * one toward the end edge (the previous item). [key] restarts the gesture detector when what a
+ * swipe would pick changes.
  *
  * With [beforeChildren], the swipe is claimed before the content under it sees the drag, so a
  * swipe that starts on the address field switches Tabs instead of scrolling the field's text.
  * Taps still reach the content: only a drag that turns horizontal is claimed.
  */
-fun Modifier.horizontalSwipe(vararg key: Any?, beforeChildren: Boolean = false, onSwipe: (step: Int) -> Unit): Modifier =
-    pointerInput(*key, beforeChildren) {
+fun Modifier.horizontalSwipe(vararg key: Any?, beforeChildren: Boolean = false, onSwipe: (step: Int) -> Unit): Modifier = composed {
+    val toStart = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -1 else 1
+    pointerInput(*key, beforeChildren, toStart) {
         val pass = if (beforeChildren) PointerEventPass.Initial else PointerEventPass.Main
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = pass)
@@ -605,12 +711,13 @@ fun Modifier.horizontalSwipe(vararg key: Any?, beforeChildren: Boolean = false, 
             }
             if (swiping) {
                 when {
-                    dragged.x <= -SWIPE_DISTANCE.toPx() -> onSwipe(1)
-                    dragged.x >= SWIPE_DISTANCE.toPx() -> onSwipe(-1)
+                    dragged.x <= -SWIPE_DISTANCE.toPx() -> onSwipe(toStart)
+                    dragged.x >= SWIPE_DISTANCE.toPx() -> onSwipe(-toStart)
                 }
             }
         }
     }
+}
 
 /** How far a swipe has to travel to switch Tabs or Profiles. */
 private val SWIPE_DISTANCE = 64.dp
@@ -624,7 +731,7 @@ private val ROW_HEIGHT: Dp = 56.dp
  */
 val COMPACT_ROW_HEIGHT: Dp = 32.dp
 
-/** A row's site mark, lock or Folder icon with compact rows. */
+/** A row's site mark, Private Tab mark or Folder icon with compact rows. */
 private val COMPACT_ICON_SIZE: Dp = 16.dp
 
 /** Between a compact row's mark and its text. */
@@ -636,7 +743,7 @@ private val COMPACT_BUTTON_SIZE: Dp = COMPACT_ROW_HEIGHT
 /** The icon in a compact row's button. */
 private val COMPACT_BUTTON_ICON: Dp = 18.dp
 
-/** The size of a row's mark: its site icon, the lock of a Private Tab, a Folder's icon. */
+/** The size of a row's mark: its site icon, the mark of a Private Tab, a Folder's icon. */
 @Composable
 fun listIconSize(): Dp = if (LocalCompactTabs.current) COMPACT_ICON_SIZE else SITE_ICON_SIZE
 
@@ -646,14 +753,14 @@ fun listIconGap(): Dp = if (LocalCompactTabs.current) COMPACT_ICON_GAP else LIST
 
 /**
  * A button at the end of a row of the Tab list or of a section label. A 48dp slot that ends
- * [LIST_ICON_INSET] from the row's end puts its icon's center 28dp in; a compact row's lower
- * button sits further in by half the difference, so its icon stays in that column, under the
- * Sidebar's own buttons.
+ * [LIST_ICON_INSET] from the row's end puts its icon's center 28dp in, under the Sidebar's own
+ * buttons. A compact row's button is as low as the row but keeps the slot's 48dp width, so it is
+ * easier to hit.
  */
 @Composable
 fun ListActionButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     if (LocalCompactTabs.current) {
-        IconButton(onClick = onClick, modifier = modifier.padding(end = LIST_ICON_INSET + (48.dp - COMPACT_BUTTON_SIZE) / 2).size(COMPACT_BUTTON_SIZE)) {
+        IconButton(onClick = onClick, modifier = modifier.padding(end = LIST_ICON_INSET).size(width = 48.dp, height = COMPACT_BUTTON_SIZE)) {
             Icon(icon, description, Modifier.size(COMPACT_BUTTON_ICON))
         }
     } else {
@@ -667,6 +774,14 @@ fun ListActionButton(icon: ImageVector, description: String, onClick: () -> Unit
 @Composable
 fun CloseRowButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     ListActionButton(Icons.Filled.Close, description, onClick, modifier)
+
+/**
+ * The ring around the selected row of the Tab list: in the Profile's accent, which stands out at
+ * least 3:1 from the tinted list behind it, so the selection doesn't rest on the card's color alone
+ * (WCAG 1.4.11).
+ */
+@Composable
+fun selectedBorder(): BorderStroke = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
 
 /** Whether the Tab list's rows take one line, as the person set it. */
 val LocalCompactTabs = compositionLocalOf { false }

@@ -12,7 +12,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -68,6 +67,10 @@ class LinksUi(
     /** True while the bar that says the engine is old shows (SPEC, "About"). */
     val engineOld: Boolean = false,
     val dismissEngineOld: () -> Unit = {},
+    /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
+    val justUnpinned: String? = null,
+    val undoUnpin: () -> Unit = {},
+    val dismissJustUnpinned: () -> Unit = {},
 )
 
 /**
@@ -115,7 +118,7 @@ fun LinkMenu(
                 if (webLink != null) {
                     MenuRow(Icons.Filled.Add, R.string.open_in_new_tab, "link-new-tab", act { links.openInNewTab(webLink) })
                     if (!private) {
-                        MenuRow(Icons.Filled.Lock, R.string.open_in_private_tab, "link-private-tab", act { links.openInPrivateTab(webLink) })
+                        MenuRow(JrnyIcons.Private, R.string.open_in_private_tab, "link-private-tab", act { links.openInPrivateTab(webLink) })
                         if (canUseOtherProfile) MenuRow(Icons.Filled.AccountCircle, R.string.open_in_profile, "link-open-in", act { onPickProfile(webLink) })
                     }
                 }

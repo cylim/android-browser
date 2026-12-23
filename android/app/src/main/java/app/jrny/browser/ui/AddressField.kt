@@ -2,8 +2,21 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
+import app.jrny.browser.address.WebAddress
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -11,17 +24,20 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -30,8 +46,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.jrny.browser.LocalAddressFocusRequests
 import app.jrny.browser.R
 import app.jrny.browser.address.AddressInput
+import app.jrny.browser.scan.ScanActivity
+import app.jrny.browser.scan.canScan
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.material3.IconButton
 import app.jrny.browser.tab.Tab
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -46,8 +68,8 @@ class AddressDraft {
 }
 
 /**
- * The address and search field. It shows the page's address, selects all of it when tapped,
- * and loads what was typed (an address or a search) on Go.
+ * The address and search field. It shows a web page's site ([SiteName]), and once tapped the whole
+ * address, all of it selected. Go loads what was typed: an address or a search.
  *
  * BrowserScreen moves one instance of this field between the layouts (movableContentOf), and
  * passes the current [layout], so the field takes focus back after a move.
@@ -62,6 +84,8 @@ fun AddressField(
     private: Boolean = false,
     /** The chosen search engine's address for a search, with `%s` for the query. */
     searchTemplate: String = AddressInput.GOOGLE_SEARCH,
+    /** Opens the Profile's Site settings at the page's site, or null where there is no such way (a Private Tab). */
+    onSiteSettings: (() -> Unit)? = null,
 ) {
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
@@ -75,8 +99,8 @@ fun AddressField(
     // Ends the edit a moment after focus leaves (see onFocusChanged below).
     val pendingBlur = remember { arrayOfNulls<Job>(1) }
 
-    fun submit() {
-        val address = AddressInput.toAddress(editing?.text.orEmpty(), searchTemplate) ?: return
+    fun submit(text: String = editing?.text.orEmpty()) {
+        val address = AddressInput.toAddress(text, searchTemplate) ?: return
         tab.load(address)
         editing = null
         // Hand focus to the page, as browsers do. Only clearing it isn't enough: when the
@@ -85,6 +109,14 @@ fun AddressField(
         focusPage(tab)
     }
 
+    val context = LocalContext.current
+    val voiceAvailable = remember { VoiceSearch.available(context) }
+    val askVoice = VoiceSearch.rememberAsk(onSpoken = { submit(it) })
+    // A QR code's text, once the person chose to open it on the scanner's screen (SPEC, "Scan a QR code").
+    val canScanCodes = remember { canScan(context) }
+    val scan = rememberLauncherForActivityResult(ScanActivity.Contract) { text -> text?.let { submit(it) } }
+    val showsConnection = editing == null && connectionOf(tab.url, tab.security) != null
+    val site = if (editing == null) WebAddress.hostOf(tab.url).ifEmpty { null } else null
     TextField(
         value = editing ?: TextFieldValue(shownAddress(tab.url)),
         onValueChange = { value ->
@@ -94,29 +126,58 @@ fun AddressField(
             editing = if (keepSelectAll && value.text == previous.text) {
                 value.copy(selection = TextRange(0, value.text.length))
             } else {
-                value
+                InlineCompletion.keep(previous, value)
             }
             keepSelectAll = false
         },
         // One line, cut short if it must be: in a phone's narrow field the hint would wrap and
         // make the whole bar taller.
         placeholder = { Text(stringResource(R.string.address_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        // A lock marks a Private Tab's address field, in both layouts.
-        leadingIcon = if (private) {
-            { Icon(Icons.Filled.Lock, stringResource(R.string.private_tab), modifier = Modifier.testTag("private-mark")) }
+        // A Private Tab's mark, then, while not typing, the page's connection (SPEC, "Connection security").
+        leadingIcon = if (private || showsConnection) {
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (private) {
+                        Icon(
+                            JrnyIcons.Private,
+                            stringResource(R.string.private_tab),
+                            modifier = Modifier.padding(start = 12.dp, end = if (showsConnection) 0.dp else 12.dp).testTag("private-mark"),
+                        )
+                    }
+                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings)
+                }
+            }
         } else {
             null
         },
+        // While not typing, a web page's site in the address's place, its owner never cut
+        // (SPEC, "Bottom Bar"). The address itself stays the field's text, for a screen reader,
+        // and takes no room.
+        prefix = site?.let { { SiteName(it) } },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
+        // While typing, the QR code scanner where there is a camera, and voice search where the
+        // device has a recognizer; not in a Private Tab, whose words would go to another app.
         trailingIcon = if (layout == BrowserLayout.BottomBar && editing == null) {
             { ReloadOrStopButton(tab) }
+        } else if (editing != null && (canScanCodes || (!private && voiceAvailable))) {
+            {
+                Row {
+                    if (canScanCodes) {
+                        IconButton(onClick = { scan.launch(private) }, modifier = Modifier.testTag("scan-qr")) {
+                            Icon(JrnyIcons.QrCode, stringResource(R.string.scan_qr_code))
+                        }
+                    }
+                    if (!private && voiceAvailable) VoiceSearch.Button(onClick = askVoice)
+                }
+            }
         } else {
             null
         },
         singleLine = true,
         shape = shape,
         colors = TextFieldDefaults.colors(
+            unfocusedTextColor = if (site != null) Color.Transparent else Color.Unspecified,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
@@ -128,6 +189,8 @@ fun AddressField(
         ),
         keyboardActions = KeyboardActions(onGo = { submit() }),
         modifier = modifier
+            // Text or a link dropped on the field goes as if typed and sent with Go (SPEC, "Drag and drop").
+            .textDropTarget { submit(it) }
             .focusRequester(focusRequester)
             .onFocusChanged { state ->
                 if (state.isFocused) {
@@ -156,12 +219,73 @@ fun AddressField(
             .testTag("address"),
     )
 
+    // Ctrl+L: the field takes the focus, which selects the whole address (SPEC, "Keyboard shortcuts").
+    // Only a request made while this field is shown: a field that comes later, for another Tab,
+    // doesn't take one made before.
+    val requests = LocalAddressFocusRequests.current.count
+    val handled = remember { mutableIntStateOf(requests.intValue) }
+    LaunchedEffect(requests.intValue) {
+        if (requests.intValue > handled.intValue) {
+            handled.intValue = requests.intValue
+            focusRequester.requestFocus()
+        }
+    }
+
     // A new, empty Tab opens with the keyboard up, ready for an address. After a move to the
     // other layout, an unfinished edit takes focus back.
     LaunchedEffect(layout) {
         if (tab.url == null || editing != null) focusRequester.requestFocus()
     }
 }
+
+/**
+ * A web page's [host] as the field shows it while not typing. Its registrable domain (who owns the
+ * site, from the Public Suffix List) always shows in full, wrapping if it must; only the part before
+ * it is cut, from the start, so `accounts.google.com.signin-verify.com` shows
+ * `…signin-verify.com`. A host is written left to right, whatever the layout's direction. The
+ * screen reader reads the address itself, so this is hidden from it.
+ */
+@Composable
+internal fun SiteName(host: String) {
+    val (beforeSite, site) = WebAddress.splitAtRegistrableDomain(host)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxWidth().semantics { hideFromAccessibility() }.testTag("address-site")) {
+            if (beforeSite.isNotEmpty()) {
+                Text(
+                    beforeSite,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.StartEllipsis,
+                    modifier = Modifier.weight(1f, fill = false).testTag("address-site-prefix"),
+                )
+            }
+            SiteOwner(site)
+        }
+    }
+}
+
+/**
+ * The site's registrable domain, never cut: on one line, its text made smaller down to
+ * [SITE_OWNER_MIN_SIZE] if it must (large text, a narrow field), and wrapped only if even that
+ * doesn't fit.
+ */
+@Composable
+private fun SiteOwner(site: String) {
+    val style = LocalTextStyle.current
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints {
+        val fitsOneLine = measurer.measure(site, style.copy(fontSize = SITE_OWNER_MIN_SIZE), maxLines = 1).size.width <= constraints.maxWidth
+        Text(
+            site,
+            maxLines = if (fitsOneLine) 1 else Int.MAX_VALUE,
+            autoSize = if (fitsOneLine) TextAutoSize.StepBased(minFontSize = SITE_OWNER_MIN_SIZE, maxFontSize = style.fontSize) else null,
+            modifier = Modifier.testTag("address-site-owner"),
+        )
+    }
+}
+
+/** The least size the site's owner is made in the address field before it wraps. */
+private val SITE_OWNER_MIN_SIZE = 12.sp
 
 /** The address the field shows: none while the Tab has no web page and shows the Start Page. */
 private fun shownAddress(url: String?): String = url?.takeUnless(StartPage::shows).orEmpty()

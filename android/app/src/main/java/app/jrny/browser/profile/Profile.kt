@@ -30,18 +30,21 @@ data class ProfileLook(
     val tint: ProfileTint = ProfileTint.Medium,
 )
 
-/** The colors a Profile can have. Each is dark enough for a white icon on top. */
+/**
+ * The colors a Profile can have. Each is dark enough for a white icon on top, and for text and
+ * buttons in its color on a light surface (4.5:1).
+ */
 enum class ProfileColor(val argb: Long) {
     Blue(0xFF1E5AC8),
     Indigo(0xFF3949AB),
     Purple(0xFF6A1B9A),
     Pink(0xFFAD1457),
     Red(0xFFC62828),
-    Orange(0xFFD84315),
+    Orange(0xFFBF360C),
     Amber(0xFFA65F00),
     Green(0xFF2E7D32),
     Teal(0xFF00796B),
-    Cyan(0xFF00838F),
+    Cyan(0xFF006F7A),
     Brown(0xFF6D4C41),
     Slate(0xFF455A64),
 }

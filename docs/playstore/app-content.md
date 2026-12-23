@@ -269,7 +269,7 @@ The UGC policy covers content that users contribute and other users of the app c
 
 ### Prominent disclosure for search suggestions
 
-Search suggestions are on by default. While the person types, Okapi sends the text to the chosen search engine: Google by default, or Bing, DuckDuckGo or Brave Search. Play requires an in-app disclosure during normal use, before collection, when data handling may be outside what a person expects.
+Search suggestions are on by default. While the person types, Okapi sends the text to the chosen search engine: Google by default, or Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant. A search engine the person gives by its address is never asked for suggestions. Play requires an in-app disclosure during normal use, before collection, when data handling may be outside what a person expects.
 
 Today the disclosure is in Settings only. With Google chosen, the text under the **Search suggestions** switch reads: "What you type in the address field is sent to Google to suggest searches. Addresses are not sent, and nothing is sent from a Private Tab." One can argue that people expect a browser's address field to suggest searches. A one-time notice on first use would remove the doubt. TODO(owner): decide, and keep the decision consistent with the Data safety answer for "In-app search history".
 

@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.settings.CustomSearch
 import app.jrny.browser.settings.SearchEngine
 import kotlin.math.roundToInt
 import app.jrny.browser.settings.Settings
@@ -94,6 +95,17 @@ fun SettingsPanel(
     onOpenWeb: (String) -> Unit = {},
 ) {
     val settings = ui.settings
+    var editingCustomSearch by remember { mutableStateOf(false) }
+    if (editingCustomSearch) {
+        CustomSearchDialog(
+            settings.searchEngine as? CustomSearch,
+            onUse = { search ->
+                ui.update { it.copy(searchEngine = search) }
+                editingCustomSearch = false
+            },
+            onDismiss = { editingCustomSearch = false },
+        )
+    }
     var clearing by remember(profileId) { mutableStateOf(false) }
     if (clearing) {
         ClearBrowsingDataDialog(
@@ -165,16 +177,27 @@ fun SettingsPanel(
         // Profile alone, under its name; then backups and About.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
             Section(R.string.search_engine)
+            val custom = settings.searchEngine as? CustomSearch
             Column(Modifier.selectableGroup()) {
                 SearchEngine.entries.forEach { engine ->
                     Choice(engine.label, selected = settings.searchEngine == engine, tag = "engine-${engine.name}") {
                         ui.update { it.copy(searchEngine = engine) }
                     }
                 }
+                // The person's own, by its address: chosen or changed in a dialog.
+                Choice(
+                    custom?.let { stringResource(R.string.custom_search_named, it.label) } ?: stringResource(R.string.custom_search),
+                    selected = custom != null,
+                    tag = "engine-custom",
+                ) { editingCustomSearch = true }
             }
             Toggle(
                 title = R.string.search_suggestions,
-                explanation = stringResource(R.string.search_suggestions_explanation, settings.searchEngine.label),
+                explanation = if (custom != null) {
+                    stringResource(R.string.search_suggestions_custom_explanation, custom.label)
+                } else {
+                    stringResource(R.string.search_suggestions_explanation, settings.searchEngine.label)
+                },
                 checked = settings.suggestions,
                 tag = "setting-suggestions",
             ) { on -> ui.update { it.copy(suggestions = on) } }

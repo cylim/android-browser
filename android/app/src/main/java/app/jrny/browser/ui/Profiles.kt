@@ -30,6 +30,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.ripple
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -220,8 +221,10 @@ fun ProfileEditorDialog(
         // The dialog lays itself out in the whole window and keeps clear of the system bars and
         // the keyboard itself. Left to the platform, a landscape tablet's keyboard covers the
         // lower half of the dialog, Create and Cancel included. The choices scroll in what is left.
-        properties = DialogProperties(decorFitsSystemWindows = false),
-        modifier = Modifier.safeDrawingPadding().padding(vertical = 8.dp).testTag("profile-editor"),
+        // It also takes the window's width less 8dp each side, up to Material's 560dp, so a row of
+        // 6 choices gives each its 48dp from a 360dp-wide phone up.
+        properties = DialogProperties(decorFitsSystemWindows = false, usePlatformDefaultWidth = false),
+        modifier = Modifier.safeDrawingPadding().padding(horizontal = 8.dp, vertical = 8.dp).testTag("profile-editor"),
         icon = { ProfileBadge(look.color, look.icon, 56.dp, look.emoji) },
         title = { Text(stringResource(if (profile == null) R.string.new_profile else R.string.edit_profile)) },
         text = {
@@ -237,7 +240,7 @@ fun ProfileEditorDialog(
                 ChoiceGrid(ProfileColor.entries) { option ->
                     Choice(
                         selected = option == look.color,
-                        label = stringResource(R.string.profile_color_option, option.name),
+                        label = stringResource(R.string.profile_color_option, stringResource(nameOf(option))),
                         onClick = { look = look.copy(color = option) },
                         modifier = Modifier.testTag("color-${option.name}"),
                     ) { ProfileBadge(option, look.icon, CHOICE_BADGE, look.emoji) }
@@ -278,7 +281,7 @@ fun ProfileEditorDialog(
                 ChoiceGrid(ProfileIcon.entries) { option ->
                     Choice(
                         selected = look.emoji == null && option == look.icon,
-                        label = stringResource(R.string.profile_icon_option, option.name),
+                        label = stringResource(R.string.profile_icon_option, stringResource(nameOf(option))),
                         onClick = {
                             look = look.copy(icon = option, emoji = null)
                             typedEmoji = ""
@@ -400,7 +403,35 @@ private fun <T> ChoiceGrid(options: List<T>, columns: Int = 6, choice: @Composab
 /** The badge inside a choice: 4dp inside the choice's ring. */
 private val CHOICE_BADGE = 36.dp
 
-/** A 44dp choice with a ring when selected. */
+/** A color's name, as a screen reader says it, in the person's language. */
+private fun nameOf(color: ProfileColor): Int = when (color) {
+    ProfileColor.Blue -> R.string.color_blue
+    ProfileColor.Indigo -> R.string.color_indigo
+    ProfileColor.Purple -> R.string.color_purple
+    ProfileColor.Pink -> R.string.color_pink
+    ProfileColor.Red -> R.string.color_red
+    ProfileColor.Orange -> R.string.color_orange
+    ProfileColor.Amber -> R.string.color_amber
+    ProfileColor.Green -> R.string.color_green
+    ProfileColor.Teal -> R.string.color_teal
+    ProfileColor.Cyan -> R.string.color_cyan
+    ProfileColor.Brown -> R.string.color_brown
+    ProfileColor.Slate -> R.string.color_slate
+}
+
+/** What an icon shows, as a screen reader says it, in the person's language. */
+private fun nameOf(icon: ProfileIcon): Int = when (icon) {
+    ProfileIcon.Person -> R.string.icon_person
+    ProfileIcon.Home -> R.string.icon_home
+    ProfileIcon.Build -> R.string.icon_wrench
+    ProfileIcon.Email -> R.string.icon_envelope
+    ProfileIcon.ShoppingCart -> R.string.icon_shopping_cart
+    ProfileIcon.Star -> R.string.icon_star
+    ProfileIcon.Favorite -> R.string.icon_heart
+    ProfileIcon.Face -> R.string.icon_face
+}
+
+/** A 44dp choice with a ring when selected, in a 48dp touch target. */
 @Composable
 private fun Choice(
     selected: Boolean,
@@ -409,16 +440,23 @@ private fun Choice(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    // The touch target is the 48dp square; the ring and the ripple are the 44dp circle in it.
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .then(if (selected) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface), CircleShape) else Modifier)
+            .size(48.dp)
             .semantics {
                 this.selected = selected
                 contentDescription = label
             }
-            .clickable(role = Role.RadioButton, onClick = onClick),
-    ) { content() }
+            .clickable(role = Role.RadioButton, interactionSource = null, indication = ripple(bounded = false, radius = 22.dp), onClick = onClick),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .then(if (selected) Modifier.border(BorderStroke(2.dp, MaterialTheme.colorScheme.onSurface), CircleShape) else Modifier),
+        ) { content() }
+    }
 }

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    What holding Okapi's icon in the launcher offers (SPEC, "Launcher shortcuts and search widget").
+    Each opens an empty Tab in the Active Profile, with the address field focused.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_new_tab"
+        android:shortcutId="new_tab"
+        android:shortcutShortLabel="@string/new_tab">
+        <intent
+            android:action="app.jrny.browser.action.NEW_TAB"
+            android:targetClass="app.jrny.browser.shortcut.NewTabActivity"
+            android:targetPackage="app.jrny.browser" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/shortcut_new_private_tab"
+        android:shortcutId="new_private_tab"
+        android:shortcutShortLabel="@string/new_private_tab">
+        <intent
+            android:action="app.jrny.browser.action.NEW_PRIVATE_TAB"
+            android:targetClass="app.jrny.browser.shortcut.NewTabActivity"
+            android:targetPackage="app.jrny.browser" />
+    </shortcut>
+</shortcuts>

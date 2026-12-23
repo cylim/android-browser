@@ -45,6 +45,16 @@ class TabRepositoryTest {
     }
 
     @Test
+    fun aProfileBeingDeletedGetsNoNewEmptyTab() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        tabs.open(work, "https://example.com/")
+        profiles.delete(work)
+        // Its Tab list has just emptied, which would otherwise ask for an empty Tab.
+        tabs.ensureOne(work)
+        assertEquals(emptyList<SavedTab>(), tabsOf(work))
+    }
+
+    @Test
     fun aNewTabGoesAtTheEndAndIsSelected() = runBlocking {
         val first = tabs.open(personal, "https://example.com/")
         val second = tabs.open(personal, "https://example.org/")

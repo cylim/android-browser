@@ -153,6 +153,8 @@ dependencies {
     }
     implementation(libs.androidx.swiperefreshlayout)
     implementation(libs.guava)
+    // Decodes the QR codes the scanner sees (SPEC, "Scan a QR code").
+    implementation(libs.zxing.core)
     implementation(libs.room.runtime)
     ksp(libs.room.compiler)
     // Backup files (SPEC, "Backup").

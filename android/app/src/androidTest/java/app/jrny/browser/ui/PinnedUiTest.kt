@@ -25,6 +25,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
@@ -365,6 +366,31 @@ class PinnedUiTest {
         pin(docs).holdAndDrag(36.dp)
         assertEquals(1, reorderedTop.size)
         compose.onNodeWithTag("pinned-unpin").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPinnedTabHeldAtTheListsEdgeScrollsTheListAndGoesPastWhatWasInView() {
+        val many = (101L..140L).map { Bookmark(it, "https://site$it.example.com/", "Site $it") }
+        items = many.map { PinnedItem.Page(it) }
+        show(TABLET_LANDSCAPE, all = listOf(news))
+        // The list opens at the selected Tab, after the Pinned Tabs: to the top first.
+        compose.onNodeWithTag("tab-list").performScrollToIndex(0)
+        val list = compose.onNodeWithTag("tab-list").getUnclippedBoundsInRoot()
+        compose.onNodeWithTag("pinned-row-140").assertDoesNotExist()
+        val rowTop = top("pinned-row-101")
+        // Held, and taken to the bottom of the list, where the finger stays.
+        pin(many.first()).performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            val by = (list.bottom - 16.dp - rowTop).toPx() - centerY
+            repeat(10) { moveBy(Offset(0f, by / 10)) }
+        }
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("pinned-row-140").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("tab-list").performTouchInput { up() }
+        compose.waitForIdle()
+        // It went past the 40th row's neighbors, which were out of view when it was picked up.
+        val order = reorderedTop.single().map { (it as PinnedItem.Page).bookmark.id }
+        assertTrue("dropped at ${order.indexOf(101L)}", order.indexOf(101L) > 30)
     }
 
     @Test

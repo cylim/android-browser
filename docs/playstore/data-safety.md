@@ -63,7 +63,7 @@ If the answer is No, Play Console skips the next two questions.
 | | |
 | --- | --- |
 | Answer | **Yes** |
-| Why | The only declared data, suggestion requests, goes over HTTPS to all four engines: `suggestqueries.google.com`, `api.bing.com`, `duckduckgo.com/ac/` and `search.brave.com/api/suggest`. The request doesn't follow redirects, so a redirect can't downgrade it to `http`. |
+| Why | The only declared data, suggestion requests, goes over HTTPS to the seven built-in engines: `suggestqueries.google.com`, `api.bing.com`, `duckduckgo.com/ac/`, `search.brave.com/api/suggest`, `www.startpage.com/osuggestions`, `ac.ecosia.org` and `api.qwant.com/api/suggest`. A search engine the person gives by its address gets no suggestion requests. The request doesn't follow redirects, so a redirect can't downgrade it to `http`. |
 | Evidence | `settings/Settings.kt` (`SearchEngine.suggestTemplate`), `settings/Suggestions.kt` (`instanceFollowRedirects = false`) |
 | Confidence | Verified for the code. Google: the answer must cover all collected data, including SDK traffic. |
 
@@ -102,7 +102,7 @@ Answer **No**, or leave it unanswered. Okapi has had no independent security rev
 | Financial info | No | No purchases or payments | No billing library in `android/app/build.gradle.kts` |
 | Health and fitness | No | None handled | |
 | Messages: emails, SMS, other in-app messages | No | None handled | |
-| Photos and videos, Audio | No | The camera and microphone reach only a site the person allowed, and a file only the site whose file field the person chose it for: open-web browsing. A photo or video the camera app takes for a file field stays in the app's cache until the next start. Nothing goes to us. No media or storage permission. | `tab/UploadFiles.kt`, `ui/PageAsks.kt` |
+| Photos and videos, Audio | No | The camera and microphone reach only a site the person allowed, and a file only the site whose file field the person chose it for: open-web browsing. A photo or video the camera app takes for a file field stays in the app's cache until the next start. The QR code scanner reads camera frames in memory on the device, to find a code, and keeps none. Voice search records nothing itself: the device's own speech recognizer app listens and hands back only its text. Nothing goes to us. No media or storage permission. | `tab/UploadFiles.kt`, `ui/PageAsks.kt`, `scan/QrCamera.kt`, `ui/VoiceSearch.kt` |
 | Files and docs | No | Downloads are files the person asked a site for. The engine fetches each one from that site with the Profile's cookies, and Okapi writes it to the device's Downloads folder through MediaStore, in its own process. Nothing goes to us or to a third party. | `download/SystemDownloader.kt`, `download/Refetched.kt`, `BrowserState.saveDownload` |
 | Calendar, Contacts | No | No permission, none handled | `AndroidManifest.xml` |
 | App activity: App interactions | No | No analytics. The engine has no telemetry set up. | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md), `engine/Engine.kt` |

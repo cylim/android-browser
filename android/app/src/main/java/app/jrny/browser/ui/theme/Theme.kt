@@ -34,7 +34,7 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
     val accent = animateColorAsState(color, tween(250), label = "profile accent").value
     val colors = if (dark) {
         base.copy(
-            primary = lerp(accent, Color.White, 0.6f),
+            primary = accentOn(accent, dark = true),
             onPrimary = lerp(accent, Color.Black, 0.55f),
             primaryContainer = lerp(base.surface, accent, 0.4f),
             onPrimaryContainer = lerp(accent, Color.White, 0.85f),
@@ -44,7 +44,7 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
         )
     } else {
         base.copy(
-            primary = accent,
+            primary = accentOn(accent, dark = false),
             onPrimary = Color.White,
             primaryContainer = lerp(base.surface, accent, 0.18f),
             onPrimaryContainer = lerp(accent, Color.Black, 0.45f),
@@ -55,6 +55,9 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
     }
     MaterialTheme(colorScheme = colors, content = content)
 }
+
+/** The browser's accent for a Profile's [color]: as it is on a light surface, lightened on a dark one. */
+fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.White, 0.6f) else color
 
 /** The app's colors, from the device's own palette, light or dark as [theme] says. */
 @Composable

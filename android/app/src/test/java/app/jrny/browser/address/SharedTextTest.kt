@@ -1,0 +1,31 @@
+package app.jrny.browser.address
+
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class SharedTextTest {
+
+    @Test
+    fun theOneAddressInAMessageOpens() {
+        assertEquals(SharedText.Link("https://youtu.be/abc"), SharedText.of("Watch this: https://youtu.be/abc."))
+        assertEquals(SharedText.Link("https://example.com/a?b=1"), SharedText.of("  https://example.com/a?b=1\n"))
+        assertEquals(SharedText.Link("https://example.com"), SharedText.of("example.com"))
+    }
+
+    @Test
+    fun otherTextIsSearchedForOnOneLine() {
+        assertEquals(SharedText.Search("okapi browser"), SharedText.of("okapi\n  browser"))
+        // Two addresses: which one was meant isn't known.
+        assertEquals(SharedText.Search("https://a.example and https://b.example"), SharedText.of("https://a.example and https://b.example"))
+        assertEquals(SharedText.MAX_SEARCH, (SharedText.of("x".repeat(5_000)) as SharedText.Search).text.length)
+    }
+
+    @Test
+    fun nothingAndSchemesThatArentTheWebOpenNothing() {
+        assertEquals(null, SharedText.of("   "))
+        assertEquals(null, SharedText.of(null))
+        // Never loaded, only searched for.
+        assertEquals(SharedText.Search("javascript:alert(1)"), SharedText.of("javascript:alert(1)"))
+        assertEquals(SharedText.Search("file:///data/data/app.jrny.browser/databases/jrny.db"), SharedText.of("file:///data/data/app.jrny.browser/databases/jrny.db"))
+    }
+}

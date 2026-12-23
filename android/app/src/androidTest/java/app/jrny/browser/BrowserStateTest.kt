@@ -28,6 +28,7 @@ import app.jrny.browser.rules.SiteRule
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.Visit
 import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.SearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.Suggestion
@@ -71,7 +72,7 @@ class BrowserStateTest {
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
 
     /** Suggests "<query> one" and "<query> two", and records what it was asked. */
-    private val asked = java.util.Collections.synchronizedList(mutableListOf<Pair<SearchEngine, String>>())
+    private val asked = java.util.Collections.synchronizedList(mutableListOf<Pair<SearchChoice, String>>())
     private val suggestions = SearchSuggestions { engine, query ->
         asked += engine to query
         listOf("$query one", "$query two")
@@ -804,6 +805,28 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aSiteWhoseOnlyIconIsAnSvgGetsItDrawn() {
+        val redSvg = "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='10' height='10' fill='red'/%3E%3C/svg%3E"
+        val page = "<title>Svg page</title><link rel=\"icon\" type=\"image/svg+xml\" href=\"data:image/svg+xml,$redSvg\"><p>hi</p>"
+        TestServer(mapOf("/svg" to page)).use { server ->
+            val browser = newBrowser()
+            val personal = active(browser).profile
+            val tab = show(browser, runBlocking { tabs.open(personal.id) })
+            var icon: android.graphics.Bitmap? = null
+            repeat(4) {
+                if (icon == null) {
+                    load(tab, server.url("/svg"), "Svg page")
+                    runCatching { await("icon kept", timeoutMs = 8_000) { browser.siteIcons.cached(personal.id, server.url("/")) != null } }
+                    icon = onMain { browser.siteIcons.cached(personal.id, server.url("/")) }
+                }
+            }
+            val kept = icon ?: error("the SVG icon was never drawn")
+            assertEquals(app.jrny.browser.icons.SiteIconStore.MAX_SIZE, kept.width)
+            assertEquals(android.graphics.Color.RED, kept.getPixel(kept.width / 2, kept.height / 2))
+        }
+    }
+
+    @Test
     fun aPrivateTabIsNeverPinnedAndFoldersBelongToTheirProfile() {
         val browser = newBrowser()
         val personal = active(browser).profile
@@ -1275,6 +1298,35 @@ class BrowserStateTest {
     }
 
     @Test
+    fun openTabsAreOfferedFirstAndSwitchingFromAnEmptyTabClosesIt() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val invoice = runBlocking {
+            tabs.open(personal.id, "https://billing.example.com/invoices/42").also { tabs.savePage(it, "https://billing.example.com/invoices/42", "Invoice 42") }
+        }
+        runBlocking { repositories.history.record(personal.id, "https://billing.example.com/invoices/42") }
+        val empty = runBlocking { tabs.open(personal.id) }
+        show(browser, empty)
+        openPrivate(browser)
+        val private = active(browser).selected
+        await("pages loaded") { browser.active.value?.tabs.orEmpty().any { it.id == invoice && it.title == "Invoice 42" } }
+
+        // A Private Tab offers nothing; and from a normal one, no Private Tab is offered.
+        assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(private, "invoice") })
+        val from = active(browser).tabs.single { it.id == empty }
+        val offered = runBlocking { browser.suggest(from, "invoice") }.filter { it.kind != Suggestion.Kind.Search }
+        // The open Tab, and not its page a second time from the history.
+        assertEquals(listOf(Suggestion("Invoice 42", "https://billing.example.com/invoices/42", Suggestion.Kind.OpenTab, invoice)), offered)
+
+        onMain { browser.selectTab(personal, empty) }
+        await("empty tab shown") { browser.active.value?.selected?.id == empty }
+        val shown = active(browser).selected
+        onMain { browser.switchToTab(personal, shown, invoice) }
+        await("switched") { browser.active.value?.selected?.id == invoice }
+        await("empty tab closed") { browser.active.value?.tabs?.none { it.id == empty } == true }
+    }
+
+    @Test
     fun whatIsTypedGoesToTheSearchEngineOnlyWhenItMay() {
         val browser = newBrowser()
         show(browser, active(browser).selected.id)
@@ -1295,11 +1347,16 @@ class BrowserStateTest {
         // Nothing is sent with the setting off.
         onMain { browser.updateSettings { it.copy(suggestions = false) } }
         assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "weather") })
-        assertEquals(emptyList<Pair<SearchEngine, String>>(), asked.toList())
+        assertEquals(emptyList<Pair<SearchChoice, String>>(), asked.toList())
 
         onMain { browser.updateSettings { it.copy(suggestions = true) } }
         assertEquals(2, runBlocking { browser.suggest(tab, "weather") }.size)
         assertEquals(listOf(SearchEngine.Google to "weather"), asked.toList())
+
+        // Nor to the person's own search engine, which is asked for no suggestions.
+        onMain { browser.updateSettings { it.copy(searchEngine = app.jrny.browser.settings.CustomSearch.parse("https://kagi.com/search?q=%s")!!) } }
+        assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "weather") })
+        assertEquals(1, asked.size)
     }
 
     @Test
@@ -1497,6 +1554,30 @@ class BrowserStateTest {
             assertEquals(first.id, active(browser).selected.id)
             assertEquals(server.url("/first"), active(browser).selected.url)
             await("off the list") { browser.recentlyClosed.value?.second.orEmpty().isEmpty() }
+        }
+    }
+
+    @Test
+    fun closeAllTabsClosesEveryTabRemembersThePagesAndLeavesAnEmptyOne() {
+        TestServer(mapOf("/first" to "<title>first</title>", "/second" to "<title>second</title>")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val first = active(browser).selected
+            load(show(browser, first.id), server.url("/first"), "first")
+            onMain { browser.openTab(profile) }
+            await("second tab") { browser.active.value?.tabs?.size == 2 }
+            val second = active(browser).selected
+            load(show(browser, second.id), server.url("/second"), "second")
+            awaitSaved(browser, first.id, server.url("/first"), "first")
+            awaitSaved(browser, second.id, server.url("/second"), "second")
+            onMain { browser.openPrivateTab(profile) }
+            await("private tab") { browser.active.value?.tabs?.size == 3 }
+
+            onMain { browser.closeAllTabs() }
+            await("one empty Tab left") { browser.active.value?.tabs?.let { it.size == 1 && it.single().url == null } == true }
+            await("both pages listed") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == setOf(server.url("/first"), server.url("/second")) }
+            // Confirmed first, so no "Undo" for the last of them.
+            assertEquals(null, browser.justClosed)
         }
     }
 

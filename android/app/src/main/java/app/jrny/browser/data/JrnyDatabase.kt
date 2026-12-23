@@ -370,10 +370,14 @@ abstract class TabDao {
     open suspend fun openBehind(profileId: Long, url: String): Long? =
         if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId))) else null
 
-    /** Opens an empty Tab in [profileId] if it has none, so every Profile always has one. */
+    /**
+     * Opens an empty Tab in [profileId] if it has none, so every Profile always has one. A Profile
+     * being deleted gets none: its Tab list empties as it goes, and a Tab opened then would be left
+     * behind until the next cold start.
+     */
     @Transaction
     open suspend fun ensureOne(profileId: Long) {
-        if (count(profileId) == 0) open(profileId, null)
+        if (profileIsLive(profileId) && count(profileId) == 0) open(profileId, null)
     }
 
     @Query("SELECT EXISTS(SELECT 1 FROM profiles WHERE id = :profileId AND pendingDeletion = 0)")
@@ -486,6 +490,24 @@ abstract class HistoryDao {
     )
     abstract suspend fun setTitle(profileId: Long, url: String, title: String)
 
+    /**
+     * The pages of [profileId]'s whole history whose address or a title contains [contains], a
+     * LIKE pattern with `\` as its escape, each once: how often and when last it was visited,
+     * and its latest title. Those whose site starts with [startsWith] come first, then the most
+     * visited, at most [limit].
+     */
+    @Query(
+        "SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
+            "COALESCE((SELECT named.title FROM history AS named WHERE named.profileId = :profileId AND named.url = history.url " +
+            "AND named.title != '' ORDER BY named.visitedAt DESC LIMIT 1), '') AS title " +
+            "FROM history WHERE profileId = :profileId GROUP BY url " +
+            "HAVING history.url LIKE :contains ESCAPE '\\' OR SUM(history.title LIKE :contains ESCAPE '\\') > 0 " +
+            "ORDER BY (url LIKE 'http://' || :startsWith ESCAPE '\\' OR url LIKE 'https://' || :startsWith ESCAPE '\\' " +
+            "OR url LIKE 'http://www.' || :startsWith ESCAPE '\\' OR url LIKE 'https://www.' || :startsWith ESCAPE '\\') DESC, " +
+            "visits DESC, lastVisited DESC LIMIT :limit",
+    )
+    abstract suspend fun matching(profileId: Long, contains: String, startsWith: String, limit: Int): List<VisitedPage>
+
     @Query("DELETE FROM history WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
@@ -522,6 +544,9 @@ abstract class HistoryDao {
 
 /** A visit's address without its fragment, in SQL: the page it is of. */
 private const val PAGE = "(CASE WHEN instr(url, '#') > 0 THEN substr(url, 1, instr(url, '#') - 1) ELSE url END)"
+
+/** A page of a Profile's history, with every visit to its address counted ([HistoryDao.matching]). */
+data class VisitedPage(val url: String, val title: String, val visits: Int, val lastVisited: Long)
 
 /**
  * What [HistoryDao.record] wrote: a new row, or, with [previousVisitedAt], only a new time on the
@@ -573,6 +598,9 @@ data class FolderEntity(
     val collapsed: Boolean = false,
     val createdAt: Long,
 )
+
+/** A bookmark as it was when it was removed, with the Tab that showed it as its Pinned Tab: what "Undo" puts back. */
+data class RemovedBookmark(val row: BookmarkEntity, val pinnedTab: Long?)
 
 @Dao
 abstract class BookmarkDao {
@@ -661,11 +689,35 @@ abstract class BookmarkDao {
         return insertRow(bookmark.copy(position = nextPosition(bookmark.profileId)))
     }
 
-    /** Removes the bookmark. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab. */
+    @Query("SELECT id FROM tabs WHERE bookmarkId = :bookmarkId LIMIT 1")
+    protected abstract suspend fun pinnedTabOf(bookmarkId: Long): Long?
+
+    /**
+     * Removes the bookmark. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab.
+     * Returns what was removed, for [restore], or null when it was gone already.
+     */
     @Transaction
-    open suspend fun delete(id: Long) {
+    open suspend fun delete(id: Long): RemovedBookmark? {
+        val row = get(id) ?: return null
+        val tab = pinnedTabOf(id)
         unpinTabs(id)
         deleteRow(id)
+        return RemovedBookmark(row, tab)
+    }
+
+    /**
+     * Puts back a bookmark that [delete] removed: its id, name, place and Folder, and its Pinned
+     * Tab if that Tab is still open and pinned to nothing else. Nothing comes back when its Profile
+     * is gone or has bookmarked the address again. A Folder deleted since leaves it at the top
+     * level. Returns whether it came back.
+     */
+    @Transaction
+    open suspend fun restore(removed: RemovedBookmark): Boolean {
+        val row = removed.row
+        if (!profileIsLive(row.profileId) || has(row.profileId, row.url)) return false
+        if (insertRow(row.copy(folderId = row.folderId?.takeIf { folder(it) != null })) == -1L) return false
+        removed.pinnedTab?.let { tab(it) }?.takeIf { it.profileId == row.profileId && it.bookmarkId == null }?.let { setTabBookmark(it.id, row.id) }
+        return true
     }
 
     @Transaction

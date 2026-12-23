@@ -75,4 +75,41 @@ class IncomingLinkTest {
             assertEquals(server.url("/ok"), tabs().single { it.id !in before }.url)
         }
     }
+
+    /** Sends [intent] to the running app, as another app does. */
+    private fun send(intent: Intent) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        context.startActivity(intent.setClass(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    @Test
+    fun theAddressInSharedTextOpensAsAnIncomingLink() {
+        TestServer(mapOf("/shared" to "<title>shared</title>")).use { server ->
+            val before = tabs().map { it.id }
+            send(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "Look at this: ${server.url("/shared")}."))
+            compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+            val opened = tabs().single { it.id !in before }
+            assertEquals(server.url("/shared"), opened.url)
+            // As any Incoming Link: it offers a Move.
+            compose.waitUntil(10_000) { browser().incomingLinkTab == opened.id }
+        }
+    }
+
+    @Test
+    fun sharedTextAWebSearchAndASelectionAreSearchedForInNewTabs() {
+        val search = "https://www.google.com/search?q="
+        for ((intent, query) in listOf(
+            Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "okapi\nshare") to "okapi+share",
+            Intent(Intent.ACTION_WEB_SEARCH).putExtra(android.app.SearchManager.QUERY, "okapi web search") to "okapi+web+search",
+            Intent(Intent.ACTION_PROCESS_TEXT).setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT, "okapi selection") to "okapi+selection",
+        )) {
+            val before = tabs().map { it.id }
+            send(intent)
+            compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+            val opened = tabs().single { it.id !in before }
+            assertEquals(search + query, opened.url)
+            assertEquals(true, opened.selected)
+            assertEquals(false, opened.isPrivate)
+        }
+    }
 }

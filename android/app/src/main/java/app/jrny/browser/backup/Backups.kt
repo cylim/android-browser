@@ -184,7 +184,7 @@ class Backups(
     private inline fun <reified T : Enum<T>> enumName(name: String): String? = enumValues<T>().firstOrNull { it.name == name }?.name
 
     private fun Settings.toBackup() = BackupSettings(
-        searchEngine = searchEngine.name,
+        searchEngine = searchEngine.key,
         suggestions = suggestions,
         safeBrowsing = safeBrowsing,
         theme = theme.name,

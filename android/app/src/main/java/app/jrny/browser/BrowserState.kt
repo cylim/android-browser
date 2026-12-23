@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import android.view.accessibility.AccessibilityManager
 import android.content.Context
 import android.net.Uri
 import app.jrny.browser.backup.Backup
@@ -17,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RecordedVisit
+import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DataAddress
@@ -33,6 +35,7 @@ import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
+import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
@@ -62,6 +65,7 @@ import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.PrivateSession
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.TabSearch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -175,7 +179,7 @@ class BrowserState(
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** The Active Profile's latest visits, newest first, which address-field suggestions look through. */
+    /** The Active Profile's latest visits, newest first, for the Start Page's recent pages. */
     val visits: StateFlow<List<Visit>> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { history.visits(it.id) }
@@ -247,15 +251,38 @@ class BrowserState(
         justClosed = null
     }
 
-    /** Ends the "Undo" offer after a while, even while a panel hides it. */
+    /**
+     * Ends the "Undo" offer after a while, even while a panel hides it: longer when the person
+     * asked Android for more time to act (Accessibility, "Time to take action").
+     */
     private var undoExpiry: Job? = null
 
+    /** The bookmark just unpinned, while the window offers "Undo" for it. One "Undo" shows at a time, the newest. */
+    var justUnpinned: RemovedBookmark? by mutableStateOf(null)
+        private set
+
+    fun dismissJustUnpinned() {
+        justUnpinned = null
+    }
+
     private fun offerUndo(closed: ClosedTab) {
+        justUnpinned = null
         justClosed = closed
+        endUndoLater { if (justClosed == closed) justClosed = null }
+    }
+
+    private fun offerUndo(unpinned: RemovedBookmark) {
+        justClosed = null
+        justUnpinned = unpinned
+        endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
+    }
+
+    private fun endUndoLater(end: () -> Unit) {
         undoExpiry?.cancel()
         undoExpiry = scope.launch {
-            delay(UNDO_MS)
-            if (justClosed == closed) justClosed = null
+            val accessibility = context.getSystemService(AccessibilityManager::class.java)
+            delay(accessibility.getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong())
+            end()
         }
     }
 
@@ -1009,6 +1036,24 @@ class BrowserState(
         privateTabs.open(profile.id)
     }
 
+    /**
+     * "Switch to Tab", chosen among the address field's suggestions in [from]: shows the Tab [to],
+     * and closes [from] if it had no page yet, so a new Tab opened to find one isn't left behind
+     * (SPEC, "Tab search").
+     */
+    fun switchToTab(profile: Profile, from: SavedTab, to: TabId) {
+        val choice = ++tabChoices
+        val empty = !from.isPrivate && !from.isPinned && currentUrl(from).let { it.isNullOrEmpty() || it == "about:blank" }
+        scope.launch {
+            tabRepository.select(to)
+            if (choice == tabChoices) privateTabs.select(profile.id, null)
+            if (empty && from.id != to) {
+                retire(from.id)
+                tabRepository.close(from.id)
+            }
+        }
+    }
+
     /** Shows the Tab [id], one of [profile]'s. */
     fun selectTab(profile: Profile, id: TabId) {
         val choice = ++tabChoices
@@ -1031,13 +1076,34 @@ class BrowserState(
             privateTabs.close(tab.profileId, id)?.let(::discard)
         } else if (page != null) {
             // Closed and remembered in one step; "Undo" once both are written.
-            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let(::offerUndo) }
+            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let { offerUndo(it) } }
         } else {
             scope.launch { tabRepository.close(id) }
         }
     }
 
     private val TabId.isPrivate: Boolean get() = value < 0
+
+    /**
+     * Close all Tabs (SPEC, "Tab Overview"): closes every Tab of the Active Profile, its Private
+     * Tabs and open Pinned Tabs included. Pinned Tabs keep their bookmarks, and the web pages go on
+     * the list of recently closed Tabs, oldest first, so the newest are the ones it keeps. No
+     * "Undo" is offered: the person confirmed first. An empty Tab takes their place.
+     */
+    fun closeAllTabs() {
+        val tabs = active.value?.tabs ?: return
+        val pages = tabs.associate { it.id to closedPage(it) }
+        tabs.forEach { retire(it.id) }
+        tabs.filter { it.id.isPrivate }.forEach { tab ->
+            privateTabs.find(tab.id)?.let { privateTabs.close(it.profileId, tab.id) }?.let(::discard)
+        }
+        scope.launch {
+            for (tab in tabs.filterNot { it.id.isPrivate }) {
+                val page = pages[tab.id]
+                if (page != null) tabRepository.closeRemembering(tab.id, page.first, page.second) else tabRepository.close(tab.id)
+            }
+        }
+    }
 
     /**
      * Discards an ended private session's store: now, if none of its pages is still on screen,
@@ -1157,7 +1223,8 @@ class BrowserState(
 
     /**
      * What to offer while [text] is typed in [tab]'s address field: pages from the Active
-     * Profile's bookmarks and history that match, then searches the search engine suggests.
+     * Profile's bookmarks and whole history that match, in [PageRanking]'s order, then searches
+     * the search engine suggests.
      *
      * The text goes to the search engine only if the setting is on and it would be searched for
      * anyway: an address, or text shaped like credentials, is never sent. A Private Tab offers
@@ -1166,16 +1233,20 @@ class BrowserState(
     suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
-        fun matches(title: String, url: String) = title.contains(query, ignoreCase = true) || url.contains(query, ignoreCase = true)
-        val pages = (
-            bookmarks.value.filter { matches(it.title, it.url) }.map { Suggestion(it.title.ifBlank { it.url }, it.url, Suggestion.Kind.Bookmark) } +
-                visits.value.filter { matches(it.title, it.url) }.map { Suggestion(it.title.ifBlank { it.url }, it.url, Suggestion.Kind.History) }
-            )
+        // The Profile's other open Tabs come first: a page already open is shown, not opened twice.
+        val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
+            .take(MAX_TAB_SUGGESTIONS)
+            .map { Suggestion(it.pageTitle ?: it.displayHost, it.url, Suggestion.Kind.OpenTab, it.id) }
+        val candidates = PageRanking.candidates(history.matching(tab.profileId, query), bookmarks.value)
+        val pages = open + PageRanking.rank(query, candidates, System.currentTimeMillis())
+            .filter { page -> open.none { it.url == page.url } }
+            .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
             // One page can be on record under more than one address. It is offered once.
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
-            .take(MAX_PAGE_SUGGESTIONS)
+            .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         val current = settings.value
-        val searches = if (current.suggestions && AddressInput.isSearch(query)) {
+        // A custom search engine is asked for none.
+        val searches = if (current.suggestions && current.searchEngine.suggestTemplate != null && AddressInput.isSearch(query)) {
             searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
         } else {
             emptyList()
@@ -1236,9 +1307,19 @@ class BrowserState(
         }
     }
 
-    /** Removes [bookmark]: unpins it. A Tab that showed it stays open as an ordinary Tab. */
+    /**
+     * Removes [bookmark]: unpins it. A Tab that showed it stays open as an ordinary Tab. "Undo" is
+     * offered for a while (SPEC, "Pinned Tabs").
+     */
     fun deleteBookmark(bookmark: Bookmark) {
-        scope.launch { bookmarkRepository.delete(bookmark) }
+        scope.launch { bookmarkRepository.delete(bookmark)?.let { offerUndo(it) } }
+    }
+
+    /** Undo: puts the bookmark just unpinned back in its place, with its Pinned Tab. */
+    fun undoUnpin() {
+        val unpinned = justUnpinned ?: return
+        justUnpinned = null
+        scope.launch { bookmarkRepository.restore(unpinned) }
     }
 
     fun renameBookmark(bookmark: Bookmark, title: String) {
@@ -1517,8 +1598,9 @@ class BrowserState(
         private const val PDF = "application/pdf"
 
         /** How long "Undo" for a closed Tab is offered. */
-        private const val UNDO_MS = 6_000L
+        private const val UNDO_MS = 6_000
         private const val MAX_PAGE_SUGGESTIONS = 3
+        private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
 
         /** At most this many Tabs are live at once, across all Profiles (SPEC, "Tabs"). */

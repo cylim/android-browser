@@ -8,8 +8,13 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Switch
 import androidx.compose.ui.draw.scale
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,7 +33,6 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Star
@@ -181,7 +185,13 @@ fun PageMenu(
                     open = false
                     onDesktopSite?.invoke(!tab.desktopSite)
                 },
-                modifier = Modifier.testTag("menu-desktop-site"),
+                // The switch only shows the state; the item carries it, so a screen reader says "on" or "off".
+                modifier = Modifier
+                    .semantics {
+                        toggleableState = ToggleableState(tab.desktopSite)
+                        role = Role.Switch
+                    }
+                    .testTag("menu-desktop-site"),
             )
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
                 Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)
@@ -216,7 +226,7 @@ fun PageMenu(
 
             Section(R.string.menu_browser)
             Item(R.string.new_tab, Icons.Filled.Add, "menu-new-tab", onClick = tabs.open)
-            Item(R.string.new_private_tab, Icons.Filled.Lock, "menu-new-private-tab", onClick = tabs.openPrivate)
+            Item(R.string.new_private_tab, JrnyIcons.Private, "menu-new-private-tab", onClick = tabs.openPrivate)
             Item(R.string.bookmarks, Icons.Filled.Star, "menu-bookmarks") { onPanel(Panel.Bookmarks) }
             Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
             Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
@@ -377,6 +387,19 @@ fun JustClosedPrompt(title: String, onUndo: () -> Unit, onDismiss: () -> Unit, m
     )
 }
 
+/** Shown once a Pinned Tab was unpinned, with "Undo" to pin it again in its place (SPEC, "Pinned Tabs"). */
+@Composable
+fun UnpinnedPrompt(name: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = stringResource(R.string.unpinned, name),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "unpinned",
+        modifier = modifier,
+    )
+}
+
 /** Shown once "Open in new Tab" opened a link behind the shown Tab, with a way to it. */
 @Composable
 fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
@@ -418,7 +441,8 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
 
 /**
  * A short message floating over the page with one action and a close button. Text starts 16dp
- * in and takes a second line when it needs one; the close icon ends 16dp in.
+ * in and takes a second line when it needs one; the close icon ends 16dp in. A screen reader reads
+ * it out once it shows.
  */
 @Composable
 private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier) {
@@ -426,7 +450,8 @@ private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDi
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 6.dp,
-        modifier = modifier.widthIn(max = 480.dp).testTag("$tag-prompt"),
+        // Read out when it appears, as a snackbar is, without taking the screen reader's focus.
+        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-prompt"),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
             Text(

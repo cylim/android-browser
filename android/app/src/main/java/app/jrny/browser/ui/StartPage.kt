@@ -2,7 +2,6 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,18 +10,18 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -177,7 +177,8 @@ object StartPage {
  * Nothing here is fetched: the site marks come from the icons the Profile already has
  * ([LocalSiteIcons]), or are letters. The content is one column, at most [START_PAGE_MAX_WIDTH]
  * wide and centered, [START_PAGE_GUTTER] from the edges, with text on the [START_PAGE_TEXT_INSET]
- * line inside it, like the panels. It scrolls. [contentInsets] and [contentPadding] keep it clear
+ * line inside it, like the panels. It scrolls, and only the rows on screen are composed, so
+ * hundreds of bookmarks open as fast as a few. [contentInsets] and [contentPadding] keep it clear
  * of the system's bars and cutouts and of what the layout has at the bottom edge, while the
  * page's surface runs edge to edge under them.
  */
@@ -202,29 +203,28 @@ fun StartPage(
     // The page's own surface, so the page still stands apart from the Sidebar next to it, with
     // tiles and cards tinted with the Profile's color, as strongly as the Profile says.
     val cardColor = profileTint(profile)
+    val padding = contentInsets.asPaddingValues() + contentPadding
     Surface(modifier.fillMaxSize().testTag("start-page")) {
-        Box(
-            contentAlignment = Alignment.TopCenter,
-            modifier = Modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .windowInsetsPadding(contentInsets)
-                .padding(contentPadding),
-        ) {
-            Column(
-                Modifier
-                    .widthIn(max = START_PAGE_MAX_WIDTH)
-                    .fillMaxWidth()
-                    .padding(horizontal = START_PAGE_GUTTER)
-                    .padding(top = START_PAGE_GUTTER),
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            val direction = LocalLayoutDirection.current
+            val room = maxWidth - padding.calculateStartPadding(direction) - padding.calculateEndPadding(direction)
+            val columns = StartPage.columns(minOf(room, START_PAGE_MAX_WIDTH) - START_PAGE_GUTTER * 2)
+            // One lazy list, a row of tiles to an item, so only what is on screen is composed.
+            LazyColumn(
+                Modifier.fillMaxSize().testTag("start-page-list"),
+                contentPadding = padding + PaddingValues(top = START_PAGE_GUTTER),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ProfileHeader(profile)
+                val column = Modifier.widthIn(max = START_PAGE_MAX_WIDTH).fillMaxWidth().padding(horizontal = START_PAGE_GUTTER)
+                item(key = "profile") { ProfileHeader(profile, column) }
                 when (content) {
-                    StartPageContent.Private -> PrivateNote(profile, cardColor)
-                    StartPageContent.FirstRun -> FirstRunNote(profile, cardColor)
+                    StartPageContent.Private -> item(key = "note") { PrivateNote(profile, cardColor, column) }
+                    StartPageContent.FirstRun -> item(key = "note") { FirstRunNote(profile, cardColor, column) }
                     is StartPageContent.Sections -> {
-                        if (content.pinned.isNotEmpty()) PinnedSection(content.pinned, cardColor, onOpenPinned)
-                        if (content.recent.isNotEmpty()) RecentSection(content.recent, cardColor, onOpenPage, onShowHistory)
+                        if (content.pinned.isNotEmpty()) pinnedSection(content.pinned, columns, cardColor, column, onOpenPinned)
+                        if (content.recent.isNotEmpty()) {
+                            item(key = "recent") { RecentSection(content.recent, cardColor, onOpenPage, onShowHistory, column) }
+                        }
                     }
                     // The Profile's pages are still loading.
                     null -> {}
@@ -236,11 +236,10 @@ fun StartPage(
 
 /** The Profile's avatar and name, on the text line. A screen reader reads it as one heading. */
 @Composable
-private fun ProfileHeader(profile: Profile) {
+private fun ProfileHeader(profile: Profile, modifier: Modifier) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .heightIn(min = 64.dp)
             .padding(horizontal = START_PAGE_TEXT_INSET)
             .semantics(mergeDescendants = true) { heading() }
@@ -259,10 +258,10 @@ private fun ProfileHeader(profile: Profile) {
 
 /** A section's name on the text line, with an optional [action] at the end. */
 @Composable
-private fun StartSectionLabel(text: String, action: @Composable () -> Unit = {}) {
+private fun StartSectionLabel(text: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .padding(top = START_PAGE_GUTTER)
             .heightIn(min = 48.dp)
@@ -277,40 +276,36 @@ private fun StartSectionLabel(text: String, action: @Composable () -> Unit = {})
     }
 }
 
-/** "Pinned": each group of bookmarks as tiles, a Folder's under its name. */
-@Composable
-private fun PinnedSection(groups: List<PinnedGroup>, cardColor: Color, onOpen: (Bookmark) -> Unit) {
-    Column(Modifier.testTag("start-page-pinned")) {
-        StartSectionLabel(stringResource(R.string.pinned))
-        groups.forEachIndexed { index, group ->
-            val folder = group.folder
-            if (folder != null) {
+/**
+ * "Pinned": each group of bookmarks as rows of [columns] tiles, [StartPage.TILE_GAP] apart, a
+ * Folder's under its name. Each row is an item of its own.
+ */
+private fun LazyListScope.pinnedSection(groups: List<PinnedGroup>, columns: Int, cardColor: Color, column: Modifier, onOpen: (Bookmark) -> Unit) {
+    item(key = "pinned") { StartSectionLabel(stringResource(R.string.pinned), column.testTag("start-page-pinned")) }
+    groups.forEachIndexed { index, group ->
+        val folder = group.folder
+        if (folder != null) {
+            item(key = "folder-${folder.id}") {
                 Text(
                     folder.name,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
+                    modifier = column
                         .padding(start = START_PAGE_TEXT_INSET, end = START_PAGE_TEXT_INSET, top = if (index > 0) 16.dp else 0.dp, bottom = 8.dp)
                         .testTag("start-page-folder-${folder.id}"),
                 )
-            } else if (index > 0) {
-                Spacer(Modifier.height(StartPage.TILE_GAP))
             }
-            TileGrid(group.bookmarks, cardColor, onOpen)
         }
-    }
-}
-
-/** Bookmarks as tiles, as many to a row as fit, [StartPage.TILE_GAP] apart. */
-@Composable
-private fun TileGrid(bookmarks: List<Bookmark>, cardColor: Color, onOpen: (Bookmark) -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = StartPage.columns(maxWidth)
-        Column(verticalArrangement = Arrangement.spacedBy(StartPage.TILE_GAP)) {
-            bookmarks.chunked(columns).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(StartPage.TILE_GAP)) {
+        group.bookmarks.chunked(columns).forEachIndexed { rowIndex, row ->
+            // A run of top-level bookmarks after a Folder keeps a gap from its last row.
+            val gap = rowIndex > 0 || (folder == null && index > 0)
+            item(key = "tiles-${row.first().id}") {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(StartPage.TILE_GAP),
+                    modifier = column.padding(top = if (gap) StartPage.TILE_GAP else 0.dp),
+                ) {
                     row.forEach { bookmark -> PinnedTile(bookmark, cardColor, onClick = { onOpen(bookmark) }, modifier = Modifier.weight(1f)) }
                     // The last row keeps the others' widths.
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -351,8 +346,8 @@ private fun PinnedTile(bookmark: Bookmark, cardColor: Color, onClick: () -> Unit
 
 /** "Recent": the latest pages, each with its site's mark, and "Show all" for the history. */
 @Composable
-private fun RecentSection(visits: List<Visit>, cardColor: Color, onOpen: (String) -> Unit, onShowHistory: () -> Unit) {
-    Column(Modifier.testTag("start-page-recent")) {
+private fun RecentSection(visits: List<Visit>, cardColor: Color, onOpen: (String) -> Unit, onShowHistory: () -> Unit, modifier: Modifier) {
+    Column(modifier.testTag("start-page-recent")) {
         StartSectionLabel(stringResource(R.string.start_page_recent)) {
             TextButton(onClick = onShowHistory, modifier = Modifier.testTag("start-page-show-history")) {
                 Text(stringResource(R.string.start_page_show_all))
@@ -401,12 +396,11 @@ private fun RecentRow(visit: Visit, onClick: () -> Unit) {
  * reader reads the card as one item.
  */
 @Composable
-private fun NoteCard(title: String, paragraphs: List<String>, cardColor: Color, tag: String, mark: (@Composable () -> Unit)? = null) {
+private fun NoteCard(title: String, paragraphs: List<String>, cardColor: Color, tag: String, modifier: Modifier, mark: (@Composable () -> Unit)? = null) {
     Surface(
         color = cardColor,
         shape = CARD_SHAPE,
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .padding(top = START_PAGE_GUTTER)
             .semantics(mergeDescendants = true) {}
             .testTag(tag),
@@ -424,9 +418,9 @@ private fun NoteCard(title: String, paragraphs: List<String>, cardColor: Color, 
     }
 }
 
-/** What a Private Tab keeps and what it discards (SPEC, "Private Tabs"), with the lock that marks it in the Tab list. */
+/** What a Private Tab keeps and what it discards (SPEC, "Private Tabs"), with the mark it has in the Tab list. */
 @Composable
-private fun PrivateNote(profile: Profile, cardColor: Color) {
+private fun PrivateNote(profile: Profile, cardColor: Color, modifier: Modifier) {
     NoteCard(
         title = stringResource(R.string.private_tab),
         paragraphs = listOf(
@@ -437,12 +431,13 @@ private fun PrivateNote(profile: Profile, cardColor: Color) {
         ),
         cardColor = cardColor,
         tag = "start-page-private",
+        modifier = modifier,
         mark = {
             Icon(
-                Icons.Filled.Lock,
+                JrnyIcons.Private,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(20.dp).testTag("start-page-lock"),
+                modifier = Modifier.size(20.dp).testTag("start-page-private-mark"),
             )
         },
     )
@@ -450,7 +445,7 @@ private fun PrivateNote(profile: Profile, cardColor: Color) {
 
 /** Before anything is pinned or visited: how to pin a Tab, and what a Profile is. */
 @Composable
-private fun FirstRunNote(profile: Profile, cardColor: Color) {
+private fun FirstRunNote(profile: Profile, cardColor: Color, modifier: Modifier) {
     NoteCard(
         title = stringResource(R.string.start_page_first_run_title),
         paragraphs = listOf(
@@ -459,6 +454,7 @@ private fun FirstRunNote(profile: Profile, cardColor: Color) {
         ),
         cardColor = cardColor,
         tag = "start-page-first-run",
+        modifier = modifier,
     )
 }
 

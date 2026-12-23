@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.tab.PageSecurity
 import app.jrny.browser.tab.Tab
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
@@ -72,14 +73,15 @@ fun PageView(
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
         // While the page shows a video fullscreen, it is shown over the whole window instead.
         if (tab.fullscreen == null) key(tab.session) {
-            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, atTop = { tab.atTop })
+            // A link dropped on the page opens in this Tab (SPEC, "Drag and drop").
+            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, atTop = { tab.atTop }, onLinkDropped = { tab.load(it) })
         }
         // Floats over the page, and under a popup.
         overlay()
         tab.popup?.let { popup ->
             key(popup) {
                 Column(Modifier.fillMaxSize().testTag("popup")) {
-                    PopupBar(tab.popupUrl.orEmpty(), onClose = tab::closePopup)
+                    PopupBar(tab.popupUrl.orEmpty(), tab.popupSecurity, private = tab.profile.isPrivate, onClose = tab::closePopup)
                     SessionHost(popup, Modifier.weight(1f))
                 }
             }
@@ -96,10 +98,11 @@ fun PageView(
  * - the full address below it, on one line, or after a tap in a box of at most five lines that
  *   scrolls, so a long address never hides the popup;
  * - a close button.
- * Text starts 16dp in, and the close icon ends 16dp in.
+ * Text starts 16dp in, and the close icon ends 16dp in. Before the text, the popup's connection
+ * shows as in the address field (SPEC, "Connection security"), in a 48dp slot 4dp in, like the close button.
  */
 @Composable
-fun PopupBar(address: String, onClose: () -> Unit) {
+fun PopupBar(address: String, security: PageSecurity? = null, private: Boolean = false, onClose: () -> Unit) {
     var expanded by remember(address) { mutableStateOf(false) }
     val host = WebAddress.hostOf(address)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.testTag("popup-bar")) {
@@ -108,8 +111,9 @@ fun PopupBar(address: String, onClose: () -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .padding(start = 16.dp, end = 4.dp),
+                .padding(start = if (connectionOf(address, security) != null) 4.dp else 16.dp, end = 4.dp),
         ) {
+            SiteSecurityButton(address, security, private, onSiteSettings = null)
             Column(
                 Modifier
                     .weight(1f)
@@ -214,6 +218,7 @@ internal fun SessionHost(
     covered: Boolean = false,
     onPull: (() -> Unit)? = null,
     atTop: () -> Boolean = { true },
+    onLinkDropped: ((String) -> Unit)? = null,
 ) {
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val background = MaterialTheme.colorScheme.surface.toArgb()
@@ -235,6 +240,7 @@ internal fun SessionHost(
         update = { layout ->
             val view = layout.geckoView()
             SessionViews.show(view, session)
+            view.setOnDragListener(onLinkDropped?.let(LinkDrop::pageListener))
             view.importantForAccessibility =
                 if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             layout.isEnabled = onPull != null && !covered

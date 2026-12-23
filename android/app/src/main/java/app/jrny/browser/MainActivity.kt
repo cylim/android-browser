@@ -1,8 +1,13 @@
 package app.jrny.browser
 
+import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
 import android.os.Bundle
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,11 +18,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import android.app.SearchManager
+import app.jrny.browser.address.AddressInput
+import app.jrny.browser.address.SharedText
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.shortcut.HomeShortcuts
+import app.jrny.browser.shortcut.LauncherShortcuts
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import app.jrny.browser.ui.BrowserScreen
+import app.jrny.browser.ui.StartPage
 import app.jrny.browser.ui.SystemBarsFollowTheme
 import app.jrny.browser.ui.theme.JrnyTheme
 import app.jrny.browser.ui.theme.isDark
@@ -41,15 +53,43 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             openIncomingLink(intent)
             openShortcut(intent)
+            openNewTab(intent)
+            openSharedText(intent)
         }
         setContent {
             // The theme is a setting: the device's, or always light or dark.
             val settings by browser.settings.collectAsState()
             SystemBarsFollowTheme(settings.theme.isDark())
             JrnyTheme(settings.theme) {
-                BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)
+                CompositionLocalProvider(LocalAddressFocusRequests provides addressFocus) {
+                    BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)
+                }
             }
         }
+    }
+
+    /** Ctrl+L's requests for the address field. */
+    private val addressFocus = AddressFocusRequests()
+
+    /**
+     * The browser's keyboard shortcuts ([Shortcut]), seen here before any view: the page's view
+     * would otherwise take them while it has the focus. Both the press and the release are kept
+     * from the views.
+     *
+     * androidx.core marks its own override restricted; calling the activity's own super is meant.
+     */
+    @SuppressLint("RestrictedApi")
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        val shortcut = Shortcut.of(event) ?: return super.dispatchKeyEvent(event)
+        val browser = browser ?: return super.dispatchKeyEvent(event)
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) browser.run(shortcut, addressFocus)
+        return true
+    }
+
+    /** Lists the shortcuts in Android's keyboard shortcut helper (Meta+/). */
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += Shortcut.group(this)
     }
 
     /** The activity is singleTask, so a link from another app arrives here while it's open. */
@@ -57,6 +97,57 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         openIncomingLink(intent)
         openShortcut(intent)
+        openNewTab(intent)
+        openSharedText(intent)
+    }
+
+    /**
+     * Text another app shares with Okapi, a web search it asks for, or a selection's "Search in
+     * Okapi" (SPEC, "Incoming Links"). Only the text is read. An address opens as an Incoming
+     * Link, through the Site Rules; other text is searched for in a new Tab of the Active Profile.
+     */
+    private fun openSharedText(intent: Intent?) {
+        val text = when (intent?.action) {
+            Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_WEB_SEARCH -> intent.getStringExtra(SearchManager.QUERY)
+            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+            else -> return
+        }
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val browser = browser ?: return
+        when (val shared = SharedText.of(text?.toString())) {
+            is SharedText.Link -> browser.openIncomingLink(shared.url)
+            is SharedText.Search -> lifecycleScope.launch {
+                val profile = browser.active.filterNotNull().first().profile
+                AddressInput.toAddress(shared.text, browser.settings.value.searchEngine.searchTemplate)?.let { browser.openLinkInProfile(profile, it) }
+            }
+            null -> Unit
+        }
+    }
+
+    /**
+     * A launcher shortcut or the search widget: an empty Tab, or Private Tab, in the Active Profile,
+     * once it is known (SPEC, "Launcher shortcuts and search widget"). A new, empty Tab takes the
+     * address field's focus by itself. A normal Tab that shows the Start Page is used as it is, so
+     * empty Tabs don't pile up.
+     */
+    private fun openNewTab(intent: Intent?) {
+        val private = when (intent?.action) {
+            LauncherShortcuts.ACTION_NEW_TAB -> false
+            LauncherShortcuts.ACTION_NEW_PRIVATE_TAB -> true
+            else -> return
+        }
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val browser = browser ?: return
+        lifecycleScope.launch {
+            val current = browser.active.filterNotNull().first()
+            val selected = current.selected
+            when {
+                private -> browser.openPrivateTab(current.profile)
+                !selected.isPrivate && StartPage.shows(browser.tabFor(selected).url) -> addressFocus.request()
+                else -> browser.openTab(current.profile)
+            }
+        }
     }
 
     /**

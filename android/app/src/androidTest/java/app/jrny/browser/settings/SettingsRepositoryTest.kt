@@ -59,6 +59,15 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun theirOwnSearchEngineIsKeptAndAStoredOneThatIsntTakenFallsBack() {
+        val kagi = CustomSearch.parse("https://kagi.com/search?q=%s")!!
+        SettingsRepository(preferences).update { it.copy(searchEngine = kagi) }
+        assertEquals(kagi, SettingsRepository(preferences).settings.value.searchEngine)
+        preferences.edit().putString("search_engine", "http://kagi.com/search?q=%s").commit()
+        assertEquals(SearchEngine.Google, SettingsRepository(preferences).settings.value.searchEngine)
+    }
+
+    @Test
     fun everySearchEngineHasAWebAddressForSearchesAndSuggestions() {
         SearchEngine.entries.forEach { engine ->
             listOf(engine.searchTemplate, engine.suggestTemplate).forEach { template ->

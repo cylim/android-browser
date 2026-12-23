@@ -40,6 +40,10 @@ import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.ui.theme.JrnyTheme
 import app.jrny.browser.ui.theme.ProfileTheme
 import org.junit.After
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.hasText
+import app.jrny.browser.settings.CustomSearch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -128,7 +132,7 @@ class SettingsUiTest {
         compose.onNodeWithTag("theme-System").assertIsSelected()
 
         compose.onNodeWithTag("engine-DuckDuckGo").performClick()
-        compose.onNodeWithTag("setting-suggestions").performClick()
+        compose.onNodeWithTag("setting-suggestions").performScrollTo().performClick()
         compose.onNodeWithTag("setting-safe-browsing").performScrollTo().performClick()
         compose.onNodeWithTag("theme-Dark").performScrollTo().performClick()
 
@@ -140,6 +144,27 @@ class SettingsUiTest {
         compose.onNodeWithTag("setting-suggestions").assertIsOff()
         // The explanation names the engine the text would go to.
         compose.onNodeWithText("sent to DuckDuckGo", substring = true).assertExists()
+    }
+
+    @Test
+    fun theirOwnSearchEngineIsGivenByAnHttpsAddressAndSearchesRunOnIt() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("engine-custom").performScrollTo().assert(hasText("Your own…")).performClick()
+        compose.onNodeWithTag("custom-search-address").performTextReplacement("http://kagi.com/search?q=%s")
+        compose.onNodeWithTag("custom-search-use").assertIsNotEnabled()
+        compose.onNodeWithTag("custom-search-address").performTextReplacement("https://kagi.com/search?q=%s")
+        compose.onNodeWithTag("custom-search-use").assertIsEnabled().performClick()
+        assertEquals(CustomSearch.parse("https://kagi.com/search?q=%s"), settings.searchEngine)
+        compose.onNodeWithTag("engine-custom").performScrollTo().assertIsSelected().assert(hasText("Your own: kagi.com"))
+        // It is asked for no suggestions, and the setting says so.
+        compose.onNodeWithText("kagi.com is not asked for suggestions", substring = true).assertExists()
+
+        compose.onNodeWithTag("close-panel").performClick()
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("kotlin")
+        compose.onNodeWithTag("address").performImeAction()
+        compose.waitUntil(15_000) { tab.url?.startsWith("https://kagi.com/search?q=kotlin") == true }
     }
 
     @Test

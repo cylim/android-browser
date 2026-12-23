@@ -32,8 +32,8 @@ import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.tab.displayHost
 
 /**
- * What the address field offers while the person types: pages from the Active Profile's
- * bookmarks and history, then searches. Rows are 56dp; the icon starts 16dp in, on the layout's
+ * What the address field offers while the person types: the Active Profile's open Tabs, under
+ * "Switch to Tab", then pages from its bookmarks and history, then searches. Rows are 56dp; the icon starts 16dp in, on the layout's
  * text line, and the text follows 16dp after it.
  */
 @Composable
@@ -42,6 +42,7 @@ fun SuggestionList(suggestions: List<Suggestion>, onChoose: (Suggestion) -> Unit
         items(suggestions) { suggestion ->
             val page = suggestion.url
             val search = stringResource(R.string.search_for, suggestion.text)
+            val switchLabel = stringResource(R.string.switch_to_tab)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
@@ -49,7 +50,8 @@ fun SuggestionList(suggestions: List<Suggestion>, onChoose: (Suggestion) -> Unit
                     .heightIn(min = 56.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(role = Role.Button) { onChoose(suggestion) }
-                    // A search says so to a screen reader; a page is read as its title and site.
+                    // A search says so to a screen reader; a page is read as its title and site,
+                    // and an open Tab as "Switch to Tab" too.
                     .semantics(mergeDescendants = true) { if (page == null) contentDescription = search }
                     .padding(horizontal = 16.dp)
                     .testTag("suggestion"),
@@ -59,16 +61,18 @@ fun SuggestionList(suggestions: List<Suggestion>, onChoose: (Suggestion) -> Unit
                         Suggestion.Kind.Search -> Icons.Filled.Search
                         Suggestion.Kind.Bookmark -> Icons.Filled.Star
                         Suggestion.Kind.History -> JrnyIcons.History
+                        Suggestion.Kind.OpenTab -> JrnyIcons.Tab
                     },
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Column(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp)) {
                     Text(suggestion.text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    val host = displayHost(page)
-                    if (host.isNotEmpty() && host != suggestion.text) {
+                    val host = displayHost(page).takeIf { it != suggestion.text }.orEmpty()
+                    val under = if (suggestion.kind == Suggestion.Kind.OpenTab) listOf(switchLabel, host).filter { it.isNotEmpty() }.joinToString(" · ") else host
+                    if (under.isNotEmpty()) {
                         Text(
-                            host,
+                            under,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,

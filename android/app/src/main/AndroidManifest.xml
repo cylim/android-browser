@@ -17,8 +17,8 @@
 
     <!--
         Passed on to sites only, after the person allowed the site (SPEC, "Site permissions and
-        Site settings"). The app never uses them itself. MODIFY_AUDIO_SETTINGS lets a video call
-        route its sound.
+        Site settings"). The app itself uses only the camera, for the QR code scanner while it is
+        open (SPEC, "Scan a QR code"). MODIFY_AUDIO_SETTINGS lets a video call route its sound.
     -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
@@ -32,6 +32,10 @@
         asks about.
     -->
     <queries>
+        <!-- The device's speech recognizer, for voice search (SPEC, "Browsing features"). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
@@ -83,13 +87,14 @@
         android:theme="@style/Theme.Jrny">
 
         <!--
-            configChanges: rotation, resizing and dark mode must not recreate the window and its pages.
+            configChanges: rotation, resizing, dark mode, text size, bold text and language must not
+            recreate the window and its pages: a rebuilt window would reload every live Tab.
             singleTask: one browser window, so a link from another app opens a Tab in it
             (onNewIntent) instead of starting a second copy of the activity.
         -->
         <activity
             android:name=".MainActivity"
-            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize">
@@ -108,6 +113,23 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
             </intent-filter>
+            <!--
+                Text another app shares, and its web searches (SPEC, "Incoming Links"). Only the
+                text is read.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <!-- New Tab and New Private Tab, held on the launcher icon (SPEC, "Launcher shortcuts and search widget"). -->
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
         </activity>
 
         <!-- Keeps the process running while downloads are written (DownloadService). -->
@@ -115,6 +137,53 @@
             android:name=".download.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- The QR code scanner (SPEC, "Scan a QR code"). Only the address field opens it. -->
+        <activity
+            android:name=".scan.ScanActivity"
+            android:exported="false"
+            android:label="@string/scan_qr_code" />
+
+        <!--
+            "Search in Okapi" in the menu of selected text in other apps. An alias, so the menu
+            names the action, not only the app.
+        -->
+        <activity-alias
+            android:name=".SearchSelectedText"
+            android:exported="true"
+            android:label="@string/search_in_okapi"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
+
+        <!--
+            Where the launcher shortcuts and the search widget land, in a task of its own: a
+            launcher clears a shortcut's task, which must not be the browser window's.
+        -->
+        <activity
+            android:name=".shortcut.NewTabActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
+
+        <!-- The search widget. Exported for the launcher's widget host, which asks it to draw. -->
+        <receiver
+            android:name=".shortcut.SearchWidget"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/search_widget_info" />
+        </receiver>
 
         <!--
             Hands the camera app a file in the app's cache to write a photo or video into, for a

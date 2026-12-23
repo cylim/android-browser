@@ -2,15 +2,34 @@ package app.jrny.browser.settings
 
 import android.content.SharedPreferences
 import androidx.core.content.edit
+import app.jrny.browser.address.WebAddress
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * A search engine the person can choose (SPEC, "Browsing features"). In both templates `%s` is
- * the encoded query. [suggestTemplate] answers in the OpenSearch suggestions format.
+ * What the address field searches with (SPEC, "Browsing features"): a built-in [SearchEngine],
+ * or the person's own [CustomSearch]. In [searchTemplate] `%s` is the encoded query.
+ * [suggestTemplate] answers in the OpenSearch suggestions format, or is null where nothing is
+ * asked for suggestions.
  */
-enum class SearchEngine(val label: String, val searchTemplate: String, val suggestTemplate: String) {
+sealed interface SearchChoice {
+    val label: String
+    val searchTemplate: String
+    val suggestTemplate: String?
+
+    /** How settings and backups store it: a built-in engine's name, or a custom search's address. */
+    val key: String
+
+    companion object {
+        /** The choice stored as [key], or null for one this version doesn't know or wouldn't take. */
+        fun fromKey(key: String?): SearchChoice? =
+            SearchEngine.entries.firstOrNull { it.name == key } ?: key?.let(CustomSearch::parse)
+    }
+}
+
+/** A built-in search engine. None needs a key or an account. */
+enum class SearchEngine(override val label: String, override val searchTemplate: String, override val suggestTemplate: String) : SearchChoice {
     Google(
         "Google",
         "https://www.google.com/search?q=%s",
@@ -19,6 +38,42 @@ enum class SearchEngine(val label: String, val searchTemplate: String, val sugge
     Bing("Bing", "https://www.bing.com/search?q=%s", "https://api.bing.com/osjson.aspx?query=%s"),
     DuckDuckGo("DuckDuckGo", "https://duckduckgo.com/?q=%s", "https://duckduckgo.com/ac/?q=%s&type=list"),
     Brave("Brave Search", "https://search.brave.com/search?q=%s", "https://search.brave.com/api/suggest?q=%s"),
+    Startpage("Startpage", "https://www.startpage.com/sp/search?query=%s", "https://www.startpage.com/osuggestions?q=%s"),
+    Ecosia("Ecosia", "https://www.ecosia.org/search?q=%s", "https://ac.ecosia.org/autocomplete?q=%s&type=list"),
+    Qwant("Qwant", "https://www.qwant.com/?q=%s", "https://api.qwant.com/api/suggest/?q=%s&client=opensearch"),
+    ;
+
+    override val key: String get() = name
+}
+
+/**
+ * A search engine the person gave by its search address, such as Kagi's or a SearXNG server's:
+ * `https`, with `%s` once, after the site, where the query goes. It is asked for no suggestions,
+ * so what is typed reaches it only on Go.
+ */
+@JvmInline
+value class CustomSearch private constructor(override val searchTemplate: String) : SearchChoice {
+    /** Its site, which is all a list of engines has room for. */
+    override val label: String get() = WebAddress.hostOf(searchTemplate).removePrefix("www.")
+    override val suggestTemplate: String? get() = null
+    override val key: String get() = searchTemplate
+
+    companion object {
+        /** [text] as a custom search, or null when it isn't an `https` address with `%s` once in its path or query. */
+        fun parse(text: String): CustomSearch? {
+            val template = text.trim()
+            if (template.length > MAX_LENGTH || template.any(Char::isWhitespace)) return null
+            if (!template.startsWith(HTTPS, ignoreCase = true) || template.split(QUERY).size != 2) return null
+            val authority = template.substring(HTTPS.length).substringBefore('/').substringBefore('?').substringBefore('#')
+            val host = WebAddress.hostOf(template.replace(QUERY, ""))
+            if (host.isEmpty() || QUERY in authority || WebAddress.hasCredentials(authority)) return null
+            return CustomSearch(template)
+        }
+
+        private const val HTTPS = "https://"
+        private const val QUERY = "%s"
+        private const val MAX_LENGTH = 2_000
+    }
 }
 
 /** Light, dark, or whatever the device uses. */
@@ -26,7 +81,7 @@ enum class ThemeChoice { System, Light, Dark }
 
 /** The app's settings. They are shared by all Profiles (SPEC, "Profiles"). */
 data class Settings(
-    val searchEngine: SearchEngine = SearchEngine.Google,
+    val searchEngine: SearchChoice = SearchEngine.Google,
     /** Whether what is typed in the address field goes to the search engine for suggestions. */
     val suggestions: Boolean = true,
     val safeBrowsing: Boolean = true,
@@ -64,7 +119,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         val changed = change(state.value)
         state.value = changed
         preferences.edit {
-            putString(SEARCH_ENGINE, changed.searchEngine.name)
+            putString(SEARCH_ENGINE, changed.searchEngine.key)
             putBoolean(SUGGESTIONS, changed.suggestions)
             putBoolean(SAFE_BROWSING, changed.safeBrowsing)
             putString(THEME, changed.theme.name)
@@ -88,7 +143,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
     private fun read(): Settings {
         val defaults = Settings()
         return Settings(
-            searchEngine = SearchEngine.entries.firstOrNull { it.name == preferences.getString(SEARCH_ENGINE, null) } ?: defaults.searchEngine,
+            searchEngine = SearchChoice.fromKey(preferences.getString(SEARCH_ENGINE, null)) ?: defaults.searchEngine,
             suggestions = preferences.getBoolean(SUGGESTIONS, defaults.suggestions),
             safeBrowsing = preferences.getBoolean(SAFE_BROWSING, defaults.safeBrowsing),
             theme = ThemeChoice.entries.firstOrNull { it.name == preferences.getString(THEME, null) } ?: defaults.theme,

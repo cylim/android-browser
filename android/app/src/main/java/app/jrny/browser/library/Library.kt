@@ -7,6 +7,7 @@ import app.jrny.browser.data.HistoryDao
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
+import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.flow.Flow
@@ -48,7 +49,7 @@ object FolderName {
  */
 class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long = System::currentTimeMillis) {
 
-    /** [profile]'s latest [SHOWN_VISITS] visits, newest first, for address-field suggestions. */
+    /** [profile]'s latest [SHOWN_VISITS] visits, newest first, for the Start Page's recent pages. */
     fun visits(profile: ProfileId): Flow<List<Visit>> =
         dao.observe(profile.toLong(), SHOWN_VISITS).map { rows -> rows.map(::toVisit) }
 
@@ -91,6 +92,18 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
         if (title.isNotBlank()) dao.setTitle(profile.toLong(), url, title)
     }
 
+    /**
+     * The pages of [profile]'s whole history that contain [query] in their address or title, at
+     * most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
+     * a rarely visited one isn't left out among the often visited pages that only contain it.
+     */
+    suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
+        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        if (escaped.isEmpty()) return emptyList()
+        return dao.matching(profile.toLong(), "%$escaped%", "$escaped%", MAX_MATCHES)
+            .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
+    }
+
     suspend fun delete(visit: Visit) = dao.delete(visit.id)
 
     suspend fun clear(profile: ProfileId) = dao.clear(profile.toLong())
@@ -98,7 +111,10 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     companion object {
         const val MAX_VISITS = 5_000
 
-        /** How many visits address-field suggestions look through. */
+        /** How many pages [matching] gives at most. */
+        const val MAX_MATCHES = 50
+
+        /** How many of the latest visits [visits] gives, for the Start Page's recent pages. */
         const val SHOWN_VISITS = 500
     }
 }
@@ -158,8 +174,14 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
         return dao.pin(tab.value, BookmarkEntity(profileId = 0, url = url, title = title, createdAt = now())) != null
     }
 
-    /** Removes [bookmark]. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab. */
-    suspend fun delete(bookmark: Bookmark) = dao.delete(bookmark.id)
+    /**
+     * Removes [bookmark]. A Tab that showed it as a Pinned Tab stays open as an ordinary Tab.
+     * Returns what [restore] needs to put it back, or null when it was gone already.
+     */
+    suspend fun delete(bookmark: Bookmark): RemovedBookmark? = dao.delete(bookmark.id)
+
+    /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
+    suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
 
     /** Gives [bookmark] another name. A blank one is refused. */
     suspend fun rename(bookmark: Bookmark, title: String) {

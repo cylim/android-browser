@@ -5,6 +5,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.LayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.then
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
@@ -12,6 +19,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import app.jrny.browser.settings.Suggestion
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
@@ -20,6 +29,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
@@ -37,6 +47,7 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -120,12 +131,12 @@ class TabsUiTest {
     @Test
     fun tabsNotShownFor14DaysGatherUnderInactiveAndCloseTogether() {
         val old = TestTabs.tab(4, "Old news", "https://old.example.com/", shownAt = System.currentTimeMillis() - 15L * 24 * 60 * 60 * 1000)
-        val closedAll = mutableListOf<List<TabId>>()
+        val closedInactive = mutableListOf<List<TabId>>()
         var inactiveOn by mutableStateOf(true)
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
                 JrnyTheme {
-                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, old), selectedIds = selected, inactiveTabs = inactiveOn, closedAll = closedAll), TestProfiles.ui())
+                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, old), selectedIds = selected, inactiveTabs = inactiveOn, closedInactive = closedInactive), TestProfiles.ui())
                 }
             }
         }
@@ -137,7 +148,7 @@ class TabsUiTest {
         assertEquals(listOf(old.id), selected)
 
         compose.onNodeWithTag("close-inactive").performClick()
-        assertEquals(listOf(listOf(old.id)), closedAll)
+        assertEquals(listOf(listOf(old.id)), closedInactive)
 
         // Turned off, every Tab is an ordinary one again.
         inactiveOn = false
@@ -187,6 +198,76 @@ class TabsUiTest {
         assertEquals(listOf(news.id), selected)
         compose.onNodeWithTag("tab-overview").assertDoesNotExist()
     }
+
+    /**
+     * From 8 Tabs on, the list has a field that finds Tabs by title and site, in the layout of
+     * [size]: the Sidebar's list, or the Tab Overview's.
+     */
+    /**
+     * Types [text] in the Tab list's search field, in its place, and puts the keyboard away: a
+     * tablet-sized window forced onto a phone's screen has no room for the list beside it.
+     */
+    private fun search(text: String) {
+        compose.onNodeWithTag("tab-search").performTextReplacement(text)
+        Espresso.closeSoftKeyboard()
+        compose.waitForIdle()
+    }
+
+    private fun searchTabs(size: DpSize) {
+        val many = (11L..15L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.org/") }
+        var all by mutableStateOf(listOf(news, mail, empty) + many.drop(1))
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(all, selectedIds = selected), TestProfiles.ui()) }
+            }
+        }
+        if (size == PHONE_PORTRAIT) compose.onNodeWithTag("tab-count").performClick()
+        // Under 8 Tabs, no field.
+        compose.onNodeWithTag("tab-search").assertDoesNotExist()
+        all = listOf(news, mail, empty) + many
+
+        search("inbox")
+        row(mail).assertExists()
+        row(news).assertDoesNotExist()
+        search("news.example")
+        row(news).assertExists()
+        row(mail).assertDoesNotExist()
+        search("nothing like it")
+        compose.onNodeWithTag("no-matching-tabs").assertExists()
+        // Cleared, every Tab is back.
+        compose.onNodeWithTag("tab-search-clear").performClick()
+        row(news).assertExists()
+        row(mail).assertExists()
+
+        // A Tab found is chosen like any other.
+        search("site13")
+        row(many[2]).performClick()
+        assertEquals(listOf(many[2].id), selected)
+    }
+
+    @Test
+    fun anOpenTabSuggestedInTheAddressFieldIsShownNotLoadedAgain() {
+        val offered = Suggestion("News of the day", news.url, Suggestion.Kind.OpenTab, news.id)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected), TestProfiles.ui(), suggest = { listOf(offered) }) }
+            }
+        }
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("news")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("suggestion").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Switch to Tab · news.example.com").assertExists()
+        compose.onNodeWithTag("suggestion").performClick()
+        assertEquals(listOf(news.id), selected)
+        assertEquals(titled("one"), tab.url)
+        compose.onNodeWithTag("suggestions").assertDoesNotExist()
+    }
+
+    @Test
+    fun theSidebarsTabListCanBeSearched() = searchTabs(TABLET_LANDSCAPE)
+
+    @Test
+    fun theTabOverviewCanBeSearched() = searchTabs(PHONE_PORTRAIT)
 
     @Test
     fun theOverviewClosesTabsOpensOneAndGoesBack() {
@@ -245,6 +326,92 @@ class TabsUiTest {
         show(PHONE_PORTRAIT, all = listOf(news, mail))
         compose.onNodeWithTag("bottom-bar").performTouchInput { swipeLeft() }
         assertEquals(emptyList<TabId>(), selected)
+    }
+
+    @Test
+    fun theTabCountStaysInItsSquareAtTheLargestFontSize() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.FontScale(2f)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui((1L..23L).map { TestTabs.tab(it, "Tab $it", selected = it == 1L) }), TestProfiles.ui()) }
+            }
+        }
+        val square = compose.onNodeWithTag("tab-count-number", useUnmergedTree = true).fetchSemanticsNode()
+        val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        square.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        // Both digits, on one line, none cut off.
+        assertEquals(2, results.single().getLineEnd(0))
+        assertEquals(false, results.single().didOverflowHeight)
+    }
+
+    @Test
+    fun theSelectedRowIsRingedNotOnlyTinted() {
+        show(TABLET_LANDSCAPE)
+        compose.waitForIdle()
+        // The ring's color differs from the card's at the row's edge.
+        val bitmap = row(mail).captureToImage().asAndroidBitmap()
+        val edge = bitmap.getPixel(bitmap.width / 2, 1)
+        val inside = bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)
+        assertNotEquals(inside, edge)
+    }
+
+    private val many = (1L..40L).map { TestTabs.tab(it, "Tab number $it", "https://site$it.example.com/", selected = it == 35L) }
+
+    @Test
+    fun theOverviewOpensWithTheSelectedTabInView() {
+        show(PHONE_PORTRAIT, all = many)
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("tab-row-35").assertIsDisplayed()
+    }
+
+    @Test
+    fun theSidebarScrollsToATabSelectedOutOfView() {
+        var all by mutableStateOf(many.map { it.copy(selected = it.id.value == 1L) })
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(all), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("tab-row-1").assertIsDisplayed()
+        // A new Tab at the end of the list, as the + button opens one.
+        all = many.map { it.copy(selected = false) } + TestTabs.tab(41, "The new one", selected = true)
+        compose.waitForIdle()
+        compose.onNodeWithTag("tab-row-41").assertIsDisplayed()
+    }
+
+    @Test
+    fun aTabSwipedAwayInTheOverviewCloses() {
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("tab-count").performClick()
+        row(news).performTouchInput { swipeLeft() }
+        compose.waitUntil(5_000) { closed == listOf(news.id) }
+    }
+
+    @Test
+    fun closeAllTabsAsksFirst() {
+        val closedAll = mutableListOf<Unit>()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), closedAll = closedAll), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("overview-menu").performClick()
+        compose.onNodeWithTag("close-all-tabs").performClick()
+        compose.onNodeWithText("Close all 3 Tabs?").assertExists()
+        assertEquals(0, closedAll.size)
+        compose.onNodeWithTag("confirm-close-all-tabs").performClick()
+        assertEquals(1, closedAll.size)
+    }
+
+    @Test
+    fun inARightToLeftLanguageSwipingRightGoesToTheNextTab() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.LayoutDirection(LayoutDirection.Rtl)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("bottom-bar").performTouchInput { swipeRight() }
+        assertEquals(listOf(empty.id), selected)
     }
 
     @Test

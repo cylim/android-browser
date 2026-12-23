@@ -41,14 +41,26 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Showing a Tab, or opening one, makes it active again. Tabs from before this version count as shown when the app updated.
 - Settings → Theme → "Inactive Tabs", on at first, turns it off, and every Tab is listed as before. A backup carries neither the setting nor when a Tab was shown.
 
+### Tab search
+
+- While the person types in the address field, the Active Profile's other open Tabs whose title or address match come first among the suggestions, at most 2, each marked "Switch to Tab", matched and ordered as pages are (see "Browsing features"). Their pages aren't offered a second time from the history. Choosing one shows that Tab instead of loading its page again, and closes the Tab typed in if it had no page yet. Private Tabs are never offered, and a Private Tab offers no suggestions at all.
+- From 8 Tabs on, the Tab list in the Sidebar and the Tab Overview starts with a "Search Tabs" field. While it holds text, the list shows only the open Tabs whose title or address match, Pinned Tabs among them, in the list's order and without sections, or says that no Tab matches. A Private Tab is found only while a Private Tab shows, as only then is it named. Clearing the field shows every Tab again.
+
 ### Reopen closed Tab
 
 - Each Profile remembers its last 10 closed Tabs, newest first, with only their address and title. Back/forward history is not kept.
 - The list is kept on disk, like the Tabs it restores, so it survives Android killing the app.
-- Right after a Tab closes, a bar offers "Undo" for a few seconds, which reopens it in its old place in the Tab list and shows it.
+- Right after a Tab closes, a bar offers "Undo" for 6 seconds, longer when the person asked Android for more time to act (Accessibility, "Time to take action"). "Undo" reopens it in its old place in the Tab list and shows it. The bar shows over the page, and in the Tab Overview when the Tab was closed there.
+- Every bar over the page (a Tab closed, a link opened in a new Tab, a download, a link for another app) is read out by a screen reader as it appears.
 - "Recently closed" sits at the top of the history and lists the same Tabs. Choosing one reopens it at the end of the Tab list and takes it off the list.
 - Private Tabs and Pinned Tabs never go on the list. A closed Pinned Tab keeps its bookmark, so it can already be opened again.
 - Clearing a Profile's history clears the list too, as does Clear browsing data with history or recently closed Tabs checked.
+
+### Launcher shortcuts and search widget
+
+- Holding Okapi's icon in the launcher offers "New Tab" and "New Private Tab". Okapi's search widget, a bar for the Home screen, opens a New Tab.
+- Each opens an empty Tab in the Active Profile, with the address field focused and the keyboard up. When the shown Tab is a normal Tab that has no page yet, "New Tab" uses it, so empty Tabs don't pile up. In the Rail, which has no address field, the Tab opens without the focus.
+- Like a Home Screen Shortcut, they name nothing but what to open: no address and no Profile.
 
 ### Start Page
 
@@ -57,7 +69,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - "Pinned" shows the Profile's bookmarks as tiles, in the Tab list's order, with each Folder's tiles under its name. Choosing a tile works like choosing that Pinned Tab, except that a bookmark without an open Tab opens in this Tab, which becomes its Pinned Tab, so no empty Tab is left behind. A bookmark with an open Tab shows that Tab, and this one closes.
 - "Recent" lists the Profile's latest 6 pages, each page once, newest first. Choosing one loads it in this Tab. "Show all" opens the history.
 - With nothing pinned and no history, a short note says how to pin a Tab and what a Profile is, in place of both sections.
-- A Private Tab's Start Page shows neither section. It shows the lock and says what a Private Tab keeps and what it discards (see "Private Tabs").
+- A Private Tab's Start Page shows neither section. It shows the Private Tab mark, a crossed-out eye, and says what a Private Tab keeps and what it discards (see "Private Tabs").
 - The Start Page makes no network requests. A tile or row shows a site's icon only if the Profile already keeps it (see "Site icons"), and the first letter otherwise.
 
 ### Pinned Tabs
@@ -65,11 +77,12 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A Profile's **bookmarks** are its **Pinned Tabs**: the Tab list shows them under "Pinned", above the Profile's other Tabs, in the Sidebar and in the Tab Overview. With nothing pinned there is no "Pinned" section.
 - A Pinned Tab is open while a Tab shows it, and closed otherwise. A closed one is dimmed. Choosing it opens a new Tab with the bookmark's address; choosing an open one shows its Tab. A bookmark has at most one open Tab.
 - Closing an open Pinned Tab closes its Tab and keeps the bookmark. Unpinning removes the bookmark, and its Tab stays open as an ordinary Tab.
+- Right after a Pinned Tab is unpinned, from its row or the Bookmarks panel, a bar offers "Undo" as long as for a closed Tab (see "Reopen closed Tab"). "Undo" puts the bookmark back with its name, in its place and Folder, and makes its Tab, if still open, its Pinned Tab again. A Folder deleted meanwhile leaves it at the top level, and an address bookmarked again meanwhile keeps the new bookmark. One "Undo" shows at a time: the newest.
 - A Tab is pinned from its row (hold it, then "Pin Tab") or by bookmarking its page from the page menu. Either bookmarks the page, unless the Profile already has it, and makes that Tab the bookmark's Pinned Tab. Only a Tab with a web page can be pinned, and never a Private Tab.
 - A Pinned Tab keeps its bookmark's name and address when its page moves on. Its menu then offers the way back to the pinned page.
 - Pinned Tabs can be grouped in **Folders**, one level deep. A Folder can be collapsed, renamed and deleted; deleting it keeps its bookmarks, at the top level.
 - New bookmarks and Folders go to the end. A bookmark moved into or out of a Folder goes to that list's end.
-- A Pinned Tab or a Folder that is held follows the finger. Dragged past the row next to it, the two change places; a Pinned Tab let go on a Folder's row goes into that Folder, and one dragged past its Folder's first or last row leaves it. Let go without having been dragged, the row opens its menu, where "Move up" and "Move down" do the same without dragging.
+- A Pinned Tab or a Folder that is held follows the finger. Dragged past the row next to it, the two change places; a Pinned Tab let go on a Folder's row goes into that Folder, and one dragged past its Folder's first or last row leaves it. Held near the top or bottom of the list, the list scrolls under it, faster nearer the edge, so it can go past what is in view. Let go without having been dragged, the row opens its menu, where "Move up" and "Move down" do the same without dragging.
 - The Bookmarks panel lists the same bookmarks, each Folder under its name. Choosing one there opens its Pinned Tab.
 - A search field at the top of the Bookmarks panel shows only the bookmarks whose name or address contains what is typed, ignoring case, in one list.
 - Each bookmark's edit button there offers "Rename…" and "Move to Folder…", as its Pinned Tab's menu does.
@@ -77,15 +90,18 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ### Styling
 
 - While a Profile is active, the browser wears its color: the Sidebar, the Bottom Bar and the Tab Overview are tinted with it, and the browser's accents (the chosen option, switches, buttons, links in dialogs) take it. Switching Profiles glides from one color to the other.
-- Each Profile sets its own color (one of 12) and its color strength: soft, medium or strong. Strength changes the tint of the surfaces, never the text on them.
+- Each Profile sets its own color (one of 12) and its color strength: soft, medium or strong. Strength changes the tint of the surfaces, never the text on them. Every color reaches 4.5:1 against a light surface, so text and buttons in it can be read.
+- In the Tab list, the selected Tab's card is ringed in the Profile's accent, which stands out at least 3:1 from the tinted list at every strength, light or dark.
+- The Profile editor names each color and icon in words a screen reader says in the person's language ("Icon: Heart"), and each choice is a 48dp target.
 - A Profile's avatar shows one of 8 icons or any one emoji. Choosing an emoji replaces the icon, and choosing an icon gives the emoji up.
-- "Compact rows" (Settings, for all Profiles) makes every row of the Tab list one line and 32dp tall, the "Pinned" and "Tabs" labels included: a Tab shows its title without its site, its site's mark is smaller and closer to the title, and the buttons in the rows are as low as the rows, their icons still in one column under the Sidebar's own buttons.
+- "Compact rows" (Settings, for all Profiles) makes every row of the Tab list one line and 32dp tall, the "Pinned" and "Tabs" labels included: a Tab shows its title without its site, its site's mark is smaller and closer to the title, and the buttons in the rows are as low as the rows but 48dp wide, their icons still in one column under the Sidebar's own buttons. The setting's description says the buttons are harder to hit.
 - The app's own theme stays one setting for all Profiles: the device's, light or dark.
 
 ### Site icons
 
 - Every row of the Tab list starts with a mark for its site: the site's own icon once the Profile has shown a page of that site, and until then the first letter of the site's name on a color picked by that name.
 - Icons are kept on the device, per Profile, in the app's private storage. A Profile never shows an icon another Profile fetched.
+- A site's icon is the picture its page names closest to 96 pixels, or its `/favicon.ico`. A site that offers only an SVG icon gets it drawn at 96 pixels. An icon that hasn't changed isn't written again when the site's next page loads.
 - A Private Tab's icons are never kept.
 - Clearing a Profile's history removes the icons of every site it has no bookmark or open Tab of. Deleting a Profile removes all of its icons at once.
 
@@ -95,9 +111,10 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Private Tabs never write to history, are never restored after the app is killed, and block screenshots and recent-apps previews (`FLAG_SECURE`).
 - Their storage is kept in memory, and is discarded once the last Private Tab of the Profile closes. The next Private Tab gets a new, empty store. The one exception is site databases (IndexedDB): the engine writes them to disk encrypted, with a key it holds only in memory, under names that don't say the site. They are deleted once no Private Tab is open in any Profile. If Android ends the app first, the key goes with it, so what is left can't be read.
 - Private Tabs are kept in memory only: they survive the app's window being rebuilt, but not the app being closed or killed. Closing the app's window ends them even while Android keeps the app's process around.
-- A Private Tab is listed after the Profile's other Tabs, marked with a lock. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
+- A Private Tab is listed after the Profile's other Tabs, marked with a crossed-out eye, never a lock, which means a secure connection (see "Connection security"). The address field shows the same mark. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
 - A Private Tab can't be Moved or opened in another Profile. Its downloads are saved to the device but not put on the Profile's list of downloads.
 - In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
+- In a Private Tab, the keyboard is asked not to learn what is typed (`IME_FLAG_NO_PERSONALIZED_LEARNING`): in the address field, Find in page and every dialog a page opens, as the engine asks for the page's own fields. Keyboards that honor it don't suggest those words later in other apps.
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
 - Links held in a Private Tab open only in Private Tabs, and handing a link to another app always asks first (see "Links to other apps").
 
@@ -114,7 +131,8 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 - When Okapi is the default browser, an **Incoming Link** opens as a new normal Tab in the Active Profile, unless a Site Rule names another Profile for it. It never opens in a Private Tab, even if the person left the app from one.
 - A newly opened Incoming Link shows a one-tap "Move to Profile…" action, until it is dismissed or another Tab is shown.
-- Only `http` and `https` links are accepted. Anything else another app sends is ignored.
+- Only `http` and `https` links are accepted.
+- Okapi also takes text: text another app shares with it, a web search another app asks for, and "Search in Okapi" in the menu of text selected in another app. Only the text is read, at most 16,384 characters of it. Text that holds one `http` or `https` address, such as "Look at this: https://example.com/a.", or that is an address as typed (`example.com`), opens that address as an Incoming Link, Site Rules and all. Any other text, two addresses included, is searched for on one line, at most 1,000 characters, with the search engine, in a new normal Tab of the Active Profile. Anything else another app sends is ignored.
 - A Home Screen Shortcut is not an Incoming Link: it opens in its own Profile (see "Add to Home screen").
 - v1 does not provide a Custom Tabs service. Apps that ask for Custom Tabs fall back to opening a normal Tab.
 
@@ -148,26 +166,60 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ## Layout
 
-The layout depends on window width, not device type. It switches live when the window resizes (rotation, split screen, folding), and Tabs survive the switch.
+The layout depends on window width, not device type. It switches live when the window resizes (rotation, split screen, folding), and Tabs survive the switch. Changing Android's dark mode, text size, bold text or language doesn't rebuild the window either: live Tabs keep their pages, their Back history and what was typed in them.
+
+In both layouts, the address field shows a web page's site, not its whole address, until it is tapped. The site's registrable domain (who owns it, by the Public Suffix List) always shows whole, on one line in smaller text if it must, and wrapped only if even that doesn't fit; only the part before it is cut, from its start, so `accounts.google.com.signin-verify.com` shows `…signin-verify.com`. A host is written left to right in every language, and a name that mixes scripts shows as the engine gives it, in punycode (`xn--pple-43d.com`). Tapping the field shows and selects the whole address. A screen reader always reads the whole address.
+
+Back follows Android's predictive back gesture. While the person swipes back, an open panel (History, Bookmarks, Downloads, Settings and the pages under it) and the Tab Overview shrink with the swipe and show what Back leads to; letting go closes them, and giving up the swipe leaves them as they were. Sheets, such as the connection sheet and the Profile sheet, follow the swipe the same way.
 
 ### Sidebar (window width ≥ 840dp)
 
-- An Arc-style vertical list that shows only the Active Profile's Tabs: its Pinned Tabs and Folders first, then its other Tabs.
-- The Profile switcher sits at the bottom of the Sidebar. Choosing a Profile, or swiping between Profiles, replaces the whole Tab list.
+- An Arc-style vertical list that shows only the Active Profile's Tabs: its Pinned Tabs and Folders first, then its other Tabs. When a Tab out of view is selected, such as a new Tab at the end, the list scrolls to it.
+- The Profile switcher sits at the bottom of the Sidebar. Choosing a Profile, or swiping between Profiles (toward the start edge for the next one), replaces the whole Tab list.
 - The Sidebar can be collapsed to give the page the full width.
 
 ### Bottom Bar (window width < 840dp)
 
 - A Safari-style address and search field along the bottom edge.
 - The Active Profile's avatar sits at the left of the field. Tapping it opens the Profile sheet (switch, create, manage).
-- Swiping along the bar switches between the Active Profile's Tabs. A tab overview button shows them all.
+- Swiping along the bar switches between the Active Profile's Tabs: toward the screen's start edge to the next one (to the left, or to the right in a right-to-left language). A tab overview button shows them all, with their number in a square that keeps its size at any font size.
+- The Tab Overview opens with the selected Tab in view. Swiping a Tab's row to either side closes it, as its close button does. Its menu has "Close all Tabs", which asks first, then closes every Tab of the Active Profile, its Private Tabs and open Pinned Tabs included; Pinned Tabs keep their bookmarks, the web pages go on Recently closed (which keeps the last 10), and an empty Tab takes their place.
+
+### Keyboard shortcuts
+
+With a hardware keyboard, these work in both layouts, also while the page has the focus, and Android's shortcut list (Meta+/) shows them:
+
+- Ctrl+T: New Tab. Ctrl+Shift+N: New Private Tab. Ctrl+W: close the Tab.
+- Ctrl+Shift+T: open the Tab that just closed again, or else the newest of Recently closed.
+- Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous Tab, round the list.
+- Ctrl+L: the address field, with the whole address selected. In the Rail, which has none, it does nothing.
+- Ctrl+R: Reload. Ctrl+F: Find in page, on a web page.
+
+A page doesn't get these keys.
+
+### Mouse
+
+- Over a row of the Tab list, in the Sidebar and the Tab Overview, the pointer turns to a hand and the row is highlighted. The right button opens the row's menu, as holding the row does, without choosing the Tab. The middle button closes the Tab; on a Pinned Tab it closes its open Tab and keeps the bookmark. The left button chooses the row as a tap does.
+
+### Drag and drop
+
+- Text or a link dragged from another app, in split screen or a window, and dropped on the address field goes as if typed and sent with Go: an address opens, other text is searched for.
+- A link dropped on the page opens in its Tab. Anything else dropped on the page, such as a phrase dropped into one of its fields, goes on to the page.
+- Only the dragged text is read. A dragged file, or a `content:` address another app holds, is never opened.
+
+### Scan a QR code
+
+- While the person types, a QR code button sits in the address field, on a device with a camera. It opens a screen of its own that shows what the back camera sees. Android is asked for the camera as the screen opens, the first time; if the person refuses, the screen says why it needs it and offers to allow it, in Android's settings once Android no longer asks.
+- A code is read on the device, with the open-source ZXing decoder, from frames kept in memory only. Once one is read, the screen shows its text whole: "Open" for a web address, "Search" for other text, and "Scan again". Nothing opens until the person chooses; then it goes as if typed and sent with Go, in the Tab the scanner was opened from.
+- Opened from a Private Tab, the scanner's screen can't be captured, as the browser window can't: no screenshot, and a blank card in the recent-apps list.
+- The camera is closed when the screen goes, even when the screen goes while the camera is still opening.
 
 ### Page menu
 
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site (a switch, which a screen reader reads as on or off), Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -223,6 +275,13 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A dangerous site, reported by Safe Browsing, isn't opened. Its page offers only "Go back".
 - A site whose security certificate can't be trusted isn't opened, and there is no way past it. Certificates are checked against Mozilla's list of trusted authorities, which comes with the engine. Authorities installed on the device by the person or an employer aren't trusted.
 - The error page is made by Okapi and needs nothing from the network.
+
+### Connection security
+
+- The address field starts with a mark for the page's connection, in both layouts, and the bar over a popup shows its own: a lock when the page and everything it loaded came over `https`; an info mark when the page came over `https` but loaded images or other files over plain `http`; and a crossed-out lock, read out as "Connection is not secure", for a plain `http` page, or an `https` page that loaded a script over `http`. An `http` page shows the crossed-out lock from the start of its load; an `https` page shows its lock only once the engine has checked the connection. A new address never shows the mark of the page before it.
+- The Start Page and pages that aren't on the web (`data:`, `about:blank`) have no mark. While the person types, the mark gives way to the text.
+- Tapping the mark opens a sheet with the site's host, the connection in plain words (an `http` page warns not to type passwords or card numbers), the certificate's owner, issuer and expiry date when the site has one, and "Site settings", which opens the Profile's Site settings at that site. A Private Tab's sheet has no "Site settings", since a Private Tab remembers nothing for its sites.
+- In a Private Tab the Private Tab mark comes first, then the connection's.
 
 ### Links to other apps
 
@@ -315,8 +374,12 @@ Holding a link or an image opens a menu:
   - "Save image" fetches the image from the page, as the page would, once the person agrees. A bar says once it is saved.
 - A PDF a site shows as a page opens in the engine's own PDF viewer, in the Tab. A PDF the site sends as a file to save is offered as a download, like any file.
 - Protected video (DRM), as on streaming sites, plays without asking, through Android's own media DRM.
-- Search: Google by default, and the engine can be changed in settings (Google, Bing, DuckDuckGo, Brave Search). Address-bar suggestions are on by default and can be turned off.
-  - While the person types, the address field offers matching pages from the Active Profile's bookmarks and history, then searches the search engine suggests.
+- Search: Google by default, and the engine can be changed in settings: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant, or "Your own…", any `https` search address with `%s` once, after the site, where the search goes (`https://kagi.com/search?q=%s`), which the row then names by its site ([ADR 0010](adr/0010-more-search-engines-and-your-own.md)). Your own engine is never asked for suggestions, so what is typed reaches it only on Go. A backup carries the choice, your own address included. Address-bar suggestions are on by default and can be turned off.
+  - While the person types, the address field offers up to 3 matching pages from the Active Profile's bookmarks and whole history, then searches the search engine suggests.
+  - Pages are ordered first by how they match: a site that starts with the text (`git` for `github.com`, with or without `www.`), then a word of the site or the title (`google` in `mail.google.com`, `hacker ne` in "Hacker News"), then the text anywhere in the address or title. The scheme and `www.` alone match nothing, so `https` doesn't offer every page; typed with its scheme, the text is matched against the whole address. Among pages that match alike, the one visited more often and more lately comes first: the log of its visits, a bookmark counting as one more, halved for every 30 days since its last visit.
+  - While the person types the start of a site that one of the offered pages is on, the field completes it to that site's name, the added part selected: `git` shows `github.com` with `hub.com` selected, and Go opens `github.com`. Typing the next letter of the completion keeps the rest of it; any other letter replaces it; backspace takes it away, and it doesn't come back until the person types on. Only text that can start a site's name (letters, digits, dots and hyphens) is completed, so text shaped like credentials, a search with a space and an address with a path stay as typed. A Private Tab completes nothing.
+  - While the field holds nothing typed yet, and the clipboard holds text, the field offers "Paste and go", which opens what was copied as if it had been typed and sent with Go. Okapi looks only at what kind of clip it is until the person taps, so Android's note that an app read the clipboard comes only then. A clip that the app copying it marks sensitive, such as a password, isn't offered. A Private Tab never offers it.
+  - While the person types, a microphone in the field asks the device's own speech recognizer, the app Android names for it, and what it heard goes as if typed and sent with Go. Okapi hears nothing itself. Without a recognizer on the device the microphone isn't shown, and a Private Tab never shows it, since its words would go to another app.
   - Typed text goes to the search engine only when it would be searched for anyway and typing on can't turn it into credentials. An address, text shaped like credentials, or text with a colon before its first `/`, `?` or `#` (`admin:hunter2`, where an `@` may come next) is never sent. So a search with an early colon, such as `python: list comprehension`, gets only bookmark and history suggestions while it is typed, and Go still searches for it. The request carries no cookies. A Private Tab offers no suggestions at all.
 - Safe Browsing: on by default and can be turned off. The change also reaches pages that are already open. Off, nothing goes to Google: pages aren't checked, and the engine no longer downloads Google's lists, which GeckoView's own switch leaves on. The engine still blocks requests from extensions Mozilla lists as harmful, a list that comes from Remote Settings.
 - Theme: the device's, light or dark. It sets the browser's own bars and lists; pages keep following the device's setting, unless "Darken pages without a dark theme" is on (see "Dark pages").
@@ -377,7 +440,7 @@ Holding a link or an image opens a menu:
 - Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for.
 - A site's cookies reach the disk within seconds of being set, so a sign-in survives Android ending the app.
 - Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
-- The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.
+- The app asks Android for the camera, microphone and location permissions to pass them on to a site the person allowed (see "Site permissions and Site settings"). It uses only the camera itself, for the QR code scanner while its screen is open (see "Scan a QR code"), and keeps no picture.
 
 ### What the engine contacts by itself
 

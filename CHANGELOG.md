@@ -210,6 +210,34 @@ Everything below is new in 0.1.0, in the order it landed.
 - The website no longer says that nothing in one Profile is visible from another, since extensions work in all of them. Each of its protective sentences names the test that proves it, and the site's build fails when that test is gone.
 - Clearing a Profile's cookies, and deleting a Profile, say that the engine still keeps the names of sites that asked for HTTPS only, until Okapi's storage is cleared in Android's settings. GeckoView can't clear them for one Profile.
 
+### Browser chrome, 2026-12-23
+
+- The address field and the popup bar show whether the page's connection is secure: a lock, an info mark for `http` images in an `https` page, and a crossed-out lock for a plain `http` page. Tapping it shows the site, the connection, the certificate and the way to the site's settings.
+- A Private Tab is marked with a crossed-out eye instead of a lock, so its mark never looks like a secure connection on an `http` page.
+- The address field shows the page's site until you tap it, with the part that says who owns the site always in full, so a long look-alike name can't hide it.
+- In a Private Tab, the keyboard is asked not to learn what you type in the address field, Find in page and the page's dialogs.
+- Closing a Tab in the Tab Overview offers Undo there too. Undo and the other bars over the page are read out by a screen reader, and stay longer when Android's "Time to take action" asks for it.
+- Changing Android's text size, bold text or language no longer reloads every open page.
+- The selected Tab is ringed in the Profile's color, not only tinted. Orange and Cyan are a little darker, so text in them is readable. The Tab count stays in its square at large font sizes, compact rows' buttons are wider, the Profile editor's choices are 48dp and named in words, and the Desktop site switch says whether it is on.
+- The Tab Overview opens at the selected Tab, a Tab's row swipes away to close it, and its menu has Close all Tabs, which asks first. The Sidebar scrolls to a Tab selected out of view, such as a new one. Swipes between Tabs and Profiles follow a right-to-left language's direction.
+- Keyboard shortcuts work with a hardware keyboard, also while the page has the focus: Ctrl+T, Ctrl+Shift+N, Ctrl+W, Ctrl+Shift+T, Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+L, Ctrl+R and Ctrl+F. Meta+/ lists them.
+- A site whose only icon is an SVG now shows it in the Tab list. Loading another page of a site no longer writes its icon again or redraws the list.
+- A Start Page with hundreds of Pinned Tabs opens as quickly as one with a few: it draws only the rows on screen.
+- A Pinned Tab or Folder dragged to the top or bottom of the Tab list scrolls the list, so it can go anywhere in one drag.
+- Unpinning a Pinned Tab offers Undo, which puts it back in its place and Folder.
+- The address field's page suggestions come from the whole history, and the site you type the start of comes first, then the pages you visit most and most lately. Typing `https` no longer matches every page.
+- The address field offers your open Tabs first, as "Switch to Tab", so a page already open isn't opened twice. With 8 Tabs or more, the Tab list and the Tab Overview have a field to search them.
+- Typing the start of a site you have been to completes it in the address field, so Go opens it. Backspace takes the completion away. Private Tabs complete nothing.
+- Settings → Search engine adds Startpage, Ecosia and Qwant, and "Your own…" for any `https` search address with `%s`, such as Kagi's. Your own engine gets searches only, never what you type before Go. A backup carries it.
+- With text on the clipboard, the empty address field offers "Paste and go". Okapi reads the clipboard only when you tap it, never offers a copied password, and never offers it in a Private Tab.
+- Holding Okapi's icon offers New Tab and New Private Tab, and a search widget for the Home screen opens a New Tab. Both open with the address field ready to type in.
+- A microphone in the address field searches by voice through the device's own speech recognizer, where there is one. Private Tabs don't show it.
+- Okapi is in the share sheet and in the menu of selected text ("Search in Okapi"), and takes other apps' web searches. A shared address opens as an Incoming Link, through the Site Rules; other text is searched for.
+- Panels and the Tab Overview follow Android's predictive back gesture: they shrink as you swipe back, and stay if you give the swipe up.
+- With a mouse, the Tab list's rows show a hand pointer, the right button opens a row's menu and the middle button closes its Tab.
+- A link or text dragged from another app onto the address field opens or is searched for, and a link dropped on the page opens in its Tab.
+- The address field has a QR code scanner. It asks for the camera when it opens, reads codes on the device, and shows what a code says before anything opens. Over a Private Tab its screen can't be captured, and the camera closes when the screen goes.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

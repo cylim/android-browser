@@ -6,6 +6,7 @@ import androidx.compose.runtime.SideEffect
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.BrowserState
@@ -37,13 +39,16 @@ import app.jrny.browser.address.AddressInput
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
+import app.jrny.browser.site.SiteOrigin
 import kotlinx.coroutines.delay
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.R
 import androidx.compose.ui.res.stringResource
+import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.Tab
+import app.jrny.browser.tab.displayHost
 import app.jrny.browser.ui.theme.ProfileTheme
 
 /** The address field, placed by a layout with its own modifier and shape. */
@@ -56,6 +61,8 @@ class WindowSlots(
     val pageMenu: @Composable () -> Unit,
     /** The Incoming Link prompt, floating at the bottom of the page. Empty when there's nothing to offer. */
     val pagePrompt: @Composable () -> Unit,
+    /** "Undo" for the Tab that just closed or the Pinned Tab just unpinned, for the Tab Overview, where the page's prompt doesn't show. Empty otherwise. */
+    val undoPrompt: @Composable () -> Unit = {},
     /**
      * The open panel (history or bookmarks), which the layout shows in the page's place, or null.
      * The layout passes the space its list must keep clear at the bottom.
@@ -97,10 +104,12 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         all = current.tabs,
         selected = current.selected,
         select = { browser.selectTab(profile, it) },
+        switchTo = { browser.switchToTab(profile, current.selected, it) },
         close = browser::closeTab,
         reorder = { browser.reorderTabs(profile, it) },
         inactiveTabs = browser.settings.collectAsState().value.inactiveTabs,
-        closeAll = browser::closeTabs,
+        closeInactive = browser::closeTabs,
+        closeAll = browser::closeAllTabs,
         open = { browser.openTab(profile) },
         openPrivate = { browser.openPrivateTab(profile) },
         move = { browser.moveTab(current.selected, it) },
@@ -228,6 +237,9 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         justClosed = browser.justClosed?.takeIf { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
+        justUnpinned = browser.justUnpinned?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.let { it.title.ifBlank { displayHost(it.url) } },
+        undoUnpin = browser::undoUnpin,
+        dismissJustUnpinned = browser::dismissJustUnpinned,
     )
 
     val sitesOfProfile by browser.siteSettings.collectAsState()
@@ -298,6 +310,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     // The browser wears the Active Profile's color: its accents here, its tint in the layouts.
     CompositionLocalProvider(LocalSiteIcons provides siteIcons) {
     ProfileTheme(profile.color.color) {
+        PrivateTextInput(current.selected.isPrivate) {
         BrowserWindow(
             tab,
             tabs,
@@ -311,6 +324,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             siteSettings = siteSettings,
             links = links,
         )
+        }
         // Outside the Settings panel: replacing every Profile can take the window elsewhere.
         BackupStepDialog(backup)
 
@@ -367,10 +381,12 @@ fun BrowserWindow(
     // Settings when it was opened there, else the page.
     var extensionId by rememberSaveable { mutableStateOf<String?>(null) }
     var extensionsBack by rememberSaveable { mutableStateOf<Panel?>(null) }
+    // The site Site settings opened at, from the page's connection sheet.
+    var siteSettingsAt by remember { mutableStateOf<SiteOrigin?>(null) }
     // The file whose download just started, named over the page with a way to the Downloads list.
     var downloading by remember(tab) { mutableStateOf<String?>(null) }
     // The Site Rules and Site settings are reached from the settings, and Back leads there again.
-    BackHandler(enabled = panel != null) {
+    val panelBack = rememberPredictiveBack(enabled = panel != null) {
         panel = when (panel) {
             Panel.SiteRules, Panel.SiteSettings -> Panel.Settings
             Panel.LinkWrappers -> Panel.SiteRules
@@ -403,32 +419,59 @@ fun BrowserWindow(
     val searchTemplate = settings.settings.searchEngine.searchTemplate
     val movableAddressField = remember(tab, private, searchTemplate) {
         movableContentOf { modifier: Modifier, shape: Shape, layout: BrowserLayout ->
-            AddressField(tab, draft, modifier, shape, layout, private, searchTemplate)
+            AddressField(
+                tab, draft, modifier, shape, layout, private, searchTemplate,
+                // A Private Tab remembers nothing for its sites (SPEC, "Private Tabs").
+                onSiteSettings = if (private) null else ({
+                    siteSettingsAt = SiteOrigin.of(tab.url)
+                    panel = Panel.SiteSettings
+                }),
+            )
         }
     }
 
     // Suggestions for what is typed, asked for a moment after the last keystroke. Just focusing
     // the field, which selects the page's own address, asks for nothing.
     var suggestions by remember(tab) { mutableStateOf(emptyList<Suggestion>()) }
-    val typed = draft.value?.text
+    // What was typed, without the inline completion, and what was typed before it.
+    val typed = draft.value?.let(InlineCompletion::typed)
+    val typedBefore = remember(tab) { arrayOf("") }
     LaunchedEffect(tab, typed) {
         val text = typed?.trim().orEmpty()
+        // Typed on, not cut back as backspace does: only then is the text completed.
+        val grew = typed != null && !typedBefore[0].startsWith(typed)
+        typedBefore[0] = typed.orEmpty()
         if (text.isEmpty() || text == tab.url) {
             suggestions = emptyList()
         } else {
             delay(SUGGESTION_DELAY_MS)
             suggestions = suggest(text)
+            // The best page's site completes the text, while the field still holds what was asked
+            // about. Never in a Private Tab, which draws on no history.
+            draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
+                draft.value = InlineCompletion.complete(current, grew, suggestions.mapNotNull { it.url })
+            }
         }
     }
+    // "Paste and go" while nothing is typed yet, never in a Private Tab (SPEC, "Browsing features").
+    val pasteOffered = !private && rememberCopiedTextOffered()
     val focusManager = LocalFocusManager.current
-    val openSuggestion: (Suggestion) -> Unit = { suggestion ->
-        (suggestion.url ?: AddressInput.toAddress(suggestion.text, searchTemplate))?.let { address ->
-            tab.load(address)
+    val openSuggestion:(Suggestion) -> Unit = { suggestion ->
+        val open = suggestion.tab
+        if (open != null) {
             draft.value = null
             suggestions = emptyList()
-            // As after Go: the page takes the focus, and the keyboard closes.
             focusManager.clearFocus(force = true)
-            focusPage(tab)
+            tabs.switchTo(open)
+        } else {
+            (suggestion.url ?: AddressInput.toAddress(suggestion.text, searchTemplate))?.let { address ->
+                tab.load(address)
+                draft.value = null
+                suggestions = emptyList()
+                // As after Go: the page takes the focus, and the keyboard closes.
+                focusManager.clearFocus(force = true)
+                focusPage(tab)
+            }
         }
     }
     // Leaving the Start Page gives up an address being typed, and the keyboard closes.
@@ -457,8 +500,18 @@ fun BrowserWindow(
             // A Bottom Bar at least this wide (a tablet in portrait) has room for the Forward
             // button. A narrower one keeps Forward in the page menu.
             val forwardInBar = maxWidth >= BOTTOM_BAR_FORWARD_MIN_WIDTH
+            // It goes by itself after a while (BrowserState).
+            val undoPrompt: @Composable () -> Unit = {
+                val unpinned = links.justUnpinned
+                if (unpinned != null) {
+                    UnpinnedPrompt(unpinned, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
+                } else {
+                    links.justClosed?.let { JustClosedPrompt(it.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
+                }
+            }
             val slots = WindowSlots(
                 addressField = addressField,
+                undoPrompt = undoPrompt,
                 pageMenu = {
                     PageMenu(
                         tab,
@@ -542,13 +595,14 @@ fun BrowserWindow(
                             },
                             onDismiss = tab::dismissHandoff,
                         )
-                    } else if (closed != null) {
-                        // It goes by itself after a while (BrowserState).
-                        JustClosedPrompt(closed.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed)
+                    } else if (closed != null || links.justUnpinned != null) {
+                        undoPrompt()
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.
+                        val accessibility = LocalAccessibilityManager.current
                         LaunchedEffect(behind) {
-                            delay(OPENED_BEHIND_MS)
+                            // Longer when the person asked Android for more time to act.
+                            delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
                             links.dismissOpenedBehind()
                         }
                         OpenedBehindPrompt(
@@ -592,6 +646,8 @@ fun BrowserWindow(
                 },
                 suggestions = if (suggestions.isNotEmpty() && draft.value != null) {
                     { modifier -> SuggestionList(suggestions, openSuggestion, modifier) }
+                } else if (pasteOffered && typed.let { it != null && (it.isEmpty() || it == tab.url) }) {
+                    { modifier -> PasteAndGoRow(onPaste = { openSuggestion(Suggestion(it, null, Suggestion.Kind.Search)) }, modifier) }
                 } else {
                     null
                 },
@@ -625,7 +681,8 @@ fun BrowserWindow(
                 panel = if (Extensions.pages.isNotEmpty()) {
                     { padding -> ExtensionPagePanel(padding) }
                 } else panel?.let { open ->
-                    { padding ->
+                    // The panel follows a back swipe (SPEC, "Layout").
+                    { padding -> Box(Modifier.backPreview(panelBack)) {
                         if (open == Panel.Settings) {
                             SettingsPanel(
                                 settings,
@@ -636,7 +693,10 @@ fun BrowserWindow(
                                 onSiteRules = { panel = Panel.SiteRules },
                                 profileName = profiles.active.name,
                                 sites = siteSettings.sites.size,
-                                onSiteSettings = { panel = Panel.SiteSettings },
+                                onSiteSettings = {
+                                    siteSettingsAt = null
+                                    panel = Panel.SiteSettings
+                                },
                                 extensions = Extensions.installed.size,
                                 onExtensions = {
                                     extensionsBack = Panel.Settings
@@ -672,6 +732,7 @@ fun BrowserWindow(
                             SiteSettingsPanel(
                                 siteSettings,
                                 profileName = profiles.active.name,
+                                at = siteSettingsAt,
                                 onBack = { panel = Panel.Settings },
                                 onClose = { panel = null },
                                 contentPadding = padding,
@@ -710,7 +771,7 @@ fun BrowserWindow(
                                 panel = null
                             },
                         )
-                    }
+                    } }
                 },
             )
             when (layout) {

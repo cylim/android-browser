@@ -19,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -165,6 +166,18 @@ class StartPageUiTest {
     }
 
     @Test
+    fun hundredsOfPinnedTabsComposeOnlyTheRowsOnScreen() {
+        pinned = (1L..400L).map { PinnedItem.Page(Bookmark(it, "https://site$it.example.com/", "Site $it")) }
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("start-tile-1").assertIsDisplayed()
+        val tile = SemanticsMatcher("a tile") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("start-tile-") == true }
+        assertTrue(compose.onAllNodes(tile).fetchSemanticsNodes().size < 100)
+        compose.onNodeWithTag("start-tile-400").assertDoesNotExist()
+        compose.onNodeWithTag("start-page-list").performScrollToNode(hasTestTag("start-tile-400"))
+        compose.onNodeWithTag("start-tile-400").assertIsDisplayed()
+    }
+
+    @Test
     fun choosingATileOpensThePinnedTabFromThisTab() {
         pinned = listOf(PinnedItem.Page(docs), PinnedItem.Group(work))
         show(PHONE_PORTRAIT)
@@ -211,7 +224,7 @@ class StartPageUiTest {
         show(PHONE_PORTRAIT, selected = private)
         compose.onNodeWithTag("start-page-private").assertIsDisplayed()
         compose.onNodeWithTag("start-page-private").assert(contains("history"))
-        compose.onNodeWithTag("start-page-lock", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag("start-page-private-mark", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("start-page-pinned").assertDoesNotExist()
         compose.onNodeWithTag("start-page-recent").assertDoesNotExist()
         compose.onNodeWithText("News").assertDoesNotExist()

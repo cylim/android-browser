@@ -52,4 +52,13 @@ class WebAddressTest {
         assertEquals("" to "a.b.example", WebAddress.splitAtRegistrableDomain("a.b.example"))
         assertEquals("" to "[::1]", WebAddress.splitAtRegistrableDomain("[::1]"))
     }
+
+    @Test
+    fun `an internationalized host splits like any other`() {
+        // Written in its own script, or as the engine shows a mixed-script name: in punycode.
+        assertEquals("www." to "münchen.de", WebAddress.splitAtRegistrableDomain("www.münchen.de"))
+        assertEquals("login." to "xn--pple-43d.com", WebAddress.splitAtRegistrableDomain("login.xn--pple-43d.com"))
+        // A right-to-left name under a right-to-left suffix: still cut at its owner.
+        assertEquals("www." to "مثال.مصر", WebAddress.splitAtRegistrableDomain("www.مثال.مصر"))
+    }
 }

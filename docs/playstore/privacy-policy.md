@@ -61,7 +61,7 @@ If you use a password manager through Android Autofill, that app sees the forms 
 
 ### Your search engine
 
-Your search engine is Google, unless you choose Bing, DuckDuckGo or Brave Search in Settings. It receives your text in two ways:
+Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or give your own search engine's address. It receives your text in two ways:
 
 - **When you search.** The search opens as a page in the Tab, like any other site you open.
 - **Search suggestions.** While you type in the address field, the app sends what you have typed to the search engine, a moment (150 milliseconds) after you stop typing, and shows the searches it suggests. The request goes over HTTPS and carries no cookies, so the search engine can't link it to an Account or a Profile. Its user agent names a browser, but not your device. The search engine still sees your IP address.
@@ -70,6 +70,7 @@ The app doesn't send text to the search engine for suggestions:
 
 - when Search suggestions is off in Settings
 - from a Private Tab
+- when your own search engine is chosen: it receives only your searches
 - when the text starts with `http://` or `https://`, or reads as a web address
 - when the text is shaped like credentials, such as `name:secret@example.com`
 - when the text has a colon before its first `/`, `?` or `#`, such as `admin:hunter2`, because an `@` typed next would make it credentials
@@ -155,7 +156,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - It has no analytics and no crash reporting, and sets up neither in its engine.
 - It contains no Google Play Services or Firebase libraries.
 - It sends none of your data to us, and we don't sell data.
-- It asks Android for internet access, and for notifications to show a download's progress. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. Okapi never uses or keeps them itself, and doesn't ask for your contacts.
+- It asks Android for internet access, and for notifications to show a download's progress. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
 
 ## Children
 

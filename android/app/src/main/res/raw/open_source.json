@@ -5,5 +5,6 @@
   {"name": "Kotlin and kotlinx", "by": "JetBrains", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.jetbrains"]},
   {"name": "Guava", "by": "Google", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["com.google.guava", "com.google.errorprone", "com.google.j2objc"]},
   {"name": "JSpecify", "by": "The JSpecify authors", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.jspecify"]},
-  {"name": "SnakeYAML", "by": "Andrey Somov", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.yaml"]}
+  {"name": "SnakeYAML", "by": "Andrey Somov", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["org.yaml"]},
+  {"name": "ZXing", "by": "The ZXing authors", "license": "Apache License 2.0", "text": "license_apache_2_0", "groups": ["com.google.zxing"]}
 ]

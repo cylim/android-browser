@@ -1,0 +1,78 @@
+package app.jrny.browser.library
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+/** The order of the pages offered while typing (SPEC, "Browsing features"). */
+class PageRankingTest {
+
+    private val now = 1_000L * 24 * 60 * 60 * 1000
+    private val day = 24L * 60 * 60 * 1000
+
+    private fun page(url: String, title: String = "", visits: Int = 1, daysAgo: Long? = 0, bookmarked: Boolean = false) =
+        PageCandidate(url, title, visits, daysAgo?.let { now - it * day }, bookmarked)
+
+    private fun ranked(query: String, vararg pages: PageCandidate) = PageRanking.rank(query, pages.toList(), now).map { it.url }
+
+    @Test
+    fun aSiteStartingWithTheTextComesBeforeANewerPageThatOnlyContainsIt() {
+        // The audit's case: github.com, visited 400 times, against a page visited once today.
+        val github = page("https://github.com/okapi/browser", "Okapi", visits = 400, daysAgo = 2)
+        val digital = page("https://example.com/digital", "Digital things", visits = 1, daysAgo = 0)
+        assertEquals(listOf(github.url, digital.url), ranked("git", digital, github))
+    }
+
+    @Test
+    fun theSchemeAndWwwAloneMatchNothing() {
+        val pages = arrayOf(page("https://www.example.com/"), page("http://news.example.org/"))
+        assertEquals(emptyList<String>(), ranked("https", *pages))
+        assertEquals(emptyList<String>(), ranked("www", *pages))
+        // Typed with its scheme, the whole address counts.
+        assertEquals(listOf("https://www.example.com/"), ranked("https://www.ex", *pages))
+        // The site after "www." is the site, ahead of a site under it.
+        assertEquals(listOf("https://www.example.com/", "http://news.example.org/"), ranked("exa", *pages))
+    }
+
+    @Test
+    fun aWordOfTheSiteOrTitleComesBeforeTextInsideAWord() {
+        val label = page("https://mail.google.com/", "Inbox", visits = 1, daysAgo = 10)
+        val title = page("https://news.ycombinator.com/", "Hacker News", visits = 1, daysAgo = 10)
+        val inside = page("https://example.com/googled", "Something", visits = 50, daysAgo = 0)
+        assertEquals(listOf(label.url, inside.url), ranked("google", inside, label))
+        assertEquals(listOf(title.url), ranked("hacker ne", title, inside))
+        assertEquals(PageRanking.Match.Word, PageRanking.matchOf("news", title.copy(url = "https://ycombinator.com/")))
+        assertEquals(PageRanking.Match.Anywhere, PageRanking.matchOf("acker", title))
+        assertNull(PageRanking.matchOf("nothing", title))
+    }
+
+    @Test
+    fun amongLikeMatchesTheMoreUsedAndTheMoreRecentComeFirst() {
+        val often = page("https://docs.example.com/", visits = 30, daysAgo = 3)
+        val once = page("https://dogs.example.com/", visits = 1, daysAgo = 3)
+        assertEquals(listOf(often.url, once.url), ranked("do", once, often))
+        // Long unvisited, many visits weigh less than a few this week.
+        val old = page("https://docs.example.com/", visits = 30, daysAgo = 365)
+        val recent = page("https://dogs.example.com/", visits = 3, daysAgo = 1)
+        assertEquals(listOf(recent.url, old.url), ranked("do", old, recent))
+    }
+
+    @Test
+    fun aBookmarkCountsAsAVisitMoreAndKeepsItsName() {
+        val visited = listOf(page("https://a.example/", "Page A", visits = 2), page("https://b.example/", "Page B", visits = 2))
+        val pages = PageRanking.candidates(visited, listOf(Bookmark(1, "https://b.example/", "My B"), Bookmark(2, "https://c.example/", "C")))
+        assertEquals(
+            listOf(
+                PageCandidate("https://a.example/", "Page A", 2, now, bookmarked = false),
+                PageCandidate("https://b.example/", "My B", 2, now, bookmarked = true),
+                PageCandidate("https://c.example/", "C", 0, null, bookmarked = true),
+            ),
+            pages,
+        )
+        // Named alike: the bookmarked page first, and the bookmark never visited last.
+        assertEquals(
+            listOf("https://b.example/", "https://a.example/", "https://c.example/"),
+            PageRanking.rank("page", pages.map { it.copy(title = "Page") }, now).map { it.url },
+        )
+    }
+}

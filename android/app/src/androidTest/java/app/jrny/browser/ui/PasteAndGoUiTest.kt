@@ -1,0 +1,98 @@
+package app.jrny.browser.ui
+
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.os.PersistableBundle
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.SavedTab
+import app.jrny.browser.tab.Tab
+import app.jrny.browser.tab.TabId
+import app.jrny.browser.ui.theme.JrnyTheme
+import org.junit.After
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** "Paste and go" offers what was copied, and reads it only when tapped (SPEC, "Browsing features"). */
+@RunWith(AndroidJUnit4::class)
+class PasteAndGoUiTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private lateinit var tab: Tab
+
+    @After
+    fun destroyTab() {
+        if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
+        compose.runOnUiThread { context.getSystemService(ClipboardManager::class.java).clearPrimaryClip() }
+    }
+
+    /** A new, empty Tab, private or not, with [clip] on the clipboard. */
+    private fun show(private: Boolean, clip: ClipData) {
+        compose.runOnUiThread {
+            val id = ProfileId("test-paste-and-go")
+            tab = Tab(context, if (private) WebProfile.privateOf(id, 1) else WebProfile.of(id))
+        }
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                JrnyTheme {
+                    val saved = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, null, "", 0, selected = true, isPrivate = private)
+                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
+                }
+            }
+        }
+        // The window has the focus now, which Android asks of an app that writes the clipboard.
+        compose.runOnUiThread { context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip) }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aCopiedLinkIsOfferedWhileNothingIsTypedAndOpensWhenTapped() {
+        show(private = false, ClipData.newPlainText("link", "https://example.com/copied"))
+        compose.onNodeWithTag("address").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTagExists("paste-and-go") }
+        // Typing gives the place to suggestions; clearing the field brings it back.
+        compose.onNodeWithTag("address").performTextReplacement("x")
+        compose.waitUntil(5_000) { !compose.onAllNodesWithTagExists("paste-and-go") }
+        compose.onNodeWithTag("address").performTextReplacement("")
+        compose.onNodeWithTag("paste-and-go").assertIsDisplayed().performClick()
+        compose.waitUntil(15_000) { tab.url == "https://example.com/copied" }
+    }
+
+    @Test
+    fun aCopiedPasswordIsNotOffered() {
+        val clip = ClipData.newPlainText("password", "hunter2").apply {
+            description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
+        }
+        show(private = false, clip)
+        compose.onNodeWithTag("address").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("paste-and-go").assertDoesNotExist()
+    }
+
+    @Test
+    fun aPrivateTabOffersNothingFromTheClipboard() {
+        show(private = true, ClipData.newPlainText("link", "https://example.com/copied"))
+        compose.onNodeWithTag("address").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("paste-and-go").assertDoesNotExist()
+    }
+}
+
+private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagExists(tag: String) =
+    onAllNodes(androidx.compose.ui.test.hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()

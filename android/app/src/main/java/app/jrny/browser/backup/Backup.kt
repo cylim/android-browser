@@ -1,6 +1,6 @@
 package app.jrny.browser.backup
 
-import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.site.SiteOrigin
@@ -40,6 +40,7 @@ data class Backup(
 /** The app's settings, by name. A value this version doesn't know falls back to the default. */
 @Serializable
 data class BackupSettings(
+    /** A built-in engine's name, or the address of the person's own search engine, with `%s`. */
     val searchEngine: String? = null,
     val suggestions: Boolean? = null,
     val safeBrowsing: Boolean? = null,
@@ -53,7 +54,7 @@ data class BackupSettings(
     fun toSettings(): Settings {
         val defaults = Settings()
         return Settings(
-            searchEngine = SearchEngine.entries.firstOrNull { it.name == searchEngine } ?: defaults.searchEngine,
+            searchEngine = SearchChoice.fromKey(searchEngine) ?: defaults.searchEngine,
             suggestions = suggestions ?: defaults.suggestions,
             safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
             theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,

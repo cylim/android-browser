@@ -60,6 +60,21 @@ class SiteIconStoreTest {
     }
 
     @Test
+    fun theSameIconAgainIsNotWrittenAgain() = runBlocking {
+        val store = SiteIconStore(root)
+        store.save(personal, "https://example.com/", icon(Color.RED))
+        val file = File(root, personal.value).listFiles()!!.single()
+        file.setLastModified(1_000)
+        // Every load of the site reports its icon again.
+        assertTrue(store.save(personal, "https://example.com/next", icon(Color.RED)))
+        assertEquals(1, store.version.value)
+        assertEquals(1_000L, file.lastModified())
+        // A changed icon is.
+        store.save(personal, "https://example.com/", icon(Color.BLUE))
+        assertEquals(2, store.version.value)
+    }
+
+    @Test
     fun aLargeIconIsScaledDownAndWhatHasNoSiteIsNotKept() = runBlocking {
         val store = SiteIconStore(root)
         store.save(personal, "https://example.com/", icon(Color.GREEN, size = 512))
