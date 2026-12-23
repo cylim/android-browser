@@ -21,11 +21,21 @@ We looked at the extensions people most often add for privacy and comfort. None 
 
 - **ClearURLs**, which strips tracking parameters from addresses. uBlock Origin's default privacy list already strips them: 223 rules in 1.77.2, among them `gclid` and `fbclid`. Its optional "AdGuard/uBO – URL Tracking Protection" list adds more.
 - **Privacy Badger.** uBlock Origin's EasyPrivacy and privacy lists block the same trackers by name.
-- **Cookie notice blockers**, such as Consent-O-Matic. uBlock Origin's dashboard offers four cookie notice lists, off by default. GeckoView also has its own cookie banner handling, which Okapi could offer as a setting later.
+- **Cookie notice blockers**, such as Consent-O-Matic. uBlock Origin's dashboard offers four cookie notice lists, off by default. Settings → "Hide cookie notices" opens uBlock Origin's own page for "EasyList – Cookie Notices", where one tap on Subscribe turns it on. This is the list Brave uses for the same job.
 - **Dark Reader.** Okapi's "Darken pages without a dark theme" does this ([SPEC](../SPEC.md), "Dark pages").
 - **Password managers**, such as Bitwarden. Android Autofill fills passwords from any password manager app.
 
 People who want any of them can add them from addons.mozilla.org.
+
+## Cookie notices, 2026-12-23
+
+Brave hides cookie notices by default, and Firefox for Android does in some regions with the engine's cookie banner handling. Okapi can't turn the list on by itself:
+
+- GeckoView 162 has no cookie banner handling. `ContentBlocking.Settings.Builder` has no `cookieBanner` call (javap), and the engine's preferences and `libxul.so` have no `cookiebanners.` preference.
+- uBlock Origin reads settings from an app only through `storage.managed`. In GeckoView that comes from enterprise policies or a native manifest file, and GeckoView has neither on Android. uBlock Origin also takes no messages from other extensions.
+- Changing uBlock Origin's file would break Mozilla's signature, as said above.
+
+So the setting opens uBlock Origin's own Subscribe page, and the person turns the list on there. A second default extension, such as Consent-O-Matic, would turn notices off by default, but it clicks "Reject" on the person's behalf, adds its own updates, and sees every Profile's pages. We chose one tap in uBlock Origin over that.
 
 ## Consequences
 

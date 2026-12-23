@@ -373,6 +373,7 @@ Holding a link or an image opens a menu:
 - It downloads list updates by itself, from each list's own servers (see the privacy policy). It checks every hour while the app runs, and fetches a list again once the list's own expiry has passed.
 - After any start but the first, it holds a page's requests until its lists are ready. In the first seconds after the app's first install, while it installs and reads its lists, a page can load unblocked.
 - The engine's own tracking protection stays off, so only uBlock Origin's lists decide what a page loads.
+- Settings → "Hide cookie notices", shown while uBlock Origin is on, opens uBlock Origin's page for its "EasyList – Cookie Notices" list. Its Subscribe button turns the list on, and uBlock Origin then hides cookie notices and consent walls on every site, in every Profile and in Private Tabs. Hiding a notice answers nothing for the person. The list is off until then: uBlock Origin takes no settings from Okapi, and GeckoView 162 has no cookie banner handling of its own ([ADR 0008](adr/0008-ublock-origin-as-content-blocker.md)).
 - No other extension is installed by default. ADR 0008 says which ones were considered and why.
 
 ## Backup

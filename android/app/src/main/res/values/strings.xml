@@ -546,4 +546,7 @@
     <!-- Text size (SPEC, "Text size"). -->
     <string name="text_follows_device">Use Android\'s font size</string>
     <string name="text_follows_device_explanation">Pages\' text follows the font size in Android\'s settings. Turn off to choose a size for pages only.</string>
+    <!-- Page lane, 2026-12-23: cookie notices (SPEC, "uBlock Origin, installed by default"). -->
+    <string name="hide_cookie_notices">Hide cookie notices</string>
+    <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
 </resources>

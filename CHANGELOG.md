@@ -208,6 +208,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: a page could raise a permission ask, a download offer or another question under a finger about to tap, and the tap answered yes. The yes of a question a page raises now waits half a second after it shows.
 - Fixed: a page could put another site's address in the address field, in its dialogs and in the full screen note, with a load that never brings a page, such as a 204 response or a stopped load, or in a window it opened and wrote into. A load the page starts now shows its address only once its page arrives.
 
+### Page lane: privacy and safety, 2026-12-23
+
+- Settings → "Hide cookie notices" opens uBlock Origin's cookie notice list, where one tap on Subscribe hides cookie notices on every site.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

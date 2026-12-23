@@ -580,6 +580,7 @@ fun BrowserWindow(
                                     extensionsBack = Panel.Settings
                                     panel = Panel.Extensions
                                 },
+                                onCookieNotices = Extensions.cookieNoticeBlocker?.let { { Extensions.openCookieNotices() } },
                             )
                         } else if (open == Panel.Extensions) {
                             ExtensionsPanel(

@@ -63,6 +63,9 @@ androidComponents {
     }
 }
 
+// CookieNoticeListTest reads the bundled uBlock Origin.
+tasks.withType<Test>().configureEach { dependsOn(fetchUblock) }
+
 android {
     namespace = "app.jrny.browser"
     // GeckoView's AAR metadata asks for compileSdk 37.2.

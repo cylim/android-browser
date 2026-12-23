@@ -86,6 +86,8 @@ fun SettingsPanel(
     /** How many extensions are installed, shown on the row that leads to them. */
     extensions: Int = 0,
     onExtensions: () -> Unit = {},
+    /** Opens uBlock Origin's cookie notice list to subscribe to; null while it is off or removed. */
+    onCookieNotices: (() -> Unit)? = null,
 ) {
     val settings = ui.settings
     var clearing by remember(profileId) { mutableStateOf(false) }
@@ -217,6 +219,15 @@ fun SettingsPanel(
                 checked = settings.globalPrivacyControl,
                 tag = "setting-gpc",
             ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
+            if (onCookieNotices != null) {
+                Link(
+                    title = R.string.hide_cookie_notices,
+                    explanation = stringResource(R.string.hide_cookie_notices_explanation),
+                    value = "",
+                    tag = "setting-cookie-notices",
+                    onClick = onCookieNotices,
+                )
+            }
             Link(
                 title = R.string.secure_dns,
                 explanation = stringResource(R.string.secure_dns_explanation),
