@@ -105,6 +105,8 @@ data class BackupProfile(
     /** The Site Rules that send links to this Profile. */
     val siteRules: List<BackupSiteRule> = emptyList(),
     val siteSettings: List<BackupSiteSetting> = emptyList(),
+    /** The reading list, oldest first (SPEC, "Reading list"). */
+    val readingList: List<BackupReading> = emptyList(),
 )
 
 /**
@@ -117,6 +119,10 @@ data class BackupFolder(val name: String, val position: Long = 0, val collapsed:
 /** A bookmark, at the top level, or in the Folder at index [folder] of its Profile's folders. */
 @Serializable
 data class BackupBookmark(val url: String, val title: String = "", val createdAt: Long = 0, val folder: Int? = null, val position: Long = 0)
+
+/** A page on the reading list, read at [readAt] or not yet. */
+@Serializable
+data class BackupReading(val url: String, val title: String = "", val addedAt: Long = 0, val readAt: Long? = null)
 
 @Serializable
 data class BackupVisit(val url: String, val title: String = "", val visitedAt: Long)
@@ -161,6 +167,7 @@ object BackupLimits {
     const val FOLDERS = 1_000
     const val SITE_RULES = 1_000
     const val SITE_SETTINGS = 10_000
+    const val READING_LIST = 10_000
     const val LINK_WRAPPERS = 1_000
 }
 
@@ -172,7 +179,8 @@ val Backup.withinLimits: Boolean
                 it.bookmarks.size <= BackupLimits.BOOKMARKS &&
                 it.folders.size <= BackupLimits.FOLDERS &&
                 it.siteRules.size <= BackupLimits.SITE_RULES &&
-                it.siteSettings.size <= BackupLimits.SITE_SETTINGS
+                it.siteSettings.size <= BackupLimits.SITE_SETTINGS &&
+                it.readingList.size <= BackupLimits.READING_LIST
         } &&
         (linkWrappers?.let { it.own.size + it.removed.size } ?: 0) <= BackupLimits.LINK_WRAPPERS
 

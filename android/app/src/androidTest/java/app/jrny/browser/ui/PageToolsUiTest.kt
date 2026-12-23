@@ -156,10 +156,10 @@ class PageToolsUiTest {
         show(PHONE_PORTRAIT, fontScale = 2f)
         compose.onNodeWithTag("page-menu").performClick()
         val rows = listOf(
-            "menu-copy-link", "menu-find", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
+            "menu-copy-link", "menu-find", "menu-reading-list-add", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
             "menu-extensions",
             "menu-move", "menu-open-in",
-            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-history", "menu-downloads", "menu-settings",
+            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-reading-list", "menu-history", "menu-downloads", "menu-settings",
         )
         val shown = compose.onAllNodes(SemanticsMatcher("a page menu row") { it.config.getOrNull(SemanticsProperties.TestTag) in rows })
             .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }

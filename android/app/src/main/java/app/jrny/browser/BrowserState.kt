@@ -69,6 +69,7 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabSearch
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
+import app.jrny.browser.library.ReadingItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -150,6 +151,7 @@ class BrowserState(
     private val tabRepository = repositories.tabs
     private val history = repositories.history
     private val bookmarkRepository = repositories.bookmarks
+    private val readingListRepository = repositories.readingList
     private val downloadRepository = repositories.downloads
     private val siteRuleRepository = repositories.siteRules
     private val linkWrapperRepository = services.linkWrappers
@@ -1392,6 +1394,29 @@ class BrowserState(
      * Profile has one. A newly bookmarked page's Tab becomes its Pinned Tab. A Private Tab stays
      * what it is: its page is only bookmarked.
      */
+    /** The Active Profile's reading list (SPEC, "Reading list"). */
+    val readingList: StateFlow<List<ReadingItem>> = profileRepository.activeProfile
+        .filterNotNull()
+        .flatMapLatest { readingListRepository.items(it.id) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Puts [url] on [tab]'s Profile's reading list, or takes it off. Never from a Private Tab. */
+    fun toggleReading(tab: SavedTab, url: String, title: String) {
+        if (tab.isPrivate) return
+        val there = readingList.value.firstOrNull { it.url == url }
+        scope.launch { if (there != null) readingListRepository.delete(there) else readingListRepository.add(tab.profileId, url, title) }
+    }
+
+    fun openedReading(item: ReadingItem) = setRead(item, true)
+
+    fun setRead(item: ReadingItem, read: Boolean) {
+        scope.launch { readingListRepository.setRead(item, read) }
+    }
+
+    fun deleteReading(item: ReadingItem) {
+        scope.launch { readingListRepository.delete(item) }
+    }
+
     fun toggleBookmark(tab: SavedTab, url: String, title: String) {
         scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) }
     }

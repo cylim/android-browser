@@ -113,6 +113,9 @@ abstract class ProfileDao {
     @Query("DELETE FROM shortcuts WHERE profileId = :id")
     protected abstract suspend fun deleteShortcuts(id: Long)
 
+    @Query("DELETE FROM reading_list WHERE profileId = :id")
+    protected abstract suspend fun deleteReadingList(id: Long)
+
     @Query("DELETE FROM profiles WHERE id = :id AND pendingDeletion = 1")
     abstract suspend fun purge(id: Long)
 
@@ -133,7 +136,7 @@ abstract class ProfileDao {
 
     /**
      * Marks [id] for deletion unless it's the last live Profile, and removes its Tabs, history,
-     * bookmarks, Folders and list of downloads at once, so no address from it outlives it on disk. The
+     * bookmarks, Folders, reading list and list of downloads at once, so no address from it outlives it on disk. The
      * downloaded files are the person's own and stay. The Site Rules that sent links to it go
      * too: those links open in the Active Profile again, and so do its Site settings. Returns whether it did.
      */
@@ -148,6 +151,7 @@ abstract class ProfileDao {
         deleteDownloads(id)
         deleteSiteRules(id)
         deleteSiteSettings(id)
+        deleteReadingList(id)
         deleteClosedTabs(id)
         deleteShortcuts(id)
         return true
@@ -1075,8 +1079,9 @@ abstract class ShortcutDao {
     entities = [
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
+        app.jrny.browser.library.ReadingEntity::class,
     ],
-    version = 15,
+    version = 16,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1093,6 +1098,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14, spec = JrnyDatabase.ShownWhenUpdated::class),
         AutoMigration(from = 14, to = 15),
+        AutoMigration(from = 15, to = 16),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1112,6 +1118,7 @@ abstract class JrnyDatabase : RoomDatabase() {
     abstract fun siteSettings(): SiteSettingDao
     abstract fun closedTabs(): ClosedTabDao
     abstract fun shortcuts(): ShortcutDao
+    abstract fun readingList(): app.jrny.browser.library.ReadingDao
     abstract fun backup(): BackupDao
 
     companion object {

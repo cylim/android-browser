@@ -386,6 +386,15 @@
 
     <!-- Page tools (SPEC, "Find in page", "Desktop site", "Text size", "Dark pages", "Pull to refresh") -->
     <string name="find_in_page">Find in page</string>
+    <string name="reading_list">Reading list</string>
+    <string name="reading_list_add">Add to reading list</string>
+    <string name="reading_list_remove_page">Remove from reading list</string>
+    <string name="reading_list_empty">Pages you add to the reading list in this Profile show here, to read later. They aren\'t pinned in the Tab list.</string>
+    <string name="reading_list_unread">Unread</string>
+    <string name="reading_list_read">Read</string>
+    <string name="reading_list_remove">Remove %1$s from the reading list</string>
+    <string name="reading_list_mark_read">Mark %1$s as read</string>
+    <string name="reading_list_mark_unread">Mark %1$s as unread</string>
     <string name="zoom">Zoom</string>
     <string name="zoom_percent">%1$d%%</string>
     <string name="zoom_in">Zoom in</string>

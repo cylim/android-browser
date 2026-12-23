@@ -164,6 +164,11 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,
+        readingList = browser.readingList.collectAsState().value,
+        toggleReading = { url, title -> browser.toggleReading(current.selected, url, title) },
+        openedReading = browser::openedReading,
+        setRead = browser::setRead,
+        deleteReading = browser::deleteReading,
     )
 
     val appSettings by browser.settings.collectAsState()
@@ -761,6 +766,21 @@ fun BrowserWindow(
                             LinkWrappersPanel(
                                 siteRules,
                                 onBack = { panel = Panel.SiteRules },
+                                onClose = { panel = null },
+                                contentPadding = padding,
+                            )
+                        } else if (open == Panel.ReadingList) {
+                            ReadingListPanel(
+                                library.readingList,
+                                profileName = profiles.active.name,
+                                onOpen = {
+                                    // A Private Tab leaves no mark on the Profile's list.
+                                    if (!tabs.selected.isPrivate) library.openedReading(it)
+                                    tab.load(it.url)
+                                    panel = null
+                                },
+                                onSetRead = library.setRead,
+                                onDelete = library.deleteReading,
                                 onClose = { panel = null },
                                 contentPadding = padding,
                             )

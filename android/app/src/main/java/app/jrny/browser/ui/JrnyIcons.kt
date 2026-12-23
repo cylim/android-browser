@@ -168,6 +168,18 @@ object JrnyIcons {
         "M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z",
     )
 
+    /** A circle: not read yet. */
+    val MarkUnread: ImageVector = icon(
+        "MarkUnread",
+        "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z",
+    )
+
+    /** Glasses on a page: the reading list. */
+    val ReadingList: ImageVector = icon(
+        "ReadingList",
+        "M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4V6zM20,2H8C6.9,2 6,2.9 6,4v12c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2zM19,11H9V9h10V11zM15,15H9v-2h6V15zM19,7H9V5h10V7z",
+    )
+
     /** A magnifier: the page's zoom. */
     val Zoom: ImageVector = icon(
         "Zoom",

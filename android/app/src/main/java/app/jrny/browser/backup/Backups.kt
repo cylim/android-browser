@@ -25,6 +25,7 @@ import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.library.ReadingEntity
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsRepository
 import app.jrny.browser.tab.Zoom
@@ -110,6 +111,7 @@ class Backups(
             tabs = tabs.map { BackupTab(it.url, it.title, it.scrollY, selected = it.id == selected, pinned = it.bookmarkId?.let(bookmarkUrl::get)) },
             siteRules = siteRules.map { BackupSiteRule(it.pattern, it.createdAt) },
             siteSettings = siteSettings.map { BackupSiteSetting(it.origin, it.setting, it.enabled, it.level) },
+            readingList = readingList.map { BackupReading(it.url, it.title, it.addedAt, it.readAt) },
         )
     }
 
@@ -182,7 +184,10 @@ class Backups(
             val setting = SiteSetting.fromKey(row.setting) ?: return@mapNotNull null
             SiteSettingEntity(profileId = 0, origin = origin.text, setting = setting.key, enabled = row.enabled)
         }.distinctBy { it.origin to it.setting }
-        return ProfileRows(profile, folders, bookmarks, history, tabs, siteRules, siteSettings)
+        val readingList = readingList.filter { isWeb(it.url) }.distinctBy { it.url }.map {
+            ReadingEntity(profileId = 0, url = it.url, title = it.title.take(MAX_TITLE), addedAt = it.addedAt, readAt = it.readAt)
+        }
+        return ProfileRows(profile, folders, bookmarks, history, tabs, siteRules, siteSettings, readingList)
     }
 
     private fun isWeb(url: String): Boolean = url.length <= MAX_URL && WebAddress.isWebAddress(url)

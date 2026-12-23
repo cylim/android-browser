@@ -39,6 +39,10 @@ _Avoid_: Favorite, shortcut
 A bookmark as the Tab list shows it, under "Pinned" above the Profile's other Tabs. It is open while a Tab shows it and closed otherwise. Closing its Tab keeps the bookmark.
 _Avoid_: Favorite, pinned site, essential
 
+**Reading list**:
+A Profile's list of pages saved to read later, each unread or read. Unlike a bookmark, a page on it isn't a Pinned Tab.
+_Avoid_: Read later, saved pages, Pocket
+
 **Folder**:
 A named group of a Profile's bookmarks, which the Tab list can show or hide. Folders don't nest.
 _Avoid_: Group, collection
@@ -52,7 +56,7 @@ Opening a Tab's current address as a new Tab in another Profile while keeping th
 _Avoid_: Duplicate, copy
 
 **Backup**:
-A file the person exports from Okapi with every Profile's bookmarks, history, open Tabs, Site Rules and Site settings, the app settings and the person's changes to the Link Wrappers, but no web data, so no Account. Importing one either merges it, adding only what is missing, or replaces every Profile on the device with its own.
+A file the person exports from Okapi with every Profile's bookmarks, reading list, history, open Tabs, Site Rules and Site settings, the app settings and the person's changes to the Link Wrappers, but no web data, so no Account. Importing one either merges it, adding only what is missing, or replaces every Profile on the device with its own.
 _Avoid_: Sync, export (as a noun), archive
 
 ### Links

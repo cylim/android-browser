@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadStatus
@@ -66,7 +67,7 @@ import kotlinx.coroutines.flow.flowOf
  * What takes the page's place: the Active Profile's history, bookmarks or downloads, the app's
  * settings, or the Site Rules, which are reached from the settings.
  */
-enum class Panel { History, Bookmarks, Downloads, Settings, SiteRules, LinkWrappers, SiteSettings, Extensions, Extension }
+enum class Panel { History, Bookmarks, ReadingList, Downloads, Settings, SiteRules, LinkWrappers, SiteSettings, Extensions, Extension }
 
 /** The Active Profile's history, bookmarks and downloads, and what can be done with them. */
 class LibraryUi(
@@ -99,8 +100,18 @@ class LibraryUi(
     val recentlyClosed: List<ClosedTab> = emptyList(),
     /** Opens a closed Tab again, at the end of the Tab list, and shows it. */
     val reopenClosed: (ClosedTab) -> Unit = {},
+    /** The Profile's reading list, unread first (SPEC, "Reading list"). */
+    val readingList: List<ReadingItem> = emptyList(),
+    /** Puts the address with that title on the reading list, or takes it off. */
+    val toggleReading: (url: String, title: String) -> Unit = { _, _ -> },
+    /** The page was opened from the reading list: it counts as read. */
+    val openedReading: (ReadingItem) -> Unit = {},
+    val setRead: (ReadingItem, Boolean) -> Unit = { _, _ -> },
+    val deleteReading: (ReadingItem) -> Unit = {},
 ) {
     fun isBookmarked(url: String?): Boolean = url != null && bookmarks.any { it.url == url }
+
+    fun isOnReadingList(url: String?): Boolean = url != null && readingList.any { it.url == url }
 }
 
 /**
@@ -132,6 +143,7 @@ fun LibraryPanel(
     val title = when (panel) {
         Panel.History -> R.string.history
         Panel.Bookmarks -> R.string.bookmarks
+        Panel.ReadingList -> R.string.reading_list
         Panel.Downloads -> R.string.downloads
         Panel.Settings -> R.string.settings
         Panel.SiteRules -> R.string.site_rules
@@ -168,7 +180,7 @@ fun LibraryPanel(
                     Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
-                    Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension -> Unit
+                    Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension, Panel.ReadingList -> Unit
                 }
     }
 

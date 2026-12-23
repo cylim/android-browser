@@ -199,6 +199,11 @@ fun PageMenu(
                 Sharing.copyAddress(context, linkLabel, url!!, private)
             }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
+            // Never for a Private Tab, whose pages stay off the disk (SPEC, "Reading list").
+            val reading = library.isOnReadingList(url)
+            Item(if (reading) R.string.reading_list_remove_page else R.string.reading_list_add, JrnyIcons.ReadingList, "menu-reading-list-add", enabled = url != null && !private) {
+                library.toggleReading(url!!, tab.pageTitle.orEmpty())
+            }
             // Whether the site gets its desktop version.
             SwitchItem(R.string.site_setting_desktop, JrnyIcons.Desktop, "menu-desktop-site", tab.desktopSite, enabled = url != null && onDesktopSite != null) {
                 onDesktopSite?.invoke(it)
@@ -243,6 +248,7 @@ fun PageMenu(
             Item(R.string.new_tab, Icons.Filled.Add, "menu-new-tab", onClick = tabs.open)
             Item(R.string.new_private_tab, JrnyIcons.Private, "menu-new-private-tab", onClick = tabs.openPrivate)
             Item(R.string.bookmarks, Icons.Filled.Star, "menu-bookmarks") { onPanel(Panel.Bookmarks) }
+            Item(R.string.reading_list, JrnyIcons.ReadingList, "menu-reading-list") { onPanel(Panel.ReadingList) }
             Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
             Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
             Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }

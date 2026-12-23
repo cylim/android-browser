@@ -283,6 +283,23 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version16AddsAnEmptyReadingListAndKeepsProfiles() {
+        helper.createDatabase(DB, 15).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 16, true).use { db ->
+            db.query("SELECT COUNT(*) FROM reading_list").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+            db.query("SELECT name FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Personal", rows.getString(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -76,6 +76,7 @@ class BackupsTest {
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "camera", true))
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "desktop", false))
         db.siteSettings().set(SiteSettingEntity(personal, "https://news.example", "zoom", true, level = 125))
+        db.readingList().add(app.jrny.browser.library.ReadingEntity(profileId = personal, url = "https://long.example/read", title = "Long read", addedAt = 5, readAt = 6))
 
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
         db.tabs().open(work, "https://mail.work.example/")
@@ -115,6 +116,7 @@ class BackupsTest {
         assertEquals(listOf(10L, 20L), personal.history.map { it.visitedAt })
         assertEquals(3, personal.siteSettings.size)
         assertTrue(BackupSiteSetting("https://news.example", "zoom", true, level = 125) in personal.siteSettings)
+        assertEquals(listOf(BackupReading("https://long.example/read", "Long read", addedAt = 5, readAt = 6)), personal.readingList)
         assertEquals(listOf(BackupSiteRule("work.example", createdAt = 7)), work.siteRules)
         assertEquals("Brave", backup.settings.searchEngine)
         assertEquals(130, backup.settings.textZoom)
@@ -203,6 +205,7 @@ class BackupsTest {
         assertEquals("https://docs.example/manual", merged.tabs[1].pinned)
         assertEquals(listOf(10L, 20L), merged.history.map { it.visitedAt })
         assertEquals(3, merged.siteSettings.size)
+        assertEquals(listOf("https://long.example/read"), merged.readingList.map { it.url })
         // A pattern names one Profile: the rule here wins.
         assertEquals(listOf("work.example"), merged.siteRules.map { it.pattern })
         assertEquals(emptyList<BackupSiteRule>(), after.profiles[1].siteRules)

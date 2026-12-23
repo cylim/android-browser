@@ -12,7 +12,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ## Profiles
 
-- A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
+- A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, reading list, downloads, Site settings and Home Screen Shortcuts.
 - App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, Secure DNS, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**. It does so off the main thread, so opening or migrating the database never holds up the first frame.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
@@ -88,6 +88,13 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - The Bookmarks panel lists the same bookmarks, each Folder under its name. Choosing one there opens its Pinned Tab.
 - A search field at the top of the Bookmarks panel shows only the bookmarks whose name or address contains what is typed, ignoring case, in one list.
 - Each bookmark's edit button there offers "Rename…" and "Move to Folder…", as its Pinned Tab's menu does.
+
+### Reading list
+
+- Each Profile has a **Reading list**: pages saved to read later, which aren't bookmarks, so they don't show as Pinned Tabs and stay out of the Tab list. A "Read later" Folder couldn't do this: a Profile's bookmarks are its Pinned Tabs, so every saved article would sit in the Tab list until removed.
+- Page menu → "Add to reading list" saves the shown page with its title, unread, at the top. On a page already there it reads "Remove from reading list". A Private Tab can't add one, so nothing of it reaches the disk.
+- Page menu → "Reading list" opens it in the page's place, like the bookmarks: "Unread", then "Read", each newest first. Choosing a page loads it in the shown Tab and marks it read, except from a Private Tab, which leaves the list as it was. Each row's buttons mark it read or unread and remove it. Saving a page that is there brings it back to the top, unread.
+- The list belongs to the Profile: deleting the Profile removes it at once, a backup carries it, and Clear browsing data leaves it, as it does bookmarks.
 
 ### Styling
 
@@ -223,10 +230,10 @@ A page doesn't get these keys.
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") between them, Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Add to reading list, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") between them, Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
-5. **Browser**: New Tab, New Private Tab, Bookmarks, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
+5. **Browser**: New Tab, New Private Tab, Bookmarks, Reading list, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
 
 Items that need a web page, such as Share and Find in page, are disabled on the Start Page. At twice the font size every row still shows in this order, and the menu scrolls (`PageToolsUiTest`).
 
@@ -431,7 +438,7 @@ Holding a link or an image opens a menu:
 - It doesn't clear the engine's list of sites that asked to be reached only over HTTPS (HSTS), which it keeps for each Profile on disk: GeckoView's call for one session context skips it, as it does in Firefox for Android. A site could read back a mark it set there, so the warning says the names stay until Okapi's storage is cleared in Android's settings. Deleting a Profile leaves them too, with the same sentence in its dialog; a deleted Profile's store is never reused, so no site can read them back. Observed on emulator-5560 on 2026-12-23: after a wipe, `SiteSecurityServiceState` still held the Profile's entries for `github.com` and its subdomains.
 - "Cached files" clears the engine's cache of pages and images. Each Profile's cache is kept apart, so no Profile can read another's, but the engine can only clear it for every Profile at once. While it is checked, the dialog says so.
 - Site icons of the Profile's bookmarks and open Tabs are kept, as when history is cleared.
-- Bookmarks, downloaded files and Site Rules are never cleared here.
+- Bookmarks, the reading list, downloaded files and Site Rules are never cleared here.
 
 ### Add to Home screen
 
@@ -448,7 +455,7 @@ Holding a link or an image opens a menu:
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
   - The history lists every visit the Profile keeps, newest first, under a heading for each day: "Today", "Yesterday", then the date. Each visit shows its time. It reads 200 visits at a time as the person scrolls.
   - A search field at the top of the history shows only the visits whose address or title contains what is typed, ignoring case. "Recently closed" is hidden while it has text.
-  - Deleting a Profile removes its history, its bookmarks, its Folders and its list of downloads at once. Downloaded files stay on the device.
+  - Deleting a Profile removes its history, its bookmarks, its Folders, its reading list and its list of downloads at once. Downloaded files stay on the device.
   - A page can only offer a file: it downloads once the person agrees. The engine asks for it as the page would, with the Profile's cookies, and Okapi starts reading the file only once the person agrees; declining drops it. Okapi saves it to the device's Downloads folder and lists it at once, with its progress. A file that can't be saved at all says so in a bar. A Private Tab's download isn't listed, so a bar says once it is saved, or that it couldn't be.
   - A download goes on after the person leaves the app: a foreground service keeps the app running while files are written, for up to the six hours a day Android allows it, with a notification of the progress. At the first download Okapi asks Android whether it may post notifications; the download runs either way.
   - When a file is whole, a notification says so, and tapping it opens the file. One that fails says so too. Neither shows a file's name on the lock screen, and a file from a Private Tab or a locked Profile is never named in one: it reads "A file".
@@ -505,14 +512,14 @@ Holding a link or an image opens a menu:
 
 ## Backup
 
-- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, reading list, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings and the person's changes to the default list of Link Wrappers, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
 - "Include history" is on at first. Turned off, the backup holds no history, so a backup that would be too large with it still fits. A backup larger than 16 MB isn't saved, and the message says to leave history out.
-- A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules and 10,000 Site settings, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
+- A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules, 10,000 Site settings and 10,000 pages on the reading list, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
 - Never in a backup: cookies, site storage and other web data, so no sign-in; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.
 - A backup is encrypted by default, with a password typed twice, of at least 8 characters: AES-256-GCM with a key derived by PBKDF2-HMAC-SHA256 (600,000 iterations). The dialog says that a forgotten password can't be recovered. Turning the password off saves plain JSON, and the dialog warns that anyone with the file can read it.
 - Settings → "Import backup" opens a file with Android's file picker. An encrypted one asks for its password and says when it's wrong. The dialog then names the backup's Profiles and counts its bookmarks, visits and open Tabs, and offers two ways to import it, Merge first:
   - The sites the backup allows the camera, the microphone or location are named under "Also allow these sites", which is unticked. Unticked, either way of importing leaves those permissions out, so the sites ask again. A site's blocks, its Desktop site choice and its zoom always come in.
-  - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern or a site's setting stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs and the app settings stay.
+  - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern, a site's setting or a page on the reading list stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs and the app settings stay.
   - **Replace** deletes every Profile here, as deleting a Profile does, and adds the backup's Profiles with its settings and its changes to the Link Wrappers (none, when it has the default list); the backup's Active Profile becomes the Active Profile. The dialog warns that every Account will be signed out, and lists each app setting the backup sets otherwise, such as "Safe Browsing: Off".
 - The Profiles and what they hold are imported in one database transaction: all of it or none of it. Replace's app settings and the Link Wrappers are written right after. The file format is in [ADR 0007](adr/0007-backup-file-format.md). What Okapi wouldn't store itself is left out, such as an address that isn't a web address or an unknown Site setting. A file from a later version of Okapi, or one that isn't a backup, is refused with a message. So is an encrypted file that asks for more than 2,000,000 PBKDF2 iterations, which would keep the phone busy for minutes. Okapi reads only a file's header before it knows the file is a backup, so a large file that isn't one can't fill the memory.
 

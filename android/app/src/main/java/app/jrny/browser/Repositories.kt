@@ -27,6 +27,7 @@ class Repositories(database: JrnyDatabase) {
     val siteSettings = SiteSettingsRepository(database.siteSettings())
     val closedTabs = app.jrny.browser.tab.ClosedTabRepository(database.closedTabs())
     val shortcuts = app.jrny.browser.shortcut.ShortcutRepository(database.shortcuts())
+    val readingList = app.jrny.browser.library.ReadingListRepository(database.readingList())
 
     /** Everything at once, for backups (SPEC, "Backup"). */
     val backup = database.backup()
