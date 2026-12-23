@@ -7,5 +7,5 @@
   "quiet-logs": [".github/scripts/check-release-apk.sh"],
   "ads-blocked": ["ContentBlockerTest#aPageDoesntGetWhatTheListsBlock", "ContentBlockerTest#aPrivateTabDoesntGetWhatTheListsBlockEither"],
   "cookies-apart": ["ManifestTest#eachSiteEmbeddedInAnotherGetsItsOwnCookieJar"],
-  "safe-browsing": ["BrowserStateTest#safeBrowsingFollowsTheSettingAlsoForPagesAlreadyOpen"]
+  "safe-browsing": ["BrowserStateTest#safeBrowsingFollowsTheSettingAlsoForPagesAlreadyOpen", "SafeBrowsingListsTest#offTheEngineDownloadsNoneOfGooglesLists"]
 }
