@@ -219,14 +219,23 @@ fun ExtensionPanel(id: String, onBack: () -> Unit, onClose: () -> Unit, contentP
                 Link(R.string.extension_settings, "", "", "extension-settings") { Extensions.openSettings(extension) }
             }
             Section(R.string.extension_permissions)
+            val permissions = meta.requiredPermissions + meta.grantedOptionalPermissions
             PermissionList(
                 ExtensionPermissions.of(
-                    meta.requiredPermissions + meta.grantedOptionalPermissions,
+                    permissions,
                     meta.requiredOrigins + meta.grantedOptionalOrigins,
                     meta.requiredDataCollectionPermissions + meta.grantedOptionalDataCollectionPermissions,
                 ),
                 Modifier.padding(horizontal = PANEL_TEXT_INSET),
             )
+            if ("cookies" in permissions) {
+                Text(
+                    stringResource(R.string.extension_cookies_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("extension-cookies-note"),
+                )
+            }
             TextButton(
                 onClick = { confirmRemove = true },
                 modifier = Modifier.padding(horizontal = PANEL_ICON_INSET, vertical = 16.dp).testTag("extension-remove"),
@@ -412,6 +421,9 @@ fun nameOf(extension: WebExtension): String = extension.metaData.name?.takeIf { 
 /** Permissions Firefox warns about, in the person's words. The others aren't listed, as in Firefox. */
 private val PERMISSION_TEXT = mapOf(
     "tabs" to R.string.perm_tabs,
+    // The engine's cookie queries without an address read every Profile's jar, but its changes
+    // reach only the jar that belongs to no Profile (SPEC, "Extensions").
+    "cookies" to R.string.perm_cookies,
     "history" to R.string.perm_history,
     "topSites" to R.string.perm_history,
     "bookmarks" to R.string.perm_bookmarks,

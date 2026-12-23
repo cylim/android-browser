@@ -204,6 +204,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - The engine no longer keeps what you type into forms. It kept every Profile's entries in one file for 180 days, out of reach of deleting a Profile; Okapi deletes that file at start.
 - Opening a large file that isn't a backup says so instead of running out of memory.
 - Safe Browsing off now stops the engine's downloads of Google's lists too, which went on before. Mozilla's block of harmful extensions stays on.
+- Adding an extension says that it can read and change the pages of every Profile, not only see them, and one with the cookies permission says it reads every Profile's cookies. Its page says it can't delete them.
 
 ### Known limits
 

@@ -238,7 +238,7 @@
         <item quantity="one">%d installed</item>
         <item quantity="other">%d installed</item>
     </plurals>
-    <string name="extensions_every_profile">Extensions work in every Profile and can see the pages open in all of them.</string>
+    <string name="extensions_every_profile">Extensions work in every Profile and can read and change the pages of all of them.</string>
     <string name="extensions_empty">No extensions yet.</string>
     <string name="find_extensions">Find extensions</string>
     <string name="find_extensions_explanation">addons.mozilla.org opens in a new Tab. Tap "Add to Firefox" there.</string>
@@ -259,7 +259,7 @@
     <string name="extension_page_note">Works in every Profile</string>
     <string name="add_extension_title">Add %1$s?</string>
     <string name="add_extension">Add</string>
-    <string name="extension_every_profile">It works in every Profile and can see the pages open in all of them.</string>
+    <string name="extension_every_profile">It works in every Profile and can read and change the pages of all of them.</string>
     <string name="extension_update_title">The update of %1$s asks for more</string>
     <string name="extension_optional_title">%1$s asks for more</string>
     <string name="not_now">Not now</string>
@@ -574,4 +574,7 @@
     <string name="close_all">Close all</string>
     <string name="inactive_tabs_setting">Inactive Tabs</string>
     <string name="inactive_tabs_explanation">Tabs you haven\'t looked at for 14 days gather under \"Inactive\" at the end of the Tab list</string>
+    <!-- Extensions and cookies (SPEC, "Extensions") -->
+    <string name="perm_cookies">Read the cookies of every Profile, sign-ins included</string>
+    <string name="extension_cookies_note">It can\'t delete or set a Profile\'s cookies, so a cookie cleaner has no effect on them.</string>
 </resources>
