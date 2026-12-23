@@ -568,4 +568,5 @@
     <string name="paste_and_go">Paste and go</string>
     <string name="search_widget_description">Search or type an address in a new Tab</string>
     <string name="search_widget_open">Okapi: search or type an address</string>
+    <string name="voice_search">Voice search</string>
 </resources>

@@ -21,6 +21,10 @@
         asks about.
     -->
     <queries>
+        <!-- The device's speech recognizer, for voice search (SPEC, "Browsing features"). -->
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />

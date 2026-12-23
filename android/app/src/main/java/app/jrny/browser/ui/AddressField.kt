@@ -37,6 +37,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -94,8 +95,8 @@ fun AddressField(
     // Ends the edit a moment after focus leaves (see onFocusChanged below).
     val pendingBlur = remember { arrayOfNulls<Job>(1) }
 
-    fun submit() {
-        val address = AddressInput.toAddress(editing?.text.orEmpty(), searchTemplate) ?: return
+    fun submit(text: String = editing?.text.orEmpty()) {
+        val address = AddressInput.toAddress(text, searchTemplate) ?: return
         tab.load(address)
         editing = null
         // Hand focus to the page, as browsers do. Only clearing it isn't enough: when the
@@ -104,6 +105,9 @@ fun AddressField(
         focusPage(tab)
     }
 
+    val context = LocalContext.current
+    val voiceAvailable = remember { VoiceSearch.available(context) }
+    val askVoice = VoiceSearch.rememberAsk(onSpoken = { submit(it) })
     val showsConnection = editing == null && connectionOf(tab.url, tab.security) != null
     val site = if (editing == null) WebAddress.hostOf(tab.url).ifEmpty { null } else null
     TextField(
@@ -145,8 +149,12 @@ fun AddressField(
         prefix = site?.let { { SiteName(it) } },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
+        // While typing, voice search where the device has a recognizer; not in a Private Tab,
+        // whose words would go to another app.
         trailingIcon = if (layout == BrowserLayout.BottomBar && editing == null) {
             { ReloadOrStopButton(tab) }
+        } else if (editing != null && !private && voiceAvailable) {
+            { VoiceSearch.Button(onClick = askVoice) }
         } else {
             null
         },
