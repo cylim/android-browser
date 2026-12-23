@@ -191,6 +191,8 @@ A page doesn't get these keys.
 
 - While the person types, a QR code button sits in the address field, on a device with a camera. It opens a screen of its own that shows what the back camera sees. Android is asked for the camera as the screen opens, the first time; if the person refuses, the screen says why it needs it and offers to allow it, in Android's settings once Android no longer asks.
 - A code is read on the device, with the open-source ZXing decoder, from frames kept in memory only. Once one is read, the screen shows its text whole: "Open" for a web address, "Search" for other text, and "Scan again". Nothing opens until the person chooses; then it goes as if typed and sent with Go, in the Tab the scanner was opened from.
+- Opened from a Private Tab, the scanner's screen can't be captured, as the browser window can't: no screenshot, and a blank card in the recent-apps list.
+- The camera is closed when the screen goes, even when the screen goes while the camera is still opening.
 
 ### Page menu
 

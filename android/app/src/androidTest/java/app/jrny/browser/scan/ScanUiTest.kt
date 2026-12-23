@@ -3,6 +3,7 @@ package app.jrny.browser.scan
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.view.WindowManager
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -109,6 +110,20 @@ class ScanUiTest {
         } finally {
             compose.runOnUiThread { tab.destroy() }
         }
+    }
+
+    @Test
+    fun overAPrivateTabTheScannerCannotBeCaptured() {
+        fun secure(private: Boolean): Boolean {
+            val intent = ScanActivity.Contract.createIntent(context, private)
+            return ActivityScenario.launch<ScanActivity>(intent).use { scenario ->
+                var flags = 0
+                scenario.onActivity { flags = it.window.attributes.flags }
+                flags and WindowManager.LayoutParams.FLAG_SECURE != 0
+            }
+        }
+        assertEquals(true, secure(private = true))
+        assertEquals(false, secure(private = false))
     }
 
     @Test

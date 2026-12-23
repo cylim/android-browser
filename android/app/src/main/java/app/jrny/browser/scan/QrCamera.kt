@@ -33,6 +33,9 @@ class QrCamera(private val context: Context, private val onFound: (String) -> Un
     @Volatile private var found = false
     // Set on the camera's thread, which is where the camera's callbacks run.
     private var closed = false
+    // True from asking for the camera until it answers: the thread lives on until then, so a
+    // camera that opens after the scanner has gone is still closed.
+    @Volatile private var opening = false
 
     /** The back camera, or else the first one, with its frame size and how its sensor is turned. */
     class Choice(val id: String, val size: Size, val sensorDegrees: Int)
@@ -57,15 +60,15 @@ class QrCamera(private val context: Context, private val onFound: (String) -> Un
             setOnImageAvailableListener({ read(it) }, handler)
         }
         reader = frames
-        context.getSystemService(CameraManager::class.java).openCamera(
-            choice.id,
-            executor,
-            object : CameraDevice.StateCallback() {
-                override fun onOpened(camera: CameraDevice) {
-                    // Closed while it was opening: the scanner has gone.
-                    if (closed) return camera.close()
-                    device = camera
-                    val outputs = listOf(OutputConfiguration(previewSurface), OutputConfiguration(frames.surface))
+        val callback = object : CameraDevice.StateCallback() {
+            override fun onOpened(camera: CameraDevice) {
+                opening = false
+                // Closed while it was opening: the scanner has gone.
+                if (closed) return ended(camera)
+                device = camera
+                val outputs = listOf(OutputConfiguration(previewSurface), OutputConfiguration(frames.surface))
+                // The camera can go between opening and this; then onDisconnected follows.
+                runCatching {
                     camera.createCaptureSession(
                         SessionConfiguration(
                             SessionConfiguration.SESSION_REGULAR,
@@ -86,12 +89,32 @@ class QrCamera(private val context: Context, private val onFound: (String) -> Un
                         ),
                     )
                 }
+            }
 
-                override fun onDisconnected(camera: CameraDevice) = camera.close()
+            override fun onDisconnected(camera: CameraDevice) = gone(camera)
 
-                override fun onError(camera: CameraDevice, error: Int) = camera.close()
-            },
-        )
+            override fun onError(camera: CameraDevice, error: Int) = gone(camera)
+        }
+        opening = true
+        try {
+            context.getSystemService(CameraManager::class.java).openCamera(choice.id, executor, callback)
+        } catch (_: Exception) {
+            // Refused outright, as by a device policy: the camera never answers.
+            opening = false
+        }
+    }
+
+    /** The camera went away, or failed to open. */
+    private fun gone(camera: CameraDevice) {
+        opening = false
+        if (device == camera) device = null
+        if (closed) ended(camera) else camera.close()
+    }
+
+    /** Closes [camera] after the scanner has gone, and with it the thread. */
+    private fun ended(camera: CameraDevice) {
+        camera.close()
+        thread.quitSafely()
     }
 
     /** Reads the brightness plane of the newest frame, unless a code was found already. */
@@ -114,7 +137,10 @@ class QrCamera(private val context: Context, private val onFound: (String) -> Un
         found = false
     }
 
-    /** Closes the camera on its own thread, after any frame being read. */
+    /**
+     * Closes the camera on its own thread, after any frame being read. A camera still opening is
+     * closed as it opens, and only then does the thread end.
+     */
     fun close() {
         handler.post {
             closed = true
@@ -122,8 +148,8 @@ class QrCamera(private val context: Context, private val onFound: (String) -> Un
             device = null
             reader?.close()
             reader = null
+            if (!opening) thread.quitSafely()
         }
-        thread.quitSafely()
     }
 
     private companion object {

@@ -164,7 +164,7 @@ fun AddressField(
             {
                 Row {
                     if (canScanCodes) {
-                        IconButton(onClick = { scan.launch(Unit) }, modifier = Modifier.testTag("scan-qr")) {
+                        IconButton(onClick = { scan.launch(private) }, modifier = Modifier.testTag("scan-qr")) {
                             Icon(JrnyIcons.QrCode, stringResource(R.string.scan_qr_code))
                         }
                     }

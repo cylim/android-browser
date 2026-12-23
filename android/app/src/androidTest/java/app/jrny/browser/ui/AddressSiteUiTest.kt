@@ -108,4 +108,14 @@ class AddressSiteUiTest {
         compose.waitUntil(15_000) { !tab.isLoading && WebAddress.hostOf(tab.url).startsWith("xn--") }
         assertEquals("xn--pple-43d.jrny-test.invalid", WebAddress.hostOf(tab.url))
     }
+
+    @Test
+    fun aWholeScriptCyrillicLookalikeShowsInPunycode() {
+        newTab()
+        // Every letter Cyrillic, yet it reads "apple": the engine's guard against such labels
+        // (network.idn.punycode_cyrillic_confusables) keeps it in punycode.
+        compose.runOnUiThread { tab.load("https://\u0430\u0440\u0440\u04CF\u0435.jrny-test.invalid/") }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url.orEmpty().contains("jrny-test.invalid") }
+        assertTrue(tab.url, WebAddress.hostOf(tab.url).startsWith("xn--"))
+    }
 }

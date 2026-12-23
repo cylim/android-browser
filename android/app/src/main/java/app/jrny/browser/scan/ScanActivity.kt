@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Surface
 import android.view.TextureView
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -67,9 +68,12 @@ import app.jrny.browser.ui.theme.JrnyTheme
  */
 class ScanActivity : ComponentActivity() {
 
-    /** Starts the scanner, and gives the text the person chose to open, or null. */
-    object Contract : ActivityResultContract<Unit, String?>() {
-        override fun createIntent(context: Context, input: Unit) = Intent(context, ScanActivity::class.java)
+    /**
+     * Starts the scanner, for a Private Tab when its input is true, and gives the text the person
+     * chose to open, or null.
+     */
+    object Contract : ActivityResultContract<Boolean, String?>() {
+        override fun createIntent(context: Context, input: Boolean) = Intent(context, ScanActivity::class.java).putExtra(EXTRA_PRIVATE, input)
 
         override fun parseResult(resultCode: Int, intent: Intent?): String? =
             intent?.getStringExtra(EXTRA_TEXT)?.takeIf { resultCode == Activity.RESULT_OK }
@@ -86,6 +90,9 @@ class ScanActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // Over a Private Tab, as the browser window is: no screenshot, and a blank card in the
+        // recent-apps list, which would otherwise show the camera and the code (SPEC, "Private Tabs").
+        if (intent.getBooleanExtra(EXTRA_PRIVATE, false)) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         granted = ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
         if (!granted && savedInstanceState == null) ask.launch(Manifest.permission.CAMERA)
         val theme = (application as JrnyApplication).services.settings.settings.value.theme
@@ -122,6 +129,7 @@ class ScanActivity : ComponentActivity() {
 
     companion object {
         const val EXTRA_TEXT = "text"
+        const val EXTRA_PRIVATE = "private"
     }
 }
 
