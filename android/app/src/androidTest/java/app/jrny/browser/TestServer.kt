@@ -19,6 +19,8 @@ import kotlin.concurrent.thread
  * - `echo-cookies` has the Cookie header it received as its title, "cookies: …";
  * - `echo-agent` has the User-Agent header it received as its title, "agent: …";
  * - `download:name:content` answers with `content` as a file to save under `name`;
+ * - `ranged:name:content` does the same with the ETag `"v1"`, and answers a `Range: bytes=N-`
+ *   whose `If-Range` is that ETag with only what follows the first N bytes (206);
  * - `auth:user:password:html` answers with `html` only to that HTTP sign-in, and asks for one
  *   (realm "Test realm") otherwise.
  *
@@ -80,6 +82,8 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
             var authorization = ""
             var agent = ""
             var referrer = ""
+            var range = ""
+            var ifRange = ""
             while (true) {
                 val header = reader.readLine()
                 if (header.isNullOrEmpty()) break
@@ -87,13 +91,17 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 if (header.startsWith("Authorization:", ignoreCase = true)) authorization = header.substringAfter(':').trim()
                 if (header.startsWith("User-Agent:", ignoreCase = true)) agent = header.substringAfter(':').trim()
                 if (header.startsWith("Referer:", ignoreCase = true)) referrer = header.substringAfter(':').trim()
+                if (header.startsWith("Range:", ignoreCase = true)) range = header.substringAfter(':').trim()
+                if (header.startsWith("If-Range:", ignoreCase = true)) ifRange = header.substringAfter(':').trim()
             }
             requests += path to cookies
             referrers += path to referrer
             val page = pages[path]
             val redirect = page?.removePrefix("redirect:")?.takeIf { page.startsWith("redirect:") }
             val setCookie = page?.removePrefix("set-cookie:")?.takeIf { page.startsWith("set-cookie:") }
-            val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") }
+            val ranged = page?.removePrefix("ranged:")?.takeIf { page.startsWith("ranged:") }
+            val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") } ?: ranged
+            val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
             val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
             val signedIn = auth != null &&
                 authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
@@ -101,6 +109,9 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 auth != null && !signedIn -> "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"Test realm\""
                 redirect != null -> "302 Found\r\nLocation: $redirect"
                 setCookie != null -> "200 OK\r\nSet-Cookie: $setCookie; Path=/; Max-Age=600"
+                from != null -> "206 Partial Content\r\nETag: \"v1\"\r\nContent-Range: bytes $from-${download!!.substringAfter(':').length - 1}/${download.substringAfter(':').length}" +
+                    "\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
+                ranged != null -> "200 OK\r\nETag: \"v1\"\r\nContent-Disposition: attachment; filename=\"${download!!.substringBefore(':')}\""
                 download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
                 page != null -> "200 OK"
                 else -> "404 Not Found"
@@ -111,7 +122,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 page == "echo-cookies" -> "<title>cookies: $cookies</title>"
                 page == "echo-agent" -> "<title>agent: $agent</title>"
                 auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
-                download != null -> download.substringAfter(':')
+                download != null -> download.substringAfter(':').substring(from ?: 0)
                 else -> page.orEmpty()
             }
             val bytes = body.toByteArray()

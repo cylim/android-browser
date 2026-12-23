@@ -20,6 +20,7 @@ import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DataAddress
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
@@ -605,7 +606,7 @@ class BrowserState(
             is DownloadSource.Response -> {
                 val body = source.body ?: return
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body) }
+                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, tab.isPrivate) }
                     when {
                         file == null -> pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
                         // A Private Tab's files aren't listed, so the person hears when it is saved.
@@ -1269,6 +1270,33 @@ class BrowserState(
         downloads.associate { download ->
             val saved = download.fileUri
             download.id to (if (saved != null) downloader.savedStatus(saved) else byDownloadId[download.downloadId] ?: DownloadStatus.Gone)
+        }
+    }
+
+    /**
+     * Tries a failed download of [profile] again (SPEC, "Browsing features"): fetches its file
+     * again in the Profile's store, going on where it stopped when the site allows that, and
+     * writes it into the same file. A file a page made, or one the site doesn't send again, opens
+     * its address in a new Tab instead, where the site can offer it anew.
+     */
+    fun retryDownload(profile: Profile, download: Download) {
+        scope.launch {
+            val file = download.fileUri?.takeIf { download.webFile }
+            val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
+            val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+            val append = fetched?.follows(offset)
+            val body = fetched?.response?.body
+            if (file == null || fetched == null || append == null || body == null) {
+                fetched?.response?.body?.let { runCatching { it.close() } }
+                fetched?.close()
+                val id = tabRepository.openBehind(profile.id, download.url) ?: return@launch
+                openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
+                return@launch
+            }
+            withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append) }
+            // The session holds the body until it is read.
+            while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
+            fetched.close()
         }
     }
 

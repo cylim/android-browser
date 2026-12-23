@@ -528,6 +528,20 @@
     <string name="bookmarks_no_match">No bookmark in this Profile matches.</string>
     <string name="history_today">Today</string>
     <string name="history_yesterday">Yesterday</string>
+    <string name="retry_download">Retry the download of %1$s</string>
+    <string name="notification_channel_running">Downloads under way</string>
+    <string name="notification_channel_ended">Finished downloads</string>
+    <plurals name="notification_downloading_files">
+        <item quantity="one">Downloading %d file</item>
+        <item quantity="other">Downloading %d files</item>
+    </plurals>
+    <string name="notification_downloading_private">Downloading a file from a Private Tab</string>
+    <string name="notification_downloading_public">Downloading</string>
+    <string name="notification_private_file">A file from a Private Tab</string>
+    <string name="notification_download_done">%1$s is downloaded</string>
+    <string name="notification_download_failed">%1$s didn\'t download</string>
+    <string name="notification_download_done_public">Download finished</string>
+    <string name="notification_download_failed_public">Download failed</string>
     <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
     <string name="extension_from_addons">From addons.mozilla.org</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>

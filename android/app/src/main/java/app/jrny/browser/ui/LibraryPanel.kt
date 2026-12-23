@@ -21,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -91,6 +92,8 @@ class LibraryUi(
     val openDownload: (Download) -> Boolean = { false },
     /** Takes a download off the list, stopping it first if it is still running. */
     val removeDownload: (Download) -> Unit = {},
+    /** Tries a failed download again. */
+    val retryDownload: (Download) -> Unit = {},
     /** The Profile's recently closed Tabs, newest first (SPEC, "Reopen closed Tab"). */
     val recentlyClosed: List<ClosedTab> = emptyList(),
     /** Opens a closed Tab again, at the end of the Tab list, and shows it. */
@@ -307,6 +310,8 @@ internal fun PanelRow(
     onDelete: () -> Unit,
     deleteIcon: ImageVector = Icons.Filled.Delete,
     enabled: Boolean = true,
+    /** Another button, before the one that removes the row. */
+    extra: (@Composable () -> Unit)? = null,
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
@@ -335,6 +340,7 @@ internal fun PanelRow(
                 )
             }
         }
+        extra?.invoke()
         IconButton(onClick = onDelete, modifier = Modifier.padding(end = PANEL_ICON_INSET)) {
             Icon(deleteIcon, stringResource(deleteLabel, name))
         }
@@ -344,7 +350,7 @@ internal fun PanelRow(
 /**
  * The Profile's downloads with where each stands, asked again every second while the list shows.
  * A tap opens a finished file; the row's button stops a running download or takes a finished one
- * off the list (the file stays on the device).
+ * off the list (the file stays on the device). A failed one has "Retry" too.
  */
 @Composable
 private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
@@ -379,6 +385,13 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             enabled = status is DownloadStatus.Done,
             onOpen = { if (!library.openDownload(download)) cantOpen = true },
             onDelete = { library.removeDownload(download) },
+            extra = if (status != DownloadStatus.Failed) null else {
+                {
+                    IconButton(onClick = { library.retryDownload(download) }, modifier = Modifier.testTag("retry-download")) {
+                        Icon(Icons.Filled.Refresh, stringResource(R.string.retry_download, download.fileName))
+                    }
+                }
+            },
         )
     }
     if (cantOpen) {

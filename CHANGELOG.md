@@ -187,13 +187,15 @@ Everything below is new in 0.1.0, in the order it landed.
 - A backup can leave history out, so a large one still fits. Okapi refuses a backup with more than 100 Profiles, or an encrypted one that asks for more than 2,000,000 key iterations.
 - Adding an extension says where it comes from, and warns when that isn't addons.mozilla.org. An extension that asks for every site under `.com` is listed as reading every site.
 - History lists every visit a Profile keeps, not only the latest 500, under Today, Yesterday and each date, and has a search field.
+- A download goes on after you leave the app, with a notification of its progress and one when it ends, which opens the file. A Private Tab's file is never named in them.
+- A failed download stays failed after a restart and has Retry, which goes on where it stopped when the site allows it.
 - A check for extension updates that fails offline is tried again when the app comes back to the front, not a day later.
 
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
 - There is no Custom Tabs service. An app that asks for a Custom Tab gets a normal Tab.
-- A download stops if Android ends the app while it runs.
+- A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
 - Back/forward history isn't restored after Android kills the app.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.

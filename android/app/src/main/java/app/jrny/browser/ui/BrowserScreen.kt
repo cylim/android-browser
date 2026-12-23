@@ -123,6 +123,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         ),
     )
 
+    val askNotifications = rememberNotificationAsk()
     val visits by browser.visits.collectAsState()
     val bookmarks by browser.bookmarks.collectAsState()
     val downloads by browser.downloads.collectAsState()
@@ -135,10 +136,14 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         deleteVisit = browser::deleteVisit,
         clearHistory = { browser.clearHistory(profile) },
         downloads = downloads,
-        startDownload = { browser.saveDownload(current.selected, browser.tabFor(current.selected), it) },
+        startDownload = {
+            askNotifications()
+            browser.saveDownload(current.selected, browser.tabFor(current.selected), it)
+        },
         downloadStatuses = browser::downloadStatuses,
         openDownload = browser::openDownload,
         removeDownload = browser::removeDownload,
+        retryDownload = { browser.retryDownload(profile, it) },
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,

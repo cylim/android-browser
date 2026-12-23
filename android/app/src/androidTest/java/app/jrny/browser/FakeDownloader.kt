@@ -19,12 +19,29 @@ class FakeDownloader : Downloader {
 
     private val next = java.util.concurrent.atomic.AtomicLong(1)
 
-    override fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream): String {
+    /** Whether each received file came from a Private Tab, by its address. */
+    val private = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    override fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, private: Boolean): String {
         val address = "content://test/received/${next.getAndIncrement()}/$fileName"
         val bytes = body.use { it.readBytes() }
         received += Received(address, fileName, mimeType, size, bytes)
+        this.private[address] = private
         return address
     }
+
+    /** Files written again by a retry: the address, whether after what they held, and the bytes. */
+    val resumed = java.util.Collections.synchronizedList(mutableListOf<Triple<String, Boolean, ByteArray>>())
+
+    /** How many bytes each file holds, when a test wants a file part-written. */
+    val partial = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean) {
+        resumed += Triple(fileUri, append, body.use { it.readBytes() })
+        status.remove(fileUri)
+    }
+
+    override fun written(fileUri: String): Long = partial[fileUri] ?: 0
 
     /** Downloads of Android's download service: none here. */
     override fun statuses(ids: List<Long>): Map<Long, DownloadStatus> = ids.associateWith { DownloadStatus.Gone }

@@ -201,6 +201,27 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version11KeepsDownloadsAndTheyCantGoOnWhereTheyStopped() {
+        helper.createDatabase(DB, 10).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium')")
+            db.execSQL(
+                "INSERT INTO downloads (id, profileId, downloadId, url, fileName, mimeType, startedAt, fileUri) " +
+                    "VALUES (1, 1, 0, 'https://example.com/a.zip', 'a.zip', 'application/zip', 5, 'content://media/external/downloads/9')",
+            )
+        }
+        helper.runMigrationsAndValidate(DB, 11, true).use { db ->
+            db.query("SELECT fileName, fileUri, webFile, validator FROM downloads").use { rows ->
+                rows.moveToFirst()
+                assertEquals("a.zip", rows.getString(0))
+                assertEquals("content://media/external/downloads/9", rows.getString(1))
+                // Older rows are retried by opening their address.
+                assertEquals(0, rows.getInt(2))
+                assertEquals(true, rows.isNull(3))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

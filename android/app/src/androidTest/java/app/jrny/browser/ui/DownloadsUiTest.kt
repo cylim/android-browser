@@ -51,6 +51,7 @@ class DownloadsUiTest {
     private val started = mutableListOf<DownloadRequest>()
     private val opened = mutableListOf<Download>()
     private val removed = mutableListOf<Download>()
+    private val retried = mutableListOf<Download>()
     private var canOpen = true
     private var pageFileSaved by mutableStateOf<Pair<String, Boolean>?>(null)
 
@@ -85,6 +86,7 @@ class DownloadsUiTest {
                             canOpen
                         },
                         removeDownload = { removed += it },
+                        retryDownload = { retried += it },
                     ),
                     links = LinksUi(pageFileSaved = pageFileSaved, dismissPageFileSaved = { pageFileSaved = null }),
                 )
@@ -209,6 +211,12 @@ class DownloadsUiTest {
         compose.onNodeWithContentDescription("Cancel the download of running.pdf").performClick()
         compose.onNodeWithContentDescription("Remove done.pdf from the list").performClick()
         assertEquals(listOf(downloads[0], downloads[1]), removed)
+
+        // Only a failed one can be retried.
+        compose.onNodeWithContentDescription("Retry the download of running.pdf").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Retry the download of done.pdf").assertDoesNotExist()
+        compose.onNodeWithContentDescription("Retry the download of failed.pdf").performClick()
+        assertEquals(listOf(downloads[2]), retried)
     }
 
     @Test

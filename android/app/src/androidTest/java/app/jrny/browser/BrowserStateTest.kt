@@ -1130,6 +1130,8 @@ class BrowserStateTest {
         // Its download is kept, but isn't put on the Profile's list.
         onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
         await("download kept") { downloader.received.size == 1 }
+        // Its notification won't name it.
+        assertEquals(true, downloader.private[downloader.received.single().address])
         Thread.sleep(300)
         assertEquals(emptyList<Download>(), onMain { browser.downloads.value })
 
@@ -1139,6 +1141,42 @@ class BrowserStateTest {
         onMain { browser.delete(personal) }
         await("personal gone") { browser.profiles.value.none { it.id == personal.id } }
         await("private tabs closed") { privateTabs.current(personal.id) == null }
+    }
+
+    @Test
+    fun aFailedDownloadIsRetriedInItsProfileFromWhereItStopped() {
+        TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(server.url("/report.txt")) }
+            await("offered") { tab.download != null }
+            val request = onMain { tab.download!! }
+            val shown = active(browser).selected
+            onMain {
+                browser.saveDownload(shown, tab, request)
+                tab.dismissDownload(kept = true)
+            }
+            await("listed") { browser.downloads.value.size == 1 }
+            val listed = onMain { browser.downloads.value.single() }
+            assertTrue(listed.webFile)
+            assertEquals("\"v1\"", listed.validator)
+
+            // The connection dropped after 4 bytes.
+            val file = listed.fileUri!!
+            downloader.status[file] = DownloadStatus.Failed
+            downloader.partial[file] = 4
+            val profile = active(browser).profile
+            onMain { browser.retryDownload(profile, listed) }
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            val (resumed, append, bytes) = downloader.resumed.single()
+            assertEquals(file, resumed)
+            assertTrue(append)
+            assertEquals("456789", String(bytes))
+
+            // A file a page made can't be fetched again: its page opens in a new Tab instead.
+            onMain { browser.retryDownload(profile, listed.copy(webFile = false)) }
+            await("opened behind") { browser.openedBehind?.url == listed.url }
+        }
     }
 
     @Test

@@ -712,6 +712,12 @@ data class DownloadEntity(
     /** A file Okapi saved itself, a page's own, at this address in the Downloads folder; [downloadId] is then 0. */
     @ColumnInfo(defaultValue = "NULL")
     val fileUri: String? = null,
+    /** True when [url] is the file's own web address, which a retry fetches again; false for a file a page made. */
+    @ColumnInfo(defaultValue = "0")
+    val webFile: Boolean = false,
+    /** The site's ETag or Last-Modified for the file, which a retry sends to go on where it stopped. */
+    @ColumnInfo(defaultValue = "NULL")
+    val validator: String? = null,
 )
 
 @Dao
@@ -934,7 +940,7 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -946,6 +952,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10),
+        AutoMigration(from = 10, to = 11),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

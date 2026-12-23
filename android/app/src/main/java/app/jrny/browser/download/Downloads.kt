@@ -35,6 +35,8 @@ data class DownloadRequest(
     /** The web page that offered it, for the list when the file's own address isn't a web one. */
     val page: String? = null,
     val source: DownloadSource = DownloadSource.Response(null),
+    /** The site's strong ETag for the file, else its Last-Modified: what a retry asks to go on from. */
+    val validator: String? = null,
 ) {
     /** True when the file can be saved at all. */
     val supported: Boolean get() = source !is DownloadSource.Response || source.body != null
@@ -61,7 +63,8 @@ data class DownloadRequest(
             val size = header("Content-Length")?.trim()?.toLongOrNull() ?: -1
             val suggested = suggestedFileName(disposition)
                 ?: URLUtil.guessFileName(response.uri, disposition, mimeType.ifBlank { null })
-            return DownloadRequest(response.uri, safeFileName(suggested), mimeType, size, page, DownloadSource.Response(response.body))
+            val validator = header("ETag")?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("W/") } ?: header("Last-Modified")?.trim()
+            return DownloadRequest(response.uri, safeFileName(suggested), mimeType, size, page, DownloadSource.Response(response.body), validator)
         }
 
         private const val MAX_NAME_LENGTH = 120
@@ -122,6 +125,10 @@ data class Download(
     val mimeType: String,
     val startedAt: Long,
     val fileUri: String? = null,
+    /** True when [url] is the file's own web address, which a retry fetches again. */
+    val webFile: Boolean = false,
+    /** What a retry sends as If-Range, to go on where the file stopped. */
+    val validator: String? = null,
 )
 
 /** Where a download stands. */
@@ -144,9 +151,19 @@ interface Downloader {
     /**
      * Starts writing [body], a file of [size] bytes (or -1), into a new file named [fileName] in
      * the Downloads folder, and returns that file's address at once, or null when it can't be made.
-     * The writing goes on in the background, and [savedStatus] tells how far it got.
+     * The writing goes on in the background, and [savedStatus] tells how far it got. A [private]
+     * file's name never shows in a notification.
      */
-    fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream): String?
+    fun receive(fileName: String, mimeType: String, size: Long, body: java.io.InputStream, private: Boolean): String?
+
+    /**
+     * Writes [body] into [fileUri], a file that failed, after what it holds when [append] and in
+     * its place otherwise. [size] is the whole file's size, or -1.
+     */
+    fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean)
+
+    /** How many bytes of the file at [fileUri] are written. */
+    fun written(fileUri: String): Long
 
     /** Where each of [ids], downloads of Android's download service, stands. */
     fun statuses(ids: List<Long>): Map<Long, DownloadStatus>
@@ -178,7 +195,7 @@ class DownloadRepository(private val dao: DownloadDao, private val now: () -> Lo
 
     /** [profile]'s downloads, newest first. */
     fun downloads(profile: ProfileId): Flow<List<Download>> = dao.observe(profile.toLong()).map { rows ->
-        rows.map { Download(it.id, it.downloadId, it.url, it.fileName, it.mimeType, it.startedAt, it.fileUri) }
+        rows.map { Download(it.id, it.downloadId, it.url, it.fileName, it.mimeType, it.startedAt, it.fileUri, it.webFile, it.validator) }
     }
 
     /**
@@ -195,6 +212,8 @@ class DownloadRepository(private val dao: DownloadDao, private val now: () -> Lo
             mimeType = request.mimeType,
             startedAt = now(),
             fileUri = fileUri,
+            webFile = WebAddress.isWebAddress(request.url),
+            validator = request.validator,
         ),
     )
 
