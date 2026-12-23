@@ -1111,6 +1111,34 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aPageAnExtensionOpensFromAPrivateTabIsPrivate() {
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        val normal = active(browser).selected.id
+        show(browser, normal)
+        openPrivate(browser)
+        val saved = active(browser).tabs.count { !it.isPrivate }
+
+        val reported = "https://example.com/report?page=secret"
+        onMain { browser.openFromExtension(profile, reported, private = false) }
+        await("opened as a Private Tab") { browser.active.value?.selected?.let { it.isPrivate && it.url == reported } == true }
+        Thread.sleep(300)
+        assertEquals(saved, active(browser).tabs.count { !it.isPrivate })
+        assertEquals(listOf(normal), runBlocking { tabs.tabs(profile.id).first() }.map { it.id })
+        assertEquals(emptyList<Visit>(), runBlocking { repositories.history.visits(profile.id).first() })
+    }
+
+    @Test
+    fun aPageAnExtensionOpensInAPrivateStoreIsPrivate() {
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        show(browser, active(browser).selected.id)
+
+        onMain { browser.openFromExtension(profile, "https://example.com/", private = true) }
+        await("opened as a Private Tab") { browser.active.value?.selected?.isPrivate == true }
+    }
+
+    @Test
     fun privateTabsOutliveTheActivityButNotTheProcess() {
         val first = newBrowser()
         show(first, active(first).selected.id)

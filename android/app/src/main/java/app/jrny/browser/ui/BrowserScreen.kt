@@ -204,8 +204,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
     )
 
-    // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile.
-    SideEffect { Extensions.openWeb = { browser.openLinkInProfile(profile, it) } }
+    // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
+    SideEffect { Extensions.openWeb = { url, private -> browser.openFromExtension(profile, url, private) } }
 
     val selected = current.selected.id
     val tab = browser.tabFor(current.selected)
@@ -589,7 +589,7 @@ fun BrowserWindow(
                                     panel = Panel.Extension
                                 },
                                 onFindMore = {
-                                    Extensions.openWeb(Extensions.FIND_MORE)
+                                    Extensions.openWeb(Extensions.FIND_MORE, false)
                                     panel = null
                                 },
                                 onBack = { panel = extensionsBack },

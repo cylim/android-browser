@@ -91,8 +91,11 @@ object Extensions {
     var checkingUpdates by mutableStateOf(false)
         private set
 
-    /** Opens a web address that an extension asks for, in a new Tab. The app sets it. */
-    var openWeb: (String) -> Unit = {}
+    /**
+     * Opens a web address that an extension asks for, in a new Tab: a Private Tab when the
+     * extension asked for one or a Private Tab is shown. The app sets it.
+     */
+    var openWeb: (url: String, private: Boolean) -> Unit = { _, _ -> }
 
     /** What one of the extensions' pages asks in a dialog. One at a time. */
     var prompt: PagePrompt? by mutableStateOf(null)
@@ -416,7 +419,7 @@ object Extensions {
             val url = createDetails.url ?: return null
             // A web page opens as a Tab of the Active Profile, where the person browses.
             if (WebAddress.isWebScheme(WebAddress.schemeOf(url))) {
-                openWeb(url)
+                openWeb(url, createDetails.cookieStoreId == PRIVATE_STORE)
                 closePopup()
                 return null
             }
@@ -443,7 +446,7 @@ object Extensions {
             val scheme = WebAddress.schemeOf(request.uri)
             if (scheme.equals(EXTENSION_SCHEME, ignoreCase = true)) return GeckoResult.allow()
             if (WebAddress.isWebScheme(scheme)) {
-                openWeb(request.uri)
+                openWeb(request.uri, false)
                 closePopup()
                 closePages()
             }
@@ -577,6 +580,9 @@ object Extensions {
     }
 
     private const val UBLOCK_ID = "uBlock0@raymondhill.net"
+
+    /** The cookie store an extension names in `tabs.create` for a private tab. */
+    private const val PRIVATE_STORE = "firefox-private"
 
     /** The list Brave also uses to hide cookie notices. uBlock Origin knows this address as its stock list. */
     private const val COOKIE_NOTICE_LIST = "https://ublockorigin.github.io/uAssets/thirdparties/easylist-cookies.txt"

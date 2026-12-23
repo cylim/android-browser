@@ -629,6 +629,14 @@ class BrowserState(
         privateTabs.open(profile.id, url)
     }
 
+    /**
+     * Opens a web page an extension asks for in the Active Profile [profile] (SPEC, "Extensions"):
+     * a Private Tab while one is shown or when the extension asks for one ([private]), else a Tab.
+     */
+    fun openFromExtension(profile: Profile, url: String, private: Boolean) {
+        if (private || active.value?.selected?.isPrivate == true) openInPrivateTab(profile, url) else openLinkInProfile(profile, url)
+    }
+
     /** Opens [url] as a new Tab in [profile], which becomes the Active Profile: Open in Profile for a link. */
     fun openLinkInProfile(profile: Profile, url: String) {
         scope.launch {
