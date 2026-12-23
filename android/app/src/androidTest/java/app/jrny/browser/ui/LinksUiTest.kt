@@ -180,6 +180,33 @@ class LinksUiTest {
     }
 
     @Test
+    fun anImageThatCantBeFetchedSaysSoOnCopyAndShare() {
+        // Android shows a short message outside the app, and tells accessibility services about it.
+        val messages = java.util.Collections.synchronizedList(mutableListOf<String>())
+        instrumentation.uiAutomation.setOnAccessibilityEventListener { event ->
+            if (event.eventType == android.view.accessibility.AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) messages += event.text.joinToString()
+        }
+        try {
+            // A one-pixel image over the whole page. The test's LinksUi fetches no image, as when
+            // the image's site refuses it.
+            loadServed(
+                "<title>image</title><img style='position:fixed;inset:0;width:100%;height:100%' " +
+                    "src='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'>",
+            )
+            show()
+            val said = instrumentation.targetContext.getString(app.jrny.browser.R.string.image_not_available)
+            for (action in listOf("image-copy", "image-share")) {
+                messages.clear()
+                holdForLinkMenu()
+                compose.onNodeWithTag(action).performScrollTo().performClick()
+                compose.waitUntil(5_000) { messages.toList().any { said in it } }
+            }
+        } finally {
+            instrumentation.uiAutomation.setOnAccessibilityEventListener(null)
+        }
+    }
+
+    @Test
     fun holdingTextKeepsTheEnginesOwnHandling() {
         loadServed("<title>text</title><p style='font-size:40px'>Just some words to select on this page</p>")
         show()

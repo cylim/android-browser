@@ -230,6 +230,7 @@ Holding a link or an image opens a menu:
 
 - On a link: Open in new Tab, Open in Private Tab, Open in Profile…, Copy link, Share link.
 - On an image: Open image in new Tab, Save image, Copy image, Share image. An image that is also a link gets both sets.
+- Copy image and Share image fetch the image as the page would. An image that can't be fetched, such as one its site refuses to hand over, says so in a short message.
 - "Open in new Tab" opens the address as a new Tab at the end of the Profile's Tab list and stays on the current Tab. A bar offers "Show" to go to it.
 - In a Private Tab, "Open in new Tab" opens a Private Tab, "Open in Private Tab" is not offered, and "Open in Profile…" is hidden.
 - "Save image" works like a download from the page: it asks first, and it uses the Tab's Profile.
