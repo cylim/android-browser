@@ -38,7 +38,7 @@ object ErrorPages {
         }
         val host = failed.toUri().host.orEmpty()
         val action = if (kind == Kind.Dangerous) {
-            """<a class="button" href="#" onclick="history.back();return false">${escape(context.getString(R.string.error_go_back))}</a>"""
+            """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>"""
         } else {
             """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>"""
         }
@@ -72,6 +72,12 @@ $action
      * app, so a `data:` page that a site or the person opens can't pass for one.
      */
     fun isErrorPage(address: String?): Boolean = address != null && address.startsWith(PREFIX)
+
+    /**
+     * The address of a dangerous site's "Go back". The Tab takes it in place of `history.back()`,
+     * which does nothing in a Tab with no page before, such as one a link from another app opened.
+     */
+    const val GO_BACK = "okapi-error:go-back"
 
     private val PREFIX = "data:text/html;charset=utf-8;okapi-error=${java.util.UUID.randomUUID().toString().replace("-", "")};base64,"
 

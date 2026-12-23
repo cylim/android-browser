@@ -191,6 +191,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A link from another app that redirects, such as a newsletter's click tracking, leaves the article in the history, with its title, not the tracking address.
 - A page's own Print button opens Android's print dialog. A page that asks to print again right after is ignored.
 - Pull to refresh no longer reloads the page when the pull scrolls a part of the page, such as a chat's messages, or moves a map.
+- "Go back" on a dangerous site's page shows the Start Page when the Tab has no page before, as when a link from another app opened it.
 
 ### Known limits
 

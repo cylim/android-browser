@@ -47,6 +47,8 @@ class ErrorPagesTest {
         assertTrue(page, context.getString(app.jrny.browser.R.string.error_go_back) in page)
         assertFalse(page, context.getString(app.jrny.browser.R.string.error_try_again) in page)
         assertFalse("no link to the site", "href=\"$failed\"" in page)
+        // The Tab takes the button, so it works in a Tab with no page before (IncomingLinkTest).
+        assertTrue(page, "href=\"${ErrorPages.GO_BACK}\"" in page)
     }
 
     @Test

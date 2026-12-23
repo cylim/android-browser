@@ -210,7 +210,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 ### Error pages
 
 - A page that can't be loaded shows Okapi's own page in the Tab: what went wrong in plain words (no connection, no such site, a connection that isn't secure, a site that refused, a dangerous site) and "Try again". The Tab keeps the page's address, and the Tab list shows its site, not the error.
-- A dangerous site, reported by Safe Browsing, isn't opened. Its page offers only "Go back".
+- A dangerous site, reported by Safe Browsing, isn't opened. Its page offers only "Go back", which goes to the page before, or shows the Start Page in a Tab with no page before, such as one a link from another app opened.
 - A site whose security certificate can't be trusted isn't opened, and there is no way past it. Certificates are checked against Mozilla's list of trusted authorities, which comes with the engine. Authorities installed on the device by the person or an employer aren't trusted.
 - The error page is made by Okapi and needs nothing from the network.
 

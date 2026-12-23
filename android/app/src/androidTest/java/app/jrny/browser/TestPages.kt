@@ -3,6 +3,7 @@ package app.jrny.browser
 import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.Tab
@@ -73,6 +74,16 @@ object TestPages {
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             view.dispatchTouchEvent(event)
             event.recycle()
+        }
+    }
+
+    /** Presses each of [keys], key codes of [KeyEvent], on [tab]'s page, as a keyboard would. */
+    fun pressKeys(tab: Tab, vararg keys: Int) = onMain {
+        val view = SessionViews.viewOf(tab.session)!!
+        view.requestFocus()
+        for (key in keys) {
+            view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+            view.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
         }
     }
 }

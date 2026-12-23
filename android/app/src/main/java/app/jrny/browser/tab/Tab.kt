@@ -805,6 +805,12 @@ class Tab(
     private fun decideLoad(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
         // GeckoView asks once more, with no address, while it turns a response into a download.
         if (request.uri.isBlank()) return GeckoResult.allow()
+        // A dangerous site's "Go back": to the page before, or to the Start Page in a Tab with
+        // none (SPEC, "Error pages"). Only Okapi's error page, shown in place of a page, has it.
+        if (request.uri == ErrorPages.GO_BACK) {
+            if (from == session && loadFailed) main.post { if (canGoBack) goBack() else load("about:blank") }
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
