@@ -15,6 +15,7 @@ import kotlin.concurrent.thread
  * without the network. It answers every path in [pages] with that HTML, and 404 otherwise.
  * Special pages:
  * - `redirect:/other` answers with a 302 redirect to `/other`;
+ * - `bounce:name=value:address` sets that cookie and redirects to `address`, as a bounce tracker does;
  * - `set-cookie:name=value` sets that cookie, and its title is "cookie set";
  * - `echo-cookies` has the Cookie header it received as its title, "cookies: …";
  * - `echo-agent` has the User-Agent header it received as its title, "agent: …";
@@ -30,14 +31,27 @@ import kotlin.concurrent.thread
  *
  * With [loopback] the server listens on 127.0.0.1 instead, which pages treat as a secure origin:
  * only there may they ask for the camera or location.
+ *
+ * With [keepAlive] a connection stays open for more requests, as real servers keep it, so a test
+ * can see which client reuses which connection in [ports].
  */
-class TestServer(private val pages: Map<String, String>, loopback: Boolean = false) : AutoCloseable {
+class TestServer(
+    private val pages: Map<String, String>,
+    loopback: Boolean = false,
+    private val keepAlive: Boolean = false,
+) : AutoCloseable {
 
     /** Every request so far: its path and the `Cookie` header it carried (empty when none). */
     val requests: MutableList<Pair<String, String>> = java.util.concurrent.CopyOnWriteArrayList()
 
     /** Every request so far: its path and the `Referer` header it carried (empty when none). */
     val referrers: MutableList<Pair<String, String>> = java.util.concurrent.CopyOnWriteArrayList()
+
+    /** Every request so far: its path and the `Authorization` header it carried (empty when none). */
+    val authorizations: MutableList<Pair<String, String>> = java.util.concurrent.CopyOnWriteArrayList()
+
+    /** Every request so far: its path and the client's port, which names the connection it came on. */
+    val ports: MutableList<Pair<String, Int>> = java.util.concurrent.CopyOnWriteArrayList()
 
     /**
      * The device's own network address, not 127.0.0.1: Android lets cleartext to localhost
@@ -81,76 +95,87 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
     private fun serve(connection: Socket) {
         connection.use { client ->
             val reader = client.getInputStream().bufferedReader()
-            val path = reader.readLine()?.split(' ')?.getOrNull(1) ?: return@use
-            var cookies = ""
-            var authorization = ""
-            var agent = ""
-            var referrer = ""
-            var range = ""
-            var ifRange = ""
-            while (true) {
-                val header = reader.readLine()
-                if (header.isNullOrEmpty()) break
-                if (header.startsWith("Cookie:", ignoreCase = true)) cookies = header.substringAfter(':').trim()
-                if (header.startsWith("Authorization:", ignoreCase = true)) authorization = header.substringAfter(':').trim()
-                if (header.startsWith("User-Agent:", ignoreCase = true)) agent = header.substringAfter(':').trim()
-                if (header.startsWith("Referer:", ignoreCase = true)) referrer = header.substringAfter(':').trim()
-                if (header.startsWith("Range:", ignoreCase = true)) range = header.substringAfter(':').trim()
-                if (header.startsWith("If-Range:", ignoreCase = true)) ifRange = header.substringAfter(':').trim()
-            }
-            requests += path to cookies
-            referrers += path to referrer
-            val page = pages[path]?.let { found ->
-                if (!found.startsWith("slow:")) return@let found
-                val slow = found.removePrefix("slow:")
-                Thread.sleep(slow.substringBefore(':').toLong())
-                slow.substringAfter(':')
-            }
-            val redirect = page?.removePrefix("redirect:")?.takeIf { page.startsWith("redirect:") }
-            val setCookie = page?.removePrefix("set-cookie:")?.takeIf { page.startsWith("set-cookie:") }
-            val ranged = page?.removePrefix("ranged:")?.takeIf { page.startsWith("ranged:") }
-            val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") } ?: ranged
-            val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
-            val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
-            val xpi = page?.removePrefix("xpi:")?.takeIf { page.startsWith("xpi:") }
-            val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
-            val signedIn = auth != null &&
-                authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
-            val status = when {
-                auth != null && !signedIn -> "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"Test realm\""
-                redirect != null -> "302 Found\r\nLocation: $redirect"
-                setCookie != null -> "200 OK\r\nSet-Cookie: $setCookie; Path=/; Max-Age=600"
-                from != null -> "206 Partial Content\r\nETag: \"v1\"\r\nContent-Range: bytes $from-${download!!.substringAfter(':').length - 1}/${download.substringAfter(':').length}" +
-                    "\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
-                ranged != null -> "200 OK\r\nETag: \"v1\"\r\nContent-Disposition: attachment; filename=\"${download!!.substringBefore(':')}\""
-                page == "no-content" -> "204 No Content"
-                download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
-                page != null -> "200 OK"
-                else -> "404 Not Found"
-            }
-            val body = when {
-                redirect != null -> ""
-                setCookie != null -> "<title>cookie set</title>"
-                page == "echo-cookies" -> "<title>cookies: $cookies</title>"
-                page == "echo-agent" -> "<title>agent: $agent</title>"
-                page == "no-content" -> ""
-                auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
-                download != null -> download.substringAfter(':').substring(from ?: 0)
-                script != null -> script
-                xpi != null -> xpi
-                else -> page.orEmpty()
-            }
-            val bytes = body.toByteArray()
-            client.getOutputStream().write(
-                ("HTTP/1.1 $status\r\nContent-Type: ${when {
-                    download != null -> "application/octet-stream"
-                    script != null -> "text/javascript"
-                    xpi != null -> "application/x-xpinstall"
-                    else -> "text/html; charset=utf-8"
-                }}\r\n" +
-                    "Content-Length: ${bytes.size}\r\nConnection: close\r\n\r\n").toByteArray() + bytes,
-            )
+            while (answer(client, reader) && keepAlive) Unit
         }
+    }
+
+    /** Answers one request on [client]; false when the client sent none and hung up. */
+    private fun answer(client: Socket, reader: java.io.BufferedReader): Boolean {
+        val path = reader.readLine()?.split(' ')?.getOrNull(1) ?: return false
+        var cookies = ""
+        var authorization = ""
+        var agent = ""
+        var referrer = ""
+        var range = ""
+        var ifRange = ""
+        while (true) {
+            val header = reader.readLine()
+            if (header.isNullOrEmpty()) break
+            if (header.startsWith("Cookie:", ignoreCase = true)) cookies = header.substringAfter(':').trim()
+            if (header.startsWith("Authorization:", ignoreCase = true)) authorization = header.substringAfter(':').trim()
+            if (header.startsWith("User-Agent:", ignoreCase = true)) agent = header.substringAfter(':').trim()
+            if (header.startsWith("Referer:", ignoreCase = true)) referrer = header.substringAfter(':').trim()
+            if (header.startsWith("Range:", ignoreCase = true)) range = header.substringAfter(':').trim()
+            if (header.startsWith("If-Range:", ignoreCase = true)) ifRange = header.substringAfter(':').trim()
+        }
+        requests += path to cookies
+        referrers += path to referrer
+        authorizations += path to authorization
+        ports += path to client.port
+        val page = pages[path]?.let { found ->
+            if (!found.startsWith("slow:")) return@let found
+            val slow = found.removePrefix("slow:")
+            Thread.sleep(slow.substringBefore(':').toLong())
+            slow.substringAfter(':')
+        }
+        val bounce = page?.removePrefix("bounce:")?.takeIf { page.startsWith("bounce:") }?.split(':', limit = 2)
+        val redirect = page?.removePrefix("redirect:")?.takeIf { page.startsWith("redirect:") } ?: bounce?.get(1)
+        val setCookie = page?.removePrefix("set-cookie:")?.takeIf { page.startsWith("set-cookie:") }
+        val ranged = page?.removePrefix("ranged:")?.takeIf { page.startsWith("ranged:") }
+        val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") } ?: ranged
+        val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
+        val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
+        val xpi = page?.removePrefix("xpi:")?.takeIf { page.startsWith("xpi:") }
+        val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
+        val signedIn = auth != null &&
+            authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
+        val status = when {
+            auth != null && !signedIn -> "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"Test realm\""
+            bounce != null -> "302 Found\r\nSet-Cookie: ${bounce[0]}; Path=/; Max-Age=600\r\nLocation: $redirect"
+            redirect != null -> "302 Found\r\nLocation: $redirect"
+            setCookie != null -> "200 OK\r\nSet-Cookie: $setCookie; Path=/; Max-Age=600"
+            from != null -> "206 Partial Content\r\nETag: \"v1\"\r\nContent-Range: bytes $from-${download!!.substringAfter(':').length - 1}/${download.substringAfter(':').length}" +
+                "\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
+            ranged != null -> "200 OK\r\nETag: \"v1\"\r\nContent-Disposition: attachment; filename=\"${download!!.substringBefore(':')}\""
+            page == "no-content" -> "204 No Content"
+            download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
+            page != null -> "200 OK"
+            else -> "404 Not Found"
+        }
+        val body = when {
+            redirect != null -> ""
+            setCookie != null -> "<title>cookie set</title>"
+            page == "echo-cookies" -> "<title>cookies: $cookies</title>"
+            page == "echo-agent" -> "<title>agent: $agent</title>"
+            page == "no-content" -> ""
+            auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
+            download != null -> download.substringAfter(':').substring(from ?: 0)
+            script != null -> script
+            xpi != null -> xpi
+            else -> page.orEmpty()
+        }
+        val bytes = body.toByteArray()
+        client.getOutputStream().write(
+            ("HTTP/1.1 $status\r\nContent-Type: ${when {
+                download != null -> "application/octet-stream"
+                script != null -> "text/javascript"
+                xpi != null -> "application/x-xpinstall"
+                else -> "text/html; charset=utf-8"
+            }}\r\n" +
+                "Content-Length: ${bytes.size}\r\nConnection: ${if (keepAlive) "keep-alive" else "close"}\r\n\r\n").toByteArray() + bytes,
+        )
+        client.getOutputStream().flush()
+        return true
     }
 
     override fun close() = socket.close()

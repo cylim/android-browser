@@ -288,6 +288,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - An extension with the cookies permission can't be limited, because the engine gives it every Profile's cookies. Its panel and the add dialog say so.
 - Backups hold the Profiles each extension works in.
 
+### Security proofs, 2026-12-24
+
+- Tests now hold the engine to keeping each Profile's connections and HTTP sign-ins apart, and [docs/security-observations.md](docs/security-observations.md) records that HSTS is kept for each Profile.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

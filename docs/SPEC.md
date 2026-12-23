@@ -12,7 +12,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ## Profiles
 
-- A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
+- A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers, connections, HTTP sign-ins and the sites it must reach only over HTTPS), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
 - App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, Secure DNS, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**. It does so off the main thread, so opening or migrating the database never holds up the first frame.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
@@ -274,6 +274,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A site that asks for a username and password before it sends the page (HTTP authentication) gets a dialog that names the site and its realm.
 - The fields are marked as a username and a password, so a password manager can fill them through Android Autofill.
 - Okapi never stores what is typed. Cancelling shows the site's own error page.
+- The engine sends a sign-in again by itself only from the Profile it was typed in. Another Profile, or a Private Tab, gets its own dialog.
 
 ### Page dialogs
 
