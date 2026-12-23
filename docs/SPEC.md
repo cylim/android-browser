@@ -111,7 +111,8 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 - When Okapi is the default browser, an **Incoming Link** opens as a new normal Tab in the Active Profile, unless a Site Rule names another Profile for it. It never opens in a Private Tab, even if the person left the app from one.
 - A newly opened Incoming Link shows a one-tap "Move to Profile…" action, until it is dismissed or another Tab is shown.
-- Only `http` and `https` links are accepted. Anything else another app sends is ignored.
+- Only `http` and `https` links are accepted.
+- Okapi also takes text: text another app shares with it, a web search another app asks for, and "Search in Okapi" in the menu of text selected in another app. Only the text is read, at most 16,384 characters of it. Text that holds one `http` or `https` address, such as "Look at this: https://example.com/a.", or that is an address as typed (`example.com`), opens that address as an Incoming Link, Site Rules and all. Any other text, two addresses included, is searched for on one line, at most 1,000 characters, with the search engine, in a new normal Tab of the Active Profile. Anything else another app sends is ignored.
 - A Home Screen Shortcut is not an Incoming Link: it opens in its own Profile (see "Add to Home screen").
 - v1 does not provide a Custom Tabs service. Apps that ask for Custom Tabs fall back to opening a normal Tab.
 

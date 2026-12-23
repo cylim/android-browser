@@ -17,6 +17,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import android.app.SearchManager
+import app.jrny.browser.address.AddressInput
+import app.jrny.browser.address.SharedText
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.shortcut.LauncherShortcuts
@@ -50,6 +53,7 @@ class MainActivity : ComponentActivity() {
             openIncomingLink(intent)
             openShortcut(intent)
             openNewTab(intent)
+            openSharedText(intent)
         }
         setContent {
             // The theme is a setting: the device's, or always light or dark.
@@ -90,6 +94,31 @@ class MainActivity : ComponentActivity() {
         openIncomingLink(intent)
         openShortcut(intent)
         openNewTab(intent)
+        openSharedText(intent)
+    }
+
+    /**
+     * Text another app shares with Okapi, a web search it asks for, or a selection's "Search in
+     * Okapi" (SPEC, "Incoming Links"). Only the text is read. An address opens as an Incoming
+     * Link, through the Site Rules; other text is searched for in a new Tab of the Active Profile.
+     */
+    private fun openSharedText(intent: Intent?) {
+        val text = when (intent?.action) {
+            Intent.ACTION_SEND -> intent.getCharSequenceExtra(Intent.EXTRA_TEXT)
+            Intent.ACTION_WEB_SEARCH -> intent.getStringExtra(SearchManager.QUERY)
+            Intent.ACTION_PROCESS_TEXT -> intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)
+            else -> return
+        }
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val browser = browser ?: return
+        when (val shared = SharedText.of(text?.toString())) {
+            is SharedText.Link -> browser.openIncomingLink(shared.url)
+            is SharedText.Search -> lifecycleScope.launch {
+                val profile = browser.active.filterNotNull().first().profile
+                AddressInput.toAddress(shared.text, browser.settings.value.searchEngine.searchTemplate)?.let { browser.openLinkInProfile(profile, it) }
+            }
+            null -> Unit
+        }
     }
 
     /**

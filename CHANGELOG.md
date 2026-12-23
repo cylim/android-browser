@@ -203,6 +203,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - With text on the clipboard, the empty address field offers "Paste and go". Okapi reads the clipboard only when you tap it, never offers a copied password, and never offers it in a Private Tab.
 - Holding Okapi's icon offers New Tab and New Private Tab, and a search widget for the Home screen opens a New Tab. Both open with the address field ready to type in.
 - A microphone in the address field searches by voice through the device's own speech recognizer, where there is one. Private Tabs don't show it.
+- Okapi is in the share sheet and in the menu of selected text ("Search in Okapi"), and takes other apps' web searches. A shared address opens as an Incoming Link, through the Site Rules; other text is searched for.
 
 ### Known limits
 

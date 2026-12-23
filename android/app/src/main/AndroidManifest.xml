@@ -102,11 +102,40 @@
                 <data android:scheme="http" />
                 <data android:scheme="https" />
             </intent-filter>
+            <!--
+                Text another app shares, and its web searches (SPEC, "Incoming Links"). Only the
+                text is read.
+            -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.WEB_SEARCH" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
             <!-- New Tab and New Private Tab, held on the launcher icon (SPEC, "Launcher shortcuts and search widget"). -->
             <meta-data
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <!--
+            "Search in Okapi" in the menu of selected text in other apps. An alias, so the menu
+            names the action, not only the app.
+        -->
+        <activity-alias
+            android:name=".SearchSelectedText"
+            android:exported="true"
+            android:label="@string/search_in_okapi"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity-alias>
 
         <!--
             Where the launcher shortcuts and the search widget land, in a task of its own: a
