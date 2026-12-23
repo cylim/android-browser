@@ -1,8 +1,9 @@
 name: Engine releases
 
-# Okapi ships the engine's security fixes itself (ADR 0006). Once a day this compares the versions
-# in the repository with the newest GeckoView and uBlock Origin releases, and keeps one issue open
-# while Okapi is behind. docs/engine-releases.md says what to do about it.
+# Okapi ships the engine's security fixes itself (ADR 0006). Once a day this compares the latest
+# published release (main, until there is one) with the newest GeckoView and uBlock Origin, and
+# keeps one issue open while it is behind. Its title says when Mozilla reports a fixed hole used in
+# the wild, which asks for the 2-day release. docs/engine-releases.md says what to do about it.
 on:
   schedule:
     - cron: '17 6 * * *'
@@ -28,18 +29,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TITLE: Okapi ships an outdated engine or content blocker
+          PREFIX: Okapi ships an outdated engine or content blocker
         run: |
           python3 -I .github/scripts/engine-releases.py > behind.md
-          issue=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title \
-            --jq "map(select(.title == \"$TITLE\")) | .[0].number // empty")
+          issue=$(gh issue list --state open --search "in:title \"$PREFIX\"" --json number,title \
+            --jq "map(select(.title | startswith(\"$PREFIX\"))) | .[0].number // empty")
           if [ ! -s behind.md ]; then
-            [ -z "$issue" ] || gh issue close "$issue" --comment "Okapi ships the newest versions again."
+            [ -z "$issue" ] || gh issue close "$issue" --comment "The latest release ships the newest versions again."
             exit 0
           fi
-          printf '\nFollow docs/engine-releases.md. This issue closes itself once Okapi is current.\n' >> behind.md
+          title=$(head -n 1 behind.md)
+          tail -n +2 behind.md > body.md
+          printf '\nFollow docs/engine-releases.md. This issue closes itself once the latest release is current.\n' >> body.md
           if [ -z "$issue" ]; then
-            gh issue create --title "$TITLE" --body-file behind.md
+            gh issue create --title "$title" --body-file body.md
           else
-            gh issue edit "$issue" --body-file behind.md
+            gh issue edit "$issue" --title "$title" --body-file body.md
           fi

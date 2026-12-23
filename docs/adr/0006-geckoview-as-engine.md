@@ -21,7 +21,7 @@ We chose GeckoView because Android System WebView can't be made into a full brow
 
 ## Consequences
 
-- **Okapi ships the engine's security fixes.** GeckoView has a release about every 4 weeks, with security fixes between them. Each one must be taken and released promptly, or people browse with publicly known holes. The version is in `android/gradle/libs.versions.toml`, a daily check opens an issue when it is behind, and [docs/engine-releases.md](../engine-releases.md) is the routine.
+- **Okapi ships the engine's security fixes.** GeckoView has a new major version about every 2 weeks, with fixes between them. Each one must be taken and released promptly, or people browse with publicly known holes. The version is in `android/gradle/libs.versions.toml`, a daily check opens an issue when it is behind, and [docs/engine-releases.md](../engine-releases.md) is the routine.
 - **The APK is large.** About 100 MB to download and about 250 MB installed, for one ABI. The build compresses the native libraries inside the APK, which people download as it is from GitHub Releases. Uncompressed, the file is over 200 MB. The build picks the ABI with `-PgeckoAbi` (x86_64 by default, for the emulators); release builds use `arm64-v8a`.
 - **Memory.** The spike measured about 3× WebView's memory for one page. The limit of 5 live Tabs stays, and is the first thing to lower if devices struggle.
 - **Every GeckoView upgrade can force others.** GeckoView 160 needs `compileSdk` 37.2 and Kotlin 2.4.

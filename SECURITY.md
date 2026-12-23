@@ -26,16 +26,22 @@ You can expect:
 - Malicious links or apps that make Okapi open content in a Profile the person did not choose.
 - Secrets or signing material committed to this repository.
 
-Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mozilla.org/security/bug-bounty/) through [Bugzilla](https://bugzilla.mozilla.org/). Tell us as well if Okapi makes the bug worse, or ships a GeckoView with a known security hole.
+Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mozilla.org/security/bug-bounty/) through [Bugzilla](https://bugzilla.mozilla.org/). Bugs in uBlock Origin go to [its own issue tracker](https://github.com/uBlockOrigin/uBlock-issues). Tell us as well if Okapi makes the bug worse, or ships a GeckoView or uBlock Origin with a known security hole.
 
 ## Supported versions
 
 Only the latest release receives security fixes.
 
-Okapi ships its own engine, GeckoView, so it also has to ship Mozilla's fixes. We aim to release each new GeckoView within 7 days, and within 2 days when Mozilla says that attackers already use one of the holes it fixes. The release notes name the GeckoView version and Mozilla's advisories. [docs/engine-releases.md](docs/engine-releases.md) describes the routine, and a daily check opens an issue while Okapi is behind.
+Okapi ships its own engine, GeckoView, so it also has to ship Mozilla's fixes. We aim to release each new GeckoView within 7 days, and within 2 days when Mozilla says that attackers already use one of the holes it fixes. The release notes name the GeckoView version and Mozilla's advisories. [docs/engine-releases.md](docs/engine-releases.md) describes the routine, and a daily check opens an issue while the latest release is behind.
 
 Okapi doesn't update itself. Once the engine in an installed version is four weeks old, Okapi says at start, once a week, and in Settings → About that newer versions with security fixes may be out. It reads the engine's build date from the app and asks no server. To hear of each new version as it comes out:
 
 - On GitHub, choose **Watch**, then **Custom**, then **Releases**.
 - Follow the feed <https://github.com/cylim/android-browser/releases.atom>.
 - Add the repository to [Obtainium](https://github.com/ImranR98/Obtainium). Each release's APK is named `okapi-arm64-v8a.apk`.
+
+## How fixes are announced
+
+- A fix of a hole in Okapi's own code is published as a [GitHub security advisory](https://github.com/cylim/android-browser/security/advisories) once the release with it is out.
+- The notes of a release with security fixes start with a "Security" heading. It names Okapi's advisories, the GeckoView and Firefox versions, and Mozilla's advisory ids (MFSA) that the new engine fixes.
+- uBlock Origin updates itself once a day, but a new version runs only from Okapi's next start.

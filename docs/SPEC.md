@@ -385,6 +385,8 @@ With no page open, a fresh install contacts only these hosts in its first 10 min
 - `safebrowsing.googleapis.com`: Safe Browsing's lists, while Safe Browsing is on. Off, Okapi also turns off the engine's downloads of them (`Engine.GOOGLE_LIST_UPDATES`, checked by `BrowserStateTest`).
 - uBlock Origin's filter-list servers (see "uBlock Origin, installed by default").
 
+Remote Settings stays on: it keeps revoked and intermediate certificates, the list of blocked extensions, Mozilla's list of harmful extensions and the tracker lists current, and every one of them comes from the same host, so turning one off would remove no contact. `ManifestTest#theEngineKeepsItsSecurityLists` fails when one is turned off.
+
 Okapi turns off two things the engine would also contact (`Engine.PREFS`, checked by `ManifestTest`):
 
 - The network checks: a plain-http fetch from `firefox-portal-detection.com` and DNS lookups of `example.org`, `cloudflare-dns.com` and `ipv4only.arpa`, at each start and network change. They tell the engine whether IPv4, IPv6 and DNS over HTTPS can work. Okapi doesn't use DNS over HTTPS, and Android already checks the network for every app. The lookup of `cloudflare-dns.com` is only a DNS question to the device's resolver; no DNS over HTTPS is sent.

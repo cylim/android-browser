@@ -2,9 +2,9 @@
 
 Okapi ships its own engine, so a security fix in GeckoView reaches people only when Okapi releases a build with it ([ADR 0006](adr/0006-geckoview-as-engine.md)). Follow these steps when Dependabot opens a GeckoView pull request, or when the **Engine releases** workflow opens the issue "Okapi ships an outdated engine or content blocker".
 
-The target is a release within 7 days of a GeckoView release, and within 2 days when Mozilla says that attackers already use one of the holes it fixes.
+The target is a release within 7 days of a GeckoView release, and within 2 days when Mozilla says that attackers already use one of the holes it fixes. The daily check measures the latest published release, not main: its issue stays open until a release ships the newest versions. It says how many days the newer GeckoView has been out and lists Mozilla's advisories announced after the shipped engine was built, with their impact. When one says the hole is exploited in the wild, the issue's title says the 2-day target applies.
 
-1. Read [Mozilla's security advisories](https://www.mozilla.org/security/advisories/) for the new Firefox version. GeckoView has the same version number. Note the highest severity.
+1. Read [Mozilla's security advisories](https://www.mozilla.org/security/advisories/) for the new Firefox version. GeckoView's Maven version, such as `162.0.20261218144139`, gives only the major version and the build ID. The Firefox version, such as `162.0.2`, is `org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION` in the new AAR, and Okapi's Settings → About shows it. Advisories name dot releases, such as "Firefox 162.0.1", so read each one up to that version. Note the highest severity.
 2. Change the version:
    - GeckoView: `geckoview` in `android/gradle/libs.versions.toml`.
    - uBlock Origin: `ublockVersion` and `ublockSha256` in `android/app/build.gradle.kts`. The hash of `uBlock0_<version>.firefox.signed.xpi` is on its GitHub release page.
@@ -16,4 +16,4 @@ The target is a release within 7 days of a GeckoView release, and within 2 days 
 
 4. Read the diff of `android/gradle/verification-metadata.xml`. Only artifacts that belong to the update may change.
 5. Build, and run the device tests on the phone and the tablet ([CONTRIBUTING.md](../CONTRIBUTING.md)).
-6. Merge, then publish a release. Name the GeckoView version and the advisories it fixes in the release notes and in [CHANGELOG.md](../CHANGELOG.md).
+6. Merge, then publish a release. Name the GeckoView and Firefox versions and the advisories it fixes in the release notes and in [CHANGELOG.md](../CHANGELOG.md). The release notes start with a "Security" heading (see SECURITY.md, "How fixes are announced").

@@ -54,6 +54,27 @@ class ManifestTest {
     }
 
     @Test
+    @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
+    fun theEngineKeepsItsSecurityLists() {
+        onMain { Engine.runtime(context) }
+        // Remote Settings carries revoked and intermediate certificates, blocked extensions and
+        // Mozilla's lists; none of this may be turned off as "not needed" (SPEC, "What the engine
+        // contacts by itself"). The Google lists follow the Safe Browsing switch: BrowserStateTest.
+        val on = listOf(
+            "browser.safebrowsing.features.harmfuladdon.update",
+            "security.remote_settings.crlite_filters.enabled",
+            "security.remote_settings.intermediates.enabled",
+            "extensions.blocklist.enabled",
+        )
+        for (name in on) {
+            val pref = onMain { GeckoPreferenceController.getGeckoPref(name) }.poll(10_000)
+            assertEquals(name, true, pref?.value)
+        }
+        val server = onMain { GeckoPreferenceController.getGeckoPref("services.settings.server") }.poll(10_000)
+        assertEquals("Remote Settings' server was changed", null, server?.userValue)
+    }
+
+    @Test
     fun googlesFidoLibraryIsLeftOut() {
         // GeckoView declares it for passkeys; the build excludes it.
         val found = runCatching { Class.forName("com.google.android.gms.fido.Fido") }.isSuccess

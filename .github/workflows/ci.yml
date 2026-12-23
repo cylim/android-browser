@@ -60,6 +60,9 @@ jobs:
           persist-credentials: false
       - name: Check for words that must not come back
         run: .github/scripts/check-docs-words.sh
+      # What the daily engine check (engine-releases.yml) would put in its issue, with no network.
+      - name: Test the engine check
+        run: python3 -I .github/scripts/test_engine_releases.py
 
   # Which parts of the monorepo a pull request touches, so a website-only change skips the
   # Android jobs and the other way round. Pushes to main run everything. A job skipped by its
