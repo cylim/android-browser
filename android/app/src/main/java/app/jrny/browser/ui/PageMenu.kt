@@ -11,7 +11,10 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -180,7 +183,13 @@ fun PageMenu(
                     open = false
                     onDesktopSite?.invoke(!tab.desktopSite)
                 },
-                modifier = Modifier.testTag("menu-desktop-site"),
+                // The switch only shows the state; the item carries it, so a screen reader says "on" or "off".
+                modifier = Modifier
+                    .semantics {
+                        toggleableState = ToggleableState(tab.desktopSite)
+                        role = Role.Switch
+                    }
+                    .testTag("menu-desktop-site"),
             )
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
                 Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)

@@ -192,6 +192,7 @@ fun PinnedRow(
             contentColor = if (selected || lifted) MaterialTheme.colorScheme.onSurface else LocalContentColor.current,
             shape = shape,
             shadowElevation = if (lifted) 6.dp else 0.dp,
+            border = if (selected) selectedBorder() else null,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)

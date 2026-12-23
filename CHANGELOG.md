@@ -189,6 +189,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - In a Private Tab, the keyboard is asked not to learn what you type in the address field, Find in page and the page's dialogs.
 - Closing a Tab in the Tab Overview offers Undo there too. Undo and the other bars over the page are read out by a screen reader, and stay longer when Android's "Time to take action" asks for it.
 - Changing Android's text size, bold text or language no longer reloads every open page.
+- The selected Tab is ringed in the Profile's color, not only tinted. Orange and Cyan are a little darker, so text in them is readable. The Tab count stays in its square at large font sizes, compact rows' buttons are wider, the Profile editor's choices are 48dp and named in words, and the Desktop site switch says whether it is on.
 
 ### Known limits
 

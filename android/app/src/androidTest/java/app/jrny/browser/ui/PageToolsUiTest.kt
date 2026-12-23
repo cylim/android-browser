@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -114,7 +115,8 @@ class PageToolsUiTest {
     fun theDesktopSiteSwitchAsksForTheOtherVersion() {
         show(PHONE_PORTRAIT)
         compose.onNodeWithTag("page-menu").performClick()
-        compose.onNodeWithTag("menu-desktop-site").performScrollTo().assertIsEnabled().performClick()
+        // A screen reader hears whether it is on.
+        compose.onNodeWithTag("menu-desktop-site").performScrollTo().assertIsEnabled().assertIsOff().performClick()
         assertEquals(listOf(true), desktopChoices)
     }
 

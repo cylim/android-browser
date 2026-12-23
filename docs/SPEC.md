@@ -67,9 +67,11 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ### Styling
 
 - While a Profile is active, the browser wears its color: the Sidebar, the Bottom Bar and the Tab Overview are tinted with it, and the browser's accents (the chosen option, switches, buttons, links in dialogs) take it. Switching Profiles glides from one color to the other.
-- Each Profile sets its own color (one of 12) and its color strength: soft, medium or strong. Strength changes the tint of the surfaces, never the text on them.
+- Each Profile sets its own color (one of 12) and its color strength: soft, medium or strong. Strength changes the tint of the surfaces, never the text on them. Every color reaches 4.5:1 against a light surface, so text and buttons in it can be read.
+- In the Tab list, the selected Tab's card is ringed in the Profile's accent, which stands out at least 3:1 from the tinted list at every strength, light or dark.
+- The Profile editor names each color and icon in words a screen reader says in the person's language ("Icon: Heart"), and each choice is a 48dp target.
 - A Profile's avatar shows one of 8 icons or any one emoji. Choosing an emoji replaces the icon, and choosing an icon gives the emoji up.
-- "Compact rows" (Settings, for all Profiles) makes every row of the Tab list one line and 32dp tall, the "Pinned" and "Tabs" labels included: a Tab shows its title without its site, its site's mark is smaller and closer to the title, and the buttons in the rows are as low as the rows, their icons still in one column under the Sidebar's own buttons.
+- "Compact rows" (Settings, for all Profiles) makes every row of the Tab list one line and 32dp tall, the "Pinned" and "Tabs" labels included: a Tab shows its title without its site, its site's mark is smaller and closer to the title, and the buttons in the rows are as low as the rows but 48dp wide, their icons still in one column under the Sidebar's own buttons. The setting's description says the buttons are harder to hit.
 - The app's own theme stays one setting for all Profiles: the device's, light or dark.
 
 ### Site icons
@@ -144,14 +146,14 @@ In both layouts, the address field shows a web page's site, not its whole addres
 
 - A Safari-style address and search field along the bottom edge.
 - The Active Profile's avatar sits at the left of the field. Tapping it opens the Profile sheet (switch, create, manage).
-- Swiping along the bar switches between the Active Profile's Tabs. A tab overview button shows them all.
+- Swiping along the bar switches between the Active Profile's Tabs. A tab overview button shows them all, with their number in a square that keeps its size at any font size.
 
 ### Page menu
 
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site (a switch, which a screen reader reads as on or off), Print, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.

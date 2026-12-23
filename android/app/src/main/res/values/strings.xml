@@ -189,7 +189,7 @@
     <string name="theme_dark">Dark</string>
     <string name="tab_list">Tab list</string>
     <string name="compact_tabs">Compact rows</string>
-    <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
+    <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, 32dp, so they are harder to hit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
     <string name="profiles">Profiles</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
@@ -522,4 +522,24 @@
     <string name="certificate_issued_to">Issued to</string>
     <string name="certificate_issued_by">Issued by</string>
     <string name="certificate_valid_until">Valid until</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_indigo">Indigo</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_red">Red</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_amber">Amber</string>
+    <string name="color_green">Green</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_cyan">Cyan</string>
+    <string name="color_brown">Brown</string>
+    <string name="color_slate">Slate</string>
+    <string name="icon_person">Person</string>
+    <string name="icon_home">House</string>
+    <string name="icon_wrench">Wrench</string>
+    <string name="icon_envelope">Envelope</string>
+    <string name="icon_shopping_cart">Shopping cart</string>
+    <string name="icon_star">Star</string>
+    <string name="icon_heart">Heart</string>
+    <string name="icon_face">Face</string>
 </resources>

@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.then
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
@@ -33,6 +37,7 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -184,6 +189,32 @@ class TabsUiTest {
         show(PHONE_PORTRAIT, all = listOf(news, mail))
         compose.onNodeWithTag("bottom-bar").performTouchInput { swipeLeft() }
         assertEquals(emptyList<TabId>(), selected)
+    }
+
+    @Test
+    fun theTabCountStaysInItsSquareAtTheLargestFontSize() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.FontScale(2f)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui((1L..23L).map { TestTabs.tab(it, "Tab $it", selected = it == 1L) }), TestProfiles.ui()) }
+            }
+        }
+        val square = compose.onNodeWithTag("tab-count-number", useUnmergedTree = true).fetchSemanticsNode()
+        val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        square.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        // Both digits, on one line, none cut off.
+        assertEquals(2, results.single().getLineEnd(0))
+        assertEquals(false, results.single().didOverflowHeight)
+    }
+
+    @Test
+    fun theSelectedRowIsRingedNotOnlyTinted() {
+        show(TABLET_LANDSCAPE)
+        compose.waitForIdle()
+        // The ring's color differs from the card's at the row's edge.
+        val bitmap = row(mail).captureToImage().asAndroidBitmap()
+        val edge = bitmap.getPixel(bitmap.width / 2, 1)
+        val inside = bitmap.getPixel(bitmap.width / 2, bitmap.height / 2)
+        assertNotEquals(inside, edge)
     }
 
     @Test

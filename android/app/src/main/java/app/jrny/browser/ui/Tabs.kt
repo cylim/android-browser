@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -57,7 +58,9 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import kotlin.math.abs
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -112,7 +115,8 @@ fun tabLabel(tab: SavedTab): String =
 /**
  * The Active Profile's Tab list, for the Sidebar and the Tab Overview: its Pinned Tabs and
  * Folders under "Pinned", then its other Tabs, oldest first, then its Private Tabs, each marked
- * with the Private Tab mark. The selected Tab sits on a [selectedColor] card. In every row the site mark starts
+ * with the Private Tab mark. The selected Tab sits on a [selectedColor] card ringed by
+ * [selectedBorder]. In every row the site mark starts
  * [LIST_TEXT_INSET] in, the text follows [LIST_ICON_GAP] after it, and the close button sits in a
  * 48dp slot [LIST_ICON_INSET] from the end.
  *
@@ -385,6 +389,7 @@ private fun TabRow(
             color = if (selected) selectedColor else Color.Transparent,
             contentColor = if (selected) MaterialTheme.colorScheme.onSurface else LocalContentColor.current,
             shape = shape,
+            border = if (selected) selectedBorder() else null,
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
@@ -456,19 +461,27 @@ private fun TabRow(
 
 /**
  * The Bottom Bar's button for the Tab Overview: the number of Tabs in a rounded square, as
- * browsers show it, capped at "99+".
+ * browsers show it, capped at "99+". The number is sized in dp, like an icon, so a large font
+ * size doesn't push it out of its square; the square widens for "99+".
  */
 @Composable
 fun TabCountButton(count: Int, onClick: () -> Unit) {
     val description = pluralStringResource(R.plurals.show_tabs, count, count)
     IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = description }.testTag("tab-count")) {
+        val size = with(LocalDensity.current) { 11.dp.toSp() }
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(22.dp)
-                .border(2.dp, LocalContentColor.current, RoundedCornerShape(6.dp)),
+                .defaultMinSize(minWidth = 22.dp, minHeight = 22.dp)
+                .border(2.dp, LocalContentColor.current, RoundedCornerShape(6.dp))
+                .padding(horizontal = 4.dp),
         ) {
-            Text(if (count > 99) "99+" else count.toString(), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+            Text(
+                if (count > 99) "99+" else count.toString(),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = size, lineHeight = size),
+                maxLines = 1,
+                modifier = Modifier.testTag("tab-count-number"),
+            )
         }
     }
 }
@@ -540,14 +553,14 @@ fun listIconGap(): Dp = if (LocalCompactTabs.current) COMPACT_ICON_GAP else LIST
 
 /**
  * A button at the end of a row of the Tab list or of a section label. A 48dp slot that ends
- * [LIST_ICON_INSET] from the row's end puts its icon's center 28dp in; a compact row's lower
- * button sits further in by half the difference, so its icon stays in that column, under the
- * Sidebar's own buttons.
+ * [LIST_ICON_INSET] from the row's end puts its icon's center 28dp in, under the Sidebar's own
+ * buttons. A compact row's button is as low as the row but keeps the slot's 48dp width, so it is
+ * easier to hit.
  */
 @Composable
 fun ListActionButton(icon: ImageVector, description: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     if (LocalCompactTabs.current) {
-        IconButton(onClick = onClick, modifier = modifier.padding(end = LIST_ICON_INSET + (48.dp - COMPACT_BUTTON_SIZE) / 2).size(COMPACT_BUTTON_SIZE)) {
+        IconButton(onClick = onClick, modifier = modifier.padding(end = LIST_ICON_INSET).size(width = 48.dp, height = COMPACT_BUTTON_SIZE)) {
             Icon(icon, description, Modifier.size(COMPACT_BUTTON_ICON))
         }
     } else {
@@ -561,6 +574,14 @@ fun ListActionButton(icon: ImageVector, description: String, onClick: () -> Unit
 @Composable
 fun CloseRowButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     ListActionButton(Icons.Filled.Close, description, onClick, modifier)
+
+/**
+ * The ring around the selected row of the Tab list: in the Profile's accent, which stands out at
+ * least 3:1 from the tinted list behind it, so the selection doesn't rest on the card's color alone
+ * (WCAG 1.4.11).
+ */
+@Composable
+fun selectedBorder(): BorderStroke = BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
 
 /** Whether the Tab list's rows take one line, as the person set it. */
 val LocalCompactTabs = compositionLocalOf { false }

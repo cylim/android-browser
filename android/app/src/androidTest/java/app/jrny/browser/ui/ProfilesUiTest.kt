@@ -11,6 +11,9 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -195,6 +198,10 @@ class ProfilesUiTest {
             }
         }
         compose.onNodeWithTag("save-profile").assertIsNotEnabled()
+        // Each choice is named in words, not by its name in the code, and is a 48dp target.
+        compose.onNodeWithTag("icon-Favorite").assertContentDescriptionEquals("Icon: Heart").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
+        compose.onNodeWithTag("icon-ShoppingCart").assertContentDescriptionEquals("Icon: Shopping cart")
+        compose.onNodeWithTag("color-Slate").assertContentDescriptionEquals("Color: Slate")
         // The look first: typing opens the keyboard, and the dialog moves to make room for it.
         compose.onNodeWithTag("color-Amber").performScrollTo().performClick()
         compose.onNodeWithTag("icon-Star").performScrollTo().performClick()
