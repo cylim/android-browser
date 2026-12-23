@@ -41,6 +41,12 @@ class TabRepository(private val dao: TabDao) {
      */
     suspend fun reopen(closed: ClosedTab, atEnd: Boolean): TabId? = dao.reopenClosed(closed.id, atEnd)?.let(::TabId)
 
+    /**
+     * Opens [url], or nothing, as a new Tab right after [opener], whose page opened it as a new
+     * window, and selects it. Null when the opener or its Profile is gone.
+     */
+    suspend fun openNextTo(opener: TabId, url: String?): TabId? = dao.openNextTo(opener.value, url)?.let(::TabId)
+
     /** Opens [url] as a new Tab at the end of [profile]'s list, leaving the shown Tab shown. Null when the Profile is gone. */
     suspend fun openBehind(profile: ProfileId, url: String): TabId? = dao.openBehind(profile.toLong(), url)?.let(::TabId)
 

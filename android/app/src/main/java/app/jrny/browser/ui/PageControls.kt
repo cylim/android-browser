@@ -2,19 +2,14 @@ package app.jrny.browser.ui
 
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -28,35 +23,25 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import app.jrny.browser.R
-import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.Tab
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 import java.util.WeakHashMap
 
-/**
- * The Tab's page, with its popup on top while one is open, or the "page stopped working"
- * screen after its content process died.
- */
+/** The Tab's page, or the "page stopped working" screen after its content process died. */
 @Composable
 fun PageView(
     tab: Tab,
@@ -70,96 +55,14 @@ fun PageView(
 ) {
     Box(modifier.testTag("page")) {
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
-        // While the page shows a video fullscreen, it is shown over the whole window instead.
-        if (tab.fullscreen == null) key(tab.session) {
+        // While the page shows a video fullscreen, it is shown over the whole window instead. A
+        // new window's session can be shown only once the engine has opened it.
+        if (tab.fullscreen == null && !tab.opening) key(tab.session) {
             SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, atTop = { tab.atTop })
         }
-        // Floats over the page, and under a popup.
+        // Floats over the page.
         overlay()
-        tab.popup?.let { popup ->
-            key(popup) {
-                Column(Modifier.fillMaxSize().testTag("popup")) {
-                    PopupBar(tab.popupUrl.orEmpty(), onClose = tab::closePopup)
-                    SessionHost(popup, Modifier.weight(1f))
-                }
-            }
-        }
         if (tab.crashed) CrashedPage(tab)
-    }
-}
-
-/**
- * The bar above a popup, so a popup can't pass off a sign-in form as the page behind it:
- * - the popup's host. Its registrable domain (who owns the site, from the Public Suffix List)
- *   always shows in full, wrapping if it must. Only the part before it is cut, from the start:
- *   `…google.com.xxxx.attacker.com` shows `attacker.com` whole, never `accounts.google.com…`;
- * - the full address below it, on one line, or after a tap in a box of at most five lines that
- *   scrolls, so a long address never hides the popup;
- * - a close button.
- * Text starts 16dp in, and the close icon ends 16dp in.
- */
-@Composable
-fun PopupBar(address: String, onClose: () -> Unit) {
-    var expanded by remember(address) { mutableStateOf(false) }
-    val host = WebAddress.hostOf(address)
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.testTag("popup-bar")) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(start = 16.dp, end = 4.dp),
-        ) {
-            Column(
-                Modifier
-                    .weight(1f)
-                    .clickable(onClickLabel = stringResource(R.string.show_full_address)) { expanded = !expanded }
-                    .padding(vertical = 8.dp),
-            ) {
-                val (beforeSite, site) = WebAddress.splitAtRegistrableDomain(host.ifEmpty { address })
-                Row(Modifier.testTag("popup-host")) {
-                    // The site is measured first, at full width, so it is never cut; the part
-                    // before it gets what's left.
-                    if (beforeSite.isNotEmpty()) {
-                        Text(
-                            beforeSite,
-                            style = MaterialTheme.typography.titleSmall,
-                            maxLines = 1,
-                            overflow = TextOverflow.StartEllipsis,
-                            modifier = Modifier.weight(1f, fill = false).testTag("popup-host-prefix"),
-                        )
-                    }
-                    Text(
-                        site,
-                        style = MaterialTheme.typography.titleSmall,
-                        modifier = Modifier.testTag("popup-site"),
-                    )
-                }
-                if (host.isNotEmpty()) {
-                    val style = MaterialTheme.typography.bodySmall
-                    val fiveLines = with(LocalDensity.current) { (style.lineHeight * 5).toDp() }
-                    Text(
-                        address,
-                        style = style,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = if (expanded) Int.MAX_VALUE else 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .testTag("popup-address")
-                            .then(
-                                if (expanded) {
-                                    Modifier.heightIn(max = fiveLines).verticalScroll(rememberScrollState())
-                                } else {
-                                    Modifier
-                                },
-                            ),
-                    )
-                }
-            }
-            IconButton(onClick = onClose) {
-                Icon(Icons.Filled.Close, stringResource(R.string.close_popup))
-            }
-        }
     }
 }
 

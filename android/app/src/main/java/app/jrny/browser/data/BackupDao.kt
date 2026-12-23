@@ -45,7 +45,7 @@ abstract class BackupDao(private val database: RoomDatabase) {
     @Query("SELECT * FROM history WHERE profileId = :profileId ORDER BY visitedAt, id")
     protected abstract suspend fun history(profileId: Long): List<HistoryEntity>
 
-    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY id")
+    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY COALESCE(place, id)")
     protected abstract suspend fun tabs(profileId: Long): List<TabEntity>
 
     @Query("SELECT * FROM site_rules WHERE profileId = :profileId ORDER BY id")

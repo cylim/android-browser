@@ -54,6 +54,27 @@ class TabRepositoryTest {
     }
 
     @Test
+    fun aNewWindowsTabGoesRightAfterItsOpenerAndIsSelected() = runBlocking {
+        val a = tabs.open(personal, "https://a.example/")
+        val b = tabs.open(personal, "https://b.example/")
+        val fromA = tabs.openNextTo(a, "https://a.example/window")!!
+        // A window of that window goes after it, and a second one of a's between them both and b.
+        val fromWindow = tabs.openNextTo(fromA, null)!!
+        val secondFromA = tabs.openNextTo(a, null)!!
+        // From the last Tab, it goes at the end, and so does a Tab opened as usual.
+        val fromB = tabs.openNextTo(b, null)!!
+        val plain = tabs.open(personal)
+        assertEquals(listOf(a, secondFromA, fromA, fromWindow, b, fromB, plain), tabsOf().map { it.id })
+        assertEquals(plain, selected())
+        tabs.close(plain)
+        assertEquals(fromB, selected())
+        assertEquals("https://a.example/window", tabsOf().single { it.id == fromA }.url)
+        // An opener that closed meanwhile opens nothing.
+        tabs.close(b)
+        assertNull(tabs.openNextTo(b, null))
+    }
+
+    @Test
     fun closingTheSelectedTabSelectsTheMostRecentlyUsedOne() = runBlocking {
         val a = tabs.open(personal)
         val b = tabs.open(personal)

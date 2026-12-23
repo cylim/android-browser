@@ -163,12 +163,17 @@ data class TabEntity(
      * Tabs"). A bookmark has at most one. Not a foreign key: the DAOs clear it when the bookmark goes.
      */
     val bookmarkId: Long? = null,
+    /**
+     * Where the Tab stands in its Profile's list, for a Tab opened next to another one; null for
+     * a Tab in its id's place. The list is ordered by `COALESCE(place, id)`.
+     */
+    val place: Double? = null,
 )
 
 @Dao
 abstract class TabDao {
-    /** A Profile's Tabs, oldest first: the order the Tab list shows them in. */
-    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY id")
+    /** A Profile's Tabs in the order the Tab list shows them: as opened, each new window next to its opener. */
+    @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY COALESCE(place, id)")
     abstract fun observe(profileId: Long): Flow<List<TabEntity>>
 
     @Query("SELECT * FROM tabs WHERE id = :id")
@@ -314,6 +319,25 @@ abstract class TabDao {
     @Transaction
     open suspend fun openBehind(profileId: Long, url: String): Long? =
         if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0)) else null
+
+    /** The place of the first of [profileId]'s Tabs after [after] in its list, or null when none is. */
+    @Query("SELECT MIN(COALESCE(place, id)) FROM tabs WHERE profileId = :profileId AND COALESCE(place, id) > :after")
+    protected abstract suspend fun placeAfter(profileId: Long, after: Double): Double?
+
+    /**
+     * Opens [url], or nothing, as a new Tab right after [openerId] in its Profile's list, and
+     * selects it: the window [openerId]'s page opened. Returns its id, or null when the opener
+     * or its Profile is gone.
+     */
+    @Transaction
+    open suspend fun openNextTo(openerId: Long, url: String?): Long? {
+        val opener = get(openerId) ?: return null
+        if (!profileIsLive(opener.profileId)) return null
+        val here = opener.place ?: opener.id.toDouble()
+        // Halfway to the next Tab. After the last one its new id already puts it there.
+        val place = placeAfter(opener.profileId, here)?.let { (here + it) / 2 }
+        return insertRow(TabEntity(profileId = opener.profileId, url = url, lastUsed = maxLastUsed() + 1, place = place))
+    }
 
     /** Opens an empty Tab in [profileId] if it has none, so every Profile always has one. */
     @Transaction
@@ -910,7 +934,7 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
     ],
-    version = 10,
+    version = 11,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -922,6 +946,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 7, to = 8),
         AutoMigration(from = 8, to = 9),
         AutoMigration(from = 9, to = 10),
+        AutoMigration(from = 10, to = 11),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

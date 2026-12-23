@@ -78,6 +78,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession
 
 /** What Clear browsing data can clear from a Profile (SPEC, "Clear browsing data"). */
 enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons }
@@ -291,7 +293,8 @@ class BrowserState(
     /** Live Tabs, least recently shown first. */
     private val live = LinkedHashMap<TabId, LiveTab>(MAX_LIVE_TABS + 1, 0.75f, true)
 
-    private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab)
+    /** A live Tab. [opener] is the Tab whose page opened it as a new window, which stays live while this one is. */
+    private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab, val opener: TabId? = null)
 
     /** Every Profile's desktop sites, kept here so a Tab can ask before each page loads. */
     private var desktopSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
@@ -402,9 +405,14 @@ class BrowserState(
      * The live Tab for [saved], loading it with its saved address and scroll position if it was
      * unloaded. Call [shown] once it's on screen.
      */
-    fun tabFor(saved: SavedTab): Tab {
-        live[saved.id]?.let { return it.tab }
-        if (saved.isPrivate) return privateTabFor(saved)
+    fun tabFor(saved: SavedTab): Tab = live[saved.id]?.tab ?: liveTab(saved)
+
+    /**
+     * Makes [saved] live. For a [window] its [opener]'s page opened, the engine opens the session
+     * and loads the page; otherwise the saved page loads again.
+     */
+    private fun liveTab(saved: SavedTab, window: String? = null, opener: TabId? = null): Tab {
+        if (saved.isPrivate) return privateTabFor(saved, window, opener)
         // Keep the saved address and title current, so a kill loses at most the scroll position.
         // Saved one at a time, latest first: a burst of changes during a load writes only the last.
         val page = MutableStateFlow(saved.url to saved.title)
@@ -441,12 +449,15 @@ class BrowserState(
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             darkPages = pagesDark(),
+            onNewWindow = { _, uri -> openWindow(saved, uri) },
+            onCloseWindow = { closeWindow(saved.id) },
+            window = window,
         )
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
         }
-        saved.url?.let { tab.restore(it, saved.title, saved.scrollY) }
-        live[saved.id] = LiveTab(tab, saving, saved)
+        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY) }
+        live[saved.id] = LiveTab(tab, saving, saved, opener)
         return tab
     }
 
@@ -454,7 +465,7 @@ class BrowserState(
      * A Private Tab's page lives in its session's temporary store, apart from the Profile's own.
      * Its address and title are kept only in memory, and nothing it visits goes into the history.
      */
-    private fun privateTabFor(saved: SavedTab): Tab {
+    private fun privateTabFor(saved: SavedTab, window: String?, opener: TabId?): Tab {
         val session = checkNotNull(privateTabs.current(saved.profileId)) { "No private session" }
         val tab = Tab(
             context,
@@ -465,10 +476,49 @@ class BrowserState(
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             darkPages = pagesDark(),
+            onNewWindow = { _, uri -> openWindow(saved, uri) },
+            onCloseWindow = { closeWindow(saved.id) },
+            window = window,
         )
-        saved.url?.let { tab.restore(it, saved.title, saved.scrollY) }
-        live[saved.id] = LiveTab(tab, saving = null, saved)
+        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY) }
+        live[saved.id] = LiveTab(tab, saving = null, saved, opener)
         return tab
+    }
+
+    /**
+     * A page of [opener] opens a new window at [uri] (SPEC, "New windows"): it becomes a Tab of
+     * the same Profile right after [opener], shown at once, and a Private Tab from a Private Tab.
+     * Its session goes to the engine, which opens it. Null when the opener has closed meanwhile.
+     */
+    private fun openWindow(opener: SavedTab, uri: String): GeckoResult<GeckoSession> {
+        val address = uri.takeIf { WebAddress.isWebAddress(it) }
+        if (opener.isPrivate) {
+            tabChoices++
+            val id = privateTabs.open(opener.profileId, address, after = opener.id)
+            val saved = privateTabs.find(id) ?: return GeckoResult.fromValue(null)
+            return GeckoResult.fromValue(liveTab(saved, window = uri, opener = opener.id).session)
+        }
+        val choice = ++tabChoices
+        val session = GeckoResult<GeckoSession>()
+        scope.launch {
+            val id = tabRepository.openNextTo(opener.id, address) ?: return@launch session.complete(null)
+            if (choice == tabChoices) privateTabs.select(opener.profileId, null)
+            val saved = SavedTab(id, opener.profileId, address, "", 0, selected = true)
+            session.complete(liveTab(saved, window = uri, opener = opener.id).session)
+        }
+        return session
+    }
+
+    /**
+     * Closes [id], a new window's Tab whose page closed it, or that Back left: its opener shows
+     * again if it is still open. It isn't remembered as closed, as a sign-in window that closes
+     * itself is no page the person would open again.
+     */
+    private fun closeWindow(id: TabId) {
+        val opener = live[id]?.opener
+        val profile = active.value?.profile
+        closeTab(id, remember = false)
+        if (opener != null && profile != null && active.value?.tabs?.any { it.id == opener } == true) selectTab(profile, opener)
     }
 
     /**
@@ -679,8 +729,11 @@ class BrowserState(
         // A closed Tab can come back with its id (Undo): then it is no longer to be destroyed.
         retired.remove(id)
         retired.filter { it != id }.forEach { destroy(it); retired.remove(it) }
+        // A Tab whose page opened a window that is still live stays live, so the window can
+        // still reach it, as a sign-in window does.
         while (live.size > MAX_LIVE_TABS) {
-            val (oldest, _) = live.entries.first()
+            val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
+            val oldest = live.keys.firstOrNull { it != id && it !in openers } ?: break
             unload(oldest)
         }
     }
@@ -903,8 +956,9 @@ class BrowserState(
         }
     }
 
-    fun closeTab(id: TabId) {
-        val page = active.value?.tabs?.firstOrNull { it.id == id }?.let(::closedPage)
+    /** Closes [id], and puts it on the Recently closed list when [remember] and it may go there. */
+    fun closeTab(id: TabId, remember: Boolean = true) {
+        val page = active.value?.tabs?.firstOrNull { it.id == id }?.takeIf { remember }?.let(::closedPage)
         retire(id)
         if (id.isPrivate) {
             // Its session ends with the last Private Tab, and the session's store is discarded.

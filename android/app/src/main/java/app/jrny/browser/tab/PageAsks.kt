@@ -135,8 +135,7 @@ sealed class PagePrompt {
     internal abstract val answer: PromptAnswer<*>
 
     /**
-     * The site that asks, for display: the Tab's page or its popup, whichever made the dialog.
-     * Empty when it has no web address.
+     * The site that asks, for display. Empty when it has no web address.
      */
     var site: String = ""
         internal set

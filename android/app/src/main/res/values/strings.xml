@@ -211,8 +211,6 @@
     <string name="remove_download">Remove %1$s from the list</string>
     <string name="cancel_download">Cancel the download of %1$s</string>
     <string name="cant_open_file">No app on this device can open this file.</string>
-    <string name="close_popup">Close popup</string>
-    <string name="show_full_address">Show the full address</string>
     <string name="page_crashed">This page stopped working.</string>
 
     <!-- Site permissions and Site settings (SPEC, "Site permissions and Site settings") -->

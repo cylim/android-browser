@@ -28,7 +28,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Every **Tab** belongs to exactly one Profile.
 - **Move**: carries only the Tab's current address. The original Tab closes, and the page reloads in the target Profile ([ADR 0003](adr/0003-move-carries-only-the-address.md)). Before the Move, the UI warns that unsaved form input will be lost.
 - **Open in Profile**: opens the current address as a new Tab in another Profile and keeps the original.
-- At most 5 Tabs are live at once, across all Profiles: the visible Tab and the 4 most recently used. Other Tabs are unloaded and reload when opened.
+- At most 5 Tabs are live at once, across all Profiles: the visible Tab and the 4 most recently used. Other Tabs are unloaded and reload when opened. A Tab whose page opened a new window that is still live stays live too, so the window can still reach it (see "New windows").
 - After Android kills the app, each normal Tab is restored with its address, title and scroll position. Back/forward history is not restored, and page content is never written to disk.
 - A Tab without a web page shows the **Start Page**.
 
@@ -197,7 +197,14 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - When a site's alerts, questions or text prompts come one right after another (the third within 3 seconds of the one before it being answered), the dialog offers "Don't let this site show more dialogs". So does a page's first one after the page came back with its Tab, as after the app was restarted to get away from it. Once it's ticked, the site's dialogs are dismissed at once until the Tab shows a page of another site.
 - Dismissing a dialog is the page's "Cancel". One question shows at a time, and only for the Tab on screen: a page dialog, a site's ask for a permission, a sign-in, a file field or a download offer. One that comes while another is open is dismissed or refused.
 - A page's own Share button opens Android's share sheet with what the page shares.
-- A popup a page opens without a tap stays blocked.
+- A popup a page opens without a tap stays blocked (see "New windows").
+
+### New windows
+
+- A link that opens a new window (`target=_blank`) and a page's `window.open` after a tap open a new Tab of the same Profile, right after the Tab that opened it, and show it. From a Private Tab it is a Private Tab.
+- It is a Tab like any other: it has its own address, progress, page menu and link menu, and its pages go into the history.
+- When its page closes itself (`window.close()`), as a sign-in window does once it is done, the Tab closes and the Tab that opened it shows again. So does Back past its first page. It doesn't go on the Recently closed list.
+- A window opened without a tap stays blocked.
 
 ### Error pages
 
@@ -240,7 +247,7 @@ Holding a link or an image opens a menu:
 ### Desktop site
 
 - "Desktop site" asks sites for their desktop version: the Tab sends the user agent of Firefox on a Linux desktop, and lays out a page that asks for the device's width as a desktop browser would.
-- The Tab switches before a page of the site loads, including a link followed or a form sent to that site, and a popup of that site.
+- The Tab switches before a page of the site loads, including a link followed or a form sent to that site, and a new window of that site.
 - The choice is remembered for each site, in each Profile, and shows in Site settings. It applies to every Tab of that Profile on that site.
 - In a Private Tab the choice lasts until the Tab closes.
 

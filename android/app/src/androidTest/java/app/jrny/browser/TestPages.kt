@@ -56,18 +56,4 @@ object TestPages {
         if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) throw AssertionError("Script didn't finish: $script")
         return result
     }
-
-    /** Runs [script] in [tab]'s popup, as [runInPage] does in its page. */
-    fun runInPopup(tab: Tab, script: String, timeoutMs: Long = 15_000): String? {
-        val done = CountDownLatch(1)
-        var result: String? = null
-        onMain {
-            MainScope().launch {
-                result = tab.evaluateInPopup(script)
-                done.countDown()
-            }
-        }
-        if (!done.await(timeoutMs, TimeUnit.MILLISECONDS)) throw AssertionError("Script didn't finish: $script")
-        return result
-    }
 }
