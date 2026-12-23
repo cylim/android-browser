@@ -148,10 +148,13 @@ internal object Pages {
 
     /**
      * The provider's button in another site's frame. Its cookies are the frame's own there, so it
-     * asks for access to its real ones first, then asks its server for a code.
+     * asks for access to its real ones first, then asks its server for a code. On load it asks
+     * once without access, marked `probe=unasked`, so the server sees which cookies the frame has
+     * before it is allowed.
      */
     const val BUTTON_JS = """
         function say(text){document.getElementById('result').textContent=text}
+        fetch('/button/code?probe=unasked&client='+encodeURIComponent(CLIENT_HOST),{credentials:'include'});
         document.getElementById('go').onclick=function(){
           document.requestStorageAccess().then(function(){
             return fetch('/button/code?client='+encodeURIComponent(CLIENT_HOST),{credentials:'include'}).then(function(r){return r.json()}).then(function(j){

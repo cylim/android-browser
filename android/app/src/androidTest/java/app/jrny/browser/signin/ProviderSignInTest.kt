@@ -105,6 +105,8 @@ class ProviderSignInTest {
         val app = driver.load(ben, site.url(APP)) { it == "App: ben" }
         driver.submit(app, "signout")
         driver.awaitTitle(app, "App: signed out")
+        assertTrue(site.store.sessions().none { it.host == APP && "ben" in it.accounts })
+        assertEquals(emptySet<String>(), driver.sessionCookiesSent(ben, APP))
         signedIn.remove(ben)
         assertEquals("Accounts: ben", providerTitle(ben))
         checkAll()
@@ -153,10 +155,16 @@ class ProviderSignInTest {
         for ((place, account) in listOf(ana to "ana", ben to "ben")) {
             // With a tap on Accounts' own page: the engine asks only for a site the person has used.
             signInToProvider(place, account, tapFirst = true)
+            val asked = site.store.seen.count { it.probe == "unasked" }
             val page = driver.load(place, site.url(APP, "/signin/frame")) { it == "App: sign in in a frame" }
             Thread.sleep(1_000)
 
-            // In App's page the frame has a cookie jar of its own: Blocked, it can't sign in.
+            // In App's page the frame has a cookie jar of its own: before access, Accounts' cookie doesn't come.
+            compose.waitUntil(10_000) { site.store.seen.count { it.probe == "unasked" } == asked + 1 }
+            val unasked = site.store.seen.last { it.probe == "unasked" }
+            assertEquals("The frame's request before access in $place", emptySet<String>() to emptySet<String>(), unasked.cookies to unasked.accounts)
+
+            // Blocked, it can't sign in.
             driver.tap(page)
             driver.answerStorageAccess(allow = false)
             driver.awaitTitle(page, "App: frame: refused")

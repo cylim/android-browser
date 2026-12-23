@@ -59,17 +59,19 @@ class PasswordSignInTest {
         driver.assertSignedIn(Place(first), APP, null, emptySet())
         // Another site of the same server knows none of them.
         driver.assertSignedIn(ana, FORUM, null, emptySet())
+        assertEquals(emptySet<String>(), driver.sessionCookiesSent(ana, FORUM))
 
         // Back and forth.
         driver.assertSignedIn(ben, APP, "ben", COOKIES)
         driver.assertSignedIn(ana, APP, "ana", COOKIES)
         driver.assertSignedIn(ben, APP, "ben", COOKIES)
 
-        // Ben signs out: the server ends his session, and nobody else's.
+        // Ben signs out: the server ends his session, and nobody else's, and his Profile drops the cookies.
         val tab = driver.load(ben, site.url(APP)) { it == "App: ben" }
         driver.submit(tab, "signout")
         driver.awaitTitle(tab, "App: signed out")
         assertTrue(site.store.sessions().none { "ben" in it.accounts })
+        assertEquals(emptySet<String>(), driver.sessionCookiesSent(ben, APP))
         signedIn.remove(ben)
         driver.assertSignedIn(ben, APP, null, emptySet())
         checkAll()

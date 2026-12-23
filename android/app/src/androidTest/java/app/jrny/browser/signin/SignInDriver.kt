@@ -193,6 +193,17 @@ class SignInDriver(
         return rows to seen.drop(start).flatMap { it.accounts }.toSet()
     }
 
+    /**
+     * The session cookies [place] sends to [host], as the server saw them on a fresh load of its
+     * status page. The server ignores another site's session ids, so only this shows a cookie
+     * that went where it shouldn't, or one the browser kept after the site dropped it.
+     */
+    fun sessionCookiesSent(place: Place, host: String): Set<String> {
+        val probe = "${host.substringBefore('.')}-${++probes}"
+        load(place, site.url(host, "/?probe=$probe"))
+        return site.store.seen.single { it.probe == probe }.cookies intersect COOKIES
+    }
+
     /** Reads the status page [tab] shows, once its own checks are done. */
     fun readStatus(tab: Tab): Map<String, String> {
         compose.waitUntil(20_000) { !tab.isLoading && run(tab, "document.body && document.body.dataset.ready") == "\"1\"" }
