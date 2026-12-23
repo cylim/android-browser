@@ -58,9 +58,13 @@ class AddressFocusRequests {
 
 val LocalAddressFocusRequests = compositionLocalOf { AddressFocusRequests() }
 
-/** Does what [shortcut] stands for in the Active Profile, on its selected Tab. */
+/**
+ * Does what [shortcut] stands for in the Active Profile, on its selected Tab. Behind a lock's
+ * screen it does nothing: the screen offers its own ways out (SPEC, "Locks").
+ */
 fun BrowserState.run(shortcut: Shortcut, address: AddressFocusRequests) {
     val current = active.value ?: return
+    if (covering(current).isNotEmpty()) return
     val selected = current.selected
     fun neighbour(step: Int) = current.tabs[(current.tabs.indexOfFirst { it.id == selected.id } + step).mod(current.tabs.size)]
     when (shortcut) {

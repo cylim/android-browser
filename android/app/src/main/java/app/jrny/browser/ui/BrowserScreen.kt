@@ -282,7 +282,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     HiddenFromRecents(profile.locked)
     // While locked, nothing of the Profile is drawn, and its Tab isn't made live: a link that
     // opened in it waits for the unlock.
-    val covering = browser.unlocked.covering(profile.id, profile.locked, current.selected.isPrivate, appSettings.lockPrivateTabs)
+    val covering = browser.covering(current)
     if (covering.isNotEmpty()) {
         ProfileTheme(profile.color.color) {
             LockedScreen(

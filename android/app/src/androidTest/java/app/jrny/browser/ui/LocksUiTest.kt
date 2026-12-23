@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.AddressFocusRequests
 import app.jrny.browser.BrowserServices
 import app.jrny.browser.BrowserState
 import app.jrny.browser.FakeDownloader
@@ -16,7 +17,9 @@ import app.jrny.browser.Repositories
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.Shortcut
 import app.jrny.browser.TestServer
+import app.jrny.browser.run
 import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.icons.SiteIconStore
@@ -24,7 +27,9 @@ import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.rules.LinkWrapperRepository
+import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.settings.SearchSuggestions
+import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.ui.theme.JrnyTheme
@@ -221,5 +226,81 @@ class LocksUiTest {
         onMain { browser.unlock(browser.locksBeforePrivateLockOff()) }
         onMain { browser.setLockPrivateTabs(false) }
         assertTrue(!browser.settings.value.lockPrivateTabs)
+    }
+
+    @Test
+    fun aSiteRuleSendsALinkIntoALockedProfileWhereItWaits() {
+        TestServer(mapOf("/page" to "<title>linked</title>")).use { server ->
+            val personal = lockActiveAndLeave()
+            onMain { browser.create("Work", ProfileLook()) }
+            await("Work active") { browser.activeProfile.value?.name == "Work" }
+            onMain { browser.saveSiteRule(null, SitePattern.forSiteOf(server.url("/"))!!, personal) }
+            await("rule saved") { browser.siteRules.value.size == 1 }
+
+            onMain { browser.openIncomingLink(server.url("/page")) }
+            await("link opened in Personal") { browser.active.value?.let { it.profile.id == personal.id && it.selected.url == server.url("/page") } == true }
+            compose.onNodeWithTag("locked-screen").assertExists()
+            compose.onNodeWithText("linked", substring = true).assertDoesNotExist()
+            Thread.sleep(2_000)
+            assertTrue(server.requests.none { it.first == "/page" })
+        }
+    }
+
+    @Test
+    fun keyboardShortcutsDoNothingBehindTheCover() {
+        TestServer(mapOf("/page" to "<title>linked</title>")).use { server ->
+            lockActiveAndLeave()
+            // A link that waits behind the cover: its Tab isn't live, and its page isn't loaded.
+            onMain { browser.openIncomingLink(server.url("/page")) }
+            await("link opened") { browser.active.value?.selected?.url == server.url("/page") }
+            val before = browser.active.value!!
+            val focus = AddressFocusRequests()
+
+            onMain { Shortcut.entries.forEach { browser.run(it, focus) } }
+            compose.waitForIdle()
+            Thread.sleep(2_000)
+            assertEquals(before.tabs.map { it.id }, browser.active.value!!.tabs.map { it.id })
+            assertEquals(before.selected.id, browser.active.value!!.selected.id)
+            assertEquals(0, focus.count.intValue)
+            assertTrue(server.requests.none { it.first == "/page" })
+            compose.onNodeWithTag("locked-screen").assertExists()
+        }
+    }
+
+    @Test
+    fun keyboardShortcutsLeaveALockedPrivateTabAlone() {
+        val profile = active()
+        onMain { browser.setLockPrivateTabs(true) }
+        onMain { browser.openPrivateTab(profile) }
+        await("private shown") { browser.active.value?.selected?.isPrivate == true }
+        onMain { browser.lockAll() }
+        compose.onNodeWithText("Private Tabs are locked").assertExists()
+        val before = browser.active.value!!
+
+        onMain { listOf(Shortcut.CloseTab, Shortcut.NextTab, Shortcut.NewTab).forEach { browser.run(it, AddressFocusRequests()) } }
+        compose.waitForIdle()
+        assertEquals(before.tabs.map { it.id }, browser.active.value!!.tabs.map { it.id })
+        assertEquals(before.selected.id, browser.active.value!!.selected.id)
+        compose.onNodeWithText("Private Tabs are locked").assertExists()
+    }
+
+    @Test
+    fun noSuggestionNamesALockedPrivateTab() {
+        val profile = active()
+        loadInSelected("normal")
+        onMain { browser.setLockPrivateTabs(true) }
+        onMain { browser.openPrivateTab(profile) }
+        await("private shown") { browser.active.value?.selected?.isPrivate == true }
+        val private = onMain { browser.tabFor(browser.active.value!!.selected) }
+        onMain { private.load(titled("secret")) }
+        await("secret loaded") { !private.isLoading && private.title == "secret navigate" }
+        onMain { browser.lockAll() }
+        compose.onNodeWithTag("leave-private").performClick()
+        await("normal shown") { browser.active.value?.selected?.isPrivate == false }
+
+        val normal = browser.active.value!!.selected
+        val offered = runBlocking { browser.suggest(normal, "secret") }
+        assertTrue(offered.none { it.kind == Suggestion.Kind.OpenTab })
+        assertTrue(offered.none { "secret" in it.text || it.url?.contains("secret") == true })
     }
 }

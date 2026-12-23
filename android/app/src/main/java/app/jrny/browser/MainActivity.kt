@@ -144,7 +144,7 @@ class MainActivity : ComponentActivity() {
             val selected = current.selected
             when {
                 private -> browser.openPrivateTab(current.profile)
-                !selected.isPrivate && StartPage.shows(browser.tabFor(selected).url) -> addressFocus.request()
+                !selected.isPrivate && StartPage.shows(browser.currentUrl(selected)) -> addressFocus.request()
                 else -> browser.openTab(current.profile)
             }
         }

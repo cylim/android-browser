@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.profile.Lock
 import app.jrny.browser.shortcut.LauncherShortcuts
 import app.jrny.browser.shortcut.NewTabActivity
 import app.jrny.browser.shortcut.SearchWidget
@@ -108,5 +109,35 @@ class LauncherShortcutsTest {
         assertEquals(listOf(NewTabActivity::class.java.name), (shortcuts.map { it.intent } + LauncherShortcuts.newTab(context)).map { it?.component?.className }.distinct())
         val widgets = AppWidgetManager.getInstance(context).getInstalledProvidersForPackage(context.packageName, null)
         assertTrue(widgets.any { it.provider.className == SearchWidget::class.java.name })
+    }
+
+    @Test
+    fun newTabIntoALockedProfileLoadsNothingBehindTheCover() = TestServer(mapOf("/page" to "<title>linked</title>")).use { server ->
+        val browser = browser()
+        val profile = browser.activeProfile.value!!
+        compose.runOnUiThread { browser.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser.activeProfile.value?.locked == true }
+            // The person left the app, and a link came in: it waits behind the cover, unloaded.
+            compose.runOnUiThread {
+                browser.lockAll()
+                browser.openIncomingLink(server.url("/page"))
+            }
+            await("link opened") { browser.active.value?.selected?.url == server.url("/page") }
+            val before = tabs().map { it.id }
+
+            // The search widget sends the same New Tab.
+            send(LauncherShortcuts.ACTION_NEW_TAB)
+            compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+            Thread.sleep(2_000)
+            compose.onNodeWithTag("locked-screen").assertExists()
+            assertTrue(server.requests.none { it.first == "/page" })
+        } finally {
+            compose.runOnUiThread {
+                browser.unlock(setOf(Lock.Profile(profile.id)))
+                browser.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser.activeProfile.value?.locked == false }
+        }
     }
 }

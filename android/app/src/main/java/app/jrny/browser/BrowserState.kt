@@ -794,6 +794,10 @@ class BrowserState(
     var unlocked: Unlocked by mutableStateOf(Unlocked.NONE)
         private set
 
+    /** What a lock's screen covers of [current] now, in its place: empty when it can be shown. */
+    fun covering(current: ActiveProfileTabs): Set<Lock> =
+        unlocked.covering(current.profile.id, current.profile.locked, current.selected.isPrivate, settings.value.lockPrivateTabs)
+
     /** The person left the app: every lock that is on closes. */
     fun lockAll() {
         unlocked = Unlocked.NONE
@@ -1537,7 +1541,8 @@ class BrowserState(
     }
 
     /** The address [tab] shows now: the live page's, which can be newer than the saved one. */
-    private fun currentUrl(tab: SavedTab): String? = live[tab.id]?.tab?.url ?: tab.url
+    /** The address [tab] shows, without making it live, so a Tab behind a lock stays unloaded. */
+    fun currentUrl(tab: SavedTab): String? = live[tab.id]?.tab?.url ?: tab.url
 
     /** Saves the live Tabs' scroll positions. GeckoView writes cookies to disk by itself. */
     fun flush() {
