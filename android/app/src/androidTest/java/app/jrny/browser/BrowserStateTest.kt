@@ -400,6 +400,8 @@ class BrowserStateTest {
             show(browser, offer.tab)
             // The visit is in Work's history, and Personal has only its own link.
             await("visit recorded") { browser.visits.value.any { it.url == server.url("/work/board?card=7") } }
+            // The news page counts as seen a moment after it loads, which may be after Work opened.
+            await("news visit recorded") { runBlocking { repositories.history.visits(personal.id).first() }.isNotEmpty() }
             assertEquals(listOf(server.url("/news")), runBlocking { repositories.history.visits(personal.id).first() }.map { it.url })
         }
     }

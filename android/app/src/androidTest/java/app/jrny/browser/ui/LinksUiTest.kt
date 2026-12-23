@@ -75,10 +75,10 @@ class LinksUiTest {
 
     private fun exists(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
-    private fun loadServed(html: String, query: String = "") {
-        val started = TestServer(mapOf("/page$query" to html))
+    private fun loadServed(html: String) {
+        val started = TestServer(mapOf("/page" to html))
         server = started
-        compose.runOnUiThread { tab.load(started.url("/page$query")) }
+        compose.runOnUiThread { tab.load(started.url("/page")) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title.isNotEmpty() }
     }
 
@@ -146,8 +146,10 @@ class LinksUiTest {
 
     @Test
     fun copyLinkPutsThePagesAddressOnTheClipboardWithoutItsTrackingParameters() {
-        loadServed("<title>copy me</title>", query = "?fbclid=IwAR0&id=7")
-        assertEquals("the page has the parameter", "fbclid=IwAR0&id=7", compose.runOnUiThread { tab.url }?.substringAfter('?'))
+        // The page puts the click id in its own address. A load with it would lose it, once uBlock
+        // Origin has read its lists, before the page arrived.
+        loadServed("<title>copy me</title><script>history.replaceState(null, '', '?fbclid=IwAR0&id=7')</script>")
+        compose.waitUntil(15_000) { tab.url?.substringAfter('?') == "fbclid=IwAR0&id=7" }
         show()
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-copy-link").performScrollTo().assertIsEnabled().performClick()
