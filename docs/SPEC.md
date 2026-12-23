@@ -87,6 +87,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A Private Tab is listed after the Profile's other Tabs, marked with a crossed-out eye, never a lock, which means a secure connection (see "Connection security"). The address field shows the same mark. Its page is named in the list only while a Private Tab is the one showing, which is when the window can't be captured.
 - A Private Tab can't be Moved or opened in another Profile. Its downloads are saved to the device but not put on the Profile's list of downloads.
 - In a Private Tab, Share, Copy link and Print work. A printed or saved PDF stays off the Profile's list of downloads, like its downloads. Add to Home screen is hidden: the shortcut would open a normal Tab and leave the private address on the Home screen.
+- In a Private Tab, the keyboard is asked not to learn what is typed (`IME_FLAG_NO_PERSONALIZED_LEARNING`): in the address field, Find in page and every dialog a page opens, as the engine asks for the page's own fields. Keyboards that honor it don't suggest those words later in other apps.
 - A Private Tab never remembers a site permission. Each grant lasts until the page leaves its site or the Tab closes.
 - Links held in a Private Tab open only in Private Tabs, and handing a link to another app always asks first (see "Links to other apps").
 
