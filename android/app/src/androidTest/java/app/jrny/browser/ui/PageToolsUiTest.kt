@@ -3,10 +3,16 @@ package app.jrny.browser.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -14,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
@@ -35,7 +42,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Find in page, the Desktop site switch, and the page settings (SPEC, "Pages"). */
+/** Find in page, the page menu and its switches, and the page settings (SPEC, "Pages", "Page menu"). */
 @RunWith(AndroidJUnit4::class)
 class PageToolsUiTest {
 
@@ -65,15 +72,15 @@ class PageToolsUiTest {
         words.close()
     }
 
-    private fun show(size: DpSize) = compose.setContent {
-        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+    private fun show(size: DpSize, fontScale: Float = 1f) = compose.setContent {
+        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(fontScale)) {
             JrnyTheme {
                 BrowserWindow(
                     tab,
                     TestTabs.ui(),
                     TestProfiles.ui(),
                     settings = SettingsUi(settings, update = { settings = it(settings) }),
-                    links = LinksUi(setDesktopSite = { desktopChoices += it }, savePdf = { pdfs++ }),
+                    links = LinksUi(setDesktopSite = { desktopChoices += it }, savePdf = { pdfs++ }, addToHomeScreen = {}),
                 )
             }
         }
@@ -124,6 +131,25 @@ class PageToolsUiTest {
         // A screen reader hears whether it is on.
         compose.onNodeWithTag("menu-desktop-site").performScrollTo().assertIsEnabled().assertIsOff().performClick()
         assertEquals(listOf(true), desktopChoices)
+    }
+
+    @Test
+    fun atTwiceTheFontSizeThePageMenuHoldsEveryRowInItsGroup() {
+        show(PHONE_PORTRAIT, fontScale = 2f)
+        compose.onNodeWithTag("page-menu").performClick()
+        val rows = listOf(
+            "menu-copy-link", "menu-find", "menu-desktop-site", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
+            "menu-extensions",
+            "menu-move", "menu-open-in",
+            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-history", "menu-downloads", "menu-settings",
+        )
+        val shown = compose.onAllNodes(SemanticsMatcher("a page menu row") { it.config.getOrNull(SemanticsProperties.TestTag) in rows })
+            .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
+        assertEquals(rows, shown)
+        rows.forEach { compose.onNodeWithTag(it).performScrollTo().assertIsDisplayed() }
+        // Both switches say whether they are on.
+        compose.onNodeWithTag("menu-desktop-site").assertIsOff()
+        compose.onNodeWithTag("menu-fingerprinters").assertIsOn()
     }
 
     @Test

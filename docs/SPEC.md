@@ -223,12 +223,12 @@ A page doesn't get these keys.
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch, which a screen reader reads as on or off), Block fingerprinters (a switch), Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
-5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.
+5. **Browser**: New Tab, New Private Tab, Bookmarks, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
 
-Items that need a web page, such as Share and Find in page, are disabled on the Start Page.
+Items that need a web page, such as Share and Find in page, are disabled on the Start Page. At twice the font size every row still shows in this order, and the menu scrolls (`PageToolsUiTest`).
 
 ## Pages
 

@@ -130,6 +130,27 @@ fun PageMenu(
                 )
             }
 
+            /** A switch: it shows a state and changes it. The item carries the state, so a screen reader says "on" or "off". */
+            @Composable
+            fun SwitchItem(label: Int, icon: ImageVector, tag: String, checked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(label)) },
+                    leadingIcon = { Icon(icon, contentDescription = null) },
+                    trailingIcon = { Switch(checked = checked, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
+                    enabled = enabled,
+                    onClick = {
+                        open = false
+                        onChange(!checked)
+                    },
+                    modifier = Modifier
+                        .semantics {
+                            toggleableState = ToggleableState(checked)
+                            role = Role.Switch
+                        }
+                        .testTag(tag),
+                )
+            }
+
             @Composable
             fun RowIcon(label: String, icon: ImageVector, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
                 IconButton(
@@ -176,36 +197,14 @@ fun PageMenu(
                 Sharing.copyAddress(context, linkLabel, url!!, private)
             }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
-            // A switch: it shows whether the site gets its desktop version, and changes it.
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.site_setting_desktop)) },
-                leadingIcon = { Icon(JrnyIcons.Desktop, contentDescription = null) },
-                trailingIcon = { Switch(checked = tab.desktopSite, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
-                enabled = url != null && onDesktopSite != null,
-                onClick = {
-                    open = false
-                    onDesktopSite?.invoke(!tab.desktopSite)
-                },
-                // The switch only shows the state; the item carries it, so a screen reader says "on" or "off".
-                modifier = Modifier
-                    .semantics {
-                        toggleableState = ToggleableState(tab.desktopSite)
-                        role = Role.Switch
-                    }
-                    .testTag("menu-desktop-site"),
-            )
+            // Whether the site gets its desktop version.
+            SwitchItem(R.string.site_setting_desktop, JrnyIcons.Desktop, "menu-desktop-site", tab.desktopSite, enabled = url != null && onDesktopSite != null) {
+                onDesktopSite?.invoke(it)
+            }
             // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.block_fingerprinters)) },
-                leadingIcon = { Icon(JrnyIcons.Shield, contentDescription = null) },
-                trailingIcon = { Switch(checked = tab.blocksFingerprinters, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
-                enabled = url != null,
-                onClick = {
-                    open = false
-                    tab.blockFingerprinters(!tab.blocksFingerprinters)
-                },
-                modifier = Modifier.testTag("menu-fingerprinters"),
-            )
+            SwitchItem(R.string.block_fingerprinters, JrnyIcons.Shield, "menu-fingerprinters", tab.blocksFingerprinters, enabled = url != null) {
+                tab.blockFingerprinters(it)
+            }
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
                 Sharing.print(context, tab)
             }
