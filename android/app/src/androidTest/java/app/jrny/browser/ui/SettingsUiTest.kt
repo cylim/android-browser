@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -111,6 +112,39 @@ class SettingsUiTest {
         // With the keyboard up the menu is short, and Settings is further down it.
         compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
         compose.onNodeWithTag("panel-Settings").assertExists()
+    }
+
+    @Test
+    fun eachSettingSitsInItsGroup() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        // The headings and the setting rows, in the panel's order: each row belongs to the heading before it.
+        var group = ""
+        val groups = compose.onAllNodes(
+            SemanticsMatcher("a heading or a setting") {
+                SemanticsProperties.Heading in it.config || it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("setting-") == true
+            },
+        ).fetchSemanticsNodes().mapNotNull { node ->
+            if (SemanticsProperties.Heading in node.config) {
+                group = node.config[SemanticsProperties.Text].joinToString()
+                null
+            } else {
+                node.config[SemanticsProperties.TestTag] to group
+            }
+        }.toMap()
+        val expected = mapOf(
+            "setting-safe-browsing" to "Safety",
+            "setting-https-only" to "Safety",
+            "setting-secure-dns" to "Safety",
+            "setting-gpc" to "Safety",
+            "setting-lock-private-tabs" to "Safety",
+            "setting-compact-tabs" to "Theme",
+            "setting-inactive-tabs" to "Theme",
+            "setting-text-follows-device" to "Pages",
+            "setting-darken-pages" to "Pages",
+            "setting-pull-to-refresh" to "Pages",
+        )
+        assertEquals(expected, groups.filterKeys { it in expected })
     }
 
     @Test
