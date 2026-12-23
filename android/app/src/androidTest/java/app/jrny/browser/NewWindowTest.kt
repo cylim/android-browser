@@ -1,6 +1,11 @@
 package app.jrny.browser
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
@@ -28,7 +33,7 @@ class NewWindowTest {
     @After
     fun closeServers() = servers.forEach(TestServer::close)
 
-    private fun serve(pages: Map<String, String>) = TestServer(pages).also { servers += it }
+    private fun serve(pages: Map<String, String>, loopback: Boolean = false) = TestServer(pages, loopback).also { servers += it }
 
     private fun browser(): BrowserState {
         var browser: BrowserState? = null
@@ -190,5 +195,48 @@ class NewWindowTest {
         assertFalse(browser().isLive(others.first()))
         // The Tabs this test opened close again.
         (others + sixth + child.id).forEach { id -> compose.runOnUiThread { browser().closeTab(id) } }
+    }
+
+    /**
+     * A window its opener writes into before the address it asked for brings a page, here never,
+     * as that address answers 204: the window shows `about:blank`, never the address it asked
+     * for, and its dialogs name no site. (`document.write` would give it its opener's address.)
+     */
+    @Test
+    fun aWindowItsOpenerWritesIntoDoesntShowTheAddressItAskedFor() = openerWritesIntoWindow(delayMs = 0)
+
+    /** The same when the opener writes once that address has answered. */
+    @Test
+    fun aWindowItsOpenerWritesIntoLaterDoesntShowTheAddressItAskedFor() = openerWritesIntoWindow(delayMs = 1_000)
+
+    private fun openerWritesIntoWindow(delayMs: Int) {
+        // Another host than the opener's: 127.0.0.1.
+        val bank = serve(mapOf("/nocontent" to "no-content"), loopback = true)
+        val script = "var w=window.open('${bank.url("/nocontent")}');" +
+            "setTimeout(function(){w.document.title='spoof';w.document.body.innerHTML='sign in'},$delayMs);" +
+            "setTimeout(function(){w.alert('x')},${delayMs + 1_000})"
+        val server = serve(
+            mapOf("/opener" to fullPage("opener", "<button style='position:fixed;inset:0;width:100%;height:100%' onclick=\"$script\">go</button>")),
+        )
+        val opener = load(server.url("/opener"), "opener")
+        val openerTab = selected()
+        openWindowFrom(opener, openerTab)
+        val window = shownTab()
+        try {
+            compose.waitUntil(15_000) { window.title == "spoof" && !window.isLoading && bank.requests.isNotEmpty() }
+        } catch (e: Throwable) {
+            throw AssertionError("window title=${window.title} loading=${window.isLoading} url=${window.url} asked=${bank.requests}", e)
+        }
+        assertEquals("about:blank", window.url)
+        compose.onNodeWithTag("address").assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("about:blank")),
+        )
+        compose.waitUntil(10_000) { window.prompt != null }
+        assertEquals("", window.prompt!!.site)
+        compose.runOnUiThread {
+            window.prompt!!.dismiss()
+            window.closePrompt()
+            browser().closeTab(selected().id)
+        }
     }
 }

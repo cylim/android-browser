@@ -147,8 +147,11 @@ class PagePrint internal constructor(val pdf: java.io.InputStream) {
     }
 }
 
-/** The page shows its video, or another element, fullscreen (SPEC, "Fullscreen video"). */
-class FullscreenVideo(private val onEnd: () -> Unit) {
+/**
+ * The page at [url], the one on screen when it asked, shows its video, or another element,
+ * fullscreen (SPEC, "Fullscreen video").
+ */
+class FullscreenVideo(val url: String?, private val onEnd: () -> Unit) {
     private var ended = false
 
     /** Asks the page to leave fullscreen. */

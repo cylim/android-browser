@@ -205,6 +205,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Site settings has "Sound autoplay" for each site: a site you allow plays its video and sound by itself.
 - A tapped link to a site whose app you have, such as a video site's, offers "Open" in that app under the page. The page still loads in the Tab.
 - Darkened pages keep the colors of pictures set as backgrounds by their style sheets, and a page that turns dark by itself after it loads is no longer darkened twice.
+- Fixed: a page could put another site's address in the address field, in its dialogs and in the full screen note, with a load that never brings a page, such as a 204 response or a stopped load, or in a window it opened and wrote into. A load the page starts now shows its address only once its page arrives.
 
 ### Known limits
 

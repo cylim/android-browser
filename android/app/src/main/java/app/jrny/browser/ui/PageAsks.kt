@@ -549,7 +549,7 @@ fun FullscreenVideoHost(tab: Tab) {
         key(tab.session) {
             SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
         }
-        if (!floating) FullscreenNotice(video, tab.url)
+        if (!floating) FullscreenNotice(video)
     }
 }
 
@@ -559,14 +559,14 @@ fun FullscreenVideoHost(tab: Tab) {
  * address in it. The site is its registrable domain, the part a page can't fake.
  */
 @Composable
-private fun BoxScope.FullscreenNotice(video: FullscreenVideo, url: String?) {
+private fun BoxScope.FullscreenNotice(video: FullscreenVideo) {
     var visible by remember(video) { mutableStateOf(true) }
     LaunchedEffect(video) {
         delay(NOTICE_MS)
         visible = false
     }
     if (!visible) return
-    val site = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second
+    val site = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(video.url)).second
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,

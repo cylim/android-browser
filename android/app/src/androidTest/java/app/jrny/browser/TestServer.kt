@@ -21,7 +21,9 @@ import kotlin.concurrent.thread
  * - `download:name:content` answers with `content` as a file to save under `name`;
  * - `script:code` answers with `code` as JavaScript, such as a service worker;
  * - `auth:user:password:html` answers with `html` only to that HTTP sign-in, and asks for one
- *   (realm "Test realm") otherwise.
+ *   (realm "Test realm") otherwise;
+ * - `no-content` answers 204 No Content, a response with no page;
+ * - `slow:millis:html` answers with `html` after waiting `millis` milliseconds.
  *
  * With [loopback] the server listens on 127.0.0.1 instead, which pages treat as a secure origin:
  * only there may they ask for the camera or location.
@@ -91,7 +93,12 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
             }
             requests += path to cookies
             referrers += path to referrer
-            val page = pages[path]
+            val page = pages[path]?.let { found ->
+                if (!found.startsWith("slow:")) return@let found
+                val slow = found.removePrefix("slow:")
+                Thread.sleep(slow.substringBefore(':').toLong())
+                slow.substringAfter(':')
+            }
             val redirect = page?.removePrefix("redirect:")?.takeIf { page.startsWith("redirect:") }
             val setCookie = page?.removePrefix("set-cookie:")?.takeIf { page.startsWith("set-cookie:") }
             val download = page?.removePrefix("download:")?.takeIf { page.startsWith("download:") }
@@ -103,6 +110,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 auth != null && !signedIn -> "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"Test realm\""
                 redirect != null -> "302 Found\r\nLocation: $redirect"
                 setCookie != null -> "200 OK\r\nSet-Cookie: $setCookie; Path=/; Max-Age=600"
+                page == "no-content" -> "204 No Content"
                 download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
                 page != null -> "200 OK"
                 else -> "404 Not Found"
@@ -112,6 +120,7 @@ class TestServer(private val pages: Map<String, String>, loopback: Boolean = fal
                 setCookie != null -> "<title>cookie set</title>"
                 page == "echo-cookies" -> "<title>cookies: $cookies</title>"
                 page == "echo-agent" -> "<title>agent: $agent</title>"
+                page == "no-content" -> ""
                 auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
                 download != null -> download.substringAfter(':')
                 script != null -> script

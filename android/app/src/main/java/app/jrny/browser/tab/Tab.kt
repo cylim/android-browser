@@ -414,7 +414,12 @@ class Tab(
         pressed = null
     }
 
-    /** The page's address, or null before anything has loaded. Set as soon as a load starts. */
+    /**
+     * The address of the page on screen, or null before anything has loaded. Only a load the
+     * person asked for, with [load] or [restore], shows its address before its page arrives: a
+     * load the page starts never does, so a page can't put another site's address over its own
+     * content (SPEC, "Tabs").
+     */
     var url: String? by mutableStateOf(null)
         private set
     var title by mutableStateOf("")
@@ -494,8 +499,11 @@ class Tab(
     /** Loads [address] in the Tab. */
     fun load(address: String) = start(address) { loadInto(session, address) }
 
-    /** Starts the Tab on a page at [address], which [go] then loads. */
-    private fun start(address: String, go: () -> Unit) {
+    /**
+     * Starts the Tab on a page at [address], which [go] then loads. The address shows at once only
+     * when [shown], for one the person asked for.
+     */
+    private fun start(address: String, shown: Boolean = true, go: () -> Unit) {
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -504,7 +512,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address
-        url = address
+        if (shown) url = address
         onPageChanged(this)
         go()
     }
@@ -890,10 +898,11 @@ class Tab(
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
             // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
             // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
+            // The page chose the link, so its address waits for its page, as any link's does.
             if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
                 val clean = TrackingParameters.strip(request.uri)
                 if (clean != request.uri) {
-                    main.post { if (from == session) load(clean) }
+                    main.post { if (from == session) start(clean, shown = false) { loadInto(session, clean) } }
                     return GeckoResult.deny()
                 }
             }
@@ -1016,7 +1025,7 @@ class Tab(
                 restoringTitle = null
                 restoreDone = false
             }
-            if (url != "about:blank") this@Tab.url = url
+            // The address stays the shown page's until this one arrives (see [url]).
             // Find in page belongs to the page it was opened on.
             if (url != loadedUrl) findInPage.close()
             // An offer to open another app belongs to the page that made it.
@@ -1047,12 +1056,13 @@ class Tab(
                 return
             }
             isLoading = false
-            pageStarting = false
-            // The address was a file, not a page: the Tab goes back to the page it shows.
-            if (download != null && url == download?.url) {
+            // No page arrived: a 204, a stop, a file. The Tab goes back to the page it shows.
+            if (pageStarting) {
+                titleBeforeStart?.let { title = it }
                 url = loadedUrl
                 addressRequested = false
             }
+            pageStarting = false
             onPageChanged(this@Tab)
             if (loadFailed) return
             // Seen once it has stayed a moment: a page whose script sends the person on as it loads
@@ -1084,6 +1094,8 @@ class Tab(
             // A restored page keeps its saved title until it has one of its own.
             if (restoringTitle != null && title.isNullOrBlank()) return
             this@Tab.title = title.orEmpty()
+            // While a load is on its way, the title is the shown page's, unless that load arrives.
+            if (pageStarting) titleBeforeStart = this@Tab.title
             onPageChanged(this@Tab)
             // Before the new page has arrived, its address isn't known yet: it is reported then.
             if (!title.isNullOrBlank() && !pageStarting) loadedUrl?.let { onPageSeen(it, title) }
@@ -1103,7 +1115,7 @@ class Tab(
 
         override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
             if (session != this@Tab.session) return
-            fullscreen = if (fullScreen) fullscreen ?: FullscreenVideo { session.exitFullScreen() } else null
+            fullscreen = if (fullScreen) fullscreen ?: FullscreenVideo(loadedUrl) { session.exitFullScreen() } else null
         }
 
         override fun onCloseRequest(session: GeckoSession) {
@@ -1249,7 +1261,8 @@ class Tab(
             script: Boolean = false,
             make: (PromptAnswer<P>) -> PagePrompt,
         ): GeckoResult<PromptResponse> {
-            val site = displayHost
+            // The page on screen asks, not one still on its way.
+            val site = displayHost(loadedUrl)
             val answer = PromptAnswer(prompt, onAnswered = { if (script) dialogGuard.ended() })
             // One at a time, and only from a page that is shown.
             if (asking || !shows(session) || (script && dialogGuard.refuses(site))) {
@@ -1342,8 +1355,10 @@ class Tab(
         if (window == null) {
             open(session, bridge)
         } else {
-            // A window the page writes into at once has no address yet.
-            if (window.isNotBlank() && window != "about:blank") url = window
+            // The window starts as an empty page its opener may write into, whatever address it
+            // asked for: that address shows only once its page arrives.
+            url = "about:blank"
+            loadedUrl = "about:blank"
             applyMode(session, wantsDesktop(SiteOrigin.of(window)))
             attachWhenOpen(WINDOW_OPEN_POLLS)
         }

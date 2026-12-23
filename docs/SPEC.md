@@ -32,6 +32,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Android can end the engine's page process to free memory while the app lives on. A live Tab then loads its page again by itself, scrolled to where it was, once it is shown. A page whose process ends again within 30 seconds of that has crashed: the Tab says "This page stopped working." and waits for the person to reload it, so a page that crashes can't do so in a loop. The engine tells a crash apart only by a crash report, which Okapi never makes.
 - After Android kills the app, each normal Tab is restored with its address, title and scroll position. Back/forward history is not restored, and page content is never written to disk.
 - A Tab without a web page shows the **Start Page**.
+- The address field shows the address of the page on screen. An address the person typed, or a Tab coming back, shows at once while it loads. A load the page starts, through a link, a script or a redirect, shows its address only once its page arrives. A load that brings no page, such as a 204 response, a stopped load or a file, leaves the address of the page still on screen. So a page can't put another site's address over its own content.
 
 ### Reopen closed Tab
 
@@ -184,7 +185,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - On a large screen (600dp and wider, such as a tablet or an unfolded foldable) Android 17 ignores an app's orientation, so the video fills the screen the way the screen is held.
 - Back, or the video's own button, leaves fullscreen.
 - Leaving the app while a fullscreen video plays shrinks it to a floating window (picture-in-picture), shaped like the video. Closing the floating window pauses the video; opening it again brings the window back.
-- A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the site's registrable domain ("example.com is full screen") and says that going back leaves full screen.
+- A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the registrable domain of the page on screen ("example.com is full screen") and says that going back leaves full screen.
 
 ### Media playback
 
@@ -201,7 +202,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 ### Page dialogs
 
-- What a page's scripts ask the person shows as a dialog: an alert, a question with OK and Cancel, and a line of text to type. Each names the site it comes from, so a page can't pass its words off as Okapi's.
+- What a page's scripts ask the person shows as a dialog: an alert, a question with OK and Cancel, and a line of text to type. Each names the site of the page on screen, not of one still loading, so a page can't pass its words off as Okapi's or another site's.
 - A list field (`<select>`) shows its items in a dialog, grouped as the page groups them. A list that takes several items has checkboxes and OK.
 - Date, month, week, time and date-and-time fields open Android-style pickers; "Clear" empties the field. A color field offers a set of colors and a color code.
 - A page that wants to stop the person leaving (it may have unsaved changes) asks "Leave this page?". Reloading a page a form made asks before the form is sent again.
@@ -214,6 +215,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 - A link that opens a new window (`target=_blank`) and a page's `window.open` after a tap open a new Tab of the same Profile, right after the Tab that opened it, and show it. From a Private Tab it is a Private Tab.
 - It is a Tab like any other: it has its own address, progress, page menu and link menu, and its pages go into the history.
+- It starts as an empty page that the page that opened it may write into. Until the address it asked for brings a page, its address field says `about:blank` and its dialogs name no site.
 - When its page closes itself (`window.close()`), as a sign-in window does once it is done, the Tab closes and the Tab that opened it shows again. So does Back past its first page. It doesn't go on the Recently closed list.
 - A window opened without a tap stays blocked.
 
