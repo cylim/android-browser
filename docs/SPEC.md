@@ -280,6 +280,8 @@ Holding a link or an image opens a menu:
 - History, bookmarks and downloads, each per Profile.
   - History keeps web pages the person goes to, not reloads, Back, Forward, or pages restored with a Tab. A redirect's stops on the way are left out. Each Profile keeps its latest 5,000 visits.
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
+  - The history lists every visit the Profile keeps, newest first, under a heading for each day: "Today", "Yesterday", then the date. Each visit shows its time. It reads 200 visits at a time as the person scrolls.
+  - A search field at the top of the history shows only the visits whose address or title contains what is typed, ignoring case. "Recently closed" is hidden while it has text.
   - Deleting a Profile removes its history, its bookmarks, its Folders and its list of downloads at once. Downloaded files stay on the device.
   - A page can only offer a file: it downloads once the person agrees. The engine asks for it as the page would, with the Profile's cookies, and Okapi starts reading the file only once the person agrees; declining drops it. Okapi saves it to the device's Downloads folder and lists it at once, with its progress. The download belongs to the app: if Android ends the app while it runs, the file is left unfinished and listed as failed. A file that can't be saved at all says so in a bar. A Private Tab's download isn't listed, so a bar says once it is saved, or that it couldn't be.
   - A file the page makes itself (a `blob:` or `data:` address) downloads the same way, with the name the page's link gives it (`download`).

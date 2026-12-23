@@ -394,6 +394,27 @@ abstract class HistoryDao {
     @Query("SELECT * FROM history WHERE profileId = :profileId ORDER BY visitedAt DESC, id DESC LIMIT :limit")
     abstract fun observe(profileId: Long, limit: Int): Flow<List<HistoryEntity>>
 
+    /**
+     * A Profile's visits whose address or title matches [pattern], a LIKE pattern with `\` as its
+     * escape, newest first. LIKE ignores the case of ASCII letters.
+     */
+    @Query(
+        "SELECT * FROM history WHERE profileId = :profileId AND (url LIKE :pattern ESCAPE '\\' OR title LIKE :pattern ESCAPE '\\') " +
+            "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
+    )
+    abstract fun search(profileId: Long, pattern: String, limit: Int): Flow<List<HistoryEntity>>
+
+    /**
+     * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
+     * differ only after `#` are one page.
+     */
+    @Query(
+        "SELECT * FROM history WHERE profileId = :profileId AND $PAGE IN " +
+            "(SELECT $PAGE FROM history WHERE profileId = :profileId GROUP BY 1 ORDER BY MAX(visitedAt) DESC LIMIT :pages) " +
+            "ORDER BY visitedAt DESC, id DESC",
+    )
+    abstract fun recentPages(profileId: Long, pages: Int): Flow<List<HistoryEntity>>
+
     @Insert
     protected abstract suspend fun insertRow(visit: HistoryEntity): Long
 
@@ -443,6 +464,9 @@ abstract class HistoryDao {
     @Query("SELECT EXISTS(SELECT 1 FROM profiles WHERE id = :profileId AND pendingDeletion = 0)")
     protected abstract suspend fun profileIsLive(profileId: Long): Boolean
 }
+
+/** A visit's address without its fragment, in SQL: the page it is of. */
+private const val PAGE = "(CASE WHEN instr(url, '#') > 0 THEN substr(url, 1, instr(url, '#') - 1) ELSE url END)"
 
 /**
  * What [HistoryDao.record] wrote: a new row, or, with [previousVisitedAt], only a new time on the

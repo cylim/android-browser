@@ -128,6 +128,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val downloads by browser.downloads.collectAsState()
     val library = LibraryUi(
         visits = visits,
+        history = browser::history,
         bookmarks = bookmarks,
         toggleBookmark = { url, title -> browser.toggleBookmark(current.selected, url, title) },
         deleteBookmark = browser::deleteBookmark,

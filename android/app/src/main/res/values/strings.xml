@@ -410,7 +410,6 @@
     <string name="tab_closed_untitled">Closed a Tab</string>
     <string name="undo">Undo</string>
     <string name="recently_closed">Recently closed</string>
-    <string name="history_heading">History</string>
     <string name="reopen_tab">Open %1$s again</string>
     <string name="clear_browsing_data">Clear browsing data</string>
     <string name="clear_browsing_data_explanation">History, cookies, cached files and more of %1$s</string>
@@ -522,6 +521,13 @@
         <item quantity="other">The backup lets %1$d sites use the camera, microphone or location without asking: %2$s</item>
     </plurals>
     <string name="backup_replace_settings">These settings change: %1$s</string>
+    <string name="search_history">Search history</string>
+    <string name="search_bookmarks">Search bookmarks</string>
+    <string name="clear_search">Clear search</string>
+    <string name="history_no_match">No page in this Profile\'s history matches.</string>
+    <string name="bookmarks_no_match">No bookmark in this Profile matches.</string>
+    <string name="history_today">Today</string>
+    <string name="history_yesterday">Yesterday</string>
     <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
     <string name="extension_from_addons">From addons.mozilla.org</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>

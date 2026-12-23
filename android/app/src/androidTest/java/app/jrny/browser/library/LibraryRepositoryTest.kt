@@ -37,6 +37,44 @@ class LibraryRepositoryTest {
     private suspend fun marked(profile: ProfileId = personal) = bookmarks.bookmarks(profile).first()
 
     @Test
+    fun everyKeptVisitCanBeReadNotOnlyTheLatest500() = runBlocking {
+        repeat(600) { history.record(personal, "https://example.com/$it") }
+        val all = history.search(personal, "", limit = HistoryRepository.MAX_VISITS).first()
+        assertEquals(600, all.size)
+        assertEquals("https://example.com/599", all.first().url)
+        assertEquals("https://example.com/0", all.last().url)
+        assertEquals(200, history.search(personal, "", limit = 200).first().size)
+    }
+
+    @Test
+    fun searchingFindsAddressesAndTitlesIgnoringCaseAndTakesWildcardsLiterally() = runBlocking {
+        history.record(personal, "https://mail.example.com/inbox")
+        history.record(personal, "https://news.example.org/")
+        history.setTitle(personal, "https://news.example.org/", "Morning News")
+        history.record(personal, "https://shop.example/100%_off")
+        history.record(personal, "https://shop.example/1000-off")
+        history.record(personal, "https://shop.example/a\\b")
+        suspend fun found(query: String) = history.search(personal, query, limit = 100).first().map { it.url }
+
+        assertEquals(listOf("https://mail.example.com/inbox"), found("MAIL"))
+        assertEquals(listOf("https://news.example.org/"), found("morning"))
+        // % and _ are themselves, not "anything".
+        assertEquals(listOf("https://shop.example/100%_off"), found("0%_"))
+        assertEquals(listOf("https://shop.example/a\\b"), found("a\\b"))
+        assertEquals(emptyList<String>(), found("nowhere"))
+        // Another Profile's history is never searched.
+        assertEquals(emptyList<Visit>(), history.search(ProfileId("2"), "", limit = 100).first())
+    }
+
+    @Test
+    fun theStartPageReadsOnlyItsLatestPages() = runBlocking {
+        listOf("a", "b", "a#top", "c", "d", "e", "f", "g").forEach { history.record(personal, "https://example.com/$it") }
+        val read = history.recentPages(personal, pages = 6).first()
+        // a's two visits, one under another fragment, are one page; b is older than the 6 newest.
+        assertEquals(listOf("g", "f", "e", "d", "c", "a#top", "a"), read.map { it.url.substringAfterLast('/') })
+    }
+
+    @Test
     fun visitsAreListedNewestFirstAndOnlyWebPagesAreKept() = runBlocking {
         history.record(personal, "https://example.com/one")
         history.record(personal, "about:blank")

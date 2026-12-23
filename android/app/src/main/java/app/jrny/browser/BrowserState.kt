@@ -60,6 +60,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -168,11 +169,19 @@ class BrowserState(
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** The Active Profile's history, newest first. */
+    /** The Active Profile's latest visits, newest first, which address-field suggestions look through. */
     val visits: StateFlow<List<Visit>> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { history.visits(it.id) }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /**
+     * The Active Profile's visits whose address or title contains [query], newest first, at most
+     * [limit]. It reads the database only while the history panel collects it.
+     */
+    fun history(query: String, limit: Int): Flow<List<Visit>> = profileRepository.activeProfile
+        .filterNotNull()
+        .flatMapLatest { history.search(it.id, query, limit) }
 
     /** All of the Active Profile's bookmarks, in their order. */
     val bookmarks: StateFlow<List<Bookmark>> = profileRepository.activeProfile
@@ -197,7 +206,7 @@ class BrowserState(
     val startPagePages: StateFlow<ProfilePages?> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { profile ->
-            combine(bookmarkRepository.pinned(profile.id), history.visits(profile.id)) { pinned, visits ->
+            combine(bookmarkRepository.pinned(profile.id), history.recentPages(profile.id, app.jrny.browser.ui.StartPage.MAX_RECENT)) { pinned, visits ->
                 ProfilePages(profile.id, pinned, visits)
             }
         }

@@ -48,9 +48,24 @@ object FolderName {
  */
 class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long = System::currentTimeMillis) {
 
-    /** [profile]'s visits, newest first. */
+    /** [profile]'s latest [SHOWN_VISITS] visits, newest first, for address-field suggestions. */
     fun visits(profile: ProfileId): Flow<List<Visit>> =
-        dao.observe(profile.toLong(), SHOWN_VISITS).map { rows -> rows.map { Visit(it.id, it.url, it.title, it.visitedAt) } }
+        dao.observe(profile.toLong(), SHOWN_VISITS).map { rows -> rows.map(::toVisit) }
+
+    /**
+     * [profile]'s visits whose address or title contains [query], ignoring case, newest first, at
+     * most [limit]. An empty [query] matches every visit (SPEC, "Browsing features").
+     */
+    fun search(profile: ProfileId, query: String, limit: Int): Flow<List<Visit>> {
+        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        return dao.search(profile.toLong(), "%$escaped%", limit).map { rows -> rows.map(::toVisit) }
+    }
+
+    /** Every visit of [profile]'s latest [pages] distinct pages, newest first, for the Start Page's "Recent". */
+    fun recentPages(profile: ProfileId, pages: Int): Flow<List<Visit>> =
+        dao.recentPages(profile.toLong(), pages).map { rows -> rows.map(::toVisit) }
+
+    private fun toVisit(row: HistoryEntity) = Visit(row.id, row.url, row.title, row.visitedAt)
 
     /**
      * Records that [profile] visited [url]. Addresses that aren't web pages are left out, and a
@@ -83,7 +98,7 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     companion object {
         const val MAX_VISITS = 5_000
 
-        /** How many visits the history list shows. */
+        /** How many visits address-field suggestions look through. */
         const val SHOWN_VISITS = 500
     }
 }

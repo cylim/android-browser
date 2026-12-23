@@ -47,7 +47,7 @@ class TabsAndDataUiTest {
             }
         }
         compose.onNodeWithText("Recently closed").assertExists()
-        // Both sections have a heading; the panel's own title says "History" too.
+        // Recently closed has a heading, and so has the day of the visit.
         assertEquals(2, compose.onAllNodesWithTag("history-heading").fetchSemanticsNodes().size)
         compose.onNodeWithText("Seen page").assertExists()
         compose.onNodeWithText("Closed page").performClick()
