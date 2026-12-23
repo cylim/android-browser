@@ -176,8 +176,48 @@ class Tab(
         of.settings.viewportMode = if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
     }
 
-    /** Find in page, in whichever session shows the Tab's page (SPEC, "Find in page"). */
-    val findInPage = FindInPage { session }
+    /** Find in page, in whichever session shows the Tab's page, Reader view's while it shows (SPEC, "Find in page"). */
+    val findInPage = FindInPage { reader?.session ?: session }
+
+    /** Reader view of the shown page, while it shows over the page (SPEC, "Reader view"). */
+    var reader: ReaderView? by mutableStateOf(null)
+        private set
+
+    /** True while the shown page looks like an article, so Reader view can show it. */
+    var readerable by mutableStateOf(false)
+        private set
+
+    /**
+     * Shows the page's article in Reader view, in the browser's [colors], over the page. [failed]
+     * runs when the page turns out to have none. The address stays the page's.
+     */
+    fun openReader(colors: ReaderColors, failed: () -> Unit) {
+        val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return failed()
+        val page = bridge
+        scope.launch {
+            val article = page.article()?.let(Article::parse)
+            // The page may have moved on meanwhile: the article is only for the page it came from.
+            if (page != bridge || loadedUrl != address || url != address || pageStarting || reader != null) return@launch
+            if (article == null) return@launch failed()
+            reader = ReaderView.open(runtime, profile, address, article, colors) { link ->
+                // A link in the article loads in the Tab, without its tracking parameters, its
+                // address shown once its page arrives, as a link on the page would.
+                main.post {
+                    closeReader()
+                    val clean = TrackingParameters.strip(link)
+                    start(clean, shown = false) { loadInto(session, clean) }
+                }
+            }
+        }
+    }
+
+    /** Closes Reader view, which shows the page beneath as it was. */
+    fun closeReader() {
+        val shown = reader ?: return
+        reader = null
+        findInPage.close()
+        shown.close()
+    }
 
     /** What the page's own scripts ask the person: an alert, a question, a list to choose from. */
     var prompt: PagePrompt? by mutableStateOf(null)
@@ -531,6 +571,7 @@ class Tab(
      * when [shown], for one the person asked for.
      */
     private fun start(address: String, shown: Boolean = true, go: () -> Unit) {
+        closeReader()
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -574,7 +615,9 @@ class Tab(
     var sessionState: GeckoSession.SessionState? = null
         private set
 
+    /** Back: closes Reader view while it shows, else goes to the page before. */
     fun goBack() {
+        if (reader != null) return closeReader()
         if (!canGoBack) return
         historyStep = true
         historyStepDirection = -1
@@ -690,6 +733,7 @@ class Tab(
         download?.let(::discard)
         download = null
         pagePrint?.finish(printed = false)
+        closeReader()
         findInPage.close()
         allowedOnce.clear()
         endMedia()
@@ -741,6 +785,16 @@ class Tab(
         val asked = PagePrint(pdf)
         if (printing || quiet || pagePrint != null) asked.finish(printed = false) else pagePrint = asked
         return asked.result
+    }
+
+    /** Asks the page that has loaded whether it has an article for Reader view. */
+    private fun checkReaderable() {
+        val page = bridge
+        val address = loadedUrl?.takeIf { WebAddress.isWebAddress(it) } ?: return
+        scope.launch {
+            val yes = page.readerable()
+            if (page == bridge && loadedUrl == address && !pageStarting && !loadFailed) readerable = yes
+        }
     }
 
     private fun newBridge() = PageBridge(onIcon = { page, icon ->
@@ -870,6 +924,8 @@ class Tab(
      */
     private fun replaceDeadSession(dead: GeckoSession, crashed: Boolean) {
         if (dead != session) return
+        closeReader()
+        readerable = false
         val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
         val crash = crashed || again
         restoreScrollY = scrollY
@@ -992,6 +1048,8 @@ class Tab(
             // The page before's connection says nothing about this one, whose own the engine
             // reports next. It stays while the address does, for a load that brings no page.
             if (newPage) security = null
+            // Reader view shows one page's article: the address it shows can't change under it.
+            if (url != reader?.address) closeReader()
             this@Tab.url = url
             loadedUrl = url
             pageStarting = false
@@ -1041,6 +1099,9 @@ class Tab(
             // A new session's own empty page, which no one asked for: it isn't the Tab's page.
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
+            // Reader view belongs to the page that was there, as does whether it has an article.
+            closeReader()
+            readerable = false
             isLoading = true
             progress = 0
             loadFailed = false
@@ -1110,6 +1171,7 @@ class Tab(
             pageStarting = false
             onPageChanged(this@Tab)
             if (loadFailed) return
+            checkReaderable()
             // Seen once it has stayed a moment: a page whose script sends the person on as it loads
             // is a redirect's stop, and the next page starting cancels this.
             loadedUrl?.let { page ->

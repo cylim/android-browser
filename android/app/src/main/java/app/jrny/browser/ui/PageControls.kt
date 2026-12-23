@@ -72,6 +72,11 @@ fun PageView(
             // A link dropped on the page opens in this Tab (SPEC, "Drag and drop").
             SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, onLinkDropped = { tab.load(it) })
         }
+        // Reader view over the page, which stays loaded beneath it (SPEC, "Reader view").
+        val reader = tab.reader
+        if (reader != null && tab.fullscreen == null) key(reader.session) {
+            SessionHost(reader.session, Modifier.testTag("reader-page"), covered = covered)
+        }
         // Floats over the page.
         overlay()
         if (tab.crashed) CrashedPage(tab)

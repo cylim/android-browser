@@ -392,6 +392,18 @@ Holding a link or an image opens a menu:
 - Turned off, Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. A text size other than 100% chosen before "Use Android's font size" existed stays. It is one setting for all Profiles.
 - Pinch zoom works on top of it, on every page, also one that asks not to be zoomed (`user-scalable=no`), as in Safari.
 
+### Reader view
+
+- When a web page looks like an article, as Mozilla's Readability (version 0.6.0, Apache 2.0, in Okapi's built-in extension) judges it once the page has loaded, the address field shows a book button, "Show in Reader view", in both layouts. In the Rail, which has no address field, it shows once the Sidebar is expanded. Tapping it shows the article alone over the page: its site, title, byline, text and pictures, in the browser's theme colors, its text at the size Settings → Text size gives every page. The button, now "Close Reader view", or Back closes it, and the page beneath is as it was, never loaded again.
+- The address field keeps the page's address and connection mark, since what shows is that page's article. A new page in the Tab, the page moving to another address, or its process ending closes Reader view.
+- Find in page searches the article while Reader view shows.
+- The article comes from the page, so none of it is trusted. Three walls keep it in:
+  1. The built-in extension reads the page in its own world, apart from the page's scripts, on a copy of the page that loads nothing, and keeps only plain text elements (paragraphs, headings, lists, quotes, tables, figures, code) with a few attributes. Scripts, styles, frames, forms, SVG, MathML, media and every event handler go; a link keeps only an `http` or `https` address or a `#` within the article, and a picture only a web address or an inline PNG, GIF, JPEG, WebP or AVIF.
+  2. Okapi writes the page around it, the title, byline and site as text, and shows it in a session of its own with scripts off, as a `data:` page, whose origin is no site's. Its Content Security Policy allows only pictures, over `https` (also `http` when the page itself was) or inline, and its own style: no scripts, frames, forms, fonts or fetches.
+  3. That session loads nothing but its page. A tapped link loads in the Tab, without its tracking parameters, like a link on the page; anything else, such as a refresh, is refused.
+- `ReaderViewTest` shows Reader view an article that tries each of these, and checks that only its picture is asked for and the address stays the page's.
+- In a Private Tab it works the same, in the Private Tabs' store, so its pictures stay in memory; nothing of it goes into the history or onto the disk.
+
 ### Dark pages
 
 - Settings → "Darken pages without a dark theme" is off by default. It applies only while the app's theme is dark.

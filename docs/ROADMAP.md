@@ -81,7 +81,6 @@ Each item closes a gap between Okapi and Chrome or Firefox for Android. Items th
 - Extensions per Profile, if GeckoView allows it ([#43](https://github.com/cylim/android-browser/issues/43)).
 - Sync between devices ([#38](https://github.com/cylim/android-browser/issues/38)).
 - Page translation on the device ([#39](https://github.com/cylim/android-browser/issues/39)).
-- Reader view ([#40](https://github.com/cylim/android-browser/issues/40)).
 - Bookmark export and import.
 - Google Play release.
 - A decision on a news or content feed for the Start Page ([#46](https://github.com/cylim/android-browser/issues/46)).

@@ -276,6 +276,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Tests now hold the engine to what Okapi relies on: WebRTC hides the device's addresses, pages can't reach your own network, and other sites get only a page's origin as referrer.
 - A Private Tab's photos and file copies for file fields are deleted when its last Private Tab closes, and Android's print notification names a Private Tab's page only "Okapi page".
 
+### Reading and Tabs, 2026-12-24
+
+- Reader view: a book button in the address field shows an article alone, in the browser's colors and text size, with Mozilla's Readability. The article's HTML is cleaned and shown with scripts off, so a page can't run anything in it, and the address stays the page's. It works in Private Tabs too ([#40](https://github.com/cylim/android-browser/issues/40)).
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

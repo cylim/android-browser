@@ -25,6 +25,7 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - fetch a file as the page would, with its Profile's cookies ([fetch]);
  * - measure the video the page shows fullscreen ([measureFullscreenVideo]);
  * - scroll a page that comes back to where it was ([scrollTo]);
+ * - tell whether the page has an article, and hand it over cleaned, for Reader view ([readerable], [article]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -117,6 +118,15 @@ class PageBridge(private val onIcon: (page: String, icon: Bitmap) -> Unit = { _,
         val height = size.optInt(1)
         return if (size.length() == 2 && width > 0 && height > 0) width to height else null
     }
+
+    /** Whether the page looks like an article that Reader view can show (`reader.js`). */
+    suspend fun readerable(): Boolean = ask(JSONObject().put("type", "readerable")) == "true"
+
+    /**
+     * The page's article as Readability finds it, its HTML already cleaned by `reader.js`, as
+     * JSON, or null when the page has none or is gone (SPEC, "Reader view").
+     */
+    suspend fun article(): String? = ask(JSONObject().put("type", "article"))?.takeIf { it != "null" }
 
     /** Scrolls the page to [y] CSS pixels from its top. False when there is no page to scroll. */
     suspend fun scrollTo(y: Int): Boolean = ask(JSONObject().put("type", "scrollTo").put("y", y)) != null

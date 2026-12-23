@@ -359,10 +359,10 @@ fun BrowserWindow(
     siteSettings: SiteSettingsUi = SiteSettingsUi(),
     links: LinksUi = LinksUi(),
 ) {
-    // Back goes back in the page's history. Past a new window's first page, it closes the
-    // window's Tab, and its opener shows again.
-    BackHandler(enabled = tab.canGoBack || tab.isWindow) {
-        if (tab.canGoBack) tab.goBack() else tab.closeWindow()
+    // Back closes Reader view, then goes back in the page's history. Past a new window's first
+    // page, it closes the window's Tab, and its opener shows again.
+    BackHandler(enabled = tab.reader != null || tab.canGoBack || tab.isWindow) {
+        if (tab.reader != null || tab.canGoBack) tab.goBack() else tab.closeWindow()
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }

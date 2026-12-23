@@ -386,6 +386,9 @@
 
     <!-- Page tools (SPEC, "Find in page", "Desktop site", "Text size", "Dark pages", "Pull to refresh") -->
     <string name="find_in_page">Find in page</string>
+    <string name="reader_view_open">Show in Reader view</string>
+    <string name="reader_view_close">Close Reader view</string>
+    <string name="reader_view_none">This page has no article to show in Reader view.</string>
     <string name="find_count">%1$d of %2$d</string>
     <string name="find_previous">Previous match</string>
     <string name="find_next">Next match</string>
