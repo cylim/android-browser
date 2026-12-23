@@ -181,6 +181,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - uBlock Origin is installed on the first start and blocks ads, trackers and known malware sites, in every Profile and in Private Tabs. You can turn it off or remove it like any extension. It updates its lists from each list's own servers, which the privacy policy names.
 - The APK is about 7 MB larger.
 
+### Library, downloads, backup, settings and extensions, 2026-12-23
+
+- Importing a backup names the sites it allows the camera, the microphone or location, and leaves those permissions out unless you tick "Also allow these sites". Replace lists the settings it changes, such as Safe Browsing.
+- A backup can leave history out, so a large one still fits. Okapi refuses a backup with more than 100 Profiles, or an encrypted one that asks for more than 2,000,000 key iterations.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

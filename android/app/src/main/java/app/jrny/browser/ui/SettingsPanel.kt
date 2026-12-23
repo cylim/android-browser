@@ -104,6 +104,7 @@ fun SettingsPanel(
     // These survive Android recreating the activity meanwhile; the password doesn't.
     var askingExport by rememberSaveable { mutableStateOf(false) }
     var exportEncrypted by rememberSaveable { mutableStateOf(false) }
+    var exportHistory by rememberSaveable { mutableStateOf(true) }
     // A place already chosen for a backup whose password was lost: the dialog asks again for it.
     var exportTarget by rememberSaveable { mutableStateOf<Uri?>(null) }
     val saveBackup = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_TYPE)) { target ->
@@ -119,7 +120,7 @@ fun SettingsPanel(
             }
             else -> {
                 askingExport = false
-                ui.backup.export(target, password)
+                ui.backup.export(target, password, exportHistory)
             }
         }
     }
@@ -128,12 +129,13 @@ fun SettingsPanel(
     }
     if (askingExport) {
         ExportBackupDialog(
-            onExport = { password ->
+            onExport = { password, history ->
                 val chosen = exportTarget
+                exportHistory = history
                 if (chosen != null) {
                     exportTarget = null
                     askingExport = false
-                    ui.backup.export(chosen, password)
+                    ui.backup.export(chosen, password, history)
                 } else {
                     exportPassword = password
                     exportEncrypted = password != null

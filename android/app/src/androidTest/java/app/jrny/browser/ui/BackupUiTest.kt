@@ -5,6 +5,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -17,6 +19,8 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.Settings
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -31,16 +35,16 @@ class BackupUiTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val exported = mutableListOf<String?>()
+    private val exported = mutableListOf<Pair<String?, Boolean>>()
     private val unlocked = mutableListOf<String>()
-    private val imported = mutableListOf<ImportMode>()
+    private val imported = mutableListOf<Pair<ImportMode, Boolean>>()
     private var step: BackupStep? by mutableStateOf(null)
 
     private fun showExport() = compose.setContent {
-        JrnyTheme { ExportBackupDialog(onExport = { exported += it?.concatToString() }, onDismiss = {}) }
+        JrnyTheme { ExportBackupDialog(onExport = { password, history -> exported += password?.concatToString() to history }, onDismiss = {}) }
     }
 
-    private fun showStep(shown: BackupStep) {
+    private fun showStep(shown: BackupStep, here: Settings = Settings()) {
         step = shown
         compose.setContent {
             JrnyTheme {
@@ -48,8 +52,9 @@ class BackupUiTest {
                     BackupUi(
                         step = step,
                         unlock = { unlocked += it.concatToString() },
-                        import = { imported += it },
+                        import = { mode, allows -> imported += mode to allows },
                         dismiss = { step = null },
+                        here = here,
                     ),
                 )
             }
@@ -71,7 +76,7 @@ class BackupUiTest {
         compose.onNodeWithTag("backup-password-again").performTextReplacement("long enough")
         compose.onNodeWithTag("backup-password-again-error", useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag("confirm-export-backup").assertIsEnabled().performClick()
-        assertEquals(listOf<String?>("long enough"), exported)
+        assertEquals(listOf<Pair<String?, Boolean>>("long enough" to true), exported)
     }
 
     @Test
@@ -82,7 +87,16 @@ class BackupUiTest {
         compose.onNodeWithTag("backup-password").assertDoesNotExist()
         compose.onNodeWithTag("backup-plain-warning").assertExists()
         compose.onNodeWithTag("confirm-export-backup").assertIsEnabled().performClick()
-        assertEquals(listOf<String?>(null), exported)
+        assertEquals(listOf<Pair<String?, Boolean>>(null to true), exported)
+    }
+
+    @Test
+    fun aBackupCanLeaveHistoryOut() {
+        showExport()
+        compose.onNodeWithTag("backup-history").assertIsOn().performClick()
+        compose.onNodeWithTag("backup-encrypt").performClick()
+        compose.onNodeWithTag("confirm-export-backup").performClick()
+        assertEquals(listOf<Pair<String?, Boolean>>(null to false), exported)
     }
 
     @Test
@@ -92,8 +106,30 @@ class BackupUiTest {
         compose.onNodeWithText("12 bookmarks, 1 visit, 3 open Tabs").assertExists()
         compose.onNodeWithTag("import-Merge").assertIsSelected()
         compose.onNodeWithTag("backup-replace-warning").assertDoesNotExist()
+        compose.onNodeWithTag("backup-allows").assertDoesNotExist()
         compose.onNodeWithTag("confirm-import-backup").performClick()
-        assertEquals(listOf(ImportMode.Merge), imported)
+        assertEquals(listOf(ImportMode.Merge to false), imported)
+    }
+
+    @Test
+    fun theSitesABackupAllowsAreNamedAndComeInOnlyWhenTicked() {
+        showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, allowedSites = listOf("evil.example", "meet.example"))))
+        compose.onNodeWithText("The backup lets 2 sites use the camera, microphone or location without asking: evil.example, meet.example").assertExists()
+        compose.onNodeWithTag("backup-allows").assertIsOff()
+        compose.onNodeWithTag("confirm-import-backup").performClick()
+        compose.onNodeWithTag("backup-allows").performClick().assertIsOn()
+        compose.onNodeWithTag("confirm-import-backup").performClick()
+        assertEquals(listOf(ImportMode.Merge to false, ImportMode.Merge to true), imported)
+    }
+
+    @Test
+    fun replacingNamesTheSettingsItChanges() {
+        val incoming = Settings(safeBrowsing = false, searchEngine = SearchEngine.Bing)
+        showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, settings = incoming)), here = Settings())
+        compose.onNodeWithTag("backup-replace-settings").assertDoesNotExist()
+        compose.onNodeWithTag("import-Replace").performClick()
+        compose.onNodeWithTag("backup-replace-settings").performScrollTo()
+        compose.onNodeWithText("These settings change: Safe Browsing: Off, Search engine: Bing").assertExists()
     }
 
     @Test
@@ -103,7 +139,7 @@ class BackupUiTest {
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-warning").performScrollTo().assertExists()
         compose.onNodeWithTag("confirm-import-backup").performClick()
-        assertEquals(listOf(ImportMode.Replace), imported)
+        assertEquals(listOf(ImportMode.Replace to false), imported)
     }
 
     @Test

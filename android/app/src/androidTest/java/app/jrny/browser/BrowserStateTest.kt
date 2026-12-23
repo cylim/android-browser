@@ -162,7 +162,7 @@ class BrowserStateTest {
         val file = java.io.File(context.cacheDir, "test-backup-${System.nanoTime()}.json")
         val uri = android.net.Uri.fromFile(file)
         try {
-            onMain { browser.exportBackup(uri, "correct horse".toCharArray()) }
+            onMain { browser.exportBackup(uri, "correct horse".toCharArray(), history = true) }
             await("exported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Exported }
             assertFalse(file.readText().contains("kept.example"))
 
@@ -175,9 +175,9 @@ class BrowserStateTest {
             await("told it's wrong", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.NeedsPassword(wrong = true) }
             onMain { browser.unlockBackup("correct horse".toCharArray()) }
             await("opened", BACKUP_WAIT_MS) { browser.backupStep is BackupStep.Ready }
-            assertEquals(BackupSummary(listOf("Personal"), bookmarks = 1, visits = 0, tabs = 0), (onMain { browser.backupStep } as BackupStep.Ready).summary)
+            assertEquals(BackupSummary(listOf("Personal"), bookmarks = 1, visits = 0, tabs = 0), (onMain { browser.backupStep } as BackupStep.Ready).summary.copy(settings = app.jrny.browser.settings.Settings()))
 
-            onMain { browser.importBackup(ImportMode.Replace) }
+            onMain { browser.importBackup(ImportMode.Replace, allows = false) }
             await("imported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Imported(ImportMode.Replace) }
             // The same Profile again, under a new id; the one that was here waits for its web data to go.
             await("replaced") { browser.active.value?.profile?.let { it.name == "Personal" && it.id != first.id } == true }
@@ -196,7 +196,7 @@ class BrowserStateTest {
         try {
             onMain { browser.openBackup(android.net.Uri.fromFile(file)) }
             await("told") { browser.backupStep == BackupStep.Failed(BackupFailure.NotABackup) }
-            onMain { browser.importBackup(ImportMode.Replace) }
+            onMain { browser.importBackup(ImportMode.Replace, allows = false) }
             assertEquals(BackupStep.Failed(BackupFailure.NotABackup), onMain { browser.backupStep })
         } finally {
             file.delete()

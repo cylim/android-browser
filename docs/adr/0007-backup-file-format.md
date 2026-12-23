@@ -19,5 +19,5 @@ People keep backup files for years, and every later version of Okapi must still 
 ## Consequences
 
 - A later version may add fields; readers ignore fields they don't know. A change that an older reader would misread needs a new `version`, and Okapi refuses a version above the one it knows, with a message.
-- The iteration count is read from the file, so it can be raised later without a new version. A file that asks for more than 10,000,000 iterations is refused, so a crafted file can't stall the app.
+- The iteration count is read from the file, so it can be raised later without a new version. A file that asks for more than 2,000,000 iterations, a little over three times today's count, is refused, so a crafted file can't stall the app.
 - A forgotten password can't be recovered. The export dialog says so.

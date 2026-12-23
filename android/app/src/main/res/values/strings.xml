@@ -485,7 +485,7 @@
     <string name="backup_not_a_backup">This isn\'t an Okapi backup, or it is damaged.</string>
     <string name="backup_too_new">A newer version of Okapi made this backup. Update Okapi to import it.</string>
     <string name="backup_too_large">This file is too large to be an Okapi backup.</string>
-    <string name="backup_too_large_to_save">This backup would be too large for Okapi to import again, so it wasn\'t saved. Clear some history and try again.</string>
+    <string name="backup_too_large_to_save">This backup would be too large for Okapi to import again, so it wasn\'t saved. Turn off "Include history", or clear some history, and try again.</string>
     <string name="backup_needs_password">Enter the backup\'s password</string>
     <string name="backup_wrong_password">This password doesn\'t open the backup.</string>
     <string name="backup_open">Open</string>
@@ -511,4 +511,15 @@
     <string name="backup_replace_explanation">Deletes every Profile here and puts the backup\'s in their place, with its settings.</string>
     <string name="backup_replace_warning">Every Account signed in on Okapi will be signed out, and the Tabs, history and bookmarks here will be deleted.</string>
     <string name="backup_import">Import</string>
+
+    <!-- Data lane: backup, history, downloads, bookmarks, About (2026-12-23) -->
+    <string name="setting_on">On</string>
+    <string name="setting_off">Off</string>
+    <string name="backup_include_history">Include history</string>
+    <string name="backup_allows">Also allow these sites</string>
+    <plurals name="backup_allows_sites">
+        <item quantity="one">The backup lets %1$d site use the camera, microphone or location without asking: %2$s</item>
+        <item quantity="other">The backup lets %1$d sites use the camera, microphone or location without asking: %2$s</item>
+    </plurals>
+    <string name="backup_replace_settings">These settings change: %1$s</string>
 </resources>

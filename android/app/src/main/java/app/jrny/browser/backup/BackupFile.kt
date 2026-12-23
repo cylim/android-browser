@@ -28,7 +28,7 @@ enum class BackupProblem {
     /** The password doesn't open it, or the file was changed after it was made. */
     WrongPassword,
 
-    /** Larger than any backup Okapi makes. */
+    /** Larger than any backup Okapi makes, or holding more than [BackupLimits] allow. */
     TooLarge,
 }
 
@@ -60,8 +60,11 @@ object BackupFile {
     /** PBKDF2's work factor: OWASP's 2023 figure for HMAC-SHA256. */
     const val ITERATIONS = 600_000
 
-    /** A file that asks for more than this is refused, so a crafted file can't stall the app. */
-    private const val MAX_ITERATIONS = 10_000_000
+    /**
+     * A file that asks for more than this is refused, so a crafted file can't keep the phone busy
+     * for minutes after the password is typed: a little over three times [ITERATIONS].
+     */
+    private const val MAX_ITERATIONS = 2_000_000
 
     const val MIN_PASSWORD_LENGTH = 8
 
@@ -88,6 +91,7 @@ object BackupFile {
      * [BackupException] with [BackupProblem.TooLarge] for a file [read] would refuse.
      */
     fun write(backup: Backup, password: CharArray?, iterations: Int = ITERATIONS): ByteArray {
+        if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
         val plain = json.encodeToString(Backup.serializer(), backup).toByteArray(Charsets.UTF_8)
         if (password == null) return plain.also(::fitsTheLimit)
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
@@ -167,6 +171,7 @@ object BackupFile {
     private fun decodeBackup(text: String): Backup {
         val backup = decoding { json.decodeFromString(Backup.serializer(), text) }
         if (backup.profiles.isEmpty()) throw BackupException(BackupProblem.NotABackup)
+        if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
         return backup
     }
 

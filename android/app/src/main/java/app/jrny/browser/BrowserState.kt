@@ -740,14 +740,15 @@ class BrowserState(
 
     /**
      * Writes a backup of every Profile and the settings to [target], a file the person chose:
-     * encrypted with [password], or plain JSON without one. The password is wiped once used.
+     * encrypted with [password], or plain JSON without one, and without history unless
+     * [history]. The password is wiped once used.
      */
-    fun exportBackup(target: Uri, password: CharArray?) {
+    fun exportBackup(target: Uri, password: CharArray?, history: Boolean) {
         backupWork?.cancel()
         backupStep = BackupStep.Exporting
         backupWork = scope.launch {
             backupStep = try {
-                val backup = backups.snapshot()
+                val backup = backups.snapshot(history)
                 val bytes = withContext(Dispatchers.Default) { BackupFile.write(backup, password) }
                 withContext(Dispatchers.IO) { writeTo(target, bytes) }
                 BackupStep.Exported
@@ -837,17 +838,18 @@ class BrowserState(
     }
 
     /**
-     * Imports the backup the person opened, as [mode] says. Replacing deletes every Profile that
-     * was here, as deleting one does: Accounts signed in to them are signed out.
+     * Imports the backup the person opened, as [mode] says, with the sites it allows a permission
+     * only when [allows]. Replacing deletes every Profile that was here, as deleting one does:
+     * Accounts signed in to them are signed out.
      */
-    fun importBackup(mode: ImportMode) {
+    fun importBackup(mode: ImportMode, allows: Boolean) {
         val backup = openedBackup ?: return
         backupWork?.cancel()
         backupStep = BackupStep.Importing
         backupWork = scope.launch {
             // One transaction: when the database refuses it, nothing was imported.
             val imported = try {
-                backups.restore(backup, mode)
+                backups.restore(backup, mode, allows)
             } catch (_: android.database.SQLException) {
                 backupStep = BackupStep.Failed(BackupFailure.CantImport)
                 return@launch

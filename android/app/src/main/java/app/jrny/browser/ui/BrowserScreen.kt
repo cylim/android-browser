@@ -151,6 +151,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         unlock = browser::unlockBackup,
         import = browser::importBackup,
         dismiss = browser::dismissBackup,
+        here = appSettings,
     )
     val settings = SettingsUi(
         appSettings,
