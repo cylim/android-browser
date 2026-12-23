@@ -10,7 +10,7 @@ People control it with uBlock Origin's own pages, as in Firefox for Android. The
 
 ## Considered options
 
-- **GeckoView's Enhanced Tracking Protection.** It knows each Profile, so a per-site exception could be per Profile. We rejected it because it blocks trackers only, not ads, and its lists come from Mozilla's servers.
+- **GeckoView's Enhanced Tracking Protection.** It knows each Profile, so a per-site exception could be per Profile. We rejected it as the content blocker because it blocks trackers only, not ads. On 2026-12-23 we turned on two of its categories, fingerprinters and cryptominers, as Firefox for Android has them on by default. The engine downloads those lists from Mozilla's servers in any case, with its Safe Browsing updates. The page menu's "Block fingerprinters" is their per-site exception.
 - **Okapi's own filtering.** We rejected it. Writing and maintaining a filter engine as good as uBlock Origin's is a project of its own, and the filter lists are written for uBlock Origin's syntax.
 - **uBlock Origin built in (`ensureBuiltIn`), unchanged and fixed.** We tried it first. We rejected it once people could install extensions: a built-in extension can't be removed, and it updates only with the APK.
 - **uBlock Origin with a small added script** that lets Okapi set trusted sites and show the switch in Site settings. We rejected it. Every update of uBlock Origin would need the script checked again, and Mozilla's signature wouldn't cover the changed file.

@@ -89,7 +89,7 @@ _Avoid_: Add-on (except when naming addons.mozilla.org), plugin
 
 **Content blocker**:
 uBlock Origin, the Extension Okapi installs by default, which stops pages from loading what its filter lists name, such as ads and trackers. Its settings and trusted sites apply in every Profile.
-_Avoid_: Ad blocker, tracking protection (the engine's own feature, which is off)
+_Avoid_: Ad blocker, tracking protection (the engine's own feature, which blocks only fingerprinters and cryptominers)
 
 ### Layout
 

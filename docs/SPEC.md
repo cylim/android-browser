@@ -150,7 +150,7 @@ The layout depends on window width, not device type. It switches live when the w
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site (a switch), Print, Add to Home screen.
+2. **Page**: Copy link, Find in page, Desktop site (a switch), Block fingerprinters (a switch), Print, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, History, Bookmarks, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -254,6 +254,12 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A link the person taps, and a redirect, load without them: the Tab loads the same address with the rest of its query, as written. A load the page starts by itself without a tap keeps them, as does a new window.
 - Share, Copy link and the link menu's Copy link and Share link give the address without them.
 - The engine has its own stripping, but it fetches its list from Mozilla's servers, so it stays off.
+
+### Fingerprinters and cryptominers
+
+- The engine blocks the scripts on its own lists of fingerprinters and cryptominers when another site embeds them, in every Profile and in Private Tabs, as Firefox for Android does by default. The lists come from Mozilla's servers with Safe Browsing's updates, which the engine fetches anyway. Ads and other trackers are left to uBlock Origin.
+- Page menu → "Block fingerprinters" is on for every site. Turned off, the shown site loads them, in that Profile's store or its Private Tabs' (in memory only), and the page loads again. It works the same for an `http` page: the engine keeps its exception under the site's host over `https`, so Okapi sets both.
+- The engine's stronger fingerprinting protection (it hides or rounds what scripts read, such as screen size and fonts) is on in Private Tabs only, its default, as in Firefox: in ordinary Profiles it breaks some sites.
 
 ### Links to other apps
 
@@ -375,7 +381,7 @@ Holding a link or an image opens a menu:
 - It can't tell which Profile a request comes from. Its trusted sites, filters and settings apply in every Profile.
 - It downloads list updates by itself, from each list's own servers (see the privacy policy). It checks every hour while the app runs, and fetches a list again once the list's own expiry has passed.
 - After any start but the first, it holds a page's requests until its lists are ready. In the first seconds after the app's first install, while it installs and reads its lists, a page can load unblocked.
-- The engine's own tracking protection stays off, so only uBlock Origin's lists decide what a page loads.
+- The engine's own tracking protection blocks only fingerprinters and cryptominers (see "Fingerprinters and cryptominers"). Everything else a page loads is for uBlock Origin's lists to decide.
 - Settings → "Hide cookie notices", shown while uBlock Origin is on, opens uBlock Origin's page for its "EasyList – Cookie Notices" list. Its Subscribe button turns the list on, and uBlock Origin then hides cookie notices and consent walls on every site, in every Profile and in Private Tabs. Hiding a notice answers nothing for the person. The list is off until then: uBlock Origin takes no settings from Okapi, and GeckoView 162 has no cookie banner handling of its own ([ADR 0008](adr/0008-ublock-origin-as-content-blocker.md)).
 - No other extension is installed by default. ADR 0008 says which ones were considered and why.
 

@@ -182,6 +182,18 @@ fun PageMenu(
                 },
                 modifier = Modifier.testTag("menu-desktop-site"),
             )
+            // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.block_fingerprinters)) },
+                leadingIcon = { Icon(JrnyIcons.Shield, contentDescription = null) },
+                trailingIcon = { Switch(checked = tab.blocksFingerprinters, onCheckedChange = null, modifier = Modifier.scale(0.8f)) },
+                enabled = url != null,
+                onClick = {
+                    open = false
+                    tab.blockFingerprinters(!tab.blocksFingerprinters)
+                },
+                modifier = Modifier.testTag("menu-fingerprinters"),
+            )
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
                 Sharing.print(context, tab, tab.pageTitle ?: tab.displayHost)
             }

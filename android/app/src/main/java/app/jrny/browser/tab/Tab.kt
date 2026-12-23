@@ -121,6 +121,26 @@ class Tab(
     var desktopSite by mutableStateOf(false)
         private set
 
+    /** False once the person let the shown page's site load fingerprinters and cryptominers (SPEC, "Fingerprinters and cryptominers"). */
+    var blocksFingerprinters by mutableStateOf(true)
+        private set
+
+    /** The engine's exception for the shown page's site, which it hands over with each page; null before one. */
+    private var trackingException: PermissionDelegate.ContentPermission? = null
+
+    /**
+     * Blocks the engine's list of fingerprinters and cryptominers on the shown page's site, or
+     * lets them load there, in this Tab's store, and loads the page again. The engine keeps the
+     * exception, in memory only for a Private Tab.
+     */
+    fun blockFingerprinters(on: Boolean) {
+        val exception = trackingException ?: return
+        val value = if (on) PermissionDelegate.ContentPermission.VALUE_DENY else PermissionDelegate.ContentPermission.VALUE_ALLOW
+        TrackingExceptions.forSite(exception).forEach { runtime.storageController.setPermission(it, value) }
+        blocksFingerprinters = on
+        reload()
+    }
+
     /**
      * Asks [origin] for its desktop version, or its mobile one, from now on in this Tab only: a
      * Private Tab's choice (SPEC, "Desktop site"). A normal Tab follows its Profile's choices,
@@ -937,6 +957,8 @@ class Tab(
 
         override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
+            trackingException = perms.firstOrNull { it.permission == PermissionDelegate.PERMISSION_TRACKING }
+            blocksFingerprinters = trackingException?.value != PermissionDelegate.ContentPermission.VALUE_ALLOW
             // A page has arrived: what loads from here on wasn't the person's tap.
             personLoadUri = null
             // Okapi's error page shows in the failed page's place: the address stays the page's.
