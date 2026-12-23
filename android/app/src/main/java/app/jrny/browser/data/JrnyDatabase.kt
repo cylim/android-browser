@@ -746,8 +746,9 @@ abstract class BookmarkDao {
 data class Placed(val id: Long, val folder: Boolean)
 
 /**
- * One row per download a Profile started. The file itself is with Android's download service,
- * which [downloadId] names; this row is the Profile's own list of what it downloaded.
+ * One row per download a Profile started: the Profile's own list of what it downloaded. Okapi
+ * writes the file itself, at [fileUri]; a row from before GeckoView names a file of Android's
+ * system downloader by [downloadId] instead.
  */
 @Entity(
     tableName = "downloads",

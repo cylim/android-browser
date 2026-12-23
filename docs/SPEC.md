@@ -374,6 +374,19 @@ Holding a link or an image opens a menu:
 - Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
 - The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.
 
+### What the engine contacts by itself
+
+With no page open, a fresh install contacts only these hosts in its first 10 minutes. The engine's own DNS log on emulator-5560 on 2026-12-23 shows them ([#34](https://github.com/cylim/android-browser/issues/34)); the privacy policy names each one.
+
+- `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: Mozilla's Remote Settings, at the first start and then once a day. They carry revoked certificates (CRLite, OneCRL), intermediate certificates, blocked extensions, graphics driver blocks and the lists of tracker addresses the engine reads to label requests. Mozilla signs them; the requests carry no cookies and nothing about pages.
+- `safebrowsing.googleapis.com`: Safe Browsing's lists, while Safe Browsing is on.
+- uBlock Origin's filter-list servers (see "uBlock Origin, installed by default").
+
+Okapi turns off two things the engine would also contact (`Engine.PREFS`, checked by `ManifestTest`):
+
+- The network checks: a plain-http fetch from `firefox-portal-detection.com` and DNS lookups of `example.org`, `cloudflare-dns.com` and `ipv4only.arpa`, at each start and network change. They tell the engine whether IPv4, IPv6 and DNS over HTTPS can work. Okapi doesn't use DNS over HTTPS, and Android already checks the network for every app. The lookup of `cloudflare-dns.com` is only a DNS question to the device's resolver; no DNS over HTTPS is sent.
+- The store listing of each extension from `services.addons.mozilla.org`, which Okapi never shows. Extensions still update from addons.mozilla.org once a day (see "Extensions").
+
 ## Out of scope for v1
 
 Sync, our own password manager, Custom Tabs, and passkeys.

@@ -41,11 +41,19 @@ class ManifestTest {
 
     @Test
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
-    fun theEngineOffersPdfAttachmentsAsDownloads() {
+    fun theEngineOffersPdfAttachmentsAsDownloadsAndSkipsRequestsOkapiDoesNotNeed() {
         onMain { Engine.runtime(context) }
-        for (name in Engine.PDF_ATTACHMENT_PREFS) {
+        // The capture in SPEC, "What the engine contacts by itself", shows these requests gone.
+        val expected = mapOf(
+            "browser.download.open_pdf_attachments_inline" to false,
+            "pdfjs.handleOctetStream" to false,
+            "pdfjs.openAttachmentsInNewTab" to false,
+            "network.connectivity-service.enabled" to false,
+            "extensions.getAddons.cache.enabled" to false,
+        )
+        for ((name, value) in expected) {
             val pref = onMain { GeckoPreferenceController.getGeckoPref(name) }.poll(10_000)
-            assertEquals(name, false, pref?.value)
+            assertEquals(name, value, pref?.value)
         }
     }
 }

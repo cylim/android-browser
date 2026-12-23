@@ -12,11 +12,10 @@ The listing text is written for the app as it will be at submission. Each item b
 
 | Item | What the listing says | What to do if it isn't done |
 | --- | --- | --- |
-| The Start Page is in the working tree but not merged (`CHANGELOG.md`, "Start Page (not merged yet)"). | The full description and the release notes name the Start Page. | Delete the Start Page line from `full-description.txt` and "a Start Page" from `release-notes/0.1.0.txt`. |
-| The privacy policy page at https://cy.my/android-browser/privacy.html. It is written, as `website/public/privacy.html` (canonical text: [`privacy-policy.md`](privacy-policy.md)), but not merged or published yet, and its developer name is still a `TODO(owner)`. | Play links to it from the listing. | Merge it so `.github/workflows/pages.yml` publishes it, and fill in the developer name. Play needs a live, public URL. See [`data-safety.md`](data-safety.md), Blocker 4. |
-| The merged release manifest registers androidx.emoji2's `EmojiCompatInitializer`, which Compose brings in. The app's code never calls it. By default it asks the device's downloadable-font provider for an emoji font, and on devices with Google Play Services that provider is usually Google Play Services. Nobody has checked this on such a device. | The privacy section says "no Google Play Services libraries". It doesn't say the app never talks to Google Play Services. | `TODO(owner)`: check on a device with Google Play Services. Then either remove the initializer with a `tools:node="remove"` entry in `AndroidManifest.xml`, or keep it and describe the font request in the privacy policy. |
+| The privacy policy page at https://cy.my/android-browser/privacy.html, published from `website/public/privacy.html` (canonical text: [`privacy-policy.md`](privacy-policy.md)). Its developer name is still a `TODO(owner)`. | Play links to it from the listing. | Fill in the developer name. Play needs a live, public URL. See [`data-safety.md`](data-safety.md), section 1. |
+| The locks, Inactive Tabs, Tab reordering, backup and extensions are in the code on 2026-12-23 but not in a release yet. | The full description names them. | Delete the line of any that the submitted build lacks. |
 
-Done: `android.webkit.WebView.MetricsOptOut` is in `android/app/src/main/AndroidManifest.xml` (checked by `ManifestTest`), so the privacy section can say Okapi turns off WebView's usage statistics and name crash reports as the only WebView diagnostics that leave the device. The suggestion fix for credential-shaped text is in too. The listing makes no claim about it.
+The emoji font question is settled: `android/app/src/main/AndroidManifest.xml` removes androidx.emoji2's `EmojiCompatInitializer` (`tools:node="remove"`), so the app makes no font request to Google Play Services. The privacy section's host list comes from the capture in [privacy-policy.md](privacy-policy.md), "The engine's own updates".
 
 ## Main store listing
 
@@ -32,7 +31,7 @@ The metadata policy rules out emojis, rank claims ("#1", "best") and price claim
 
 Store text always pairs Okapi with JRNY. Play search mixes results for "Okapi browser" with the many apps called "OK Browser", and "by JRNY" is what tells this app apart. So the title, the start of the short and full descriptions, the release notes and the feature graphic's alt text all say "Okapi by JRNY", "Okapi, a browser by JRNY" or "Okapi Browser by JRNY". Later mentions inside a description can say just "Okapi". Keep this rule when you edit any of these texts or add a translation.
 
-The short and full descriptions open with the name and the maker. The full description's first sentence, "Okapi, a browser by JRNY, signs you in to the same site with two different accounts at once", says what the app is, who makes it and the separate-accounts point. Then it lists what Okapi does that a plain WebView wrapper doesn't: Move, Open in Profile, Site Rules for Incoming Links, Pinned Tabs and Folders, Private Tabs. This answers the Spam policy's rule against apps that repeat what other apps already do. That first sentence also states the app's purpose plainly, a browser, as the Misrepresentation policy asks.
+The short and full descriptions open with the name and the maker. The full description's first sentence, "Okapi, a browser by JRNY, signs you in to the same site with two different accounts at once", says what the app is, who makes it and the separate-accounts point. Then it lists what Okapi does that a plain browser shell doesn't: Move, Open in Profile, Site Rules for Incoming Links, Pinned Tabs and Folders, Private Tabs. This answers the Spam policy's rule against apps that repeat what other apps already do. That first sentence also states the app's purpose plainly, a browser, as the Misrepresentation policy asks.
 
 The description names GeckoView or Gecko only as a fact about the engine. Don't add wording that suggests a link with Mozilla or Firefox.
 
@@ -68,7 +67,7 @@ Screenshot rules that follow from the app:
 
 Why Communications: Google's category list describes Communications as "Messaging, chat/IM, dialers, address books, browsers, call management". It is the only category that names browsers. Tools ("Tools for Android devices") was the alternative, but the Deceptive behavior policy counts a wrong category as a violation, so take the category that names browsers.
 
-Tags: Play Console offers a fixed list of tags, and this document can't confirm their exact names. Pick tags about web browsing, privacy and accounts if the list has them. Don't pick tags for features the app doesn't have, such as ad blocking, VPN or sync.
+Tags: Play Console offers a fixed list of tags, and this document can't confirm their exact names. Pick tags about web browsing, privacy, accounts and ad blocking if the list has them: uBlock Origin is installed and on by default ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Don't pick tags for features the app doesn't have, such as VPN or sync.
 
 ### Store listing contact details
 
@@ -142,4 +141,3 @@ for path, limit in [("listing/en-US/title.txt", 30), ("listing/en-US/short-descr
 - Release notes: https://support.google.com/googleplay/android-developer/answer/9859348
 - Privacy policy: https://support.google.com/googleplay/android-developer/answer/10144311
 - Target audience: https://support.google.com/googleplay/android-developer/answer/9867159
-- WebView privacy and `MetricsOptOut`: https://developer.android.com/develop/ui/views/layout/webapps/webview-privacy

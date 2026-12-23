@@ -49,6 +49,18 @@ jobs:
         with:
           fail-on-severity: moderate
 
+  # The README, SPEC, store kit and website must not describe the engine or downloader Okapi
+  # used before GeckoView. It reads only text, so it runs for every change.
+  docs-words:
+    name: Docs describe today's engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check for words that must not come back
+        run: .github/scripts/check-docs-words.sh
+
   # Which parts of the monorepo a pull request touches, so a website-only change skips the
   # Android jobs and the other way round. Pushes to main run everything. A job skipped by its
   # `if` still counts as passing for branch protection, so the jobs below fail closed: they

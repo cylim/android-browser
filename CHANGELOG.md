@@ -197,6 +197,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Tabs can be put in any order: hold one and drag it, or use "Move up" and "Move down" in its menu. Profiles move up and down from their row's menu. Undo puts a closed Tab back in its place, and a backup keeps both orders.
 - Tabs you haven't looked at for 14 days gather under "Inactive" at the end of the Tab list, with "Close all". Settings → "Inactive Tabs" turns it off.
 - "Lock this Profile" in the Profile editor, and "Lock Private Tabs when you leave" in Settings, cover a Profile or its Private Tabs once you leave the app, until your fingerprint, face or screen lock opens them. Nothing of a locked Profile shows meanwhile, in the app, the recent apps or a download's notification, and deleting it or exporting a backup asks first.
+- The engine no longer checks the network at start, which looked up `cloudflare-dns.com` and fetched a page from `firefox-portal-detection.com`, and no longer fetches each extension's store listing. The privacy policy names every host a fresh start contacts (#34).
+- The store kit, the README and the privacy policy describe GeckoView and Okapi's own downloads. CI fails if they name the old engine or Android's download service again.
 
 ### Known limits
 

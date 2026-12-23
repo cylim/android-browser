@@ -62,7 +62,6 @@ Added to v1 after Milestone 5:
 
 - Pages render in GeckoView instead of Android System WebView ([ADR 0006](adr/0006-geckoview-as-engine.md)), with page dialogs, error pages and engine-built downloads.
 - Sign in with two Accounts each to Google, Microsoft (personal and work), GitHub and Apple, in two Profiles ([#33](https://github.com/cylim/android-browser/issues/33)).
-- Capture and document what the engine itself sends over the network, for the privacy policy ([#34](https://github.com/cylim/android-browser/issues/34)).
 
 ## Milestone 6: First public release
 

@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 26 November 2026
+Effective date: 23 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -8,14 +8,13 @@ together, and change the effective date in both.
 
 TODO(owner): Before you enter this policy's address in Play Console:
 - Add the developer name exactly as Google Play shows it, in "Who makes Okapi".
-- Resolve the X-Requested-With and emoji font comments below.
 - Delete each TODO(owner) once it is done. Before you enter the address in Play Console, this must print nothing:
   grep -n "TODO(owner)" docs/playstore/privacy-policy.md website/public/privacy.html
 -->
 
 This policy covers Okapi by JRNY, the Android app with the application ID `app.jrny.browser`. It says what the app keeps on your device, what it sends off your device and who receives it, and how you delete it.
 
-In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, and to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names.
+In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, and to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names.
 
 ## Who makes Okapi
 
@@ -42,7 +41,7 @@ Each Profile keeps its own:
 
 One Profile can't see another Profile's data.
 
-For all Profiles together, the app keeps your settings (search engine, Search suggestions, Safe Browsing, theme and compact rows), your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked.
+For all Profiles together, the app keeps your settings, such as the search engine, Search suggestions, Safe Browsing and the theme, your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked.
 
 Okapi sends none of this to us or to anyone else. Extensions you add are the exception: see "Extensions" below.
 
@@ -99,17 +98,15 @@ Extensions you add are made by their developers, not by us. An extension can see
 
 ### The engine's own updates
 
-<!--
-TODO(owner): capture what GeckoView requests by itself on a fresh install with no page open (Mozilla's
-Remote Settings for certificate revocation and blocklists, Safe Browsing list updates, anything else), and
-describe each here: who receives it and what it contains. ADR 0006 and ROADMAP.md track this.
--->
+GeckoView keeps its security data current by itself. At the first start and then once a day, it downloads Mozilla's Remote Settings from `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: lists of revoked and intermediate certificates, of blocked extensions and graphics drivers, and of tracker addresses that the engine reads to label requests. Mozilla signs each list, and the engine checks the signature. These servers receive your IP address, the engine's version and which lists it already has. They receive no cookies of any Profile and nothing about the pages you open.
 
-GeckoView keeps some security data current by itself, such as lists of revoked certificates. Okapi sets up no telemetry and no crash reporting in the engine, so the engine sends Mozilla no usage statistics or crash reports.
+We recorded every host a fresh install contacts with no page open, over its first 10 minutes. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Okapi doesn't use DNS over HTTPS: your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
+
+Okapi sets up no telemetry and no crash reporting in the engine, so the engine sends Mozilla no usage statistics or crash reports.
 
 ### Downloads
 
-A page can only offer a file. Nothing is saved until you agree. The engine asks the site for the file as the page would, with the Profile's cookies for that site, and the site receives what is listed under "Sites you open". Once you agree, Okapi saves the file to your device's Downloads folder. Downloads is a shared folder, so other apps that can read your files can read the files you download. When you open a finished file, Android gives it to the app that you choose.
+A page can only offer a file. Nothing is saved until you agree. The engine asks the site for the file as the page would, with the Profile's cookies for that site, and the site receives what is listed under "Sites you open". Once you agree, Okapi saves the file to your device's Downloads folder. Okapi writes the file in its own process, and shows its progress in a notification while it is written, with another when it ends. These notifications stay on your device; a file from a Private Tab or a locked Profile is never named in them, and none names a file on the lock screen. Retry fetches a failed file again from the same site, with the Profile's cookies, asking only for the part that is missing when the site allows it. Downloads is a shared folder, so other apps that can read your files can read the files you download. When you open a finished file, Android gives it to the app that you choose.
 
 ### Protected video (DRM)
 
@@ -146,7 +143,8 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - App data stays in the app's private storage, and Android's cloud backups and device transfers leave it out.
 - A backup file you export is encrypted with your password unless you choose otherwise.
 - Search suggestion requests use HTTPS and carry no cookies.
-- During a download, each redirect step receives only its own cookies, so one site's session cookies don't go to another site.
+- A download is fetched by the engine as a page is, so each site on the way, redirects included, receives only its own cookies.
+- A Profile or Private Tabs you lock open only after Android's own fingerprint, face or screen-lock prompt. Android checks it; Okapi never sees your fingerprint, face or PIN.
 - Release builds don't write addresses, page titles or cookies to the device log.
 - The app contains no API keys or other secrets.
 
@@ -157,14 +155,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - It has no analytics and no crash reporting, and sets up neither in its engine.
 - It contains no Google Play Services or Firebase libraries.
 - It sends none of your data to us, and we don't sell data.
-- It asks Android for internet access. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. Okapi never uses or keeps them itself, and doesn't ask for your contacts.
-
-<!--
-TODO(owner): the merged release manifest registers androidx.emoji2's EmojiCompatInitializer (Compose brings it in).
-By default it asks the device's downloadable-font provider for an emoji font, which on devices with Google Play
-Services is usually Google Play Services. Check on such a device. Then remove the initializer in AndroidManifest.xml
-(tools:node="remove"), or keep it and add the font request to "What leaves your device". Change privacy.html to match.
--->
+- It asks Android for internet access, and for notifications to show a download's progress. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. Okapi never uses or keeps them itself, and doesn't ask for your contacts.
 
 ## Children
 

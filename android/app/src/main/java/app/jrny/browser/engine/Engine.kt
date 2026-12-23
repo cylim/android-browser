@@ -90,20 +90,31 @@ object Engine {
     fun safeBrowsing(context: Context): Boolean =
         runtime(context).settings.contentBlocking.safeBrowsingCategories != ContentBlocking.SafeBrowsing.NONE
 
-    /**
-     * Engine preferences GeckoView has no setting for. A PDF the site sends as a file to save
-     * (an attachment) is offered as a download, as any file is; one it sends as a page still
-     * shows in the engine's PDF viewer (SPEC, "Browsing features").
-     */
+    /** Sets [PREFS], the engine preferences GeckoView has no setting for. */
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     private fun setPrefs() {
-        for (name in PDF_ATTACHMENT_PREFS) {
-            GeckoPreferenceController.setGeckoPref(name, false, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
+        for ((name, value) in PREFS) {
+            GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
         }
     }
 
-    /** The engine's preferences that open a PDF attachment in its viewer, all turned off. */
-    internal val PDF_ATTACHMENT_PREFS = listOf("browser.download.open_pdf_attachments_inline", "pdfjs.handleOctetStream", "pdfjs.openAttachmentsInNewTab")
+    /**
+     * The engine preferences Okapi changes, all turned off. A PDF the site sends as a file to save
+     * (an attachment) is offered as a download, as any file is; one it sends as a page still shows
+     * in the engine's PDF viewer (SPEC, "Browsing features"). The last two stop requests the engine
+     * makes by itself that Okapi has no use for (SPEC, "What the engine contacts by itself"): its
+     * network checks, a plain-http fetch from firefox-portal-detection.com and DNS lookups of
+     * example.org, cloudflare-dns.com and ipv4only.arpa, which Android already makes for every app;
+     * and a fetch of each added extension's store listing from services.addons.mozilla.org, which
+     * Okapi never shows.
+     */
+    internal val PREFS = mapOf(
+        "browser.download.open_pdf_attachments_inline" to false,
+        "pdfjs.handleOctetStream" to false,
+        "pdfjs.openAttachmentsInNewTab" to false,
+        "network.connectivity-service.enabled" to false,
+        "extensions.getAddons.cache.enabled" to false,
+    )
 
     /** Runs [then] with the bridge extension, now if it is installed, else once it is. */
     fun withBridge(then: (WebExtension) -> Unit) {
