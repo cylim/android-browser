@@ -7,6 +7,7 @@ import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.ui.connectionOf
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -76,6 +77,18 @@ class ShownAddressTest {
         loaded(tab, evil.url("/stay"), "stay")
         asked(tab, bank, "/nocontent")
         assertShows(tab, evil.url("/stay"), "stay")
+    }
+
+    @Test
+    fun aResponseWithNoPageLeavesTheShownPagesConnectionMark() {
+        val evil = evil("location='${bank.url("/nocontent")}'")
+        val tab = newTab()
+        loaded(tab, evil.url("/stay"), "stay")
+        await("the engine's report of the page's connection") { tab.security != null }
+        val shown = onMain { tab.security!!.connection }
+        asked(tab, bank, "/nocontent")
+        assertEquals(shown, onMain { tab.security?.connection })
+        assertEquals(PageSecurity.Connection.NotSecure, onMain { connectionOf(tab.url, tab.security) })
     }
 
     @Test

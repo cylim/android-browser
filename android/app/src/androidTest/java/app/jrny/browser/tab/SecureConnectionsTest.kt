@@ -9,8 +9,10 @@ import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.PageSettings
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.ui.connectionOf
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -48,6 +50,7 @@ class SecureConnectionsTest {
         val tab = newTab("test-https-first")
         onMain { tab.load("http://example.com/") }
         await("upgraded to https", timeoutMs = 30_000) { !tab.isLoading && tab.url == "https://example.com/" && tab.title.isNotBlank() }
+        await("the address field's lock", timeoutMs = 10_000) { connectionOf(tab.url, tab.security) == PageSecurity.Connection.Secure }
     }
 
     @Test
@@ -57,6 +60,9 @@ class SecureConnectionsTest {
             val address = named(server.url("/page"))
             onMain { tab.load(address) }
             await("http page", timeoutMs = 30_000) { !tab.isLoading && tab.url == address && tab.title == "plain http" }
+            // The address field marks the fallback as not secure, whatever the try over https reported.
+            assertEquals(PageSecurity.Connection.NotSecure, onMain { connectionOf(tab.url, tab.security) })
+            assertNotEquals(PageSecurity.Connection.Secure, onMain { tab.security?.connection })
         }
     }
 
