@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession.PermissionDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate.PromptResponse
 
@@ -49,6 +50,22 @@ class PermissionAsk(
         if (!open) return
         open = false
         action()
+    }
+}
+
+/**
+ * A site embedded in the page at [site], [embedded], asks to use its own cookies there
+ * (`document.requestStorageAccess()`), as an embedded sign-in does (SPEC, "Data protection"). The
+ * engine keeps an allowed answer for the page's site, in the Tab's store; a blocked one only
+ * refuses this time. Answered exactly once.
+ */
+class StorageAccessAsk internal constructor(val site: String, val embedded: String, private val reply: GeckoResult<Int>) {
+    private var answered = false
+
+    fun answer(allow: Boolean) {
+        if (answered) return
+        answered = true
+        reply.complete(if (allow) PermissionDelegate.ContentPermission.VALUE_ALLOW else PermissionDelegate.ContentPermission.VALUE_DENY)
     }
 }
 

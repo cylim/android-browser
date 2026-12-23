@@ -140,6 +140,50 @@ class PageAsksUiTest {
             "function(e){document.title='denied '+e.name})</script>"
 
     @Test
+    fun aSiteEmbeddedInThePageGetsItsCookiesThereOnlyOnceThePersonAllowsIt() {
+        // A Profile of its own: the engine keeps an allowed answer, so a rerun would ask nothing.
+        compose.runOnUiThread {
+            tab.destroy()
+            tab = Tab(instrumentation.targetContext, WebProfile.of(ProfileId("test-storage-access-${System.nanoTime()}")))
+        }
+        // The frame is another site, localhost, on the same server; a tap in it asks.
+        val frame = "<body style='margin:0;height:100vh' onclick=\"document.requestStorageAccess()" +
+            ".then(function(){parent.postMessage('granted','*')},function(){parent.postMessage('denied','*')})\">tap</body>"
+        val started = TestServer(
+            mapOf(
+                "/page" to "<title>page</title><script>var n=0;onmessage=function(e){document.title=e.data+' '+(++n)}</script>" +
+                    "<iframe id=f style='position:fixed;inset:0;width:100%;height:100%;border:0'></iframe>" +
+                    "<script>f.src=location.href.replace('127.0.0.1','localhost').replace('/page','/frame')</script>",
+                "/frame" to frame,
+                "/first" to "<title>first</title><body style='height:100vh'>first</body>",
+            ),
+            loopback = true,
+        )
+        server = started
+        show()
+        // The engine asks only for a site the person has used as a page of its own, as when they
+        // signed in there once.
+        load(started.url("/first").replace("127.0.0.1", "localhost"))
+        awaitTitle("first")
+        tapPage()
+        Thread.sleep(500)
+        load(started.url("/page"))
+        awaitTitle("page")
+        Thread.sleep(1_000)
+
+        tapPage()
+        compose.waitUntil(15_000) { exists("storage-access-dialog") }
+        compose.onNodeWithText("Let localhost use its cookies on 127.0.0.1?").assertExists()
+        compose.onNodeWithTag("storage-access-block").performClick()
+        awaitTitle("denied 1")
+
+        tapPage()
+        compose.waitUntil(15_000) { exists("storage-access-dialog") }
+        compose.onNodeWithTag("storage-access-allow").performClick()
+        awaitTitle("granted 2")
+    }
+
+    @Test
     fun allowOnceGivesTheCameraAndKeepsNothing() {
         show()
         load(serve(askForCamera))

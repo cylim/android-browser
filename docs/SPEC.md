@@ -196,7 +196,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Date, month, week, time and date-and-time fields open Android-style pickers; "Clear" empties the field. A color field offers a set of colors and a color code.
 - A page that wants to stop the person leaving (it may have unsaved changes) asks "Leave this page?". Reloading a page a form made asks before the form is sent again.
 - When a site's alerts, questions or text prompts come one right after another (the third within 3 seconds of the one before it being answered), the dialog offers "Don't let this site show more dialogs". So does a page's first one after the page came back with its Tab, as after the app was restarted to get away from it. Once it's ticked, the site's dialogs are dismissed at once until the Tab shows a page of another site.
-- Dismissing a dialog is the page's "Cancel". One question shows at a time, and only for the Tab on screen: a page dialog, a site's ask for a permission, a sign-in, a file field or a download offer. One that comes while another is open is dismissed or refused.
+- Dismissing a dialog is the page's "Cancel". One question shows at a time, and only for the Tab on screen: a page dialog, a site's ask for a permission or for its cookies, a sign-in, a file field or a download offer. One that comes while another is open is dismissed or refused.
 - A page's own Share button opens Android's share sheet with what the page shares.
 - A popup a page opens without a tap stays blocked (see "New windows").
 
@@ -359,7 +359,9 @@ Holding a link or an image opens a menu:
 - Logs never contain addresses, page titles or cookies in release builds. GeckoView's console output and debug logging are off, and release builds strip debug and verbose log calls, GeckoView's included.
 - Okapi's own connections, search suggestions only, refuse `http://`. Pages don't go through them: the engine loads the `http://` pages people ask for, after trying `https` (see "Secure connections").
 - A site's cookies reach the disk within seconds of being set, so a sign-in survives Android ending the app.
-- Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-in popups and embedded sign-ins that ask for their cookies still get them.
+- Cookies follow Total Cookie Protection: a site embedded in another gets its own cookie jar there, so it can't follow the person across sites. Sign-ins still work:
+  - A sign-in window a page opens and a sign-in page a site sends the person through and back get their cookies from the engine, as in Firefox.
+  - An embedded site that asks for its cookies on the page (`document.requestStorageAccess()`, after a tap in it) gets a dialog: "Let <embedded site> use its cookies on <site>?", with "Allow" and "Block". The engine keeps "Allow" for that pair of sites in the Tab's store, the Profile's or its Private Tabs', and Clear browsing data takes it back. "Block", or dismissing the dialog, refuses this time only. Like a site's other asks, it shows only for the Tab on screen, one at a time (see "Page dialogs").
 - The app asks Android for the camera, microphone and location permissions only to pass them on to a site the person allowed (see "Site permissions and Site settings"). It never uses them itself.
 
 ## Out of scope for v1

@@ -76,6 +76,7 @@ import app.jrny.browser.tab.FileTypes
 import app.jrny.browser.tab.FullscreenVideo
 import app.jrny.browser.tab.HttpAuthAsk
 import app.jrny.browser.tab.PermissionAsk
+import app.jrny.browser.tab.StorageAccessAsk
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.UploadFiles
 import kotlinx.coroutines.delay
@@ -90,6 +91,12 @@ import java.io.File
 @Composable
 fun PageAsks(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit) {
     PermissionAskHost(tab, profileName, private, onRemember)
+    tab.storageAccess?.let { ask ->
+        StorageAccessDialog(ask, onAnswer = { allow ->
+            ask.answer(allow)
+            tab.closeStorageAccess()
+        })
+    }
     FileChooserHost(tab)
     tab.httpAuth?.let { ask ->
         HttpAuthDialog(
@@ -213,6 +220,26 @@ private fun PermissionDialog(
                 }
                 TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) }
             }
+        },
+    )
+}
+
+/**
+ * A site embedded in the page asks to use its cookies there, as an embedded sign-in does (SPEC,
+ * "Data protection"). Dismissing it blocks, this time.
+ */
+@Composable
+private fun StorageAccessDialog(ask: StorageAccessAsk, onAnswer: (allow: Boolean) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAnswer(false) },
+        modifier = Modifier.testTag("storage-access-dialog"),
+        title = { Text(stringResource(R.string.storage_access_title, ask.embedded, ask.site)) },
+        text = { Text(stringResource(R.string.storage_access_body, ask.embedded, ask.site)) },
+        confirmButton = {
+            TextButton(onClick = { onAnswer(true) }, modifier = Modifier.testTag("storage-access-allow")) { Text(stringResource(R.string.allow)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { onAnswer(false) }, modifier = Modifier.testTag("storage-access-block")) { Text(stringResource(R.string.block)) }
         },
     )
 }

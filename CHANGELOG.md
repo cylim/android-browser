@@ -195,6 +195,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - "Go back" on a dangerous site's page shows the Start Page when the Tab has no page before, as when a link from another app opened it.
 - Every `http` page is tried over `https` first, and opens over `http` only when the site has no secure connection. An address typed without a scheme still reaches a site that only has `http`.
 - Settings → "Only secure connections", off by default, keeps `http` pages from opening. Their error page offers "Continue over http" for that site, in that Profile, until the app is closed.
+- A site embedded in a page that asks for its cookies there now asks you first, with "Allow" and "Block". Sign-in windows and sign-in redirects still work without asking.
 
 ### Known limits
 

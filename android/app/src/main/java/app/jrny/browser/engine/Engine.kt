@@ -102,6 +102,9 @@ object Engine {
      * - HTTPS-First: every http address, in normal and Private Tabs, is tried over https first,
      *   and the engine falls back to http by itself when the site has no secure connection
      *   (SPEC, "Secure connections").
+     * - A site embedded in a page that asks for its cookies there (the Storage Access API) is
+     *   never given them by the engine alone: the person is asked. Sign-in popups and sign-in
+     *   redirects still get them without asking, as in Firefox (SPEC, "Data protection").
      */
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     private fun setPrefs() {
@@ -111,6 +114,7 @@ object Engine {
         for (name in HTTPS_FIRST_PREFS) {
             GeckoPreferenceController.setGeckoPref(name, true, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
         }
+        GeckoPreferenceController.setGeckoPref("dom.storage_access.auto_grants", false, GeckoPreferenceController.PREF_BRANCH_DEFAULT)
     }
 
     private val HTTPS_FIRST_PREFS = listOf("dom.security.https_first", "dom.security.https_first_pbm")

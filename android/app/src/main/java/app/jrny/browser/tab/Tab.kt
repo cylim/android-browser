@@ -220,6 +220,15 @@ class Tab(
     var fileChooser: FileChooserAsk? by mutableStateOf(null)
         private set
 
+    /** A site embedded in the page asks to use its cookies there, until [closeStorageAccess]. */
+    var storageAccess: StorageAccessAsk? by mutableStateOf(null)
+        private set
+
+    /** The [storageAccess] ask has been answered. */
+    fun closeStorageAccess() {
+        storageAccess = null
+    }
+
     /** A site asks for a username and password before it sends the page, until [closeHttpAuth]. */
     var httpAuth: HttpAuthAsk? by mutableStateOf(null)
         private set
@@ -348,13 +357,15 @@ class Tab(
      * dialogs"), so anything else the page asks meanwhile is refused.
      */
     private val asking: Boolean
-        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || fileChooser != null || httpAuth != null || download != null
+        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null || download != null
 
     /** Refuses or drops whatever the page is waiting on, when the page or the Tab goes away. */
     private fun endAsks() {
         permissionAsk?.deny()
         pendingAsk?.deny()
         closePermissionAsk()
+        storageAccess?.answer(allow = false)
+        closeStorageAccess()
         answerFileChooser(null)
         httpAuth?.cancel()
         closeHttpAuth()
@@ -1090,8 +1101,19 @@ class Tab(
                 PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE -> answer.complete(allow)
                 // Protected video (DRM), as on streaming sites.
                 PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
-                // An embedded sign-in asking for its own cookies under Total Cookie Protection.
-                PermissionDelegate.PERMISSION_STORAGE_ACCESS -> answer.complete(allow)
+                // A site embedded in the page asks for its own cookies there, under Total Cookie
+                // Protection: the person decides (SPEC, "Data protection"). Sign-in popups get
+                // them from the engine without asking.
+                PermissionDelegate.PERMISSION_STORAGE_ACCESS -> {
+                    // GeckoView names the embedded site's page; the page around it is the Tab's.
+                    val embedded = displayHost(perm.uri)
+                    val site = displayHost(loadedUrl)
+                    if (!shows(session) || asking || site.isEmpty() || embedded.isEmpty()) {
+                        answer.complete(deny)
+                    } else {
+                        storageAccess = StorageAccessAsk(site, embedded, answer)
+                    }
+                }
                 else -> answer.complete(deny)
             }
             return answer
