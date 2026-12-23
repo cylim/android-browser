@@ -203,6 +203,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A download's name can't hide what kind of file it is: Okapi drops right-to-left override characters and runs of spaces from it, and adds the extension of the file's real type when the site's name claims another, so an HTML page sent as `invoice.pdf` is `invoice.pdf.html`.
 - The engine no longer keeps what you type into forms. It kept every Profile's entries in one file for 180 days, out of reach of deleting a Profile; Okapi deletes that file at start.
 - Opening a large file that isn't a backup says so instead of running out of memory.
+- Safe Browsing off now stops the engine's downloads of Google's lists too, which went on before. Mozilla's block of harmful extensions stays on.
 
 ### Known limits
 

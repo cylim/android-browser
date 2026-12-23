@@ -22,6 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.mozilla.geckoview.GeckoView
 import java.io.File
 
 /**
@@ -46,6 +47,12 @@ class FormHistoryTest {
         .filter { it.isFile && it.name.startsWith("formhistory.sqlite") }
         .any { String(it.readBytes(), Charsets.ISO_8859_1).contains(value) }
 
+    private fun geckoView(view: android.view.View): GeckoView? = when (view) {
+        is GeckoView -> view
+        is android.view.ViewGroup -> (0 until view.childCount).firstNotNullOfOrNull { geckoView(view.getChildAt(it)) }
+        else -> null
+    }
+
     @Test
     fun aValueTypedIntoAFormIsNotKept() {
         // The engine keeps only what a person typed, not what a script set, so this types it.
@@ -59,10 +66,15 @@ class FormHistoryTest {
             }
             compose.runOnUiThread { page.load(server.url("/form")) }
             await("form loaded") { !page.isLoading && page.title == "form" }
+            compose.runOnUiThread { geckoView(compose.activity.window.decorView)!!.requestFocus() }
             runInPage(page, "document.getElementById('q').focus()")
             compose.waitForIdle()
             InstrumentationRegistry.getInstrumentation().sendStringSync(value)
-            await("typed") { runInPage(page, "document.getElementById('q').value") == "\"$value\"" }
+            val deadline = System.currentTimeMillis() + 15_000
+            while (runInPage(page, "document.getElementById('q').value") != "\"$value\"") {
+                check(System.currentTimeMillis() < deadline) { "The keys didn't reach the field" }
+                Thread.sleep(200)
+            }
             runInPage(page, "document.getElementById('form').requestSubmit()")
             await("sent") { !page.isLoading && page.title == "sent" }
         }

@@ -181,7 +181,7 @@
     <string name="search_suggestions_explanation">What you type in the address field is sent to %1$s to suggest searches. Addresses are not sent, and nothing is sent from a Private Tab.</string>
     <string name="safety">Safety</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Warns before a page known to be dangerous opens. The engine checks addresses with Google Safe Browsing.</string>
+    <string name="safe_browsing_explanation">Warns before a page known to be dangerous opens. The engine checks addresses with Google Safe Browsing. Off, nothing goes to Google.</string>
     <string name="theme">Theme</string>
     <string name="theme_system">Same as the device</string>
     <string name="theme_light">Light</string>

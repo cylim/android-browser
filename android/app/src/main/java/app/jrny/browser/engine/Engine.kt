@@ -75,22 +75,41 @@ object Engine {
         return created
     }
 
+    /** Whether the engine downloads Google's Safe Browsing lists, as last set in this process. */
+    private var googleLists: Boolean? = null
+
     /**
      * Applies [pages] to every page, open or not: these settings belong to the whole engine.
+     *
+     * Safe Browsing off stops every contact with Google: pages aren't checked, and Google's lists
+     * are no longer downloaded, which GeckoView's own setting leaves on. Mozilla's list of harmful
+     * extensions stays on, since it comes from Remote Settings, not from Google (SPEC, "What the
+     * engine contacts by itself").
      */
+    @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
     fun applyPageSettings(context: Context, pages: PageSettings) {
         val settings = runtime(context).settings
         val factor = pages.textZoom / 100f
         if (settings.fontSizeFactor != factor) settings.setFontSizeFactor(factor)
-        val categories = if (pages.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT else ContentBlocking.SafeBrowsing.NONE
+        val categories = if (pages.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT else ContentBlocking.SafeBrowsing.HARMFULADDON
         if (settings.contentBlocking.safeBrowsingCategories != categories) settings.contentBlocking.setSafeBrowsing(categories)
+        // A user preference outlives the process, so it is set once in each, whichever way it goes.
+        if (googleLists != pages.safeBrowsing) {
+            googleLists = pages.safeBrowsing
+            for (name in GOOGLE_LIST_UPDATES) {
+                GeckoPreferenceController.setGeckoPref(name, pages.safeBrowsing, GeckoPreferenceController.PREF_BRANCH_USER)
+            }
+        }
         val scheme = if (pages.dark) GeckoRuntimeSettings.COLOR_SCHEME_DARK else GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
         if (settings.preferredColorScheme != scheme) settings.setPreferredColorScheme(scheme)
     }
 
     /** True while Safe Browsing checks pages. */
     fun safeBrowsing(context: Context): Boolean =
-        runtime(context).settings.contentBlocking.safeBrowsingCategories != ContentBlocking.SafeBrowsing.NONE
+        runtime(context).settings.contentBlocking.safeBrowsingCategories and ContentBlocking.SafeBrowsing.PHISHING != 0
+
+    /** The engine preferences that download Google's Safe Browsing lists. */
+    internal val GOOGLE_LIST_UPDATES = listOf("browser.safebrowsing.features.phishing.update", "browser.safebrowsing.features.malware.update")
 
     /** Sets [PREFS], the engine preferences GeckoView has no setting for. */
     @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])

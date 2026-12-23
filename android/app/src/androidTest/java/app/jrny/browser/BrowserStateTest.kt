@@ -1307,10 +1307,21 @@ class BrowserStateTest {
         val browser = newBrowser()
         show(browser, active(browser).selected.id)
         assertTrue(onMain { Engine.safeBrowsing(context) })
+        assertEquals(listOf(true, true), googleListUpdates())
         onMain { browser.updateSettings { it.copy(safeBrowsing = false) } }
         await("off for every page") { !Engine.safeBrowsing(context) }
+        // Off, nothing reaches Google: its lists stop downloading too. Mozilla's list of harmful
+        // extensions, from Remote Settings, stays on.
+        assertEquals(org.mozilla.geckoview.ContentBlocking.SafeBrowsing.HARMFULADDON, onMain { Engine.runtime(context).settings.contentBlocking.safeBrowsingCategories })
+        assertEquals(listOf(false, false), googleListUpdates())
         onMain { browser.updateSettings { it.copy(safeBrowsing = true) } }
         await("on again") { Engine.safeBrowsing(context) }
+        assertEquals(listOf(true, true), googleListUpdates())
+    }
+
+    @androidx.annotation.OptIn(markerClass = [org.mozilla.geckoview.ExperimentalGeckoViewApi::class])
+    private fun googleListUpdates(): List<Any?> = Engine.GOOGLE_LIST_UPDATES.map { name ->
+        onMain { org.mozilla.geckoview.GeckoPreferenceController.getGeckoPref(name) }.poll(10_000)?.value
     }
 
     @Test
