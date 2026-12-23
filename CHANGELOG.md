@@ -190,6 +190,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A download goes on after you leave the app, with a notification of its progress and one when it ends, which opens the file. A Private Tab's file is never named in them.
 - A failed download stays failed after a restart and has Retry, which goes on where it stopped when the site allows it.
 - The Bookmarks panel has a search field, and each bookmark can be renamed or moved to a Folder from it.
+- Settings → About shows the version and the engine's, the privacy policy, the source code and the open-source licenses. Settings are grouped by what they are for, and the Active Profile's own ones sit under its name.
 - Page menu → Save as PDF saves the page to Downloads in one tap, on the Profile's list of downloads.
 - A check for extension updates that fails offline is tried again when the app comes back to the front, not a day later.
 

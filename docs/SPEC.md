@@ -300,7 +300,8 @@ Holding a link or an image opens a menu:
   - Typed text goes to the search engine only when it would be searched for anyway and typing on can't turn it into credentials. An address, text shaped like credentials, or text with a colon before its first `/`, `?` or `#` (`admin:hunter2`, where an `@` may come next) is never sent. So a search with an early colon, such as `python: list comprehension`, gets only bookmark and history suggestions while it is typed, and Go still searches for it. The request carries no cookies. A Private Tab offers no suggestions at all.
 - Safe Browsing: on by default and can be turned off. The change also reaches pages that are already open.
 - Theme: the device's, light or dark. It sets the browser's own bars and lists; pages keep following the device's setting, unless "Darken pages without a dark theme" is on (see "Dark pages").
-- Settings open in the page's place, like history and bookmarks.
+- Settings open in the page's place, like history and bookmarks. Their sections, in order: Search engine, Safety, Theme (with Compact rows), Pages, Links from other apps, Extensions, then "Only in <Profile>" with the Active Profile's Site settings and Clear browsing data, then Backup and About.
+- About shows Okapi's version and its engine's, and leads to the privacy policy and the source code, which open in a new Tab of the Active Profile, and to the open-source licenses: each library Okapi ships, with its license. The licenses of uBlock Origin and the Apache-licensed libraries show in the app; GeckoView's opens `about:license`, the engine's own page with its license and every notice it carries. The build fails when a library the app ships has no entry in that list.
 - Password managers work through the Android Autofill framework. Okapi does not store passwords itself.
 - Passkeys are not supported until the app is approved as a privileged browser ([ADR 0006](adr/0006-geckoview-as-engine.md)).
 

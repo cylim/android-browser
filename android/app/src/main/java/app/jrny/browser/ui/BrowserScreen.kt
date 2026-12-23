@@ -584,6 +584,10 @@ fun BrowserWindow(
                                     extensionsBack = Panel.Settings
                                     panel = Panel.Extensions
                                 },
+                                onOpenWeb = {
+                                    panel = null
+                                    links.openInProfile(profiles.active, it)
+                                },
                             )
                         } else if (open == Panel.Extensions) {
                             ExtensionsPanel(

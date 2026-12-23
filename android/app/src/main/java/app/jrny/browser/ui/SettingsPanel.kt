@@ -63,9 +63,9 @@ class SettingsUi(
 )
 
 /**
- * The app's settings, in the page's place. They are shared by all Profiles, and the panel says
- * so. Each row is at least 56dp tall; text starts on the panel's text line, and switches and
- * radio buttons end 16dp from the column's edge.
+ * The app's settings, in the page's place. Most are shared by all Profiles; the ones that belong
+ * to the Active Profile alone sit under its name. Each row is at least 56dp tall; text starts on
+ * the panel's text line, and switches and radio buttons end 16dp from the column's edge.
  */
 @Composable
 fun SettingsPanel(
@@ -86,6 +86,8 @@ fun SettingsPanel(
     /** How many extensions are installed, shown on the row that leads to them. */
     extensions: Int = 0,
     onExtensions: () -> Unit = {},
+    /** Opens a web address in a new Tab of the Active Profile: the privacy policy, the source code. */
+    onOpenWeb: (String) -> Unit = {},
 ) {
     val settings = ui.settings
     var clearing by remember(profileId) { mutableStateOf(false) }
@@ -151,10 +153,12 @@ fun SettingsPanel(
     PanelFrame(
         tag = "panel-Settings",
         title = stringResource(R.string.settings),
-        subtitle = stringResource(R.string.settings_for_all_profiles),
+        subtitle = null,
         onClose = onClose,
         modifier = modifier,
     ) {
+        // App settings first, each section for one thing; then what belongs to the Active
+        // Profile alone, under its name; then backups and About.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
             Section(R.string.search_engine)
             Column(Modifier.selectableGroup()) {
@@ -171,6 +175,49 @@ fun SettingsPanel(
                 tag = "setting-suggestions",
             ) { on -> ui.update { it.copy(suggestions = on) } }
 
+            Section(R.string.safety)
+            Toggle(
+                title = R.string.safe_browsing,
+                explanation = stringResource(R.string.safe_browsing_explanation),
+                checked = settings.safeBrowsing,
+                tag = "setting-safe-browsing",
+            ) { on -> ui.update { it.copy(safeBrowsing = on) } }
+
+            Section(R.string.theme)
+            Column(Modifier.selectableGroup()) {
+                ThemeChoice.entries.forEach { theme ->
+                    val label = when (theme) {
+                        ThemeChoice.System -> R.string.theme_system
+                        ThemeChoice.Light -> R.string.theme_light
+                        ThemeChoice.Dark -> R.string.theme_dark
+                    }
+                    Choice(stringResource(label), selected = settings.theme == theme, tag = "theme-${theme.name}") {
+                        ui.update { it.copy(theme = theme) }
+                    }
+                }
+            }
+            Toggle(
+                title = R.string.compact_tabs,
+                explanation = stringResource(R.string.compact_tabs_explanation),
+                checked = settings.compactTabs,
+                tag = "setting-compact-tabs",
+            ) { on -> ui.update { it.copy(compactTabs = on) } }
+
+            Section(R.string.pages)
+            TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
+            Toggle(
+                title = R.string.darken_pages,
+                explanation = stringResource(R.string.darken_pages_explanation),
+                checked = settings.darkenPages,
+                tag = "setting-darken-pages",
+            ) { on -> ui.update { it.copy(darkenPages = on) } }
+            Toggle(
+                title = R.string.pull_to_refresh,
+                explanation = stringResource(R.string.pull_to_refresh_explanation),
+                checked = settings.pullToRefresh,
+                tag = "setting-pull-to-refresh",
+            ) { on -> ui.update { it.copy(pullToRefresh = on) } }
+
             Section(R.string.links_from_other_apps)
             Link(
                 title = R.string.site_rules,
@@ -180,30 +227,6 @@ fun SettingsPanel(
                 onClick = onSiteRules,
             )
 
-            Section(R.string.sites)
-            Link(
-                title = R.string.site_settings,
-                explanation = stringResource(R.string.site_settings_explanation, profileName),
-                value = if (sites == 0) stringResource(R.string.site_settings_none) else pluralStringResource(R.plurals.site_count, sites, sites),
-                tag = "setting-site-settings",
-                onClick = onSiteSettings,
-            )
-
-            Section(R.string.safety)
-            Toggle(
-                title = R.string.safe_browsing,
-                explanation = stringResource(R.string.safe_browsing_explanation),
-                checked = settings.safeBrowsing,
-                tag = "setting-safe-browsing",
-            ) { on -> ui.update { it.copy(safeBrowsing = on) } }
-            Link(
-                title = R.string.clear_browsing_data,
-                explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),
-                value = "",
-                tag = "setting-clear-data",
-                onClick = { clearing = true },
-            )
-
             Section(R.string.extensions)
             Link(
                 title = R.string.extensions,
@@ -211,6 +234,22 @@ fun SettingsPanel(
                 value = if (extensions == 0) stringResource(R.string.extensions_none) else pluralStringResource(R.plurals.extension_count, extensions, extensions),
                 tag = "setting-extensions",
                 onClick = onExtensions,
+            )
+
+            Section(stringResource(R.string.settings_profile_section, profileName))
+            Link(
+                title = R.string.site_settings,
+                explanation = stringResource(R.string.site_settings_explanation, profileName),
+                value = if (sites == 0) stringResource(R.string.site_settings_none) else pluralStringResource(R.plurals.site_count, sites, sites),
+                tag = "setting-site-settings",
+                onClick = onSiteSettings,
+            )
+            Link(
+                title = R.string.clear_browsing_data,
+                explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),
+                value = "",
+                tag = "setting-clear-data",
+                onClick = { clearing = true },
             )
 
             Section(R.string.backup)
@@ -229,51 +268,11 @@ fun SettingsPanel(
                 // Some file managers don't call a .json file JSON.
                 onClick = { openBackup.launch(arrayOf(BACKUP_TYPE, "application/octet-stream", "text/plain")) },
             )
-
-            Section(R.string.theme)
-            Column(Modifier.selectableGroup()) {
-                ThemeChoice.entries.forEach { theme ->
-                    val label = when (theme) {
-                        ThemeChoice.System -> R.string.theme_system
-                        ThemeChoice.Light -> R.string.theme_light
-                        ThemeChoice.Dark -> R.string.theme_dark
-                    }
-                    Choice(stringResource(label), selected = settings.theme == theme, tag = "theme-${theme.name}") {
-                        ui.update { it.copy(theme = theme) }
-                    }
-                }
-            }
-
-            Section(R.string.pages)
-            TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
-            Toggle(
-                title = R.string.darken_pages,
-                explanation = stringResource(R.string.darken_pages_explanation),
-                checked = settings.darkenPages,
-                tag = "setting-darken-pages",
-            ) { on -> ui.update { it.copy(darkenPages = on) } }
-            Toggle(
-                title = R.string.pull_to_refresh,
-                explanation = stringResource(R.string.pull_to_refresh_explanation),
-                checked = settings.pullToRefresh,
-                tag = "setting-pull-to-refresh",
-            ) { on -> ui.update { it.copy(pullToRefresh = on) } }
-
-            Section(R.string.tab_list)
-            Toggle(
-                title = R.string.compact_tabs,
-                explanation = stringResource(R.string.compact_tabs_explanation),
-                checked = settings.compactTabs,
-                tag = "setting-compact-tabs",
-            ) { on -> ui.update { it.copy(compactTabs = on) } }
-
             if (ui.pendingDeletions > 0) {
-                Section(R.string.profiles)
                 Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
             }
-            if (ui.version.isNotEmpty()) {
-                Note(stringResource(R.string.version, ui.version), "settings-version")
-            }
+
+            AboutSection(ui.version, onOpenWeb)
         }
     }
 }
@@ -285,9 +284,12 @@ private const val BACKUP_TYPE = "application/json"
 private fun backupFileName(): String = "okapi-backup-${java.time.LocalDate.now()}.json"
 
 @Composable
-internal fun Section(title: Int) {
+internal fun Section(title: Int) = Section(stringResource(title))
+
+@Composable
+internal fun Section(title: String) {
     Text(
-        stringResource(title),
+        title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.primary,
         modifier = Modifier.padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp).semantics { heading() },

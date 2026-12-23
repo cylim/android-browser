@@ -58,6 +58,7 @@ class SettingsUiTest {
     private lateinit var tab: Tab
     private var settings by mutableStateOf(Settings())
     private val asked = mutableListOf<String>()
+    private val opened = mutableListOf<String>()
     private var offered = listOf(
         Suggestion("Kotlin docs", "https://kotlinlang.org/docs/", Suggestion.Kind.Bookmark),
         Suggestion("kotlin coroutines", null, Suggestion.Kind.Search),
@@ -86,6 +87,7 @@ class SettingsUiTest {
                     TestTabs.ui(),
                     TestProfiles.ui(),
                     settings = SettingsUi(settings, update = { change -> settings = change(settings) }, pendingDeletions, version = "1.2.3"),
+                    links = LinksUi(openInProfile = { _, url -> opened += url }),
                     suggest = { text ->
                         asked += text
                         offered
@@ -116,7 +118,10 @@ class SettingsUiTest {
     fun theSettingsShowWhatIsSetAndChangeIt() {
         show(TABLET_LANDSCAPE)
         openSettings()
-        compose.onNodeWithText("For all Profiles").assertExists()
+        // What belongs to the Active Profile alone sits under its name.
+        compose.onNodeWithText("For all Profiles").assertDoesNotExist()
+        compose.onNodeWithText("Only in ${TestProfiles.personal.name}").performScrollTo().assertExists()
+        compose.onNodeWithTag("engine-Google").performScrollTo()
         compose.onNodeWithTag("engine-Google").assertIsSelected()
         compose.onNodeWithTag("setting-suggestions").assertIsOn()
         compose.onNodeWithTag("setting-safe-browsing").assertIsOn()
@@ -143,10 +148,41 @@ class SettingsUiTest {
         openSettings()
         compose.onNodeWithTag("bottom-bar").assertDoesNotExist()
         compose.onNodeWithTag("settings-pending-removal").performScrollTo().assertExists()
-        compose.onNodeWithText("Version 1.2.3").performScrollTo().assertExists()
+        compose.onNodeWithText("Version 1.2.3, with the GeckoView ${org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION} engine").performScrollTo().assertExists()
         Espresso.pressBack()
         compose.onNodeWithTag("panel-Settings").assertDoesNotExist()
         compose.onNodeWithTag("bottom-bar").assertExists()
+    }
+
+    @Test
+    fun aboutLeadsToThePrivacyPolicyTheSourceAndEveryLicense() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("about-privacy").performScrollTo().performClick()
+        assertEquals(listOf(PRIVACY_POLICY), opened)
+        // The page shows, in a new Tab of the Active Profile.
+        compose.onNodeWithTag("panel-Settings").assertDoesNotExist()
+
+        openSettings()
+        compose.onNodeWithTag("about-source").performScrollTo().performClick()
+        assertEquals(listOf(PRIVACY_POLICY, SOURCE_CODE), opened)
+
+        openSettings()
+        compose.onNodeWithTag("about-licenses").performScrollTo().performClick()
+        compose.onNodeWithTag("licenses-dialog").assertExists()
+        compose.onNodeWithText("Raymond Hill · GNU General Public License 3.0").assertExists()
+        compose.onNodeWithTag("license-uBlock Origin").performClick()
+        compose.onNodeWithText("GNU GENERAL PUBLIC LICENSE", substring = true).assertExists()
+        compose.onNodeWithText("Close").performClick()
+        // The engine's own page has its license and every notice it carries.
+        compose.onNodeWithTag("license-GeckoView").performClick()
+        assertEquals(listOf(PRIVACY_POLICY, SOURCE_CODE, "about:license"), opened)
+    }
+
+    @Test
+    fun theLicenseListComesFromTheAppsOwnFile() {
+        val listed = openSourceComponents(InstrumentationRegistry.getInstrumentation().targetContext)
+        assertEquals(listOf("GeckoView", "uBlock Origin"), listed.take(2).map { it.name })
     }
 
     @Test
