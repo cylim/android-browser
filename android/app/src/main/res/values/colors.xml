@@ -2,4 +2,9 @@
 <resources>
     <!-- Brand cream behind the Okapi peek compact mark. -->
     <color name="ic_launcher_background">#F5EFE4</color>
+    <!-- Launcher shortcuts' marks and the search widget (SPEC, "Launcher shortcuts and search widget"). -->
+    <color name="shortcut_icon">#3B2A1E</color>
+    <color name="search_widget_surface">@android:color/system_neutral1_50</color>
+    <color name="search_widget_text">@android:color/system_neutral1_900</color>
+    <color name="search_widget_hint">@android:color/system_neutral2_700</color>
 </resources>

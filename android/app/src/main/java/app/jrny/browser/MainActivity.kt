@@ -19,9 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.shortcut.HomeShortcuts
+import app.jrny.browser.shortcut.LauncherShortcuts
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import app.jrny.browser.ui.BrowserScreen
+import app.jrny.browser.ui.StartPage
 import app.jrny.browser.ui.SystemBarsFollowTheme
 import app.jrny.browser.ui.theme.JrnyTheme
 import app.jrny.browser.ui.theme.isDark
@@ -45,6 +49,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) {
             openIncomingLink(intent)
             openShortcut(intent)
+            openNewTab(intent)
         }
         setContent {
             // The theme is a setting: the device's, or always light or dark.
@@ -84,6 +89,32 @@ class MainActivity : ComponentActivity() {
         super.onNewIntent(intent)
         openIncomingLink(intent)
         openShortcut(intent)
+        openNewTab(intent)
+    }
+
+    /**
+     * A launcher shortcut or the search widget: an empty Tab, or Private Tab, in the Active Profile,
+     * once it is known (SPEC, "Launcher shortcuts and search widget"). A new, empty Tab takes the
+     * address field's focus by itself. A normal Tab that shows the Start Page is used as it is, so
+     * empty Tabs don't pile up.
+     */
+    private fun openNewTab(intent: Intent?) {
+        val private = when (intent?.action) {
+            LauncherShortcuts.ACTION_NEW_TAB -> false
+            LauncherShortcuts.ACTION_NEW_PRIVATE_TAB -> true
+            else -> return
+        }
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val browser = browser ?: return
+        lifecycleScope.launch {
+            val current = browser.active.filterNotNull().first()
+            val selected = current.selected
+            when {
+                private -> browser.openPrivateTab(current.profile)
+                !selected.isPrivate && StartPage.shows(browser.tabFor(selected).url) -> addressFocus.request()
+                else -> browser.openTab(current.profile)
+            }
+        }
     }
 
     /**

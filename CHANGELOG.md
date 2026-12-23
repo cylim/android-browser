@@ -201,6 +201,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Typing the start of a site you have been to completes it in the address field, so Go opens it. Backspace takes the completion away. Private Tabs complete nothing.
 - Settings → Search engine adds Startpage, Ecosia and Qwant, and "Your own…" for any `https` search address with `%s`, such as Kagi's. Your own engine gets searches only, never what you type before Go. A backup carries it.
 - With text on the clipboard, the empty address field offers "Paste and go". Okapi reads the clipboard only when you tap it, never offers a copied password, and never offers it in a Private Tab.
+- Holding Okapi's icon offers New Tab and New Private Tab, and a search widget for the Home screen opens a New Tab. Both open with the address field ready to type in.
 
 ### Known limits
 
