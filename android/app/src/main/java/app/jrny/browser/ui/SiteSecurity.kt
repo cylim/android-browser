@@ -5,6 +5,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -116,7 +117,8 @@ private fun SiteSecuritySheet(
             )
             certificate?.let { CertificateDetails(it) }
             if (onSiteSettings != null) {
-                TextButton(onClick = onSiteSettings, modifier = Modifier.padding(top = 8.dp).testTag("site-security-settings")) {
+                // Its text lines up with the text above: the button's own padding reaches past it.
+                TextButton(onClick = onSiteSettings, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp).testTag("site-security-settings")) {
                     Text(stringResource(R.string.site_settings))
                 }
             }

@@ -185,6 +185,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The address field and the popup bar show whether the page's connection is secure: a lock, an info mark for `http` images in an `https` page, and a crossed-out lock for a plain `http` page. Tapping it shows the site, the connection, the certificate and the way to the site's settings.
 - A Private Tab is marked with a crossed-out eye instead of a lock, so its mark never looks like a secure connection on an `http` page.
+- The address field shows the page's site until you tap it, with the part that says who owns the site always in full, so a long look-alike name can't hide it.
 
 ### Known limits
 

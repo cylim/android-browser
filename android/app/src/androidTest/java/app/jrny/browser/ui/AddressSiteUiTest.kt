@@ -1,0 +1,111 @@
+package app.jrny.browser.ui
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestServer
+import app.jrny.browser.address.WebAddress
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.Tab
+import app.jrny.browser.ui.theme.JrnyTheme
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** The address field shows a web page's site, with its owner never cut, and the whole address once tapped. */
+@RunWith(AndroidJUnit4::class)
+class AddressSiteUiTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private lateinit var tab: Tab
+
+    @After
+    fun destroyTab() {
+        if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
+    }
+
+    private fun newTab() = compose.runOnUiThread {
+        tab = Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-address-site")))
+    }
+
+    private fun SemanticsNodeInteraction.textLayout(): TextLayoutResult {
+        val results = mutableListOf<TextLayoutResult>()
+        fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        return results.single()
+    }
+
+    @Test
+    fun aLongSpoofingHostKeepsItsOwnerWholeAndCutsOnlyThePartBefore() {
+        compose.setContent {
+            JrnyTheme { Box(Modifier.width(160.dp)) { SiteName("accounts.google.com.signin-verify.com") } }
+        }
+        val owner = compose.onNodeWithTag("address-site-owner", useUnmergedTree = true)
+        owner.assertIsDisplayed()
+        owner.assert(SemanticsMatcher.expectValue(SemanticsProperties.Text, listOf(AnnotatedString("signin-verify.com"))))
+        // All of it, on one line at this width.
+        owner.textLayout().run {
+            assertEquals(1, lineCount)
+            assertEquals("signin-verify.com".length, getLineEnd(0))
+            assertFalse(isLineEllipsized(0))
+        }
+        // What comes before is cut, from its start.
+        assertTrue(compose.onNodeWithTag("address-site-prefix", useUnmergedTree = true).textLayout().isLineEllipsized(0))
+    }
+
+    @Test
+    fun theFieldShowsTheSiteAndTheWholeAddressOnceTapped() {
+        TestServer(mapOf("/a/long/path?q=1" to "<title>page</title>")).use { server ->
+            val address = server.url("/a/long/path?q=1")
+            newTab()
+            compose.runOnUiThread { tab.load(address) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "page" }
+            compose.setContent {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(360.dp, 800.dp))) {
+                    JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(TestTabs.tab(1, "page", address, selected = true))), TestProfiles.ui()) }
+                }
+            }
+            val host = WebAddress.hostOf(address)
+            compose.onNodeWithTag("address-site-owner", useUnmergedTree = true)
+                .assert(SemanticsMatcher.expectValue(SemanticsProperties.Text, listOf(AnnotatedString(host))))
+            // A screen reader still gets the whole address.
+            compose.onNodeWithTag("address").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)))
+
+            compose.onNodeWithTag("address").performClick()
+            compose.onNodeWithTag("address-site", useUnmergedTree = true).assertDoesNotExist()
+            compose.onNodeWithTag("address").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)))
+        }
+    }
+
+    @Test
+    fun aMixedScriptHostShowsInPunycode() {
+        newTab()
+        // Cyrillic "а" among Latin letters: a look-alike of "apple". .invalid never resolves.
+        compose.runOnUiThread { tab.load("https://\u0430pple.jrny-test.invalid/") }
+        compose.waitUntil(15_000) { !tab.isLoading && WebAddress.hostOf(tab.url).startsWith("xn--") }
+        assertEquals("xn--pple-43d.jrny-test.invalid", WebAddress.hostOf(tab.url))
+    }
+}

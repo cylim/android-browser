@@ -2,7 +2,20 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
+import app.jrny.browser.address.WebAddress
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -48,8 +61,8 @@ class AddressDraft {
 }
 
 /**
- * The address and search field. It shows the page's address, selects all of it when tapped,
- * and loads what was typed (an address or a search) on Go.
+ * The address and search field. It shows a web page's site ([SiteName]), and once tapped the whole
+ * address, all of it selected. Go loads what was typed: an address or a search.
  *
  * BrowserScreen moves one instance of this field between the layouts (movableContentOf), and
  * passes the current [layout], so the field takes focus back after a move.
@@ -89,6 +102,8 @@ fun AddressField(
         focusPage(tab)
     }
 
+    val showsConnection = editing == null && connectionOf(tab.url, tab.security) != null
+    val site = if (editing == null) WebAddress.hostOf(tab.url).ifEmpty { null } else null
     TextField(
         value = editing ?: TextFieldValue(shownAddress(tab.url)),
         onValueChange = { value ->
@@ -106,22 +121,26 @@ fun AddressField(
         // make the whole bar taller.
         placeholder = { Text(stringResource(R.string.address_hint), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         // A Private Tab's mark, then, while not typing, the page's connection (SPEC, "Connection security").
-        leadingIcon = if (private || (editing == null && connectionOf(tab.url, tab.security) != null)) {
+        leadingIcon = if (private || showsConnection) {
             {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (private) {
                         Icon(
                             JrnyIcons.Private,
                             stringResource(R.string.private_tab),
-                            modifier = Modifier.padding(start = 12.dp, end = if (editing == null) 0.dp else 12.dp).testTag("private-mark"),
+                            modifier = Modifier.padding(start = 12.dp, end = if (showsConnection) 0.dp else 12.dp).testTag("private-mark"),
                         )
                     }
-                    if (editing == null) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings)
+                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings)
                 }
             }
         } else {
             null
         },
+        // While not typing, a web page's site in the address's place, its owner never cut
+        // (SPEC, "Bottom Bar"). The address itself stays the field's text, for a screen reader,
+        // and takes no room.
+        prefix = site?.let { { SiteName(it) } },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
         trailingIcon = if (layout == BrowserLayout.BottomBar && editing == null) {
@@ -132,6 +151,7 @@ fun AddressField(
         singleLine = true,
         shape = shape,
         colors = TextFieldDefaults.colors(
+            unfocusedTextColor = if (site != null) Color.Transparent else Color.Unspecified,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,
@@ -177,6 +197,55 @@ fun AddressField(
         if (tab.url == null || editing != null) focusRequester.requestFocus()
     }
 }
+
+/**
+ * A web page's [host] as the field shows it while not typing. Its registrable domain (who owns the
+ * site, from the Public Suffix List) always shows in full, wrapping if it must; only the part before
+ * it is cut, from the start, so `accounts.google.com.signin-verify.com` shows
+ * `…signin-verify.com`. A host is written left to right, whatever the layout's direction. The
+ * screen reader reads the address itself, so this is hidden from it.
+ */
+@Composable
+internal fun SiteName(host: String) {
+    val (beforeSite, site) = WebAddress.splitAtRegistrableDomain(host)
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(Modifier.fillMaxWidth().semantics { hideFromAccessibility() }.testTag("address-site")) {
+            if (beforeSite.isNotEmpty()) {
+                Text(
+                    beforeSite,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.StartEllipsis,
+                    modifier = Modifier.weight(1f, fill = false).testTag("address-site-prefix"),
+                )
+            }
+            SiteOwner(site)
+        }
+    }
+}
+
+/**
+ * The site's registrable domain, never cut: on one line, its text made smaller down to
+ * [SITE_OWNER_MIN_SIZE] if it must (large text, a narrow field), and wrapped only if even that
+ * doesn't fit.
+ */
+@Composable
+private fun SiteOwner(site: String) {
+    val style = LocalTextStyle.current
+    val measurer = rememberTextMeasurer()
+    BoxWithConstraints {
+        val fitsOneLine = measurer.measure(site, style.copy(fontSize = SITE_OWNER_MIN_SIZE), maxLines = 1).size.width <= constraints.maxWidth
+        Text(
+            site,
+            maxLines = if (fitsOneLine) 1 else Int.MAX_VALUE,
+            autoSize = if (fitsOneLine) TextAutoSize.StepBased(minFontSize = SITE_OWNER_MIN_SIZE, maxFontSize = style.fontSize) else null,
+            modifier = Modifier.testTag("address-site-owner"),
+        )
+    }
+}
+
+/** The least size the site's owner is made in the address field before it wraps. */
+private val SITE_OWNER_MIN_SIZE = 12.sp
 
 /** The address the field shows: none while the Tab has no web page and shows the Start Page. */
 private fun shownAddress(url: String?): String = url?.takeUnless(StartPage::shows).orEmpty()
