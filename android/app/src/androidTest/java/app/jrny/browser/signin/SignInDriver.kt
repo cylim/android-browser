@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import app.jrny.browser.BrowserState
@@ -109,6 +110,50 @@ class SignInDriver(
         // The Tab shows a typed address at once, so only the page itself says it has come.
         compose.waitUntil(20_000) { !tab.isLoading && done(tab.title) && run(tab, "location.href") == "\"$url\"" }
         return tab
+    }
+
+    /** Starts loading [url], which redirects, in [place]'s Tab. The caller waits for the page it ends on. */
+    fun open(place: Place, url: String): Tab {
+        show(place)
+        val tab = tab()
+        compose.runOnUiThread { tab.load(url) }
+        return tab
+    }
+
+    /** Taps [opener]'s page until it opens a window, as a person would tap again, and returns that window's Tab. */
+    fun openWindowFrom(opener: Tab): Tab {
+        val openerId = selected().id
+        repeat(5) {
+            if (selected().id == openerId) {
+                compose.waitForIdle()
+                TestPages.tapPage(opener)
+                runCatching { compose.waitUntil(3_000) { selected().id != openerId } }
+            }
+        }
+        compose.waitUntil(10_000) { selected().id != openerId }
+        return tab()
+    }
+
+    /** Taps the middle of [tab]'s page. */
+    fun tap(tab: Tab) {
+        compose.waitForIdle()
+        TestPages.tapPage(tab)
+    }
+
+    /** Answers the site's ask for its cookies in a frame (SPEC, "Data protection"), once its Allow takes taps. */
+    fun answerStorageAccess(allow: Boolean) {
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("storage-access-dialog").fetchSemanticsNodes().isNotEmpty() }
+        if (allow) Thread.sleep(700)
+        compose.onNodeWithTag(if (allow) "storage-access-allow" else "storage-access-block").performClick()
+    }
+
+    /** Answers the HTTP sign-in dialog with [account] and its password. */
+    fun answerHttpSignIn(account: String) {
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("http-auth-dialog").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("http-auth-username").performTextInput(account)
+        compose.onNodeWithTag("http-auth-password").performTextInput("$account-password")
+        Thread.sleep(700)
+        compose.onNodeWithTag("http-auth-sign-in").performClick()
     }
 
     /** Waits until [tab] shows a page titled [title]. */

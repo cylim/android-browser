@@ -71,7 +71,7 @@ class SignInSite(port: Int = 0, tokenSeconds: Long = 60, stateFile: File? = null
         if (input.read() == 0x16) return
         input.reset()
         val request = Request.read(input.bufferedReader(Charsets.ISO_8859_1)) ?: return
-        store.seen += Seen(request.host, request.path, request.query["probe"], accountsIn(request))
+        store.seen += Seen(request.host, request.path, request.query["probe"], request.cookies.keys, accountsIn(request))
         route(request).write(client.getOutputStream())
     }
 

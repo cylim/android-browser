@@ -39,8 +39,8 @@ data class Session(val id: String, val host: String, val accounts: List<String>,
  */
 data class Token(val value: String, val refresh: Boolean, val account: String, val host: String, val family: String, val expiresAt: Long)
 
-/** One request the server answered, and the Accounts whose sessions or tokens it carried. */
-data class Seen(val host: String, val path: String, val probe: String?, val accounts: Set<String>)
+/** One request the server answered: the names of the cookies it carried, and the Accounts whose sessions or tokens it carried. */
+data class Seen(val host: String, val path: String, val probe: String?, val cookies: Set<String>, val accounts: Set<String>)
 
 /**
  * Everything the server remembers: sessions, tokens and sign-in codes, and every request it saw.
