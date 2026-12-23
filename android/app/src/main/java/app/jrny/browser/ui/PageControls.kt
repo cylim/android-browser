@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -53,6 +54,8 @@ fun PageView(
     covered: Boolean = false,
     overlay: @Composable BoxScope.() -> Unit = {},
 ) {
+    // Shown, or shown again with a new session: a page Android ended meanwhile loads again.
+    LaunchedEffect(tab, tab.session) { tab.showing() }
     Box(modifier.testTag("page")) {
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
         // While the page shows a video fullscreen, it is shown over the whole window instead. A

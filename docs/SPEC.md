@@ -29,6 +29,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - **Move**: carries only the Tab's current address. The original Tab closes, and the page reloads in the target Profile ([ADR 0003](adr/0003-move-carries-only-the-address.md)). Before the Move, the UI warns that unsaved form input will be lost.
 - **Open in Profile**: opens the current address as a new Tab in another Profile and keeps the original.
 - At most 5 Tabs are live at once, across all Profiles: the visible Tab and the 4 most recently used. Other Tabs are unloaded and reload when opened. A Tab whose page opened a new window that is still live stays live too, so the window can still reach it (see "New windows").
+- Android can end the engine's page process to free memory while the app lives on. A live Tab then loads its page again by itself, scrolled to where it was, once it is shown. A page whose process ends again within 30 seconds of that has crashed: the Tab says "This page stopped working." and waits for the person to reload it, so a page that crashes can't do so in a loop. The engine tells a crash apart only by a crash report, which Okapi never makes.
 - After Android kills the app, each normal Tab is restored with its address, title and scroll position. Back/forward history is not restored, and page content is never written to disk.
 - A Tab without a web page shows the **Start Page**.
 

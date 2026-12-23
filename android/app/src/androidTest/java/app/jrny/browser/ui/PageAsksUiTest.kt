@@ -350,6 +350,24 @@ class PageAsksUiTest {
     }
 
     @Test
+    fun aShownPageWhoseProcessAndroidEndedLoadsAgainByItself() {
+        show()
+        // Each load names itself anew, so the test sees that the page loaded again.
+        load(serve("<title>page</title><script>document.title='loaded '+performance.timeOrigin</script>"))
+        compose.waitUntil(15_000) { tab.title.startsWith("loaded ") }
+        val before = tab.title
+        val first = compose.runOnUiThread { tab.session }
+        val manager = instrumentation.targetContext.getSystemService(android.app.ActivityManager::class.java)
+        manager.runningAppProcesses.filter { it.processName.contains("tab", ignoreCase = true) }.forEach { android.os.Process.killProcess(it.pid) }
+        compose.waitUntil(15_000) { tab.session !== first }
+        // The page view recomposes with the new session on the next frame, and the test's clock
+        // doesn't move by itself while a page draws.
+        compose.mainClock.advanceTimeByFrame()
+        compose.waitUntil(15_000) { tab.title.startsWith("loaded ") && tab.title != before }
+        compose.onNodeWithText("This page stopped working.").assertDoesNotExist()
+    }
+
+    @Test
     fun anAlertNamesItsSiteAndOkLetsThePageGoOn() {
         show()
         load(serve("<title>before</title><script>onload=function(){setTimeout(function(){alert('Hello there');document.title='after'},0)}</script>"))

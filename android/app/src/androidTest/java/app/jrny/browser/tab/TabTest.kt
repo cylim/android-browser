@@ -142,7 +142,7 @@ class TabTest {
     }
 
     @Test
-    fun aDeadContentProcessGivesTheTabANewSession() {
+    fun aPageThatDiesAgainRightAfterComingBackWaitsForAReload() {
         val visits = java.util.Collections.synchronizedList(mutableListOf<String>())
         val tab = onMain {
             Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-crash")), onVisited = { visits += it })
@@ -151,16 +151,55 @@ class TabTest {
         val one = titled("one")
         onMain { tab.load(one) }
         awaitPage(tab, one, "one navigate")
-        val first = onMain { tab.session }
 
-        // Gecko's own address for crashing the page's content process.
-        onMain { first.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
-        await("content process gone") { tab.crashed }
-        assertTrue(onMain { tab.session } !== first)
+        // Gecko's own address for crashing the page's content process. Without a crash report,
+        // the engine can't tell it from Android ending the process: the page comes back once shown.
+        fun crash() {
+            val dying = onMain { tab.session }
+            onMain { dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
+            await("content process gone") { tab.session !== dying }
+        }
+        crash()
+        assertFalse(onMain { tab.crashed })
+        onMain { tab.showing() }
+        awaitPage(tab, one, "one navigate")
+
+        // Dying again so soon, it is a crash: the Tab waits for the person, so it can't loop.
+        crash()
+        assertTrue(onMain { tab.crashed })
+        onMain { tab.showing() }
+        assertFalse(onMain { tab.isLoading })
 
         // The reload brings the same page back in the new session, with its title kept meanwhile.
         onMain { tab.reload() }
         assertEquals("one navigate", onMain { tab.title })
+        awaitPage(tab, one, "one navigate")
+        assertFalse(onMain { tab.crashed })
+        // It is the same visit as before, not a new one.
+        assertEquals(listOf(one), visits.toList())
+    }
+
+    @Test
+    fun aPageWhoseProcessAndroidEndedLoadsAgainOnceShown() {
+        val visits = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val tab = onMain { Tab(context, WebProfile.of(ProfileId("test-kill")), onVisited = { visits += it }).also { tabs += it } }
+        val one = titled("one")
+        onMain { tab.load(one) }
+        awaitPage(tab, one, "one navigate")
+        val first = onMain { tab.session }
+
+        // As Android ends a background app's content processes to free memory. They run as the app.
+        val manager = context.getSystemService(android.app.ActivityManager::class.java)
+        val pages = manager.runningAppProcesses.filter { it.processName.contains("tab", ignoreCase = true) }
+        assertTrue("no content process among ${manager.runningAppProcesses.map { it.processName }}", pages.isNotEmpty())
+        pages.forEach { android.os.Process.killProcess(it.pid) }
+        await("content process gone") { tab.session !== first }
+
+        // No "page stopped working": nothing went wrong with the page. It waits to be shown.
+        assertFalse(onMain { tab.crashed })
+        assertEquals(one, onMain { tab.url })
+        onMain { tab.showing() }
         awaitPage(tab, one, "one navigate")
         assertFalse(onMain { tab.crashed })
         // It is the same visit as before, not a new one.

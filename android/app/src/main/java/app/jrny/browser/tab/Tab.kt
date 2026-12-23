@@ -6,6 +6,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.webkit.URLUtil
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -160,7 +161,7 @@ class Tab(
     }
 
     /** Counts the page's alerts and questions, so a page can't trap the person in them (SPEC, "Page dialogs"). */
-    private val dialogGuard = DialogGuard(android.os.SystemClock::elapsedRealtime)
+    private val dialogGuard = DialogGuard(SystemClock::elapsedRealtime)
 
     /** Talks to the page's content script: its icon, dark pages, files it can fetch. */
     private var bridge: PageBridge = newBridge()
@@ -377,9 +378,29 @@ class Tab(
         private set
     var canGoForward by mutableStateOf(false)
         private set
-    /** True after the page's content process stopped. [reload] loads the page again. */
+    /** True after the page's content process crashed. [reload] loads the page again. */
     var crashed by mutableStateOf(false)
         private set
+
+    /**
+     * True after Android ended the page's content process to free memory, until the Tab is shown
+     * again ([showing]): nothing went wrong with the page, so it then loads again by itself.
+     */
+    private var killed = false
+
+    /** When [showing] last loaded a page again by itself, on the clock of [SystemClock.elapsedRealtime]. */
+    private var revivedAt: Long? = null
+
+    /**
+     * The Tab is on screen. A page whose content process Android ended meanwhile loads again,
+     * scrolled to where it was, as when the person reloads after a crash.
+     */
+    fun showing() {
+        if (!killed) return
+        killed = false
+        revivedAt = SystemClock.elapsedRealtime()
+        url?.let { restore(it, title, restoreScrollY) }
+    }
 
     /** The page's own title, or null when it has none (or only repeats the address). */
     val pageTitle: String? get() = pageTitle(title, url)
@@ -682,12 +703,19 @@ class Tab(
     }
 
     /**
-     * The content process stopped (a crash, or Android reclaiming memory). The session can't be
-     * used again. The Tab gets a fresh one and waits for the person to reload, so a page that
-     * crashes doesn't crash it in a loop.
+     * The content process stopped: it [crashed], or Android ended it to free memory. The session
+     * can't be used again, so the Tab gets a fresh one. After Android ended it, the page loads
+     * again once the Tab is [showing]. After a crash the Tab waits for the person to reload, so a
+     * page that crashes doesn't crash it in a loop.
+     *
+     * GeckoView tells a crash apart only by its crash report, and Okapi makes none (ADR 0002), so
+     * a crash mostly comes as Android ending the process. A page whose process ends again within
+     * [REVIVED_MS] of loading again by itself counts as crashed.
      */
-    private fun replaceDeadSession(dead: GeckoSession) {
+    private fun replaceDeadSession(dead: GeckoSession, crashed: Boolean) {
         if (dead != session) return
+        val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
+        val crash = crashed || again
         restoreScrollY = scrollY
         endAsks()
         bridge.detach()
@@ -697,7 +725,8 @@ class Tab(
         open(fresh, bridge)
         applyMode(fresh, desktopSite)
         session = fresh
-        crashed = true
+        this.crashed = crash
+        killed = !crash && url != null
         isLoading = false
         canGoBack = false
         canGoForward = false
@@ -923,9 +952,9 @@ class Tab(
             if (session == this@Tab.session) onCloseWindow(this@Tab)
         }
 
-        override fun onCrash(session: GeckoSession) = replaceDeadSession(session)
+        override fun onCrash(session: GeckoSession) = replaceDeadSession(session, crashed = true)
 
-        override fun onKill(session: GeckoSession) = replaceDeadSession(session)
+        override fun onKill(session: GeckoSession) = replaceDeadSession(session, crashed = false)
     }
 
     /**
@@ -1128,6 +1157,9 @@ class Tab(
         /** How long a page has to stay, after it stops loading, to count as seen and not a redirect's stop. */
         const val REDIRECT_GRACE_MS = 500L
         const val SCROLL_RETRY_MS = 150L
+
+        /** How soon after loading again by itself a page that dies again counts as crashing. */
+        const val REVIVED_MS = 30_000L
         /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
         const val WINDOW_OPEN_POLLS = 100
         const val WINDOW_OPEN_POLL_MS = 20L
