@@ -186,7 +186,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A page that shows dialog after dialog can't trap the person: from the third in a row, and from the first after its Tab comes back, the dialog offers "Don't let this site show more dialogs".
 - A page that goes full screen is named over it for a few seconds, with how to leave, so it can't pass a copy of the browser off as Okapi.
 - A link that opens a new window, and a page's `window.open`, open a new Tab right after the page's Tab, in the same Profile, in place of the popup over the page. It has its own address, menu, progress and history. A sign-in window that closes itself, or Back past its first page, shows the page that opened it again.
-- When Android ends the engine's page process to free memory, a Tab loads its page again by itself once it is shown, instead of saying "This page stopped working."
+- When Android ends the engine's page process to free memory, a Tab loads its page again by itself once it is shown, with its Back and Forward pages, instead of saying "This page stopped working." A reload after a crash keeps them too.
 - A Tab unloaded for the live limit keeps its Back and Forward pages while the app runs. They stay in memory only.
 - A link from another app that redirects, such as a newsletter's click tracking, leaves the article in the history, with its title, not the tracking address.
 - A page's own Print button opens Android's print dialog. A page that asks to print again right after is ignored.

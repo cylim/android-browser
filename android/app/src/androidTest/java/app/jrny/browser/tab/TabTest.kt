@@ -178,9 +178,14 @@ class TabTest {
             Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-crash")), onVisited = { visits += it })
                 .also { tabs += it }
         }
+        val zero = titled("zero")
         val one = titled("one")
+        onMain { tab.load(zero) }
+        awaitPage(tab, zero, "zero navigate")
         onMain { tab.load(one) }
         awaitPage(tab, one, "one navigate")
+        // The engine describes the pages a moment after they load.
+        await("both pages described") { tab.sessionState?.size == 2 }
 
         // Gecko's own address for crashing the page's content process. Without a crash report,
         // the engine can't tell it from Android ending the process, so it stands for both: the
@@ -194,7 +199,9 @@ class TabTest {
         crash()
         assertFalse(onMain { tab.crashed })
         onMain { tab.showing() }
-        awaitPage(tab, one, "one navigate")
+        awaitHistoryStep(tab, one, "one")
+        // The page comes back with the page before it.
+        await("Back works after the page came back") { tab.canGoBack }
 
         // Dying again so soon, it is a crash: the Tab waits for the person, so it can't loop.
         crash()
@@ -202,13 +209,34 @@ class TabTest {
         onMain { tab.showing() }
         assertFalse(onMain { tab.isLoading })
 
-        // The reload brings the same page back in the new session, with its title kept meanwhile.
+        // The reload brings the same page back in the new session, with its title kept meanwhile,
+        // and the page before it.
+        val title = onMain { tab.title }
         onMain { tab.reload() }
-        assertEquals("one navigate", onMain { tab.title })
-        awaitPage(tab, one, "one navigate")
+        assertEquals(title, onMain { tab.title })
+        awaitHistoryStep(tab, one, "one")
         assertFalse(onMain { tab.crashed })
+        await("Back works after the reload") { tab.canGoBack }
         // It is the same visit as before, not a new one.
-        assertEquals(listOf(one), visits.toList())
+        assertEquals(listOf(zero, one), visits.toList())
+    }
+
+    @Test
+    fun aWindowClosedBeforeTheEngineOpensItIsNotClosedAgainLater() {
+        var closeAsks = 0
+        val window = onMain {
+            Tab(
+                InstrumentationRegistry.getInstrumentation().targetContext,
+                WebProfile.of(ProfileId("test-window")),
+                onCloseWindow = { closeAsks++ },
+                window = page("<p>never handed to the engine</p>"),
+            )
+        }
+        assertTrue(onMain { window.opening })
+        onMain { window.destroy() }
+        // Past the 2 seconds a window waits for the engine to open its session.
+        Thread.sleep(3_000)
+        assertEquals(0, onMain { closeAsks })
     }
 
     @Test

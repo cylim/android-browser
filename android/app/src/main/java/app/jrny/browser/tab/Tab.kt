@@ -31,6 +31,7 @@ import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -212,9 +213,11 @@ class Tab(
 
     /**
      * Listens to the window's page once the engine has opened its session, which happens only
-     * after the session was handed over. A window that never opens closes.
+     * after the session was handed over. A window that never opens closes, unless its Tab
+     * already has.
      */
     private fun attachWhenOpen(left: Int) {
+        if (!scope.isActive) return
         if (session.isOpen) {
             bridge.attach(session)
             opening = false
@@ -468,13 +471,14 @@ class Tab(
 
     /**
      * The Tab is on screen. A page whose content process Android ended meanwhile loads again,
-     * scrolled to where it was, as when the person reloads after a crash.
+     * with its Back and Forward pages and scrolled to where it was, as when the person reloads
+     * after a crash.
      */
     fun showing() {
         if (!killed) return
         killed = false
         revivedAt = SystemClock.elapsedRealtime()
-        url?.let { restore(it, title, restoreScrollY) }
+        url?.let { restore(it, title, restoreScrollY, sessionState) }
     }
 
     /** The page's own title, or null when it has none (or only repeats the address). */
@@ -542,8 +546,9 @@ class Tab(
      * The page itself is never saved, so it loads afresh (SPEC, "Tabs"). The Tab keeps its saved
      * [title] until the page reports its own, so a page that fails to load doesn't lose its name.
      *
-     * With [state], a [sessionState] kept in memory since the Tab was unloaded, the Tab gets its Back and Forward pages back too, and the scroll position the state
-     * holds. The engine describes the pages a moment after they load, so a state whose page
+     * With [state], a [sessionState] kept in memory since the Tab was unloaded or its content
+     * process ended, the Tab gets its Back and Forward pages back too, and the scroll position
+     * the state holds. The engine describes the pages a moment after they load, so a state whose page
      * isn't [address] is too old, and only the address loads.
      */
     fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null) {
@@ -633,9 +638,10 @@ class Tab(
     fun reload() {
         val address = url
         if (crashed && address != null) {
-            // The new session loads the page afresh, like a saved page coming back: it keeps its
-            // title, scrolls back to where the old one was, and is no new visit.
-            restore(address, title, restoreScrollY)
+            // The new session loads the page afresh, like an unloaded page coming back: it keeps
+            // its title and its Back and Forward pages, scrolls back to where the old one was,
+            // and is no new visit.
+            restore(address, title, restoreScrollY, sessionState)
         } else if (loadFailed && address != null && WebAddress.isWebAddress(address)) {
             // The error page is what's loaded: the page itself is asked for again.
             loadInto(session, address)
