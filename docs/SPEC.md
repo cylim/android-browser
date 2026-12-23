@@ -252,7 +252,8 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 ### Links to other apps
 
-- A web address (`http` or `https`) always stays in the Tab.
+- A web address (`http` or `https`) always loads in the Tab.
+- When the person taps a link to another site that an app opens, such as a video site's own app, the page loads in the Tab and the bar under it offers "Open" in that app, naming it when only one app opens it. A browser never counts as such an app. Android lets an app open a site's links only once the app is verified or approved for that site. The bar stays while the Tab shows that site. In a Private Tab too, nothing leaves the Tab until "Open" is tapped.
 - `tel:`, `mailto:`, `sms:`, `smsto:` and `geo:` links that the person taps go to the app that handles them at once.
 - Any other scheme, `intent:` and `market:` links included, shows a bar under the page with an "Open" button. It names the app that would open the link when Android tells Okapi which one: Android hides most apps from other apps, so for many links the bar only says that the page wants to open another app. Nothing leaves the browser until "Open" is tapped. The bar goes when the page moves on.
 - A link for another app that a page opens without a tap, such as a redirect to `tel:`, also waits for "Open", whatever its scheme. A web address opened without a tap still loads in the Tab.

@@ -22,9 +22,19 @@
     <!--
         Lets the app name the app a phone, mail, message, map or store link would open in (SPEC,
         "Links to other apps"). Android hides other apps from an app unless it says which links it
-        asks about.
+        asks about. Web links: to offer the app, other than a browser, that opens a tapped link.
     -->
     <queries>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="http" />
+        </intent>
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />

@@ -22,9 +22,13 @@ class AppLink private constructor(
     val fallback: String?,
     /** The web address an `intent:` link carries itself, which stays in the Tab, or null. */
     val webAddress: String?,
+    /** For a web link ([forWeb]), the one app that opens it, or null when several do. */
+    private val app: String? = null,
 ) {
     /** The name of the app that would open it, when Android tells the app which one. */
     fun appName(context: Context): String? {
+        // A browser is the default for a web link: only the app found for it is named.
+        if (WebAddress.isWebScheme(scheme)) return app
         val target = intent ?: return null
         val info = context.packageManager.resolveActivity(target, PackageManager.MATCH_DEFAULT_ONLY) ?: return null
         // Android's own chooser stands in when several apps could open it: no one app to name.
@@ -36,7 +40,7 @@ class AppLink private constructor(
     val openable: Boolean get() = intent != null
 
     /** The same link, known now to open in no app: the bar says so. */
-    fun unopenable(): AppLink = AppLink(url, scheme, null, fallback = null, webAddress = null)
+    fun unopenable(): AppLink = AppLink(url, scheme, null, fallback = null, webAddress = null, app = app)
 
     /** Hands the link to its app. False when no app can open it. */
     fun open(context: Context): Boolean {
@@ -78,6 +82,29 @@ class AppLink private constructor(
             }
             return AppLink(url, scheme, browsable(safe), fallback, web)
         }
+
+        /**
+         * A web link that an app other than a browser opens, such as a video site's app, or null
+         * when only browsers do (SPEC, "Links to other apps"). Browsers are the apps that open
+         * any web address; an app is one that opens this one but not any. "Open" asks Android
+         * for an app that isn't a browser, so it never lands in another browser.
+         */
+        fun forWeb(context: Context, url: String): AppLink? {
+            val uri = Uri.parse(url)
+            val scheme = uri.scheme?.lowercase()?.takeIf(WebAddress::isWebScheme) ?: return null
+            val packages = context.packageManager
+            fun handlers(address: Uri) = packages.queryIntentActivities(browsable(Intent(Intent.ACTION_VIEW, address)), PackageManager.MATCH_DEFAULT_ONLY)
+            val browsers = handlers(Uri.parse("$scheme://$ANY_SITE/")).map { it.activityInfo.packageName }.toSet()
+            val apps = handlers(uri).filter { it.activityInfo.packageName !in browsers && it.activityInfo.packageName != context.packageName }
+            if (apps.isEmpty()) return null
+            val name = apps.map { it.activityInfo.packageName }.distinct().singleOrNull()
+                ?.let { apps.first().loadLabel(packages).toString().takeIf(String::isNotBlank) }
+            val intent = browsable(Intent(Intent.ACTION_VIEW, uri)).addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+            return AppLink(url, scheme, intent, fallback = null, webAddress = null, app = name)
+        }
+
+        /** A site no app claims: what opens it is a browser. `.invalid` never names a real site. */
+        private const val ANY_SITE = "okapi.invalid"
 
         /**
          * Only an activity that says it may be opened from a browser, and no flag that would pass

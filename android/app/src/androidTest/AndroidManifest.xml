@@ -10,5 +10,17 @@
                 <action android:name="android.service.autofill.AutofillService" />
             </intent-filter>
         </service>
+        <!-- Stands in for an app that opens some web links, as a video site's app does (AppLinkTest). -->
+        <activity
+            android:name="app.jrny.browser.handoff.TestLinkApp"
+            android:exported="true"
+            android:label="Test link app">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="applink.okapi.test" />
+            </intent-filter>
+        </activity>
     </application>
 </manifest>

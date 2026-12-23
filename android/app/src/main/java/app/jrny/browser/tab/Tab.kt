@@ -271,6 +271,24 @@ class Tab(
     /** The page that opened the offered link: only another page's start ends the offer. */
     private var handoffPage: String? = null
 
+    /** For an app offered for a web link, its site: the offer stays while the Tab shows that site. */
+    private var handoffSite: String? = null
+
+    /**
+     * A tapped link to another site that an app opens, such as a video site's own app: the page
+     * loads in the Tab, and the bar under it offers the app (SPEC, "Links to other apps").
+     */
+    private fun offerAppFor(address: String) {
+        val site = siteOf(address)
+        if (site.isEmpty() || site == siteOf(loadedUrl)) return
+        val link = AppLink.forWeb(context, address) ?: return
+        handoffPage = address
+        handoffSite = site
+        offerHandoff(link)
+    }
+
+    private fun siteOf(url: String?): String = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second
+
     fun dismissHandoff() {
         handoff = null
     }
@@ -886,12 +904,14 @@ class Tab(
                 personLoadUri = request.uri
             }
             if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
+            if (from == session && request.hasUserGesture && !request.isRedirect) offerAppFor(request.uri)
             return GeckoResult.allow()
         }
         val scheme = schemeOf(request.uri)
         if (HandoffRules.isForAnotherApp(scheme)) {
             AppLink.of(request.uri)?.let {
                 handoffPage = loadedUrl
+                handoffSite = null
                 onHandoff(this, it, request.hasUserGesture)
             }
         }
@@ -1000,7 +1020,7 @@ class Tab(
             // Find in page belongs to the page it was opened on.
             if (url != loadedUrl) findInPage.close()
             // An offer to open another app belongs to the page that made it.
-            if (url != handoffPage) handoff = null
+            if (url != handoffPage && (handoffSite == null || siteOf(url) != handoffSite)) handoff = null
             // A print the page asked for belongs to it.
             if (url != loadedUrl) pagePrint?.let { pagePrint = null; it.finish(printed = false) }
             // A grant for once ends when the page leaves its site.

@@ -203,6 +203,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A fullscreen video floats in picture-in-picture when you leave the app while it plays.
 - Pages' text follows Android's font size, with "Use Android's font size" in Settings, on by default. Pinch zoom works on every page, also one that asks not to be zoomed.
 - Site settings has "Sound autoplay" for each site: a site you allow plays its video and sound by itself.
+- A tapped link to a site whose app you have, such as a video site's, offers "Open" in that app under the page. The page still loads in the Tab.
 - Darkened pages keep the colors of pictures set as backgrounds by their style sheets, and a page that turns dark by itself after it loads is no longer darkened twice.
 
 ### Known limits
