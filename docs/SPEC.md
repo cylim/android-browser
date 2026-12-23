@@ -377,3 +377,8 @@ Holding a link or an image opens a menu:
 ## Out of scope for v1
 
 Sync, our own password manager, Custom Tabs, and passkeys.
+
+Two features other browsers have are left out on purpose:
+
+- **Tab groups.** A Profile already groups Tabs by who the person is, with their own Accounts, and a Folder groups the Pinned Tabs a Profile keeps. A third kind of group, for open Tabs that aren't kept, would put two kinds of Folder in one list and leave a group with no clear end: closing its Tabs would have to either keep it, as a Folder does, or drop it, as a Tab does. What a group of open Tabs is for is served without it: Tabs can be put side by side (see "Tabs"), Tabs left alone fold away under "Inactive", a set worth naming is pinned into a Folder, and a separate piece of work, such as a trip, can have its own Profile, which Delete clears in one step.
+- **Clear browsing data when the app closes.** Android tells an app neither reliably nor in time that it is being closed: swiping it out of the recent apps, and Android ending it for memory, give the app no moment to finish wiping a Profile's store, so a Profile's cookies could outlive a "quit" without the person knowing. Keeping the app running until the wipe ends would need a foreground service and a notification each time. Private Tabs are the reliable form of this: their store is in memory, and goes with the app whenever and however it ends (see "Private Tabs"). Clear browsing data clears a Profile at any time.
