@@ -80,6 +80,34 @@ class FingerprintersTest {
         await("blocked again", timeoutMs = 20_000) { tab.title == "blocked" && tab.blocksFingerprinters }
     }
 
+    @Test
+    fun aPrivateTabsExceptionStaysInItsOwnStore() {
+        val id = ProfileId("test-fingerprinters-private-${System.nanoTime()}")
+        val private = onMain { Tab(context, WebProfile.privateOf(id, 1)) }
+        val normal = onMain { Tab(context, WebProfile.of(id)) }
+        try {
+            assertEquals("blocked", loaded(private))
+            onMain { private.blockFingerprinters(false) }
+            await("loaded with the site's exception", timeoutMs = 20_000) { private.title == "ran" }
+
+            // The Profile's own Tabs, and another Profile's, still block it.
+            assertEquals("blocked", loaded(normal))
+            assertEquals("blocked", loaded(tab))
+        } finally {
+            onMain {
+                private.destroy()
+                normal.destroy()
+            }
+        }
+    }
+
+    /** Loads the site in [into] and gives the title its page ends with: "blocked" or "ran". */
+    private fun loaded(into: Tab): String {
+        onMain { into.load(site.url("/")) }
+        await("page loaded", timeoutMs = 20_000) { into.title == "blocked" || into.title == "ran" }
+        return onMain { into.title }
+    }
+
     private companion object {
         const val HOST = "okapi-fingerprinter.test"
         const val LIST = "urlclassifier.features.fingerprinting.blacklistHosts"
