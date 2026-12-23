@@ -185,6 +185,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Importing a backup names the sites it allows the camera, the microphone or location, and leaves those permissions out unless you tick "Also allow these sites". Replace lists the settings it changes, such as Safe Browsing.
 - A backup can leave history out, so a large one still fits. Okapi refuses a backup with more than 100 Profiles, or an encrypted one that asks for more than 2,000,000 key iterations.
+- Adding an extension says where it comes from, and warns when that isn't addons.mozilla.org. An extension that asks for every site under `.com` is listed as reading every site.
+- A check for extension updates that fails offline is tried again when the app comes back to the front, not a day later.
 
 ### Known limits
 

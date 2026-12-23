@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         refreshDefaultBrowser()
+        app.jrny.browser.engine.Extensions.checkUpdatesIfDue()
     }
 
     /**

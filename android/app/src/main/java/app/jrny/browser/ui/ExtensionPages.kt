@@ -283,6 +283,7 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
         title = { Text(stringResource(R.string.add_extension_title, nameOf(ask.extension))) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
+                ExtensionSource(ask.source)
                 PermissionList(ask.permissions)
                 Text(stringResource(R.string.extension_every_profile), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
                 Row(
@@ -298,6 +299,25 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
             TextButton(onClick = { ask.answer(true, privateTabs) }, modifier = Modifier.testTag("extension-add-confirm")) { Text(stringResource(R.string.add_extension)) }
         },
         dismissButton = { TextButton(onClick = { ask.answer(false, false) }) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+/**
+ * Where an extension to add comes from (SPEC, "Extensions"): addons.mozilla.org, or a warning
+ * that names the other site, or says it isn't from a site.
+ */
+@Composable
+private fun ExtensionSource(source: String?) {
+    val (text, warn) = when (source) {
+        Extensions.ADDONS_HOST -> stringResource(R.string.extension_from_addons) to false
+        null -> stringResource(R.string.extension_from_file) to true
+        else -> stringResource(R.string.extension_from_site, source) to true
+    }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(bottom = 8.dp).testTag("extension-source"),
     )
 }
 
@@ -355,7 +375,10 @@ private fun failureReason(code: Int?): Int = when (code) {
 private fun PermissionList(asked: ExtensionPermissions, modifier: Modifier = Modifier) {
     val lines = buildList {
         if (asked.allSites) add(stringResource(R.string.perm_all_sites))
-        if (asked.sites.isNotEmpty()) add(stringResource(R.string.perm_sites, asked.sites.joinToString(", ")))
+        if (asked.sites.isNotEmpty()) {
+            val sites = asked.sites.map { if (it.subdomains) stringResource(R.string.perm_site_and_subdomains, it.host) else it.host }
+            add(stringResource(R.string.perm_sites, sites.joinToString(", ")))
+        }
         asked.permissions.mapNotNull(PERMISSION_TEXT::get).distinct().forEach { add(stringResource(it)) }
     }
     val sends = asked.dataCollection.map { name -> COLLECTION_TEXT[name]?.let { stringResource(it) } ?: name }

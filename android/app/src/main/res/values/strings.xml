@@ -522,4 +522,8 @@
         <item quantity="other">The backup lets %1$d sites use the camera, microphone or location without asking: %2$s</item>
     </plurals>
     <string name="backup_replace_settings">These settings change: %1$s</string>
+    <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
+    <string name="extension_from_addons">From addons.mozilla.org</string>
+    <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>
+    <string name="extension_from_file">Not from addons.mozilla.org. Add it only if you trust where the file came from.</string>
 </resources>
