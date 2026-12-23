@@ -280,6 +280,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: an extension with access to Tabs, such as uBlock Origin, could list the addresses and titles of a locked Profile's live Tabs, and of locked Private Tabs, from another Profile. A closed lock now unloads the Tabs it covers. The Tab on screen keeps its page until the person switches away, so an unlock finds it as it was.
 - Fixed: typing the address of an extension file (`.xpi`), or opening one from another app, didn't ask to install it. The engine reports such a load with no tap, and a new Tab's own empty page arrived after it; both made Okapi treat the file as one the page sent by itself. A file a page loads by itself is still dropped.
+- Fixed: at a large text size on a phone turned on its side, a site's ask for the camera, microphone or location, and an embedded site's ask to use its cookies, cut off their text. The question and its explanation now scroll, and the answers stay whole below them.
 
 ### Known limits
 

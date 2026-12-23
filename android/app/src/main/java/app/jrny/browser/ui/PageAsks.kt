@@ -30,6 +30,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -205,9 +207,11 @@ private fun PermissionDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("permission-dialog"),
-        title = { Text(stringResource(title, site)) },
         text = {
-            Text(if (private) stringResource(R.string.permission_ask_private) else stringResource(R.string.permission_ask_profile, profileName))
+            ScrollingAsk(
+                stringResource(title, site),
+                if (private) stringResource(R.string.permission_ask_private) else stringResource(R.string.permission_ask_profile, profileName),
+            )
         },
         // Three answers don't fit side by side, so they stand one above the other, the safe one last.
         confirmButton = {
@@ -233,8 +237,7 @@ private fun StorageAccessDialog(ask: StorageAccessAsk, onAnswer: (allow: Boolean
     AlertDialog(
         onDismissRequest = { onAnswer(false) },
         modifier = Modifier.testTag("storage-access-dialog"),
-        title = { Text(stringResource(R.string.storage_access_title, ask.embedded, ask.site)) },
-        text = { Text(stringResource(R.string.storage_access_body, ask.embedded, ask.site)) },
+        text = { ScrollingAsk(stringResource(R.string.storage_access_title, ask.embedded, ask.site), stringResource(R.string.storage_access_body, ask.embedded, ask.site)) },
         confirmButton = {
             ArmedButton(ask, onClick = { onAnswer(true) }, modifier = Modifier.testTag("storage-access-allow")) { Text(stringResource(R.string.allow)) }
         },
@@ -242,6 +245,18 @@ private fun StorageAccessDialog(ask: StorageAccessAsk, onAnswer: (allow: Boolean
             TextButton(onClick = { onAnswer(false) }, modifier = Modifier.testTag("storage-access-block")) { Text(stringResource(R.string.block)) }
         },
     )
+}
+
+/**
+ * An ask's [title] and [body] in the dialog's text slot, which scrolls: at a large font size on a
+ * short window, the title alone can fill the dialog, and the answers below it must stay whole.
+ */
+@Composable
+private fun ScrollingAsk(title: String, body: String) {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        Text(title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 16.dp))
+        Text(body)
+    }
 }
 
 /** Android refused the app [what]. Says so, with a way to the app's page in Android's settings. */
