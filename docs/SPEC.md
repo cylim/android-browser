@@ -177,7 +177,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A page's file field opens Android's file picker. The picker shows the kinds of file the page accepts, and allows several files if the page does.
 - When the page accepts images or video, the picker also offers "Take photo" or "Record video", which open the camera app. With `capture` set, the page still gets the choice, not the camera straight away.
 - A photo or video the camera app makes is kept in the app's cache, where the page can read it, and removed the next time the app starts.
-- The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed the next time the app starts. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder.
+- The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed the next time the app starts. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder, and not through a link or a `..` out of it.
 
 ### Fullscreen video
 
@@ -204,6 +204,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 ### Page dialogs
 
 - What a page's scripts ask the person shows as a dialog: an alert, a question with OK and Cancel, and a line of text to type. Each names the site of the page on screen, not of one still loading, so a page can't pass its words off as Okapi's or another site's.
+- A dialog from a frame of another site embedded in the page, such as an ad, also names the page's site, as in Firefox for Android: GeckoView 162 tells Okapi only a dialog's title, message and default text, not the frame it came from. Chrome and Brave say "An embedded page at <site> says".
 - A list field (`<select>`) shows its items in a dialog, grouped as the page groups them. A list that takes several items has checkboxes and OK.
 - Date, month, week, time and date-and-time fields open Android-style pickers; "Clear" empties the field. A color field offers a set of colors and a color code.
 - A page that wants to stop the person leaving (it may have unsaved changes) asks "Leave this page?". Reloading a page a form made asks before the form is sent again.
@@ -258,6 +259,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 - A web address (`http` or `https`) always loads in the Tab.
 - When the person taps a link to another site that an app opens, such as a video site's own app, the page loads in the Tab and the bar under it offers "Open" in that app, naming it when only one app opens it. A browser never counts as such an app. Android lets an app open a site's links only once the app is verified or approved for that site. The bar stays while the Tab shows that site. In a Private Tab too, nothing leaves the Tab until "Open" is tapped.
+- An `intent:` link whose data is a `file:` or `content:` address opens in no app, as in Chrome: the bar says that no app can open it.
 - `tel:`, `mailto:`, `sms:`, `smsto:` and `geo:` links that the person taps go to the app that handles them at once.
 - Any other scheme, `intent:` and `market:` links included, shows a bar under the page with an "Open" button. It names the app that would open the link when Android tells Okapi which one: Android hides most apps from other apps, so for many links the bar only says that the page wants to open another app. Nothing leaves the browser until "Open" is tapped. The bar goes when the page moves on.
 - A link for another app that a page opens without a tap, such as a redirect to `tel:`, also waits for "Open", whatever its scheme. A web address opened without a tap still loads in the Tab.

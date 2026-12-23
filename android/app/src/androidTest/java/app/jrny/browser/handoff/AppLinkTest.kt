@@ -2,6 +2,7 @@ package app.jrny.browser.handoff
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import androidx.test.platform.app.InstrumentationRegistry
@@ -51,6 +52,15 @@ class AppLinkTest {
         assertEquals("https://example.com/item", link.fallback)
         assertNull(link.webAddress)
         assertTrue(link.openable)
+    }
+
+    @Test
+    fun anIntentForAFileOpensInNoApp() {
+        val file = AppLink.of("intent:///sdcard/x#Intent;scheme=file;action=android.intent.action.VIEW;end")!!
+        assertFalse(file.openable)
+        assertFalse(AppLink.of("intent://media/external/x#Intent;scheme=content;end")!!.openable)
+        // What Android would have thrown when the person tapped Open: the app crashed.
+        assertFalse(file.open(InstrumentationRegistry.getInstrumentation().targetContext))
     }
 
     @Test

@@ -72,6 +72,11 @@ class AppLink private constructor(
                 return AppLink(url, scheme, null, fallback = null, webAddress = null)
             }
             val fallback = parsed.getStringExtra("browser_fallback_url")?.takeIf(WebAddress::isWebAddress)
+            // A page hands no app a file or a content address, as in Chrome. For a file: address
+            // Android throws at Open, which ended the app.
+            if (parsed.data?.scheme?.lowercase() in setOf("file", "content")) {
+                return AppLink(url, scheme, null, fallback = null, webAddress = null)
+            }
             // An intent for a web page that names no app is just a web link.
             val web = parsed.dataString?.takeIf { WebAddress.isWebAddress(it) && parsed.`package` == null }
             val safe = Intent(parsed.action ?: Intent.ACTION_VIEW).apply {
