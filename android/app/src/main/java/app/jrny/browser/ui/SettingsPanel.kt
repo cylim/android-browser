@@ -89,6 +89,17 @@ fun SettingsPanel(
 ) {
     val settings = ui.settings
     var clearing by remember(profileId) { mutableStateOf(false) }
+    var choosingDns by remember { mutableStateOf(false) }
+    if (choosingDns) {
+        SecureDnsDialog(
+            settings.secureDns,
+            onChoose = { dns ->
+                ui.update { it.copy(secureDns = dns) }
+                choosingDns = false
+            },
+            onDismiss = { choosingDns = false },
+        )
+    }
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
@@ -206,6 +217,13 @@ fun SettingsPanel(
                 checked = settings.globalPrivacyControl,
                 tag = "setting-gpc",
             ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
+            Link(
+                title = R.string.secure_dns,
+                explanation = stringResource(R.string.secure_dns_explanation),
+                value = secureDnsLabel(settings.secureDns),
+                tag = "setting-secure-dns",
+                onClick = { choosingDns = true },
+            )
             Link(
                 title = R.string.clear_browsing_data,
                 explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),

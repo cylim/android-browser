@@ -339,9 +339,12 @@ class BrowserState(
         live.values.forEach { it.tab.darkPages = dark }
     }
 
-    /** Gives the engine the settings that belong to every page: Safe Browsing, text size, dark pages, secure connections, Global Privacy Control. */
+    /** Gives the engine the settings that belong to every page: Safe Browsing, text size, dark pages, secure connections, Global Privacy Control, Secure DNS. */
     private fun applyEngineSettings(current: Settings = settings.value) {
-        Engine.applyPageSettings(context, PageSettings(current.textZoom, current.safeBrowsing, pagesDark(current), current.httpsOnly, current.globalPrivacyControl))
+        Engine.applyPageSettings(
+            context,
+            PageSettings(current.textZoom, current.safeBrowsing, pagesDark(current), current.httpsOnly, current.globalPrivacyControl, current.secureDns.address, current.secureDns.strict),
+        )
     }
 
     init {

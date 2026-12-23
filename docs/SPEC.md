@@ -13,7 +13,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ## Profiles
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
-- App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
+- App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, Secure DNS, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
 - Deleting a Profile:
@@ -220,6 +220,13 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - An address typed without a scheme, such as `example.com` or `nas:8080`, is an `http` address, so it gets the same: `https` first, and a site that only has `http` still opens. One typed with credentials (`name:secret@host`) goes to `https` only.
 - Settings → "Only secure connections" is off by default. When it's on, a page opens only over `https` (the engine's HTTPS-Only): a site that has no secure connection shows Okapi's error page, which says so, with "Go back" and "Continue over http".
 - "Continue over http" lets that site (scheme, host and port) open over `http` in the Tab's store, the Profile's own or its Private Tabs', until the app's process ends. Other Profiles and the Private Tabs still get the error page. GeckoView has no call for this, so Okapi's built-in extension gives the site the engine's own exception, the one Firefox's "Continue to HTTP Site" gives.
+
+### Secure DNS
+
+- Settings → "Secure DNS" is off by default: the engine looks up sites through the network's own resolver ([ADR 0010](adr/0010-secure-dns-through-a-chosen-resolver.md), proposed).
+- Its dialog offers Off, Cloudflare, Quad9, NextDNS and Custom. Custom takes an `https` address with a host, and OK stays off until it has one. The Settings row names the provider, or a custom resolver's host.
+- With a resolver chosen, the engine looks up every site through it, over `https`, for every Profile and for Private Tabs. When it fails, the network's own resolver answers, unless "Only use secure DNS" is ticked: then a page whose site can't be looked up through it doesn't load.
+- The dialog says that the chosen resolver learns every site looked up, in every Profile.
 
 ### Global Privacy Control
 

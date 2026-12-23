@@ -83,6 +83,10 @@ With Search suggestions off, the address field still suggests pages from the Pro
 
 The engine downloads Google Safe Browsing's lists of dangerous sites and checks the addresses of pages against them on your device, and warns you before a page known to be dangerous opens. When an address matches an entry, the engine sends Google a short part of a hash of the address to confirm it, not the address itself. Google runs the service; the engine uses Mozilla's access to it. Safe Browsing is on by default. To turn it off, turn off Safe Browsing in Settings. The change also applies to pages that are already open.
 
+### Secure DNS
+
+Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't.
+
 ### Filter lists for ad and tracker blocking
 
 Okapi blocks ads and trackers with uBlock Origin, an extension that Okapi installs on the first start. You can turn it off or remove it in Settings → Extensions. uBlock Origin decides what to block on your device, from its filter lists. It checks every hour while the app runs whether a list needs updating, and downloads a list again once the list's own expiry has passed, usually after a few hours to a few days.

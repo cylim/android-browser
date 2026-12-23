@@ -21,6 +21,40 @@ enum class SearchEngine(val label: String, val searchTemplate: String, val sugge
     Brave("Brave Search", "https://search.brave.com/search?q=%s", "https://search.brave.com/api/suggest?q=%s"),
 }
 
+/**
+ * Who answers the engine's DNS questions over https (SPEC, "Secure DNS"). [Off] leaves them to
+ * the network's own resolver; [Custom] uses the address the person typed.
+ */
+enum class DnsProvider(val label: String, val address: String) {
+    Off("", ""),
+    Cloudflare("Cloudflare", "https://mozilla.cloudflare-dns.com/dns-query"),
+    Quad9("Quad9", "https://dns.quad9.net/dns-query"),
+    NextDns("NextDNS", "https://firefox.dns.nextdns.io/"),
+    Custom("", ""),
+}
+
+/**
+ * Secure DNS: the [provider], the [customAddress] typed for [DnsProvider.Custom], and whether
+ * pages load only through it ([strict]), or fall back to the network's resolver when it fails.
+ */
+data class SecureDns(val provider: DnsProvider = DnsProvider.Off, val customAddress: String = "", val strict: Boolean = false) {
+    /** The resolver's address, or null while Secure DNS is off or the custom address isn't usable. */
+    val address: String?
+        get() = when (provider) {
+            DnsProvider.Off -> null
+            DnsProvider.Custom -> customAddress.trim().takeIf(::isResolverAddress)
+            else -> provider.address
+        }
+
+    companion object {
+        /** A resolver must be an `https` address with a host. */
+        fun isResolverAddress(text: String): Boolean {
+            val uri = runCatching { java.net.URI(text) }.getOrNull() ?: return false
+            return uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrEmpty()
+        }
+    }
+}
+
 /** Light, dark, or whatever the device uses. */
 enum class ThemeChoice { System, Light, Dark }
 
@@ -43,6 +77,8 @@ data class Settings(
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
     val globalPrivacyControl: Boolean = true,
+    /** Secure DNS, off by default (SPEC, "Secure DNS"). */
+    val secureDns: SecureDns = SecureDns(),
 ) {
     companion object {
         const val MIN_TEXT_ZOOM = 50
@@ -74,6 +110,9 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
+            putString(DNS_PROVIDER, changed.secureDns.provider.name)
+            putString(DNS_CUSTOM_ADDRESS, changed.secureDns.customAddress)
+            putBoolean(DNS_STRICT, changed.secureDns.strict)
         }
     }
 
@@ -90,6 +129,11 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
+            secureDns = SecureDns(
+                provider = DnsProvider.entries.firstOrNull { it.name == preferences.getString(DNS_PROVIDER, null) } ?: defaults.secureDns.provider,
+                customAddress = preferences.getString(DNS_CUSTOM_ADDRESS, null) ?: defaults.secureDns.customAddress,
+                strict = preferences.getBoolean(DNS_STRICT, defaults.secureDns.strict),
+            ),
         )
     }
 
@@ -104,5 +148,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val HTTPS_ONLY = "https_only"
         const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"
+        const val DNS_PROVIDER = "dns_provider"
+        const val DNS_CUSTOM_ADDRESS = "dns_custom_address"
+        const val DNS_STRICT = "dns_strict"
     }
 }

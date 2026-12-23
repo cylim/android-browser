@@ -45,6 +45,10 @@ data class BackupSettings(
     val pullToRefresh: Boolean? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
+    /** A `DnsProvider` name. */
+    val dnsProvider: String? = null,
+    val dnsCustomAddress: String? = null,
+    val dnsStrict: Boolean? = null,
 )
 
 @Serializable

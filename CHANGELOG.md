@@ -198,6 +198,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A site embedded in a page that asks for its cookies there now asks you first, with "Allow" and "Block". Sign-in windows and sign-in redirects still work without asking.
 - Pages are told not to sell or share your data (Global Privacy Control), with a switch in Settings, on by default. Private Tabs always tell them.
 - A tapped link or a redirect loads without the click ids sites use to follow you, such as `fbclid` and `gclid`. Copy link and Share leave them out too.
+- Settings → "Secure DNS", off by default, looks up sites through Cloudflare, Quad9, NextDNS or a resolver you name, over https. "Only use secure DNS" never falls back to the network's resolver.
 
 ### Known limits
 

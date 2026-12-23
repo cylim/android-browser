@@ -92,7 +92,24 @@ object Engine {
         if (settings.allowInsecureConnections != insecure) settings.setAllowInsecureConnections(insecure)
         // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
         if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
+        // Secure DNS: the engine asks the chosen resolver over https, and with [PageSettings.dnsStrict]
+        // never the network's own (SPEC, "Secure DNS").
+        val resolver = pages.dnsResolver
+        val mode = when {
+            resolver == null -> GeckoRuntimeSettings.TRR_MODE_OFF
+            pages.dnsStrict -> GeckoRuntimeSettings.TRR_MODE_ONLY
+            else -> GeckoRuntimeSettings.TRR_MODE_FIRST
+        }
+        // GeckoView's getters for these throw until they are set, so Okapi keeps what it set.
+        if (appliedDns != resolver to mode) {
+            if (resolver != null) settings.setTrustedRecursiveResolverUri(resolver)
+            settings.setTrustedRecursiveResolverMode(mode)
+            appliedDns = resolver to mode
+        }
     }
+
+    /** The Secure DNS resolver and mode last given to the engine, or null before any. */
+    private var appliedDns: Pair<String?, Int>? = null
 
     /** True while Safe Browsing checks pages. */
     fun safeBrowsing(context: Context): Boolean =
@@ -203,4 +220,8 @@ data class PageSettings(
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
     val globalPrivacyControl: Boolean = true,
+    /** The Secure DNS resolver's address, or null while Secure DNS is off (SPEC, "Secure DNS"). */
+    val dnsResolver: String? = null,
+    /** Whether pages load only through [dnsResolver], never the network's own resolver. */
+    val dnsStrict: Boolean = false,
 )

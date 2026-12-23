@@ -13,6 +13,9 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -31,7 +34,9 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.settings.ThemeChoice
@@ -110,6 +115,22 @@ class SettingsUiTest {
         compose.onNodeWithText("Bring back a backup file. You choose whether it joins what is here or replaces it.").assertExists()
         compose.onNodeWithTag("setting-export-backup").performScrollTo().performClick()
         compose.onNodeWithTag("export-backup-dialog").assertExists()
+    }
+
+    @Test
+    fun secureDnsIsOffUntilAResolverIsChosenAndACustomOneMustBeHttps() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-secure-dns").performScrollTo().assert(hasText("Off", substring = true)).performClick()
+        compose.onNodeWithTag("dns-Off").assertIsSelected()
+        compose.onNodeWithTag("dns-Custom").performClick()
+        compose.onNodeWithTag("dns-custom-field").performTextReplacement("http://dns.example/dns-query")
+        compose.onNodeWithTag("dns-save").assertIsNotEnabled()
+        compose.onNodeWithTag("dns-custom-field").performTextReplacement("https://dns.example/dns-query")
+        compose.onNodeWithTag("dns-strict").performScrollTo().performClick()
+        compose.onNodeWithTag("dns-save").assertIsEnabled().performClick()
+        assertEquals(SecureDns(DnsProvider.Custom, "https://dns.example/dns-query", strict = true), settings.secureDns)
+        compose.onNodeWithTag("setting-secure-dns").assert(hasText("dns.example", substring = true))
     }
 
     @Test

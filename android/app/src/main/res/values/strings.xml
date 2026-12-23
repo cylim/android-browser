@@ -524,6 +524,16 @@
     <!-- Global Privacy Control (SPEC, "Global Privacy Control"). -->
     <string name="global_privacy_control">Tell sites not to sell or share my data</string>
     <string name="global_privacy_control_explanation">Sends Global Privacy Control with every page. In some places, such as California, the law makes sites follow it. Private Tabs always send it.</string>
+    <!-- Secure DNS (SPEC, "Secure DNS"). -->
+    <string name="secure_dns">Secure DNS</string>
+    <string name="secure_dns_explanation">Looks up sites through a resolver you choose, over https, so the network can\'t see or change which sites you look up.</string>
+    <string name="secure_dns_dialog_body">The resolver you choose learns every site you look up, in every Profile. Off, the network\'s own resolver does, as it always has.</string>
+    <string name="secure_dns_off">Off</string>
+    <string name="secure_dns_custom">Custom</string>
+    <string name="secure_dns_custom_address">Resolver address</string>
+    <string name="secure_dns_custom_hint">An https address, as your resolver gives it</string>
+    <string name="secure_dns_strict">Only use secure DNS</string>
+    <string name="secure_dns_strict_explanation">When the resolver can\'t be reached, pages don\'t load. Otherwise the network\'s own resolver answers.</string>
     <!-- A site embedded in a page asks for its cookies there (SPEC, "Data protection"). -->
     <string name="storage_access_title">Let %1$s use its cookies on %2$s?</string>
     <string name="storage_access_body">A sign-in button or a comment box from %1$s may need this to keep you signed in. %1$s can then recognize you when you visit %2$s.</string>

@@ -22,7 +22,9 @@ import app.jrny.browser.profile.ProfileTint
 import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
+import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.ThemeChoice
@@ -189,6 +191,9 @@ class Backups(
         pullToRefresh = pullToRefresh,
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
+        dnsProvider = secureDns.provider.name,
+        dnsCustomAddress = secureDns.customAddress,
+        dnsStrict = secureDns.strict,
     )
 
     private fun BackupSettings.toSettings(): Settings {
@@ -204,6 +209,11 @@ class Backups(
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
+            secureDns = SecureDns(
+                provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,
+                customAddress = dnsCustomAddress ?: defaults.secureDns.customAddress,
+                strict = dnsStrict ?: defaults.secureDns.strict,
+            ),
         )
     }
 
