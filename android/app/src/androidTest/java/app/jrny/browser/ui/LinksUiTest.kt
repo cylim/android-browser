@@ -75,10 +75,10 @@ class LinksUiTest {
 
     private fun exists(tag: String) = compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
 
-    private fun loadServed(html: String) {
-        val started = TestServer(mapOf("/page" to html))
+    private fun loadServed(html: String, query: String = "") {
+        val started = TestServer(mapOf("/page$query" to html))
         server = started
-        compose.runOnUiThread { tab.load(started.url("/page")) }
+        compose.runOnUiThread { tab.load(started.url("/page$query")) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title.isNotEmpty() }
     }
 
@@ -145,15 +145,41 @@ class LinksUiTest {
     }
 
     @Test
-    fun copyLinkPutsThePagesAddressOnTheClipboard() {
-        loadServed("<title>copy me</title>")
+    fun copyLinkPutsThePagesAddressOnTheClipboardWithoutItsTrackingParameters() {
+        loadServed("<title>copy me</title>", query = "?fbclid=IwAR0&id=7")
+        assertEquals("the page has the parameter", "fbclid=IwAR0&id=7", compose.runOnUiThread { tab.url }?.substringAfter('?'))
         show()
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-copy-link").performScrollTo().assertIsEnabled().performClick()
         val clip = compose.runOnUiThread {
             instrumentation.targetContext.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString()
         }
-        assertEquals(tab.url, clip)
+        assertEquals(tab.url!!.replace("fbclid=IwAR0&", ""), clip)
+    }
+
+    @Test
+    fun aTappedLinkToAnotherSiteLosesItsClickIdsButKeepsTheRest() {
+        // The target answers only the address without the click id. localhost is another site
+        // than 127.0.0.1.
+        val target = TestServer(mapOf("/target?id=7&utm_source=mail" to "<title>target</title>"), loopback = true)
+        try {
+            val link = target.url("/target").replace("127.0.0.1", "localhost") + "?fbclid=IwAR0&id=7&utm_source=mail"
+            val started = TestServer(mapOf("/page" to "<title>page</title><a href='$link' style='display:block;height:100vh'>go</a>"), loopback = true)
+            server = started
+            compose.runOnUiThread { tab.load(started.url("/page")) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "page" }
+            show()
+            compose.waitForIdle()
+            app.jrny.browser.TestPages.tapPage(tab)
+            try {
+                compose.waitUntil(15_000) { !tab.isLoading && tab.title == "target" }
+            } catch (e: Throwable) {
+                throw AssertionError("The server got ${target.requests.map { it.first }}", e)
+            }
+            assertEquals(link.replace("fbclid=IwAR0&", ""), tab.url)
+        } finally {
+            target.close()
+        }
     }
 
     @Test

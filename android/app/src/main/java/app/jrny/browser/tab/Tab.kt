@@ -13,6 +13,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
@@ -843,6 +844,15 @@ class Tab(
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
+            // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
+            // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
+            if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
+                val clean = TrackingParameters.strip(request.uri)
+                if (clean != request.uri) {
+                    main.post { if (from == session) load(clean) }
+                    return GeckoResult.deny()
+                }
+            }
             if (from == session && !request.isRedirect) {
                 nextLoadByPerson = request.hasUserGesture
                 personLoadUri = request.uri.takeIf { request.hasUserGesture }

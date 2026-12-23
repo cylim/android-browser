@@ -44,6 +44,7 @@ data class BackupSettings(
     val darkenPages: Boolean? = null,
     val pullToRefresh: Boolean? = null,
     val httpsOnly: Boolean? = null,
+    val globalPrivacyControl: Boolean? = null,
 )
 
 @Serializable

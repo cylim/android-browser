@@ -196,6 +196,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Every `http` page is tried over `https` first, and opens over `http` only when the site has no secure connection. An address typed without a scheme still reaches a site that only has `http`.
 - Settings → "Only secure connections", off by default, keeps `http` pages from opening. Their error page offers "Continue over http" for that site, in that Profile, until the app is closed.
 - A site embedded in a page that asks for its cookies there now asks you first, with "Allow" and "Block". Sign-in windows and sign-in redirects still work without asking.
+- Pages are told not to sell or share your data (Global Privacy Control), with a switch in Settings, on by default. Private Tabs always tell them.
+- A tapped link or a redirect loads without the click ids sites use to follow you, such as `fbclid` and `gclid`. Copy link and Share leave them out too.
 
 ### Known limits
 

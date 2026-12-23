@@ -41,6 +41,8 @@ data class Settings(
     val pullToRefresh: Boolean = true,
     /** Whether a page that has no secure connection doesn't open over http (SPEC, "Secure connections"). */
     val httpsOnly: Boolean = false,
+    /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
+    val globalPrivacyControl: Boolean = true,
 ) {
     companion object {
         const val MIN_TEXT_ZOOM = 50
@@ -71,6 +73,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(DARKEN_PAGES, changed.darkenPages)
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
+            putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
         }
     }
 
@@ -86,6 +89,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             darkenPages = preferences.getBoolean(DARKEN_PAGES, defaults.darkenPages),
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
+            globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
         )
     }
 
@@ -99,5 +103,6 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val DARKEN_PAGES = "darken_pages"
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val HTTPS_ONLY = "https_only"
+        const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"
     }
 }

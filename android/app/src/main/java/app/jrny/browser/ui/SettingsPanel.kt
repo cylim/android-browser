@@ -200,6 +200,12 @@ fun SettingsPanel(
                 checked = settings.httpsOnly,
                 tag = "setting-https-only",
             ) { on -> ui.update { it.copy(httpsOnly = on) } }
+            Toggle(
+                title = R.string.global_privacy_control,
+                explanation = stringResource(R.string.global_privacy_control_explanation),
+                checked = settings.globalPrivacyControl,
+                tag = "setting-gpc",
+            ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
             Link(
                 title = R.string.clear_browsing_data,
                 explanation = stringResource(R.string.clear_browsing_data_explanation, profileName),

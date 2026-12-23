@@ -13,7 +13,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ## Profiles
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
-- App settings (search engine, suggestions, Safe Browsing, Only secure connections, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
+- App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
 - Deleting a Profile:
@@ -221,6 +221,18 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Settings → "Only secure connections" is off by default. When it's on, a page opens only over `https` (the engine's HTTPS-Only): a site that has no secure connection shows Okapi's error page, which says so, with "Go back" and "Continue over http".
 - "Continue over http" lets that site (scheme, host and port) open over `http` in the Tab's store, the Profile's own or its Private Tabs', until the app's process ends. Other Profiles and the Private Tabs still get the error page. GeckoView has no call for this, so Okapi's built-in extension gives the site the engine's own exception, the one Firefox's "Continue to HTTP Site" gives.
 
+### Global Privacy Control
+
+- Every page is told that the person doesn't want their data sold or shared: requests carry `Sec-GPC: 1` and pages see `navigator.globalPrivacyControl`. In some places, such as California, the law makes sites follow it.
+- Settings → "Tell sites not to sell or share my data" is on by default. Turning it off reaches pages loaded from then on. Private Tabs always send it.
+
+### Tracking parameters
+
+- A tracking parameter is a query parameter that carries an id for one click or one person, such as `fbclid`, `gclid` or `msclkid`. Okapi's list is in `TrackingParameters.kt`. Campaign tags, such as `utm_source`, say the same for everyone who follows a link, so they stay.
+- A link the person taps, and a redirect, load without them: the Tab loads the same address with the rest of its query, as written. A load the page starts by itself without a tap keeps them, as does a new window.
+- Share, Copy link and the link menu's Copy link and Share link give the address without them.
+- The engine has its own stripping, but it fetches its list from Mozilla's servers, so it stays off.
+
 ### Links to other apps
 
 - A web address (`http` or `https`) always stays in the Tab.
@@ -244,7 +256,7 @@ Holding a link or an image opens a menu:
 
 ### Share, Copy link and Print
 
-- Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Nothing else from the page goes with them.
+- Share hands the page's address and title to Android's share sheet. Copy link puts the address on the clipboard. Both leave out its tracking parameters (see "Tracking parameters"). Nothing else from the page goes with them.
 - Print lays the page out as a PDF, then opens Android's print dialog for it, which can also save the PDF. A page that can't be laid out says so in a short message.
 - A page's own Print button (`window.print()`) opens the same print dialog. A page that asks again while its dialog is open, or within 5 seconds of it closing, is ignored, so it can't hold the person in print dialogs.
 

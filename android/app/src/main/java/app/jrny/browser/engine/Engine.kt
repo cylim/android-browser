@@ -51,6 +51,8 @@ object Engine {
             .doubleTapZoomingEnabled(true)
             .inputAutoZoomEnabled(true)
             .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM)
+            // On by default, before the app's settings arrive (SPEC, "Global Privacy Control").
+            .globalPrivacyControlEnabled(true)
             .contentBlocking(
                 ContentBlocking.Settings.Builder()
                     // Sites can't follow the person across sites with cookies: each site gets its own
@@ -88,6 +90,8 @@ object Engine {
         // with ERROR_HTTPS_ONLY instead of falling back (SPEC, "Secure connections").
         val insecure = if (pages.httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
         if (settings.allowInsecureConnections != insecure) settings.setAllowInsecureConnections(insecure)
+        // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
+        if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
     }
 
     /** True while Safe Browsing checks pages. */
@@ -197,4 +201,6 @@ data class PageSettings(
     val dark: Boolean,
     /** Whether only secure connections open: an http page that has no https one doesn't (SPEC, "Secure connections"). */
     val httpsOnly: Boolean = false,
+    /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
+    val globalPrivacyControl: Boolean = true,
 )

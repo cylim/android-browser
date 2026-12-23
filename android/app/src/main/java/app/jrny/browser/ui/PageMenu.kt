@@ -166,7 +166,7 @@ fun PageMenu(
 
             Section(R.string.menu_page)
             Item(R.string.copy_link, JrnyIcons.ContentCopy, "menu-copy-link", enabled = url != null) {
-                Sharing.copy(context, linkLabel, url!!, private)
+                Sharing.copyAddress(context, linkLabel, url!!, private)
             }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
             // A switch: it shows whether the site gets its desktop version, and changes it.

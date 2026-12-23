@@ -521,6 +521,9 @@
     <string name="error_http_only_title">No secure connection</string>
     <string name="error_http_only_body">%1$s doesn\'t offer a secure connection, so Okapi didn\'t open it. Over http, anyone on the network can read and change the page and what you send.</string>
     <string name="error_open_insecure">Continue over http</string>
+    <!-- Global Privacy Control (SPEC, "Global Privacy Control"). -->
+    <string name="global_privacy_control">Tell sites not to sell or share my data</string>
+    <string name="global_privacy_control_explanation">Sends Global Privacy Control with every page. In some places, such as California, the law makes sites follow it. Private Tabs always send it.</string>
     <!-- A site embedded in a page asks for its cookies there (SPEC, "Data protection"). -->
     <string name="storage_access_title">Let %1$s use its cookies on %2$s?</string>
     <string name="storage_access_body">A sign-in button or a comment box from %1$s may need this to keep you signed in. %1$s can then recognize you when you visit %2$s.</string>

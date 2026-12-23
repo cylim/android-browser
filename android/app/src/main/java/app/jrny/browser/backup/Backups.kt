@@ -188,6 +188,7 @@ class Backups(
         darkenPages = darkenPages,
         pullToRefresh = pullToRefresh,
         httpsOnly = httpsOnly,
+        globalPrivacyControl = globalPrivacyControl,
     )
 
     private fun BackupSettings.toSettings(): Settings {
@@ -202,6 +203,7 @@ class Backups(
             darkenPages = darkenPages ?: defaults.darkenPages,
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
+            globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
         )
     }
 

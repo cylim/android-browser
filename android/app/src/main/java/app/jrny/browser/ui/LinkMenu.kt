@@ -116,7 +116,7 @@ fun LinkMenu(
                     }
                 }
                 if (link != null) {
-                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copy(context, label, link, private) })
+                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copyAddress(context, label, link, private) })
                     MenuRow(Icons.Filled.Share, R.string.share_link, "link-share", act { Sharing.shareAddress(context, link, null) })
                 }
                 if (image != null) {

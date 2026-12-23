@@ -13,6 +13,7 @@ import android.webkit.MimeTypeMap
 import android.widget.Toast
 import androidx.core.content.FileProvider
 import app.jrny.browser.R
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.download.FetchedImage
 import org.mozilla.geckoview.GeckoViewPrintDocumentAdapter
 import java.io.File
@@ -24,21 +25,25 @@ import java.io.InputStream
  */
 object Sharing {
 
-    /** Hands [address], and the page's [title] when it has one, to Android's share sheet. */
+    /**
+     * Hands [address], without its tracking parameters ([TrackingParameters]), and the page's
+     * [title] when it has one, to Android's share sheet.
+     */
     fun shareAddress(context: Context, address: String, title: String?) {
         val send = Intent(Intent.ACTION_SEND)
             .setType("text/plain")
-            .putExtra(Intent.EXTRA_TEXT, address)
+            .putExtra(Intent.EXTRA_TEXT, TrackingParameters.strip(address))
             .apply { if (!title.isNullOrBlank()) putExtra(Intent.EXTRA_TITLE, title) }
         start(context, Intent.createChooser(send, null))
     }
 
     /**
-     * Puts [text] on the clipboard. From a Private Tab ([private]) it is marked sensitive, so
-     * Android doesn't show it in its clipboard preview.
+     * Puts [address] on the clipboard, without its tracking parameters ([TrackingParameters]).
+     * From a Private Tab ([private]) it is marked sensitive, so Android doesn't show it in its
+     * clipboard preview.
      */
-    fun copy(context: Context, label: String, text: String, private: Boolean) {
-        val clip = ClipData.newPlainText(label, text)
+    fun copyAddress(context: Context, label: String, address: String, private: Boolean) {
+        val clip = ClipData.newPlainText(label, TrackingParameters.strip(address))
         if (private) clip.markSensitive()
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     }
