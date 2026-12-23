@@ -388,6 +388,30 @@
 
     <!-- Page tools (SPEC, "Find in page", "Desktop site", "Text size", "Dark pages", "Pull to refresh") -->
     <string name="find_in_page">Find in page</string>
+    <string name="translate_page">Translate page…</string>
+    <string name="translate">Translate</string>
+    <string name="translate_show_original">Show original</string>
+    <string name="translate_offer">This page is in %1$s</string>
+    <string name="translate_translating">Translating from %1$s to %2$s…</string>
+    <string name="translate_translated">Translated from %1$s to %2$s</string>
+    <string name="translate_failed">Couldn\'t translate this page</string>
+    <string name="translate_title">Translate page</string>
+    <string name="translate_from">From</string>
+    <string name="translate_to">To</string>
+    <string name="translate_download">Translating downloads %1$s of language models from Mozilla, once. The page\'s text is translated on this device and never leaves it.</string>
+    <string name="translate_on_device">The page\'s text is translated on this device and never leaves it.</string>
+    <string name="translate_unsupported">This device can\'t translate pages: the engine needs a newer processor.</string>
+    <string name="translations">Translations</string>
+    <string name="translations_explanation">Language models for translating pages, kept on this device for every Profile.</string>
+    <string name="translations_none">None downloaded</string>
+    <string name="translations_panel_note">Okapi translates pages on this device. A language\'s models download from Mozilla only when you translate from it or tap Download here. Every Profile uses the same models.</string>
+    <string name="translations_downloaded">Downloaded, %1$s</string>
+    <string name="translations_size">%1$s</string>
+    <string name="translations_download">Download %1$s</string>
+    <string name="translations_delete">Delete %1$s</string>
+    <string name="translations_delete_all">Delete all</string>
+    <string name="translations_loading">Loading languages…</string>
+    <string name="translations_error">Couldn\'t reach Mozilla\'s list of languages. Check the connection and open this again.</string>
     <string name="reading_list">Reading list</string>
     <string name="reading_list_add">Add to reading list</string>
     <string name="reading_list_remove_page">Remove from reading list</string>
@@ -397,6 +421,10 @@
     <string name="reading_list_remove">Remove %1$s from the reading list</string>
     <string name="reading_list_mark_read">Mark %1$s as read</string>
     <string name="reading_list_mark_unread">Mark %1$s as unread</string>
+    <plurals name="translations_count">
+        <item quantity="one">%d language</item>
+        <item quantity="other">%d languages</item>
+    </plurals>
     <string name="zoom">Zoom</string>
     <string name="zoom_percent">%1$d%%</string>
     <string name="zoom_in">Zoom in</string>

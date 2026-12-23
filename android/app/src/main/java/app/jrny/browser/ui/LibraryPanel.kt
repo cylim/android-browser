@@ -67,7 +67,7 @@ import kotlinx.coroutines.flow.flowOf
  * What takes the page's place: the Active Profile's history, bookmarks or downloads, the app's
  * settings, or the Site Rules, which are reached from the settings.
  */
-enum class Panel { History, Bookmarks, ReadingList, Downloads, Settings, SiteRules, LinkWrappers, SiteSettings, Extensions, Extension }
+enum class Panel { History, Bookmarks, ReadingList, Downloads, Settings, SiteRules, LinkWrappers, SiteSettings, Extensions, Extension, Translations }
 
 /** The Active Profile's history, bookmarks and downloads, and what can be done with them. */
 class LibraryUi(
@@ -150,6 +150,7 @@ fun LibraryPanel(
         Panel.LinkWrappers -> R.string.link_wrappers
         Panel.SiteSettings -> R.string.site_settings
         Panel.Extensions, Panel.Extension -> R.string.extensions
+        Panel.Translations -> R.string.translations
     }
     PanelFrame(
         tag = "panel-${panel.name}",
@@ -180,7 +181,7 @@ fun LibraryPanel(
                     Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
-                    Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension, Panel.ReadingList -> Unit
+                    Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension, Panel.ReadingList, Panel.Translations -> Unit
                 }
     }
 

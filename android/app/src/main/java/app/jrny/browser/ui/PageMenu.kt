@@ -95,6 +95,8 @@ fun PageMenu(
     onDesktopSite: ((Boolean) -> Unit)? = null,
     /** Zooms the page's site to a percentage, or null where it can't be set (SPEC, "Zoom"). */
     onZoom: ((Int) -> Unit)? = null,
+    /** Opens Translate page, or null where the page can't be translated (SPEC, "Translate pages"). */
+    onTranslate: (() -> Unit)? = null,
     /** Add to Home screen, or null where it isn't offered: a Private Tab, or a launcher without pinned shortcuts. */
     onAddToHome: (() -> Unit)? = null,
     /** Saves the page as a PDF in Downloads. */
@@ -209,6 +211,12 @@ fun PageMenu(
                 onDesktopSite?.invoke(it)
             }
             ZoomControl(tab.zoom, onZoom?.takeIf { url != null })
+            // A translated page offers its original instead.
+            if (tab.translation.status?.translation != null) {
+                Item(R.string.translate_show_original, JrnyIcons.Translate, "menu-translate") { tab.translation.showOriginal() }
+            } else {
+                Item(R.string.translate_page, JrnyIcons.Translate, "menu-translate", enabled = url != null && onTranslate != null) { onTranslate?.invoke() }
+            }
             // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
             SwitchItem(R.string.block_fingerprinters, JrnyIcons.Shield, "menu-fingerprinters", tab.blocksFingerprinters, enabled = url != null) {
                 tab.blockFingerprinters(it)
@@ -468,7 +476,7 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
  * page raised, the action is an [ArmedButton]. A screen reader reads it out once it shows.
  */
 @Composable
-private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
+internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),

@@ -208,6 +208,9 @@ class Tab(
     var reader: ReaderView? by mutableStateOf(null)
         private set
 
+    /** The shown page's languages and its translation (SPEC, "Translate pages"). */
+    val translation = PageTranslation { session }
+
     /** True while the shown page looks like an article, so Reader view can show it. */
     var readerable by mutableStateOf(false)
         private set
@@ -854,6 +857,7 @@ class Tab(
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
             mediaSessionDelegate = PageMediaSession()
+            translationsSessionDelegate = translation.delegate
             val of = this
             printDelegate = object : GeckoSession.PrintDelegate {
                 // `window.print()`: the engine hands over the page laid out as a PDF.
@@ -954,6 +958,7 @@ class Tab(
         if (dead != session) return
         closeReader()
         readerable = false
+        translation.reset()
         val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
         val crash = crashed || again
         restoreScrollY = scrollY
@@ -1131,6 +1136,7 @@ class Tab(
             // Reader view belongs to the page that was there, as does whether it has an article.
             closeReader()
             readerable = false
+            translation.reset()
             isLoading = true
             progress = 0
             loadFailed = false

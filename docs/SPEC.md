@@ -237,7 +237,7 @@ A page doesn't get these keys.
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Add to reading list, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") between them, Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Add to reading list, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") and Translate page (see "Translate pages") between them, Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, Bookmarks, Reading list, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
@@ -426,6 +426,17 @@ Holding a link or an image opens a menu:
 - `ReaderViewTest` shows Reader view an article that tries each of these, and checks that only its picture is asked for and the address stays the page's.
 - In a Private Tab it works the same, in the Private Tabs' store, so its pictures stay in memory; nothing of it goes into the history or onto the disk.
 
+### Translate pages
+
+- The engine translates pages on the device, with Mozilla's language models ([ADR 0012](adr/0012-translate-pages-on-the-device.md)). The page's text never leaves it.
+- When a page is in another language than the person's, which the engine finds from its `lang` and its text, a bar over the page says "This page is in French" with "Translate". The engine offers each site once while the app runs; page menu → "Translate page…" translates any page at any time.
+- "Translate" translates at once when the models for the two languages are on the device. Otherwise, and always from the page menu, a dialog shows the languages to translate from and to, which start as the page's and the person's and can be changed, and the size of the models to download, "Translating downloads 23 MB of language models from Mozilla, once". Nothing downloads before the person taps Translate there.
+- While the page is translated, a bar says "Translated from French to English" with "Show original", and the page menu's row reads "Show original". It loads the page again as it came. A translation that fails says "Couldn't translate this page".
+- Settings → Pages → Translations lists every language the engine translates, with its models' size, and downloads or deletes them. "Delete all" deletes every model, also those a translation downloaded for one direction only. The models belong to the engine, so every Profile and Private Tabs use the same ones, and deleting a Profile leaves them.
+- In a Private Tab it works the same. Only the languages translated to are kept, the engine's last three, never a page or a site.
+- On a device whose processor lacks WebAssembly SIMD, the engine can't translate, and the dialog and Settings say so.
+- `TranslateTest` translates a Spanish page from the test's own server on the emulator, with models it downloads, checks the download's size before and none after, shows the original again and deletes the models. Its second test goes through the bar, the dialog with the size, the note and the page menu.
+
 ### Dark pages
 
 - Settings → "Darken pages without a dark theme" is off by default. It applies only while the app's theme is dark.
@@ -482,7 +493,7 @@ Holding a link or an image opens a menu:
   - Typed text goes to the search engine only when it would be searched for anyway and typing on can't turn it into credentials. An address, text shaped like credentials, or text with a colon before its first `/`, `?` or `#` (`admin:hunter2`, where an `@` may come next) is never sent. So a search with an early colon, such as `python: list comprehension`, gets only bookmark and history suggestions while it is typed, and Go still searches for it. The request carries no cookies. A Private Tab offers no suggestions at all.
 - Safe Browsing: on by default and can be turned off. The change also reaches pages that are already open. Off, nothing goes to Google: pages aren't checked, and the engine no longer downloads Google's lists, which GeckoView's own switch leaves on. The engine still blocks requests from extensions Mozilla lists as harmful, a list that comes from Remote Settings.
 - Theme: the device's, light or dark. It sets the browser's own bars and lists; pages keep following the device's setting, unless "Darken pages without a dark theme" is on (see "Dark pages").
-- Settings open in the page's place, like history and bookmarks. Their sections, in order: Search engine, Safety (Safe Browsing, Only secure connections, Secure DNS, Global Privacy Control, Hide cookie notices, Lock Private Tabs), Theme (with Compact rows and Inactive Tabs), Pages (Android's font size, text size, dark pages, pull to refresh), Links from other apps, Extensions, then "Only in <Profile>" with the Active Profile's Site settings and Clear browsing data, then Backup and About.
+- Settings open in the page's place, like history and bookmarks. Their sections, in order: Search engine, Safety (Safe Browsing, Only secure connections, Secure DNS, Global Privacy Control, Hide cookie notices, Lock Private Tabs), Theme (with Compact rows and Inactive Tabs), Pages (Android's font size, text size, dark pages, pull to refresh, Translations), Links from other apps, Extensions, then "Only in <Profile>" with the Active Profile's Site settings and Clear browsing data, then Backup and About.
 - About shows Okapi's version and its engine's, and leads to the privacy policy and the source code, which open in a new Tab of the Active Profile, and to the open-source licenses: each library Okapi ships, with its license. The licenses of uBlock Origin and the Apache-licensed libraries show in the app; GeckoView's opens `about:license`, the engine's own page with its license and every notice it carries. The build fails when a library the app ships has no entry in that list.
 - Okapi doesn't update itself. Once its engine is more than 28 days past its build date, which GeckoView's build ID carries, About says "The engine in this version was built on <date>. Newer versions with security fixes may be out." with "Get the newest version", which opens the latest release on GitHub in a new Tab of the Active Profile. A bar says the same at start, at most once every 7 days. Okapi asks no server for this: nothing leaves the device until the person taps. Mozilla has shipped a GeckoView build at most 19 days after the one before, so 28 days leaves a margin.
 - Password managers work through the Android Autofill framework. Okapi does not store passwords itself.
@@ -556,6 +567,8 @@ With no page open, a fresh install contacts only these hosts in its first 10 min
 - `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: Mozilla's Remote Settings, at the first start and then once a day. They carry revoked certificates (CRLite, OneCRL), intermediate certificates, blocked extensions, graphics driver blocks and the lists of tracker addresses the engine reads to label requests. Mozilla signs them; the requests carry no cookies and nothing about pages.
 - `safebrowsing.googleapis.com`: Safe Browsing's lists, while Safe Browsing is on. Off, Okapi also turns off the engine's downloads of them (`Engine.GOOGLE_LIST_UPDATES`). `SafeBrowsingListsTest` runs the engine for 90 seconds after a page loads with Safe Browsing off and sees no update of Google's lists, then sees one come once it is on; without `GOOGLE_LIST_UPDATES` they come while it is off.
 - uBlock Origin's filter-list servers (see "uBlock Origin, installed by default").
+
+Only once the person asks for a translation, or taps Download in Settings → Translations, the engine downloads that language's models and its translator from `firefox-settings-attachments.cdn.mozilla.net` (see "Translate pages").
 
 Remote Settings stays on: it keeps revoked and intermediate certificates, the list of blocked extensions, Mozilla's list of harmful extensions and the tracker lists current, and every one of them comes from the same host, so turning one off would remove no contact. `ManifestTest#theEngineKeepsItsSecurityLists` fails when one is turned off.
 

@@ -41,7 +41,7 @@ Each Profile keeps its own:
 
 One Profile can't see another Profile's data.
 
-For all Profiles together, the app keeps your settings, such as the search engine, Search suggestions, Safe Browsing and the theme, your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked.
+For all Profiles together, the app keeps your settings, such as the search engine, Search suggestions, Safe Browsing and the theme, your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked. The engine keeps the language models you downloaded for translating pages.
 
 Okapi sends none of this to us or to anyone else. Extensions you add are the exception: see "Extensions" below.
 
@@ -100,6 +100,12 @@ uBlock Origin is on by default. To let one site load everything, turn uBlock Ori
 When you add an extension from addons.mozilla.org, the engine downloads it from Mozilla's servers, as your browser downloads any file, and checks Mozilla's signature on it. Once a day, and when you tap Check for updates, Okapi asks each extension's update server whether it has a newer version. For an extension from addons.mozilla.org, that server is Mozilla's. An extension installed from a file can name its own update server. The engine sends that server the extension's id and version, with details such as the engine's version, that it runs on Android, the device's processor type and your language. It sends nothing about the pages you open.
 
 Extensions you add are made by their developers, not by us. An extension can see and change the pages its permissions allow, in every Profile, and can send data to its developer under the developer's own policy. Before you add one, Okapi lists what it can do and what it says it sends its developer. To stop an extension, turn it off or remove it in Settings → Extensions. Removing it deletes the data it kept on your device.
+
+### Page translation
+
+Okapi translates pages on your device, with the engine's own translator and Mozilla's language models. The page's text never leaves your device. A language's models download only when you ask for a translation, after Okapi has shown their size, or when you tap Download in Settings → Translations. The engine downloads them, and the translator itself, from Mozilla's `firefox-settings-attachments.cdn.mozilla.net`, which it also uses for its security lists. Mozilla signs them, and the engine checks the signature. That server receives your IP address and the files asked for, so it can tell which languages you translate. It receives no cookies of any Profile and nothing about the pages you open.
+
+The models stay on your device for all Profiles together, until you delete them in Settings → Translations. The engine also keeps the last three languages you translated to, never a page or a site. To find a page's language, the engine reads the list of languages it can translate from Mozilla's Remote Settings, described under "The engine's own updates", which carries nothing about the page.
 
 ### The engine's own updates
 

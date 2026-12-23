@@ -283,6 +283,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Zoom for each site: page menu → "Zoom" makes a site's pages smaller or larger, from 50% to 300%, and each Profile remembers it with the site's Site settings and in backups.
 - Tabs in Folders: a Folder also holds open Tabs. Hold a Tab, then "Move to Folder…", or drag it onto a Folder. The Folder's menu → "Close its Tabs" closes them all and keeps the Folder. Backups carry it.
 
+### Translations and notifications, 2026-12-24
+
+- Translate pages on the device: a bar offers to translate a page in another language, and page menu → "Translate page…" chooses the languages. The page's text never leaves the device. The engine downloads a language's models from Mozilla only after you tap Translate, which shows their size first, and Settings → Translations downloads or deletes them ([#39](https://github.com/cylim/android-browser/issues/39), [ADR 0012](docs/adr/0012-translate-pages-on-the-device.md)).
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
