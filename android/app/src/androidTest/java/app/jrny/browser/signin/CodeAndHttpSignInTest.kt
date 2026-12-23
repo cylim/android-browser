@@ -39,6 +39,8 @@ class CodeAndHttpSignInTest {
         val ben = driver.newProfile("Ben")
         val cleo = driver.newProfile("Cleo")
         val places = linkedMapOf(ana to "ana", ben to "ben", cleo to "cleo", private to "dev")
+        // Every place gets past the password before any sends its code, so each code step finds
+        // only its own place's half-done sign-in in its cookie, and not the last one's.
         places.forEach { (place, account) ->
             val tab = driver.load(place, site.url(APP, "/signin/twostep")) { it == "App: two-step sign-in" }
             driver.submit(tab, "signin", "username" to account, "password" to "$account-password")
@@ -46,6 +48,8 @@ class CodeAndHttpSignInTest {
             // Past the password only: not signed in yet.
             val rows = driver.status(place, APP).first
             assertTrue("After the password only, $place's status page says $rows", rows.values.all { it.isEmpty() })
+        }
+        places.forEach { (place, account) ->
             val code = driver.load(place, site.url(APP, "/signin/twostep/code")) { it == "App: two-step code" }
             driver.submit(code, "code", "code" to "000000")
             driver.awaitTitle(code, "App: two-step code, refused")
