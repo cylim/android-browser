@@ -56,7 +56,7 @@
       <div class="hero-text">
         <p class="eyebrow">Okapi for Android</p>
         <h1 id="hero-title">Sign in to the same site twice.</h1>
-        <p class="lede">Okapi keeps separate Profiles, and each one has its own cookies, Tabs, history, bookmarks and downloads. Work mail in one Profile, personal mail in another, both signed in. Nothing in one Profile is visible from another.</p>
+        <p class="lede" data-claim="profiles-apart">Okapi keeps separate Profiles, and each one has its own cookies, Tabs, history, bookmarks and downloads. Work mail in one Profile, personal mail in another, both signed in. Sites in one Profile can't see another Profile's cookies or data. Extensions you add work in every Profile.</p>
 
         <fieldset class="tint">
           <legend>The browser wears the color of the Profile you're in. Pick one for this page.</legend>
@@ -337,13 +337,13 @@
         <p>A browser sees everything you do online. So Okapi has no analytics, no crash reporter and no service that needs a key (<a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0002-no-proprietary-dependencies-or-telemetry.md">ADR 0002</a>).</p>
       </div>
       <ul class="checks">
-        <li><b>No telemetry.</b> No analytics and no crash-reporting SDK, in the app or in its engine. Crash reports come from people who open a GitHub issue and paste a log they've read. The <a href="privacy.html#l-engine">privacy policy</a> says what the engine itself sends.</li>
-        <li><b>No Google Play Services.</b> No Firebase, no API keys. A public repository with no secrets in the app has no secret to leak.</li>
-        <li><b>Sessions stay on the device.</b> Cloud backup and device-to-device transfer leave out all of the app's data, so your signed-in sessions are never copied off the device.</li>
-        <li><b>Quiet logs.</b> Release builds never log addresses, page titles or cookies.</li>
-        <li><b>Ads and trackers blocked.</b> uBlock Origin is installed on the first start, in every Profile and in Private Tabs. It fetches its filter lists from each list's own servers, not from a service of ours.</li>
-        <li><b>Cookies kept apart.</b> Total Cookie Protection gives a site embedded in another its own cookie jar there, so it can't follow you from site to site.</li>
-        <li><b>Safe Browsing without a key.</b> It's built into GeckoView, so the app doesn't need one.</li>
+        <li data-claim="no-telemetry"><b>No telemetry.</b> No analytics and no crash-reporting SDK, in the app or in its engine. Crash reports come from people who open a GitHub issue and paste a log they've read. The <a href="privacy.html#l-engine">privacy policy</a> says what the engine itself sends.</li>
+        <li data-claim="no-play-services"><b>No Google Play Services.</b> No Firebase, no API keys. A public repository with no secrets in the app has no secret to leak.</li>
+        <li data-claim="sessions-stay"><b>Sessions stay on the device.</b> Cloud backup and device-to-device transfer leave out all of the app's data, so your signed-in sessions are never copied off the device.</li>
+        <li data-claim="quiet-logs"><b>Quiet logs.</b> Release builds never log addresses, page titles or cookies.</li>
+        <li data-claim="ads-blocked"><b>Ads and trackers blocked.</b> uBlock Origin is installed on the first start, in every Profile and in Private Tabs. It fetches its filter lists from each list's own servers, not from a service of ours.</li>
+        <li data-claim="cookies-apart"><b>Cookies kept apart.</b> Total Cookie Protection gives a site embedded in another its own cookie jar there, so its cookies don't follow you from site to site. A sign-in popup or an embedded sign-in that asks for its cookies still gets them.</li>
+        <li data-claim="safe-browsing"><b>Safe Browsing without a key.</b> It's built into GeckoView, so the app doesn't need one.</li>
         <li><b>Built in public, MIT licensed.</b> The code, the spec and the architecture decisions, with the reasons behind them, are on GitHub.</li>
       </ul>
       <p class="note">This page follows the same rule: no fonts, scripts or trackers from other servers.</p>
@@ -367,7 +367,7 @@
         <li>To open links from other apps in Okapi, make it your default browser. The page menu offers <b>Set as default browser</b>.</li>
       </ol>
       <p class="note">Okapi doesn't update itself yet. Each new version goes on <a href="https://github.com/cylim/android-browser/releases">GitHub Releases</a>. Install it over the old one, and your Profiles, Tabs and sign-ins stay. Okapi ships each security fix of its engine in a new version, so keep it up to date. Once its engine is four weeks old, Okapi says so at start and in Settings → About, without asking any server.</p>
-      <p class="note">To hear of each new version: on GitHub, choose <b>Watch</b>, then <b>Custom</b>, then <b>Releases</b>. Or follow the feed <a href="https://github.com/cylim/android-browser/releases.atom">releases.atom</a>. Or add the repository to <a href="https://github.com/ImranR98/Obtainium">Obtainium</a>, which installs each release's <code>okapi-arm64-v8a.apk</code>.</p>
+      <p class="note">To hear of each new version: on GitHub, choose <b>Watch</b>, then <b>Custom</b>, then <b>Releases</b>. Or follow the feed <a href="https://github.com/cylim/android-browser/releases.atom">releases.atom</a>. Or add the repository to the Obtainium app, which installs each release's <code>okapi-arm64-v8a.apk</code>.</p>
       <div class="actions">
         <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">100 MB</span></a>
         <a class="btn btn-quiet" href="https://github.com/cylim/android-browser/releases">All releases</a>
@@ -389,7 +389,7 @@
         <li><b>Android 15 or later only.</b> <a href="https://github.com/cylim/android-browser/issues/44">#44</a></li>
         <li><b>Large, and heavy on memory.</b> At most 5 Tabs stay loaded. The others reload when you open them. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
         <li><b>Sign-in is still being checked</b> on the new engine, with two Accounts each on Google, Microsoft, GitHub and Apple. <a href="https://github.com/cylim/android-browser/issues/33">#33</a></li>
-        <li><b>A download stops</b> if Android ends the app while it runs. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
+        <li><b>A download waits for Retry</b> if Android ends the app while it runs, or after the six hours a day Android lets it run in the background. It goes on where it stopped when the site allows it. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
         <li><b>Back and Forward start over</b> after Android ends the app. Tabs come back with their address and scroll position, but Okapi never writes page content to disk. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#tabs">Spec</a></li>
         <li><b>A Move reloads the page.</b> Unsaved form input stays behind, and Okapi warns you first. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0003-move-carries-only-the-address.md">ADR 0003</a></li>
       </ul>

@@ -75,6 +75,15 @@ class ManifestTest {
     }
 
     @Test
+    fun eachSiteEmbeddedInAnotherGetsItsOwnCookieJar() {
+        // Total Cookie Protection, in Private Tabs too (SPEC, "Data protection").
+        val cookies = onMain { Engine.runtime(context).settings.contentBlocking }
+        val isolated = org.mozilla.geckoview.ContentBlocking.CookieBehavior.ACCEPT_FIRST_PARTY_AND_ISOLATE_OTHERS
+        assertEquals(isolated, cookies.cookieBehavior)
+        assertEquals(isolated, cookies.cookieBehaviorPrivateMode)
+    }
+
+    @Test
     fun googlesFidoLibraryIsLeftOut() {
         // GeckoView declares it for passkeys; the build excludes it.
         val found = runCatching { Class.forName("com.google.android.gms.fido.Fido") }.isSuccess

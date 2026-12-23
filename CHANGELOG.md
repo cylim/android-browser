@@ -207,6 +207,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Adding an extension says that it can read and change the pages of every Profile, not only see them, and one with the cookies permission says it reads every Profile's cookies. Its page says it can't delete them.
 - Once its engine is four weeks old, Okapi says that newer versions with security fixes may be out, in Settings → About and in a bar at start once a week, with "Get the newest version". It asks no server. The website and SECURITY.md say how to hear of each new version.
 - An extension update that waits for the next start, as uBlock Origin's do, says so on the extension's row.
+- The website no longer says that nothing in one Profile is visible from another, since extensions work in all of them. Each of its protective sentences names the test that proves it, and the site's build fails when that test is gone.
 
 ### Known limits
 

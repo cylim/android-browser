@@ -1,0 +1,11 @@
+{
+  "_about": "What proves each protective sentence on the site that carries data-claim=\"id\". build.py fails when a sentence has no entry, or names a test or check that doesn't exist.",
+  "profiles-apart": ["TabTest#profilesDontSeeEachOthersCookies", "ProfilesEndToEndTest#profilesKeepTheirOwnPageAndCookiesAndCanBeDeleted"],
+  "no-telemetry": ["ManifestTest#theEngineReportsNoCrashesAndLogsNoPages"],
+  "no-play-services": ["ManifestTest#googlesFidoLibraryIsLeftOut"],
+  "sessions-stay": ["ManifestTest#nothingIsBackedUp", "ManifestTest#nothingGoesToCloudBackupOrDeviceTransfer"],
+  "quiet-logs": [".github/scripts/check-release-apk.sh"],
+  "ads-blocked": ["ContentBlockerTest#aPageDoesntGetWhatTheListsBlock", "ContentBlockerTest#aPrivateTabDoesntGetWhatTheListsBlockEither"],
+  "cookies-apart": ["ManifestTest#eachSiteEmbeddedInAnotherGetsItsOwnCookieJar"],
+  "safe-browsing": ["BrowserStateTest#safeBrowsingFollowsTheSettingAlsoForPagesAlreadyOpen"]
+}

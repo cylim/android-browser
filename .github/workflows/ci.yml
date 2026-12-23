@@ -95,7 +95,8 @@ jobs:
           printf '%s\n' "$files"
           touched() { printf '%s\n' "$files" | grep -qE "$1" && echo true || echo false; }
           echo "android=$(touched '^(android/|\.github/(scripts/|workflows/ci\.yml$))')" >> "$GITHUB_OUTPUT"
-          echo "website=$(touched '^(website/|\.github/workflows/(ci|pages)\.yml$)')" >> "$GITHUB_OUTPUT"
+          # The site's claims name tests (website/claims.json), so renaming a test checks the site too.
+          echo "website=$(touched '^(website/|android/app/src/(test|androidTest)/|\.github/workflows/(ci|pages)\.yml$)')" >> "$GITHUB_OUTPUT"
 
   android:
     name: Android build
