@@ -419,9 +419,6 @@ class Tab(
     val scrollY: Int
         get() = if (restoreScrollY > 0) restoreScrollY else pageScrollY
 
-    /** True while the page is scrolled to its very top, so a pull down can reload it. */
-    val atTop: Boolean get() = pageScrollY <= 0
-
     /** Where to scroll once the page being restored has loaded and is laid out, or 0. */
     private var restoreScrollY = 0
 

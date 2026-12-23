@@ -190,6 +190,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Tab unloaded for the live limit keeps its Back and Forward pages while the app runs. They stay in memory only.
 - A link from another app that redirects, such as a newsletter's click tracking, leaves the article in the history, with its title, not the tracking address.
 - A page's own Print button opens Android's print dialog. A page that asks to print again right after is ignored.
+- Pull to refresh no longer reloads the page when the pull scrolls a part of the page, such as a chat's messages, or moves a map.
 
 ### Known limits
 

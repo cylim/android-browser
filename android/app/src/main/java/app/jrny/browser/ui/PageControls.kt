@@ -1,7 +1,6 @@
 package app.jrny.browser.ui
 
 import android.view.View
-import android.view.ViewGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -36,7 +35,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import app.jrny.browser.R
 import app.jrny.browser.tab.Tab
 import org.mozilla.geckoview.GeckoSession
@@ -71,7 +69,7 @@ fun PageView(
         // While the page shows a video fullscreen, it is shown over the whole window instead. A
         // new window's session can be shown only once the engine has opened it.
         if (tab.fullscreen == null && !tab.opening) key(tab.session) {
-            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, atTop = { tab.atTop })
+            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null)
         }
         // Floats over the page.
         overlay()
@@ -118,7 +116,7 @@ fun focusPage(tab: Tab) {
 
 /**
  * Shows [session] in a GeckoView. With [onPull], it sits in a pull-to-refresh layout, which takes
- * a pull only while the page is scrolled to its very top ([atTop]).
+ * a pull only when the page can't scroll up and doesn't take the touch itself ([PageGeckoView]).
  *
  * The view draws into a TextureView, so it is clipped to the page's rounded corners and lies
  * under whatever floats over the page, like any other view.
@@ -129,27 +127,22 @@ internal fun SessionHost(
     modifier: Modifier = Modifier,
     covered: Boolean = false,
     onPull: (() -> Unit)? = null,
-    atTop: () -> Boolean = { true },
 ) {
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val background = MaterialTheme.colorScheme.surface.toArgb()
     AndroidView(
         factory = { context ->
-            val view = GeckoView(context).apply {
+            val view = PageGeckoView(context).apply {
                 setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
                 coverUntilFirstPaint(background)
                 tag = "page-view"
             }
-            SwipeRefreshLayout(context).apply {
-                addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-                // A page scrolled down scrolls up first.
-                setOnChildScrollUpCallback { _, _ -> !atTop() }
-            }
+            PullToRefreshLayout(context, view)
         },
         // Hidden from a screen reader while covered. Set each time, as the session can move to
         // another layout or be shown again later.
         update = { layout ->
-            val view = layout.geckoView()
+            val view = layout.page
             SessionViews.show(view, session)
             view.importantForAccessibility =
                 if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
@@ -161,15 +154,12 @@ internal fun SessionHost(
                 layout.isRefreshing = false
             }
         },
-        onRelease = { layout -> SessionViews.release(layout.geckoView()) },
+        onRelease = { layout -> SessionViews.release(layout.page) },
         // Out of the keyboard's focus order while covered. Only moving focus skips it: the page
         // can still be handed focus directly, as the address field does after Go.
         modifier = modifier.fillMaxSize().focusProperties { canFocus = !covered },
     )
 }
-
-/** The page's view in its pull-to-refresh layout, which also holds the refresh spinner. */
-private fun ViewGroup.geckoView(): GeckoView = (0 until childCount).map(::getChildAt).first { it is GeckoView } as GeckoView
 
 @Composable
 private fun CrashedPage(tab: Tab) {

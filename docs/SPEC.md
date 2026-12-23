@@ -265,7 +265,7 @@ Holding a link or an image opens a menu:
 
 ### Pull to refresh
 
-- Pulling down on a page that is scrolled to its very top reloads it. A page that scrolls inside itself instead of as a whole counts as at its top, so for such sites the setting below turns it off.
+- Pulling down on a page that is scrolled to its very top reloads it. The engine tells, for each touch, whether the page takes it: a pull in a part of the page that scrolls by itself and can still scroll up, such as a chat's message list, scrolls that part, and a pull on a map or another part whose script takes the touch moves it. Neither reloads.
 - Settings → "Pull to refresh" turns it off, for sites with their own pull gesture.
 
 ### Clear browsing data
