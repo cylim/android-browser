@@ -414,6 +414,24 @@ abstract class HistoryDao {
     )
     abstract suspend fun setTitle(profileId: Long, url: String, title: String)
 
+    /**
+     * The pages of [profileId]'s whole history whose address or a title contains [contains], a
+     * LIKE pattern with `\` as its escape, each once: how often and when last it was visited,
+     * and its latest title. Those whose site starts with [startsWith] come first, then the most
+     * visited, at most [limit].
+     */
+    @Query(
+        "SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
+            "COALESCE((SELECT named.title FROM history AS named WHERE named.profileId = :profileId AND named.url = history.url " +
+            "AND named.title != '' ORDER BY named.visitedAt DESC LIMIT 1), '') AS title " +
+            "FROM history WHERE profileId = :profileId GROUP BY url " +
+            "HAVING history.url LIKE :contains ESCAPE '\\' OR SUM(history.title LIKE :contains ESCAPE '\\') > 0 " +
+            "ORDER BY (url LIKE 'http://' || :startsWith ESCAPE '\\' OR url LIKE 'https://' || :startsWith ESCAPE '\\' " +
+            "OR url LIKE 'http://www.' || :startsWith ESCAPE '\\' OR url LIKE 'https://www.' || :startsWith ESCAPE '\\') DESC, " +
+            "visits DESC, lastVisited DESC LIMIT :limit",
+    )
+    abstract suspend fun matching(profileId: Long, contains: String, startsWith: String, limit: Int): List<VisitedPage>
+
     @Query("DELETE FROM history WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
@@ -447,6 +465,9 @@ abstract class HistoryDao {
     @Query("SELECT EXISTS(SELECT 1 FROM profiles WHERE id = :profileId AND pendingDeletion = 0)")
     protected abstract suspend fun profileIsLive(profileId: Long): Boolean
 }
+
+/** A page of a Profile's history, with every visit to its address counted ([HistoryDao.matching]). */
+data class VisitedPage(val url: String, val title: String, val visits: Int, val lastVisited: Long)
 
 /**
  * What [HistoryDao.record] wrote: a new row, or, with [previousVisitedAt], only a new time on the

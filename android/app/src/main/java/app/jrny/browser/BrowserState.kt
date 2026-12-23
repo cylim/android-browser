@@ -31,6 +31,7 @@ import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
+import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
@@ -1084,7 +1085,8 @@ class BrowserState(
 
     /**
      * What to offer while [text] is typed in [tab]'s address field: pages from the Active
-     * Profile's bookmarks and history that match, then searches the search engine suggests.
+     * Profile's bookmarks and whole history that match, in [PageRanking]'s order, then searches
+     * the search engine suggests.
      *
      * The text goes to the search engine only if the setting is on and it would be searched for
      * anyway: an address, or text shaped like credentials, is never sent. A Private Tab offers
@@ -1093,11 +1095,9 @@ class BrowserState(
     suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
-        fun matches(title: String, url: String) = title.contains(query, ignoreCase = true) || url.contains(query, ignoreCase = true)
-        val pages = (
-            bookmarks.value.filter { matches(it.title, it.url) }.map { Suggestion(it.title.ifBlank { it.url }, it.url, Suggestion.Kind.Bookmark) } +
-                visits.value.filter { matches(it.title, it.url) }.map { Suggestion(it.title.ifBlank { it.url }, it.url, Suggestion.Kind.History) }
-            )
+        val candidates = PageRanking.candidates(history.matching(tab.profileId, query), bookmarks.value)
+        val pages = PageRanking.rank(query, candidates, System.currentTimeMillis())
+            .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
             // One page can be on record under more than one address. It is offered once.
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_PAGE_SUGGESTIONS)

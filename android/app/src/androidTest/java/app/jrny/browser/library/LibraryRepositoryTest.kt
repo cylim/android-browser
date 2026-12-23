@@ -47,6 +47,32 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun matchingPagesComeFromTheWholeHistoryWithEveryVisitCounted() = runBlocking {
+        // The oldest visit, beyond the latest 500 the history list shows.
+        history.record(personal, "https://rare.example/")
+        history.setTitle(personal, "https://rare.example/", "Rare find")
+        repeat(600) { i ->
+            history.record(personal, "https://often.example/")
+            history.record(personal, "https://page$i.example/rare")
+        }
+        val rare = history.matching(personal, "rare").associateBy { it.url }
+        // The site that starts with the text comes first, though visited once.
+        assertEquals("https://rare.example/", history.matching(personal, "rare").first().url)
+        assertEquals(PageCandidate("https://rare.example/", "Rare find", 1, 1_000L, bookmarked = false), rare["https://rare.example/"])
+        assertEquals(HistoryRepository.MAX_MATCHES, rare.size)
+        // Every visit of a page counts, also those whose title was never set, and only its latest title is kept.
+        history.setTitle(personal, "https://often.example/", "Often")
+        assertEquals(600, history.matching(personal, "often").single().visits)
+        assertEquals(600, history.matching(personal, "Ofte").single().visits)
+        // The text is taken as it is, not as a pattern.
+        assertEquals(emptyList<PageCandidate>(), history.matching(personal, "%"))
+        assertEquals(emptyList<PageCandidate>(), history.matching(personal, "rare_"))
+        // Only the Profile's own.
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        assertEquals(emptyList<PageCandidate>(), history.matching(work, "rare"))
+    }
+
+    @Test
     fun aTitleGoesToTheLatestVisitOfThatAddress() = runBlocking {
         history.record(personal, "https://example.com/")
         history.record(personal, "https://example.org/")

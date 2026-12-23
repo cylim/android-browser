@@ -196,6 +196,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Start Page with hundreds of Pinned Tabs opens as quickly as one with a few: it draws only the rows on screen.
 - A Pinned Tab or Folder dragged to the top or bottom of the Tab list scrolls the list, so it can go anywhere in one drag.
 - Unpinning a Pinned Tab offers Undo, which puts it back in its place and Folder.
+- The address field's page suggestions come from the whole history, and the site you type the start of comes first, then the pages you visit most and most lately. Typing `https` no longer matches every page.
 
 ### Known limits
 

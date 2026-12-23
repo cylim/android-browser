@@ -77,12 +77,27 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
         if (title.isNotBlank()) dao.setTitle(profile.toLong(), url, title)
     }
 
+    /**
+     * The pages of [profile]'s whole history that contain [query] in their address or title, at
+     * most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
+     * a rarely visited one isn't left out among the often visited pages that only contain it.
+     */
+    suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
+        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+        if (escaped.isEmpty()) return emptyList()
+        return dao.matching(profile.toLong(), "%$escaped%", "$escaped%", MAX_MATCHES)
+            .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
+    }
+
     suspend fun delete(visit: Visit) = dao.delete(visit.id)
 
     suspend fun clear(profile: ProfileId) = dao.clear(profile.toLong())
 
     companion object {
         const val MAX_VISITS = 5_000
+
+        /** How many pages [matching] gives at most. */
+        const val MAX_MATCHES = 50
 
         /** How many visits the history list shows. */
         const val SHOWN_VISITS = 500
