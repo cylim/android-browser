@@ -180,15 +180,17 @@ class SignInDriver(
 
     /**
      * What the status page of [host] says in [place], loaded afresh, as each kind of storage and
-     * the Account it holds ("" for none), and the Accounts the server saw on that load.
+     * the Account it holds ("" for none), and the Accounts the server saw from that load on: the
+     * page's own request and those its scripts made with their tokens.
      */
     fun status(place: Place, host: String): Pair<Map<String, String>, Set<String>> {
         val probe = "${host.substringBefore('.')}-${++probes}"
         val tab = load(place, site.url(host, "/?probe=$probe"))
         val rows = readStatus(tab)
-        val seen = site.store.seen.singleOrNull { it.probe == probe }
-            ?: throw AssertionError("The server didn't see $probe once. It saw: ${site.store.seen.takeLast(8)}")
-        return rows to seen.accounts
+        val seen = site.store.seen.toList()
+        val start = seen.indexOfFirst { it.probe == probe }
+        if (start < 0 || seen.count { it.probe == probe } != 1) throw AssertionError("The server didn't see $probe once. It saw: ${seen.takeLast(8)}")
+        return rows to seen.drop(start).flatMap { it.accounts }.toSet()
     }
 
     /** Reads the status page [tab] shows, once its own checks are done. */

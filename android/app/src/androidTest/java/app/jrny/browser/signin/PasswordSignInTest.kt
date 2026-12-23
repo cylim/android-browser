@@ -95,4 +95,34 @@ class PasswordSignInTest {
         driver.assertNoRequestMixedPlaces()
         assertEquals(setOf("ana", "cleo", "dev"), site.store.sessions().flatMap { it.accounts }.toSet())
     }
+
+    @Test
+    fun aTabOpenedInOrMovedToAnotherProfileShowsThatProfilesAccount() {
+        val ana = driver.newProfile("Ana")
+        val ben = driver.newProfile("Ben")
+        val cleo = driver.newProfile("Cleo")
+        signIn(ana, "ana", stay = false)
+        signIn(ben, "ben", stay = false)
+        driver.load(ana, site.url(APP, "/?probe=moving")) { it == "App: ana" }
+        val anasTab = driver.browser().active.value!!.selected
+
+        // Open in Profile: the same address, with Ben's Account, and Ana's Tab stays.
+        compose.runOnUiThread { driver.browser().openInProfile(anasTab, ben.profile) }
+        compose.waitUntil(10_000) { driver.browser().active.value?.profile?.id == ben.profile.id }
+        val opened = driver.tab()
+        assertEquals(COOKIES.associateWith { "ben" } + TOKENS.associateWith { "" } + ("basic" to ""), driver.readStatus(opened))
+        assertEquals(setOf("ben"), site.store.seen.last { it.probe == "moving" }.accounts)
+
+        // Move to Cleo's Profile, which isn't signed in: the page reloads signed out, and Ana's Tab closes.
+        driver.show(ana)
+        val moving = driver.browser().active.value!!.selected
+        compose.runOnUiThread { driver.browser().moveTab(moving, cleo.profile) }
+        compose.waitUntil(10_000) { driver.browser().active.value?.profile?.id == cleo.profile.id }
+        assertEquals(COOKIES.associateWith { "" } + TOKENS.associateWith { "" } + ("basic" to ""), driver.readStatus(driver.tab()))
+        assertEquals(emptySet<String>(), site.store.seen.last { it.probe == "moving" }.accounts)
+
+        // Ana is still signed in.
+        driver.assertSignedIn(ana, APP, "ana", COOKIES)
+        driver.assertNoRequestMixedPlaces()
+    }
 }
