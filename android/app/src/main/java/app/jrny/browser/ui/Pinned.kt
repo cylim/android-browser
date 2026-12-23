@@ -196,6 +196,8 @@ fun PinnedRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
+                // The middle button closes an open Pinned Tab, and keeps its bookmark.
+                .mouseActions(onMenu = { menu = true }, onMiddle = if (openTab != null) onClose else null)
                 // A screen reader's "long press" asks for the menu itself, with no finger to wait
                 // for. Set before the click handling, so this is the action it finds.
                 .semantics {
@@ -291,6 +293,7 @@ fun FolderRow(
                 .heightIn(min = if (LocalCompactTabs.current) COMPACT_ROW_HEIGHT else PINNED_ROW_HEIGHT)
                 .clip(shape)
                 .background(background)
+                .mouseActions(onMenu = { menu = true }, onMiddle = null)
                 .semantics {
                     onLongClick(moreActions) {
                         menu = true

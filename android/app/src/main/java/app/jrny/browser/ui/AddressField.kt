@@ -173,6 +173,8 @@ fun AddressField(
         ),
         keyboardActions = KeyboardActions(onGo = { submit() }),
         modifier = modifier
+            // Text or a link dropped on the field goes as if typed and sent with Go (SPEC, "Drag and drop").
+            .textDropTarget { submit(it) }
             .focusRequester(focusRequester)
             .onFocusChanged { state ->
                 if (state.isFocused) {

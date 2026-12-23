@@ -73,7 +73,8 @@ fun PageView(
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
         // While the page shows a video fullscreen, it is shown over the whole window instead.
         if (tab.fullscreen == null) key(tab.session) {
-            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, atTop = { tab.atTop })
+            // A link dropped on the page opens in this Tab (SPEC, "Drag and drop").
+            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, atTop = { tab.atTop }, onLinkDropped = { tab.load(it) })
         }
         // Floats over the page, and under a popup.
         overlay()
@@ -217,6 +218,7 @@ internal fun SessionHost(
     covered: Boolean = false,
     onPull: (() -> Unit)? = null,
     atTop: () -> Boolean = { true },
+    onLinkDropped: ((String) -> Unit)? = null,
 ) {
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val background = MaterialTheme.colorScheme.surface.toArgb()
@@ -238,6 +240,7 @@ internal fun SessionHost(
         update = { layout ->
             val view = layout.geckoView()
             SessionViews.show(view, session)
+            view.setOnDragListener(onLinkDropped?.let(LinkDrop::pageListener))
             view.importantForAccessibility =
                 if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
             layout.isEnabled = onPull != null && !covered

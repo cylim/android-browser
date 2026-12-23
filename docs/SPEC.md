@@ -177,6 +177,16 @@ With a hardware keyboard, these work in both layouts, also while the page has th
 
 A page doesn't get these keys.
 
+### Mouse
+
+- Over a row of the Tab list, in the Sidebar and the Tab Overview, the pointer turns to a hand and the row is highlighted. The right button opens the row's menu, as holding the row does, without choosing the Tab. The middle button closes the Tab; on a Pinned Tab it closes its open Tab and keeps the bookmark. The left button chooses the row as a tap does.
+
+### Drag and drop
+
+- Text or a link dragged from another app, in split screen or a window, and dropped on the address field goes as if typed and sent with Go: an address opens, other text is searched for.
+- A link dropped on the page opens in its Tab. Anything else dropped on the page, such as a phrase dropped into one of its fields, goes on to the page.
+- Only the dragged text is read. A dragged file, or a `content:` address another app holds, is never opened.
+
 ### Page menu
 
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:

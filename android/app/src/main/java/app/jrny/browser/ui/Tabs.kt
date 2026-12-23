@@ -481,6 +481,7 @@ private fun TabRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
+                .mouseActions(onMenu = if (onPin != null) ({ menu = true }) else null, onMiddle = onClose)
                 .combinedClickable(
                     role = Role.Tab,
                     onLongClickLabel = if (onPin != null) stringResource(R.string.more_actions) else null,

@@ -205,6 +205,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - A microphone in the address field searches by voice through the device's own speech recognizer, where there is one. Private Tabs don't show it.
 - Okapi is in the share sheet and in the menu of selected text ("Search in Okapi"), and takes other apps' web searches. A shared address opens as an Incoming Link, through the Site Rules; other text is searched for.
 - Panels and the Tab Overview follow Android's predictive back gesture: they shrink as you swipe back, and stay if you give the swipe up.
+- With a mouse, the Tab list's rows show a hand pointer, the right button opens a row's menu and the middle button closes its Tab.
+- A link or text dragged from another app onto the address field opens or is searched for, and a link dropped on the page opens in its Tab.
 
 ### Known limits
 
