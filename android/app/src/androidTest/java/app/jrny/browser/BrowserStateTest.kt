@@ -259,6 +259,22 @@ class BrowserStateTest {
     }
 
     @Test
+    fun anIncomingLinkThroughARedirectLeavesOnlyThePageItLeadsToInTheHistory() {
+        // As a newsletter's click tracking or t.co sends the person on to the article.
+        TestServer(mapOf("/click" to "redirect:/hop", "/hop" to "<script>location.replace('/article')</script>", "/article" to "<title>The article</title>")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            onMain { browser.openIncomingLink(server.url("/click")) }
+            await("link opened") { browser.incomingLinkTab != null }
+            val tab = show(browser, onMain { browser.incomingLinkTab!! })
+            await("article loaded") { !tab.isLoading && tab.title == "The article" }
+            await("article in the history, titled") { browser.visits.value.map { it.url to it.title } == listOf(server.url("/article") to "The article") }
+            Thread.sleep(1_000)
+            assertEquals(listOf(server.url("/article")), onMain { browser.visits.value.map { it.url } })
+        }
+    }
+
+    @Test
     fun theLimitCountsTabsInEveryProfile() {
         val browser = newBrowser()
         val personal = active(browser).profile.id
@@ -366,6 +382,8 @@ class BrowserStateTest {
             // No rule covers this one: it opens in the Active Profile.
             onMain { browser.openIncomingLink(server.url("/news")) }
             await("news opened") { browser.active.value?.selected?.url == server.url("/news") }
+            // The page it leads to is the visit, once it loads.
+            show(browser, active(browser).selected.id)
             assertEquals(personal.id, active(browser).profile.id)
             assertEquals(null, (onMain { browser.linkOffer } as LinkOffer.Opened).rule)
 
@@ -379,6 +397,7 @@ class BrowserStateTest {
             val offer = onMain { browser.linkOffer } as LinkOffer.Opened
             assertEquals(active(browser).selected.id, offer.tab)
             assertEquals("$site/work", offer.rule?.pattern?.text)
+            show(browser, offer.tab)
             // The visit is in Work's history, and Personal has only its own link.
             await("visit recorded") { browser.visits.value.any { it.url == server.url("/work/board?card=7") } }
             assertEquals(listOf(server.url("/news")), runBlocking { repositories.history.visits(personal.id).first() }.map { it.url })
@@ -719,6 +738,7 @@ class BrowserStateTest {
             val saved = active(restarted).selected
             onMain { restarted.openInProfile(saved, work) }
             await("work active") { restarted.active.value?.profile?.id == work.id }
+            show(restarted, active(restarted).selected.id)
             await("work history") { restarted.visits.value.map { it.url } == listOf(server.url("/b")) }
             assertEquals(2, runBlocking { repositories.history.visits(personal).first() }.size)
         }

@@ -296,6 +296,18 @@ class BrowserState(
      */
     private val unloadedStates = mutableMapOf<TabId, Pair<ProfileId, GeckoSession.SessionState>>()
 
+    /**
+     * Tabs just opened for a link, from another app, a shortcut or another Profile, whose first
+     * page is a visit when they go live: the page the link leads to, not the address it was
+     * given, so a redirect's stops stay out of the history (SPEC, "Browsing features").
+     */
+    private val firstVisits = mutableSetOf<TabId>()
+
+    /** [id] was just opened for a link: its first page is a visit. One already live loaded it as a saved Tab. */
+    private fun visitFirstPage(id: TabId) {
+        if (id !in live) firstVisits += id
+    }
+
     /** Live Tabs, least recently shown first. */
     private val live = LinkedHashMap<TabId, LiveTab>(MAX_LIVE_TABS + 1, 0.75f, true)
 
@@ -462,7 +474,11 @@ class BrowserState(
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
         }
-        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second) }
+        if (window == null) {
+            saved.url?.let {
+                if (firstVisits.remove(saved.id)) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+            }
+        }
         live[saved.id] = LiveTab(tab, saving, saved, opener)
         return tab
     }
@@ -605,10 +621,9 @@ class BrowserState(
     /** Opens [url] as a new Tab in [profile], which becomes the Active Profile: Open in Profile for a link. */
     fun openLinkInProfile(profile: Profile, url: String) {
         scope.launch {
-            if (tabRepository.openIn(profile.id, url) != null) {
-                privateTabs.select(profile.id, null)
-                history.record(profile.id, url)
-            }
+            val opened = tabRepository.openIn(profile.id, url) ?: return@launch
+            privateTabs.select(profile.id, null)
+            visitFirstPage(opened)
         }
     }
 
@@ -1012,7 +1027,7 @@ class BrowserState(
             if (linkOffer?.tab == tab.id) dismissIncomingLink()
             retire(tab.id)
             privateTabs.select(profile.id, null)
-            history.record(profile.id, url)
+            visitFirstPage(moved)
             // Moving a link by hand is when a rule for it is wanted, unless one already sends it
             // to that Profile. The rule that decides for this link now is the one to change:
             // a new rule for the whole site would lose to a narrower one that names another
@@ -1065,10 +1080,9 @@ class BrowserState(
         if (tab.isPrivate) return
         val url = currentUrl(tab) ?: return
         scope.launch {
-            if (tabRepository.openIn(profile.id, url) != null) {
-                privateTabs.select(profile.id, null)
-                history.record(profile.id, url)
-            }
+            val opened = tabRepository.openIn(profile.id, url) ?: return@launch
+            privateTabs.select(profile.id, null)
+            visitFirstPage(opened)
         }
     }
 
@@ -1090,7 +1104,7 @@ class BrowserState(
                     offer(LinkOffer.Opened(opened, rule))
                     // Never in a Private Tab, even if that is what the person left the app from.
                     privateTabs.select(target, null)
-                    history.record(target, url)
+                    visitFirstPage(opened)
                     return@launch
                 }
             }
@@ -1307,9 +1321,9 @@ class BrowserState(
      */
     suspend fun openShortcut(id: String): Boolean {
         val shortcut = shortcutRepository.find(id) ?: return false
-        if (tabRepository.openIn(shortcut.profileId, shortcut.url) == null) return false
+        val opened = tabRepository.openIn(shortcut.profileId, shortcut.url) ?: return false
         privateTabs.select(shortcut.profileId, null)
-        history.record(shortcut.profileId, shortcut.url)
+        visitFirstPage(opened)
         return true
     }
 
@@ -1395,6 +1409,7 @@ class BrowserState(
     /** Frees [id]'s session and forgets its pages: it closed, or it is being unloaded. */
     private fun destroy(id: TabId) {
         unloadedStates.remove(id)
+        firstVisits.remove(id)
         val entry = live.remove(id) ?: return
         entry.saving?.cancel()
         entry.tab.destroy()
