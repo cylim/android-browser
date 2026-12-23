@@ -14,7 +14,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
 - App settings (search engine, suggestions, Safe Browsing, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
-- On first launch the app creates one Profile, which becomes the **Active Profile**.
+- On first launch the app creates one Profile, which becomes the **Active Profile**. It does so off the main thread, so opening or migrating the database never holds up the first frame.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
 - Deleting a Profile:
   1. The person confirms. The dialog warns that every **Account** signed in within that Profile will be signed out.
