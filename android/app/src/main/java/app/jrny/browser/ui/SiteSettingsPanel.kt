@@ -2,6 +2,7 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -134,20 +135,40 @@ fun SiteSettingsPanel(
     }
 }
 
+/**
+ * Every setting [origin] can have in the Active Profile, set or not, for a sheet about the shown
+ * site: a permission it has no answer for says "Ask", sound autoplay is blocked and Desktop site
+ * off until set. Each row changes or resets it as in [SiteSettingsPanel].
+ */
+@Composable
+fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
+    val settings = ui.sites.firstOrNull { it.origin == origin }?.settings.orEmpty()
+    Column(Modifier.testTag("site-settings-${origin.host}")) {
+        SiteSetting.entries.forEach { setting ->
+            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) })
+        }
+    }
+}
+
 /** The site's host, with its scheme only when it isn't the usual https, so an http site stands out. */
 private fun siteLabel(origin: SiteOrigin): String =
     if (origin.text.startsWith("https://")) origin.text.removePrefix("https://") else origin.text
 
 /**
- * One setting of one site: what it is, and at the row's end what it is set to. A tap opens the
- * choices: allow or block (on or off for Desktop site), and reset.
+ * One setting of one site: what it is, and at the row's end what it is set to, or for an unset
+ * one ([enabled] null) what the site gets. A tap opens the choices: allow or block (on or off for
+ * Desktop site), and reset.
  */
 @Composable
-private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolean, onSet: (Boolean) -> Unit, onReset: () -> Unit) {
+private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolean?, onSet: (Boolean) -> Unit, onReset: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     val name = stringResource(settingName(setting))
-    val onText = stringResource(if (setting.isPermission) R.string.site_setting_allowed else R.string.site_setting_on)
-    val offText = stringResource(if (setting.isPermission) R.string.site_setting_blocked else R.string.site_setting_off)
+    val onOff = setting == SiteSetting.DesktopSite
+    val shown = when (enabled) {
+        true -> if (onOff) R.string.site_setting_on else R.string.site_setting_allowed
+        false -> if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
+        null -> if (setting.isPermission) R.string.site_setting_ask else if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
+    }
     val change = stringResource(R.string.change_site_setting, name, origin.host)
     Box {
         Row(
@@ -161,12 +182,12 @@ private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolea
                 .testTag("site-setting-${origin.host}-${setting.key}"),
         ) {
             Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-            Text(if (enabled) onText else offText, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(shown), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
-                text = { Text(stringResource(if (setting.isPermission) R.string.allow else R.string.site_setting_on)) },
+                text = { Text(stringResource(if (onOff) R.string.site_setting_on else R.string.allow)) },
                 onClick = {
                     open = false
                     onSet(true)
@@ -174,7 +195,7 @@ private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolea
                 modifier = Modifier.testTag("site-setting-allow"),
             )
             DropdownMenuItem(
-                text = { Text(stringResource(if (setting.isPermission) R.string.block else R.string.site_setting_off)) },
+                text = { Text(stringResource(if (onOff) R.string.site_setting_off else R.string.block)) },
                 onClick = {
                     open = false
                     onSet(false)
@@ -198,4 +219,5 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Microphone -> R.string.site_setting_microphone
     SiteSetting.Location -> R.string.site_setting_location
     SiteSetting.DesktopSite -> R.string.site_setting_desktop
+    SiteSetting.Autoplay -> R.string.site_setting_autoplay
 }

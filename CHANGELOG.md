@@ -199,6 +199,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Pages are told not to sell or share your data (Global Privacy Control), with a switch in Settings, on by default. Private Tabs always tell them.
 - A tapped link or a redirect loads without the click ids sites use to follow you, such as `fbclid` and `gclid`. Copy link and Share leave them out too.
 - Settings → "Secure DNS", off by default, looks up sites through Cloudflare, Quad9, NextDNS or a resolver you name, over https. "Only use secure DNS" never falls back to the network's resolver.
+- A page that plays sound or video gets Android's media notification and lock screen controls, and keeps playing with the screen off or in another app. A Private Tab's page is never named there.
+- A fullscreen video floats in picture-in-picture when you leave the app while it plays.
+- Pages' text follows Android's font size, with "Use Android's font size" in Settings, on by default. Pinch zoom works on every page, also one that asks not to be zoomed.
+- Site settings has "Sound autoplay" for each site: a site you allow plays its video and sound by itself.
 
 ### Known limits
 

@@ -165,7 +165,9 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Android is asked for its own runtime permission when a site the person allowed needs it and the app doesn't have it, never before. If the person refuses there, the site gets a refusal, and the prompt says how to allow it in Android's settings.
 - For location, Okapi asks Android for precise location, and Android's dialog lets the person choose approximate instead.
 - A site can only ask from a page the person is looking at. A site in a background Tab or an unloaded Tab gets a refusal.
-- Settings → Site settings lists the Active Profile's sites that have a permission or a Desktop site choice. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- A video or sound with audio waits for a tap before it plays; one without sound plays by itself. "Sound autoplay" set to Allow for a site in a Profile lets that site's media play with sound by itself, in that Profile's Tabs and its Private Tabs.
+- Settings → Site settings lists the Active Profile's sites that have a permission, a sound autoplay or a Desktop site choice. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay says "Blocked" and Desktop site "Off" until they are set.
 - Deleting a Profile deletes its Site settings.
 
 ### File upload
@@ -181,7 +183,15 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - On a phone the screen turns to match the video: a wide video shows in landscape, and a tall one in portrait, even with auto-rotate off. The orientation goes back to normal afterwards.
 - On a large screen (600dp and wider, such as a tablet or an unfolded foldable) Android 17 ignores an app's orientation, so the video fills the screen the way the screen is held.
 - Back, or the video's own button, leaves fullscreen.
+- Leaving the app while a fullscreen video plays shrinks it to a floating window (picture-in-picture), shaped like the video. Closing the floating window pauses the video; opening it again brings the window back.
 - A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the site's registrable domain ("example.com is full screen") and says that going back leaves full screen.
+
+### Media playback
+
+- A page that plays sound or video gets Android's media notification and the lock screen's controls: play, pause, and the seek and track buttons the page offers. A headset's buttons reach it too. The controls belong to the Tab whose page last started playing.
+- The notification names what the page says it plays (the Media Session API), or else the page's title and site. A Private Tab's page is never named: the notification and the lock screen say only "A Private Tab is playing".
+- While the page plays, the sound goes on with the screen off or another app in front. Other apps' sound pauses, and a call pauses the page. The notification goes when the page's media ends, or the Tab closes.
+- A page that starts playing by itself while Okapi is in the background gets the lock screen's controls, but no notification, until the person opens the app again: Android lets an app keep playing in the background only from the moment the person was in it.
 
 ### HTTP sign-in
 
@@ -282,8 +292,9 @@ Holding a link or an image opens a menu:
 
 ### Text size
 
-- Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. It is one setting for all Profiles.
-- Pinch zoom still works on top of it.
+- Settings → "Use Android's font size" is on by default: pages' text follows the font size in Android's settings, and changes with it.
+- Turned off, Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. A text size other than 100% chosen before "Use Android's font size" existed stays. It is one setting for all Profiles.
+- Pinch zoom works on top of it, on every page, also one that asks not to be zoomed (`user-scalable=no`), as in Safari.
 
 ### Dark pages
 

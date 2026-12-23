@@ -1,6 +1,8 @@
 package app.jrny.browser.ui
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -62,6 +64,31 @@ class SiteSettingsUiTest {
         compose.onNodeWithTag("site-setting-meet.example.com-location").performClick()
         compose.onNodeWithTag("site-setting-reset").performClick()
         assertEquals(listOf(Triple(meet, SiteSetting.Camera, false), Triple(meet, SiteSetting.Location, null)), changes)
+    }
+
+    @Test
+    fun theShownSiteListsEverySettingAndAllowsSoundAutoplay() {
+        compose.setContent {
+            JrnyTheme {
+                SiteSettingsForSite(
+                    meet,
+                    SiteSettingsUi(
+                        sites = listOf(SiteSettingsEntry(meet, mapOf(SiteSetting.Camera to true))),
+                        set = { origin, setting, enabled -> changes += Triple(origin, setting, enabled) },
+                    ),
+                )
+            }
+        }
+        // Set or not, every setting shows, with what the site gets until it is set.
+        for (setting in SiteSetting.entries) compose.onNodeWithTag("site-setting-meet.example.com-${setting.key}").assertExists()
+        compose.onNodeWithText("Allowed").assertExists()
+        compose.onAllNodesWithText("Ask").assertCountEquals(2)
+        compose.onNodeWithText("Sound autoplay").assertExists()
+        compose.onNodeWithText("Blocked").assertExists()
+
+        compose.onNodeWithTag("site-setting-meet.example.com-autoplay").performClick()
+        compose.onNodeWithTag("site-setting-allow").performClick()
+        assertEquals(listOf(Triple(meet, SiteSetting.Autoplay, true)), changes)
     }
 
     @Test

@@ -279,7 +279,7 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
         SiteSetting.Camera -> listOf(Manifest.permission.CAMERA)
         SiteSetting.Microphone -> listOf(Manifest.permission.RECORD_AUDIO)
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        SiteSetting.DesktopSite -> emptyList()
+        SiteSetting.DesktopSite, SiteSetting.Autoplay -> emptyList()
     }
 }
 
@@ -291,7 +291,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Camera -> has(Manifest.permission.CAMERA)
             SiteSetting.Microphone -> has(Manifest.permission.RECORD_AUDIO)
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
-            SiteSetting.DesktopSite -> true
+            SiteSetting.DesktopSite, SiteSetting.Autoplay -> true
         }
     }
 }
@@ -517,17 +517,21 @@ private const val MAX_REALM_LENGTH = 120
  * session moves here from the layout, and the page shows its video across it. The screen turns
  * to match the video: a wide one shows in landscape, a tall one in portrait, and one that can't
  * be measured in landscape. Back ends fullscreen, and the orientation goes back to normal.
+ * Leaving the app while the video plays floats it in picture-in-picture ([floatsWhilePlaying]).
  */
 @Composable
 fun FullscreenVideoHost(tab: Tab) {
     val video = tab.fullscreen ?: return
     val activity = LocalActivity.current
+    var size by remember(video) { mutableStateOf<Pair<Int, Int>?>(null) }
+    val floating = floatsWhilePlaying(tab, size)
     BackHandler { tab.exitFullscreen() }
     LaunchedEffect(video) {
         // The video may still be loading its size when the page goes fullscreen.
         repeat(MEASURE_ATTEMPTS) { attempt ->
             delay(MEASURE_INTERVAL_MS)
             val found = tab.measureFullscreenVideo()
+            size = found
             if (found != null || attempt == MEASURE_ATTEMPTS - 1) {
                 activity?.requestedOrientation = if (found != null && found.second > found.first) {
                     ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
@@ -545,7 +549,7 @@ fun FullscreenVideoHost(tab: Tab) {
         key(tab.session) {
             SessionHost(tab.session, Modifier.fillMaxSize().background(Color.Black).testTag("fullscreen-video"))
         }
-        FullscreenNotice(video, tab.url)
+        if (!floating) FullscreenNotice(video, tab.url)
     }
 }
 

@@ -24,6 +24,8 @@ import app.jrny.browser.engine.PageBridge
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
+import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.media.PageMedia
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -41,6 +43,7 @@ import org.mozilla.geckoview.GeckoSession.PromptDelegate
 import org.mozilla.geckoview.GeckoSession.PromptDelegate.PromptResponse
 import org.mozilla.geckoview.GeckoSession.ScrollDelegate
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.PanZoomController
 import org.mozilla.geckoview.ScreenLength
 import org.mozilla.geckoview.WebRequestError
@@ -81,6 +84,8 @@ class Tab(
     private val onHandoff: (Tab, AppLink, tapped: Boolean) -> Unit = { tab, link, _ -> tab.offerHandoff(link) },
     /** Whether the Tab's Profile asks [SiteOrigin] for its desktop version (SPEC, "Desktop site"). */
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
+    /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
+    private val autoplayFor: (SiteOrigin) -> Boolean = { false },
     /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     darkPages: Boolean = false,
     /**
@@ -237,6 +242,20 @@ class Tab(
     /** The page shows a video fullscreen, until [exitFullscreen] or the page ends it. */
     var fullscreen: FullscreenVideo? by mutableStateOf(null)
         private set
+
+    /**
+     * What the page plays, while the engine's media session for it is active, for the media
+     * notification and picture-in-picture (SPEC, "Media playback").
+     */
+    var media: PageMedia? by mutableStateOf(null)
+        private set
+
+    /** The page's media ended, or the page did: the notification goes. */
+    private fun endMedia() {
+        if (media == null) return
+        media = null
+        MediaPlayback.changed(context, this)
+    }
 
     /**
      * A link to another app the page opened, offered under the page with "Open" until the person
@@ -610,6 +629,7 @@ class Tab(
         pagePrint?.finish(printed = false)
         findInPage.close()
         allowedOnce.clear()
+        endMedia()
         bridge.detach()
         session.stop()
         session.close()
@@ -688,6 +708,7 @@ class Tab(
             contentDelegate = content
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
+            mediaSessionDelegate = PageMediaSession()
             val of = this
             printDelegate = object : GeckoSession.PrintDelegate {
                 // `window.print()`: the engine hands over the page laid out as a PDF.
@@ -790,6 +811,7 @@ class Tab(
         val crash = crashed || again
         restoreScrollY = scrollY
         endAsks()
+        endMedia()
         bridge.detach()
         bridge = newBridge()
         history = null
@@ -1067,6 +1089,36 @@ class Tab(
         override fun onKill(session: GeckoSession) = replaceDeadSession(session, crashed = false)
     }
 
+    /** The page's media, as the engine's media session reports it, for [media]. */
+    private inner class PageMediaSession : MediaSession.Delegate {
+        /** Changes [media] when it is the shown session's [mediaSession], and tells [MediaPlayback]. */
+        private fun change(session: GeckoSession, mediaSession: MediaSession, change: PageMedia.() -> Unit) {
+            val current = media?.takeIf { shows(session) && it.controls == mediaSession } ?: return
+            current.change()
+            MediaPlayback.changed(context, this@Tab)
+        }
+
+        override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
+            if (shows(session)) media = PageMedia(mediaSession)
+        }
+
+        override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
+            if (shows(session) && media?.controls == mediaSession) endMedia()
+        }
+
+        override fun onMetadata(session: GeckoSession, mediaSession: MediaSession, meta: MediaSession.Metadata) = change(session, mediaSession) { metadata = meta }
+
+        override fun onFeatures(session: GeckoSession, mediaSession: MediaSession, features: Long) = change(session, mediaSession) { this.features = features }
+
+        override fun onPlay(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = true }
+
+        override fun onPause(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = false }
+
+        override fun onStop(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = false }
+
+        override fun onPositionState(session: GeckoSession, mediaSession: MediaSession, state: MediaSession.PositionState) = change(session, mediaSession) { position = state }
+    }
+
     /**
      * Passes a site's ask to the owner. A page that asks again while its ask is still shown is
      * refused: one question at a time.
@@ -1107,8 +1159,10 @@ class Tab(
                         raise(ask, perm)
                     }
                 }
-                // A video with sound waits for a tap; one without plays.
+                // A video without sound plays; one with sound waits for a tap, unless the
+                // Profile lets the site play it.
                 PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE -> answer.complete(allow)
+                PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> answer.complete(if (SiteOrigin.of(perm.uri)?.let(autoplayFor) == true) allow else deny)
                 // Protected video (DRM), as on streaming sites.
                 PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
                 // A site embedded in the page asks for its own cookies there, under Total Cookie

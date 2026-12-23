@@ -4,6 +4,10 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- Keeps a page's sound playing with the app in the background (SPEC, "Media playback"). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
     <!--
         Passed on to sites only, after the person allowed the site (SPEC, "Site permissions and
         Site settings"). The app never uses them itself. MODIFY_AUDIO_SETTINGS lets a video call
@@ -81,6 +85,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -98,6 +103,12 @@
                 <data android:scheme="https" />
             </intent-filter>
         </activity>
+
+        <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
+        <service
+            android:name=".media.MediaPlaybackService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!--
             Hands the camera app a file in the app's cache to write a photo or video into, for a

@@ -27,6 +27,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -127,6 +128,10 @@ class PageToolsUiTest {
         show(PHONE_PORTRAIT)
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
+        // Text follows Android's font size until the person turns that off and picks a size.
+        assertFalse(exists("setting-text-size"))
+        compose.onNodeWithTag("setting-text-follows-device").performScrollTo().performClick()
+        assertEquals(false, settings.textFollowsDevice)
         compose.onNodeWithTag("setting-text-size").performScrollTo().assertExists()
         compose.onNodeWithText("100%").assertExists()
         compose.onNodeWithTag("setting-darken-pages").performScrollTo().performClick()
@@ -168,6 +173,46 @@ class PageToolsUiTest {
             Thread.sleep(16)
         }
         send(android.view.MotionEvent.ACTION_UP, top + 800)
+    }
+
+    /** Spreads two fingers apart across the middle of the page, as a person zooms in. */
+    private fun pinchOut() {
+        compose.waitForIdle()
+        val view = compose.runOnUiThread { SessionViews.viewOf(tab.session)!! }
+        val x = view.width / 2f
+        val y = view.height / 2f
+        val down = android.os.SystemClock.uptimeMillis()
+        val properties = Array(2) { id -> android.view.MotionEvent.PointerProperties().also { it.id = id; it.toolType = android.view.MotionEvent.TOOL_TYPE_FINGER } }
+        fun send(action: Int, spread: Float, pointers: Int = 2) = compose.runOnUiThread {
+            val coords = Array(pointers) { i -> android.view.MotionEvent.PointerCoords().also { it.x = x + (if (i == 0) -spread else spread); it.y = y; it.pressure = 1f; it.size = 1f } }
+            val event = android.view.MotionEvent.obtain(down, android.os.SystemClock.uptimeMillis(), action, pointers, properties, coords, 0, 0, 1f, 1f, 0, 0, android.view.InputDevice.SOURCE_TOUCHSCREEN, 0)
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
+        send(android.view.MotionEvent.ACTION_DOWN, 40f, pointers = 1)
+        send(android.view.MotionEvent.ACTION_POINTER_DOWN or (1 shl android.view.MotionEvent.ACTION_POINTER_INDEX_SHIFT), 40f)
+        for (step in 1..20) {
+            send(android.view.MotionEvent.ACTION_MOVE, 40f + step * 15)
+            Thread.sleep(16)
+        }
+        send(android.view.MotionEvent.ACTION_POINTER_UP or (1 shl android.view.MotionEvent.ACTION_POINTER_INDEX_SHIFT), 340f)
+        send(android.view.MotionEvent.ACTION_UP, 340f, pointers = 1)
+    }
+
+    @Test
+    fun pinchZoomWorksOnAPageThatAsksToStopIt() {
+        val pages = TestServer(
+            mapOf("/fixed" to "<meta name=viewport content='width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'><title>fixed</title><p style='font-size:40px'>A page that asks not to be zoomed.</p>"),
+        ).also { server = it }
+        show(PHONE_PORTRAIT)
+        loadPage(pages.url("/fixed"), "fixed")
+        // The page knows its own zoom: the visual viewport's scale grows as it is zoomed in.
+        val zoomed = (1..5).any {
+            pinchOut()
+            Thread.sleep(500)
+            (TestPages.runInPage(tab, "window.visualViewport.scale")?.toFloatOrNull() ?: 1f) > 1.2f
+        }
+        assertTrue("the page didn't zoom", zoomed)
     }
 
     @Test

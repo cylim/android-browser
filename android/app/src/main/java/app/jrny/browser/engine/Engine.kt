@@ -47,7 +47,8 @@ object Engine {
             .extensionsWebAPIEnabled(false)
             // Okapi keeps no passwords itself; Android Autofill fills them (SPEC, "Browsing features").
             .loginAutofillEnabled(false)
-            .automaticFontSizeAdjustment(false)
+            // Pinch zoom works on every page, also one that asks to stop it (SPEC, "Text size").
+            .forceUserScalableEnabled(true)
             .doubleTapZoomingEnabled(true)
             .inputAutoZoomEnabled(true)
             .preferredColorScheme(GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM)
@@ -80,8 +81,10 @@ object Engine {
      */
     fun applyPageSettings(context: Context, pages: PageSettings) {
         val settings = runtime(context).settings
-        val factor = pages.textZoom / 100f
-        if (settings.fontSizeFactor != factor) settings.setFontSizeFactor(factor)
+        // The engine follows Android's font size by itself, and takes no factor while it does.
+        val zoom = pages.textZoom
+        if (settings.automaticFontSizeAdjustment != (zoom == null)) settings.setAutomaticFontSizeAdjustment(zoom == null)
+        if (zoom != null && settings.fontSizeFactor != zoom / 100f) settings.setFontSizeFactor(zoom / 100f)
         val categories = if (pages.safeBrowsing) ContentBlocking.SafeBrowsing.DEFAULT else ContentBlocking.SafeBrowsing.NONE
         if (settings.contentBlocking.safeBrowsingCategories != categories) settings.contentBlocking.setSafeBrowsing(categories)
         val scheme = if (pages.dark) GeckoRuntimeSettings.COLOR_SCHEME_DARK else GeckoRuntimeSettings.COLOR_SCHEME_SYSTEM
@@ -210,8 +213,8 @@ object Engine {
 
 /** The app's settings that belong to the engine, so to every page at once. */
 data class PageSettings(
-    /** How large pages' text is, in percent (SPEC, "Text size"). */
-    val textZoom: Int,
+    /** How large pages' text is, in percent, or null to follow Android's font size (SPEC, "Text size"). */
+    val textZoom: Int?,
     /** Whether Safe Browsing checks pages. */
     val safeBrowsing: Boolean,
     /** Whether pages are asked for their dark theme (SPEC, "Dark pages"). */

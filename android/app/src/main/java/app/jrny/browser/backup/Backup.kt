@@ -40,6 +40,7 @@ data class BackupSettings(
     val safeBrowsing: Boolean? = null,
     val theme: String? = null,
     val compactTabs: Boolean? = null,
+    val textFollowsDevice: Boolean? = null,
     val textZoom: Int? = null,
     val darkenPages: Boolean? = null,
     val pullToRefresh: Boolean? = null,

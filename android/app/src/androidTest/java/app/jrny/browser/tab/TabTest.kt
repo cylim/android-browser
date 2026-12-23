@@ -354,6 +354,22 @@ class TabTest {
     }
 
     @Test
+    fun pagesTextFollowsAndroidsFontSize() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val shell = InstrumentationRegistry.getInstrumentation().uiAutomation
+        try {
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = null, safeBrowsing = true, dark = false)) }
+            shell.executeShellCommand("settings put system font_scale 1.5").close()
+            await("engine follows font scale") { Engine.runtime(context).settings.fontSizeFactor == 1.5f }
+        } finally {
+            shell.executeShellCommand("settings put system font_scale 1.0").close()
+            onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+        }
+        // A size of the person's own, again: Android's font size no longer reaches pages.
+        assertEquals(1f, onMain { Engine.runtime(context).settings.fontSizeFactor })
+    }
+
+    @Test
     fun textSizeReachesEveryPage() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         try {

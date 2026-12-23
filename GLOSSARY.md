@@ -80,7 +80,7 @@ _Avoid_: Redirector, tracker, unwrapper, link shortener
 ### Sites
 
 **Site settings**:
-What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location) and whether it gets its desktop version. Each Profile has its own.
+What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location), whether it may play sound by itself, and whether it gets its desktop version. Each Profile has its own.
 _Avoid_: Site permissions (for the whole list), content settings
 
 **Extension**:

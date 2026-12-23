@@ -273,7 +273,13 @@ fun SettingsPanel(
             }
 
             Section(R.string.pages)
-            TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
+            Toggle(
+                title = R.string.text_follows_device,
+                explanation = stringResource(R.string.text_follows_device_explanation),
+                checked = settings.textFollowsDevice,
+                tag = "setting-text-follows-device",
+            ) { on -> ui.update { it.copy(textFollowsDevice = on) } }
+            if (!settings.textFollowsDevice) TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
             Toggle(
                 title = R.string.darken_pages,
                 explanation = stringResource(R.string.darken_pages_explanation),

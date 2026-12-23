@@ -67,7 +67,9 @@ data class Settings(
     val theme: ThemeChoice = ThemeChoice.System,
     /** Whether a row of the Tab list takes one line, so that more Tabs fit. */
     val compactTabs: Boolean = false,
-    /** How large the text of every page is, in percent (SPEC, "Text size"). */
+    /** Whether pages' text follows Android's font size, rather than [textZoom] (SPEC, "Text size"). */
+    val textFollowsDevice: Boolean = true,
+    /** How large the text of every page is, in percent, while it doesn't follow Android's font size. */
     val textZoom: Int = 100,
     /** Whether Okapi darkens pages that have no dark theme, while the app's theme is dark (SPEC, "Dark pages"). */
     val darkenPages: Boolean = false,
@@ -105,6 +107,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(SAFE_BROWSING, changed.safeBrowsing)
             putString(THEME, changed.theme.name)
             putBoolean(COMPACT_TABS, changed.compactTabs)
+            putBoolean(TEXT_FOLLOWS_DEVICE, changed.textFollowsDevice)
             putInt(TEXT_ZOOM, changed.textZoom)
             putBoolean(DARKEN_PAGES, changed.darkenPages)
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
@@ -118,13 +121,16 @@ class SettingsRepository(private val preferences: SharedPreferences) {
 
     private fun read(): Settings {
         val defaults = Settings()
+        val textZoom = preferences.getInt(TEXT_ZOOM, defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM)
         return Settings(
             searchEngine = SearchEngine.entries.firstOrNull { it.name == preferences.getString(SEARCH_ENGINE, null) } ?: defaults.searchEngine,
             suggestions = preferences.getBoolean(SUGGESTIONS, defaults.suggestions),
             safeBrowsing = preferences.getBoolean(SAFE_BROWSING, defaults.safeBrowsing),
             theme = ThemeChoice.entries.firstOrNull { it.name == preferences.getString(THEME, null) } ?: defaults.theme,
             compactTabs = preferences.getBoolean(COMPACT_TABS, defaults.compactTabs),
-            textZoom = preferences.getInt(TEXT_ZOOM, defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
+            textZoom = textZoom,
+            // Before this setting, a text size other than 100% was the person's own choice: it stays.
+            textFollowsDevice = preferences.getBoolean(TEXT_FOLLOWS_DEVICE, textZoom == defaults.textZoom),
             darkenPages = preferences.getBoolean(DARKEN_PAGES, defaults.darkenPages),
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
@@ -144,6 +150,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val THEME = "theme"
         const val COMPACT_TABS = "compact_tabs"
         const val TEXT_ZOOM = "text_zoom"
+        const val TEXT_FOLLOWS_DEVICE = "text_follows_device"
         const val DARKEN_PAGES = "darken_pages"
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val HTTPS_ONLY = "https_only"

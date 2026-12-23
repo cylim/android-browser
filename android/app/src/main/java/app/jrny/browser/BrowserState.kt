@@ -317,6 +317,9 @@ class BrowserState(
     /** Every Profile's desktop sites, kept here so a Tab can ask before each page loads. */
     private var desktopSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
+    private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
     /** True while the device is in dark mode; the app's theme "the device's" follows it. */
     private var deviceDark: Boolean = isDeviceDark()
 
@@ -343,7 +346,7 @@ class BrowserState(
     private fun applyEngineSettings(current: Settings = settings.value) {
         Engine.applyPageSettings(
             context,
-            PageSettings(current.textZoom, current.safeBrowsing, pagesDark(current), current.httpsOnly, current.globalPrivacyControl, current.secureDns.address, current.secureDns.strict),
+            PageSettings(current.textZoom.takeUnless { current.textFollowsDevice }, current.safeBrowsing, pagesDark(current), current.httpsOnly, current.globalPrivacyControl, current.secureDns.address, current.secureDns.strict),
         )
     }
 
@@ -361,7 +364,10 @@ class BrowserState(
         // Every change reaches the open pages, the first one too: at start, a page can be restored
         // before the Profile's desktop sites have been read.
         scope.launch {
-            siteSettingsRepository.desktopSites().collect { sites ->
+            siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
+        }
+        scope.launch {
+            siteSettingsRepository.sitesOn(SiteSetting.DesktopSite).collect { sites ->
                 desktopSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
             }
@@ -469,6 +475,7 @@ class BrowserState(
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
+            autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
@@ -500,6 +507,7 @@ class BrowserState(
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
+            autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },

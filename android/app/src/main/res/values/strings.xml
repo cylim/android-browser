@@ -321,7 +321,7 @@
     <string name="collects_website_activity">activity on websites</string>
     <string name="collects_website_content">website content</string>
     <string name="collects_technical">technical and interaction data</string>
-    <string name="site_settings_explanation">Camera, microphone and location for each site in %1$s</string>
+    <string name="site_settings_explanation">Camera, microphone, location and sound autoplay for each site in %1$s</string>
     <string name="site_settings_none">None yet</string>
     <plurals name="site_count">
         <item quantity="one">%d site</item>
@@ -339,7 +339,7 @@
     <string name="reset">Reset</string>
     <string name="reset_all">Reset all</string>
     <string name="reset_all_sites_title">Reset every site in %1$s?</string>
-    <string name="reset_all_sites_body">Each site asks again before it uses the camera, the microphone or your location, and gets its mobile version.</string>
+    <string name="reset_all_sites_body">Each site asks again before it uses the camera, the microphone or your location, plays no sound by itself, and gets its mobile version.</string>
     <string name="change_site_setting">Change %1$s for %2$s</string>
 
     <!-- File upload (SPEC, "File upload") -->
@@ -537,4 +537,13 @@
     <!-- A site embedded in a page asks for its cookies there (SPEC, "Data protection"). -->
     <string name="storage_access_title">Let %1$s use its cookies on %2$s?</string>
     <string name="storage_access_body">A sign-in button or a comment box from %1$s may need this to keep you signed in. %1$s can then recognize you when you visit %2$s.</string>
+    <!-- Media playback (SPEC, "Media playback"). -->
+    <string name="media_channel">Media playing</string>
+    <string name="media_private_tab">A Private Tab is playing</string>
+    <!-- Sound autoplay, a site's settings (SPEC, "Site permissions and Site settings"). -->
+    <string name="site_setting_autoplay">Sound autoplay</string>
+    <string name="site_setting_ask">Ask</string>
+    <!-- Text size (SPEC, "Text size"). -->
+    <string name="text_follows_device">Use Android\'s font size</string>
+    <string name="text_follows_device_explanation">Pages\' text follows the font size in Android\'s settings. Turn off to choose a size for pages only.</string>
 </resources>
