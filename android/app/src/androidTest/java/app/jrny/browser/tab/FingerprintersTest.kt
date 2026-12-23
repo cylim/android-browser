@@ -101,9 +101,45 @@ class FingerprintersTest {
         }
     }
 
+    @Test
+    fun aPrivateTabsExceptionNeverReachesDisk() {
+        // Two names for the site, new on each run, so the engine's file holds neither yet.
+        val run = System.nanoTime()
+        val normalSite = "okapi-normal-$run.test"
+        val privateSite = "okapi-private-$run.test"
+        onMain { GeckoPreferenceController.setGeckoPref("network.dns.localDomains", "$HOST,$normalSite,$privateSite", GeckoPreferenceController.PREF_BRANCH_USER) }
+        val id = ProfileId("test-fingerprinters-disk-$run")
+        val private = onMain { Tab(context, WebProfile.privateOf(id, 1)) }
+        val normal = onMain { Tab(context, WebProfile.of(id)) }
+        try {
+            assertEquals("blocked", loaded(private, site.url("/").replace("127.0.0.1", privateSite)))
+            onMain { private.blockFingerprinters(false) }
+            await("loaded with the private exception", timeoutMs = 20_000) { private.title == "ran" }
+            assertEquals("blocked", loaded(normal, site.url("/").replace("127.0.0.1", normalSite)))
+            onMain { normal.blockFingerprinters(false) }
+            await("loaded with the normal exception", timeoutMs = 20_000) { normal.title == "ran" }
+
+            // The engine writes its permissions in moments; the Profile's own exception shows it did.
+            await("normal exception written", timeoutMs = 20_000) { permissionFiles().any { normalSite in it } }
+            assertTrue("A Private Tab's exception was written to disk", permissionFiles().none { privateSite in it })
+        } finally {
+            onMain {
+                normal.blockFingerprinters(true)
+                private.destroy()
+                normal.destroy()
+            }
+        }
+    }
+
+    /** The text of the engine's permission database and its write-ahead log, read as bytes. */
+    private fun permissionFiles(): List<String> = context.filesDir.walkTopDown()
+        .filter { it.isFile && it.name.startsWith("permissions.sqlite") }
+        .map { String(it.readBytes(), Charsets.ISO_8859_1) }
+        .toList()
+
     /** Loads the site in [into] and gives the title its page ends with: "blocked" or "ran". */
-    private fun loaded(into: Tab): String {
-        onMain { into.load(site.url("/")) }
+    private fun loaded(into: Tab, url: String = site.url("/")): String {
+        onMain { into.load(url) }
         await("page loaded", timeoutMs = 20_000) { into.title == "blocked" || into.title == "ran" }
         return onMain { into.title }
     }

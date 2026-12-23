@@ -9,3 +9,19 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Method.** A temporary device test opened `https://github.com/` in a Tab of a Profile named `hsts-a`, waited 8 seconds, then read the engine's `SiteSecurityServiceState.bin` under the app's files folder.
 - **Result.** The file held three HSTS entries, for `github.com`, `api.github.com` and `collector.github.com`. Each key ended in `^geckoViewUserContextId=gvctx6a726e792d70726f66696c652d687374732d61&partitionKey=%28https%2Cgithub.com%29`, which is Profile `hsts-a`'s session context. No entry lacked a context. The engine looks an entry up by the whole key, so a Profile with another context, such as `hsts-b` (`gvctx…2d62`), finds none of them.
 - **Why no test.** GeckoView has no call that reads HSTS state. The tests that keep connections and HTTP sign-ins apart are `ProfileNetworkTest` ([SPEC](SPEC.md), "Profiles").
+
+## Removal checks
+
+A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.
+
+| Protection | Taken out | Test and how it failed | Date |
+| --- | --- | --- | --- |
+| A page's `intent:` link with `file:` or `content:` data opens in no app (`AppLink.of`) | The check, by making its condition false | `AppLinkTest#anIntentForAFileOpensInNoApp`: the link was openable | 2026-12-24 |
+| Each Profile has its own session context (`Tab`, `.contextId(profile.name)`) | One context for every Tab | `ProfileNetworkTest`: both Profiles came on the same connection, and the second Profile got no sign-in dialog because the engine sent the first Profile's sign-in | 2026-12-24 |
+
+## A Private Tab's site permissions never reach disk
+
+- **Claim.** What a Private Tab lets a site do stays in memory (SPEC, "Fingerprinters and cryptominers").
+- **Test.** `FingerprintersTest#aPrivateTabsExceptionNeverReachesDisk` lets a site load fingerprinters in a Private Tab and another site in the Profile's own Tab. It waits until the engine's `permissions.sqlite` or its write-ahead log names the Profile's site, then checks that neither names the Private Tab's.
+- **Check of the test.** With the Private Tab made an ordinary Profile Tab, the test failed: "A Private Tab's exception was written to disk".
+- **Other permissions.** Okapi gives the engine no other site permission to keep. The answers to camera, microphone and location asks go to Site settings, which a Private Tab never writes (`PageAsksUiTest#aPrivateTabOffersNoAlwaysAndKeepsNothing`).
