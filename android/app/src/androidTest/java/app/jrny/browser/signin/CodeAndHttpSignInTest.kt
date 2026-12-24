@@ -23,7 +23,6 @@ class CodeAndHttpSignInTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-
     private val site = SignInSite()
     private val driver = SignInDriver(compose, site)
 

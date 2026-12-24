@@ -24,7 +24,6 @@ class TokenSignInTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-
     private val site = SignInSite(tokenSeconds = 2)
     private val driver = SignInDriver(compose, site)
 

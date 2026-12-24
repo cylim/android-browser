@@ -32,7 +32,6 @@ class RestartSignInTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
-
     private val folder = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "signin-restart")
     private val siteFile = File(folder, "site.txt")
 

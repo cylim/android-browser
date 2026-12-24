@@ -10,8 +10,11 @@ import java.io.IOException
 /** The folder can't be reached: removed, or Okapi no longer has the person's leave to use it. */
 class SyncFolderGone(cause: Throwable? = null) : IOException("The sync folder can't be reached", cause)
 
-/** A file in the sync folder: its name, and a [version] that changes whenever the file does. */
-data class SyncEntry(val name: String, val version: String, internal val address: String)
+/**
+ * A file in the sync folder: its name, a [version] that changes whenever the file does, and as
+ * the folder says, when it last changed, in milliseconds since the epoch, and its size in bytes.
+ */
+data class SyncEntry(val name: String, val version: String, internal val address: String, val modified: Long = 0, val size: Long = 0)
 
 /**
  * The folder the devices' files are in (ADR 0014). Only the devices' sync files are listed; Okapi
@@ -50,7 +53,7 @@ class DocumentFolder(private val resolver: ContentResolver, private val tree: Ur
                     val name = rows.getString(1) ?: continue
                     if (!SyncFile.isSyncFile(name)) continue
                     val address = DocumentsContract.buildDocumentUriUsingTree(tree, rows.getString(0)).toString()
-                    add(SyncEntry(name, "${rows.getLong(2)}:${rows.getLong(3)}", address))
+                    add(SyncEntry(name, "${rows.getLong(2)}:${rows.getLong(3)}", address, modified = rows.getLong(2), size = rows.getLong(3)))
                 }
             }
         }

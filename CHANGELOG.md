@@ -389,6 +389,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a backup imported with Replace made an extension you had kept to some Profiles work in every Profile when the backup didn't name it. It now works in none until you tick one. The Replace dialog now lists each installed extension the backup limits, with the Profiles it works in then, and the Link Wrappers when they change. It turns red when uBlock Origin would leave a Profile.
 - Fixed: Replace turned Push off, because it cleared the Distributor app chosen on this device.
+- Sync opens at most 16 other devices' files and 64 MB in one sync, the devices it has merged first, and skips a file that asks for more key work than Okapi writes. A folder that someone else fills with files can't keep the phone busy at each start.
 - Bounce tracking protection only records bounce trackers again, as in Firefox for Android. Deleting their cookies signed people out of a sign-in provider they reach only by redirect. uBlock Origin still stops a redirect through a tracker on its lists before it reaches it.
 
 ### Known limits
