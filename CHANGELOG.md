@@ -420,6 +420,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - The page menu shows each extension's badge for the page, such as uBlock Origin's count, and lists an extension whose button is a page action on the pages it shows it on.
 - Settings has a "Default browser" row.
 - Fixed: choosing a second extension file while the first one's install still asked could put the second in the first one's place.
+- CI keeps a report of the lines the unit tests reach.
 
 ### Known limits
 

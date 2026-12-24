@@ -9,3 +9,5 @@ for abi in x86_64 arm64-v8a; do
   ./gradlew --write-verification-metadata sha256 --no-configuration-cache -PgeckoAbi=$abi \
     assembleDebug assembleDebugAndroidTest assembleRelease lintDebug lintRelease testDebugUnitTest
 done
+# CI's unit test coverage report (-Pcoverage) also needs JaCoCo.
+./gradlew --write-verification-metadata sha256 --no-configuration-cache -Pcoverage testDebugUnitTest createDebugUnitTestCoverageReport

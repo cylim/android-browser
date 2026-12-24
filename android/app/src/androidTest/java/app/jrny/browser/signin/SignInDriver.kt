@@ -108,7 +108,17 @@ class SignInDriver(
         val tab = tab()
         compose.runOnUiThread { tab.load(url) }
         // The Tab shows a typed address at once, so only the page itself says it has come.
-        compose.waitUntil(20_000) { !tab.isLoading && done(tab.title) && run(tab, "location.href") == "\"$url\"" }
+        try {
+            compose.waitUntil(20_000) { !tab.isLoading && done(tab.title) && run(tab, "location.href") == "\"$url\"" }
+        } catch (e: Throwable) {
+            // Says whether the page never came, came at another address or is still loading.
+            val href = runCatching { run(tab, "location.href") }.getOrNull()
+            throw AssertionError(
+                "$url didn't load in $place in 20 s: the Tab shows ${tab.url}, titled \"${tab.title}\", " +
+                    "loading=${tab.isLoading}, crashed=${tab.crashed}, the page is at $href",
+                e,
+            )
+        }
         return tab
     }
 
