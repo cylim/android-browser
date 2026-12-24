@@ -391,6 +391,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Tab whose page uses the camera or microphone shows a mark in the Tab list and an ongoing notification that names the site and Profile, or only "In a Private Tab" or "In a locked Profile". Its "Stop" ends the recording, and the site asks again before it records.
 - A pop-up a page opens without a tap is still blocked, but a bar now says so, with "Show" and "Always allow" for the site in the Profile. Site settings list the choice, and backups carry it. A page gets one bar, which its later pop-ups can't bring back or move under your finger.
 - The error page of a device on your own network with a certificate Okapi doesn't trust, such as a router or NAS, has "Details". They say what is wrong, and "Continue" opens the device in that Profile until Okapi ends. The address field then says "Not secure". Public sites and sites with HSTS still have no way past.
+- Site settings can turn JavaScript off for a site in a Profile. Its pages then load without their scripts, in the Profile's Tabs, Private Tabs and Custom Tabs, and backups carry the choice.
 
 ### Known limits
 

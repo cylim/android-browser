@@ -764,4 +764,5 @@
     <string name="certificate_continue_warning">仅当这是你网络中你自己的设备（例如路由器或 NAS）时才继续：其他人可能在冒充它。之后 Okapi 会仅在此个人资料中为 %1$s 放行此证书，直到你关闭应用，地址栏会显示“不安全”。</string>
     <string name="certificate_continue">继续前往 %1$s</string>
     <string name="not_secure">不安全</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

@@ -784,4 +784,5 @@
     <string name="certificate_continue_warning">Ga alleen verder als dit een eigen apparaat in je netwerk is, zoals je router of NAS: iemand anders kan zich ervoor uitgeven. Okapi laat dit certificaat dan voor %1$s alleen in dit profiel door, tot je de app sluit, en het adresveld zegt Niet veilig.</string>
     <string name="certificate_continue">Doorgaan naar %1$s</string>
     <string name="not_secure">Niet veilig</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

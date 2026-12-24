@@ -804,4 +804,5 @@
     <string name="certificate_continue_warning">Continue apenas se for um dispositivo seu na sua rede, como seu roteador ou NAS: outra pessoa pode estar se passando por ele. O Okapi então aceita este certificado para %1$s somente neste perfil, até você fechar o app, e o campo de endereço mostra Não seguro.</string>
     <string name="certificate_continue">Continuar para %1$s</string>
     <string name="not_secure">Não seguro</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

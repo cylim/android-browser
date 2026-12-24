@@ -784,4 +784,5 @@
     <string name="certificate_continue_warning">Fahre nur fort, wenn das ein eigenes Gerät in deinem Netzwerk ist, etwa dein Router oder NAS: Jemand anderes könnte sich als es ausgeben. Okapi lässt dieses Zertifikat dann für %1$s nur in diesem Profil zu, bis du die App schließt, und das Adressfeld zeigt „Nicht sicher“.</string>
     <string name="certificate_continue">Weiter zu %1$s</string>
     <string name="not_secure">Nicht sicher</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

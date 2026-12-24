@@ -764,4 +764,5 @@
     <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan kolom alamat menampilkan Tidak aman.</string>
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

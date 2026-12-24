@@ -824,4 +824,5 @@
     <string name="certificate_continue_warning">Продолжайте, только если это ваше собственное устройство в вашей сети, например роутер или NAS: кто-то другой может выдавать себя за него. Тогда Okapi пропустит этот сертификат для %1$s только в этом профиле, пока вы не закроете приложение, а в адресной строке будет написано «Небезопасно».</string>
     <string name="certificate_continue">Перейти на %1$s</string>
     <string name="not_secure">Небезопасно</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

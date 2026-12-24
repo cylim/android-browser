@@ -92,6 +92,8 @@ class Tab(
     private val autoplayFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile lets the site open pop-ups without a tap (SPEC, "New windows"). */
     private val popupsFor: (SiteOrigin) -> Boolean = { false },
+    /** Whether the Profile keeps the site's scripts from running (SPEC, "JavaScript"). */
+    private val scriptsBlockedFor: (SiteOrigin) -> Boolean = { false },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
@@ -199,6 +201,26 @@ class Tab(
     private fun wantsDesktop(origin: SiteOrigin?): Boolean = origin != null && (desktopHere[origin] ?: desktopFor(origin))
 
     private fun isDesktop(of: GeckoSession) = of.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+
+    /**
+     * The Profile blocked or allowed scripts on a site: the shown page loads again when its
+     * scripts should run and don't, or the other way round.
+     */
+    fun scriptChoicesChanged() {
+        val shown = url ?: return
+        if (!WebAddress.isWebAddress(shown)) return
+        val allow = !scriptsBlockedFor(SiteOrigin.of(shown) ?: return)
+        if (session.settings.allowJavascript == allow) return
+        session.settings.allowJavascript = allow
+        if (!crashed) session.reload()
+    }
+
+    /** Lets the scripts of the page at [address] run in [of], unless its Profile blocked them for its site, from the next load on. */
+    private fun applyScripts(of: GeckoSession, address: String?) {
+        val origin = address?.takeIf(WebAddress::isWebAddress)?.let(SiteOrigin::of)
+        val allow = origin == null || !scriptsBlockedFor(origin)
+        if (of.settings.allowJavascript != allow) of.settings.allowJavascript = allow
+    }
 
     /** Asks for desktop pages, with a desktop user agent and width, or mobile ones, from the next load on. */
     private fun applyMode(of: GeckoSession, desktop: Boolean) {
@@ -728,6 +750,7 @@ class Tab(
     private fun start(address: String, shown: Boolean = true, byPerson: Boolean = true, go: () -> Unit) {
         closeReader()
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
+        applyScripts(session, address)
         crashed = false
         restoreScrollY = 0
         restoreDone = false
@@ -1116,6 +1139,7 @@ class Tab(
         val fresh = newPageSession()
         open(fresh, bridge)
         applyMode(fresh, desktopSite)
+        applyScripts(fresh, url)
         session = fresh
         this.crashed = crash
         killed = !crash && url != null
@@ -1201,6 +1225,7 @@ class Tab(
                 personLoadUri = request.uri
             }
             if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
+            applyScripts(from, request.uri)
             if (from == session && request.hasUserGesture && !request.isRedirect) offerAppFor(request.uri)
             return GeckoResult.allow()
         }
@@ -1713,6 +1738,7 @@ class Tab(
             url = "about:blank"
             loadedUrl = "about:blank"
             applyMode(session, wantsDesktop(SiteOrigin.of(window)))
+            applyScripts(session, window)
             attachWhenOpen(WINDOW_OPEN_POLLS)
         }
     }

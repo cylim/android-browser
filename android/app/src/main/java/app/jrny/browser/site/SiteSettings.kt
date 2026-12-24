@@ -26,10 +26,16 @@ enum class SiteSetting(val key: String) {
     Autoplay("autoplay"),
 
     /** The site opens pop-ups without a tap; blocked until set (SPEC, "New windows"). */
-    Popups("popups");
+    Popups("popups"),
+
+    /** The site's pages run their scripts; allowed until set (SPEC, "JavaScript"). */
+    JavaScript("javascript");
 
     /** True for what a site asks the person for: the camera, the microphone, location and notifications. */
     val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications
+
+    /** True for what a site gets until the Profile blocks it, false for what it lacks until allowed. */
+    val allowedUntilSet: Boolean get() = this == JavaScript
 
     companion object {
         fun fromKey(key: String): SiteSetting? = entries.firstOrNull { it.key == key }
@@ -78,6 +84,12 @@ class SiteSettingsRepository(private val dao: SiteSettingDao) {
     /** For every Profile, its sites that have [setting] on, such as those that get their desktop version. */
     fun sitesOn(setting: SiteSetting): Flow<Map<ProfileId, Set<SiteOrigin>>> = dao.observeOn(setting.key).map { rows ->
         rows.groupBy { ProfileId(it.profileId.toString()) }.mapValues { (_, sites) -> sites.mapNotNull { SiteOrigin.of(it.origin) }.toSet() }
+    }
+
+    /** For every Profile, its sites that have [setting] off, such as those whose scripts don't run. */
+    fun sitesOff(setting: SiteSetting): Flow<Map<ProfileId, Set<SiteOrigin>>> = dao.observeAll(setting.key).map { rows ->
+        rows.filter { !it.enabled }.groupBy { ProfileId(it.profileId.toString()) }
+            .mapValues { (_, sites) -> sites.mapNotNull { SiteOrigin.of(it.origin) }.toSet() }
     }
 
     /** What [profile] keeps for [setting] on [origin]: true (allowed), false (blocked), or null (unset). */

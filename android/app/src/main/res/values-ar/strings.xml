@@ -864,4 +864,5 @@
     <string name="certificate_continue_warning">لا تتابع إلا إذا كان هذا جهازًا خاصًا بك على شبكتك، مثل جهاز التوجيه أو جهاز NAS: فقد ينتحل شخص آخر صفته. سيسمح Okapi بعدها بهذه الشهادة لـ %1$s في هذا الملف الشخصي فقط، حتى تغلق التطبيق، وسيعرض حقل العنوان «غير آمن».</string>
     <string name="certificate_continue">المتابعة إلى %1$s</string>
     <string name="not_secure">غير آمن</string>
+    <string name="site_setting_javascript">JavaScript</string>
 </resources>

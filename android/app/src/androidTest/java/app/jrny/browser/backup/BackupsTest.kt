@@ -404,6 +404,7 @@ class BackupsTest {
                         BackupSiteSetting("https://ads.example", "location", false),
                         BackupSiteSetting("https://wide.example", "desktop", true),
                         BackupSiteSetting("https://pop.example", "popups", true),
+                        BackupSiteSetting("https://noscript.example", "javascript", false),
                         BackupSiteSetting("https://big.example", "zoom", true, level = 150),
                         // Not a level the menu offers, or none: left out.
                         BackupSiteSetting("https://odd.example", "zoom", true, level = 9999),
@@ -415,11 +416,12 @@ class BackupsTest {
         ImportMode.entries.forEach { mode ->
             val target = freshDevice()
             target.backups.restore(shared, mode, allows = false)
-            // The blocks, the Desktop site and pop-up choices come in; the permissions' allows don't.
+            // The blocks, JavaScript blocks among them, the Desktop site and pop-up choices come in; the permissions' allows don't.
             assertEquals(
                 listOf(
                     BackupSiteSetting("https://ads.example", "location", false),
                     BackupSiteSetting("https://big.example", "zoom", true, level = 150),
+                    BackupSiteSetting("https://noscript.example", "javascript", false),
                     BackupSiteSetting("https://pop.example", "popups", true),
                     BackupSiteSetting("https://wide.example", "desktop", true),
                 ),

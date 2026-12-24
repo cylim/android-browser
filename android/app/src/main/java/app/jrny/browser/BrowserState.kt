@@ -396,6 +396,9 @@ class BrowserState(
     /** Every Profile's sites allowed to open pop-ups without a tap (SPEC, "New windows"). */
     private var popupSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** Every Profile's sites whose scripts don't run (SPEC, "JavaScript"). */
+    private var scriptBlockedSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
 
@@ -496,6 +499,13 @@ class BrowserState(
         }
         scope.launch {
             siteSettingsRepository.sitesOn(SiteSetting.Popups).collect { popupSites = it }
+        }
+        scope.launch {
+            // Private Tabs follow their Profile's choice too: they can't make their own.
+            siteSettingsRepository.sitesOff(SiteSetting.JavaScript).collect { sites ->
+                scriptBlockedSites = sites
+                live.values.forEach { it.tab.scriptChoicesChanged() }
+            }
         }
         scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
@@ -627,6 +637,7 @@ class BrowserState(
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
+            scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
@@ -667,6 +678,7 @@ class BrowserState(
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
+            scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },

@@ -119,7 +119,6 @@ class CertificatesTest {
         assertTrue(onMain { tab.security!!.exception })
         assertEquals(PageSecurity.Connection.NotSecure, onMain { connectionOf(tab.url, tab.security) })
 
-        // Another Profile, and the Profile's own Private Tabs, still get the error page.
         // Another Profile, and the Profile's own Private Tabs, still get the error page, and
         // send the device nothing: the engine would let its certificate through everywhere.
         val served = server.requests.size
