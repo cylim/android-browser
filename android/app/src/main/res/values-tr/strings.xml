@@ -764,4 +764,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Dil</string>
     <string name="language_explanation">Okapi\'nin dili, cihazın dilinden farklı olabilir</string>
+    <string name="recording_channel">Kamera ve mikrofon kullanımda</string>
+    <string name="recording_camera">Kameranızı kullanıyor</string>
+    <string name="recording_microphone">Mikrofonunuzu kullanıyor</string>
+    <string name="recording_both">Kameranızı ve mikrofonunuzu kullanıyor</string>
+    <string name="recording_private">Bir gizli sekmede</string>
+    <string name="recording_locked">Kilitli bir profilde</string>
+    <string name="recording_stop">Durdur</string>
 </resources>

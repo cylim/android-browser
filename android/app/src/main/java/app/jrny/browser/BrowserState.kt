@@ -47,6 +47,8 @@ import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.media.Recording
+import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.notify.NotificationPermissions
 import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.profile.Profile
@@ -721,7 +723,9 @@ class BrowserState(
             ask.deny()
             return tab.closePermissionAsk()
         }
-        fun allowed(kept: Map<SiteSetting, Boolean?>) = ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
+        val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
+        fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
         if (saved.isPrivate) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
         scope.launch {
             val kept = ask.wanted.associateWith { siteSettingsRepository.get(saved.profileId, ask.origin, it) }
@@ -948,6 +952,32 @@ class BrowserState(
                 openLinkInProfileId(profile, tapped.page ?: tapped.source.site.text)
             }
         }
+    }
+
+    /**
+     * A recording notification was tapped (SPEC, "Camera and microphone"): its Tab shows, in its
+     * Profile, behind the Profile's lock when it has one. Only a key this process made shows anything.
+     */
+    fun showRecording(key: String) {
+        val tab = Recording.tabFor(key) ?: return
+        val saved = live.values.firstOrNull { it.tab === tab }?.saved ?: return
+        tabChoices++
+        scope.launch {
+            profileRepository.activate(saved.profileId)
+            if (saved.isPrivate) {
+                privateTabs.select(saved.profileId, saved.id)
+            } else {
+                tabRepository.select(saved.id)
+                privateTabs.select(saved.profileId, null)
+            }
+        }
+    }
+
+    /** The devices [id]'s page records with, for its row in the Tab list. */
+    fun recordingIn(id: TabId): Set<RecordingDevice> {
+        val active = Recording.active
+        val tab = live[id]?.tab
+        return active.entries.firstOrNull { it.key === tab }?.value.orEmpty()
     }
 
     /** Unsets [profile]'s [setting] for [origin]: the site asks again. */

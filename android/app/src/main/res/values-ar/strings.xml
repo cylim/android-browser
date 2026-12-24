@@ -844,4 +844,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">اللغة</string>
     <string name="language_explanation">لغة Okapi، ويمكن أن تختلف عن لغة الجهاز</string>
+    <string name="recording_channel">الكاميرا والميكروفون قيد الاستخدام</string>
+    <string name="recording_camera">يستخدم الكاميرا</string>
+    <string name="recording_microphone">يستخدم الميكروفون</string>
+    <string name="recording_both">يستخدم الكاميرا والميكروفون</string>
+    <string name="recording_private">في علامة تبويب خاصة</string>
+    <string name="recording_locked">في ملف شخصي مقفل</string>
+    <string name="recording_stop">إيقاف</string>
 </resources>

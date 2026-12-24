@@ -123,6 +123,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
         dismissIncomingLink = browser::dismissIncomingLink,
         acceptRuleOffer = browser::acceptRuleOffer,
+        recording = browser::recordingIn,
         pins = PinsUi(
             items = pinned,
             open = { browser.openPinned(profile, it) },

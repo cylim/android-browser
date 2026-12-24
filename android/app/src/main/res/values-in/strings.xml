@@ -744,4 +744,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Bahasa</string>
     <string name="language_explanation">Bahasa Okapi, yang dapat berbeda dari bahasa perangkat</string>
+    <string name="recording_channel">Kamera dan mikrofon sedang dipakai</string>
+    <string name="recording_camera">Menggunakan kamera Anda</string>
+    <string name="recording_microphone">Menggunakan mikrofon Anda</string>
+    <string name="recording_both">Menggunakan kamera dan mikrofon Anda</string>
+    <string name="recording_private">Di tab pribadi</string>
+    <string name="recording_locked">Di profil yang terkunci</string>
+    <string name="recording_stop">Hentikan</string>
 </resources>

@@ -804,4 +804,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Язык</string>
     <string name="language_explanation">Язык Okapi, который может отличаться от языка устройства</string>
+    <string name="recording_channel">Камера и микрофон используются</string>
+    <string name="recording_camera">Использует камеру</string>
+    <string name="recording_microphone">Использует микрофон</string>
+    <string name="recording_both">Использует камеру и микрофон</string>
+    <string name="recording_private">В приватной вкладке</string>
+    <string name="recording_locked">В заблокированном профиле</string>
+    <string name="recording_stop">Остановить</string>
 </resources>

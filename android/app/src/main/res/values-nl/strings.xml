@@ -764,4 +764,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Taal</string>
     <string name="language_explanation">De taal van Okapi, die kan verschillen van die van het apparaat</string>
+    <string name="recording_channel">Camera en microfoon in gebruik</string>
+    <string name="recording_camera">Gebruikt je camera</string>
+    <string name="recording_microphone">Gebruikt je microfoon</string>
+    <string name="recording_both">Gebruikt je camera en microfoon</string>
+    <string name="recording_private">In een privétabblad</string>
+    <string name="recording_locked">In een vergrendeld profiel</string>
+    <string name="recording_stop">Stoppen</string>
 </resources>

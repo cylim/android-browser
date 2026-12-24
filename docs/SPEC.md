@@ -334,6 +334,13 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - While the page plays, the sound goes on with the screen off or another app in front. Other apps' sound pauses, and a call pauses the page. The notification goes when the page's media ends, or the Tab closes.
 - A page that starts playing by itself while Okapi is in the background gets the lock screen's controls, but no notification, until the person opens the app again: Android lets an app keep playing in the background only from the moment the person was in it.
 
+### Camera and microphone
+
+- While a page uses the camera or the microphone, its Tab's row in the Tab list shows a camera or a microphone mark, read out as "Using your camera", "Using your microphone" or both.
+- Each such Tab also has an ongoing notification, as in Firefox for Android: "Using your camera" over "example.com in <Profile>". A Private Tab's says "In a Private Tab" and a locked Profile's "In a locked Profile", with no site or Profile name; turning the lock on or off changes the notification at once. On the lock screen it says only which device is on.
+- A tap on it shows the Tab in its Profile, behind the Profile's lock when it has one. "Stop" loads the page again, which ends every capture it holds, and the site's next ask in that Tab goes to the person even when the Profile allows it. The notification goes when the page stops recording or the Tab closes or unloads.
+- The notification's intents carry a random key that only the app's process knows, so another app can't show or stop a Tab. `RecordingTest` checks the mark, the text, the lock-screen version, the locked Profile's and the Private Tab's text, and Stop.
+
 ### HTTP sign-in
 
 - A site that asks for a username and password before it sends the page (HTTP authentication) gets a dialog that names the site and its realm.

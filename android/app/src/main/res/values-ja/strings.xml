@@ -744,4 +744,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">言語</string>
     <string name="language_explanation">Okapi の言語。端末の言語と変えられます</string>
+    <string name="recording_channel">カメラとマイクを使用中</string>
+    <string name="recording_camera">カメラを使用中</string>
+    <string name="recording_microphone">マイクを使用中</string>
+    <string name="recording_both">カメラとマイクを使用中</string>
+    <string name="recording_private">プライベートタブで</string>
+    <string name="recording_locked">ロックされたプロファイルで</string>
+    <string name="recording_stop">停止</string>
 </resources>

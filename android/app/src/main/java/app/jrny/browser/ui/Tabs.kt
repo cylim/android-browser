@@ -79,6 +79,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.LinkOffer
 import app.jrny.browser.R
+import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
@@ -116,6 +117,8 @@ class TabsUi(
     val pins: PinsUi = PinsUi(),
     /** "Switch to Tab" from the address field: shows that Tab, and closes the selected one if it is empty. */
     val switchTo: (TabId) -> Unit = select,
+    /** The camera and microphone each Tab's page records with (SPEC, "Camera and microphone"). */
+    val recording: (TabId) -> Set<RecordingDevice> = { emptySet() },
 ) {
     /** True while the selected Tab is one an Incoming Link just opened. */
     val incomingLink: Boolean get() = linkOffer is LinkOffer.Opened
@@ -460,6 +463,7 @@ fun TabList(
             tab,
             selected = tab.id == tabs.selected.id,
             named = !tab.isPrivate || tabs.selected.isPrivate,
+            recording = tabs.recording(tab.id),
             shape = shape,
             selectedColor = selectedColor,
             onSelect = {
@@ -622,6 +626,7 @@ private fun TabRow(
     tab: SavedTab,
     selected: Boolean,
     named: Boolean,
+    recording: Set<RecordingDevice>,
     shape: Shape,
     selectedColor: Color,
     onSelect: () -> Unit,
@@ -704,6 +709,7 @@ private fun TabRow(
                         )
                     }
                 }
+                if (recording.isNotEmpty()) RecordingMark(recording)
                 CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
             }
         }
@@ -855,6 +861,24 @@ fun ListActionButton(icon: ImageVector, description: String, onClick: () -> Unit
 @Composable
 fun CloseRowButton(description: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
     ListActionButton(Icons.Filled.Close, description, onClick, modifier)
+
+/** The camera's or microphone's mark on a row whose page records with it, read out as what it uses. */
+@Composable
+private fun RecordingMark(devices: Set<RecordingDevice>) {
+    val what = stringResource(
+        when {
+            devices.size > 1 -> R.string.recording_both
+            RecordingDevice.Camera in devices -> R.string.recording_camera
+            else -> R.string.recording_microphone
+        },
+    )
+    Icon(
+        if (RecordingDevice.Camera in devices) JrnyIcons.Videocam else JrnyIcons.Mic,
+        contentDescription = what,
+        tint = MaterialTheme.colorScheme.error,
+        modifier = Modifier.padding(horizontal = 4.dp).size(16.dp).testTag("recording-mark"),
+    )
+}
 
 /**
  * The ring around the selected row of the Tab list: in the Profile's accent, which stands out at

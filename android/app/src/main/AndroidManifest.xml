@@ -260,6 +260,10 @@
         <receiver
             android:name=".notify.SiteNotificationSwiped"
             android:exported="false" />
+        <!-- "Stop" on a recording notification; only its own intent reaches it (SPEC, "Camera and microphone"). -->
+        <receiver
+            android:name=".media.RecordingStop"
+            android:exported="false" />
         <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
         <service
             android:name=".media.MediaPlaybackService"

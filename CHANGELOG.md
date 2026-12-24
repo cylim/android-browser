@@ -386,6 +386,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: Gboard could keep Ctrl+Shift+Tab for itself, so the previous Tab didn't open. Okapi now takes its keyboard shortcuts before the keyboard app sees them.
 
+### Site controls, 2026-12-24
+
+- A Tab whose page uses the camera or microphone shows a mark in the Tab list and an ongoing notification that names the site and Profile, or only "In a Private Tab" or "In a locked Profile". Its "Stop" ends the recording, and the site asks again before it records.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

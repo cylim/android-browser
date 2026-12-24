@@ -784,4 +784,11 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Idioma</string>
     <string name="language_explanation">El idioma de Okapi, que puede ser distinto del del dispositivo</string>
+    <string name="recording_channel">Cámara y micrófono en uso</string>
+    <string name="recording_camera">Usando tu cámara</string>
+    <string name="recording_microphone">Usando tu micrófono</string>
+    <string name="recording_both">Usando tu cámara y tu micrófono</string>
+    <string name="recording_private">En una pestaña privada</string>
+    <string name="recording_locked">En un perfil bloqueado</string>
+    <string name="recording_stop">Detener</string>
 </resources>

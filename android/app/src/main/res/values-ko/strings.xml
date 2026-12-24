@@ -744,4 +744,11 @@
     <string name="with_note">%1$s(%2$s)</string>
     <string name="language">언어</string>
     <string name="language_explanation">Okapi의 언어로, 기기 언어와 다를 수 있습니다</string>
+    <string name="recording_channel">카메라 및 마이크 사용 중</string>
+    <string name="recording_camera">카메라 사용 중</string>
+    <string name="recording_microphone">마이크 사용 중</string>
+    <string name="recording_both">카메라 및 마이크 사용 중</string>
+    <string name="recording_private">비공개 탭에서</string>
+    <string name="recording_locked">잠긴 프로필에서</string>
+    <string name="recording_stop">중지</string>
 </resources>

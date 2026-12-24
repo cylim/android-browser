@@ -26,6 +26,8 @@ import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.PageMedia
+import app.jrny.browser.media.Recording
+import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -342,6 +344,36 @@ class Tab(
      */
     var media: PageMedia? by mutableStateOf(null)
         private set
+
+    /** The camera and microphone the shown page records with now (SPEC, "Camera and microphone"). */
+    var recording: Set<RecordingDevice> by mutableStateOf(emptySet())
+        private set
+
+    /** Sites whose next ask in this Tab goes to the person even when allowed, since "Stop" ended their recording. */
+    private val askAgain = mutableSetOf<SiteOrigin>()
+
+    private fun record(devices: Set<RecordingDevice>) {
+        if (devices == recording) return
+        recording = devices
+        Recording.changed(context, this)
+    }
+
+    /**
+     * Ends the shown page's recording: the page loads again, which ends every capture it holds,
+     * and its site asks the person before it records again, even when its Profile allows it.
+     */
+    fun stopRecording() {
+        if (recording.isEmpty()) return
+        SiteOrigin.of(loadedUrl)?.let {
+            allowedOnce.remove(it)
+            askAgain += it
+        }
+        record(emptySet())
+        reload()
+    }
+
+    /** True once for a site whose recording "Stop" ended: its next ask goes to the person. */
+    fun takeAskAgain(origin: SiteOrigin): Boolean = askAgain.remove(origin)
 
     /** The page's media ended, or the page did: the notification goes. */
     private fun endMedia() {
@@ -771,6 +803,7 @@ class Tab(
         findInPage.close()
         allowedOnce.clear()
         endMedia()
+        record(emptySet())
         bridge.detach()
         session.stop()
         session.close()
@@ -864,6 +897,22 @@ class Tab(
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
             mediaSessionDelegate = PageMediaSession()
+            val recorder = this
+            mediaDelegate = object : GeckoSession.MediaDelegate {
+                // Only the shown session's page: one the Tab replaced may still report.
+                override fun onRecordingStatusChanged(session: GeckoSession, devices: Array<out GeckoSession.MediaDelegate.RecordingDevice>) {
+                    if (recorder != this@Tab.session) return
+                    record(
+                        devices.filter { it.status == GeckoSession.MediaDelegate.RecordingDevice.Status.RECORDING }.mapNotNullTo(mutableSetOf()) {
+                            when (it.type) {
+                                GeckoSession.MediaDelegate.RecordingDevice.Type.CAMERA -> RecordingDevice.Camera
+                                GeckoSession.MediaDelegate.RecordingDevice.Type.MICROPHONE -> RecordingDevice.Microphone
+                                else -> null
+                            }
+                        },
+                    )
+                }
+            }
             translationsSessionDelegate = translation.delegate
             val of = this
             printDelegate = object : GeckoSession.PrintDelegate {
@@ -971,6 +1020,7 @@ class Tab(
         restoreScrollY = scrollY
         endAsks()
         endMedia()
+        record(emptySet())
         bridge.detach()
         bridge = newBridge()
         history = null

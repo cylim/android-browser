@@ -744,4 +744,11 @@
     <string name="with_note">%1$s（%2$s）</string>
     <string name="language">語言</string>
     <string name="language_explanation">Okapi 的語言，可以與裝置的語言不同</string>
+    <string name="recording_channel">正在使用相機和麥克風</string>
+    <string name="recording_camera">正在使用相機</string>
+    <string name="recording_microphone">正在使用麥克風</string>
+    <string name="recording_both">正在使用相機和麥克風</string>
+    <string name="recording_private">在私密分頁中</string>
+    <string name="recording_locked">在已鎖定的設定檔中</string>
+    <string name="recording_stop">停止</string>
 </resources>

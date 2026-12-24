@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
             openIncomingLink(intent)
             openShortcut(intent)
             openWebNotification(intent)
+            openRecording(intent)
             openWindowPage(intent)
             openNewTab(intent)
             openSharedText(intent)
@@ -121,6 +122,7 @@ class MainActivity : ComponentActivity() {
         openIncomingLink(intent)
         openShortcut(intent)
         openWebNotification(intent)
+        openRecording(intent)
         openWindowPage(intent)
         openNewTab(intent)
         openSharedText(intent)
@@ -135,6 +137,13 @@ class MainActivity : ComponentActivity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val key = intent.getStringExtra(SiteNotifications.EXTRA_KEY) ?: return
         browser?.openWebNotification(key, intent.getStringExtra(SiteNotifications.EXTRA_ACTION))
+    }
+
+    /** A recording notification was tapped (SPEC, "Camera and microphone"): only a key this process made shows a Tab. */
+    private fun openRecording(intent: Intent?) {
+        if (intent?.action != app.jrny.browser.media.Recording.ACTION_SHOW) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.getStringExtra(app.jrny.browser.media.Recording.EXTRA_KEY)?.let { browser?.showRecording(it) }
     }
 
     /**

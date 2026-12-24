@@ -41,5 +41,11 @@ class WebProfile private constructor(
          * on disk until no private store is left.
          */
         fun privateOf(id: ProfileId, session: Int): WebProfile = WebProfile("jrny-private-${id.value}-$session", isPrivate = true)
+
+        /** The Profile whose own store [store] is, or null for a private store or any other. */
+        fun idOf(store: WebProfile): ProfileId? =
+            store.name.takeIf { !store.isPrivate && it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.let(::ProfileId)
+
+        private const val PREFIX = "jrny-profile-"
     }
 }
