@@ -82,6 +82,7 @@ import app.jrny.browser.R
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.TabListOrder
 import app.jrny.browser.tab.TabSearch
 import androidx.compose.runtime.saveable.rememberSaveable
 
@@ -120,10 +121,14 @@ class TabsUi(
     /** True while the selected Tab is one an Incoming Link just opened. */
     val incomingLink: Boolean get() = linkOffer is LinkOffer.Opened
 
-    /** The Tab after the selected one, or before it with [step] -1, for swiping. Null at either end. */
+    /**
+     * The Tab after the selected one, or before it with [step] -1, for swiping, in the order the
+     * Tab list shows them ([TabListOrder]). Null at either end.
+     */
     fun neighbour(step: Int): SavedTab? {
-        val index = all.indexOfFirst { it.id == selected.id }
-        return if (index < 0) null else all.getOrNull(index + step)
+        val order = TabListOrder.of(all, pins.items, selected.id, inactiveTabs, System.currentTimeMillis())
+        val index = order.indexOfFirst { it.id == selected.id }
+        return if (index < 0) null else order.getOrNull(index + step)
     }
 }
 

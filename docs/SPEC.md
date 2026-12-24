@@ -228,7 +228,7 @@ Back follows Android's predictive back gesture. While the person swipes back, an
 - A Safari-style address and search field along the bottom edge.
 - The Active Profile's avatar sits at the left of the field. Tapping it opens the Profile sheet (switch, create, manage).
 - While the person types in the field, Back and Forward leave the bar, so the field's hint shows whole beside the QR code and voice buttons, in every language, on a phone 411dp wide. A test checks each language's hint.
-- Swiping along the bar switches between the Active Profile's Tabs: toward the screen's start edge to the next one (to the left, or to the right in a right-to-left language). A tab overview button shows them all, with their number in a square that keeps its size at any font size.
+- Swiping along the bar switches between the Active Profile's Tabs, in the order the Tab list shows them: toward the screen's start edge to the next one (to the left, or to the right in a right-to-left language). It skips what the list hides, as Chrome skips a collapsed tab group: the Tabs of a collapsed Folder, except the one on screen, and the Inactive Tabs. A tab overview button shows them all, with their number in a square that keeps its size at any font size.
 - The Tab Overview opens with the selected Tab in view. Swiping a Tab's row to either side closes it, as its close button does. Its menu has "Close all Tabs", which asks first, then closes every Tab of the Active Profile, its Private Tabs and open Pinned Tabs included; Pinned Tabs keep their bookmarks, the web pages go on Recently closed (which keeps the last 10), and an empty Tab takes their place.
 
 ### Keyboard shortcuts
@@ -237,7 +237,7 @@ With a hardware keyboard, these work in both layouts, also while the page has th
 
 - Ctrl+T: New Tab. Ctrl+Shift+N: New Private Tab. Ctrl+W: close the Tab.
 - Ctrl+Shift+T: open the Tab that just closed again, or else the newest of Recently closed.
-- Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous Tab, round the list.
+- Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous Tab, round the list, in the order swiping along the Bottom Bar follows.
 - Ctrl+L: the address field, with the whole address selected. In the Rail, which has none, it does nothing.
 - Ctrl+R: Reload. Ctrl+F: Find in page, on a web page.
 

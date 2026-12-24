@@ -337,6 +337,28 @@ class TabsUiTest {
     }
 
     @Test
+    fun swipingFollowsTheListSoAPinnedTabComesBeforeTheOtherTabsAndInactiveOnesAreSkipped() {
+        val first = TestTabs.tab(1, "News", "https://news.example.com/", selected = true)
+        val old = TestTabs.tab(2, "Old", "https://old.example.com/", shownAt = 0)
+        val last = TestTabs.tab(3, "Mail", "https://mail.example.com/")
+        // Opened last, so saved last, but listed first, under "Pinned".
+        val pinned = TestTabs.tab(4, "Pinned", "https://pin.example.com/", bookmarkId = 30)
+        val pins = PinsUi(items = listOf(app.jrny.browser.library.PinnedItem.Page(app.jrny.browser.library.Bookmark(30, "https://pin.example.com/", "Pinned"))))
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(listOf(old, first, last, pinned), selectedIds = selected, pins = pins, inactiveTabs = true), TestProfiles.ui())
+                }
+            }
+        }
+        // Toward the previous Tab: the Pinned Tab above, not the Inactive Tab saved before it.
+        compose.onNodeWithTag("bottom-bar").performTouchInput { swipeRight() }
+        assertEquals(listOf(pinned.id), selected)
+        compose.onNodeWithTag("bottom-bar").performTouchInput { swipeLeft() }
+        assertEquals(listOf(pinned.id, last.id), selected)
+    }
+
+    @Test
     fun swipingPastTheLastTabDoesNothing() {
         show(PHONE_PORTRAIT, all = listOf(news, mail))
         compose.onNodeWithTag("bottom-bar").performTouchInput { swipeLeft() }

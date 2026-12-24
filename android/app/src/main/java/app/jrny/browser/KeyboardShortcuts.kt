@@ -9,6 +9,8 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableIntStateOf
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.tab.SavedTab
+import app.jrny.browser.tab.TabListOrder
 
 /**
  * The browser's keyboard shortcuts, all with Ctrl (SPEC, "Keyboard shortcuts"). They work while
@@ -77,7 +79,11 @@ fun BrowserState.run(shortcut: Shortcut, address: AddressFocusRequests) {
     val current = active.value ?: return
     if (covering(current).isNotEmpty()) return
     val selected = current.selected
-    fun neighbour(step: Int) = current.tabs[(current.tabs.indexOfFirst { it.id == selected.id } + step).mod(current.tabs.size)]
+    // Round the list, in the order the Tab list shows it.
+    fun neighbour(step: Int): SavedTab {
+        val order = TabListOrder.of(current.tabs, pinned.value, selected.id, settings.value.inactiveTabs, System.currentTimeMillis())
+        return order[(order.indexOfFirst { it.id == selected.id } + step).mod(order.size)]
+    }
     when (shortcut) {
         Shortcut.NewTab -> openTab(current.profile)
         Shortcut.NewPrivateTab -> openPrivateTab(current.profile)

@@ -390,6 +390,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Back and Forward work after Android ends the app. Each normal Tab keeps the address and title of up to 50 of its Back and Forward pages, never form input or what a page stored. Clearing the Profile's history removes them, and a Private Tab keeps none.
 - One "Undo" brings back every Tab that the Inactive Tabs' "Close all" or a Folder's "Close its Tabs" closed. Before, it brought back only the last one, and past the 10 that Recently closed keeps, the others were lost.
+- Fixed: swiping along the Bottom Bar and Ctrl+Tab went by the order the Tabs were saved in, not the Tab list's, so a Pinned Tab listed at the top came after the last Tab, and a swipe could land on a hidden Inactive Tab. They now follow the list and skip the Tabs it hides.
 
 ### Known limits
 
