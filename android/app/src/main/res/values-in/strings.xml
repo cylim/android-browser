@@ -185,6 +185,9 @@
     <string name="theme_light">Terang</string>
     <string name="theme_dark">Gelap</string>
     <string name="compact_tabs">Baris ringkas</string>
+    <string name="address_bar_top">Bilah alamat di atas</string>
+    <string name="address_bar_top_explanation">Di ponsel dan jendela sempit lainnya. Di atas, bilah tetap di tempatnya saat Anda menggulir.</string>
+    <string name="tab_grid">Tampilkan tab sebagai kisi</string>
     <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, 32 dp, sehingga lebih sulit diketuk. Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
     <string name="version">Versi %1$s</string>
     <string name="search_for">Cari %1$s</string>
@@ -455,6 +458,9 @@
     <string name="desktop_everywhere_explanation">Minta versi desktop dari setiap situs. Situs yang Anda atur berbeda dari menu halaman tetap memakai pilihannya sendiri.</string>
     <string name="tab_closed">%1$s ditutup</string>
     <string name="tab_closed_untitled">Tab ditutup</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">%1$d tab ditutup</item>
+    </plurals>
     <string name="undo">Urungkan</string>
     <string name="recently_closed">Baru ditutup</string>
     <string name="reopen_tab">Buka lagi %1$s</string>
@@ -660,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">Buka lagi tab yang baru ditutup</string>
     <string name="shortcut_next_tab">Tab berikutnya</string>
     <string name="shortcut_previous_tab">Tab sebelumnya</string>
+    <string name="shortcut_tab_n">Ke tab %1$d</string>
+    <string name="shortcut_last_tab">Ke tab terakhir</string>
     <string name="shortcut_address">Ke kolom alamat</string>
     <string name="unpinned">Sematan %1$s dilepas</string>
     <string name="switch_to_tab">Beralih ke tab</string>

@@ -210,6 +210,9 @@
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
     <string name="compact_tabs">صفوف مضغوطة</string>
+    <string name="address_bar_top">شريط العنوان في الأعلى</string>
+    <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى. في الأعلى، يبقى الشريط في مكانه أثناء التمرير.</string>
+    <string name="tab_grid">عرض علامات التبويب كشبكة</string>
     <string name="compact_tabs_explanation">تأخذ كل علامة تبويب سطرًا واحدًا، بلا موقعها تحتها، فيتسع المكان لعلامات تبويب أكثر. أزرارها بارتفاع الصفوف، 32dp، لذا يصعب لمسها. يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>
     <string name="version">الإصدار %1$s</string>
     <string name="search_for">البحث عن %1$s</string>
@@ -505,6 +508,14 @@
     <string name="desktop_everywhere_explanation">اطلب من كل موقع نسخة سطح المكتب. الموقع الذي غيّرت إعداده من قائمة الصفحة يحتفظ باختياره.</string>
     <string name="tab_closed">أُغلقت %1$s</string>
     <string name="tab_closed_untitled">أُغلقت علامة تبويب</string>
+    <plurals name="tabs_closed">
+        <item quantity="zero">أُغلقت %1$d علامة تبويب</item>
+        <item quantity="one">أُغلقت علامة تبويب واحدة (%1$d)</item>
+        <item quantity="two">أُغلقت علامتا تبويب (%1$d)</item>
+        <item quantity="few">أُغلقت %1$d علامات تبويب</item>
+        <item quantity="many">أُغلقت %1$d علامة تبويب</item>
+        <item quantity="other">أُغلقت %1$d علامة تبويب</item>
+    </plurals>
     <string name="undo">تراجع</string>
     <string name="recently_closed">المغلقة مؤخرًا</string>
     <string name="reopen_tab">فتح %1$s مجددًا</string>
@@ -755,6 +766,8 @@
     <string name="shortcut_reopen_closed_tab">فتح آخر علامة تبويب مغلقة مجددًا</string>
     <string name="shortcut_next_tab">علامة التبويب التالية</string>
     <string name="shortcut_previous_tab">علامة التبويب السابقة</string>
+    <string name="shortcut_tab_n">الانتقال إلى علامة التبويب %1$d</string>
+    <string name="shortcut_last_tab">الانتقال إلى آخر علامة تبويب</string>
     <string name="shortcut_address">الانتقال إلى حقل العنوان</string>
     <string name="unpinned">أُلغي تثبيت %1$s</string>
     <string name="switch_to_tab">التبديل إلى علامة التبويب</string>

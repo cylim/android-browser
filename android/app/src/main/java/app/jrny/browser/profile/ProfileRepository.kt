@@ -65,6 +65,9 @@ class ProfileRepository(private val dao: ProfileDao) {
 
     suspend fun pendingDeletion(): List<ProfileId> = dao.pendingIds().map { ProfileId(it.toString()) }
 
+    /** The Profiles that aren't deleted. */
+    suspend fun liveIds(): Set<ProfileId> = dao.liveIds().mapTo(mutableSetOf()) { ProfileId(it.toString()) }
+
     /** Forgets a deleted Profile once its web data is gone. */
     suspend fun purge(id: ProfileId) = dao.purge(id.toLong())
 

@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.data.ClosingTab
 import app.jrny.browser.data.TabDao
 import app.jrny.browser.data.TabEntity
 import app.jrny.browser.profile.ProfileId
@@ -37,6 +38,19 @@ class TabRepository(private val dao: TabDao) {
         dao.closeRemembering(id.value, url, title, now)?.let {
             ClosedTab(it.id, ProfileId(it.profileId.toString()), TabId(it.tabId), it.url, it.title)
         }
+
+    /**
+     * Closes [tabs] together, each remembered by the page it gives, or by none, in one step.
+     * Returns those put on the Recently closed list, which keeps them all until it is trimmed.
+     */
+    suspend fun closeAllRemembering(tabs: List<Pair<TabId, Pair<String, String>?>>, now: Long = System.currentTimeMillis()): List<ClosedTab> =
+        dao.closeAllRemembering(tabs.map { (id, page) -> ClosingTab(id.value, page?.first, page?.second.orEmpty()) }, now).map {
+            ClosedTab(it.id, ProfileId(it.profileId.toString()), TabId(it.tabId), it.url, it.title)
+        }
+
+    /** "Undo" for Tabs closed together: opens [closed] again in their places; only [shown] is selected. */
+    suspend fun reopenAll(closed: List<ClosedTab>, shown: TabId?): List<TabId> =
+        dao.reopenAllClosed(closed.map { it.id }, closed.firstOrNull { it.tabId == shown }?.id).map(::TabId)
 
     /**
      * Opens [closed] again, in its old place or at the end with [atEnd], selects it, and takes it

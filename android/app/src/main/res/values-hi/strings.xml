@@ -190,6 +190,9 @@
     <string name="theme_light">हल्की</string>
     <string name="theme_dark">गहरी</string>
     <string name="compact_tabs">छोटी पंक्तियां</string>
+    <string name="address_bar_top">पता बार ऊपर</string>
+    <string name="address_bar_top_explanation">फ़ोन पर और दूसरी संकरी विंडो में। ऊपर होने पर, स्क्रॉल करते समय बार अपनी जगह पर रहता है।</string>
+    <string name="tab_grid">टैब ग्रिड में दिखाएँ</string>
     <string name="compact_tabs_explanation">हर टैब एक पंक्ति लेता है, नीचे साइट के बिना, इसलिए ज़्यादा टैब आते हैं। इसके बटन पंक्तियों जितने छोटे हैं, 32 dp, इसलिए उन पर टैप करना मुश्किल है। प्रोफ़ाइल का रंग, इमोजी और रंग की गहराई प्रोफ़ाइल बदलते समय सेट होते हैं।</string>
     <string name="version">वर्शन %1$s</string>
     <string name="search_for">%1$s खोजें</string>
@@ -465,6 +468,10 @@
     <string name="desktop_everywhere_explanation">हर साइट से उसका डेस्कटॉप वर्शन मांगें। जिस साइट को आपने पेज मेन्यू से अलग सेट किया है, वह अपनी पसंद रखती है।</string>
     <string name="tab_closed">%1$s बंद किया गया</string>
     <string name="tab_closed_untitled">टैब बंद किया गया</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d टैब बंद किया गया</item>
+        <item quantity="other">%1$d टैब बंद किए गए</item>
+    </plurals>
     <string name="undo">वापस लें</string>
     <string name="recently_closed">हाल में बंद किए गए</string>
     <string name="reopen_tab">%1$s फिर से खोलें</string>
@@ -679,6 +686,8 @@
     <string name="shortcut_reopen_closed_tab">बंद किया गया टैब फिर से खोलें</string>
     <string name="shortcut_next_tab">अगला टैब</string>
     <string name="shortcut_previous_tab">पिछला टैब</string>
+    <string name="shortcut_tab_n">टैब %1$d पर जाएं</string>
+    <string name="shortcut_last_tab">आखिरी टैब पर जाएं</string>
     <string name="shortcut_address">पता फ़ील्ड पर जाएं</string>
     <string name="unpinned">%1$s का पिन हटाया गया</string>
     <string name="switch_to_tab">टैब पर जाएं</string>

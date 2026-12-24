@@ -195,6 +195,9 @@
     <string name="theme_light">Chiaro</string>
     <string name="theme_dark">Scuro</string>
     <string name="compact_tabs">Righe compatte</string>
+    <string name="address_bar_top">Barra degli indirizzi in alto</string>
+    <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette. In alto, la barra resta ferma mentre scorri.</string>
+    <string name="tab_grid">Mostra le schede in griglia</string>
     <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, 32 dp, quindi più difficili da toccare. Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
     <string name="version">Versione %1$s</string>
     <string name="search_for">Cerca %1$s</string>
@@ -475,6 +478,11 @@
     <string name="desktop_everywhere_explanation">Chiedi a ogni sito la sua versione desktop. Un sito impostato diversamente dal menu della pagina mantiene la sua scelta.</string>
     <string name="tab_closed">%1$s chiusa</string>
     <string name="tab_closed_untitled">Una scheda è stata chiusa</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d scheda chiusa</item>
+        <item quantity="many">%1$d schede chiuse</item>
+        <item quantity="other">%1$d schede chiuse</item>
+    </plurals>
     <string name="undo">Annulla</string>
     <string name="recently_closed">Chiuse di recente</string>
     <string name="reopen_tab">Riapri %1$s</string>
@@ -698,6 +706,8 @@
     <string name="shortcut_reopen_closed_tab">Riapri l\'ultima scheda chiusa</string>
     <string name="shortcut_next_tab">Scheda successiva</string>
     <string name="shortcut_previous_tab">Scheda precedente</string>
+    <string name="shortcut_tab_n">Vai alla scheda %1$d</string>
+    <string name="shortcut_last_tab">Vai all\'ultima scheda</string>
     <string name="shortcut_address">Vai al campo dell\'indirizzo</string>
     <string name="unpinned">%1$s non è più fissata</string>
     <string name="switch_to_tab">Passa alla scheda</string>

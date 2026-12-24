@@ -134,5 +134,5 @@ The narrow-window layout: an address and search field along the bottom edge, wit
 _Avoid_: Toolbar, omnibox
 
 **Tab Overview**:
-The Bottom Bar's full-screen view of all the Active Profile's Tabs, opened from a button on the bar.
+The Bottom Bar's full-screen view of all the Active Profile's Tabs, opened from a button on the bar, as a list or as a grid of page pictures.
 _Avoid_: Tab switcher, tab grid

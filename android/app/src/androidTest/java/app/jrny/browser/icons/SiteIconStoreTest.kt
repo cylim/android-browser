@@ -135,6 +135,24 @@ class SiteIconStoreTest {
     }
 
     @Test
+    fun aDeletedProfileKeepsNoIconAPageReportsLateAndTheNextStartSweepsWhatWasLeft() = runBlocking {
+        val store = SiteIconStore(root)
+        store.save(personal, "https://example.com/", icon(Color.RED))
+        store.save(work, "https://example.com/", icon(Color.BLUE))
+        store.clear(personal)
+        // A page still on screen reports its icon after the Profile is gone.
+        assertEquals(false, store.save(personal, "https://late.example/", icon(Color.GREEN)))
+        assertTrue(!File(root, personal.value).exists())
+
+        // Android ended the app after the Profile's row was deleted but before its icons were.
+        val orphan = File(root, "3").apply { mkdirs() }
+        File(orphan, "x.png").writeBytes(byteArrayOf(1))
+        SiteIconStore(root).keepProfiles(setOf(personal, work))
+        assertTrue(!orphan.exists())
+        assertEquals(Color.BLUE, SiteIconStore(root).load(work, "https://example.com/")?.getPixel(0, 0))
+    }
+
+    @Test
     fun clearingKeepsOnlyTheIconsOfThePagesStillOnRecord() = runBlocking {
         val store = SiteIconStore(root)
         store.save(personal, "https://kept.example/", icon(Color.RED))

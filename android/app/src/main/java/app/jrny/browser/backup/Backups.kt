@@ -269,6 +269,8 @@ class Backups(
         safeBrowsing = safeBrowsing,
         theme = theme.name,
         compactTabs = compactTabs,
+        tabGrid = tabGrid,
+        addressBarTop = addressBarTop,
         textFollowsDevice = textFollowsDevice,
         textZoom = textZoom,
         darkenPages = darkenPages,

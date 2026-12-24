@@ -185,6 +185,9 @@
     <string name="theme_light">淺色</string>
     <string name="theme_dark">深色</string>
     <string name="compact_tabs">精簡列</string>
+    <string name="address_bar_top">網址列在頂端</string>
+    <string name="address_bar_top_explanation">適用於手機和其他窄視窗。在頂端時，捲動時網址列會固定不動。</string>
+    <string name="tab_grid">以格狀顯示分頁</string>
     <string name="compact_tabs_explanation">每個分頁只佔一列，下方不顯示網站，因此可以放下更多。它的按鈕和列一樣矮，32 dp，所以比較難輕觸。設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
     <string name="version">版本 %1$s</string>
     <string name="search_for">搜尋 %1$s</string>
@@ -455,6 +458,9 @@
     <string name="desktop_everywhere_explanation">向每個網站要求電腦版。你在網頁選單中另外設定的網站會保留自己的選擇。</string>
     <string name="tab_closed">已關閉 %1$s</string>
     <string name="tab_closed_untitled">已關閉分頁</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">已關閉 %1$d 個分頁</item>
+    </plurals>
     <string name="undo">復原</string>
     <string name="recently_closed">最近關閉</string>
     <string name="reopen_tab">重新開啟 %1$s</string>
@@ -660,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">重新開啟關閉的分頁</string>
     <string name="shortcut_next_tab">下一個分頁</string>
     <string name="shortcut_previous_tab">上一個分頁</string>
+    <string name="shortcut_tab_n">前往分頁 %1$d</string>
+    <string name="shortcut_last_tab">前往最後一個分頁</string>
     <string name="shortcut_address">前往網址列</string>
     <string name="unpinned">已取消固定 %1$s</string>
     <string name="switch_to_tab">切換到分頁</string>

@@ -67,6 +67,8 @@ class JrnyApplication : Application() {
         services.serveSites()
         MainScope().launch {
             repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name))
+            // Icons of a Profile deleted just before Android ended the app (SPEC, "Site icons").
+            services.siteIcons.keepProfiles(repositories.profiles.liveIds())
             ProfileCleanup(repositories.profiles) { id ->
                 suspendCancellableCoroutine { handed -> WebProfile.of(id).clear(this@JrnyApplication) { handed.resume(Unit) } }
                 // GeckoView gives no word when the wipe is done. The Profile is forgotten only

@@ -82,6 +82,9 @@ class PinnedUiTest {
     private val empty = TestTabs.tab(13)
 
     private var compact by mutableStateOf(false)
+
+    /** The Tabs shown, once a test changes them while the list shows. */
+    private var tabsNow by mutableStateOf<List<SavedTab>?>(null)
     private val selected = mutableListOf<TabId>()
     private val closed = mutableListOf<TabId>()
     private val opened = mutableListOf<Bookmark>()
@@ -121,7 +124,7 @@ class PinnedUiTest {
                 BrowserWindow(
                     tab,
                     TestTabs.ui(
-                        all,
+                        tabsNow ?: all,
                         selectedIds = selected,
                         closed = closed,
                         closedInactive = closedTogether,
@@ -632,6 +635,20 @@ class PinnedUiTest {
         // Shop is the Work Folder's last row: two rows down is past the Folder.
         compose.onNodeWithTag("tab-row-14").holdAndDrag(110.dp)
         assertEquals(TabId(14) to null, movedTabs.last())
+    }
+
+    @Test
+    fun aFoldersTabDroppedOnATabThatJoinedItSinceStaysInIt() {
+        show(TABLET_LANDSCAPE, all = withGrouped)
+        // Touched first, so its drag is already listening when the Folder changes.
+        compose.onNodeWithTag("tab-row-14").performClick()
+        val joined = TestTabs.tab(16, "Cart", "https://cart.example.com/").copy(folderId = 5)
+        tabsNow = withGrouped + joined
+        compose.waitForIdle()
+        assertTrue(top("tab-row-14") < top("tab-row-16"))
+        // Onto the Tab that joined: still inside the Folder.
+        compose.onNodeWithTag("tab-row-14").holdAndDrag(50.dp)
+        assertEquals(emptyList<Pair<TabId, Folder?>>(), movedTabs)
     }
 
     @Test

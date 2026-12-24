@@ -76,6 +76,9 @@ abstract class ProfileDao {
     @Query("SELECT id FROM profiles WHERE pendingDeletion = 1")
     abstract suspend fun pendingIds(): List<Long>
 
+    @Query("SELECT id FROM profiles WHERE pendingDeletion = 0")
+    abstract suspend fun liveIds(): List<Long>
+
     @Query("SELECT COALESCE(MAX(activation), 0) FROM profiles")
     protected abstract suspend fun maxActivation(): Long
 
@@ -210,6 +213,9 @@ data class TabEntity(
      */
     val folderId: Long? = null,
 )
+
+/** A Tab closed together with others ([TabDao.closeAllRemembering]): the page it is remembered by, or a null [url] for none. */
+data class ClosingTab(val id: Long, val url: String?, val title: String)
 
 @Dao
 abstract class TabDao {
@@ -353,13 +359,36 @@ abstract class TabDao {
      */
     @Transaction
     open suspend fun closeRemembering(id: Long, url: String, title: String, closedAt: Long): ClosedTabEntity? {
+        val closed = remember(id, url, title, closedAt) ?: return null
+        trimClosed(closed.profileId, ClosedTabDao.KEEP)
+        return closed
+    }
+
+    /**
+     * Closes [tabs] together, as one action, and remembers those with a page, in one step. The
+     * list keeps all of them, past its 10, until [ClosedTabDao.trim] runs, so "Undo" can bring
+     * every one back (SPEC, "Reopen closed Tab"). Returns the closed rows, in the order of [tabs].
+     */
+    @Transaction
+    open suspend fun closeAllRemembering(tabs: List<ClosingTab>, closedAt: Long): List<ClosedTabEntity> {
+        val closed = tabs.mapNotNull { tab ->
+            if (tab.url == null) {
+                close(tab.id)
+                null
+            } else {
+                remember(tab.id, tab.url, tab.title, closedAt)
+            }
+        }
+        closed.groupingBy { it.profileId }.eachCount().forEach { (profile, count) -> trimClosed(profile, maxOf(ClosedTabDao.KEEP, count)) }
+        return closed
+    }
+
+    private suspend fun remember(id: Long, url: String, title: String, closedAt: Long): ClosedTabEntity? {
         val row = get(id) ?: return null
         close(id)
         if (!profileIsLive(row.profileId)) return null
         val closed = ClosedTabEntity(profileId = row.profileId, tabId = id, url = url, title = title, closedAt = closedAt, position = row.position, folderId = row.folderId)
-        val closedId = insertClosed(closed)
-        trimClosed(row.profileId, ClosedTabDao.KEEP)
-        return closed.copy(id = closedId)
+        return closed.copy(id = insertClosed(closed))
     }
 
     /**
@@ -368,12 +397,24 @@ abstract class TabDao {
      * Tab's id, or null when the row is gone (already reopened or cleared) or its Profile is.
      */
     @Transaction
-    open suspend fun reopenClosed(closedId: Long, atEnd: Boolean): Long? {
+    open suspend fun reopenClosed(closedId: Long, atEnd: Boolean): Long? = reopen(closedId, atEnd, select = true)
+
+    /**
+     * "Undo" for Tabs closed together: opens every one of [closedIds] again in its old place and
+     * takes it off the list, in one step. Only [shown], the one that was on screen, is selected;
+     * with none, the Tab shown now stays. Returns the reopened Tabs' ids.
+     */
+    @Transaction
+    open suspend fun reopenAllClosed(closedIds: List<Long>, shown: Long?): List<Long> =
+        closedIds.mapNotNull { reopen(it, atEnd = false, select = it == shown) }
+
+    private suspend fun reopen(closedId: Long, atEnd: Boolean, select: Boolean): Long? {
         val closed = closedRow(closedId) ?: return null
         if (!profileIsLive(closed.profileId)) return null
         // Back in its Folder, if that is still there (SPEC, "Tabs in Folders").
         val folderId = closed.folderId?.takeIf { hasFolder(closed.profileId, it) }
-        val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = maxLastUsed() + 1, folderId = folderId)
+        // Unselected, it counts as the least recently used.
+        val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = if (select) maxLastUsed() + 1 else 0, folderId = folderId)
         val id = insertRow(
             when {
                 atEnd -> row.copy(position = nextPosition(closed.profileId))
@@ -1072,6 +1113,13 @@ abstract class ClosedTabDao {
     @Query("DELETE FROM closed_tabs WHERE profileId = :profileId AND closedAt >= :since")
     abstract suspend fun clear(profileId: Long, since: Long)
 
+    /** Keeps only [profileId]'s latest [keep], once "Undo" for Tabs closed together is no longer offered. */
+    @Query(
+        "DELETE FROM closed_tabs WHERE profileId = :profileId AND id NOT IN " +
+            "(SELECT id FROM closed_tabs WHERE profileId = :profileId ORDER BY id DESC LIMIT :keep)",
+    )
+    abstract suspend fun trim(profileId: Long, keep: Int)
+
     companion object {
         const val KEEP = 10
     }
@@ -1141,9 +1189,9 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
-        PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class,
+        PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
     ],
-    version = 24,
+    version = 25,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1169,6 +1217,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 21, to = 22, spec = JrnyDatabase.FoldHistory::class),
         AutoMigration(from = 22, to = 23),
         AutoMigration(from = 23, to = 24),
+        AutoMigration(from = 24, to = 25),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1216,6 +1265,7 @@ abstract class JrnyDatabase : RoomDatabase() {
     abstract fun pushSubscriptions(): PushSubscriptionDao
     abstract fun backup(): BackupDao
     abstract fun sync(): SyncDao
+    abstract fun tabPages(): TabPagesDao
 
     companion object {
         fun open(context: Context): JrnyDatabase =

@@ -185,6 +185,9 @@
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
     <string name="compact_tabs">紧凑行</string>
+    <string name="address_bar_top">地址栏在顶部</string>
+    <string name="address_bar_top_explanation">适用于手机和其他窄窗口。在顶部时，滚动页面时地址栏保持不动。</string>
+    <string name="tab_grid">以网格显示标签页</string>
     <string name="compact_tabs_explanation">每个标签页只占一行，下方不显示网站，因此能放下更多。它的按钮和行一样矮，32 dp，所以更难点按。个人资料的颜色、表情符号和颜色深浅在编辑个人资料时设置。</string>
     <string name="version">版本 %1$s</string>
     <string name="search_for">搜索 %1$s</string>
@@ -455,6 +458,9 @@
     <string name="desktop_everywhere_explanation">向每个网站请求桌面版。你在网页菜单中单独设置过的网站保留自己的选择。</string>
     <string name="tab_closed">已关闭 %1$s</string>
     <string name="tab_closed_untitled">已关闭标签页</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">已关闭 %1$d 个标签页</item>
+    </plurals>
     <string name="undo">撤消</string>
     <string name="recently_closed">最近关闭</string>
     <string name="reopen_tab">重新打开 %1$s</string>
@@ -660,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">重新打开关闭的标签页</string>
     <string name="shortcut_next_tab">下一个标签页</string>
     <string name="shortcut_previous_tab">上一个标签页</string>
+    <string name="shortcut_tab_n">转到标签页 %1$d</string>
+    <string name="shortcut_last_tab">转到最后一个标签页</string>
     <string name="shortcut_address">转到地址栏</string>
     <string name="unpinned">已取消固定 %1$s</string>
     <string name="switch_to_tab">切换到标签页</string>

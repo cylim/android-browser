@@ -449,5 +449,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
             )
             add(stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
         }
+        if (incoming.addressBarTop != here.addressBarTop) add(stringResource(R.string.setting_change, stringResource(R.string.address_bar_top), incoming.addressBarTop.word()))
+        if (incoming.tabGrid != here.tabGrid) add(stringResource(R.string.setting_change, stringResource(R.string.tab_grid), incoming.tabGrid.word()))
     }
 }

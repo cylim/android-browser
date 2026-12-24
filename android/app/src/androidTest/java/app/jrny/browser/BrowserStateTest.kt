@@ -471,6 +471,63 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aTabKeepsItsBackPagesAfterAKillButNotWhatWasTypedInThem() = TestServer(
+        mapOf(
+            "/one" to "<title>one</title><p>one",
+            "/two" to "<title>two</title><input id=q>",
+        ),
+    ).use { server ->
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val first = runBlocking { tabs.open(personal.id) }
+        val tab = show(browser, first)
+        load(tab, server.url("/one"), "one")
+        load(tab, server.url("/two"), "two")
+        runInPage(tab, "document.getElementById('q').value = 'typed-secret-42'; document.getElementById('q').dispatchEvent(new Event('input', {bubbles: true})); true")
+        // The engine's own state holds what was typed: only Okapi's trimming keeps it off the disk.
+        await("the engine holds what was typed") { tab.sessionState.toString().contains("typed-secret-42") }
+        awaitTrue("both pages kept") { runBlocking { repositories.tabPages.pages(first.value) }?.contains(server.url("/one")) == true }
+        // The person leaves the app; Android then kills it.
+        onMain { browser.flush() }
+        Thread.sleep(1_500)
+        val kept = runBlocking { repositories.tabPages.pages(first.value) }!!
+        assertFalse(kept, kept.contains("typed-secret-42"))
+        assertFalse(kept, kept.contains("formdata"))
+
+        val restarted = newBrowser()
+        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(personal.id) }) }
+        runBlocking { tabs.select(first) }
+        val fresh = show(restarted, first)
+        await("restored") { !fresh.isLoading && fresh.url == server.url("/two") }
+        await("Back works after the kill") { fresh.canGoBack }
+        onMain { fresh.goBack() }
+        await("page one") { !fresh.isLoading && fresh.url == server.url("/one") && fresh.title == "one" }
+
+        // Clearing the history takes them, from the disk and from the open Tab.
+        onMain { restarted.clearHistory(personal) }
+        awaitTrue("pages forgotten") { runBlocking { repositories.tabPages.pages(first.value) }?.contains(server.url("/one")) != true }
+        await("Back gone") { !fresh.canGoBack }
+        // Closing the Tab takes its row with it.
+        onMain { restarted.closeTab(first) }
+        await("tab closed") { restarted.active.value?.tabs?.none { it.id == first } == true }
+        Thread.sleep(1_500)
+        assertNull(runBlocking { repositories.tabPages.pages(first.value) })
+    }
+
+    @Test
+    fun aPrivateTabKeepsNoBackPagesOnDisk() = TestServer(mapOf("/one" to "<title>one</title>", "/two" to "<title>two</title>")).use { server ->
+        val browser = newBrowser()
+        val (id, tab) = openPrivate(browser)
+        load(tab, server.url("/one"), "one")
+        load(tab, server.url("/two"), "two")
+        await("both pages described") { tab.sessionState?.size == 2 }
+        onMain { browser.flush() }
+        Thread.sleep(1_500)
+        assertNull(runBlocking { repositories.tabPages.pages(id.value) })
+        assertEquals(0, runBlocking { database.query("SELECT COUNT(*) FROM tab_pages", null).use { it.moveToFirst(); it.getInt(0) } })
+    }
+
+    @Test
     fun anIncomingLinkThroughARedirectLeavesOnlyThePageItLeadsToInTheHistory() {
         // As a newsletter's click tracking or t.co sends the person on to the article.
         TestServer(mapOf("/click" to "redirect:/hop", "/hop" to "<script>location.replace('/article')</script>", "/article" to "<title>The article</title>")).use { server ->
@@ -1565,6 +1622,60 @@ class BrowserStateTest {
     }
 
     @Test
+    fun tabPreviewsGoWithTheirTabAndALockedProfileOrLockedPrivateTabsKeepNone() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val shown = active(browser).selected
+        show(browser, shown.id)
+        val image = androidx.compose.ui.graphics.ImageBitmap(4, 4)
+        fun previewOf(tab: SavedTab) = onMain { browser.previews.of(tab) }
+
+        // A normal Tab keeps one, for its address only.
+        val page = shown.copy(url = "https://example.com/")
+        onMain { browser.keepPreview(page, page.url!!, image) }
+        assertEquals(image, previewOf(page))
+        assertNull(previewOf(page.copy(url = "https://example.com/other")))
+
+        // Closed, it goes with the Tab.
+        onMain { browser.openTab(personal) }
+        await("second Tab") { browser.active.value?.tabs?.size == 2 }
+        onMain { browser.closeTab(shown.id) }
+        assertNull(previewOf(page))
+
+        // A Tab that closed while its picture was taken keeps none.
+        await("closed") { browser.active.value?.tabs?.none { it.id == shown.id } == true }
+        onMain { browser.keepPreview(page, page.url!!, image) }
+        assertNull(previewOf(page))
+
+        // Turning the lock on drops the Profile's, and a locked Profile keeps no more.
+        val other = active(browser).selected.copy(url = "https://example.org/")
+        onMain { browser.keepPreview(other, other.url!!, image) }
+        assertEquals(image, previewOf(other))
+        onMain { browser.update(personal.copy(locked = true)) }
+        await("locked") { browser.activeProfile.value?.locked == true }
+        assertNull(previewOf(other))
+        onMain { browser.keepPreview(other, other.url!!, image) }
+        assertNull(previewOf(other))
+    }
+
+    @Test
+    fun lockedPrivateTabsLosePreviewsWhenThePersonLeaves() {
+        val browser = newBrowser()
+        show(browser, active(browser).selected.id)
+        onMain { browser.setLockPrivateTabs(true) }
+        openPrivate(browser)
+        val private = active(browser).selected.copy(url = "https://example.com/")
+        val image = androidx.compose.ui.graphics.ImageBitmap(4, 4)
+        onMain { browser.keepPreview(private, private.url!!, image) }
+        assertEquals(image, onMain { browser.previews.of(private) })
+        onMain { browser.lockAll() }
+        assertNull(onMain { browser.previews.of(private) })
+        // Behind the lock's screen, none is taken.
+        onMain { browser.keepPreview(private, private.url!!, image) }
+        assertNull(onMain { browser.previews.of(private) })
+    }
+
+    @Test
     fun aLockedProfilesDownloadIsNeverNamedInANotification() {
         val browser = newBrowser()
         val personal = active(browser).profile
@@ -2055,7 +2166,7 @@ class BrowserStateTest {
             awaitSaved(browser, first.id, server.url("/first"), "first")
 
             onMain { browser.closeTab(first.id) }
-            await("undo offered") { browser.justClosed?.tabId == first.id }
+            await("undo offered") { browser.justClosed.singleOrNull()?.tabId == first.id }
             await("listed") { browser.recentlyClosed.value?.second.orEmpty().size == 1 }
             // The Tab list hears of the close after Undo is offered: until it does, the old list,
             // which still has the Tab, would pass for it being back.
@@ -2088,7 +2199,39 @@ class BrowserStateTest {
             await("one empty Tab left") { browser.active.value?.tabs?.let { it.size == 1 && it.single().url == null } == true }
             await("both pages listed") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == setOf(server.url("/first"), server.url("/second")) }
             // Confirmed first, so no "Undo" for the last of them.
-            assertEquals(null, browser.justClosed)
+            assertTrue(browser.justClosed.isEmpty())
+        }
+    }
+
+    @Test
+    fun oneUndoBringsBackEveryTabThatOneActionClosedEvenPastTheListsTen() {
+        val count = 12
+        TestServer((0 until count).associate { "/p$it" to "<title>p$it</title>" }).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val kept = active(browser).selected
+            val ids = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            await("all listed") { browser.active.value?.tabs?.size == count + 1 }
+            val order = active(browser).tabs.map { it.id }
+            show(browser, kept.id)
+
+            // As the Inactive Tabs' "Close all" or a Folder's "Close its Tabs" does.
+            onMain { browser.closeTabs(ids) }
+            await("one offer for all") { browser.justClosed.size == count }
+            await("all closed") { browser.active.value?.tabs?.map { it.id } == listOf(kept.id) }
+            await("all on the list until the offer ends") { browser.recentlyClosed.value?.second.orEmpty().size == count }
+            onMain { browser.undoClose() }
+            await("all back in their places") { browser.active.value?.tabs?.map { it.id } == order }
+            assertEquals((0 until count).map { server.url("/p$it") }, ids.map { id -> active(browser).tabs.single { it.id == id }.url })
+            // The Tab on screen stays on screen.
+            assertEquals(kept.id, active(browser).selected.id)
+            await("off the list") { browser.recentlyClosed.value?.second.orEmpty().isEmpty() }
+
+            // Closed again and the offer let go: the list keeps its latest 10.
+            onMain { browser.closeTabs(ids) }
+            await("offered again") { browser.justClosed.size == count }
+            onMain { browser.dismissJustClosed() }
+            await("trimmed to 10") { browser.recentlyClosed.value?.second.orEmpty().size == 10 }
         }
     }
 
@@ -2110,7 +2253,7 @@ class BrowserStateTest {
             val closed = onMain { browser.recentlyClosed.value!!.second.single() }
             onMain { browser.reopenClosed(closed) }
             await("reopened") { browser.active.value?.tabs?.count { it.url == server.url("/page") } == 1 }
-            await("no undo left") { browser.justClosed == null }
+            await("no undo left") { browser.justClosed.isEmpty() }
             onMain { browser.undoClose() }
             Thread.sleep(500)
             assertEquals(1, onMain { browser.active.value!!.tabs.count { it.url == server.url("/page") } })
@@ -2129,7 +2272,7 @@ class BrowserStateTest {
         load(privateTab, titled("secret"), "secret navigate")
         onMain { browser.closeTab(privateId) }
         Thread.sleep(500)
-        assertEquals(null, onMain { browser.justClosed })
+        assertTrue(onMain { browser.justClosed.isEmpty() })
         assertTrue(onMain { browser.recentlyClosed.value?.second.orEmpty().isEmpty() })
     }
 
@@ -2225,14 +2368,14 @@ class BrowserStateTest {
         onMain { browser.tabFor(private) }
 
         val selectedNext = onMain {
-            browser.run(Shortcut.CloseTab, AddressFocusRequests())
+            browser.run(Shortcut.CloseTab, ShortcutRequests())
             val afterClose = browser.active.value!!.selected.id
-            browser.run(Shortcut.Reload, AddressFocusRequests())
+            browser.run(Shortcut.Reload, ShortcutRequests())
             afterClose
         }
         assertNotEquals(private.id, selectedNext)
         onMain {
-            browser.run(Shortcut.Find, AddressFocusRequests())
+            browser.run(Shortcut.Find, ShortcutRequests())
         }
         await("private closed") { browser.active.value?.tabs?.none { it.isPrivate } == true }
         assertFalse(browser.isLive(private.id))

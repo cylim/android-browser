@@ -29,6 +29,12 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
     private val memory = LruCache<String, Bitmap>(MEMORY_ENTRIES)
     private val changes = MutableStateFlow(0)
 
+    /** Held while a file is written or a folder deleted, so a save can't bring back a folder [clear] just removed. */
+    private val lock = Any()
+
+    /** The Profiles deleted in this run: a page still on screen may report an icon after its Profile is gone. */
+    private val gone = mutableSetOf<ProfileId>()
+
     /** Grows whenever an icon is saved or removed, so a list showing icons looks again. */
     val version: StateFlow<Int> = changes.asStateFlow()
 
@@ -64,19 +70,22 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
         val written = withContext(io) {
             val file = file(profile, displayHost(url))
             val png = ByteArrayOutputStream().also { small.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
-            if (runCatching { file.readBytes() }.getOrNull()?.contentEquals(png) == true) return@withContext null
-            // Written beside the file and moved over it, so a reader never sees half a picture.
-            // Each save has a draft of its own: two Tabs can report the same site's icon at once.
-            var draft: File? = null
-            try {
-                file.parentFile?.mkdirs()
-                draft = File.createTempFile("icon", ".tmp", file.parentFile)
-                draft.writeBytes(png)
-                draft.renameTo(file)
-            } catch (_: IOException) {
-                false
-            } finally {
-                draft?.delete()
+            synchronized(lock) {
+                if (profile in gone) return@withContext false
+                if (runCatching { file.readBytes() }.getOrNull()?.contentEquals(png) == true) return@withContext null
+                // Written beside the file and moved over it, so a reader never sees half a picture.
+                // Each save has a draft of its own: two Tabs can report the same site's icon at once.
+                var draft: File? = null
+                try {
+                    file.parentFile?.mkdirs()
+                    draft = File.createTempFile("icon", ".tmp", file.parentFile)
+                    draft.writeBytes(png)
+                    draft.renameTo(file)
+                } catch (_: IOException) {
+                    false
+                } finally {
+                    draft?.delete()
+                }
             }
         }
         if (written == null) {
@@ -99,10 +108,26 @@ class SiteIconStore(private val root: File, private val io: CoroutineDispatcher 
         forget(profile)
     }
 
-    /** Removes every icon of [profile], when the Profile is deleted. */
+    /** Removes every icon of [profile], when the Profile is deleted, and keeps none it reports later. */
     suspend fun clear(profile: ProfileId) {
-        withContext(io) { folder(profile).deleteRecursively() }
+        withContext(io) {
+            synchronized(lock) {
+                gone += profile
+                folder(profile).deleteRecursively()
+            }
+        }
         forget(profile)
+    }
+
+    /**
+     * Removes the icons of every Profile but [live], at each start: those of a Profile deleted
+     * while the app was ended before [clear] ran, as Android can end it at any moment.
+     */
+    suspend fun keepProfiles(live: Set<ProfileId>) {
+        val names = live.map { it.value }.toSet()
+        withContext(io) {
+            synchronized(lock) { root.listFiles()?.filter { it.isDirectory && it.name !in names }?.forEach { it.deleteRecursively() } }
+        }
     }
 
     private fun forget(profile: ProfileId) {

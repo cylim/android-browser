@@ -65,6 +65,9 @@ import app.jrny.browser.settings.searches
 import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.Unlocked
+import app.jrny.browser.tab.TabPreviews
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.LinkWrapper
@@ -173,6 +176,7 @@ class BrowserState(
     private val linkWrapperRepository = services.linkWrappers
     private val siteSettingsRepository = repositories.siteSettings
     private val closedTabRepository = repositories.closedTabs
+    private val backForward = app.jrny.browser.tab.BackForwardPages(repositories.tabPages, scope)
     private val shortcutRepository = repositories.shortcuts
     private val backups = services.backups
 
@@ -266,12 +270,29 @@ class BrowserState(
         .flatMapLatest { profile -> closedTabRepository.closed(profile.id).map { profile.id to it } }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** The Tab that just closed, while the window offers "Undo" for it. */
-    var justClosed: ClosedTab? by mutableStateOf(null)
+    /**
+     * The Tabs one action just closed, while the window offers "Undo" for them: one, or every Tab
+     * a Folder's "Close its Tabs" or the Inactive Tabs' "Close all" closed. Empty when none.
+     */
+    var justClosed: List<ClosedTab> by mutableStateOf(emptyList())
         private set
 
+    /** Of [justClosed], the Tab that was on screen, which "Undo" shows again. */
+    private var justClosedShown: TabId? = null
+
     fun dismissJustClosed() {
-        justClosed = null
+        endJustClosed()
+    }
+
+    /**
+     * Ends the "Undo" offer: the list of recently closed Tabs keeps its latest 10 again, unless
+     * a Tab closing [byClosing] takes the offer's place, which has trimmed the list itself.
+     */
+    private fun endJustClosed(byClosing: Boolean = false) {
+        val ended = justClosed
+        justClosed = emptyList()
+        justClosedShown = null
+        if (ended.size > 1 && !byClosing) scope.launch { closedTabRepository.trim(ended.first().profileId) }
     }
 
     /**
@@ -288,14 +309,16 @@ class BrowserState(
         justUnpinned = null
     }
 
-    private fun offerUndo(closed: ClosedTab) {
+    private fun offerUndo(closed: List<ClosedTab>, shown: TabId?) {
         justUnpinned = null
+        endJustClosed(byClosing = true)
         justClosed = closed
-        endUndoLater { if (justClosed == closed) justClosed = null }
+        justClosedShown = shown
+        endUndoLater { if (justClosed === closed) endJustClosed() }
     }
 
     private fun offerUndo(unpinned: RemovedBookmark) {
-        justClosed = null
+        endJustClosed()
         justUnpinned = unpinned
         endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
     }
@@ -309,11 +332,23 @@ class BrowserState(
         }
     }
 
-    /** Undo: opens the Tab that just closed again, in its old place, and shows it. */
+    /** Undo: opens the Tabs that just closed again, in their old places, and shows the one that was on screen. */
     fun undoClose() {
-        val closed = justClosed ?: return
-        justClosed = null
-        reopen(closed, atEnd = false)
+        val closed = justClosed
+        val shown = justClosedShown
+        justClosed = emptyList()
+        justClosedShown = null
+        when {
+            closed.size == 1 -> reopen(closed.single(), atEnd = false)
+            closed.isNotEmpty() -> {
+                val choice = ++tabChoices
+                scope.launch {
+                    val reopened = tabRepository.reopenAll(closed, shown)
+                    if (shown != null && choice == tabChoices && reopened.isNotEmpty()) privateTabs.select(closed.first().profileId, null)
+                    closedTabRepository.trim(closed.first().profileId)
+                }
+            }
+        }
     }
 
     /** Opens [closed] again, chosen from "Recently closed", at the end of the Tab list, and shows it. */
@@ -325,7 +360,7 @@ class BrowserState(
             // Opened and taken off the list in one step. Gone already (reopened from the other
             // place, or cleared): nothing opens twice.
             tabRepository.reopen(closed, atEnd) ?: return@launch
-            if (justClosed?.id == closed.id) justClosed = null
+            if (justClosed.any { it.id == closed.id }) justClosed = justClosed.filterNot { it.id == closed.id }
             if (choice == tabChoices) privateTabs.select(closed.profileId, null)
         }
     }
@@ -398,6 +433,23 @@ class BrowserState(
 
     /** How many Tabs may be live at once, across all Profiles: set from the device's memory. */
     val liveTabLimit = services.liveTabLimit
+
+    /**
+     * What each Tab's page last looked like, for the Tab Overview's grid: in memory only, within
+     * room set by the device's memory, as the live Tabs are (SPEC, "Tab Overview").
+     */
+    val previews = TabPreviews<ImageBitmap>(liveTabLimit * PREVIEW_BYTES_PER_LIVE_TAB) { it.asAndroidBitmap().allocationByteCount.toLong() }
+
+    /**
+     * Keeps [image] as [tab]'s preview of [url], unless its Profile has its lock on, or it closed
+     * while the picture was being taken.
+     */
+    fun keepPreview(tab: SavedTab, url: String, image: ImageBitmap) {
+        if (isLocked(tab.profileId) || active.value?.tabs?.none { it.id == tab.id } != false) return
+        // Nor while a lock's screen covers it, as a locked Private Tab's does.
+        if (unlocked.covering(tab.profileId, false, tab.isPrivate, settings.value.lockPrivateTabs).isNotEmpty()) return
+        previews.keep(tab.id, tab.profileId, url, image)
+    }
 
     /** A live Tab. [opener] is the Tab whose page opened it as a new window, which stays live while this one is. */
     private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab, val opener: TabId? = null)
@@ -681,6 +733,7 @@ class BrowserState(
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
+            onSessionState = { backForward.changed(saved.id, saved.profileId, it) },
         )
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
@@ -691,11 +744,22 @@ class BrowserState(
                 // Once no extension that doesn't work in the Profile runs (SPEC, "Extensions").
                 extensionGate.beforeOpening(saved.profileId) {
                     if (live[saved.id]?.tab !== tab) return@beforeOpening
-                    val first = firstVisits.remove(saved.id)
                     val state = unloadedStates.remove(saved.id)?.second
+                    val first = firstVisits.remove(saved.id)
                     // A page opened in the Tab while it waited takes the saved page's place.
                     if (tab.started) return@beforeOpening
-                    if (first) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, state)
+                    when {
+                        first -> tab.load(it)
+                        state != null -> tab.restore(it, saved.title, saved.scrollY, state)
+                        // After a kill: the pages kept on disk, without their scroll positions,
+                        // unless the person opened a page in the Tab meanwhile. The saved title
+                        // shows while they are read.
+                        else -> scope.launch {
+                            tab.showSavedTitle(saved.title)
+                            val kept = backForward.of(saved.id)
+                            if (live[saved.id]?.tab === tab && !tab.started) tab.restore(it, saved.title, saved.scrollY, kept, scrolls = false)
+                        }
+                    }
                 }
             }
         }
@@ -1163,6 +1227,8 @@ class BrowserState(
     fun memoryWarning(level: Int) {
         val keep = LiveTabLimit.afterWarning(level, liveTabLimit) ?: return
         OpenWindows.unloadHidden()
+        // The previews give up their room as the live Tabs do: all of it when only the shown Tab stays.
+        previews.trim(if (keep == 1) 0.0 else 0.5)
         unloadPast(keep) { it.tab.media?.playing == true }
     }
 
@@ -1207,8 +1273,23 @@ class BrowserState(
         }
     }
 
-    /** Closes the Inactive Tabs [ids] together, from the Tab list's "Close all" (SPEC, "Inactive Tabs"). */
-    fun closeTabs(ids: List<TabId>) = ids.forEach(::closeTab)
+    /**
+     * Closes the Tabs [ids] together, as one action: the Inactive Tabs' "Close all" (SPEC,
+     * "Inactive Tabs") or a Folder's "Close its Tabs" (SPEC, "Tabs in Folders"). One "Undo"
+     * brings every one back.
+     */
+    fun closeTabs(ids: List<TabId>) {
+        val (private, saved) = ids.partition { it.isPrivate }
+        private.forEach(::closeTab)
+        val tabs = active.value?.tabs.orEmpty().filter { it.id in saved }
+        val shown = shownId?.takeIf { id -> tabs.any { it.id == id } }
+        val pages = tabs.map { it.id to closedPage(it) }
+        tabs.forEach { retire(it.id) }
+        scope.launch {
+            val closed = tabRepository.closeAllRemembering(pages)
+            if (closed.isNotEmpty()) offerUndo(closed, shown?.takeIf { id -> closed.any { it.tabId == id } })
+        }
+    }
 
     /** Puts [profile]'s ordinary Tabs in the order of [order]. */
     fun reorderTabs(profile: Profile, order: List<TabId>) {
@@ -1234,6 +1315,7 @@ class BrowserState(
     /** The person left the app: every lock that is on closes. */
     fun lockAll() {
         unlocked = Unlocked.NONE
+        if (settings.value.lockPrivateTabs) previews.removePrivate()
         unloadCovered()
     }
 
@@ -1291,6 +1373,8 @@ class BrowserState(
         if (kept.locked != isLocked(kept.id)) {
             // Turned on, it stays open until the person leaves the app.
             if (kept.locked) unlock(setOf(Lock.Profile(kept.id)))
+            // A locked Profile keeps no previews (SPEC, "Tab Overview").
+            if (kept.locked) previews.removeProfile(kept.id)
             // Its notifications already on screen name their sites only while the lock is off.
             siteNotifications.relabel(kept)
         }
@@ -1340,6 +1424,7 @@ class BrowserState(
      * web data and site icons go. Its Home Screen Shortcuts are the caller's to disable.
      */
     private suspend fun forget(profile: ProfileId) {
+        previews.removeProfile(profile)
         siteNotifications.cancel(profile)
         webPush.stop(profile)
         live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
@@ -1566,7 +1651,7 @@ class BrowserState(
             privateTabs.close(tab.profileId, id)?.let(::discard)
         } else if (page != null) {
             // Closed and remembered in one step; "Undo" once both are written.
-            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let { offerUndo(it) } }
+            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let { offerUndo(listOf(it), id) } }
         } else {
             scope.launch { tabRepository.close(id) }
         }
@@ -1953,6 +2038,16 @@ class BrowserState(
     }
 
     /**
+     * Forgets the Back and Forward pages of [profile]'s Tabs, live, unloaded and kept on disk, as
+     * its history goes. A Private Tab keeps its own: it has no history to clear.
+     */
+    private suspend fun forgetBackForward(profile: ProfileId) {
+        live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.forEach { it.tab.purgeHistory() }
+        unloadedStates.entries.removeAll { (id, state) -> state.first == profile && !id.isPrivate }
+        backForward.clear(profile)
+    }
+
+    /**
      * Clears what [choices] names from [profile] (SPEC, "Clear browsing data"). Cookies and site
      * data go from the Profile's own store only. The engine's cache is kept apart for each
      * Profile but can only be cleared for all of them at once. Icons of its bookmarks and open
@@ -1969,7 +2064,11 @@ class BrowserState(
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
         scope.launch {
-            if (BrowsingData.History in choices) history.clear(profile.id, since)
+            if (BrowsingData.History in choices) {
+                history.clear(profile.id, since)
+                // The Back and Forward pages kept for each Tab carry no time: all of them go.
+                forgetBackForward(profile.id)
+            }
             if (BrowsingData.SiteSettings in choices) {
                 // "Block fingerprinters" is on again too: the engine keeps those exceptions itself.
                 WebProfile.of(profile.id).clearTrackingExceptions(context)
@@ -1979,7 +2078,7 @@ class BrowserState(
             // Recently closed Tabs are part of what the Profile visited.
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
                 closedTabRepository.clear(profile.id, since)
-                if (justClosed?.profileId == profile.id) justClosed = null
+                if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
         }
@@ -2170,6 +2269,7 @@ class BrowserState(
     /** Saves the live Tabs' scroll positions. GeckoView writes cookies to disk by itself. */
     fun flush() {
         live.values.forEach(::saveScroll)
+        live.values.forEach { backForward.keepNow(it.saved.id, it.tab.sessionState) }
     }
 
     fun destroy() {
@@ -2187,6 +2287,7 @@ class BrowserState(
      * when the app opens again.
      */
     fun closeAllPrivateTabs() {
+        previews.removePrivate()
         privateTabs.closeAll().forEach { session ->
             // Destroyed at once, even the one on screen: the window is going away.
             session.tabs.forEach { destroy(it.id) }
@@ -2196,6 +2297,7 @@ class BrowserState(
 
     /** Destroys a closed Tab, or, if it's on screen, once another Tab replaces it. */
     private fun retire(id: TabId) {
+        previews.remove(id)
         if (id == shownId) retired += id else destroy(id)
     }
 
@@ -2204,6 +2306,7 @@ class BrowserState(
         val entry = live[id] ?: return
         saveScroll(entry)
         val state = entry.tab.sessionState
+        backForward.keepNow(id, state)
         destroy(id)
         state?.let { unloadedStates[id] = entry.saved.profileId to it }
     }
@@ -2243,6 +2346,9 @@ class BrowserState(
         private const val MAX_PAGE_SUGGESTIONS = 3
         private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
+
+        /** Room for the Tab Overview's previews for each Tab the device keeps live: about 12 previews. */
+        private const val PREVIEW_BYTES_PER_LIVE_TAB = 4L * 1024 * 1024
     }
 }
 

@@ -448,11 +448,27 @@ Everything below is new in 0.1.0, in the order it landed.
 - A web app that asks for the whole screen gets it, without Android's bars or Okapi's, and one that asks for an orientation, such as a landscape game, opens turned that way. A web app's maskable icon fills the launcher's shape.
 - Fixed: with TalkBack on, closing a page right after a tap on it could freeze the app. A closing page is now taken out of TalkBack's reach before the engine closes it.
 
+### Tabs, second pass, 2026-12-24
+
+- Back and Forward work after Android ends the app. Each normal Tab keeps the address and title of up to 50 of its Back and Forward pages, never form input or what a page stored. Clearing the Profile's history removes them, and a Private Tab keeps none.
+- One "Undo" brings back every Tab that the Inactive Tabs' "Close all" or a Folder's "Close its Tabs" closed. Before, it brought back only the last one, and past the 10 that Recently closed keeps, the others were lost.
+- Fixed: swiping along the Bottom Bar and Ctrl+Tab went by the order the Tabs were saved in, not the Tab list's, so a Pinned Tab listed at the top came after the last Tab, and a swipe could land on a hidden Inactive Tab. They now follow the list and skip the Tabs it hides.
+- Fixed: a Folder's Tab dragged onto a Tab that joined the Folder after the first touch left the Folder. A drag now judges where it lands by the list as it is.
+- Fixed: a deleted Profile could keep site icons on the device: one its page still on screen reported after the delete, or all of them when Android ended the app in between. Such an icon is no longer kept, and each start removes the icons of any Profile that isn't live.
+- The color strength chips wrap a long name at a large font size instead of cutting it.
+- Orange, Amber, Green, Teal and Red are a little darker, so text and buttons in them reach 4.5:1 on a dialog's surface too, whatever the wallpaper makes it. `ProfileColorContrastTest` now samples the surfaces of every hue, light and dark, and the Tab list is checked with 500 Tabs.
+
+### Tab Overview, Bottom Bar and shortcuts, 2026-12-25
+
+- The Tab Overview can show its Tabs as a grid of cards with a picture of each page, as Chrome and Firefox do. It keeps the one you picked last. The pictures stay in memory only, a locked Profile gets none, and a Private Tab's shows only while a Private Tab is showing.
+- The Bottom Bar slides away while you scroll a page down and comes back when you scroll up. A page's fixed footer stays above it. A page can't keep it hidden: the next touch the page takes for itself, a tap along the bottom edge or the next page brings it back.
+- On a phone the address bar can sit at the top instead: Settings, Theme, "Address bar at the top". It stays in place while you scroll.
+- Chrome's keyboard shortcuts: Alt+Left and Alt+Right, Ctrl+1 to Ctrl+9, Ctrl+D, Ctrl+P, Ctrl+H, Ctrl+J, Ctrl+Shift+O, zoom with Ctrl+=, Ctrl+- and Ctrl+0, F5, Esc to stop loading and Alt+D. A mouse's Forward button goes forward.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
 - A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
-- Back/forward history isn't restored after Android kills the app.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.

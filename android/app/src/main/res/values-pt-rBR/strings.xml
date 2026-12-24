@@ -195,6 +195,9 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="compact_tabs">Linhas compactas</string>
+    <string name="address_bar_top">Barra de endereço no topo</string>
+    <string name="address_bar_top_explanation">No celular e em outras janelas estreitas. No topo, a barra fica parada enquanto você rola a página.</string>
+    <string name="tab_grid">Mostrar abas em grade</string>
     <string name="compact_tabs_explanation">Cada aba ocupa uma linha, sem o site embaixo, para caberem mais abas. Os botões ficam tão baixos quanto as linhas, 32 dp, então são mais difíceis de tocar. A cor, o emoji e a intensidade da cor de um perfil são definidos ao editar o perfil.</string>
     <string name="version">Versão %1$s</string>
     <string name="search_for">Pesquisar %1$s</string>
@@ -475,6 +478,11 @@
     <string name="desktop_everywhere_explanation">Peça a cada site a versão para computador. Um site que você configurou de outro jeito pelo menu da página mantém a própria escolha.</string>
     <string name="tab_closed">%1$s fechada</string>
     <string name="tab_closed_untitled">Uma aba foi fechada</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d aba fechada</item>
+        <item quantity="many">%1$d abas fechadas</item>
+        <item quantity="other">%1$d abas fechadas</item>
+    </plurals>
     <string name="undo">Desfazer</string>
     <string name="recently_closed">Fechadas recentemente</string>
     <string name="reopen_tab">Abrir %1$s de novo</string>
@@ -698,6 +706,8 @@
     <string name="shortcut_reopen_closed_tab">Abrir de novo a última aba fechada</string>
     <string name="shortcut_next_tab">Próxima aba</string>
     <string name="shortcut_previous_tab">Aba anterior</string>
+    <string name="shortcut_tab_n">Ir para a aba %1$d</string>
+    <string name="shortcut_last_tab">Ir para a última aba</string>
     <string name="shortcut_address">Ir para o campo de endereço</string>
     <string name="unpinned">%1$s desafixada</string>
     <string name="switch_to_tab">Mudar para a aba</string>

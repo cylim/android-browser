@@ -243,6 +243,10 @@ data class Settings(
     val inactiveTabs: Boolean = true,
     /** Whether Tabs not shown for 30 days close by themselves (SPEC, "Inactive Tabs"). */
     val closeOldTabs: Boolean = false,
+    /** Whether the Tab Overview shows its Tabs as a grid of page previews, as last picked there (SPEC, "Tab Overview"). */
+    val tabGrid: Boolean = false,
+    /** Whether a narrow window's address bar sits at the top rather than the bottom (SPEC, "Bottom Bar"). */
+    val addressBarTop: Boolean = false,
     /** Whether a page that has no secure connection doesn't open over http (SPEC, "Secure connections"). */
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
@@ -308,6 +312,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
             putBoolean(INACTIVE_TABS, changed.inactiveTabs)
             putBoolean(CLOSE_OLD_TABS, changed.closeOldTabs)
+            putBoolean(TAB_GRID, changed.tabGrid)
+            putBoolean(ADDRESS_BAR_TOP, changed.addressBarTop)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
@@ -357,6 +363,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
             inactiveTabs = preferences.getBoolean(INACTIVE_TABS, defaults.inactiveTabs),
             closeOldTabs = preferences.getBoolean(CLOSE_OLD_TABS, defaults.closeOldTabs),
+            tabGrid = preferences.getBoolean(TAB_GRID, defaults.tabGrid),
+            addressBarTop = preferences.getBoolean(ADDRESS_BAR_TOP, defaults.addressBarTop),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
             secureDns = SecureDns(
@@ -389,6 +397,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
         const val CLOSE_OLD_TABS = "close_old_tabs"
+        const val TAB_GRID = "tab_grid"
+        const val ADDRESS_BAR_TOP = "address_bar_top"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
         const val HTTPS_ONLY = "https_only"

@@ -48,6 +48,7 @@ import kotlinx.coroutines.launch
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.LocalShortcutRequests
 import app.jrny.browser.R
 import androidx.compose.ui.res.stringResource
 import app.jrny.browser.profile.ProfileId
@@ -117,6 +118,10 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         close = browser::closeTab,
         reorder = { browser.reorderTabs(profile, it) },
         inactiveTabs = browser.settings.collectAsState().value.inactiveTabs,
+        grid = browser.settings.collectAsState().value.tabGrid,
+        setGrid = { on -> browser.updateSettings { it.copy(tabGrid = on) } },
+        preview = browser.previews::of,
+        keepPreview = browser::keepPreview,
         closeInactive = browser::closeTabs,
         closeAll = browser::closeAllTabs,
         open = { browser.openTab(profile) },
@@ -281,7 +286,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
         savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
-        justClosed = browser.justClosed?.takeIf { it.profileId == profile.id },
+        justClosed = browser.justClosed.filter { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
         justUnpinned = browser.justUnpinned?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.let { it.title.ifBlank { displayHost(it.url) } },
@@ -592,6 +597,16 @@ fun BrowserWindow(
         suggestions = emptyList()
         focusManager.clearFocus(force = true)
     }
+    // Ctrl+H, Ctrl+J and Ctrl+Shift+O open their panel (SPEC, "Keyboard shortcuts").
+    val requests = LocalShortcutRequests.current
+    val requested = requests.panel.value
+    LaunchedEffect(requested) {
+        if (requested != null) {
+            leaveStartPage()
+            panel = requested
+            requests.panel.value = null
+        }
+    }
     // What a Private Tab shows can't be captured (SPEC, "Private Tabs").
     SecureWindow(private)
 
@@ -624,7 +639,7 @@ fun BrowserWindow(
                 if (unpinned != null) {
                     UnpinnedPrompt(unpinned, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
                 } else {
-                    links.justClosed?.let { JustClosedPrompt(it.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
+                    links.justClosed.takeIf { it.isNotEmpty() }?.let { JustClosedPrompt(it, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
                 }
             }
             val slots = WindowSlots(
@@ -726,7 +741,7 @@ fun BrowserWindow(
                             onAlways = links.allowPopups?.takeIf { !private },
                             onDismiss = tab::dismissBlockedPopup,
                         )
-                    } else if (closed != null || links.justUnpinned != null) {
+                    } else if (closed.isNotEmpty() || links.justUnpinned != null) {
                         undoPrompt()
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.
@@ -957,7 +972,7 @@ fun BrowserWindow(
                 BrowserLayout.Sidebar ->
                     SidebarLayout(tab, tabs, profiles, slots, sidebarCollapsed, onCollapsedChange = { sidebarCollapsed = it })
                 BrowserLayout.BottomBar ->
-                    BottomBarLayout(tab, tabs, profiles, slots, showForward = forwardInBar, editingAddress = draft.value != null)
+                    BottomBarLayout(tab, tabs, profiles, slots, showForward = forwardInBar, editingAddress = draft.value != null, onTop = settings.settings.addressBarTop)
             }
             // Over everything, while the page's video is fullscreen.
             FullscreenVideoHost(tab)

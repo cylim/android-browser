@@ -141,6 +141,7 @@ internal fun SessionHost(
 ) {
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val background = MaterialTheme.colorScheme.surface.toArgb()
+    val bar = LocalDynamicBar.current
     AndroidView(
         factory = { context ->
             val view = PageGeckoView(context).apply {
@@ -157,6 +158,10 @@ internal fun SessionHost(
             val view = layout.page
             SessionViews.show(view, session)
             pageAutofill(view, session.settings.usePrivateMode)
+            // Read here, so the engine hears each change of the bar's height and place.
+            view.bar = bar
+            bar?.run { heightPx; drawnPx; overlaid }
+            view.applyBar()
             view.setOnDragListener(onLinkDropped?.let(LinkDrop::pageListener))
             view.importantForAccessibility =
                 if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO

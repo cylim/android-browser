@@ -189,6 +189,9 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
     <string name="compact_tabs">Compact rows</string>
+    <string name="address_bar_top">Address bar at the top</string>
+    <string name="address_bar_top_explanation">On a phone and in other narrow windows. At the top, the bar stays in place while you scroll.</string>
+    <string name="tab_grid">Show Tabs as a grid</string>
     <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, 32dp, so they are harder to hit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
@@ -482,6 +485,10 @@
     <!-- Tabs and data (SPEC, "Reopen closed Tab", "Clear browsing data", "Add to Home screen") -->
     <string name="tab_closed">Closed %1$s</string>
     <string name="tab_closed_untitled">Closed a Tab</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Closed %1$d Tab</item>
+        <item quantity="other">Closed %1$d Tabs</item>
+    </plurals>
     <string name="undo">Undo</string>
     <string name="recently_closed">Recently closed</string>
     <string name="reopen_tab">Open %1$s again</string>
@@ -706,6 +713,8 @@
     <string name="shortcut_reopen_closed_tab">Open the last closed Tab again</string>
     <string name="shortcut_next_tab">Next Tab</string>
     <string name="shortcut_previous_tab">Previous Tab</string>
+    <string name="shortcut_tab_n">Go to Tab %1$d</string>
+    <string name="shortcut_last_tab">Go to the last Tab</string>
     <string name="shortcut_address">Go to the address field</string>
     <string name="unpinned">Unpinned %1$s</string>
     <string name="switch_to_tab">Switch to Tab</string>

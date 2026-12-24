@@ -200,6 +200,9 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="compact_tabs">Компактные строки</string>
+    <string name="address_bar_top">Адресная строка вверху</string>
+    <string name="address_bar_top_explanation">На телефоне и в других узких окнах. Вверху строка остаётся на месте при прокрутке.</string>
+    <string name="tab_grid">Показывать вкладки сеткой</string>
     <string name="compact_tabs_explanation">Каждая вкладка занимает одну строку, без сайта под ней, поэтому их помещается больше. Её кнопки такие же низкие, как строки, 32 dp, поэтому на них сложнее попасть. Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
     <string name="version">Версия %1$s</string>
     <string name="search_for">Искать %1$s</string>
@@ -485,6 +488,12 @@
     <string name="desktop_everywhere_explanation">Запрашивать у каждого сайта версию для ПК. Сайт, для которого вы выбрали иначе в меню страницы, сохраняет свой выбор.</string>
     <string name="tab_closed">%1$s закрыта</string>
     <string name="tab_closed_untitled">Вкладка закрыта</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Закрыта %1$d вкладка</item>
+        <item quantity="few">Закрыты %1$d вкладки</item>
+        <item quantity="many">Закрыто %1$d вкладок</item>
+        <item quantity="other">Закрыто %1$d вкладки</item>
+    </plurals>
     <string name="undo">Отменить</string>
     <string name="recently_closed">Недавно закрытые</string>
     <string name="reopen_tab">Снова открыть %1$s</string>
@@ -717,6 +726,8 @@
     <string name="shortcut_reopen_closed_tab">Снова открыть закрытую вкладку</string>
     <string name="shortcut_next_tab">Следующая вкладка</string>
     <string name="shortcut_previous_tab">Предыдущая вкладка</string>
+    <string name="shortcut_tab_n">Перейти на вкладку %1$d</string>
+    <string name="shortcut_last_tab">Перейти на последнюю вкладку</string>
     <string name="shortcut_address">Перейти в адресную строку</string>
     <string name="unpinned">%1$s откреплена</string>
     <string name="switch_to_tab">Перейти на вкладку</string>

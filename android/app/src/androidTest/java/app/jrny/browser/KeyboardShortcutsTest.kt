@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -15,6 +16,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionViews
 import app.jrny.browser.ui.focusPage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -48,8 +50,11 @@ class KeyboardShortcutsTest {
     }
 
     /** Ctrl and [keyCode], with Shift when [shift], pressed and let go on the hardware keyboard. */
-    private fun press(keyCode: Int, shift: Boolean = false) {
-        val meta = KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or (if (shift) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0)
+    private fun press(keyCode: Int, shift: Boolean = false) =
+        pressWith(keyCode, KeyEvent.META_CTRL_ON or KeyEvent.META_CTRL_LEFT_ON or (if (shift) KeyEvent.META_SHIFT_ON or KeyEvent.META_SHIFT_LEFT_ON else 0))
+
+    /** [keyCode] with [meta] held, or with nothing held, pressed and let go. */
+    private fun pressWith(keyCode: Int, meta: Int = 0) {
         val now = SystemClock.uptimeMillis()
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.sendKeySync(KeyEvent(now, now, KeyEvent.ACTION_DOWN, keyCode, 0, meta))
@@ -57,10 +62,12 @@ class KeyboardShortcutsTest {
         compose.waitForIdle()
     }
 
+    private val alt = KeyEvent.META_ALT_ON or KeyEvent.META_ALT_LEFT_ON
+
     /** Loads a page in the selected Tab and gives it the keyboard's focus. */
-    private fun focusedPage(title: String) {
+    private fun focusedPage(title: String, url: String = page("<title>$title</title><p>$title")) {
         val tab = shownTab()
-        compose.runOnUiThread { tab.load(page("<title>$title</title><p>$title")) }
+        compose.runOnUiThread { tab.load(url) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == title }
         compose.runOnUiThread { focusPage(tab) }
         compose.waitUntil(5_000) { SessionViews.viewOf(tab.session)?.hasFocus() == true }
@@ -115,11 +122,111 @@ class KeyboardShortcutsTest {
     }
 
     @Test
+    fun altArrowsAndTheMouseForwardButtonGoBackAndForward() {
+        focusedPage("one")
+        focusedPage("two")
+        val tab = shownTab()
+        // The right Alt is AltGr, which types, so it doesn't go back.
+        pressWith(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.META_ALT_ON or KeyEvent.META_ALT_RIGHT_ON)
+        Thread.sleep(1_000)
+        assertEquals("two", tab.title)
+        pressWith(KeyEvent.KEYCODE_DPAD_LEFT, alt)
+        compose.waitUntil(15_000) { tab.title == "one" }
+        pressWith(KeyEvent.KEYCODE_DPAD_RIGHT, alt)
+        compose.waitUntil(15_000) { tab.title == "two" }
+        pressWith(KeyEvent.KEYCODE_DPAD_LEFT, alt)
+        compose.waitUntil(15_000) { tab.title == "one" }
+        compose.runOnUiThread { focusPage(tab) }
+        // The mouse's Forward button, as Android sends it.
+        pressWith(KeyEvent.KEYCODE_FORWARD)
+        compose.waitUntil(15_000) { tab.title == "two" }
+    }
+
+    @Test
+    fun ctrlAndADigitGoesToThatTabAndCtrl9ToTheLast() {
+        focusedPage("first")
+        val first = selected().id
+        press(KeyEvent.KEYCODE_T)
+        compose.waitUntil(10_000) { selected().id != first }
+        press(KeyEvent.KEYCODE_T)
+        compose.waitUntil(10_000) { tabs().size >= 3 }
+        val last = selected().id
+        Espresso.closeSoftKeyboard()
+        press(KeyEvent.KEYCODE_1)
+        compose.waitUntil(10_000) { selected().id != last }
+        val one = selected().id
+        press(KeyEvent.KEYCODE_9)
+        compose.waitUntil(10_000) { selected().id == last }
+        // A place past the list's end goes nowhere.
+        press(KeyEvent.KEYCODE_8)
+        compose.waitForIdle()
+        assertEquals(last, selected().id)
+        press(KeyEvent.KEYCODE_1)
+        compose.waitUntil(10_000) { selected().id == one }
+    }
+
+    @Test
+    fun ctrlZoomsTheSiteBookmarksItAndPrintsIt() {
+        TestServer(mapOf("/page" to "<title>zoomed</title><p>zoomed")).use { server ->
+            focusedPage("zoomed", server.url("/page"))
+            val tab = shownTab()
+            press(KeyEvent.KEYCODE_EQUALS)
+            compose.waitUntil(10_000) { tab.zoom == 110 }
+            // Ctrl and + is Shift and = on this keyboard; the number pad's + too.
+            press(KeyEvent.KEYCODE_EQUALS, shift = true)
+            compose.waitUntil(10_000) { tab.zoom == 125 }
+            press(KeyEvent.KEYCODE_NUMPAD_ADD)
+            compose.waitUntil(10_000) { tab.zoom == 150 }
+            press(KeyEvent.KEYCODE_MINUS)
+            compose.waitUntil(10_000) { tab.zoom == 125 }
+            press(KeyEvent.KEYCODE_0)
+            compose.waitUntil(10_000) { tab.zoom == 100 }
+
+            press(KeyEvent.KEYCODE_D)
+            compose.waitUntil(10_000) { browser().bookmarks.value.any { it.url == server.url("/page") } }
+
+            // Ctrl+P prints the page on screen. Android's print dialog would outlive the test, so
+            // the window's printing is a stand-in here.
+            val printed = mutableListOf<Tab>()
+            compose.runOnUiThread { browser().run(Shortcut.Print, ShortcutRequests(print = { printed += it })) }
+            assertEquals(listOf(tab), printed)
+        }
+    }
+
+    @Test
+    fun ctrlHAndCtrlJOpenHistoryAndDownloads() {
+        focusedPage("page")
+        press(KeyEvent.KEYCODE_H)
+        compose.onNodeWithTag("close-panel").assertExists()
+        compose.onAllNodesWithText("History").fetchSemanticsNodes().isNotEmpty().let(::assertTrue)
+        press(KeyEvent.KEYCODE_J)
+        compose.onAllNodesWithText("Downloads").fetchSemanticsNodes().isNotEmpty().let(::assertTrue)
+    }
+
+    @Test
+    fun escStopsALoadingPageAndOtherwiseReachesThePage() {
+        val tab = shownTab()
+        // An address no one answers, which loads until the engine gives up.
+        compose.runOnUiThread { tab.load("http://10.255.255.1/") }
+        compose.waitUntil(10_000) { tab.isLoading }
+        pressWith(KeyEvent.KEYCODE_ESCAPE)
+        compose.waitUntil(3_000) { !tab.isLoading }
+
+        // Once nothing loads, Esc is left to the page and the address field.
+        compose.runOnUiThread { assertFalse(browser().run(Shortcut.Stop, ShortcutRequests())) }
+
+        focusedPage("keys navigate", TestPages.titled("keys"))
+        // F5 reloads, as Ctrl+R does.
+        pressWith(KeyEvent.KEYCODE_F5)
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "keys reload" }
+    }
+
+    @Test
     fun theShortcutsAreListedForMetaSlash() {
         val groups = mutableListOf<KeyboardShortcutGroup>()
         compose.activityRule.scenario.onActivity { it.onProvideKeyboardShortcuts(groups, null, -1) }
         val listed = groups.flatMap { it.items }.map { it.label.toString() }
         assertEquals(Shortcut.entries.size, listed.size)
-        assertTrue(listed.containsAll(listOf("New Tab", "Close Tab", "Next Tab", "Go to the address field")))
+        assertTrue(listed.containsAll(listOf("New Tab", "Close Tab", "Next Tab", "Go to the address field", "Go to Tab 1", "Go to Tab 8", "Go to the last Tab", "Zoom in", "Forward")))
     }
 }

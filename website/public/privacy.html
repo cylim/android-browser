@@ -79,11 +79,11 @@
           <ul>
             <li>Cookies and site storage</li>
             <li>Cache, site permissions and service workers</li>
-            <li>Each normal Tab's address, title and scroll position, so that Tabs come back after Android closes the app</li>
+            <li>Each normal Tab's address, title and scroll position, and the address and title of up to 50 of its Back and Forward pages, so that Tabs come back after Android closes the app. What you typed into a page and what a page stored are never kept with them. Clearing the Profile's history removes them.</li>
             <li>History, up to the latest 5,000 visits</li>
             <li>Bookmarks, which are its Pinned Tabs, and Folders</li>
             <li>Reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.</li>
-            <li>Its last 10 closed Tabs, with only their address and title</li>
+            <li>Its last 10 closed Tabs, with only their address and title, or more for the seconds after many close at once, so that Undo can bring them all back</li>
             <li>With push on, the push subscriptions of its sites, with the keys that decrypt them</li>
             <li>The list of downloads</li>
             <li>Photos and videos you take with "Take photo" or "Record video" for a page's file field, and a copy of each file you choose for one, kept in the app's cache until the app next starts, so the page can read them. This is the same in a Private Tab.</li>
@@ -107,6 +107,7 @@
           </ul>
         </div>
       </div>
+      <p class="note">The Tab Overview's grid shows a small picture of each Tab's page. Okapi keeps these pictures in memory only, never on disk, keeps none for a locked Profile, and drops each one with its Tab.</p>
       <p class="note">One Profile can't see another Profile's data. Okapi sends none of this to us or to anyone else. Extensions you add are the exception: see <a href="#l-extensions">Extensions</a>.</p>
       <h3>Backup files you make</h3>
       <p>Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs, the reading list's copies of pages and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.</p>
@@ -258,6 +259,7 @@
         <li><b>No screenshots.</b> Screenshots and the recent-apps preview are blocked while one is showing.</li>
         <li><b>No suggestions sent.</b> Nothing typed in a Private Tab goes to the search engine for suggestions.</li>
         <li><b>No icons kept.</b> A Private Tab's site icons aren't stored.</li>
+        <li><b>No page pictures shown elsewhere.</b> The Tab Overview's grid pictures a Private Tab's page only while a Private Tab is showing, keeps the picture in memory only, and drops it when the Tab closes.</li>
         <li><b>Cleared when they end.</b> Their cookies and site storage are kept in memory, and are cleared when the last Private Tab of the Profile closes. Site databases (IndexedDB) are the one exception: the engine writes them to disk encrypted, with a key it holds only in memory, and deletes them once no Private Tab is open. If Android ends the app first, the key goes with it, so what is left can't be read.</li>
       </ul>
       <p class="note">A file you download in a Private Tab is saved to your Downloads folder, but isn't added to the Profile's list of downloads. Private Tabs don't hide you from the sites you open, from your network or from Safe Browsing. Sites still receive what is listed under "Sites you open".</p>

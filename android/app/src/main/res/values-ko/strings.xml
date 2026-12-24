@@ -185,6 +185,9 @@
     <string name="theme_light">밝게</string>
     <string name="theme_dark">어둡게</string>
     <string name="compact_tabs">간결한 행</string>
+    <string name="address_bar_top">주소 표시줄을 위에 표시</string>
+    <string name="address_bar_top_explanation">휴대전화와 그 밖의 좁은 창에 적용됩니다. 위에 있으면 스크롤해도 표시줄이 그대로 있습니다.</string>
+    <string name="tab_grid">탭을 격자로 보기</string>
     <string name="compact_tabs_explanation">각 탭이 사이트 이름 없이 한 행만 차지하므로 더 많이 표시됩니다. 버튼이 행 높이인 32dp로 낮아서 누르기 더 어렵습니다. 프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>
     <string name="version">버전 %1$s</string>
     <string name="search_for">%1$s 검색</string>
@@ -455,6 +458,9 @@
     <string name="desktop_everywhere_explanation">모든 사이트에 데스크톱 버전을 요청합니다. 페이지 메뉴에서 따로 설정한 사이트는 그 설정을 유지합니다.</string>
     <string name="tab_closed">%1$s 닫힘</string>
     <string name="tab_closed_untitled">탭 닫힘</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">탭 %1$d개 닫힘</item>
+    </plurals>
     <string name="undo">실행취소</string>
     <string name="recently_closed">최근 닫은 탭</string>
     <string name="reopen_tab">%1$s 다시 열기</string>
@@ -660,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">닫은 탭 다시 열기</string>
     <string name="shortcut_next_tab">다음 탭</string>
     <string name="shortcut_previous_tab">이전 탭</string>
+    <string name="shortcut_tab_n">탭 %1$d(으)로 이동</string>
+    <string name="shortcut_last_tab">마지막 탭으로 이동</string>
     <string name="shortcut_address">주소창으로 이동</string>
     <string name="unpinned">%1$s 고정 해제됨</string>
     <string name="switch_to_tab">탭으로 전환</string>

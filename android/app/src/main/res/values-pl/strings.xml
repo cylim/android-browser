@@ -200,6 +200,9 @@
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="compact_tabs">Kompaktowe wiersze</string>
+    <string name="address_bar_top">Pasek adresu na górze</string>
+    <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach. Na górze pasek nie przesuwa się podczas przewijania.</string>
+    <string name="tab_grid">Pokaż karty jako siatkę</string>
     <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, 32 dp, więc trudniej w nie trafić. Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
     <string name="version">Wersja %1$s</string>
     <string name="search_for">Szukaj: %1$s</string>
@@ -485,6 +488,12 @@
     <string name="desktop_everywhere_explanation">Proś każdą witrynę o wersję na komputery. Witryna ustawiona inaczej w menu strony zachowuje swój wybór.</string>
     <string name="tab_closed">Zamknięto %1$s</string>
     <string name="tab_closed_untitled">Zamknięto kartę</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Zamknięto %1$d kartę</item>
+        <item quantity="few">Zamknięto %1$d karty</item>
+        <item quantity="many">Zamknięto %1$d kart</item>
+        <item quantity="other">Zamknięto %1$d karty</item>
+    </plurals>
     <string name="undo">Cofnij</string>
     <string name="recently_closed">Ostatnio zamknięte</string>
     <string name="reopen_tab">Otwórz ponownie %1$s</string>
@@ -717,6 +726,8 @@
     <string name="shortcut_reopen_closed_tab">Otwórz ponownie ostatnio zamkniętą kartę</string>
     <string name="shortcut_next_tab">Następna karta</string>
     <string name="shortcut_previous_tab">Poprzednia karta</string>
+    <string name="shortcut_tab_n">Przejdź do karty %1$d</string>
+    <string name="shortcut_last_tab">Przejdź do ostatniej karty</string>
     <string name="shortcut_address">Przejdź do pola adresu</string>
     <string name="unpinned">Odpięto %1$s</string>
     <string name="switch_to_tab">Przełącz na kartę</string>

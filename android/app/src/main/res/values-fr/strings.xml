@@ -195,6 +195,9 @@
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
     <string name="compact_tabs">Lignes compactes</string>
+    <string name="address_bar_top">Barre d\'adresse en haut</string>
+    <string name="address_bar_top_explanation">Sur un téléphone et dans les autres fenêtres étroites. En haut, la barre reste en place pendant que vous faites défiler la page.</string>
+    <string name="tab_grid">Afficher les onglets en grille</string>
     <string name="compact_tabs_explanation">Chaque onglet tient sur une ligne, sans son site en dessous, pour en afficher davantage. Ses boutons sont aussi bas que les lignes, 32 dp, donc plus difficiles à toucher. La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Rechercher %1$s</string>
@@ -475,6 +478,11 @@
     <string name="desktop_everywhere_explanation">Demander à chaque site sa version ordinateur. Un site réglé autrement depuis le menu de la page garde son propre choix.</string>
     <string name="tab_closed">%1$s fermé</string>
     <string name="tab_closed_untitled">Un onglet a été fermé</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d onglet fermé</item>
+        <item quantity="many">%1$d onglets fermés</item>
+        <item quantity="other">%1$d onglets fermés</item>
+    </plurals>
     <string name="undo">Annuler</string>
     <string name="recently_closed">Fermés récemment</string>
     <string name="reopen_tab">Rouvrir %1$s</string>
@@ -698,6 +706,8 @@
     <string name="shortcut_reopen_closed_tab">Rouvrir le dernier onglet fermé</string>
     <string name="shortcut_next_tab">Onglet suivant</string>
     <string name="shortcut_previous_tab">Onglet précédent</string>
+    <string name="shortcut_tab_n">Aller à l\'onglet %1$d</string>
+    <string name="shortcut_last_tab">Aller au dernier onglet</string>
     <string name="shortcut_address">Aller au champ d\'adresse</string>
     <string name="unpinned">%1$s désépinglé</string>
     <string name="switch_to_tab">Aller à l\'onglet</string>

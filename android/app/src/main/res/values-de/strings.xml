@@ -190,6 +190,9 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="compact_tabs">Kompakte Zeilen</string>
+    <string name="address_bar_top">Adressleiste oben</string>
+    <string name="address_bar_top_explanation">Auf einem Smartphone und in anderen schmalen Fenstern. Oben bleibt die Leiste beim Scrollen stehen.</string>
+    <string name="tab_grid">Tabs als Raster zeigen</string>
     <string name="compact_tabs_explanation">Jeder Tab braucht eine Zeile, ohne seine Website darunter, sodass mehr Tabs passen. Ihre Schaltflächen sind so niedrig wie die Zeilen, 32 dp, und daher schwerer zu treffen. Farbe, Emoji und Farbstärke eines Profils legst du beim Bearbeiten des Profils fest.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Nach %1$s suchen</string>
@@ -465,6 +468,10 @@
     <string name="desktop_everywhere_explanation">Fordere von jeder Website die Desktop-Version an. Eine Website, die du im Seitenmenü anders eingestellt hast, behält ihre eigene Wahl.</string>
     <string name="tab_closed">%1$s geschlossen</string>
     <string name="tab_closed_untitled">Ein Tab wurde geschlossen</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d Tab geschlossen</item>
+        <item quantity="other">%1$d Tabs geschlossen</item>
+    </plurals>
     <string name="undo">Rückgängig</string>
     <string name="recently_closed">Zuletzt geschlossen</string>
     <string name="reopen_tab">%1$s wieder öffnen</string>
@@ -679,6 +686,8 @@
     <string name="shortcut_reopen_closed_tab">Zuletzt geschlossenen Tab wieder öffnen</string>
     <string name="shortcut_next_tab">Nächster Tab</string>
     <string name="shortcut_previous_tab">Vorheriger Tab</string>
+    <string name="shortcut_tab_n">Zu Tab %1$d</string>
+    <string name="shortcut_last_tab">Zum letzten Tab</string>
     <string name="shortcut_address">Zum Adressfeld</string>
     <string name="unpinned">%1$s losgelöst</string>
     <string name="switch_to_tab">Zum Tab wechseln</string>

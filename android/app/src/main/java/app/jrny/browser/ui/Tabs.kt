@@ -83,8 +83,10 @@ import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.TabListOrder
 import app.jrny.browser.tab.TabSearch
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.ImageBitmap
 
 /** Everything the layouts need to show and change the Active Profile's Tabs. */
 class TabsUi(
@@ -119,14 +121,25 @@ class TabsUi(
     val switchTo: (TabId) -> Unit = select,
     /** The camera and microphone each Tab's page records with (SPEC, "Camera and microphone"). */
     val recording: (TabId) -> Set<RecordingDevice> = { emptySet() },
+    /** Whether the Tab Overview shows a grid of page previews rather than the list, as picked last (SPEC, "Tab Overview"). */
+    val grid: Boolean = false,
+    val setGrid: (Boolean) -> Unit = {},
+    /** The kept preview of a Tab's page, for the grid, or null. */
+    val preview: (SavedTab) -> ImageBitmap? = { null },
+    /** Keeps a picture of a Tab's page, at its address, as its preview. */
+    val keepPreview: (SavedTab, String, ImageBitmap) -> Unit = { _, _, _ -> },
 ) {
     /** True while the selected Tab is one an Incoming Link just opened. */
     val incomingLink: Boolean get() = linkOffer is LinkOffer.Opened
 
-    /** The Tab after the selected one, or before it with [step] -1, for swiping. Null at either end. */
+    /**
+     * The Tab after the selected one, or before it with [step] -1, for swiping, in the order the
+     * Tab list shows them ([TabListOrder]). Null at either end.
+     */
     fun neighbour(step: Int): SavedTab? {
-        val index = all.indexOfFirst { it.id == selected.id }
-        return if (index < 0) null else all.getOrNull(index + step)
+        val order = TabListOrder.of(all, pins.items, selected.id, inactiveTabs, System.currentTimeMillis())
+        val index = order.indexOfFirst { it.id == selected.id }
+        return if (index < 0) null else order.getOrNull(index + step)
     }
 }
 
