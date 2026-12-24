@@ -52,6 +52,21 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun readerViewsStyleAndTheLanguagesAlwaysTranslatedAreKept() {
+        val repository = SettingsRepository(preferences)
+        val reader = ReaderStyle(ReaderFont.Sans, 140, ReaderBackground.Sepia)
+        repository.update { it.copy(reader = reader, alwaysTranslate = setOf("es", "zh-Hant")) }
+        val again = SettingsRepository(preferences).settings.value
+        assertEquals(reader, again.reader)
+        assertEquals(setOf("es", "zh-Hant"), again.alwaysTranslate)
+        // What this version wouldn't take falls back.
+        preferences.edit().putInt("reader_size", 9_000).putString("reader_font", "Comic").putStringSet("always_translate", setOf("es", "<script>")).commit()
+        val odd = SettingsRepository(preferences).settings.value
+        assertEquals(ReaderStyle(ReaderFont.Serif, ReaderStyle.MAX_SIZE, ReaderBackground.Sepia), odd.reader)
+        assertEquals(setOf("es"), odd.alwaysTranslate)
+    }
+
+    @Test
     fun theOfferToHideCookieNoticesIsAnsweredOnceForGood() {
         assertEquals(false, SettingsRepository(preferences).cookieOfferAnswered)
         SettingsRepository(preferences).cookieOfferAnswered = true

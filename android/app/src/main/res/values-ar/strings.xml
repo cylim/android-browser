@@ -880,4 +880,17 @@
     <string name="cookie_offer_hide">إخفاؤها</string>
     <string name="reading_copy_note">لم تُحمَّل هذه الصفحة، لذا هذه هي النسخة التي احتفظ بها Okapi عندما أضفتها إلى قائمة القراءة. قد تكون قديمة. أغلق وضع القراءة لتحاول مرة أخرى.</string>
     <string name="reading_list_saved_copy">محفوظة للقراءة دون اتصال</string>
+    <string name="translate_always">ترجمة %1$s دائمًا</string>
+    <string name="translate_always_explanation">تُترجَم صفحاتها أثناء تحميلها، في كل ملف شخصي وفي علامات التبويب الخاصة. تُنزَّل نماذج اللغة من Mozilla في المرة الأولى.</string>
+    <string name="translations_always">تُترجَم دائمًا</string>
+    <string name="translations_always_stop">إيقاف ترجمة %1$s دائمًا</string>
+    <string name="reader_options">خيارات وضع القراءة</string>
+    <string name="reader_font">الخط</string>
+    <string name="reader_font_serif">بحليات</string>
+    <string name="reader_font_sans">بلا حليات</string>
+    <string name="reader_smaller">نص أصغر</string>
+    <string name="reader_larger">نص أكبر</string>
+    <string name="reader_background">الخلفية</string>
+    <string name="reader_background_app">مثل التطبيق</string>
+    <string name="reader_background_sepia">بني داكن</string>
 </resources>

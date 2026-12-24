@@ -800,4 +800,17 @@
     <string name="cookie_offer_hide">Gizle</string>
     <string name="reading_copy_note">Bu sayfa yüklenmedi, bu yüzden bu, sayfayı okuma listesine eklediğinizde Okapi\'nin sakladığı kopyadır. Güncel olmayabilir. Yeniden denemek için okuyucu görünümünü kapatın.</string>
     <string name="reading_list_saved_copy">Çevrimdışı okumak için kaydedildi</string>
+    <string name="translate_always">%1$s her zaman çevrilsin</string>
+    <string name="translate_always_explanation">Sayfaları yüklenirken çevrilir, her profilde ve gizli sekmelerde. Dil modelleri ilk seferde Mozilla\'dan indirilir.</string>
+    <string name="translations_always">Her zaman çevrilenler</string>
+    <string name="translations_always_stop">%1$s artık her zaman çevrilmesin</string>
+    <string name="reader_options">Okuyucu görünümü seçenekleri</string>
+    <string name="reader_font">Yazı tipi</string>
+    <string name="reader_font_serif">Tırnaklı</string>
+    <string name="reader_font_sans">Tırnaksız</string>
+    <string name="reader_smaller">Daha küçük yazı</string>
+    <string name="reader_larger">Daha büyük yazı</string>
+    <string name="reader_background">Arka plan</string>
+    <string name="reader_background_app">Uygulama gibi</string>
+    <string name="reader_background_sepia">Sepya</string>
 </resources>

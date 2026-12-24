@@ -780,4 +780,17 @@
     <string name="cookie_offer_hide">숨기기</string>
     <string name="reading_copy_note">이 페이지를 불러오지 못해서, 읽기 목록에 추가할 때 Okapi가 보관한 사본을 보여 줍니다. 오래된 내용일 수 있습니다. 다시 시도하려면 읽기 모드를 닫으세요.</string>
     <string name="reading_list_saved_copy">오프라인으로 읽도록 저장됨</string>
+    <string name="translate_always">%1$s 항상 번역</string>
+    <string name="translate_always_explanation">이 언어의 페이지는 모든 프로필과 비공개 탭에서 불러오는 동안 번역됩니다. 언어 모델은 처음에 Mozilla에서 다운로드됩니다.</string>
+    <string name="translations_always">항상 번역</string>
+    <string name="translations_always_stop">%1$s 항상 번역 중지</string>
+    <string name="reader_options">읽기 모드 옵션</string>
+    <string name="reader_font">글꼴</string>
+    <string name="reader_font_serif">세리프</string>
+    <string name="reader_font_sans">산세리프</string>
+    <string name="reader_smaller">글자 작게</string>
+    <string name="reader_larger">글자 크게</string>
+    <string name="reader_background">배경</string>
+    <string name="reader_background_app">앱과 같게</string>
+    <string name="reader_background_sepia">세피아</string>
 </resources>

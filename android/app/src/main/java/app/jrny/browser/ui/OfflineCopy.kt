@@ -18,14 +18,14 @@ import kotlinx.coroutines.withContext
  */
 @Composable
 fun OfflineCopy(tab: Tab, copyOf: suspend (String) -> Article?) {
-    val colors = readerColors()
+    val look = readerLook()
     val note = stringResource(R.string.reading_copy_note)
     val failed = tab.url?.takeIf { tab.loadError in UNREACHABLE }
     LaunchedEffect(tab, failed) {
         if (failed == null) return@LaunchedEffect
         val article = copyOf(failed) ?: return@LaunchedEffect
         // The engine's sessions open on the main thread, whichever thread read the copy.
-        withContext(Dispatchers.Main.immediate) { tab.showCopy(failed, article, colors, note) }
+        withContext(Dispatchers.Main.immediate) { tab.showCopy(failed, article, look, note) }
     }
 }
 

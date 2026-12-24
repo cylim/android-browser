@@ -225,6 +225,12 @@ object JrnyIcons {
             "M13,9.5h7V11h-7V9.5zM13,12h7v1.5h-7V12zM13,14.5h7V16h-7V14.5z",
     )
 
+    /** Material's "text format": Reader view's options. */
+    val TextFormat: ImageVector = icon(
+        "TextFormat",
+        "M5,17v2h14v-2H5zM9.5,12.8h5l0.9,2.2h2.1L12.75,4h-1.5L6.5,15h2.1l0.9,-2.2zM12,5.98L13.87,11h-3.74L12,5.98z",
+    )
+
     private fun icon(name: String, path: String, fillType: PathFillType = PathFillType.NonZero): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black), pathFillType = fillType)

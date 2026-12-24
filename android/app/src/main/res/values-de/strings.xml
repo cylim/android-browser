@@ -800,4 +800,17 @@
     <string name="cookie_offer_hide">Ausblenden</string>
     <string name="reading_copy_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die Okapi behalten hat, als du sie zur Leseliste hinzugefügt hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>
     <string name="reading_list_saved_copy">Zum Offline-Lesen gespeichert</string>
+    <string name="translate_always">%1$s immer übersetzen</string>
+    <string name="translate_always_explanation">Ihre Seiten werden beim Laden übersetzt, in jedem Profil und in privaten Tabs. Die Sprachmodelle werden beim ersten Mal von Mozilla heruntergeladen.</string>
+    <string name="translations_always">Immer übersetzt</string>
+    <string name="translations_always_stop">%1$s nicht mehr immer übersetzen</string>
+    <string name="reader_options">Optionen der Leseansicht</string>
+    <string name="reader_font">Schrift</string>
+    <string name="reader_font_serif">Mit Serifen</string>
+    <string name="reader_font_sans">Ohne Serifen</string>
+    <string name="reader_smaller">Kleinere Schrift</string>
+    <string name="reader_larger">Größere Schrift</string>
+    <string name="reader_background">Hintergrund</string>
+    <string name="reader_background_app">Wie die App</string>
+    <string name="reader_background_sepia">Sepia</string>
 </resources>

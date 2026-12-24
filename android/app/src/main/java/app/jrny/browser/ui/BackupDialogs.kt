@@ -431,5 +431,22 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         if (incoming.darkenPages != here.darkenPages) add(stringResource(R.string.setting_change, stringResource(R.string.darken_pages), incoming.darkenPages.word()))
         if (incoming.pullToRefresh != here.pullToRefresh) add(stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
         if (incoming.compactTabs != here.compactTabs) add(stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
+        // Each language always translated downloads its models when its first page loads.
+        if (incoming.alwaysTranslate != here.alwaysTranslate) {
+            add(stringResource(R.string.setting_change, stringResource(R.string.translations_always), incoming.alwaysTranslate.map(::languageName).sorted().joinToString().ifEmpty { off }))
+        }
+        if (incoming.reader != here.reader) {
+            val reader = incoming.reader
+            val font = stringResource(if (reader.font == app.jrny.browser.settings.ReaderFont.Sans) R.string.reader_font_sans else R.string.reader_font_serif)
+            val background = stringResource(
+                when (reader.background) {
+                    app.jrny.browser.settings.ReaderBackground.App -> R.string.reader_background_app
+                    app.jrny.browser.settings.ReaderBackground.Light -> R.string.theme_light
+                    app.jrny.browser.settings.ReaderBackground.Sepia -> R.string.reader_background_sepia
+                    app.jrny.browser.settings.ReaderBackground.Dark -> R.string.theme_dark
+                },
+            )
+            add(stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
+        }
     }
 }

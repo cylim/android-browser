@@ -840,4 +840,17 @@
     <string name="cookie_offer_hide">Скрыть</string>
     <string name="reading_copy_note">Эта страница не загрузилась, поэтому это копия, которую Okapi сохранил, когда вы добавили её в список для чтения. Она может быть устаревшей. Закройте режим чтения, чтобы попробовать снова.</string>
     <string name="reading_list_saved_copy">Сохранено для чтения офлайн</string>
+    <string name="translate_always">Всегда переводить: %1$s</string>
+    <string name="translate_always_explanation">Страницы на этом языке переводятся при загрузке, во всех профилях и в приватных вкладках. Языковые модели загружаются из Mozilla в первый раз.</string>
+    <string name="translations_always">Всегда переводятся</string>
+    <string name="translations_always_stop">Больше не переводить всегда: %1$s</string>
+    <string name="reader_options">Параметры режима чтения</string>
+    <string name="reader_font">Шрифт</string>
+    <string name="reader_font_serif">С засечками</string>
+    <string name="reader_font_sans">Без засечек</string>
+    <string name="reader_smaller">Мельче</string>
+    <string name="reader_larger">Крупнее</string>
+    <string name="reader_background">Фон</string>
+    <string name="reader_background_app">Как в приложении</string>
+    <string name="reader_background_sepia">Сепия</string>
 </resources>

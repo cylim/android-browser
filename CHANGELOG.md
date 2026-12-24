@@ -412,6 +412,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The Start Page asks once whether to hide cookie notices, with both answers side by side.
 - A page added to the reading list keeps Reader view's copy, which shows when the page can't load, as on a plane.
+- Reader view has options: a font with or without serifs, a text size and a light, sepia or dark background.
+- "Always translate" a language: its pages are translated as they load.
 
 ### Known limits
 

@@ -194,6 +194,25 @@ data class SecureDns(val provider: DnsProvider = DnsProvider.Off, val customAddr
     }
 }
 
+/** Reader view's font: with serifs, as books are set, or without. */
+enum class ReaderFont { Serif, Sans }
+
+/** Reader view's background: the app's own, or one of its own three. */
+enum class ReaderBackground { App, Light, Sepia, Dark }
+
+/** How Reader view shows an article (SPEC, "Reader view"): its [font], its text's [size] in percent, and its [background]. */
+data class ReaderStyle(
+    val font: ReaderFont = ReaderFont.Serif,
+    val size: Int = 100,
+    val background: ReaderBackground = ReaderBackground.App,
+) {
+    companion object {
+        const val MIN_SIZE = 70
+        const val MAX_SIZE = 200
+        const val SIZE_STEP = 10
+    }
+}
+
 /** Light, dark, or whatever the device uses. */
 enum class ThemeChoice { System, Light, Dark }
 
@@ -231,8 +250,23 @@ data class Settings(
      * push is off, as it is by default (SPEC, "Push"). An app on this device: no backup carries it.
      */
     val pushDistributor: String? = null,
+    /**
+     * The languages whose pages the engine translates as they load, in every Profile, as BCP 47
+     * tags such as `es` (SPEC, "Translate pages"). It downloads their models when it first needs them.
+     */
+    val alwaysTranslate: Set<String> = emptySet(),
+    /** How Reader view shows articles. */
+    val reader: ReaderStyle = ReaderStyle(),
 ) {
     companion object {
+        /** A language tag for [alwaysTranslate]: letters and digits in parts, as `zh-Hant`. */
+        fun isLanguage(tag: String): Boolean = tag.length <= 35 && LANGUAGE.matches(tag)
+
+        /** At most this many languages are always translated. */
+        const val MAX_ALWAYS_TRANSLATE = 64
+
+        private val LANGUAGE = Regex("[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")
+
         const val MIN_TEXT_ZOOM = 50
         const val MAX_TEXT_ZOOM = 200
         const val TEXT_ZOOM_STEP = 10
@@ -274,6 +308,10 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putString(DNS_CUSTOM_ADDRESS, changed.secureDns.customAddress)
             putBoolean(DNS_STRICT, changed.secureDns.strict)
             putString(PUSH_DISTRIBUTOR, changed.pushDistributor)
+            putStringSet(ALWAYS_TRANSLATE, changed.alwaysTranslate)
+            putString(READER_FONT, changed.reader.font.name)
+            putInt(READER_SIZE, changed.reader.size)
+            putString(READER_BACKGROUND, changed.reader.background.name)
         }
     }
 
@@ -319,6 +357,12 @@ class SettingsRepository(private val preferences: SharedPreferences) {
                 strict = preferences.getBoolean(DNS_STRICT, defaults.secureDns.strict),
             ),
             pushDistributor = preferences.getString(PUSH_DISTRIBUTOR, null),
+            alwaysTranslate = preferences.getStringSet(ALWAYS_TRANSLATE, null).orEmpty().filter(Settings::isLanguage).toSet(),
+            reader = ReaderStyle(
+                font = ReaderFont.entries.firstOrNull { it.name == preferences.getString(READER_FONT, null) } ?: defaults.reader.font,
+                size = preferences.getInt(READER_SIZE, defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
+                background = ReaderBackground.entries.firstOrNull { it.name == preferences.getString(READER_BACKGROUND, null) } ?: defaults.reader.background,
+            ),
         )
     }
 
@@ -343,5 +387,9 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val DNS_CUSTOM_ADDRESS = "dns_custom_address"
         const val DNS_STRICT = "dns_strict"
         const val PUSH_DISTRIBUTOR = "push_distributor"
+        const val ALWAYS_TRANSLATE = "always_translate"
+        const val READER_FONT = "reader_font"
+        const val READER_SIZE = "reader_size"
+        const val READER_BACKGROUND = "reader_background"
     }
 }

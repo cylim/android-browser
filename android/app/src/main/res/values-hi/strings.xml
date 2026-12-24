@@ -800,4 +800,17 @@
     <string name="cookie_offer_hide">छिपाएं</string>
     <string name="reading_copy_note">यह पेज लोड नहीं हुआ, इसलिए यह वह कॉपी है जो Okapi ने तब रखी थी जब आपने इसे पठन सूची में जोड़ा था। यह पुरानी हो सकती है। फिर से कोशिश करने के लिए रीडर व्यू बंद करें।</string>
     <string name="reading_list_saved_copy">ऑफ़लाइन पढ़ने के लिए सहेजा गया</string>
+    <string name="translate_always">%1$s का हमेशा अनुवाद करें</string>
+    <string name="translate_always_explanation">इसके पेज लोड होते ही अनुवादित होते हैं, हर प्रोफ़ाइल में और निजी टैब में। इसके भाषा मॉडल पहली बार Mozilla से डाउनलोड होते हैं।</string>
+    <string name="translations_always">हमेशा अनुवादित</string>
+    <string name="translations_always_stop">%1$s का हमेशा अनुवाद बंद करें</string>
+    <string name="reader_options">रीडर व्यू के विकल्प</string>
+    <string name="reader_font">फ़ॉन्ट</string>
+    <string name="reader_font_serif">सेरिफ़</string>
+    <string name="reader_font_sans">सैन्स सेरिफ़</string>
+    <string name="reader_smaller">छोटा टेक्स्ट</string>
+    <string name="reader_larger">बड़ा टेक्स्ट</string>
+    <string name="reader_background">पृष्ठभूमि</string>
+    <string name="reader_background_app">ऐप जैसा</string>
+    <string name="reader_background_sepia">सीपिया</string>
 </resources>

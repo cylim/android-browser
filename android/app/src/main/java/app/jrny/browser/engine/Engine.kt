@@ -88,6 +88,9 @@ object Engine {
     /** Whether the engine downloads Google's Safe Browsing lists, as last set in this process. */
     private var googleLists: Boolean? = null
 
+    /** The languages last given to the engine to translate always, in this process. */
+    private var appliedAlways: Set<String>? = null
+
     /**
      * Applies [pages] to every page, open or not: these settings belong to the whole engine.
      *
@@ -118,6 +121,11 @@ object Engine {
         // with ERROR_HTTPS_ONLY instead of falling back (SPEC, "Secure connections").
         val insecure = if (pages.httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
         if (settings.allowInsecureConnections != insecure) settings.setAllowInsecureConnections(insecure)
+        // The engine keeps these languages in its own preferences; Okapi's settings say which.
+        if (appliedAlways != pages.alwaysTranslate) {
+            appliedAlways = pages.alwaysTranslate
+            Translations.translateAlways(pages.alwaysTranslate)
+        }
         // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
         if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
         // Secure DNS: the engine asks the chosen resolver over https, and with [PageSettings.dnsStrict]
@@ -292,6 +300,8 @@ data class PageSettings(
     val dnsResolver: String? = null,
     /** Whether pages load only through [dnsResolver], never the network's own resolver. */
     val dnsStrict: Boolean = false,
+    /** The languages the engine translates as their pages load (SPEC, "Translate pages"). */
+    val alwaysTranslate: Set<String> = emptySet(),
 )
 
 /**
@@ -307,4 +317,4 @@ fun app.jrny.browser.settings.Settings.pagesDark(deviceDark: Boolean): Boolean =
 
 /** The engine's part of these settings, which every window that shows pages gives it. */
 fun app.jrny.browser.settings.Settings.pageSettings(deviceDark: Boolean): PageSettings =
-    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, pagesDark(deviceDark), httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict)
+    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, pagesDark(deviceDark), httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate)

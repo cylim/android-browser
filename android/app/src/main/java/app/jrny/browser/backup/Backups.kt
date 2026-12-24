@@ -274,6 +274,10 @@ class Backups(
         dnsProvider = secureDns.provider.name,
         dnsCustomAddress = secureDns.customAddress,
         dnsStrict = secureDns.strict,
+        alwaysTranslate = alwaysTranslate.sorted(),
+        readerFont = reader.font.name,
+        readerSize = reader.size,
+        readerBackground = reader.background.name,
     )
 
     private companion object {

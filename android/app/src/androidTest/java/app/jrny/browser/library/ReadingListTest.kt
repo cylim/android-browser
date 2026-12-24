@@ -25,7 +25,7 @@ import app.jrny.browser.TestServer
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Article
 import app.jrny.browser.tab.ErrorPages
-import app.jrny.browser.tab.ReaderColors
+import app.jrny.browser.tab.ReaderLook
 import app.jrny.browser.tab.ReaderPage
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.OfflineCopy
@@ -174,9 +174,9 @@ class ReadingListTest {
 
     @Test
     fun theReaderPageSaysItIsTheKeptCopy() {
-        val page = ReaderPage.html(Article(title = "Okapis", html = "<p>Text</p>"), "https://a.example/", ReaderColors("#ffffff", "#000000", "#444444", "#0000ff"), note = "This is the copy <kept>")
+        val page = ReaderPage.html(Article(title = "Okapis", html = "<p>Text</p>"), "https://a.example/", ReaderLook("#ffffff", "#000000", "#444444", "#0000ff"), note = "This is the copy <kept>")
         assertTrue(page.contains("<p class=\"note\" id=\"okapi-note\">This is the copy &lt;kept&gt;</p>"))
-        assertFalse(ReaderPage.html(Article(html = "<p>Text</p>"), "https://a.example/", ReaderColors("#ffffff", "#000000", "#444444", "#0000ff")).contains("okapi-note"))
+        assertFalse(ReaderPage.html(Article(html = "<p>Text</p>"), "https://a.example/", ReaderLook("#ffffff", "#000000", "#444444", "#0000ff")).contains("okapi-note"))
     }
 
     @Test

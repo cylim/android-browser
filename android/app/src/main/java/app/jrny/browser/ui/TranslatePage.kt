@@ -24,6 +24,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -103,7 +108,15 @@ suspend fun translateOrAsk(translation: PageTranslation, from: String, to: Strin
  * as the page's and the person's, the size of the models that would download, and Translate.
  */
 @Composable
-fun TranslateDialog(page: String?, person: String?, onTranslate: (from: String, to: String) -> Unit, onDismiss: () -> Unit) {
+fun TranslateDialog(
+    page: String?,
+    person: String?,
+    onTranslate: (from: String, to: String) -> Unit,
+    onDismiss: () -> Unit,
+    /** The languages always translated, or null in a Private Tab, which can't change them. */
+    alwaysTranslate: Set<String>? = null,
+    onAlwaysTranslate: (language: String, always: Boolean) -> Unit = { _, _ -> },
+) {
     val context = LocalContext.current
     var languages by remember { mutableStateOf<Pair<List<TranslationLanguage>, List<TranslationLanguage>>?>(null) }
     var supported by remember { mutableStateOf(true) }
@@ -151,6 +164,10 @@ fun TranslateDialog(page: String?, person: String?, onTranslate: (from: String, 
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = 16.dp).testTag("translate-size"),
                         )
+                        val source = from
+                        if (alwaysTranslate != null && source != null) {
+                            AlwaysTranslateRow(languageName(source), source in alwaysTranslate) { onAlwaysTranslate(source, it) }
+                        }
                     }
                 }
             }
@@ -165,6 +182,34 @@ fun TranslateDialog(page: String?, person: String?, onTranslate: (from: String, 
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * "Always translate <language>", a checkbox row of at least 56dp: the engine then translates its
+ * pages as they load, downloading its models the first time (SPEC, "Translate pages").
+ */
+@Composable
+private fun AlwaysTranslateRow(language: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp)
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
+            .testTag("translate-always"),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.translate_always, language), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(R.string.translate_always_explanation),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.padding(start = 8.dp))
+    }
 }
 
 /** A 56dp row naming [label]'s language, which opens a list of [choices] to pick another. */
@@ -210,7 +255,15 @@ private fun LanguagePicker(label: Int, chosen: String?, choices: List<Translatio
  * for one direction only, which the list doesn't count as the language's.
  */
 @Composable
-fun TranslationsPanel(onBack: () -> Unit, onClose: () -> Unit, modifier: Modifier = Modifier, contentPadding: PaddingValues = PaddingValues()) {
+fun TranslationsPanel(
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    contentPadding: PaddingValues = PaddingValues(),
+    /** The languages always translated, each with a button that ends it. */
+    alwaysTranslate: Set<String> = emptySet(),
+    onStopAlways: (String) -> Unit = {},
+) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var models by remember { mutableStateOf<List<LanguageModel>?>(null) }
@@ -268,6 +321,36 @@ fun TranslationsPanel(onBack: () -> Unit, onClose: () -> Unit, modifier: Modifie
                     textAlign = TextAlign.Start,
                     modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("translations-note"),
                 )
+            }
+            if (alwaysTranslate.isNotEmpty()) {
+                item(key = "always") {
+                    Text(
+                        stringResource(R.string.translations_always),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 8.dp, bottom = 8.dp).semantics { heading() },
+                    )
+                }
+                items(alwaysTranslate.sortedBy(::languageName), key = { "always-$it" }) { code ->
+                    val name = languageName(code)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = PANEL_TEXT_INSET).testTag("always-$code"),
+                    ) {
+                        Text(name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        IconButton(onClick = { onStopAlways(code) }, modifier = Modifier.testTag("always-stop")) {
+                            Icon(Icons.Filled.Close, stringResource(R.string.translations_always_stop, name))
+                        }
+                    }
+                }
+                item(key = "models") {
+                    Text(
+                        stringResource(R.string.translations),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 16.dp, bottom = 8.dp).semantics { heading() },
+                    )
+                }
             }
             items(list.orEmpty(), key = { it.language.code }) { model ->
                 val size = Formatter.formatShortFileSize(context, model.size)

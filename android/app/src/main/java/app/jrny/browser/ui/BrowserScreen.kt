@@ -415,7 +415,6 @@ fun BrowserWindow(
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
-    OfflineCopy(tab, library.readingCopy)
     var sidebarCollapsed by rememberSaveable { mutableStateOf(false) }
     // The Profile picker for Move or Open in Profile, opened from the page menu or the Incoming
     // Link prompt. It belongs to the Tab it was opened for: if another Tab is shown meanwhile
@@ -598,7 +597,13 @@ fun BrowserWindow(
     CompositionLocalProvider(
         LocalCompactTabs provides settings.settings.compactTabs,
         LocalPullToRefresh provides settings.settings.pullToRefresh,
+        LocalReaderStyle provides settings.settings.reader,
+        LocalSetReaderStyle provides { style -> settings.update { it.copy(reader = style) } },
     ) {
+    // Reader view takes a new style at once, as the person changes it (SPEC, "Reader view").
+    val readerLook = readerLook()
+    LaunchedEffect(tab.reader, readerLook) { tab.reader?.restyle(readerLook) }
+    OfflineCopy(tab, library.readingCopy)
     Surface(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val layout = BrowserLayout.forWindowWidth(maxWidth.value)
@@ -892,6 +897,8 @@ fun BrowserWindow(
                                 onBack = { panel = Panel.Settings },
                                 onClose = { panel = null },
                                 contentPadding = padding,
+                                alwaysTranslate = settings.settings.alwaysTranslate,
+                                onStopAlways = { code -> settings.update { it.copy(alwaysTranslate = it.alwaysTranslate - code) } },
                             )
                         } else if (open == Panel.LinkWrappers) {
                             LinkWrappersPanel(
@@ -964,6 +971,11 @@ fun BrowserWindow(
                 tab.translation.translate(from, to)
             },
             onDismiss = { askTranslate = false },
+            // A Private Tab changes nothing that is kept.
+            alwaysTranslate = settings.settings.alwaysTranslate.takeUnless { tabs.selected.isPrivate },
+            onAlwaysTranslate = { language, always ->
+                settings.update { it.copy(alwaysTranslate = if (always) it.alwaysTranslate + language else it.alwaysTranslate - language) }
+            },
         )
     }
 

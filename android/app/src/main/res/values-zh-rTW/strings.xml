@@ -780,4 +780,17 @@
     <string name="cookie_offer_hide">隱藏</string>
     <string name="reading_copy_note">此頁面未能載入，這是你將它加入閱讀清單時 Okapi 保留的副本。內容可能已過時。關閉閱讀檢視即可重試。</string>
     <string name="reading_list_saved_copy">已儲存，可離線閱讀</string>
+    <string name="translate_always">一律翻譯%1$s</string>
+    <string name="translate_always_explanation">此語言的頁面會在載入時翻譯，適用於每個設定檔和私密分頁。第一次使用時會從 Mozilla 下載語言模型。</string>
+    <string name="translations_always">一律翻譯</string>
+    <string name="translations_always_stop">不再一律翻譯%1$s</string>
+    <string name="reader_options">閱讀檢視選項</string>
+    <string name="reader_font">字型</string>
+    <string name="reader_font_serif">襯線體</string>
+    <string name="reader_font_sans">無襯線體</string>
+    <string name="reader_smaller">縮小文字</string>
+    <string name="reader_larger">放大文字</string>
+    <string name="reader_background">背景</string>
+    <string name="reader_background_app">與應用程式相同</string>
+    <string name="reader_background_sepia">棕褐色</string>
 </resources>

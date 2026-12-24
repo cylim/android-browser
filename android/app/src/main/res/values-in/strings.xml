@@ -780,4 +780,17 @@
     <string name="cookie_offer_hide">Sembunyikan</string>
     <string name="reading_copy_note">Halaman ini tidak dimuat, jadi ini salinan yang disimpan Okapi saat Anda menambahkannya ke daftar bacaan. Salinan ini mungkin sudah usang. Tutup tampilan baca untuk mencoba lagi.</string>
     <string name="reading_list_saved_copy">Disimpan untuk dibaca secara offline</string>
+    <string name="translate_always">Selalu terjemahkan %1$s</string>
+    <string name="translate_always_explanation">Halamannya diterjemahkan saat dimuat, di setiap profil dan di tab pribadi. Model bahasanya diunduh dari Mozilla pertama kali.</string>
+    <string name="translations_always">Selalu diterjemahkan</string>
+    <string name="translations_always_stop">Berhenti selalu menerjemahkan %1$s</string>
+    <string name="reader_options">Opsi tampilan baca</string>
+    <string name="reader_font">Font</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_sans">Sans serif</string>
+    <string name="reader_smaller">Teks lebih kecil</string>
+    <string name="reader_larger">Teks lebih besar</string>
+    <string name="reader_background">Latar belakang</string>
+    <string name="reader_background_app">Seperti aplikasi</string>
+    <string name="reader_background_sepia">Sepia</string>
 </resources>

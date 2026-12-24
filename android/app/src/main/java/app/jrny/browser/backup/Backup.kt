@@ -3,6 +3,9 @@ package app.jrny.browser.backup
 import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
+import app.jrny.browser.settings.ReaderBackground
+import app.jrny.browser.settings.ReaderFont
+import app.jrny.browser.settings.ReaderStyle
 import app.jrny.browser.settings.StoredSearch
 import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.site.SiteOrigin
@@ -67,6 +70,12 @@ data class BackupSettings(
     val dnsProvider: String? = null,
     val dnsCustomAddress: String? = null,
     val dnsStrict: Boolean? = null,
+    /** Languages translated as their pages load, absent from backups of versions without them. */
+    val alwaysTranslate: List<String>? = null,
+    /** Reader view's `ReaderFont` and `ReaderBackground` names, and its text size in percent. */
+    val readerFont: String? = null,
+    val readerSize: Int? = null,
+    val readerBackground: String? = null,
 ) {
     /**
      * [here] with the settings a Replace takes. A value this version doesn't know is the default,
@@ -89,6 +98,12 @@ data class BackupSettings(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,
                 customAddress = dnsCustomAddress ?: defaults.secureDns.customAddress,
                 strict = dnsStrict ?: defaults.secureDns.strict,
+            ),
+            alwaysTranslate = alwaysTranslate.orEmpty().filter(Settings::isLanguage).take(Settings.MAX_ALWAYS_TRANSLATE).toSet(),
+            reader = ReaderStyle(
+                font = ReaderFont.entries.firstOrNull { it.name == readerFont } ?: defaults.reader.font,
+                size = (readerSize ?: defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
+                background = ReaderBackground.entries.firstOrNull { it.name == readerBackground } ?: defaults.reader.background,
             ),
         )
     }

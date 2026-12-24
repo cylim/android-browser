@@ -780,4 +780,17 @@
     <string name="cookie_offer_hide">隐藏</string>
     <string name="reading_copy_note">此页面未能加载，这是你将它加入阅读列表时 Okapi 保留的副本。内容可能已过时。关闭阅读视图即可重试。</string>
     <string name="reading_list_saved_copy">已保存，可离线阅读</string>
+    <string name="translate_always">始终翻译%1$s</string>
+    <string name="translate_always_explanation">此语言的页面会在加载时翻译，适用于每个个人资料和隐私标签页。首次使用时会从 Mozilla 下载语言模型。</string>
+    <string name="translations_always">始终翻译</string>
+    <string name="translations_always_stop">不再始终翻译%1$s</string>
+    <string name="reader_options">阅读视图选项</string>
+    <string name="reader_font">字体</string>
+    <string name="reader_font_serif">衬线体</string>
+    <string name="reader_font_sans">无衬线体</string>
+    <string name="reader_smaller">缩小文字</string>
+    <string name="reader_larger">放大文字</string>
+    <string name="reader_background">背景</string>
+    <string name="reader_background_app">与应用相同</string>
+    <string name="reader_background_sepia">棕褐色</string>
 </resources>

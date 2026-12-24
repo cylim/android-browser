@@ -820,4 +820,17 @@
     <string name="cookie_offer_hide">Nascondili</string>
     <string name="reading_copy_note">Questa pagina non si è caricata, quindi questa è la copia che Okapi ha tenuto quando l\'hai aggiunta all\'elenco di lettura. Potrebbe non essere aggiornata. Chiudi la modalità lettura per riprovare.</string>
     <string name="reading_list_saved_copy">Salvata per la lettura offline</string>
+    <string name="translate_always">Traduci sempre: %1$s</string>
+    <string name="translate_always_explanation">Le sue pagine vengono tradotte mentre si caricano, in ogni profilo e nelle schede private. I modelli della lingua si scaricano da Mozilla la prima volta.</string>
+    <string name="translations_always">Tradotte sempre</string>
+    <string name="translations_always_stop">Non tradurre più sempre: %1$s</string>
+    <string name="reader_options">Opzioni della modalità lettura</string>
+    <string name="reader_font">Carattere</string>
+    <string name="reader_font_serif">Con grazie</string>
+    <string name="reader_font_sans">Senza grazie</string>
+    <string name="reader_smaller">Testo più piccolo</string>
+    <string name="reader_larger">Testo più grande</string>
+    <string name="reader_background">Sfondo</string>
+    <string name="reader_background_app">Come l\'app</string>
+    <string name="reader_background_sepia">Seppia</string>
 </resources>

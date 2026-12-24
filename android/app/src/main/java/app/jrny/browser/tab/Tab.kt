@@ -218,10 +218,10 @@ class Tab(
         private set
 
     /**
-     * Shows the page's article in Reader view, in the browser's [colors], over the page. [failed]
+     * Shows the page's article in Reader view, with [look], over the page. [failed]
      * runs when the page turns out to have none. The address stays the page's.
      */
-    fun openReader(colors: ReaderColors, failed: () -> Unit) {
+    fun openReader(look: ReaderLook, failed: () -> Unit) {
         val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return failed()
         val page = bridge
         scope.launch {
@@ -229,7 +229,7 @@ class Tab(
             // The page may have moved on meanwhile: the article is only for the page it came from.
             if (page != bridge || loadedUrl != address || url != address || pageStarting || reader != null) return@launch
             if (article == null) return@launch failed()
-            reader = ReaderView.open(runtime, profile, address, article, colors) { link ->
+            reader = ReaderView.open(runtime, profile, address, article, look) { link ->
                 // A link in the article loads in the Tab, without its tracking parameters, its
                 // address shown once its page arrives, as a link on the page would.
                 main.post {
@@ -257,9 +257,9 @@ class Tab(
      * Shows [article], the reading list's copy of [address], in Reader view over the error page
      * of [address], which didn't load, with [note] above it (SPEC, "Reading list").
      */
-    fun showCopy(address: String, article: Article, colors: ReaderColors, note: String) {
+    fun showCopy(address: String, article: Article, look: ReaderLook, note: String) {
         if (!loadFailed || url != address || reader != null) return
-        reader = ReaderView.open(runtime, profile, address, article, colors, note) { link ->
+        reader = ReaderView.open(runtime, profile, address, article, look, note) { link ->
             main.post {
                 closeReader()
                 val clean = TrackingParameters.strip(link)

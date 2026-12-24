@@ -820,4 +820,17 @@
     <string name="cookie_offer_hide">Les masquer</string>
     <string name="reading_copy_note">Cette page ne s\'est pas chargée : voici la copie qu\'Okapi a gardée quand vous l\'avez ajoutée à la liste de lecture. Elle n\'est peut-être plus à jour. Fermez le mode lecture pour réessayer.</string>
     <string name="reading_list_saved_copy">Enregistrée pour une lecture hors ligne</string>
+    <string name="translate_always">Toujours traduire : %1$s</string>
+    <string name="translate_always_explanation">Ses pages sont traduites à leur chargement, dans tous les profils et dans les onglets privés. Ses modèles de langue se téléchargent depuis Mozilla la première fois.</string>
+    <string name="translations_always">Toujours traduites</string>
+    <string name="translations_always_stop">Ne plus toujours traduire : %1$s</string>
+    <string name="reader_options">Options du mode lecture</string>
+    <string name="reader_font">Police</string>
+    <string name="reader_font_serif">Avec empattement</string>
+    <string name="reader_font_sans">Sans empattement</string>
+    <string name="reader_smaller">Texte plus petit</string>
+    <string name="reader_larger">Texte plus grand</string>
+    <string name="reader_background">Arrière-plan</string>
+    <string name="reader_background_app">Comme l\'application</string>
+    <string name="reader_background_sepia">Sépia</string>
 </resources>

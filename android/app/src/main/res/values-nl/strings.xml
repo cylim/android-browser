@@ -800,4 +800,17 @@
     <string name="cookie_offer_hide">Verbergen</string>
     <string name="reading_copy_note">Deze pagina is niet geladen. Dit is de kopie die Okapi bewaarde toen je hem aan de leeslijst toevoegde. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>
     <string name="reading_list_saved_copy">Bewaard om offline te lezen</string>
+    <string name="translate_always">%1$s altijd vertalen</string>
+    <string name="translate_always_explanation">De pagina\'s worden vertaald terwijl ze laden, in elk profiel en in privétabbladen. De taalmodellen worden de eerste keer van Mozilla gedownload.</string>
+    <string name="translations_always">Altijd vertaald</string>
+    <string name="translations_always_stop">%1$s niet meer altijd vertalen</string>
+    <string name="reader_options">Opties voor leesweergave</string>
+    <string name="reader_font">Lettertype</string>
+    <string name="reader_font_serif">Schreef</string>
+    <string name="reader_font_sans">Schreefloos</string>
+    <string name="reader_smaller">Kleinere tekst</string>
+    <string name="reader_larger">Grotere tekst</string>
+    <string name="reader_background">Achtergrond</string>
+    <string name="reader_background_app">Zoals de app</string>
+    <string name="reader_background_sepia">Sepia</string>
 </resources>

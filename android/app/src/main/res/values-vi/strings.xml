@@ -780,4 +780,17 @@
     <string name="cookie_offer_hide">Ẩn</string>
     <string name="reading_copy_note">Trang này không tải được, nên đây là bản sao Okapi đã giữ khi bạn thêm trang vào danh sách đọc. Bản sao có thể đã cũ. Đóng chế độ đọc để thử lại.</string>
     <string name="reading_list_saved_copy">Đã lưu để đọc ngoại tuyến</string>
+    <string name="translate_always">Luôn dịch %1$s</string>
+    <string name="translate_always_explanation">Các trang bằng ngôn ngữ này được dịch khi tải, trong mọi hồ sơ và trong thẻ riêng tư. Mô hình ngôn ngữ được tải từ Mozilla lần đầu.</string>
+    <string name="translations_always">Luôn dịch</string>
+    <string name="translations_always_stop">Ngừng luôn dịch %1$s</string>
+    <string name="reader_options">Tùy chọn chế độ đọc</string>
+    <string name="reader_font">Phông chữ</string>
+    <string name="reader_font_serif">Có chân</string>
+    <string name="reader_font_sans">Không chân</string>
+    <string name="reader_smaller">Chữ nhỏ hơn</string>
+    <string name="reader_larger">Chữ lớn hơn</string>
+    <string name="reader_background">Nền</string>
+    <string name="reader_background_app">Giống ứng dụng</string>
+    <string name="reader_background_sepia">Nâu đỏ</string>
 </resources>
