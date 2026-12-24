@@ -491,6 +491,14 @@
     <string name="pull_to_refresh_explanation">اسحب لأسفل في أعلى الصفحة لتحميلها من جديد. أوقفه للمواقع التي لها إيماءة سحب خاصة بها.</string>
     <string name="tab_closed">أُغلقت %1$s</string>
     <string name="tab_closed_untitled">أُغلقت علامة تبويب</string>
+    <plurals name="tabs_closed">
+        <item quantity="zero">أُغلقت %1$d علامة تبويب</item>
+        <item quantity="one">أُغلقت علامة تبويب واحدة (%1$d)</item>
+        <item quantity="two">أُغلقت علامتا تبويب (%1$d)</item>
+        <item quantity="few">أُغلقت %1$d علامات تبويب</item>
+        <item quantity="many">أُغلقت %1$d علامة تبويب</item>
+        <item quantity="other">أُغلقت %1$d علامة تبويب</item>
+    </plurals>
     <string name="undo">تراجع</string>
     <string name="recently_closed">المغلقة مؤخرًا</string>
     <string name="reopen_tab">فتح %1$s مجددًا</string>

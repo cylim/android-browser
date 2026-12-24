@@ -83,7 +83,7 @@ fun BrowserState.run(shortcut: Shortcut, address: AddressFocusRequests) {
         Shortcut.NewPrivateTab -> openPrivateTab(current.profile)
         Shortcut.CloseTab -> closeTab(selected.id)
         // The Tab that just closed, or else the newest on the list of recently closed Tabs.
-        Shortcut.ReopenClosedTab -> if (justClosed != null) {
+        Shortcut.ReopenClosedTab -> if (justClosed.isNotEmpty()) {
             undoClose()
         } else {
             recentlyClosed.value?.takeIf { it.first == current.profile.id }?.second?.firstOrNull()?.let(::reopenClosed)

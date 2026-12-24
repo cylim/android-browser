@@ -451,6 +451,10 @@
     <string name="pull_to_refresh_explanation">पेज को फिर से लोड करने के लिए उसके ऊपर से नीचे खींचें। जिन साइटों का अपना खींचने वाला जेस्चर है उनके लिए बंद करें।</string>
     <string name="tab_closed">%1$s बंद किया गया</string>
     <string name="tab_closed_untitled">टैब बंद किया गया</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d टैब बंद किया गया</item>
+        <item quantity="other">%1$d टैब बंद किए गए</item>
+    </plurals>
     <string name="undo">वापस लें</string>
     <string name="recently_closed">हाल में बंद किए गए</string>
     <string name="reopen_tab">%1$s फिर से खोलें</string>

@@ -441,6 +441,9 @@
     <string name="pull_to_refresh_explanation">在页面顶部向下拉即可重新加载。对有自己下拉手势的网站请关闭。</string>
     <string name="tab_closed">已关闭 %1$s</string>
     <string name="tab_closed_untitled">已关闭标签页</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">已关闭 %1$d 个标签页</item>
+    </plurals>
     <string name="undo">撤消</string>
     <string name="recently_closed">最近关闭</string>
     <string name="reopen_tab">重新打开 %1$s</string>

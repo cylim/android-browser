@@ -66,6 +66,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Each Profile remembers its last 10 closed Tabs, newest first, with only their address and title. Back/forward history is not kept.
 - The list is kept on disk, like the Tabs it restores, so it survives Android killing the app.
 - Right after a Tab closes, a bar offers "Undo" for 6 seconds, longer when the person asked Android for more time to act (Accessibility, "Time to take action"). "Undo" reopens it in its old place in the Tab list and shows it. The bar shows over the page, and in the Tab Overview when the Tab was closed there.
+- Tabs that one action closes together, the Inactive Tabs' "Close all" or a Folder's "Close its Tabs", get one bar, "Closed N Tabs", whose "Undo" reopens every one in its place, and shows again the one that was on screen, if it was among them. Until the bar goes, "Recently closed" holds them all, past its 10. A Pinned Tab's open Tab among them isn't reopened: its bookmark keeps it, as for any closed Pinned Tab.
 - Every bar over the page (a Tab closed, a link opened in a new Tab, a download, a link for another app) is read out by a screen reader as it appears.
 - "Recently closed" sits at the top of the history and lists the same Tabs. Choosing one reopens it at the end of the Tab list and takes it off the list.
 - Private Tabs and Pinned Tabs never go on the list. A closed Pinned Tab keeps its bookmark, so it can already be opened again.

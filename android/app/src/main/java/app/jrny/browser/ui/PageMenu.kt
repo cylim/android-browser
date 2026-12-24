@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import org.mozilla.geckoview.WebExtension
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
@@ -406,11 +407,16 @@ fun HandoffPrompt(link: Any, appName: String?, canOpen: Boolean, onOpen: () -> U
     )
 }
 
-/** Shown once a Tab closed, with "Undo" to open it again in its place (SPEC, "Reopen closed Tab"). */
+/** Shown once a Tab, or Tabs closed together, closed, with "Undo" to open them again in their places (SPEC, "Reopen closed Tab"). */
 @Composable
-fun JustClosedPrompt(title: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun JustClosedPrompt(closed: List<app.jrny.browser.tab.ClosedTab>, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    val title = closed.singleOrNull()?.title
     PagePrompt(
-        text = if (title.isBlank()) stringResource(R.string.tab_closed_untitled) else stringResource(R.string.tab_closed, title),
+        text = when {
+            title == null -> pluralStringResource(R.plurals.tabs_closed, closed.size, closed.size)
+            title.isBlank() -> stringResource(R.string.tab_closed_untitled)
+            else -> stringResource(R.string.tab_closed, title)
+        },
         action = stringResource(R.string.undo),
         onAction = onUndo,
         onDismiss = onDismiss,

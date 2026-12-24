@@ -441,6 +441,9 @@
     <string name="pull_to_refresh_explanation">페이지 맨 위에서 아래로 당기면 다시 로드됩니다. 자체 당기기 동작이 있는 사이트에서는 끄세요.</string>
     <string name="tab_closed">%1$s 닫힘</string>
     <string name="tab_closed_untitled">탭 닫힘</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">탭 %1$d개 닫힘</item>
+    </plurals>
     <string name="undo">실행취소</string>
     <string name="recently_closed">최근 닫은 탭</string>
     <string name="reopen_tab">%1$s 다시 열기</string>

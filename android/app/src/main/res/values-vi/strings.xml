@@ -441,6 +441,9 @@
     <string name="pull_to_refresh_explanation">Kéo xuống ở đầu trang để tải lại trang. Tắt đi với các trang có thao tác kéo riêng.</string>
     <string name="tab_closed">Đã đóng %1$s</string>
     <string name="tab_closed_untitled">Đã đóng thẻ</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">Đã đóng %1$d thẻ</item>
+    </plurals>
     <string name="undo">Hoàn tác</string>
     <string name="recently_closed">Đóng gần đây</string>
     <string name="reopen_tab">Mở lại %1$s</string>

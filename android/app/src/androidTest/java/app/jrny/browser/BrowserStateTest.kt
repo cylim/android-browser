@@ -1892,7 +1892,7 @@ class BrowserStateTest {
             awaitSaved(browser, first.id, server.url("/first"), "first")
 
             onMain { browser.closeTab(first.id) }
-            await("undo offered") { browser.justClosed?.tabId == first.id }
+            await("undo offered") { browser.justClosed.singleOrNull()?.tabId == first.id }
             await("listed") { browser.recentlyClosed.value?.second.orEmpty().size == 1 }
             // The Tab list hears of the close after Undo is offered: until it does, the old list,
             // which still has the Tab, would pass for it being back.
@@ -1925,7 +1925,39 @@ class BrowserStateTest {
             await("one empty Tab left") { browser.active.value?.tabs?.let { it.size == 1 && it.single().url == null } == true }
             await("both pages listed") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == setOf(server.url("/first"), server.url("/second")) }
             // Confirmed first, so no "Undo" for the last of them.
-            assertEquals(null, browser.justClosed)
+            assertTrue(browser.justClosed.isEmpty())
+        }
+    }
+
+    @Test
+    fun oneUndoBringsBackEveryTabThatOneActionClosedEvenPastTheListsTen() {
+        val count = 12
+        TestServer((0 until count).associate { "/p$it" to "<title>p$it</title>" }).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val kept = active(browser).selected
+            val ids = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            await("all listed") { browser.active.value?.tabs?.size == count + 1 }
+            val order = active(browser).tabs.map { it.id }
+            show(browser, kept.id)
+
+            // As the Inactive Tabs' "Close all" or a Folder's "Close its Tabs" does.
+            onMain { browser.closeTabs(ids) }
+            await("one offer for all") { browser.justClosed.size == count }
+            await("all closed") { browser.active.value?.tabs?.map { it.id } == listOf(kept.id) }
+            await("all on the list until the offer ends") { browser.recentlyClosed.value?.second.orEmpty().size == count }
+            onMain { browser.undoClose() }
+            await("all back in their places") { browser.active.value?.tabs?.map { it.id } == order }
+            assertEquals((0 until count).map { server.url("/p$it") }, ids.map { id -> active(browser).tabs.single { it.id == id }.url })
+            // The Tab on screen stays on screen.
+            assertEquals(kept.id, active(browser).selected.id)
+            await("off the list") { browser.recentlyClosed.value?.second.orEmpty().isEmpty() }
+
+            // Closed again and the offer let go: the list keeps its latest 10.
+            onMain { browser.closeTabs(ids) }
+            await("offered again") { browser.justClosed.size == count }
+            onMain { browser.dismissJustClosed() }
+            await("trimmed to 10") { browser.recentlyClosed.value?.second.orEmpty().size == 10 }
         }
     }
 
@@ -1947,7 +1979,7 @@ class BrowserStateTest {
             val closed = onMain { browser.recentlyClosed.value!!.second.single() }
             onMain { browser.reopenClosed(closed) }
             await("reopened") { browser.active.value?.tabs?.count { it.url == server.url("/page") } == 1 }
-            await("no undo left") { browser.justClosed == null }
+            await("no undo left") { browser.justClosed.isEmpty() }
             onMain { browser.undoClose() }
             Thread.sleep(500)
             assertEquals(1, onMain { browser.active.value!!.tabs.count { it.url == server.url("/page") } })
@@ -1966,7 +1998,7 @@ class BrowserStateTest {
         load(privateTab, titled("secret"), "secret navigate")
         onMain { browser.closeTab(privateId) }
         Thread.sleep(500)
-        assertEquals(null, onMain { browser.justClosed })
+        assertTrue(onMain { browser.justClosed.isEmpty() })
         assertTrue(onMain { browser.recentlyClosed.value?.second.orEmpty().isEmpty() })
     }
 

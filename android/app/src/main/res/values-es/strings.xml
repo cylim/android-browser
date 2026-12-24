@@ -461,6 +461,11 @@
     <string name="pull_to_refresh_explanation">Desliza hacia abajo en lo alto de una página para recargarla. Desactívalo para sitios con su propio gesto de deslizar.</string>
     <string name="tab_closed">Se cerró %1$s</string>
     <string name="tab_closed_untitled">Se cerró una pestaña</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Se cerró %1$d pestaña</item>
+        <item quantity="many">Se cerraron %1$d pestañas</item>
+        <item quantity="other">Se cerraron %1$d pestañas</item>
+    </plurals>
     <string name="undo">Deshacer</string>
     <string name="recently_closed">Cerradas recientemente</string>
     <string name="reopen_tab">Volver a abrir %1$s</string>

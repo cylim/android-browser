@@ -461,6 +461,11 @@
     <string name="pull_to_refresh_explanation">Trascina verso il basso in cima a una pagina per ricaricarla. Disattivalo per i siti con un proprio gesto di trascinamento.</string>
     <string name="tab_closed">%1$s chiusa</string>
     <string name="tab_closed_untitled">Una scheda è stata chiusa</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d scheda chiusa</item>
+        <item quantity="many">%1$d schede chiuse</item>
+        <item quantity="other">%1$d schede chiuse</item>
+    </plurals>
     <string name="undo">Annulla</string>
     <string name="recently_closed">Chiuse di recente</string>
     <string name="reopen_tab">Riapri %1$s</string>

@@ -451,6 +451,10 @@
     <string name="pull_to_refresh_explanation">Trek bovenaan een pagina omlaag om hem opnieuw te laden. Zet dit uit voor sites met hun eigen trekgebaar.</string>
     <string name="tab_closed">%1$s gesloten</string>
     <string name="tab_closed_untitled">Een tabblad gesloten</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d tabblad gesloten</item>
+        <item quantity="other">%1$d tabbladen gesloten</item>
+    </plurals>
     <string name="undo">Ongedaan maken</string>
     <string name="recently_closed">Onlangs gesloten</string>
     <string name="reopen_tab">%1$s opnieuw openen</string>

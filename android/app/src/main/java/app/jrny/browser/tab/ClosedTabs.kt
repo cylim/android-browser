@@ -17,5 +17,8 @@ class ClosedTabRepository(private val dao: ClosedTabDao) {
 
     suspend fun clear(profile: ProfileId) = dao.clear(profile.value.toLong())
 
+    /** Keeps only [profile]'s latest ten again, after Tabs closed together kept more for "Undo". */
+    suspend fun trim(profile: ProfileId) = dao.trim(profile.value.toLong(), ClosedTabDao.KEEP)
+
     private fun toClosed(row: ClosedTabEntity) = ClosedTab(row.id, ProfileId(row.profileId.toString()), TabId(row.tabId), row.url, row.title)
 }

@@ -461,6 +461,11 @@
     <string name="pull_to_refresh_explanation">Puxe para baixo no topo de uma página para carregá-la de novo. Desative para sites com gesto de puxar próprio.</string>
     <string name="tab_closed">%1$s fechada</string>
     <string name="tab_closed_untitled">Uma aba foi fechada</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d aba fechada</item>
+        <item quantity="many">%1$d abas fechadas</item>
+        <item quantity="other">%1$d abas fechadas</item>
+    </plurals>
     <string name="undo">Desfazer</string>
     <string name="recently_closed">Fechadas recentemente</string>
     <string name="reopen_tab">Abrir %1$s de novo</string>

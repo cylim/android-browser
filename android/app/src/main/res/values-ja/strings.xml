@@ -441,6 +441,9 @@
     <string name="pull_to_refresh_explanation">ページの一番上で下に引っ張ると再読み込みします。独自の引っ張り操作があるサイトではオフにしてください。</string>
     <string name="tab_closed">%1$s を閉じました</string>
     <string name="tab_closed_untitled">タブを閉じました</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">%1$d 個のタブを閉じました</item>
+    </plurals>
     <string name="undo">元に戻す</string>
     <string name="recently_closed">最近閉じたタブ</string>
     <string name="reopen_tab">%1$s をもう一度開く</string>

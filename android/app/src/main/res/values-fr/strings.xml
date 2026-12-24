@@ -461,6 +461,11 @@
     <string name="pull_to_refresh_explanation">Tirez vers le bas en haut d\'une page pour la recharger. Désactivez-le pour les sites qui ont leur propre geste.</string>
     <string name="tab_closed">%1$s fermé</string>
     <string name="tab_closed_untitled">Un onglet a été fermé</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d onglet fermé</item>
+        <item quantity="many">%1$d onglets fermés</item>
+        <item quantity="other">%1$d onglets fermés</item>
+    </plurals>
     <string name="undo">Annuler</string>
     <string name="recently_closed">Fermés récemment</string>
     <string name="reopen_tab">Rouvrir %1$s</string>

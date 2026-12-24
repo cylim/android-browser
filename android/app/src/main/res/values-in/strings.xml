@@ -441,6 +441,9 @@
     <string name="pull_to_refresh_explanation">Tarik ke bawah di bagian atas halaman untuk memuatnya ulang. Nonaktifkan untuk situs dengan gerakan tarik sendiri.</string>
     <string name="tab_closed">%1$s ditutup</string>
     <string name="tab_closed_untitled">Tab ditutup</string>
+    <plurals name="tabs_closed">
+        <item quantity="other">%1$d tab ditutup</item>
+    </plurals>
     <string name="undo">Urungkan</string>
     <string name="recently_closed">Baru ditutup</string>
     <string name="reopen_tab">Buka lagi %1$s</string>

@@ -468,6 +468,10 @@
     <!-- Tabs and data (SPEC, "Reopen closed Tab", "Clear browsing data", "Add to Home screen") -->
     <string name="tab_closed">Closed %1$s</string>
     <string name="tab_closed_untitled">Closed a Tab</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Closed %1$d Tab</item>
+        <item quantity="other">Closed %1$d Tabs</item>
+    </plurals>
     <string name="undo">Undo</string>
     <string name="recently_closed">Recently closed</string>
     <string name="reopen_tab">Open %1$s again</string>

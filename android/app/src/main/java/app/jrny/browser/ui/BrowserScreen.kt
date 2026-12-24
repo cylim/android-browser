@@ -263,7 +263,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
         savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
-        justClosed = browser.justClosed?.takeIf { it.profileId == profile.id },
+        justClosed = browser.justClosed.filter { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
         justUnpinned = browser.justUnpinned?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.let { it.title.ifBlank { displayHost(it.url) } },
@@ -572,7 +572,7 @@ fun BrowserWindow(
                 if (unpinned != null) {
                     UnpinnedPrompt(unpinned, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
                 } else {
-                    links.justClosed?.let { JustClosedPrompt(it.title, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
+                    links.justClosed.takeIf { it.isNotEmpty() }?.let { JustClosedPrompt(it, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
                 }
             }
             val slots = WindowSlots(
@@ -664,7 +664,7 @@ fun BrowserWindow(
                             },
                             onDismiss = tab::dismissHandoff,
                         )
-                    } else if (closed != null || links.justUnpinned != null) {
+                    } else if (closed.isNotEmpty() || links.justUnpinned != null) {
                         undoPrompt()
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
@@ -144,6 +145,26 @@ class TabsEndToEndTest {
         compose.onNodeWithTag("tab-closed-action").performClick()
         compose.waitUntil(10_000) { tabs().size == before + 2 }
         assertEquals(closed, selected().id)
+        compose.onNodeWithTag("tab-closed-prompt").assertDoesNotExist()
+    }
+
+    @Test
+    fun tabsClosedTogetherComeBackWithOneUndo() = TestServer(
+        mapOf("/a" to "<title>page a</title>", "/b" to "<title>page b</title>"),
+    ).use { server ->
+        load(server.url("/a"), "page a")
+        val before = tabs()
+        compose.runOnUiThread { browser().openInNewTab(selected(), server.url("/b")) }
+        compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+        val closing = tabs().filter { it.url == server.url("/a") || it.url == server.url("/b") }.map { it.id }
+        assertEquals(2, closing.size)
+        compose.runOnUiThread { browser().closeTabs(closing) }
+        compose.waitUntil(10_000) { tabs().none { it.id in closing } }
+        compose.onNodeWithTag("tab-closed-prompt").assertIsDisplayed()
+        compose.onNodeWithText("Closed 2 Tabs").assertIsDisplayed()
+
+        compose.onNodeWithTag("tab-closed-action").performClick()
+        compose.waitUntil(10_000) { tabs().map { it.id }.containsAll(closing) }
         compose.onNodeWithTag("tab-closed-prompt").assertDoesNotExist()
     }
 

@@ -471,6 +471,12 @@
     <string name="pull_to_refresh_explanation">Потяните вниз в начале страницы, чтобы перезагрузить её. Выключите для сайтов с собственным жестом потягивания.</string>
     <string name="tab_closed">%1$s закрыта</string>
     <string name="tab_closed_untitled">Вкладка закрыта</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Закрыта %1$d вкладка</item>
+        <item quantity="few">Закрыты %1$d вкладки</item>
+        <item quantity="many">Закрыто %1$d вкладок</item>
+        <item quantity="other">Закрыто %1$d вкладки</item>
+    </plurals>
     <string name="undo">Отменить</string>
     <string name="recently_closed">Недавно закрытые</string>
     <string name="reopen_tab">Снова открыть %1$s</string>

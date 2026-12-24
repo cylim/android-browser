@@ -389,6 +389,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Tabs, second pass, 2026-12-24
 
 - Back and Forward work after Android ends the app. Each normal Tab keeps the address and title of up to 50 of its Back and Forward pages, never form input or what a page stored. Clearing the Profile's history removes them, and a Private Tab keeps none.
+- One "Undo" brings back every Tab that the Inactive Tabs' "Close all" or a Folder's "Close its Tabs" closed. Before, it brought back only the last one, and past the 10 that Recently closed keeps, the others were lost.
 
 ### Known limits
 

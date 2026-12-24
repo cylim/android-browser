@@ -451,6 +451,10 @@
     <string name="pull_to_refresh_explanation">Ziehe oben auf einer Seite nach unten, um sie neu zu laden. Schalte es für Websites mit eigener Ziehgeste aus.</string>
     <string name="tab_closed">%1$s geschlossen</string>
     <string name="tab_closed_untitled">Ein Tab wurde geschlossen</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d Tab geschlossen</item>
+        <item quantity="other">%1$d Tabs geschlossen</item>
+    </plurals>
     <string name="undo">Rückgängig</string>
     <string name="recently_closed">Zuletzt geschlossen</string>
     <string name="reopen_tab">%1$s wieder öffnen</string>

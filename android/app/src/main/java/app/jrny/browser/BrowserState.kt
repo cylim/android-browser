@@ -256,12 +256,29 @@ class BrowserState(
         .flatMapLatest { profile -> closedTabRepository.closed(profile.id).map { profile.id to it } }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** The Tab that just closed, while the window offers "Undo" for it. */
-    var justClosed: ClosedTab? by mutableStateOf(null)
+    /**
+     * The Tabs one action just closed, while the window offers "Undo" for them: one, or every Tab
+     * a Folder's "Close its Tabs" or the Inactive Tabs' "Close all" closed. Empty when none.
+     */
+    var justClosed: List<ClosedTab> by mutableStateOf(emptyList())
         private set
 
+    /** Of [justClosed], the Tab that was on screen, which "Undo" shows again. */
+    private var justClosedShown: TabId? = null
+
     fun dismissJustClosed() {
-        justClosed = null
+        endJustClosed()
+    }
+
+    /**
+     * Ends the "Undo" offer: the list of recently closed Tabs keeps its latest 10 again, unless
+     * a Tab closing [byClosing] takes the offer's place, which has trimmed the list itself.
+     */
+    private fun endJustClosed(byClosing: Boolean = false) {
+        val ended = justClosed
+        justClosed = emptyList()
+        justClosedShown = null
+        if (ended.size > 1 && !byClosing) scope.launch { closedTabRepository.trim(ended.first().profileId) }
     }
 
     /**
@@ -278,14 +295,16 @@ class BrowserState(
         justUnpinned = null
     }
 
-    private fun offerUndo(closed: ClosedTab) {
+    private fun offerUndo(closed: List<ClosedTab>, shown: TabId?) {
         justUnpinned = null
+        endJustClosed(byClosing = true)
         justClosed = closed
-        endUndoLater { if (justClosed == closed) justClosed = null }
+        justClosedShown = shown
+        endUndoLater { if (justClosed === closed) endJustClosed() }
     }
 
     private fun offerUndo(unpinned: RemovedBookmark) {
-        justClosed = null
+        endJustClosed()
         justUnpinned = unpinned
         endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
     }
@@ -299,11 +318,23 @@ class BrowserState(
         }
     }
 
-    /** Undo: opens the Tab that just closed again, in its old place, and shows it. */
+    /** Undo: opens the Tabs that just closed again, in their old places, and shows the one that was on screen. */
     fun undoClose() {
-        val closed = justClosed ?: return
-        justClosed = null
-        reopen(closed, atEnd = false)
+        val closed = justClosed
+        val shown = justClosedShown
+        justClosed = emptyList()
+        justClosedShown = null
+        when {
+            closed.size == 1 -> reopen(closed.single(), atEnd = false)
+            closed.isNotEmpty() -> {
+                val choice = ++tabChoices
+                scope.launch {
+                    val reopened = tabRepository.reopenAll(closed, shown)
+                    if (shown != null && choice == tabChoices && reopened.isNotEmpty()) privateTabs.select(closed.first().profileId, null)
+                    closedTabRepository.trim(closed.first().profileId)
+                }
+            }
+        }
     }
 
     /** Opens [closed] again, chosen from "Recently closed", at the end of the Tab list, and shows it. */
@@ -315,7 +346,7 @@ class BrowserState(
             // Opened and taken off the list in one step. Gone already (reopened from the other
             // place, or cleared): nothing opens twice.
             tabRepository.reopen(closed, atEnd) ?: return@launch
-            if (justClosed?.id == closed.id) justClosed = null
+            if (justClosed.any { it.id == closed.id }) justClosed = justClosed.filterNot { it.id == closed.id }
             if (choice == tabChoices) privateTabs.select(closed.profileId, null)
         }
     }
@@ -639,10 +670,11 @@ class BrowserState(
                     when {
                         firstVisits.remove(saved.id) -> tab.load(it)
                         state != null -> tab.restore(it, saved.title, saved.scrollY, state)
-                        // After a kill: the pages kept on disk, without their scroll positions.
+                        // After a kill: the pages kept on disk, without their scroll positions,
+                        // unless the person opened a page in the Tab meanwhile.
                         else -> scope.launch {
                             val kept = backForward.of(saved.id)
-                            if (live[saved.id]?.tab === tab) tab.restore(it, saved.title, saved.scrollY, kept, scrolls = false)
+                            if (live[saved.id]?.tab === tab && tab.url == null) tab.restore(it, saved.title, saved.scrollY, kept, scrolls = false)
                         }
                     }
                 }
@@ -1087,8 +1119,23 @@ class BrowserState(
         scope.launch { profileRepository.reorder(order.map { it.id }) }
     }
 
-    /** Closes the Inactive Tabs [ids] together, from the Tab list's "Close all" (SPEC, "Inactive Tabs"). */
-    fun closeTabs(ids: List<TabId>) = ids.forEach(::closeTab)
+    /**
+     * Closes the Tabs [ids] together, as one action: the Inactive Tabs' "Close all" (SPEC,
+     * "Inactive Tabs") or a Folder's "Close its Tabs" (SPEC, "Tabs in Folders"). One "Undo"
+     * brings every one back.
+     */
+    fun closeTabs(ids: List<TabId>) {
+        val (private, saved) = ids.partition { it.isPrivate }
+        private.forEach(::closeTab)
+        val tabs = active.value?.tabs.orEmpty().filter { it.id in saved }
+        val shown = shownId?.takeIf { id -> tabs.any { it.id == id } }
+        val pages = tabs.map { it.id to closedPage(it) }
+        tabs.forEach { retire(it.id) }
+        scope.launch {
+            val closed = tabRepository.closeAllRemembering(pages)
+            if (closed.isNotEmpty()) offerUndo(closed, shown?.takeIf { id -> closed.any { it.tabId == id } })
+        }
+    }
 
     /** Puts [profile]'s ordinary Tabs in the order of [order]. */
     fun reorderTabs(profile: Profile, order: List<TabId>) {
@@ -1442,7 +1489,7 @@ class BrowserState(
             privateTabs.close(tab.profileId, id)?.let(::discard)
         } else if (page != null) {
             // Closed and remembered in one step; "Undo" once both are written.
-            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let { offerUndo(it) } }
+            scope.launch { tabRepository.closeRemembering(id, page.first, page.second)?.let { offerUndo(listOf(it), id) } }
         } else {
             scope.launch { tabRepository.close(id) }
         }
@@ -1781,7 +1828,7 @@ class BrowserState(
             forgetBackForward(profile.id)
             // Recently closed Tabs are part of what the Profile visited.
             closedTabRepository.clear(profile.id)
-            if (justClosed?.profileId == profile.id) justClosed = null
+            if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             // What its live Tabs show now counts too: a page just opened may not be in its Tab's
             // saved row yet. A closed Tab still on screen is not one of them.
             val showing = live.entries
@@ -1827,7 +1874,7 @@ class BrowserState(
             }
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
                 closedTabRepository.clear(profile.id)
-                if (justClosed?.profileId == profile.id) justClosed = null
+                if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) {
                 val showing = live.entries

@@ -471,6 +471,12 @@
     <string name="pull_to_refresh_explanation">Przeciągnij w dół na górze strony, aby wczytać ją ponownie. Wyłącz dla witryn z własnym gestem przeciągania.</string>
     <string name="tab_closed">Zamknięto %1$s</string>
     <string name="tab_closed_untitled">Zamknięto kartę</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">Zamknięto %1$d kartę</item>
+        <item quantity="few">Zamknięto %1$d karty</item>
+        <item quantity="many">Zamknięto %1$d kart</item>
+        <item quantity="other">Zamknięto %1$d karty</item>
+    </plurals>
     <string name="undo">Cofnij</string>
     <string name="recently_closed">Ostatnio zamknięte</string>
     <string name="reopen_tab">Otwórz ponownie %1$s</string>

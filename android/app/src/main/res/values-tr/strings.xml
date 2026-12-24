@@ -451,6 +451,10 @@
     <string name="pull_to_refresh_explanation">Sayfayı yeniden yüklemek için sayfanın üstünde aşağı çekin. Kendi çekme hareketi olan siteler için kapatın.</string>
     <string name="tab_closed">%1$s kapatıldı</string>
     <string name="tab_closed_untitled">Sekme kapatıldı</string>
+    <plurals name="tabs_closed">
+        <item quantity="one">%1$d sekme kapatıldı</item>
+        <item quantity="other">%1$d sekme kapatıldı</item>
+    </plurals>
     <string name="undo">Geri al</string>
     <string name="recently_closed">Son kapatılanlar</string>
     <string name="reopen_tab">Yeniden aç: %1$s</string>
