@@ -11,6 +11,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Kotlin, Jetpack Compose, Material 3, Room. Gradle uses the Kotlin DSL and a version catalog.
 - Pages render in GeckoView, Mozilla's Gecko engine, shipped inside the app, with one session context for each **Profile** ([ADR 0006](adr/0006-geckoview-as-engine.md)). Okapi takes each GeckoView security release within 7 days ([engine-releases.md](engine-releases.md)).
 - No Google Play Services, Firebase, analytics or API keys ([ADR 0002](adr/0002-no-proprietary-dependencies-or-telemetry.md)).
+- Performance: `TypingAndStartTest`, in every device test run, fills a Profile with the 5,000 visits history keeps, over 400 sites, and 300 bookmarks. It times the address field's suggestions for each letter of a word, which take about 15 ms each on the emulator against a budget of 200 ms for the median and 1 second for any letter, and checks that no history query the suggestions, the history search or the Start Page run reads the whole history: SQLite's plan for each must use the (profileId, visitedAt) index, and the test sees the full scan once that index is dropped. It also times the window from its start to showing the Tabs, in a process whose engine already runs, about 0.7 s on the emulator against 3 s. Each run prints its timings. A cold start, with the engine's own start, is not measured by a test.
 - Application ID: `app.jrny.browser`. Display name: Okapi ([ADR 0005](adr/0005-product-name-okapi.md)). Google Play title: "Okapi Browser by JRNY".
 
 ## Languages

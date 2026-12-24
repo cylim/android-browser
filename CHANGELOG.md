@@ -414,6 +414,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A page added to the reading list keeps Reader view's copy, which shows when the page can't load, as on a plane.
 - Reader view has options: a font with or without serifs, a text size and a light, sepia or dark background.
 - "Always translate" a language: its pages are translated as they load.
+- A device test times the suggestions and the window's start with a full history, and fails when a history query reads the whole table.
 
 ### Known limits
 
