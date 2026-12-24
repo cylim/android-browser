@@ -793,4 +793,6 @@
     <string name="reader_background">Latar belakang</string>
     <string name="reader_background_app">Seperti aplikasi</string>
     <string name="reader_background_sepia">Sepia</string>
+    <string name="content_blocker_off_note">Saat uBlock Origin nonaktif, atau tidak aktif di sebuah Profil, halaman memuat iklan dan pelacaknya. Okapi tetap memblokir pelacak sidik jari dan penambang kripto, serta memisahkan cookie setiap situs, sehingga pelacak tidak dapat mengikuti Anda dari situs ke situs dengannya.</string>
+    <string name="folder_name_fallback">Folder</string>
 </resources>

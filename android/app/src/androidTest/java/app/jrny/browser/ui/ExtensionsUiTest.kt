@@ -107,6 +107,8 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("panel-Extensions").assertIsDisplayed()
         compose.onNodeWithTag("extension-${ublock.id}").performScrollTo().performClick()
         compose.onNodeWithTag("panel-Extension").assertIsDisplayed()
+        // Turning uBlock Origin off or limiting it leaves pages to the engine's own lists, which say so.
+        compose.onNodeWithTag("content-blocker-off-note").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("extension-permissions").performScrollTo().assertIsDisplayed()
 
         Espresso.pressBack()

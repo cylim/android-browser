@@ -75,7 +75,14 @@ class BrowserServices(
     val liveTabLimit: Int = LiveTabLimit.MOST,
 ) {
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
-    val backups = Backups(repositories.backup, settings, linkWrappers, canLimit = Extensions::canLimit)
+    val backups = Backups(
+        repositories.backup,
+        settings,
+        linkWrappers,
+        canLimit = Extensions::canLimit,
+        fallbackProfile = { context.getString(R.string.menu_profile) },
+        fallbackFolder = { context.getString(R.string.folder_name_fallback) },
+    )
 
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()

@@ -793,4 +793,6 @@
     <string name="reader_background">背景</string>
     <string name="reader_background_app">与应用相同</string>
     <string name="reader_background_sepia">棕褐色</string>
+    <string name="content_blocker_off_note">在 uBlock Origin 关闭或未在某个个人资料中开启的地方，页面会加载其中的广告和跟踪器。Okapi 仍会拦截指纹跟踪器和加密货币挖矿程序，并将每个网站的 Cookie 分开，因此跟踪器无法借此在网站之间跟踪你。</string>
+    <string name="folder_name_fallback">文件夹</string>
 </resources>

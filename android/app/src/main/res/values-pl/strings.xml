@@ -853,4 +853,6 @@
     <string name="reader_background">Tło</string>
     <string name="reader_background_app">Jak w aplikacji</string>
     <string name="reader_background_sepia">Sepia</string>
+    <string name="content_blocker_off_note">Tam, gdzie uBlock Origin jest wyłączony albo nie jest włączony w profilu, strony wczytują swoje reklamy i elementy śledzące. Okapi nadal blokuje skrypty zbierające odciski palców przeglądarki i koparki kryptowalut oraz oddziela pliki cookie każdej witryny, więc elementy śledzące nie mogą za ich pomocą śledzić cię między witrynami.</string>
+    <string name="folder_name_fallback">Folder</string>
 </resources>

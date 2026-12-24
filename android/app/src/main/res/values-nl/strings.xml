@@ -813,4 +813,6 @@
     <string name="reader_background">Achtergrond</string>
     <string name="reader_background_app">Zoals de app</string>
     <string name="reader_background_sepia">Sepia</string>
+    <string name="content_blocker_off_note">Waar uBlock Origin uit staat, of niet aan staat in een profiel, laden pagina\'s hun advertenties en trackers. Okapi blokkeert nog steeds fingerprinters en cryptominers en houdt de cookies van elke site apart, zodat trackers je er niet mee van site naar site kunnen volgen.</string>
+    <string name="folder_name_fallback">Map</string>
 </resources>

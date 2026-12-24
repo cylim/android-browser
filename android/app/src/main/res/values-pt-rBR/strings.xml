@@ -833,4 +833,6 @@
     <string name="reader_background">Fundo</string>
     <string name="reader_background_app">Como o app</string>
     <string name="reader_background_sepia">Sépia</string>
+    <string name="content_blocker_off_note">Onde o uBlock Origin está desligado, ou não está ligado em um perfil, as páginas carregam seus anúncios e rastreadores. O Okapi ainda bloqueia rastreadores de impressão digital e mineradores de criptomoedas, e separa os cookies de cada site, para que os rastreadores não possam seguir você de site em site com eles.</string>
+    <string name="folder_name_fallback">Pasta</string>
 </resources>

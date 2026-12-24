@@ -793,4 +793,6 @@
     <string name="reader_background">배경</string>
     <string name="reader_background_app">앱과 같게</string>
     <string name="reader_background_sepia">세피아</string>
+    <string name="content_blocker_off_note">uBlock Origin이 꺼져 있거나 프로필에서 켜져 있지 않으면 페이지가 광고와 추적기를 불러옵니다. Okapi는 여전히 핑거프린터와 암호화폐 채굴기를 차단하고 사이트마다 쿠키를 분리하므로, 추적기가 쿠키로 사이트를 넘나들며 따라올 수 없습니다.</string>
+    <string name="folder_name_fallback">폴더</string>
 </resources>

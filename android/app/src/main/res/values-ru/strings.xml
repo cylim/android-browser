@@ -853,4 +853,6 @@
     <string name="reader_background">Фон</string>
     <string name="reader_background_app">Как в приложении</string>
     <string name="reader_background_sepia">Сепия</string>
+    <string name="content_blocker_off_note">Там, где uBlock Origin выключен или не включён в профиле, страницы загружают свою рекламу и трекеры. Okapi всё равно блокирует сборщики цифровых отпечатков и криптомайнеры и разделяет cookie каждого сайта, поэтому трекеры не могут с их помощью следить за вами от сайта к сайту.</string>
+    <string name="folder_name_fallback">Папка</string>
 </resources>

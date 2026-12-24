@@ -344,6 +344,26 @@ class BackupsTest {
         assertEquals(200, settings.textZoom)
     }
 
+    @Test
+    fun aNameThatIsNoneComesBackInThePersonsLanguage() = runBlocking {
+        val german = android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.GERMAN) }
+        val resources = context.createConfigurationContext(german).resources
+        val database = JrnyDatabase.inMemory(context).also { databases += it }
+        val backups = Backups(
+            database.backup(),
+            Device().settings,
+            Device().linkWrappers,
+            fallbackProfile = { resources.getString(app.jrny.browser.R.string.menu_profile) },
+            fallbackFolder = { resources.getString(app.jrny.browser.R.string.folder_name_fallback) },
+        )
+        val crafted = Backup(createdAt = 0, profiles = listOf(BackupProfile(name = " ", color = "Blue", icon = "Person", folders = listOf(BackupFolder("   ")))))
+        backups.restore(crafted, ImportMode.Replace, allows = true)
+
+        val profile = backups.snapshot().profiles.single()
+        assertEquals("Profil", profile.name)
+        assertEquals(listOf("Ordner"), profile.folders.map { it.name })
+    }
+
     private val proofpoint = requireNotNull(LinkWrapper.parse("urldefense.example", "u, url"))
     private val mimecast = requireNotNull(LinkWrapper.parse("protect.example", "url"))
     private val slack = LinkWrappers.DEFAULT.single { it.pattern.text == "slack-redir.net/link" }

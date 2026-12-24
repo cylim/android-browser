@@ -833,4 +833,6 @@
     <string name="reader_background">Arrière-plan</string>
     <string name="reader_background_app">Comme l\'application</string>
     <string name="reader_background_sepia">Sépia</string>
+    <string name="content_blocker_off_note">Là où uBlock Origin est désactivé, ou pas activé dans un profil, les pages chargent leurs publicités et leurs traqueurs. Okapi bloque toujours les détecteurs d\'empreinte et les cryptomineurs, et sépare les cookies de chaque site, pour que les traqueurs ne puissent pas vous suivre d\'un site à l\'autre avec eux.</string>
+    <string name="folder_name_fallback">Dossier</string>
 </resources>

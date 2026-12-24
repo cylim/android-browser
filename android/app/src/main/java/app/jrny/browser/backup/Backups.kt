@@ -66,6 +66,10 @@ class Backups(
      * the cookies permission (ADR 0009). A backup made by hand is held to that too.
      */
     private val canLimit: (String) -> Boolean = { true },
+    /** The name, in the person's language, of a Profile whose name in the backup isn't one, read when it is needed. */
+    private val fallbackProfile: () -> String = { "Profile" },
+    /** The name, in the person's language, of a Folder whose name in the backup isn't one. */
+    private val fallbackFolder: () -> String = { "Folder" },
 ) {
 
     /** Every live Profile, with its history unless [history] is false, and the settings. */
@@ -184,7 +188,7 @@ class Backups(
         val emoji = emoji?.let(ProfileEmoji::clean)
         val icon = if (emoji != null) ProfileRepository.EMOJI + emoji else enumName<ProfileIcon>(icon) ?: ProfileIcon.Person.name
         val profile = ProfileEntity(
-            name = ProfileName.clean(name) ?: ProfileName.clean(name.trim().take(ProfileName.MAX_LENGTH)) ?: FALLBACK_NAME,
+            name = ProfileName.clean(name) ?: ProfileName.clean(name.trim().take(ProfileName.MAX_LENGTH)) ?: fallbackProfile(),
             color = enumName<ProfileColor>(color) ?: ProfileColor.Blue.name,
             icon = icon,
             tint = enumName<ProfileTint>(tint) ?: ProfileTint.Medium.name,
@@ -197,7 +201,7 @@ class Backups(
             FolderEntity(
                 id = index + 1L,
                 profileId = 0,
-                name = FolderName.clean(folder.name) ?: FolderName.clean(folder.name.trim().take(FolderName.MAX_LENGTH)) ?: FALLBACK_FOLDER,
+                name = FolderName.clean(folder.name) ?: FolderName.clean(folder.name.trim().take(FolderName.MAX_LENGTH)) ?: fallbackFolder(),
                 position = folder.position,
                 collapsed = folder.collapsed,
                 createdAt = folder.createdAt,
@@ -288,7 +292,5 @@ class Backups(
         /** Longer than any extension's id. */
         const val MAX_EXTENSION_ID = 256
         const val MAX_SYNC_ID = 64
-        const val FALLBACK_NAME = "Profile"
-        const val FALLBACK_FOLDER = "Folder"
     }
 }

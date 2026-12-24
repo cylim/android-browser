@@ -813,4 +813,6 @@
     <string name="reader_background">पृष्ठभूमि</string>
     <string name="reader_background_app">ऐप जैसा</string>
     <string name="reader_background_sepia">सीपिया</string>
+    <string name="content_blocker_off_note">जहाँ uBlock Origin बंद है, या किसी प्रोफ़ाइल में चालू नहीं है, वहाँ पेज अपने विज्ञापन और ट्रैकर लोड करते हैं। Okapi फिर भी फ़िंगरप्रिंटर और क्रिप्टोमाइनर रोकता है, और हर साइट की कुकी अलग रखता है, ताकि ट्रैकर उनसे आपको एक साइट से दूसरी साइट तक फ़ॉलो न कर सकें।</string>
+    <string name="folder_name_fallback">फ़ोल्डर</string>
 </resources>
