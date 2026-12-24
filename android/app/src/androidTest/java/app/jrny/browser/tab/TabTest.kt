@@ -509,6 +509,35 @@ class TabTest {
     }
 
     @Test
+    fun darkPagesDarkenALightFrameByItsOwnColors() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val pages = mapOf(
+            "/framed" to "<title>framed</title><body style='background:#fff'><iframe id=light src='/light'></iframe><iframe id=themed src='/themed'></iframe></body>",
+            "/light" to "<body style='background:#fff'><p>light frame</p></body>",
+            "/themed" to "<style>body{background:#fff}@media (prefers-color-scheme: dark){body{background:#111}}</style><p>themed frame</p>",
+        )
+        fun darkened(frame: String) = "getComputedStyle(document.getElementById('$frame').contentDocument.documentElement).filter.indexOf('invert')>=0"
+        TestServer(pages).use { server ->
+            try {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
+                val tab = newTab("test-dark-frames")
+                onMain { tab.dark = Darkness(theme = true, pages = true) }
+                onMain { tab.load(server.url("/framed")) }
+                awaitPage(tab, server.url("/framed"), "framed")
+                awaitInPage("page darkened", tab, "getComputedStyle(document.documentElement).filter.indexOf('invert')>=0", "true")
+                // The light frame darkens itself. The page turns the frame back, so it isn't turned light again.
+                awaitInPage("light frame darkened", tab, darkened("light"), "true")
+                assertEquals("false", runInPage(tab, darkened("themed")))
+
+                onMain { tab.dark = Darkness(theme = true) }
+                awaitInPage("frame light again", tab, darkened("light"), "false")
+            } finally {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+            }
+        }
+    }
+
+    @Test
     fun darkPagesTurnBackStyleSheetImagesAndFollowALateTheme() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val pages = mapOf(
