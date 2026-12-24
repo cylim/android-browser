@@ -249,7 +249,7 @@ The Deceptive Behavior policy requires the title, description, icon and screensh
 - "No telemetry" is accurate: Okapi sets up neither telemetry nor crash reports in GeckoView. The engine still keeps its security data current and checks Safe Browsing while it is on; the privacy policy names each host.
 - Ad blocking is accurate: uBlock Origin is installed and on by default ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)).
 - Typed credentials are never sent for suggestions, including before the `@` is typed.
-- Don't claim the known limits away. Okapi has no passkeys and no Custom Tabs service.
+- Don't claim the known limits away. Okapi has no passkeys and no built-in password manager.
 
 ### Impersonation
 

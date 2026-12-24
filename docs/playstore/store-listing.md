@@ -13,7 +13,7 @@ The listing text is written for the app as it will be at submission. Each item b
 | Item | What the listing says | What to do if it isn't done |
 | --- | --- | --- |
 | The privacy policy page at https://cy.my/android-browser/privacy.html, published from `website/public/privacy.html` (canonical text: [`privacy-policy.md`](privacy-policy.md)). Its developer name is still a `TODO(owner)`. | Play links to it from the listing. | Fill in the developer name. Play needs a live, public URL. See [`data-safety.md`](data-safety.md), section 1. |
-| The locks, Inactive Tabs, Tab reordering, backup and extensions are in the code on 2026-12-23 but not in a release yet. | The full description names them. | Delete the line of any that the submitted build lacks. |
+| The locks, Inactive Tabs, Tab reordering, backup, extensions, Custom Tabs, push and sync are in the code on 2026-12-24 but not in a release yet. | The full description names them. | Delete the line of any that the submitted build lacks. |
 
 The emoji font question is settled: `android/app/src/main/AndroidManifest.xml` removes androidx.emoji2's `EmojiCompatInitializer` (`tools:node="remove"`), so the app makes no font request to Google Play Services. The privacy section's host list comes from the capture in [privacy-policy.md](privacy-policy.md), "The engine's own updates".
 
@@ -67,7 +67,7 @@ Screenshot rules that follow from the app:
 
 Why Communications: Google's category list describes Communications as "Messaging, chat/IM, dialers, address books, browsers, call management". It is the only category that names browsers. Tools ("Tools for Android devices") was the alternative, but the Deceptive behavior policy counts a wrong category as a violation, so take the category that names browsers.
 
-Tags: Play Console offers a fixed list of tags, and this document can't confirm their exact names. Pick tags about web browsing, privacy, accounts and ad blocking if the list has them: uBlock Origin is installed and on by default ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Don't pick tags for features the app doesn't have, such as VPN or sync.
+Tags: Play Console offers a fixed list of tags, and this document can't confirm their exact names. Pick tags about web browsing, privacy, accounts and ad blocking if the list has them: uBlock Origin is installed and on by default ([ADR 0008](../adr/0008-ublock-origin-as-content-blocker.md)). Don't pick tags for features the app doesn't have, such as VPN.
 
 ### Store listing contact details
 
@@ -96,7 +96,7 @@ These come before the store listing, under **Create app**, and under **Policy > 
 | App or game | App |
 | Free or paid | Free. The help page doesn't say whether a paid app can later become free, so don't pick paid. |
 | Contact email | `TODO(owner)` |
-| Privacy policy URL (App content) | `https://cy.my/android-browser/privacy.html`, published from `website/public/privacy.html`. The page must be live, public, labeled "Privacy policy", and reachable without a login. Play also needs a link to it inside the app, which the app doesn't have yet. |
+| Privacy policy URL (App content) | `https://cy.my/android-browser/privacy.html`, published from `website/public/privacy.html`. The page must be live, public, labeled "Privacy policy", and reachable without a login. Play also needs a link to it inside the app: Settings → About → Privacy policy (`ui/AboutSection.kt`). |
 | Ads | No. Okapi has no ads and no ad SDK. |
 | Target audience | `TODO(owner)`: adult age groups only, for example 18 and over. Don't include an age group under 13. A browser gives unfiltered web access, and selecting a child group brings in the Families policy. |
 
@@ -118,8 +118,8 @@ Measured on 2026-12-24. Play counts Unicode characters, so `…` counts as one. 
 | --- | --- | --- |
 | `listing/en-US/title.txt` | 21 | 30 |
 | `listing/en-US/short-description.txt` | 78 | 80 |
-| `listing/en-US/full-description.txt` | 3,996 | 4,000 |
-| `listing/en-US/release-notes/0.1.0.txt` | 459 | 500 |
+| `listing/en-US/full-description.txt` | 4,000 | 4,000 |
+| `listing/en-US/release-notes/0.1.0.txt` | 465 | 500 |
 
 To measure again after an edit, run this from `docs/playstore/`:
 

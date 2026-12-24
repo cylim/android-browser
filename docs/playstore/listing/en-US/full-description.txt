@@ -14,24 +14,25 @@ Tabs
 - After Android closes the app, Tabs come back with their address, title and scroll position.
 - Drag Tabs into any order. Tabs you haven't looked at for two weeks fold away under "Inactive".
 - Pinned Tabs: a Profile's bookmarks sit at the top of its Tab list. Group them in Folders and drag them into order.
-- Private Tabs never write to history. When the last one in a Profile closes, its cookies and site data are cleared. Screenshots are blocked while a Private Tab shows.
+- Private Tabs never write to history and block screenshots. When the last one in a Profile closes, its cookies and site data are cleared.
 - A new Tab opens on a Start Page with the Profile's Pinned Tabs and recent pages.
 
 Blocking and extensions
 - uBlock Origin comes installed and blocks ads, trackers and known malware sites. Turn it off for a site from its popup.
-- Add other extensions from addons.mozilla.org. They work in every Profile.
+- Add other extensions from addons.mozilla.org, and choose the Profiles each one works in.
 
 Layouts
 - A Sidebar of Tabs in wide windows, and a Bottom Bar with the address field in narrow ones.
 
 Settings
-- Search engine: Google, Bing, DuckDuckGo or Brave Search.
+- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or your own.
 - Suggestions from the Profile's bookmarks and history, then from the search engine.
 - Safe Browsing, theme, text size, dark pages and compact rows.
-- Export an encrypted backup of your Profiles, bookmarks, history and open Tabs, and import it again.
+- Export an encrypted backup of your Profiles, bookmarks, history and open Tabs, and import it.
+- Sync through an encrypted file in a folder you pick, which an app such as Syncthing carries.
 
 Privacy
-Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Pages render in GeckoView, Mozilla's engine, which ships inside the app with telemetry and crash reports turned off. History, bookmarks, the downloads list, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out.
+Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Pages render in GeckoView, Mozilla's engine, which ships inside the app with telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out.
 
 Besides the pages you open, these requests leave your device:
 - Search suggestions: while you type, the text goes to your search engine, without cookies. You can turn suggestions off.
@@ -39,9 +40,10 @@ Besides the pages you open, these requests leave your device:
 - Filter lists: uBlock Origin updates its lists from each list's own server.
 - Extensions: Okapi checks addons.mozilla.org for updates once a day.
 - The engine keeps its security data current, such as revoked certificates, from Mozilla's servers.
+- Off until you turn them on: Secure DNS, push through a UnifiedPush app and translation.
 The privacy policy names every server.
 
-Okapi asks for the camera, the microphone or your location only when a site you allowed wants them, and for notifications to show a download's progress.
+Okapi asks for the camera, the microphone or your location only when a site you allowed wants them, and for notifications of downloads, media and the sites you allow.
 
 Requirements
 Android 12 or later.
@@ -51,8 +53,6 @@ Okapi is open source under the MIT license and built in public. Code, specificat
 https://github.com/cylim/android-browser
 
 Early development
-This is version 0.1.0. Expect rough edges. Known limits:
-- Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
-- No Custom Tabs service. An app that asks for a Custom Tab gets a normal Tab.
-- Extensions run in every Profile at once.
-- Not included: sync and a built-in password manager.
+This is version 0.1.0. Known limits:
+- Passkeys don't work yet. Password managers work through Android Autofill.
+- Not included: a built-in password manager.

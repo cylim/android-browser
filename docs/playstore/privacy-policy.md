@@ -34,6 +34,9 @@ Each Profile keeps its own:
 - Tabs: the address, title and scroll position of each normal Tab, so that they come back after Android closes the app
 - history, up to its latest 5,000 visits
 - bookmarks, which are its Pinned Tabs, and its Folders
+- reading list
+- its last 10 closed Tabs, with only their address and title
+- with push on, the push subscriptions of its sites, with the keys that decrypt them
 - list of downloads
 - photos and videos you take with "Take photo" or "Record video" for a page's file field, and a copy of each file you choose for one, kept in the app's cache until the app next starts, so the page can read them. This is the same in a Private Tab.
 - site icons: the icon of each site the Profile has shown, as the site sent it while its page loaded
@@ -47,7 +50,7 @@ Okapi sends none of this to us or to anyone else. Extensions you add are the exc
 
 ### Backup files you make
 
-Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, history, open Tabs and Site settings, with your settings, Site Rules and changes to the list of link wrappers, to a file in a place you choose. Cookies, site storage, sign-ins, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
+Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
 
 ### Sync files
 
@@ -153,7 +156,7 @@ Private Tabs don't hide you from the sites you open, from your network or from S
 We hold no data about you, so there is nothing for us to give you or delete. Your data is on your device, and you delete it there:
 
 - **Clear history.** In a Profile's history, Clear history removes every visit, and the icons of sites the Profile has no bookmark or open Tab of. Sign-ins, cookies and open Tabs stay. You can also delete one visit at a time.
-- **Delete a Profile.** Its history, bookmarks, Folders, list of downloads, site icons and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.
+- **Delete a Profile.** Its history, bookmarks, Folders, reading list, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.
 - **Uninstall the app.** Android deletes all of the app's data. Clearing the app's storage in Android's settings does the same and keeps the app.
 - **Downloaded files** stay in your Downloads folder in every case. Delete them with a file manager.
 
@@ -176,7 +179,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - It has no analytics and no crash reporting, and sets up neither in its engine.
 - It contains no Google Play Services or Firebase libraries.
 - It sends none of your data to us, and we don't sell data.
-- It asks Android for internet access, and for notifications to show a download's progress and the controls of a page playing sound or video. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
+- It asks Android for internet access, and for notifications to show a download's progress, the controls of a page playing sound or video, and the notifications of sites you allow. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
 
 ## Children
 

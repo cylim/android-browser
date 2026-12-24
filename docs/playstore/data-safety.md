@@ -108,8 +108,8 @@ Answer **No**, or leave it unanswered. Okapi has had no independent security rev
 | Calendar, Contacts | No | No permission, none handled | `AndroidManifest.xml` |
 | App activity: App interactions | No | No analytics. The engine has no telemetry set up. | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md), `engine/Engine.kt` |
 | App activity: In-app search history | See [below](#in-app-search-history) | Typed text goes to the chosen search engine for suggestions | `BrowserState.suggest` |
-| App activity: Installed apps | No | The app doesn't list installed apps | `AndroidManifest.xml` (no `QUERY_ALL_PACKAGES`) |
-| App activity: Other user-generated content, Other actions | No | Bookmarks, Folders, Site Rules and settings stay on the device | `data/JrnyDatabase.kt`, `settings/Settings.kt` |
+| App activity: Installed apps | No | The app reads no list of installed apps and sends none off the device. It asks Android only for the apps that handle one kind of request, through `<queries>`: the UnifiedPush distributors it names in Settings → Push, the app that opens a link, and the speech recognizer. | `AndroidManifest.xml` (`<queries>`, no `QUERY_ALL_PACKAGES`), `push/UnifiedPush.kt`, `handoff/AppLinks.kt`, `ui/VoiceSearch.kt` |
+| App activity: Other user-generated content, Other actions | No | Bookmarks, Folders, the reading list, Site Rules and settings stay on the device. A backup file the person exports, and the encrypted sync file Okapi writes once the person turns Sync on, go only to the place the person picks, never to the developer. | `data/JrnyDatabase.kt`, `settings/Settings.kt`, `backup/`, `sync/` |
 | Web browsing: Web browsing history | No | See [below](#web-browsing-history) | `library/Library.kt`, `res/xml/data_extraction_rules.xml` |
 | App info and performance: Crash logs, Diagnostics, Other app performance data | No | See [below](#app-info-and-performance) | [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md) |
 | Device or other IDs | No | The app reads no device ID and has no advertising ID. | Merged manifest: no `AD_ID` ([section 2](#2-check-the-final-builds-merged-manifest)) |
@@ -159,7 +159,7 @@ Confidence for both: uncertain. Google gives no browser example.
 | --- | --- |
 | Answer | **Not declared** |
 | Why | Okapi has no crash-reporting SDK and no analytics, and crash reports come from people who paste a log into a GitHub issue. GeckoView sends telemetry and crash reports only when the app sets them up, and Okapi sets up neither (`engine/Engine.kt` builds `GeckoRuntimeSettings` without a crash handler or telemetry delegate). |
-| Evidence | `engine/Engine.kt`. [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md). [SPEC.md](../SPEC.md), "Data protection". The dependencies in `android/app/build.gradle.kts`: AndroidX, Compose, Room, GeckoView and kotlinx-serialization, with no crash or analytics library. |
+| Evidence | `engine/Engine.kt`. [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md). [SPEC.md](../SPEC.md), "Data protection". The dependencies in `android/app/build.gradle.kts`: AndroidX, Compose, Room, GeckoView, Guava, ZXing and kotlinx-serialization, with no crash or analytics library. |
 | Confidence | Likely. |
 
 ### The engine's own traffic

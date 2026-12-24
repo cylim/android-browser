@@ -82,6 +82,9 @@
             <li>Each normal Tab's address, title and scroll position, so that Tabs come back after Android closes the app</li>
             <li>History, up to the latest 5,000 visits</li>
             <li>Bookmarks, which are its Pinned Tabs, and Folders</li>
+            <li>Reading list</li>
+            <li>Its last 10 closed Tabs, with only their address and title</li>
+            <li>With push on, the push subscriptions of its sites, with the keys that decrypt them</li>
             <li>The list of downloads</li>
             <li>Photos and videos you take with "Take photo" or "Record video" for a page's file field, and a copy of each file you choose for one, kept in the app's cache until the app next starts, so the page can read them. This is the same in a Private Tab.</li>
             <li>Site icons, as each site sent its icon while its page loaded</li>
@@ -106,7 +109,7 @@
       </div>
       <p class="note">One Profile can't see another Profile's data. Okapi sends none of this to us or to anyone else. Extensions you add are the exception: see <a href="#l-extensions">Extensions</a>.</p>
       <h3>Backup files you make</h3>
-      <p>Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, history, open Tabs and Site settings, with your settings, Site Rules and changes to the list of link wrappers, to a file in a place you choose. Cookies, site storage, sign-ins, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.</p>
+      <p>Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.</p>
       <h3>Sync files</h3>
       <p>Settings → Sync is off until you turn it on. Then Okapi writes an encrypted file for this device to a folder you pick, and reads the files your other devices write there: each Profile's name and look, bookmarks, Folders, reading list and open Tabs, and its history if you choose. A Profile with a lock, Private Tabs, cookies, site storage, sign-ins and Site settings are never in it. The file is encrypted with a passphrase you set (AES-256-GCM, with a key derived from the passphrase by PBKDF2), which Okapi keeps on the device under a key in Android's keystore. Okapi contacts no server for sync. The app that carries the folder between your devices, such as a cloud drive's app or Syncthing, is one you chose, and holds the encrypted files under its own terms. It can see their names, sizes and when they change, but not what they hold. "Turn off sync" removes this device's file from the folder.</p>
     </section>
@@ -271,7 +274,7 @@
         </article>
         <article>
           <h3>Delete a Profile</h3>
-          <p>Its history, bookmarks, Folders, list of downloads, site icons and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.</p>
+          <p>Its history, bookmarks, Folders, reading list, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.</p>
         </article>
         <article>
           <h3>Uninstall the app</h3>
@@ -311,7 +314,7 @@
         <li><b>No analytics.</b> The app has no analytics and no crash reporting, and sets up neither in its engine.</li>
         <li><b>No Google Play Services libraries.</b> The app contains no Google Play Services or Firebase libraries.</li>
         <li><b>Nothing sent to us.</b> The app sends none of your data to us, and we don't sell data.</li>
-        <li><b>Permissions only for what you allow.</b> The app asks Android for internet access, and for notifications to show a download's progress and the controls of a page playing sound or video. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.</li>
+        <li><b>Permissions only for what you allow.</b> The app asks Android for internet access, and for notifications to show a download's progress, the controls of a page playing sound or video, and the notifications of sites you allow. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.</li>
       </ul>
     </section>
 
