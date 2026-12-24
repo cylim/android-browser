@@ -35,7 +35,7 @@ class DownloadNotificationsTest {
     fun cancel() = DownloadNotifications.cancel(context, address)
 
     private fun finished(notice: FileNotice): android.app.Notification {
-        DownloadNotifications.ended(context, address, SystemDownloader.Writing("salary-review.pdf", "application/pdf", 3, notice), done = true)
+        DownloadNotifications.ended(context, address, SystemDownloader.Writing("salary-review.pdf", "application/pdf", 3, notice), DownloadStatus.Done(3))
         // Android posts it a moment later.
         val deadline = System.currentTimeMillis() + 5_000
         while (true) {
@@ -66,5 +66,39 @@ class DownloadNotificationsTest {
         val notification = finished(FileNotice.NAMED)
         assertTrue(title(notification), title(notification).contains("salary-review.pdf"))
         assertNotEquals(openApp, notification.contentIntent)
+    }
+
+    @Test
+    fun aFullStorageIsNamedAsTheReason() {
+        DownloadNotifications.ended(context, address, SystemDownloader.Writing("big.iso", "", 3, FileNotice.NAMED), DownloadStatus.Failed(Failure.NoSpace))
+        val deadline = System.currentTimeMillis() + 5_000
+        while (manager.activeNotifications.none { it.tag == address }) {
+            check(System.currentTimeMillis() < deadline) { "no notification" }
+            Thread.sleep(50)
+        }
+        val notification = manager.activeNotifications.single { it.tag == address }.notification
+        assertEquals("big.iso didn't download: the device's storage is full", title(notification))
+    }
+
+    @Test
+    fun cancelOnTheProgressNotificationStopsAndDeletesTheFile() {
+        val endless = object : java.io.InputStream() {
+            override fun read(): Int = 'x'.code
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                Thread.sleep(5)
+                b.fill('x'.code.toByte(), off, off + len)
+                return len
+            }
+        }
+        val downloader = SystemDownloader(context)
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, FileNotice.NAMED)!!
+        val action = DownloadNotifications.progress(context).actions.single()
+        assertEquals("Cancel", action.title.toString())
+        action.actionIntent.send()
+        val deadline = System.currentTimeMillis() + 10_000
+        while (downloader.savedStatus(file) != DownloadStatus.Gone) {
+            check(System.currentTimeMillis() < deadline) { "still ${downloader.savedStatus(file)}" }
+            Thread.sleep(50)
+        }
     }
 }

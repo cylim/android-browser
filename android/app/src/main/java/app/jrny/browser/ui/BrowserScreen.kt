@@ -170,6 +170,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openDownload = browser::openDownload,
         removeDownload = browser::removeDownload,
         retryDownload = { browser.retryDownload(profile, it) },
+        pauseDownload = browser::pauseDownload,
+        deleteDownload = browser::deleteDownload,
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,

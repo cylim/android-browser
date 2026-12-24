@@ -750,4 +750,13 @@
     <string name="clear_range_note">Rentang waktu hanya berlaku untuk riwayat dan tab yang baru ditutup. Mesin menghapus sisanya dari semua waktu.</string>
     <string name="remove_visit">Hapus kunjungan ini</string>
     <string name="remove_page_visits">Hapus setiap kunjungan ke halaman ini</string>
+    <string name="download_paused">Dijeda</string>
+    <string name="download_no_space">Penyimpanan tidak cukup</string>
+    <string name="pause_download">Jeda download %1$s</string>
+    <string name="resume_download">Lanjutkan download %1$s</string>
+    <string name="remove_from_list">Hapus dari daftar</string>
+    <string name="delete_file">Hapus file</string>
+    <string name="download_cant_delete">File ini tidak dapat dihapus. Aplikasi pengelola file masih dapat menghapusnya.</string>
+    <string name="notification_download_no_space">%1$s tidak terdownload: penyimpanan perangkat penuh</string>
+    <string name="notification_cancel_all">Batalkan semua</string>
 </resources>

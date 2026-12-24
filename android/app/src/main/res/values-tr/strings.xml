@@ -770,4 +770,13 @@
     <string name="clear_range_note">Süre yalnızca geçmişe ve son kapatılan sekmelere uygulanır. Motor gerisini tüm zamanlar için siler.</string>
     <string name="remove_visit">Bu ziyareti kaldır</string>
     <string name="remove_page_visits">Bu sayfaya yapılan her ziyareti kaldır</string>
+    <string name="download_paused">Duraklatıldı</string>
+    <string name="download_no_space">Yeterli depolama alanı yok</string>
+    <string name="pause_download">İndirmeyi duraklat: %1$s</string>
+    <string name="resume_download">İndirmeye devam et: %1$s</string>
+    <string name="remove_from_list">Listeden kaldır</string>
+    <string name="delete_file">Dosyayı sil</string>
+    <string name="download_cant_delete">Bu dosya silinemedi. Bir dosya yöneticisi uygulaması yine de silebilir.</string>
+    <string name="notification_download_no_space">%1$s indirilemedi: cihazın depolama alanı dolu</string>
+    <string name="notification_cancel_all">Tümünü iptal et</string>
 </resources>

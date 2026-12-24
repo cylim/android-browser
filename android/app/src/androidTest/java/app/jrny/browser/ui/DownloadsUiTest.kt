@@ -22,6 +22,7 @@ import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Failure
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
@@ -53,6 +54,8 @@ class DownloadsUiTest {
     private val opened = mutableListOf<Download>()
     private val removed = mutableListOf<Download>()
     private val retried = mutableListOf<Download>()
+    private val paused = mutableListOf<Download>()
+    private val deleted = mutableListOf<Download>()
     private var canOpen = true
     private var pageFileSaved by mutableStateOf<Pair<String, Boolean>?>(null)
 
@@ -88,6 +91,9 @@ class DownloadsUiTest {
                         },
                         removeDownload = { removed += it },
                         retryDownload = { retried += it },
+                        pauseDownload = { paused += it },
+                        // The file stays, as when another app owns it.
+                        deleteDownload = { deleted += it; false },
                     ),
                     links = LinksUi(pageFileSaved = pageFileSaved, dismissPageFileSaved = { pageFileSaved = null }),
                 )
@@ -207,7 +213,7 @@ class DownloadsUiTest {
     @Test
     fun theListShowsWhereEachDownloadStandsAndOpensFinishedFiles() {
         downloads = listOf(download(3, "running.pdf"), download(2, "done.pdf"), download(1, "failed.pdf"))
-        statuses = mapOf(3L to DownloadStatus.Running(0.4f), 2L to DownloadStatus.Done(2000), 1L to DownloadStatus.Failed)
+        statuses = mapOf(3L to DownloadStatus.Running(0.4f), 2L to DownloadStatus.Done(2000), 1L to DownloadStatus.Failed())
         show(TABLET_LANDSCAPE)
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
@@ -234,6 +240,39 @@ class DownloadsUiTest {
         compose.onNodeWithContentDescription("Retry the download of done.pdf").assertDoesNotExist()
         compose.onNodeWithContentDescription("Retry the download of failed.pdf").performClick()
         assertEquals(listOf(downloads[2]), retried)
+    }
+
+    @Test
+    fun aFileCanBePausedResumedAndDeleted() {
+        fun saved(id: Long, name: String) = download(id, name).copy(fileUri = "content://test/$name", webFile = true)
+        downloads = listOf(saved(4, "big.iso"), saved(3, "paused.iso"), saved(2, "full.iso"), saved(1, "done.pdf"))
+        statuses = mapOf(
+            4L to DownloadStatus.Running(0.5f),
+            3L to DownloadStatus.Failed(Failure.Paused),
+            2L to DownloadStatus.Failed(Failure.NoSpace),
+            1L to DownloadStatus.Done(10),
+        )
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
+
+        compose.onNodeWithContentDescription("Pause the download of big.iso").performClick()
+        assertEquals(listOf(downloads[0]), paused)
+        compose.onNodeWithText("Paused", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Resume the download of paused.iso").performClick()
+        assertEquals(listOf(downloads[1]), retried)
+        compose.onNodeWithText("Not enough storage", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Retry the download of full.iso").assertExists()
+
+        // A finished file's button asks whether to keep the file.
+        compose.onNodeWithContentDescription("Remove done.pdf from the list").performClick()
+        compose.onNodeWithText("Remove from the list").performClick()
+        assertEquals(listOf(downloads[3]), removed)
+        compose.onNodeWithContentDescription("Remove done.pdf from the list").performClick()
+        compose.onNodeWithText("Delete the file").performClick()
+        compose.waitUntil(5_000) { deleted.isNotEmpty() }
+        assertEquals(listOf(downloads[3]), deleted)
+        compose.onNodeWithText("This file couldn't be deleted. A file manager app can still delete it.").assertExists()
     }
 
     @Test

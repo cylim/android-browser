@@ -8,7 +8,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.MediaStore
+import android.system.ErrnoException
+import android.system.OsConstants
 import androidx.core.net.toUri
+import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executors
@@ -37,56 +40,77 @@ class SystemDownloader(private val context: Context) : Downloader {
             runCatching { body.close() }
             return null
         }
-        write(file, Writing(fileName, mimeType, size, notice), body, append = false)
+        write(file, Writing(fileName, mimeType, size, notice, body = body), append = false)
         return file.toString()
     }
 
     override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: InputStream, append: Boolean, notice: FileNotice) {
-        write(fileUri.toUri(), Writing(fileName, mimeType, size, notice, written = if (append) written(fileUri) else 0), body, append)
+        write(fileUri.toUri(), Writing(fileName, mimeType, size, notice, written = if (append) written(fileUri) else 0, body = body), append)
     }
 
     override fun written(fileUri: String): Long =
         runCatching { context.contentResolver.openFileDescriptor(fileUri.toUri(), "r")?.use { it.statSize } }.getOrNull() ?: 0
 
-    /** Writes [body] into [file], after what it holds when [append], and shows it to other apps once it is whole. */
-    private fun write(file: Uri, progress: Writing, body: InputStream, append: Boolean) {
+    /**
+     * Writes the body of [progress] into [file], after what it holds when [append], and shows it
+     * to other apps once it is whole. A body that ends before the size the site gave is a failure:
+     * a connection cut short must not leave a broken file that looks finished.
+     */
+    private fun write(file: Uri, progress: Writing, append: Boolean) {
         val address = file.toString()
+        failures.remove(address)
         writing[address] = progress
         DownloadService.start(context)
         writer.execute {
             val resolver = context.contentResolver
-            var done = false
+            var ended: DownloadStatus = DownloadStatus.Failed()
             try {
                 // The response is closed however this ends, even if the file can't be opened.
-                done = try {
-                    body.use { input ->
+                ended = try {
+                    progress.body.use { input ->
                         resolver.openOutputStream(file, if (append) "wa" else "wt")?.use { out ->
                             val buffer = ByteArray(BUFFER)
-                            while (!progress.cancelled) {
-                                val read = input.read(buffer)
+                            while (progress.stop == null) {
+                                val read = try {
+                                    input.read(buffer)
+                                } catch (e: IOException) {
+                                    throw ReadFailed(e)
+                                }
                                 if (read < 0) break
                                 out.write(buffer, 0, read)
                                 progress.written += read
                             }
-                        } != null
-                    } && !progress.cancelled && runCatching { finish(file) }.isSuccess
-                } catch (_: Exception) {
-                    false
+                        } ?: throw IOException("No file to write")
+                    }
+                    when {
+                        progress.stop != null -> DownloadStatus.Failed(Failure.Paused)
+                        progress.size > 0 && progress.written < progress.size -> DownloadStatus.Failed(Failure.Network)
+                        runCatching { finish(file) }.isSuccess -> DownloadStatus.Done(progress.written)
+                        else -> DownloadStatus.Failed()
+                    }
+                } catch (e: Exception) {
+                    // Stopping closes the body, so a read waiting on the network ends with an error.
+                    DownloadStatus.Failed(if (progress.stop != null) Failure.Paused else failureOf(e))
                 }
                 // A stopped download goes, and so does a Private Tab's that failed, which nothing
-                // lists. Any other failed one keeps what it got, for a retry.
-                if (progress.cancelled || (!done && progress.notice.private)) runCatching { resolver.delete(file, null, null) }
+                // lists. Any other failed or paused one keeps what it got, for a retry.
+                if (progress.cancelled || (ended is DownloadStatus.Failed && progress.notice.private)) {
+                    runCatching { resolver.delete(file, null, null) }
+                } else if (ended is DownloadStatus.Failed) {
+                    failures[address] = ended.why
+                }
             } finally {
                 writing.remove(address)
-                if (!progress.cancelled) DownloadNotifications.ended(context, address, progress, done)
+                if (progress.stop == null) DownloadNotifications.ended(context, address, progress, ended)
             }
         }
     }
 
     override fun cancelSaved(fileUri: String) {
+        failures.remove(fileUri)
         val progress = writing[fileUri]
         if (progress != null) {
-            progress.cancelled = true
+            progress.stopWith(Stop.Cancelled)
             return
         }
         // Nothing writes it any more: a file the app left unfinished when it ended. Finished files stay.
@@ -96,6 +120,18 @@ class SystemDownloader(private val context: Context) : Downloader {
         }.getOrNull() == true
         if (unfinished) runCatching { context.contentResolver.delete(fileUri.toUri(), null, null) }
         DownloadNotifications.cancel(context, fileUri)
+    }
+
+    override fun pauseSaved(fileUri: String) {
+        writing[fileUri]?.stopWith(Stop.Paused)
+    }
+
+    override fun deleteSaved(fileUri: String): Boolean {
+        if (writing.containsKey(fileUri)) return false
+        // Okapi made the file, so it may delete it without asking. One already gone is deleted too.
+        val deleted = runCatching { context.contentResolver.delete(fileUri.toUri(), null, null) }.isSuccess
+        if (deleted) DownloadNotifications.cancel(context, fileUri)
+        return deleted && savedStatus(fileUri) == DownloadStatus.Gone
     }
 
     override fun statuses(ids: List<Long>): Map<Long, DownloadStatus> {
@@ -111,7 +147,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 val size = rows.getLong(total)
                 found[rows.getLong(id)] = when (rows.getInt(status)) {
                     DownloadManager.STATUS_SUCCESSFUL -> DownloadStatus.Done(done)
-                    DownloadManager.STATUS_FAILED -> DownloadStatus.Failed
+                    DownloadManager.STATUS_FAILED -> DownloadStatus.Failed()
                     else -> DownloadStatus.Running(if (size > 0) (done.toFloat() / size).coerceIn(0f, 1f) else null)
                 }
             }
@@ -157,8 +193,8 @@ class SystemDownloader(private val context: Context) : Downloader {
             context.contentResolver.query(fileUri.toUri(), columns, null, null, null)?.use { rows ->
                 when {
                     !rows.moveToFirst() -> null
-                    // It failed, or the app's process ended while it was written.
-                    rows.getInt(1) == 1 -> DownloadStatus.Failed
+                    // It failed, or the app's process ended while it was written, which no one knows the reason of.
+                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failures[fileUri] ?: Failure.Unknown)
                     else -> DownloadStatus.Done(rows.getLong(0))
                 }
             }
@@ -183,17 +219,58 @@ class SystemDownloader(private val context: Context) : Downloader {
         manager.remove(downloadId)
     }
 
-    /** How far a file being written has got, and what its notification may say of it. */
-    class Writing(val fileName: String, val mimeType: String, val size: Long, val notice: FileNotice, written: Long = 0) {
+    /**
+     * How far a file being written has got, and what its notification may say of it. [body] is
+     * what it is written from, which [stopWith] closes.
+     */
+    class Writing(
+        val fileName: String,
+        val mimeType: String,
+        val size: Long,
+        val notice: FileNotice,
+        written: Long = 0,
+        val body: InputStream = ByteArray(0).inputStream(),
+    ) {
         @Volatile var written = written
-        @Volatile var cancelled = false
+
+        /** Why the person stopped it, or null while it goes on. */
+        @Volatile var stop: Stop? = null
+            private set
+
+        val cancelled: Boolean get() = stop == Stop.Cancelled
+
+        /**
+         * Stops the writing. The body is closed at once, so a read that waits on a stalled
+         * connection ends now. GeckoView's own wait would last up to its 30 s read timeout.
+         */
+        fun stopWith(why: Stop) {
+            stop = why
+            runCatching { body.close() }
+        }
     }
+
+    /** What the person stopped a download for: to drop it, or to go on later with a retry. */
+    enum class Stop { Cancelled, Paused }
+
+    /** A read from the body that failed: the connection, not the device. */
+    private class ReadFailed(cause: IOException) : IOException(cause)
 
     companion object {
         private const val BUFFER = 64 * 1024
 
         /** Every file being written in this process, by its address. One app has one Downloads folder. */
         val writing = ConcurrentHashMap<String, Writing>()
+
+        /** Why each file that failed or was paused in this process stopped, by its address. A restart forgets it. */
+        private val failures = ConcurrentHashMap<String, Failure>()
+
+        /** Why writing a file failed: the device's storage was full, the connection broke, or something else. */
+        internal fun failureOf(error: Throwable): Failure {
+            generateSequence(error) { it.cause }.forEach { cause ->
+                if (cause is ErrnoException && cause.errno == OsConstants.ENOSPC) return Failure.NoSpace
+            }
+            return if (error is ReadFailed) Failure.Network else Failure.Unknown
+        }
 
         private val writer = Executors.newCachedThreadPool()
     }

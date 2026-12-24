@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.role.RoleManager
 import android.content.Intent
 import android.content.res.Configuration
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
@@ -274,10 +276,19 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         browser?.foreground()
+        // While the window shows, a download a broken connection stopped goes on once the device is online again.
+        runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(online) }
+    }
+
+    private val online = object : ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: Network) {
+            runOnUiThread { browser?.networkReturned() }
+        }
     }
 
     override fun onStop() {
         super.onStop()
+        runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(online) }
         browser?.flush()
         browser?.lockAll()
         // What changed here reaches the folder when the person leaves (SPEC, "Sync").

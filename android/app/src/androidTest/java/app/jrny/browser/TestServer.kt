@@ -28,6 +28,10 @@ import kotlin.concurrent.thread
  *   (realm "Test realm") otherwise;
  * - `no-content` answers 204 No Content, a response with no page;
  * - `slow:millis:html` answers with `html` after waiting `millis` milliseconds.
+ * - `cut:name:length:content` answers with `content` as a file to save under `name`, saying it is
+ *   `length` bytes long, and then hangs up, as a connection cut short;
+ * - `stall:name:content` does the same, then sends nothing more and keeps the connection open
+ *   until the server closes, as a stalled network.
  *
  * With [loopback] the server listens on 127.0.0.1 instead, which pages treat as a secure origin:
  * only there may they ask for the camera or location.
@@ -163,6 +167,18 @@ class TestServer(
             script != null -> script
             xpi != null -> xpi
             else -> page.orEmpty()
+        }
+        val cut = page?.removePrefix("cut:")?.takeIf { page.startsWith("cut:") }?.split(':', limit = 3)
+            ?: page?.removePrefix("stall:")?.takeIf { page.startsWith("stall:") }?.split(':', limit = 2)?.let { listOf(it[0], "1000000", it[1]) }
+        if (cut != null) {
+            client.getOutputStream().write(
+                ("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Disposition: attachment; filename=\"${cut[0]}\"\r\n" +
+                    "Content-Length: ${cut[1]}\r\nConnection: close\r\n\r\n${cut[2]}").toByteArray(),
+            )
+            client.getOutputStream().flush()
+            // A stalled connection stays open, sending nothing, for as long as the test runs.
+            if (page!!.startsWith("stall:")) while (!socket.isClosed) Thread.sleep(100)
+            return false
         }
         val bytes = body.toByteArray()
         client.getOutputStream().write(

@@ -750,4 +750,13 @@
     <string name="clear_range_note">기간은 방문 기록과 최근 닫은 탭에만 적용됩니다. 나머지는 엔진이 전체 기간을 삭제합니다.</string>
     <string name="remove_visit">이 방문 삭제</string>
     <string name="remove_page_visits">이 페이지의 모든 방문 삭제</string>
+    <string name="download_paused">일시중지됨</string>
+    <string name="download_no_space">저장공간이 부족합니다</string>
+    <string name="pause_download">%1$s 다운로드 일시중지</string>
+    <string name="resume_download">%1$s 다운로드 다시 시작</string>
+    <string name="remove_from_list">목록에서 삭제</string>
+    <string name="delete_file">파일 삭제</string>
+    <string name="download_cant_delete">이 파일을 삭제할 수 없습니다. 파일 관리자 앱에서는 삭제할 수 있습니다.</string>
+    <string name="notification_download_no_space">%1$s을(를) 다운로드하지 못했습니다: 기기 저장공간이 가득 찼습니다</string>
+    <string name="notification_cancel_all">모두 취소</string>
 </resources>

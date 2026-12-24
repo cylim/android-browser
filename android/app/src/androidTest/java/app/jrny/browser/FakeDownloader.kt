@@ -69,6 +69,25 @@ class FakeDownloader : Downloader {
         return received.firstOrNull { it.address == fileUri }?.let { DownloadStatus.Done(it.bytes.size.toLong()) } ?: DownloadStatus.Gone
     }
 
+    /** Files paused, by their address. */
+    val paused = java.util.Collections.synchronizedList(mutableListOf<String>())
+
+    override fun pauseSaved(fileUri: String) {
+        paused += fileUri
+        status[fileUri] = DownloadStatus.Failed(app.jrny.browser.download.Failure.Paused)
+    }
+
+    /** Files deleted, by their address. With [canDelete] false, none can be. */
+    val deleted = java.util.Collections.synchronizedList(mutableListOf<String>())
+    var canDelete = true
+
+    override fun deleteSaved(fileUri: String): Boolean {
+        if (!canDelete) return false
+        deleted += fileUri
+        status[fileUri] = DownloadStatus.Gone
+        return true
+    }
+
     override fun cancelSaved(fileUri: String) {
         cancelled += fileUri
         status.remove(fileUri)

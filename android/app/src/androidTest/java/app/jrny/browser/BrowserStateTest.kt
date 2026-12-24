@@ -18,6 +18,7 @@ import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.profile.Lock
@@ -1168,7 +1169,7 @@ class BrowserStateTest {
         val (c, b, a) = onMain { browser.downloads.value }
         downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
         // Left unfinished when the app ended.
-        downloader.status[c.fileUri!!] = DownloadStatus.Failed
+        downloader.status[c.fileUri!!] = DownloadStatus.Failed()
 
         onMain { browser.removeDownload(a) }
         onMain { browser.removeDownload(b) }
@@ -1573,7 +1574,7 @@ class BrowserStateTest {
 
             // The connection dropped after 4 bytes.
             val file = listed.fileUri!!
-            downloader.status[file] = DownloadStatus.Failed
+            downloader.status[file] = DownloadStatus.Failed()
             downloader.partial[file] = 4
             val profile = active(browser).profile
             // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
@@ -1592,6 +1593,71 @@ class BrowserStateTest {
             // A file a page made can't be fetched again: its page opens in a new Tab instead.
             onMain { browser.retryDownload(profile, listed.copy(webFile = false)) }
             await("opened behind") { browser.openedBehind?.url == listed.url }
+        }
+    }
+
+    @Test
+    fun aDownloadABrokenConnectionStoppedGoesOnOnceTheDeviceIsOnlineAgain() {
+        TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789", "/paused.txt" to "ranged:paused.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            fun listed(path: String): Download {
+                onMain { tab.load(server.url(path)) }
+                await("offered $path") { tab.download != null }
+                val request = onMain { tab.download!! }
+                val shown = active(browser).selected
+                onMain {
+                    browser.saveDownload(shown, tab, request)
+                    tab.dismissDownload(kept = true)
+                }
+                await("listed $path") { browser.downloads.value.any { it.url == server.url(path) } }
+                return onMain { browser.downloads.value.first { it.url == server.url(path) } }
+            }
+            val broken = listed("/report.txt")
+            val paused = listed("/paused.txt")
+            downloader.status[broken.fileUri!!] = DownloadStatus.Failed(Failure.Network)
+            downloader.partial[broken.fileUri!!] = 4
+            downloader.status[paused.fileUri!!] = DownloadStatus.Failed(Failure.Paused)
+
+            onMain { browser.networkReturned() }
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            Thread.sleep(1_000)
+            // Only the one the connection stopped, from where it stopped. A paused one waits for the person.
+            assertEquals(listOf(broken.fileUri to "456789"), downloader.resumed.map { it.first to String(it.third) })
+
+            // Each goes on by itself only a few times.
+            repeat(BrowserState.MAX_AUTO_RESUMES) {
+                downloader.status[broken.fileUri!!] = DownloadStatus.Failed(Failure.Network)
+                val before = downloader.resumed.size
+                onMain { browser.networkReturned() }
+                val deadline = System.currentTimeMillis() + 5_000
+                while (downloader.resumed.size == before && System.currentTimeMillis() < deadline) Thread.sleep(100)
+            }
+            assertEquals(BrowserState.MAX_AUTO_RESUMES, downloader.resumed.size)
+        }
+    }
+
+    @Test
+    fun aFinishedDownloadsFileCanBeDeletedWithItsRow() {
+        TestServer(mapOf("/report.txt" to "download:report.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(server.url("/report.txt")) }
+            await("offered") { tab.download != null }
+            val shown = active(browser).selected
+            onMain {
+                browser.saveDownload(shown, tab, tab.download!!)
+                tab.dismissDownload(kept = true)
+            }
+            await("listed") { browser.downloads.value.size == 1 }
+            val listed = onMain { browser.downloads.value.single() }
+            downloader.canDelete = false
+            assertFalse(runBlocking { browser.deleteDownload(listed) })
+            assertEquals(1, onMain { browser.downloads.value.size })
+            downloader.canDelete = true
+            assertTrue(runBlocking { browser.deleteDownload(listed) })
+            assertEquals(listOf(listed.fileUri), downloader.deleted)
+            await("its row gone") { browser.downloads.value.isEmpty() }
         }
     }
 

@@ -750,4 +750,13 @@
     <string name="clear_range_note">期間は履歴と最近閉じたタブにだけ適用されます。それ以外はエンジンが全期間を削除します。</string>
     <string name="remove_visit">この訪問を削除</string>
     <string name="remove_page_visits">このページへのすべての訪問を削除</string>
+    <string name="download_paused">一時停止中</string>
+    <string name="download_no_space">ストレージの空きが足りません</string>
+    <string name="pause_download">%1$s のダウンロードを一時停止</string>
+    <string name="resume_download">%1$s のダウンロードを再開</string>
+    <string name="remove_from_list">一覧から削除</string>
+    <string name="delete_file">ファイルを削除</string>
+    <string name="download_cant_delete">このファイルを削除できませんでした。ファイル管理アプリでは削除できます。</string>
+    <string name="notification_download_no_space">%1$s をダウンロードできませんでした: 端末のストレージがいっぱいです</string>
+    <string name="notification_cancel_all">すべてキャンセル</string>
 </resources>

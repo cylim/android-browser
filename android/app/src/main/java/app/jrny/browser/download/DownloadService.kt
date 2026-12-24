@@ -112,6 +112,13 @@ object DownloadNotifications {
         val total = files.sumOf { it.size }
         val known = files.isNotEmpty() && files.all { it.size > 0 }
         val percent = if (known) (files.sumOf { it.written } * 100 / total).toInt().coerceIn(0, 100) else 0
+        // Cancel stops what is written now; the list then shows each file as removed.
+        val cancel = PendingIntent.getBroadcast(
+            context,
+            0,
+            Intent(context, DownloadCancelReceiver::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
         return builder(context, RUNNING, title)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setPublicVersion(builder(context, RUNNING, context.getString(R.string.notification_downloading_public)).build())
@@ -119,16 +126,26 @@ object DownloadNotifications {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openApp(context))
+            .apply { if (files.isNotEmpty()) addAction(0, context.getString(if (single != null) R.string.cancel else R.string.notification_cancel_all), cancel) }
             .build()
     }
 
     /**
-     * Says that the file at [address] is whole, which opens it, or that it failed, which opens the
-     * app. A locked file's opens the app either way.
+     * Says that the file at [address] is whole ([ended] is [DownloadStatus.Done]), which opens it,
+     * or that it failed, and why when the storage was full, which opens the app. A locked file's
+     * opens the app either way.
      */
-    fun ended(context: Context, address: String, file: SystemDownloader.Writing, done: Boolean) {
+    fun ended(context: Context, address: String, file: SystemDownloader.Writing, ended: DownloadStatus) {
+        val done = ended is DownloadStatus.Done
         val name = if (file.notice.named) file.fileName else context.getString(R.string.notification_private_file)
-        val title = context.getString(if (done) R.string.notification_download_done else R.string.notification_download_failed, name)
+        val title = context.getString(
+            when {
+                done -> R.string.notification_download_done
+                ended == DownloadStatus.Failed(Failure.NoSpace) -> R.string.notification_download_no_space
+                else -> R.string.notification_download_failed
+            },
+            name,
+        )
         val publicTitle = context.getString(if (done) R.string.notification_download_done_public else R.string.notification_download_failed_public)
         val open = if (done && !file.notice.locked) openFile(context, address, file.mimeType) else openApp(context)
         val notification = builder(context, ENDED, title)

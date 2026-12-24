@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Refetched
@@ -1939,6 +1940,42 @@ class BrowserState(
     /** Opens a finished download. False when no app can show it, or the file is gone. */
     fun openDownload(download: Download): Boolean = downloader.open(download)
 
+    /** Pauses a running download. It keeps what it got, and "Resume" retries it from there. */
+    fun pauseDownload(download: Download) {
+        val saved = download.fileUri ?: return
+        scope.launch(Dispatchers.IO) { downloader.pauseSaved(saved) }
+    }
+
+    /** Deletes [download]'s finished file and takes it off the list. False, with both kept, when the file couldn't be deleted. */
+    suspend fun deleteDownload(download: Download): Boolean {
+        val saved = download.fileUri ?: return false
+        if (!withContext(Dispatchers.IO) { downloader.deleteSaved(saved) }) return false
+        downloadRepository.remove(download)
+        return true
+    }
+
+    /**
+     * The device is online again, as Android says when a network becomes the default while the
+     * window shows. The Active Profile's downloads that a broken connection stopped go on by
+     * themselves, as in Chrome, each at most [MAX_AUTO_RESUMES] times while the app runs.
+     */
+    fun networkReturned() {
+        val profile = active.value?.profile ?: return
+        val listed = downloads.value
+        scope.launch {
+            val broken = withContext(Dispatchers.IO) {
+                listed.filter { download ->
+                    download.webFile && download.id !in retrying &&
+                        download.fileUri?.let(downloader::savedStatus) == DownloadStatus.Failed(Failure.Network)
+                }
+            }
+            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it) }
+        }
+    }
+
+    /** How often each download went on by itself, by list id ([networkReturned]). */
+    private val autoResumes = java.util.concurrent.ConcurrentHashMap<Long, Int>()
+
     /**
      * Takes [download] off the list. One that is still running is stopped first; a finished file
      * stays on the device. Whether it is running is asked now, not taken from what the list last
@@ -2035,6 +2072,9 @@ class BrowserState(
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L
+
+        /** How often one download goes on by itself once the device is online again. */
+        const val MAX_AUTO_RESUMES = 3
         private const val PDF = "application/pdf"
 
         /** How long "Undo" for a closed Tab is offered. */

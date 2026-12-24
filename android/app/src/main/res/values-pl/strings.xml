@@ -810,4 +810,13 @@
     <string name="clear_range_note">Okres dotyczy tylko historii i ostatnio zamkniętych kart. Resztę silnik czyści z całego okresu.</string>
     <string name="remove_visit">Usuń tę wizytę</string>
     <string name="remove_page_visits">Usuń każdą wizytę na tej stronie</string>
+    <string name="download_paused">Wstrzymane</string>
+    <string name="download_no_space">Za mało miejsca</string>
+    <string name="pause_download">Wstrzymaj pobieranie %1$s</string>
+    <string name="resume_download">Wznów pobieranie %1$s</string>
+    <string name="remove_from_list">Usuń z listy</string>
+    <string name="delete_file">Usuń plik</string>
+    <string name="download_cant_delete">Nie udało się usunąć tego pliku. Aplikacja do zarządzania plikami nadal może go usunąć.</string>
+    <string name="notification_download_no_space">Nie pobrano %1$s: pamięć urządzenia jest pełna</string>
+    <string name="notification_cancel_all">Anuluj wszystko</string>
 </resources>

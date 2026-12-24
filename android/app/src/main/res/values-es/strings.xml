@@ -790,4 +790,13 @@
     <string name="clear_range_note">El periodo solo se aplica al historial y a las pestañas cerradas recientemente. El motor borra lo demás desde siempre.</string>
     <string name="remove_visit">Quitar esta visita</string>
     <string name="remove_page_visits">Quitar todas las visitas a esta página</string>
+    <string name="download_paused">En pausa</string>
+    <string name="download_no_space">No hay suficiente almacenamiento</string>
+    <string name="pause_download">Pausar la descarga de %1$s</string>
+    <string name="resume_download">Reanudar la descarga de %1$s</string>
+    <string name="remove_from_list">Quitar de la lista</string>
+    <string name="delete_file">Eliminar el archivo</string>
+    <string name="download_cant_delete">No se pudo eliminar este archivo. Una app de gestión de archivos aún puede eliminarlo.</string>
+    <string name="notification_download_no_space">%1$s no se descargó: el almacenamiento del dispositivo está lleno</string>
+    <string name="notification_cancel_all">Cancelar todo</string>
 </resources>

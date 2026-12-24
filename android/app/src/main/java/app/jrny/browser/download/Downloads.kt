@@ -60,7 +60,9 @@ data class DownloadRequest(
             fun header(name: String) = response.headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value
             val disposition = header("Content-Disposition")
             val mimeType = header("Content-Type")?.substringBefore(';')?.trim().orEmpty()
-            val size = header("Content-Length")?.trim()?.toLongOrNull() ?: -1
+            // An encoded body's Content-Length counts the encoded bytes, not those written.
+            val encoded = header("Content-Encoding")?.trim()?.let { it.isNotEmpty() && !it.equals("identity", ignoreCase = true) } == true
+            val size = header("Content-Length")?.trim()?.toLongOrNull()?.takeIf { !encoded } ?: -1
             val suggested = suggestedFileName(disposition)
                 ?: URLUtil.guessFileName(response.uri, disposition, mimeType.ifBlank { null })
             val validator = header("ETag")?.trim()?.takeIf { it.isNotEmpty() && !it.startsWith("W/") } ?: header("Last-Modified")?.trim()
@@ -168,10 +170,29 @@ sealed interface DownloadStatus {
     /** Still downloading. [fraction] is 0..1, or null while the size isn't known. */
     data class Running(val fraction: Float?) : DownloadStatus
     data class Done(val bytes: Long) : DownloadStatus
-    data object Failed : DownloadStatus
+
+    /** Stopped before the end, keeping what it got for a retry, for [why] when that is known. */
+    data class Failed(val why: Failure = Failure.Unknown) : DownloadStatus
 
     /** The download service no longer knows it: the file was removed outside the app. */
     data object Gone : DownloadStatus
+}
+
+/**
+ * Why a download stopped before the end. Only the process that wrote it knows: after a restart
+ * every one is [Unknown].
+ */
+enum class Failure {
+    Unknown,
+
+    /** The connection broke or ended early. It may go on once the device is online again. */
+    Network,
+
+    /** The device's storage was full. */
+    NoSpace,
+
+    /** The person paused it. */
+    Paused,
 }
 
 /**
@@ -227,6 +248,12 @@ interface Downloader {
      * left unfinished, as when the app ended while writing it, is deleted too.
      */
     fun cancelSaved(fileUri: String)
+
+    /** Stops writing the file at [fileUri] and keeps what it got, so a retry goes on from there. */
+    fun pauseSaved(fileUri: String)
+
+    /** Deletes the finished file at [fileUri]. False when it is still being written, or it stays. */
+    fun deleteSaved(fileUri: String): Boolean
 
     /**
      * Saves [file] as a finished file named [fileName] in the Downloads folder. Returns the saved

@@ -400,6 +400,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: the history search and the address field's suggestions missed pages whose title had a Turkish "İ" or "ı" in another case than typed. Case now never matters in any shipped language.
 - Clear history, and Clear browsing data, ask how far back: the last hour, today and yesterday, or everything. Recently closed Tabs go over the same time.
 - A visit's remove button can also remove every visit to that page at once.
+- Downloads can be paused and resumed, and one that a broken connection stopped goes on by itself once the device is online again. The download notification has Cancel.
+- A finished download's file can be deleted from the Downloads list.
+- A download that fails because the device's storage is full says so.
+- Fixed: cancelling a download whose connection had stalled left it running for up to 30 seconds. A file that ends before the size the site gave now always counts as failed.
 
 ### Known limits
 

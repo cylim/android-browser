@@ -1,5 +1,6 @@
 package app.jrny.browser.download
 
+import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
@@ -11,6 +12,7 @@ import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -26,6 +28,8 @@ class RefetchedTest {
             "/page" to "<title>a page</title>",
             "/sign-in" to "set-cookie:session=retry",
             "/slow" to "slow:4000:download:slow.txt:0123456789",
+            "/cut" to "cut:cut.txt:1000:only the start",
+            "/stall" to "stall:stall.bin:the start, then nothing",
         ),
     )
     private val profile = WebProfile.of(ProfileId("test-refetch-${System.nanoTime()}"))
@@ -74,5 +78,52 @@ class RefetchedTest {
         assertNull(fetch("/sign-in", offset = 0, validator = null))
         fetch("/plain", offset = 0, validator = null)!!.text()
         assertEquals("session=retry", server.requests.last { it.first == "/plain" }.second)
+    }
+
+    private val downloader = SystemDownloader(context)
+
+    private fun awaitStatus(file: String, timeoutMs: Long, done: (DownloadStatus) -> Boolean): DownloadStatus {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (true) {
+            val status = downloader.savedStatus(file)
+            if (done(status) || System.currentTimeMillis() > deadline) return status
+            Thread.sleep(50)
+        }
+    }
+
+    /** The engine's own body of a file a server cut short: Okapi never calls it finished. */
+    @Test
+    fun aFileTheServerCutShortFailsAndIsntShownAsFinished() {
+        val fetched = fetch("/cut", offset = 0, validator = null)!!
+        assertEquals(1000L, fetched.size)
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", fetched.size, fetched.response.body!!, FileNotice.NAMED)!!
+        try {
+            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file, 20_000) { it !is DownloadStatus.Running })
+        } finally {
+            runBlocking(Dispatchers.Main) { fetched.close() }
+            context.contentResolver.delete(file.toUri(), null, null)
+        }
+    }
+
+    /** Cancelling a file whose connection stalled ends it at once, not after the engine's 30 s read timeout. */
+    @Test
+    fun cancellingAStalledFileEndsItAtOnce() {
+        val fetched = fetch("/stall", offset = 0, validator = null)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", fetched.size, fetched.response.body!!, FileNotice.NAMED)!!
+        try {
+            val deadline = System.currentTimeMillis() + 10_000
+            while ((SystemDownloader.writing[file]?.written ?: 0) == 0L) {
+                check(System.currentTimeMillis() < deadline) { "nothing arrived" }
+                Thread.sleep(50)
+            }
+            Thread.sleep(500)
+            val cancelledAt = System.currentTimeMillis()
+            downloader.cancelSaved(file)
+            assertEquals(DownloadStatus.Gone, awaitStatus(file, 25_000) { it == DownloadStatus.Gone })
+            val took = System.currentTimeMillis() - cancelledAt
+            assertTrue("The writer ended $took ms after the cancel", !SystemDownloader.writing.containsKey(file) && took < 5_000)
+        } finally {
+            runBlocking(Dispatchers.Main) { fetched.close() }
+        }
     }
 }

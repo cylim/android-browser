@@ -790,4 +790,13 @@
     <string name="clear_range_note">La période ne s\'applique qu\'à l\'historique et aux onglets fermés récemment. Le moteur efface le reste depuis toujours.</string>
     <string name="remove_visit">Retirer cette visite</string>
     <string name="remove_page_visits">Retirer toutes les visites de cette page</string>
+    <string name="download_paused">En pause</string>
+    <string name="download_no_space">Espace de stockage insuffisant</string>
+    <string name="pause_download">Mettre en pause le téléchargement de %1$s</string>
+    <string name="resume_download">Reprendre le téléchargement de %1$s</string>
+    <string name="remove_from_list">Retirer de la liste</string>
+    <string name="delete_file">Supprimer le fichier</string>
+    <string name="download_cant_delete">Ce fichier n\'a pas pu être supprimé. Une app de gestion de fichiers peut encore le supprimer.</string>
+    <string name="notification_download_no_space">%1$s n\'a pas été téléchargé : le stockage de l\'appareil est plein</string>
+    <string name="notification_cancel_all">Tout annuler</string>
 </resources>

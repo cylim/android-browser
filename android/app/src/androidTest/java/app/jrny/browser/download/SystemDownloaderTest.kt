@@ -74,9 +74,9 @@ class SystemDownloaderTest {
         val rest = "second half".toByteArray()
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", (start.size + rest.size).toLong(), dropsAfter(start), notice = FileNotice.NAMED)!!
         try {
-            assertEquals(DownloadStatus.Failed, awaitStatus(file) { it == DownloadStatus.Failed })
+            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file) { it is DownloadStatus.Failed })
             // As after Android ended the app: a new downloader knows only what is on disk.
-            assertEquals(DownloadStatus.Failed, SystemDownloader(context).savedStatus(file))
+            assertEquals(DownloadStatus.Failed(Failure.Network), SystemDownloader(context).savedStatus(file))
             assertEquals(start.size.toLong(), downloader.written(file))
 
             downloader.resume(file, "x.txt", "text/plain", (start.size + rest.size).toLong(), rest.inputStream(), append = true, notice = FileNotice.NAMED)
@@ -102,13 +102,93 @@ class SystemDownloaderTest {
     fun aRetryThatGetsTheWholeFileAgainWritesItInPlaceOfWhatWasThere() {
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("old part".toByteArray()), notice = FileNotice.NAMED)!!
         try {
-            assertEquals(DownloadStatus.Failed, awaitStatus(file) { it == DownloadStatus.Failed })
+            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file) { it is DownloadStatus.Failed })
             downloader.resume(file, "x.txt", "text/plain", -1, "whole".byteInputStream(), append = false, notice = FileNotice.NAMED)
             awaitStatus(file) { it is DownloadStatus.Done }
             assertEquals("whole", context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }.decodeToString())
         } finally {
             context.contentResolver.delete(file.toUri(), null, null)
         }
+    }
+
+    /** A body that gives [first], then waits until it is closed, as a connection that stalls. */
+    private class Stalls(private val first: ByteArray) : InputStream() {
+        private val closed = java.util.concurrent.CountDownLatch(1)
+        private var sent = false
+        override fun read(): Int = throw UnsupportedOperationException()
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (!sent) {
+                sent = true
+                first.copyInto(b, off)
+                return first.size
+            }
+            closed.await()
+            throw java.io.IOException("closed")
+        }
+        override fun close() = closed.countDown()
+    }
+
+    @Test
+    fun stoppingADownloadWhoseConnectionStalledEndsItAtOnce() {
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1_000, Stalls("part".toByteArray()), notice = FileNotice.NAMED)!!
+        awaitWritten(file, 4)
+        downloader.cancelSaved(file)
+        assertEquals(DownloadStatus.Gone, awaitStatus(file) { it == DownloadStatus.Gone })
+        assertTrue(!SystemDownloader.writing.containsKey(file))
+    }
+
+    private fun awaitWritten(file: String, bytes: Long) {
+        val deadline = System.currentTimeMillis() + 10_000
+        while ((SystemDownloader.writing[file]?.written ?: 0) < bytes) {
+            check(System.currentTimeMillis() < deadline) { "never wrote $bytes bytes" }
+            Thread.sleep(20)
+        }
+    }
+
+    @Test
+    fun aPausedDownloadKeepsWhatItGotAndGoesOnFromThere() {
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", 9, Stalls("part".toByteArray()), notice = FileNotice.NAMED)!!
+        try {
+            awaitWritten(file, 4)
+            downloader.pauseSaved(file)
+            assertEquals(DownloadStatus.Failed(Failure.Paused), awaitStatus(file) { it is DownloadStatus.Failed })
+            assertEquals(4L, downloader.written(file))
+            downloader.resume(file, "x.txt", "text/plain", 9, " rest".byteInputStream(), append = true, notice = FileNotice.NAMED)
+            assertEquals(DownloadStatus.Done(9), awaitStatus(file) { it is DownloadStatus.Done })
+            assertEquals("part rest", context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }.decodeToString())
+        } finally {
+            context.contentResolver.delete(file.toUri(), null, null)
+        }
+    }
+
+    @Test
+    fun aBodyThatEndsBeforeItsSizeIsAFailureNotAFinishedFile() {
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", 10, "short".byteInputStream(), notice = FileNotice.NAMED)!!
+        try {
+            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file) { it !is DownloadStatus.Running })
+            // Its size unknown, the same body is the whole file.
+            val whole = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, "short".byteInputStream(), notice = FileNotice.NAMED)!!
+            assertEquals(DownloadStatus.Done(5), awaitStatus(whole) { it !is DownloadStatus.Running })
+            context.contentResolver.delete(whole.toUri(), null, null)
+        } finally {
+            context.contentResolver.delete(file.toUri(), null, null)
+        }
+    }
+
+    @Test
+    fun aFullStorageIsToldApartFromABrokenConnection() {
+        val full = java.io.IOException(android.system.ErrnoException("write", android.system.OsConstants.ENOSPC))
+        assertEquals(Failure.NoSpace, SystemDownloader.failureOf(full))
+        assertEquals(Failure.Unknown, SystemDownloader.failureOf(java.io.IOException(android.system.ErrnoException("write", android.system.OsConstants.EIO))))
+        assertEquals(Failure.Unknown, SystemDownloader.failureOf(IllegalStateException()))
+    }
+
+    @Test
+    fun aFinishedFileCanBeDeleted() {
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", 2, "hi".byteInputStream(), notice = FileNotice.NAMED)!!
+        awaitStatus(file) { it is DownloadStatus.Done }
+        assertTrue(downloader.deleteSaved(file))
+        assertEquals(DownloadStatus.Gone, downloader.savedStatus(file))
     }
 
     @Test

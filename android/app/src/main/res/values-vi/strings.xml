@@ -750,4 +750,13 @@
     <string name="clear_range_note">Khoảng thời gian chỉ áp dụng cho lịch sử và thẻ đóng gần đây. Công cụ xóa phần còn lại từ trước đến nay.</string>
     <string name="remove_visit">Xóa lượt truy cập này</string>
     <string name="remove_page_visits">Xóa mọi lượt truy cập trang này</string>
+    <string name="download_paused">Đã tạm dừng</string>
+    <string name="download_no_space">Không đủ bộ nhớ</string>
+    <string name="pause_download">Tạm dừng tải xuống %1$s</string>
+    <string name="resume_download">Tiếp tục tải xuống %1$s</string>
+    <string name="remove_from_list">Xóa khỏi danh sách</string>
+    <string name="delete_file">Xóa tệp</string>
+    <string name="download_cant_delete">Không thể xóa tệp này. Ứng dụng quản lý tệp vẫn có thể xóa tệp.</string>
+    <string name="notification_download_no_space">Không tải xuống được %1$s: bộ nhớ của thiết bị đã đầy</string>
+    <string name="notification_cancel_all">Hủy tất cả</string>
 </resources>

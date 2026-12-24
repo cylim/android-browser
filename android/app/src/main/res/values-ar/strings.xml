@@ -850,4 +850,13 @@
     <string name="clear_range_note">تنطبق المدة على السجل وعلامات التبويب المغلقة مؤخرًا فقط. يمسح المحرك الباقي منذ البداية.</string>
     <string name="remove_visit">إزالة هذه الزيارة</string>
     <string name="remove_page_visits">إزالة كل زيارة لهذه الصفحة</string>
+    <string name="download_paused">متوقف مؤقتًا</string>
+    <string name="download_no_space">لا توجد مساحة تخزين كافية</string>
+    <string name="pause_download">إيقاف تنزيل %1$s مؤقتًا</string>
+    <string name="resume_download">استئناف تنزيل %1$s</string>
+    <string name="remove_from_list">إزالة من القائمة</string>
+    <string name="delete_file">حذف الملف</string>
+    <string name="download_cant_delete">تعذّر حذف هذا الملف. لا يزال بإمكان تطبيق لإدارة الملفات حذفه.</string>
+    <string name="notification_download_no_space">لم يُنزَّل %1$s: مساحة تخزين الجهاز ممتلئة</string>
+    <string name="notification_cancel_all">إلغاء الكل</string>
 </resources>

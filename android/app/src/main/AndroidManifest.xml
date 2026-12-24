@@ -195,6 +195,10 @@
             android:name=".download.DownloadService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+        <!-- "Cancel" on that service's notification. Only Okapi's own notification reaches it. -->
+        <receiver
+            android:name=".download.DownloadCancelReceiver"
+            android:exported="false" />
 
         <!-- The QR code scanner (SPEC, "Scan a QR code"). Only the address field opens it. -->
         <activity
