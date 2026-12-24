@@ -359,6 +359,16 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: on Android 12 and 13, push could not start. Okapi named itself to the distributor only in a way Android 14 added. It now also sends the protocol's `pi` extra, which every version has.
 - Fixed: on Android 12, every push message would have failed in the check that the sender's key is a point on the curve, which used a Java call that Android 13 added. Sync and site icons no longer use a stream call that Android 13 added either.
 
+### Languages, 2026-12-24
+
+- Okapi is in 18 languages: English, Spanish, Portuguese (Brazil), French, German, Italian, Dutch, Polish, Turkish, Indonesian, Vietnamese, Japanese, Korean, Chinese (Simplified and Traditional), Hindi, Arabic and Russian. Claude wrote the translations from the English. No native speaker has checked them yet, and CONTRIBUTING.md says how to correct one.
+- Each language uses the same word for Profile, Tab, Private Tab, Pinned Tab, Folder and Site Rule everywhere, from the table in docs/translations.md.
+- Settings has a Language row on Android 13 and later. It opens Android's language screen for Okapi, so Okapi can use a language other than the device's.
+- Lists join the way the language joins them, such as "A、B、C" in Japanese, and counts use each language's plural forms. Times since the last sync are written by the device's locale.
+- In Arabic the whole app is right to left, with Back and Forward mirrored. The address field stays left to right. Okapi's own error pages are right to left too.
+- Long words at a large font size break between syllables, such as "Desktop-" and "Website" on two lines.
+- A unit test checks that every language has every string, the same placeholders, the plural forms it needs and the app's name, and that the launcher shortcuts' names fit. Lint fails on a missing or extra translation.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
@@ -370,5 +380,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
+- Translations are written by Claude and not yet checked by native speakers. On Android 12 there is no Language row: Okapi follows the device's language.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.
