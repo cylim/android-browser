@@ -226,6 +226,7 @@ Back follows Android's predictive back gesture. While the person swipes back, an
 
 - A Safari-style address and search field along the bottom edge.
 - The Active Profile's avatar sits at the left of the field. Tapping it opens the Profile sheet (switch, create, manage).
+- While the person types in the field, Back and Forward leave the bar, so the field's hint shows whole beside the QR code and voice buttons, in every language, on a phone 411dp wide. A test checks each language's hint.
 - Swiping along the bar switches between the Active Profile's Tabs: toward the screen's start edge to the next one (to the left, or to the right in a right-to-left language). A tab overview button shows them all, with their number in a square that keeps its size at any font size.
 - The Tab Overview opens with the selected Tab in view. Swiping a Tab's row to either side closes it, as its close button does. Its menu has "Close all Tabs", which asks first, then closes every Tab of the Active Profile, its Private Tabs and open Pinned Tabs included; Pinned Tabs keep their bookmarks, the web pages go on Recently closed (which keeps the last 10), and an empty Tab takes their place.
 

@@ -5,7 +5,7 @@
     to correct a translation.
 -->
 <resources>
-    <string name="address_hint">Zoek of typ een adres</string>
+    <string name="address_hint">Zoek of adres</string>
     <string name="back">Terug</string>
     <string name="forward">Vooruit</string>
     <string name="reload">Opnieuw laden</string>

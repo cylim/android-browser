@@ -372,6 +372,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Final check of the merged app, 2026-12-24
 
 - Fixed: Private Tabs signed themselves out when every one of them was unloaded: past the live-Tab limit on a phone with less than 4.8 GB of memory, after a memory warning, and when a closed lock unloaded them while a normal Tab showed. The engine empties the private stores once no private session is open. Okapi now keeps one session open for each store that still has Private Tabs. It loads no page, so an extension that lists Tabs sees an empty Tab, and it closes with the last Private Tab.
+- Fixed: the address field's hint was cut off on a phone in every language, such as "Search or t…". While you type, Back and Forward now leave the Bottom Bar, and the hint is shorter: "Search or address" in English.
 - The privacy policy, the website, the store listing and the Data safety answers now say what the merged app does: Android 12, Custom Tabs, sync, push, the reading list and extensions kept to some Profiles.
 
 ### Known limits

@@ -5,7 +5,7 @@
     to correct a translation.
 -->
 <resources>
-    <string name="address_hint">Recherchez ou saisissez une adresse</string>
+    <string name="address_hint">Recherche ou URL</string>
     <string name="back">Retour</string>
     <string name="forward">Suivant</string>
     <string name="reload">Actualiser</string>
