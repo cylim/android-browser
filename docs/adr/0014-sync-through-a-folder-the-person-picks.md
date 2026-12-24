@@ -36,5 +36,5 @@ SPEC, "Sync", says what the person sees. How it works:
 - Sync is as fast as the carrier. Okapi syncs when the app opens and when the person leaves it, and on "Sync now". Android gives an app no word when a file in a picked folder changes.
 - Two edits to the same thing at about the same time keep only the later one. Edits to different things all stay.
 - A device that hasn't synced for more than 90 days may bring back things deleted elsewhere meanwhile, once their tombstones are gone.
-- A forgotten passphrase can't be recovered. Turning sync off and on again with a new passphrase on every device starts over without losing anything on the devices.
+- A forgotten passphrase can't be recovered. To change it, the person turns sync off on every device, which removes each device's file, then on again with the new one. Nothing on the devices is lost. While another device's file under the old passphrase is still in the folder, Okapi refuses the new one.
 - Every file is read in full, and PBKDF2 runs for each, which costs about a second on a phone for each device's file. While the app runs, Okapi reads a file again only once its size or time changes.

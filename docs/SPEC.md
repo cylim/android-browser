@@ -623,7 +623,7 @@ Sync keeps a person's devices the same without a service of ours ([ADR 0014](adr
 - Two devices that never synced before and each have a Profile of the same name, ignoring case, join the two. Two Profiles of one name on one device stay two. At a device's first sync, what it holds that another device's file also holds takes the other device's version, so joining a folder adds what is missing and changes nothing on the other devices.
 - A Profile deleted on one device stays on the others, since deleting it signs its Accounts out. The device that deleted it stops syncing it.
 - A file that is half written, damaged, from a later version or under another passphrase is skipped and deletes nothing; the dialog counts such files. A removed folder, or one Okapi may no longer use, stops sync without changing anything, and the dialog says to choose the folder again.
-- "Turn off sync" removes this device's file from the folder, so the other devices stop showing its Tabs, and forgets the folder and the passphrase. Nothing on any device is deleted.
+- "Turn off sync" removes this device's file from the folder, so the other devices stop showing its Tabs, and forgets the folder and the passphrase. Nothing on any device is deleted. To change the passphrase, the person turns sync off on every device, then on again with the new one.
 - Import backup can open a device's sync file, as it is an encrypted backup ([ADR 0007](adr/0007-backup-file-format.md)).
 
 ## Data protection
