@@ -113,7 +113,8 @@ class WindowJoinsTest {
                 await("Personal's page", 60_000) { !tab.isLoading && tab.title == "personal" }
                 val report = report(tab)
                 assertTrue("the extension didn't run in Personal: $report", report.contains("/personal"))
-                assertFalse("the extension saw Work's window: $report", report.contains("/app/"))
+                // Another test's Personal web app may still be open: only Work's address counts.
+                assertFalse("the extension saw Work's window: $report", report.contains(server.url("/app/")))
 
                 // The window loads its page again when it comes back, still without the extension.
                 open(server, created, clear = false)

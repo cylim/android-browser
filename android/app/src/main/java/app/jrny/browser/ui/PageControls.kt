@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.foundation.background
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.R
@@ -64,7 +65,10 @@ fun PageView(
             tab.printEnded()
         }
     }
-    Box(modifier.testTag("page")) {
+    // In the page's color where the engine has drawn nothing yet: GeckoView's own cover
+    // (coverUntilFirstPaint) can't color a TextureView, so a new view would show the window
+    // behind it until the page's first frame.
+    Box(modifier.testTag("page").background(MaterialTheme.colorScheme.surface)) {
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
         // While the page shows a video fullscreen, it is shown over the whole window instead. A
         // new window's session can be shown only once the engine has opened it.
@@ -141,6 +145,7 @@ internal fun SessionHost(
         factory = { context ->
             val view = PageGeckoView(context).apply {
                 setViewBackend(GeckoView.BACKEND_TEXTURE_VIEW)
+                keepOneSurface()
                 coverUntilFirstPaint(background)
                 tag = "page-view"
             }

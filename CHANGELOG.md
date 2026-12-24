@@ -322,9 +322,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - A collapsed Folder still lists the Tab on screen under it, so the shown Tab never disappears from the Tab list.
 - On a phone, Reader view's button takes reload's place in the address field, so the site's name no longer wraps onto two lines. Reload stays in the page menu.
 
-### Windows and the security work together, 2026-12-24
+### After merging the security and content work, 2026-12-24
 
 - Fixed: an extension kept to some Profiles saw the pages of a Custom Tab or web app window of another Profile, and a closed lock left a locked Profile's window live behind its cover, where an extension could list its page. The window's pages now unload once it is behind, before such an extension starts, and whenever its Profile's lock closes. They load again at the page it showed when it comes back, after the unlock for a locked Profile.
+
+- Fixed: the page area could turn black for several seconds after a page had drawn, as on Wikipedia with the translate offer showing. The offer had nothing to do with it. The engine (GeckoView 162) took every frame the page drew for a new drawing surface and started over, about 130 times on a page that animated for 2 seconds; when the page stopped drawing, the last start could leave it black until something changed. Okapi now keeps the engine on one surface (6 or 7 starts per load), and a page that hasn't drawn yet shows the app's surface color.
 
 ### Known limits
 

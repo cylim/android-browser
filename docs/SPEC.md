@@ -508,6 +508,7 @@ Holding a link or an image opens a menu:
 
 ## Browsing features
 
+- A page that has drawn stays on screen. Until a page's first frame, its place shows the window's surface color, never black. The engine draws into one surface per page view for as long as the view keeps its texture: GeckoView 162 took each frame of a TextureView for a new surface, so its compositor started over once a frame, and after a page stopped drawing the page could stay black for seconds. `PagePaintTest` checks both.
 - History, bookmarks and downloads, each per Profile.
   - History keeps web pages the person goes to, not reloads, Back, Forward, or pages restored with a Tab. A redirect's stops on the way are left out, also for a Tab opened for an Incoming Link, a Home Screen Shortcut, Open in Profile or a Move: its visit is the page the link leads to, with that page's title. Each Profile keeps its latest 5,000 visits.
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
