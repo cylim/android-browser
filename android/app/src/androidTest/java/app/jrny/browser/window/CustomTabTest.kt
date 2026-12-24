@@ -14,6 +14,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import app.jrny.browser.JrnyApplication
+import app.jrny.browser.MainActivity
+import app.jrny.browser.MemoryPressure
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
@@ -168,6 +170,46 @@ class CustomTabTest {
             } finally {
                 runBlocking { profiles.update(personal.copy(locked = false)) }
             }
+        }
+    }
+
+    @Test
+    fun aWindowBehindTheBrowserUnloadsWhenMemoryRunsShortAndLoadsAgainWhenShown() {
+        TestServer(mapOf("/page" to "<title>Window page</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/page"), false)
+            shown(server.url("/page"))
+            val window = onMain { customTab()!! }
+            val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+
+            /** The browser's own window comes in front of it, runs [warn], and goes, and the window's page loads again. */
+            fun behindTheBrowser(what: String, warn: () -> Unit) {
+                context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                await("the window behind the browser") { monitor.getLifecycleStageOf(window) == Stage.STOPPED }
+                onMain(warn)
+                await("the window unloaded on $what") { window.pages == null }
+                assertEquals(0, onMain { OpenWindows.livePages })
+                onMain { monitor.getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().forEach(Activity::finish) }
+                val again = shown(server.url("/page"))
+                await("the page loaded again") { again.tab.title == "Window page" && !again.tab.isLoading }
+            }
+            // Android's own warning, which reaches a hidden window on every version.
+            behindTheBrowser("Android's warning") { window.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
+            // In front the browser hears nothing from Android since Android 14. The engine's page
+            // process ending is the sign.
+            behindTheBrowser("the page process ending") { MemoryPressure.pageProcessEnded() }
+        }
+    }
+
+    @Test
+    fun aWindowInFrontKeepsItsPageThroughAMemoryWarning() {
+        TestServer(mapOf("/page" to "<title>Window page</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/page"), false)
+            val pages = shown(server.url("/page"))
+            onMain { customTab()!!.onTrimMemory(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
+            onMain { MemoryPressure.pageProcessEnded() }
+            Thread.sleep(500)
+            assertEquals(pages, onMain { customTab()?.pages })
+            assertEquals(1, onMain { OpenWindows.livePages })
         }
     }
 

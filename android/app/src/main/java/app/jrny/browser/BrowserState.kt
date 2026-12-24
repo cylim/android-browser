@@ -78,6 +78,7 @@ import app.jrny.browser.tab.TabSearch
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
+import app.jrny.browser.window.OpenWindows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -473,8 +474,16 @@ class BrowserState(
     /** Sites' push, through the chosen distributor (SPEC, "Push"). */
     private val webPush = services.webPush
 
+    /** A window's pages went live: they count toward the limit (SPEC, "Tabs"). */
+    private val windowPagesLive = { unloadPast(liveTabLimit) }
+
+    /** Memory runs short while the app is in front (SPEC, "Tabs"). */
+    private val memoryPressure = { level: Int -> memoryWarning(level) }
+
     init {
         extensionGate.open(gatedTabs)
+        OpenWindows.listen(windowPagesLive)
+        MemoryPressure.listen(memoryPressure)
         scope.launch { extensionLimits.collect { if (it != null) Extensions.limits = it } }
         // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
@@ -1119,17 +1128,19 @@ class BrowserState(
      */
     fun memoryWarning(level: Int) {
         val keep = LiveTabLimit.afterWarning(level, liveTabLimit) ?: return
+        OpenWindows.unloadHidden()
         unloadPast(keep) { it.tab.media?.playing == true }
     }
 
     /**
-     * Unloads the least recently shown Tabs until at most [limit] are live. The shown Tab stays,
+     * Unloads the least recently shown Tabs until at most [limit] are live, less the pages the
+     * Custom Tab and web app windows keep live ([OpenWindows]). The shown Tab stays,
      * and so does a Tab whose page opened a window that is still live, so the window can still
      * reach it, as a sign-in window does, and any Tab [stays] keeps. A Private Tab unloads as any
      * other: [heldStores] keeps its store's sign-ins.
      */
     private fun unloadPast(limit: Int, stays: (LiveTab) -> Boolean = { false }) {
-        while (live.size > limit) {
+        while (live.size > maxOf(1, limit - OpenWindows.livePages)) {
             val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
             val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) }?.key ?: break
             unload(oldest)
@@ -2035,6 +2046,8 @@ class BrowserState(
 
     fun destroy() {
         extensionGate.close(gatedTabs)
+        OpenWindows.stopListening(windowPagesLive)
+        MemoryPressure.stopListening(memoryPressure)
         live.keys.toList().forEach(::destroy)
         heldStores.values.forEach(GeckoSession::close)
         heldStores.clear()

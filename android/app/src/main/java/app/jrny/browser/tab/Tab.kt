@@ -1156,6 +1156,8 @@ class Tab(
         session = fresh
         this.crashed = crash
         killed = !crash && url != null
+        // Android ends the page process first when memory runs short (SPEC, "Tabs").
+        if (!crashed) app.jrny.browser.MemoryPressure.pageProcessEnded()
         security = null
         isLoading = false
         canGoBack = false

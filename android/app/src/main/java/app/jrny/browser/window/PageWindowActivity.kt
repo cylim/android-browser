@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import app.jrny.browser.JrnyApplication
+import app.jrny.browser.LiveTabLimit
 import app.jrny.browser.R
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.GatedPages
@@ -112,6 +113,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         // The extensions follow the window in front.
         gate.serve(profile.id)
         pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode).also { it.open(url) }
+        OpenWindows.pagesLive()
     }
 
     /** Back in front: the pages load again where they were, unless the lock covers them. */
@@ -130,6 +132,23 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         unlocked = false
         if (profile?.locked == true) unloadPages()
         gate.pagesChanged()
+    }
+
+    /** How many pages the window keeps live, which count toward the live Tab limit (SPEC, "Tabs"). */
+    internal val livePages: Int get() = pages?.tabs?.size ?: 0
+
+    /** Unloads the pages while the window isn't on screen. They load again when it comes back. */
+    internal fun unloadIfHidden() {
+        if (!visible) unloadPages()
+    }
+
+    /**
+     * Android warns that memory runs short: a window not on screen unloads its pages, as the
+     * browser's Tabs not on screen do. On screen it keeps them.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (LiveTabLimit.afterWarning(level, LiveTabLimit.MOST) != null) unloadIfHidden()
     }
 
     /** Closes the pages and keeps only the address on screen, to load again. */
