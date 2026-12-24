@@ -47,6 +47,7 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
@@ -356,6 +357,27 @@ class TabsUiTest {
         assertEquals(listOf(pinned.id), selected)
         compose.onNodeWithTag("bottom-bar").performTouchInput { swipeLeft() }
         assertEquals(listOf(pinned.id, last.id), selected)
+    }
+
+    @Test
+    fun fiveHundredTabsComposeOnlyTheRowsInViewAndOpenWithTheSelectedOneInView() {
+        val many = (1L..500L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.com/", selected = it == 480L) }
+        var size by mutableStateOf(TABLET_LANDSCAPE)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(many, selectedIds = selected), TestProfiles.ui()) }
+            }
+        }
+        for (each in listOf(TABLET_LANDSCAPE, PHONE_PORTRAIT)) {
+            compose.runOnIdle { size = each }
+            if (each == PHONE_PORTRAIT) compose.onNodeWithTag("tab-count").performClick()
+            compose.onNodeWithTag("tab-row-480").assertIsDisplayed().assertIsSelected()
+            val rows = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a Tab row") { node ->
+                node.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsProperties.TestTag) { null }?.startsWith("tab-row-") == true
+            }).fetchSemanticsNodes().size
+            assertTrue("$rows rows composed", rows in 1..60)
+            compose.onNodeWithTag("tab-row-1").assertDoesNotExist()
+        }
     }
 
     @Test

@@ -75,6 +75,9 @@ abstract class ProfileDao {
     @Query("SELECT id FROM profiles WHERE pendingDeletion = 1")
     abstract suspend fun pendingIds(): List<Long>
 
+    @Query("SELECT id FROM profiles WHERE pendingDeletion = 0")
+    abstract suspend fun liveIds(): List<Long>
+
     @Query("SELECT COALESCE(MAX(activation), 0) FROM profiles")
     protected abstract suspend fun maxActivation(): Long
 

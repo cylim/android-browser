@@ -10,7 +10,9 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -102,6 +104,9 @@ class PinnedDragState(private val list: LazyListState) {
  * or bottom edge, the list scrolls under it, and [onDrag] runs for every step, so a row can be
  * taken past what is in view in one gesture. A row drawn [with] another key moves along with that
  * one: a Folder's rows with their Folder.
+ *
+ * The gesture outlives the composition it started in, so it calls the handlers of the latest one:
+ * a drop judges where the row lands by the list as it is now, not as it was at the first touch.
  */
 fun Modifier.pinnedDrag(
     state: PinnedDragState,
@@ -111,6 +116,21 @@ fun Modifier.pinnedDrag(
     onDrag: () -> Unit,
     onDrop: () -> Unit,
     with: String? = null,
+): Modifier = composed {
+    val held by rememberUpdatedState(onHeld)
+    val dragged by rememberUpdatedState(onDrag)
+    val dropped by rememberUpdatedState(onDrop)
+    dragGesture(state, key, slop, { held() }, { dragged() }, { dropped() }, with)
+}
+
+private fun Modifier.dragGesture(
+    state: PinnedDragState,
+    key: String,
+    slop: Float,
+    onHeld: () -> Unit,
+    onDrag: () -> Unit,
+    onDrop: () -> Unit,
+    with: String?,
 ): Modifier = this
     .zIndex(if (state.key == key || (with != null && state.key == with)) 1f else 0f)
     .graphicsLayer { translationY = state.translationOf(key) + (with?.let(state::translationOf) ?: 0f) }

@@ -6,6 +6,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.then
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -224,6 +229,46 @@ class ProfilesUiTest {
         clickWhenStill("save-profile")
         assertEquals("School" to ProfileLook(ProfileColor.Amber, ProfileIcon.Star), saved)
     }
+
+    @Test
+    fun theStrengthsShowTheirWholeNamesAtTwiceTheFontSizeInEveryLanguage() {
+        var language by mutableStateOf("en")
+        compose.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.FontScale(2f) then DeviceConfigurationOverride.Locales(androidx.compose.ui.text.intl.LocaleList(language)),
+            ) {
+                JrnyTheme {
+                    ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { _, _, _ -> }, onDelete = {}, onDismiss = {})
+                }
+            }
+        }
+        val cut = mutableListOf<String>()
+        for (each in listOf("en", "ar", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi", "zh-CN", "zh-TW")) {
+            compose.runOnIdle { language = each }
+            compose.waitForIdle()
+            compose.onNodeWithTag("tint-Medium").performScrollTo()
+            val heights = ProfileTint.entries.map { tint ->
+                val chip = compose.onNodeWithTag("tint-${tint.name}").fetchSemanticsNode()
+                val text = compose.onNode(hasAnyAncestor(hasTestTag("tint-${tint.name}")) and hasTextLayout(), useUnmergedTree = true).fetchSemanticsNode()
+                val results = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+                text.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+                val layout = results.single()
+                val inside = chip.boundsInRoot.contains(text.boundsInRoot.topLeft) && chip.boundsInRoot.contains(text.boundsInRoot.bottomRight - androidx.compose.ui.geometry.Offset(1f, 1f))
+                // Its longest word fits inside the chip's padding, and no line ends in an ellipsis.
+                val room = chip.boundsInRoot.width - with(compose.density) { 16.dp.toPx() }
+                val longestWord = layout.multiParagraph.intrinsics.minIntrinsicWidth
+                if (longestWord > room || (0 until layout.lineCount).any(layout::isLineEllipsized) || !inside) {
+                    cut += "$each ${tint.name}: a word needs ${longestWord.toInt()} px, has ${room.toInt()}"
+                }
+                chip.boundsInRoot.height
+            }
+            // The three grow alike.
+            if (heights.toSet().size != 1) cut += "$each heights $heights"
+        }
+        assertTrue("cut off: $cut", cut.isEmpty())
+    }
+
+    private fun hasTextLayout() = androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)
 
     @Test
     fun theEditorSetsAnEmojiAndHowStronglyTheColorShows() {

@@ -120,8 +120,8 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ### Styling
 
 - While a Profile is active, the browser wears its color: the Sidebar, the Bottom Bar and the Tab Overview are tinted with it, and the browser's accents (the chosen option, switches, buttons, links in dialogs) take it. Switching Profiles glides from one color to the other.
-- Each Profile sets its own color (one of 12) and its color strength: soft, medium or strong. Strength changes the tint of the surfaces, never the text on them. Every color reaches 4.5:1 against a light surface, so text and buttons in it can be read.
-- In the Tab list, the selected Tab's card is ringed in the Profile's accent, which stands out at least 3:1 from the tinted list at every strength, light or dark.
+- Each Profile sets its own color (one of 12) and its color strength: soft, medium or strong. Strength changes the tint of the surfaces, never the text on them. Every color reaches 4.5:1 against a light surface, and its accent against the light and dark surfaces the device's palette makes from any wallpaper, so text and buttons in it can be read. `ProfileColorContrastTest` samples those surfaces at every hue.
+- In the Tab list, the selected Tab's card is ringed in the Profile's accent, which stands out at least 3:1 from the tinted list at every strength, light or dark, whatever the wallpaper.
 - The Profile editor names each color and icon in words a screen reader says in the person's language ("Icon: Heart"), and each choice is a 48dp target.
 - A Profile's avatar shows one of 8 icons or any one emoji. Choosing an emoji replaces the icon, and choosing an icon gives the emoji up.
 - "Compact rows" (Settings, for all Profiles) makes every row of the Tab list one line and 32dp tall, the "Pinned" and "Tabs" labels included: a Tab shows its title without its site, its site's mark is smaller and closer to the title, and the buttons in the rows are as low as the rows but 48dp wide, their icons still in one column under the Sidebar's own buttons. The setting's description says the buttons are harder to hit.
@@ -134,7 +134,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A site's icon is the picture its page names closest to 96 pixels, or its `/favicon.ico`. A site that offers only an SVG icon gets it drawn at 96 pixels. An icon that hasn't changed isn't written again when the site's next page loads.
 - A Private Tab's icons are never kept.
 - Okapi asks for the icon itself, as the page would ask for its own image. An icon on another origin gets no cookies and, as referrer, only the page's origin, never its address.
-- Clearing a Profile's history removes the icons of every site it has no bookmark or open Tab of. Deleting a Profile removes all of its icons at once.
+- Clearing a Profile's history removes the icons of every site it has no bookmark or open Tab of. Deleting a Profile removes all of its icons at once, and an icon its page still on screen reports afterwards isn't kept. Each start removes the icons of any Profile that isn't live, in case Android ended the app between deleting the Profile and its icons.
 
 ### Private Tabs
 

@@ -391,6 +391,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Back and Forward work after Android ends the app. Each normal Tab keeps the address and title of up to 50 of its Back and Forward pages, never form input or what a page stored. Clearing the Profile's history removes them, and a Private Tab keeps none.
 - One "Undo" brings back every Tab that the Inactive Tabs' "Close all" or a Folder's "Close its Tabs" closed. Before, it brought back only the last one, and past the 10 that Recently closed keeps, the others were lost.
 - Fixed: swiping along the Bottom Bar and Ctrl+Tab went by the order the Tabs were saved in, not the Tab list's, so a Pinned Tab listed at the top came after the last Tab, and a swipe could land on a hidden Inactive Tab. They now follow the list and skip the Tabs it hides.
+- Fixed: a Folder's Tab dragged onto a Tab that joined the Folder after the first touch left the Folder. A drag now judges where it lands by the list as it is.
+- Fixed: a deleted Profile could keep site icons on the device: one its page still on screen reported after the delete, or all of them when Android ended the app in between. Such an icon is no longer kept, and each start removes the icons of any Profile that isn't live.
+- The color strength chips wrap a long name at a large font size instead of cutting it.
+- Orange, Amber, Green, Teal and Red are a little darker, so text and buttons in them reach 4.5:1 on a dialog's surface too, whatever the wallpaper makes it. `ProfileColorContrastTest` now samples the surfaces of every hue, light and dark, and the Tab list is checked with 500 Tabs.
 
 ### Known limits
 

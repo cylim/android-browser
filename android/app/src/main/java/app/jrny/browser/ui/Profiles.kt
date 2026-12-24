@@ -9,9 +9,11 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -55,6 +57,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -246,8 +249,9 @@ fun ProfileEditorDialog(
                     ) { ProfileBadge(option, look.icon, CHOICE_BADGE, look.emoji) }
                 }
                 Heading(R.string.profile_tint)
-                // How much of the color the Sidebar takes, shown as it will look.
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.selectableGroup()) {
+                // How much of the color the Sidebar takes, shown as it will look. A label too long for
+                // its third of the row, at a large font size, wraps, and the three grow alike.
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.height(IntrinsicSize.Min).selectableGroup()) {
                     ProfileTint.entries.forEach { option ->
                         val label = stringResource(
                             when (option) {
@@ -266,13 +270,14 @@ fun ProfileEditorDialog(
                             ),
                             modifier = Modifier
                                 .weight(1f)
-                                .height(48.dp)
+                                .fillMaxHeight()
+                                .heightIn(min = 48.dp)
                                 .clip(RoundedCornerShape(12.dp))
                                 .selectable(selected = selected, role = Role.RadioButton) { look = look.copy(tint = option) }
                                 .testTag("tint-${option.name}"),
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Text(label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
+                                Text(label, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
                             }
                         }
                     }
