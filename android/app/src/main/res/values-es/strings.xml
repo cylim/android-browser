@@ -625,6 +625,10 @@
     <string name="lock_profile_explanation">Después de salir de la app, sus pestañas, historial, marcadores y descargas solo se muestran tras tu huella, tu cara o el bloqueo de pantalla. Los archivos que guardó se quedan en tu carpeta Descargas, y una extensión conserva lo que ya leyó.</string>
     <string name="lock_private_tabs">Bloquear las pestañas privadas al salir</string>
     <string name="lock_private_tabs_explanation">Las pestañas privadas vuelven a mostrarse solo tras tu huella, tu cara o el bloqueo de pantalla</string>
+    <string name="password_manager">Gestor de contraseñas</string>
+    <string name="password_manager_explanation">Okapi no guarda contraseñas. Esta app las guarda y las rellena mediante el autocompletado de Android.</string>
+    <string name="password_manager_none_explanation">No hay ninguno elegido, así que los inicios de sesión no se guardan. Okapi no guarda contraseñas. Toca para elegir uno en los ajustes de Android.</string>
+    <string name="password_manager_none">Ninguno</string>
     <string name="lock_needs_screen_lock">Primero configura un bloqueo de pantalla en los ajustes de Android</string>
     <string name="profile_locked">%1$s está bloqueado</string>
     <string name="private_tabs_locked">Las pestañas privadas están bloqueadas</string>

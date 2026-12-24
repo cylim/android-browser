@@ -591,6 +591,10 @@
     <string name="lock_profile_explanation">離開應用程式後，它的分頁、歷史紀錄、書籤和下載只有在驗證指紋、臉孔或螢幕鎖定後才會顯示。它儲存的檔案留在 Download 資料夾中，擴充功能會保留它已讀取的內容。</string>
     <string name="lock_private_tabs">結束時鎖定私密分頁</string>
     <string name="lock_private_tabs_explanation">只有在驗證指紋、臉孔或螢幕鎖定後，私密分頁才會再次顯示</string>
+    <string name="password_manager">密碼管理工具</string>
+    <string name="password_manager_explanation">Okapi 不會保存任何密碼。這個應用程式會透過 Android 自動填入功能儲存及填入密碼。</string>
+    <string name="password_manager_none_explanation">尚未選擇密碼管理工具，因此不會儲存登入資訊。Okapi 不會保存任何密碼。輕觸即可在 Android 設定中選擇一個。</string>
+    <string name="password_manager_none">無</string>
     <string name="lock_needs_screen_lock">請先在 Android 設定中設定螢幕鎖定</string>
     <string name="profile_locked">%1$s 已鎖定</string>
     <string name="private_tabs_locked">私密分頁已鎖定</string>

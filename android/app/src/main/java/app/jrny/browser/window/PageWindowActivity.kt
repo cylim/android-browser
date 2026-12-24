@@ -3,7 +3,6 @@ package app.jrny.browser.window
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import app.jrny.browser.JrnyApplication
@@ -23,6 +23,7 @@ import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.ui.HiddenFromRecents
+import app.jrny.browser.ui.PageAutofillRoot
 import app.jrny.browser.ui.rememberAuthenticator
 import app.jrny.browser.ui.theme.JrnyTheme
 import kotlinx.coroutines.launch
@@ -76,7 +77,10 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             if (!chosen.locked) start(chosen)
         }
         val settings = (application as JrnyApplication).services.settings.settings
-        setContent {
+        // Android Autofill sees the page's fields through the root (PageAutofillRoot).
+        val content = ComposeView(this)
+        setContentView(PageAutofillRoot(this).apply { addView(content) })
+        content.setContent {
             val theme by settings.collectAsState()
             JrnyTheme(theme.theme) {
                 val shown = profile

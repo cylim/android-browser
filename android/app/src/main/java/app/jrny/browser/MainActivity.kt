@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import app.jrny.browser.ui.BrowserScreen
+import app.jrny.browser.ui.PageAutofillRoot
 import app.jrny.browser.ui.StartPage
 import app.jrny.browser.ui.SystemBarsFollowTheme
 import app.jrny.browser.ui.theme.JrnyTheme
@@ -74,7 +75,7 @@ class MainActivity : ComponentActivity() {
             openSharedText(intent)
         }
         val content = ComposeView(this)
-        setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(content) })
+        setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(PageAutofillRoot(this@MainActivity).apply { addView(content) }) })
         content.setContent {
             // The theme is a setting: the device's, or always light or dark.
             val settings by browser.settings.collectAsState()

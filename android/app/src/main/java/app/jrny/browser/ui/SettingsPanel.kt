@@ -292,6 +292,7 @@ fun SettingsPanel(
                 tag = "setting-lock-private-tabs",
                 enabled = ui.canLock || settings.lockPrivateTabs,
             ) { on -> ui.lockPrivateTabs(on) }
+            PasswordManagerRow()
 
             Section(R.string.theme)
             Column(Modifier.selectableGroup()) {

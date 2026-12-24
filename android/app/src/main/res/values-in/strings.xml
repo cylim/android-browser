@@ -591,6 +591,10 @@
     <string name="lock_profile_explanation">Setelah Anda keluar dari aplikasi, tab, riwayat, bookmark, dan unduhannya baru muncul setelah sidik jari, wajah, atau kunci layar Anda. File yang disimpannya tetap di folder Download, dan ekstensi menyimpan yang sudah dibacanya.</string>
     <string name="lock_private_tabs">Kunci tab pribadi saat keluar</string>
     <string name="lock_private_tabs_explanation">Tab pribadi muncul lagi hanya setelah sidik jari, wajah, atau kunci layar Anda</string>
+    <string name="password_manager">Pengelola sandi</string>
+    <string name="password_manager_explanation">Okapi tidak menyimpan sandi. Aplikasi ini menyimpan dan mengisinya melalui Isi Otomatis Android.</string>
+    <string name="password_manager_none_explanation">Belum ada yang dipilih, jadi info masuk tidak disimpan. Okapi tidak menyimpan sandi. Ketuk untuk memilih satu di setelan Android.</string>
+    <string name="password_manager_none">Tidak ada</string>
     <string name="lock_needs_screen_lock">Atur kunci layar di pengaturan Android terlebih dahulu</string>
     <string name="profile_locked">%1$s terkunci</string>
     <string name="private_tabs_locked">Tab pribadi terkunci</string>

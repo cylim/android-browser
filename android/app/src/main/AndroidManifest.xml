@@ -82,6 +82,10 @@
         <intent>
             <action android:name="org.unifiedpush.android.distributor.REGISTER" />
         </intent>
+        <!-- The password manager's name, for its row in Settings (SPEC, "Browsing features"). -->
+        <intent>
+            <action android:name="android.service.autofill.AutofillService" />
+        </intent>
     </queries>
 
     <!-- A device without a camera, microphone or location can still install the browser. -->

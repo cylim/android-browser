@@ -625,6 +625,10 @@
     <string name="lock_profile_explanation">Dopo che esci dall\'app, le sue schede, la cronologia, i segnalibri e i download compaiono solo dopo la tua impronta, il tuo volto o il blocco schermo. I file che ha salvato restano nella cartella Download, e un\'estensione conserva ciò che ha già letto.</string>
     <string name="lock_private_tabs">Blocca le schede private quando esci</string>
     <string name="lock_private_tabs_explanation">Le schede private ricompaiono solo dopo la tua impronta, il tuo volto o il blocco schermo</string>
+    <string name="password_manager">Gestore delle password</string>
+    <string name="password_manager_explanation">Okapi non conserva password. Questa app le salva e le compila tramite la compilazione automatica di Android.</string>
+    <string name="password_manager_none_explanation">Nessuno è scelto, quindi gli accessi non vengono salvati. Okapi non conserva password. Tocca per sceglierne uno nelle impostazioni di Android.</string>
+    <string name="password_manager_none">Nessuno</string>
     <string name="lock_needs_screen_lock">Imposta prima un blocco schermo nelle impostazioni di Android</string>
     <string name="profile_locked">%1$s è bloccato</string>
     <string name="private_tabs_locked">Le schede private sono bloccate</string>

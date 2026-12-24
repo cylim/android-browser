@@ -625,6 +625,10 @@
     <string name="lock_profile_explanation">Depois que você sai do app, as abas, o histórico, os favoritos e os downloads dele só aparecem após sua impressão digital, seu rosto ou o bloqueio de tela. Os arquivos que ele salvou ficam na pasta Downloads, e uma extensão mantém o que já leu.</string>
     <string name="lock_private_tabs">Bloquear abas privadas ao sair</string>
     <string name="lock_private_tabs_explanation">As abas privadas só aparecem de novo após sua impressão digital, seu rosto ou o bloqueio de tela</string>
+    <string name="password_manager">Gerenciador de senhas</string>
+    <string name="password_manager_explanation">O Okapi não guarda senhas. Este app as salva e preenche pelo preenchimento automático do Android.</string>
+    <string name="password_manager_none_explanation">Nenhum foi escolhido, então os logins não são salvos. O Okapi não guarda senhas. Toque para escolher um nas configurações do Android.</string>
+    <string name="password_manager_none">Nenhum</string>
     <string name="lock_needs_screen_lock">Configure primeiro um bloqueio de tela nas configurações do Android</string>
     <string name="profile_locked">%1$s está bloqueado</string>
     <string name="private_tabs_locked">As abas privadas estão bloqueadas</string>

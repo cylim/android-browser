@@ -625,6 +625,10 @@
     <string name="lock_profile_explanation">Après que vous avez quitté l\'appli, ses onglets, son historique, ses marque-pages et ses téléchargements ne s\'affichent qu\'après votre empreinte, votre visage ou le verrouillage de l\'écran. Les fichiers qu\'il a enregistrés restent dans votre dossier Téléchargements, et une extension garde ce qu\'elle a déjà lu.</string>
     <string name="lock_private_tabs">Verrouiller les onglets privés en partant</string>
     <string name="lock_private_tabs_explanation">Les onglets privés ne s\'affichent à nouveau qu\'après votre empreinte, votre visage ou le verrouillage de l\'écran</string>
+    <string name="password_manager">Gestionnaire de mots de passe</string>
+    <string name="password_manager_explanation">Okapi ne garde aucun mot de passe. Cette app les enregistre et les remplit via la saisie automatique d\'Android.</string>
+    <string name="password_manager_none_explanation">Aucun n\'est choisi, donc les identifiants ne sont pas enregistrés. Okapi ne garde aucun mot de passe. Appuyez pour en choisir un dans les paramètres d\'Android.</string>
+    <string name="password_manager_none">Aucun</string>
     <string name="lock_needs_screen_lock">Définissez d\'abord un verrouillage de l\'écran dans les paramètres d\'Android</string>
     <string name="profile_locked">%1$s est verrouillé</string>
     <string name="private_tabs_locked">Les onglets privés sont verrouillés</string>

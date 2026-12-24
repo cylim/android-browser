@@ -608,6 +608,10 @@
     <string name="lock_profile_explanation">Uygulamadan çıktıktan sonra sekmeleri, geçmişi, yer işaretleri ve indirmeleri ancak parmak iziniz, yüzünüz veya ekran kilidinizden sonra görünür. Kaydettiği dosyalar İndirilenler klasöründe kalır ve bir uzantı zaten okuduklarını saklar.</string>
     <string name="lock_private_tabs">Çıkışta gizli sekmeleri kilitle</string>
     <string name="lock_private_tabs_explanation">Gizli sekmeler ancak parmak iziniz, yüzünüz veya ekran kilidinizden sonra yeniden görünür</string>
+    <string name="password_manager">Şifre yöneticisi</string>
+    <string name="password_manager_explanation">Okapi hiçbir şifre saklamaz. Bu uygulama şifreleri Android Otomatik Doldurma ile kaydeder ve doldurur.</string>
+    <string name="password_manager_none_explanation">Hiçbiri seçilmedi, bu yüzden girişler kaydedilmiyor. Okapi hiçbir şifre saklamaz. Android ayarlarında bir tane seçmek için dokunun.</string>
+    <string name="password_manager_none">Yok</string>
     <string name="lock_needs_screen_lock">Önce Android ayarlarında bir ekran kilidi ayarlayın</string>
     <string name="profile_locked">%1$s kilitli</string>
     <string name="private_tabs_locked">Gizli sekmeler kilitli</string>

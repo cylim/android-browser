@@ -676,6 +676,10 @@
     <string name="lock_profile_explanation">بعد مغادرتك التطبيق، لا تظهر علامات التبويب والسجل والإشارات المرجعية والتنزيلات فيه إلا بعد بصمة إصبعك أو وجهك أو قفل الشاشة. تبقى الملفات التي حفظها في مجلد التنزيلات، وتحتفظ الإضافة بما قرأته من قبل.</string>
     <string name="lock_private_tabs">قفل علامات التبويب الخاصة عند المغادرة</string>
     <string name="lock_private_tabs_explanation">لا تظهر علامات التبويب الخاصة مجددًا إلا بعد بصمة إصبعك أو وجهك أو قفل الشاشة</string>
+    <string name="password_manager">مدير كلمات المرور</string>
+    <string name="password_manager_explanation">لا يحتفظ Okapi بأي كلمات مرور. هذا التطبيق يحفظها ويملؤها من خلال الملء التلقائي في Android.</string>
+    <string name="password_manager_none_explanation">لم يتم اختيار أي مدير، لذلك لا تُحفظ بيانات تسجيل الدخول. لا يحتفظ Okapi بأي كلمات مرور. انقر لاختيار مدير في إعدادات Android.</string>
+    <string name="password_manager_none">لا يوجد</string>
     <string name="lock_needs_screen_lock">اضبط قفل الشاشة في إعدادات Android أولًا</string>
     <string name="profile_locked">%1$s مقفل</string>
     <string name="private_tabs_locked">علامات التبويب الخاصة مقفلة</string>

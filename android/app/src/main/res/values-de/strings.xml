@@ -608,6 +608,10 @@
     <string name="lock_profile_explanation">Nachdem du die App verlassen hast, erscheinen seine Tabs, sein Verlauf, seine Lesezeichen und seine Downloads erst nach deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre. Dateien, die es gespeichert hat, bleiben in deinem Download-Ordner, und eine Erweiterung behält, was sie schon gelesen hat.</string>
     <string name="lock_private_tabs">Private Tabs beim Verlassen sperren</string>
     <string name="lock_private_tabs_explanation">Private Tabs erscheinen erst wieder nach deinem Fingerabdruck, deinem Gesicht oder deiner Displaysperre</string>
+    <string name="password_manager">Passwortmanager</string>
+    <string name="password_manager_explanation">Okapi speichert keine Passwörter. Diese App speichert und füllt sie über Android Autofill aus.</string>
+    <string name="password_manager_none_explanation">Keiner ist ausgewählt, daher werden Anmeldungen nicht gespeichert. Okapi speichert keine Passwörter. Tippe, um einen in den Android-Einstellungen auszuwählen.</string>
+    <string name="password_manager_none">Keiner</string>
     <string name="lock_needs_screen_lock">Richte zuerst in den Android-Einstellungen eine Displaysperre ein</string>
     <string name="profile_locked">%1$s ist gesperrt</string>
     <string name="private_tabs_locked">Private Tabs sind gesperrt</string>

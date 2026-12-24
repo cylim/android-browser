@@ -642,6 +642,10 @@
     <string name="lock_profile_explanation">Po wyjściu z aplikacji jego karty, historia, zakładki i pobrane pliki pokażą się dopiero po odcisku palca, twarzy lub blokadzie ekranu. Zapisane przez niego pliki zostają w folderze Pobrane, a rozszerzenie zachowuje to, co już odczytało.</string>
     <string name="lock_private_tabs">Blokuj karty prywatne po wyjściu</string>
     <string name="lock_private_tabs_explanation">Karty prywatne pokażą się ponownie dopiero po odcisku palca, twarzy lub blokadzie ekranu</string>
+    <string name="password_manager">Menedżer haseł</string>
+    <string name="password_manager_explanation">Okapi nie przechowuje haseł. Ta aplikacja zapisuje je i wypełnia przez autouzupełnianie Androida.</string>
+    <string name="password_manager_none_explanation">Nie wybrano żadnego, więc dane logowania nie są zapisywane. Okapi nie przechowuje haseł. Kliknij, aby wybrać menedżer w ustawieniach Androida.</string>
+    <string name="password_manager_none">Brak</string>
     <string name="lock_needs_screen_lock">Najpierw ustaw blokadę ekranu w ustawieniach Androida</string>
     <string name="profile_locked">%1$s jest zablokowany</string>
     <string name="private_tabs_locked">Karty prywatne są zablokowane</string>

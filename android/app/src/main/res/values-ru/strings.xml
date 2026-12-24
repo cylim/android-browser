@@ -642,6 +642,10 @@
     <string name="lock_profile_explanation">После выхода из приложения его вкладки, история, закладки и загрузки показываются только после отпечатка пальца, лица или блокировки экрана. Сохранённые им файлы остаются в папке Download, а расширение сохраняет то, что уже прочитало.</string>
     <string name="lock_private_tabs">Блокировать приватные вкладки при выходе</string>
     <string name="lock_private_tabs_explanation">Приватные вкладки снова показываются только после отпечатка пальца, лица или блокировки экрана</string>
+    <string name="password_manager">Менеджер паролей</string>
+    <string name="password_manager_explanation">Okapi не хранит пароли. Это приложение сохраняет и вводит их через автозаполнение Android.</string>
+    <string name="password_manager_none_explanation">Менеджер не выбран, поэтому данные для входа не сохраняются. Okapi не хранит пароли. Нажмите, чтобы выбрать его в настройках Android.</string>
+    <string name="password_manager_none">Нет</string>
     <string name="lock_needs_screen_lock">Сначала настройте блокировку экрана в настройках Android</string>
     <string name="profile_locked">%1$s заблокирован</string>
     <string name="private_tabs_locked">Приватные вкладки заблокированы</string>

@@ -591,6 +591,10 @@
     <string name="lock_profile_explanation">Sau khi bạn rời ứng dụng, thẻ, lịch sử, dấu trang và tệp tải xuống của hồ sơ chỉ hiện sau khi xác thực bằng vân tay, khuôn mặt hoặc khóa màn hình. Các tệp hồ sơ đã lưu vẫn ở thư mục Download, và tiện ích giữ những gì nó đã đọc.</string>
     <string name="lock_private_tabs">Khóa thẻ riêng tư khi thoát</string>
     <string name="lock_private_tabs_explanation">Thẻ riêng tư chỉ hiện lại sau khi xác thực bằng vân tay, khuôn mặt hoặc khóa màn hình</string>
+    <string name="password_manager">Trình quản lý mật khẩu</string>
+    <string name="password_manager_explanation">Okapi không lưu mật khẩu nào. Ứng dụng này lưu và điền mật khẩu qua tính năng Tự động điền của Android.</string>
+    <string name="password_manager_none_explanation">Chưa chọn trình nào nên thông tin đăng nhập không được lưu. Okapi không lưu mật khẩu nào. Nhấn để chọn một trình trong phần cài đặt của Android.</string>
+    <string name="password_manager_none">Không có</string>
     <string name="lock_needs_screen_lock">Trước tiên hãy đặt khóa màn hình trong cài đặt Android</string>
     <string name="profile_locked">%1$s đã bị khóa</string>
     <string name="private_tabs_locked">Thẻ riêng tư đã bị khóa</string>

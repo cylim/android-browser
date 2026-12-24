@@ -167,6 +167,7 @@ class SettingsUiTest {
             "setting-push" to "Safety",
             "setting-gpc" to "Safety",
             "setting-lock-private-tabs" to "Safety",
+            "setting-password-manager" to "Safety",
             "setting-compact-tabs" to "Theme",
             "setting-inactive-tabs" to "Theme",
             "setting-text-follows-device" to "Pages",

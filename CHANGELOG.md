@@ -394,6 +394,9 @@ Everything below is new in 0.1.0, in the order it landed.
 - The connection sheet has "Clear cookies and site data" for the shown site. It asks first, then clears the site in that Profile only, and other Profiles keep theirs.
 - Site settings can turn JavaScript off for a site in a Profile. Its pages then load without their scripts, in the Profile's Tabs, Private Tabs and Custom Tabs, and backups carry the choice.
 - Holding a link offers "Download link" and "Copy link text". Holding a video or an audio player offers to open it in a new Tab, save it, or copy its address.
+- Fixed: password managers couldn't fill or save sign-ins in pages. Android asked them about a page's field without describing the page, because the app's own interface hid it. Okapi now describes the shown page's fields, so a password manager fills them and offers to save what was sent.
+- A Private Tab's fields no longer go to the password manager at all.
+- Settings has a "Password manager" row that names the one Android uses, or says there is none and opens Android's list to choose one.
 
 ### Known limits
 

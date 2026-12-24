@@ -608,6 +608,10 @@
     <string name="lock_profile_explanation">ऐप छोड़ने के बाद, इसके टैब, इतिहास, बुकमार्क और डाउनलोड केवल आपके फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक के बाद दिखते हैं। इसकी सेव की गई फ़ाइलें Download फ़ोल्डर में रहती हैं, और एक्सटेंशन वह रखता है जो वह पहले पढ़ चुका है।</string>
     <string name="lock_private_tabs">बाहर निकलने पर निजी टैब लॉक करें</string>
     <string name="lock_private_tabs_explanation">निजी टैब केवल आपके फ़िंगरप्रिंट, चेहरे या स्क्रीन लॉक के बाद फिर से दिखते हैं</string>
+    <string name="password_manager">पासवर्ड मैनेजर</string>
+    <string name="password_manager_explanation">Okapi कोई पासवर्ड नहीं रखता। यह ऐप Android ऑटोफ़िल से उन्हें सेव करता और भरता है।</string>
+    <string name="password_manager_none_explanation">कोई नहीं चुना गया है, इसलिए साइन-इन सेव नहीं होते। Okapi कोई पासवर्ड नहीं रखता। Android की सेटिंग में एक चुनने के लिए टैप करें।</string>
+    <string name="password_manager_none">कोई नहीं</string>
     <string name="lock_needs_screen_lock">पहले Android सेटिंग में स्क्रीन लॉक सेट करें</string>
     <string name="profile_locked">%1$s लॉक है</string>
     <string name="private_tabs_locked">निजी टैब लॉक हैं</string>

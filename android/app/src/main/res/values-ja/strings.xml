@@ -591,6 +591,10 @@
     <string name="lock_profile_explanation">アプリを離れたあと、このプロファイルのタブ、履歴、ブックマーク、ダウンロードは、指紋、顔、または画面ロックのあとでだけ表示されます。保存したファイルは Download フォルダーに残り、拡張機能はすでに読み取ったものを保持します。</string>
     <string name="lock_private_tabs">離れるときにプライベートタブをロック</string>
     <string name="lock_private_tabs_explanation">プライベートタブは、指紋、顔、または画面ロックのあとでだけ再表示されます</string>
+    <string name="password_manager">パスワード マネージャー</string>
+    <string name="password_manager_explanation">Okapi はパスワードを保存しません。このアプリが Android の自動入力でパスワードを保存し、入力します。</string>
+    <string name="password_manager_none_explanation">選択されていないため、ログイン情報は保存されません。Okapi はパスワードを保存しません。タップして Android の設定で選択します。</string>
+    <string name="password_manager_none">なし</string>
     <string name="lock_needs_screen_lock">先に Android の設定で画面ロックを設定してください</string>
     <string name="profile_locked">%1$s はロックされています</string>
     <string name="private_tabs_locked">プライベートタブはロックされています</string>

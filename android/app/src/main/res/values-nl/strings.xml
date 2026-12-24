@@ -608,6 +608,10 @@
     <string name="lock_profile_explanation">Nadat je de app verlaat, verschijnen de tabbladen, geschiedenis, bladwijzers en downloads ervan pas na je vingerafdruk, je gezicht of je schermvergrendeling. Bestanden die het opsloeg, blijven in je map Downloads, en een extensie houdt wat ze al las.</string>
     <string name="lock_private_tabs">Privétabbladen vergrendelen als je weggaat</string>
     <string name="lock_private_tabs_explanation">Privétabbladen verschijnen pas weer na je vingerafdruk, je gezicht of je schermvergrendeling</string>
+    <string name="password_manager">Wachtwoordbeheerder</string>
+    <string name="password_manager_explanation">Okapi bewaart geen wachtwoorden. Deze app slaat ze op en vult ze in via Android Autofill.</string>
+    <string name="password_manager_none_explanation">Er is er geen gekozen, dus inloggegevens worden niet opgeslagen. Okapi bewaart geen wachtwoorden. Tik om er een te kiezen in de instellingen van Android.</string>
+    <string name="password_manager_none">Geen</string>
     <string name="lock_needs_screen_lock">Stel eerst een schermvergrendeling in bij de instellingen van Android</string>
     <string name="profile_locked">%1$s is vergrendeld</string>
     <string name="private_tabs_locked">Privétabbladen zijn vergrendeld</string>

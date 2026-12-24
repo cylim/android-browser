@@ -64,7 +64,7 @@ Okapi shows pages with GeckoView, Mozilla's web engine, which is part of the app
 
 A site can store cookies and other data in the Profile you opened it in. What a site does with your data is up to that site and its own privacy policy.
 
-If you use a password manager through Android Autofill, that app sees the forms it fills, under its own privacy policy. Okapi doesn't store passwords.
+If you use a password manager through Android Autofill, that app sees the forms it fills and what you type in them, under its own privacy policy. Okapi doesn't hand it the forms of a Private Tab, so it can't fill or save them there. Okapi doesn't store passwords.
 
 ### Your search engine
 
