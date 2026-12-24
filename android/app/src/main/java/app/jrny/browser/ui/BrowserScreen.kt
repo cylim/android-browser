@@ -72,6 +72,11 @@ class WindowSlots(
     /** What the address field offers for the text typed so far, or null when there is nothing. */
     val suggestions: (@Composable (Modifier) -> Unit)? = null,
     /**
+     * "Paste and go", while nothing is typed and the clipboard holds text, or null. The bottom bar
+     * shows it where suggestions go; the Sidebar shows it above the Tab list, which stays.
+     */
+    val pasteAndGo: (@Composable (Modifier) -> Unit)? = null,
+    /**
      * The Start Page, while the Tab has no web page, or null. The layout draws it over the page,
      * under the prompts and suggestions. It passes the space the content must keep clear at the
      * bottom, and the system's insets the content must keep clear of, while the Start Page's
@@ -700,7 +705,10 @@ fun BrowserWindow(
                 },
                 suggestions = if (suggestions.isNotEmpty() && draft.value != null) {
                     { modifier -> SuggestionList(suggestions, openSuggestion, modifier) }
-                } else if (pasteOffered && typed.let { it != null && (it.isEmpty() || it == tab.url) }) {
+                } else {
+                    null
+                },
+                pasteAndGo = if (pasteOffered && typed.let { it != null && (it.isEmpty() || it == tab.url) }) {
                     { modifier -> PasteAndGoRow(onPaste = { openSuggestion(Suggestion(it, null, Suggestion.Kind.Search)) }, modifier) }
                 } else {
                     null

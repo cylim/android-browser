@@ -142,9 +142,9 @@ private fun BarAndPage(
             .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
             .testTag("bottom-bar-layout"),
     ) {
-        // What floats over the page: the address field's suggestions, else the page's prompt.
+        // What floats over the page: the address field's suggestions or "Paste and go", else the page's prompt.
         val floating: @Composable BoxScope.() -> Unit = {
-            val suggestions = slots.suggestions
+            val suggestions = slots.suggestions ?: slots.pasteAndGo
             if (suggestions != null) {
                 // What the address field offers, over the page and right above the bar, tinted like it.
                 Surface(color = profileTint(profiles.active), modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
