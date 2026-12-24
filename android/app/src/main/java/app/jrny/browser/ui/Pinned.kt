@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.jrny.browser.R
+import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.FolderName
@@ -87,6 +88,8 @@ class PinsUi(
     /** Loads the bookmark's own address again in its open Tab, which has moved on to another page. */
     val reset: (Bookmark) -> Unit = {},
     val rename: (Bookmark, String) -> Unit = { _, _ -> },
+    /** Gives the bookmark the address typed, and says whether it could. */
+    val setAddress: suspend (Bookmark, String) -> AddressChange = { _, _ -> AddressChange.Done },
     /** Moves the bookmark to the end of that Folder, or of the top level with null. */
     val move: (Bookmark, Folder?) -> Unit = { _, _ -> },
     /** Adds a Folder with that name and, with a bookmark, moves it there. */
@@ -127,6 +130,7 @@ fun bookmarkLabel(bookmark: Bookmark): String = bookmark.title.ifBlank { display
 /** A dialog the Pinned section has open. */
 sealed interface PinDialog {
     data class Rename(val bookmark: Bookmark) : PinDialog
+    data class EditAddress(val bookmark: Bookmark) : PinDialog
     data class Move(val bookmark: Bookmark) : PinDialog
 
     /** A new Folder, which [first] moves into right away. */
@@ -260,6 +264,7 @@ fun PinnedRow(
                 Item(R.string.back_to_pinned_page, "pinned-reset") { pins.reset(bookmark) }
             }
             Item(R.string.rename, "pinned-rename") { onDialog(PinDialog.Rename(bookmark)) }
+            Item(R.string.edit_address, "pinned-address") { onDialog(PinDialog.EditAddress(bookmark)) }
             Item(R.string.move_to_folder, "pinned-move", JrnyIcons.Folder) { onDialog(PinDialog.Move(bookmark)) }
             if (onMoveUp != null) Item(R.string.move_up, "pinned-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
             if (onMoveDown != null) Item(R.string.move_down, "pinned-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
@@ -472,6 +477,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             },
             onDismiss = onDone,
         )
+        is PinDialog.EditAddress -> BookmarkAddressDialog(dialog.bookmark, pins.setAddress, onDone)
         is PinDialog.Move -> MoveToFolderDialog(
             current = dialog.bookmark.folderId,
             folders = pins.folders,

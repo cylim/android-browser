@@ -759,4 +759,10 @@
     <string name="download_cant_delete">Không thể xóa tệp này. Ứng dụng quản lý tệp vẫn có thể xóa tệp.</string>
     <string name="notification_download_no_space">Không tải xuống được %1$s: bộ nhớ của thiết bị đã đầy</string>
     <string name="notification_cancel_all">Hủy tất cả</string>
+    <string name="edit_address">Sửa địa chỉ…</string>
+    <string name="edit_address_title">Sửa địa chỉ</string>
+    <string name="bookmark_address">Địa chỉ</string>
+    <string name="bookmark_address_invalid">Nhập một địa chỉ web, chẳng hạn example.com.</string>
+    <string name="bookmark_address_taken">Hồ sơ này đã có dấu trang của địa chỉ này.</string>
+    <string name="edit_folder">Sửa thư mục %1$s</string>
 </resources>

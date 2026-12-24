@@ -759,4 +759,10 @@
     <string name="download_cant_delete">이 파일을 삭제할 수 없습니다. 파일 관리자 앱에서는 삭제할 수 있습니다.</string>
     <string name="notification_download_no_space">%1$s을(를) 다운로드하지 못했습니다: 기기 저장공간이 가득 찼습니다</string>
     <string name="notification_cancel_all">모두 취소</string>
+    <string name="edit_address">주소 수정…</string>
+    <string name="edit_address_title">주소 수정</string>
+    <string name="bookmark_address">주소</string>
+    <string name="bookmark_address_invalid">example.com 같은 웹 주소를 입력하세요.</string>
+    <string name="bookmark_address_taken">이 프로필에 이미 이 주소의 북마크가 있습니다.</string>
+    <string name="edit_folder">폴더 %1$s 수정</string>
 </resources>

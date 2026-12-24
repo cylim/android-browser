@@ -799,4 +799,10 @@
     <string name="download_cant_delete">Impossibile eliminare questo file. Un\'app di gestione file può comunque eliminarlo.</string>
     <string name="notification_download_no_space">%1$s non è stato scaricato: lo spazio del dispositivo è pieno</string>
     <string name="notification_cancel_all">Annulla tutto</string>
+    <string name="edit_address">Modifica indirizzo…</string>
+    <string name="edit_address_title">Modifica indirizzo</string>
+    <string name="bookmark_address">Indirizzo</string>
+    <string name="bookmark_address_invalid">Inserisci un indirizzo web, come example.com.</string>
+    <string name="bookmark_address_taken">Questo profilo ha già un segnalibro di questo indirizzo.</string>
+    <string name="edit_folder">Modifica la cartella %1$s</string>
 </resources>

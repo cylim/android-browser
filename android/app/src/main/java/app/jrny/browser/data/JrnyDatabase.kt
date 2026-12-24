@@ -706,6 +706,10 @@ abstract class BookmarkDao {
     @Query("UPDATE bookmarks SET title = :title WHERE id = :id")
     abstract suspend fun rename(id: Long, title: String)
 
+    /** Gives bookmark [id] the address [url]. Throws when its Profile already has a bookmark of [url]. */
+    @Query("UPDATE bookmarks SET url = :url WHERE id = :id")
+    abstract suspend fun setUrl(id: Long, url: String)
+
     @Query("UPDATE bookmarks SET folderId = :folderId, position = :position WHERE id = :id")
     protected abstract suspend fun place(id: Long, folderId: Long?, position: Long)
 

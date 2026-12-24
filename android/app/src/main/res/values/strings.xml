@@ -821,4 +821,10 @@
     <string name="download_cant_delete">This file couldn\'t be deleted. A file manager app can still delete it.</string>
     <string name="notification_download_no_space">%1$s didn\'t download: the device\'s storage is full</string>
     <string name="notification_cancel_all">Cancel all</string>
+    <string name="edit_address">Edit address…</string>
+    <string name="edit_address_title">Edit address</string>
+    <string name="bookmark_address">Address</string>
+    <string name="bookmark_address_invalid">Enter a web address, such as example.com.</string>
+    <string name="bookmark_address_taken">This Profile already has a bookmark of this address.</string>
+    <string name="edit_folder">Edit the Folder %1$s</string>
 </resources>

@@ -759,4 +759,10 @@
     <string name="download_cant_delete">File ini tidak dapat dihapus. Aplikasi pengelola file masih dapat menghapusnya.</string>
     <string name="notification_download_no_space">%1$s tidak terdownload: penyimpanan perangkat penuh</string>
     <string name="notification_cancel_all">Batalkan semua</string>
+    <string name="edit_address">Edit alamat…</string>
+    <string name="edit_address_title">Edit alamat</string>
+    <string name="bookmark_address">Alamat</string>
+    <string name="bookmark_address_invalid">Masukkan alamat web, seperti example.com.</string>
+    <string name="bookmark_address_taken">Profil ini sudah punya bookmark untuk alamat ini.</string>
+    <string name="edit_folder">Edit folder %1$s</string>
 </resources>

@@ -759,4 +759,10 @@
     <string name="download_cant_delete">無法刪除這個檔案。檔案管理應用程式仍可刪除它。</string>
     <string name="notification_download_no_space">%1$s 未下載：裝置儲存空間已滿</string>
     <string name="notification_cancel_all">全部取消</string>
+    <string name="edit_address">編輯網址…</string>
+    <string name="edit_address_title">編輯網址</string>
+    <string name="bookmark_address">網址</string>
+    <string name="bookmark_address_invalid">請輸入網址，例如 example.com。</string>
+    <string name="bookmark_address_taken">這個設定檔已有這個網址的書籤。</string>
+    <string name="edit_folder">編輯資料夾 %1$s</string>
 </resources>

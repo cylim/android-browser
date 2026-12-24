@@ -819,4 +819,10 @@
     <string name="download_cant_delete">Не удалось удалить этот файл. Его по-прежнему можно удалить в файловом менеджере.</string>
     <string name="notification_download_no_space">%1$s не скачан: память устройства заполнена</string>
     <string name="notification_cancel_all">Отменить все</string>
+    <string name="edit_address">Изменить адрес…</string>
+    <string name="edit_address_title">Изменить адрес</string>
+    <string name="bookmark_address">Адрес</string>
+    <string name="bookmark_address_invalid">Введите веб-адрес, например example.com.</string>
+    <string name="bookmark_address_taken">В этом профиле уже есть закладка с этим адресом.</string>
+    <string name="edit_folder">Изменить папку %1$s</string>
 </resources>

@@ -40,6 +40,7 @@ import app.jrny.browser.engine.pageSettings
 import app.jrny.browser.engine.pagesDark
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
+import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.HistoryRange
@@ -1716,6 +1717,9 @@ class BrowserState(
     fun renameBookmark(bookmark: Bookmark, title: String) {
         scope.launch { bookmarkRepository.rename(bookmark, title) }
     }
+
+    /** Gives [bookmark] the address [typed]. Its name, place and Pinned Tab stay. */
+    suspend fun setBookmarkAddress(bookmark: Bookmark, typed: String): AddressChange = bookmarkRepository.setAddress(bookmark, typed)
 
     /** Moves [bookmark] to the end of [folder], or of the top level with null. */
     fun moveBookmark(bookmark: Bookmark, folder: Folder?) {

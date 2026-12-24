@@ -759,4 +759,10 @@
     <string name="download_cant_delete">无法删除此文件。文件管理器应用仍可删除它。</string>
     <string name="notification_download_no_space">%1$s 未下载：设备存储空间已满</string>
     <string name="notification_cancel_all">全部取消</string>
+    <string name="edit_address">修改地址…</string>
+    <string name="edit_address_title">修改地址</string>
+    <string name="bookmark_address">地址</string>
+    <string name="bookmark_address_invalid">请输入网址，例如 example.com。</string>
+    <string name="bookmark_address_taken">此个人资料已有此地址的书签。</string>
+    <string name="edit_folder">编辑文件夹 %1$s</string>
 </resources>

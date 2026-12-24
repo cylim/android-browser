@@ -403,6 +403,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Downloads can be paused and resumed, and one that a broken connection stopped goes on by itself once the device is online again. The download notification has Cancel.
 - A finished download's file can be deleted from the Downloads list.
 - A download that fails because the device's storage is full says so.
+- A bookmark's address can be changed, from the Bookmarks panel or its Pinned Tab's menu, and a Folder can be renamed or deleted from the Bookmarks panel.
 - Fixed: cancelling a download whose connection had stalled left it running for up to 30 seconds. A file that ends before the size the site gave now always counts as failed.
 
 ### Known limits

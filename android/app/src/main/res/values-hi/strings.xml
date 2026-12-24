@@ -779,4 +779,10 @@
     <string name="download_cant_delete">यह फ़ाइल मिटाई नहीं जा सकी। फ़ाइल मैनेजर ऐप अब भी इसे मिटा सकता है।</string>
     <string name="notification_download_no_space">%1$s डाउनलोड नहीं हुई: डिवाइस का स्टोरेज भरा है</string>
     <string name="notification_cancel_all">सब रद्द करें</string>
+    <string name="edit_address">पता बदलें…</string>
+    <string name="edit_address_title">पता बदलें</string>
+    <string name="bookmark_address">पता</string>
+    <string name="bookmark_address_invalid">कोई वेब पता डालें, जैसे example.com.</string>
+    <string name="bookmark_address_taken">इस प्रोफ़ाइल में इस पते का बुकमार्क पहले से है।</string>
+    <string name="edit_folder">फ़ोल्डर %1$s बदलें</string>
 </resources>

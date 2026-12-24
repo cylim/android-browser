@@ -859,4 +859,10 @@
     <string name="download_cant_delete">تعذّر حذف هذا الملف. لا يزال بإمكان تطبيق لإدارة الملفات حذفه.</string>
     <string name="notification_download_no_space">لم يُنزَّل %1$s: مساحة تخزين الجهاز ممتلئة</string>
     <string name="notification_cancel_all">إلغاء الكل</string>
+    <string name="edit_address">تعديل العنوان…</string>
+    <string name="edit_address_title">تعديل العنوان</string>
+    <string name="bookmark_address">العنوان</string>
+    <string name="bookmark_address_invalid">أدخل عنوان ويب، مثل example.com.</string>
+    <string name="bookmark_address_taken">لدى هذا الملف الشخصي إشارة مرجعية لهذا العنوان بالفعل.</string>
+    <string name="edit_folder">تعديل المجلد %1$s</string>
 </resources>

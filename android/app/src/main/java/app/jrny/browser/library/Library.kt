@@ -1,5 +1,6 @@
 package app.jrny.browser.library
 
+import android.database.sqlite.SQLiteConstraintException
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.data.BookmarkDao
 import app.jrny.browser.data.BookmarkEntity
@@ -185,6 +186,21 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
 
     /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
     suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
+
+    /**
+     * Gives [bookmark] the address [typed], as the address field would read it: `example.com/new`
+     * is `http://example.com/new`. Its name, place and Pinned Tab stay.
+     */
+    suspend fun setAddress(bookmark: Bookmark, typed: String): AddressChange {
+        val url = BookmarkAddress.parse(typed) ?: return AddressChange.NotAnAddress
+        if (url == bookmark.url) return AddressChange.Done
+        return try {
+            dao.setUrl(bookmark.id, url)
+            AddressChange.Done
+        } catch (_: SQLiteConstraintException) {
+            AddressChange.AlreadyBookmarked
+        }
+    }
 
     /** Gives [bookmark] another name. A blank one is refused. */
     suspend fun rename(bookmark: Bookmark, title: String) {

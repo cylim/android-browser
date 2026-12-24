@@ -135,6 +135,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
                 }
             },
             rename = browser::renameBookmark,
+            setAddress = browser::setBookmarkAddress,
             move = browser::moveBookmark,
             addFolder = { name, first -> browser.addFolder(profile, name, first) },
             renameFolder = browser::renameFolder,

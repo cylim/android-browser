@@ -255,6 +255,25 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun aBookmarkTakesANewAddressButNotOneItsProfileHasAlready() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        bookmarks.add(personal, "https://old.example/page", "Page")
+        bookmarks.add(personal, "https://taken.example/", "Taken")
+        bookmarks.add(work, "https://new.example/page", "At work")
+        val page = marked().first { it.title == "Page" }
+
+        assertEquals(AddressChange.NotAnAddress, bookmarks.setAddress(page, "two words"))
+        assertEquals(AddressChange.NotAnAddress, bookmarks.setAddress(page, "https://user:secret@new.example/"))
+        assertEquals(AddressChange.AlreadyBookmarked, bookmarks.setAddress(page, "https://taken.example/"))
+        // Another Profile's bookmark of it doesn't count. Typed as in the address field.
+        assertEquals(AddressChange.Done, bookmarks.setAddress(page, " new.example/page "))
+        val moved = marked().first { it.id == page.id }
+        assertEquals("http://new.example/page" to "Page", moved.url to moved.title)
+        assertEquals(page.folderId, moved.folderId)
+        assertEquals(listOf("https://new.example/page"), marked(work).map { it.url })
+    }
+
+    @Test
     fun aBookmarkIsToggledByWhatThatProfileHasNotByWhatAnotherHas() = runBlocking {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         bookmarks.add(personal, "https://example.com/", "Example")

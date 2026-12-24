@@ -799,4 +799,10 @@
     <string name="download_cant_delete">Ce fichier n\'a pas pu être supprimé. Une app de gestion de fichiers peut encore le supprimer.</string>
     <string name="notification_download_no_space">%1$s n\'a pas été téléchargé : le stockage de l\'appareil est plein</string>
     <string name="notification_cancel_all">Tout annuler</string>
+    <string name="edit_address">Modifier l\'adresse…</string>
+    <string name="edit_address_title">Modifier l\'adresse</string>
+    <string name="bookmark_address">Adresse</string>
+    <string name="bookmark_address_invalid">Saisissez une adresse web, comme example.com.</string>
+    <string name="bookmark_address_taken">Ce profil a déjà un marque-page de cette adresse.</string>
+    <string name="edit_folder">Modifier le dossier %1$s</string>
 </resources>

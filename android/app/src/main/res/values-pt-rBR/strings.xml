@@ -799,4 +799,10 @@
     <string name="download_cant_delete">Não foi possível excluir este arquivo. Um app de gerenciamento de arquivos ainda pode excluí-lo.</string>
     <string name="notification_download_no_space">%1$s não foi baixado: o armazenamento do dispositivo está cheio</string>
     <string name="notification_cancel_all">Cancelar tudo</string>
+    <string name="edit_address">Editar endereço…</string>
+    <string name="edit_address_title">Editar endereço</string>
+    <string name="bookmark_address">Endereço</string>
+    <string name="bookmark_address_invalid">Digite um endereço da web, como example.com.</string>
+    <string name="bookmark_address_taken">Este perfil já tem um favorito deste endereço.</string>
+    <string name="edit_folder">Editar a pasta %1$s</string>
 </resources>

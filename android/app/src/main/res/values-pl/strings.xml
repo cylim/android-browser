@@ -819,4 +819,10 @@
     <string name="download_cant_delete">Nie udało się usunąć tego pliku. Aplikacja do zarządzania plikami nadal może go usunąć.</string>
     <string name="notification_download_no_space">Nie pobrano %1$s: pamięć urządzenia jest pełna</string>
     <string name="notification_cancel_all">Anuluj wszystko</string>
+    <string name="edit_address">Edytuj adres…</string>
+    <string name="edit_address_title">Edytuj adres</string>
+    <string name="bookmark_address">Adres</string>
+    <string name="bookmark_address_invalid">Wpisz adres internetowy, np. example.com.</string>
+    <string name="bookmark_address_taken">Ten profil ma już zakładkę z tym adresem.</string>
+    <string name="edit_folder">Edytuj folder %1$s</string>
 </resources>
