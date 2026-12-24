@@ -62,6 +62,13 @@ class LibraryRepositoryTest {
         assertEquals(listOf("https://shop.example/100%_off"), found("0%_"))
         assertEquals(listOf("https://shop.example/a\\b"), found("a\\b"))
         assertEquals(emptyList<String>(), found("nowhere"))
+        // Letters beyond ASCII too.
+        history.record(personal, "https://news.example.ru/")
+        history.setTitle(personal, "https://news.example.ru/", "Новости дня")
+        history.record(personal, "https://firma.example.de/")
+        history.setTitle(personal, "https://firma.example.de/", "über uns")
+        assertEquals(listOf("https://news.example.ru/"), found("новости"))
+        assertEquals(listOf("https://firma.example.de/"), found("ÜBER"))
         // Another Profile's history is never searched.
         assertEquals(emptyList<Visit>(), history.search(ProfileId("2"), "", limit = 100).first())
     }

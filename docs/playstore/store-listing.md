@@ -112,7 +112,7 @@ These come before the store listing, under **Create app**, and under **Policy > 
 
 ## Character counts
 
-Measured on 2026-12-24. Play counts Unicode characters, so `…` counts as one. Line breaks inside the text count. The final newline of each file doesn't, because Play trims it.
+Measured on 2026-12-25. Play counts Unicode characters, so `…` counts as one. Line breaks inside the text count. The final newline of each file doesn't, because Play trims it.
 
 | File | Characters | Limit |
 | --- | --- | --- |

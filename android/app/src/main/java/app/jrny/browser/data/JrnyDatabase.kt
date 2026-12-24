@@ -506,7 +506,8 @@ abstract class HistoryDao {
 
     /**
      * A Profile's visits whose address or title matches [pattern], a LIKE pattern with `\` as its
-     * escape, newest first. LIKE ignores the case of ASCII letters.
+     * escape, newest first. Android's SQLite makes LIKE ignore case beyond ASCII too, as for
+     * "Новости" and "Über" (LibraryRepositoryTest, on Android 12 and 17).
      */
     @Query(
         "SELECT * FROM history WHERE profileId = :profileId AND (url LIKE :pattern ESCAPE '\\' OR title LIKE :pattern ESCAPE '\\') " +
