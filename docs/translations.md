@@ -31,7 +31,7 @@ More terms, kept the same way:
 | Language | Bookmark | Reading list | Start Page | Backup | Extension | Site settings |
 |---|---|---|---|---|---|---|
 | Arabic | إشارة مرجعية | قائمة القراءة | صفحة البدء | نسخة احتياطية | إضافة | إعدادات الموقع |
-| Chinese, Simplified | 书签 | 阅读列表 | 起始页 | 备份 | 扩展 | 网站设置 |
+| Chinese, Simplified | 书签 | 阅读列表 | 起始页 | 备份 | 扩展程序 | 网站设置 |
 | Chinese, Traditional | 書籤 | 閱讀清單 | 起始頁 | 備份 | 擴充功能 | 網站設定 |
 | Dutch | Bladwijzer | Leeslijst | Startpagina | Back-up | Extensie | Website-instellingen |
 | French | Marque-page | Liste de lecture | Page d'accueil | Sauvegarde | Extension | Paramètres du site |
