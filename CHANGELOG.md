@@ -333,6 +333,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: at 200% text the address field wrapped the site onto several lines. It stays on one line: the part before the site's owner goes first, then the owner's text gets smaller, down to 12dp.
 - Print and Save as PDF have different icons in the page menu: Save as PDF shows a PDF page.
 
+- Fixed: a backup made by hand could limit an extension with the cookies permission to some Profiles. An import now leaves that limit out, as the extension's panel does.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

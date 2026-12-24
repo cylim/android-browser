@@ -57,7 +57,7 @@ class BrowserServices(
     val siteIcons: SiteIconStore,
 ) {
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
-    val backups = Backups(repositories.backup, settings, linkWrappers)
+    val backups = Backups(repositories.backup, settings, linkWrappers, canLimit = Extensions::canLimit)
 
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()

@@ -222,6 +222,12 @@ object Extensions : ExtensionSwitch {
     /** Whether the person's own switch for [extension] is on, whatever the gate does with it. */
     fun isOnForPerson(extension: WebExtension): Boolean = extension.metaData.disabledFlags and WebExtension.DisabledFlags.USER == 0
 
+    /**
+     * Whether the extension with [id] can be limited to some Profiles: not an installed one with
+     * the cookies permission. One that isn't installed is asked again when it is (ADR 0009).
+     */
+    fun canLimit(id: String): Boolean = installed.firstOrNull { it.id == id }?.let(::canLimit) ?: true
+
     /** Whether [extension] can be limited to some Profiles: not with the cookies permission (ADR 0009). */
     fun canLimit(extension: WebExtension): Boolean =
         ExtensionLimits.canLimit((extension.metaData.requiredPermissions + extension.metaData.grantedOptionalPermissions).toList())

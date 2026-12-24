@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -79,6 +80,7 @@ class ExtensionProfilesTest {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val downloader = FakeDownloader()
     private lateinit var browser: BrowserState
+    private lateinit var services: BrowserServices
 
     private val server = TestServer(
         mapOf(
@@ -95,7 +97,7 @@ class ExtensionProfilesTest {
         uninstall(LIMITED)
         uninstall(COOKIES)
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
-        val services = BrowserServices(repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        services = BrowserServices(repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
         browser = onMain { BrowserState(context, services, scope) }
         compose.setContent { CompositionLocalProvider(LocalAuthenticator provides NoAuthenticator) { JrnyTheme { BrowserScreen(browser) } } }
     }
@@ -214,6 +216,23 @@ class ExtensionProfilesTest {
         openPanelOf(COOKIES_ID)
         compose.onNodeWithTag("extension-cannot-limit").performScrollTo()
         compose.onNodeWithTag("extension-profile-${work.id.value}").assertDoesNotExist()
+    }
+
+    /** A backup made by hand can't limit an extension that reads cookies either; others keep theirs. */
+    @Test
+    fun aRestoredBackupCantLimitAnExtensionThatReadsCookies() {
+        install(COOKIES)
+        active()
+        val made = runBlocking { services.backups.snapshot() }
+        val handMade = made.copy(
+            extensionLimits = listOf(
+                app.jrny.browser.backup.BackupExtensionLimit(COOKIES_ID, listOf(0)),
+                app.jrny.browser.backup.BackupExtensionLimit(LIMITED_ID, listOf(0)),
+            ),
+        )
+        runBlocking { services.backups.restore(handMade, app.jrny.browser.backup.ImportMode.Replace, allows = false) }
+        val kept = runBlocking { repositories.extensionLimits.limits.first { LIMITED_ID in it.chosen } }
+        assertFalse("the backup limited the extension that reads cookies: $kept", kept.isLimited(COOKIES_ID))
     }
 
     @Test

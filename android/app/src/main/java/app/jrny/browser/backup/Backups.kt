@@ -52,6 +52,11 @@ class Backups(
     private val settings: SettingsRepository,
     private val linkWrappers: LinkWrapperRepository,
     private val now: () -> Long = System::currentTimeMillis,
+    /**
+     * Whether the extension with this id can be limited to some Profiles: not one installed with
+     * the cookies permission (ADR 0009). A backup made by hand is held to that too.
+     */
+    private val canLimit: (String) -> Boolean = { true },
 ) {
 
     /** Every live Profile, with its history unless [history] is false, and the settings. */
@@ -78,7 +83,7 @@ class Backups(
     suspend fun restore(backup: Backup, mode: ImportMode, allows: Boolean): Restored {
         val incoming = backup.profiles.withOneActive().map { it.toRows(allows) }
         val limits = backup.extensionLimits
-            .filter { it.extension.isNotBlank() && it.extension.length <= MAX_EXTENSION_ID }
+            .filter { it.extension.isNotBlank() && it.extension.length <= MAX_EXTENSION_ID && canLimit(it.extension) }
             .associate { limit -> limit.extension to limit.profiles.filter { it in backup.profiles.indices } }
         val outcome = dao.restore(incoming, replace = mode == ImportMode.Replace, keepVisits = HistoryRepository.MAX_VISITS, extensionLimits = limits)
         // As a Site Rule's pattern, each wrapper is checked as if a person had typed it.
