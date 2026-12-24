@@ -28,8 +28,11 @@ class SiteJavaScriptTest {
     /** A page whose script retitles it: "static" means its script never ran. */
     private val scripted = "<title>static</title><body><p>page</p><script>document.title='scripted'</script></body>"
 
+    /** A scripted page the back-forward cache can't keep, so Back loads it again. */
+    private val keptOut = "<title>static</title><script>document.title='scripted';addEventListener('unload',()=>{})</script>"
+
     private val blocked = TestServer(mapOf("/" to scripted))
-    private val other = TestServer(mapOf("/" to scripted, "/go" to "<title>going</title><script>location.href='${blocked.url("/")}'</script>"))
+    private val other = TestServer(mapOf("/" to scripted, "/kept" to keptOut, "/go" to "<title>going</title><script>location.href='${blocked.url("/")}'</script>"))
     private val privateTabs = mutableListOf<Tab>()
 
     @After
@@ -88,6 +91,20 @@ class SiteJavaScriptTest {
         } finally {
             runBlocking { siteSettings.reset(profile.id, site, SiteSetting.JavaScript) }
         }
+    }
+
+    @Test
+    fun backAndForwardLoadEachPageWithItsSitesChoice() {
+        val site = SiteOrigin.of(blocked.url("/"))!!
+        val tab = onMain {
+            Tab(compose.activity, WebProfile.of(ProfileId("test-js-history")), scriptsBlockedFor = { it == site }).also { privateTabs += it }
+        }
+        onMain { tab.load(other.url("/kept")) }
+        awaitTitle(tab, "scripted")
+        onMain { tab.load(blocked.url("/")) }
+        awaitTitle(tab, "static")
+        onMain { tab.goBack() }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == other.url("/kept") && tab.title == "scripted" }
     }
 
     @Test

@@ -476,8 +476,8 @@ Holding a link or an image opens a menu:
 
 - A site's scripts run until the Profile blocks them. Site settings list "JavaScript" for each site, "Allowed" until set, where it can be blocked, allowed again or reset. Backups carry the choice.
 - A blocked site's pages load without running their scripts, as with "JavaScript" off in Chrome's site settings: the page shows its HTML and styles.
-- The Tab switches before a page of the site loads, including a link followed, a redirect or a script on another site sending the Tab there, and a new window of that site. A change in Site settings reloads each Tab of the Profile that shows the site.
-- Every Tab of the Profile follows the choice: its Private Tabs, Custom Tabs and web app windows too. A Private Tab can't make a choice of its own. `SiteJavaScriptTest` checks a blocked site, another site, a script sending the Tab to the blocked site, the reset, and a Private Tab.
+- The Tab switches before a page of the site loads, including a link followed, a redirect or a script on another site sending the Tab there, Back and Forward, and a new window of that site. A change in Site settings reloads each Tab of the Profile that shows the site.
+- Every Tab of the Profile follows the choice: its Private Tabs, Custom Tabs and web app windows too. A Private Tab can't make a choice of its own. `SiteJavaScriptTest` checks a blocked site, another site, a script sending the Tab to the blocked site, Back to a page the back-forward cache can't keep, the reset, and a Private Tab.
 
 ### Text size
 
