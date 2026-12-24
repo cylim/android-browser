@@ -105,6 +105,8 @@ class Tab(
     window: String? = null,
     /** How pages see their window (`display-mode`), as GeckoSessionSettings names it, or null for a browser's (SPEC, "Web apps"). */
     private val displayMode: Int? = null,
+    /** The engine described the Tab's page and its Back and Forward pages anew, as [sessionState]. */
+    private val onSessionState: (GeckoSession.SessionState) -> Unit = {},
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -631,15 +633,21 @@ class Tab(
      * With [state], a [sessionState] kept in memory since the Tab was unloaded or its content
      * process ended, the Tab gets its Back and Forward pages back too, and the scroll position
      * the state holds. The engine describes the pages a moment after they load, so a state whose page
-     * isn't [address] is too old, and only the address loads.
+     * isn't [address] is too old, and only the address loads. A state kept on disk holds no
+     * scroll position ([KeptHistory]), so [scrolls] is false for one and [scrollY] still applies.
      */
-    fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null) {
+    fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null, scrolls: Boolean = true) {
         this.title = title
         val current = state?.takeIf { it.getOrNull(it.currentIndex)?.uri == address }
         if (current == null) load(address) else start(address) { session.restoreState(current) }
         restoring = true
         restoringTitle = title
-        restoreScrollY = if (current == null) scrollY else 0
+        restoreScrollY = if (current == null || !scrolls) scrollY else 0
+    }
+
+    /** Forgets the Back and Forward pages, as clearing the history does. The page stays. */
+    fun purgeHistory() {
+        session.purgeHistory()
     }
 
     /**
@@ -1203,7 +1211,9 @@ class Tab(
         }
 
         override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
-            if (session == this@Tab.session) this@Tab.sessionState = sessionState
+            if (session != this@Tab.session) return
+            this@Tab.sessionState = sessionState
+            onSessionState(sessionState)
         }
 
         override fun onPageStop(session: GeckoSession, success: Boolean) {

@@ -409,6 +409,27 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version22KeepsTabsAndTheirBackPagesGoWithThem() {
+        helper.createDatabase(DB, 21).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position, shownAt) VALUES (7, 1, 'https://example.com/', 'Example', 120, 1, 1, 1)")
+        }
+        helper.runMigrationsAndValidate(DB, 22, true).use { db ->
+            db.query("SELECT url FROM tabs WHERE id = 7").use { rows ->
+                rows.moveToFirst()
+                assertEquals("https://example.com/", rows.getString(0))
+            }
+            db.execSQL("INSERT INTO tab_pages (tabId, pages) VALUES (7, '{}')")
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("DELETE FROM tabs WHERE id = 7")
+            db.query("SELECT COUNT(*) FROM tab_pages").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -386,11 +386,14 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: Gboard could keep Ctrl+Shift+Tab for itself, so the previous Tab didn't open. Okapi now takes its keyboard shortcuts before the keyboard app sees them.
 
+### Tabs, second pass, 2026-12-24
+
+- Back and Forward work after Android ends the app. Each normal Tab keeps the address and title of up to 50 of its Back and Forward pages, never form input or what a page stored. Clearing the Profile's history removes them, and a Private Tab keeps none.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
 - A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
-- Back/forward history isn't restored after Android kills the app.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.

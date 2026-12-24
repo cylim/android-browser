@@ -162,6 +162,7 @@ class BrowserState(
     private val linkWrapperRepository = services.linkWrappers
     private val siteSettingsRepository = repositories.siteSettings
     private val closedTabRepository = repositories.closedTabs
+    private val backForward = app.jrny.browser.tab.BackForwardPages(repositories.tabPages, scope)
     private val shortcutRepository = repositories.shortcuts
     private val backups = services.backups
 
@@ -623,6 +624,7 @@ class BrowserState(
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
+            onSessionState = { backForward.changed(saved.id, saved.profileId, it) },
         )
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
@@ -633,7 +635,16 @@ class BrowserState(
                 // Once no extension that doesn't work in the Profile runs (SPEC, "Extensions").
                 extensionGate.beforeOpening(saved.profileId) {
                     if (live[saved.id]?.tab !== tab) return@beforeOpening
-                    if (firstVisits.remove(saved.id)) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                    val state = unloadedStates.remove(saved.id)?.second
+                    when {
+                        firstVisits.remove(saved.id) -> tab.load(it)
+                        state != null -> tab.restore(it, saved.title, saved.scrollY, state)
+                        // After a kill: the pages kept on disk, without their scroll positions.
+                        else -> scope.launch {
+                            val kept = backForward.of(saved.id)
+                            if (live[saved.id]?.tab === tab) tab.restore(it, saved.title, saved.scrollY, kept, scrolls = false)
+                        }
+                    }
                 }
             }
         }
@@ -1767,6 +1778,7 @@ class BrowserState(
     fun clearHistory(profile: Profile) {
         scope.launch {
             history.clear(profile.id)
+            forgetBackForward(profile.id)
             // Recently closed Tabs are part of what the Profile visited.
             closedTabRepository.clear(profile.id)
             if (justClosed?.profileId == profile.id) justClosed = null
@@ -1778,6 +1790,16 @@ class BrowserState(
             val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing
             siteIcons.keepOnly(profile.id, kept)
         }
+    }
+
+    /**
+     * Forgets the Back and Forward pages of [profile]'s Tabs, live, unloaded and kept on disk, as
+     * its history goes. A Private Tab keeps its own: it has no history to clear.
+     */
+    private suspend fun forgetBackForward(profile: ProfileId) {
+        live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.forEach { it.tab.purgeHistory() }
+        unloadedStates.entries.removeAll { (id, state) -> state.first == profile && !id.isPrivate }
+        backForward.clear(profile)
     }
 
     /**
@@ -1795,7 +1817,10 @@ class BrowserState(
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         scope.launch {
-            if (BrowsingData.History in choices) history.clear(profile.id)
+            if (BrowsingData.History in choices) {
+                history.clear(profile.id)
+                forgetBackForward(profile.id)
+            }
             if (BrowsingData.SiteSettings in choices) {
                 siteSettingsRepository.resetAll(profile.id)
                 notificationsChanged(profile.id, null, null)
@@ -1962,6 +1987,7 @@ class BrowserState(
     /** Saves the live Tabs' scroll positions. GeckoView writes cookies to disk by itself. */
     fun flush() {
         live.values.forEach(::saveScroll)
+        live.values.forEach { backForward.keepNow(it.saved.id, it.tab.sessionState) }
     }
 
     fun destroy() {
@@ -1994,6 +2020,7 @@ class BrowserState(
         val entry = live[id] ?: return
         saveScroll(entry)
         val state = entry.tab.sessionState
+        backForward.keepNow(id, state)
         destroy(id)
         state?.let { unloadedStates[id] = entry.saved.profileId to it }
     }

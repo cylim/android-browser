@@ -437,6 +437,63 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aTabKeepsItsBackPagesAfterAKillButNotWhatWasTypedInThem() = TestServer(
+        mapOf(
+            "/one" to "<title>one</title><p>one",
+            "/two" to "<title>two</title><input id=q>",
+        ),
+    ).use { server ->
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val first = runBlocking { tabs.open(personal.id) }
+        val tab = show(browser, first)
+        load(tab, server.url("/one"), "one")
+        load(tab, server.url("/two"), "two")
+        runInPage(tab, "document.getElementById('q').value = 'typed-secret-42'; document.getElementById('q').dispatchEvent(new Event('input', {bubbles: true})); true")
+        // The engine's own state holds what was typed: only Okapi's trimming keeps it off the disk.
+        await("the engine holds what was typed") { tab.sessionState.toString().contains("typed-secret-42") }
+        awaitTrue("both pages kept") { runBlocking { repositories.tabPages.pages(first.value) }?.contains(server.url("/one")) == true }
+        // The person leaves the app; Android then kills it.
+        onMain { browser.flush() }
+        Thread.sleep(1_500)
+        val kept = runBlocking { repositories.tabPages.pages(first.value) }!!
+        assertFalse(kept, kept.contains("typed-secret-42"))
+        assertFalse(kept, kept.contains("formdata"))
+
+        val restarted = newBrowser()
+        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(personal.id) }) }
+        runBlocking { tabs.select(first) }
+        val fresh = show(restarted, first)
+        await("restored") { !fresh.isLoading && fresh.url == server.url("/two") }
+        await("Back works after the kill") { fresh.canGoBack }
+        onMain { fresh.goBack() }
+        await("page one") { !fresh.isLoading && fresh.url == server.url("/one") && fresh.title == "one" }
+
+        // Clearing the history takes them, from the disk and from the open Tab.
+        onMain { restarted.clearHistory(personal) }
+        awaitTrue("pages forgotten") { runBlocking { repositories.tabPages.pages(first.value) }?.contains(server.url("/one")) != true }
+        await("Back gone") { !fresh.canGoBack }
+        // Closing the Tab takes its row with it.
+        onMain { restarted.closeTab(first) }
+        await("tab closed") { restarted.active.value?.tabs?.none { it.id == first } == true }
+        Thread.sleep(1_500)
+        assertNull(runBlocking { repositories.tabPages.pages(first.value) })
+    }
+
+    @Test
+    fun aPrivateTabKeepsNoBackPagesOnDisk() = TestServer(mapOf("/one" to "<title>one</title>", "/two" to "<title>two</title>")).use { server ->
+        val browser = newBrowser()
+        val (id, tab) = openPrivate(browser)
+        load(tab, server.url("/one"), "one")
+        load(tab, server.url("/two"), "two")
+        await("both pages described") { tab.sessionState?.size == 2 }
+        onMain { browser.flush() }
+        Thread.sleep(1_500)
+        assertNull(runBlocking { repositories.tabPages.pages(id.value) })
+        assertEquals(0, runBlocking { database.query("SELECT COUNT(*) FROM tab_pages", null).use { it.moveToFirst(); it.getInt(0) } })
+    }
+
+    @Test
     fun anIncomingLinkThroughARedirectLeavesOnlyThePageItLeadsToInTheHistory() {
         // As a newsletter's click tracking or t.co sends the person on to the article.
         TestServer(mapOf("/click" to "redirect:/hop", "/hop" to "<script>location.replace('/article')</script>", "/article" to "<title>The article</title>")).use { server ->

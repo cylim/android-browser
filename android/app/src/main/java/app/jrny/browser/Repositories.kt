@@ -52,6 +52,9 @@ class Repositories(database: JrnyDatabase) {
     /** Sites' push subscriptions (SPEC, "Push"). Backups leave them out. */
     val pushSubscriptions = database.pushSubscriptions()
 
+    /** Each normal Tab's Back and Forward pages (SPEC, "Tabs"). Backups and sync leave them out. */
+    val tabPages = database.tabPages()
+
     /** Everything at once, for backups (SPEC, "Backup"). */
     val backup = database.backup()
 
