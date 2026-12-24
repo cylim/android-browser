@@ -185,6 +185,8 @@
     <string name="theme_light">ライト</string>
     <string name="theme_dark">ダーク</string>
     <string name="compact_tabs">コンパクトな行</string>
+    <string name="address_bar_top">アドレスバーを上に表示</string>
+    <string name="address_bar_top_explanation">スマートフォンなどの狭いウィンドウで使います。上に表示すると、スクロール中もバーは動きません。</string>
     <string name="tab_grid">タブをグリッドで表示</string>
     <string name="compact_tabs_explanation">各タブを 1 行で表示し、サイト名を下に出さないので、より多くのタブが収まります。ボタンも行と同じ 32dp の高さになるため、押しにくくなります。プロファイルの色、絵文字、色の濃さは、プロファイルの編集で設定します。</string>
     <string name="version">バージョン %1$s</string>

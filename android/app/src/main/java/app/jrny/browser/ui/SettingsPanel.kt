@@ -313,6 +313,12 @@ fun SettingsPanel(
                 tag = "setting-compact-tabs",
             ) { on -> ui.update { it.copy(compactTabs = on) } }
             Toggle(
+                title = R.string.address_bar_top,
+                explanation = stringResource(R.string.address_bar_top_explanation),
+                checked = settings.addressBarTop,
+                tag = "setting-address-bar-top",
+            ) { on -> ui.update { it.copy(addressBarTop = on) } }
+            Toggle(
                 title = R.string.inactive_tabs_setting,
                 explanation = stringResource(R.string.inactive_tabs_explanation),
                 checked = settings.inactiveTabs,

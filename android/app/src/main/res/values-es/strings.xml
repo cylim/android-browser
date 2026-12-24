@@ -195,6 +195,8 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
     <string name="compact_tabs">Filas compactas</string>
+    <string name="address_bar_top">Barra de direcciones arriba</string>
+    <string name="address_bar_top_explanation">En un teléfono y en otras ventanas estrechas. Arriba, la barra se queda fija mientras te desplazas.</string>
     <string name="tab_grid">Mostrar pestañas en cuadrícula</string>
     <string name="compact_tabs_explanation">Cada pestaña ocupa una línea, sin su sitio debajo, para que quepan más. Sus botones son tan bajos como las filas, 32 dp, así que cuesta más pulsarlos. El color, el emoji y la intensidad del color de un perfil se eligen al editar el perfil.</string>
     <string name="version">Versión %1$s</string>

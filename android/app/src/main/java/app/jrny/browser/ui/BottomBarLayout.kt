@@ -22,6 +22,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
@@ -117,6 +118,8 @@ fun BottomBarLayout(
     /** False in a narrow window, where Forward is in the page menu instead. */
     showForward: Boolean,
     editingAddress: Boolean = false,
+    /** True when the person put the address bar at the top (SPEC, "Bottom Bar"). */
+    onTop: Boolean = false,
 ) {
     var sheet by remember { mutableStateOf(false) }
     var overview by rememberSaveable { mutableStateOf(false) }
@@ -140,7 +143,7 @@ fun BottomBarLayout(
         }
     } else {
         BarAndPage(
-            tab, tabs, profiles, slots, showForward, editingAddress,
+            tab, tabs, profiles, slots, showForward, editingAddress, onTop,
             onProfiles = { sheet = true },
             // The grid shows the page as it is now: its picture is taken before the page goes.
             onTabs = { if (tabs.grid) capturePreview(tab, tabs.selected, tabs.keepPreview) { overview = true } else overview = true },
@@ -157,6 +160,7 @@ private fun BarAndPage(
     slots: WindowSlots,
     showForward: Boolean,
     editingAddress: Boolean,
+    onTop: Boolean,
     onProfiles: () -> Unit,
     onTabs: () -> Unit,
 ) {
@@ -176,7 +180,8 @@ private fun BarAndPage(
     val density = LocalDensity.current
     // The keyboard pushes the bar up and the page's end with it, as before the bar slid.
     val keyboard = WindowInsets.ime.getBottom(density)
-    val keepShown = editingAddress || slots.findBar != null || startPage != null || talkBack || tab.asks || tab.crashed ||
+    // At the top, the bar stays in place.
+    val keepShown = onTop || editingAddress || slots.findBar != null || startPage != null || talkBack || tab.asks || tab.crashed ||
         tab.fullscreen != null || slots.suggestions != null || slots.pasteAndGo != null || keyboard > 0
     LaunchedEffect(keepShown) {
         bar.enabled = !keepShown
@@ -198,6 +203,10 @@ private fun BarAndPage(
     val barHeight = with(density) { bar.heightPx.toDp() }
     val keyboardNow by rememberUpdatedState(keyboard)
     val barShown = with(density) { bar.shownPx.toDp() }
+    // At the top, the page runs to the bottom edge, clear of 3-button navigation and the
+    // keyboard, and what floats over it keeps clear of the gesture handle too.
+    val buttons = WindowInsets.tappableElement.getBottom(density)
+    val handle = if (keyboard > 0) 0 else (WindowInsets.navigationBars.getBottom(density) - buttons).coerceAtLeast(0)
     Box(
         Modifier
             .fillMaxSize()
@@ -211,20 +220,26 @@ private fun BarAndPage(
             Box(Modifier.fillMaxSize().padding(bottom = if (bar.overlaid) barShown else 0.dp)) {
                 val suggestions = slots.suggestions ?: slots.pasteAndGo
                 if (suggestions != null) {
-                    // What the address field offers, over the page and right above the bar, tinted like it.
-                    Surface(color = profileTint(profiles.active), modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                        suggestions(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT).padding(top = BAR_GAP))
+                    // What the address field offers, over the page and right next to the bar, tinted like it.
+                    Surface(color = profileTint(profiles.active), modifier = Modifier.align(if (onTop) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth()) {
+                        suggestions(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT).padding(top = if (onTop) 0.dp else BAR_GAP, bottom = if (onTop) BAR_GAP else 0.dp))
                     }
                 } else {
-                    Box(Modifier.align(Alignment.BottomCenter).padding(PROMPT_GAP)) { slots.pagePrompt() }
+                    val bottom = if (onTop) with(density) { handle.toDp() } else 0.dp
+                    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = bottom).padding(PROMPT_GAP)) { slots.pagePrompt() }
                 }
             }
         }
-        val pageInsets = pageTopInsets()
+        // Under a bar at the top, the page has no status bar or title bar to keep clear of.
+        val pageInsets = if (onTop) WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal) else pageTopInsets()
         // The page ends above the bar, and runs under it while the bar slides (DynamicBar).
-        val pageEnd = with(density) { keyboard.toDp() } + if (bar.overlaid) 0.dp else barHeight
+        val pageEnd = if (onTop) {
+            with(density) { maxOf(keyboard, buttons).toDp() }
+        } else {
+            with(density) { keyboard.toDp() } + if (bar.overlaid) 0.dp else barHeight
+        }
         CompositionLocalProvider(LocalDynamicBar provides bar) {
-            Box(Modifier.fillMaxSize().padding(bottom = pageEnd)) {
+            Box(Modifier.fillMaxSize().padding(top = if (onTop) barHeight else 0.dp, bottom = pageEnd)) {
                 PageView(
                     tab,
                     Modifier
@@ -236,7 +251,7 @@ private fun BarAndPage(
                 if (startPage != null) {
                     // Runs up to the top edge, under a status bar kept for a cutout, with its content
                     // below it, and ends a gap above the bar.
-                    startPage(PaddingValues(bottom = BAR_GAP), pageInsets)
+                    startPage(PaddingValues(bottom = BAR_GAP + if (onTop) with(density) { handle.toDp() } else 0.dp), pageInsets)
                     Box(Modifier.fillMaxSize().windowInsetsPadding(pageInsets), content = floating)
                 }
             }
@@ -245,14 +260,15 @@ private fun BarAndPage(
         Surface(
             color = profileTint(profiles.active),
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                .align(if (onTop) Alignment.TopCenter else Alignment.BottomCenter)
                 // Its height over the page: what the keyboard pushes it up by is the page's own room.
-                .onSizeChanged { bar.heightPx = (it.height - keyboardNow).coerceAtLeast(0) }
+                .onSizeChanged { bar.heightPx = (it.height - if (onTop) 0 else keyboardNow).coerceAtLeast(0) }
                 .offset { IntOffset(0, bar.drawnPx.roundToInt()) }
                 .testTag("bottom-bar-surface"),
         ) {
             Column(Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
-                LoadProgress(tab)
+                // On the edge next to the page.
+                if (!onTop) LoadProgress(tab)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -261,11 +277,14 @@ private fun BarAndPage(
                         .horizontalSwipe(tabs.selected.id, tabs.all, beforeChildren = !editingAddress) { step ->
                             tabs.neighbour(step)?.let { tabs.select(it.id) }
                         }
-                        .padding(
-                            start = BAR_SIDE_PADDING,
-                            end = BAR_SIDE_PADDING,
-                            top = BAR_GAP,
-                            bottom = bottomEdgeSpace(BAR_GAP),
+                        .then(
+                            if (onTop) {
+                                // Below the status bar, a freeform window's title bar or a camera cutout.
+                                Modifier.windowInsetsPadding(pageTopInsets().only(WindowInsetsSides.Top))
+                                    .padding(start = BAR_SIDE_PADDING, end = BAR_SIDE_PADDING, top = BAR_GAP, bottom = BAR_GAP)
+                            } else {
+                                Modifier.padding(start = BAR_SIDE_PADDING, end = BAR_SIDE_PADDING, top = BAR_GAP, bottom = bottomEdgeSpace(BAR_GAP))
+                            },
                         )
                         .testTag("bottom-bar"),
                 ) {
@@ -287,6 +306,7 @@ private fun BarAndPage(
                         slots.pageMenu()
                     }
                 }
+                if (onTop) LoadProgress(tab)
             }
         }
     }

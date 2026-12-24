@@ -190,6 +190,8 @@
     <string name="theme_light">Hell</string>
     <string name="theme_dark">Dunkel</string>
     <string name="compact_tabs">Kompakte Zeilen</string>
+    <string name="address_bar_top">Adressleiste oben</string>
+    <string name="address_bar_top_explanation">Auf einem Smartphone und in anderen schmalen Fenstern. Oben bleibt die Leiste beim Scrollen stehen.</string>
     <string name="tab_grid">Tabs als Raster zeigen</string>
     <string name="compact_tabs_explanation">Jeder Tab braucht eine Zeile, ohne seine Website darunter, sodass mehr Tabs passen. Ihre Schaltflächen sind so niedrig wie die Zeilen, 32 dp, und daher schwerer zu treffen. Farbe, Emoji und Farbstärke eines Profils legst du beim Bearbeiten des Profils fest.</string>
     <string name="version">Version %1$s</string>

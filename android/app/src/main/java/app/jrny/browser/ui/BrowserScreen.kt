@@ -886,7 +886,7 @@ fun BrowserWindow(
                 BrowserLayout.Sidebar ->
                     SidebarLayout(tab, tabs, profiles, slots, sidebarCollapsed, onCollapsedChange = { sidebarCollapsed = it })
                 BrowserLayout.BottomBar ->
-                    BottomBarLayout(tab, tabs, profiles, slots, showForward = forwardInBar, editingAddress = draft.value != null)
+                    BottomBarLayout(tab, tabs, profiles, slots, showForward = forwardInBar, editingAddress = draft.value != null, onTop = settings.settings.addressBarTop)
             }
             // Over everything, while the page's video is fullscreen.
             FullscreenVideoHost(tab)

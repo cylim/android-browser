@@ -200,6 +200,8 @@
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
     <string name="compact_tabs">Компактные строки</string>
+    <string name="address_bar_top">Адресная строка вверху</string>
+    <string name="address_bar_top_explanation">На телефоне и в других узких окнах. Вверху строка остаётся на месте при прокрутке.</string>
     <string name="tab_grid">Показывать вкладки сеткой</string>
     <string name="compact_tabs_explanation">Каждая вкладка занимает одну строку, без сайта под ней, поэтому их помещается больше. Её кнопки такие же низкие, как строки, 32 dp, поэтому на них сложнее попасть. Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
     <string name="version">Версия %1$s</string>

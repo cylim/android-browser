@@ -4,6 +4,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.SystemClock
 import android.view.MotionEvent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -16,6 +19,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.settings.Settings
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
@@ -38,6 +42,7 @@ class DynamicBarTest {
 
     private lateinit var tab: Tab
     private lateinit var server: TestServer
+    private var onTop by mutableStateOf(false)
 
     @Before
     fun start() {
@@ -65,7 +70,7 @@ class DynamicBarTest {
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == "Long" }
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
-                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(TestTabs.tab(1, "Long", server.url("/long"), selected = true))), TestProfiles.ui()) }
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(TestTabs.tab(1, "Long", server.url("/long"), selected = true))), TestProfiles.ui(), settings = SettingsUi(Settings(addressBarTop = onTop))) }
             }
         }
     }
@@ -226,6 +231,32 @@ class DynamicBarTest {
         assertTrue(barShows() == 0f)
         Thread.sleep(300)
         drag(0.3f, 0.6f)
+        assertTrue("bar shows ${barShows()}", barShows() == 1f)
+    }
+
+    @Test
+    fun theAddressBarAtTheTopStaysAboveThePageWhileItScrolls() {
+        onTop = true
+        load("/long", "Long")
+        val bar = compose.onNodeWithTag("bottom-bar-surface").fetchSemanticsNode()
+        val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        assertTrue("bar at ${bar.positionInRoot.y}", bar.positionInRoot.y == window.top)
+        // The page starts under the bar, not behind it.
+        val at = IntArray(2)
+        compose.runOnUiThread { view().getLocationOnScreen(at) }
+        val barBottom = bar.positionOnScreen.y + bar.size.height
+        assertTrue("page from ${at[1]}, bar ends at $barBottom", at[1] in (barBottom.toInt() - 1)..(barBottom.toInt() + 1))
+        // The fixed footer sits at the page's own end.
+        val footer = footerRows(capture())
+        assertTrue("footer at $footer, page ends at ${view().height}", footer.last >= view().height - 16)
+
+        // A bar at the top doesn't slide away.
+        drag(0.7f, 0.3f)
+        val after = compose.onNodeWithTag("bottom-bar-surface").fetchSemanticsNode().positionInRoot.y
+        assertTrue("bar moved to $after", after == window.top)
+
+        onTop = false
+        compose.waitForIdle()
         assertTrue("bar shows ${barShows()}", barShows() == 1f)
     }
 

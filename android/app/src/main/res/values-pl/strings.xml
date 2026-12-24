@@ -200,6 +200,8 @@
     <string name="theme_light">Jasny</string>
     <string name="theme_dark">Ciemny</string>
     <string name="compact_tabs">Kompaktowe wiersze</string>
+    <string name="address_bar_top">Pasek adresu na górze</string>
+    <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach. Na górze pasek nie przesuwa się podczas przewijania.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
     <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, 32 dp, więc trudniej w nie trafić. Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
     <string name="version">Wersja %1$s</string>
