@@ -54,7 +54,7 @@ class LiveTabMemoryTest {
         val prefs = context.getSharedPreferences("measure-${System.nanoTime()}", Context.MODE_PRIVATE)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val services = BrowserServices(
-            repositories, FakeDownloader(), PrivateTabs(), SettingsRepository(prefs), LinkWrapperRepository(prefs),
+            context, repositories, FakeDownloader(), PrivateTabs(), SettingsRepository(prefs), LinkWrapperRepository(prefs),
             SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(File(context.cacheDir, "measure-icons")), liveTabLimit = PAGES.size,
         )
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }

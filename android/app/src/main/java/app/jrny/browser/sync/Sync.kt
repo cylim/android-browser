@@ -1,0 +1,243 @@
+package app.jrny.browser.sync
+
+import app.jrny.browser.backup.BackupException
+import app.jrny.browser.backup.BackupFile
+import app.jrny.browser.backup.BackupProblem
+import app.jrny.browser.backup.Backups
+import app.jrny.browser.backup.OpenedBackup
+import app.jrny.browser.data.SyncDao
+import app.jrny.browser.library.HistoryRepository
+import app.jrny.browser.profile.ProfileId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** Why the last sync didn't finish (SPEC, "Sync"). */
+enum class SyncProblem {
+    /** The folder was removed, or Okapi lost the leave to use it: the person picks it again. */
+    FolderGone,
+
+    /** The keystore lost the key the passphrase was kept under, as a new screen lock can make it: the person types it again. */
+    NoPassphrase,
+
+    /** This device's file would be larger than any backup. */
+    TooLarge,
+
+    /** Something else went wrong, such as a full disk: the next sync tries again. */
+    Failed,
+}
+
+/** Where sync stands: [lastSynced] is when it last finished, [unreadable] how many devices' files didn't open. */
+data class SyncStatus(
+    val on: Boolean = false,
+    val running: Boolean = false,
+    val lastSynced: Long? = null,
+    val problem: SyncProblem? = null,
+    val unreadable: Int = 0,
+    val devices: Int = 0,
+)
+
+/** The Tabs open on another device in one Profile, as its file last said, written at [writtenAt]. */
+data class DeviceTabs(val device: String, val writtenAt: Long, val tabs: List<OtherTab>)
+
+/** What turning sync on found in the folder. */
+enum class SyncStart { Started, WrongPassphrase, FolderGone }
+
+/**
+ * Sync through the folder the person picked (SPEC, "Sync"; ADR 0014). Each sync reads the other
+ * devices' files, merges them with what is here in [SyncMerge], writes the result to the database
+ * and then this device's own file. One runs at a time. A file that is missing, damaged, half
+ * written or under another passphrase is skipped and deletes nothing.
+ */
+class Sync(
+    private val store: SyncStore,
+    private val dao: SyncDao,
+    private val backups: Backups,
+    private val folderOf: (String) -> SyncFolder,
+    private val scope: CoroutineScope,
+    private val now: () -> Long = System::currentTimeMillis,
+    /** PBKDF2's work factor for this device's file; tests use less. */
+    private val iterations: Int = BackupFile.ITERATIONS,
+) {
+    private val mutex = Mutex()
+
+    private val _status = MutableStateFlow(SyncStatus(on = store.config != null))
+    val status: StateFlow<SyncStatus> = _status.asStateFlow()
+
+    private val _otherTabs = MutableStateFlow<Map<ProfileId, List<DeviceTabs>>>(emptyMap())
+
+    /** The Tabs open on the other devices, by the Profile here they belong to. A Profile with a lock has none. */
+    val otherTabs: StateFlow<Map<ProfileId, List<DeviceTabs>>> = _otherTabs.asStateFlow()
+
+    val config: SyncConfig? get() = store.config
+
+    /** The other devices' files as last read, by name, so a file that hasn't changed isn't decrypted again. */
+    private var read = mapOf<String, Pair<String, OtherDevice?>>()
+
+    private var waiting = false
+
+    /** Syncs soon, off the main thread: once, however often it is asked while one runs. */
+    fun syncSoon() {
+        if (store.config == null || waiting) return
+        waiting = true
+        scope.launch {
+            mutex.withLock {
+                waiting = false
+                run()
+            }
+        }
+    }
+
+    suspend fun syncNow() = mutex.withLock { run() }
+
+    /**
+     * Turns sync on with [folder] and [passphrase], then syncs. Refused when the folder holds other
+     * devices' files and the passphrase opens none of them, so a mistyped passphrase isn't kept.
+     */
+    suspend fun start(folder: String, passphrase: CharArray, name: String, history: Boolean): SyncStart = mutex.withLock {
+        val outcome = withContext(Dispatchers.IO) {
+            val device = store.deviceId()
+            val opened = try {
+                val place = folderOf(folder)
+                place.files().filter { it.name != SyncFile.nameOf(device) }.map { open(place, it, passphrase) }
+            } catch (_: SyncFolderGone) {
+                return@withContext SyncStart.FolderGone
+            }
+            if (opened.isNotEmpty() && opened.none { it is Opened.Device } && opened.any { it is Opened.WrongPassphrase }) return@withContext SyncStart.WrongPassphrase
+            store.save(SyncConfig(folder, device, name, history), passphrase)
+            read = emptyMap()
+            SyncStart.Started
+        }
+        passphrase.fill('\u0000')
+        if (outcome == SyncStart.Started) run()
+        outcome
+    }
+
+    /** Types the passphrase again after the keystore lost its key. */
+    suspend fun setPassphrase(passphrase: CharArray) = mutex.withLock {
+        withContext(Dispatchers.IO) { store.config?.let { store.save(it, passphrase) } }
+        passphrase.fill('\u0000')
+        read = emptyMap()
+        run()
+    }
+
+    /** Uses [folder] in place of the one that couldn't be reached. */
+    suspend fun setFolder(folder: String) = mutex.withLock {
+        withContext(Dispatchers.IO) { store.config?.let { store.save(it.copy(folder = folder), null) } }
+        read = emptyMap()
+        run()
+    }
+
+    /** Brings history along, or stops. */
+    suspend fun setHistory(history: Boolean) = mutex.withLock {
+        withContext(Dispatchers.IO) { store.config?.let { store.save(it.copy(history = history), null) } }
+        run()
+    }
+
+    /** Turns sync off. This device's file leaves the folder, so the others stop showing its Tabs; nothing here changes. */
+    suspend fun stop() = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            store.config?.let { config ->
+                try {
+                    folderOf(config.folder).delete(SyncFile.nameOf(config.device))
+                } catch (_: SyncFolderGone) {
+                    // Nothing left to remove.
+                }
+            }
+            store.clear()
+        }
+        read = emptyMap()
+        _otherTabs.value = emptyMap()
+        _status.value = SyncStatus()
+    }
+
+    private sealed interface Opened {
+        class Device(val device: OtherDevice) : Opened
+
+        data object WrongPassphrase : Opened
+
+        data object Unreadable : Opened
+    }
+
+    /** Opens another device's file: only an encrypted one that is a sync file is read. */
+    private fun open(folder: SyncFolder, entry: SyncEntry, passphrase: CharArray): Opened {
+        val bytes = folder.read(entry) ?: return Opened.Unreadable
+        return try {
+            val locked = BackupFile.read(bytes) as? OpenedBackup.Locked ?: return Opened.Unreadable
+            val backup = BackupFile.unlock(locked, passphrase, sync = true)
+            SyncFile.read(backup.copy(profiles = backup.profiles.mapNotNull(backups::clean)))?.let(Opened::Device) ?: Opened.Unreadable
+        } catch (e: BackupException) {
+            if (e.problem == BackupProblem.WrongPassword) Opened.WrongPassphrase else Opened.Unreadable
+        }
+    }
+
+    private suspend fun run() {
+        val config = store.config ?: return
+        _status.update { it.copy(on = true, running = true) }
+        val outcome = withContext(Dispatchers.IO) {
+            val passphrase = store.passphrase() ?: return@withContext SyncProblem.NoPassphrase
+            try {
+                once(config, passphrase)
+            } catch (_: SyncFolderGone) {
+                SyncProblem.FolderGone
+            } catch (e: BackupException) {
+                if (e.problem == BackupProblem.TooLarge) SyncProblem.TooLarge else SyncProblem.Failed
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A database or storage error: the browser goes on, and the next sync tries again.
+                SyncProblem.Failed
+            } finally {
+                passphrase.fill('\u0000')
+            }
+        }
+        _status.update { it.copy(running = false, problem = outcome, lastSynced = if (outcome == null) now() else it.lastSynced) }
+    }
+
+    /** One sync. Returns null once it has finished. */
+    private suspend fun once(config: SyncConfig, passphrase: CharArray): SyncProblem? {
+        val folder = folderOf(config.folder)
+        val own = SyncFile.nameOf(config.device)
+        val entries = folder.files().filter { it.name != own }
+        read = entries.associate { entry ->
+            val known = read[entry.name]?.takeIf { it.first == entry.version }
+            entry.name to (known ?: (entry.version to (open(folder, entry, passphrase) as? Opened.Device)?.device))
+        }
+        val devices = read.values.mapNotNull { it.second }.filter { it.state.device != config.device }
+
+        val profiles = backups.snapshot(history = config.history).profiles.filter { it.id != null }
+        val locked = dao.profiles().filter { it.locked }.map { it.syncId }.toSet()
+        val mine = profiles.filter { it.id !in locked }
+        val local = LocalState(
+            items = mine.flatMap { SyncItems.of(it, config.history).entries }.associate { it.key to it.value },
+            names = mine.associate { checkNotNull(it.id) to it.name },
+            held = profiles.filter { it.id in locked }.associate { checkNotNull(it.id) to it.name },
+        )
+        val merged = SyncMerge.merge(local, store.ledger(), devices.map { it.state }, config.device, now(), config.history)
+        val before = local.items.mapKeys { it.key.mapped(merged.renames) }
+        val changes = merged.changes.mapNotNull { (key, value) -> SyncItems.change(key, value, before[key]) }
+        dao.apply(merged.renames, changes, now(), HistoryRepository.MAX_VISITS)
+        store.save(merged.ledger)
+
+        val tabs = mine.associate { (merged.renames[it.id] ?: checkNotNull(it.id)) to it.tabs.filter { tab -> tab.url != null } }
+        val file = SyncFile.write(config.device, config.name, merged.items, merged.deleted, tabs, now())
+        folder.write(own, BackupFile.write(file, passphrase, iterations))
+
+        val here = dao.profiles().filter { !it.locked }.associate { it.syncId to ProfileId(it.id.toString()) }
+        _otherTabs.value = devices.flatMap { device ->
+            device.tabs.mapNotNull { (id, tabs) ->
+                val profile = here[merged.ledger.aliases[id] ?: id] ?: return@mapNotNull null
+                profile to DeviceTabs(device.name, device.writtenAt, tabs)
+            }
+        }.filter { it.second.tabs.isNotEmpty() }.groupBy({ it.first }, { it.second }).mapValues { (_, list) -> list.sortedByDescending { it.writtenAt } }
+        _status.update { it.copy(unreadable = entries.size - devices.size, devices = devices.size) }
+        return null
+    }
+}

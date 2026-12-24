@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 23 December 2026
+Effective date: 24 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -14,7 +14,7 @@ TODO(owner): Before you enter this policy's address in Play Console:
 
 This policy covers Okapi by JRNY, the Android app with the application ID `app.jrny.browser`. It says what the app keeps on your device, what it sends off your device and who receives it, and how you delete it.
 
-In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, and to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names.
+In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names, and, only if you turn on push, to the push server of the distributor app you choose, which learns which sites notify you but not what they say.
 
 ## Who makes Okapi
 
@@ -48,6 +48,10 @@ Okapi sends none of this to us or to anyone else. Extensions you add are the exc
 ### Backup files you make
 
 Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, history, open Tabs and Site settings, with your settings, Site Rules and changes to the list of link wrappers, to a file in a place you choose. Cookies, site storage, sign-ins, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
+
+### Sync files
+
+Settings → Sync is off until you turn it on. Then Okapi writes an encrypted file for this device to a folder you pick, and reads the files your other devices write there: each Profile's name and look, bookmarks, Folders, reading list and open Tabs, and its history if you choose. A Profile with a lock, Private Tabs, cookies, site storage, sign-ins and Site settings are never in it. The file is encrypted with a passphrase you set (AES-256-GCM, with a key derived from the passphrase by PBKDF2), which Okapi keeps on the device under a key in Android's keystore. Okapi contacts no server for sync. The app that carries the folder between your devices, such as a cloud drive's app or Syncthing, is one you chose, and holds the encrypted files under its own terms. It can see their names, sizes and when they change, but not what they hold. "Turn off sync" removes this device's file from the folder.
 
 ## What leaves your device, and who receives it
 
@@ -103,7 +107,9 @@ Extensions you add are made by their developers, not by us. An extension can see
 
 ### Site notifications
 
-Sites you allow can show notifications while one of their pages is open. Okapi shows them as Android notifications, which name the site and the Profile and stay on your device; on the lock screen each says only that a site sent one. A Profile with its lock on gets notifications that name nothing, and Private Tabs get none. No notification server is contacted: Okapi has no push service yet, so a site can't notify you once its pages are closed. To stop a site, block it in Settings → Site settings.
+Sites you allow can show notifications while one of their pages is open. Okapi shows them as Android notifications, which name the site and the Profile and stay on your device; on the lock screen each says only that a site sent one. A Profile with its lock on gets notifications that name nothing, and Private Tabs get none. A notification's icon is fetched from the site, or from the https address the site gives, without cookies. To stop a site, block it in Settings → Site settings.
+
+Push is off by default. It lets a site you allow notify you while its pages are closed. To use it, you install a UnifiedPush distributor app, such as ntfy, and choose it in Settings → Push, with the Profiles whose sites may push. Okapi contacts no push server itself. When a site subscribes, Okapi asks the distributor app for an address, and gives that address to the site with keys that Okapi makes and keeps on your device. The site's server sends each notification to that address, encrypted with those keys. The distributor app and the push server it uses learn which sites send you notifications and when, and your IP address, but not what the notifications say. They run under their own privacy policies. Okapi decrypts each one on your device. The keys never leave your device and are never in a backup. A Profile with its lock on and Private Tabs get no push. Turning push off, blocking a site, clearing a Profile's cookies or deleting a Profile ends its subscriptions at the distributor.
 
 ### Page translation
 

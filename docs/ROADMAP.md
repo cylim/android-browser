@@ -73,12 +73,13 @@ Added to v1 after Milestone 5:
 
 Each item closes a gap between Okapi and Chrome or Firefox for Android. Items that add a network service need an ADR first ([ADR 0002](adr/0002-no-proprietary-dependencies-or-telemetry.md)).
 
-- Push for web notifications, through UnifiedPush, without a Google push service. Notifications from open pages work ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](adr/0013-web-notifications-and-push-without-google.md)).
+- Push for web notifications works through UnifiedPush, without a Google push service ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](adr/0013-web-notifications-and-push-without-google.md), proposed). Left: a check with ntfy and a real site's push server on a phone, and the private key in Android's keystore.
 - Passkeys, after approval as a privileged browser ([#36](https://github.com/cylim/android-browser/issues/36)).
 - Memory use and download size measured on real phones, to check the live-Tab limit that the device's memory sets ([#45](https://github.com/cylim/android-browser/issues/45), [emulator measurements](research/live-tab-memory.md)).
 - Android versions older than 12. GeckoView supports Android 8 and later. Going lower needs the same audit as Android 12 had: lint's NewApi check, a path for each newer call, and the device tests on that version ([#44](https://github.com/cylim/android-browser/issues/44)).
 - A separate set of extensions per Profile, with each Profile's own settings for an extension such as uBlock Origin, if GeckoView adds a switch per session context. Today an extension can be kept to chosen Profiles by turning it off and on as the Profile shown changes ([#43](https://github.com/cylim/android-browser/issues/43)).
-- Sync between devices ([#38](https://github.com/cylim/android-browser/issues/38)).
+- Sync between devices through a folder the person picks, which an app they already use carries ([#38](https://github.com/cylim/android-browser/issues/38), [ADR 0014](adr/0014-sync-through-a-folder-the-person-picks.md), proposed). Built: bookmarks, Folders, reading list, history when chosen, Profiles and the other devices' open Tabs. Left: a check with a real carrier app (a cloud drive and Syncthing) on two phones, and sync of the Profiles each extension works in and of Site settings, which stay on each device for now.
 - Bookmark export and import.
 - Google Play release.
-- A decision on a news or content feed for the Start Page ([#46](https://github.com/cylim/android-browser/issues/46)).
+
+Decided against: a news or content feed on the Start Page, including feeds the person adds ([#46](https://github.com/cylim/android-browser/issues/46)). SPEC, "Out of scope for v1", gives the reasons.

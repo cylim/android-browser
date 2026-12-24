@@ -11,6 +11,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -59,6 +60,7 @@ class LibraryUiTest {
     private val openedPinned = mutableListOf<Bookmark>()
     private var folders by mutableStateOf(emptyList<Folder>())
     private var incomingLink by mutableStateOf(false)
+    private var otherTabs by mutableStateOf(emptyList<app.jrny.browser.sync.DeviceTabs>())
 
     @Before
     fun createTab() {
@@ -103,6 +105,7 @@ class LibraryUiTest {
                         deleteBookmark = { deletedBookmarks += it },
                         deleteVisit = { deletedVisits += it },
                         clearHistory = { cleared++ },
+                        otherTabs = otherTabs,
                     ),
                 )
             }
@@ -176,6 +179,21 @@ class LibraryUiTest {
         compose.onNodeWithText("Mail").performClick()
         compose.onNodeWithTag("panel-History").assertDoesNotExist()
         compose.waitUntil(15_000) { !tab.isLoading && tab.url == server.url("/mail") && tab.title == "Mail" }
+    }
+
+    @Test
+    fun theTabsOpenOnAnotherDeviceShowAboveTheHistoryAndOpenInTheTab() {
+        otherTabs = listOf(app.jrny.browser.sync.DeviceTabs("Tablet", 1_700_000_000_000, listOf(app.jrny.browser.sync.OtherTab(server.url("/news"), "News"))))
+        show(PHONE_PORTRAIT)
+        openFromMenu("menu-history")
+        compose.onNodeWithTag("other-tabs-heading").assert(hasText("Tabs on Tablet"))
+        // Searching shows visits only.
+        compose.onNodeWithTag("history-search").performTextReplacement("Mail")
+        compose.onNodeWithTag("other-tabs-heading").assertDoesNotExist()
+        compose.onNodeWithTag("history-search").performTextReplacement("")
+        compose.onNodeWithText("News").performClick()
+        compose.onNodeWithTag("panel-History").assertDoesNotExist()
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == server.url("/news") }
     }
 
     @Test

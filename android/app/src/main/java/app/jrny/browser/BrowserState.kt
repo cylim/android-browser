@@ -2,6 +2,7 @@ package app.jrny.browser
 
 import android.view.accessibility.AccessibilityManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import app.jrny.browser.backup.Backup
 import app.jrny.browser.backup.BackupException
@@ -455,15 +456,13 @@ class BrowserState(
     }
 
     /**
-     * Sites' notifications, while one of their pages is open (SPEC, "Web notifications"). Each
-     * names its Profile, unless the Profile is locked, and only a site its Profile allows shows one.
+     * Sites' notifications (SPEC, "Web notifications"). Each names its Profile, unless the Profile
+     * is locked, and only a site its Profile allows shows one.
      */
-    private val siteNotifications = SiteNotifications(
-        context,
-        scope,
-        profileOf = { id -> profiles.value.firstOrNull { it.id == id } },
-        allowed = { profile, site -> siteSettingsRepository.get(profile, site, SiteSetting.Notifications) == true },
-    )
+    private val siteNotifications = services.siteNotifications
+
+    /** Sites' push, through the chosen distributor (SPEC, "Push"). */
+    private val webPush = services.webPush
 
     init {
         extensionGate.open(gatedTabs)
@@ -471,8 +470,7 @@ class BrowserState(
         // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
-        Engine.runtime(context).webNotificationDelegate = siteNotifications
-        siteNotifications.cancelLeftOver()
+        services.serveSites()
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -905,7 +903,10 @@ class BrowserState(
     /** The engine follows the Site settings for [origin]'s notifications, and a site no longer allowed has none on screen. */
     private fun notificationsChanged(profile: ProfileId, origin: SiteOrigin?, allowed: Boolean?) {
         if (origin == null) NotificationPermissions.resetAll(context, profile) else NotificationPermissions.set(context, profile, origin, allowed)
-        if (allowed != true) siteNotifications.cancel(profile, origin)
+        if (allowed != true) {
+            siteNotifications.cancel(profile, origin)
+            webPush.stop(profile, origin)
+        }
     }
 
     /**
@@ -913,8 +914,8 @@ class BrowserState(
      * Profile shows, the one shown last, or a new Tab at the page that sent it (SPEC, "Web
      * notifications"). A key this process didn't make opens nothing.
      */
-    fun openWebNotification(key: String) {
-        val tapped = siteNotifications.tap(key) ?: return
+    fun openWebNotification(key: String, action: String? = null) {
+        val tapped = siteNotifications.tap(key, action) ?: return
         val profile = tapped.source.profile
         scope.launch {
             // The Tab at the page that sent it, else another of the site's.
@@ -948,8 +949,61 @@ class BrowserState(
      * Profile: the extensions follow the Profile it shows (SPEC, "Extensions").
      */
     fun foreground() {
+        // Each start of the app reads what the other devices changed (SPEC, "Sync").
+        sync.syncSoon()
         val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
         extensionGate.serve(profile)
+    }
+
+    /** Sync through a folder the person picks (SPEC, "Sync"). */
+    val sync = services.sync
+
+    /** Turns sync on with [folder], which Okapi keeps the leave to use, and says what it found there. */
+    fun startSync(folder: Uri, passphrase: CharArray, name: String, history: Boolean, done: (app.jrny.browser.sync.SyncStart) -> Unit) {
+        keepFolder(folder)
+        scope.launch {
+            val found = sync.start(folder.toString(), passphrase, name, history)
+            if (found != app.jrny.browser.sync.SyncStart.Started) releaseFolder(folder.toString())
+            done(found)
+        }
+    }
+
+    /** Uses [folder] in place of one that can't be reached. */
+    fun setSyncFolder(folder: Uri) {
+        keepFolder(folder)
+        val old = sync.config?.folder
+        scope.launch {
+            sync.setFolder(folder.toString())
+            if (old != null && old != folder.toString()) releaseFolder(old)
+        }
+    }
+
+    fun setSyncHistory(history: Boolean) {
+        scope.launch { sync.setHistory(history) }
+    }
+
+    fun setSyncPassphrase(passphrase: CharArray) {
+        scope.launch { sync.setPassphrase(passphrase) }
+    }
+
+    fun stopSync() {
+        val old = sync.config?.folder
+        scope.launch {
+            sync.stop()
+            old?.let(::releaseFolder)
+        }
+    }
+
+    private fun keepFolder(folder: Uri) = try {
+        context.contentResolver.takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    } catch (_: SecurityException) {
+        // A folder Android doesn't let Okapi keep: the sync says it can't reach it.
+    }
+
+    private fun releaseFolder(folder: String) = try {
+        context.contentResolver.releasePersistableUriPermission(Uri.parse(folder), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    } catch (_: SecurityException) {
+        // Not kept.
     }
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
@@ -1089,6 +1143,28 @@ class BrowserState(
         scope.launch { profileRepository.update(kept) }
     }
 
+    /** The UnifiedPush distributor apps installed, for Settings → Push (SPEC, "Push"). */
+    fun pushDistributors(): List<app.jrny.browser.push.Distributor> = app.jrny.browser.push.UnifiedPush.distributors(context)
+
+    /**
+     * Brings sites' pushes through [distributor] to the sites of [pushing], or turns push off with
+     * null, keeping which Profiles had it (SPEC, "Push"). Every subscription ends when the
+     * distributor changes, since they belong to the one that made them, and a Profile's end
+     * when its push is turned off.
+     */
+    fun setPush(distributor: String?, pushing: Set<ProfileId>) {
+        if (settings.value.pushDistributor != distributor) {
+            settingsRepository.update { it.copy(pushDistributor = distributor) }
+            webPush.stopAll()
+        }
+        if (distributor == null) return
+        profiles.value.filter { it.push != (it.id in pushing) }.forEach { profile ->
+            val push = profile.id in pushing
+            scope.launch { profileRepository.setPush(profile.id, push) }
+            if (!push) webPush.stop(profile.id)
+        }
+    }
+
     /**
      * Deletes [profile]: it disappears, its Tabs close, and its web data is wiped at the next cold
      * start. Nothing happens for the last Profile.
@@ -1111,6 +1187,7 @@ class BrowserState(
      */
     private suspend fun forget(profile: ProfileId) {
         siteNotifications.cancel(profile)
+        webPush.stop(profile)
         live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
         unloadedStates.values.removeAll { it.first == profile }
         // Its web data goes at once. The next cold start wipes it again, in case a page
@@ -1687,7 +1764,11 @@ class BrowserState(
      */
     fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>) {
         if (choices.isEmpty()) return
-        if (BrowsingData.Cookies in choices) WebProfile.of(profile.id).clear(context)
+        if (BrowsingData.Cookies in choices) {
+            // Its service workers go with its site data, and their subscriptions with them.
+            webPush.stop(profile.id)
+            WebProfile.of(profile.id).clear(context)
+        }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         scope.launch {
             if (BrowsingData.History in choices) history.clear(profile.id)

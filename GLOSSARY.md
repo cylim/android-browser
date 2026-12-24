@@ -59,6 +59,14 @@ _Avoid_: Duplicate, copy
 A file the person exports from Okapi with every Profile's bookmarks, reading list, history, open Tabs, Site Rules and Site settings, the app settings and the person's changes to the Link Wrappers, but no web data, so no Account. Importing one either merges it, adding only what is missing, or replaces every Profile on the device with its own.
 _Avoid_: Sync, export (as a noun), archive
 
+**Sync**:
+Keeping a person's devices the same through a **Sync folder**: each device writes its own encrypted file there and merges the others' into its Profiles. No server of Okapi's takes part.
+_Avoid_: Backup, cloud sync, account sync
+
+**Sync folder**:
+The folder the person picks for Sync, which an app they already use, such as a cloud drive or Syncthing, carries between their devices.
+_Avoid_: Sync server, cloud
+
 **Custom Tab**:
 A page another app opens over itself, outside the browser window, in the Profile a Site Rule names for it or else the Active Profile. "Open in Okapi" makes it a Tab.
 _Avoid_: In-app browser, CCT
@@ -94,6 +102,14 @@ _Avoid_: Redirector, tracker, unwrapper, link shortener
 **Site settings**:
 What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location, notifications), whether it may play sound by itself, whether it gets its desktop version, and its zoom. Each Profile has its own.
 _Avoid_: Site permissions (for the whole list), content settings
+
+**Push**:
+A site's notification that arrives while none of its pages is open, through the UnifiedPush distributor app the person installed and chose. It is off until the person turns it on, and works only in the Profiles they choose, for the sites those Profiles allow notifications.
+_Avoid_: Push notifications (for the setting), cloud messaging
+
+**Distributor**:
+The UnifiedPush app, such as ntfy, that keeps one connection to a push server and wakes Okapi when a site pushes.
+_Avoid_: Push provider, push service (for the app)
 
 **Extension**:
 A program from addons.mozilla.org, signed by Mozilla, that the engine runs for every Profile at once, or only while one of the Profiles the person chose for it is shown. It can see and change the pages that its permissions allow, in the Profiles it works in, and in Private Tabs only when the person allows it.

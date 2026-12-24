@@ -140,6 +140,11 @@ data class Settings(
     val globalPrivacyControl: Boolean = true,
     /** Secure DNS, off by default (SPEC, "Secure DNS"). */
     val secureDns: SecureDns = SecureDns(),
+    /**
+     * The UnifiedPush distributor app that brings sites' pushes, by package name, or null while
+     * push is off, as it is by default (SPEC, "Push"). An app on this device: no backup carries it.
+     */
+    val pushDistributor: String? = null,
 ) {
     companion object {
         const val MIN_TEXT_ZOOM = 50
@@ -177,6 +182,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
             putString(DNS_CUSTOM_ADDRESS, changed.secureDns.customAddress)
             putBoolean(DNS_STRICT, changed.secureDns.strict)
+            putString(PUSH_DISTRIBUTOR, changed.pushDistributor)
         }
     }
 
@@ -211,6 +217,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
                 customAddress = preferences.getString(DNS_CUSTOM_ADDRESS, null) ?: defaults.secureDns.customAddress,
                 strict = preferences.getBoolean(DNS_STRICT, defaults.secureDns.strict),
             ),
+            pushDistributor = preferences.getString(PUSH_DISTRIBUTOR, null),
         )
     }
 
@@ -232,5 +239,6 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val DNS_PROVIDER = "dns_provider"
         const val DNS_CUSTOM_ADDRESS = "dns_custom_address"
         const val DNS_STRICT = "dns_strict"
+        const val PUSH_DISTRIBUTOR = "push_distributor"
     }
 }

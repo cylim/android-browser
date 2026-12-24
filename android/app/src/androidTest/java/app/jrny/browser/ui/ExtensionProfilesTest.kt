@@ -97,7 +97,7 @@ class ExtensionProfilesTest {
         uninstall(LIMITED)
         uninstall(COOKIES)
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
-        services = BrowserServices(repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
         browser = onMain { BrowserState(context, services, scope) }
         compose.setContent { CompositionLocalProvider(LocalAuthenticator provides NoAuthenticator) { JrnyTheme { BrowserScreen(browser) } } }
     }

@@ -48,6 +48,9 @@ class ProfileRepository(private val dao: ProfileDao) {
         dao.update(profile.id.toLong(), clean, profile.color.name, stored(profile.icon, profile.emoji?.let(ProfileEmoji::clean)), profile.tint.name, profile.locked)
     }
 
+    /** Lets [id]'s sites push, or stops them (SPEC, "Push"). */
+    suspend fun setPush(id: ProfileId, push: Boolean) = dao.setPush(id.toLong(), push)
+
     suspend fun activate(id: ProfileId) = dao.activate(id.toLong())
 
     /** Puts the Profiles in the order of [order]. */
@@ -73,6 +76,7 @@ class ProfileRepository(private val dao: ProfileDao) {
         emoji = row.icon.takeIf { it.startsWith(EMOJI) }?.removePrefix(EMOJI)?.let(ProfileEmoji::clean),
         tint = enumValueOrNull<ProfileTint>(row.tint) ?: ProfileTint.Medium,
         locked = row.locked,
+        push = row.push,
     )
 
     /** The icon column holds an icon's name, or an emoji behind [EMOJI]. */

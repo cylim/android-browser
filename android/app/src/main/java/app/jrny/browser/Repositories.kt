@@ -3,7 +3,15 @@ package app.jrny.browser
 import app.jrny.browser.backup.Backups
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.ExtensionLimits
+import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
+import app.jrny.browser.notify.SiteNotifications
+import app.jrny.browser.push.UnifiedPush
+import app.jrny.browser.push.WebPush
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,12 +49,20 @@ class Repositories(database: JrnyDatabase) {
     /** The Profiles each extension works in (SPEC, "Extensions"). */
     val extensionLimits = app.jrny.browser.engine.ExtensionLimitRepository(database.extensionLimits())
 
+    /** Sites' push subscriptions (SPEC, "Push"). Backups leave them out. */
+    val pushSubscriptions = database.pushSubscriptions()
+
     /** Everything at once, for backups (SPEC, "Backup"). */
     val backup = database.backup()
+
+    /** What a sync writes (SPEC, "Sync"). */
+    val sync = database.sync()
 }
 
 /** What a [BrowserState] works with besides the screen: what is stored, and the services around it. */
 class BrowserServices(
+    /** The application's context. */
+    private val context: android.content.Context,
     val repositories: Repositories,
     val downloader: Downloader,
     val privateTabs: PrivateTabs,
@@ -64,10 +80,24 @@ class BrowserServices(
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()
 
+    /** Sync through the folder the person picked (SPEC, "Sync"). Its settings and ledger stay out of Android's backup. */
+    val sync: app.jrny.browser.sync.Sync by lazy {
+        app.jrny.browser.sync.Sync(
+            app.jrny.browser.sync.SyncStore(context.getSharedPreferences("sync", android.content.Context.MODE_PRIVATE), java.io.File(context.noBackupFilesDir, "sync")),
+            repositories.sync,
+            backups,
+            folderOf = { app.jrny.browser.sync.DocumentFolder(context.contentResolver, android.net.Uri.parse(it)) },
+            scope,
+        )
+    }
+
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** How many files each Profile has coming from the engine now, such as downloads. */
+    /**
+     * How many files each Profile has coming from the engine now, such as downloads, and pushes
+     * whose service worker is awake: an extension kept out of the Profile waits for them.
+     */
     val openFiles = MutableStateFlow<Map<ProfileId, Int>>(emptyMap())
 
     /**
@@ -76,5 +106,75 @@ class BrowserServices(
      */
     val extensionGate: ExtensionGate by lazy {
         ExtensionGate(scope, extensionLimits, Extensions, openFiles.map { it.keys }.stateIn(scope, SharingStarted.Eagerly, emptySet()))
+    }
+
+    private suspend fun liveProfile(id: ProfileId) = repositories.profiles.profiles.first().firstOrNull { it.id == id }
+
+    private suspend fun allowsNotifications(profile: ProfileId, site: app.jrny.browser.site.SiteOrigin) =
+        repositories.siteSettings.get(profile, site, app.jrny.browser.site.SiteSetting.Notifications) == true
+
+    /**
+     * Sites' notifications, from open pages and from pushes (SPEC, "Web notifications"), for
+     * every window and for a push that comes while none is open. Made on the main thread.
+     */
+    val siteNotifications: SiteNotifications by lazy {
+        SiteNotifications(context, scope, profileOf = ::liveProfile, allowed = ::allowsNotifications)
+    }
+
+    /** Push through the chosen UnifiedPush distributor (SPEC, "Push"). Made on the main thread. */
+    val webPush: WebPush by lazy {
+        WebPush(
+            context,
+            scope,
+            repositories.pushSubscriptions,
+            distributor = { settings.settings.value.pushDistributor?.takeIf { UnifiedPush.isInstalled(context, it) } },
+            profileOf = ::liveProfile,
+            allowed = ::allowsNotifications,
+            controller = { Engine.runtime(context).webPushController },
+        )
+    }
+
+    /**
+     * Takes a push message from the distributor (SPEC, "Push"). One that passes [WebPush]'s
+     * checks wakes its site's service worker once no extension kept out of its Profile runs, and
+     * this returns when the worker's notification shows, or after [WAKE_MS]. Main thread only.
+     */
+    suspend fun receivePush(token: String, message: ByteArray?, id: String?, sender: String?) {
+        val shown = MutableStateFlow(emptySet<app.jrny.browser.notify.NotificationSource>())
+        kotlinx.coroutines.coroutineScope {
+            val watch = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                siteNotifications.posted.collect { from -> shown.update { it + from } }
+            }
+            var awake: ProfileId? = null
+            try {
+                val source = webPush.message(token, message, id, sender) { profile, go ->
+                    awake = profile
+                    openFiles.update { it + (profile to (it[profile] ?: 0) + 1) }
+                    extensionGate.beforeOpening(profile, go)
+                }
+                if (source != null) withTimeoutOrNull(WAKE_MS) { shown.first { source in it } }
+            } finally {
+                watch.cancel()
+                awake?.let { profile -> openFiles.update { files -> (files[profile] ?: 1).let { if (it <= 1) files - profile else files + (profile to it - 1) } } }
+            }
+        }
+    }
+
+    /**
+     * Gives the engine these services' notifications and push. The app does it at its start, so
+     * a page in any window, or a service worker a push wakes, reaches them. Main thread only.
+     */
+    fun serveSites() {
+        val runtime = Engine.runtime(context)
+        if (runtime.webNotificationDelegate !== siteNotifications) {
+            runtime.webNotificationDelegate = siteNotifications
+            siteNotifications.cancelLeftOver()
+        }
+        runtime.webPushController.setDelegate(webPush)
+    }
+
+    private companion object {
+        /** How long a push keeps the process and its Profile's engine work, within Android's 10 seconds for a receiver. */
+        const val WAKE_MS = 8_000L
     }
 }

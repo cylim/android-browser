@@ -100,6 +100,8 @@ class LibraryUi(
     val recentlyClosed: List<ClosedTab> = emptyList(),
     /** Opens a closed Tab again, at the end of the Tab list, and shows it. */
     val reopenClosed: (ClosedTab) -> Unit = {},
+    /** The Profile's Tabs open on the other devices that sync (SPEC, "Sync"). */
+    val otherTabs: List<app.jrny.browser.sync.DeviceTabs> = emptyList(),
     /** The Profile's reading list, unread first (SPEC, "Reading list"). */
     val readingList: List<ReadingItem> = emptyList(),
     /** Puts the address with that title on the reading list, or takes it off. */
@@ -170,6 +172,7 @@ fun LibraryPanel(
                     Panel.History -> HistoryList(
                         state = checkNotNull(history),
                         recentlyClosed = library.recentlyClosed,
+                        otherTabs = library.otherTabs,
                         onOpen = onOpen,
                         onDeleteVisit = library.deleteVisit,
                         onReopen = {

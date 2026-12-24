@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -82,10 +83,19 @@ class BackupsTest {
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
         db.tabs().open(work, "https://mail.work.example/")
         db.siteRules().save(null, "work.example", work, createdAt = 7)
+        // Work's sites push, and one has a subscription, whose keys stay on the device.
+        db.profiles().setPush(work, true)
+        db.pushSubscriptions().insert(
+            app.jrny.browser.data.PushSubscriptionEntity(
+                "token-1", work, "https://mail.work.example/", "org.example.ntfy", "https://push.example/1",
+                byteArrayOf(4), byteArrayOf(1, 2, 3), byteArrayOf(9), null,
+            ),
+        )
         device.settings.update {
             it.copy(
                 searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, textFollowsDevice = false, textZoom = 130,
                 httpsOnly = true, globalPrivacyControl = false, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
+                pushDistributor = "org.example.ntfy",
             )
         }
         return device
@@ -108,6 +118,7 @@ class BackupsTest {
         assertEquals(false, personal.active)
         assertEquals(true, work.active)
         assertEquals("Strong", work.tint)
+        assertEquals(listOf(false, true), backup.profiles.map { it.push })
         assertEquals(listOf(BackupFolder("Docs", position = 2, collapsed = true, createdAt = 2)), personal.folders)
         assertEquals(listOf("https://news.example/" to null, "https://docs.example/manual" to 0), personal.bookmarks.map { it.url to it.folder })
         assertEquals(listOf(null, "https://docs.example/manual", "https://shop.example/cart"), personal.tabs.map { it.url })
@@ -140,6 +151,11 @@ class BackupsTest {
         assertEquals(source.profiles.map { it.placeless() }, restored.profiles.map { it.placeless() })
         assertEquals(source.settings, restored.settings)
         assertEquals(SearchEngine.Brave, target.settings.settings.value.searchEngine)
+        // Which Profiles push comes along; the distributor, an app on the other device, and the subscriptions don't.
+        assertEquals(listOf(false, true), restored.profiles.map { it.push })
+        assertEquals(null, target.settings.settings.value.pushDistributor)
+        assertTrue(target.database.pushSubscriptions().all().isEmpty())
+        assertFalse(String(BackupFile.write(source, password = null)).contains("push.example"))
     }
 
     @Test

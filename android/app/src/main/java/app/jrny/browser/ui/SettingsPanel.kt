@@ -67,6 +67,14 @@ class SettingsUi(
     val canLock: Boolean = true,
     /** Lets an extension work in the chosen Profiles only, or in every Profile when null (SPEC, "Extensions"). */
     val setExtensionProfiles: (org.mozilla.geckoview.WebExtension, Set<app.jrny.browser.profile.ProfileId>?) -> Unit = { _, _ -> },
+    /** The UnifiedPush distributor apps installed now (SPEC, "Push"). */
+    val pushDistributors: () -> List<app.jrny.browser.push.Distributor> = { emptyList() },
+    /** Every Profile, for choosing those whose sites may push. */
+    val profiles: List<app.jrny.browser.profile.Profile> = emptyList(),
+    /** Brings pushes through a distributor, or none, to the Profiles chosen. */
+    val setPush: (String?, Set<app.jrny.browser.profile.ProfileId>) -> Unit = { _, _ -> },
+    /** Sync through a folder the person picks (SPEC, "Sync"). */
+    val sync: SyncUi = SyncUi(),
 )
 
 /**
@@ -124,6 +132,22 @@ fun SettingsPanel(
             onDismiss = { choosingDns = false },
         )
     }
+    var choosingPush by remember { mutableStateOf(false) }
+    val distributors = remember(choosingPush, settings.pushDistributor) { ui.pushDistributors() }
+    if (choosingPush) {
+        PushDialog(
+            settings.pushDistributor,
+            distributors,
+            ui.profiles,
+            onChoose = { distributor, profiles ->
+                ui.setPush(distributor, profiles)
+                choosingPush = false
+            },
+            onDismiss = { choosingPush = false },
+        )
+    }
+    var syncing by remember { mutableStateOf(false) }
+    if (syncing) SyncDialog(ui.sync) { syncing = false }
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
@@ -239,6 +263,13 @@ fun SettingsPanel(
                 tag = "setting-secure-dns",
                 onClick = { choosingDns = true },
             )
+            Link(
+                title = R.string.push,
+                explanation = stringResource(R.string.push_explanation),
+                value = pushLabel(settings.pushDistributor, distributors),
+                tag = "setting-push",
+                onClick = { choosingPush = true },
+            )
             Toggle(
                 title = R.string.global_privacy_control,
                 explanation = stringResource(R.string.global_privacy_control_explanation),
@@ -348,6 +379,15 @@ fun SettingsPanel(
                 value = "",
                 tag = "setting-clear-data",
                 onClick = { clearing = true },
+            )
+
+            Section(R.string.sync)
+            Link(
+                title = R.string.sync,
+                explanation = stringResource(R.string.sync_explanation),
+                value = syncLabel(ui.sync),
+                tag = "setting-sync",
+                onClick = { syncing = true },
             )
 
             Section(R.string.backup)

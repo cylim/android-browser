@@ -102,6 +102,15 @@ class Backups(
         return Restored(outcome.replaced.map { ProfileId(it.toString()) }, outcome.shortcuts)
     }
 
+    /**
+     * [profile], from another device's sync file, as Okapi would store it (ADR 0014): what it
+     * wouldn't store is left out, as an import leaves it. Null without a stable id.
+     */
+    fun clean(profile: BackupProfile): BackupProfile? {
+        val id = profile.id?.takeIf(::isSyncId) ?: return null
+        return profile.copy(id = id).toRows(allows = false).toBackup(active = null).copy(id = id)
+    }
+
     private fun ProfileRows.toBackup(active: Long?): BackupProfile {
         val stored = profile.icon
         val emoji = stored.takeIf { it.startsWith(ProfileRepository.EMOJI) }?.removePrefix(ProfileRepository.EMOJI)
@@ -115,6 +124,7 @@ class Backups(
             emoji = emoji,
             tint = profile.tint,
             active = profile.id == active,
+            push = profile.push,
             folders = folders.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt) },
             bookmarks = bookmarks.map { BackupBookmark(it.url, it.title, it.createdAt, it.folderId?.let(folderIndex::get), it.position) },
             history = history.map { BackupVisit(it.url, it.title, it.visitedAt) },
@@ -124,6 +134,7 @@ class Backups(
             siteRules = siteRules.map { BackupSiteRule(it.pattern, it.createdAt) },
             siteSettings = siteSettings.map { BackupSiteSetting(it.origin, it.setting, it.enabled, it.level) },
             readingList = readingList.map { BackupReading(it.url, it.title, it.addedAt, it.readAt) },
+            id = profile.syncId,
         )
     }
 
@@ -143,6 +154,8 @@ class Backups(
             icon = icon,
             tint = enumName<ProfileTint>(tint) ?: ProfileTint.Medium.name,
             activation = if (active) 1 else 0,
+            push = push,
+            syncId = id?.takeIf(::isSyncId) ?: app.jrny.browser.data.newSyncId(),
         )
         // Local ids start at 1: 0 would read as "none".
         val folders = folders.mapIndexed { index, folder ->
@@ -203,6 +216,9 @@ class Backups(
         return ProfileRows(profile, folders, bookmarks, history, tabs, siteRules, siteSettings, readingList)
     }
 
+    /** A Profile's stable id as Okapi makes them, or one like it: letters, digits, `-` and `_`. */
+    private fun isSyncId(id: String): Boolean = id.length in 1..MAX_SYNC_ID && id.all { it.isLetterOrDigit() && it.code < 128 || it == '-' || it == '_' }
+
     private fun isWeb(url: String): Boolean = url.length <= MAX_URL && WebAddress.isWebAddress(url)
 
     private inline fun <reified T : Enum<T>> enumName(name: String): String? = enumValues<T>().firstOrNull { it.name == name }?.name
@@ -231,6 +247,7 @@ class Backups(
 
         /** Longer than any extension's id. */
         const val MAX_EXTENSION_ID = 256
+        const val MAX_SYNC_ID = 64
         const val FALLBACK_NAME = "Profile"
         const val FALLBACK_FOLDER = "Folder"
     }

@@ -42,10 +42,12 @@ data class NotificationSource(val profile: ProfileId, val site: SiteOrigin) {
 }
 
 /**
- * Shows sites' notifications as Android's (SPEC, "Web notifications"). Each says which Profile's
- * site sent it. A locked Profile's says only that a site has one, and none comes from a Private
- * Tab. On the lock screen each reads only "A site sent a notification". A tap opens the site's
- * Tab in its Profile, or a new one at the page that sent it, and tells the page it was clicked.
+ * Shows sites' notifications as Android's (SPEC, "Web notifications"), from a page or from a
+ * service worker woken by a push. Each says which Profile's site sent it, with the site's icon
+ * and up to two of its buttons. A locked Profile's says only that a site has one, and none comes
+ * from a Private Tab. On the lock screen each reads only "A site sent a notification". A tap, on
+ * it or a button, opens the site's Tab in its Profile, or a new one at the page that sent it, and
+ * tells the page it was clicked; swiping it away tells the page it was closed.
  *
  * The engine shows a site's notification only while the Profile allows the site; [allowed] checks
  * the Profile's Site settings again, so a notification from a site Okapi doesn't know as allowed
@@ -55,8 +57,8 @@ data class NotificationSource(val profile: ProfileId, val site: SiteOrigin) {
 class SiteNotifications(
     private val context: Context,
     private val scope: CoroutineScope,
-    /** The Profile with this id, or null when there is none. */
-    private val profileOf: (ProfileId) -> Profile?,
+    /** The live Profile with this id, or null when there is none. */
+    private val profileOf: suspend (ProfileId) -> Profile?,
     /** Whether the Profile's Site settings allow the site's notifications. */
     private val allowed: suspend (ProfileId, SiteOrigin) -> Boolean,
 ) : WebNotificationDelegate {
@@ -67,6 +69,9 @@ class SiteNotifications(
     /** Notifications on screen by the key their tap carries. */
     private val shown = mutableMapOf<String, Shown>()
 
+    /** Where each notification came from, as it shows: a push waits for its own (SPEC, "Push"). */
+    val posted = kotlinx.coroutines.flow.MutableSharedFlow<NotificationSource>(extraBufferCapacity = 16)
+
     override fun onShowNotification(notification: WebNotification) {
         if (notification.privateBrowsing) return
         val source = NotificationSource.of(notification.origin) ?: return
@@ -76,8 +81,12 @@ class SiteNotifications(
             // The same tag replaces the site's notification before it, as on the web.
             val key = shown.entries.firstOrNull { it.value.notification.tag == notification.tag && it.value.source == source }?.key
                 ?: UUID.randomUUID().toString()
-            shown[key] = Shown(notification, source, notification.source?.takeIf { SiteOrigin.of(it) == source.site })
-            manager().notify(key, ID, build(key, notification, source, profile))
+            shown[key] = Shown(notification, source, pageOf(notification.source, source.site))
+            // No icon for a locked Profile's: it would say which site.
+            val icon = if (profile.locked) null else SiteNotificationIcon.load(context, notification.imageUrl, source.site)
+            if (shown[key]?.notification !== notification) return@launch
+            manager().notify(key, ID, build(key, notification, source, profile, icon))
+            posted.tryEmit(source)
         }
     }
 
@@ -87,12 +96,21 @@ class SiteNotifications(
         manager().cancel(key, ID)
     }
 
-    /** The person tapped the notification [key]: it goes, the page hears of it, and its Tab is to be shown. */
-    fun tap(key: String): Shown? {
+    /**
+     * The person tapped the notification [key], or its button [action]: it goes, the page hears
+     * of it, and its Tab is to be shown. An action the notification doesn't have counts as a tap.
+     */
+    fun tap(key: String, action: String? = null): Shown? {
         val tapped = shown.remove(key) ?: return null
         manager().cancel(key, ID)
-        tapped.notification.click()
+        val button = action?.takeIf { name -> tapped.notification.actions.orEmpty().take(MAX_ACTIONS).any { it.name == name } }
+        if (button != null) tapped.notification.click(button) else tapped.notification.click()
         return tapped
+    }
+
+    /** The person swiped the notification [key] away: the page hears it was closed. */
+    fun swiped(key: String) {
+        shown.remove(key)?.notification?.dismiss()
     }
 
     /** Takes back [profile]'s notifications, or those of its [site] alone: the Profile is gone, or the site may no longer show them. */
@@ -113,7 +131,7 @@ class SiteNotifications(
         manager.activeNotifications.filter { it.id == ID && it.tag !in shown }.forEach { manager.cancel(it.tag, ID) }
     }
 
-    private fun build(key: String, notification: WebNotification, source: NotificationSource, profile: Profile): android.app.Notification {
+    private fun build(key: String, notification: WebNotification, source: NotificationSource, profile: Profile, icon: android.graphics.Bitmap?): android.app.Notification {
         val public = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.web_notification_public))
@@ -123,7 +141,8 @@ class SiteNotifications(
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)
             .setAutoCancel(true)
-            .setContentIntent(tapIntent(key))
+            .setContentIntent(tapIntent(key, null))
+            .setDeleteIntent(swipeIntent(key))
             .setSilent(notification.silent)
         if (profile.locked) {
             // Neither the site, nor what it says, nor whose it is.
@@ -133,18 +152,43 @@ class SiteNotifications(
                 .setContentText(notification.text.orEmpty().take(MAX_TEXT))
                 .setStyle(NotificationCompat.BigTextStyle().bigText(notification.text.orEmpty().take(MAX_TEXT)))
                 .setSubText(context.getString(R.string.web_notification_from, source.site.host, profile.name))
+                .setLargeIcon(icon)
+            notification.actions.orEmpty().take(MAX_ACTIONS).forEachIndexed { index, action ->
+                val title = action.title.orEmpty().take(MAX_ACTION_TITLE).ifBlank { return@forEachIndexed }
+                builder.addAction(0, title, tapIntent(key, action.name, index + 1))
+            }
         }
         return builder.build()
     }
 
-    /** Opens the app with [key], which only this process knows. */
-    private fun tapIntent(key: String): PendingIntent = PendingIntent.getActivity(
+    /**
+     * The page that sent a notification, from the engine's [sent], or null for none: one of
+     * another site, or a service worker's script, which the engine names in the page's place. A
+     * tap on a service worker's notification shows the site's Tab, or its first page.
+     */
+    private fun pageOf(sent: String?, site: SiteOrigin): String? {
+        if (sent == null || SiteOrigin.of(sent) != site) return null
+        val path = runCatching { java.net.URI(sent).path.orEmpty() }.getOrDefault("")
+        return sent.takeUnless { path.endsWith(".js", ignoreCase = true) || path.endsWith(".mjs", ignoreCase = true) }
+    }
+
+    /** Opens the app with [key], which only this process knows, and the button [action] tapped, if any. */
+    private fun tapIntent(key: String, action: String?, button: Int = 0): PendingIntent = PendingIntent.getActivity(
         context,
-        key.hashCode(),
+        key.hashCode() * 4 + button,
         Intent(context, MainActivity::class.java)
             .setAction(ACTION_TAP)
             .putExtra(EXTRA_KEY, key)
+            .putExtra(EXTRA_ACTION, action)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    /** Tells [SiteNotificationSwiped], which no other app can reach, that [key] was swiped away. */
+    private fun swipeIntent(key: String): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        key.hashCode(),
+        Intent(context, SiteNotificationSwiped::class.java).putExtra(EXTRA_KEY, key),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 
@@ -155,12 +199,17 @@ class SiteNotifications(
     companion object {
         const val ACTION_TAP = "app.jrny.browser.action.WEB_NOTIFICATION"
         const val EXTRA_KEY = "key"
+        const val EXTRA_ACTION = "action"
         private const val CHANNEL = "sites"
 
         /** Every site's notification has this id, and its own key as its tag. */
         private const val ID = 7
         private const val MAX_TITLE = 200
         private const val MAX_TEXT = 1_000
+
+        /** The engine gives a page at most two buttons, as Firefox does. */
+        private const val MAX_ACTIONS = 2
+        private const val MAX_ACTION_TITLE = 40
     }
 }
 

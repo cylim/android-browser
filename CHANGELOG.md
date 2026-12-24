@@ -341,6 +341,24 @@ Everything below is new in 0.1.0, in the order it landed.
 - How many Tabs stay loaded now depends on the phone's memory: 2 to 5 instead of always 5. When Android warns that memory runs short, Okapi unloads the Tabs you aren't looking at, except one playing sound, and they come back with their Back pages when you open them ([#45](https://github.com/cylim/android-browser/issues/45)).
 - On a tablet, "Paste and go" now sits above the Sidebar's Tab list. Before, a new Tab with something on the clipboard hid the Tab list behind that one row.
 
+### Push, 2026-12-24
+
+- Push without Google: a site you allow can notify you while its pages are closed, through a UnifiedPush distributor app you install, such as ntfy. Settings → Push is off until you choose the distributor and the Profiles whose sites may push. Okapi contacts no push server itself, and each message is encrypted to keys that never leave the device, so the distributor's server learns which sites notify you, and when, but not what they say ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](docs/adr/0013-web-notifications-and-push-without-google.md)).
+- A message from another app, one sent twice, changed on the way, larger than 4 KB, beyond 20 a minute for a site, or for a Profile with a lock, a deleted one or one that no longer takes push, shows nothing. Private Tabs never subscribe. Backups carry which Profiles take push, never the subscriptions.
+- Sites' notifications show the site's icon and up to two of its buttons, the page or service worker hears which button was tapped, and swiping a notification away tells it it was closed.
+
+### Sync, 2026-12-24
+
+- Sync without a service of ours. Settings → Sync writes an encrypted file for this device to a folder you pick, and reads the files your other devices write there. An app you already use, such as a cloud drive or Syncthing, carries the folder. Bookmarks, Folders, the reading list, Profiles' names and looks, and history if you choose, sync. The History panel shows the Tabs open on your other devices ([#38](https://github.com/cylim/android-browser/issues/38), [ADR 0014](docs/adr/0014-sync-through-a-folder-the-person-picks.md)).
+- The newest change to each thing wins, deletes included, and a change made after reading another device's wins even with a clock behind. Profiles of the same name on two devices that never met become one. A half-written file, or one under another passphrase, is skipped and deletes nothing. A Profile with a lock and Private Tabs never sync. The passphrase is kept under a key in Android's keystore.
+- Backups carry each Profile's stable id, so a backup restored on another device syncs with the same Profiles.
+- Decided: the Start Page shows no news or content feed, not even feeds you add, so a new Tab still contacts no one ([#46](https://github.com/cylim/android-browser/issues/46)).
+
+### Push and sync on Android 12, 2026-12-24
+
+- Fixed: on Android 12 and 13, push could not start. Okapi named itself to the distributor only in a way Android 14 added. It now also sends the protocol's `pi` extra, which every version has.
+- Fixed: on Android 12, every push message would have failed in the check that the sender's key is a point on the curve, which used a Java call that Android 13 added. Sync and site icons no longer use a stream call that Android 13 added either.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
@@ -351,5 +369,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
-- Not in v1: sync and a built-in password manager.
+- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
+- Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

@@ -69,6 +69,11 @@ class SettingsUiTest {
     private var settings by mutableStateOf(Settings())
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<String>()
+    private var distributors = emptyList<app.jrny.browser.push.Distributor>()
+    private val pushed = mutableListOf<Pair<String?, Set<ProfileId>>>()
+    private var syncConfig by mutableStateOf<app.jrny.browser.sync.SyncConfig?>(null)
+    private var syncStatus by mutableStateOf(app.jrny.browser.sync.SyncStatus())
+    private val syncAsked = mutableListOf<String>()
     private var offered = listOf(
         Suggestion("Kotlin docs", "https://kotlinlang.org/docs/", Suggestion.Kind.Bookmark),
         Suggestion("kotlin coroutines", null, Suggestion.Kind.Search),
@@ -96,7 +101,28 @@ class SettingsUiTest {
                     tab,
                     TestTabs.ui(),
                     TestProfiles.ui(),
-                    settings = SettingsUi(settings, update = { change -> settings = change(settings) }, pendingDeletions, version = "1.2.3"),
+                    settings = SettingsUi(
+                        settings,
+                        update = { change -> settings = change(settings) },
+                        pendingDeletions,
+                        version = "1.2.3",
+                        pushDistributors = { distributors },
+                        profiles = listOf(TestProfiles.personal, TestProfiles.work),
+                        setPush = { distributor, profiles ->
+                            pushed += distributor to profiles
+                            settings = settings.copy(pushDistributor = distributor)
+                        },
+                        sync = SyncUi(
+                            syncStatus,
+                            syncConfig,
+                            syncNow = { syncAsked += "now" },
+                            stop = {
+                                syncAsked += "stop"
+                                syncConfig = null
+                                syncStatus = app.jrny.browser.sync.SyncStatus()
+                            },
+                        ),
+                    ),
                     links = LinksUi(openInProfile = { _, url -> opened += url }),
                     suggest = { text ->
                         asked += text
@@ -136,6 +162,7 @@ class SettingsUiTest {
             "setting-safe-browsing" to "Safety",
             "setting-https-only" to "Safety",
             "setting-secure-dns" to "Safety",
+            "setting-push" to "Safety",
             "setting-gpc" to "Safety",
             "setting-lock-private-tabs" to "Safety",
             "setting-compact-tabs" to "Theme",
@@ -144,6 +171,8 @@ class SettingsUiTest {
             "setting-darken-pages" to "Pages",
             "setting-pull-to-refresh" to "Pages",
             "setting-translations" to "Pages",
+            "setting-sync" to "Sync",
+            "setting-export-backup" to "Backup",
         )
         assertEquals(expected, groups.filterKeys { it in expected })
     }
@@ -174,6 +203,59 @@ class SettingsUiTest {
         compose.onNodeWithTag("dns-save").assertIsEnabled().performClick()
         assertEquals(SecureDns(DnsProvider.Custom, "https://dns.example/dns-query", strict = true), settings.secureDns)
         compose.onNodeWithTag("setting-secure-dns").assert(hasText("dns.example", substring = true))
+    }
+
+    @Test
+    fun syncAsksForAPassphraseTypedTwiceThenShowsHowItStands() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-sync").performScrollTo().assert(hasText("Off", substring = true)).performClick()
+        compose.onNodeWithText("Okapi contacts no server", substring = true).assertExists()
+        compose.onNodeWithTag("sync-choose-folder").assertIsNotEnabled()
+        compose.onNodeWithTag("sync-passphrase").performScrollTo().performTextReplacement("correct horse")
+        compose.onNodeWithTag("sync-passphrase-again").performScrollTo().performTextReplacement("correct hors")
+        compose.onNodeWithText("The passphrases are different").assertExists()
+        compose.onNodeWithTag("sync-choose-folder").assertIsNotEnabled()
+        compose.onNodeWithTag("sync-passphrase-again").performTextReplacement("correct horse")
+        compose.onNodeWithTag("sync-choose-folder").assertIsEnabled()
+        compose.onNodeWithText("Cancel").performClick()
+
+        // On, and the folder can't be reached: it says so, and offers to choose it again.
+        syncConfig = app.jrny.browser.sync.SyncConfig("content://folder", "device", "Phone", history = false)
+        syncStatus = app.jrny.browser.sync.SyncStatus(on = true, problem = app.jrny.browser.sync.SyncProblem.FolderGone, unreadable = 2)
+        compose.onNodeWithTag("setting-sync").performScrollTo().assert(hasText("Needs you", substring = true)).performClick()
+        compose.onNodeWithTag("sync-problem").assertExists()
+        compose.onNodeWithTag("sync-unreadable").assert(hasText("2 devices", substring = true))
+        compose.onNodeWithTag("sync-choose-folder").assertIsEnabled()
+        syncStatus = app.jrny.browser.sync.SyncStatus(on = true, lastSynced = System.currentTimeMillis())
+        compose.onNodeWithTag("sync-problem").assertDoesNotExist()
+        compose.onNodeWithTag("sync-now").performClick()
+        compose.onNodeWithTag("sync-stop").performScrollTo().performClick()
+        assertEquals(listOf("now", "stop"), syncAsked)
+    }
+
+    @Test
+    fun pushIsOffUntilADistributorIsChosenWithTheProfilesThatGetIt() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        // With no distributor app, it says to install one.
+        compose.onNodeWithTag("setting-push").performScrollTo().assert(hasText("Off", substring = true)).performClick()
+        compose.onNodeWithTag("push-off").assertIsSelected()
+        compose.onNodeWithTag("push-none").assertExists()
+        compose.onNodeWithText("but not what they say", substring = true).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+
+        distributors = listOf(app.jrny.browser.push.Distributor("org.example.ntfy", "ntfy"))
+        compose.onNodeWithTag("setting-push").performScrollTo().performClick()
+        compose.onNodeWithTag("push-none").assertDoesNotExist()
+        compose.onNodeWithTag("push-profile-test-1").assertDoesNotExist()
+        compose.onNodeWithTag("push-org.example.ntfy").performClick()
+        // Chosen, it starts in every Profile, and each can be left out.
+        compose.onNodeWithTag("push-profile-test-1").performScrollTo().assertIsOn()
+        compose.onNodeWithTag("push-profile-test-2").performScrollTo().assertIsOn().performClick().assertIsOff()
+        compose.onNodeWithTag("push-save").performClick()
+        assertEquals(listOf<Pair<String?, Set<ProfileId>>>("org.example.ntfy" to setOf(TestProfiles.personal.id)), pushed)
+        compose.onNodeWithTag("setting-push").assert(hasText("ntfy", substring = true))
     }
 
     @Test

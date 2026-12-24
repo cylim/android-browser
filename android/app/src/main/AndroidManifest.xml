@@ -78,6 +78,10 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="market" />
         </intent>
+        <!-- UnifiedPush distributor apps, which the person may choose for sites' push (SPEC, "Push"). -->
+        <intent>
+            <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+        </intent>
     </queries>
 
     <!-- A device without a camera, microphone or location can still install the browser. -->
@@ -237,6 +241,24 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/search_widget_info" />
         </receiver>
+        <!--
+            What the UnifiedPush distributor sends (SPEC, "Push"). Exported, since the distributor is
+            another app; PushReceiver checks every broadcast, and drops one without a token it made.
+        -->
+        <receiver
+            android:name=".push.PushReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+                <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+                <action android:name="org.unifiedpush.android.connector.REGISTRATION_FAILED" />
+                <action android:name="org.unifiedpush.android.connector.UNREGISTERED" />
+            </intent-filter>
+        </receiver>
+        <!-- A site's notification swiped away; only its own delete intent reaches it. -->
+        <receiver
+            android:name=".notify.SiteNotificationSwiped"
+            android:exported="false" />
         <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
         <service
             android:name=".media.MediaPlaybackService"

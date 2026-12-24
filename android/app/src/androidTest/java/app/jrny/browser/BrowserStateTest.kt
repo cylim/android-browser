@@ -105,7 +105,7 @@ class BrowserStateTest {
     private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST): BrowserState {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scopes += scope
-        val services = BrowserServices(repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit)
+        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
     }
 

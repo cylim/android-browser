@@ -15,6 +15,8 @@ data class Profile(
     val tint: ProfileTint = ProfileTint.Medium,
     /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
     val locked: Boolean = false,
+    /** Whether its sites may push notifications while none of their pages is open (SPEC, "Push"). */
+    val push: Boolean = false,
 ) {
     val look: ProfileLook get() = ProfileLook(color, icon, emoji, tint)
 }

@@ -42,7 +42,17 @@ data class ProfileEntity(
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
     /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
     @ColumnInfo(defaultValue = "0") val locked: Boolean = false,
+    /** Whether its sites may push notifications while none of their pages is open (SPEC, "Push"). */
+    @ColumnInfo(defaultValue = "0") val push: Boolean = false,
+    /**
+     * Its stable id, random and the same on every device that syncs it (ADR 0014). Backups carry
+     * it; it names no web data, which [id] does.
+     */
+    @ColumnInfo(defaultValue = "") val syncId: String = newSyncId(),
 )
+
+/** A new Profile's [ProfileEntity.syncId]: 16 random bytes in hex, as version 21 gives the Profiles it finds. */
+fun newSyncId(): String = ByteArray(16).also { java.security.SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
 
 @Dao
 abstract class ProfileDao {
@@ -79,6 +89,9 @@ abstract class ProfileDao {
 
     @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint, locked = :locked WHERE id = :id AND pendingDeletion = 0")
     abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String, locked: Boolean)
+
+    @Query("UPDATE profiles SET push = :push WHERE id = :id AND pendingDeletion = 0")
+    abstract suspend fun setPush(id: Long, push: Boolean)
 
     @Query("UPDATE profiles SET activation = :activation WHERE id = :id AND pendingDeletion = 0")
     protected abstract suspend fun setActivation(id: Long, activation: Long)
@@ -1110,8 +1123,9 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
+        PushSubscriptionEntity::class,
     ],
-    version = 19,
+    version = 21,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1132,6 +1146,8 @@ abstract class ShortcutDao {
         AutoMigration(from = 16, to = 17),
         AutoMigration(from = 17, to = 18),
         AutoMigration(from = 18, to = 19),
+        AutoMigration(from = 19, to = 20),
+        AutoMigration(from = 20, to = 21, spec = JrnyDatabase.SyncIds::class),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1139,6 +1155,13 @@ abstract class JrnyDatabase : RoomDatabase() {
     class ShownWhenUpdated : AutoMigrationSpec {
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
             db.execSQL("UPDATE tabs SET shownAt = CAST(strftime('%s', 'now') AS INTEGER) * 1000")
+        }
+    }
+
+    /** Version 21 gives every Profile its stable id for sync (ADR 0014). */
+    class SyncIds : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL("UPDATE profiles SET syncId = lower(hex(randomblob(16))) WHERE syncId = ''")
         }
     }
 
@@ -1153,7 +1176,9 @@ abstract class JrnyDatabase : RoomDatabase() {
     abstract fun shortcuts(): ShortcutDao
     abstract fun readingList(): app.jrny.browser.library.ReadingDao
     abstract fun extensionLimits(): ExtensionLimitDao
+    abstract fun pushSubscriptions(): PushSubscriptionDao
     abstract fun backup(): BackupDao
+    abstract fun sync(): SyncDao
 
     companion object {
         fun open(context: Context): JrnyDatabase =
