@@ -436,7 +436,7 @@ Holding a link or an image opens a menu:
 
 ### Reader view
 
-- When a web page looks like an article, as Mozilla's Readability (version 0.6.0, Apache 2.0, in Okapi's built-in extension) judges it once the page has loaded, the address field shows a book button, "Show in Reader view", in both layouts. In the Rail, which has no address field, it shows once the Sidebar is expanded. Tapping it shows the article alone over the page: its site, title, byline, text and pictures, in the browser's theme colors, its text at the size Settings → Text size gives every page. The button, now "Close Reader view", or Back closes it, and the page beneath is as it was, never loaded again.
+- When a web page looks like an article, as Mozilla's Readability (version 0.6.0, Apache 2.0, in Okapi's built-in extension) judges it once the page has loaded, the address field shows a book button, "Show in Reader view", in both layouts. In the Bottom Bar it takes the place of reload, which stays in the page menu and pull to refresh, so the site keeps its room. In the Rail, which has no address field, it shows once the Sidebar is expanded. Tapping it shows the article alone over the page: its site, title, byline, text and pictures, in the browser's theme colors, its text at the size Settings → Text size gives every page. The button, now "Close Reader view", or Back closes it, and the page beneath is as it was, never loaded again.
 - The address field keeps the page's address and connection mark, since what shows is that page's article. A new page in the Tab, the page moving to another address, or its process ending closes Reader view.
 - Find in page searches the article while Reader view shows.
 - The article comes from the page, so none of it is trusted. Three walls keep it in:

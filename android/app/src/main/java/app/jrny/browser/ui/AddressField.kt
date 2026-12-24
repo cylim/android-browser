@@ -158,12 +158,14 @@ fun AddressField(
         // The Sidebar has it above, with back and forward. Hidden while typing.
         // While typing, the QR code scanner where there is a camera, and voice search where the
         // device has a recognizer; not in a Private Tab, whose words would go to another app.
-        // Reader view's button, while the page has an article (SPEC, "Reader view").
+        // Reader view's button, while the page has an article (SPEC, "Reader view"). In the
+        // Bottom Bar it takes reload's place, which the page menu and pull to refresh still offer,
+        // so the site keeps its room.
         trailingIcon = if (editing == null && (layout == BrowserLayout.BottomBar || tab.readerable || tab.reader != null)) {
             {
                 Row {
                     ReaderButton(tab)
-                    if (layout == BrowserLayout.BottomBar) ReloadOrStopButton(tab)
+                    if (layout == BrowserLayout.BottomBar && !tab.readerable && tab.reader == null) ReloadOrStopButton(tab)
                 }
             }
         } else if (editing != null && (canScanCodes || (!private && voiceAvailable))) {

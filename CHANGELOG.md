@@ -296,6 +296,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Fixed after review, 2026-12-24
 
 - A collapsed Folder still lists the Tab on screen under it, so the shown Tab never disappears from the Tab list.
+- On a phone, Reader view's button takes reload's place in the address field, so the site's name no longer wraps onto two lines. Reload stays in the page menu.
 
 ### Known limits
 
