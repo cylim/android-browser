@@ -328,6 +328,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: the page area could turn black for several seconds after a page had drawn, as on Wikipedia with the translate offer showing. The offer had nothing to do with it. The engine (GeckoView 162) took every frame the page drew for a new drawing surface and started over, about 130 times on a page that animated for 2 seconds; when the page stopped drawing, the last start could leave it black until something changed. Okapi now keeps the engine on one surface (6 or 7 starts per load), and a page that hasn't drawn yet shows the app's surface color.
 
+- Fixed: a Folder that held only open Tabs was listed under "Pinned". It is now listed at the top of the Tabs, under their label, in the Sidebar and in the Tab Overview.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

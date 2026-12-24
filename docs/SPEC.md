@@ -91,7 +91,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ### Tabs in Folders
 
-- A Folder also holds open Tabs that aren't pinned. They are listed under its Pinned Tabs, set in as those are, in the Sidebar and in the Tab Overview, and collapsing the Folder hides them too, except the Tab on screen, which stays listed under it. A collapsed Folder's count includes them.
+- A Folder also holds open Tabs that aren't pinned. They are listed under its Pinned Tabs, set in as those are, in the Sidebar and in the Tab Overview, and collapsing the Folder hides them too, except the Tab on screen, which stays listed under it. A collapsed Folder's count includes them. A Folder that holds open Tabs and no Pinned Tab is listed at the top of the Tabs, under their label, not under "Pinned"; with nothing else pinned there is no "Pinned" section. Its place among the Pinned Tabs is kept for when it holds one again.
 - A Tab goes into a Folder from its row: hold it, then "Move to Folder…", which offers the Profile's Folders, "Out of Folder" for a Tab already in one, and "New Folder…". A Tab held and let go on a Folder's row goes into it; a Folder's Tab dragged above its Folder's row or past its last row leaves it.
 - A Folder's menu offers "Close its Tabs" while it has open Tabs: it closes its Tabs and its Pinned Tabs' open Tabs together, and keeps the Folder and its bookmarks. So a group of Tabs ends the way a Tab does, and the Folder stays, as it does for Pinned Tabs.
 - A Folder holds only its own Profile's Tabs, and never a Private Tab. A Tab in a Folder isn't an Inactive Tab. A closed Tab that is reopened goes back in its Folder, if that is still there. Deleting a Folder leaves its Tabs open, outside any Folder.

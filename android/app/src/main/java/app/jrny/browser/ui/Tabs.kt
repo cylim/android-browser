@@ -134,7 +134,8 @@ fun tabLabel(tab: SavedTab): String =
 
 /**
  * The Active Profile's Tab list, for the Sidebar and the Tab Overview: its Pinned Tabs and
- * Folders under "Pinned", then its other Tabs, oldest first, then its Private Tabs, each marked
+ * Folders under "Pinned", then its other Tabs, oldest first, with the Folders that hold only open
+ * Tabs above them, then its Private Tabs, each marked
  * with the Private Tab mark. The selected Tab sits on a [selectedColor] card ringed by
  * [selectedBorder]. In every row the site mark starts
  * [LIST_TEXT_INSET] in, the text follows [LIST_ICON_GAP] after it, and the close button sits in a
@@ -175,6 +176,13 @@ fun TabList(
     /** The Tabs listed under [folder]: all of them, or while it is collapsed only the shown Tab, which never hides. */
     fun listedIn(folder: Folder): List<SavedTab> =
         grouped[folder.id].orEmpty().let { inIt -> if (folder.collapsed) inIt.filter { it.id == tabs.selected.id } else inIt }
+
+    /**
+     * A Folder that holds open Tabs and no Pinned Tab. It is listed at the top of the Tabs, under
+     * their label, not under "Pinned" (SPEC, "Tabs in Folders").
+     */
+    fun holdsOnlyTabs(entry: PinnedItem): Boolean =
+        entry is PinnedItem.Group && entry.folder.bookmarks.isEmpty() && grouped[entry.folder.id].orEmpty().isNotEmpty()
     val inactive = if (tabs.inactiveTabs) others.filter { it.id !in groupedIds && it.isInactive(now) } else emptyList()
     val inactiveIds = inactive.map { it.id }.toSet()
     val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds && it.id !in groupedIds }
@@ -202,8 +210,7 @@ fun TabList(
             found.forEach { add(tabKey(it)) }
             return@buildList
         }
-        if (items.isNotEmpty()) add("pinned-label")
-        items.forEach { entry ->
+        fun addEntry(entry: PinnedItem) {
             when (entry) {
                 is PinnedItem.Page -> add("pin-${entry.bookmark.id}")
                 is PinnedItem.Group -> {
@@ -215,7 +222,10 @@ fun TabList(
                 }
             }
         }
+        if (items.any { !holdsOnlyTabs(it) }) add("pinned-label")
+        items.filterNot(::holdsOnlyTabs).forEach(::addEntry)
         if (tabsHeader != null || items.isNotEmpty()) add("tabs-label")
+        items.filter(::holdsOnlyTabs).forEach(::addEntry)
         (ordinary + privateTabs).forEach { add(tabKey(it)) }
         if (inactive.isNotEmpty()) add("inactive-label")
         if (showInactive) inactive.forEach { add(tabKey(it)) }
@@ -280,8 +290,11 @@ fun TabList(
         val order = orderNow()
         val index = order.indexOfFirst { keyOf(it) == key }
         if (index < 0) return
-        val next = order.getOrNull(index + 1)
-        val previous = order.getOrNull(index - 1)
+        // Its neighbours in the Pinned section: a Folder of only Tabs is listed with the Tabs.
+        val nextAt = (index + 1 until order.size).firstOrNull { !holdsOnlyTabs(order[it]) }
+        val previousAt = (index - 1 downTo 0).firstOrNull { !holdsOnlyTabs(order[it]) }
+        val next = nextAt?.let(order::get)
+        val previous = previousAt?.let(order::get)
         dropFolder = if (order[index] !is PinnedItem.Page) {
             null
         } else {
@@ -296,8 +309,8 @@ fun TabList(
         val down = next?.let { edge(it, below = true) }
         val up = previous?.let { edge(it, below = false) }
         when {
-            down != null && center > down -> draggedOrder = order.swapped(index, index + 1)
-            up != null && center < up -> draggedOrder = order.swapped(index, index - 1)
+            down != null && center > down -> draggedOrder = order.swapped(index, nextAt!!)
+            up != null && center < up -> draggedOrder = order.swapped(index, previousAt!!)
         }
     }
 
@@ -481,65 +494,77 @@ fun TabList(
                 }
             }
         } else {
-            if (items.isNotEmpty()) {
+            /** A Folder's row, then its Pinned Tabs and its Tabs. [reorderable] lets it be dragged among the Pinned. */
+            fun folderItems(entry: PinnedItem.Group, up: (() -> Unit)?, down: (() -> Unit)?, reorderable: Boolean) {
+                val folder = entry.folder
+                val key = folderKey(folder)
+                item(key = key) {
+                    val inIt = grouped[folder.id].orEmpty()
+                    // Its Tabs and its Pinned Tabs' open ones; their bookmarks stay.
+                    val open = inIt.map { it.id } + folder.bookmarks.mapNotNull { openTabs[it.id]?.id }
+                    FolderRow(
+                        folder,
+                        shape,
+                        pins,
+                        tabCount = inIt.size,
+                        onCloseTabs = if (open.isNotEmpty()) ({ tabs.closeInactive(open) }) else null,
+                        onDialog = { dialog = it },
+                        onMoveUp = up,
+                        onMoveDown = down,
+                        drag = if (reorderable) {
+                            { openMenu -> Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) }) }
+                        } else {
+                            null
+                        },
+                        lifted = drag.key == key && drag.moved,
+                        dropTarget = dropFolder == folder.id,
+                    )
+                }
+                if (!folder.collapsed) {
+                    itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
+                        Pinned(
+                            bookmark,
+                            inFolder = folder,
+                            onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
+                            onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
+                        )
+                    }
+                }
+                val inIt = listedIn(folder)
+                items(inIt, key = { tabKey(it) }) { tab ->
+                    val key = tabKey(tab)
+                    Ordinary(
+                        tab,
+                        drag = { openMenu ->
+                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = {}, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
+                        },
+                        lifted = drag.key == key && drag.moved,
+                        indent = FOLDER_INDENT,
+                    )
+                }
+                if (!folder.collapsed && folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
+            }
+            val pinned = items.filterNot(::holdsOnlyTabs)
+            if (pinned.isNotEmpty()) {
                 item(key = "pinned-label") {
                     SectionLabel(stringResource(R.string.pinned)) {
                         ListActionButton(JrnyIcons.NewFolder, stringResource(R.string.new_folder), onClick = { dialog = PinDialog.NewFolder(null) }, modifier = Modifier.testTag("new-folder"))
                     }
                 }
                 items.forEachIndexed { index, entry ->
-                    // The top level in its new order, when this entry can go that way.
-                    val up = mover(items, index, -1, pins.reorder)
-                    val down = mover(items, index, 1, pins.reorder)
+                    if (holdsOnlyTabs(entry)) return@forEachIndexed
+                    // The top level in its new order, when this entry can go that way, past the
+                    // Folders listed with the Tabs.
+                    fun step(by: Int): (() -> Unit)? {
+                        val to = generateSequence(index + by) { it + by }.takeWhile { it in items.indices }.firstOrNull { !holdsOnlyTabs(items[it]) }
+                            ?: return null
+                        return { pins.reorder(items.toMutableList().apply { add(to, removeAt(index)) }) }
+                    }
+                    val up = step(-1)
+                    val down = step(1)
                     when (entry) {
                         is PinnedItem.Page -> item(key = pinKey(entry.bookmark)) { Pinned(entry.bookmark, onMoveUp = up, onMoveDown = down) }
-                        is PinnedItem.Group -> {
-                            val folder = entry.folder
-                            val key = folderKey(folder)
-                            item(key = key) {
-                                val inIt = grouped[folder.id].orEmpty()
-                                // Its Tabs and its Pinned Tabs' open ones; their bookmarks stay.
-                                val open = inIt.map { it.id } + folder.bookmarks.mapNotNull { openTabs[it.id]?.id }
-                                FolderRow(
-                                    folder,
-                                    shape,
-                                    pins,
-                                    tabCount = inIt.size,
-                                    onCloseTabs = if (open.isNotEmpty()) ({ tabs.closeInactive(open) }) else null,
-                                    onDialog = { dialog = it },
-                                    onMoveUp = up,
-                                    onMoveDown = down,
-                                    drag = { openMenu ->
-                                        Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragTop(key) }, onDrop = { dropTop(key) })
-                                    },
-                                    lifted = drag.key == key && drag.moved,
-                                    dropTarget = dropFolder == folder.id,
-                                )
-                            }
-                            if (!folder.collapsed) {
-                                itemsIndexed(folder.bookmarks, key = { _, bookmark -> pinKey(bookmark) }) { place, bookmark ->
-                                    Pinned(
-                                        bookmark,
-                                        inFolder = folder,
-                                        onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
-                                        onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
-                                    )
-                                }
-                            }
-                            val inIt = listedIn(folder)
-                            items(inIt, key = { tabKey(it) }) { tab ->
-                                val key = tabKey(tab)
-                                Ordinary(
-                                    tab,
-                                    drag = { openMenu ->
-                                        Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = {}, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
-                                    },
-                                    lifted = drag.key == key && drag.moved,
-                                    indent = FOLDER_INDENT,
-                                )
-                            }
-                            if (!folder.collapsed && folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
-                        }
+                        is PinnedItem.Group -> folderItems(entry, up, down, reorderable = true)
                     }
                 }
             }
@@ -548,6 +573,7 @@ fun TabList(
             } else if (items.isNotEmpty()) {
                 item(key = "tabs-label") { SectionLabel(stringResource(R.string.tabs)) }
             }
+            items.filter(::holdsOnlyTabs).forEach { folderItems(it as PinnedItem.Group, up = null, down = null, reorderable = false) }
             itemsIndexed(shownTabs + privateTabs, key = { _, tab -> tabKey(tab) }) { index, tab ->
                 val key = tabKey(tab)
                 fun moved(by: Int) = mover(shownTabs, index, by) { order -> tabs.reorder(order.map { it.id }) }

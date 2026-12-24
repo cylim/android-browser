@@ -643,4 +643,36 @@ class PinnedUiTest {
         assertTrue(top("tab-row-14") < top("folder-row-6"))
         compose.onNodeWithTag("tab-row-15").assertDoesNotExist()
     }
+
+    /** Trip holds only the open Tab Flights: it is listed with the Tabs, not under "Pinned" (SPEC, "Tabs in Folders"). */
+    private val trip = Folder(9, "Trip")
+    private val flights = TestTabs.tab(16, "Flights", "https://flights.example.com/").copy(folderId = 9)
+
+    @Test
+    fun aFolderOfOnlyTabsIsListedWithTheTabsInBothLayouts() {
+        items = listOf(PinnedItem.Group(trip))
+        show(TABLET_LANDSCAPE, all = listOf(news, empty, flights))
+        compose.onNodeWithText("Pinned").assertDoesNotExist()
+        assertTrue(top("new-tab") < top("folder-row-9"))
+        assertTrue(top("folder-row-9") < top("tab-row-16"))
+        assertTrue(top("tab-row-16") < top("tab-row-11"))
+
+        // Beside Pinned Tabs it comes after them, below the Tabs label.
+        items = listOf(PinnedItem.Group(trip), PinnedItem.Page(docs))
+        compose.waitForIdle()
+        compose.onNodeWithText("Pinned").assertExists()
+        assertTrue(top("pinned-row-${docs.id}") < top("new-tab"))
+        assertTrue(top("new-tab") < top("folder-row-9"))
+    }
+
+    @Test
+    fun onAPhoneAFolderOfOnlyTabsIsListedWithTheTabs() {
+        items = listOf(PinnedItem.Page(docs), PinnedItem.Group(trip))
+        show(PHONE_PORTRAIT, all = listOf(docsTab, news, empty, flights))
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("tab-overview").assertExists()
+        assertTrue(top("pinned-row-${docs.id}") < compose.onNodeWithText("Tabs").getUnclippedBoundsInRoot().top)
+        assertTrue(compose.onNodeWithText("Tabs").getUnclippedBoundsInRoot().top < top("folder-row-9"))
+        assertTrue(top("folder-row-9") < top("tab-row-16"))
+    }
 }
