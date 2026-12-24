@@ -395,6 +395,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The website publishes `.well-known/security.txt`, which says where to report a security problem.
 - Bounce tracking protection only records bounce trackers, as in Firefox for Android. Deleting their cookies signed people out of a sign-in provider they reach only by redirect. uBlock Origin still stops a redirect through a tracker on its lists before it reaches it.
 
+### Rescore, history, downloads, bookmarks and search, 2026-12-25
+
+- Fixed: the history search and the address field's suggestions missed pages whose title had a Turkish "İ" or "ı" in another case than typed. Case now never matters in any shipped language.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

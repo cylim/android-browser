@@ -24,6 +24,32 @@ class PageRankingTest {
     }
 
     @Test
+    fun caseNeverMattersInAnyShippedLanguageWhateverTheDevicesLanguage() {
+        val pages = arrayOf(
+            page("https://haber.example.tr/", "İSTANBUL'DA HAVA"),
+            page("https://isik.example.tr/", "Işık ve gölge"),
+            page("https://pogoda.example.ru/", "Погода в Москве"),
+            page("https://firma.example.de/", "Über uns"),
+            page("https://bao.example.vn/", "Thời tiết Hà Nội"),
+        )
+        val device = java.util.Locale.getDefault()
+        try {
+            listOf(java.util.Locale.forLanguageTag("tr"), java.util.Locale.ROOT).forEach { language ->
+                java.util.Locale.setDefault(language)
+                assertEquals(language.toString(), listOf("https://haber.example.tr/"), ranked("istanbul'da", *pages))
+                assertEquals(listOf("https://isik.example.tr/"), ranked("IŞIK", *pages))
+                assertEquals(listOf("https://isik.example.tr/"), ranked("ışık", *pages))
+                assertEquals(listOf("https://pogoda.example.ru/"), ranked("ПОГОДА в моск", *pages))
+                assertEquals(listOf("https://firma.example.de/"), ranked("über", *pages))
+                // A letter typed with a separate accent (NFD) is the same letter.
+                assertEquals(listOf("https://bao.example.vn/"), ranked(java.text.Normalizer.normalize("THỜI TIẾT", java.text.Normalizer.Form.NFD), *pages))
+            }
+        } finally {
+            java.util.Locale.setDefault(device)
+        }
+    }
+
+    @Test
     fun theSchemeAndWwwAloneMatchNothing() {
         val pages = arrayOf(page("https://www.example.com/"), page("http://news.example.org/"))
         assertEquals(emptyList<String>(), ranked("https", *pages))

@@ -18,6 +18,7 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.jrny.browser.library.SearchText
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -496,6 +497,8 @@ data class HistoryEntity(
     val title: String = "",
     /** When the page was visited, in milliseconds since the epoch. */
     val visitedAt: Long,
+    /** Its address and title as searches compare them ([SearchText.ofVisit]). Kept with the title. */
+    @ColumnInfo(defaultValue = "") val search: String = SearchText.ofVisit(url, title),
 )
 
 @Dao
@@ -505,15 +508,14 @@ abstract class HistoryDao {
     abstract fun observe(profileId: Long, limit: Int): Flow<List<HistoryEntity>>
 
     /**
-     * A Profile's visits whose address or title matches [pattern], a LIKE pattern with `\` as its
-     * escape, newest first. Android's SQLite makes LIKE ignore case beyond ASCII too, as for
-     * "Новости" and "Über" (LibraryRepositoryTest, on Android 12 and 17).
+     * A Profile's visits whose address or title contains [folded], text folded by [SearchText],
+     * newest first. SQLite's LIKE can't be trusted with case: it leaves "İ" apart from "i".
      */
     @Query(
-        "SELECT * FROM history WHERE profileId = :profileId AND (url LIKE :pattern ESCAPE '\\' OR title LIKE :pattern ESCAPE '\\') " +
+        "SELECT * FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
             "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
     )
-    abstract fun search(profileId: Long, pattern: String, limit: Int): Flow<List<HistoryEntity>>
+    abstract fun search(profileId: Long, folded: String, limit: Int): Flow<List<HistoryEntity>>
 
     /**
      * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
@@ -536,29 +538,30 @@ abstract class HistoryDao {
     protected abstract suspend fun trim(profileId: Long, keep: Int)
 
     /** Gives the Profile's latest visit of [url] its page title, once the page has reported it. */
+    suspend fun setTitle(profileId: Long, url: String, title: String) = setTitle(profileId, url, title, SearchText.ofVisit(url, title))
+
     @Query(
-        "UPDATE history SET title = :title WHERE id = " +
+        "UPDATE history SET title = :title, search = :search WHERE id = " +
             "(SELECT id FROM history WHERE profileId = :profileId AND url = :url ORDER BY visitedAt DESC, id DESC LIMIT 1)",
     )
-    abstract suspend fun setTitle(profileId: Long, url: String, title: String)
+    protected abstract suspend fun setTitle(profileId: Long, url: String, title: String, search: String)
 
     /**
-     * The pages of [profileId]'s whole history whose address or a title contains [contains], a
-     * LIKE pattern with `\` as its escape, each once: how often and when last it was visited,
-     * and its latest title. Those whose site starts with [startsWith] come first, then the most
-     * visited, at most [limit].
+     * The pages of [profileId]'s whole history whose address or a title contains [folded], text
+     * folded by [SearchText], each once: how often and when last it was visited, and its latest
+     * title. Those whose site starts with it come first, then the most visited, at most [limit].
      */
     @Query(
         "SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
             "COALESCE((SELECT named.title FROM history AS named WHERE named.profileId = :profileId AND named.url = history.url " +
             "AND named.title != '' ORDER BY named.visitedAt DESC LIMIT 1), '') AS title " +
             "FROM history WHERE profileId = :profileId GROUP BY url " +
-            "HAVING history.url LIKE :contains ESCAPE '\\' OR SUM(history.title LIKE :contains ESCAPE '\\') > 0 " +
-            "ORDER BY (url LIKE 'http://' || :startsWith ESCAPE '\\' OR url LIKE 'https://' || :startsWith ESCAPE '\\' " +
-            "OR url LIKE 'http://www.' || :startsWith ESCAPE '\\' OR url LIKE 'https://www.' || :startsWith ESCAPE '\\') DESC, " +
+            "HAVING SUM(instr(history.search, :folded) > 0) > 0 " +
+            "ORDER BY (instr(MAX(history.search), 'http://' || :folded) = 1 OR instr(MAX(history.search), 'https://' || :folded) = 1 " +
+            "OR instr(MAX(history.search), 'http://www.' || :folded) = 1 OR instr(MAX(history.search), 'https://www.' || :folded) = 1) DESC, " +
             "visits DESC, lastVisited DESC LIMIT :limit",
     )
-    abstract suspend fun matching(profileId: Long, contains: String, startsWith: String, limit: Int): List<VisitedPage>
+    abstract suspend fun matching(profileId: Long, folded: String, limit: Int): List<VisitedPage>
 
     @Query("DELETE FROM history WHERE id = :id")
     abstract suspend fun delete(id: Long)
@@ -1126,7 +1129,7 @@ abstract class ShortcutDao {
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class,
     ],
-    version = 21,
+    version = 22,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1149,6 +1152,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
         AutoMigration(from = 20, to = 21, spec = JrnyDatabase.SyncIds::class),
+        AutoMigration(from = 21, to = 22, spec = JrnyDatabase.FoldHistory::class),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1163,6 +1167,22 @@ abstract class JrnyDatabase : RoomDatabase() {
     class SyncIds : AutoMigrationSpec {
         override fun onPostMigrate(db: SupportSQLiteDatabase) {
             db.execSQL("UPDATE profiles SET syncId = lower(hex(randomblob(16))) WHERE syncId = ''")
+        }
+    }
+
+    /** Version 22 keeps each visit's address and title folded for search ([SearchText]). */
+    class FoldHistory : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            val visits = db.query("SELECT id, url, title FROM history").use { rows ->
+                buildList { while (rows.moveToNext()) add(Triple(rows.getLong(0), rows.getString(1), rows.getString(2))) }
+            }
+            db.compileStatement("UPDATE history SET search = ? WHERE id = ?").use { update ->
+                visits.forEach { (id, url, title) ->
+                    update.bindString(1, SearchText.ofVisit(url, title))
+                    update.bindLong(2, id)
+                    update.executeUpdateDelete()
+                }
+            }
         }
     }
 

@@ -58,8 +58,7 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      * most [limit]. An empty [query] matches every visit (SPEC, "Browsing features").
      */
     fun search(profile: ProfileId, query: String, limit: Int): Flow<List<Visit>> {
-        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        return dao.search(profile.toLong(), "%$escaped%", limit).map { rows -> rows.map(::toVisit) }
+        return dao.search(profile.toLong(), SearchText.fold(query.trim()), limit).map { rows -> rows.map(::toVisit) }
     }
 
     /** Every visit of [profile]'s latest [pages] distinct pages, newest first, for the Start Page's "Recent". */
@@ -98,9 +97,9 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      * a rarely visited one isn't left out among the often visited pages that only contain it.
      */
     suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
-        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        if (escaped.isEmpty()) return emptyList()
-        return dao.matching(profile.toLong(), "%$escaped%", "$escaped%", MAX_MATCHES)
+        val folded = SearchText.fold(query.trim())
+        if (folded.isEmpty()) return emptyList()
+        return dao.matching(profile.toLong(), folded, MAX_MATCHES)
             .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
     }
 
