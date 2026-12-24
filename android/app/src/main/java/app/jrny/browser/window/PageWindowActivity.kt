@@ -134,6 +134,20 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         gate.pagesChanged()
     }
 
+    /**
+     * A window that floated with its fullscreen video is opened again: the person had left it,
+     * though Android only paused it, so a locked Profile's lock closes now, as on leaving.
+     * Closing the floating window stops it instead ([onStop]).
+     */
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode || isFinishing || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return
+        if (profile?.locked == true) {
+            unlocked = false
+            unloadPages()
+        }
+    }
+
     /** How many pages the window keeps live, which count toward the live Tab limit (SPEC, "Tabs"). */
     internal val livePages: Int get() = pages?.tabs?.size ?: 0
 

@@ -168,6 +168,7 @@
             android:name=".window.CustomTabActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:exported="false"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize" />
 
         <!--
@@ -180,6 +181,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:documentLaunchMode="intoExisting"
             android:exported="true"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize" />
 
         <!--

@@ -16,13 +16,16 @@ import androidx.test.runner.lifecycle.Stage
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.MainActivity
 import app.jrny.browser.MemoryPressure
+import app.jrny.browser.TestPages
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestServer
+import app.jrny.browser.media.tonePage
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
 import app.jrny.browser.rules.SitePattern
+import app.jrny.browser.ui.SessionViews
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -151,6 +154,53 @@ class CustomTabTest {
                 runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/o") && it.selected }
             }
             await("the Custom Tab closed") { customTab() == null }
+        }
+    }
+
+    /**
+     * A locked Profile's window floats with its fullscreen video, as the browser's does, and
+     * opening the floating window again closes the lock and unloads the page (SPEC, "Locks").
+     */
+    @Test
+    fun aPlayingFullscreenVideoFloatsWhenThePersonLeavesAndTheLockClosesOnReturn() {
+        val page = tonePage("<video id=a loop style='width:100%;height:50vh'></video>", onTap = "a.play();a.requestFullscreen()")
+        TestServer(mapOf("/video" to page)).use { server ->
+            runBlocking { profiles.update(personal.copy(locked = true)) }
+            try {
+                TestCustomTabClient.start(context, server.url("/video"), false)
+                compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("unlock").assertExists() }.isSuccess }
+                // The emulator has no screen lock, so Android's prompt lets the person through at once.
+                compose.onNodeWithTag("unlock").performClick()
+                val tab = shown(server.url("/video")).tab
+                await("loaded") { tab.title == "song page" && !tab.isLoading }
+                // The test's clock draws the window's frames, so the page view comes in a compose wait.
+                compose.waitUntil(15_000) { onMain { SessionViews.viewOf(tab.session) != null } }
+                repeat(5) {
+                    if (!onMain { tab.fullscreen != null && tab.media?.playing == true }) {
+                        TestPages.tapPage(tab)
+                        runCatching { await("fullscreen and playing", 3_000) { tab.fullscreen != null && tab.media?.playing == true } }
+                    }
+                }
+                await("fullscreen and playing") { tab.fullscreen != null && tab.media?.playing == true }
+                val window = onMain { customTab()!! }
+                // The window learns that it may float at its next frame.
+                compose.waitForIdle()
+                // Home, as the person presses it. Read to the end, so the key has been sent when the wait starts.
+                InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME")
+                    .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { out -> out.readBytes() } }
+                await("floating") { window.isInPictureInPictureMode }
+                // The video plays on in the floating window, and nothing covers it.
+                Thread.sleep(1_000)
+                await("still playing") { tab.media?.playing == true }
+                assertTrue(onMain { window.pages != null })
+                // The person opens it again. A test can't tap Android's floating window, so it gives
+                // the activity the call Android makes then.
+                onMain { window.onPictureInPictureModeChanged(false, window.resources.configuration) }
+                assertNull(onMain { window.pages })
+                onMain { window.finish() }
+            } finally {
+                runBlocking { profiles.update(personal.copy(locked = false)) }
+            }
         }
     }
 

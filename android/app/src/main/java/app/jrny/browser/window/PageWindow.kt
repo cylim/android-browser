@@ -47,7 +47,7 @@ import app.jrny.browser.ui.PageView
  * A Custom Tab's or a web app's window (SPEC, "Custom Tabs", "Web apps"): [bar] over the page
  * on screen, and everything its page can ask, as a Tab's: permissions, files, a sign-in, page
  * dialogs, downloads, fullscreen video, the link and image menu, and links for other apps.
- * Picture-in-picture is left out: these windows don't float.
+ * Leaving while a fullscreen video plays floats it in picture-in-picture, as the browser's window does.
  */
 @Composable
 fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
