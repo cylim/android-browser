@@ -393,7 +393,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: clearing a Profile's site permissions left "Block fingerprinters" off for the sites where you had turned it off. It now turns it back on there.
 - The Safe Browsing setting now says that downloaded files aren't checked, as in Firefox for Android. Google's own test pages were seen stopped once the engine had Google's lists, and a test now holds the engine's Certificate Transparency enforcement, on by default since GeckoView 145.
 - The website publishes `.well-known/security.txt`, which says where to report a security problem.
-- Bounce tracking protection only records bounce trackers again, as in Firefox for Android. Deleting their cookies signed people out of a sign-in provider they reach only by redirect. uBlock Origin still stops a redirect through a tracker on its lists before it reaches it.
+- Bounce tracking protection only records bounce trackers, as in Firefox for Android. Deleting their cookies signed people out of a sign-in provider they reach only by redirect. uBlock Origin still stops a redirect through a tracker on its lists before it reaches it.
 
 ### Known limits
 
