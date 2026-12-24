@@ -652,7 +652,11 @@ class BrowserState(
                 // Once no extension that doesn't work in the Profile runs (SPEC, "Extensions").
                 extensionGate.beforeOpening(saved.profileId) {
                     if (live[saved.id]?.tab !== tab) return@beforeOpening
-                    if (firstVisits.remove(saved.id)) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                    val first = firstVisits.remove(saved.id)
+                    val state = unloadedStates.remove(saved.id)?.second
+                    // A page opened in the Tab while it waited takes the saved page's place.
+                    if (tab.started) return@beforeOpening
+                    if (first) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, state)
                 }
             }
         }
@@ -686,7 +690,7 @@ class BrowserState(
         if (window == null) {
             saved.url?.let {
                 extensionGate.beforeOpening(saved.profileId) {
-                    if (live[saved.id]?.tab === tab) tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                    if (live[saved.id]?.tab === tab && !tab.started) tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
                 }
             }
         }

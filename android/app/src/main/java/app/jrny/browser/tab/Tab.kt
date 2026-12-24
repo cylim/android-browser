@@ -628,6 +628,13 @@ class Tab(
     fun load(address: String) = start(address) { loadInto(session, address) }
 
     /**
+     * True once a page was asked to load in the Tab, so a saved page waiting for the extensions
+     * (SPEC, "Extensions") doesn't replace one the person opened meanwhile.
+     */
+    var started = false
+        private set
+
+    /**
      * Starts the Tab on a page at [address], which [go] then loads. The address shows at once only
      * when [shown], for one the person asked for. The load is the person's unless [byPerson] is false.
      */
@@ -641,6 +648,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        started = true
         if (shown) {
             url = address
             // The address shows at once: the page before's connection must not show beside it.
