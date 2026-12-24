@@ -194,7 +194,7 @@
     <string name="search_suggestions_explanation">То, что вы вводите в адресной строке, отправляется в %1$s для поисковых подсказок. Адреса не отправляются, а из приватной вкладки не отправляется ничего.</string>
     <string name="safety">Безопасность</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Предупреждает, прежде чем вы откроете страницу, известную как опасная. Движок проверяет адреса через Google Safe Browsing. Когда функция выключена, в Google ничего не отправляется.</string>
+    <string name="safe_browsing_explanation">Предупреждает, прежде чем вы откроете страницу, известную как опасная. Движок проверяет адреса через Google Safe Browsing. Когда функция выключена, в Google ничего не отправляется. Скачанные файлы не проверяются, как и в Firefox.</string>
     <string name="theme">Тема</string>
     <string name="theme_system">Как на устройстве</string>
     <string name="theme_light">Светлая</string>

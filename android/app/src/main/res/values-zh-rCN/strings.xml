@@ -179,7 +179,7 @@
     <string name="search_suggestions_explanation">你在地址栏中输入的内容会发送给 %1$s 以提供搜索建议。网址不会发送，隐私标签页中的内容也不会发送。</string>
     <string name="safety">安全</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">在你打开已知危险的页面前发出警告。引擎会通过 Google Safe Browsing 检查网址。关闭后不会向 Google 发送任何内容。</string>
+    <string name="safe_browsing_explanation">在你打开已知危险的页面前发出警告。引擎会通过 Google Safe Browsing 检查网址。关闭后不会向 Google 发送任何内容。与 Firefox 一样，不会检查下载的文件。</string>
     <string name="theme">主题</string>
     <string name="theme_system">跟随设备</string>
     <string name="theme_light">浅色</string>

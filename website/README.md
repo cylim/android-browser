@@ -39,6 +39,8 @@ The "Website" CI check isn't one of `main`'s required checks. To stop a failing 
 
 ## Security
 
+`public/.well-known/security.txt` (RFC 9116) says where to report a security problem. `build.py` fails once it expires within 30 days: set `Expires` up to a year ahead. The Pages workflow uploads it with `include-hidden-files`. RFC 9116 looks for it at the root of the domain, so a scanner finds it only once the site has a domain of its own; under `cy.my/android-browser/` it sits at that path.
+
 GitHub Pages can't send custom headers. Each page sets its Content Security Policy in a `<meta>` tag instead: only the site's own files load. A `<meta>` policy can't stop other sites from framing the page, and the page has no forms or scripts to abuse in a frame.
 
 ## Keep it true

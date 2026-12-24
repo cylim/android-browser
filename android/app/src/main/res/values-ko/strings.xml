@@ -179,7 +179,7 @@
     <string name="search_suggestions_explanation">주소창에 입력한 내용이 검색어 추천을 위해 %1$s(으)로 전송됩니다. 주소는 전송되지 않으며, 비공개 탭에서는 아무것도 전송되지 않습니다.</string>
     <string name="safety">안전</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">위험한 것으로 알려진 페이지를 열기 전에 경고합니다. 엔진이 Google Safe Browsing으로 주소를 확인합니다. 끄면 Google로 아무것도 전송되지 않습니다.</string>
+    <string name="safe_browsing_explanation">위험한 것으로 알려진 페이지를 열기 전에 경고합니다. 엔진이 Google Safe Browsing으로 주소를 확인합니다. 끄면 Google로 아무것도 전송되지 않습니다. Firefox와 마찬가지로 다운로드한 파일은 확인하지 않습니다.</string>
     <string name="theme">테마</string>
     <string name="theme_system">기기 설정과 같게</string>
     <string name="theme_light">밝게</string>

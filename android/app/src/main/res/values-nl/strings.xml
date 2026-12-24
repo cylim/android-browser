@@ -184,7 +184,7 @@
     <string name="search_suggestions_explanation">Wat je in het adresveld typt, wordt naar %1$s gestuurd om zoekopdrachten voor te stellen. Adressen worden niet gestuurd, en vanuit een privétabblad wordt niets gestuurd.</string>
     <string name="safety">Veiligheid</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Waarschuwt voordat een pagina opent die als gevaarlijk bekend is. De engine controleert adressen met Google Safe Browsing. Uit gaat er niets naar Google.</string>
+    <string name="safe_browsing_explanation">Waarschuwt voordat een pagina opent die als gevaarlijk bekend is. De engine controleert adressen met Google Safe Browsing. Uit gaat er niets naar Google. Gedownloade bestanden worden niet gecontroleerd, net als in Firefox.</string>
     <string name="theme">Thema</string>
     <string name="theme_system">Zoals het apparaat</string>
     <string name="theme_light">Licht</string>

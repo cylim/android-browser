@@ -179,7 +179,7 @@
     <string name="search_suggestions_explanation">Yang Anda ketik di kolom alamat dikirim ke %1$s untuk menyarankan penelusuran. Alamat tidak dikirim, dan tidak ada yang dikirim dari tab pribadi.</string>
     <string name="safety">Keamanan</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Memperingatkan sebelum Anda membuka halaman yang diketahui berbahaya. Mesin memeriksa alamat dengan Google Safe Browsing. Jika nonaktif, tidak ada yang dikirim ke Google.</string>
+    <string name="safe_browsing_explanation">Memperingatkan sebelum Anda membuka halaman yang diketahui berbahaya. Mesin memeriksa alamat dengan Google Safe Browsing. Jika nonaktif, tidak ada yang dikirim ke Google. File yang diunduh tidak diperiksa, seperti di Firefox.</string>
     <string name="theme">Tema</string>
     <string name="theme_system">Sama dengan perangkat</string>
     <string name="theme_light">Terang</string>

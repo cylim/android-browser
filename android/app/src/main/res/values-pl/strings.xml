@@ -194,7 +194,7 @@
     <string name="search_suggestions_explanation">To, co wpisujesz w polu adresu, jest wysyłane do %1$s, aby podpowiadać wyszukiwania. Adresy nie są wysyłane, a z karty prywatnej nic nie jest wysyłane.</string>
     <string name="safety">Bezpieczeństwo</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Ostrzega przed otwarciem strony znanej jako niebezpieczna. Silnik sprawdza adresy w Google Safe Browsing. Po wyłączeniu nic nie trafia do Google.</string>
+    <string name="safe_browsing_explanation">Ostrzega przed otwarciem strony znanej jako niebezpieczna. Silnik sprawdza adresy w Google Safe Browsing. Po wyłączeniu nic nie trafia do Google. Pobrane pliki nie są sprawdzane, tak jak w Firefoksie.</string>
     <string name="theme">Motyw</string>
     <string name="theme_system">Jak w urządzeniu</string>
     <string name="theme_light">Jasny</string>

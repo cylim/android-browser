@@ -184,7 +184,7 @@
     <string name="search_suggestions_explanation">Was du ins Adressfeld tippst, wird an %1$s gesendet, um Suchen vorzuschlagen. Adressen werden nicht gesendet, und aus einem privaten Tab wird nichts gesendet.</string>
     <string name="safety">Sicherheit</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Warnt, bevor sich eine als gefährlich bekannte Seite öffnet. Die Engine prüft Adressen mit Google Safe Browsing. Ist es aus, geht nichts an Google.</string>
+    <string name="safe_browsing_explanation">Warnt, bevor sich eine als gefährlich bekannte Seite öffnet. Die Engine prüft Adressen mit Google Safe Browsing. Ist es aus, geht nichts an Google. Heruntergeladene Dateien werden nicht geprüft, wie in Firefox.</string>
     <string name="theme">Design</string>
     <string name="theme_system">Wie das Gerät</string>
     <string name="theme_light">Hell</string>

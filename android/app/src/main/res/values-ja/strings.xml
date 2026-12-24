@@ -179,7 +179,7 @@
     <string name="search_suggestions_explanation">アドレス欄に入力した内容は、検索候補を出すために %1$s に送られます。アドレスは送られず、プライベートタブからは何も送られません。</string>
     <string name="safety">安全</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">危険と知られているページが開く前に警告します。エンジンは Google Safe Browsing でアドレスを確認します。オフにすると、Google には何も送られません。</string>
+    <string name="safe_browsing_explanation">危険と知られているページが開く前に警告します。エンジンは Google Safe Browsing でアドレスを確認します。オフにすると、Google には何も送られません。 Firefox と同じく、ダウンロードしたファイルは確認しません。</string>
     <string name="theme">テーマ</string>
     <string name="theme_system">端末と同じ</string>
     <string name="theme_light">ライト</string>

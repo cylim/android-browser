@@ -189,7 +189,7 @@
     <string name="search_suggestions_explanation">O que você digita no campo de endereço é enviado ao %1$s para sugerir pesquisas. Endereços não são enviados, e nada é enviado de uma aba privada.</string>
     <string name="safety">Segurança</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Avisa antes de abrir uma página conhecida como perigosa. O mecanismo verifica os endereços com o Google Safe Browsing. Desativado, nada vai para o Google.</string>
+    <string name="safe_browsing_explanation">Avisa antes de abrir uma página conhecida como perigosa. O mecanismo verifica os endereços com o Google Safe Browsing. Desativado, nada vai para o Google. Os arquivos baixados não são verificados, como no Firefox.</string>
     <string name="theme">Tema</string>
     <string name="theme_system">Igual ao dispositivo</string>
     <string name="theme_light">Claro</string>

@@ -184,7 +184,7 @@
     <string name="search_suggestions_explanation">Adres alanına yazdıklarınız, aramalar önermesi için %1$s hizmetine gönderilir. Adresler gönderilmez ve gizli sekmeden hiçbir şey gönderilmez.</string>
     <string name="safety">Güvenlik</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Tehlikeli olduğu bilinen bir sayfayı açmadan önce uyarır. Motor adresleri Google Safe Browsing ile denetler. Kapalıyken Google\'a hiçbir şey gitmez.</string>
+    <string name="safe_browsing_explanation">Tehlikeli olduğu bilinen bir sayfayı açmadan önce uyarır. Motor adresleri Google Safe Browsing ile denetler. Kapalıyken Google\'a hiçbir şey gitmez. Firefox\'ta olduğu gibi, indirilen dosyalar denetlenmez.</string>
     <string name="theme">Tema</string>
     <string name="theme_system">Cihazla aynı</string>
     <string name="theme_light">Açık</string>

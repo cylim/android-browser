@@ -184,7 +184,7 @@
     <string name="search_suggestions_explanation">पता फ़ील्ड में आप जो लिखते हैं वह खोज सुझाने के लिए %1$s को भेजा जाता है। पते नहीं भेजे जाते, और निजी टैब से कुछ नहीं भेजा जाता।</string>
     <string name="safety">सुरक्षा</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">खतरनाक माने गए पेज को खोलने से पहले चेतावनी देता है। इंजन पतों को Google Safe Browsing से जांचता है। बंद होने पर Google को कुछ नहीं जाता।</string>
+    <string name="safe_browsing_explanation">खतरनाक माने गए पेज को खोलने से पहले चेतावनी देता है। इंजन पतों को Google Safe Browsing से जांचता है। बंद होने पर Google को कुछ नहीं जाता। डाउनलोड की गई फ़ाइलें नहीं जांची जातीं, जैसे Firefox में।</string>
     <string name="theme">थीम</string>
     <string name="theme_system">डिवाइस जैसी</string>
     <string name="theme_light">हल्की</string>

@@ -189,7 +189,7 @@
     <string name="search_suggestions_explanation">Lo que escribes en el campo de dirección se envía a %1$s para sugerir búsquedas. Las direcciones no se envían, y desde una pestaña privada no se envía nada.</string>
     <string name="safety">Seguridad</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Avisa antes de que se abra una página conocida por ser peligrosa. El motor comprueba las direcciones con Google Safe Browsing. Desactivado, no se envía nada a Google.</string>
+    <string name="safe_browsing_explanation">Avisa antes de que se abra una página conocida por ser peligrosa. El motor comprueba las direcciones con Google Safe Browsing. Desactivado, no se envía nada a Google. Los archivos descargados no se comprueban, como en Firefox.</string>
     <string name="theme">Tema</string>
     <string name="theme_system">Igual que el dispositivo</string>
     <string name="theme_light">Claro</string>

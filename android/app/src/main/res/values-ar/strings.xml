@@ -204,7 +204,7 @@
     <string name="search_suggestions_explanation">يُرسَل ما تكتبه في حقل العنوان إلى %1$s لاقتراح عمليات بحث. لا تُرسَل العناوين، ولا يُرسَل شيء من علامة تبويب خاصة.</string>
     <string name="safety">الأمان</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">يحذّر قبل فتح صفحة معروف أنها خطيرة. يتحقق المحرك من العناوين باستخدام Google Safe Browsing. عند إيقافه، لا يذهب شيء إلى Google.</string>
+    <string name="safe_browsing_explanation">يحذّر قبل فتح صفحة معروف أنها خطيرة. يتحقق المحرك من العناوين باستخدام Google Safe Browsing. عند إيقافه، لا يذهب شيء إلى Google. لا يتحقق من الملفات التي تنزّلها، كما في Firefox.</string>
     <string name="theme">المظهر</string>
     <string name="theme_system">مثل الجهاز</string>
     <string name="theme_light">فاتح</string>

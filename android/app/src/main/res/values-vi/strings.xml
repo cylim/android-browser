@@ -179,7 +179,7 @@
     <string name="search_suggestions_explanation">Những gì bạn nhập vào ô địa chỉ được gửi đến %1$s để gợi ý tìm kiếm. Địa chỉ không được gửi, và không có gì được gửi từ thẻ riêng tư.</string>
     <string name="safety">An toàn</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Cảnh báo trước khi bạn mở một trang được biết là nguy hiểm. Công cụ kiểm tra địa chỉ với Google Safe Browsing. Khi tắt, không có gì được gửi đến Google.</string>
+    <string name="safe_browsing_explanation">Cảnh báo trước khi bạn mở một trang được biết là nguy hiểm. Công cụ kiểm tra địa chỉ với Google Safe Browsing. Khi tắt, không có gì được gửi đến Google. Tệp đã tải xuống không được kiểm tra, giống như trong Firefox.</string>
     <string name="theme">Giao diện</string>
     <string name="theme_system">Giống thiết bị</string>
     <string name="theme_light">Sáng</string>
