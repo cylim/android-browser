@@ -129,6 +129,18 @@ A device test can't outlive its own process, so the check that Profiles stay sig
 
 The product website is in `website/`. It needs only Python 3, with no Android tools. [website/README.md](website/README.md) explains how to preview it and how GitHub Pages publishes it. CI skips the Android jobs for a pull request that only changes `website/`, and skips the website job for one that only changes `android/`.
 
+### Translations
+
+Claude, an AI model, translated Okapi from English. No native speaker has checked any language yet, so a translation can be wrong, stiff or too long. Corrections are welcome from anyone who speaks the language:
+
+1. Find the string in English in `android/app/src/main/res/values/strings.xml`, and its translation under the same `name` in the language's folder, such as `values-de/strings.xml`. [docs/translations.md](docs/translations.md) lists the folders.
+2. Change only the text between the tags. Keep each placeholder, such as `%1$s` or `%d`, though you may move it. Write `\'` for an apostrophe and `\"` for a straight quote. Use the words for the glossary terms that docs/translations.md gives, and change a term there and in every string of the language together.
+3. A string about what Okapi keeps, sends or erases says exactly what the English says, nothing less.
+4. From `android/`, run `./gradlew testDebugUnitTest --tests app.jrny.browser.LanguagesTest lintDebug`. It fails on a lost placeholder, a missing plural form or a missing string.
+5. Open a pull request that names the language. If you can't make the change yourself, open an issue with the English, the translation and your correction.
+
+To add a language, copy every translatable string into a new `values-<language>/strings.xml`, add the language to `res/xml/locales_config.xml` and to the tables in docs/translations.md, and give `LanguagesTest` its plural forms if it lacks them.
+
 ## Licensing of contributions
 
 This project is licensed under the [MIT License](LICENSE). By submitting a contribution you agree that it is licensed under the same terms. No separate agreement or sign-off is needed.
