@@ -399,6 +399,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Tab Overview, Bottom Bar and shortcuts, 2026-12-25
 
 - The Tab Overview can show its Tabs as a grid of cards with a picture of each page, as Chrome and Firefox do. It keeps the one you picked last. The pictures stay in memory only, a locked Profile gets none, and a Private Tab's shows only while a Private Tab is showing.
+- The Bottom Bar slides away while you scroll a page down and comes back when you scroll up. A page's fixed footer stays above it. A page can't keep it hidden: the next touch the page takes for itself, a tap along the bottom edge or the next page brings it back.
 
 ### Known limits
 

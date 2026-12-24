@@ -18,6 +18,17 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.unit.IntOffset
+import kotlin.math.roundToInt
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
 import androidx.compose.runtime.rememberUpdatedState
 import kotlinx.coroutines.delay
 import androidx.compose.material3.Text
@@ -78,6 +89,9 @@ private val PANEL_BOTTOM_SPACE = 24.dp
 
 /** Between the Incoming Link prompt and the page's edges. */
 private val PROMPT_GAP = 16.dp
+
+/** How long the Bottom Bar takes to slide the rest of the way in or out. */
+private const val BAR_SLIDE_MS = 150
 
 /** How long after a page has loaded its picture is taken for the grid: time for it to draw. */
 private const val PREVIEW_AFTER_LOAD_MS = 1_000L
@@ -154,45 +168,89 @@ private fun BarAndPage(
         delay(PREVIEW_AFTER_LOAD_MS)
         capturePreview(tab, selected, tabs.keepPreview)
     }
-    Column(
+    // The bar slides away while the person scrolls the page down (SPEC, "Bottom Bar"), except
+    // while something needs it, or the person, in view.
+    val bar = remember { DynamicBar() }
+    val talkBack = rememberTalkBack()
+    val startPage = slots.startPage
+    val density = LocalDensity.current
+    // The keyboard pushes the bar up and the page's end with it, as before the bar slid.
+    val keyboard = WindowInsets.ime.getBottom(density)
+    val keepShown = editingAddress || slots.findBar != null || startPage != null || talkBack || tab.asks || tab.crashed ||
+        tab.fullscreen != null || slots.suggestions != null || slots.pasteAndGo != null || keyboard > 0
+    LaunchedEffect(keepShown) {
+        bar.enabled = !keepShown
+        if (keepShown) bar.show()
+    }
+    // Another Tab, another address, or a page starting to load shows the site's name again.
+    LaunchedEffect(tab, tab.url) { bar.show() }
+    LaunchedEffect(tab, tab.isLoading) { if (tab.isLoading) bar.show() }
+    // The bar follows the finger, and eases the rest of the way once it is lifted.
+    LaunchedEffect(bar) {
+        snapshotFlow { bar.offsetPx to bar.dragging }.collectLatest { (target, dragging) ->
+            if (dragging) {
+                bar.drawnPx = target
+            } else {
+                animate(bar.drawnPx, target, animationSpec = tween(BAR_SLIDE_MS)) { value, _ -> bar.drawnPx = value }
+            }
+        }
+    }
+    val barHeight = with(density) { bar.heightPx.toDp() }
+    val keyboardNow by rememberUpdatedState(keyboard)
+    val barShown = with(density) { bar.shownPx.toDp() }
+    Box(
         Modifier
             .fillMaxSize()
             // 3-button navigation on the left or right of a landscape window. Zero with gestures.
             .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
             .testTag("bottom-bar-layout"),
     ) {
-        // What floats over the page: the address field's suggestions or "Paste and go", else the page's prompt.
+        // What floats over the page: the address field's suggestions or "Paste and go", else the
+        // page's prompt, right above the bar as far as it shows.
         val floating: @Composable BoxScope.() -> Unit = {
-            val suggestions = slots.suggestions ?: slots.pasteAndGo
-            if (suggestions != null) {
-                // What the address field offers, over the page and right above the bar, tinted like it.
-                Surface(color = profileTint(profiles.active), modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
-                    suggestions(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT).padding(top = BAR_GAP))
+            Box(Modifier.fillMaxSize().padding(bottom = if (bar.overlaid) barShown else 0.dp)) {
+                val suggestions = slots.suggestions ?: slots.pasteAndGo
+                if (suggestions != null) {
+                    // What the address field offers, over the page and right above the bar, tinted like it.
+                    Surface(color = profileTint(profiles.active), modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()) {
+                        suggestions(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT).padding(top = BAR_GAP))
+                    }
+                } else {
+                    Box(Modifier.align(Alignment.BottomCenter).padding(PROMPT_GAP)) { slots.pagePrompt() }
                 }
-            } else {
-                Box(Modifier.align(Alignment.BottomCenter).padding(PROMPT_GAP)) { slots.pagePrompt() }
             }
         }
-        val startPage = slots.startPage
         val pageInsets = pageTopInsets()
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            PageView(
-                tab,
-                Modifier
-                    .fillMaxSize()
-                    .windowInsetsPadding(pageInsets),
-                covered = startPage != null,
-                overlay = if (startPage == null) floating else ({}),
-            )
-            if (startPage != null) {
-                // Runs up to the top edge, under a status bar kept for a cutout, with its content
-                // below it, and ends a gap above the bar.
-                startPage(PaddingValues(bottom = BAR_GAP), pageInsets)
-                Box(Modifier.fillMaxSize().windowInsetsPadding(pageInsets), content = floating)
+        // The page ends above the bar, and runs under it while the bar slides (DynamicBar).
+        val pageEnd = with(density) { keyboard.toDp() } + if (bar.overlaid) 0.dp else barHeight
+        CompositionLocalProvider(LocalDynamicBar provides bar) {
+            Box(Modifier.fillMaxSize().padding(bottom = pageEnd)) {
+                PageView(
+                    tab,
+                    Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(pageInsets),
+                    covered = startPage != null,
+                    overlay = if (startPage == null) floating else ({}),
+                )
+                if (startPage != null) {
+                    // Runs up to the top edge, under a status bar kept for a cutout, with its content
+                    // below it, and ends a gap above the bar.
+                    startPage(PaddingValues(bottom = BAR_GAP), pageInsets)
+                    Box(Modifier.fillMaxSize().windowInsetsPadding(pageInsets), content = floating)
+                }
             }
         }
         // Tinted with the Active Profile's color, like the Sidebar.
-        Surface(color = profileTint(profiles.active)) {
+        Surface(
+            color = profileTint(profiles.active),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                // Its height over the page: what the keyboard pushes it up by is the page's own room.
+                .onSizeChanged { bar.heightPx = (it.height - keyboardNow).coerceAtLeast(0) }
+                .offset { IntOffset(0, bar.drawnPx.roundToInt()) }
+                .testTag("bottom-bar-surface"),
+        ) {
             Column(Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
                 LoadProgress(tab)
                 Row(

@@ -26,6 +26,77 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
     /** The engine's answer still to come about the touch that started the latest gesture. */
     private var latest: GeckoResult<InputResultDetail>? = null
 
+    /** The Bottom Bar that slides as the person scrolls this page, or null where none does. */
+    var bar: DynamicBar? = null
+        set(value) {
+            field = value
+            applyBar()
+        }
+
+    /** The bar's height and offset as the engine last heard them. */
+    private var toldHeight = -1
+    private var toldOffset = -1
+
+    /** Tells the engine how tall the bar is and how far it has slid, so the page's fixed footers ride above it. */
+    fun applyBar() {
+        val bar = bar
+        // Only while the page lies under the bar: otherwise the page ends above it.
+        val height = if (bar != null && bar.overlaid) bar.heightPx else 0
+        val offset = if (height > 0) bar!!.drawnPx.toInt().coerceIn(0, height) else 0
+        if (height != toldHeight) {
+            // It sets the clipping to 0 too.
+            setDynamicToolbarMaxHeight(height)
+            toldHeight = height
+            toldOffset = 0
+        }
+        if (offset != toldOffset) {
+            // Negative: the page's fixed footers move down with the bar, to the screen's edge.
+            setVerticalClipping(-offset)
+            toldOffset = offset
+        }
+    }
+
+    /** Where the finger was at the last move, and whether it has gone past the touch slop. */
+    private var lastY = 0f
+    private var downY = 0f
+    private var moved = false
+    private var pinching = false
+
+    /**
+     * Slides the bar with the finger while the engine scrolls the page itself (SPEC, "Bottom
+     * Bar"). A touch the page's script takes, one that scrolls a part of the page, or one on a
+     * page with nothing to scroll brings the bar back, and so does a tap where the bar belongs,
+     * along the bottom edge.
+     */
+    private fun slideBar(event: MotionEvent) {
+        val bar = bar ?: return
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                lastY = event.y
+                downY = event.y
+                moved = false
+                pinching = false
+                bar.dragging = true
+            }
+            MotionEvent.ACTION_POINTER_DOWN -> pinching = true
+            MotionEvent.ACTION_MOVE -> {
+                val dy = event.y - lastY
+                lastY = event.y
+                if (kotlin.math.abs(event.y - downY) > android.view.ViewConfiguration.get(context).scaledTouchSlop) moved = true
+                if (pinching || !moved) return
+                val detail = started ?: return
+                // The engine scrolls the page itself, not a script of the page nor a part of it.
+                if (detail.handledResult() == PanZoomController.INPUT_RESULT_HANDLED) bar.scrolled(dy) else bar.show()
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                val alongTheEdge = !moved && event.actionMasked == MotionEvent.ACTION_UP && event.y >= height - bar.heightPx
+                if (alongTheEdge) bar.show()
+                bar.settle()
+            }
+        }
+        applyBar()
+    }
+
     /** A touch starts: until the engine has said what the page does with it, nothing pulls. */
     fun touchStarts() {
         touchComing = true
@@ -37,6 +108,7 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
      * starts a gesture also asks what the page did with it. The answer comes a moment later.
      */
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        slideBar(event)
         if (event.actionMasked != MotionEvent.ACTION_DOWN || session == null) return super.onTouchEvent(event)
         touchComing = false
         started = null

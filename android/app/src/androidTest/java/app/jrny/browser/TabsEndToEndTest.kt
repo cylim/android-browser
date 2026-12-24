@@ -160,6 +160,8 @@ class TabsEndToEndTest {
         assertEquals(2, closing.size)
         compose.runOnUiThread { browser().closeTabs(closing) }
         compose.waitUntil(10_000) { tabs().none { it.id in closing } }
+        // The bar comes once both are written to Recently closed, a moment after they leave the list.
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("tab-closed-prompt").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("tab-closed-prompt").assertIsDisplayed()
         compose.onNodeWithText("Closed 2 Tabs").assertIsDisplayed()
 
