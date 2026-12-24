@@ -182,7 +182,7 @@
     <string name="remove_bookmark">Удалить закладку</string>
     <string name="clear_history">Очистить историю</string>
     <string name="clear_history_title">Очистить историю %1$s?</string>
-    <string name="clear_history_body">Будут удалены все страницы из истории этого профиля и его недавно закрытые вкладки. Входы в аккаунты, куки и открытые вкладки останутся.</string>
+    <string name="clear_history_body">Из истории этого профиля будут удалены страницы, которые он посетил за этот период, и вкладки, закрытые тогда. Входы в аккаунты, куки и открытые вкладки останутся.</string>
     <string name="history_empty">Здесь появятся страницы, которые вы посещаете в этом профиле.</string>
     <string name="bookmarks_empty">Здесь появятся страницы, которые вы добавляете в закладки или закрепляете в этом профиле.</string>
     <string name="delete_from_history">Удалить %1$s из истории</string>
@@ -477,7 +477,7 @@
     <string name="clear_browsing_data">Очистить данные просмотра</string>
     <string name="clear_browsing_data_explanation">История, куки, кешированные файлы и другое из %1$s</string>
     <string name="clear_browsing_data_title">Очистить данные просмотра %1$s?</string>
-    <string name="clear_browsing_data_body">За всё время. Закладки, загрузки и правила сайтов останутся.</string>
+    <string name="clear_browsing_data_body">Закладки, загрузки и правила сайтов останутся.</string>
     <string name="data_history">История</string>
     <string name="data_cookies">Куки и данные сайтов</string>
     <string name="data_cache">Кешированные изображения и файлы</string>
@@ -804,4 +804,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Язык</string>
     <string name="language_explanation">Язык Okapi, который может отличаться от языка устройства</string>
+    <string name="history_range_hour">Последний час</string>
+    <string name="history_range_days">Сегодня и вчера</string>
+    <string name="history_range_all">Всё</string>
+    <string name="clear_range_note">Период относится только к истории и недавно закрытым вкладкам. Остальное движок удаляет за всё время.</string>
+    <string name="remove_visit">Удалить это посещение</string>
+    <string name="remove_page_visits">Удалить все посещения этой страницы</string>
 </resources>

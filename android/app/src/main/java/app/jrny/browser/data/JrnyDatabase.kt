@@ -566,8 +566,13 @@ abstract class HistoryDao {
     @Query("DELETE FROM history WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
-    @Query("DELETE FROM history WHERE profileId = :profileId")
-    abstract suspend fun clear(profileId: Long)
+    /** Deletes [profileId]'s visits since [since], in milliseconds since the epoch. */
+    @Query("DELETE FROM history WHERE profileId = :profileId AND visitedAt >= :since")
+    abstract suspend fun clear(profileId: Long, since: Long)
+
+    /** Deletes every visit [profileId] made to [page], an address without its fragment, under any fragment. */
+    @Query("DELETE FROM history WHERE profileId = :profileId AND $PAGE = :page")
+    abstract suspend fun deletePage(profileId: Long, page: String)
 
     @Query("SELECT * FROM history WHERE profileId = :profileId ORDER BY visitedAt DESC, id DESC LIMIT 1")
     protected abstract suspend fun latest(profileId: Long): HistoryEntity?
@@ -1059,8 +1064,9 @@ abstract class ClosedTabDao {
     @Query("DELETE FROM closed_tabs WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
-    @Query("DELETE FROM closed_tabs WHERE profileId = :profileId")
-    abstract suspend fun clear(profileId: Long)
+    /** Forgets the Tabs [profileId] closed since [since], in milliseconds since the epoch. */
+    @Query("DELETE FROM closed_tabs WHERE profileId = :profileId AND closedAt >= :since")
+    abstract suspend fun clear(profileId: Long, since: Long)
 
     companion object {
         const val KEEP = 10

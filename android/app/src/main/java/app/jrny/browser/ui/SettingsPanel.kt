@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.settings.CustomSearch
 import app.jrny.browser.settings.SearchEngine
 import kotlin.math.roundToInt
@@ -59,7 +60,7 @@ class SettingsUi(
     val pendingDeletions: Int = 0,
     val version: String = "",
     /** Clears what is chosen from the Active Profile (SPEC, "Clear browsing data"). */
-    val clearBrowsingData: (Set<BrowsingData>) -> Unit = {},
+    val clearBrowsingData: (Set<BrowsingData>, HistoryRange) -> Unit = { _, _ -> },
     val backup: BackupUi = BackupUi(),
     /** Turns "Lock Private Tabs when you leave" on or off, asking first to turn it off (SPEC, "Locks"). */
     val lockPrivateTabs: (Boolean) -> Unit = {},
@@ -151,8 +152,8 @@ fun SettingsPanel(
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
-            onClear = {
-                ui.clearBrowsingData(it)
+            onClear = { chosen, range ->
+                ui.clearBrowsingData(chosen, range)
                 clearing = false
             },
             onDismiss = { clearing = false },
@@ -521,20 +522,23 @@ private fun TextSize(zoom: Int, onChange: (Int) -> Unit) {
 }
 
 /**
- * Asks what to clear from the Active Profile (SPEC, "Clear browsing data"), from all time: a
- * checkbox each, history and cached files checked at first. Checking cookies says that every
- * Account in the Profile will be signed out.
+ * Asks what to clear from the Active Profile (SPEC, "Clear browsing data"): how far back, then a
+ * checkbox each, history and cached files checked at first. The time applies to history and
+ * recently closed Tabs only, and the dialog says so once something else is checked. Checking
+ * cookies says that every Account in the Profile will be signed out.
  */
 @Composable
-private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingData>) -> Unit, onDismiss: () -> Unit) {
+private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingData>, HistoryRange) -> Unit, onDismiss: () -> Unit) {
     var chosen by remember { mutableStateOf(setOf(BrowsingData.History, BrowsingData.Cache)) }
+    var range by remember { mutableStateOf(HistoryRange.Everything) }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("clear-data-dialog"),
         title = { Text(stringResource(R.string.clear_browsing_data_title, profileName)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.clear_browsing_data_body), modifier = Modifier.padding(bottom = 8.dp))
+                HistoryRangeChoice(range) { range = it }
+                Text(stringResource(R.string.clear_browsing_data_body), modifier = Modifier.padding(vertical = 8.dp))
                 BrowsingData.entries.forEach { data ->
                     val label = when (data) {
                         BrowsingData.History -> R.string.data_history
@@ -557,6 +561,14 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
+                // The engine clears cookies, its cache, permissions and icons only from all time.
+                if (range != HistoryRange.Everything && (chosen - BrowsingData.History - BrowsingData.ClosedTabs).isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.clear_range_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp).testTag("clear-range-note"),
+                    )
+                }
                 // The engine can clear its cache only for every Profile at once (SPEC, "Clear browsing data").
                 if (BrowsingData.Cache in chosen) {
                     Text(
@@ -576,7 +588,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
             }
         },
         confirmButton = {
-            TextButton(onClick = { onClear(chosen) }, enabled = chosen.isNotEmpty(), modifier = Modifier.testTag("confirm-clear-data")) {
+            TextButton(onClick = { onClear(chosen, range) }, enabled = chosen.isNotEmpty(), modifier = Modifier.testTag("confirm-clear-data")) {
                 Text(stringResource(R.string.clear))
             }
         },

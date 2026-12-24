@@ -177,7 +177,7 @@
     <string name="remove_bookmark">Remover favorito</string>
     <string name="clear_history">Limpar histórico</string>
     <string name="clear_history_title">Limpar o histórico de %1$s?</string>
-    <string name="clear_history_body">Todas as páginas do histórico deste perfil são removidas, e as abas fechadas recentemente dele. Logins, cookies e abas abertas ficam.</string>
+    <string name="clear_history_body">As páginas que este perfil visitou nesse período são removidas do histórico dele, com as abas que ele fechou então. Logins, cookies e abas abertas ficam.</string>
     <string name="history_empty">As páginas que você visita neste perfil aparecem aqui.</string>
     <string name="bookmarks_empty">As páginas que você adiciona aos favoritos ou fixa neste perfil aparecem aqui.</string>
     <string name="delete_from_history">Remover %1$s do histórico</string>
@@ -467,7 +467,7 @@
     <string name="clear_browsing_data">Limpar dados de navegação</string>
     <string name="clear_browsing_data_explanation">Histórico, cookies, arquivos em cache e mais de %1$s</string>
     <string name="clear_browsing_data_title">Limpar os dados de navegação de %1$s?</string>
-    <string name="clear_browsing_data_body">De todo o período. Favoritos, arquivos baixados e regras de site ficam.</string>
+    <string name="clear_browsing_data_body">Favoritos, arquivos baixados e regras de site ficam.</string>
     <string name="data_history">Histórico</string>
     <string name="data_cookies">Cookies e dados de sites</string>
     <string name="data_cache">Imagens e arquivos em cache</string>
@@ -784,4 +784,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Idioma</string>
     <string name="language_explanation">O idioma do Okapi, que pode ser diferente do idioma do dispositivo</string>
+    <string name="history_range_hour">Última hora</string>
+    <string name="history_range_days">Hoje e ontem</string>
+    <string name="history_range_all">Tudo</string>
+    <string name="clear_range_note">O período vale só para o histórico e as abas fechadas recentemente. O motor apaga o resto de todo o período.</string>
+    <string name="remove_visit">Remover esta visita</string>
+    <string name="remove_page_visits">Remover todas as visitas a esta página</string>
 </resources>

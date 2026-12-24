@@ -172,7 +172,7 @@
     <string name="remove_bookmark">Lesezeichen entfernen</string>
     <string name="clear_history">Verlauf löschen</string>
     <string name="clear_history_title">Verlauf von %1$s löschen?</string>
-    <string name="clear_history_body">Jede Seite im Verlauf dieses Profils wird entfernt, ebenso seine zuletzt geschlossenen Tabs. Anmeldungen, Cookies und offene Tabs bleiben.</string>
+    <string name="clear_history_body">Die Seiten, die dieses Profil in diesem Zeitraum besucht hat, werden aus seinem Verlauf entfernt, ebenso die Tabs, die es damals geschlossen hat. Anmeldungen, Cookies und offene Tabs bleiben.</string>
     <string name="history_empty">Seiten, die du in diesem Profil besuchst, erscheinen hier.</string>
     <string name="bookmarks_empty">Seiten, für die du in diesem Profil ein Lesezeichen setzt oder die du anheftest, erscheinen hier.</string>
     <string name="delete_from_history">%1$s aus dem Verlauf entfernen</string>
@@ -457,7 +457,7 @@
     <string name="clear_browsing_data">Browserdaten löschen</string>
     <string name="clear_browsing_data_explanation">Verlauf, Cookies, zwischengespeicherte Dateien und mehr von %1$s</string>
     <string name="clear_browsing_data_title">Browserdaten von %1$s löschen?</string>
-    <string name="clear_browsing_data_body">Für den gesamten Zeitraum. Lesezeichen, heruntergeladene Dateien und Website-Regeln bleiben.</string>
+    <string name="clear_browsing_data_body">Lesezeichen, heruntergeladene Dateien und Website-Regeln bleiben.</string>
     <string name="data_history">Verlauf</string>
     <string name="data_cookies">Cookies und Website-Daten</string>
     <string name="data_cache">Zwischengespeicherte Bilder und Dateien</string>
@@ -764,4 +764,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Sprache</string>
     <string name="language_explanation">Okapis Sprache, die von der des Geräts abweichen kann</string>
+    <string name="history_range_hour">Letzte Stunde</string>
+    <string name="history_range_days">Heute und gestern</string>
+    <string name="history_range_all">Alles</string>
+    <string name="clear_range_note">Der Zeitraum gilt nur für den Verlauf und zuletzt geschlossene Tabs. Den Rest löscht die Engine für den gesamten Zeitraum.</string>
+    <string name="remove_visit">Diesen Besuch entfernen</string>
+    <string name="remove_page_visits">Jeden Besuch dieser Seite entfernen</string>
 </resources>

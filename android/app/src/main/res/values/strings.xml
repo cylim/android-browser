@@ -171,7 +171,7 @@
     <string name="remove_bookmark">Remove bookmark</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_title">Clear the history of %1$s?</string>
-    <string name="clear_history_body">Every page in this Profile\'s history is removed, and its recently closed Tabs. Sign-ins, cookies and open Tabs stay.</string>
+    <string name="clear_history_body">The pages this Profile visited in that time are removed from its history, with the Tabs it closed then. Sign-ins, cookies and open Tabs stay.</string>
     <string name="history_empty">Pages you visit in this Profile show here.</string>
     <string name="bookmarks_empty">Pages you bookmark or pin in this Profile show here.</string>
     <string name="delete_from_history">Remove %1$s from history</string>
@@ -474,7 +474,7 @@
     <string name="clear_browsing_data">Clear browsing data</string>
     <string name="clear_browsing_data_explanation">History, cookies, cached files and more of %1$s</string>
     <string name="clear_browsing_data_title">Clear browsing data of %1$s?</string>
-    <string name="clear_browsing_data_body">From all time. Bookmarks, downloaded files and Site Rules stay.</string>
+    <string name="clear_browsing_data_body">Bookmarks, downloaded files and Site Rules stay.</string>
     <string name="data_history">History</string>
     <string name="data_cookies">Cookies and site data</string>
     <string name="data_cache">Cached images and files</string>
@@ -806,4 +806,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Language</string>
     <string name="language_explanation">Okapi\'s language, which can differ from the device\'s</string>
+    <string name="history_range_hour">Last hour</string>
+    <string name="history_range_days">Today and yesterday</string>
+    <string name="history_range_all">Everything</string>
+    <string name="clear_range_note">The time applies only to history and recently closed Tabs. The engine clears the rest from all time.</string>
+    <string name="remove_visit">Remove this visit</string>
+    <string name="remove_page_visits">Remove every visit to this page</string>
 </resources>

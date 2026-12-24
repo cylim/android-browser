@@ -172,7 +172,7 @@
     <string name="remove_bookmark">Bladwijzer verwijderen</string>
     <string name="clear_history">Geschiedenis wissen</string>
     <string name="clear_history_title">De geschiedenis van %1$s wissen?</string>
-    <string name="clear_history_body">Elke pagina in de geschiedenis van dit profiel wordt verwijderd, en de onlangs gesloten tabbladen ervan. Aanmeldingen, cookies en open tabbladen blijven.</string>
+    <string name="clear_history_body">De pagina\'s die dit profiel in die periode bezocht, worden uit de geschiedenis verwijderd, en de tabbladen die het toen sloot. Aanmeldingen, cookies en open tabbladen blijven.</string>
     <string name="history_empty">Pagina\'s die je in dit profiel bezoekt, verschijnen hier.</string>
     <string name="bookmarks_empty">Pagina\'s waarvoor je in dit profiel een bladwijzer maakt of die je vastzet, verschijnen hier.</string>
     <string name="delete_from_history">%1$s uit de geschiedenis verwijderen</string>
@@ -457,7 +457,7 @@
     <string name="clear_browsing_data">Browsegegevens wissen</string>
     <string name="clear_browsing_data_explanation">Geschiedenis, cookies, gecachte bestanden en meer van %1$s</string>
     <string name="clear_browsing_data_title">Browsegegevens van %1$s wissen?</string>
-    <string name="clear_browsing_data_body">Van alle tijd. Bladwijzers, gedownloade bestanden en siteregels blijven.</string>
+    <string name="clear_browsing_data_body">Bladwijzers, gedownloade bestanden en siteregels blijven.</string>
     <string name="data_history">Geschiedenis</string>
     <string name="data_cookies">Cookies en sitegegevens</string>
     <string name="data_cache">Gecachte afbeeldingen en bestanden</string>
@@ -764,4 +764,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Taal</string>
     <string name="language_explanation">De taal van Okapi, die kan verschillen van die van het apparaat</string>
+    <string name="history_range_hour">Afgelopen uur</string>
+    <string name="history_range_days">Vandaag en gisteren</string>
+    <string name="history_range_all">Alles</string>
+    <string name="clear_range_note">De periode geldt alleen voor de geschiedenis en onlangs gesloten tabbladen. De engine wist de rest van alle tijd.</string>
+    <string name="remove_visit">Dit bezoek verwijderen</string>
+    <string name="remove_page_visits">Elk bezoek aan deze pagina verwijderen</string>
 </resources>

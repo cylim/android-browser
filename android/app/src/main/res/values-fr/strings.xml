@@ -177,7 +177,7 @@
     <string name="remove_bookmark">Retirer le marque-page</string>
     <string name="clear_history">Effacer l\'historique</string>
     <string name="clear_history_title">Effacer l\'historique de %1$s ?</string>
-    <string name="clear_history_body">Chaque page de l\'historique de ce profil est retirée, ainsi que ses onglets fermés récemment. Les connexions, les cookies et les onglets ouverts restent.</string>
+    <string name="clear_history_body">Les pages que ce profil a visitées pendant cette période sont retirées de son historique, ainsi que les onglets qu\'il a fermés alors. Les connexions, les cookies et les onglets ouverts restent.</string>
     <string name="history_empty">Les pages que vous visitez dans ce profil s\'affichent ici.</string>
     <string name="bookmarks_empty">Les pages que vous ajoutez aux marque-pages ou épinglez dans ce profil s\'affichent ici.</string>
     <string name="delete_from_history">Retirer %1$s de l\'historique</string>
@@ -467,7 +467,7 @@
     <string name="clear_browsing_data">Effacer les données de navigation</string>
     <string name="clear_browsing_data_explanation">Historique, cookies, fichiers en cache et plus de %1$s</string>
     <string name="clear_browsing_data_title">Effacer les données de navigation de %1$s ?</string>
-    <string name="clear_browsing_data_body">Depuis toujours. Les marque-pages, les fichiers téléchargés et les règles de site restent.</string>
+    <string name="clear_browsing_data_body">Les marque-pages, les fichiers téléchargés et les règles de site restent.</string>
     <string name="data_history">Historique</string>
     <string name="data_cookies">Cookies et données de sites</string>
     <string name="data_cache">Images et fichiers en cache</string>
@@ -784,4 +784,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Langue</string>
     <string name="language_explanation">La langue d\'Okapi, qui peut différer de celle de l\'appareil</string>
+    <string name="history_range_hour">Dernière heure</string>
+    <string name="history_range_days">Aujourd\'hui et hier</string>
+    <string name="history_range_all">Tout</string>
+    <string name="clear_range_note">La période ne s\'applique qu\'à l\'historique et aux onglets fermés récemment. Le moteur efface le reste depuis toujours.</string>
+    <string name="remove_visit">Retirer cette visite</string>
+    <string name="remove_page_visits">Retirer toutes les visites de cette page</string>
 </resources>

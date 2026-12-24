@@ -115,6 +115,20 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun everyVisitToAPageGoesAtOnceAndClearingCanStopAtATime() = runBlocking {
+        listOf("a", "b", "a#top", "c", "a", "d").forEach { history.record(personal, "https://example.com/$it") }
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        history.record(work, "https://example.com/a")
+        history.deletePage(personal, visited().first { it.url == "https://example.com/a" })
+        assertEquals(listOf("d", "c", "b"), visited().map { it.url.substringAfterLast('/') })
+        assertEquals(1, visited(work).size)
+        // Clearing from c's visit on keeps the older b.
+        val since = visited().first { it.url.endsWith("/c") }.visitedAt
+        history.clear(personal, since)
+        assertEquals(listOf("b"), visited().map { it.url.substringAfterLast('/') })
+    }
+
+    @Test
     fun theStartPageReadsOnlyItsLatestPages() = runBlocking {
         listOf("a", "b", "a#top", "c", "d", "e", "f", "g").forEach { history.record(personal, "https://example.com/$it") }
         val read = history.recentPages(personal, pages = 6).first()

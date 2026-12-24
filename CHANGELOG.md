@@ -398,6 +398,8 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Rescore, history, downloads, bookmarks and search, 2026-12-25
 
 - Fixed: the history search and the address field's suggestions missed pages whose title had a Turkish "İ" or "ı" in another case than typed. Case now never matters in any shipped language.
+- Clear history, and Clear browsing data, ask how far back: the last hour, today and yesterday, or everything. Recently closed Tabs go over the same time.
+- A visit's remove button can also remove every visit to that page at once.
 
 ### Known limits
 

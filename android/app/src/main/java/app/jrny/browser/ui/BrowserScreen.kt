@@ -159,7 +159,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         toggleBookmark = { url, title -> browser.toggleBookmark(current.selected, url, title) },
         deleteBookmark = browser::deleteBookmark,
         deleteVisit = browser::deleteVisit,
-        clearHistory = { browser.clearHistory(profile) },
+        deletePage = browser::deletePage,
+        clearHistory = { browser.clearHistory(profile, it) },
         downloads = downloads,
         startDownload = {
             askNotifications()
@@ -211,7 +212,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         browser::updateSettings,
         pending,
         BuildConfig.VERSION_NAME,
-        clearBrowsingData = { browser.clearBrowsingData(profile, it) },
+        clearBrowsingData = { chosen, range -> browser.clearBrowsingData(profile, chosen, range) },
         backup = backup,
         lockPrivateTabs = { on -> guarded(if (on) emptySet() else browser.locksBeforePrivateLockOff()) { browser.setLockPrivateTabs(on) } },
         canLock = authenticator.available,

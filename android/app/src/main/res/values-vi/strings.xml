@@ -167,7 +167,7 @@
     <string name="remove_bookmark">Bỏ dấu trang</string>
     <string name="clear_history">Xóa lịch sử</string>
     <string name="clear_history_title">Xóa lịch sử của %1$s?</string>
-    <string name="clear_history_body">Mọi trang trong lịch sử của hồ sơ này và các thẻ đóng gần đây của hồ sơ sẽ bị xóa. Thông tin đăng nhập, cookie và các thẻ đang mở được giữ lại.</string>
+    <string name="clear_history_body">Các trang hồ sơ này đã truy cập trong khoảng thời gian đó sẽ bị xóa khỏi lịch sử, cùng các thẻ đã đóng lúc đó. Thông tin đăng nhập, cookie và các thẻ đang mở được giữ lại.</string>
     <string name="history_empty">Các trang bạn truy cập trong hồ sơ này hiện ở đây.</string>
     <string name="bookmarks_empty">Các trang bạn đánh dấu hoặc ghim trong hồ sơ này hiện ở đây.</string>
     <string name="delete_from_history">Xóa %1$s khỏi lịch sử</string>
@@ -447,7 +447,7 @@
     <string name="clear_browsing_data">Xóa dữ liệu duyệt web</string>
     <string name="clear_browsing_data_explanation">Lịch sử, cookie, tệp đã lưu bộ nhớ đệm và hơn thế nữa từ %1$s</string>
     <string name="clear_browsing_data_title">Xóa dữ liệu duyệt web của %1$s?</string>
-    <string name="clear_browsing_data_body">Từ trước đến nay. Dấu trang, tệp tải xuống và quy tắc trang được giữ lại.</string>
+    <string name="clear_browsing_data_body">Dấu trang, tệp tải xuống và quy tắc trang được giữ lại.</string>
     <string name="data_history">Lịch sử</string>
     <string name="data_cookies">Cookie và dữ liệu trang</string>
     <string name="data_cache">Hình ảnh và tệp đã lưu bộ nhớ đệm</string>
@@ -744,4 +744,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Ngôn ngữ</string>
     <string name="language_explanation">Ngôn ngữ của Okapi, có thể khác với ngôn ngữ của thiết bị</string>
+    <string name="history_range_hour">Một giờ qua</string>
+    <string name="history_range_days">Hôm nay và hôm qua</string>
+    <string name="history_range_all">Tất cả</string>
+    <string name="clear_range_note">Khoảng thời gian chỉ áp dụng cho lịch sử và thẻ đóng gần đây. Công cụ xóa phần còn lại từ trước đến nay.</string>
+    <string name="remove_visit">Xóa lượt truy cập này</string>
+    <string name="remove_page_visits">Xóa mọi lượt truy cập trang này</string>
 </resources>

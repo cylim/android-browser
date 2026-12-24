@@ -69,7 +69,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Every bar over the page (a Tab closed, a link opened in a new Tab, a download, a link for another app) is read out by a screen reader as it appears.
 - "Recently closed" sits at the top of the history and lists the same Tabs. Choosing one reopens it at the end of the Tab list and takes it off the list.
 - Private Tabs and Pinned Tabs never go on the list. A closed Pinned Tab keeps its bookmark, so it can already be opened again.
-- Clearing a Profile's history clears the list too, as does Clear browsing data with history or recently closed Tabs checked.
+- Clearing a Profile's history clears the list too, over the same time, as does Clear browsing data with history or recently closed Tabs checked.
 
 ### Launcher shortcuts and search widget
 
@@ -133,7 +133,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A site's icon is the picture its page names closest to 96 pixels, or its `/favicon.ico`. A site that offers only an SVG icon gets it drawn at 96 pixels. An icon that hasn't changed isn't written again when the site's next page loads.
 - A Private Tab's icons are never kept.
 - Okapi asks for the icon itself, as the page would ask for its own image. An icon on another origin gets no cookies and, as referrer, only the page's origin, never its address.
-- Clearing a Profile's history removes the icons of every site it has no bookmark or open Tab of. Deleting a Profile removes all of its icons at once.
+- Clearing a Profile's history removes the icons of every site it has no visit left, bookmark or open Tab of. Deleting a Profile removes all of its icons at once.
 
 ### Private Tabs
 
@@ -514,7 +514,7 @@ Holding a link or an image opens a menu:
 
 - Settings → "Clear browsing data" clears data of the Active Profile only. It names the Profile.
 - It offers checkboxes for: history, cookies and site data, cached files, site permissions with Desktop site and zoom choices, recently closed Tabs, and site icons. History and cached files are checked at first.
-- It clears everything stored, from all time. The engine can't clear a Profile's cookies for a time range, so the dialog offers no range.
+- It asks how far back, as clearing history does: "Last hour", "Today and yesterday" or "Everything", which is chosen at first. The time applies to history and recently closed Tabs only. The engine can't clear a Profile's cookies, cache, permissions or icons for a time, so those go from all time, and the dialog says so once one of them is checked with a shorter time.
 - GeckoView's call that clears one Profile's store (`clearDataForSessionContext`) gives no word when it has finished, unlike the calls Firefox for Android and Brave clear data with, which report when they finish. The engine passes no callback to its own clearing service there (`GeckoViewStorageController.sys.mjs`), so Okapi can't wait for it, and a page loaded in the first moments after may still find something. A Profile that is deleted is forgotten only 10 seconds after the call, and a start before then clears it again, so a wipe that Android cut short is done again.
 - With "cookies and site data" checked, the dialog warns that every Account signed in within the Profile will be signed out. It clears everything sites stored in the Profile's store: cookies, site storage, service workers, Cache Storage and its cached files, and the access to their cookies that embedded sign-ins were given.
 - It doesn't clear the engine's list of sites that asked to be reached only over HTTPS (HSTS), which it keeps for each Profile on disk: GeckoView's call for one session context skips it, as it does in Firefox for Android. A site could read back a mark it set there, so the warning says the names stay until Okapi's storage is cleared in Android's settings. Deleting a Profile leaves them too, with the same sentence in its dialog; a deleted Profile's store is never reused, so no site can read them back. Observed on emulator-5560 on 2026-12-23: after a wipe, `SiteSecurityServiceState` still held the Profile's entries for `github.com` and its subdomains.
@@ -547,6 +547,8 @@ Holding a link or an image opens a menu:
 - A page that has drawn stays on screen. Until a page's first frame, its place shows the window's surface color, never black. The engine draws into one surface per page view for as long as the view keeps its texture: GeckoView 162 took each frame of a TextureView for a new surface, so its compositor started over once a frame, and after a page stopped drawing the page could stay black for seconds. `PagePaintTest` checks both.
 - History, bookmarks and downloads, each per Profile.
   - History keeps web pages the person goes to, not reloads, Back, Forward, or pages restored with a Tab. A redirect's stops on the way are left out, also for a Tab opened for an Incoming Link, a Home Screen Shortcut, Open in Profile or a Move: its visit is the page the link leads to, with that page's title. Each Profile keeps its latest 5,000 visits.
+  - "Clear history" asks how far back, as Firefox for Android does: "Last hour", "Today and yesterday" (from yesterday's midnight) or "Everything", which is chosen at first. It clears the Profile's recently closed Tabs over the same time, and leaves its other Profiles alone.
+  - A visit's remove button offers "Remove this visit" and "Remove every visit to this page", which removes the page's visits under any fragment (`#`) in one step.
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
   - The history lists every visit the Profile keeps, newest first, under a heading for each day: "Today", "Yesterday", then the date. Each visit shows its time. It reads 200 visits at a time as the person scrolls.
   - A search field at the top of the history shows only the visits whose address or title contains what is typed, ignoring case in every language Okapi ships, whatever the device's language: Turkish "I", "ı", "İ" and "i" are one letter, as are "Ü" and "ü" or "П" and "п". The address field's suggestions and the Tab search match the same way. Over 5,000 visits a search takes about 50 ms on the emulator. "Recently closed" is hidden while it has text.

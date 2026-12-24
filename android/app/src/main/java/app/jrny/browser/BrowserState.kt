@@ -16,6 +16,7 @@ import app.jrny.browser.backup.OpenedBackup
 import app.jrny.browser.backup.summary
 import java.io.IOException
 import java.time.Instant
+import java.time.ZoneId
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -40,6 +41,8 @@ import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
+import app.jrny.browser.library.HistoryRange
+import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
@@ -1768,30 +1771,36 @@ class BrowserState(
         scope.launch { history.delete(visit) }
     }
 
-    /** Clears [profile]'s history, and the icons of every site it has no bookmark or open Tab of. */
-    fun clearHistory(profile: Profile) {
-        scope.launch {
-            history.clear(profile.id)
-            // Recently closed Tabs are part of what the Profile visited.
-            closedTabRepository.clear(profile.id)
-            if (justClosed?.profileId == profile.id) justClosed = null
-            // What its live Tabs show now counts too: a page just opened may not be in its Tab's
-            // saved row yet. A closed Tab still on screen is not one of them.
-            val showing = live.entries
-                .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
-                .mapNotNull { it.value.tab.url }
-            val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing
-            siteIcons.keepOnly(profile.id, kept)
-        }
+    /** Deletes every visit the Active Profile made to [visit]'s page. */
+    fun deletePage(visit: Visit) {
+        val profile = active.value?.profile?.id ?: return
+        scope.launch { history.deletePage(profile, visit) }
+    }
+
+    /** Clears [profile]'s history over [range], and the icons of every site it no longer has a visit, bookmark or open Tab of. */
+    fun clearHistory(profile: Profile, range: HistoryRange = HistoryRange.Everything) =
+        clearBrowsingData(profile, setOf(BrowsingData.History), range)
+
+    /** Keeps only the icons of [profile]'s bookmarks, open Tabs and, with [visited], its kept history. */
+    private suspend fun keepIcons(profile: Profile, visited: Boolean) {
+        // What its live Tabs show now counts too: a page just opened may not be in its Tab's
+        // saved row yet. A closed Tab still on screen is not one of them.
+        val showing = live.entries
+            .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
+            .mapNotNull { it.value.tab.url }
+        val pages = if (visited) history.search(profile.id, "", HistoryRepository.MAX_VISITS).first().map { it.url } else emptyList()
+        val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing + pages
+        siteIcons.keepOnly(profile.id, kept)
     }
 
     /**
      * Clears what [choices] names from [profile] (SPEC, "Clear browsing data"). Cookies and site
      * data go from the Profile's own store only. The engine's cache is kept apart for each
      * Profile but can only be cleared for all of them at once. Icons of its bookmarks and open
-     * Tabs stay.
+     * Tabs stay. History and recently closed Tabs go over [range]; the engine can clear the rest
+     * only from all time.
      */
-    fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>) {
+    fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>, range: HistoryRange = HistoryRange.Everything) {
         if (choices.isEmpty()) return
         if (BrowsingData.Cookies in choices) {
             // Its service workers go with its site data, and their subscriptions with them.
@@ -1799,25 +1808,21 @@ class BrowserState(
             WebProfile.of(profile.id).clear(context)
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
+        val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
         scope.launch {
-            if (BrowsingData.History in choices) history.clear(profile.id)
+            if (BrowsingData.History in choices) history.clear(profile.id, since)
             if (BrowsingData.SiteSettings in choices) {
                 // "Block fingerprinters" is on again too: the engine keeps those exceptions itself.
                 WebProfile.of(profile.id).clearTrackingExceptions(context)
                 siteSettingsRepository.resetAll(profile.id)
                 notificationsChanged(profile.id, null, null)
             }
+            // Recently closed Tabs are part of what the Profile visited.
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
-                closedTabRepository.clear(profile.id)
+                closedTabRepository.clear(profile.id, since)
                 if (justClosed?.profileId == profile.id) justClosed = null
             }
-            if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) {
-                val showing = live.entries
-                    .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
-                    .mapNotNull { it.value.tab.url }
-                val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing
-                siteIcons.keepOnly(profile.id, kept)
-            }
+            if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
         }
     }
 

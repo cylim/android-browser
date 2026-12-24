@@ -167,7 +167,7 @@
     <string name="remove_bookmark">Hapus bookmark</string>
     <string name="clear_history">Hapus riwayat</string>
     <string name="clear_history_title">Hapus riwayat %1$s?</string>
-    <string name="clear_history_body">Setiap halaman di riwayat profil ini dan tab yang baru ditutupnya akan dihapus. Info masuk, cookie, dan tab yang terbuka tetap ada.</string>
+    <string name="clear_history_body">Halaman yang dikunjungi profil ini dalam rentang itu dihapus dari riwayatnya, begitu juga tab yang ditutupnya saat itu. Info masuk, cookie, dan tab yang terbuka tetap ada.</string>
     <string name="history_empty">Halaman yang Anda kunjungi di profil ini muncul di sini.</string>
     <string name="bookmarks_empty">Halaman yang Anda bookmark atau sematkan di profil ini muncul di sini.</string>
     <string name="delete_from_history">Hapus %1$s dari riwayat</string>
@@ -447,7 +447,7 @@
     <string name="clear_browsing_data">Hapus data penjelajahan</string>
     <string name="clear_browsing_data_explanation">Riwayat, cookie, file cache, dan lainnya dari %1$s</string>
     <string name="clear_browsing_data_title">Hapus data penjelajahan %1$s?</string>
-    <string name="clear_browsing_data_body">Dari semua waktu. Bookmark, unduhan, dan aturan situs tetap ada.</string>
+    <string name="clear_browsing_data_body">Bookmark, unduhan, dan aturan situs tetap ada.</string>
     <string name="data_history">Riwayat</string>
     <string name="data_cookies">Cookie dan data situs</string>
     <string name="data_cache">Gambar dan file cache</string>
@@ -744,4 +744,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Bahasa</string>
     <string name="language_explanation">Bahasa Okapi, yang dapat berbeda dari bahasa perangkat</string>
+    <string name="history_range_hour">Satu jam terakhir</string>
+    <string name="history_range_days">Hari ini dan kemarin</string>
+    <string name="history_range_all">Semuanya</string>
+    <string name="clear_range_note">Rentang waktu hanya berlaku untuk riwayat dan tab yang baru ditutup. Mesin menghapus sisanya dari semua waktu.</string>
+    <string name="remove_visit">Hapus kunjungan ini</string>
+    <string name="remove_page_visits">Hapus setiap kunjungan ke halaman ini</string>
 </resources>

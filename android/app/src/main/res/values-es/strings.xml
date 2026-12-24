@@ -177,7 +177,7 @@
     <string name="remove_bookmark">Quitar marcador</string>
     <string name="clear_history">Borrar historial</string>
     <string name="clear_history_title">¿Borrar el historial de %1$s?</string>
-    <string name="clear_history_body">Se quita cada página del historial de este perfil y sus pestañas cerradas recientemente. Los inicios de sesión, las cookies y las pestañas abiertas se quedan.</string>
+    <string name="clear_history_body">Se quitan del historial de este perfil las páginas que visitó en ese periodo y las pestañas que cerró entonces. Los inicios de sesión, las cookies y las pestañas abiertas se quedan.</string>
     <string name="history_empty">Las páginas que visites en este perfil aparecen aquí.</string>
     <string name="bookmarks_empty">Las páginas que añadas a marcadores o fijes en este perfil aparecen aquí.</string>
     <string name="delete_from_history">Quitar %1$s del historial</string>
@@ -467,7 +467,7 @@
     <string name="clear_browsing_data">Borrar datos de navegación</string>
     <string name="clear_browsing_data_explanation">Historial, cookies, archivos en caché y más de %1$s</string>
     <string name="clear_browsing_data_title">¿Borrar los datos de navegación de %1$s?</string>
-    <string name="clear_browsing_data_body">Desde siempre. Los marcadores, los archivos descargados y las reglas de sitio se quedan.</string>
+    <string name="clear_browsing_data_body">Los marcadores, los archivos descargados y las reglas de sitio se quedan.</string>
     <string name="data_history">Historial</string>
     <string name="data_cookies">Cookies y datos de sitios</string>
     <string name="data_cache">Imágenes y archivos en caché</string>
@@ -784,4 +784,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Idioma</string>
     <string name="language_explanation">El idioma de Okapi, que puede ser distinto del del dispositivo</string>
+    <string name="history_range_hour">Última hora</string>
+    <string name="history_range_days">Hoy y ayer</string>
+    <string name="history_range_all">Todo</string>
+    <string name="clear_range_note">El periodo solo se aplica al historial y a las pestañas cerradas recientemente. El motor borra lo demás desde siempre.</string>
+    <string name="remove_visit">Quitar esta visita</string>
+    <string name="remove_page_visits">Quitar todas las visitas a esta página</string>
 </resources>

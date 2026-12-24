@@ -38,6 +38,7 @@ import app.jrny.browser.R
 import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material3.DropdownMenuItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import java.time.Instant
@@ -108,6 +109,7 @@ fun HistoryList(
     otherTabs: List<app.jrny.browser.sync.DeviceTabs>,
     onOpen: (String) -> Unit,
     onDeleteVisit: (Visit) -> Unit,
+    onDeletePage: (Visit) -> Unit,
     onReopen: (ClosedTab) -> Unit,
     contentPadding: PaddingValues,
 ) {
@@ -183,6 +185,18 @@ fun HistoryList(
                     deleteLabel = R.string.delete_from_history,
                     onOpen = { onOpen(row.visit.url) },
                     onDelete = { onDeleteVisit(row.visit) },
+                    deleteMenu = { close ->
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.remove_visit)) },
+                            onClick = { close(); onDeleteVisit(row.visit) },
+                            modifier = Modifier.testTag("remove-visit"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.remove_page_visits)) },
+                            onClick = { close(); onDeletePage(row.visit) },
+                            modifier = Modifier.testTag("remove-page-visits"),
+                        )
+                    },
                 )
             }
         }

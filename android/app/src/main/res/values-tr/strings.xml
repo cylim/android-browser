@@ -172,7 +172,7 @@
     <string name="remove_bookmark">Yer işaretini kaldır</string>
     <string name="clear_history">Geçmişi temizle</string>
     <string name="clear_history_title">%1$s geçmişi temizlensin mi?</string>
-    <string name="clear_history_body">Bu profilin geçmişindeki her sayfa ve son kapatılan sekmeleri silinir. Oturumlar, çerezler ve açık sekmeler kalır.</string>
+    <string name="clear_history_body">Bu profilin o sürede ziyaret ettiği sayfalar ve o sırada kapattığı sekmeler geçmişinden silinir. Oturumlar, çerezler ve açık sekmeler kalır.</string>
     <string name="history_empty">Bu profilde ziyaret ettiğiniz sayfalar burada görünür.</string>
     <string name="bookmarks_empty">Bu profilde yer işareti eklediğiniz veya sabitlediğiniz sayfalar burada görünür.</string>
     <string name="delete_from_history">Geçmişten sil: %1$s</string>
@@ -457,7 +457,7 @@
     <string name="clear_browsing_data">Tarama verilerini temizle</string>
     <string name="clear_browsing_data_explanation">%1$s geçmişi, çerezleri, önbelleğe alınmış dosyaları ve daha fazlası</string>
     <string name="clear_browsing_data_title">%1$s tarama verileri temizlensin mi?</string>
-    <string name="clear_browsing_data_body">Tüm zamanlar. Yer işaretleri, indirmeler ve site kuralları kalır.</string>
+    <string name="clear_browsing_data_body">Yer işaretleri, indirmeler ve site kuralları kalır.</string>
     <string name="data_history">Geçmiş</string>
     <string name="data_cookies">Çerezler ve site verileri</string>
     <string name="data_cache">Önbelleğe alınmış görseller ve dosyalar</string>
@@ -764,4 +764,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Dil</string>
     <string name="language_explanation">Okapi\'nin dili, cihazın dilinden farklı olabilir</string>
+    <string name="history_range_hour">Son bir saat</string>
+    <string name="history_range_days">Bugün ve dün</string>
+    <string name="history_range_all">Tümü</string>
+    <string name="clear_range_note">Süre yalnızca geçmişe ve son kapatılan sekmelere uygulanır. Motor gerisini tüm zamanlar için siler.</string>
+    <string name="remove_visit">Bu ziyareti kaldır</string>
+    <string name="remove_page_visits">Bu sayfaya yapılan her ziyareti kaldır</string>
 </resources>

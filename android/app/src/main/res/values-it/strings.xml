@@ -177,7 +177,7 @@
     <string name="remove_bookmark">Rimuovi segnalibro</string>
     <string name="clear_history">Cancella cronologia</string>
     <string name="clear_history_title">Cancellare la cronologia di %1$s?</string>
-    <string name="clear_history_body">Ogni pagina della cronologia di questo profilo viene rimossa, insieme alle sue schede chiuse di recente. Accessi, cookie e schede aperte restano.</string>
+    <string name="clear_history_body">Le pagine che questo profilo ha visitato in quel periodo vengono rimosse dalla sua cronologia, insieme alle schede chiuse allora. Accessi, cookie e schede aperte restano.</string>
     <string name="history_empty">Le pagine che visiti in questo profilo compaiono qui.</string>
     <string name="bookmarks_empty">Le pagine che aggiungi ai segnalibri o fissi in questo profilo compaiono qui.</string>
     <string name="delete_from_history">Rimuovi %1$s dalla cronologia</string>
@@ -467,7 +467,7 @@
     <string name="clear_browsing_data">Cancella dati di navigazione</string>
     <string name="clear_browsing_data_explanation">Cronologia, cookie, file nella cache e altro di %1$s</string>
     <string name="clear_browsing_data_title">Cancellare i dati di navigazione di %1$s?</string>
-    <string name="clear_browsing_data_body">Da sempre. Segnalibri, file scaricati e regole del sito restano.</string>
+    <string name="clear_browsing_data_body">Segnalibri, file scaricati e regole del sito restano.</string>
     <string name="data_history">Cronologia</string>
     <string name="data_cookies">Cookie e dati dei siti</string>
     <string name="data_cache">Immagini e file nella cache</string>
@@ -784,4 +784,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Lingua</string>
     <string name="language_explanation">La lingua di Okapi, che può essere diversa da quella del dispositivo</string>
+    <string name="history_range_hour">Ultima ora</string>
+    <string name="history_range_days">Oggi e ieri</string>
+    <string name="history_range_all">Tutto</string>
+    <string name="clear_range_note">Il periodo vale solo per la cronologia e le schede chiuse di recente. Il motore cancella il resto da sempre.</string>
+    <string name="remove_visit">Rimuovi questa visita</string>
+    <string name="remove_page_visits">Rimuovi ogni visita a questa pagina</string>
 </resources>

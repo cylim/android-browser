@@ -167,7 +167,7 @@
     <string name="remove_bookmark">移除書籤</string>
     <string name="clear_history">清除歷史紀錄</string>
     <string name="clear_history_title">要清除 %1$s 的歷史紀錄嗎？</string>
-    <string name="clear_history_body">這個設定檔歷史紀錄中的每個頁面及其最近關閉的分頁都會被刪除。登入資訊、Cookie 和已開啟的分頁會保留。</string>
+    <string name="clear_history_body">這個設定檔在這段時間內造訪的頁面及當時關閉的分頁會從歷史紀錄中刪除。登入資訊、Cookie 和已開啟的分頁會保留。</string>
     <string name="history_empty">你在這個設定檔中造訪的頁面會顯示在這裡。</string>
     <string name="bookmarks_empty">你在這個設定檔中加入書籤或固定的頁面會顯示在這裡。</string>
     <string name="delete_from_history">從歷史紀錄中刪除 %1$s</string>
@@ -447,7 +447,7 @@
     <string name="clear_browsing_data">清除瀏覽資料</string>
     <string name="clear_browsing_data_explanation">%1$s 的歷史紀錄、Cookie、快取檔案等</string>
     <string name="clear_browsing_data_title">要清除 %1$s 的瀏覽資料嗎？</string>
-    <string name="clear_browsing_data_body">時間範圍為全部。書籤、下載和網站規則會保留。</string>
+    <string name="clear_browsing_data_body">書籤、下載和網站規則會保留。</string>
     <string name="data_history">歷史紀錄</string>
     <string name="data_cookies">Cookie 和網站資料</string>
     <string name="data_cache">快取的圖片和檔案</string>
@@ -744,4 +744,10 @@
     <string name="with_note">%1$s（%2$s）</string>
     <string name="language">語言</string>
     <string name="language_explanation">Okapi 的語言，可以與裝置的語言不同</string>
+    <string name="history_range_hour">過去 1 小時</string>
+    <string name="history_range_days">今天和昨天</string>
+    <string name="history_range_all">全部</string>
+    <string name="clear_range_note">時間範圍只適用於歷史紀錄和最近關閉的分頁。其餘內容由引擎按全部時間清除。</string>
+    <string name="remove_visit">刪除這次造訪</string>
+    <string name="remove_page_visits">刪除這個頁面的所有造訪</string>
 </resources>

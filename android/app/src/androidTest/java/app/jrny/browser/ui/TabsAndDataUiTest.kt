@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.BrowsingData
 import app.jrny.browser.library.Visit
 import app.jrny.browser.profile.ProfileId
@@ -27,7 +28,7 @@ class TabsAndDataUiTest {
 
     private val closed = ClosedTab(1, ProfileId("1"), TabId(5), "https://example.com/closed", "Closed page")
     private val reopened = mutableListOf<ClosedTab>()
-    private val cleared = mutableListOf<Set<BrowsingData>>()
+    private val cleared = mutableListOf<Pair<Set<BrowsingData>, HistoryRange>>()
 
     @Test
     fun recentlyClosedSitsAboveTheHistoryAndReopens() {
@@ -58,7 +59,7 @@ class TabsAndDataUiTest {
     fun clearBrowsingDataAsksWhatAndWarnsAboutSignOutsAndTheSharedCache() {
         compose.setContent {
             JrnyTheme {
-                SettingsPanel(SettingsUi(clearBrowsingData = { cleared += it }), onClose = {}, profileName = "Work")
+                SettingsPanel(SettingsUi(clearBrowsingData = { chosen, range -> cleared += chosen to range }), onClose = {}, profileName = "Work")
             }
         }
         compose.onNodeWithTag("setting-clear-data").performScrollTo().performClick()
@@ -68,7 +69,11 @@ class TabsAndDataUiTest {
         compose.onNodeWithTag("clear-cookies-warning").assertDoesNotExist()
         compose.onNodeWithTag("clear-Cookies").performClick()
         compose.onNodeWithTag("clear-cookies-warning").assertExists()
+        // From all time at first. With a shorter time, it says what the time leaves out.
+        compose.onNodeWithTag("clear-range-note").assertDoesNotExist()
+        compose.onNodeWithText("Last hour").performClick()
+        compose.onNodeWithText("The time applies only to history and recently closed Tabs. The engine clears the rest from all time.").performScrollTo().assertExists()
         compose.onNodeWithTag("confirm-clear-data").performClick()
-        assertEquals(listOf(setOf(BrowsingData.History, BrowsingData.Cache, BrowsingData.Cookies)), cleared)
+        assertEquals(listOf(setOf(BrowsingData.History, BrowsingData.Cache, BrowsingData.Cookies) to HistoryRange.LastHour), cleared)
     }
 }

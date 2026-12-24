@@ -182,7 +182,7 @@
     <string name="remove_bookmark">Usuń zakładkę</string>
     <string name="clear_history">Wyczyść historię</string>
     <string name="clear_history_title">Wyczyścić historię %1$s?</string>
-    <string name="clear_history_body">Zostanie usunięta każda strona z historii tego profilu i jego ostatnio zamknięte karty. Logowania, pliki cookie i otwarte karty zostaną.</string>
+    <string name="clear_history_body">Strony odwiedzone przez ten profil w tym okresie zostaną usunięte z jego historii, razem z kartami zamkniętymi wtedy. Logowania, pliki cookie i otwarte karty zostaną.</string>
     <string name="history_empty">Tu pojawią się strony odwiedzone w tym profilu.</string>
     <string name="bookmarks_empty">Tu pojawią się strony dodane do zakładek lub przypięte w tym profilu.</string>
     <string name="delete_from_history">Usuń %1$s z historii</string>
@@ -477,7 +477,7 @@
     <string name="clear_browsing_data">Wyczyść dane przeglądania</string>
     <string name="clear_browsing_data_explanation">Historia, pliki cookie, pliki w pamięci podręcznej i więcej z %1$s</string>
     <string name="clear_browsing_data_title">Wyczyścić dane przeglądania %1$s?</string>
-    <string name="clear_browsing_data_body">Z całego okresu. Zakładki, pobrane pliki i reguły witryn zostaną.</string>
+    <string name="clear_browsing_data_body">Zakładki, pobrane pliki i reguły witryn zostaną.</string>
     <string name="data_history">Historia</string>
     <string name="data_cookies">Pliki cookie i dane witryn</string>
     <string name="data_cache">Obrazy i pliki w pamięci podręcznej</string>
@@ -804,4 +804,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Język</string>
     <string name="language_explanation">Język Okapi, który może się różnić od języka urządzenia</string>
+    <string name="history_range_hour">Ostatnia godzina</string>
+    <string name="history_range_days">Dziś i wczoraj</string>
+    <string name="history_range_all">Wszystko</string>
+    <string name="clear_range_note">Okres dotyczy tylko historii i ostatnio zamkniętych kart. Resztę silnik czyści z całego okresu.</string>
+    <string name="remove_visit">Usuń tę wizytę</string>
+    <string name="remove_page_visits">Usuń każdą wizytę na tej stronie</string>
 </resources>

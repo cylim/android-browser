@@ -192,7 +192,7 @@
     <string name="remove_bookmark">إزالة الإشارة المرجعية</string>
     <string name="clear_history">محو السجل</string>
     <string name="clear_history_title">هل تريد محو سجل %1$s؟</string>
-    <string name="clear_history_body">تُزال كل صفحة في سجل هذا الملف الشخصي، وعلامات التبويب المغلقة مؤخرًا فيه. تبقى تسجيلات الدخول وملفات تعريف الارتباط وعلامات التبويب المفتوحة.</string>
+    <string name="clear_history_body">تُزال من سجل هذا الملف الشخصي الصفحات التي زارها في تلك المدة، مع علامات التبويب التي أغلقها حينها. تبقى تسجيلات الدخول وملفات تعريف الارتباط وعلامات التبويب المفتوحة.</string>
     <string name="history_empty">تظهر هنا الصفحات التي تزورها في هذا الملف الشخصي.</string>
     <string name="bookmarks_empty">تظهر هنا الصفحات التي تضيف لها إشارة مرجعية أو تثبّتها في هذا الملف الشخصي.</string>
     <string name="delete_from_history">إزالة %1$s من السجل</string>
@@ -497,7 +497,7 @@
     <string name="clear_browsing_data">محو بيانات التصفح</string>
     <string name="clear_browsing_data_explanation">السجل وملفات تعريف الارتباط والملفات المخزّنة مؤقتًا وغيرها في %1$s</string>
     <string name="clear_browsing_data_title">هل تريد محو بيانات التصفح في %1$s؟</string>
-    <string name="clear_browsing_data_body">منذ البداية. تبقى الإشارات المرجعية والملفات التي نُزّلت وقواعد المواقع.</string>
+    <string name="clear_browsing_data_body">تبقى الإشارات المرجعية والملفات التي نُزّلت وقواعد المواقع.</string>
     <string name="data_history">السجل</string>
     <string name="data_cookies">ملفات تعريف الارتباط وبيانات المواقع</string>
     <string name="data_cache">الصور والملفات المخزّنة مؤقتًا</string>
@@ -844,4 +844,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">اللغة</string>
     <string name="language_explanation">لغة Okapi، ويمكن أن تختلف عن لغة الجهاز</string>
+    <string name="history_range_hour">آخر ساعة</string>
+    <string name="history_range_days">اليوم وأمس</string>
+    <string name="history_range_all">كل شيء</string>
+    <string name="clear_range_note">تنطبق المدة على السجل وعلامات التبويب المغلقة مؤخرًا فقط. يمسح المحرك الباقي منذ البداية.</string>
+    <string name="remove_visit">إزالة هذه الزيارة</string>
+    <string name="remove_page_visits">إزالة كل زيارة لهذه الصفحة</string>
 </resources>

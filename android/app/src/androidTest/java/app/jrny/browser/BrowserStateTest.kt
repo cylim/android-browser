@@ -12,6 +12,7 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
@@ -29,6 +30,8 @@ import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.SiteRule
 import app.jrny.browser.library.PinnedItem
+import app.jrny.browser.library.HistoryRange
+import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.library.Visit
 import app.jrny.browser.settings.SearchEngine
 import app.jrny.browser.settings.SearchChoice
@@ -849,6 +852,36 @@ class BrowserStateTest {
         assertNotSame(tab, shown)
         assertFalse(onMain { browser.isLive(id) })
         assertTrue(runBlocking { tabs.tabs(personal).first() }.none { it.id == id })
+    }
+
+    @Test
+    fun clearingTheLastHourKeepsOlderVisitsAndTabsClosedBefore() {
+        val (personal, work) = personalAndWork()
+        val now = System.currentTimeMillis()
+        val earlier = now - 2 * 60 * 60 * 1000
+        runBlocking {
+            listOf(personal, work).forEach { profile ->
+                val id = profile.id.value.toLong()
+                database.history().record(HistoryEntity(profileId = id, url = "https://old.example/", visitedAt = earlier), HistoryRepository.MAX_VISITS)
+                database.history().record(HistoryEntity(profileId = id, url = "https://new.example/", visitedAt = now - 60_000), HistoryRepository.MAX_VISITS)
+                tabs.closeRemembering(tabs.open(profile.id), "https://old-tab.example/", "Old", earlier)
+                tabs.closeRemembering(tabs.open(profile.id), "https://new-tab.example/", "New", now - 60_000)
+            }
+        }
+        val browser = newBrowser()
+        fun visited(profile: Profile) = runBlocking { repositories.history.visits(profile.id).first() }.map { it.url }
+        fun closed(profile: Profile) = runBlocking { repositories.closedTabs.closed(profile.id).first() }.map { it.url }
+        onMain { browser.clearHistory(personal, HistoryRange.LastHour) }
+        await("the last hour cleared") { visited(personal) == listOf("https://old.example/") }
+        await("its closed Tabs too") { closed(personal) == listOf("https://old-tab.example/") }
+        // Only that Profile's.
+        assertEquals(listOf("https://new.example/", "https://old.example/"), visited(work))
+        assertEquals(2, closed(work).size)
+
+        onMain { browser.clearBrowsingData(work, setOf(BrowsingData.History), HistoryRange.LastHour) }
+        await("Clear browsing data clears the last hour") { visited(work) == listOf("https://old.example/") && closed(work) == listOf("https://old-tab.example/") }
+        onMain { browser.clearHistory(personal, HistoryRange.Everything) }
+        await("everything cleared") { visited(personal).isEmpty() && closed(personal).isEmpty() }
     }
 
     @Test

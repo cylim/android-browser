@@ -15,7 +15,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
@@ -23,6 +25,7 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -56,6 +59,7 @@ import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
+import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.displayHost
@@ -84,7 +88,10 @@ class LibraryUi(
     val toggleBookmark: (url: String, title: String) -> Unit = { _, _ -> },
     val deleteBookmark: (Bookmark) -> Unit = {},
     val deleteVisit: (Visit) -> Unit = {},
-    val clearHistory: () -> Unit = {},
+    /** Deletes every visit to the visit's page. */
+    val deletePage: (Visit) -> Unit = {},
+    /** Clears the Profile's history and recently closed Tabs over the time chosen. */
+    val clearHistory: (HistoryRange) -> Unit = {},
     val downloads: List<Download> = emptyList(),
     /** Starts the download the person agreed to. */
     val startDownload: (DownloadRequest) -> Unit = {},
@@ -175,6 +182,7 @@ fun LibraryPanel(
                         otherTabs = library.otherTabs,
                         onOpen = onOpen,
                         onDeleteVisit = library.deleteVisit,
+                        onDeletePage = library.deletePage,
                         onReopen = {
                             library.reopenClosed(it)
                             onClose()
@@ -189,14 +197,20 @@ fun LibraryPanel(
     }
 
     if (confirmClear) {
+        var range by remember { mutableStateOf(HistoryRange.Everything) }
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.clear_history_title, profileName)) },
-            text = { Text(stringResource(R.string.clear_history_body)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    HistoryRangeChoice(range) { range = it }
+                    Text(stringResource(R.string.clear_history_body), modifier = Modifier.padding(top = 8.dp))
+                }
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        library.clearHistory()
+                        library.clearHistory(range)
                         confirmClear = false
                     },
                     modifier = Modifier.testTag("confirm-clear-history"),
@@ -294,6 +308,8 @@ internal fun PanelRow(
     enabled: Boolean = true,
     /** Another button, before the one that removes the row. */
     extra: (@Composable () -> Unit)? = null,
+    /** What the remove button offers, in a menu, instead of removing the row at once. It closes the menu with the function it gets. */
+    deleteMenu: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
@@ -323,8 +339,12 @@ internal fun PanelRow(
             }
         }
         extra?.invoke()
-        IconButton(onClick = onDelete, modifier = Modifier.padding(end = PANEL_ICON_INSET)) {
-            Icon(deleteIcon, stringResource(deleteLabel, name))
+        Box {
+            var menu by remember { mutableStateOf(false) }
+            IconButton(onClick = { if (deleteMenu != null) menu = true else onDelete() }, modifier = Modifier.padding(end = PANEL_ICON_INSET)) {
+                Icon(deleteIcon, stringResource(deleteLabel, name))
+            }
+            if (deleteMenu != null) DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) { deleteMenu { menu = false } }
         }
     }
 }

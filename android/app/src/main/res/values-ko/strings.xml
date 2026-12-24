@@ -167,7 +167,7 @@
     <string name="remove_bookmark">북마크 삭제</string>
     <string name="clear_history">방문 기록 지우기</string>
     <string name="clear_history_title">%1$s의 방문 기록을 지울까요?</string>
-    <string name="clear_history_body">이 프로필의 방문 기록에 있는 모든 페이지와 최근 닫은 탭이 삭제됩니다. 로그인 정보, 쿠키, 열린 탭은 그대로 남습니다.</string>
+    <string name="clear_history_body">이 프로필이 그 기간에 방문한 페이지와 그때 닫은 탭이 방문 기록에서 삭제됩니다. 로그인 정보, 쿠키, 열린 탭은 그대로 남습니다.</string>
     <string name="history_empty">이 프로필에서 방문한 페이지가 여기에 표시됩니다.</string>
     <string name="bookmarks_empty">이 프로필에서 북마크하거나 고정한 페이지가 여기에 표시됩니다.</string>
     <string name="delete_from_history">방문 기록에서 %1$s 삭제</string>
@@ -447,7 +447,7 @@
     <string name="clear_browsing_data">인터넷 사용 기록 삭제</string>
     <string name="clear_browsing_data_explanation">%1$s의 방문 기록, 쿠키, 캐시된 파일 등</string>
     <string name="clear_browsing_data_title">%1$s의 인터넷 사용 기록을 삭제할까요?</string>
-    <string name="clear_browsing_data_body">전체 기간. 북마크, 다운로드, 사이트 규칙은 남습니다.</string>
+    <string name="clear_browsing_data_body">북마크, 다운로드, 사이트 규칙은 남습니다.</string>
     <string name="data_history">방문 기록</string>
     <string name="data_cookies">쿠키 및 사이트 데이터</string>
     <string name="data_cache">캐시된 이미지 및 파일</string>
@@ -744,4 +744,10 @@
     <string name="with_note">%1$s(%2$s)</string>
     <string name="language">언어</string>
     <string name="language_explanation">Okapi의 언어로, 기기 언어와 다를 수 있습니다</string>
+    <string name="history_range_hour">지난 1시간</string>
+    <string name="history_range_days">오늘과 어제</string>
+    <string name="history_range_all">전체</string>
+    <string name="clear_range_note">기간은 방문 기록과 최근 닫은 탭에만 적용됩니다. 나머지는 엔진이 전체 기간을 삭제합니다.</string>
+    <string name="remove_visit">이 방문 삭제</string>
+    <string name="remove_page_visits">이 페이지의 모든 방문 삭제</string>
 </resources>

@@ -172,7 +172,7 @@
     <string name="remove_bookmark">बुकमार्क हटाएं</string>
     <string name="clear_history">इतिहास साफ़ करें</string>
     <string name="clear_history_title">%1$s का इतिहास साफ़ करें?</string>
-    <string name="clear_history_body">इस प्रोफ़ाइल के इतिहास का हर पेज और इसके हाल में बंद किए गए टैब मिटा दिए जाते हैं। साइन-इन, कुकी और खुले टैब बने रहते हैं।</string>
+    <string name="clear_history_body">इस प्रोफ़ाइल ने उस समय में जो पेज देखे, वे इसके इतिहास से हटा दिए जाते हैं, और तब बंद किए गए टैब भी। साइन-इन, कुकी और खुले टैब बने रहते हैं।</string>
     <string name="history_empty">इस प्रोफ़ाइल में आपके देखे गए पेज यहां दिखते हैं।</string>
     <string name="bookmarks_empty">इस प्रोफ़ाइल में आपके बुकमार्क या पिन किए गए पेज यहां दिखते हैं।</string>
     <string name="delete_from_history">इतिहास से %1$s मिटाएं</string>
@@ -457,7 +457,7 @@
     <string name="clear_browsing_data">ब्राउज़िंग डेटा साफ़ करें</string>
     <string name="clear_browsing_data_explanation">%1$s का इतिहास, कुकी, कैश की गई फ़ाइलें और भी बहुत कुछ</string>
     <string name="clear_browsing_data_title">%1$s का ब्राउज़िंग डेटा साफ़ करें?</string>
-    <string name="clear_browsing_data_body">शुरू से अब तक। बुकमार्क, डाउनलोड और साइट नियम बने रहते हैं।</string>
+    <string name="clear_browsing_data_body">बुकमार्क, डाउनलोड और साइट नियम बने रहते हैं।</string>
     <string name="data_history">इतिहास</string>
     <string name="data_cookies">कुकी और साइट डेटा</string>
     <string name="data_cache">कैश की गई इमेज और फ़ाइलें</string>
@@ -764,4 +764,10 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">भाषा</string>
     <string name="language_explanation">Okapi की भाषा, जो डिवाइस की भाषा से अलग हो सकती है</string>
+    <string name="history_range_hour">पिछला एक घंटा</string>
+    <string name="history_range_days">आज और कल</string>
+    <string name="history_range_all">सब कुछ</string>
+    <string name="clear_range_note">यह समय सिर्फ़ इतिहास और हाल में बंद किए गए टैब पर लागू होता है। इंजन बाकी सब शुरू से अब तक का मिटाता है।</string>
+    <string name="remove_visit">यह विज़िट हटाएँ</string>
+    <string name="remove_page_visits">इस पेज की हर विज़िट हटाएँ</string>
 </resources>
