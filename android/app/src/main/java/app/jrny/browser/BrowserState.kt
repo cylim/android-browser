@@ -10,6 +10,7 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.BackupProblem
 import app.jrny.browser.backup.BackupStep
+import app.jrny.browser.backup.ExtensionAfterReplace
 import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.backup.OpenedBackup
 import app.jrny.browser.backup.summary
@@ -1310,9 +1311,13 @@ class BrowserState(
         return stream.use { it.readAtMost(BackupFile.MAX_BYTES + 1) }
     }
 
-    private fun ready(backup: Backup): BackupStep {
+    private suspend fun ready(backup: Backup): BackupStep {
+        val changes = backups.replaceChanges(backup)
+        val extensions = Extensions.installed.mapNotNull { extension ->
+            changes.limits[extension.id]?.let { ExtensionAfterReplace(app.jrny.browser.ui.nameOf(extension), it, Extensions.isContentBlocker(extension.id)) }
+        }
         openedBackup = backup
-        return BackupStep.Ready(backup.summary)
+        return BackupStep.Ready(backup.summary.copy(extensions = extensions, defaultLinkWrappers = changes.linkWrappers?.isDefault))
     }
 
     /** Tries [password] on the encrypted backup the person chose. The password is wiped once used. */

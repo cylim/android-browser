@@ -359,11 +359,13 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 8.dp).testTag("backup-replace-warning"),
                     )
-                    val changes = changedSettings(ui.here, summary.settings)
+                    val changes = changedSettings(ui.here, summary.settings) + otherChanges(summary)
                     if (changes.isNotEmpty()) {
+                        // Red when it lets through what is blocked here: Safe Browsing off, or uBlock Origin out of a Profile.
+                        val unprotects = (!summary.settings.safeBrowsing && ui.here.safeBrowsing) || summary.extensions.any { it.contentBlocker }
                         Text(
                             stringResource(R.string.backup_replace_settings, changes.joinToString("\n")),
-                            color = if (!summary.settings.safeBrowsing && ui.here.safeBrowsing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            color = if (unprotects) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = 8.dp).testTag("backup-replace-settings"),
                         )
@@ -378,6 +380,21 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
         },
         dismissButton = { TextButton(onClick = ui.dismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * What else a Replace changes: the Profiles each limited extension works in then, "uBlock Origin:
+ * Works in Work", and the Link Wrappers it brings.
+ */
+@Composable
+private fun otherChanges(summary: BackupSummary): List<String> = buildList {
+    summary.extensions.forEach { extension ->
+        val works = if (extension.profiles.isEmpty()) stringResource(R.string.extension_works_in_none) else stringResource(R.string.extension_works_in_profiles, andList(extension.profiles))
+        add(stringResource(R.string.setting_change, extension.name, works))
+    }
+    summary.defaultLinkWrappers?.let { default ->
+        add(stringResource(R.string.setting_change, stringResource(R.string.link_wrappers), stringResource(if (default) R.string.link_wrappers_default else R.string.link_wrappers_own)))
+    }
 }
 
 /** Each app setting that [incoming] sets otherwise than [here], with the value it gets: "Safe Browsing: Off". */

@@ -66,10 +66,13 @@ data class BackupSettings(
     val dnsCustomAddress: String? = null,
     val dnsStrict: Boolean? = null,
 ) {
-    /** The settings a Replace takes. A value this version doesn't know is the default. */
-    fun toSettings(): Settings {
+    /**
+     * [here] with the settings a Replace takes. A value this version doesn't know is the default,
+     * and what no backup carries, such as the Push distributor or the Private Tabs' lock, stays.
+     */
+    fun applyTo(here: Settings): Settings {
         val defaults = Settings()
-        return Settings(
+        return here.copy(
             searchEngine = SearchChoice.fromKey(searchEngine) ?: defaults.searchEngine,
             suggestions = suggestions ?: defaults.suggestions,
             safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
@@ -206,7 +209,8 @@ val Backup.withinLimits: Boolean
 /**
  * What a backup holds, for the person to see before importing it. [allowedSites] are the sites
  * it allows the camera, the microphone or location, which an import takes only when the person
- * ticks them. [settings] are the app settings a Replace takes.
+ * ticks them. [settings] are the app settings a Replace takes, [extensions] and
+ * [defaultLinkWrappers] what else it changes.
  */
 data class BackupSummary(
     val profiles: List<String>,
@@ -215,7 +219,17 @@ data class BackupSummary(
     val tabs: Int,
     val allowedSites: List<String> = emptyList(),
     val settings: Settings = Settings(),
+    /** Each installed extension a Replace limits, with the backup's Profiles it works in then. */
+    val extensions: List<ExtensionAfterReplace> = emptyList(),
+    /** The Link Wrappers a Replace brings: true for the default list, false for a changed one, null when they stay. */
+    val defaultLinkWrappers: Boolean? = null,
 )
+
+/**
+ * An installed extension, by [name], that works only in [profiles] after a Replace, or in none.
+ * [contentBlocker] marks uBlock Origin, whose limit lets ads and trackers through elsewhere.
+ */
+data class ExtensionAfterReplace(val name: String, val profiles: List<String>, val contentBlocker: Boolean = false)
 
 val Backup.summary: BackupSummary
     get() = BackupSummary(
@@ -224,7 +238,7 @@ val Backup.summary: BackupSummary
         visits = profiles.sumOf { it.history.size },
         tabs = profiles.sumOf { profile -> profile.tabs.count { it.url != null } },
         allowedSites = profiles.flatMap { it.siteSettings }.filter { it.isAllow }.mapNotNull { SiteOrigin.of(it.origin)?.host }.distinct(),
-        settings = settings.toSettings(),
+        settings = settings.applyTo(Settings()),
     )
 
 /** True for a permission the site is given without asking: what an import takes only when the person ticks it. */

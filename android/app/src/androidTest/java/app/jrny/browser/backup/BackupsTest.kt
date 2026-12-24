@@ -493,4 +493,50 @@ class BackupsTest {
         val after = replaced.backups.snapshot()
         assertEquals(listOf(BackupExtensionLimit("pm@example", listOf(after.profiles.indexOfFirst { it.name == "Work" }))), after.extensionLimits)
     }
+
+    @Test
+    fun replacingKeepsThisDevicesPushDistributor() = runBlocking {
+        val source = filledDevice().backups.snapshot()
+        val target = freshDevice()
+        target.settings.update { it.copy(pushDistributor = "org.example.here", lockPrivateTabs = true, inactiveTabs = false) }
+
+        target.backups.restore(source, ImportMode.Replace, allows = false)
+
+        // The distributor is an app on this device, which no backup carries; so are the locks.
+        val after = target.settings.settings.value
+        assertEquals("org.example.here", after.pushDistributor)
+        assertTrue(after.lockPrivateTabs)
+        assertFalse(after.inactiveTabs)
+        assertEquals(SearchEngine.Brave, after.searchEngine)
+    }
+
+    @Test
+    fun replacingNeverWidensALimitTheBackupDoesNotName() = runBlocking {
+        val source = filledDevice().backups.snapshot()
+        val target = freshDevice()
+        target.database.extensionLimits().set("pm@example", setOf(1L))
+
+        // The person sees it before choosing Replace.
+        assertEquals(mapOf("pm@example" to emptyList<String>()), target.backups.replaceChanges(source).limits)
+        target.backups.restore(source, ImportMode.Replace, allows = false)
+
+        // Its Profile is deleted, so it works in none of the backup's, as when a person deletes it.
+        assertEquals(listOf(BackupExtensionLimit("pm@example", emptyList())), target.backups.snapshot().extensionLimits)
+    }
+
+    @Test
+    fun replaceChangesNameTheBackupsProfilesAndTheLinkWrappers() = runBlocking {
+        val device = filledDevice()
+        val work = device.database.backup().snapshot().first { it.profile.name == "Work" }.profile.id
+        device.database.extensionLimits().set("uBlock0@raymondhill.net", setOf(work))
+        val source = device.backups.snapshot()
+        val target = freshDevice()
+
+        val changes = target.backups.replaceChanges(source)
+        assertEquals(mapOf("uBlock0@raymondhill.net" to listOf("Work")), changes.limits)
+        // The backup's Link Wrappers are the default list, as they are here.
+        assertEquals(null, changes.linkWrappers)
+        target.linkWrappers.update { it.delete(LinkWrappers.DEFAULT.first()) }
+        assertTrue(target.backups.replaceChanges(source).linkWrappers!!.isDefault)
+    }
 }

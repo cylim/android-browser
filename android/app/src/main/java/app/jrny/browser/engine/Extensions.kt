@@ -271,6 +271,9 @@ object Extensions : ExtensionSwitch {
         pages += ExtensionPage(extension, newSession(extension).apply { loadUri(url) })
     }
 
+    /** Whether [id] is uBlock Origin, the Content blocker. */
+    fun isContentBlocker(id: String): Boolean = id == UBLOCK_ID
+
     /** uBlock Origin, while it is installed and on: the one that can hide cookie notices. */
     val cookieNoticeBlocker: WebExtension?
         get() = installed.firstOrNull { it.id == UBLOCK_ID && it.metaData.enabled }

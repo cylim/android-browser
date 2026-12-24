@@ -386,6 +386,11 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: Gboard could keep Ctrl+Shift+Tab for itself, so the previous Tab didn't open. Okapi now takes its keyboard shortcuts before the keyboard app sees them.
 
+### Rescore, backups, sync and protections, 2026-12-24
+
+- Fixed: a backup imported with Replace made an extension you had kept to some Profiles work in every Profile when the backup didn't name it. It now works in none until you tick one. The Replace dialog now lists each installed extension the backup limits, with the Profiles it works in then, and the Link Wrappers when they change. It turns red when uBlock Origin would leave a Profile.
+- Fixed: Replace turned Push off, because it cleared the Distributor app chosen on this device.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
