@@ -293,6 +293,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Custom Tabs: a link another app opens as an in-app tab now shows over that app, in the Profile a Site Rule names, with the app's color and items, Share, Find in page and "Open in Okapi". The app learns nothing about your Profiles, sign-ins or locks, and can't preload pages ([#37](https://github.com/cylim/android-browser/issues/37)).
 - Web apps: page menu → "Install app" on a site whose manifest asks for its own window pins it to the Home screen. It opens in a window and task of its own, in its Profile, with the app's name, icon and color and no address bar on its own pages. A page outside the app shows its site and a way back, and a locked Profile's web app asks for the unlock first.
 
+### Fixed after review, 2026-12-24
+
+- A collapsed Folder still lists the Tab on screen under it, so the shown Tab never disappears from the Tab list.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

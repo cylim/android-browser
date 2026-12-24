@@ -171,6 +171,10 @@ fun TabList(
     val folderIds = pins.folders.map { it.id }.toSet()
     val grouped = others.filter { !it.isPrivate && it.folderId in folderIds }.groupBy { it.folderId!! }
     val groupedIds = grouped.values.flatten().map { it.id }.toSet()
+
+    /** The Tabs listed under [folder]: all of them, or while it is collapsed only the shown Tab, which never hides. */
+    fun listedIn(folder: Folder): List<SavedTab> =
+        grouped[folder.id].orEmpty().let { inIt -> if (folder.collapsed) inIt.filter { it.id == tabs.selected.id } else inIt }
     val inactive = if (tabs.inactiveTabs) others.filter { it.id !in groupedIds && it.isInactive(now) } else emptyList()
     val inactiveIds = inactive.map { it.id }.toSet()
     val ordinary = others.filter { !it.isPrivate && it.id !in inactiveIds && it.id !in groupedIds }
@@ -204,12 +208,10 @@ fun TabList(
                 is PinnedItem.Page -> add("pin-${entry.bookmark.id}")
                 is PinnedItem.Group -> {
                     add("folder-${entry.folder.id}")
-                    if (!entry.folder.collapsed) {
-                        entry.folder.bookmarks.forEach { add("pin-${it.id}") }
-                        val inIt = grouped[entry.folder.id].orEmpty()
-                        inIt.forEach { add(tabKey(it)) }
-                        if (entry.folder.bookmarks.isEmpty() && inIt.isEmpty()) add("folder-empty-${entry.folder.id}")
-                    }
+                    if (!entry.folder.collapsed) entry.folder.bookmarks.forEach { add("pin-${it.id}") }
+                    val inIt = listedIn(entry.folder)
+                    inIt.forEach { add(tabKey(it)) }
+                    if (!entry.folder.collapsed && entry.folder.bookmarks.isEmpty() && inIt.isEmpty()) add("folder-empty-${entry.folder.id}")
                 }
             }
         }
@@ -523,20 +525,20 @@ fun TabList(
                                         onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
                                     )
                                 }
-                                val inIt = grouped[folder.id].orEmpty()
-                                items(inIt, key = { tabKey(it) }) { tab ->
-                                    val key = tabKey(tab)
-                                    Ordinary(
-                                        tab,
-                                        drag = { openMenu ->
-                                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = {}, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
-                                        },
-                                        lifted = drag.key == key && drag.moved,
-                                        indent = FOLDER_INDENT,
-                                    )
-                                }
-                                if (folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
                             }
+                            val inIt = listedIn(folder)
+                            items(inIt, key = { tabKey(it) }) { tab ->
+                                val key = tabKey(tab)
+                                Ordinary(
+                                    tab,
+                                    drag = { openMenu ->
+                                        Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = {}, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
+                                    },
+                                    lifted = drag.key == key && drag.moved,
+                                    indent = FOLDER_INDENT,
+                                )
+                            }
+                            if (!folder.collapsed && folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
                         }
                     }
                 }

@@ -587,6 +587,15 @@ class PinnedUiTest {
     }
 
     @Test
+    fun theShownTabStaysListedUnderItsCollapsedFolder() {
+        show(TABLET_LANDSCAPE, all = listOf(docsTab, news.copy(selected = false), boardTab, empty, shop, essays.copy(selected = true)))
+        // Collapsing hides a Folder's other rows, never the Tab on screen.
+        compose.onNodeWithTag("tab-row-15").assertExists()
+        assertTrue(top("folder-row-6") < top("tab-row-15"))
+        compose.onNodeWithTag("pinned-row-${later.first().id}").assertDoesNotExist()
+    }
+
+    @Test
     fun aTabGoesIntoAFolderAndOutOfItFromItsRow() {
         show(TABLET_LANDSCAPE, all = withGrouped)
         compose.onNodeWithTag("tab-row-11").performTouchInput { longClick() }

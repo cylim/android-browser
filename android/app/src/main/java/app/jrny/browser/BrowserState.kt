@@ -1385,11 +1385,6 @@ class BrowserState(
         return pages + searches
     }
 
-    /**
-     * Bookmarks the page [tab] shows, [url], in its Profile, or removes the bookmark if that
-     * Profile has one. A newly bookmarked page's Tab becomes its Pinned Tab. A Private Tab stays
-     * what it is: its page is only bookmarked.
-     */
     /** The Active Profile's reading list (SPEC, "Reading list"). */
     val readingList: StateFlow<List<ReadingItem>> = profileRepository.activeProfile
         .filterNotNull()
@@ -1403,16 +1398,24 @@ class BrowserState(
         scope.launch { if (there != null) readingListRepository.delete(there) else readingListRepository.add(tab.profileId, url, title) }
     }
 
+    /** The person opened [item] from the reading list: it counts as read. */
     fun openedReading(item: ReadingItem) = setRead(item, true)
 
+    /** Marks [item] read or unread. */
     fun setRead(item: ReadingItem, read: Boolean) {
         scope.launch { readingListRepository.setRead(item, read) }
     }
 
+    /** Takes [item] off its Profile's reading list. */
     fun deleteReading(item: ReadingItem) {
         scope.launch { readingListRepository.delete(item) }
     }
 
+    /**
+     * Bookmarks the page [tab] shows, [url], in its Profile, or removes the bookmark if that
+     * Profile has one. A newly bookmarked page's Tab becomes its Pinned Tab. A Private Tab stays
+     * what it is: its page is only bookmarked.
+     */
     fun toggleBookmark(tab: SavedTab, url: String, title: String) {
         scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) }
     }

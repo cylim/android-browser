@@ -37,8 +37,9 @@ class CustomTabActivity : PageWindowActivity() {
     @Composable
     override fun Bar(window: PageWindowState) {
         val request = request ?: return
-        // The caller's items count only when its own session came with them: an app that made no
-        // session here can't be told from one passing on another app's items.
+        // An app that made its session here shows only items it made itself, so it can't pass on
+        // another app's. Without a known session Android doesn't say who asked, and the items show
+        // as they came; a tap still hands only the page's address to the item's own app.
         val owner = CustomTabSessions.uidOf(request.session)
         fun ours(action: CustomTabRequest.CallerAction) = owner == null || action.intent.creatorUid == owner
         val color = request.toolbarColor

@@ -67,7 +67,7 @@ class ReadingListTest {
     @Test
     fun openingMarksReadAndDeletingAProfileDeletesItsList() = runBlocking {
         list.add(work, "https://w.example/", "W")
-        list.opened(work, "https://w.example/")
+        list.setRead(items(work).single(), true)
         assertEquals(true, items(work).single().isRead)
         list.delete(items(work).single())
         assertEquals(emptyList<ReadingItem>(), items(work))

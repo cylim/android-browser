@@ -63,9 +63,6 @@ abstract class ReadingDao {
     @Query("UPDATE reading_list SET readAt = :readAt WHERE id = :id")
     abstract suspend fun setReadAt(id: Long, readAt: Long?)
 
-    @Query("UPDATE reading_list SET readAt = :readAt WHERE profileId = :profileId AND url = :url AND readAt IS NULL")
-    abstract suspend fun markReadAt(profileId: Long, url: String, readAt: Long)
-
     @Query("DELETE FROM reading_list WHERE id = :id")
     abstract suspend fun delete(id: Long)
 }
@@ -80,10 +77,8 @@ class ReadingListRepository(private val dao: ReadingDao, private val now: () -> 
     suspend fun add(profile: ProfileId, url: String, title: String) =
         dao.add(ReadingEntity(profileId = profile.value.toLong(), url = url, title = title.take(MAX_TITLE), addedAt = now()))
 
+    /** Marks [item] read, as when it is opened from the list, or unread again. */
     suspend fun setRead(item: ReadingItem, read: Boolean) = dao.setReadAt(item.id, if (read) now() else null)
-
-    /** [url] was opened from the list: it counts as read. */
-    suspend fun opened(profile: ProfileId, url: String) = dao.markReadAt(profile.value.toLong(), url, now())
 
     suspend fun delete(item: ReadingItem) = dao.delete(item.id)
 
