@@ -668,6 +668,8 @@ Okapi turns off two things the engine would also contact (`Engine.PREFS`, checke
 
 Our own password manager, and passkeys.
 
-One feature other browsers have is left out on purpose:
+Two features other browsers have are left out on purpose:
+
+- **A news or content feed on the Start Page** ([#46](https://github.com/cylim/android-browser/issues/46)). A feed that Okapi picks needs a server that chooses content and learns who reads what, which [ADR 0002](adr/0002-no-proprietary-dependencies-or-telemetry.md) rules out. Feeds the person adds, such as RSS, would avoid that server, but each new Tab would then contact the feeds' hosts. Today the Start Page makes no network requests, so opening a Tab tells no one anything. Fetching them in the background instead needs a schedule, a per-Profile store and a fetcher of its own, the work of a feed reader, which several good apps already do. A site's feed or page can be a Pinned Tab, and its articles can go on the reading list.
 
 - **Clear browsing data when the app closes.** Android tells an app neither reliably nor in time that it is being closed: swiping it out of the recent apps, and Android ending it for memory, give the app no moment to finish wiping a Profile's store, so a Profile's cookies could outlive a "quit" without the person knowing. Keeping the app running until the wipe ends would need a foreground service and a notification each time. Private Tabs are the reliable form of this: their store is in memory, and goes with the app whenever and however it ends (see "Private Tabs"). Clear browsing data clears a Profile at any time.

@@ -81,4 +81,5 @@ Each item closes a gap between Okapi and Chrome or Firefox for Android. Items th
 - Sync between devices through a folder the person picks, which an app they already use carries ([#38](https://github.com/cylim/android-browser/issues/38), [ADR 0014](adr/0014-sync-through-a-folder-the-person-picks.md), proposed). Built: bookmarks, Folders, reading list, history when chosen, Profiles and the other devices' open Tabs. Left: a check with a real carrier app (a cloud drive and Syncthing) on two phones, and sync of the Profiles each extension works in and of Site settings, which stay on each device for now.
 - Bookmark export and import.
 - Google Play release.
-- A decision on a news or content feed for the Start Page ([#46](https://github.com/cylim/android-browser/issues/46)).
+
+Decided against: a news or content feed on the Start Page, including feeds the person adds ([#46](https://github.com/cylim/android-browser/issues/46)). SPEC, "Out of scope for v1", gives the reasons.

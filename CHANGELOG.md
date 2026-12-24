@@ -346,6 +346,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Sync without a service of ours. Settings → Sync writes an encrypted file for this device to a folder you pick, and reads the files your other devices write there. An app you already use, such as a cloud drive or Syncthing, carries the folder. Bookmarks, Folders, the reading list, Profiles' names and looks, and history if you choose, sync. The History panel shows the Tabs open on your other devices ([#38](https://github.com/cylim/android-browser/issues/38), [ADR 0014](docs/adr/0014-sync-through-a-folder-the-person-picks.md)).
 - The newest change to each thing wins, deletes included, and a change made after reading another device's wins even with a clock behind. Profiles of the same name on two devices that never met become one. A half-written file, or one under another passphrase, is skipped and deletes nothing. A Profile with a lock and Private Tabs never sync. The passphrase is kept under a key in Android's keystore.
 - Backups carry each Profile's stable id, so a backup restored on another device syncs with the same Profiles.
+- Decided: the Start Page shows no news or content feed, not even feeds you add, so a new Tab still contacts no one ([#46](https://github.com/cylim/android-browser/issues/46)).
 
 ### Known limits
 
