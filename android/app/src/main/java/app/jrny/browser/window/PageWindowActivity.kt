@@ -19,6 +19,8 @@ import androidx.lifecycle.lifecycleScope
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.R
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.GatedPages
+import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.ui.HiddenFromRecents
 import app.jrny.browser.ui.rememberAuthenticator
@@ -31,10 +33,15 @@ import kotlinx.coroutines.launch
  * [PageWindow] under [Bar].
  *
  * A Profile with its lock on is covered until the person unlocks, and covered again whenever
- * they leave the window; nothing loads before the first unlock, and the window stays out of the
- * recent apps' previews (SPEC, "Locks").
+ * they leave the window, which unloads its pages; nothing loads before an unlock, and the window
+ * stays out of the recent apps' previews (SPEC, "Locks").
+ *
+ * The extension gate sees its pages as it sees the browser's Tabs (SPEC, "Extensions"): an
+ * extension that doesn't work in its Profile is off while it shows, and before an extension of
+ * another Profile starts, the window's pages unload once it is behind. They load again at the
+ * page it showed when the window comes back.
  */
-abstract class PageWindowActivity : ComponentActivity() {
+abstract class PageWindowActivity : ComponentActivity(), GatedPages {
     /** The Profile and first address, or null to open nothing. */
     protected abstract suspend fun choose(): Pair<Profile, String>?
 
@@ -48,6 +55,11 @@ abstract class PageWindowActivity : ComponentActivity() {
     private var address: String? = null
     private var unlocked by mutableStateOf(false)
 
+    /** True while the window is visible. */
+    private var visible = false
+
+    private val gate get() = (application as JrnyApplication).services.extensionGate
+
     /** The window's pages, once its Profile is known and open. Visible to tests. */
     internal var pages by mutableStateOf<PageWindowState?>(null)
         private set
@@ -56,6 +68,7 @@ abstract class PageWindowActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         OpenWindows.opened(this)
+        gate.open(this)
         lifecycleScope.launch {
             val (chosen, url) = choose() ?: return@launch finish()
             address = url
@@ -82,6 +95,8 @@ abstract class PageWindowActivity : ComponentActivity() {
                         })
                     }
                     window != null -> PageWindow(window) { Bar(window) }
+                    // Unloaded, until the page loads again.
+                    else -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {}
                 }
             }
         }
@@ -90,13 +105,44 @@ abstract class PageWindowActivity : ComponentActivity() {
     private fun start(profile: Profile) {
         if (pages != null) return
         val url = address ?: return
+        // The extensions follow the window in front.
+        gate.serve(profile.id)
         pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode).also { it.open(url) }
     }
 
-    /** Leaving the window closes the lock again (SPEC, "Locks"). */
+    /** Back in front: the pages load again where they were, unless the lock covers them. */
+    override fun onStart() {
+        super.onStart()
+        visible = true
+        val shown = profile ?: return
+        gate.serve(shown.id)
+        if (!shown.locked || unlocked) start(shown)
+    }
+
+    /** Leaving the window closes the lock again, and unloads a locked Profile's pages (SPEC, "Locks"). */
     override fun onStop() {
         super.onStop()
+        visible = false
         unlocked = false
+        if (profile?.locked == true) unloadPages()
+        gate.pagesChanged()
+    }
+
+    /** Closes the pages and keeps only the address on screen, to load again. */
+    private fun unloadPages() {
+        val window = pages ?: return
+        address = window.tab.url ?: address
+        pages = null
+        window.destroy()
+    }
+
+    override val liveProfiles: Set<ProfileId> get() = pages?.let { setOf(it.profile.id) }.orEmpty()
+
+    override fun unload(keptOut: (ProfileId) -> Boolean): Boolean {
+        val window = pages ?: return false
+        if (visible || !keptOut(window.profile.id)) return false
+        unloadPages()
+        return true
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -108,6 +154,7 @@ abstract class PageWindowActivity : ComponentActivity() {
     override fun onDestroy() {
         pages?.destroy()
         pages = null
+        gate.close(this)
         OpenWindows.closed(this)
         super.onDestroy()
     }

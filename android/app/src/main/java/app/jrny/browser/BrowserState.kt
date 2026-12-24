@@ -29,6 +29,7 @@ import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
 import app.jrny.browser.engine.ExtensionGate
+import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.engine.ExtensionLimits
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.pageSettings
@@ -386,24 +387,24 @@ class BrowserState(
     private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
-    val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)
+    val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
 
     /** How many files each Profile has coming from the engine now, such as downloads. */
-    private val openFiles = MutableStateFlow<Map<ProfileId, Int>>(emptyMap())
+    private val openFiles = services.openFiles
 
-    /** Keeps each extension to the Profiles the person chose for it. */
-    val extensionGate = ExtensionGate(
-        scope,
-        extensionLimits,
-        Extensions,
-        live = { live.values.mapTo(mutableSetOf()) { it.saved.profileId } },
-        unload = { keptOut ->
+    /** Keeps each extension to the Profiles the person chose for it, in this window and the others. */
+    val extensionGate: ExtensionGate = services.extensionGate
+
+    /** This window's live Tabs, as the gate sees them. */
+    private val gatedTabs = object : GatedPages {
+        override val liveProfiles: Set<ProfileId> get() = live.values.mapTo(mutableSetOf()) { it.saved.profileId }
+
+        override fun unload(keptOut: (ProfileId) -> Boolean): Boolean {
             val ids = live.values.filter { it.saved.id != shownId && keptOut(it.saved.profileId) }.map { it.saved.id }
             ids.forEach(::unload)
-            ids.isNotEmpty()
-        },
-        openFiles = openFiles.map { it.keys }.stateIn(scope, SharingStarted.Eagerly, emptySet()),
-    )
+            return ids.isNotEmpty()
+        }
+    }
 
     /** Counts a file of [profile] as coming until [release] is called, so the gate waits for it. */
     private fun holdFile(profile: ProfileId): () -> Unit {
@@ -462,6 +463,7 @@ class BrowserState(
     )
 
     init {
+        extensionGate.open(gatedTabs)
         scope.launch { extensionLimits.collect { if (it != null) Extensions.limits = it } }
         // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
@@ -936,6 +938,15 @@ class BrowserState(
     fun resetAllSiteSettings(profile: Profile) {
         scope.launch { siteSettingsRepository.resetAll(profile.id) }
         notificationsChanged(profile.id, null, null)
+    }
+
+    /**
+     * The window is in front again, perhaps after a Custom Tab or web app window of another
+     * Profile: the extensions follow the Profile it shows (SPEC, "Extensions").
+     */
+    fun foreground() {
+        val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
+        extensionGate.serve(profile)
     }
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
@@ -1829,6 +1840,7 @@ class BrowserState(
     }
 
     fun destroy() {
+        extensionGate.close(gatedTabs)
         live.keys.toList().forEach(::destroy)
     }
 

@@ -322,6 +322,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - A collapsed Folder still lists the Tab on screen under it, so the shown Tab never disappears from the Tab list.
 - On a phone, Reader view's button takes reload's place in the address field, so the site's name no longer wraps onto two lines. Reload stays in the page menu.
 
+### Windows and the security work together, 2026-12-24
+
+- Fixed: an extension kept to some Profiles saw the pages of a Custom Tab or web app window of another Profile, and a closed lock left a locked Profile's window live behind its cover, where an extension could list its page. The window's pages now unload once it is behind, before such an extension starts, and whenever its Profile's lock closes. They load again at the page it showed when it comes back, after the unlock for a locked Profile.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

@@ -1,6 +1,15 @@
 package app.jrny.browser
 
 import app.jrny.browser.backup.Backups
+import app.jrny.browser.engine.ExtensionGate
+import app.jrny.browser.engine.ExtensionLimits
+import app.jrny.browser.engine.Extensions
+import app.jrny.browser.profile.ProfileId
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.DownloadRepository
 import app.jrny.browser.download.Downloader
@@ -49,4 +58,21 @@ class BrowserServices(
 ) {
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
     val backups = Backups(repositories.backup, settings, linkWrappers)
+
+    /** It lives as long as the services do: as long as the process, for the app's. */
+    private val scope = kotlinx.coroutines.MainScope()
+
+    /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
+    val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** How many files each Profile has coming from the engine now, such as downloads. */
+    val openFiles = MutableStateFlow<Map<ProfileId, Int>>(emptyMap())
+
+    /**
+     * Keeps each extension to the Profiles the person chose for it, across the browser window and
+     * every Custom Tab and web app window, which share these services. Made on the main thread.
+     */
+    val extensionGate: ExtensionGate by lazy {
+        ExtensionGate(scope, extensionLimits, Extensions, openFiles.map { it.keys }.stateIn(scope, SharingStarted.Eagerly, emptySet()))
+    }
 }

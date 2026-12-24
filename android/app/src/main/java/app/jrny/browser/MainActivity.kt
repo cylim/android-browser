@@ -251,6 +251,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Leaving the app closes every lock that is on (SPEC, "Locks"). */
+    override fun onStart() {
+        super.onStart()
+        browser?.foreground()
+    }
+
     override fun onStop() {
         super.onStop()
         browser?.flush()

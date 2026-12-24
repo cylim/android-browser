@@ -24,11 +24,24 @@ interface ExtensionSwitch {
 }
 
 /**
+ * Live pages the gate keeps apart: the browser window's Tabs, or the pages of a Custom Tab or web
+ * app window (SPEC, "Extensions").
+ */
+interface GatedPages {
+    /** The Profiles with a live session here: a page, the one on screen too. */
+    val liveProfiles: Set<ProfileId>
+
+    /** Unloads every live page here not on screen of each Profile [keptOut] is true for. True when one was live. */
+    fun unload(keptOut: (ProfileId) -> Boolean): Boolean
+}
+
+/**
  * Keeps each extension to the Profiles the person chose for it (SPEC, "Extensions", ADR 0009).
  * GeckoView has no switch per Profile, so the gate turns a limited extension off before any page
  * of a Profile it doesn't work in loads ([beforeOpening]), and turns it on again only once a
- * Profile it works in is shown ([serve]) and nothing of the other Profiles is open: their live
- * Tabs are unloaded and their files have finished coming from the engine.
+ * Profile it works in is shown ([serve]) and nothing of the other Profiles is open: the live
+ * pages of every window [open] gave it are unloaded, and their files have finished coming from
+ * the engine.
  *
  * One coroutine makes every change, in turn, from the state as it is then, so a page that goes
  * live while an extension is about to turn on is seen first. With no extension limited, nothing
@@ -38,13 +51,33 @@ class ExtensionGate(
     scope: CoroutineScope,
     private val limits: StateFlow<ExtensionLimits?>,
     private val engine: ExtensionSwitch,
-    /** The Profiles with a live session: a Tab's page, the one on screen too. */
-    private val live: () -> Set<ProfileId>,
-    /** Unloads every live Tab not on screen of each Profile [keptOut] is true for. True when one was live. */
-    private val unload: (keptOut: (ProfileId) -> Boolean) -> Boolean,
     /** The Profiles with a file still coming from the engine, such as a download. */
     private val openFiles: StateFlow<Set<ProfileId>>,
 ) {
+    /** The windows whose pages the gate keeps apart. */
+    private val windows = mutableListOf<GatedPages>()
+
+    private fun live(): Set<ProfileId> = windows.flatMapTo(mutableSetOf()) { it.liveProfiles }
+
+    /** Every window unloads what [keptOut] names; true when any page was live. */
+    private fun unload(keptOut: (ProfileId) -> Boolean): Boolean = windows.map { it.unload(keptOut) }.any { it }
+
+    /** [pages] are live while it is open, as a window's are. */
+    fun open(pages: GatedPages) {
+        if (pages !in windows) windows += pages
+    }
+
+    /** [pages] are gone: an extension waiting for them may start. */
+    fun close(pages: GatedPages) {
+        windows -= pages
+        pagesChanged()
+    }
+
+    /** A window left the screen or unloaded a page: an extension waiting for it may start. */
+    fun pagesChanged() {
+        if (_serving.value == null) wake.trySend(Unit)
+    }
+
     private val _serving = MutableStateFlow<ProfileId?>(null)
 
     /** The Profile shown whose extensions are all as chosen, or null while the gate changes them. */

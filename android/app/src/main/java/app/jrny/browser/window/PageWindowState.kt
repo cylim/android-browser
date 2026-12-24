@@ -91,10 +91,11 @@ class PageWindowState(
 
     private fun applyEngineSettings() = Engine.applyPageSettings(context, settings.value.pageSettings(deviceDark()))
 
-    /** Opens the window's first page at [url]. */
+    /** Opens the window's first page at [url], once no extension that doesn't work in its Profile runs (SPEC, "Extensions"). */
     fun open(url: String) {
         if (tabs.isNotEmpty()) return
-        newTab(window = null).load(url)
+        val tab = newTab(window = null)
+        app.services.extensionGate.beforeOpening(profile.id) { if (tab in tabs) tab.load(url) }
     }
 
     private fun newTab(window: String?): Tab {
