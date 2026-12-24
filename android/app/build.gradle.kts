@@ -149,7 +149,11 @@ android {
     }
 
     // Small enough that BackupFileTest fails if reading a backup ever builds a tree of the file.
-    testOptions.unitTests.all { it.maxHeapSize = "256m" }
+    testOptions.unitTests.all {
+        it.maxHeapSize = "256m"
+        // LanguagesTest reads the translations, so a changed string runs it again.
+        it.inputs.dir("src/main/res").withPathSensitivity(PathSensitivity.RELATIVE)
+    }
 }
 
 dependencies {
