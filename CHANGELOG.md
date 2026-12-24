@@ -423,6 +423,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - CI keeps a report of the lines the unit tests reach.
 - Fixed: a page opened in a Tab just after switching Profile could be replaced by the page the Tab had before.
 - "Close Tabs after 30 days" in Settings closes the Tabs you haven't looked at for a month and puts them on "Recently closed".
+
 ### Site controls, 2026-12-24
 
 - A Tab whose page uses the camera or microphone shows a mark in the Tab list and an ongoing notification that names the site and Profile, or only "In a Private Tab" or "In a locked Profile". Its "Stop" ends the recording, and the site asks again before it records.
@@ -464,6 +465,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Bottom Bar slides away while you scroll a page down and comes back when you scroll up. A page's fixed footer stays above it. A page can't keep it hidden: the next touch the page takes for itself, a tap along the bottom edge or the next page brings it back.
 - On a phone the address bar can sit at the top instead: Settings, Theme, "Address bar at the top". It stays in place while you scroll.
 - Chrome's keyboard shortcuts: Alt+Left and Alt+Right, Ctrl+1 to Ctrl+9, Ctrl+D, Ctrl+P, Ctrl+H, Ctrl+J, Ctrl+Shift+O, zoom with Ctrl+=, Ctrl+- and Ctrl+0, F5, Esc to stop loading and Alt+D. A mouse's Forward button goes forward.
+
+### Merged lanes and their reviews, 2026-12-25
+
+- Fixed: a page that opened a window could send it to the error page's "Details", or "Continue over http", without the person's tap. Only a tap on the error page opens them now.
 
 ### Known limits
 

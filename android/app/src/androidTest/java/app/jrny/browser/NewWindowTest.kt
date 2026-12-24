@@ -14,6 +14,7 @@ import app.jrny.browser.tab.Tab
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -368,6 +369,81 @@ class NewWindowTest {
                 GeckoPreferenceController.clearGeckoUserPref("network.dns.localDomains")
             }
         }
+    }
+
+    @Test
+    fun aWindowCantOpenItsOpenersCertificateDetails() {
+        // The opener goes to a device whose certificate Okapi refuses, and its error page has
+        // "Details". The window it opened then sends it to the address of that link.
+        val device = TestServer(mapOf("/" to "<title>router</title>"), loopback = true, tls = true).also { servers += it }
+        val server = serve(
+            mapOf(
+                "/opener" to fullPage("opener", "<button style='position:fixed;inset:0;width:100%;height:100%' onclick=\"window.open('/child')\">open</button>"),
+                "/child" to "<title>child</title><script>function go(u){opener.location=u}</script>",
+            ),
+            loopback = true,
+        )
+        val opener = load(server.url("/opener"), "opener")
+        val child = openWindowFrom(opener, selected())
+        val window = shownTab()
+        compose.waitUntil(15_000) { window.title == "child" }
+        TestPages.runInPage(window, "window.wrappedJSObject.go('${device.url("/")}'); true")
+        compose.waitUntil(30_000) { opener.loadError != null && !opener.isLoading }
+        TestPages.runInPage(window, "window.wrappedJSObject.go('${ErrorPages.CERTIFICATE_DETAILS}'); true")
+        Thread.sleep(3_000)
+        assertNull(opener.certificateAsk)
+        // The person's own "Details", from the keyboard on the error page, still opens them.
+        compose.runOnUiThread { browser().closeTab(child.id) }
+        compose.waitUntil(10_000) { shownTab() === opener && app.jrny.browser.ui.SessionViews.viewOf(opener.session) != null }
+        Thread.sleep(1_000)
+        compose.runOnUiThread {
+            val view = app.jrny.browser.ui.SessionViews.viewOf(opener.session)!!
+            view.requestFocus()
+            // "Try again", then "Details".
+            for (key in listOf(android.view.KeyEvent.KEYCODE_TAB, android.view.KeyEvent.KEYCODE_TAB, android.view.KeyEvent.KEYCODE_ENTER)) {
+                view.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key))
+                view.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, key))
+            }
+        }
+        compose.waitUntil(10_000) { opener.certificateAsk != null }
+        compose.runOnUiThread { opener.closeCertificateAsk() }
+    }
+
+    @Test
+    fun aPageCantOpenTheCertificateDetailsOfAWindowItOpened() {
+        // The page opens a device whose certificate Okapi refuses in a window, then sends the
+        // window to the address of "Details" while its error page shows: by itself, and on the
+        // person's next tap on the page, with the address a page can know.
+        val device = TestServer(mapOf("/" to "<title>router</title>"), loopback = true, tls = true).also { servers += it }
+        val server = serve(
+            mapOf(
+                "/opener" to fullPage(
+                    "opener",
+                    "<button style='position:fixed;inset:0;width:100%;height:100%' " +
+                        "onclick=\"if (window.w) { go('okapi-error:certificate-details'); document.title = 'guessed' } else w = window.open('${device.url("/")}')\">open</button>" +
+                        "<script>function go(u){w.location=u}</script>",
+                ),
+            ),
+            loopback = true,
+        )
+        val opener = load(server.url("/opener"), "opener")
+        val openerId = selected()
+        openWindowFrom(opener, openerId)
+        val windowId = selected()
+        val window = shownTab()
+        compose.waitUntil(30_000) { window.loadError != null && !window.isLoading }
+        TestPages.runInPage(opener, "window.wrappedJSObject.go('${ErrorPages.CERTIFICATE_DETAILS}'); true")
+        Thread.sleep(3_000)
+        assertNull(window.certificateAsk)
+
+        compose.runOnUiThread { browser().selectTab(activeProfile(), openerId.id) }
+        compose.waitUntil(10_000) { shownTab() === opener }
+        compose.waitForIdle()
+        TestPages.tapPage(opener)
+        compose.waitUntil(10_000) { opener.title == "guessed" }
+        Thread.sleep(3_000)
+        assertNull(window.certificateAsk)
+        compose.runOnUiThread { browser().closeTab(windowId.id) }
     }
 
     private companion object {

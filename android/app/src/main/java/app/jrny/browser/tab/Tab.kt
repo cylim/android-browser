@@ -1271,13 +1271,15 @@ class Tab(
             if (from == session && loadFailed) main.post { if (canGoBack) goBack() else load("about:blank") }
             return GeckoResult.deny()
         }
+        // These two count only as the person's tap on Okapi's error page: another page, such as
+        // the one that opened this Tab, can neither tap for them nor know their addresses.
         if (request.uri == ErrorPages.OPEN_INSECURE) {
-            if (from == session) main.post(::continueOverHttp)
+            if (from == session && request.hasUserGesture) main.post(::continueOverHttp)
             return GeckoResult.deny()
         }
         // Only opens the details, with their "Continue": the error page can't let a site through by itself.
         if (request.uri == ErrorPages.CERTIFICATE_DETAILS) {
-            if (from == session) main.post(::showCertificateDetails)
+            if (from == session && request.hasUserGesture) main.post(::showCertificateDetails)
             return GeckoResult.deny()
         }
         if (loadsHere(request.uri)) {

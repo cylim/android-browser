@@ -88,19 +88,22 @@ $action
      */
     const val GO_BACK = "okapi-error:go-back"
 
+    /** A random word only this process knows, in the addresses below, so no page can name them. */
+    private val TOKEN = java.util.UUID.randomUUID().toString().replace("-", "")
+
     /**
      * The address of "Continue over http" on a page that has no secure connection while "Only
      * secure connections" is on. The Tab takes it, lets the site use http and loads it again.
      */
-    const val OPEN_INSECURE = "okapi-error:open-insecure"
+    val OPEN_INSECURE = "okapi-error:open-insecure-$TOKEN"
 
     /**
      * The address of "Details" on the error page of a certificate Okapi refused for a device of
      * the person's own. The Tab takes it and shows what is wrong, with "Continue".
      */
-    const val CERTIFICATE_DETAILS = "okapi-error:certificate-details"
+    val CERTIFICATE_DETAILS = "okapi-error:certificate-details-$TOKEN"
 
-    private val PREFIX = "data:text/html;charset=utf-8;okapi-error=${java.util.UUID.randomUUID().toString().replace("-", "")};base64,"
+    private val PREFIX = "data:text/html;charset=utf-8;okapi-error=$TOKEN;base64,"
 
     private fun escape(text: String): String = text
         .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")

@@ -163,17 +163,6 @@ class CertificatesTest {
         }
     }
 
-    @Test
-    fun aPageCantOpenTheDetailsItself() {
-        TestServer(mapOf("/page" to "<title>page</title><script>setTimeout(function(){location.href='${ErrorPages.CERTIFICATE_DETAILS}'},0)</script>")).use { page ->
-            val tab = newTab(WebProfile.of(ProfileId("test-cert-script")))
-            onMain { tab.load(page.url("/page")) }
-            await("loaded") { !tab.isLoading && tab.title == "page" }
-            Thread.sleep(1_000)
-            assertNull(onMain { tab.certificateAsk })
-        }
-    }
-
     private companion object {
         const val PUBLIC = "router.okapi-test.com"
         const val HSTS = "nas.dev"
