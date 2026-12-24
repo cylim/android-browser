@@ -835,4 +835,7 @@
     <string name="reader_background_sepia">Seppia</string>
     <string name="content_blocker_off_note">Dove uBlock Origin è disattivato, o non è attivo in un profilo, le pagine caricano pubblicità e tracker. Okapi blocca comunque i fingerprinter e i cryptominer, e tiene separati i cookie di ogni sito, così i tracker non possono seguirti da un sito all\'altro con essi.</string>
     <string name="folder_name_fallback">Cartella</string>
+    <string name="default_browser">Browser predefinito</string>
+    <string name="default_browser_on">Okapi apre i link che tocchi nelle altre app</string>
+    <string name="default_browser_off">I link che tocchi nelle altre app si aprono in un altro browser. Tocca per rendere Okapi il predefinito.</string>
 </resources>

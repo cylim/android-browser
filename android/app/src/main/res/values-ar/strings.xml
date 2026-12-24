@@ -895,4 +895,7 @@
     <string name="reader_background_sepia">بني داكن</string>
     <string name="content_blocker_off_note">حيث يكون uBlock Origin متوقفًا، أو غير مفعّل في ملف شخصي، تحمّل الصفحات إعلاناتها وأدوات التتبع فيها. يظل Okapi يحظر أدوات بصمة المتصفح وتعدين العملات، ويفصل ملفات تعريف الارتباط لكل موقع، فلا تستطيع أدوات التتبع تتبعك من موقع إلى آخر بها.</string>
     <string name="folder_name_fallback">مجلد</string>
+    <string name="default_browser">المتصفح الافتراضي</string>
+    <string name="default_browser_on">يفتح Okapi الروابط التي تنقر عليها في التطبيقات الأخرى</string>
+    <string name="default_browser_off">تُفتح الروابط التي تنقر عليها في التطبيقات الأخرى في متصفح آخر. انقر لجعل Okapi المتصفح الافتراضي.</string>
 </resources>

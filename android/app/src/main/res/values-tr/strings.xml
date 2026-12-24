@@ -815,4 +815,7 @@
     <string name="reader_background_sepia">Sepya</string>
     <string name="content_blocker_off_note">uBlock Origin\'in kapalı olduğu ya da bir profilde açık olmadığı yerlerde sayfalar reklamlarını ve izleyicilerini yükler. Okapi yine de parmak izi toplayıcıları ve kripto madencilerini engeller, her sitenin çerezlerini ayrı tutar, böylece izleyiciler bunlarla sizi siteden siteye takip edemez.</string>
     <string name="folder_name_fallback">Klasör</string>
+    <string name="default_browser">Varsayılan tarayıcı</string>
+    <string name="default_browser_on">Diğer uygulamalarda dokunduğunuz bağlantıları Okapi açar</string>
+    <string name="default_browser_off">Diğer uygulamalarda dokunduğunuz bağlantılar başka bir tarayıcıda açılır. Okapi\'yi varsayılan yapmak için dokunun.</string>
 </resources>

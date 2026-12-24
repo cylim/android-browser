@@ -167,6 +167,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ## Incoming Links
 
 - When Okapi is the default browser, an **Incoming Link** opens as a new normal Tab in the Active Profile, unless a Site Rule names another Profile for it. It never opens in a Private Tab, even if the person left the app from one.
+- Settings → "Default browser" says whether Okapi opens the links tapped in other apps. While it doesn't, the row shows Android's dialog that makes Okapi the default; once it does, the row opens Android's default apps screen, where another browser can be chosen. `DefaultBrowserUiTest` checks the first.
 - A newly opened Incoming Link shows a one-tap "Move to Profile…" action, until it is dismissed or another Tab is shown.
 - Only `http` and `https` links are accepted.
 - Okapi also takes text: text another app shares with it, a web search another app asks for, and "Search in Okapi" in the menu of text selected in another app. Only the text is read, at most 16,384 characters of it. Text that holds one `http` or `https` address, such as "Look at this: https://example.com/a.", or that is an address as typed (`example.com`), opens that address as an Incoming Link, Site Rules and all. Any other text, two addresses included, is searched for on one line, at most 1,000 characters, with the search engine, in a new normal Tab of the Active Profile. Anything else another app sends is ignored.
@@ -269,7 +270,7 @@ The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
 2. **Page**: Copy link, Find in page, Add to reading list, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") and Translate page (see "Translate pages") between them, Print, Save as PDF, Add to Home screen.
-3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
+3. **Extensions**: each extension that is on and has a button for the page, with its badge, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
 5. **Browser**: New Tab, New Private Tab, Bookmarks, Reading list, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
 
@@ -598,11 +599,11 @@ Holding a link or an image opens a menu:
 - An update that an extension holds until the app's next start, as uBlock Origin does, says "Update ready. It applies the next time Okapi starts." on its row in the list of extensions, after the daily check too.
 - Settings → "Extensions", or Page menu → "Manage extensions", lists them in the page's place, each with its icon, its version and a switch that turns it on or off. From the list:
   - "Find extensions" opens addons.mozilla.org's extensions for Android in a new Tab of the Active Profile. Its "Add to Firefox" button starts the install: Okapi hands the file to the engine instead of offering a download. An extension address the person types, or opens from another app, asks to install it the same way. An extension file that a page loads without the person's tap is dropped, also when a redirect sends it there and Okapi loads it again without a tracking parameter; `ExtensionInstallAskTest` checks each.
-  - "Install from file" takes a signed `.xpi` file from Android's file picker.
+  - "Install from file" takes a signed `.xpi` file from Android's file picker. Okapi copies it to a file of its own for that install, which goes once the install ends, so a second file chosen meanwhile can't take the place of the first.
   - "Check for updates" asks every extension's update server, addons.mozilla.org for the ones from there, and says what happened: up to date, updated, ready at the next start (an extension may hold its update until then, as uBlock Origin does), or that it couldn't check.
 - Before an extension is added, a dialog shows its icon and says where it comes from: "From addons.mozilla.org", or a warning that names the other site that offers it, or says that it is a file. It lists what it can do in plain words: every site or which sites, and permissions such as seeing the Tabs open in every Profile or reading browsing history. A site with a `*.` before it reads "example.com and its subdomains", and every site under a name that a registry hands out, such as `*.com` or `*.co.uk`, counts as every site. It also says what the extension says it sends its developer, and that it works in every Profile until the person chooses its Profiles in Extensions, or, with the cookies permission, that it can't be kept to some of them. "Run in Private Tabs" is off unless the person ticks it. An update that asks for more permissions, and an extension that asks for an optional one, ask first the same way.
 - Tapping an extension opens its panel: its description and author, "On", "Run in Private Tabs", "Works in", "Extension settings" when it has a settings page, what it can do, and "Remove", which asks first and deletes its data.
-- The page menu lists every extension that is on in the Active Profile and has a popup. Tapping one opens its popup for the shown page in a sheet, under the extension's name and where it works: "Works in every Profile", or "Works in" and the names of its Profiles.
+- The page menu lists every extension that is on in the Active Profile and has a button for the shown page: its browser action, or a page action on the pages the extension shows it on. The item has the badge the extension gave that page, such as uBlock Origin's count of what it blocked, and is dimmed where the extension turned its button off for the page. Tapping one opens its popup for the shown page in a sheet, under the extension's name and where it works: "Works in every Profile", or "Works in" and the names of its Profiles.
 
 ### Works in
 

@@ -795,4 +795,7 @@
     <string name="reader_background_sepia">Nâu đỏ</string>
     <string name="content_blocker_off_note">Ở nơi uBlock Origin đang tắt, hoặc chưa bật trong một hồ sơ, các trang tải quảng cáo và trình theo dõi của chúng. Okapi vẫn chặn trình lấy dấu vân tay và trình đào tiền mã hóa, đồng thời tách cookie của từng trang, nên trình theo dõi không thể dùng chúng để theo bạn từ trang này sang trang khác.</string>
     <string name="folder_name_fallback">Thư mục</string>
+    <string name="default_browser">Trình duyệt mặc định</string>
+    <string name="default_browser_on">Okapi mở các liên kết bạn nhấn trong ứng dụng khác</string>
+    <string name="default_browser_off">Các liên kết bạn nhấn trong ứng dụng khác mở trong trình duyệt khác. Nhấn để đặt Okapi làm mặc định.</string>
 </resources>

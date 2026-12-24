@@ -815,4 +815,7 @@
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Wo uBlock Origin aus ist oder in einem Profil nicht an ist, laden Seiten ihre Werbung und Tracker. Okapi blockiert weiterhin Fingerprinter und Kryptominer und hält die Cookies jeder Website getrennt, damit Tracker dir damit nicht von Website zu Website folgen können.</string>
     <string name="folder_name_fallback">Ordner</string>
+    <string name="default_browser">Standardbrowser</string>
+    <string name="default_browser_on">Okapi öffnet die Links, die du in anderen Apps antippst</string>
+    <string name="default_browser_off">Links, die du in anderen Apps antippst, öffnen sich in einem anderen Browser. Tippe, um Okapi zum Standard zu machen.</string>
 </resources>

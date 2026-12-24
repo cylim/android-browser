@@ -654,8 +654,9 @@ fun BrowserWindow(
                         onTranslate = { askTranslate = true },
                         onAddToHome = links.addToHomeScreen,
                         onSavePdf = links.savePdf,
-                        extensions = Extensions.installed.filter { it.metaData.enabled && Extensions.actions.containsKey(it.id) },
-                        onExtension = Extensions::openPopup,
+                        extensions = Extensions.installed.filter { it.metaData.enabled }
+                            .mapNotNull { extension -> Extensions.buttonFor(extension, tab.session)?.let { extension to it } },
+                        onExtension = { Extensions.openPopup(it, tab.session) },
                     )
                 },
                 findBar = if (tab.findInPage.state != null) {

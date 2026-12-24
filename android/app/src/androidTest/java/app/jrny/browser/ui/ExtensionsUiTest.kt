@@ -1,6 +1,9 @@
 package app.jrny.browser.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -35,7 +38,13 @@ class ExtensionsUiTest {
     val compose = createComposeRule()
 
     private lateinit var tab: Tab
-    private val server = TestServer(mapOf("/" to "<title>plain</title>"))
+    private val server = TestServer(
+        mapOf(
+            "/" to "<title>plain</title>",
+        ) + (1..ADS_TRIES).flatMap { n ->
+            listOf("/ads$n" to "<title>ads</title><script src=\"/prebid-library.js?$n\"></script>", "/prebid-library.js?$n" to "")
+        },
+    )
     private val ublock = Extensions.DEFAULTS.first()
 
     @Before
@@ -83,6 +92,24 @@ class ExtensionsUiTest {
 
         Espresso.pressBack()
         compose.waitUntil(5_000) { Extensions.popup == null }
+    }
+
+    @Test
+    fun theMenuShowsTheBadgeAnExtensionGaveThePage() {
+        // uBlock Origin counts what it blocked on this page alone. In the first seconds after a
+        // start it may not know the Tab yet, so the page loads again until it has counted.
+        val extension = Extensions.installed.first { it.id == ublock.id }
+        fun badge() = Extensions.buttonFor(extension, tab.session)?.badgeText.orEmpty()
+        var n = 0
+        do {
+            check(++n <= ADS_TRIES) { "uBlock Origin gave no count for $ADS_TRIES pages" }
+            compose.runOnUiThread { tab.load(server.url("/ads$n")) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "ads" }
+            runCatching { compose.waitUntil(2_000) { badge().isNotEmpty() } }
+        } while (badge().isEmpty())
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-extension-badge-${ublock.id}", useUnmergedTree = true).performScrollTo().assertIsDisplayed()
+        compose.onNode(hasText(badge()) and hasAnyAncestor(hasTestTag("menu-extension-badge-${ublock.id}")), useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -148,5 +175,9 @@ class ExtensionsUiTest {
         compose.waitUntil(30_000) { Extensions.installed.any { it.id == ublock.id && it.metaData.allowedInPrivateBrowsing } }
         compose.onNodeWithTag("extension-notice").assertIsDisplayed()
         compose.runOnUiThread { Extensions.dismissNotice() }
+    }
+
+    private companion object {
+        const val ADS_TRIES = 20
     }
 }

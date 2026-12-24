@@ -84,6 +84,8 @@ class PageBridge(
     /** Listens to the pages [session] shows, from now on. */
     fun attach(session: GeckoSession) {
         Engine.withBridge { extension -> session.webExtensionController.setMessageDelegate(extension, messageDelegate, NATIVE_APP) }
+        // Each extension's button can say something for this page alone, such as its badge.
+        Extensions.hearButtons(session)
     }
 
     /**

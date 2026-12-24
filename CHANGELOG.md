@@ -417,6 +417,9 @@ Everything below is new in 0.1.0, in the order it landed.
 - A device test times the suggestions and the window's start with a full history, and fails when a history query reads the whole table.
 - uBlock Origin's page in Settings, and the dialog that removes it, say that pages load their ads and trackers where it is off.
 - A Profile or Folder whose name in a backup is blank comes back named in the app's language, not in English.
+- The page menu shows each extension's badge for the page, such as uBlock Origin's count, and lists an extension whose button is a page action on the pages it shows it on.
+- Settings has a "Default browser" row.
+- Fixed: choosing a second extension file while the first one's install still asked could put the second in the first one's place.
 
 ### Known limits
 

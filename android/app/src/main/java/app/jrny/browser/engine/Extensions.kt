@@ -8,6 +8,7 @@ import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.address.WebAddress
@@ -35,6 +36,7 @@ import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 import java.io.File
 import java.net.URLEncoder
+import java.util.WeakHashMap
 
 /**
  * The extensions the person installed, and the ones Okapi installs by default (ADR 0009). They
@@ -75,6 +77,22 @@ object Extensions : ExtensionSwitch {
 
     /** Each extension's button, by its id, once it has said what it is. Only these have a popup. */
     val actions = mutableStateMapOf<String, WebExtension.Action>()
+
+    /** Each extension's page action, by its id: a button it shows only on some pages. */
+    private val pageActions = mutableStateMapOf<String, WebExtension.Action>()
+
+    /** What each extension's button says for one page's session, such as its badge, by session. */
+    private val tabButtons = WeakHashMap<GeckoSession, TabButtons>()
+
+    /** Counts the changes to [tabButtons], which isn't state, so that [buttonFor] is read again. */
+    private var tabButtonsChanged by mutableIntStateOf(0)
+
+    private class TabButtons {
+        /** The extensions this session already tells about their buttons. */
+        val heard = mutableSetOf<String>()
+        val browser = mutableMapOf<String, WebExtension.Action>()
+        val page = mutableMapOf<String, WebExtension.Action>()
+    }
 
     /** An extension's popup for the shown Tab, while it is open. */
     var popup: ExtensionPage? by mutableStateOf(null)
@@ -180,15 +198,17 @@ object Extensions : ExtensionSwitch {
     fun installFile(file: Uri) {
         val app = context ?: return
         scope.launch {
+            // A file of its own for each install: a second file chosen while the first one's
+            // prompt is open must not take the place of the file the person agreed to.
             val copy = withContext(Dispatchers.IO) {
-                runCatching {
-                    val folder = File(app.cacheDir, "extension-install").apply { mkdirs() }
-                    File(folder, "extension.xpi").also { target ->
-                        app.contentResolver.openInputStream(file)?.use { input -> target.outputStream().use { input.copyTo(it) } }
-                    }
+                val folder = File(app.cacheDir, "extension-install").apply { mkdirs() }
+                val target = runCatching { File.createTempFile("extension", ".xpi", folder) }.getOrNull() ?: return@withContext null
+                val copied = runCatching {
+                    app.contentResolver.openInputStream(file)?.use { input -> target.outputStream().use { input.copyTo(it) } }
                 }.getOrNull()
+                if (copied != null && copied > 0L) target else { target.delete(); null }
             }
-            if (copy == null || copy.length() == 0L) {
+            if (copy == null) {
                 notice = ExtensionNotice.Failed(null, WebExtension.InstallException.ErrorCodes.ERROR_FILE_ACCESS)
                 return@launch
             }
@@ -254,9 +274,32 @@ object Extensions : ExtensionSwitch {
         runtime?.webExtensionController?.uninstall(extension)?.accept({ refresh() }, { refresh() })
     }
 
-    /** Opens [extension]'s popup for the shown Tab. */
-    fun openPopup(extension: WebExtension) {
-        actions[extension.id]?.click()
+    /**
+     * [extension]'s button for the page in [session], with what the extension changed for that
+     * page, such as its badge, or null where it shows none. A page action shows only on the pages
+     * the extension shows it on.
+     */
+    fun buttonFor(extension: WebExtension, session: GeckoSession?): WebExtension.Action? {
+        tabButtonsChanged
+        val own = session?.let { tabButtons[it] }
+        actions[extension.id]?.let { default -> return own?.browser?.get(extension.id)?.withDefault(default) ?: default }
+        val default = pageActions[extension.id]
+        val page = own?.page?.get(extension.id)?.let { if (default != null) it.withDefault(default) else it } ?: default
+        return page?.takeIf { it.enabled == true }
+    }
+
+    /** Lets each extension tell [session] what its button says for the page there. Call it once the session is open. */
+    fun hearButtons(session: GeckoSession) {
+        val buttons = tabButtons.getOrPut(session) { TabButtons() }
+        installed.filter { it.id !in buttons.heard }.forEach { extension ->
+            buttons.heard += extension.id
+            session.webExtensionController.setActionDelegate(extension, Actions)
+        }
+    }
+
+    /** Opens [extension]'s popup for the page in [session], the shown Tab's. */
+    fun openPopup(extension: WebExtension, session: GeckoSession?) {
+        buttonFor(extension, session)?.click()
     }
 
     fun closePopup() {
@@ -440,7 +483,11 @@ object Extensions : ExtensionSwitch {
         installed.clear()
         installed += shown
         // An extension that is gone or off has no button.
-        actions.keys.retainAll(shown.filter { it.metaData.enabled }.map { it.id }.toSet())
+        val on = shown.filter { it.metaData.enabled }.map { it.id }.toSet()
+        actions.keys.retainAll(on)
+        pageActions.keys.retainAll(on)
+        // Each open page hears from an extension added since it opened.
+        tabButtons.keys.filter { it.isOpen }.forEach(::hearButtons)
         pages.filter { page -> shown.none { it.id == page.extension.id && it.metaData.enabled } }.forEach { closePagesOf(it.extension.id) }
     }
 
@@ -485,8 +532,16 @@ object Extensions : ExtensionSwitch {
 
     private object Actions : WebExtension.ActionDelegate {
         override fun onBrowserAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) {
-            // The default button; one for a single Tab only changes its badge.
-            if (session == null) actions[extension.id] = action
+            if (session == null) actions[extension.id] = action else heard(session) { it.browser[extension.id] = action }
+        }
+
+        override fun onPageAction(extension: WebExtension, session: GeckoSession?, action: WebExtension.Action) {
+            if (session == null) pageActions[extension.id] = action else heard(session) { it.page[extension.id] = action }
+        }
+
+        private fun heard(session: GeckoSession, change: (TabButtons) -> Unit) {
+            change(tabButtons.getOrPut(session) { TabButtons() })
+            tabButtonsChanged++
         }
 
         override fun onTogglePopup(extension: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession>? {
