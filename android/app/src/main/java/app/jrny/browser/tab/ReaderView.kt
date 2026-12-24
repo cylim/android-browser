@@ -1,6 +1,7 @@
 package app.jrny.browser.tab
 
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.engine.closeShown
 import app.jrny.browser.profile.WebProfile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -54,7 +55,7 @@ class ReaderView private constructor(
     val article: Article,
     val session: GeckoSession,
 ) {
-    fun close() = session.close()
+    fun close() = session.closeShown()
 
     companion object {
         /** Opens [article], from the page at [address], in a new session of [profile]'s store. */

@@ -18,6 +18,7 @@ import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.engine.CertificateExceptions
+import app.jrny.browser.engine.closeShown
 import app.jrny.browser.engine.Darkness
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
@@ -956,7 +957,7 @@ class Tab(
         record(emptySet())
         bridge.detach()
         session.stop()
-        session.close()
+        session.closeShown()
     }
 
     /** Lays the page out as a PDF for Android's print dialog, which can also save it: [then] gets it, or null. */

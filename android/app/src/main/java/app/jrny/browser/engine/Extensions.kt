@@ -260,7 +260,7 @@ object Extensions : ExtensionSwitch {
     }
 
     fun closePopup() {
-        popup?.session?.close()
+        popup?.session?.closeShown()
         popup = null
         endAsksWhenClosed()
     }
@@ -287,12 +287,12 @@ object Extensions : ExtensionSwitch {
 
     /** Closes the shown page, which shows the one under it, if any. */
     fun closePage() {
-        pages.removeLastOrNull()?.session?.close()
+        pages.removeLastOrNull()?.session?.closeShown()
         endAsksWhenClosed()
     }
 
     fun closePages() {
-        pages.forEach { it.session.close() }
+        pages.forEach { it.session.closeShown() }
         pages.clear()
         endAsksWhenClosed()
     }
@@ -444,7 +444,7 @@ object Extensions : ExtensionSwitch {
     private fun closePagesOf(id: String) {
         if (popup?.extension?.id == id) closePopup()
         pages.filter { it.extension.id == id }.forEach {
-            it.session.close()
+            it.session.closeShown()
             pages.remove(it)
         }
         endAsksWhenClosed()
@@ -456,7 +456,7 @@ object Extensions : ExtensionSwitch {
         } else {
             pages.firstOrNull { it.session == session }?.let {
                 pages.remove(it)
-                session.close()
+                session.closeShown()
                 endAsksWhenClosed()
             }
         }
@@ -495,7 +495,7 @@ object Extensions : ExtensionSwitch {
         }
 
         override fun onOpenPopup(extension: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession> {
-            popup?.session?.close()
+            popup?.session?.closeShown()
             val page = ExtensionPage(extension, newSession(extension))
             popup = page
             return GeckoResult.fromValue(page.session)

@@ -409,6 +409,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A fullscreen video in a Custom Tab or a web app floats in picture-in-picture when you leave, as in a Tab. Opening a locked Profile's floating window again asks for the unlock.
 - Fixed: after you let a device's certificate through in one Profile, a page of another Profile or a Private Tab could still load images and scripts from that device. Those requests are now cancelled before they are sent.
 - A web app that asks for the whole screen gets it, without Android's bars or Okapi's, and one that asks for an orientation, such as a landscape game, opens turned that way. A web app's maskable icon fills the launcher's shape.
+- Fixed: with TalkBack on, closing a page right after a tap on it could freeze the app. A closing page is now taken out of TalkBack's reach before the engine closes it.
 
 ### Known limits
 
