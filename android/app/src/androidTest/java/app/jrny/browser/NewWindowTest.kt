@@ -11,6 +11,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +41,12 @@ class NewWindowTest {
         var browser: BrowserState? = null
         compose.activityRule.scenario.onActivity { browser = it.browser }
         return browser!!
+    }
+
+    /** The Active Profile, once the database has given it: a test may start before. */
+    private fun activeProfile(): app.jrny.browser.profile.Profile {
+        compose.waitUntil(10_000) { browser().active.value != null }
+        return browser().active.value!!.profile
     }
 
     private fun tabs(): List<SavedTab> {
@@ -138,7 +145,7 @@ class NewWindowTest {
                 "/child" to "<title>child</title>",
             ),
         )
-        val profile = browser().active.value!!.profile
+        val profile = activeProfile()
         compose.runOnUiThread { browser().openPrivateTab(profile) }
         compose.waitUntil(10_000) { selected().isPrivate }
         val opener = load(server.url("/opener"), "opener")
@@ -174,7 +181,7 @@ class NewWindowTest {
                 "/child" to "<title>child</title>",
             ),
         )
-        val profile = browser().active.value!!.profile
+        val profile = activeProfile()
         val opener = load(server.url("/opener"), "opener")
         val openerTab = selected()
         val child = openWindowFrom(opener, openerTab)
@@ -187,14 +194,17 @@ class NewWindowTest {
             compose.waitForIdle()
             return selected().id
         }
-        // Three other Tabs, then the window again: the opener is the least recently shown.
-        val others = List(3) { openOther() }
+        // Other Tabs up to the device's limit, then the window again: the opener is the least
+        // recently shown. With a limit of 2 the window itself would have to go.
+        val limit = browser().liveTabLimit
+        assumeTrue("needs room for the opener, its window and another Tab", limit >= 3)
+        val others = List(limit - 2) { openOther() }
         compose.runOnUiThread { browser().selectTab(profile, child.id) }
         compose.waitUntil(10_000) { selected().id == child.id }
         compose.waitForIdle()
-        // A sixth live Tab: the oldest that isn't an opener unloads instead.
+        // One live Tab past the limit: the oldest that isn't an opener unloads instead.
         val sixth = openOther()
-        compose.waitUntil(10_000) { browser().isLive(sixth) && browser().liveTabCount <= 5 }
+        compose.waitUntil(10_000) { browser().isLive(sixth) && browser().liveTabCount <= limit }
         assertTrue(browser().isLive(openerTab.id))
         assertTrue(browser().isLive(child.id))
         assertFalse(browser().isLive(others.first()))

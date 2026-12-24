@@ -55,6 +55,8 @@ class BrowserServices(
     val linkWrappers: LinkWrapperRepository,
     val searchSuggestions: SearchSuggestions,
     val siteIcons: SiteIconStore,
+    /** How many Tabs stay live at once: the app's comes from the device's memory (SPEC, "Tabs"). */
+    val liveTabLimit: Int = LiveTabLimit.MOST,
 ) {
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
     val backups = Backups(repositories.backup, settings, linkWrappers, canLimit = Extensions::canLimit)

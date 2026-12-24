@@ -206,6 +206,19 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /** Android warns that memory runs short: Tabs not on screen unload (SPEC, "Tabs"). */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        browser?.memoryWarning(level)
+    }
+
+    /** Before Android 14, the warning that memory is critically short. */
+    @Deprecated("Android 14 and later send onTrimMemory only")
+    override fun onLowMemory() {
+        super.onLowMemory()
+        browser?.memoryWarning(android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL)
+    }
+
     /** Dark mode doesn't recreate the activity (configChanges), so the browser hears of it here. */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)

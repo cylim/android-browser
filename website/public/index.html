@@ -233,7 +233,7 @@
         </article>
         <article>
           <h3>Tabs that come back</h3>
-          <p>When Android kills the app, each normal Tab returns with its address, title and scroll position. Private Tabs don't. At most 5 Tabs stay live across all Profiles. The rest reload when you open them.</p>
+          <p>When Android kills the app, each normal Tab returns with its address, title and scroll position. Private Tabs don't. Up to 5 Tabs stay live across all Profiles, fewer on a phone with less memory. The rest reload when you open them.</p>
         </article>
         <article>
           <h3>A color per Profile</h3>
@@ -385,7 +385,7 @@
         <li><b>No push notifications.</b> A site you allow notifies you only while one of its pages is open. <a href="https://github.com/cylim/android-browser/issues/35">#35</a></li>
         <li><b>Extensions share one set for all Profiles.</b> You can keep one to some Profiles, and it restarts as you switch. One that reads cookies can't be kept to some, and uBlock Origin has one set of settings for every Profile it works in. <a href="https://github.com/cylim/android-browser/issues/43">#43</a></li>
         <li><b>Android 12 or later only.</b> <a href="https://github.com/cylim/android-browser/issues/44">#44</a></li>
-        <li><b>Large, and heavy on memory.</b> At most 5 Tabs stay loaded. The others reload when you open them. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
+        <li><b>Large, and heavy on memory.</b> Up to 5 Tabs stay loaded, fewer on a phone with less memory, and the others reload when you open them. Memory use isn't measured on real phones yet. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
         <li><b>Sign-in is still being checked</b> on the new engine, with two Accounts each on Google, Microsoft, GitHub and Apple. <a href="https://github.com/cylim/android-browser/issues/33">#33</a></li>
         <li><b>A download waits for Retry</b> if Android ends the app while it runs, or after the six hours a day Android lets it run in the background. It goes on where it stopped when the site allows it. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
         <li><b>Back and Forward start over</b> after Android ends the app. Tabs come back with their address and scroll position, but Okapi never writes page content to disk. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#tabs">Spec</a></li>

@@ -134,7 +134,7 @@ sealed interface LinkOffer {
  * What the browser window shows: the Profiles, the Active Profile and its Tabs.
  *
  * Every Tab is saved in the database, so Tabs come back after Android kills the app. Only a few
- * are live, with a GeckoSession: the shown Tab and the [MAX_LIVE_TABS] - 1 most recently shown, across
+ * are live, with a GeckoSession: the shown Tab and the [liveTabLimit] - 1 most recently shown, across
  * all Profiles (SPEC, "Tabs"). The others are unloaded and load again when shown.
  *
  * Create and use it on the main thread.
@@ -372,7 +372,10 @@ class BrowserState(
     }
 
     /** Live Tabs, least recently shown first. */
-    private val live = LinkedHashMap<TabId, LiveTab>(MAX_LIVE_TABS + 1, 0.75f, true)
+    private val live = LinkedHashMap<TabId, LiveTab>(LiveTabLimit.MOST + 1, 0.75f, true)
+
+    /** How many Tabs may be live at once, across all Profiles: set from the device's memory. */
+    val liveTabLimit = services.liveTabLimit
 
     /** A live Tab. [opener] is the Tab whose page opened it as a new window, which stays live while this one is. */
     private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab, val opener: TabId? = null)
@@ -965,11 +968,28 @@ class BrowserState(
         retired.remove(id)
         retired.filter { it != id }.forEach { destroy(it); retired.remove(it) }
         unloadCovered()
-        // A Tab whose page opened a window that is still live stays live, so the window can
-        // still reach it, as a sign-in window does.
-        while (live.size > MAX_LIVE_TABS) {
+        unloadPast(liveTabLimit)
+    }
+
+    /**
+     * Android warns that memory runs short, with [android.content.ComponentCallbacks2] [level]:
+     * Tabs not on screen unload, least recently shown first, as many as [LiveTabLimit.afterWarning]
+     * says. A Tab playing sound stays, so the sound goes on (SPEC, "Tabs").
+     */
+    fun memoryWarning(level: Int) {
+        val keep = LiveTabLimit.afterWarning(level, liveTabLimit) ?: return
+        unloadPast(keep) { it.tab.media?.playing == true }
+    }
+
+    /**
+     * Unloads the least recently shown Tabs until at most [limit] are live. The shown Tab stays,
+     * and so does a Tab whose page opened a window that is still live, so the window can still
+     * reach it, as a sign-in window does, and any Tab [stays] keeps.
+     */
+    private fun unloadPast(limit: Int, stays: (LiveTab) -> Boolean = { false }) {
+        while (live.size > limit) {
             val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
-            val oldest = live.keys.firstOrNull { it != id && it !in openers } ?: break
+            val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) }?.key ?: break
             unload(oldest)
         }
     }
@@ -1903,9 +1923,6 @@ class BrowserState(
         private const val MAX_PAGE_SUGGESTIONS = 3
         private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
-
-        /** At most this many Tabs are live at once, across all Profiles (SPEC, "Tabs"). */
-        const val MAX_LIVE_TABS = 5
     }
 }
 
