@@ -52,7 +52,10 @@ object ErrorPages {
         } else {
             listOf("#fef7ff", "#1d1b20", "#49454f", "#6750a4")
         }
-        val html = """<!doctype html><html><head><meta charset="utf-8">
+        // The page is in the app's language, and right to left where that language is (SPEC, "Languages").
+        val locale = context.resources.configuration.locales[0]
+        val dir = if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL) "rtl" else "ltr"
+        val html = """<!doctype html><html lang="${escape(locale.toLanguageTag())}" dir="$dir"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(host.ifEmpty { context.getString(title) })}</title>
 <style>

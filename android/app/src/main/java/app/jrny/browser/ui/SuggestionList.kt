@@ -69,7 +69,7 @@ fun SuggestionList(suggestions: List<Suggestion>, onChoose: (Suggestion) -> Unit
                 Column(verticalArrangement = Arrangement.Center, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp)) {
                     Text(suggestion.text, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     val host = displayHost(page).takeIf { it != suggestion.text }.orEmpty()
-                    val under = if (suggestion.kind == Suggestion.Kind.OpenTab) listOf(switchLabel, host).filter { it.isNotEmpty() }.joinToString(" · ") else host
+                    val under = if (suggestion.kind == Suggestion.Kind.OpenTab) details(switchLabel, host) else host
                     if (under.isNotEmpty()) {
                         Text(
                             under,

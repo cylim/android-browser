@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The languages Okapi is translated into, which Android's per-app language screen offers on
+    Android 13 and later (SPEC, "Languages"). LanguagesTest checks that this list and the
+    values-* folders name the same languages.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+</locale-config>

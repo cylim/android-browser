@@ -289,15 +289,17 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(
-                    pluralStringResource(R.plurals.backup_profiles, summary.profiles.size, summary.profiles.size, summary.profiles.joinToString(", ")),
+                    pluralStringResource(R.plurals.backup_profiles, summary.profiles.size, summary.profiles.size, andList(summary.profiles)),
                     modifier = Modifier.testTag("backup-summary"),
                 )
                 Text(
-                    listOf(
-                        pluralStringResource(R.plurals.backup_bookmarks, summary.bookmarks, summary.bookmarks),
-                        pluralStringResource(R.plurals.backup_visits, summary.visits, summary.visits),
-                        pluralStringResource(R.plurals.backup_tabs, summary.tabs, summary.tabs),
-                    ).joinToString(", "),
+                    andList(
+                        listOf(
+                            pluralStringResource(R.plurals.backup_bookmarks, summary.bookmarks, summary.bookmarks),
+                            pluralStringResource(R.plurals.backup_visits, summary.visits, summary.visits),
+                            pluralStringResource(R.plurals.backup_tabs, summary.tabs, summary.tabs),
+                        ),
+                    ),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 8.dp),
@@ -317,7 +319,7 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                         Column(Modifier.padding(start = 12.dp)) {
                             Text(stringResource(R.string.backup_allows), style = MaterialTheme.typography.bodyLarge)
                             Text(
-                                pluralStringResource(R.plurals.backup_allows_sites, summary.allowedSites.size, summary.allowedSites.size, summary.allowedSites.joinToString(", ")),
+                                pluralStringResource(R.plurals.backup_allows_sites, summary.allowedSites.size, summary.allowedSites.size, andList(summary.allowedSites)),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -360,7 +362,7 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                     val changes = changedSettings(ui.here, summary.settings)
                     if (changes.isNotEmpty()) {
                         Text(
-                            stringResource(R.string.backup_replace_settings, changes.joinToString(", ")),
+                            stringResource(R.string.backup_replace_settings, changes.joinToString("\n")),
                             color = if (!summary.settings.safeBrowsing && ui.here.safeBrowsing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = 8.dp).testTag("backup-replace-settings"),
@@ -385,27 +387,28 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
     val off = stringResource(R.string.setting_off)
     fun Boolean.word() = if (this) on else off
     return buildList {
-        if (incoming.safeBrowsing != here.safeBrowsing) add("${stringResource(R.string.safe_browsing)}: ${incoming.safeBrowsing.word()}")
-        if (incoming.httpsOnly != here.httpsOnly) add("${stringResource(R.string.https_only)}: ${incoming.httpsOnly.word()}")
+        if (incoming.safeBrowsing != here.safeBrowsing) add(stringResource(R.string.setting_change, stringResource(R.string.safe_browsing), incoming.safeBrowsing.word()))
+        if (incoming.httpsOnly != here.httpsOnly) add(stringResource(R.string.setting_change, stringResource(R.string.https_only), incoming.httpsOnly.word()))
         if (incoming.secureDns != here.secureDns) {
-            val strict = if (incoming.secureDns.strict && incoming.secureDns.provider != DnsProvider.Off) " (${stringResource(R.string.secure_dns_strict)})" else ""
-            add("${stringResource(R.string.secure_dns)}: ${secureDnsLabel(incoming.secureDns)}$strict")
+            val label = secureDnsLabel(incoming.secureDns)
+            val value = if (incoming.secureDns.strict && incoming.secureDns.provider != DnsProvider.Off) stringResource(R.string.with_note, label, stringResource(R.string.secure_dns_strict)) else label
+            add(stringResource(R.string.setting_change, stringResource(R.string.secure_dns), value))
         }
-        if (incoming.globalPrivacyControl != here.globalPrivacyControl) add("${stringResource(R.string.global_privacy_control)}: ${incoming.globalPrivacyControl.word()}")
-        if (incoming.searchEngine != here.searchEngine) add("${stringResource(R.string.search_engine)}: ${incoming.searchEngine.label}")
-        if (incoming.suggestions != here.suggestions) add("${stringResource(R.string.search_suggestions)}: ${incoming.suggestions.word()}")
+        if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
+        if (incoming.searchEngine != here.searchEngine) add(stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
+        if (incoming.suggestions != here.suggestions) add(stringResource(R.string.setting_change, stringResource(R.string.search_suggestions), incoming.suggestions.word()))
         if (incoming.theme != here.theme) {
             val theme = when (incoming.theme) {
                 ThemeChoice.System -> R.string.theme_system
                 ThemeChoice.Light -> R.string.theme_light
                 ThemeChoice.Dark -> R.string.theme_dark
             }
-            add("${stringResource(R.string.theme)}: ${stringResource(theme)}")
+            add(stringResource(R.string.setting_change, stringResource(R.string.theme), stringResource(theme)))
         }
-        if (incoming.textFollowsDevice != here.textFollowsDevice) add("${stringResource(R.string.text_follows_device)}: ${incoming.textFollowsDevice.word()}")
-        if (incoming.textZoom != here.textZoom) add("${stringResource(R.string.text_size)}: ${stringResource(R.string.percent, incoming.textZoom)}")
-        if (incoming.darkenPages != here.darkenPages) add("${stringResource(R.string.darken_pages)}: ${incoming.darkenPages.word()}")
-        if (incoming.pullToRefresh != here.pullToRefresh) add("${stringResource(R.string.pull_to_refresh)}: ${incoming.pullToRefresh.word()}")
-        if (incoming.compactTabs != here.compactTabs) add("${stringResource(R.string.compact_tabs)}: ${incoming.compactTabs.word()}")
+        if (incoming.textFollowsDevice != here.textFollowsDevice) add(stringResource(R.string.setting_change, stringResource(R.string.text_follows_device), incoming.textFollowsDevice.word()))
+        if (incoming.textZoom != here.textZoom) add(stringResource(R.string.setting_change, stringResource(R.string.text_size), stringResource(R.string.percent, incoming.textZoom)))
+        if (incoming.darkenPages != here.darkenPages) add(stringResource(R.string.setting_change, stringResource(R.string.darken_pages), incoming.darkenPages.word()))
+        if (incoming.pullToRefresh != here.pullToRefresh) add(stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
+        if (incoming.compactTabs != here.compactTabs) add(stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
     }
 }

@@ -311,7 +311,7 @@ internal fun PanelRow(
             modifier = Modifier.weight(1f).padding(start = PANEL_TEXT_INSET, top = 8.dp, bottom = 8.dp),
         ) {
             Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val second = listOfNotNull(host.takeIf { it.isNotEmpty() && it != name }, detail).joinToString(" · ")
+            val second = details(host.takeIf { it != name }, detail)
             if (second.isNotEmpty()) {
                 Text(
                     second,
@@ -363,7 +363,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
         PanelRow(
             title = download.fileName,
             url = download.url,
-            detail = listOfNotNull(state, visitTime(download.startedAt)).joinToString(" · "),
+            detail = details(state, visitTime(download.startedAt)),
             deleteLabel = if (running) R.string.cancel_download else R.string.remove_download,
             deleteIcon = if (running) Icons.Filled.Close else Icons.Filled.Delete,
             enabled = status is DownloadStatus.Done,

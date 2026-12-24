@@ -104,8 +104,8 @@ class BackupUiTest {
     @Test
     fun importingSaysWhatTheBackupHoldsAndOffersMergeFirst() {
         showStep(BackupStep.Ready(BackupSummary(listOf("Personal", "Work"), bookmarks = 12, visits = 1, tabs = 3)))
-        compose.onNodeWithText("2 Profiles: Personal, Work").assertExists()
-        compose.onNodeWithText("12 bookmarks, 1 visit, 3 open Tabs").assertExists()
+        compose.onNodeWithText("2 Profiles: Personal and Work").assertExists()
+        compose.onNodeWithText("12 bookmarks, 1 visit, and 3 open Tabs").assertExists()
         compose.onNodeWithTag("import-Merge").assertIsSelected()
         compose.onNodeWithTag("backup-replace-warning").assertDoesNotExist()
         compose.onNodeWithTag("backup-allows").assertDoesNotExist()
@@ -116,7 +116,7 @@ class BackupUiTest {
     @Test
     fun theSitesABackupAllowsAreNamedAndComeInOnlyWhenTicked() {
         showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, allowedSites = listOf("evil.example", "meet.example"))))
-        compose.onNodeWithText("The backup lets 2 sites use the camera, microphone or location without asking: evil.example, meet.example").assertExists()
+        compose.onNodeWithText("The backup lets 2 sites use the camera, microphone or location without asking: evil.example and meet.example").assertExists()
         compose.onNodeWithTag("backup-allows").assertIsOff()
         compose.onNodeWithTag("confirm-import-backup").performClick()
         compose.onNodeWithTag("backup-allows").performClick().assertIsOn()
@@ -131,7 +131,7 @@ class BackupUiTest {
         compose.onNodeWithTag("backup-replace-settings").assertDoesNotExist()
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
-        compose.onNodeWithText("These settings change: Safe Browsing: Off, Search engine: Bing").assertExists()
+        compose.onNodeWithText("These settings change:\nSafe Browsing: Off\nSearch engine: Bing").assertExists()
     }
 
     @Test
@@ -141,7 +141,7 @@ class BackupUiTest {
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
         compose.onNodeWithText(
-            "These settings change: Only secure connections: Off, Secure DNS: Off, Tell sites not to sell or share my data: Off",
+            "These settings change:\nOnly secure connections: Off\nSecure DNS: Off\nTell sites not to sell or share my data: Off",
         ).assertExists()
     }
 

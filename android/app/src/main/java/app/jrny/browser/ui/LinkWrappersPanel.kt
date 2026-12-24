@@ -136,11 +136,7 @@ private class WrapperEdit(val wrapper: LinkWrapper?)
 /** The names of [parameters] as a person reads them: `url`, `q or url`, `a, b or c`. */
 @Composable
 private fun parameterNames(parameters: List<String>): String =
-    if (parameters.size < 2) {
-        parameters.joinToString()
-    } else {
-        stringResource(R.string.link_wrapper_parameters_or, parameters.dropLast(1).joinToString(", "), parameters.last())
-    }
+orList(parameters)
 
 /** A Link Wrapper: its site, the parameters it is read from, and the button that deletes it. A tap changes it. */
 @Composable

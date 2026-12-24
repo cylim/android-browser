@@ -318,6 +318,7 @@ fun SettingsPanel(
                 checked = settings.inactiveTabs,
                 tag = "setting-inactive-tabs",
             ) { on -> ui.update { it.copy(inactiveTabs = on) } }
+            LanguageRow()
 
             Section(R.string.pages)
             Toggle(

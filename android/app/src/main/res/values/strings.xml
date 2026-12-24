@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Okapi</string>
+    <string name="app_name" translatable="false">Okapi</string>
     <string name="address_hint">Search or type an address</string>
     <string name="back">Back</string>
     <string name="forward">Forward</string>
@@ -244,7 +244,7 @@
     <string name="extensions_every_profile">Extensions work in every Profile unless you choose some for one. They can read and change the pages of the Profiles they work in.</string>
     <string name="extensions_empty">No extensions yet.</string>
     <string name="find_extensions">Find extensions</string>
-    <string name="find_extensions_explanation">addons.mozilla.org opens in a new Tab. Tap "Add to Firefox" there.</string>
+    <string name="find_extensions_explanation">addons.mozilla.org opens in a new Tab. Tap \"Add to Firefox\" there.</string>
     <string name="install_from_file">Install from file</string>
     <string name="install_from_file_explanation">An extension file (.xpi) signed by Mozilla</string>
     <string name="check_for_updates">Check for updates</string>
@@ -543,7 +543,7 @@
     <string name="backup_not_a_backup">This isn\'t an Okapi backup, or it is damaged.</string>
     <string name="backup_too_new">A newer version of Okapi made this backup. Update Okapi to import it.</string>
     <string name="backup_too_large">This file is too large to be an Okapi backup.</string>
-    <string name="backup_too_large_to_save">This backup would be too large for Okapi to import again, so it wasn\'t saved. Turn off "Include history", or clear some history, and try again.</string>
+    <string name="backup_too_large_to_save">This backup would be too large for Okapi to import again, so it wasn\'t saved. Turn off \"Include history\", or clear some history, and try again.</string>
     <string name="backup_needs_password">Enter the backup\'s password</string>
     <string name="backup_wrong_password">This password doesn\'t open the backup.</string>
     <string name="backup_open">Open</string>
@@ -579,7 +579,8 @@
         <item quantity="one">The backup lets %1$d site use the camera, microphone or location without asking: %2$s</item>
         <item quantity="other">The backup lets %1$d sites use the camera, microphone or location without asking: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">These settings change: %1$s</string>
+    <!-- %1$s is the changed settings, one per line. -->
+    <string name="backup_replace_settings">These settings change:\n%1$s</string>
     <string name="search_history">Search history</string>
     <string name="search_bookmarks">Search bookmarks</string>
     <string name="clear_search">Clear search</string>
@@ -752,7 +753,7 @@
     <string name="sync_needs_you">Needs you</string>
     <string name="sync_last">Last synced %1$s</string>
     <string name="sync_now">Sync now</string>
-    <string name="sync_just_now">just now</string>
+    <string name="sync_last_just_now">Last synced just now</string>
     <string name="sync_turn_off">Turn off sync</string>
     <string name="sync_other_tabs">Tabs on %1$s</string>
     <string name="sync_another_device">another device</string>
@@ -795,4 +796,13 @@
     <string name="window_download_started">Downloading %1$s</string>
     <string name="window_download_failed">Couldn\'t save %1$s</string>
     <string name="install_app">Install app</string>
+    <!-- Languages (SPEC, "Languages"): text joined from parts, and the per-app language. -->
+    <!-- Two details of one row, such as a site and when it was visited. -->
+    <string name="two_details">%1$s · %2$s</string>
+    <!-- A setting and the value a backup gives it: "Safe Browsing: Off". -->
+    <string name="setting_change">%1$s: %2$s</string>
+    <!-- A value with a note on it: "Quad9 (Only use secure DNS)". -->
+    <string name="with_note">%1$s (%2$s)</string>
+    <string name="language">Language</string>
+    <string name="language_explanation">Okapi\'s language, which can differ from the device\'s</string>
 </resources>

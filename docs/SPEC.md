@@ -13,6 +13,13 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - No Google Play Services, Firebase, analytics or API keys ([ADR 0002](adr/0002-no-proprietary-dependencies-or-telemetry.md)).
 - Application ID: `app.jrny.browser`. Display name: Okapi ([ADR 0005](adr/0005-product-name-okapi.md)). Google Play title: "Okapi Browser by JRNY".
 
+## Languages
+
+- Okapi shows its text in Android's language for it. On Android 13 and later, Settings → Language opens Android's language screen for Okapi, which offers the languages Okapi has (`xml/locales_config.xml`); on Android 12 Okapi follows the device's language and the row is left out. A language Okapi lacks shows English.
+- No sentence is built from pieces in English order. A list of names is joined the way the language joins lists ("Personal and Work", "Personal und Work", "Personal、Work"), alternatives the way it says "or" (on Android 12, with Okapi's own "or"), and two details of a row with a pattern each language can change. Counts use the language's plural forms. Numbers, file sizes and dates come from Android in the language's own form.
+- In a right-to-left language the layout, the arrows and the swipes between Tabs are mirrored. An address, and the site name in the address field, stay left to right. Okapi's error pages are written right to left too.
+- [GLOSSARY.md](../GLOSSARY.md) terms keep one word in each language, listed in [docs/translations.md](translations.md). A unit test, `LanguagesTest`, checks that every language has every string, the same placeholders and the plural forms its language needs, and lint's MissingTranslation and ExtraTranslation checks are errors.
+
 ## Profiles
 
 - A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers, connections, HTTP sign-ins and the sites it must reach only over HTTPS), **Tabs**, recently closed Tabs, history, bookmarks, reading list, downloads, Site settings and Home Screen Shortcuts.

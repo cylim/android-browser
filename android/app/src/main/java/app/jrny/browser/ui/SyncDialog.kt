@@ -127,7 +127,7 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                     Text(
                         when {
                             status.running -> stringResource(R.string.sync_running)
-                            status.lastSynced != null -> stringResource(R.string.sync_last, syncedAgo(status.lastSynced))
+                            status.lastSynced != null -> syncedAgo(status.lastSynced)
                             else -> stringResource(R.string.sync_on)
                         },
                         style = MaterialTheme.typography.bodyLarge,
@@ -185,10 +185,10 @@ private fun Problem(text: Int) {
     )
 }
 
-/** When a sync finished: "just now" within a minute, else "5 minutes ago" and the like. */
+/** When a sync finished: "Last synced just now" within a minute, else "Last synced 5 minutes ago" and the like. */
 @Composable
 private fun syncedAgo(time: Long): String =
-    if (System.currentTimeMillis() - time < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.sync_just_now) else DateUtils.getRelativeTimeSpanString(time).toString()
+    if (System.currentTimeMillis() - time < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.sync_last_just_now) else stringResource(R.string.sync_last, DateUtils.getRelativeTimeSpanString(time).toString())
 
 /** Longer than any device's name. */
 private const val MAX_NAME = 60

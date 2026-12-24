@@ -425,7 +425,7 @@ private fun PermissionList(asked: ExtensionPermissions, modifier: Modifier = Mod
         if (asked.allSites) add(stringResource(R.string.perm_all_sites))
         if (asked.sites.isNotEmpty()) {
             val sites = asked.sites.map { if (it.subdomains) stringResource(R.string.perm_site_and_subdomains, it.host) else it.host }
-            add(stringResource(R.string.perm_sites, sites.joinToString(", ")))
+            add(stringResource(R.string.perm_sites, andList(sites)))
         }
         asked.permissions.mapNotNull(PERMISSION_TEXT::get).distinct().forEach { add(stringResource(it)) }
     }
@@ -434,7 +434,7 @@ private fun PermissionList(asked: ExtensionPermissions, modifier: Modifier = Mod
         if (lines.isEmpty()) Text(stringResource(R.string.extension_asks_nothing), style = MaterialTheme.typography.bodyMedium)
         lines.forEach { Text("• $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 2.dp)) }
         if (sends.isNotEmpty()) {
-            Text(stringResource(R.string.extension_sends, sends.joinToString(", ")), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+            Text(stringResource(R.string.extension_sends, andList(sends)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
         }
     }
 }
@@ -462,7 +462,7 @@ fun ExtensionIcon(extension: WebExtension, size: Dp) {
 fun worksIn(extension: WebExtension, profiles: List<Profile>): String {
     val chosen = Extensions.limits.chosen[extension.id] ?: return stringResource(R.string.extension_page_note)
     val names = profiles.filter { it.id in chosen }.map { it.name }
-    return if (names.isEmpty()) stringResource(R.string.extension_works_in_none) else stringResource(R.string.extension_works_in_profiles, names.joinToString(", "))
+    return if (names.isEmpty()) stringResource(R.string.extension_works_in_none) else stringResource(R.string.extension_works_in_profiles, andList(names))
 }
 
 /**

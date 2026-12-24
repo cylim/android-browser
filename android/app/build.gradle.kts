@@ -137,7 +137,11 @@ android {
     }
 
     // The device tests run on Android 12 too, so lint's NewApi check reads them as well.
-    lint { checkTestSources = true }
+    lint {
+        checkTestSources = true
+        // Every language has every string, and no string English lacks (SPEC, "Languages").
+        error += setOf("MissingTranslation", "ExtraTranslation")
+    }
 
     buildFeatures {
         compose = true
