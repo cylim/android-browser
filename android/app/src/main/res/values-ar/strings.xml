@@ -210,6 +210,7 @@
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
     <string name="compact_tabs">صفوف مضغوطة</string>
+    <string name="tab_grid">عرض علامات التبويب كشبكة</string>
     <string name="compact_tabs_explanation">تأخذ كل علامة تبويب سطرًا واحدًا، بلا موقعها تحتها، فيتسع المكان لعلامات تبويب أكثر. أزرارها بارتفاع الصفوف، 32dp، لذا يصعب لمسها. يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>
     <string name="version">الإصدار %1$s</string>
     <string name="search_for">البحث عن %1$s</string>

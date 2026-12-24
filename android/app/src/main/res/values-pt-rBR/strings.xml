@@ -195,6 +195,7 @@
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Escuro</string>
     <string name="compact_tabs">Linhas compactas</string>
+    <string name="tab_grid">Mostrar abas em grade</string>
     <string name="compact_tabs_explanation">Cada aba ocupa uma linha, sem o site embaixo, para caberem mais abas. Os botões ficam tão baixos quanto as linhas, 32 dp, então são mais difíceis de tocar. A cor, o emoji e a intensidade da cor de um perfil são definidos ao editar o perfil.</string>
     <string name="version">Versão %1$s</string>
     <string name="search_for">Pesquisar %1$s</string>

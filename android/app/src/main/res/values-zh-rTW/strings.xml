@@ -185,6 +185,7 @@
     <string name="theme_light">淺色</string>
     <string name="theme_dark">深色</string>
     <string name="compact_tabs">精簡列</string>
+    <string name="tab_grid">以格狀顯示分頁</string>
     <string name="compact_tabs_explanation">每個分頁只佔一列，下方不顯示網站，因此可以放下更多。它的按鈕和列一樣矮，32 dp，所以比較難輕觸。設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
     <string name="version">版本 %1$s</string>
     <string name="search_for">搜尋 %1$s</string>

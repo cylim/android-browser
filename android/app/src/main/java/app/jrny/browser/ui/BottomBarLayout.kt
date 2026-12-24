@@ -17,6 +17,9 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.runtime.rememberUpdatedState
+import kotlinx.coroutines.delay
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -76,6 +79,9 @@ private val PANEL_BOTTOM_SPACE = 24.dp
 /** Between the Incoming Link prompt and the page's edges. */
 private val PROMPT_GAP = 16.dp
 
+/** How long after a page has loaded its picture is taken for the grid: time for it to draw. */
+private const val PREVIEW_AFTER_LOAD_MS = 1_000L
+
 /** Between the Tab Overview's cards and the screen's sides. */
 private val OVERVIEW_GUTTER = 8.dp
 private val OVERVIEW_ROW_SHAPE = RoundedCornerShape(12.dp)
@@ -119,7 +125,12 @@ fun BottomBarLayout(
             ) { panel(PaddingValues(bottom = PANEL_BOTTOM_SPACE)) }
         }
     } else {
-        BarAndPage(tab, tabs, profiles, slots, showForward, editingAddress, onProfiles = { sheet = true }, onTabs = { overview = true })
+        BarAndPage(
+            tab, tabs, profiles, slots, showForward, editingAddress,
+            onProfiles = { sheet = true },
+            // The grid shows the page as it is now: its picture is taken before the page goes.
+            onTabs = { if (tabs.grid) capturePreview(tab, tabs.selected, tabs.keepPreview) { overview = true } else overview = true },
+        )
     }
     if (sheet) ProfileSheet(profiles, onDismiss = { sheet = false })
 }
@@ -135,6 +146,14 @@ private fun BarAndPage(
     onProfiles: () -> Unit,
     onTabs: () -> Unit,
 ) {
+    // While the person uses the grid, a page that has loaded and drawn becomes its Tab's preview,
+    // so a Tab left by a swipe along the bar has one too.
+    val selected by rememberUpdatedState(tabs.selected)
+    LaunchedEffect(tab, tab.isLoading, tab.url, tabs.grid) {
+        if (!tabs.grid || tab.isLoading) return@LaunchedEffect
+        delay(PREVIEW_AFTER_LOAD_MS)
+        capturePreview(tab, selected, tabs.keepPreview)
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -233,15 +252,26 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                 .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
         ) {
-            TabList(
-                tabs,
-                shape = OVERVIEW_ROW_SHAPE,
-                selectedColor = MaterialTheme.colorScheme.surface,
-                contentPadding = PaddingValues(top = OVERVIEW_GUTTER) + overviewTopSpace(),
-                onChosen = onClose,
-                modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
-                swipeToClose = true,
-            )
+            // The grid or the list, whichever the person picked last.
+            if (tabs.grid) {
+                TabGrid(
+                    tabs,
+                    selectedColor = MaterialTheme.colorScheme.surface,
+                    contentPadding = PaddingValues(top = OVERVIEW_GUTTER, bottom = OVERVIEW_GUTTER) + overviewTopSpace(),
+                    onChosen = onClose,
+                    modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
+                )
+            } else {
+                TabList(
+                    tabs,
+                    shape = OVERVIEW_ROW_SHAPE,
+                    selectedColor = MaterialTheme.colorScheme.surface,
+                    contentPadding = PaddingValues(top = OVERVIEW_GUTTER) + overviewTopSpace(),
+                    onChosen = onClose,
+                    modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
+                    swipeToClose = true,
+                )
+            }
             // "Undo" for a Tab closed here, above the bar, as over the page.
             Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { undoPrompt() }
             Row(
@@ -268,6 +298,9 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                     textAlign = TextAlign.Center,
                     modifier = Modifier.weight(1f),
                 )
+                IconToggleButton(checked = tabs.grid, onCheckedChange = tabs.setGrid, modifier = Modifier.testTag("tab-grid-toggle")) {
+                    Icon(JrnyIcons.GridView, stringResource(R.string.tab_grid))
+                }
                 CloseAllTabsButton(tabs)
                 TextButton(onClick = onClose, modifier = Modifier.testTag("close-overview")) {
                     Text(stringResource(R.string.done))

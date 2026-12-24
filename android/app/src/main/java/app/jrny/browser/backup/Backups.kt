@@ -229,6 +229,7 @@ class Backups(
         safeBrowsing = safeBrowsing,
         theme = theme.name,
         compactTabs = compactTabs,
+        tabGrid = tabGrid,
         textFollowsDevice = textFollowsDevice,
         textZoom = textZoom,
         darkenPages = darkenPages,

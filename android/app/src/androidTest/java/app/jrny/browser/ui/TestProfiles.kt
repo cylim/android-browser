@@ -44,6 +44,10 @@ object TestTabs {
         reordered: MutableList<List<TabId>> = mutableListOf(),
         inactiveTabs: Boolean = false,
         closedInactive: MutableList<List<TabId>> = mutableListOf(),
+        grid: Boolean = false,
+        setGrid: (Boolean) -> Unit = {},
+        preview: (SavedTab) -> androidx.compose.ui.graphics.ImageBitmap? = { null },
+        keepPreview: (SavedTab, String, androidx.compose.ui.graphics.ImageBitmap) -> Unit = { _, _, _ -> },
     ) = TabsUi(
         all,
         selected,
@@ -59,5 +63,9 @@ object TestTabs {
         linkOffer = if (incomingLink) LinkOffer.Opened(selected.id) else null,
         dismissIncomingLink = dismissIncomingLink,
         pins = pins,
+        grid = grid,
+        setGrid = setGrid,
+        preview = preview,
+        keepPreview = keepPreview,
     )
 }

@@ -56,6 +56,9 @@ import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.Unlocked
+import app.jrny.browser.tab.TabPreviews
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.LinkWrapper
@@ -410,6 +413,23 @@ class BrowserState(
 
     /** How many Tabs may be live at once, across all Profiles: set from the device's memory. */
     val liveTabLimit = services.liveTabLimit
+
+    /**
+     * What each Tab's page last looked like, for the Tab Overview's grid: in memory only, within
+     * room set by the device's memory, as the live Tabs are (SPEC, "Tab Overview").
+     */
+    val previews = TabPreviews<ImageBitmap>(liveTabLimit * PREVIEW_BYTES_PER_LIVE_TAB) { it.asAndroidBitmap().allocationByteCount.toLong() }
+
+    /**
+     * Keeps [image] as [tab]'s preview of [url], unless its Profile has its lock on, or it closed
+     * while the picture was being taken.
+     */
+    fun keepPreview(tab: SavedTab, url: String, image: ImageBitmap) {
+        if (isLocked(tab.profileId) || active.value?.tabs?.none { it.id == tab.id } != false) return
+        // Nor while a lock's screen covers it, as a locked Private Tab's does.
+        if (unlocked.covering(tab.profileId, false, tab.isPrivate, settings.value.lockPrivateTabs).isNotEmpty()) return
+        previews.keep(tab.id, tab.profileId, url, image)
+    }
 
     /** A live Tab. [opener] is the Tab whose page opened it as a new window, which stays live while this one is. */
     private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab, val opener: TabId? = null)
@@ -1093,6 +1113,8 @@ class BrowserState(
      */
     fun memoryWarning(level: Int) {
         val keep = LiveTabLimit.afterWarning(level, liveTabLimit) ?: return
+        // The previews give up their room as the live Tabs do: all of it when only the shown Tab stays.
+        previews.trim(if (keep == 1) 0.0 else 0.5)
         unloadPast(keep) { it.tab.media?.playing == true }
     }
 
@@ -1161,6 +1183,7 @@ class BrowserState(
     /** The person left the app: every lock that is on closes. */
     fun lockAll() {
         unlocked = Unlocked.NONE
+        if (settings.value.lockPrivateTabs) previews.removePrivate()
         unloadCovered()
     }
 
@@ -1218,6 +1241,8 @@ class BrowserState(
         if (kept.locked != isLocked(kept.id)) {
             // Turned on, it stays open until the person leaves the app.
             if (kept.locked) unlock(setOf(Lock.Profile(kept.id)))
+            // A locked Profile keeps no previews (SPEC, "Tab Overview").
+            if (kept.locked) previews.removeProfile(kept.id)
             // Its notifications already on screen name their sites only while the lock is off.
             siteNotifications.relabel(kept)
         }
@@ -1267,6 +1292,7 @@ class BrowserState(
      * web data and site icons go. Its Home Screen Shortcuts are the caller's to disable.
      */
     private suspend fun forget(profile: ProfileId) {
+        previews.removeProfile(profile)
         siteNotifications.cancel(profile)
         webPush.stop(profile)
         live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
@@ -2050,6 +2076,7 @@ class BrowserState(
      * when the app opens again.
      */
     fun closeAllPrivateTabs() {
+        previews.removePrivate()
         privateTabs.closeAll().forEach { session ->
             // Destroyed at once, even the one on screen: the window is going away.
             session.tabs.forEach { destroy(it.id) }
@@ -2059,6 +2086,7 @@ class BrowserState(
 
     /** Destroys a closed Tab, or, if it's on screen, once another Tab replaces it. */
     private fun retire(id: TabId) {
+        previews.remove(id)
         if (id == shownId) retired += id else destroy(id)
     }
 
@@ -2104,6 +2132,9 @@ class BrowserState(
         private const val MAX_PAGE_SUGGESTIONS = 3
         private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
+
+        /** Room for the Tab Overview's previews for each Tab the device keeps live: about 12 previews. */
+        private const val PREVIEW_BYTES_PER_LIVE_TAB = 4L * 1024 * 1024
     }
 }
 

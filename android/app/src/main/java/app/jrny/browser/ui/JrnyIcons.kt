@@ -219,6 +219,12 @@ object JrnyIcons {
             "M13,9.5h7V11h-7V9.5zM13,12h7v1.5h-7V12zM13,14.5h7V16h-7V14.5z",
     )
 
+    /** Four squares (Material's "Grid View"): the Tab Overview as a grid. */
+    val GridView: ImageVector = icon(
+        "GridView",
+        "M3,3v8h8V3H3zM9,9H5V5h4V9zM3,13v8h8v-8H3zM9,19H5v-4h4V19zM13,3v8h8V3H13zM19,9h-4V5h4V9zM13,13v8h8v-8H13zM19,19h-4v-4h4V19z",
+    )
+
     private fun icon(name: String, path: String, fillType: PathFillType = PathFillType.NonZero): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black), pathFillType = fillType)

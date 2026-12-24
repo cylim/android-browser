@@ -47,6 +47,9 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import app.jrny.browser.TestServer
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
 import org.junit.Before
@@ -471,6 +474,78 @@ class TabsUiTest {
         }
         compose.onNodeWithTag("bottom-bar").performTouchInput { swipeRight() }
         assertEquals(listOf(empty.id), selected)
+    }
+
+    @Test
+    fun theGridShowsEachTabsPreviewButAPrivateTabsOnlyWhileAPrivateTabShows() {
+        // A page that fills the screen with one color, so its picture can be told from a blank one.
+        TestServer(mapOf("/red" to "<title>Red</title><body style=\"margin:0;background:#ff0000;height:3000px\">")).use { server ->
+            val url = server.url("/red")
+            compose.runOnUiThread { tab.load(url) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "Red" }
+            val red = mail.copy(url = url, title = "Red")
+            val secret = TestTabs.tab(-5, "Secret plans", "https://secret.example.org/").copy(isPrivate = true)
+            val kept = mutableMapOf<TabId, androidx.compose.ui.graphics.ImageBitmap>()
+            val taken = mutableListOf<Pair<TabId, String>>()
+            val picked = mutableListOf<Boolean>()
+            var shownTabs by mutableStateOf(listOf(news, red, secret))
+            compose.setContent {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                    JrnyTheme {
+                        BrowserWindow(
+                            tab,
+                            TestTabs.ui(
+                                shownTabs,
+                                selectedIds = selected,
+                                closed = closed,
+                                grid = true,
+                                setGrid = { picked += it },
+                                // Every Tab has the same preview here, the Private Tab too, to see which the grid shows.
+                                preview = { kept[red.id] },
+                                keepPreview = { saved, address, image ->
+                                    taken += saved.id to address
+                                    kept[saved.id] = image
+                                },
+                            ),
+                            TestProfiles.ui(),
+                        )
+                    }
+                }
+            }
+            // A second after the page has loaded, its picture is taken.
+            compose.mainClock.advanceTimeBy(1_500)
+            compose.waitUntil(10_000) { kept.isNotEmpty() }
+            compose.onNodeWithTag("tab-count").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("tab-grid").fetchSemanticsNodes().isNotEmpty() }
+            val image = kept.getValue(red.id).asAndroidBitmap()
+            // Scaled to a card, and of the page: red.
+            assertEquals(256, image.width)
+            val pixel = image.getPixel(image.width / 2, image.height / 2)
+            assertTrue("not red: ${Integer.toHexString(pixel)}", android.graphics.Color.red(pixel) > 200 && android.graphics.Color.green(pixel) < 60)
+            assertEquals(red.id to url, taken.first())
+            compose.onNodeWithTag("tab-card-${red.id.value}").assertIsSelected()
+            compose.onNode(hasTestTag("tab-preview") and hasAnyAncestor(hasTestTag("tab-card-${red.id.value}")), useUnmergedTree = true).assertExists()
+            // A normal Tab shows, so the Private Tab is neither named nor pictured.
+            compose.onNodeWithText("Secret plans").assertDoesNotExist()
+            compose.onAllNodesWithTag("tab-preview", useUnmergedTree = true).assertCountEquals(2)
+
+            // The toggle picks the list again, and the choice is the setting's.
+            compose.onNodeWithTag("tab-grid-toggle").performClick()
+            assertEquals(listOf(false), picked)
+
+            // Its close button closes a Tab; choosing a card shows it.
+            compose.onNode(hasTestTag("close-tab") and hasAnyAncestor(hasTestTag("tab-card-${news.id.value}")), useUnmergedTree = true).performClick()
+            assertEquals(listOf(news.id), closed)
+            compose.onNodeWithTag("tab-card-${secret.id.value}").performClick()
+            assertEquals(listOf(secret.id), selected)
+
+            // While a Private Tab shows, the window can't be captured: its card is named and pictured.
+            shownTabs = listOf(red.copy(selected = false), secret.copy(selected = true))
+            compose.onNodeWithTag("tab-count").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("tab-grid").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithText("Secret plans").assertExists()
+            compose.onAllNodesWithTag("tab-preview", useUnmergedTree = true).assertCountEquals(2)
+        }
     }
 
     @Test

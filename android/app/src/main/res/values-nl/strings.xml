@@ -190,6 +190,7 @@
     <string name="theme_light">Licht</string>
     <string name="theme_dark">Donker</string>
     <string name="compact_tabs">Compacte rijen</string>
+    <string name="tab_grid">Tabbladen als raster tonen</string>
     <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, 32 dp, dus moeilijker te raken. De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
     <string name="version">Versie %1$s</string>
     <string name="search_for">Zoeken naar %1$s</string>

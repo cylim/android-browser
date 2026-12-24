@@ -190,6 +190,7 @@
     <string name="theme_light">हल्की</string>
     <string name="theme_dark">गहरी</string>
     <string name="compact_tabs">छोटी पंक्तियां</string>
+    <string name="tab_grid">टैब ग्रिड में दिखाएँ</string>
     <string name="compact_tabs_explanation">हर टैब एक पंक्ति लेता है, नीचे साइट के बिना, इसलिए ज़्यादा टैब आते हैं। इसके बटन पंक्तियों जितने छोटे हैं, 32 dp, इसलिए उन पर टैप करना मुश्किल है। प्रोफ़ाइल का रंग, इमोजी और रंग की गहराई प्रोफ़ाइल बदलते समय सेट होते हैं।</string>
     <string name="version">वर्शन %1$s</string>
     <string name="search_for">%1$s खोजें</string>

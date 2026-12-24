@@ -410,5 +410,6 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         if (incoming.darkenPages != here.darkenPages) add(stringResource(R.string.setting_change, stringResource(R.string.darken_pages), incoming.darkenPages.word()))
         if (incoming.pullToRefresh != here.pullToRefresh) add(stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
         if (incoming.compactTabs != here.compactTabs) add(stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
+        if (incoming.tabGrid != here.tabGrid) add(stringResource(R.string.setting_change, stringResource(R.string.tab_grid), incoming.tabGrid.word()))
     }
 }

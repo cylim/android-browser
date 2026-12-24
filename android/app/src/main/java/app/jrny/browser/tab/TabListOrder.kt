@@ -9,11 +9,12 @@ import app.jrny.browser.library.PinnedItem
  *
  * What the list hides is skipped, as Chrome skips a collapsed tab group: the Tabs of a collapsed
  * Folder and the Inactive Tabs under their label. The selected Tab is always in it, as the list
- * never hides it.
+ * never hides it. With [hiding] false nothing is skipped, for the Tab Overview's grid, which has no
+ * sections to collapse.
  */
 object TabListOrder {
 
-    fun of(all: List<SavedTab>, pinned: List<PinnedItem>, selected: TabId, inactiveTabs: Boolean, now: Long): List<SavedTab> {
+    fun of(all: List<SavedTab>, pinned: List<PinnedItem>, selected: TabId, inactiveTabs: Boolean, now: Long, hiding: Boolean = true): List<SavedTab> {
         val bookmarks = pinned.flatMap { item ->
             when (item) {
                 is PinnedItem.Page -> listOf(item.bookmark.id)
@@ -26,7 +27,7 @@ object TabListOrder {
         val folderIds = pinned.filterIsInstance<PinnedItem.Group>().map { it.folder.id }.toSet()
         val grouped = others.filter { !it.isPrivate && it.folderId in folderIds }.groupBy { it.folderId!! }
 
-        fun shows(tab: SavedTab, hidden: Boolean) = !hidden || tab.id == selected
+        fun shows(tab: SavedTab, hidden: Boolean) = !hiding || !hidden || tab.id == selected
 
         fun inGroup(group: PinnedItem.Group): List<SavedTab> {
             val folder = group.folder

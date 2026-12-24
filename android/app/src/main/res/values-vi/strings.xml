@@ -185,6 +185,7 @@
     <string name="theme_light">Sáng</string>
     <string name="theme_dark">Tối</string>
     <string name="compact_tabs">Hàng gọn</string>
+    <string name="tab_grid">Hiện thẻ dạng lưới</string>
     <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, 32 dp, nên khó chạm hơn. Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
     <string name="version">Phiên bản %1$s</string>
     <string name="search_for">Tìm %1$s</string>

@@ -93,7 +93,7 @@ class BackupsTest {
         )
         device.settings.update {
             it.copy(
-                searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, textFollowsDevice = false, textZoom = 130,
+                searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, tabGrid = true, textFollowsDevice = false, textZoom = 130,
                 httpsOnly = true, globalPrivacyControl = false, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
                 pushDistributor = "org.example.ntfy",
             )
@@ -150,6 +150,7 @@ class BackupsTest {
         val restored = target.backups.snapshot()
         assertEquals(source.profiles.map { it.placeless() }, restored.profiles.map { it.placeless() })
         assertEquals(source.settings, restored.settings)
+        assertTrue(target.settings.settings.value.tabGrid)
         assertEquals(SearchEngine.Brave, target.settings.settings.value.searchEngine)
         // Which Profiles push comes along; the distributor, an app on the other device, and the subscriptions don't.
         assertEquals(listOf(false, true), restored.profiles.map { it.push })

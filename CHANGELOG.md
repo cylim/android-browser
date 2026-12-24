@@ -396,6 +396,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The color strength chips wrap a long name at a large font size instead of cutting it.
 - Orange, Amber, Green, Teal and Red are a little darker, so text and buttons in them reach 4.5:1 on a dialog's surface too, whatever the wallpaper makes it. `ProfileColorContrastTest` now samples the surfaces of every hue, light and dark, and the Tab list is checked with 500 Tabs.
 
+### Tab Overview, Bottom Bar and shortcuts, 2026-12-25
+
+- The Tab Overview can show its Tabs as a grid of cards with a picture of each page, as Chrome and Firefox do. It keeps the one you picked last. The pictures stay in memory only, a locked Profile gets none, and a Private Tab's shows only while a Private Tab is showing.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

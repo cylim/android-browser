@@ -185,6 +185,7 @@
     <string name="theme_light">밝게</string>
     <string name="theme_dark">어둡게</string>
     <string name="compact_tabs">간결한 행</string>
+    <string name="tab_grid">탭을 격자로 보기</string>
     <string name="compact_tabs_explanation">각 탭이 사이트 이름 없이 한 행만 차지하므로 더 많이 표시됩니다. 버튼이 행 높이인 32dp로 낮아서 누르기 더 어렵습니다. 프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>
     <string name="version">버전 %1$s</string>
     <string name="search_for">%1$s 검색</string>

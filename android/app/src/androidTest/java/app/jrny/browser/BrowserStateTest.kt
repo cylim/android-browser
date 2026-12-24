@@ -1483,6 +1483,60 @@ class BrowserStateTest {
     }
 
     @Test
+    fun tabPreviewsGoWithTheirTabAndALockedProfileOrLockedPrivateTabsKeepNone() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val shown = active(browser).selected
+        show(browser, shown.id)
+        val image = androidx.compose.ui.graphics.ImageBitmap(4, 4)
+        fun previewOf(tab: SavedTab) = onMain { browser.previews.of(tab) }
+
+        // A normal Tab keeps one, for its address only.
+        val page = shown.copy(url = "https://example.com/")
+        onMain { browser.keepPreview(page, page.url!!, image) }
+        assertEquals(image, previewOf(page))
+        assertNull(previewOf(page.copy(url = "https://example.com/other")))
+
+        // Closed, it goes with the Tab.
+        onMain { browser.openTab(personal) }
+        await("second Tab") { browser.active.value?.tabs?.size == 2 }
+        onMain { browser.closeTab(shown.id) }
+        assertNull(previewOf(page))
+
+        // A Tab that closed while its picture was taken keeps none.
+        await("closed") { browser.active.value?.tabs?.none { it.id == shown.id } == true }
+        onMain { browser.keepPreview(page, page.url!!, image) }
+        assertNull(previewOf(page))
+
+        // Turning the lock on drops the Profile's, and a locked Profile keeps no more.
+        val other = active(browser).selected.copy(url = "https://example.org/")
+        onMain { browser.keepPreview(other, other.url!!, image) }
+        assertEquals(image, previewOf(other))
+        onMain { browser.update(personal.copy(locked = true)) }
+        await("locked") { browser.activeProfile.value?.locked == true }
+        assertNull(previewOf(other))
+        onMain { browser.keepPreview(other, other.url!!, image) }
+        assertNull(previewOf(other))
+    }
+
+    @Test
+    fun lockedPrivateTabsLosePreviewsWhenThePersonLeaves() {
+        val browser = newBrowser()
+        show(browser, active(browser).selected.id)
+        onMain { browser.setLockPrivateTabs(true) }
+        openPrivate(browser)
+        val private = active(browser).selected.copy(url = "https://example.com/")
+        val image = androidx.compose.ui.graphics.ImageBitmap(4, 4)
+        onMain { browser.keepPreview(private, private.url!!, image) }
+        assertEquals(image, onMain { browser.previews.of(private) })
+        onMain { browser.lockAll() }
+        assertNull(onMain { browser.previews.of(private) })
+        // Behind the lock's screen, none is taken.
+        onMain { browser.keepPreview(private, private.url!!, image) }
+        assertNull(onMain { browser.previews.of(private) })
+    }
+
+    @Test
     fun aLockedProfilesDownloadIsNeverNamedInANotification() {
         val browser = newBrowser()
         val personal = active(browser).profile

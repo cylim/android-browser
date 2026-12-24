@@ -85,6 +85,7 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabListOrder
 import app.jrny.browser.tab.TabSearch
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.graphics.ImageBitmap
 
 /** Everything the layouts need to show and change the Active Profile's Tabs. */
 class TabsUi(
@@ -117,6 +118,13 @@ class TabsUi(
     val pins: PinsUi = PinsUi(),
     /** "Switch to Tab" from the address field: shows that Tab, and closes the selected one if it is empty. */
     val switchTo: (TabId) -> Unit = select,
+    /** Whether the Tab Overview shows a grid of page previews rather than the list, as picked last (SPEC, "Tab Overview"). */
+    val grid: Boolean = false,
+    val setGrid: (Boolean) -> Unit = {},
+    /** The kept preview of a Tab's page, for the grid, or null. */
+    val preview: (SavedTab) -> ImageBitmap? = { null },
+    /** Keeps a picture of a Tab's page, at its address, as its preview. */
+    val keepPreview: (SavedTab, String, ImageBitmap) -> Unit = { _, _, _ -> },
 ) {
     /** True while the selected Tab is one an Incoming Link just opened. */
     val incomingLink: Boolean get() = linkOffer is LinkOffer.Opened
