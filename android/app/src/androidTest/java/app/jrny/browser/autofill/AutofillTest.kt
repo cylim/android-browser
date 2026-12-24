@@ -88,11 +88,13 @@ class AutofillTest {
         val earlier = fillRequests().toSet()
         val viewHeight = TestPages.onMain { SessionViews.viewOf(tab.session)!!.height }
 
-        // A request for a field of the page, taller than half the page: the username field.
+        // A request for a field of the page, taller than a quarter of the view: the username field.
+        // The password field is a tenth. The page may have laid out 80vh while the keyboard was
+        // still up, as on a tablet in landscape, so its field can be less than half the view now.
         fun usernameAsked() = (fillRequests() - earlier).any { request ->
             val bounds = Regex("""b=Rect\((\d+), (\d+) - (\d+), (\d+)\)""").find(request)?.groupValues?.drop(1)?.map(String::toInt)
             // A field of the page has a virtual id: "i=<view>:i<field>", or "i=<view>:<field>" on Android 12.
-            Regex(""" i=\d+:i?\d+ """).containsMatchIn(request) && bounds != null && bounds[3] - bounds[1] > viewHeight / 2
+            Regex(""" i=\d+:i?\d+ """).containsMatchIn(request) && bounds != null && bounds[3] - bounds[1] > viewHeight / 4
         }
         // The person taps the username field, as before signing in.
         repeat(5) {
