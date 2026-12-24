@@ -2,7 +2,7 @@
 // Okapi's side of each page, in the top frame only. It talks to the app over one port and does
 // only what the app asks, or what the app needs to show the page:
 //   - "icon": the site's icon, once the page has loaded, for the Tab list;
-//   - "dark": darken the page while it has no dark theme of its own;
+//   - "dark": darken the page while it has no dark theme of its own (dark.js);
 //   - "fetch": a file the person chose to save or share, fetched as the page would;
 //   - "measureVideo": the size of the video the page shows fullscreen;
 //   - "scrollTo": scroll a page that comes back to where it was;
@@ -14,8 +14,6 @@
 var okapiQuestions = {};
 (() => {
   let port = null;
-  let dark = false;
-  let darkened = false;
 
   function connect() {
     port = browser.runtime.connectNative("okapi");
@@ -30,8 +28,9 @@ var okapiQuestions = {};
   function onMessage(message) {
     if (!message) return;
     if (message.type === "dark") {
-      dark = !!message.on;
-      updateDark();
+      okapiDark.set(message.on);
+      // The page's frames darken themselves too, each by its own colors (frame.js).
+      browser.runtime.sendMessage({ type: "dark", on: !!message.on }).catch(() => {});
     } else if (message.type === "zoom") {
       browser.runtime.sendMessage({ type: "zoom", zoom: message.zoom }).catch(() => {});
     } else if (message.type === "fetch") {
@@ -154,78 +153,6 @@ var okapiQuestions = {};
     }
   }
 
-  // --- Dark pages ---------------------------------------------------------------------------
-  function luminance(color) {
-    const m = /rgba?\(([^)]+)\)/.exec(color || "");
-    if (!m) return null;
-    const parts = m[1].split(/[ ,/]+/).filter(Boolean).map(parseFloat);
-    if (parts.length > 3 && parts[3] === 0) return null;
-    const [r, g, b] = parts;
-    return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-  }
-
-  // A page has a dark theme when, asked for one, its background is dark.
-  function pageIsDark() {
-    const root = document.documentElement;
-    if (!root) return true;
-    let light = document.body ? luminance(getComputedStyle(document.body).backgroundColor) : null;
-    if (light === null) light = luminance(getComputedStyle(root).backgroundColor);
-    if (light === null) {
-      // No background of its own: the canvas, dark only if the page says it can be.
-      const scheme = getComputedStyle(root).colorScheme || "";
-      return /dark/.test(scheme) && matchMedia("(prefers-color-scheme: dark)").matches;
-    }
-    return light < 0.5;
-  }
-
-  function updateDark() {
-    const want = dark && !pageIsDark();
-    if (want) markImages(document.body);
-    if (want === darkened) return;
-    darkened = want;
-    browser.runtime.sendMessage({ type: want ? "darken" : "undarken" }).catch(() => {});
-  }
-
-  // An element whose style sheet gives it a background image is marked, so the darkening turns
-  // it back as it does an <img>. The first MAX_MARKED of a page are, to keep a huge page fast.
-  const MAX_MARKED = 500;
-  let marked = 0;
-
-  function markImages(root) {
-    if (!root || marked >= MAX_MARKED) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-    for (let node = walker.currentNode; node && marked < MAX_MARKED; node = walker.nextNode()) {
-      if (!node.hasAttribute("data-okapi-img") && getComputedStyle(node).backgroundImage.indexOf("url(") >= 0) {
-        node.setAttribute("data-okapi-img", "");
-        marked++;
-      }
-    }
-  }
-
-  // A page may set its theme after it has loaded, with a class or style on <html> or <body>, and
-  // add images later. Each is looked at a moment after the last change.
-  let darkTimer = 0;
-  let themeChanged = false;
-  let added = [];
-  const watcher = new MutationObserver((changes) => {
-    if (!dark) return;
-    for (const change of changes) {
-      if (change.type === "attributes") themeChanged = true;
-      else if (darkened) change.addedNodes.forEach((node) => node.nodeType === 1 && added.push(node));
-    }
-    clearTimeout(darkTimer);
-    darkTimer = setTimeout(() => {
-      if (themeChanged) updateDark();
-      else added.forEach(markImages);
-      themeChanged = false;
-      added = [];
-    }, 100);
-  });
-  const theme = { attributes: true, attributeFilter: ["class", "style"] };
-  watcher.observe(document, { subtree: true, childList: true });
-  if (document.documentElement) watcher.observe(document.documentElement, theme);
-  document.addEventListener("DOMContentLoaded", () => document.body && watcher.observe(document.body, theme));
-
   // --- Files --------------------------------------------------------------------------------
   function base64(bytes) {
     let text = "";
@@ -269,12 +196,5 @@ var okapiQuestions = {};
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && !port) connect();
   });
-  document.addEventListener("DOMContentLoaded", updateDark);
-  window.addEventListener("load", () => {
-    updateDark();
-    sendIcon();
-    // Pages that style themselves late, once their scripts have run.
-    setTimeout(updateDark, 500);
-  });
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", updateDark);
+  window.addEventListener("load", sendIcon);
 })();

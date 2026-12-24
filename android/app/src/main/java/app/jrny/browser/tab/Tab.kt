@@ -17,6 +17,9 @@ import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
+import app.jrny.browser.engine.CertificateExceptions
+import app.jrny.browser.engine.closeShown
+import app.jrny.browser.engine.Darkness
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.InsecureSites
@@ -26,6 +29,8 @@ import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.PageMedia
+import app.jrny.browser.media.Recording
+import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -87,10 +92,14 @@ class Tab(
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
     private val autoplayFor: (SiteOrigin) -> Boolean = { false },
+    /** Whether the Profile lets the site open pop-ups without a tap (SPEC, "New windows"). */
+    private val popupsFor: (SiteOrigin) -> Boolean = { false },
+    /** Whether the Profile keeps the site's scripts from running (SPEC, "JavaScript"). */
+    private val scriptsBlockedFor: (SiteOrigin) -> Boolean = { false },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
-    /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
-    darkPages: Boolean = false,
+    /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
+    dark: Darkness = Darkness(),
     /**
      * The page opens a new window at [uri] (`target=_blank`, `window.open`). The owner makes it a
      * Tab of the same Profile with [window], and gives its session, or null to open none.
@@ -113,10 +122,10 @@ class Tab(
     private val scope = MainScope()
 
     /** Whether pages are shown dark. It reaches the page that is open at once. */
-    var darkPages: Boolean = darkPages
+    var dark: Darkness = dark
         set(value) {
             field = value
-            bridge.dark = value
+            bridge.dark = value.pages
         }
 
     /** The Desktop site choices a Private Tab made: it keeps them only here. A normal Tab follows its Profile's. */
@@ -194,6 +203,26 @@ class Tab(
     private fun wantsDesktop(origin: SiteOrigin?): Boolean = origin != null && (desktopHere[origin] ?: desktopFor(origin))
 
     private fun isDesktop(of: GeckoSession) = of.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
+
+    /**
+     * The Profile blocked or allowed scripts on a site: the shown page loads again when its
+     * scripts should run and don't, or the other way round.
+     */
+    fun scriptChoicesChanged() {
+        val shown = url ?: return
+        if (!WebAddress.isWebAddress(shown)) return
+        val allow = !scriptsBlockedFor(SiteOrigin.of(shown) ?: return)
+        if (session.settings.allowJavascript == allow) return
+        session.settings.allowJavascript = allow
+        if (!crashed) session.reload()
+    }
+
+    /** Lets the scripts of the page at [address] run in [of], unless its Profile blocked them for its site, from the next load on. */
+    private fun applyScripts(of: GeckoSession, address: String?) {
+        val origin = address?.takeIf(WebAddress::isWebAddress)?.let(SiteOrigin::of)
+        val allow = origin == null || !scriptsBlockedFor(origin)
+        if (of.settings.allowJavascript != allow) of.settings.allowJavascript = allow
+    }
 
     /** Asks for desktop pages, with a desktop user agent and width, or mobile ones, from the next load on. */
     private fun applyMode(of: GeckoSession, desktop: Boolean) {
@@ -370,6 +399,59 @@ class Tab(
     var media: PageMedia? by mutableStateOf(null)
         private set
 
+    /** The camera and microphone the shown page records with now (SPEC, "Camera and microphone"). */
+    var recording: Set<RecordingDevice> by mutableStateOf(emptySet())
+        private set
+
+    /** Sites whose next ask in this Tab goes to the person even when allowed, since "Stop" ended their recording. */
+    private val askAgain = mutableSetOf<SiteOrigin>()
+
+    private fun record(devices: Set<RecordingDevice>) {
+        if (devices == recording) return
+        recording = devices
+        Recording.changed(context, this)
+    }
+
+    /**
+     * Ends the shown page's recording: the page loads again, which ends every capture it holds,
+     * and its site asks the person before it records again, even when its Profile allows it.
+     */
+    fun stopRecording() {
+        if (recording.isEmpty()) return
+        SiteOrigin.of(loadedUrl)?.let {
+            allowedOnce.remove(it)
+            askAgain += it
+        }
+        record(emptySet())
+        reload()
+    }
+
+    /** True once for a site whose recording "Stop" ended: its next ask goes to the person. */
+    fun takeAskAgain(origin: SiteOrigin): Boolean = askAgain.remove(origin)
+
+    /**
+     * The pop-up the shown page last opened without a tap, which stayed blocked, offered under the
+     * page until the person answers it or the page goes (SPEC, "New windows").
+     */
+    var blockedPopup: BlockedPopup? by mutableStateOf(null)
+        private set
+
+    /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
+    private var popupNoticeDismissed = false
+
+    /** The person dismissed [blockedPopup]: it stays blocked. */
+    fun dismissBlockedPopup() = answerBlockedPopup(open = false)
+
+    /** "Show" on [blockedPopup]: the engine opens it as the page asked, as a new window (SPEC, "New windows"). */
+    fun showBlockedPopup() = answerBlockedPopup(open = true)
+
+    private fun answerBlockedPopup(open: Boolean) {
+        val popup = blockedPopup ?: return
+        blockedPopup = null
+        popupNoticeDismissed = true
+        popup.answer(open)
+    }
+
     /** The page's media ended, or the page did: the notification goes. */
     private fun endMedia() {
         if (media == null) return
@@ -488,7 +570,23 @@ class Tab(
         val ask = fileChooser ?: return
         fileChooser = null
         // Cancelling can't wait: it is also how a closing Tab answers, after its scope has ended.
-        if (files.isNullOrEmpty()) ask.cancel() else scope.launch { ask.answer(files) }
+        if (files.isNullOrEmpty()) ask.cancel() else scope.launch { handedFiles += ask.answer(files).map { pageStarts to it } }
+    }
+
+    /**
+     * The files handed to the Tab's pages (SPEC, "File upload"), each with the [pageStarts] count of
+     * the page it went to. Once a later page has loaded, that page's form has been sent, and its
+     * files go; the rest go with the Tab.
+     */
+    private val handedFiles = mutableListOf<Pair<Int, java.io.File>>()
+    private var pageStarts = 0
+
+    private fun deleteHandedFiles(all: Boolean) {
+        val done = handedFiles.filter { all || it.first < pageStarts }
+        if (done.isEmpty()) return
+        handedFiles -= done.toSet()
+        val files = done.map { it.second }
+        Thread { UploadFiles.delete(context, files) }.start()
     }
 
     /** The [httpAuth] ask has been answered. */
@@ -532,6 +630,7 @@ class Tab(
         exitFullscreen()
         handoff = null
         pressed = null
+        dismissBlockedPopup()
     }
 
     /**
@@ -624,6 +723,68 @@ class Tab(
     var loadError: ErrorPages.Kind? by mutableStateOf(null)
         private set
 
+    /**
+     * The certificate the engine refused for the failed page, while its error page shows, when
+     * the page is on a device of the person's own ([CertificateExceptions.local]): its error page
+     * then offers "Details", the first of two steps past it. Null otherwise.
+     */
+    private var refusedCertificate: RefusedPage? = null
+
+    /**
+     * What is wrong with the refused certificate, shown after "Details" on the error page, with
+     * "Continue" as the second step (SPEC, "Error pages"). Only Okapi's own error page, in the
+     * Tab's own session, opens it, and only the person's tap on "Continue" lets the site through.
+     */
+    var certificateAsk: RefusedCertificate? by mutableStateOf(null)
+        private set
+
+    /**
+     * "Details" on the error page of a refused certificate: the engine reads the certificate the
+     * site shows, and the Tab shows what is wrong with it. Nothing shows for a site without a
+     * way past it, such as one that keeps to HTTPS only (HSTS).
+     */
+    internal fun showCertificateDetails() {
+        val refused = refusedCertificate?.takeIf { loadFailed } ?: return
+        CertificateExceptions.inspect(profile, refused.host, refused.port) { certificate ->
+            if (certificate != null && loadFailed && refusedCertificate === refused) {
+                certificateAsk = RefusedCertificate(refused.url, refused.host, refused.port, certificate)
+            }
+        }
+    }
+
+    fun closeCertificateAsk() {
+        certificateAsk = null
+    }
+
+    /** Shows the error page of [refused], as the engine would have, for a page it would let through. */
+    private fun refuseCertificate(refused: RefusedPage) {
+        closeReader()
+        loadFailed = true
+        loadError = ErrorPages.Kind.Insecure
+        refusedCertificate = refused
+        certificateAsk = null
+        title = ""
+        isLoading = false
+        pageStarting = false
+        url = refused.url
+        security = null
+        onPageChanged(this)
+        val page = ErrorPages.page(context, refused.url, ErrorPages.Kind.Insecure, dark.theme, certificateDetails = true)
+        session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
+    }
+
+    /**
+     * "Continue" after "Details": the refused certificate goes through for its host and port in
+     * this Tab's store until the app's process ends, and the page loads again.
+     */
+    fun acceptCertificate() {
+        val refused = certificateAsk ?: return
+        certificateAsk = null
+        CertificateExceptions.allow(profile, refused.host, refused.port, refused.certificate) { ok ->
+            if (ok && loadFailed && url == refused.url) load(refused.url)
+        }
+    }
+
     /** Loads [address] in the Tab. */
     fun load(address: String) = start(address) { loadInto(session, address) }
 
@@ -641,6 +802,7 @@ class Tab(
     private fun start(address: String, shown: Boolean = true, byPerson: Boolean = true, go: () -> Unit) {
         closeReader()
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
+        applyScripts(session, address)
         crashed = false
         restoreScrollY = 0
         restoreDone = false
@@ -649,6 +811,7 @@ class Tab(
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
         started = true
+        tappedLoad = false
         if (shown) {
             url = address
             // The address shows at once: the page before's connection must not show beside it.
@@ -731,6 +894,12 @@ class Tab(
      */
     private var personLoadUri: String? = null
 
+    /**
+     * The top-level load in progress began with the person's tap on a link, followed through its
+     * redirects: where it lands, an app that opens that site is offered (SPEC, "Links to other apps").
+     */
+    private var tappedLoad = false
+
     /** True while a new session loads the empty page it starts with, which no one asked for. */
     private var loadingOwnBlank = false
 
@@ -753,6 +922,19 @@ class Tab(
 
     /** -1 for Back, 1 for Forward, while [historyStep]. */
     private var historyStepDirection = 0
+
+    /**
+     * Clears the cookies and site data of the shown page's site in this Tab's store only, then
+     * loads the page again without them (SPEC, "Connection security"). [then] gets whether the
+     * engine cleared them.
+     */
+    fun clearSiteData(then: (Boolean) -> Unit = {}) {
+        val address = url?.takeIf(WebAddress::isWebAddress) ?: return then(false)
+        InsecureSites.clearSiteData(WebAddress.hostOf(address), profile) { cleared ->
+            if (cleared && url == address) reload()
+            then(cleared)
+        }
+    }
 
     fun reload() {
         val address = url
@@ -797,6 +979,7 @@ class Tab(
     /** Frees the sessions. The Tab can't be used afterwards. */
     fun destroy() {
         scope.cancel()
+        deleteHandedFiles(all = true)
         pendingSeen?.let(main::removeCallbacks)
         endAsks()
         download?.let(::discard)
@@ -806,9 +989,10 @@ class Tab(
         findInPage.close()
         allowedOnce.clear()
         endMedia()
+        record(emptySet())
         bridge.detach()
         session.stop()
-        session.close()
+        session.closeShown()
     }
 
     /** Lays the page out as a PDF for Android's print dialog, which can also save it: [then] gets it, or null. */
@@ -872,7 +1056,7 @@ class Tab(
             if (!loadFailed && page == loadedUrl) onIcon(page, icon)
         },
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
-    ).also { it.dark = darkPages }
+    ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
@@ -899,6 +1083,22 @@ class Tab(
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
             mediaSessionDelegate = PageMediaSession()
+            val recorder = this
+            mediaDelegate = object : GeckoSession.MediaDelegate {
+                // Only the shown session's page: one the Tab replaced may still report.
+                override fun onRecordingStatusChanged(session: GeckoSession, devices: Array<out GeckoSession.MediaDelegate.RecordingDevice>) {
+                    if (recorder != this@Tab.session) return
+                    record(
+                        devices.filter { it.status == GeckoSession.MediaDelegate.RecordingDevice.Status.RECORDING }.mapNotNullTo(mutableSetOf()) {
+                            when (it.type) {
+                                GeckoSession.MediaDelegate.RecordingDevice.Type.CAMERA -> RecordingDevice.Camera
+                                GeckoSession.MediaDelegate.RecordingDevice.Type.MICROPHONE -> RecordingDevice.Microphone
+                                else -> null
+                            }
+                        },
+                    )
+                }
+            }
             translationsSessionDelegate = translation.delegate
             val of = this
             printDelegate = object : GeckoSession.PrintDelegate {
@@ -1006,15 +1206,19 @@ class Tab(
         restoreScrollY = scrollY
         endAsks()
         endMedia()
+        record(emptySet())
         bridge.detach()
         bridge = newBridge()
         history = null
         val fresh = newPageSession()
         open(fresh, bridge)
         applyMode(fresh, desktopSite)
+        applyScripts(fresh, url)
         session = fresh
         this.crashed = crash
         killed = !crash && url != null
+        // Android ends the page process first when memory runs short (SPEC, "Tabs").
+        if (!crashed) app.jrny.browser.MemoryPressure.pageProcessEnded()
         security = null
         isLoading = false
         canGoBack = false
@@ -1058,9 +1262,22 @@ class Tab(
             if (from == session) main.post(::continueOverHttp)
             return GeckoResult.deny()
         }
+        // Only opens the details, with their "Continue": the error page can't let a site through by itself.
+        if (request.uri == ErrorPages.CERTIFICATE_DETAILS) {
+            if (from == session) main.post(::showCertificateDetails)
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
+            // A device whose certificate another Profile let through is refused here, before
+            // anything is sent to it: the engine's exception isn't kept to one Profile.
+            if (from == session) {
+                RefusedPage.ifHeldElsewhere(profile, request.uri)?.let { refused ->
+                    main.post { if (from == session) refuseCertificate(refused) }
+                    return GeckoResult.deny()
+                }
+            }
             // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
             // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
             // The page chose the link, so its address waits for its page, as any link's does.
@@ -1069,7 +1286,13 @@ class Tab(
                 if (clean != request.uri) {
                     // Still the person's only when they tapped it, or it redirects their own load.
                     val byPerson = request.hasUserGesture || personLoadUri != null
-                    main.post { if (from == session) start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) } }
+                    val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
+                    main.post {
+                        if (from != session) return@post
+                        start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) }
+                        tappedLoad = tapped
+                        if (tapped) offerAppFor(clean)
+                    }
                     return GeckoResult.deny()
                 }
             }
@@ -1080,11 +1303,13 @@ class Tab(
             } else if (from == session && !request.isRedirect) {
                 nextLoadByPerson = request.hasUserGesture
                 personLoadUri = request.uri.takeIf { request.hasUserGesture }
+                tappedLoad = request.hasUserGesture
             } else if (from == session && personLoadUri != null) {
                 personLoadUri = request.uri
             }
             if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
-            if (from == session && request.hasUserGesture && !request.isRedirect) offerAppFor(request.uri)
+            applyScripts(from, request.uri)
+            if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
             return GeckoResult.allow()
         }
         val scheme = schemeOf(request.uri)
@@ -1166,12 +1391,14 @@ class Tab(
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
             loadError = ErrorPages.kindOf(error)
+            refusedCertificate = RefusedPage.of(uri, error)
+            certificateAsk = null
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri
             security = null
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, darkPages))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, dark.theme, certificateDetails = refusedCertificate != null))
         }
     }
 
@@ -1183,6 +1410,7 @@ class Tab(
             // A new session's own empty page, which no one asked for: it isn't the Tab's page.
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
+            pageStarts++
             // Reader view belongs to the page that was there, as does whether it has an article.
             closeReader()
             readerable = false
@@ -1192,6 +1420,8 @@ class Tab(
             progress = 0
             loadFailed = false
             loadError = null
+            refusedCertificate = null
+            certificateAsk = null
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -1219,6 +1449,9 @@ class Tab(
             if (url != handoffPage && (handoffSite == null || siteOf(url) != handoffSite)) handoff = null
             // A print the page asked for belongs to it.
             if (url != loadedUrl) pagePrint?.let { pagePrint = null; it.finish(printed = false) }
+            // So does a blocked pop-up's notice, and its dismissal.
+            dismissBlockedPopup()
+            popupNoticeDismissed = false
             // A grant for once ends when the page leaves its site.
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()
@@ -1234,7 +1467,9 @@ class Tab(
 
         override fun onSecurityChange(session: GeckoSession, securityInfo: ProgressDelegate.SecurityInformation) {
             if (session != this@Tab.session || loadingOwnBlank) return
-            security = PageSecurity.of(securityInfo)
+            val origin = runCatching { securityInfo.origin?.toUri() }.getOrNull()
+            val port = origin?.port?.takeIf { it > 0 } ?: 443
+            security = PageSecurity.of(securityInfo, exception = CertificateExceptions.holds(profile, securityInfo.host.orEmpty(), port))
         }
 
         override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
@@ -1253,6 +1488,9 @@ class Tab(
                 titleBeforeStart?.let { title = it }
                 url = loadedUrl
                 addressRequested = false
+            } else {
+                // A later page arrived, so the earlier pages' forms have been sent.
+                deleteHandedFiles(all = false)
             }
             pageStarting = false
             onPageChanged(this@Tab)
@@ -1303,12 +1541,20 @@ class Tab(
 
         override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: ContentDelegate.ContextElement) {
             if (session != this@Tab.session) return
-            // Holding a link or an image opens its menu; anything else keeps GeckoView's own
-            // handling, such as selecting text.
+            // Holding a link, an image, or a video or audio with a web address opens its menu;
+            // anything else keeps GeckoView's own handling, such as selecting text.
             val link = element.linkUri?.takeIf { it.isNotBlank() }
-            val image = element.srcUri?.takeIf { it.isNotBlank() && element.type == ContentDelegate.ContextElement.TYPE_IMAGE }
-            if (link == null && image == null) return
-            pressed = PressedItem(link = link, image = image)
+            val src = element.srcUri?.takeIf { it.isNotBlank() }
+            val image = src?.takeIf { element.type == ContentDelegate.ContextElement.TYPE_IMAGE }
+            val media = src?.takeIf(WebAddress::isWebAddress)?.let {
+                when (element.type) {
+                    ContentDelegate.ContextElement.TYPE_VIDEO -> PressedMedia(it, video = true)
+                    ContentDelegate.ContextElement.TYPE_AUDIO -> PressedMedia(it, video = false)
+                    else -> null
+                }
+            }
+            if (link == null && image == null && media == null) return
+            pressed = PressedItem(link = link, image = image, linkText = element.linkText?.trim()?.takeIf { link != null && it.isNotEmpty() }, media = media)
         }
 
         override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
@@ -1482,7 +1728,11 @@ class Tab(
                 return answer.result
             }
             val shown = make(answer)
-            shown.site = site
+            // The engine titles a script's dialog with the origin of the frame that called it
+            // ("The page at https://ads.example says:"), so a frame of another site is named as
+            // itself, not as the page. The guard still counts the page's dialogs.
+            val caller = DIALOG_ORIGIN.find(prompt.title.orEmpty())?.value?.trimEnd('.', ':', ',', ')')
+            shown.site = caller?.let(::displayHost)?.takeIf { script && it.isNotEmpty() } ?: site
             if (script) {
                 shown.offersStop = dialogGuard.shows(site, restored = restoring || restoreDone)
                 shown.onStop = { dialogGuard.block(site) }
@@ -1513,9 +1763,24 @@ class Tab(
 
         override fun onColorPrompt(session: GeckoSession, prompt: PromptDelegate.ColorPrompt) = show(session, prompt) { PagePrompt.Color(it) }
 
-        /** A popup the page opened without a tap stays blocked. */
-        override fun onPopupPrompt(session: GeckoSession, prompt: PromptDelegate.PopupPrompt): GeckoResult<PromptResponse> =
-            GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
+        /**
+         * A pop-up the page opened without a tap stays blocked, unless the Profile allows the site
+         * pop-ups. A shown page gets one notice, which a later pop-up doesn't replace or bring
+         * back once dismissed, so the page can't keep it under the person's finger.
+         */
+        override fun onPopupPrompt(session: GeckoSession, prompt: PromptDelegate.PopupPrompt): GeckoResult<PromptResponse> {
+            val site = SiteOrigin.of(loadedUrl)
+            if (site != null && popupsFor(site)) return GeckoResult.fromValue(prompt.confirm(AllowOrDeny.ALLOW))
+            if (!shows(session) || site == null || blockedPopup != null || popupNoticeDismissed) {
+                return GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
+            }
+            // The answer waits for the person: "Show" lets the engine open it as the page asked.
+            val answer = GeckoResult<PromptResponse>()
+            blockedPopup = BlockedPopup(site, prompt.targetUri?.takeIf { WebAddress.isWebAddress(it) }) { open ->
+                answer.complete(prompt.confirm(if (open) AllowOrDeny.ALLOW else AllowOrDeny.DENY))
+            }
+            return answer
+        }
 
         /** The page's own Share button, through Android's share sheet. */
         override fun onSharePrompt(session: GeckoSession, prompt: PromptDelegate.SharePrompt): GeckoResult<PromptResponse> {
@@ -1557,7 +1822,16 @@ class Tab(
             val host = asker.toUri().host.orEmpty().ifEmpty { asker }
             // The site's own words, its realm, are the part of the message in quotes.
             val realm = REALM.find(prompt.message.orEmpty())?.groupValues?.get(1).orEmpty()
-            httpAuth = HttpAuthAsk(host, realm, answer)
+            val options = prompt.authOptions
+            httpAuth = HttpAuthAsk(
+                host,
+                realm,
+                answer,
+                retry = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.PREVIOUS_FAILED != 0,
+                page = displayHost.takeIf { options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.CROSS_ORIGIN_SUB_RESOURCE != 0 && it != host },
+                unencrypted = options.level == PromptDelegate.AuthPrompt.AuthOptions.Level.NONE,
+                passwordOnly = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.ONLY_PASSWORD != 0,
+            )
             return answer.result
         }
     }
@@ -1572,6 +1846,7 @@ class Tab(
             url = "about:blank"
             loadedUrl = "about:blank"
             applyMode(session, wantsDesktop(SiteOrigin.of(window)))
+            applyScripts(session, window)
             attachWhenOpen(WINDOW_OPEN_POLLS)
         }
     }
@@ -1597,10 +1872,71 @@ class Tab(
 
         /** The realm in GeckoView's sign-in message: “…”. */
         val REALM = Regex("[“\"]([^”\"]*)[”\"]")
+
+        /** The calling frame's origin in the engine's title for a script dialog, in any of its languages. */
+        val DIALOG_ORIGIN = Regex("[a-z][a-z0-9+.-]*://[^\\s\"'“”«»„]+", RegexOption.IGNORE_CASE)
     }
 }
 
 private typealias Uri = android.net.Uri
 
-/** What the person is holding on the page: a link, an image, or an image that is a link. */
-data class PressedItem(val link: String?, val image: String?)
+/**
+ * What the person is holding on the page: a link, an image, a video or audio, or an image or a
+ * video that is a link. [linkText] is the link's text, when it has any.
+ */
+data class PressedItem(val link: String?, val image: String?, val linkText: String? = null, val media: PressedMedia? = null)
+
+/** A video or audio element the person holds, by the web address of what it plays. */
+data class PressedMedia(val address: String, val video: Boolean)
+
+/**
+ * A pop-up the page at [site] opened without a tap, blocked (SPEC, "New windows"). [target] is
+ * the web address it asked for, or null for one with none, such as an empty window the page
+ * would write into, which can't be opened again.
+ */
+class BlockedPopup(val site: SiteOrigin, val target: String?, private val reply: (open: Boolean) -> Unit) {
+    private var answered = false
+
+    /** Opens it, or keeps it blocked. Only the first answer counts. */
+    fun answer(open: Boolean) {
+        if (answered) return
+        answered = true
+        reply(open)
+    }
+}
+
+/**
+ * The certificate the site at [host] and [port] showed for [url], a page on a device of the
+ * person's own that the engine refused (SPEC, "Error pages"), with what is wrong with it.
+ */
+class RefusedCertificate(val url: String, val host: String, val port: Int, val certificate: java.security.cert.X509Certificate) {
+    val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host)
+}
+
+/** A page on a device of the person's own, at [host] and [port], that didn't open for its certificate. */
+class RefusedPage(val url: String, val host: String, val port: Int) {
+    companion object {
+        /**
+         * [uri]'s failed load, when its certificate was refused, or null for any other error: one
+         * the engine refuses for a site that asked for HTTPS only (HSTS), a connection that failed
+         * for another reason, or a site that isn't on the person's own network. GeckoView 162
+         * gives no certificate with the error, so "Details" reads it again.
+         */
+        fun of(uri: String, error: WebRequestError): RefusedPage? {
+            if (error.code != WebRequestError.ERROR_SECURITY_BAD_CERT) return null
+            val address = runCatching { uri.toUri() }.getOrNull() ?: return null
+            if (address.scheme?.lowercase() != "https") return null
+            val host = address.host?.takeIf { CertificateExceptions.local(it) } ?: return null
+            return RefusedPage(uri, host, address.port.takeIf { it > 0 } ?: 443)
+        }
+
+        /** The page at [uri], when another store than [profile]'s let its certificate through ([CertificateExceptions.heldElsewhere]). */
+        fun ifHeldElsewhere(profile: WebProfile, uri: String): RefusedPage? {
+            val address = runCatching { uri.toUri() }.getOrNull() ?: return null
+            if (address.scheme?.lowercase() != "https") return null
+            val host = address.host ?: return null
+            val port = address.port.takeIf { it > 0 } ?: 443
+            return RefusedPage(uri, host, port).takeIf { CertificateExceptions.heldElsewhere(profile, host, port) }
+        }
+    }
+}

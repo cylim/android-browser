@@ -305,16 +305,21 @@ data class PageSettings(
 )
 
 /**
- * Whether pages are shown dark: "Darken pages" is on and the app's theme is dark, with [deviceDark]
- * for a theme that follows the device (SPEC, "Dark pages").
+ * Whether the app's [theme] is dark, and whether [pages] are shown dark: "Darken pages" is on and
+ * the theme is dark (SPEC, "Dark pages"). Okapi's own pages, such as an error page, follow the theme.
  */
-fun app.jrny.browser.settings.Settings.pagesDark(deviceDark: Boolean): Boolean =
-    darkenPages && when (theme) {
+data class Darkness(val theme: Boolean = false, val pages: Boolean = false)
+
+/** How dark the app and its pages are, with [deviceDark] for a theme that follows the device. */
+fun app.jrny.browser.settings.Settings.darkness(deviceDark: Boolean): Darkness {
+    val dark = when (theme) {
         app.jrny.browser.settings.ThemeChoice.Dark -> true
         app.jrny.browser.settings.ThemeChoice.Light -> false
         app.jrny.browser.settings.ThemeChoice.System -> deviceDark
     }
+    return Darkness(theme = dark, pages = darkenPages && dark)
+}
 
 /** The engine's part of these settings, which every window that shows pages gives it. */
 fun app.jrny.browser.settings.Settings.pageSettings(deviceDark: Boolean): PageSettings =
-    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, pagesDark(deviceDark), httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate)
+    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, darkness(deviceDark).pages, httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate)

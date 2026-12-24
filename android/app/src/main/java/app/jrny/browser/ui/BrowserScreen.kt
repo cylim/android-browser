@@ -126,6 +126,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
         dismissIncomingLink = browser::dismissIncomingLink,
         acceptRuleOffer = browser::acceptRuleOffer,
+        recording = browser::recordingIn,
         pins = PinsUi(
             items = pinned,
             open = { browser.openPinned(profile, it) },
@@ -273,6 +274,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismissEngineOld = browser::dismissEngineNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
+        allowPopups = { browser.allowPopups(current.selected, browser.tabFor(current.selected)) },
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
         } else {
@@ -672,6 +674,7 @@ fun BrowserWindow(
                     val failed = savedFile != null && !savedFile.second && savedFile.first == started
                     val behind = links.openedBehind
                     val handoff = tab.handoff
+                    val popup = tab.blockedPopup
                     val closed = links.justClosed
                     if (started != null && !failed) {
                         DownloadStartedPrompt(
@@ -714,6 +717,14 @@ fun BrowserWindow(
                                 }
                             },
                             onDismiss = tab::dismissHandoff,
+                        )
+                    } else if (popup != null) {
+                        BlockedPopupPrompt(
+                            popup,
+                            onShow = if (popup.target != null) tab::showBlockedPopup else null,
+                            // A Private Tab keeps nothing for a site (SPEC, "Private Tabs").
+                            onAlways = links.allowPopups?.takeIf { !private },
+                            onDismiss = tab::dismissBlockedPopup,
                         )
                     } else if (closed != null || links.justUnpinned != null) {
                         undoPrompt()
@@ -1006,7 +1017,7 @@ fun BrowserWindow(
             private = private,
             canUseOtherProfile = profiles.all.size > 1,
             links = links,
-            onSaveImage = { tab.offerFile(it) },
+            onSaveFile = { tab.offerFile(it) },
             onPickProfile = { linkToPick = it },
             onDismiss = tab::dismissPressed,
             scope = scope,

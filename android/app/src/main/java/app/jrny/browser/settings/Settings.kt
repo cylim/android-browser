@@ -235,6 +235,8 @@ data class Settings(
     val darkenPages: Boolean = false,
     /** Whether pulling down on a page scrolled to its top reloads it (SPEC, "Pull to refresh"). */
     val pullToRefresh: Boolean = true,
+    /** Whether every site is asked for its desktop version, but those the Profile set otherwise (SPEC, "Desktop site"). */
+    val desktopEverywhere: Boolean = false,
     /** Whether Private Tabs need the person's fingerprint, face or screen lock after they leave the app (SPEC, "Locks"). */
     val lockPrivateTabs: Boolean = false,
     /** Whether Tabs not shown for 14 days gather under "Inactive" in the Tab list (SPEC, "Inactive Tabs"). */
@@ -302,6 +304,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putInt(TEXT_ZOOM, changed.textZoom)
             putBoolean(DARKEN_PAGES, changed.darkenPages)
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
+            putBoolean(DESKTOP_EVERYWHERE, changed.desktopEverywhere)
             putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
             putBoolean(INACTIVE_TABS, changed.inactiveTabs)
             putBoolean(CLOSE_OLD_TABS, changed.closeOldTabs)
@@ -350,6 +353,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             textFollowsDevice = preferences.getBoolean(TEXT_FOLLOWS_DEVICE, textZoom == defaults.textZoom),
             darkenPages = preferences.getBoolean(DARKEN_PAGES, defaults.darkenPages),
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
+            desktopEverywhere = preferences.getBoolean(DESKTOP_EVERYWHERE, defaults.desktopEverywhere),
             lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
             inactiveTabs = preferences.getBoolean(INACTIVE_TABS, defaults.inactiveTabs),
             closeOldTabs = preferences.getBoolean(CLOSE_OLD_TABS, defaults.closeOldTabs),
@@ -381,6 +385,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val TEXT_FOLLOWS_DEVICE = "text_follows_device"
         const val DARKEN_PAGES = "darken_pages"
         const val PULL_TO_REFRESH = "pull_to_refresh"
+        const val DESKTOP_EVERYWHERE = "desktop_everywhere"
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
         const val CLOSE_OLD_TABS = "close_old_tabs"

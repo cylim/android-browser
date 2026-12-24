@@ -364,11 +364,15 @@
     <string name="choose_files">Choose files</string>
     <string name="take_photo">Take photo</string>
     <string name="record_video">Record video</string>
+    <string name="file_not_handed">Okapi couldn\'t hand this file to the page. The device may be out of space.</string>
 
     <!-- HTTP sign-in (SPEC, "HTTP sign-in") -->
     <string name="http_auth_title">Sign in to %1$s</string>
     <string name="http_auth_realm">The site says: “%1$s”</string>
     <string name="http_auth_not_kept">Okapi doesn\'t keep what you type here. A password manager can fill it in.</string>
+    <string name="http_auth_failed">That username or password didn\'t work. Try again.</string>
+    <string name="http_auth_other_site">%1$s asks from inside a page on %2$s.</string>
+    <string name="http_auth_unencrypted">This sign-in is sent without encryption. Others on the network can read it.</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
     <string name="sign_in">Sign in</string>
@@ -390,6 +394,14 @@
     <string name="share_link">Share link</string>
     <string name="open_image_in_new_tab">Open image in new Tab</string>
     <string name="save_image">Save image</string>
+    <string name="download_link">Download link</string>
+    <string name="copy_link_text">Copy link text</string>
+    <string name="open_video_in_new_tab">Open video in new Tab</string>
+    <string name="save_video">Save video</string>
+    <string name="copy_video_address">Copy video address</string>
+    <string name="open_audio_in_new_tab">Open audio in new Tab</string>
+    <string name="save_audio">Save audio</string>
+    <string name="copy_audio_address">Copy audio address</string>
     <string name="copy_image">Copy image</string>
     <string name="share_image">Share image</string>
     <string name="opened_in_new_tab">Opened in a new Tab</string>
@@ -464,6 +476,8 @@
     <string name="darken_pages_explanation">While Okapi\'s theme is dark, pages show their dark theme, and pages without one are darkened.</string>
     <string name="pull_to_refresh">Pull to refresh</string>
     <string name="pull_to_refresh_explanation">Pull down on a page at its top to load it again. Turn it off for sites with their own pull gesture.</string>
+    <string name="desktop_everywhere">Desktop site everywhere</string>
+    <string name="desktop_everywhere_explanation">Ask every site for its desktop version. A site you set otherwise from the page menu keeps its own choice.</string>
 
     <!-- Tabs and data (SPEC, "Reopen closed Tab", "Clear browsing data", "Add to Home screen") -->
     <string name="tab_closed">Closed %1$s</string>
@@ -623,6 +637,10 @@
     <string name="lock_profile_explanation">After you leave the app, its Tabs, history, bookmarks and downloads show only after your fingerprint, face or screen lock. Files it saved stay in your Downloads folder, and an extension keeps what it already read.</string>
     <string name="lock_private_tabs">Lock Private Tabs when you leave</string>
     <string name="lock_private_tabs_explanation">Private Tabs show again only after your fingerprint, face or screen lock</string>
+    <string name="password_manager">Password manager</string>
+    <string name="password_manager_explanation">Okapi keeps no passwords. This app saves and fills them through Android Autofill.</string>
+    <string name="password_manager_none_explanation">None is chosen, so sign-ins aren\'t saved. Okapi keeps no passwords. Tap to choose one in Android\'s settings.</string>
+    <string name="password_manager_none">None</string>
     <string name="lock_needs_screen_lock">Set a screen lock in Android\'s settings first</string>
     <string name="profile_locked">%1$s is locked</string>
     <string name="private_tabs_locked">Private Tabs are locked</string>
@@ -862,4 +880,29 @@
     <string name="default_browser">Default browser</string>
     <string name="default_browser_on">Okapi opens the links you tap in other apps</string>
     <string name="default_browser_off">Links you tap in other apps open in another browser. Tap to make Okapi the default.</string>
+    <string name="recording_channel">Camera and microphone in use</string>
+    <string name="recording_camera">Using your camera</string>
+    <string name="recording_microphone">Using your microphone</string>
+    <string name="recording_both">Using your camera and microphone</string>
+    <string name="recording_private">In a Private Tab</string>
+    <string name="recording_locked">In a locked Profile</string>
+    <string name="recording_stop">Stop</string>
+    <string name="popup_blocked">Blocked a pop-up from %1$s</string>
+    <string name="site_setting_popups">Pop-ups</string>
+    <string name="error_certificate_details">Details</string>
+    <string name="certificate_problem_title">%1$s has a certificate Okapi doesn\'t trust</string>
+    <string name="certificate_problem_expired">Its certificate expired on %1$s.</string>
+    <string name="certificate_problem_not_yet_valid">Its certificate isn\'t valid until %1$s.</string>
+    <string name="certificate_problem_wrong_site">Its certificate is for %1$s, not for this address.</string>
+    <string name="certificate_problem_no_site">Its certificate doesn\'t name this address.</string>
+    <string name="certificate_problem_self_signed">The device signed its certificate itself, so no authority vouches for it.</string>
+    <string name="certificate_problem_unknown_issuer">An authority that Okapi doesn\'t trust issued its certificate.</string>
+    <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and the address field says Not secure.</string>
+    <string name="certificate_continue">Continue to %1$s</string>
+    <string name="not_secure">Not secure</string>
+    <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Clear cookies and site data</string>
+    <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>
+    <string name="clear_site_data_body">You\'ll be signed out of %1$s in this Profile, and what it saved here is deleted. Other Profiles keep theirs.</string>
+    <string name="clear_site_data_body_private">You\'ll be signed out of %1$s in your Private Tabs, and what it saved there is deleted.</string>
 </resources>

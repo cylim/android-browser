@@ -273,6 +273,7 @@ class Backups(
         textZoom = textZoom,
         darkenPages = darkenPages,
         pullToRefresh = pullToRefresh,
+        desktopEverywhere = desktopEverywhere,
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
         dnsProvider = secureDns.provider.name,

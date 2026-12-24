@@ -11,6 +11,7 @@ import app.jrny.browser.TestServer
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionViews
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -20,7 +21,8 @@ import org.junit.runner.RunWith
 /**
  * Password managers fill pages through Android Autofill (SPEC, "Browsing features"): in the real
  * window, where the page sits in the pull-to-refresh layout, tapping a sign-in form's username
- * field asks the person's password manager to fill that field of the page.
+ * field asks the person's password manager to fill that field of the page, and sending the form
+ * offers to save what was typed.
  *
  * Android keeps a history of the fill requests it made, with the window, the password manager,
  * the field (a field of a page is a virtual child of the page's view) and where it is on screen.
@@ -42,6 +44,8 @@ class AutofillTest {
     fun usePasswordManager() {
         before = shell("settings get secure autofill_service")
         shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
+        // It may still run from an earlier test and remember what it was handed then.
+        shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name} reset")
     }
 
     @After
@@ -69,33 +73,46 @@ class AutofillTest {
         "a={app.jrny.browser/app.jrny.browser.MainActivity}" in it && "s=app.jrny.browser.test " in it
     }
 
-    @Test
-    fun tappingASignInFieldAsksThePasswordManagerToFillIt() {
-        val pages = TestServer(
-            // The username field fills the top of the page, down to 80% of its height.
-            mapOf(
-                "/sign-in" to "<title>sign in</title><body style='margin:0'><form>" +
-                    "<input id=u autocomplete=username style='display:block;width:100%;height:80vh;font-size:32px'>" +
-                    "<input id=p type=password autocomplete=current-password style='display:block;width:100%;height:10vh'></form>",
-            ),
-        ).also { server = it }
-        val tab = open(pages.url("/sign-in"))
+    /** A sign-in page. The username field fills the top of the page, down to 80% of its height. */
+    private fun signIn(): String = TestServer(
+        mapOf(
+            "/sign-in" to "<title>sign in</title><body style='margin:0'><form id=f action='/done'>" +
+                "<input id=u name=u autocomplete=username style='display:block;width:100%;height:80vh;font-size:32px'>" +
+                "<input id=p name=p type=password autocomplete=current-password style='display:block;width:100%;height:10vh'></form>",
+        ),
+    ).also { server = it }.url("/sign-in")
+
+    /** Waits until [tab] shows the sign-in page, with the keyboard down. */
+    private fun shown(tab: Tab) {
         // The first Tab opens with the keyboard up for an address, over the page.
         Espresso.closeSoftKeyboard()
         TestPages.await("loaded") { tab.title == "sign in" && !tab.isLoading }
         TestPages.await("page on screen") { SessionViews.viewOf(tab.session) != null }
+    }
+
+    /**
+     * True when [request] is for a field of [tab]'s page taller than a quarter of its view: the
+     * username field. The password field is a tenth. The page may have laid out 80vh while the
+     * keyboard was still up, as on a tablet in landscape, so its field can be less than half the
+     * view now.
+     */
+    private fun asksForUsername(tab: Tab, request: String): Boolean {
+        val viewHeight = TestPages.onMain { SessionViews.viewOf(tab.session)!!.height }
+        val bounds = Regex("""b=Rect\((\d+), (\d+) - (\d+), (\d+)\)""").find(request)?.groupValues?.drop(1)?.map(String::toInt)
+        // A field of the page has a virtual id: "i=<view>:i<field>", or "i=<view>:<field>" on Android 12.
+        return Regex(""" i=\d+:i?\d+ """).containsMatchIn(request) && bounds != null && bounds[3] - bounds[1] > viewHeight / 4
+    }
+
+    /** What the test's password manager says, in its own process: what it was asked and handed. */
+    private fun passwordManager(): String = shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
+
+    /** Opens a sign-in page and taps its username field until Android asks the password manager to fill it. */
+    private fun tapUsername(): Tab {
+        val tab = open(signIn())
+        shown(tab)
         assertTrue("the page's view takes part in Autofill", TestPages.onMain { SessionViews.viewOf(tab.session)!!.autofillEnabled })
         val earlier = fillRequests().toSet()
-        val viewHeight = TestPages.onMain { SessionViews.viewOf(tab.session)!!.height }
-
-        // A request for a field of the page, taller than a quarter of the view: the username field.
-        // The password field is a tenth. The page may have laid out 80vh while the keyboard was
-        // still up, as on a tablet in landscape, so its field can be less than half the view now.
-        fun usernameAsked() = (fillRequests() - earlier).any { request ->
-            val bounds = Regex("""b=Rect\((\d+), (\d+) - (\d+), (\d+)\)""").find(request)?.groupValues?.drop(1)?.map(String::toInt)
-            // A field of the page has a virtual id: "i=<view>:i<field>", or "i=<view>:<field>" on Android 12.
-            Regex(""" i=\d+:i?\d+ """).containsMatchIn(request) && bounds != null && bounds[3] - bounds[1] > viewHeight / 4
-        }
+        fun usernameAsked() = (fillRequests() - earlier).any { asksForUsername(tab, it) }
         // The person taps the username field, as before signing in.
         repeat(5) {
             if (!usernameAsked()) {
@@ -105,5 +122,93 @@ class AutofillTest {
             }
         }
         assertTrue("no fill request for the username field: " + (fillRequests() - earlier), usernameAsked())
+        return tab
+    }
+
+    @Test
+    fun tappingASignInFieldAsksThePasswordManagerToFillIt() {
+        tapUsername()
+        // Android describes the page's fields to it, not only the field's place on the screen.
+        TestPages.await("the page's fields described") { "fields=u,p" in passwordManager() }
+    }
+
+    @Test
+    fun aPrivateTabsFieldsAreNotHandedToThePasswordManager() {
+        val url = signIn()
+        compose.activityRule.scenario.onActivity { it.browser!!.run { openInPrivateTab(active.value!!.profile, url) } }
+        var tab: Tab? = null
+        compose.waitUntil(15_000) {
+            compose.activityRule.scenario.onActivity { activity ->
+                val browser = activity.browser!!
+                tab = browser.active.value?.selected?.takeIf { it.isPrivate && it.url == url }?.let(browser::tabFor)
+            }
+            tab != null
+        }
+        val page = tab!!
+        shown(page)
+        val earlier = fillRequests().toSet()
+        // The person taps the username field, which takes the focus.
+        repeat(5) {
+            if (TestPages.runInPage(page, "document.activeElement.id") != "\"u\"") {
+                compose.waitForIdle()
+                TestPages.tapPage(page)
+                Thread.sleep(1_000)
+            }
+        }
+        assertEquals("\"u\"", TestPages.runInPage(page, "document.activeElement.id"))
+        // Android would have asked by now, as it does within a second for a Tab.
+        Thread.sleep(3_000)
+        val asked = (fillRequests() - earlier).filter { asksForUsername(page, it) }
+        assertEquals("fill requests for a Private Tab's page", emptyList<String>(), asked)
+        assertTrue("the page's fields were described", "fields=u,p" !in passwordManager())
+    }
+
+    /**
+     * Types [text] into the page's field [id] as a person would, with keys. A key sent while the
+     * engine still moves the focus can be lost, so it empties the field and types again, as a
+     * person would.
+     */
+    private fun type(tab: Tab, id: String, text: String) {
+        fun value() = TestPages.runInPage(tab, "document.getElementById('$id').value")
+        repeat(3) {
+            TestPages.runInPage(tab, "var f = document.getElementById('$id'); f.focus(); f.value = ''")
+            while (TestPages.runInPage(tab, "document.activeElement.id") != "\"$id\"") Thread.sleep(100)
+            Thread.sleep(300)
+            instrumentation.sendStringSync(text)
+            val deadline = System.currentTimeMillis() + 3_000
+            while (System.currentTimeMillis() < deadline) {
+                if (value() == "\"$text\"") return
+                Thread.sleep(200)
+            }
+        }
+        throw AssertionError("The keys didn't reach $id: " + TestPages.runInPage(tab, "[document.activeElement.id, document.getElementById('$id').value.length]"))
+    }
+
+    /** Taps the button of Android's own save dialog, which shows outside Okapi's window. */
+    private fun tapSave(): Boolean {
+        val automation = instrumentation.uiAutomation
+        automation.serviceInfo = automation.serviceInfo.apply { flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS }
+        val button = automation.windows.firstNotNullOfOrNull { window ->
+            window.root?.findAccessibilityNodeInfosByViewId("android:id/autofill_save_yes")?.firstOrNull()
+        } ?: return false
+        return button.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+    }
+
+    @Test
+    fun sendingASignInFormOffersThePasswordManagerToSaveIt() {
+        val tab = tapUsername()
+        type(tab, "u", "alice")
+        type(tab, "p", "correct-horse")
+        TestPages.runInPage(tab, "document.getElementById('f').requestSubmit()")
+        // Android asks the person first, in its own dialog, and hands the sign-in over once they agree.
+        val deadline = System.currentTimeMillis() + 15_000
+        while (!tapSave()) {
+            check(System.currentTimeMillis() < deadline) {
+                "Android showed no save dialog. Windows: " + instrumentation.uiAutomation.windows.map { it.title } +
+                    ", Autofill: " + shell("dumpsys autofill").lines().filter { "showsSaveUi" in it }
+            }
+            Thread.sleep(200)
+        }
+        TestPages.await("the sign-in handed to the password manager") { "saved=alice" in passwordManager() }
     }
 }

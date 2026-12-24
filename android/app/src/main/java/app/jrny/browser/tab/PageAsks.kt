@@ -2,9 +2,12 @@ package app.jrny.browser.tab
 
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
+import app.jrny.browser.R
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.AllowOrDeny
@@ -116,23 +119,40 @@ class FileChooserAsk internal constructor(
     fun cancel() = reply.dismiss()
 
     /**
-     * Hands the page [files]. Each goes as a file GeckoView can read ([UploadFiles]); copying one
-     * shared by another app takes as long as reading it. None of them readable counts as none chosen.
+     * Hands the page [files], and gives back the files on disk it handed. Each goes as a file
+     * GeckoView can read ([UploadFiles]); copying one shared by another app takes as long as
+     * reading it. None of them readable counts as none chosen, and a message says so: a copy fails
+     * when the device runs out of space.
      */
-    suspend fun answer(files: List<Uri>) {
+    suspend fun answer(files: List<Uri>): List<File> {
         val wanted = if (multiple) files else files.take(1)
         val chosen = withContext(Dispatchers.IO) { wanted.mapNotNull { UploadFiles.readable(context, it, store) } }
-        if (chosen.isEmpty()) return reply.dismiss()
+        if (chosen.isEmpty()) {
+            Toast.makeText(context, R.string.file_not_handed, Toast.LENGTH_LONG).show()
+            reply.dismiss()
+            return emptyList()
+        }
         reply.confirm { if (multiple) it.confirm(context, chosen.toTypedArray()) else it.confirm(context, chosen.first()) }
+        return chosen.mapNotNull { it.path?.let(::File) }
     }
 }
 
 /**
  * A site asks for a username and password before it sends the page (SPEC, "HTTP sign-in").
- * Nothing typed is kept.
+ * Nothing typed is kept. [retry] says the last try was wrong, [page] names the page's own site
+ * when [host] asks from inside it, [unencrypted] says the password goes out readable, and
+ * [passwordOnly] asks for a password alone.
  */
-class HttpAuthAsk internal constructor(val host: String, val realm: String, private val prompt: PromptAnswer<PromptDelegate.AuthPrompt>) {
-    fun signIn(username: String, password: String) = prompt.confirm { it.confirm(username, password) }
+class HttpAuthAsk internal constructor(
+    val host: String,
+    val realm: String,
+    private val prompt: PromptAnswer<PromptDelegate.AuthPrompt>,
+    val retry: Boolean = false,
+    val page: String? = null,
+    val unencrypted: Boolean = false,
+    val passwordOnly: Boolean = false,
+) {
+    fun signIn(username: String, password: String) = prompt.confirm { if (passwordOnly) it.confirm(password) else it.confirm(username, password) }
 
     fun cancel() = prompt.dismiss()
 }

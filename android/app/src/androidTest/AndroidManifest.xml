@@ -27,6 +27,7 @@
         <!-- Stands in for a password manager: Android lists what it asks it to fill (AutofillTest). -->
         <service
             android:name="app.jrny.browser.autofill.TestPasswordManager"
+            android:label="Test password manager"
             android:exported="true"
             android:permission="android.permission.BIND_AUTOFILL_SERVICE">
             <intent-filter>

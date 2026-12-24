@@ -13,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,6 +37,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
@@ -57,11 +59,18 @@ fun connectionOf(url: String?, security: PageSecurity?): Connection? = when {
 /**
  * The mark for the page's connection at the start of the address field (SPEC,
  * "Connection security"): a lock for a secure one, an info mark for one partly secure, and a
- * crossed lock for one that isn't. A tap shows the site, the connection and its certificate, and
- * with [onSiteSettings] the way to the site's settings.
+ * crossed lock for one that isn't. A tap shows the site, the connection and its certificate, with
+ * [onSiteSettings] the way to the site's settings, and with [onClearSiteData] a way to clear the
+ * site's cookies and data where the page keeps them.
  */
 @Composable
-fun SiteSecurityButton(url: String?, security: PageSecurity?, private: Boolean, onSiteSettings: (() -> Unit)?) {
+fun SiteSecurityButton(
+    url: String?,
+    security: PageSecurity?,
+    private: Boolean,
+    onSiteSettings: (() -> Unit)?,
+    onClearSiteData: (() -> Unit)? = null,
+) {
     val connection = connectionOf(url, security) ?: return
     var open by rememberSaveable { mutableStateOf(false) }
     IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
@@ -74,6 +83,7 @@ fun SiteSecurityButton(url: String?, security: PageSecurity?, private: Boolean, 
             certificate = security?.certificate,
             private = private,
             onSiteSettings = onSiteSettings?.let { { open = false; it() } },
+            onClearSiteData = onClearSiteData?.let { { open = false; it() } },
             onDismiss = { open = false },
         )
     }
@@ -87,8 +97,10 @@ private fun SiteSecuritySheet(
     certificate: java.security.cert.X509Certificate?,
     private: Boolean,
     onSiteSettings: (() -> Unit)?,
+    onClearSiteData: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         // The sheet is a window of its own: over a Private Tab it can't be captured either.
@@ -120,6 +132,26 @@ private fun SiteSecuritySheet(
                 // Its text lines up with the text above: the button's own padding reaches past it.
                 TextButton(onClick = onSiteSettings, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp).testTag("site-security-settings")) {
                     Text(stringResource(R.string.site_settings))
+                }
+            }
+            if (onClearSiteData != null) {
+                val site = remember(host) { WebAddress.splitAtRegistrableDomain(host).second }
+                TextButton(onClick = { confirmClear = true }, modifier = Modifier.offset(x = (-12).dp).testTag("site-security-clear")) {
+                    Text(stringResource(R.string.clear_site_data))
+                }
+                if (confirmClear) {
+                    AlertDialog(
+                        onDismissRequest = { confirmClear = false },
+                        title = { Text(stringResource(R.string.clear_site_data_title, site)) },
+                        text = { Text(stringResource(if (private) R.string.clear_site_data_body_private else R.string.clear_site_data_body, site)) },
+                        confirmButton = {
+                            TextButton(onClick = { confirmClear = false; onClearSiteData() }, modifier = Modifier.testTag("site-security-clear-confirm")) {
+                                Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error)
+                            }
+                        },
+                        dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },
+                        properties = DialogProperties(securePolicy = if (private) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit),
+                    )
                 }
             }
         }

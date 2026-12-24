@@ -11,7 +11,7 @@ import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.pageSettings
-import app.jrny.browser.engine.pagesDark
+import app.jrny.browser.engine.darkness
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.VisitRecorder
@@ -61,8 +61,10 @@ class PageWindowState(
     /** The page on screen. */
     val tab: Tab get() = tabs.last()
 
-    private var desktopSites: Set<SiteOrigin> = emptySet()
+    private var desktopSites: Map<SiteOrigin, Boolean> = emptyMap()
     private var autoplaySites: Set<SiteOrigin> = emptySet()
+    private var popupSites: Set<SiteOrigin> = emptySet()
+    private var scriptBlockedSites: Set<SiteOrigin> = emptySet()
     private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
 
     private fun deviceDark(): Boolean =
@@ -72,8 +74,15 @@ class PageWindowState(
         // The engine's settings are every window's: the browser window may not be open.
         applyEngineSettings()
         scope.launch { settings.drop(1).collect { applyEngineSettings() } }
-        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
+        scope.launch { repositories.siteSettings.choices(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
         scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it[profile.id].orEmpty() } }
+        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Popups).collect { popupSites = it[profile.id].orEmpty() } }
+        scope.launch {
+            repositories.siteSettings.sitesOff(SiteSetting.JavaScript).collect {
+                scriptBlockedSites = it[profile.id].orEmpty()
+                tabs.forEach(Tab::scriptChoicesChanged)
+            }
+        }
         scope.launch {
             repositories.siteSettings.zooms().collect {
                 zoomedSites = it[profile.id].orEmpty()
@@ -85,8 +94,8 @@ class PageWindowState(
     /** The device switched between light and dark. */
     fun deviceThemeChanged() {
         applyEngineSettings()
-        val dark = settings.value.pagesDark(deviceDark())
-        tabs.forEach { it.darkPages = dark }
+        val dark = settings.value.darkness(deviceDark())
+        tabs.forEach { it.dark = dark }
     }
 
     private fun applyEngineSettings() = Engine.applyPageSettings(context, settings.value.pageSettings(deviceDark()))
@@ -108,10 +117,12 @@ class PageWindowState(
             onIcon = { url, icon -> scope.launch { app.services.siteIcons.save(profile.id, url, icon) } },
             onPermissionAsk = ::answerPermissionAsk,
             onHandoff = ::handOff,
-            desktopFor = { it in desktopSites },
+            desktopFor = { desktopSites[it] ?: settings.value.desktopEverywhere },
             autoplayFor = { it in autoplaySites },
+            popupsFor = { it in popupSites },
+            scriptsBlockedFor = { it in scriptBlockedSites },
             zoomFor = { zoomedSites[it] },
-            darkPages = settings.value.pagesDark(deviceDark()),
+            dark = settings.value.darkness(deviceDark()),
             onNewWindow = { _, uri -> openWindow(uri) },
             onCloseWindow = ::closeWindow,
             window = window,
@@ -145,7 +156,9 @@ class PageWindowState(
             ask.deny()
             return tab.closePermissionAsk()
         }
-        fun allowed(kept: Map<SiteSetting, Boolean?>) = ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
+        val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
+        fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
         scope.launch {
             val kept = ask.wanted.associateWith { repositories.siteSettings.get(profile.id, ask.origin, it) }
             when {

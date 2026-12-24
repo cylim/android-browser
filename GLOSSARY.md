@@ -100,7 +100,7 @@ _Avoid_: Redirector, tracker, unwrapper, link shortener
 ### Sites
 
 **Site settings**:
-What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location, notifications), whether it may play sound by itself, whether it gets its desktop version, and its zoom. Each Profile has its own.
+What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location, notifications), whether it may play sound by itself, open pop-ups or run its scripts, whether it gets its desktop version, and its zoom. Each Profile has its own.
 _Avoid_: Site permissions (for the whole list), content settings
 
 **Push**:

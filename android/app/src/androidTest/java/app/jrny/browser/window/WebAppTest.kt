@@ -93,9 +93,74 @@ class WebAppTest {
                 assertEquals(0xFF123456.toInt(), found.themeColor)
                 // The shortcut keeps the app.
                 val kept = runBlocking { app.repositories.shortcuts.add(personal.id, server.url("/app/"), "Inbox", found)!!.let { app.repositories.shortcuts.find(it.id) } }!!
-                assertEquals(found.copy(icon = null), kept.webApp)
+                assertEquals(found.copy(icon = null, iconMaskable = false), kept.webApp)
             }
         }
+    }
+
+    /**
+     * A game's manifest asks for the whole screen, held in landscape, with a maskable icon: the
+     * engine's manifest gives all three, the shortcut keeps them, and its window has no bars on
+     * the app's own pages, Okapi's or Android's, until a page outside the scope shows its site.
+     */
+    @Test
+    fun aFullscreenAppFillsTheScreenAndTurnsAsItsManifestAsks() {
+        val game = mapOf(
+            "/app/" to "<html><head><title>Game</title><link rel=manifest href=/app/manifest.json></head><body>game</body></html>",
+            "/app/manifest.json" to """{"name": "Game", "start_url": "/app/", "scope": "/app/", "display": "fullscreen", "orientation": "landscape", "icons": [{"src": "/app/icon.png", "sizes": "192x192", "purpose": "maskable"}]}""",
+            "/other" to "<title>Elsewhere</title>",
+        )
+        TestServer(game).use { server ->
+            val found = ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                var browser: app.jrny.browser.BrowserState? = null
+                await("the browser") { scenario.onActivity { browser = it.browser }; browser?.active?.value != null }
+                onMain { browser!!.openLinkInProfile(browser!!.active.value!!.profile, server.url("/app/")) }
+                fun live() = browser!!.active.value?.tabs?.firstOrNull { it.url == server.url("/app/") && it.selected }?.let(browser!!::tabFor)
+                await("the page's manifest is read", 30_000) { live()?.webApp != null }
+                onMain { live()!!.webApp!! }
+            }
+            assertTrue(found.fullscreen)
+            assertEquals(WebApp.Orientation.Landscape, found.orientation)
+            assertEquals(server.url("/app/icon.png"), found.icon)
+            assertTrue(found.iconMaskable)
+            val shortcut = runBlocking { app.repositories.shortcuts.add(personal.id, server.url("/app/"), "Game", found) }!!
+            assertEquals(found.copy(icon = null, iconMaskable = false), runBlocking { app.repositories.shortcuts.find(shortcut.id) }!!.webApp)
+
+            context.startActivity(HomeShortcuts.intent(context, shortcut).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            await("the app shows its start", 20_000) { webApp()?.pages?.tab?.url == server.url("/app/") }
+            val activity = onMain { webApp()!! }
+            val window = onMain { activity.pages!! }
+            await("the page has loaded") { !window.tab.isLoading }
+            assertEquals("true", TestPages.runInPage(window.tab, "matchMedia('(display-mode: fullscreen)').matches"))
+            assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE, onMain { activity.requestedOrientation })
+            // The test's clock draws the window's frames, so the wait runs on it.
+            fun barsShown() = onMain { androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()) }
+            compose.waitUntil(10_000) { barsShown() == false }
+            compose.waitForIdle()
+            assertTrue(compose.onAllNodesWithTagCount("window-bar") == 0)
+            // A page outside the scope shows its site, with a way back.
+            onMain { window.tab.load(server.url("/other")) }
+            await("the page outside the scope") { window.tab.url == server.url("/other") }
+            compose.waitUntil(10_000) { compose.onAllNodesWithTagCount("window-close") == 1 }
+            compose.onNodeWithTag("site-security").assertExists()
+        }
+    }
+
+    /**
+     * A maskable icon fills the shape the launcher cuts, out to its edge; a plain icon sits in
+     * the middle of a white square.
+     */
+    @Test
+    fun aMaskableIconFillsTheLaunchersShape() {
+        val red = androidx.core.graphics.createBitmap(96, 96).apply { eraseColor(android.graphics.Color.RED) }
+        fun drawn(maskable: Boolean) = HomeShortcuts.icon(red, "G", android.graphics.Color.BLUE, android.graphics.Color.GREEN, "W", maskable)
+        // Just inside the launcher's circle, two thirds of the icon wide, above the middle.
+        val (x, y) = 96 to 96 - 60
+        assertEquals(android.graphics.Color.RED, drawn(maskable = true).getPixel(x, y))
+        assertEquals(android.graphics.Color.WHITE, drawn(maskable = false).getPixel(x, y))
+        // One that leaves its corners clear sits on white, not black, at the icon's edge.
+        val clear = androidx.core.graphics.createBitmap(96, 96).apply { eraseColor(android.graphics.Color.TRANSPARENT); setPixel(48, 48, android.graphics.Color.RED) }
+        assertEquals(android.graphics.Color.WHITE, HomeShortcuts.icon(clear, "G", android.graphics.Color.BLUE, android.graphics.Color.GREEN, "W", maskable = true).getPixel(96, 2))
     }
 
     @Test

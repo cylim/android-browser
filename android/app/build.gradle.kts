@@ -192,6 +192,8 @@ dependencies {
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(platform(libs.compose.bom))
     androidTestImplementation(libs.compose.ui.test.junit4)
+    // Google's Accessibility Test Framework runs in AccessibilityChecksTest. Tests only, not in the app.
+    androidTestImplementation(libs.compose.ui.test.junit4.accessibility)
     androidTestImplementation(libs.room.testing)
     androidTestImplementation(project(":signin-site"))
 }

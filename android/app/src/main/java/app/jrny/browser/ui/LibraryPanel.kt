@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import app.jrny.browser.R
 import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.download.Download
@@ -255,6 +256,10 @@ fun PanelFrame(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
+                        // Above the list: Compose takes what a later sibling covers out of a
+                        // control's bounds for TalkBack, and a list scrolled under the header
+                        // would cut the close button there.
+                        .zIndex(1f)
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
                         .padding(start = if (onBack != null) PANEL_ICON_INSET else PANEL_TEXT_INSET, end = PANEL_ICON_INSET),

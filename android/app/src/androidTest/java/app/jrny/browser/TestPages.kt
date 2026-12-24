@@ -65,15 +65,44 @@ object TestPages {
     /**
      * Taps the middle of [tab]'s page, as a person would: a page may open a window or share only
      * on a tap. The touch goes to the page's view itself, so it lands whatever the window's size.
+     *
+     * In the first tenth of a second after a page loads, the engine may give the page none of a
+     * touch's own events (pointerdown, touchstart, pointerup, touchend) and still turn it into a
+     * click a moment later. The page then gets the click without the person's activation, so it
+     * may not open a file field, a window or an app. On the emulator it lost 5 of 12 taps sent
+     * right after the load and none of 48 sent 100 ms or more after it. So the tap waits until a
+     * touch reaches the page, sending touches that are cancelled, which click nothing.
      */
-    fun tapPage(tab: Tab) = onMain {
+    fun tapPage(tab: Tab) {
+        awaitTouches(tab)
+        touch(tab, MotionEvent.ACTION_UP)
+    }
+
+    /** Sends [tab]'s page a touch down in its middle, and then [end]: up for a tap, cancel for none. */
+    private fun touch(tab: Tab, end: Int) = onMain {
         val view = SessionViews.viewOf(tab.session)!!
         val down = SystemClock.uptimeMillis()
-        for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 50)) {
+        for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, end to down + 50)) {
             val event = MotionEvent.obtain(down, time, action, view.width / 2f, view.height / 2f, 0)
             event.source = InputDevice.SOURCE_TOUCHSCREEN
             view.dispatchTouchEvent(event)
             event.recycle()
+        }
+    }
+
+    /**
+     * Waits until a touch reaches [tab]'s page as the engine's touchstart, sending cancelled
+     * touches. A page without Okapi's content scripts, such as a `data:` page, can't tell, so it
+     * is tapped at once. A page that a frame covers gets its touches in the frame, which the
+     * probe doesn't hear, so after 2 seconds it is tapped anyway, past the time touches go missing.
+     */
+    private fun awaitTouches(tab: Tab) {
+        val deadline = System.currentTimeMillis() + 2_000
+        runInPage(tab, "window.okapiTouched = false; addEventListener('touchstart', () => { window.okapiTouched = true }, { capture: true }); true") ?: return
+        while (runInPage(tab, "window.okapiTouched === true") != "true") {
+            if (System.currentTimeMillis() > deadline) return
+            touch(tab, MotionEvent.ACTION_CANCEL)
+            Thread.sleep(50)
         }
     }
 

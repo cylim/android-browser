@@ -178,7 +178,16 @@ class BrowserServices(
             siteNotifications.cancelLeftOver()
         }
         runtime.webPushController.setDelegate(webPush)
+        // A recording notification names the site and Profile only while the Profile has no lock (SPEC, "Camera and microphone").
+        if (!recordingServed) {
+            recordingServed = true
+            val profiles = repositories.profiles.profiles.stateIn(scope, SharingStarted.Eagerly, emptyList())
+            app.jrny.browser.media.Recording.profileOf = { id -> profiles.value.firstOrNull { it.id == id } }
+            scope.launch { profiles.collect { app.jrny.browser.media.Recording.relabel(context) } }
+        }
     }
+
+    private var recordingServed = false
 
     private companion object {
         /** How long a push keeps the process and its Profile's engine work, within Android's 10 seconds for a receiver. */

@@ -82,6 +82,10 @@
         <intent>
             <action android:name="org.unifiedpush.android.distributor.REGISTER" />
         </intent>
+        <!-- The password manager's name, for its row in Settings (SPEC, "Browsing features"). -->
+        <intent>
+            <action android:name="android.service.autofill.AutofillService" />
+        </intent>
     </queries>
 
     <!-- A device without a camera, microphone or location can still install the browser. -->
@@ -164,6 +168,7 @@
             android:name=".window.CustomTabActivity"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:exported="false"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize" />
 
         <!--
@@ -176,6 +181,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
             android:documentLaunchMode="intoExisting"
             android:exported="true"
+            android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize" />
 
         <!--
@@ -263,6 +269,10 @@
         <!-- A site's notification swiped away; only its own delete intent reaches it. -->
         <receiver
             android:name=".notify.SiteNotificationSwiped"
+            android:exported="false" />
+        <!-- "Stop" on a recording notification; only its own intent reaches it (SPEC, "Camera and microphone"). -->
+        <receiver
+            android:name=".media.RecordingStop"
             android:exported="false" />
         <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
         <service

@@ -5,7 +5,11 @@ import android.os.Build
 import android.widget.Toast
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.luminance
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.R
 import app.jrny.browser.profile.Profile
@@ -18,13 +22,15 @@ import org.mozilla.geckoview.GeckoSessionSettings
  * A web app: a site's own window, in its own task, opened from its Home Screen Shortcut (SPEC,
  * "Web apps"). It opens in the shortcut's Profile, as the person installed it, and shows its pages
  * with only the app's name and a menu in the app's color. A page outside its scope shows its
- * address and connection mark, with a way back to the app. The intent carries only the shortcut's
+ * address and connection mark, with a way back to the app. An app that asks for the whole screen
+ * gets it, and the window turns as its manifest asks. The intent carries only the shortcut's
  * random id; the address and the Profile stay in the app.
  */
 class WebAppActivity : PageWindowActivity() {
     private var app: WebApp? = null
 
-    override val displayMode: Int = GeckoSessionSettings.DISPLAY_MODE_STANDALONE
+    override val displayMode: Int
+        get() = if (app?.fullscreen == true) GeckoSessionSettings.DISPLAY_MODE_FULLSCREEN else GeckoSessionSettings.DISPLAY_MODE_STANDALONE
 
     override suspend fun choose(): Pair<Profile, String>? {
         if (intent?.action != HomeShortcuts.ACTION_OPEN) return null
@@ -48,6 +54,7 @@ class WebAppActivity : PageWindowActivity() {
             },
         )
         app.backgroundColor?.let { window.decorView.setBackgroundColor(it) }
+        app.orientation?.let { requestedOrientation = it.requested }
         return profile to shortcut.url
     }
 
@@ -59,6 +66,17 @@ class WebAppActivity : PageWindowActivity() {
         val url = window.tab.url
         // Before its first page has an address, the window is the app's.
         val own = url == null || app.inScope(url)
+        // A fullscreen app hides Android's bars, which a swipe from the edge shows for a while,
+        // and on its own pages Okapi's bar too. A page outside its scope still shows its site.
+        if (app.fullscreen) {
+            DisposableEffect(Unit) {
+                val bars = WindowCompat.getInsetsController(this@WebAppActivity.window, this@WebAppActivity.window.decorView)
+                bars.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+                bars.hide(WindowInsetsCompat.Type.systemBars())
+                onDispose { bars.show(WindowInsetsCompat.Type.systemBars()) }
+            }
+            if (own) return
+        }
         WindowBar(
             window,
             color = color,

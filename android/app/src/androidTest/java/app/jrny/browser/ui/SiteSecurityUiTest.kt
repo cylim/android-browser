@@ -96,6 +96,30 @@ class SiteSecurityUiTest {
     }
 
     @Test
+    fun theSheetClearsTheSitesDataAfterAskingAndThePageLoadsAgain() {
+        loadHttpPage(private = false)
+        show(PHONE_PORTRAIT, private = false)
+        val host = server.url("/").substringAfter("://").substringBefore(':')
+        compose.onNodeWithTag("site-security").performClick()
+        compose.onNodeWithTag("site-security-clear").performClick()
+        compose.onNodeWithText("Clear cookies and site data for $host?").assertIsDisplayed()
+        compose.onNodeWithText("Other Profiles keep theirs", substring = true).assertExists()
+        val served = server.requests.size
+        compose.onNodeWithTag("site-security-clear-confirm").performClick()
+        compose.onNodeWithTag("site-security-sheet").assertDoesNotExist()
+        compose.waitUntil(15_000) { server.requests.size > served }
+    }
+
+    @Test
+    fun aPrivateTabsSheetSaysItClearsOnlyItsPrivateTabs() {
+        loadHttpPage(private = true)
+        show(PHONE_PORTRAIT, private = true)
+        compose.onNodeWithTag("site-security").performClick()
+        compose.onNodeWithTag("site-security-clear").performClick()
+        compose.onNodeWithText("in your Private Tabs", substring = true).assertIsDisplayed()
+    }
+
+    @Test
     fun aNewAddressNeverShowsThePageBeforesConnection() {
         loadHttpPage(private = false)
         compose.runOnUiThread {

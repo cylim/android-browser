@@ -1,6 +1,8 @@
 package app.jrny.browser.ui
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
@@ -81,10 +83,14 @@ class SiteSettingsUiTest {
         }
         // Set or not, every setting shows, with what the site gets until it is set.
         for (setting in SiteSetting.entries) compose.onNodeWithTag("site-setting-meet.example.com-${setting.key}").assertExists()
-        compose.onNodeWithText("Allowed").assertExists()
         compose.onAllNodesWithText("Ask").assertCountEquals(3)
         compose.onNodeWithText("Sound autoplay").assertExists()
-        compose.onNodeWithText("Blocked").assertExists()
+        compose.onNodeWithText("Pop-ups").assertExists()
+        // Sound autoplay and pop-ups are blocked until set, and JavaScript allowed.
+        compose.onAllNodesWithText("Blocked").assertCountEquals(2)
+        compose.onNodeWithTag("site-setting-meet.example.com-camera").assert(hasText("Allowed"))
+        compose.onNodeWithTag("site-setting-meet.example.com-javascript").assert(hasText("Allowed"))
+        compose.onAllNodesWithText("Allowed").assertCountEquals(2)
 
         compose.onNodeWithTag("site-setting-meet.example.com-autoplay").performClick()
         compose.onNodeWithTag("site-setting-allow").performClick()

@@ -272,6 +272,7 @@ fun SettingsPanel(
                 tag = "setting-lock-private-tabs",
                 enabled = ui.canLock || settings.lockPrivateTabs,
             ) { on -> ui.lockPrivateTabs(on) }
+            PasswordManagerRow()
 
             Section(R.string.theme)
             Column(Modifier.selectableGroup()) {
@@ -327,6 +328,12 @@ fun SettingsPanel(
                 checked = settings.pullToRefresh,
                 tag = "setting-pull-to-refresh",
             ) { on -> ui.update { it.copy(pullToRefresh = on) } }
+            Toggle(
+                title = R.string.desktop_everywhere,
+                explanation = stringResource(R.string.desktop_everywhere_explanation),
+                checked = settings.desktopEverywhere,
+                tag = "setting-desktop-everywhere",
+            ) { on -> ui.update { it.copy(desktopEverywhere = on) } }
             Link(
                 title = R.string.translations,
                 explanation = stringResource(R.string.translations_explanation),

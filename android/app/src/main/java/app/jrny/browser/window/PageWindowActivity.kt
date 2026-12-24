@@ -3,7 +3,6 @@ package app.jrny.browser.window
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -14,15 +13,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.lifecycleScope
 import app.jrny.browser.JrnyApplication
+import app.jrny.browser.LiveTabLimit
 import app.jrny.browser.R
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.ui.HiddenFromRecents
+import app.jrny.browser.ui.PageAutofillRoot
 import app.jrny.browser.ui.rememberAuthenticator
 import app.jrny.browser.ui.theme.JrnyTheme
 import kotlinx.coroutines.launch
@@ -76,7 +78,10 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             if (!chosen.locked) start(chosen)
         }
         val settings = (application as JrnyApplication).services.settings.settings
-        setContent {
+        // Android Autofill sees the page's fields through the root (PageAutofillRoot).
+        val content = ComposeView(this)
+        setContentView(PageAutofillRoot(this).apply { addView(content) })
+        content.setContent {
             val theme by settings.collectAsState()
             JrnyTheme(theme.theme) {
                 val shown = profile
@@ -108,6 +113,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         // The extensions follow the window in front.
         gate.serve(profile.id)
         pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode).also { it.open(url) }
+        OpenWindows.pagesLive()
     }
 
     /** Back in front: the pages load again where they were, unless the lock covers them. */
@@ -126,6 +132,37 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         unlocked = false
         if (profile?.locked == true) unloadPages()
         gate.pagesChanged()
+    }
+
+    /**
+     * A window that floated with its fullscreen video is opened again: the person had left it,
+     * though Android only paused it, so a locked Profile's lock closes now, as on leaving.
+     * Closing the floating window stops it instead ([onStop]).
+     */
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        if (isInPictureInPictureMode || isFinishing || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return
+        if (profile?.locked == true) {
+            unlocked = false
+            unloadPages()
+        }
+    }
+
+    /** How many pages the window keeps live, which count toward the live Tab limit (SPEC, "Tabs"). */
+    internal val livePages: Int get() = pages?.tabs?.size ?: 0
+
+    /** Unloads the pages while the window isn't on screen. They load again when it comes back. */
+    internal fun unloadIfHidden() {
+        if (!visible) unloadPages()
+    }
+
+    /**
+     * Android warns that memory runs short: a window not on screen unloads its pages, as the
+     * browser's Tabs not on screen do. On screen it keeps them.
+     */
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (LiveTabLimit.afterWarning(level, LiveTabLimit.MOST) != null) unloadIfHidden()
     }
 
     /** Closes the pages and keeps only the address on screen, to load again. */

@@ -207,6 +207,59 @@ class LinksUiTest {
         compose.onNodeWithTag("link-new-tab").assertExists()
     }
 
+    private fun clip() = compose.runOnUiThread {
+        instrumentation.targetContext.getSystemService(android.content.ClipboardManager::class.java).primaryClip?.getItemAt(0)?.text?.toString()
+    }
+
+    @Test
+    fun aLinkCanBeDownloadedAndItsTextCopied() {
+        loadServed(bigLink)
+        show()
+        holdForLinkMenu()
+        compose.onNodeWithTag("link-download").performScrollTo().performClick()
+        compose.onNodeWithTag("link-menu").assertDoesNotExist()
+        // It asks first, as a download from the page does.
+        compose.waitUntil(5_000) { exists("download-dialog") }
+        assertEquals("https://example.com/next", tab.download?.url)
+        compose.runOnUiThread { tab.dismissDownload() }
+        holdForLinkMenu()
+        compose.onNodeWithTag("link-copy-text").performScrollTo().performClick()
+        assertEquals("next", clip())
+    }
+
+    @Test
+    fun aLinkWithoutTextOrAWebAddressOffersNeitherRow() {
+        loadServed("<title>links</title><a href='data:text/plain,hi' style='display:block;position:fixed;inset:0'></a>")
+        show()
+        holdForLinkMenu()
+        compose.onNodeWithTag("link-copy").assertExists()
+        compose.onNodeWithTag("link-download").assertDoesNotExist()
+        compose.onNodeWithTag("link-copy-text").assertDoesNotExist()
+    }
+
+    @Test
+    fun aVideoOffersItsOwnMenu() {
+        val started = TestServer(mapOf("/page" to "<title>video</title><video src='/clip.webm' style='position:fixed;inset:0;width:100%;height:100%'></video>"))
+        server = started
+        compose.runOnUiThread { tab.load(started.url("/page")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "video" }
+        show()
+        holdForLinkMenu()
+        val video = started.url("/clip.webm")
+        compose.onNodeWithText(video).assertExists()
+        compose.onNodeWithText("Save video").assertExists()
+        compose.onNodeWithTag("link-copy").assertDoesNotExist()
+        compose.onNodeWithTag("media-copy").performScrollTo().performClick()
+        assertEquals(video, clip())
+        holdForLinkMenu()
+        compose.onNodeWithTag("media-new-tab").performScrollTo().performClick()
+        assertEquals(listOf(video), openedInNewTab)
+        holdForLinkMenu()
+        compose.onNodeWithTag("media-save").performScrollTo().performClick()
+        compose.waitUntil(5_000) { exists("download-dialog") }
+        assertEquals(video, tab.download?.url)
+    }
+
     @Test
     fun anImageThatCantBeFetchedSaysSoOnCopyAndShare() {
         // Android shows a short message outside the app, and tells accessibility services about it.

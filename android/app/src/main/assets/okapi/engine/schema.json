@@ -14,6 +14,42 @@
         ]
       },
       {
+        "name": "inspectCertificate",
+        "type": "function",
+        "async": true,
+        "description": "Reads the certificate a site shows, in one session context, without sending a request.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "port", "type": "integer" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
+        "name": "allowCertificate",
+        "type": "function",
+        "async": true,
+        "description": "Lets a refused certificate through for one host and port, in one session context, until the app's process ends. Refuses a host with HSTS.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "port", "type": "integer" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" },
+          { "name": "certificate", "type": "string" }
+        ]
+      },
+      {
+        "name": "clearSiteData",
+        "type": "function",
+        "async": true,
+        "description": "Clears the cookies and storage of a host's site, in one session context only.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
         "name": "allowInsecure",
         "type": "function",
         "async": true,

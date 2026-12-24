@@ -1,24 +1,43 @@
 package app.jrny.browser.window
 
-import android.app.Activity
-
 /**
  * The Custom Tab and web app windows open now, oldest first. Each keeps live pages, so at most
- * [MAX] are open: a new one closes the oldest. Use it on the main thread.
+ * [MAX] are open: a new one closes the oldest. Their live pages count toward the live Tab limit
+ * with the browser's Tabs (SPEC, "Tabs"). Use it on the main thread.
  */
 object OpenWindows {
     const val MAX = 3
 
-    private val open = mutableListOf<Activity>()
+    private val open = mutableListOf<PageWindowActivity>()
 
-    fun opened(window: Activity) {
+    private val pagesWentLive = mutableListOf<() -> Unit>()
+
+    fun opened(window: PageWindowActivity) {
         open += window
         while (open.size > MAX) open.removeAt(0).finish()
     }
 
-    fun closed(window: Activity) {
+    fun closed(window: PageWindowActivity) {
         open -= window
     }
+
+    /** How many pages the windows keep live. */
+    val livePages: Int get() = open.sumOf { it.livePages }
+
+    /** [listener] hears each time a window's pages go live, as the browser keeps to the limit. */
+    fun listen(listener: () -> Unit) {
+        pagesWentLive += listener
+    }
+
+    fun stopListening(listener: () -> Unit) {
+        pagesWentLive -= listener
+    }
+
+    /** A window's pages went live. */
+    fun pagesLive() = pagesWentLive.toList().forEach { it() }
+
+    /** Unloads the pages of each window not on screen, which load again when it is shown. */
+    fun unloadHidden() = open.forEach(PageWindowActivity::unloadIfHidden)
 
     /** How many are open, for tests. */
     val count: Int get() = open.size

@@ -156,6 +156,7 @@ internal fun SessionHost(
         update = { layout ->
             val view = layout.page
             SessionViews.show(view, session)
+            pageAutofill(view, session.settings.usePrivateMode)
             view.setOnDragListener(onLinkDropped?.let(LinkDrop::pageListener))
             view.importantForAccessibility =
                 if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO

@@ -57,6 +57,8 @@ class LinksUi(
     val dismissPageFileSaved: () -> Unit = {},
     /** Desktop site on or off for the shown page's site, or null where it can't be set. */
     val setDesktopSite: ((Boolean) -> Unit)? = null,
+    /** "Always allow" on the shown Tab's blocked pop-up: the Profile lets the site open pop-ups (SPEC, "New windows"). */
+    val allowPopups: (() -> Unit)? = null,
     /** Zooms the shown page's site (SPEC, "Zoom"). */
     val setZoom: ((Int) -> Unit)? = null,
     /** Pins a shortcut to the shown page, in its Profile, or null where there can be none (a Private Tab). */
@@ -77,7 +79,8 @@ class LinksUi(
 )
 
 /**
- * The menu for a link or an image the person holds on the page (SPEC, "Link and image menu"). It
+ * The menu for a link, an image, or a video or audio the person holds on the page (SPEC, "Link and
+ * image menu"). It
  * names what was held, then offers what can be done with it. A Private Tab ([private]) opens
  * links only in Private Tabs and never in another Profile. [canUseOtherProfile] is false with one
  * Profile.
@@ -88,7 +91,8 @@ fun LinkMenu(
     private: Boolean,
     canUseOtherProfile: Boolean,
     links: LinksUi,
-    onSaveImage: (String) -> Unit,
+    /** Offers the file at the address for download, as if the page had. */
+    onSaveFile: (String) -> Unit,
     onPickProfile: (String) -> Unit,
     onDismiss: () -> Unit,
     /** Where fetching an image for Copy or Share runs: it outlives the menu, which closes at once. */
@@ -97,6 +101,7 @@ fun LinkMenu(
     val context = LocalContext.current
     val link = item.link
     val image = item.image
+    val media = item.media
     val webLink = link?.takeIf(WebAddress::isWebAddress)
     val label = stringResource(R.string.link)
     AlertDialog(
@@ -104,7 +109,7 @@ fun LinkMenu(
         modifier = Modifier.testTag("link-menu"),
         title = {
             Text(
-                link ?: image?.takeUnless { it.startsWith("data:") } ?: stringResource(R.string.image),
+                link ?: image?.takeUnless { it.startsWith("data:") } ?: media?.address ?: stringResource(R.string.image),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 2,
@@ -129,13 +134,30 @@ fun LinkMenu(
                 if (link != null) {
                     MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copyAddress(context, label, link, private) })
                     MenuRow(Icons.Filled.Share, R.string.share_link, "link-share", act { Sharing.shareAddress(context, link, null) })
+                    item.linkText?.let { text ->
+                        MenuRow(JrnyIcons.ContentCopy, R.string.copy_link_text, "link-copy-text", act { Sharing.copyText(context, label, text, private) })
+                    }
+                }
+                // Only a web address can be fetched as a download: a data: or blob: link can't.
+                if (webLink != null) MenuRow(JrnyIcons.Download, R.string.download_link, "link-download", act { onSaveFile(webLink) })
+                if (media != null) {
+                    if (link != null) HorizontalDivider(Modifier.padding(vertical = 4.dp))
+                    val video = media.video
+                    MenuRow(JrnyIcons.OpenInNew, if (video) R.string.open_video_in_new_tab else R.string.open_audio_in_new_tab, "media-new-tab", act { links.openInNewTab(media.address) })
+                    MenuRow(JrnyIcons.Download, if (video) R.string.save_video else R.string.save_audio, "media-save", act { onSaveFile(media.address) })
+                    MenuRow(
+                        JrnyIcons.ContentCopy,
+                        if (video) R.string.copy_video_address else R.string.copy_audio_address,
+                        "media-copy",
+                        act { Sharing.copyAddress(context, label, media.address, private) },
+                    )
                 }
                 if (image != null) {
                     if (link != null) HorizontalDivider(Modifier.padding(vertical = 4.dp))
                     if (WebAddress.isWebAddress(image)) {
                         MenuRow(JrnyIcons.OpenInNew, R.string.open_image_in_new_tab, "image-new-tab", act { links.openInNewTab(image) })
                     }
-                    MenuRow(JrnyIcons.Download, R.string.save_image, "image-save", act { onSaveImage(image) })
+                    MenuRow(JrnyIcons.Download, R.string.save_image, "image-save", act { onSaveFile(image) })
                     // An image that can't be had, such as one its site refuses to hand over, says so.
                     fun withImage(use: (FetchedImage) -> Unit) = act {
                         scope.launch {

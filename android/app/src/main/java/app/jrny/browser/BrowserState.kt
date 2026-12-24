@@ -37,7 +37,7 @@ import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.engine.ExtensionLimits
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.pageSettings
-import app.jrny.browser.engine.pagesDark
+import app.jrny.browser.engine.darkness
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.AddressChange
@@ -53,6 +53,8 @@ import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.media.Recording
+import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.notify.NotificationPermissions
 import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.profile.Profile
@@ -84,6 +86,7 @@ import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.tab.Article
+import app.jrny.browser.window.OpenWindows
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -399,14 +402,23 @@ class BrowserState(
     /** A live Tab. [opener] is the Tab whose page opened it as a new window, which stays live while this one is. */
     private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab, val opener: TabId? = null)
 
-    /** Every Profile's desktop sites, kept here so a Tab can ask before each page loads. */
-    private var desktopSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+    /**
+     * Every Profile's Desktop site choices, on or off, kept here so a Tab can ask before each page
+     * loads. A site without one follows Settings → "Desktop site everywhere".
+     */
+    private var desktopSites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
 
     /** Every Profile's zoomed sites, in percent, so each page gets its site's zoom as it starts (SPEC, "Zoom"). */
     private var zoomedSites: Map<ProfileId, Map<SiteOrigin, Int>> = emptyMap()
 
     /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
     private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
+    /** Every Profile's sites allowed to open pop-ups without a tap (SPEC, "New windows"). */
+    private var popupSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
+    /** Every Profile's sites whose scripts don't run (SPEC, "JavaScript"). */
+    private var scriptBlockedSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
@@ -457,15 +469,15 @@ class BrowserState(
     private fun isDeviceDark(): Boolean =
         context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
-    /** Whether pages are shown dark now (SPEC, "Dark pages"). */
-    private fun pagesDark(current: Settings = settings.value): Boolean = current.pagesDark(deviceDark)
+    /** How dark the app and its pages are now (SPEC, "Dark pages"). */
+    private fun darkness(current: Settings = settings.value) = current.darkness(deviceDark)
 
     /** The device switched between light and dark: with the app's theme following it, so do dark pages. */
     fun deviceThemeChanged() {
         deviceDark = isDeviceDark()
-        val dark = pagesDark()
+        val dark = darkness()
         applyEngineSettings()
-        live.values.forEach { it.tab.darkPages = dark }
+        live.values.forEach { it.tab.dark = dark }
     }
 
     /** Gives the engine the settings that belong to every page: Safe Browsing, text size, dark pages, secure connections, Global Privacy Control, Secure DNS. */
@@ -482,8 +494,16 @@ class BrowserState(
     /** Sites' push, through the chosen distributor (SPEC, "Push"). */
     private val webPush = services.webPush
 
+    /** A window's pages went live: they count toward the limit (SPEC, "Tabs"). */
+    private val windowPagesLive = { unloadPast(liveTabLimit) }
+
+    /** Memory runs short while the app is in front (SPEC, "Tabs"). */
+    private val memoryPressure = { level: Int -> memoryWarning(level) }
+
     init {
         extensionGate.open(gatedTabs)
+        OpenWindows.listen(windowPagesLive)
+        MemoryPressure.listen(memoryPressure)
         scope.launch { extensionLimits.collect { if (it != null) Extensions.limits = it } }
         // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
@@ -499,8 +519,13 @@ class BrowserState(
         // Turned on, it closes the old Tabs at once (SPEC, "Inactive Tabs").
         scope.launch { settings.map { it.closeOldTabs }.distinctUntilChanged().drop(1).collect { closeOldTabs() } }
         scope.launch {
-            settings.map { pagesDark(it) }.distinctUntilChanged().drop(1).collect { dark ->
-                live.values.forEach { it.tab.darkPages = dark }
+            settings.map { darkness(it) }.distinctUntilChanged().drop(1).collect { dark ->
+                live.values.forEach { it.tab.dark = dark }
+            }
+        }
+        scope.launch {
+            settings.map { it.desktopEverywhere }.distinctUntilChanged().drop(1).collect {
+                live.values.forEach { it.tab.desktopChoicesChanged() }
             }
         }
         // Every change reaches the open pages, the first one too: at start, a page can be restored
@@ -509,13 +534,23 @@ class BrowserState(
             siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
         }
         scope.launch {
+            siteSettingsRepository.sitesOn(SiteSetting.Popups).collect { popupSites = it }
+        }
+        scope.launch {
+            // Private Tabs follow their Profile's choice too: they can't make their own.
+            siteSettingsRepository.sitesOff(SiteSetting.JavaScript).collect { sites ->
+                scriptBlockedSites = sites
+                live.values.forEach { it.tab.scriptChoicesChanged() }
+            }
+        }
+        scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
                 zoomedSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
             }
         }
         scope.launch {
-            siteSettingsRepository.sitesOn(SiteSetting.DesktopSite).collect { sites ->
+            siteSettingsRepository.choices(SiteSetting.DesktopSite).collect { sites ->
                 desktopSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
             }
@@ -547,12 +582,14 @@ class BrowserState(
     fun setDesktopSite(tab: SavedTab, live: Tab, on: Boolean) {
         val origin = SiteOrigin.of(live.url) ?: return
         if (tab.isPrivate) return live.setDesktopSite(origin, on)
+        // A choice the same as "Desktop site everywhere" isn't kept: the site follows that setting.
+        val follows = on == settings.value.desktopEverywhere
         // Known at once, so the page loads again with it before the database has written it.
         val sites = desktopSites[tab.profileId].orEmpty()
-        desktopSites = desktopSites + (tab.profileId to if (on) sites + origin else sites - origin)
+        desktopSites = desktopSites + (tab.profileId to if (follows) sites - origin else sites + (origin to on))
         this.live.values.filter { it.saved.profileId == tab.profileId && !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
         scope.launch {
-            if (on) siteSettingsRepository.set(tab.profileId, origin, SiteSetting.DesktopSite, true) else siteSettingsRepository.reset(tab.profileId, origin, SiteSetting.DesktopSite)
+            if (follows) siteSettingsRepository.reset(tab.profileId, origin, SiteSetting.DesktopSite) else siteSettingsRepository.set(tab.profileId, origin, SiteSetting.DesktopSite, on)
         }
     }
 
@@ -635,10 +672,12 @@ class BrowserState(
             onIcon = { url, icon -> scope.launch { siteIcons.save(saved.profileId, url, icon) } },
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
-            desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
+            desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
+            scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
-            darkPages = pagesDark(),
+            dark = darkness(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -678,10 +717,12 @@ class BrowserState(
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
-            desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
+            desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
+            scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
-            darkPages = pagesDark(),
+            dark = darkness(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -744,7 +785,9 @@ class BrowserState(
             ask.deny()
             return tab.closePermissionAsk()
         }
-        fun allowed(kept: Map<SiteSetting, Boolean?>) = ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
+        val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
+        fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
         if (saved.isPrivate) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
         scope.launch {
             val kept = ask.wanted.associateWith { siteSettingsRepository.get(saved.profileId, ask.origin, it) }
@@ -799,6 +842,25 @@ class BrowserState(
         scope.launch {
             val id = tabRepository.openBehind(from.profileId, url) ?: return@launch
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
+        }
+    }
+
+    /**
+     * "Always allow" on the notice of the pop-up [live]'s page opened without a tap (SPEC, "New
+     * windows"): [from]'s Profile lets the site open pop-ups from now on, in its Tabs and its
+     * Private Tabs, and this one opens. One with no address of its own can't, so the page loads
+     * again instead. A Private Tab has no "Always allow".
+     */
+    fun allowPopups(from: SavedTab, live: Tab) {
+        val blocked = live.blockedPopup ?: return
+        if (from.isPrivate) return
+        popupSites = popupSites + (from.profileId to popupSites[from.profileId].orEmpty() + blocked.site)
+        scope.launch { siteSettingsRepository.set(from.profileId, blocked.site, SiteSetting.Popups, true) }
+        if (blocked.target != null) {
+            live.showBlockedPopup()
+        } else {
+            live.dismissBlockedPopup()
+            live.reload()
         }
     }
 
@@ -973,6 +1035,32 @@ class BrowserState(
         }
     }
 
+    /**
+     * A recording notification was tapped (SPEC, "Camera and microphone"): its Tab shows, in its
+     * Profile, behind the Profile's lock when it has one. Only a key this process made shows anything.
+     */
+    fun showRecording(key: String) {
+        val tab = Recording.tabFor(key) ?: return
+        val saved = live.values.firstOrNull { it.tab === tab }?.saved ?: return
+        tabChoices++
+        scope.launch {
+            profileRepository.activate(saved.profileId)
+            if (saved.isPrivate) {
+                privateTabs.select(saved.profileId, saved.id)
+            } else {
+                tabRepository.select(saved.id)
+                privateTabs.select(saved.profileId, null)
+            }
+        }
+    }
+
+    /** The devices [id]'s page records with, for its row in the Tab list. */
+    fun recordingIn(id: TabId): Set<RecordingDevice> {
+        val active = Recording.active
+        val tab = live[id]?.tab
+        return active.entries.firstOrNull { it.key === tab }?.value.orEmpty()
+    }
+
     /** Unsets [profile]'s [setting] for [origin]: the site asks again. */
     fun resetSiteSetting(profile: Profile, origin: SiteOrigin, setting: SiteSetting) {
         scope.launch { siteSettingsRepository.reset(profile.id, origin, setting) }
@@ -1074,17 +1162,19 @@ class BrowserState(
      */
     fun memoryWarning(level: Int) {
         val keep = LiveTabLimit.afterWarning(level, liveTabLimit) ?: return
+        OpenWindows.unloadHidden()
         unloadPast(keep) { it.tab.media?.playing == true }
     }
 
     /**
-     * Unloads the least recently shown Tabs until at most [limit] are live. The shown Tab stays,
+     * Unloads the least recently shown Tabs until at most [limit] are live, less the pages the
+     * Custom Tab and web app windows keep live ([OpenWindows]). The shown Tab stays,
      * and so does a Tab whose page opened a window that is still live, so the window can still
      * reach it, as a sign-in window does, and any Tab [stays] keeps. A Private Tab unloads as any
      * other: [heldStores] keeps its store's sign-ins.
      */
     private fun unloadPast(limit: Int, stays: (LiveTab) -> Boolean = { false }) {
-        while (live.size > limit) {
+        while (live.size > maxOf(1, limit - OpenWindows.livePages)) {
             val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
             val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) }?.key ?: break
             unload(oldest)
@@ -1913,8 +2003,8 @@ class BrowserState(
             val (letter, color) = app.jrny.browser.ui.siteLetterMark(url) ?: ("?" to androidx.compose.ui.graphics.Color.Gray)
             val mark = profile.emoji ?: profile.name.take(1).uppercase()
             // The manifest's icon, fetched from the page as the page would, else the site's.
-            val icon = webApp?.icon?.let { live.fetchFromPage(it) }?.let { HomeShortcuts.decodeIcon(it.bytes) }
-                ?: siteIcons.load(tab.profileId, url)
+            val manifestIcon = webApp?.icon?.let { live.fetchFromPage(it) }?.let { HomeShortcuts.decodeIcon(it.bytes) }
+            val icon = manifestIcon ?: siteIcons.load(tab.profileId, url)
             val asked = foreground() && HomeShortcuts.pin(
                 context,
                 shortcut,
@@ -1923,6 +2013,7 @@ class BrowserState(
                 siteColor = color.toArgb(),
                 profileColor = profile.color.argb.toInt(),
                 profileMark = mark,
+                maskable = manifestIcon != null && webApp.iconMaskable,
             )
             if (!asked) shortcutRepository.remove(shortcut)
         }
@@ -2083,6 +2174,8 @@ class BrowserState(
 
     fun destroy() {
         extensionGate.close(gatedTabs)
+        OpenWindows.stopListening(windowPagesLive)
+        MemoryPressure.stopListening(memoryPressure)
         live.keys.toList().forEach(::destroy)
         heldStores.values.forEach(GeckoSession::close)
         heldStores.clear()

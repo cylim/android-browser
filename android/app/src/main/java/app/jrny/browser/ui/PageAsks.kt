@@ -115,6 +115,7 @@ fun PageAsks(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteO
             },
         )
     }
+    tab.certificateAsk?.let { CertificateDialog(it, onContinue = tab::acceptCertificate, onDismiss = tab::closeCertificateAsk) }
 }
 
 /**
@@ -308,7 +309,7 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        SiteSetting.DesktopSite, SiteSetting.Autoplay -> emptyList()
+        SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript -> emptyList()
     }
 }
 
@@ -322,7 +323,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
             SiteSetting.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
-            SiteSetting.DesktopSite, SiteSetting.Autoplay -> true
+            SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript -> true
         }
     }
 }
@@ -507,17 +508,36 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
         title = { Text(stringResource(R.string.http_auth_title, ask.host)) },
         text = {
             Column {
+                if (ask.retry) {
+                    Text(
+                        stringResource(R.string.http_auth_failed),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("http-auth-failed"),
+                    )
+                }
+                if (ask.page != null) {
+                    Text(stringResource(R.string.http_auth_other_site, ask.host, ask.page), modifier = Modifier.padding(bottom = 8.dp).testTag("http-auth-other-site"))
+                }
+                if (ask.unencrypted) {
+                    Text(
+                        stringResource(R.string.http_auth_unencrypted),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("http-auth-unencrypted"),
+                    )
+                }
                 if (ask.realm.isNotBlank()) {
                     Text(stringResource(R.string.http_auth_realm, ask.realm.take(MAX_REALM_LENGTH)), modifier = Modifier.padding(bottom = 8.dp))
                 }
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text(stringResource(R.string.username)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                    modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username }.testTag("http-auth-username"),
-                )
+                if (!ask.passwordOnly) {
+                    OutlinedTextField(
+                        value = username,
+                        onValueChange = { username = it },
+                        label = { Text(stringResource(R.string.username)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                        modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username }.testTag("http-auth-username"),
+                    )
+                }
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
@@ -576,8 +596,10 @@ fun FullscreenVideoHost(tab: Tab) {
             }
         }
     }
+    // Afterwards the window turns as before, as a web app's manifest asks.
     DisposableEffect(video) {
-        onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        val before = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        onDispose { activity?.requestedOrientation = before }
     }
     Box(Modifier.fillMaxSize()) {
         key(tab.session) {

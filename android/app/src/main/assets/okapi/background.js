@@ -3,34 +3,59 @@
 // script asks. A user style sheet goes over the page's own and isn't subject to its Content
 // Security Policy. Images and video are turned back, so they keep their colors. A <picture>
 // shows its <img>, which is turned back itself: turning both would undo it. An element whose
-// style sheet gives it a background image is marked data-okapi-img by the content script.
+// style sheet gives it a background image is marked data-okapi-img by the content script. A frame
+// is turned back to its own colors, and darkens itself by them (dark.js).
 const DARKEN = `
 html { filter: invert(90%) hue-rotate(180deg) !important; background-color: #fff !important; }
 img, video, canvas, iframe, embed, object, svg image, [style*="background-image"], [data-okapi-img] {
   filter: invert(100%) hue-rotate(180deg) !important;
 }`;
 
+// Whether each Tab's pages are dark, as its top frame last heard from the app, for the frames
+// inside its page (frame.js). It holds nothing else, and only while the engine runs.
+const darkTabs = new Map();
+if (browser.tabs.onRemoved) browser.tabs.onRemoved.addListener((tabId) => darkTabs.delete(tabId));
+
 browser.runtime.onMessage.addListener((message, sender) => {
   if (!sender.tab || !message) return undefined;
-  const css = { code: DARKEN, cssOrigin: "user" };
+  // Into the frame that asks alone: each frame decides by its own colors.
+  const css = { code: DARKEN, cssOrigin: "user", frameId: sender.frameId || 0 };
   if (message.type === "darken") return browser.tabs.insertCSS(sender.tab.id, css).catch(() => {});
   if (message.type === "undarken") return browser.tabs.removeCSS(sender.tab.id, css).catch(() => {});
+  if (message.type === "dark" && !sender.frameId) {
+    darkTabs.set(sender.tab.id, !!message.on);
+    return browser.tabs.sendMessage(sender.tab.id, { type: "dark", on: !!message.on }).catch(() => {});
+  }
+  if (message.type === "isDark") return Promise.resolve(darkTabs.get(sender.tab.id) === true);
   // The zoom the app chose for the page's site (SPEC, "Zoom"), which the engine keeps for the
   // session until it is set again.
   if (message.type === "zoom") return browser.okapiEngine.setZoom(sender.tab.id, message.zoom).catch(() => {});
   return undefined;
 });
 
-// Lets one site open over http while "Only secure connections" is on, when the app asks
-// (InsecureSites.kt). Each request gets its id back, with whether it worked.
+// The engine calls the app asks for (InsecureSites.kt): a site over http while "Only secure
+// connections" is on, a refused certificate for a device of the person's own
+// (CertificateExceptions.kt), and clearing one site's data in one Profile. Each request gets its
+// id back, with whether it worked.
 const engine = browser.runtime.connectNative("okapi_engine");
 engine.onMessage.addListener(async message => {
-  if (!message || message.type !== "allowInsecure") return;
+  if (!message) return;
   let ok = true;
+  let result = null;
   try {
-    await browser.okapiEngine.allowInsecure(message.url, message.contextId, message.private);
+    if (message.type === "allowInsecure") {
+      await browser.okapiEngine.allowInsecure(message.url, message.contextId, message.private);
+    } else if (message.type === "allowCertificate") {
+      await browser.okapiEngine.allowCertificate(message.host, message.port, message.contextId, message.private, message.certificate);
+    } else if (message.type === "clearSiteData") {
+      await browser.okapiEngine.clearSiteData(message.host, message.contextId, message.private);
+    } else if (message.type === "inspectCertificate") {
+      result = await browser.okapiEngine.inspectCertificate(message.host, message.port, message.contextId, message.private);
+    } else {
+      return;
+    }
   } catch (e) {
     ok = false;
   }
-  engine.postMessage({ id: message.id, ok });
+  engine.postMessage({ id: message.id, ok, result });
 });

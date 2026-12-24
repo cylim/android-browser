@@ -7,9 +7,6 @@ import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -114,25 +111,10 @@ class PageAsksUiTest {
 
     private fun awaitTitle(title: String) = compose.waitUntil(15_000) { tab.title == title }
 
-    /**
-     * Taps the middle of the page, as a person would: a page may open a file field or go
-     * fullscreen only on a tap. The touch goes to the page's view itself, so it lands whatever the
-     * test window's size.
-     */
+    /** Taps the middle of the page, as a person would: a page may open a file field or go fullscreen only on a tap. */
     private fun tapPage() {
         compose.waitForIdle()
-        compose.runOnUiThread {
-            val view = SessionViews.viewOf(tab.session)!!
-            val x = view.width / 2f
-            val y = view.height / 2f
-            val down = SystemClock.uptimeMillis()
-            for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 50)) {
-                val event = MotionEvent.obtain(down, time, action, x, y, 0)
-                event.source = InputDevice.SOURCE_TOUCHSCREEN
-                view.dispatchTouchEvent(event)
-                event.recycle()
-            }
-        }
+        app.jrny.browser.TestPages.tapPage(tab)
     }
 
     private val askForCamera =
@@ -321,11 +303,36 @@ class PageAsksUiTest {
         load(serve("auth:ana:s3cret:<title>secret page</title>", loopback = false))
         compose.waitUntil(15_000) { exists("http-auth-dialog") }
         compose.onNodeWithText("Test realm", substring = true).assertExists()
+        // Over plain http, the dialog says the password goes out readable. It is the page's own site.
+        compose.onNodeWithTag("http-auth-unencrypted").assertExists()
+        compose.onNodeWithTag("http-auth-other-site").assertDoesNotExist()
+        compose.onNodeWithTag("http-auth-failed").assertDoesNotExist()
+
+        // A wrong password brings the dialog back, saying so.
+        compose.onNodeWithTag("http-auth-username").performTextInput("ana")
+        compose.onNodeWithTag("http-auth-password").performTextInput("wrong")
+        compose.onNodeWithTag("http-auth-sign-in").performClick()
+        compose.waitUntil(15_000) { exists("http-auth-failed") }
+        compose.waitForIdle()
         compose.onNodeWithTag("http-auth-username").performTextInput("ana")
         compose.onNodeWithTag("http-auth-password").performTextInput("s3cret")
         compose.onNodeWithTag("http-auth-sign-in").performClick()
         awaitTitle("secret page")
         assertNull(compose.runOnUiThread { tab.httpAuth })
+    }
+
+    @Test
+    fun aSignInFromAFrameOfAnotherSiteNamesBothSites() {
+        // Another host: 127.0.0.1, inside a page from the network address.
+        TestServer(mapOf("/frame" to "auth:ana:s3cret:<title>frame</title>"), loopback = true).use { other ->
+            show()
+            load(serve("<title>outer</title><iframe src='${other.url("/frame")}'></iframe>", loopback = false))
+            compose.waitUntil(15_000) { exists("http-auth-dialog") }
+            val outer = compose.runOnUiThread { tab.displayHost }
+            compose.onNodeWithTag("http-auth-other-site").assertExists()
+            compose.onNodeWithText(outer, substring = true).assertExists()
+            compose.onNodeWithText("Cancel").performClick()
+        }
     }
 
     @Test
@@ -386,6 +393,14 @@ class PageAsksUiTest {
         compose.waitUntil(15_000) { exists("file-source-dialog") }
         compose.runOnUiThread { tab.answerFileChooser(listOf(address)) }
         awaitTitle("got note.txt: hello upload")
+
+        // The copy stays while its page may still send it, and goes once a later page has loaded.
+        val copies = File(instrumentation.targetContext.cacheDir, "uploads")
+        val copy = copies.walk().single { it.name == "note.txt" }
+        compose.runOnUiThread { tab.load(server!!.url("/page")) }
+        awaitTitle("upload")
+        compose.waitUntil(5_000) { !copy.exists() && !copy.parentFile!!.exists() }
+        assertTrue("the shared file itself stays", shared.exists())
     }
 
     @Test
@@ -512,6 +527,20 @@ class PageAsksUiTest {
         compose.onNodeWithTag("page-prompt-ok").performClick()
         awaitTitle("after")
         assertNull(compose.runOnUiThread { tab.prompt })
+    }
+
+    @Test
+    fun anAlertFromAFrameOfAnotherSiteNamesThatSite() {
+        // Another host: 127.0.0.1, inside a page from the network address.
+        TestServer(mapOf("/frame" to "<script>setTimeout(function(){alert('From the frame')},300)</script>"), loopback = true).use { other ->
+            show()
+            load(serve("<title>outer</title><iframe src='${other.url("/frame")}'></iframe>", loopback = false))
+            compose.waitUntil(15_000) { exists("page-alert") }
+            compose.onNodeWithText("From the frame").assertExists()
+            compose.onNodeWithText("127.0.0.1 says").assertExists()
+            compose.onNodeWithText("${compose.runOnUiThread { tab.displayHost }} says").assertDoesNotExist()
+            compose.onNodeWithTag("page-prompt-ok").performClick()
+        }
     }
 
     @Test

@@ -64,7 +64,7 @@ Okapi shows pages with GeckoView, Mozilla's web engine, which is part of the app
 
 A site can store cookies and other data in the Profile you opened it in. What a site does with your data is up to that site and its own privacy policy.
 
-If you use a password manager through Android Autofill, that app sees the forms it fills, under its own privacy policy. Okapi doesn't store passwords.
+If you use a password manager through Android Autofill, that app sees the forms it fills and what you type in them, under its own privacy policy. Okapi doesn't hand it the forms of a Private Tab, so it can't fill or save them there. Okapi doesn't store passwords.
 
 ### Your search engine
 
@@ -181,7 +181,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 - It has no analytics and no crash reporting, and sets up neither in its engine.
 - It contains no Google Play Services or Firebase libraries.
 - It sends none of your data to us, and we don't sell data.
-- It asks Android for internet access, and for notifications to show a download's progress, the controls of a page playing sound or video, and the notifications of sites you allow. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
+- It asks Android for internet access, and for notifications to show a download's progress, the controls of a page playing sound or video, which Tab uses the camera or microphone, and the notifications of sites you allow. It asks for the camera, the microphone or your location only when a site you allowed wants them, and passes them to that site alone. It also asks for the camera when you choose "Take photo" or "Record video" for a page's file field, because Android lets it start the camera app only then. It also asks for the camera when you open the QR code scanner in the address field, which reads the camera's picture on the device while that screen is open and keeps no picture. Okapi never keeps them, and doesn't ask for your contacts. Voice search in the address field doesn't use the microphone itself: it opens your device's own speech recognizer app, which listens under its own privacy policy and gives Okapi back only the words, which then go to your search engine as a search.
 
 ## Children
 

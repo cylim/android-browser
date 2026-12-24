@@ -145,8 +145,8 @@ fun SiteSettingsPanel(
 
 /**
  * Every setting [origin] can have in the Active Profile, set or not, for a sheet about the shown
- * site: a permission it has no answer for says "Ask", sound autoplay is blocked and Desktop site
- * off until set. Each row changes or resets it as in [SiteSettingsPanel].
+ * site: a permission it has no answer for says "Ask", sound autoplay and pop-ups are blocked,
+ * JavaScript allowed and Desktop site off until set. Each row changes or resets it as in [SiteSettingsPanel].
  */
 @Composable
 fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
@@ -176,7 +176,12 @@ private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolea
     val shown = when (enabled) {
         true -> if (onOff) R.string.site_setting_on else R.string.site_setting_allowed
         false -> if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
-        null -> if (setting.isPermission) R.string.site_setting_ask else if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
+        null -> when {
+            setting.isPermission -> R.string.site_setting_ask
+            onOff -> R.string.site_setting_off
+            setting.allowedUntilSet -> R.string.site_setting_allowed
+            else -> R.string.site_setting_blocked
+        }
     }
     val change = stringResource(R.string.change_site_setting, name, origin.host)
     Box {
@@ -266,4 +271,6 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Notifications -> R.string.site_setting_notifications
     SiteSetting.DesktopSite -> R.string.site_setting_desktop
     SiteSetting.Autoplay -> R.string.site_setting_autoplay
+    SiteSetting.Popups -> R.string.site_setting_popups
+    SiteSetting.JavaScript -> R.string.site_setting_javascript
 }

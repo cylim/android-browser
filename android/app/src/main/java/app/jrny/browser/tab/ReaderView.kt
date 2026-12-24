@@ -1,6 +1,7 @@
 package app.jrny.browser.tab
 
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.engine.closeShown
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.settings.ReaderStyle
 import kotlinx.serialization.Serializable
@@ -89,7 +90,7 @@ class ReaderView private constructor(
         show()
     }
 
-    fun close() = session.close()
+    fun close() = session.closeShown()
 
     companion object {
         /**

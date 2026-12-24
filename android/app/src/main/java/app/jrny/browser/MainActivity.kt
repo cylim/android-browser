@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.first
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import app.jrny.browser.ui.BrowserScreen
+import app.jrny.browser.ui.PageAutofillRoot
 import app.jrny.browser.ui.StartPage
 import app.jrny.browser.ui.SystemBarsFollowTheme
 import app.jrny.browser.ui.theme.JrnyTheme
@@ -70,12 +71,13 @@ class MainActivity : ComponentActivity() {
             openIncomingLink(intent)
             openShortcut(intent)
             openWebNotification(intent)
+            openRecording(intent)
             openWindowPage(intent)
             openNewTab(intent)
             openSharedText(intent)
         }
         val content = ComposeView(this)
-        setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(content) })
+        setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(PageAutofillRoot(this@MainActivity).apply { addView(content) }) })
         content.setContent {
             // The theme is a setting: the device's, or always light or dark.
             val settings by browser.settings.collectAsState()
@@ -123,6 +125,7 @@ class MainActivity : ComponentActivity() {
         openIncomingLink(intent)
         openShortcut(intent)
         openWebNotification(intent)
+        openRecording(intent)
         openWindowPage(intent)
         openNewTab(intent)
         openSharedText(intent)
@@ -137,6 +140,13 @@ class MainActivity : ComponentActivity() {
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val key = intent.getStringExtra(SiteNotifications.EXTRA_KEY) ?: return
         browser?.openWebNotification(key, intent.getStringExtra(SiteNotifications.EXTRA_ACTION))
+    }
+
+    /** A recording notification was tapped (SPEC, "Camera and microphone"): only a key this process made shows a Tab. */
+    private fun openRecording(intent: Intent?) {
+        if (intent?.action != app.jrny.browser.media.Recording.ACTION_SHOW) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        intent.getStringExtra(app.jrny.browser.media.Recording.EXTRA_KEY)?.let { browser?.showRecording(it) }
     }
 
     /**

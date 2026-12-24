@@ -423,6 +423,30 @@ Everything below is new in 0.1.0, in the order it landed.
 - CI keeps a report of the lines the unit tests reach.
 - Fixed: a page opened in a Tab just after switching Profile could be replaced by the page the Tab had before.
 - "Close Tabs after 30 days" in Settings closes the Tabs you haven't looked at for a month and puts them on "Recently closed".
+### Site controls, 2026-12-24
+
+- A Tab whose page uses the camera or microphone shows a mark in the Tab list and an ongoing notification that names the site and Profile, or only "In a Private Tab" or "In a locked Profile". Its "Stop" ends the recording, and the site asks again before it records.
+- A pop-up a page opens without a tap is still blocked, but a bar now says so, with "Show" and "Always allow" for the site in the Profile. Site settings list the choice, and backups carry it. A page gets one bar, which its later pop-ups can't bring back or move under your finger.
+- The error page of a device on your own network with a certificate Okapi doesn't trust, such as a router or NAS, has "Details". They say what is wrong, and "Continue" opens the device in that Profile until Okapi ends. The address field then says "Not secure". Public sites and sites with HSTS still have no way past.
+- The connection sheet has "Clear cookies and site data" for the shown site. It asks first, then clears the site in that Profile only, and other Profiles keep theirs.
+- Site settings can turn JavaScript off for a site in a Profile. Its pages then load without their scripts, in the Profile's Tabs, Private Tabs and Custom Tabs, and backups carry the choice.
+- Holding a link offers "Download link" and "Copy link text". Holding a video or an audio player offers to open it in a new Tab, save it, or copy its address.
+- Fixed: password managers couldn't fill or save sign-ins in pages. Android asked them about a page's field without describing the page, because the app's own interface hid it. Okapi now describes the shown page's fields, so a password manager fills them and offers to save what was sent.
+- A Private Tab's fields no longer go to the password manager at all.
+- Settings has a "Password manager" row that names the one Android uses, or says there is none and opens Android's list to choose one.
+- Custom Tab and web app windows count toward the number of live pages, and a window behind the browser unloads its page when memory runs short, then loads it again when you come back. On Android 14 and later, which no longer warns an app in front, the engine's page process ending now counts as that warning.
+- Fixed: a tapped link that reached an app's site through a redirect, or lost a tracking parameter such as `fbclid`, didn't offer the app.
+- Settings has "Desktop site everywhere", which asks every site for its desktop version, except a site set otherwise from the page menu.
+- A file handed to a page's file field, and its copy, is removed once a later page has loaded or the Tab closes, not only at the next start. A copy that fails, as on a full device, now says so.
+- Fixed: with "Darken pages" on, a light frame inside a darkened page, such as a comment box, stayed bright white. Each frame now darkens by its own colors.
+- An alert, question or text prompt from a frame of another site, such as an ad, names that site instead of the page's.
+- The HTTP sign-in dialog says when the last try was wrong, when the password is sent without encryption, and when another site asks from a frame inside the page.
+- Fixed: an error page was light in the dark theme unless "Darken pages" was on. It now takes the app's theme.
+- Fixed: with a panel's list scrolled under its header, TalkBack took the lower part of the close button for the list. The device tests now run Google's Accessibility Test Framework over the main screens, at normal and 200% text, in both layouts.
+- A fullscreen video in a Custom Tab or a web app floats in picture-in-picture when you leave, as in a Tab. Opening a locked Profile's floating window again asks for the unlock.
+- Fixed: after you let a device's certificate through in one Profile, a page of another Profile or a Private Tab could still load images and scripts from that device. Those requests are now cancelled before they are sent.
+- A web app that asks for the whole screen gets it, without Android's bars or Okapi's, and one that asks for an orientation, such as a landscape game, opens turned that way. A web app's maskable icon fills the launcher's shape.
+- Fixed: with TalkBack on, closing a page right after a tap on it could freeze the app. A closing page is now taken out of TalkBack's reach before the engine closes it.
 
 ### Known limits
 
