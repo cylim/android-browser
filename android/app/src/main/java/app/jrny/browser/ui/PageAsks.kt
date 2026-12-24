@@ -596,8 +596,10 @@ fun FullscreenVideoHost(tab: Tab) {
             }
         }
     }
+    // Afterwards the window turns as before, as a web app's manifest asks.
     DisposableEffect(video) {
-        onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        val before = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        onDispose { activity?.requestedOrientation = before }
     }
     Box(Modifier.fillMaxSize()) {
         key(tab.session) {

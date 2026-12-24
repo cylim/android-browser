@@ -409,6 +409,22 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version22KeepsEveryWebAppInAWindowThatFollowsTheDevice() {
+        helper.createDatabase(DB, 21).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'a')")
+            db.execSQL("INSERT INTO shortcuts (id, profileId, url, title, createdAt, scope, appName) VALUES ('okapi-1', 1, 'https://a.example/', 'A', 5, 'https://a.example/', 'A')")
+        }
+        helper.runMigrationsAndValidate(DB, 22, true).use { db ->
+            db.query("SELECT scope, fullscreen, orientation FROM shortcuts").use { rows ->
+                rows.moveToFirst()
+                assertEquals("https://a.example/", rows.getString(0))
+                assertEquals(0, rows.getInt(1))
+                assertTrue(rows.isNull(2))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

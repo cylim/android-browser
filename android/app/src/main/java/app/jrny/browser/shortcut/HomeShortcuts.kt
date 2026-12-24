@@ -31,12 +31,14 @@ class ShortcutRepository(private val dao: ShortcutDao, private val now: () -> Lo
     /** Keeps a new shortcut to [url] in [profile], and returns it, or null when the Profile is gone. */
     suspend fun add(profile: ProfileId, url: String, title: String, webApp: WebApp? = null): HomeShortcut? {
         val shortcut = HomeShortcut("okapi-" + UUID.randomUUID(), profile, webApp?.start ?: url, webApp?.name ?: title, webApp)
-        val row = ShortcutEntity(shortcut.id, profile.value.toLong(), shortcut.url, shortcut.title, now(), webApp?.scope, webApp?.name, webApp?.themeColor, webApp?.backgroundColor)
+        val row = ShortcutEntity(shortcut.id, profile.value.toLong(), shortcut.url, shortcut.title, now(), webApp?.scope, webApp?.name, webApp?.themeColor, webApp?.backgroundColor, webApp?.fullscreen == true, webApp?.orientation?.keyword)
         return shortcut.takeIf { dao.add(row) }
     }
 
     suspend fun find(id: String): HomeShortcut? = dao.get(id)?.let { row ->
-        val webApp = row.scope?.let { WebApp(row.url, it, row.appName ?: row.title, row.themeColor, row.backgroundColor) }
+        val webApp = row.scope?.let {
+            WebApp(row.url, it, row.appName ?: row.title, row.themeColor, row.backgroundColor, fullscreen = row.fullscreen, orientation = WebApp.Orientation.of(row.orientation))
+        }
         HomeShortcut(row.id, ProfileId(row.profileId.toString()), row.url, row.title, webApp)
     }
 
@@ -61,14 +63,15 @@ object HomeShortcuts {
 
     /**
      * Asks the launcher to pin [shortcut], with the site's [siteIcon] (or its first letter on
-     * [siteColor]) and a badge in the Profile's [profileColor] with its [profileMark].
+     * [siteColor]) and a badge in the Profile's [profileColor] with its [profileMark]. A
+     * [maskable] icon fills the launcher's shape.
      */
-    fun pin(context: Context, shortcut: HomeShortcut, siteIcon: Bitmap?, siteLetter: String, siteColor: Int, profileColor: Int, profileMark: String): Boolean {
+    fun pin(context: Context, shortcut: HomeShortcut, siteIcon: Bitmap?, siteLetter: String, siteColor: Int, profileColor: Int, profileMark: String, maskable: Boolean = false): Boolean {
         val intent = intent(context, shortcut)
         val info = ShortcutInfoCompat.Builder(context, shortcut.id)
             .setShortLabel(shortcut.title.ifBlank { shortcut.url }.take(25))
             .setLongLabel(shortcut.title.ifBlank { shortcut.url })
-            .setIcon(IconCompat.createWithAdaptiveBitmap(icon(siteIcon, siteLetter, siteColor, profileColor, profileMark)))
+            .setIcon(IconCompat.createWithAdaptiveBitmap(icon(siteIcon, siteLetter, siteColor, profileColor, profileMark, maskable)))
             .setIntent(intent)
             .build()
         // Android refuses (throws) when the app has just left the foreground.
@@ -112,8 +115,12 @@ object HomeShortcuts {
      * Profile's badge at its lower left: the launcher puts the app's own badge on the lower right.
      * A launcher may mask an adaptive icon to a circle of two thirds its width, so the site's square
      * and the badge both sit inside that circle.
+     *
+     * A [maskable] icon is drawn to its edges, with what matters inside a circle of 80% of its
+     * width (the manifest's safe zone). It is drawn so that circle is the launcher's, on its own
+     * corner color, so the launcher cuts it to its shape with nothing white around it.
      */
-    private fun icon(siteIcon: Bitmap?, letter: String, siteColor: Int, profileColor: Int, mark: String): Bitmap {
+    internal fun icon(siteIcon: Bitmap?, letter: String, siteColor: Int, profileColor: Int, mark: String, maskable: Boolean = false): Bitmap {
         val bitmap = createBitmap(ICON_PX, ICON_PX)
         val canvas = Canvas(bitmap)
         canvas.drawColor(android.graphics.Color.WHITE)
@@ -123,7 +130,11 @@ object HomeShortcuts {
         val half = visible * 0.6f
         val inner = RectF(center - half, center - half, center + half, center + half)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-        if (siteIcon != null) {
+        if (siteIcon != null && maskable) {
+            canvas.drawColor(siteIcon.getPixel(0, 0) or 0xFF000000.toInt())
+            val side = visible / MASKABLE_SAFE_RADIUS
+            canvas.drawBitmap(siteIcon, null, RectF(center - side / 2, center - side / 2, center + side / 2, center + side / 2), paint)
+        } else if (siteIcon != null) {
             canvas.drawBitmap(siteIcon, null, inner, paint)
         } else {
             paint.color = siteColor
@@ -142,6 +153,9 @@ object HomeShortcuts {
         drawCentered(canvas, mark, cx, cy, radius * 1.1f, android.graphics.Color.WHITE)
         return bitmap
     }
+
+    /** A maskable icon's safe zone: a circle of this radius, as a part of the icon's width. */
+    private const val MASKABLE_SAFE_RADIUS = 0.4f
 
     /** The white ring around the badge, in pixels. */
     private const val BADGE_RING = 3f

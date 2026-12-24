@@ -1922,8 +1922,8 @@ class BrowserState(
             val (letter, color) = app.jrny.browser.ui.siteLetterMark(url) ?: ("?" to androidx.compose.ui.graphics.Color.Gray)
             val mark = profile.emoji ?: profile.name.take(1).uppercase()
             // The manifest's icon, fetched from the page as the page would, else the site's.
-            val icon = webApp?.icon?.let { live.fetchFromPage(it) }?.let { HomeShortcuts.decodeIcon(it.bytes) }
-                ?: siteIcons.load(tab.profileId, url)
+            val manifestIcon = webApp?.icon?.let { live.fetchFromPage(it) }?.let { HomeShortcuts.decodeIcon(it.bytes) }
+            val icon = manifestIcon ?: siteIcons.load(tab.profileId, url)
             val asked = foreground() && HomeShortcuts.pin(
                 context,
                 shortcut,
@@ -1932,6 +1932,7 @@ class BrowserState(
                 siteColor = color.toArgb(),
                 profileColor = profile.color.argb.toInt(),
                 profileMark = mark,
+                maskable = manifestIcon != null && webApp.iconMaskable,
             )
             if (!asked) shortcutRepository.remove(shortcut)
         }

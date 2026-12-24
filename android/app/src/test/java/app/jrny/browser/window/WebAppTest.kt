@@ -86,6 +86,36 @@ class WebAppTest {
     }
 
     @Test
+    fun aMaskableIconIsTakenBeforeAPlainOne() {
+        val icons = listOf(
+            WebApp.Icon("https://mail.example/192.png", listOf(192), purposeAny = true),
+            WebApp.Icon("https://mail.example/512-mask.png", listOf(512), purposeAny = false, maskable = true),
+            WebApp.Icon("https://cdn.evil.example/192-mask.png", listOf(192), purposeAny = false, maskable = true),
+        )
+        val app = app(icons = icons)!!
+        assertEquals("https://mail.example/512-mask.png", app.icon)
+        assertTrue(app.iconMaskable)
+        // Without one of the site's own, the plain icon.
+        val plain = app(icons = icons.filter { "512" !in it.src })!!
+        assertEquals("https://mail.example/192.png", plain.icon)
+        assertFalse(plain.iconMaskable)
+    }
+
+    @Test
+    fun fullscreenAndOrientationComeFromTheManifest() {
+        val game = WebApp.of("https://game.example/", null, null, "Game", null, "fullscreen", null, null, orientation = "landscape")!!
+        assertTrue(game.fullscreen)
+        assertEquals(WebApp.Orientation.Landscape, game.orientation)
+        assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE, game.orientation!!.requested)
+        // A standalone app keeps Android's bars, and "any" or an unknown word follows the device.
+        assertFalse(app(display = "standalone")!!.fullscreen)
+        assertNull(app()!!.orientation)
+        assertNull(WebApp.Orientation.of("any"))
+        assertNull(WebApp.Orientation.of("sideways"))
+        assertEquals(WebApp.Orientation.PortraitPrimary, WebApp.Orientation.of(" Portrait-Primary"))
+    }
+
+    @Test
     fun aLongNameIsCut() {
         val app = WebApp.of("https://a.example/", null, null, "x".repeat(200), null, "standalone", null, null)!!
         assertEquals(WebApp.MAX_NAME, app.name.length)

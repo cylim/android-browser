@@ -1,5 +1,6 @@
 package app.jrny.browser.window
 
+import android.content.pm.ActivityInfo
 import app.jrny.browser.site.SiteOrigin
 import java.net.URI
 import java.net.URISyntaxException
@@ -22,7 +23,28 @@ data class WebApp(
     val backgroundColor: Int?,
     /** Its icon's address, the one closest to [ICON_PX] wide, or null for the site's icon. */
     val icon: String? = null,
+    /** True when [icon] is drawn to its edges, for a launcher to cut to its shape (`maskable`). */
+    val iconMaskable: Boolean = false,
+    /** True when the manifest asks for the whole screen (`display: fullscreen`), without Android's bars. */
+    val fullscreen: Boolean = false,
+    /** The way the window turns, or null to follow the device. */
+    val orientation: Orientation? = null,
 ) {
+    /** A manifest's `orientation`, as Android holds the window. "any" and "natural" follow the device. */
+    enum class Orientation(val keyword: String, val requested: Int) {
+        Portrait("portrait", ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT),
+        PortraitPrimary("portrait-primary", ActivityInfo.SCREEN_ORIENTATION_PORTRAIT),
+        PortraitSecondary("portrait-secondary", ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT),
+        Landscape("landscape", ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE),
+        LandscapePrimary("landscape-primary", ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE),
+        LandscapeSecondary("landscape-secondary", ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
+        ;
+
+        companion object {
+            fun of(keyword: String?): Orientation? = entries.firstOrNull { it.keyword == keyword?.trim()?.lowercase() }
+        }
+    }
+
     /** Whether [url] is the app's own, so the window shows no address for it. */
     fun inScope(url: String?): Boolean {
         val address = parse(url) ?: return false
@@ -30,8 +52,8 @@ data class WebApp(
         return SiteOrigin.of(url) == SiteOrigin.of(this.scope) && address.rawPath.orEmpty().ifEmpty { "/" }.startsWith(scope.rawPath.orEmpty().ifEmpty { "/" })
     }
 
-    /** One of a manifest's icons: its address, its widths (0 for "any"), and whether it is a plain icon. */
-    data class Icon(val src: String, val sizes: List<Int>, val purposeAny: Boolean)
+    /** One of a manifest's icons: its address, its widths (0 for "any"), and whether it is a plain icon, a maskable one, or both. */
+    data class Icon(val src: String, val sizes: List<Int>, val purposeAny: Boolean, val maskable: Boolean = false)
 
     companion object {
         const val MAX_NAME = 64
@@ -54,6 +76,7 @@ data class WebApp(
             themeColor: String?,
             backgroundColor: String?,
             icons: List<Icon> = emptyList(),
+            orientation: String? = null,
         ): WebApp? {
             if (display?.lowercase() !in OWN_WINDOW) return null
             val origin = SiteOrigin.of(page) ?: return null
@@ -61,7 +84,11 @@ data class WebApp(
             // A scope elsewhere, or one the start isn't in, falls back to the start's folder.
             val folder = start.substringBefore('?').substringBefore('#').substringBeforeLast('/') + "/"
             val shown = (name?.takeIf { it.isNotBlank() } ?: shortName?.takeIf { it.isNotBlank() } ?: origin.host).trim().take(MAX_NAME)
-            val candidate = WebApp(start, scope ?: folder, shown, color(themeColor), color(backgroundColor), bestIcon(icons, origin))
+            val icon = bestIcon(icons.filter { it.maskable }, origin)?.let { it to true } ?: bestIcon(icons.filter { it.purposeAny }, origin)?.let { it to false }
+            val candidate = WebApp(
+                start, scope ?: folder, shown, color(themeColor), color(backgroundColor), icon?.first, icon?.second == true,
+                fullscreen = display.equals("fullscreen", ignoreCase = true), orientation = Orientation.of(orientation),
+            )
             return if (SiteOrigin.of(scope) == origin && candidate.inScope(start)) candidate else candidate.copy(scope = folder)
         }
 
@@ -76,19 +103,22 @@ data class WebApp(
                     ?: icon.optString(key).split(' ').filter(String::isNotEmpty)
                 val sizes = strings("sizes").mapNotNull { size -> if (size == "any") 0 else size.substringBefore('x').toIntOrNull() }
                 val purposes = strings("purpose")
-                Icon(src, sizes, purposes.isEmpty() || "any" in purposes)
+                Icon(src, sizes, purposes.isEmpty() || "any" in purposes, "maskable" in purposes)
             }
-            return of(page, text("start_url"), text("scope"), text("name"), text("short_name"), text("display"), text("theme_color"), text("background_color"), icons)
+            return of(page, text("start_url"), text("scope"), text("name"), text("short_name"), text("display"), text("theme_color"), text("background_color"), icons, text("orientation"))
         }
 
-        /** The plain icon on the site's origin closest to [ICON_PX] wide: a larger one before a smaller one. */
+        /**
+         * Of [icons], the one on the site's origin closest to [ICON_PX] wide: a larger one before a
+         * smaller one. A maskable icon is taken before a plain one, as it fills the launcher's shape.
+         */
         private fun bestIcon(icons: List<Icon>, origin: SiteOrigin): String? {
             fun distance(size: Int) = when {
                 size == 0 -> 0
                 size >= ICON_PX -> size - ICON_PX
                 else -> (ICON_PX - size) * 2
             }
-            return icons.filter { it.purposeAny && SiteOrigin.of(it.src) == origin }
+            return icons.filter { SiteOrigin.of(it.src) == origin }
                 .minByOrNull { icon -> icon.sizes.minOfOrNull(::distance) ?: Int.MAX_VALUE }
                 ?.src
         }

@@ -1090,6 +1090,10 @@ data class ShortcutEntity(
     val appName: String? = null,
     val themeColor: Int? = null,
     val backgroundColor: Int? = null,
+    /** True for a web app that fills the screen (`display: fullscreen`). */
+    @ColumnInfo(defaultValue = "0") val fullscreen: Boolean = false,
+    /** A web app's `orientation` keyword, or null to follow the device. */
+    val orientation: String? = null,
 )
 
 @Dao
@@ -1125,7 +1129,7 @@ abstract class ShortcutDao {
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class,
     ],
-    version = 21,
+    version = 22,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1148,6 +1152,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 18, to = 19),
         AutoMigration(from = 19, to = 20),
         AutoMigration(from = 20, to = 21, spec = JrnyDatabase.SyncIds::class),
+        AutoMigration(from = 21, to = 22),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
