@@ -19,6 +19,7 @@ import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.profile.ProfileColor
@@ -254,9 +255,9 @@ class BrowserStateTest {
     }
 
     /**
-     * The engine empties the private stores once no private page is live, so a Profile's last live
-     * Private Tab stays live past the limit and through memory warnings: its sign-ins last until
-     * the last Private Tab closes (SPEC, "Private Tabs").
+     * The engine empties the private stores once no private session is open. A Private Tab that
+     * the limit and a memory warning unload keeps its sign-ins until the last Private Tab closes
+     * (SPEC, "Private Tabs").
      */
     @Test
     fun aPrivateTabKeepsItsCookiesWhileOtherTabsPushItPastTheLimit() =
@@ -272,7 +273,7 @@ class BrowserStateTest {
                 show(browser, id)
             }
             onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
-            assertTrue(onMain { browser.isLive(privateId) })
+            assertFalse(onMain { browser.isLive(privateId) })
 
             // A new Private Tab, still without a page, doesn't hold the store yet.
             onMain { browser.openPrivateTab(profile) }
@@ -280,6 +281,36 @@ class BrowserStateTest {
             val second = show(browser, active(browser).selected.id)
             loadUntil(second, server.url("/echo")) { it.startsWith("cookies:") }
             assertEquals("cookies: jrny_private=a", onMain { second.title.trim() })
+        }
+
+    /**
+     * A closed lock unloads the Private Tabs behind it, so that no extension lists them, and they
+     * stay signed in for the unlock: the engine empties the private stores once no private session
+     * is open, so one without a page holds the store (SPEC, "Locks").
+     */
+    @Test
+    fun privateTabsUnloadedByTheLockKeepTheirCookies() =
+        TestServer(mapOf("/set" to "set-cookie:jrny_private=c", "/echo" to "echo-cookies")).use { server ->
+            val browser = newBrowser()
+            val normal = active(browser).selected.id
+            show(browser, normal)
+            val (privateId, private) = openPrivate(browser)
+            loadUntil(private, server.url("/set")) { it == "cookie set" }
+            val profile = active(browser).profile
+            onMain { browser.setLockPrivateTabs(true) }
+            onMain { browser.leavePrivateTabs(profile) }
+            show(browser, normal)
+
+            onMain { browser.lockAll() }
+            assertFalse(onMain { browser.isLive(privateId) })
+            // Long enough for the engine to empty a private store that nothing holds.
+            Thread.sleep(2_000)
+
+            onMain { browser.unlock(setOf(Lock.PrivateTabs)) }
+            onMain { browser.selectTab(profile, privateId) }
+            val back = show(browser, privateId)
+            loadUntil(back, server.url("/echo")) { it.startsWith("cookies:") }
+            assertEquals("cookies: jrny_private=c", onMain { back.title.trim() })
         }
 
     /** A Profile's Private Tabs share one store (SPEC, "Private Tabs"). */

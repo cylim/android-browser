@@ -402,5 +402,16 @@ class LocksUiTest {
         val listed = tabsAnExtensionLists(server)
         assertFalse("the extension listed a locked Private Tab: $listed", listed.contains("hidden"))
         assertFalse(browser.isLive(hidden))
+        // What holds the Private Tabs' sign-ins for the unlock shows no page.
+        val others = lines(listed).filterNot { it.startsWith(server.url("/ask")) }
+        assertTrue("the extension listed a page besides the asking one: $listed", others.all { it.substringBefore(' ') == "about:blank" })
+
+        // Once the last Private Tab closes, nothing private is open.
+        onMain { browser.closeTab(hidden) }
+        val after = tabsAnExtensionLists(server)
+        assertEquals("the extension listed more than the asking page: $after", listOf(server.url("/ask")), lines(after).map { it.substringBefore(' ') })
     }
+
+    /** The lines of the extension's answer, a JSON string. */
+    private fun lines(answer: String): List<String> = (org.json.JSONTokener(answer).nextValue() as String).lines()
 }

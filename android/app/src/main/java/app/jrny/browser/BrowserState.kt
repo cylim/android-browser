@@ -99,6 +99,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
 
 /** What Clear browsing data can clear from a Profile (SPEC, "Clear browsing data"). */
 enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons }
@@ -539,6 +540,21 @@ class BrowserState(
     /** Private stores whose session has ended, emptied once their last page is gone. */
     private val endedStores = mutableSetOf<WebProfile>()
 
+    /**
+     * An open session without a page for each private store whose session goes on. The engine
+     * empties every private store once no private session is open, so without it a closed lock,
+     * the live-Tab limit or a memory warning that unloads every Private Tab would sign them all
+     * out (SPEC, "Private Tabs"). It loads nothing, so an extension that lists it sees an empty
+     * Tab. It closes when the store's session ends.
+     */
+    private val heldStores = mutableMapOf<WebProfile, GeckoSession>()
+
+    private fun holdStore(store: WebProfile) {
+        heldStores.getOrPut(store) {
+            GeckoSession(GeckoSessionSettings.Builder().contextId(store.name).usePrivateMode(true).build()).apply { open(Engine.runtime(context)) }
+        }
+    }
+
 
     /** The Tab on screen. Its session can't be closed until another Tab replaces it. */
     private var shownId: TabId? = null
@@ -630,9 +646,11 @@ class BrowserState(
      */
     private fun privateTabFor(saved: SavedTab, window: String?, opener: TabId?): Tab {
         val session = checkNotNull(privateTabs.current(saved.profileId)) { "No private session" }
+        val store = WebProfile.privateOf(saved.profileId, session.session)
+        holdStore(store)
         val tab = Tab(
             context,
-            WebProfile.privateOf(saved.profileId, session.session),
+            store,
             onPageChanged = { privateTabs.savePage(saved.profileId, saved.id, it.url, it.title) },
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
@@ -1038,17 +1056,13 @@ class BrowserState(
     /**
      * Unloads the least recently shown Tabs until at most [limit] are live. The shown Tab stays,
      * and so does a Tab whose page opened a window that is still live, so the window can still
-     * reach it, as a sign-in window does, and any Tab [stays] keeps. So does the last live Private
-     * Tab with a page in its store: the engine empties the private stores once no private page is
-     * live, which would sign its Private Tabs out before the last one closes (SPEC, "Private Tabs").
-     * A new Private Tab without a page yet holds nothing.
+     * reach it, as a sign-in window does, and any Tab [stays] keeps. A Private Tab unloads as any
+     * other: [heldStores] keeps its store's sign-ins.
      */
     private fun unloadPast(limit: Int, stays: (LiveTab) -> Boolean = { false }) {
-        fun holdsPrivateStore(entry: LiveTab) = entry.saved.isPrivate &&
-            live.values.none { it !== entry && it.tab.profile == entry.tab.profile && it.tab.url != null }
         while (live.size > limit) {
             val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
-            val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) && !holdsPrivateStore(entry) }?.key ?: break
+            val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) }?.key ?: break
             unload(oldest)
         }
     }
@@ -1448,6 +1462,7 @@ class BrowserState(
      */
     private fun discard(session: PrivateSession) {
         val store = WebProfile.privateOf(session.profile, session.session)
+        heldStores.remove(store)?.close()
         endedStores += store
         emptyEndedStore(store)
     }
@@ -1948,6 +1963,8 @@ class BrowserState(
     fun destroy() {
         extensionGate.close(gatedTabs)
         live.keys.toList().forEach(::destroy)
+        heldStores.values.forEach(GeckoSession::close)
+        heldStores.clear()
     }
 
     /**
