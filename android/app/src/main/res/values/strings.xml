@@ -218,7 +218,7 @@
     <string name="permission_ask_camera_microphone">Let %1$s use your camera and microphone?</string>
     <string name="permission_ask_location">Let %1$s know your location?</string>
     <string name="permission_ask_notifications">Let %1$s show notifications?</string>
-    <string name="permission_ask_notifications_profile">Its notifications say they come from %1$s, and show while one of its pages is open. Other Profiles ask on their own.</string>
+    <string name="permission_ask_notifications_profile">Its notifications say they come from %1$s. They show while one of its pages is open, or at any time when push is on for this Profile. Other Profiles ask on their own.</string>
     <string name="permission_ask_profile">Your choice counts in %1$s only. Other Profiles ask on their own.</string>
     <string name="permission_ask_private">This Private Tab forgets your choice when it leaves the site or closes.</string>
     <string name="allow_once">Allow once</string>
@@ -727,6 +727,12 @@
     <string name="global_privacy_control">Tell sites not to sell or share my data</string>
     <string name="global_privacy_control_explanation">Sends Global Privacy Control with every page. In some places, such as California, the law makes sites follow it. Private Tabs always send it.</string>
     <!-- Secure DNS (SPEC, "Secure DNS"). -->
+    <string name="push">Push</string>
+    <string name="push_explanation">Sites you allow to show notifications can send them while their pages are closed, through a distributor app you install.</string>
+    <string name="push_dialog_body">A UnifiedPush distributor app, such as ntfy, keeps one connection to a server you choose and wakes Okapi when a site sends a notification. That server learns which sites send you notifications, and when, but not what they say: each one is encrypted for this device. Off, sites notify only while one of their pages is open.</string>
+    <string name="push_off">Off</string>
+    <string name="push_no_distributor">No distributor app is installed. Install one, such as ntfy, to use push.</string>
+    <string name="push_profiles">Profiles whose sites can push</string>
     <string name="secure_dns">Secure DNS</string>
     <string name="secure_dns_explanation">Looks up sites through a resolver you choose, over https, so the network can\'t see or change which sites you look up.</string>
     <string name="secure_dns_dialog_body">The resolver you choose learns every site you look up, in every Profile. Off, the network\'s own resolver does, as it always has. Search suggestions still use Android\'s DNS, which shows only which search engine you use.</string>

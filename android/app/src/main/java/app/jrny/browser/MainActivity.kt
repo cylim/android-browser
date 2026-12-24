@@ -127,7 +127,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.action != SiteNotifications.ACTION_TAP) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val key = intent.getStringExtra(SiteNotifications.EXTRA_KEY) ?: return
-        browser?.openWebNotification(key)
+        browser?.openWebNotification(key, intent.getStringExtra(SiteNotifications.EXTRA_ACTION))
     }
 
     /**

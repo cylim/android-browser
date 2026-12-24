@@ -67,6 +67,12 @@ class SettingsUi(
     val canLock: Boolean = true,
     /** Lets an extension work in the chosen Profiles only, or in every Profile when null (SPEC, "Extensions"). */
     val setExtensionProfiles: (org.mozilla.geckoview.WebExtension, Set<app.jrny.browser.profile.ProfileId>?) -> Unit = { _, _ -> },
+    /** The UnifiedPush distributor apps installed now (SPEC, "Push"). */
+    val pushDistributors: () -> List<app.jrny.browser.push.Distributor> = { emptyList() },
+    /** Every Profile, for choosing those whose sites may push. */
+    val profiles: List<app.jrny.browser.profile.Profile> = emptyList(),
+    /** Brings pushes through a distributor, or none, to the Profiles chosen. */
+    val setPush: (String?, Set<app.jrny.browser.profile.ProfileId>) -> Unit = { _, _ -> },
 )
 
 /**
@@ -122,6 +128,20 @@ fun SettingsPanel(
                 choosingDns = false
             },
             onDismiss = { choosingDns = false },
+        )
+    }
+    var choosingPush by remember { mutableStateOf(false) }
+    val distributors = remember(choosingPush, settings.pushDistributor) { ui.pushDistributors() }
+    if (choosingPush) {
+        PushDialog(
+            settings.pushDistributor,
+            distributors,
+            ui.profiles,
+            onChoose = { distributor, profiles ->
+                ui.setPush(distributor, profiles)
+                choosingPush = false
+            },
+            onDismiss = { choosingPush = false },
         )
     }
     if (clearing) {
@@ -238,6 +258,13 @@ fun SettingsPanel(
                 value = secureDnsLabel(settings.secureDns),
                 tag = "setting-secure-dns",
                 onClick = { choosingDns = true },
+            )
+            Link(
+                title = R.string.push,
+                explanation = stringResource(R.string.push_explanation),
+                value = pushLabel(settings.pushDistributor, distributors),
+                tag = "setting-push",
+                onClick = { choosingPush = true },
             )
             Toggle(
                 title = R.string.global_privacy_control,

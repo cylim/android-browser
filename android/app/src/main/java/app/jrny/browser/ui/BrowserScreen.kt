@@ -210,6 +210,9 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         lockPrivateTabs = { on -> guarded(if (on) emptySet() else browser.locksBeforePrivateLockOff()) { browser.setLockPrivateTabs(on) } },
         canLock = authenticator.available,
         setExtensionProfiles = browser::setExtensionProfiles,
+        pushDistributors = browser::pushDistributors,
+        profiles = all,
+        setPush = browser::setPush,
     )
 
     val rules by browser.siteRules.collectAsState()

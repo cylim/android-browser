@@ -364,6 +364,35 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version20LeavesPushOffInEveryProfileAndHasNoSubscriptions() {
+        helper.createDatabase(DB, 19).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 20, true).use { db ->
+            db.query("SELECT name, push FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Personal", rows.getString(0))
+                assertEquals(0, rows.getInt(1))
+            }
+            db.query("SELECT COUNT(*) FROM push_subscriptions").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+            // A Profile's subscriptions go with its row.
+            db.execSQL(
+                "INSERT INTO push_subscriptions (token, profileId, scope, distributor, endpoint, publicKey, privateKey, authSecret, appServerKey, recentSalts) " +
+                    "VALUES ('t', 1, 'https://a.example/', 'd.example', NULL, x'04', x'00', x'00', NULL, '')",
+            )
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("DELETE FROM profiles WHERE id = 1")
+            db.query("SELECT COUNT(*) FROM push_subscriptions").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -115,6 +115,7 @@ class Backups(
             emoji = emoji,
             tint = profile.tint,
             active = profile.id == active,
+            push = profile.push,
             folders = folders.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt) },
             bookmarks = bookmarks.map { BackupBookmark(it.url, it.title, it.createdAt, it.folderId?.let(folderIndex::get), it.position) },
             history = history.map { BackupVisit(it.url, it.title, it.visitedAt) },
@@ -143,6 +144,7 @@ class Backups(
             icon = icon,
             tint = enumName<ProfileTint>(tint) ?: ProfileTint.Medium.name,
             activation = if (active) 1 else 0,
+            push = push,
         )
         // Local ids start at 1: 0 would read as "none".
         val folders = folders.mapIndexed { index, folder ->

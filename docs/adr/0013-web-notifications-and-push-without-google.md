@@ -2,11 +2,11 @@
 status: proposed
 ---
 
-# Web notifications for open pages now, push through UnifiedPush later
+# Web notifications, and push through UnifiedPush
 
 Okapi shows a site's notifications as Android notifications while one of the site's pages is open, through GeckoView's `WebNotificationDelegate`. A site asks once, with the Profile's other Site settings, and the Profile's choice is kept for that site. This contacts no service.
 
-Push, a notification from a site whose pages are all closed, needs a push service that wakes the app. Mozilla's push service reaches Android through Google's Firebase Cloud Messaging, which [ADR 0002](0002-no-proprietary-dependencies-or-telemetry.md) rules out. This ADR proposes UnifiedPush for it, off until the person turns it on, and records what is left to build.
+Push, a notification from a site whose pages are all closed, needs a push service that wakes the app. Mozilla's push service reaches Android through Google's Firebase Cloud Messaging, which [ADR 0002](0002-no-proprietary-dependencies-or-telemetry.md) rules out. This ADR proposes UnifiedPush for it, off until the person turns it on, and records how it is built.
 
 ## Notifications for open pages
 
@@ -16,25 +16,30 @@ Push, a notification from a site whose pages are all closed, needs a push servic
 - A Private Tab is refused at once, and never shows a notification. A locked Profile's notification reads "A site in a locked Profile has a notification": no site, no text, no Profile name. On the lock screen every one reads "A site sent a notification".
 - A tap opens the Tab at the page that sent it, or another of the site's Tabs in that Profile, or a new Tab at that page, and the page hears the click. The tap's intent carries only a random key that the running process keeps in memory, so another app can't forge a tap that opens a page in a chosen Profile. Notifications left from an ended process are taken back at the next start.
 
-## Push through UnifiedPush, proposed
+## Push through UnifiedPush
 
-UnifiedPush is an open protocol: the person installs a distributor app (ntfy, NextPush, Sunup) that keeps one connection to a server they choose, and apps register with it through broadcasts. Okapi would need no library and no key.
+UnifiedPush is an open protocol: the person installs a distributor app (ntfy, NextPush, Sunup) that keeps one connection to a server they choose, and apps register with it through broadcasts. Okapi needs no library and no key. It follows the Android protocol as of version AND_3 (https://unifiedpush.org/developers/spec/android/). SPEC, "Push", says what the person sees.
 
-What GeckoView needs, from its API (`WebPushDelegate`, `WebPushController`) and `GeckoViewPushController.sys.mjs`:
+What GeckoView gives, from its API (`WebPushDelegate`, `WebPushController`) and `GeckoViewPush.sys.mjs` and `GeckoViewPushController.sys.mjs` in GeckoView 162:
 
-1. `onSubscribe(scope, appServerKey)` returns a `WebPushSubscription`: the distributor's endpoint, and a P-256 key pair and a 16-byte auth secret that Okapi makes and keeps. The scope carries the origin attributes, so the Profile is known.
-2. A message arrives at Okapi's exported receiver as bytes. Okapi decrypts it (RFC 8291, `aes128gcm`: ECDH with the subscription's key, HKDF with the auth secret, AES-128-GCM) and passes the plain payload to `WebPushController.onPushEvent(scope, data)`. The engine wakes the site's service worker, which shows its notification through the delegate above.
-3. `onUnsubscribe` and `onGetSubscription` answer from what Okapi keeps.
+1. `onSubscribe(scope, appServerKey)` asks for a `WebPushSubscription`: the endpoint, a P-256 public key and a 16-byte auth secret. The scope carries the origin attributes, so the Profile is known, and a Private Tab's or private browsing's scope names none.
+2. `onPushEvent(scope, data)` wakes the service worker with `data`. The engine checks the site's notification permission and passes `data` on as it is: it decrypts nothing (`notifyPushWithData`). So Okapi decrypts, with RFC 8291 (`aes128gcm`: ECDH with the subscription's key, HKDF with the auth secret, AES-128-GCM), using Android's own `javax.crypto`. `PushCryptoTest` decrypts RFC 8291's example message.
+3. `onGetSubscription` and `onUnsubscribe` answer from Okapi's table of subscriptions, and `onSubscriptionChanged(scope)` tells the service worker when its endpoint changed or ended.
 
-The receiver takes untrusted input from any app. It is sound because of the encryption: only a message encrypted to the subscription's own key, with its auth secret, decrypts, and AES-GCM rejects any other. A message for an unknown token, one that fails to decrypt or one over 4 KB is dropped. Registration answers must also come from the distributor the person chose; how the protocol proves that needs checking against its current specification before this is built.
+How each side knows the other:
 
-What is left to build:
+- Okapi sends every broadcast only to the chosen distributor's package, with its identity shared (`FLAG_SHARE_IDENTITY`, Android 14 and later), so the distributor knows which app registers. The protocol's older `pi` extra isn't needed: Okapi needs Android 15.
+- The protocol gives the distributor's answers no proof of who sent them. Okapi relies on the token: a random UUID per subscription that only Okapi and the chosen distributor know. An answer or message for any other token does nothing. When Android names the sender, it must be the chosen distributor.
+- A message is sound because of the encryption: only one encrypted to the subscription's own key, with its auth secret, decrypts, and AES-GCM rejects any other. A replay of a message the subscription took is dropped by its salt, and limits a minute keep a flood from keeping the engine busy.
 
-- A setting, off by default, and a distributor chooser. Without a distributor, `onSubscribe` fails, and sites fall back to notifications for open pages.
-- A table for subscriptions: scope, Profile, endpoint, key pair and auth secret. Room with a migration; Backups leave it out, since keys must not leave the device. Deleting a Profile, Clear browsing data and "Block" unsubscribe.
-- The decryption, with unit tests on RFC 8291's example message.
-- Starting the engine from a broadcast in a process that may not be running, inside Android's 10 seconds for a receiver, which needs `goAsync` and possibly a short foreground service.
-- A privacy policy section: the distributor's server learns which sites push to the person, and when, but not what they say.
+Decisions made while building it:
+
+- A message for a Profile with a lock is dropped, not shown as "A site in a locked Profile has a notification" and not kept: waking its service worker would run its code while it is locked.
+- The receiver keeps the process with `goAsync` until the notification shows, at most 8 seconds, inside Android's 10. No foreground service or notification of Okapi's own is needed.
+- The keys live in the app's database, in its private storage, as Firefox keeps them in its own. Backups and Android's backup leave them out. Android's keystore can hold a P-256 key for ECDH, which would keep the private key out of the database; that is left for later.
+- Push is set per device (the distributor) and per Profile (which take push); each site still needs the Profile's permission for notifications.
+
+What is left: a check with a real distributor (ntfy) and a site's real push server on a phone. `PushTest` uses a distributor app of the test APK's own and sends the encrypted message itself.
 
 ## Considered options
 
@@ -45,4 +50,4 @@ What is left to build:
 ## Consequences
 
 - Notifications for open pages contact no server. A site's notification text stays on the device, in Android's notifications.
-- A site notifies only while one of its pages is open, until push is built.
+- Without push, a site notifies only while one of its pages is open. With push, the distributor's server learns which sites push to the person and when, but not what they say.

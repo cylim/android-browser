@@ -101,6 +101,8 @@ data class BackupProfile(
     val tint: String = "Medium",
     /** Whether it was the Active Profile. */
     val active: Boolean = false,
+    /** Whether its sites may push notifications (SPEC, "Push"). Its subscriptions stay on the device. */
+    val push: Boolean = false,
     val folders: List<BackupFolder> = emptyList(),
     val bookmarks: List<BackupBookmark> = emptyList(),
     /** Oldest first. */

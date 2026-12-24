@@ -87,7 +87,7 @@ class LocksUiTest {
     @Before
     fun start() {
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
-        val services = BrowserServices(repositories, FakeDownloader(), PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        val services = BrowserServices(context, repositories, FakeDownloader(), PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
         browser = onMain { BrowserState(context, services, scope) }
         compose.setContent {
             CompositionLocalProvider(LocalAuthenticator provides authenticator) {

@@ -42,6 +42,8 @@ data class ProfileEntity(
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
     /** Whether it opens only with the person's fingerprint, face or screen lock (SPEC, "Locks"). */
     @ColumnInfo(defaultValue = "0") val locked: Boolean = false,
+    /** Whether its sites may push notifications while none of their pages is open (SPEC, "Push"). */
+    @ColumnInfo(defaultValue = "0") val push: Boolean = false,
 )
 
 @Dao
@@ -79,6 +81,9 @@ abstract class ProfileDao {
 
     @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint, locked = :locked WHERE id = :id AND pendingDeletion = 0")
     abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String, locked: Boolean)
+
+    @Query("UPDATE profiles SET push = :push WHERE id = :id AND pendingDeletion = 0")
+    abstract suspend fun setPush(id: Long, push: Boolean)
 
     @Query("UPDATE profiles SET activation = :activation WHERE id = :id AND pendingDeletion = 0")
     protected abstract suspend fun setActivation(id: Long, activation: Long)
@@ -1110,8 +1115,9 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
+        PushSubscriptionEntity::class,
     ],
-    version = 19,
+    version = 20,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1132,6 +1138,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 16, to = 17),
         AutoMigration(from = 17, to = 18),
         AutoMigration(from = 18, to = 19),
+        AutoMigration(from = 19, to = 20),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1153,6 +1160,7 @@ abstract class JrnyDatabase : RoomDatabase() {
     abstract fun shortcuts(): ShortcutDao
     abstract fun readingList(): app.jrny.browser.library.ReadingDao
     abstract fun extensionLimits(): ExtensionLimitDao
+    abstract fun pushSubscriptions(): PushSubscriptionDao
     abstract fun backup(): BackupDao
 
     companion object {

@@ -13,6 +13,17 @@
         <activity
             android:name="app.jrny.browser.window.TestCustomTabItem"
             android:exported="false" />
+        <!-- Stands in for a UnifiedPush distributor such as ntfy, with its own user id (PushTest). -->
+        <receiver
+            android:name="app.jrny.browser.push.TestDistributor"
+            android:exported="true"
+            android:label="Test distributor">
+            <intent-filter>
+                <action android:name="org.unifiedpush.android.distributor.REGISTER" />
+                <action android:name="org.unifiedpush.android.distributor.UNREGISTER" />
+                <action android:name="org.unifiedpush.android.distributor.MESSAGE_ACK" />
+            </intent-filter>
+        </receiver>
         <!-- Stands in for a password manager: Android lists what it asks it to fill (AutofillTest). -->
         <service
             android:name="app.jrny.browser.autofill.TestPasswordManager"

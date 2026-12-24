@@ -335,6 +335,12 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a backup made by hand could limit an extension with the cookies permission to some Profiles. An import now leaves that limit out, as the extension's panel does.
 
+### Push, 2026-12-24
+
+- Push without Google: a site you allow can notify you while its pages are closed, through a UnifiedPush distributor app you install, such as ntfy. Settings → Push is off until you choose the distributor and the Profiles whose sites may push. Okapi contacts no push server itself, and each message is encrypted to keys that never leave the device, so the distributor's server learns which sites notify you, and when, but not what they say ([#35](https://github.com/cylim/android-browser/issues/35), [ADR 0013](docs/adr/0013-web-notifications-and-push-without-google.md)).
+- A message from another app, one sent twice, changed on the way, larger than 4 KB, beyond 20 a minute for a site, or for a Profile with a lock, a deleted one or one that no longer takes push, shows nothing. Private Tabs never subscribe. Backups carry which Profiles take push, never the subscriptions.
+- Sites' notifications show the site's icon and up to two of its buttons, the page or service worker hears which button was tapped, and swiping a notification away tells it it was closed.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

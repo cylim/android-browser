@@ -95,6 +95,14 @@ _Avoid_: Redirector, tracker, unwrapper, link shortener
 What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location, notifications), whether it may play sound by itself, whether it gets its desktop version, and its zoom. Each Profile has its own.
 _Avoid_: Site permissions (for the whole list), content settings
 
+**Push**:
+A site's notification that arrives while none of its pages is open, through the UnifiedPush distributor app the person installed and chose. It is off until the person turns it on, and works only in the Profiles they choose, for the sites those Profiles allow notifications.
+_Avoid_: Push notifications (for the setting), cloud messaging
+
+**Distributor**:
+The UnifiedPush app, such as ntfy, that keeps one connection to a push server and wakes Okapi when a site pushes.
+_Avoid_: Push provider, push service (for the app)
+
 **Extension**:
 A program from addons.mozilla.org, signed by Mozilla, that the engine runs for every Profile at once, or only while one of the Profiles the person chose for it is shown. It can see and change the pages that its permissions allow, in the Profiles it works in, and in Private Tabs only when the person allows it.
 _Avoid_: Add-on (except when naming addons.mozilla.org), plugin

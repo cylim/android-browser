@@ -3,7 +3,12 @@ package app.jrny.browser
 import app.jrny.browser.backup.Backups
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.ExtensionLimits
+import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
+import app.jrny.browser.notify.SiteNotifications
+import app.jrny.browser.push.UnifiedPush
+import app.jrny.browser.push.WebPush
+import kotlinx.coroutines.flow.first
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,12 +46,17 @@ class Repositories(database: JrnyDatabase) {
     /** The Profiles each extension works in (SPEC, "Extensions"). */
     val extensionLimits = app.jrny.browser.engine.ExtensionLimitRepository(database.extensionLimits())
 
+    /** Sites' push subscriptions (SPEC, "Push"). Backups leave them out. */
+    val pushSubscriptions = database.pushSubscriptions()
+
     /** Everything at once, for backups (SPEC, "Backup"). */
     val backup = database.backup()
 }
 
 /** What a [BrowserState] works with besides the screen: what is stored, and the services around it. */
 class BrowserServices(
+    /** The application's context. */
+    private val context: android.content.Context,
     val repositories: Repositories,
     val downloader: Downloader,
     val privateTabs: PrivateTabs,
@@ -74,5 +84,44 @@ class BrowserServices(
      */
     val extensionGate: ExtensionGate by lazy {
         ExtensionGate(scope, extensionLimits, Extensions, openFiles.map { it.keys }.stateIn(scope, SharingStarted.Eagerly, emptySet()))
+    }
+
+    private suspend fun liveProfile(id: ProfileId) = repositories.profiles.profiles.first().firstOrNull { it.id == id }
+
+    private suspend fun allowsNotifications(profile: ProfileId, site: app.jrny.browser.site.SiteOrigin) =
+        repositories.siteSettings.get(profile, site, app.jrny.browser.site.SiteSetting.Notifications) == true
+
+    /**
+     * Sites' notifications, from open pages and from pushes (SPEC, "Web notifications"), for
+     * every window and for a push that comes while none is open. Made on the main thread.
+     */
+    val siteNotifications: SiteNotifications by lazy {
+        SiteNotifications(context, scope, profileOf = ::liveProfile, allowed = ::allowsNotifications)
+    }
+
+    /** Push through the chosen UnifiedPush distributor (SPEC, "Push"). Made on the main thread. */
+    val webPush: WebPush by lazy {
+        WebPush(
+            context,
+            scope,
+            repositories.pushSubscriptions,
+            distributor = { settings.settings.value.pushDistributor?.takeIf { UnifiedPush.isInstalled(context, it) } },
+            profileOf = ::liveProfile,
+            allowed = ::allowsNotifications,
+            controller = { Engine.runtime(context).webPushController },
+        )
+    }
+
+    /**
+     * Gives the engine these services' notifications and push. The app does it at its start, so
+     * a page in any window, or a service worker a push wakes, reaches them. Main thread only.
+     */
+    fun serveSites() {
+        val runtime = Engine.runtime(context)
+        if (runtime.webNotificationDelegate !== siteNotifications) {
+            runtime.webNotificationDelegate = siteNotifications
+            siteNotifications.cancelLeftOver()
+        }
+        runtime.webPushController.setDelegate(webPush)
     }
 }

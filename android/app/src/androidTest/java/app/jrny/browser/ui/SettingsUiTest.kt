@@ -69,6 +69,8 @@ class SettingsUiTest {
     private var settings by mutableStateOf(Settings())
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<String>()
+    private var distributors = emptyList<app.jrny.browser.push.Distributor>()
+    private val pushed = mutableListOf<Pair<String?, Set<ProfileId>>>()
     private var offered = listOf(
         Suggestion("Kotlin docs", "https://kotlinlang.org/docs/", Suggestion.Kind.Bookmark),
         Suggestion("kotlin coroutines", null, Suggestion.Kind.Search),
@@ -96,7 +98,18 @@ class SettingsUiTest {
                     tab,
                     TestTabs.ui(),
                     TestProfiles.ui(),
-                    settings = SettingsUi(settings, update = { change -> settings = change(settings) }, pendingDeletions, version = "1.2.3"),
+                    settings = SettingsUi(
+                        settings,
+                        update = { change -> settings = change(settings) },
+                        pendingDeletions,
+                        version = "1.2.3",
+                        pushDistributors = { distributors },
+                        profiles = listOf(TestProfiles.personal, TestProfiles.work),
+                        setPush = { distributor, profiles ->
+                            pushed += distributor to profiles
+                            settings = settings.copy(pushDistributor = distributor)
+                        },
+                    ),
                     links = LinksUi(openInProfile = { _, url -> opened += url }),
                     suggest = { text ->
                         asked += text
@@ -136,6 +149,7 @@ class SettingsUiTest {
             "setting-safe-browsing" to "Safety",
             "setting-https-only" to "Safety",
             "setting-secure-dns" to "Safety",
+            "setting-push" to "Safety",
             "setting-gpc" to "Safety",
             "setting-lock-private-tabs" to "Safety",
             "setting-compact-tabs" to "Theme",
@@ -174,6 +188,30 @@ class SettingsUiTest {
         compose.onNodeWithTag("dns-save").assertIsEnabled().performClick()
         assertEquals(SecureDns(DnsProvider.Custom, "https://dns.example/dns-query", strict = true), settings.secureDns)
         compose.onNodeWithTag("setting-secure-dns").assert(hasText("dns.example", substring = true))
+    }
+
+    @Test
+    fun pushIsOffUntilADistributorIsChosenWithTheProfilesThatGetIt() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        // With no distributor app, it says to install one.
+        compose.onNodeWithTag("setting-push").performScrollTo().assert(hasText("Off", substring = true)).performClick()
+        compose.onNodeWithTag("push-off").assertIsSelected()
+        compose.onNodeWithTag("push-none").assertExists()
+        compose.onNodeWithText("but not what they say", substring = true).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+
+        distributors = listOf(app.jrny.browser.push.Distributor("org.example.ntfy", "ntfy"))
+        compose.onNodeWithTag("setting-push").performScrollTo().performClick()
+        compose.onNodeWithTag("push-none").assertDoesNotExist()
+        compose.onNodeWithTag("push-profile-test-1").assertDoesNotExist()
+        compose.onNodeWithTag("push-org.example.ntfy").performClick()
+        // Chosen, it starts in every Profile, and each can be left out.
+        compose.onNodeWithTag("push-profile-test-1").performScrollTo().assertIsOn()
+        compose.onNodeWithTag("push-profile-test-2").performScrollTo().assertIsOn().performClick().assertIsOff()
+        compose.onNodeWithTag("push-save").performClick()
+        assertEquals(listOf<Pair<String?, Set<ProfileId>>>("org.example.ntfy" to setOf(TestProfiles.personal.id)), pushed)
+        compose.onNodeWithTag("setting-push").assert(hasText("ntfy", substring = true))
     }
 
     @Test

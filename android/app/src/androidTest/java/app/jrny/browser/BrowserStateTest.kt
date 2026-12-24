@@ -103,7 +103,7 @@ class BrowserStateTest {
     private fun newBrowser(): BrowserState {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scopes += scope
-        val services = BrowserServices(repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
     }
 

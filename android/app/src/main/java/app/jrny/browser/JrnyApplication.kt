@@ -31,6 +31,7 @@ class JrnyApplication : Application() {
 
     val services: BrowserServices by lazy {
         BrowserServices(
+            context = this,
             repositories = repositories,
             downloader = downloader,
             privateTabs = privateTabs,
@@ -61,6 +62,8 @@ class JrnyApplication : Application() {
         // next start (SPEC, "File upload" and "Link and image menu").
         clearPageFiles(this)
         Engine.runtime(this)
+        // A site's notification or push may come before any window opens (SPEC, "Push").
+        services.serveSites()
         MainScope().launch {
             repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name))
             ProfileCleanup(repositories.profiles) { id ->
