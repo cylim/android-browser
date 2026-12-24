@@ -412,9 +412,12 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 ### Bounce tracking
 
-- The engine's bounce tracking protection is on. Its default, which Firefox's standard protection keeps, only records bounce trackers. A site that sets a cookie while it redirects the person on, and that the person never taps or types in, loses its cookies and site data an hour later, in that Profile's store or its Private Tabs'. A link in a mail that goes through a tracker before the shop is the case it stops.
-- A site the person used in the last 45 days keeps its data, so sign-in providers that redirect back on their own, once the person signed in there, still work. The sign-in tests run with the purge every second instead of every hour (`PurgeBounceTrackersAtOnce`), and every way of signing in still works.
+- The engine's bounce tracking protection only records bounce trackers, its release default and what Firefox for Android ships. It deletes nothing. A site that sets a cookie while it redirects the person on, and that the person never taps or types in, keeps its cookies.
+- Why not purge them: staying signed in is what Okapi promises. A sign-in provider that a work app reaches only by redirect, never by a tap, counts as a bounce tracker 45 days after the person last used it there. A purge then deletes its session and its "trust this device" cookie, and the person has to sign in again with their second step at a moment nothing explains.
+- Against redirect trackers, uBlock Origin stays on in every Profile and in Private Tabs. A redirect through a tracker on its lists, such as Peter Lowe's list or EasyPrivacy, never reaches the tracker, so it sets no cookie. Its privacy list names some known redirect links, such as Google's `/url?url=` links, which it skips to the address they carry without loading them. Okapi takes the tracking parameters off a link the person taps (see "Tracking parameters").
+- A tracker on no list that only redirects keeps its cookie on its own site. It sees each visit that goes through it, as in Firefox for Android.
 - The engine keeps only which sites bounced and when, on the device. It contacts nothing for it.
+- `BounceTrackingTest` checks that Okapi only records, with the engine's purge timers at one second, and that the same test sees the cookie go once purging is on. It also checks that a redirect through `doubleclick.net`, on Peter Lowe's list, never reaches that server.
 
 ### Links to other apps
 

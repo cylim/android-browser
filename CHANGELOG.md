@@ -291,7 +291,6 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Security proofs, 2026-12-24
 
 - Tests now hold the engine to keeping each Profile's connections and HTTP sign-ins apart, and [docs/security-observations.md](docs/security-observations.md) records that HSTS is kept for each Profile, that Android's backup takes nothing from Okapi, and that with Safe Browsing off the engine doesn't contact Google's list server.
-- A site that only redirects you on, setting a cookie as it does, loses its cookies an hour later (the engine's bounce tracking protection, which the engine's default only records). Sites you use keep theirs, and sign-ins work as before.
 - Fixed: Okapi's request for a page's icon on another origin carried the cookies of the page's host. It now carries none, and only the page's origin as referrer.
 - Fixed: Retry on a download from a site that took more than 2 seconds to answer found no file and said it couldn't be had. The engine's first empty page in the retry's hidden session ended the wait early. It may also be why a test of the retry's cookies failed now and then.
 - The privacy policy now says that search suggestions use your device's DNS even with Secure DNS on, as the Secure DNS dialog does, and no longer says that Okapi doesn't use DNS over HTTPS.
@@ -390,6 +389,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a backup imported with Replace made an extension you had kept to some Profiles work in every Profile when the backup didn't name it. It now works in none until you tick one. The Replace dialog now lists each installed extension the backup limits, with the Profiles it works in then, and the Link Wrappers when they change. It turns red when uBlock Origin would leave a Profile.
 - Fixed: Replace turned Push off, because it cleared the Distributor app chosen on this device.
+- Bounce tracking protection only records bounce trackers again, as in Firefox for Android. Deleting their cookies signed people out of a sign-in provider they reach only by redirect. uBlock Origin still stops a redirect through a tracker on its lists before it reaches it.
 
 ### Known limits
 

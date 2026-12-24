@@ -9,6 +9,7 @@ import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -19,13 +20,15 @@ import org.mozilla.geckoview.ExperimentalGeckoViewApi
 import org.mozilla.geckoview.GeckoPreferenceController
 
 /**
- * The engine deletes the cookies of a site that only redirected the person on, without being
- * touched (SPEC, "Bounce tracking"). Three names for [TestServer] on 127.0.0.1, new on each run,
- * stand for the page the person was on, the tracker and where the tracker sends them.
+ * The engine only records a site that redirected the person on without being touched, as
+ * Firefox for Android does, and uBlock Origin stops a redirect through a tracker its lists name
+ * (SPEC, "Bounce tracking"). Three names for [TestServer] on 127.0.0.1, new on each run, stand
+ * for the page the person was on, the tracker and where the tracker sends them.
  */
 @RunWith(AndroidJUnit4::class)
 @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
 class BounceTrackingTest {
+    /** The engine would purge every second instead of every hour, so a purge shows within the test. */
     @get:Rule
     val purge = PurgeBounceTrackersAtOnce()
 
@@ -34,6 +37,9 @@ class BounceTrackingTest {
     private val start = "okapi-start-$run.test"
     private val tracker = "okapi-tracker-$run.test"
     private val destination = "okapi-destination-$run.test"
+
+    /** On Peter Lowe's list, which uBlock Origin uses by default. */
+    private val listed = "doubleclick.net"
     /** The server reads its pages on each request, so a test adds those that need its port. */
     private val pages = java.util.concurrent.ConcurrentHashMap(mapOf("/land" to "<title>landed</title>"))
     private val server = TestServer(pages, loopback = true)
@@ -41,7 +47,7 @@ class BounceTrackingTest {
 
     @Before
     fun names() = onMain {
-        GeckoPreferenceController.setGeckoPref("network.dns.localDomains", "$start,$tracker,$destination", GeckoPreferenceController.PREF_BRANCH_USER)
+        GeckoPreferenceController.setGeckoPref("network.dns.localDomains", "$start,$tracker,$destination,$listed", GeckoPreferenceController.PREF_BRANCH_USER)
         tab = Tab(context, WebProfile.of(ProfileId("test-bounce-$run")))
     }
 
@@ -55,29 +61,56 @@ class BounceTrackingTest {
     }
 
     @Test
-    fun aTrackerThatOnlyRedirectedLosesItsCookie() {
+    fun okapiOnlyRecordsABounceTrackerSoItKeepsItsCookie() {
+        val mode = onMain { Engine.runtime(context).settings.contentBlocking.bounceTrackingProtectionMode }
+        assertEquals(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED_DRY_RUN, mode)
         bounce()
-        // The engine purges every second here, and an hour after the bounce in the app.
-        var look = 0
-        val deadline = System.currentTimeMillis() + 30_000
-        while (cookieOfTracker(look++)) {
-            assertTrue("The tracker kept its cookie", System.currentTimeMillis() < deadline)
-            Thread.sleep(1_000)
-        }
+        // Purging, the engine takes the cookie within seconds here (purgingWouldTakeTheTrackersCookie).
+        Thread.sleep(6_000)
+        assertTrue("The tracker lost its cookie though the engine only records", cookieOfTracker(0))
     }
 
+    /** What the first test would see if the engine purged: it holds the test to a real purge. */
     @Test
-    fun onlyWatchingKeepsTheTrackersCookie() {
+    fun purgingWouldTakeTheTrackersCookie() {
         val settings = onMain { Engine.runtime(context).settings.contentBlocking }
         val mode = onMain { settings.bounceTrackingProtectionMode }
-        onMain { settings.setBounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED_DRY_RUN) }
+        onMain { settings.setBounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED) }
         try {
             bounce()
-            Thread.sleep(6_000)
-            assertTrue("The cookie went though the engine only watched", cookieOfTracker(0))
+            var look = 0
+            val deadline = System.currentTimeMillis() + 30_000
+            while (cookieOfTracker(look++)) {
+                assertTrue("The tracker kept its cookie", System.currentTimeMillis() < deadline)
+                Thread.sleep(1_000)
+            }
         } finally {
             onMain { settings.setBounceTrackingProtectionMode(mode) }
         }
+    }
+
+    /**
+     * A redirect through a tracker on uBlock Origin's lists never reaches it, so it sets no
+     * cookie. The tracker on no list is reached on each try: uBlock Origin may need a few seconds
+     * after the first install to read its lists.
+     */
+    @Test
+    fun uBlockOriginStopsARedirectThroughATrackerOnItsLists() {
+        val deadline = System.currentTimeMillis() + 60_000
+        var n = 0
+        do {
+            check(System.currentTimeMillis() < deadline) { "Every redirect for 60 s reached the listed tracker" }
+            n++
+            pages["/go$n"] = "redirect:" + url(listed, "/bounce$n")
+            pages["/bounce$n"] = "bounce:jrny_listed=$run:" + url(destination, "/land")
+            pages["/control$n"] = "redirect:" + url(tracker, "/plain$n")
+            pages["/plain$n"] = "<title>plain</title>"
+            onMain { tab.load(url(start, "/control$n")) }
+            await("the tracker on no list", timeoutMs = 20_000) { tab.title == "plain" && !tab.isLoading }
+            onMain { tab.load(url(start, "/go$n")) }
+            // Blocked, the Tab shows uBlock Origin's page that says so instead of the destination.
+            await("the redirect", timeoutMs = 20_000) { !tab.isLoading && tab.url?.contains("/go$n") != true }
+        } while (server.requests.any { it.first == "/bounce$n" })
     }
 
     private fun url(host: String, path: String) = server.url(path).replace("127.0.0.1", host)
