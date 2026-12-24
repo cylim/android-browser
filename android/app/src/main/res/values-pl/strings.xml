@@ -382,6 +382,9 @@
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
+    <string name="http_auth_failed">Ta nazwa użytkownika lub hasło nie zadziałały. Spróbuj ponownie.</string>
+    <string name="http_auth_other_site">%1$s prosi o to z wnętrza strony w %2$s.</string>
+    <string name="http_auth_unencrypted">Te dane logowania są wysyłane bez szyfrowania. Inni w sieci mogą je odczytać.</string>
     <string name="username">Nazwa użytkownika</string>
     <string name="password">Hasło</string>
     <string name="sign_in">Zaloguj się</string>

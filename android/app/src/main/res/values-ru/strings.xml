@@ -382,6 +382,9 @@
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>
+    <string name="http_auth_failed">Это имя пользователя или пароль не подошли. Попробуйте ещё раз.</string>
+    <string name="http_auth_other_site">%1$s запрашивает это изнутри страницы на %2$s.</string>
+    <string name="http_auth_unencrypted">Эти данные для входа отправляются без шифрования. Другие в сети могут их прочитать.</string>
     <string name="username">Имя пользователя</string>
     <string name="password">Пароль</string>
     <string name="sign_in">Войти</string>

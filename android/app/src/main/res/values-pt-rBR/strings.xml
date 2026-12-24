@@ -373,6 +373,9 @@
     <string name="http_auth_title">Fazer login em %1$s</string>
     <string name="http_auth_realm">O site diz: \"%1$s\"</string>
     <string name="http_auth_not_kept">O Okapi não guarda o que você digita aqui. Um gerenciador de senhas pode preencher.</string>
+    <string name="http_auth_failed">Esse nome de usuário ou senha não funcionou. Tente de novo.</string>
+    <string name="http_auth_other_site">%1$s pede isso de dentro de uma página em %2$s.</string>
+    <string name="http_auth_unencrypted">Este login é enviado sem criptografia. Outras pessoas na rede podem lê-lo.</string>
     <string name="username">Nome de usuário</string>
     <string name="password">Senha</string>
     <string name="sign_in">Fazer login</string>

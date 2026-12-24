@@ -355,6 +355,9 @@
     <string name="http_auth_title">Masuk ke %1$s</string>
     <string name="http_auth_realm">Situs menyatakan: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi tidak menyimpan yang Anda ketik di sini. Pengelola sandi dapat mengisinya.</string>
+    <string name="http_auth_failed">Nama pengguna atau sandi itu tidak berhasil. Coba lagi.</string>
+    <string name="http_auth_other_site">%1$s meminta dari dalam halaman di %2$s.</string>
+    <string name="http_auth_unencrypted">Info masuk ini dikirim tanpa enkripsi. Orang lain di jaringan dapat membacanya.</string>
     <string name="username">Nama pengguna</string>
     <string name="password">Sandi</string>
     <string name="sign_in">Masuk</string>

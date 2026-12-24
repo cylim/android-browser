@@ -373,6 +373,9 @@
     <string name="http_auth_title">Iniciar sesión en %1$s</string>
     <string name="http_auth_realm">El sitio dice: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi no guarda lo que escribes aquí. Un gestor de contraseñas puede rellenarlo.</string>
+    <string name="http_auth_failed">Ese nombre de usuario o contraseña no ha funcionado. Inténtalo de nuevo.</string>
+    <string name="http_auth_other_site">%1$s lo pide desde dentro de una página de %2$s.</string>
+    <string name="http_auth_unencrypted">Este inicio de sesión se envía sin cifrar. Otras personas de la red pueden leerlo.</string>
     <string name="username">Nombre de usuario</string>
     <string name="password">Contraseña</string>
     <string name="sign_in">Iniciar sesión</string>

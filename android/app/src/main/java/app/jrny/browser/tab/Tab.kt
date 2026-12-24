@@ -1747,7 +1747,16 @@ class Tab(
             val host = asker.toUri().host.orEmpty().ifEmpty { asker }
             // The site's own words, its realm, are the part of the message in quotes.
             val realm = REALM.find(prompt.message.orEmpty())?.groupValues?.get(1).orEmpty()
-            httpAuth = HttpAuthAsk(host, realm, answer)
+            val options = prompt.authOptions
+            httpAuth = HttpAuthAsk(
+                host,
+                realm,
+                answer,
+                retry = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.PREVIOUS_FAILED != 0,
+                page = displayHost.takeIf { options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.CROSS_ORIGIN_SUB_RESOURCE != 0 && it != host },
+                unencrypted = options.level == PromptDelegate.AuthPrompt.AuthOptions.Level.NONE,
+                passwordOnly = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.ONLY_PASSWORD != 0,
+            )
             return answer.result
         }
     }

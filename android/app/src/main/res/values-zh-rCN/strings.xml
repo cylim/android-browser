@@ -355,6 +355,9 @@
     <string name="http_auth_title">登录 %1$s</string>
     <string name="http_auth_realm">网站提示：“%1$s”</string>
     <string name="http_auth_not_kept">Okapi 不会保存你在这里输入的内容。密码管理器可以帮你填写。</string>
+    <string name="http_auth_failed">该用户名或密码无效。请重试。</string>
+    <string name="http_auth_other_site">%1$s 从 %2$s 上的网页内部发出请求。</string>
+    <string name="http_auth_unencrypted">此登录信息以未加密方式发送。网络上的其他人可以读取。</string>
     <string name="username">用户名</string>
     <string name="password">密码</string>
     <string name="sign_in">登录</string>

@@ -355,6 +355,9 @@
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
+    <string name="http_auth_failed">ユーザー名またはパスワードが正しくありませんでした。もう一度お試しください。</string>
+    <string name="http_auth_other_site">%1$s が %2$s のページ内から求めています。</string>
+    <string name="http_auth_unencrypted">このログイン情報は暗号化されずに送信されます。同じネットワークの他の人が読み取れます。</string>
     <string name="username">ユーザー名</string>
     <string name="password">パスワード</string>
     <string name="sign_in">ログイン</string>

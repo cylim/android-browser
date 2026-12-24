@@ -364,6 +364,9 @@
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
+    <string name="http_auth_failed">वह यूज़रनेम या पासवर्ड काम नहीं किया। फिर से कोशिश करें।</string>
+    <string name="http_auth_other_site">%1$s, %2$s के एक पेज के अंदर से पूछ रहा है।</string>
+    <string name="http_auth_unencrypted">यह साइन-इन बिना एन्क्रिप्शन के भेजा जाता है। नेटवर्क पर दूसरे लोग इसे पढ़ सकते हैं।</string>
     <string name="username">उपयोगकर्ता नाम</string>
     <string name="password">पासवर्ड</string>
     <string name="sign_in">साइन इन करें</string>

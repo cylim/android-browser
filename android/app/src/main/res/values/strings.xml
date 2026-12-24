@@ -369,6 +369,9 @@
     <string name="http_auth_title">Sign in to %1$s</string>
     <string name="http_auth_realm">The site says: “%1$s”</string>
     <string name="http_auth_not_kept">Okapi doesn\'t keep what you type here. A password manager can fill it in.</string>
+    <string name="http_auth_failed">That username or password didn\'t work. Try again.</string>
+    <string name="http_auth_other_site">%1$s asks from inside a page on %2$s.</string>
+    <string name="http_auth_unencrypted">This sign-in is sent without encryption. Others on the network can read it.</string>
     <string name="username">Username</string>
     <string name="password">Password</string>
     <string name="sign_in">Sign in</string>

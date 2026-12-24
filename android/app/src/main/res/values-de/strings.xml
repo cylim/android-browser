@@ -364,6 +364,9 @@
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>
+    <string name="http_auth_failed">Benutzername oder Passwort hat nicht funktioniert. Versuche es noch einmal.</string>
+    <string name="http_auth_other_site">%1$s fragt aus einer Seite auf %2$s heraus.</string>
+    <string name="http_auth_unencrypted">Diese Anmeldung wird unverschlüsselt gesendet. Andere im Netzwerk können sie lesen.</string>
     <string name="username">Benutzername</string>
     <string name="password">Passwort</string>
     <string name="sign_in">Anmelden</string>

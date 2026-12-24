@@ -400,6 +400,9 @@
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
+    <string name="http_auth_failed">لم ينجح اسم المستخدم أو كلمة المرور. حاول مرة أخرى.</string>
+    <string name="http_auth_other_site">يطلب %1$s ذلك من داخل صفحة على %2$s.</string>
+    <string name="http_auth_unencrypted">يُرسَل تسجيل الدخول هذا دون تشفير. يمكن للآخرين على الشبكة قراءته.</string>
     <string name="username">اسم المستخدم</string>
     <string name="password">كلمة المرور</string>
     <string name="sign_in">تسجيل الدخول</string>

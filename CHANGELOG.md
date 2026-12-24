@@ -398,6 +398,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Private Tab's fields no longer go to the password manager at all.
 - Settings has a "Password manager" row that names the one Android uses, or says there is none and opens Android's list to choose one.
 - Custom Tab and web app windows count toward the number of live pages, and a window behind the browser unloads its page when memory runs short, then loads it again when you come back. On Android 14 and later, which no longer warns an app in front, the engine's page process ending now counts as that warning.
+- The HTTP sign-in dialog says when the last try was wrong, when the password is sent without encryption, and when another site asks from a frame inside the page.
 - Fixed: an error page was light in the dark theme unless "Darken pages" was on. It now takes the app's theme.
 - Fixed: with a panel's list scrolled under its header, TalkBack took the lower part of the close button for the list. The device tests now run Google's Accessibility Test Framework over the main screens, at normal and 200% text, in both layouts.
 

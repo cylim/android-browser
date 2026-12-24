@@ -346,6 +346,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 - A site that asks for a username and password before it sends the page (HTTP authentication) gets a dialog that names the site and its realm.
 - The fields are marked as a username and a password, so a password manager can fill them through Android Autofill.
+- The dialog says when the last try was wrong, when the password goes out without encryption (plain `http`), and when a frame from another site asks from inside the page, naming both sites. A site that asks for a password alone gets no username field.
 - Okapi never stores what is typed. Cancelling shows the site's own error page.
 - The engine sends a sign-in again by itself only from the Profile it was typed in. Another Profile, or a Private Tab, gets its own dialog.
 

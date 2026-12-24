@@ -355,6 +355,9 @@
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
+    <string name="http_auth_failed">Tên người dùng hoặc mật khẩu đó không đúng. Hãy thử lại.</string>
+    <string name="http_auth_other_site">%1$s yêu cầu từ bên trong một trang trên %2$s.</string>
+    <string name="http_auth_unencrypted">Thông tin đăng nhập này được gửi đi mà không mã hóa. Người khác trên mạng có thể đọc được.</string>
     <string name="username">Tên người dùng</string>
     <string name="password">Mật khẩu</string>
     <string name="sign_in">Đăng nhập</string>

@@ -364,6 +364,9 @@
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>
+    <string name="http_auth_failed">Die gebruikersnaam of dat wachtwoord werkte niet. Probeer het opnieuw.</string>
+    <string name="http_auth_other_site">%1$s vraagt dit vanuit een pagina op %2$s.</string>
+    <string name="http_auth_unencrypted">Deze aanmelding wordt zonder versleuteling verzonden. Anderen op het netwerk kunnen hem lezen.</string>
     <string name="username">Gebruikersnaam</string>
     <string name="password">Wachtwoord</string>
     <string name="sign_in">Aanmelden</string>

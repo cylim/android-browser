@@ -129,10 +129,20 @@ class FileChooserAsk internal constructor(
 
 /**
  * A site asks for a username and password before it sends the page (SPEC, "HTTP sign-in").
- * Nothing typed is kept.
+ * Nothing typed is kept. [retry] says the last try was wrong, [page] names the page's own site
+ * when [host] asks from inside it, [unencrypted] says the password goes out readable, and
+ * [passwordOnly] asks for a password alone.
  */
-class HttpAuthAsk internal constructor(val host: String, val realm: String, private val prompt: PromptAnswer<PromptDelegate.AuthPrompt>) {
-    fun signIn(username: String, password: String) = prompt.confirm { it.confirm(username, password) }
+class HttpAuthAsk internal constructor(
+    val host: String,
+    val realm: String,
+    private val prompt: PromptAnswer<PromptDelegate.AuthPrompt>,
+    val retry: Boolean = false,
+    val page: String? = null,
+    val unencrypted: Boolean = false,
+    val passwordOnly: Boolean = false,
+) {
+    fun signIn(username: String, password: String) = prompt.confirm { if (passwordOnly) it.confirm(password) else it.confirm(username, password) }
 
     fun cancel() = prompt.dismiss()
 }

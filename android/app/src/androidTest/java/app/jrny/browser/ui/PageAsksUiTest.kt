@@ -252,11 +252,36 @@ class PageAsksUiTest {
         load(serve("auth:ana:s3cret:<title>secret page</title>", loopback = false))
         compose.waitUntil(15_000) { exists("http-auth-dialog") }
         compose.onNodeWithText("Test realm", substring = true).assertExists()
+        // Over plain http, the dialog says the password goes out readable. It is the page's own site.
+        compose.onNodeWithTag("http-auth-unencrypted").assertExists()
+        compose.onNodeWithTag("http-auth-other-site").assertDoesNotExist()
+        compose.onNodeWithTag("http-auth-failed").assertDoesNotExist()
+
+        // A wrong password brings the dialog back, saying so.
+        compose.onNodeWithTag("http-auth-username").performTextInput("ana")
+        compose.onNodeWithTag("http-auth-password").performTextInput("wrong")
+        compose.onNodeWithTag("http-auth-sign-in").performClick()
+        compose.waitUntil(15_000) { exists("http-auth-failed") }
+        compose.waitForIdle()
         compose.onNodeWithTag("http-auth-username").performTextInput("ana")
         compose.onNodeWithTag("http-auth-password").performTextInput("s3cret")
         compose.onNodeWithTag("http-auth-sign-in").performClick()
         awaitTitle("secret page")
         assertNull(compose.runOnUiThread { tab.httpAuth })
+    }
+
+    @Test
+    fun aSignInFromAFrameOfAnotherSiteNamesBothSites() {
+        // Another host: 127.0.0.1, inside a page from the network address.
+        TestServer(mapOf("/frame" to "auth:ana:s3cret:<title>frame</title>"), loopback = true).use { other ->
+            show()
+            load(serve("<title>outer</title><iframe src='${other.url("/frame")}'></iframe>", loopback = false))
+            compose.waitUntil(15_000) { exists("http-auth-dialog") }
+            val outer = compose.runOnUiThread { tab.displayHost }
+            compose.onNodeWithTag("http-auth-other-site").assertExists()
+            compose.onNodeWithText(outer, substring = true).assertExists()
+            compose.onNodeWithText("Cancel").performClick()
+        }
     }
 
     @Test

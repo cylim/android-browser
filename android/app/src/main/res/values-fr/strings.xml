@@ -373,6 +373,9 @@
     <string name="http_auth_title">Se connecter à %1$s</string>
     <string name="http_auth_realm">Le site indique : « %1$s »</string>
     <string name="http_auth_not_kept">Okapi ne garde pas ce que vous saisissez ici. Un gestionnaire de mots de passe peut le remplir.</string>
+    <string name="http_auth_failed">Ce nom d\'utilisateur ou ce mot de passe n\'a pas fonctionné. Réessayez.</string>
+    <string name="http_auth_other_site">%1$s le demande depuis une page de %2$s.</string>
+    <string name="http_auth_unencrypted">Cette connexion est envoyée sans chiffrement. D\'autres personnes sur le réseau peuvent la lire.</string>
     <string name="username">Nom d\'utilisateur</string>
     <string name="password">Mot de passe</string>
     <string name="sign_in">Se connecter</string>

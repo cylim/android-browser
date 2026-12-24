@@ -364,6 +364,9 @@
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
+    <string name="http_auth_failed">Bu kullanıcı adı veya şifre işe yaramadı. Tekrar deneyin.</string>
+    <string name="http_auth_other_site">%1$s bunu %2$s üzerindeki bir sayfanın içinden istiyor.</string>
+    <string name="http_auth_unencrypted">Bu oturum açma bilgisi şifrelenmeden gönderilir. Ağdaki başkaları okuyabilir.</string>
     <string name="username">Kullanıcı adı</string>
     <string name="password">Parola</string>
     <string name="sign_in">Oturum aç</string>

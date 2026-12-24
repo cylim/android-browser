@@ -508,17 +508,36 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
         title = { Text(stringResource(R.string.http_auth_title, ask.host)) },
         text = {
             Column {
+                if (ask.retry) {
+                    Text(
+                        stringResource(R.string.http_auth_failed),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("http-auth-failed"),
+                    )
+                }
+                if (ask.page != null) {
+                    Text(stringResource(R.string.http_auth_other_site, ask.host, ask.page), modifier = Modifier.padding(bottom = 8.dp).testTag("http-auth-other-site"))
+                }
+                if (ask.unencrypted) {
+                    Text(
+                        stringResource(R.string.http_auth_unencrypted),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("http-auth-unencrypted"),
+                    )
+                }
                 if (ask.realm.isNotBlank()) {
                     Text(stringResource(R.string.http_auth_realm, ask.realm.take(MAX_REALM_LENGTH)), modifier = Modifier.padding(bottom = 8.dp))
                 }
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text(stringResource(R.string.username)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                    modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username }.testTag("http-auth-username"),
-                )
+                if (!ask.passwordOnly) {
+                    OutlinedTextField(
+                        value = username,
+                        onValueChange = { username = it },
+                        label = { Text(stringResource(R.string.username)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                        modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username }.testTag("http-auth-username"),
+                    )
+                }
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
