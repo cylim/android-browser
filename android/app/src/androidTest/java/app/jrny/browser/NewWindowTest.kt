@@ -13,6 +13,7 @@ import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
@@ -320,7 +321,10 @@ class NewWindowTest {
             hasEditableText("about:blank"),
         )
         compose.waitUntil(10_000) { window.prompt != null }
-        assertEquals("", window.prompt!!.site)
+        // The dialog names the opener, whose script wrote the window and called it, never the
+        // address the window asked for.
+        assertEquals(android.net.Uri.parse(server.url("/opener")).host, window.prompt!!.site)
+        assertNotEquals(android.net.Uri.parse(bank.url("/")).host, window.prompt!!.site)
         compose.runOnUiThread {
             window.prompt!!.dismiss()
             window.closePrompt()

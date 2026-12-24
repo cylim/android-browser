@@ -7,9 +7,6 @@ import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
-import android.os.SystemClock
-import android.view.InputDevice
-import android.view.MotionEvent
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -114,25 +111,10 @@ class PageAsksUiTest {
 
     private fun awaitTitle(title: String) = compose.waitUntil(15_000) { tab.title == title }
 
-    /**
-     * Taps the middle of the page, as a person would: a page may open a file field or go
-     * fullscreen only on a tap. The touch goes to the page's view itself, so it lands whatever the
-     * test window's size.
-     */
+    /** Taps the middle of the page, as a person would: a page may open a file field or go fullscreen only on a tap. */
     private fun tapPage() {
         compose.waitForIdle()
-        compose.runOnUiThread {
-            val view = SessionViews.viewOf(tab.session)!!
-            val x = view.width / 2f
-            val y = view.height / 2f
-            val down = SystemClock.uptimeMillis()
-            for ((action, time) in listOf(MotionEvent.ACTION_DOWN to down, MotionEvent.ACTION_UP to down + 50)) {
-                val event = MotionEvent.obtain(down, time, action, x, y, 0)
-                event.source = InputDevice.SOURCE_TOUCHSCREEN
-                view.dispatchTouchEvent(event)
-                event.recycle()
-            }
-        }
+        app.jrny.browser.TestPages.tapPage(tab)
     }
 
     private val askForCamera =
