@@ -1180,6 +1180,42 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aPageOnTheReadingListKeepsReaderViewsCopyButNoneComesFromAPrivateTab() {
+        val words = "Okapis live in the rainforest of the Congo, and they eat leaves, fruit and fungi. ".repeat(12)
+        val article = { title: String -> "<title>$title</title><article><h1>$title</h1><p>$words</p><p>$words</p></article>" }
+        val server = TestServer(mapOf("/story" to article("Story"), "/secret" to article("Secret")))
+        try {
+            val browser = newBrowser()
+            val shown = active(browser).selected
+            val profile = active(browser).profile.id
+            val tab = show(browser, shown.id)
+            load(tab, server.url("/story"), "Story")
+            await("an article") { tab.readerable }
+            onMain { browser.toggleReading(shown, server.url("/story"), "Story") }
+            await("saved with its copy") { browser.readingList.value.singleOrNull()?.savedCopy == true }
+            assertTrue(runBlocking { browser.readingCopy(profile, server.url("/story")) }!!.html.contains("rainforest"))
+
+            val (_, privateTab) = openPrivate(browser)
+            load(privateTab, server.url("/secret"), "Secret")
+            await("an article") { privateTab.readerable }
+            val private = active(browser).selected
+            onMain { browser.toggleReading(private, server.url("/secret"), "Secret") }
+            Thread.sleep(2_000)
+            assertEquals(listOf(server.url("/story")), browser.readingList.value.map { it.url })
+            assertFalse(
+                "nothing of the Private Tab's page is kept",
+                database.query("SELECT article FROM reading_copies", null).use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }.any { "Secret" in it },
+            )
+
+            onMain { browser.deleteReading(browser.readingList.value.single()) }
+            await("removed") { browser.readingList.value.isEmpty() }
+            assertNull(runBlocking { browser.readingCopy(profile, server.url("/story")) })
+        } finally {
+            server.close()
+        }
+    }
+
+    @Test
     fun aPrivateTabsSavedFileIsNamedOnlyInThatTab() {
         val browser = newBrowser()
         val shown = active(browser).selected

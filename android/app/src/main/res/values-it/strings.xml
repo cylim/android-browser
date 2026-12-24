@@ -818,4 +818,6 @@
     <string name="cookie_offer_text">uBlock Origin può nascondere gli avvisi sui cookie su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti nulla. Per nasconderli, tocca Iscriviti nella pagina che si apre. Le impostazioni tengono questa scelta in Sicurezza.</string>
     <string name="cookie_offer_keep">Lasciali</string>
     <string name="cookie_offer_hide">Nascondili</string>
+    <string name="reading_copy_note">Questa pagina non si è caricata, quindi questa è la copia che Okapi ha tenuto quando l\'hai aggiunta all\'elenco di lettura. Potrebbe non essere aggiornata. Chiudi la modalità lettura per riprovare.</string>
+    <string name="reading_list_saved_copy">Salvata per la lettura offline</string>
 </resources>

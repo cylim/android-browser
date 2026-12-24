@@ -778,4 +778,6 @@
     <string name="cookie_offer_text">uBlock Origin dapat menyembunyikan pemberitahuan cookie di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun. Untuk menyembunyikannya, ketuk Berlangganan di halaman yang terbuka. Pengaturan menyimpan pilihan ini di bawah Keamanan.</string>
     <string name="cookie_offer_keep">Biarkan</string>
     <string name="cookie_offer_hide">Sembunyikan</string>
+    <string name="reading_copy_note">Halaman ini tidak dimuat, jadi ini salinan yang disimpan Okapi saat Anda menambahkannya ke daftar bacaan. Salinan ini mungkin sudah usang. Tutup tampilan baca untuk mencoba lagi.</string>
+    <string name="reading_list_saved_copy">Disimpan untuk dibaca secara offline</string>
 </resources>

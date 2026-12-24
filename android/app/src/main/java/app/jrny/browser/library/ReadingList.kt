@@ -17,7 +17,15 @@ import kotlinx.coroutines.flow.map
  * A page a Profile saved to read later (SPEC, "Reading list"), with when it was added and, once
  * read, when. It isn't a bookmark, so it never shows as a Pinned Tab.
  */
-data class ReadingItem(val id: Long, val url: String, val title: String, val addedAt: Long, val readAt: Long? = null) {
+data class ReadingItem(
+    val id: Long,
+    val url: String,
+    val title: String,
+    val addedAt: Long,
+    val readAt: Long? = null,
+    /** Whether Okapi keeps Reader view's copy of the page, to show when it can't load. */
+    val savedCopy: Boolean = false,
+) {
     val isRead: Boolean get() = readAt != null
 }
 
@@ -38,11 +46,61 @@ data class ReadingEntity(
     val readAt: Long? = null,
 )
 
+/**
+ * Reader view's copy of a page on the reading list, as [app.jrny.browser.tab.Article] JSON: the
+ * text the page had when it was added, cleaned to elements that run and load nothing but images
+ * (SPEC, "Reading list"). It goes with its page, and so with its Profile.
+ */
+@Entity(
+    tableName = "reading_copies",
+    foreignKeys = [
+        ForeignKey(entity = ReadingEntity::class, parentColumns = ["id"], childColumns = ["readingId"], onDelete = ForeignKey.CASCADE),
+    ],
+)
+data class ReadingCopyEntity(
+    @PrimaryKey val readingId: Long,
+    val article: String,
+    val savedAt: Long,
+)
+
+/** A page on the reading list, with whether its copy is kept, without the copy itself. */
+data class ReadingRow(
+    @androidx.room.Embedded val row: ReadingEntity,
+    val savedCopy: Boolean,
+)
+
 @Dao
 abstract class ReadingDao {
     /** A Profile's reading list: unread first, then read, each newest first. */
-    @Query("SELECT * FROM reading_list WHERE profileId = :profileId ORDER BY readAt IS NOT NULL, COALESCE(readAt, addedAt) DESC, id DESC")
-    abstract fun observe(profileId: Long): Flow<List<ReadingEntity>>
+    @Query(
+        "SELECT reading_list.*, EXISTS(SELECT 1 FROM reading_copies WHERE readingId = reading_list.id) AS savedCopy FROM reading_list " +
+            "WHERE profileId = :profileId ORDER BY readAt IS NOT NULL, COALESCE(readAt, addedAt) DESC, id DESC",
+    )
+    abstract fun observe(profileId: Long): Flow<List<ReadingRow>>
+
+    @Query("SELECT id FROM reading_list WHERE profileId = :profileId AND url = :url")
+    protected abstract suspend fun idOf(profileId: Long, url: String): Long?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    protected abstract suspend fun insertCopy(row: ReadingCopyEntity)
+
+    /** Drops the copies of all but the [keep] newest in the Profile. */
+    @Query(
+        "DELETE FROM reading_copies WHERE readingId IN (SELECT readingId FROM reading_copies JOIN reading_list ON reading_list.id = readingId " +
+            "WHERE profileId = :profileId ORDER BY savedAt DESC, readingId DESC LIMIT -1 OFFSET :keep)",
+    )
+    protected abstract suspend fun trimCopies(profileId: Long, keep: Int)
+
+    /** Keeps [article] as the copy of the Profile's page at [url], if it is on its list, and at most [keep] copies in all. */
+    @Transaction
+    open suspend fun keepCopy(profileId: Long, url: String, article: String, savedAt: Long, keep: Int) {
+        val id = idOf(profileId, url) ?: return
+        insertCopy(ReadingCopyEntity(id, article, savedAt))
+        trimCopies(profileId, keep)
+    }
+
+    @Query("SELECT article FROM reading_copies JOIN reading_list ON reading_list.id = readingId WHERE profileId = :profileId AND url = :url")
+    abstract suspend fun copyOf(profileId: Long, url: String): String?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract suspend fun insertRow(row: ReadingEntity): Long
@@ -70,12 +128,22 @@ abstract class ReadingDao {
 /** Each Profile's reading list (SPEC, "Reading list"). */
 class ReadingListRepository(private val dao: ReadingDao, private val now: () -> Long = System::currentTimeMillis) {
     fun items(profile: ProfileId): Flow<List<ReadingItem>> = dao.observe(profile.value.toLong()).map { rows ->
-        rows.map { ReadingItem(it.id, it.url, it.title, it.addedAt, it.readAt) }
+        rows.map { (it, saved) -> ReadingItem(it.id, it.url, it.title, it.addedAt, it.readAt, saved) }
     }
 
-    /** Saves [url] for later in [profile], unread, at the top of the list. */
-    suspend fun add(profile: ProfileId, url: String, title: String) =
-        dao.add(ReadingEntity(profileId = profile.value.toLong(), url = url, title = title.take(MAX_TITLE), addedAt = now()))
+    /**
+     * Saves [url] for later in [profile], unread, at the top of the list, with [copy], Reader
+     * view's article as JSON, to show when the page can't load. A copy over [MAX_COPY] characters
+     * isn't kept, and the Profile keeps the newest [MAX_COPIES] only.
+     */
+    suspend fun add(profile: ProfileId, url: String, title: String, copy: String? = null) {
+        val at = now()
+        dao.add(ReadingEntity(profileId = profile.value.toLong(), url = url, title = title.take(MAX_TITLE), addedAt = at))
+        if (copy != null && copy.length <= MAX_COPY) dao.keepCopy(profile.value.toLong(), url, copy, at, MAX_COPIES)
+    }
+
+    /** The copy kept of the page at [url] on [profile]'s list, or null. */
+    suspend fun copyOf(profile: ProfileId, url: String): String? = dao.copyOf(profile.value.toLong(), url)
 
     /** Marks [item] read, as when it is opened from the list, or unread again. */
     suspend fun setRead(item: ReadingItem, read: Boolean) = dao.setReadAt(item.id, if (read) now() else null)
@@ -84,5 +152,11 @@ class ReadingListRepository(private val dao: ReadingDao, private val now: () -> 
 
     companion object {
         const val MAX_TITLE = 1_000
+
+        /** The longest copy kept, in characters: a long article's text is a few hundred thousand. */
+        const val MAX_COPY = 1_000_000
+
+        /** How many copies a Profile keeps: those of the pages added last. */
+        const val MAX_COPIES = 100
     }
 }

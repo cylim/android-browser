@@ -838,4 +838,6 @@
     <string name="cookie_offer_text">uBlock Origin może ukrywać komunikaty o plikach cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz. Aby je ukryć, kliknij Subskrybuj na stronie, która się otworzy. Ten wybór jest w Ustawieniach, w sekcji Bezpieczeństwo.</string>
     <string name="cookie_offer_keep">Zostaw je</string>
     <string name="cookie_offer_hide">Ukryj je</string>
+    <string name="reading_copy_note">Ta strona się nie wczytała, więc to kopia, którą Okapi zachował, gdy dodano ją do listy do przeczytania. Może być nieaktualna. Zamknij widok do czytania, aby spróbować ponownie.</string>
+    <string name="reading_list_saved_copy">Zapisano do czytania offline</string>
 </resources>

@@ -1137,9 +1137,9 @@ abstract class ShortcutDao {
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
-        PushSubscriptionEntity::class,
+        PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class,
     ],
-    version = 22,
+    version = 23,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1163,6 +1163,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 19, to = 20),
         AutoMigration(from = 20, to = 21, spec = JrnyDatabase.SyncIds::class),
         AutoMigration(from = 21, to = 22, spec = JrnyDatabase.FoldHistory::class),
+        AutoMigration(from = 22, to = 23),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

@@ -34,7 +34,7 @@ Each Profile keeps its own:
 - Tabs: the address, title and scroll position of each normal Tab, so that they come back after Android closes the app
 - history, up to its latest 5,000 visits
 - bookmarks, which are its Pinned Tabs, and its Folders
-- reading list
+- reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.
 - its last 10 closed Tabs, with only their address and title
 - with push on, the push subscriptions of its sites, with the keys that decrypt them
 - list of downloads
@@ -50,7 +50,7 @@ Okapi sends none of this to us or to anyone else. Extensions you add are the exc
 
 ### Backup files you make
 
-Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
+Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs, the reading list's copies of pages and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
 
 ### Sync files
 

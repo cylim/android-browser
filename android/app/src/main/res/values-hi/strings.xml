@@ -798,4 +798,6 @@
     <string name="cookie_offer_text">uBlock Origin हर साइट पर, हर प्रोफ़ाइल में कुकी सूचनाएं छिपा सकता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते। उन्हें छिपाने के लिए, खुलने वाले पेज पर सदस्यता लें पर टैप करें। यह विकल्प सेटिंग में सुरक्षा के नीचे रहता है।</string>
     <string name="cookie_offer_keep">रहने दें</string>
     <string name="cookie_offer_hide">छिपाएं</string>
+    <string name="reading_copy_note">यह पेज लोड नहीं हुआ, इसलिए यह वह कॉपी है जो Okapi ने तब रखी थी जब आपने इसे पठन सूची में जोड़ा था। यह पुरानी हो सकती है। फिर से कोशिश करने के लिए रीडर व्यू बंद करें।</string>
+    <string name="reading_list_saved_copy">ऑफ़लाइन पढ़ने के लिए सहेजा गया</string>
 </resources>

@@ -19,6 +19,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import app.jrny.browser.TestServer
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.Article
+import app.jrny.browser.tab.ErrorPages
+import app.jrny.browser.tab.ReaderColors
+import app.jrny.browser.tab.ReaderPage
+import app.jrny.browser.tab.Tab
+import app.jrny.browser.ui.OfflineCopy
+import kotlinx.coroutines.Dispatchers
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -98,6 +109,74 @@ class ReadingListTest {
         compose.onNodeWithContentDescription("Mark Article B as unread").performClick()
         assertEquals(listOf("https://a.example/"), opened)
         assertEquals(listOf("https://a.example/" to true, "https://b.example/" to false), marked)
+    }
+
+    @Test
+    fun aPagesCopyIsKeptBoundedAndGoesWithItsPageAndItsProfile() = runBlocking {
+        list.add(personal, "https://a.example/", "A", copy = "{\"html\":\"<p>A</p>\"}")
+        list.add(personal, "https://b.example/", "B")
+        assertEquals("{\"html\":\"<p>A</p>\"}", list.copyOf(personal, "https://a.example/"))
+        assertEquals(listOf("https://b.example/" to false, "https://a.example/" to true), items().map { it.url to it.savedCopy })
+        // Only the Profile that saved it has it.
+        assertEquals(null, list.copyOf(work, "https://a.example/"))
+        // Too long to keep: the page is saved without one.
+        list.add(personal, "https://long.example/", "Long", copy = "x".repeat(ReadingListRepository.MAX_COPY + 1))
+        assertEquals(null, list.copyOf(personal, "https://long.example/"))
+
+        // Removing the page removes its copy.
+        list.delete(items().first { it.url == "https://a.example/" })
+        assertEquals(0, copies())
+
+        // A Profile keeps the copies of the pages it added last.
+        repeat(ReadingListRepository.MAX_COPIES + 5) { list.add(work, "https://w$it.example/", "W$it", copy = "{}") }
+        assertEquals(ReadingListRepository.MAX_COPIES, copies())
+        assertEquals(null, list.copyOf(work, "https://w0.example/"))
+        assertEquals("{}", list.copyOf(work, "https://w${ReadingListRepository.MAX_COPIES + 4}.example/"))
+
+        // Deleting the Profile deletes them.
+        assertEquals(true, database.profiles().markPendingUnlessLast(work.value.toLong()))
+        assertEquals(0, copies())
+    }
+
+    private fun copies() = database.query("SELECT * FROM reading_copies", null).use { it.count }
+
+    @Test
+    fun aPageThatCantLoadShowsItsCopyInReaderViewSayingWhatItIs() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val words = "Okapis live in the rainforest of the Congo, and they eat leaves, fruit and fungi. ".repeat(12)
+        val server = TestServer(mapOf("/story" to "<title>Okapis</title><article><h1>Okapis</h1><p>$words</p><p>$words</p></article>"))
+        val url = server.url("/story")
+        lateinit var tab: Tab
+        compose.runOnUiThread { tab = Tab(context, WebProfile.of(ProfileId("test-reading-copy-${System.nanoTime()}"))) }
+        try {
+            compose.runOnUiThread { tab.load(url) }
+            compose.waitUntil(20_000) { tab.readerable }
+            val article = runBlocking(Dispatchers.Main) { tab.articleOf(url) }!!
+            runBlocking { list.add(personal, url, "Okapis", article.toJson()) }
+
+            // The site is gone now, as for a device that is offline.
+            server.close()
+            compose.setContent { JrnyTheme { OfflineCopy(tab) { address -> list.copyOf(personal, address)?.let(Article::parse) } } }
+            compose.runOnUiThread { tab.reload() }
+            compose.waitUntil(20_000) { tab.reader != null }
+            val reader = tab.reader!!
+            assertEquals(url, reader.address)
+            assertEquals(url, tab.url)
+            assertTrue(reader.article.html.contains("rainforest"))
+            // Closing Reader view shows the error page, with its Retry.
+            compose.runOnUiThread { tab.closeReader() }
+            assertEquals(ErrorPages.Kind.Refused, tab.loadError)
+        } finally {
+            server.close()
+            compose.runOnUiThread { tab.destroy() }
+        }
+    }
+
+    @Test
+    fun theReaderPageSaysItIsTheKeptCopy() {
+        val page = ReaderPage.html(Article(title = "Okapis", html = "<p>Text</p>"), "https://a.example/", ReaderColors("#ffffff", "#000000", "#444444", "#0000ff"), note = "This is the copy <kept>")
+        assertTrue(page.contains("<p class=\"note\" id=\"okapi-note\">This is the copy &lt;kept&gt;</p>"))
+        assertFalse(ReaderPage.html(Article(html = "<p>Text</p>"), "https://a.example/", ReaderColors("#ffffff", "#000000", "#444444", "#0000ff")).contains("okapi-note"))
     }
 
     @Test

@@ -83,6 +83,7 @@ import app.jrny.browser.tab.TabSearch
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
+import app.jrny.browser.tab.Article
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -1648,12 +1649,23 @@ class BrowserState(
         .flatMapLatest { readingListRepository.items(it.id) }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    /** Puts [url] on [tab]'s Profile's reading list, or takes it off. Never from a Private Tab. */
+    /**
+     * Puts [url] on [tab]'s Profile's reading list, with Reader view's copy of the page when it
+     * has one, or takes it off. Never from a Private Tab.
+     */
     fun toggleReading(tab: SavedTab, url: String, title: String) {
         if (tab.isPrivate) return
         val there = readingList.value.firstOrNull { it.url == url }
-        scope.launch { if (there != null) readingListRepository.delete(there) else readingListRepository.add(tab.profileId, url, title) }
+        val live = live[tab.id]?.tab
+        scope.launch {
+            if (there != null) return@launch readingListRepository.delete(there)
+            readingListRepository.add(tab.profileId, url, title, live?.articleOf(url)?.toJson())
+        }
     }
+
+    /** The reading list's copy of the page at [url] in [profile], to show when it can't load. */
+    suspend fun readingCopy(profile: ProfileId, url: String): Article? =
+        readingListRepository.copyOf(profile, url)?.let(Article::parse)
 
     /** The person opened [item] from the reading list: it counts as read. */
     fun openedReading(item: ReadingItem) = setRead(item, true)

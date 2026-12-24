@@ -430,6 +430,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version23KeepsTheReadingListWithNoCopiesYet() {
+        helper.createDatabase(DB, 22).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'a')")
+            db.execSQL("INSERT INTO reading_list (id, profileId, url, title, addedAt) VALUES (1, 1, 'https://a.example/', 'A', 5)")
+        }
+        helper.runMigrationsAndValidate(DB, 23, true).use { db ->
+            db.query("SELECT url, title FROM reading_list").use { rows ->
+                rows.moveToNext()
+                assertEquals("https://a.example/" to "A", rows.getString(0) to rows.getString(1))
+            }
+            db.query("SELECT * FROM reading_copies").use { assertEquals(0, it.count) }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

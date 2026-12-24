@@ -778,4 +778,6 @@
     <string name="cookie_offer_text">uBlock Origin 可以在每个网站、每个个人资料中隐藏 Cookie 提示。隐藏提示并不是回应它，因此你不会同意任何内容。要隐藏它们，请在打开的页面上点按“订阅”。此选项保留在设置的“安全”中。</string>
     <string name="cookie_offer_keep">保留</string>
     <string name="cookie_offer_hide">隐藏</string>
+    <string name="reading_copy_note">此页面未能加载，这是你将它加入阅读列表时 Okapi 保留的副本。内容可能已过时。关闭阅读视图即可重试。</string>
+    <string name="reading_list_saved_copy">已保存，可离线阅读</string>
 </resources>

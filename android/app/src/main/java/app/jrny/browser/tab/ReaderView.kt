@@ -33,6 +33,9 @@ data class Article(
         fun parse(answer: String): Article? =
             runCatching { json.decodeFromString<Article>(answer) }.getOrNull()?.takeIf { it.html.isNotBlank() }
     }
+
+    /** As JSON, which [parse] reads back: how the reading list keeps a copy. */
+    fun toJson(): String = json.encodeToString(serializer(), this)
 }
 
 /** The browser's theme colors for the reader page, as CSS colors (`#rrggbb`). */
@@ -57,9 +60,20 @@ class ReaderView private constructor(
     fun close() = session.close()
 
     companion object {
-        /** Opens [article], from the page at [address], in a new session of [profile]'s store. */
-        fun open(runtime: GeckoRuntime, profile: WebProfile, address: String, article: Article, colors: ReaderColors, onLink: (String) -> Unit): ReaderView {
-            val page = ReaderPage.dataUri(ReaderPage.html(article, address, colors))
+        /**
+         * Opens [article], from the page at [address], in a new session of [profile]'s store,
+         * with [note] above it when it isn't the page's own article now.
+         */
+        fun open(
+            runtime: GeckoRuntime,
+            profile: WebProfile,
+            address: String,
+            article: Article,
+            colors: ReaderColors,
+            note: String? = null,
+            onLink: (String) -> Unit,
+        ): ReaderView {
+            val page = ReaderPage.dataUri(ReaderPage.html(article, address, colors, note))
             val settings = GeckoSessionSettings.Builder()
                 .contextId(profile.name)
                 .usePrivateMode(profile.isPrivate)
@@ -100,8 +114,8 @@ object ReaderPage {
         return "default-src 'none'; img-src $images; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     }
 
-    /** The page for [article], from [address], in the browser's [colors]. */
-    fun html(article: Article, address: String, colors: ReaderColors): String {
+    /** The page for [article], from [address], in the browser's [colors], with Okapi's [note] first. */
+    fun html(article: Article, address: String, colors: ReaderColors, note: String? = null): String {
         val dir = if (article.dir == "rtl") "rtl" else "ltr"
         val lang = article.lang.takeIf { LANG.matches(it) }?.let { " lang=\"$it\"" }.orEmpty()
         val site = article.siteName.ifBlank { WebAddress.hostOf(address).removePrefix("www.") }
@@ -112,6 +126,7 @@ object ReaderPage {
             append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
             append("<title>").append(escape(article.title)).append("</title>")
             append("<style>").append(style(colors)).append("</style></head><body><main>")
+            if (note != null) append("<p class=\"note\" id=\"okapi-note\">").append(escape(note)).append("</p>")
             append("<p class=\"site\">").append(escape(site)).append("</p>")
             if (article.title.isNotBlank()) append("<h1 class=\"title\">").append(escape(article.title)).append("</h1>")
             if (article.byline.isNotBlank()) append("<p class=\"byline\">").append(escape(article.byline)).append("</p>")
@@ -145,6 +160,7 @@ object ReaderPage {
             html { background: ${c(colors.background)}; color: ${c(colors.text)}; }
             body { margin: 0; padding: 24px 16px 48px; font: 18px/1.6 serif; overflow-wrap: break-word; }
             main { max-width: 38em; margin: 0 auto; }
+            .note { border-block-end: 1px solid ${c(colors.secondary)}; padding-block-end: 16px; font: 15px/1.4 sans-serif; margin: 0 0 24px; }
             .site, .byline { color: ${c(colors.secondary)}; font: 15px/1.4 sans-serif; margin: 0 0 8px; }
             .title { font: bold 28px/1.25 sans-serif; margin: 0 0 8px; }
             article { margin-top: 24px; }

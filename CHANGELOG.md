@@ -411,6 +411,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Rescore, cookie notices, reading and settings, 2026-12-25
 
 - The Start Page asks once whether to hide cookie notices, with both answers side by side.
+- A page added to the reading list keeps Reader view's copy, which shows when the page can't load, as on a plane.
 
 ### Known limits
 

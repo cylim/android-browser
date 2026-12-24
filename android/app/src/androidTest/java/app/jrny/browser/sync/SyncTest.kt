@@ -126,7 +126,7 @@ class SyncTest {
             val folder = device.database.bookmarks().observeFolders(profile.id).first().single()
             assertEquals("Docs", folder.name)
             assertEquals(folder.id, device.bookmarks(profile.id).single { it.url == "https://docs.example/manual" }.folderId)
-            assertEquals(listOf("https://long.example/read"), device.database.readingList().observe(profile.id).first().map { it.url })
+            assertEquals(listOf("https://long.example/read"), device.database.readingList().observe(profile.id).first().map { it.row.url })
         }
         assertEquals(phone.only("work").syncId, tablet.only("work").syncId)
         // History stays out unless chosen.

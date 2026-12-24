@@ -798,4 +798,6 @@
     <string name="cookie_offer_text">uBlock Origin her sitede, her profilde çerez bildirimlerini gizleyebilir. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız. Gizlemek için açılan sayfada Abone ol\'a dokunun. Bu seçim Ayarlar\'da Güvenlik altında durur.</string>
     <string name="cookie_offer_keep">Kalsın</string>
     <string name="cookie_offer_hide">Gizle</string>
+    <string name="reading_copy_note">Bu sayfa yüklenmedi, bu yüzden bu, sayfayı okuma listesine eklediğinizde Okapi\'nin sakladığı kopyadır. Güncel olmayabilir. Yeniden denemek için okuyucu görünümünü kapatın.</string>
+    <string name="reading_list_saved_copy">Çevrimdışı okumak için kaydedildi</string>
 </resources>

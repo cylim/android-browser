@@ -241,6 +241,33 @@ class Tab(
         }
     }
 
+    /**
+     * The shown page's article, as Reader view shows it, for the reading list to keep: null
+     * unless [address] is the page loaded now and it looks like an article.
+     */
+    suspend fun articleOf(address: String): Article? {
+        reader?.takeIf { it.address == address }?.let { return it.article }
+        if (!readerable || loadedUrl != address || url != address || loadFailed || pageStarting) return null
+        val page = bridge
+        val article = page.article()?.let(Article::parse)
+        return article?.takeIf { page == bridge && loadedUrl == address && url == address && !pageStarting }
+    }
+
+    /**
+     * Shows [article], the reading list's copy of [address], in Reader view over the error page
+     * of [address], which didn't load, with [note] above it (SPEC, "Reading list").
+     */
+    fun showCopy(address: String, article: Article, colors: ReaderColors, note: String) {
+        if (!loadFailed || url != address || reader != null) return
+        reader = ReaderView.open(runtime, profile, address, article, colors, note) { link ->
+            main.post {
+                closeReader()
+                val clean = TrackingParameters.strip(link)
+                start(clean, shown = false) { loadInto(session, clean) }
+            }
+        }
+    }
+
     /** Closes Reader view, which shows the page beneath as it was. */
     fun closeReader() {
         val shown = reader ?: return

@@ -778,4 +778,6 @@
     <string name="cookie_offer_text">uBlock Origin は、すべてのプロファイルのすべてのサイトで Cookie の通知を隠せます。通知を隠しても何にも回答しないので、何にも同意しません。隠すには、開いたページで [購読] をタップします。この選択は設定の [安全] にあります。</string>
     <string name="cookie_offer_keep">隠さない</string>
     <string name="cookie_offer_hide">隠す</string>
+    <string name="reading_copy_note">このページは読み込めなかったため、リーディングリストに追加したときに Okapi が保存したコピーを表示しています。内容が古い場合があります。もう一度試すには、リーダー表示を閉じてください。</string>
+    <string name="reading_list_saved_copy">オフラインで読めるよう保存済み</string>
 </resources>

@@ -185,6 +185,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openedReading = browser::openedReading,
         setRead = browser::setRead,
         deleteReading = browser::deleteReading,
+        readingCopy = { url -> if (current.selected.isPrivate) null else browser.readingCopy(profile.id, url) },
     )
 
     val appSettings by browser.settings.collectAsState()
@@ -414,6 +415,7 @@ fun BrowserWindow(
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
+    OfflineCopy(tab, library.readingCopy)
     var sidebarCollapsed by rememberSaveable { mutableStateOf(false) }
     // The Profile picker for Move or Open in Profile, opened from the page menu or the Incoming
     // Link prompt. It belongs to the Tab it was opened for: if another Tab is shown meanwhile

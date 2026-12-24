@@ -878,4 +878,6 @@
     <string name="cookie_offer_text">يستطيع uBlock Origin إخفاء إشعارات ملفات تعريف الارتباط على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء. لإخفائها، انقر على اشتراك في الصفحة التي تفتح. يبقى هذا الخيار في الإعدادات تحت الأمان.</string>
     <string name="cookie_offer_keep">إبقاؤها</string>
     <string name="cookie_offer_hide">إخفاؤها</string>
+    <string name="reading_copy_note">لم تُحمَّل هذه الصفحة، لذا هذه هي النسخة التي احتفظ بها Okapi عندما أضفتها إلى قائمة القراءة. قد تكون قديمة. أغلق وضع القراءة لتحاول مرة أخرى.</string>
+    <string name="reading_list_saved_copy">محفوظة للقراءة دون اتصال</string>
 </resources>

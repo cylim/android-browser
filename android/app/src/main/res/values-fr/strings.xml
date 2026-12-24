@@ -818,4 +818,6 @@
     <string name="cookie_offer_text">uBlock Origin peut masquer les bandeaux de cookies sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien. Pour les masquer, touchez S\'abonner sur la page qui s\'ouvre. Les paramètres gardent ce choix sous Sécurité.</string>
     <string name="cookie_offer_keep">Les garder</string>
     <string name="cookie_offer_hide">Les masquer</string>
+    <string name="reading_copy_note">Cette page ne s\'est pas chargée : voici la copie qu\'Okapi a gardée quand vous l\'avez ajoutée à la liste de lecture. Elle n\'est peut-être plus à jour. Fermez le mode lecture pour réessayer.</string>
+    <string name="reading_list_saved_copy">Enregistrée pour une lecture hors ligne</string>
 </resources>

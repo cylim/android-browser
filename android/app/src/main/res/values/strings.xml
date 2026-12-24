@@ -840,4 +840,6 @@
     <string name="cookie_offer_text">uBlock Origin can hide cookie notices on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing. To hide them, tap Subscribe on the page that opens. Settings keeps this choice under Safety.</string>
     <string name="cookie_offer_keep">Keep them</string>
     <string name="cookie_offer_hide">Hide them</string>
+    <string name="reading_copy_note">This page didn\'t load, so this is the copy Okapi kept when you added it to the reading list. It may be out of date. Close Reader view to try again.</string>
+    <string name="reading_list_saved_copy">Saved to read offline</string>
 </resources>

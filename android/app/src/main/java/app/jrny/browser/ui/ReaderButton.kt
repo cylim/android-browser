@@ -43,7 +43,7 @@ fun ReaderButton(tab: Tab) {
 
 /** The theme's colors, for the reader page. */
 @Composable
-private fun readerColors(): ReaderColors {
+internal fun readerColors(): ReaderColors {
     val scheme = MaterialTheme.colorScheme
     fun css(color: Color) = "#%06x".format(color.toArgb() and 0xFFFFFF)
     return ReaderColors(css(scheme.surface), css(scheme.onSurface), css(scheme.onSurfaceVariant), css(scheme.primary))

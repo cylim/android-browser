@@ -778,4 +778,6 @@
     <string name="cookie_offer_text">uBlock Origin có thể ẩn thông báo cookie trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì. Để ẩn chúng, nhấn Đăng ký trên trang mở ra. Lựa chọn này nằm trong Cài đặt, mục An toàn.</string>
     <string name="cookie_offer_keep">Giữ lại</string>
     <string name="cookie_offer_hide">Ẩn</string>
+    <string name="reading_copy_note">Trang này không tải được, nên đây là bản sao Okapi đã giữ khi bạn thêm trang vào danh sách đọc. Bản sao có thể đã cũ. Đóng chế độ đọc để thử lại.</string>
+    <string name="reading_list_saved_copy">Đã lưu để đọc ngoại tuyến</string>
 </resources>

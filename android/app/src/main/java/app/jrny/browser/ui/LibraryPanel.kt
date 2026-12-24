@@ -126,6 +126,8 @@ class LibraryUi(
     val openedReading: (ReadingItem) -> Unit = {},
     val setRead: (ReadingItem, Boolean) -> Unit = { _, _ -> },
     val deleteReading: (ReadingItem) -> Unit = {},
+    /** The reading list's copy of a page of the shown Tab's Profile, or null; none for a Private Tab. */
+    val readingCopy: suspend (url: String) -> app.jrny.browser.tab.Article? = { null },
 ) {
     fun isBookmarked(url: String?): Boolean = url != null && bookmarks.any { it.url == url }
 

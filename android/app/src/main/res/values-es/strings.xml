@@ -818,4 +818,6 @@
     <string name="cookie_offer_text">uBlock Origin puede ocultar los avisos de cookies en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas nada. Para ocultarlos, toca Suscribirse en la página que se abre. Ajustes guarda esta opción en Seguridad.</string>
     <string name="cookie_offer_keep">Mantenerlos</string>
     <string name="cookie_offer_hide">Ocultarlos</string>
+    <string name="reading_copy_note">Esta página no se cargó, así que esta es la copia que Okapi guardó cuando la añadiste a la lista de lectura. Puede estar desactualizada. Cierra la vista de lectura para volver a intentarlo.</string>
+    <string name="reading_list_saved_copy">Guardada para leer sin conexión</string>
 </resources>

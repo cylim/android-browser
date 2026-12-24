@@ -798,4 +798,6 @@
     <string name="cookie_offer_text">uBlock Origin kann Cookie-Hinweise auf jeder Website ausblenden, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu. Tippe dazu auf der Seite, die sich öffnet, auf Abonnieren. Die Einstellungen behalten diese Wahl unter Sicherheit.</string>
     <string name="cookie_offer_keep">Behalten</string>
     <string name="cookie_offer_hide">Ausblenden</string>
+    <string name="reading_copy_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die Okapi behalten hat, als du sie zur Leseliste hinzugefügt hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>
+    <string name="reading_list_saved_copy">Zum Offline-Lesen gespeichert</string>
 </resources>
