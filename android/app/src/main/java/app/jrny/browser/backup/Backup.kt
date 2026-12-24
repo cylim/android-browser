@@ -110,6 +110,8 @@ data class BackupProfile(
     /** The Site Rules that send links to this Profile. */
     val siteRules: List<BackupSiteRule> = emptyList(),
     val siteSettings: List<BackupSiteSetting> = emptyList(),
+    /** The reading list, oldest first (SPEC, "Reading list"). */
+    val readingList: List<BackupReading> = emptyList(),
 )
 
 /**
@@ -123,15 +125,27 @@ data class BackupFolder(val name: String, val position: Long = 0, val collapsed:
 @Serializable
 data class BackupBookmark(val url: String, val title: String = "", val createdAt: Long = 0, val folder: Int? = null, val position: Long = 0)
 
+/** A page on the reading list, read at [readAt] or not yet. */
+@Serializable
+data class BackupReading(val url: String, val title: String = "", val addedAt: Long = 0, val readAt: Long? = null)
+
 @Serializable
 data class BackupVisit(val url: String, val title: String = "", val visitedAt: Long)
 
 /**
  * An open Tab: its address, or none for a Tab that shows the Start Page. [pinned] is the address
- * of the bookmark it is the Pinned Tab of. [selected] marks the Tab the Profile showed.
+ * of the bookmark it is the Pinned Tab of. [selected] marks the Tab the Profile showed. [folder]
+ * is the index, in its Profile's folders, of the Folder it is grouped in (SPEC, "Tabs in Folders").
  */
 @Serializable
-data class BackupTab(val url: String? = null, val title: String = "", val scrollY: Int = 0, val selected: Boolean = false, val pinned: String? = null)
+data class BackupTab(
+    val url: String? = null,
+    val title: String = "",
+    val scrollY: Int = 0,
+    val selected: Boolean = false,
+    val pinned: String? = null,
+    val folder: Int? = null,
+)
 
 /**
  * The person's changes to the default list of Link Wrappers: the wrappers they added or changed
@@ -148,9 +162,12 @@ data class BackupLinkWrapper(val pattern: String, val parameters: List<String>)
 @Serializable
 data class BackupSiteRule(val pattern: String, val createdAt: Long = 0)
 
-/** A Site setting: [setting] is a `SiteSetting` key, [enabled] allowed or blocked. */
+/**
+ * A Site setting: [setting] is a `SiteSetting` key, [enabled] allowed or blocked. A site's zoom is
+ * the setting `zoom` with its percentage in [level] (SPEC, "Zoom"), which an older Okapi leaves out.
+ */
 @Serializable
-data class BackupSiteSetting(val origin: String, val setting: String, val enabled: Boolean)
+data class BackupSiteSetting(val origin: String, val setting: String, val enabled: Boolean, val level: Int? = null)
 
 /**
  * The most a backup holds (SPEC, "Backup"). Okapi saves no backup beyond them and refuses one
@@ -163,6 +180,7 @@ object BackupLimits {
     const val FOLDERS = 1_000
     const val SITE_RULES = 1_000
     const val SITE_SETTINGS = 10_000
+    const val READING_LIST = 10_000
     const val LINK_WRAPPERS = 1_000
 }
 
@@ -174,7 +192,8 @@ val Backup.withinLimits: Boolean
                 it.bookmarks.size <= BackupLimits.BOOKMARKS &&
                 it.folders.size <= BackupLimits.FOLDERS &&
                 it.siteRules.size <= BackupLimits.SITE_RULES &&
-                it.siteSettings.size <= BackupLimits.SITE_SETTINGS
+                it.siteSettings.size <= BackupLimits.SITE_SETTINGS &&
+                it.readingList.size <= BackupLimits.READING_LIST
         } &&
         (linkWrappers?.let { it.own.size + it.removed.size } ?: 0) <= BackupLimits.LINK_WRAPPERS
 

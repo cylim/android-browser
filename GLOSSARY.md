@@ -39,8 +39,12 @@ _Avoid_: Favorite, shortcut
 A bookmark as the Tab list shows it, under "Pinned" above the Profile's other Tabs. It is open while a Tab shows it and closed otherwise. Closing its Tab keeps the bookmark.
 _Avoid_: Favorite, pinned site, essential
 
+**Reading list**:
+A Profile's list of pages saved to read later, each unread or read. Unlike a bookmark, a page on it isn't a Pinned Tab.
+_Avoid_: Read later, saved pages, Pocket
+
 **Folder**:
-A named group of a Profile's bookmarks, which the Tab list can show or hide. Folders don't nest.
+A named group of a Profile's bookmarks and open Tabs, which the Tab list can show or hide. Folders don't nest.
 _Avoid_: Group, collection
 
 **Move**:
@@ -52,8 +56,12 @@ Opening a Tab's current address as a new Tab in another Profile while keeping th
 _Avoid_: Duplicate, copy
 
 **Backup**:
-A file the person exports from Okapi with every Profile's bookmarks, history, open Tabs, Site Rules and Site settings, the app settings and the person's changes to the Link Wrappers, but no web data, so no Account. Importing one either merges it, adding only what is missing, or replaces every Profile on the device with its own.
+A file the person exports from Okapi with every Profile's bookmarks, reading list, history, open Tabs, Site Rules and Site settings, the app settings and the person's changes to the Link Wrappers, but no web data, so no Account. Importing one either merges it, adding only what is missing, or replaces every Profile on the device with its own.
 _Avoid_: Sync, export (as a noun), archive
+
+**Custom Tab**:
+A page another app opens over itself, outside the browser window, in the Profile a Site Rule names for it or else the Active Profile. "Open in Okapi" makes it a Tab.
+_Avoid_: In-app browser, CCT
 
 ### Links
 
@@ -67,7 +75,11 @@ _Avoid_: Outgoing link, external app
 
 **Home Screen Shortcut**:
 A page pinned to the launcher from a Profile. It opens in that Profile, whatever the Active Profile is, and stops working when the Profile is deleted.
-_Avoid_: Bookmark, web app, PWA
+_Avoid_: Bookmark
+
+**Web app**:
+A Home Screen Shortcut of a site whose manifest asks for a window of its own. It opens in its own task and window, in its Profile, with the app's name and color and no address while it stays on the app's own pages.
+_Avoid_: PWA, installed site
 
 **Site Rule**:
 A person's rule that sends Incoming Links for matching addresses to a specific Profile instead of the Active Profile. It names a site, optionally with a path, and `*` stands for anything.
@@ -80,7 +92,7 @@ _Avoid_: Redirector, tracker, unwrapper, link shortener
 ### Sites
 
 **Site settings**:
-What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location), whether it may play sound by itself, and whether it gets its desktop version. Each Profile has its own.
+What a Profile remembers about each site: the permissions it was given or refused (camera, microphone, location, notifications), whether it may play sound by itself, whether it gets its desktop version, and its zoom. Each Profile has its own.
 _Avoid_: Site permissions (for the whole list), content settings
 
 **Extension**:

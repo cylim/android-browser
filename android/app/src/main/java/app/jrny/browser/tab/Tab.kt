@@ -87,6 +87,8 @@ class Tab(
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
     private val autoplayFor: (SiteOrigin) -> Boolean = { false },
+    /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
+    private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     darkPages: Boolean = false,
     /**
@@ -101,6 +103,8 @@ class Tab(
      * opens its session and loads the page itself.
      */
     window: String? = null,
+    /** How pages see their window (`display-mode`), as GeckoSessionSettings names it, or null for a browser's (SPEC, "Web apps"). */
+    private val displayMode: Int? = null,
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -164,6 +168,29 @@ class Tab(
         if (!crashed && WebAddress.isWebAddress(shown)) session.reload()
     }
 
+    /** A Private Tab's own zoom choices, which it keeps to itself until it closes (SPEC, "Zoom"). */
+    private val zoomHere = mutableMapOf<SiteOrigin, Int>()
+
+    /** The zoom of the shown page's site, in percent (SPEC, "Zoom"). */
+    var zoom by mutableIntStateOf(Zoom.DEFAULT)
+        private set
+
+    private fun wantsZoom(origin: SiteOrigin?): Int = origin?.let { zoomHere[it] ?: zoomFor(it) } ?: Zoom.DEFAULT
+
+    /** Zooms [origin] to [percent] in this Tab only: a Private Tab's choice. A normal Tab follows its Profile's. */
+    fun setZoom(origin: SiteOrigin, percent: Int) {
+        zoomHere[origin] = percent
+        zoomChoicesChanged()
+    }
+
+    /** The site's zoom may have changed: the shown page takes it at once, without loading again. */
+    fun zoomChoicesChanged() {
+        val wanted = wantsZoom(SiteOrigin.of(loadedUrl ?: return))
+        if (wanted == zoom) return
+        zoom = wanted
+        bridge.zoom(wanted)
+    }
+
     private fun wantsDesktop(origin: SiteOrigin?): Boolean = origin != null && (desktopHere[origin] ?: desktopFor(origin))
 
     private fun isDesktop(of: GeckoSession) = of.settings.userAgentMode == GeckoSessionSettings.USER_AGENT_MODE_DESKTOP
@@ -176,8 +203,51 @@ class Tab(
         of.settings.viewportMode = if (desktop) GeckoSessionSettings.VIEWPORT_MODE_DESKTOP else GeckoSessionSettings.VIEWPORT_MODE_MOBILE
     }
 
-    /** Find in page, in whichever session shows the Tab's page (SPEC, "Find in page"). */
-    val findInPage = FindInPage { session }
+    /** Find in page, in whichever session shows the Tab's page, Reader view's while it shows (SPEC, "Find in page"). */
+    val findInPage = FindInPage { reader?.session ?: session }
+
+    /** Reader view of the shown page, while it shows over the page (SPEC, "Reader view"). */
+    var reader: ReaderView? by mutableStateOf(null)
+        private set
+
+    /** The shown page's languages and its translation (SPEC, "Translate pages"). */
+    val translation = PageTranslation { session }
+
+    /** True while the shown page looks like an article, so Reader view can show it. */
+    var readerable by mutableStateOf(false)
+        private set
+
+    /**
+     * Shows the page's article in Reader view, in the browser's [colors], over the page. [failed]
+     * runs when the page turns out to have none. The address stays the page's.
+     */
+    fun openReader(colors: ReaderColors, failed: () -> Unit) {
+        val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return failed()
+        val page = bridge
+        scope.launch {
+            val article = page.article()?.let(Article::parse)
+            // The page may have moved on meanwhile: the article is only for the page it came from.
+            if (page != bridge || loadedUrl != address || url != address || pageStarting || reader != null) return@launch
+            if (article == null) return@launch failed()
+            reader = ReaderView.open(runtime, profile, address, article, colors) { link ->
+                // A link in the article loads in the Tab, without its tracking parameters, its
+                // address shown once its page arrives, as a link on the page would.
+                main.post {
+                    closeReader()
+                    val clean = TrackingParameters.strip(link)
+                    start(clean, shown = false) { loadInto(session, clean) }
+                }
+            }
+        }
+    }
+
+    /** Closes Reader view, which shows the page beneath as it was. */
+    fun closeReader() {
+        val shown = reader ?: return
+        reader = null
+        findInPage.close()
+        shown.close()
+    }
 
     /** What the page's own scripts ask the person: an alert, a question, a list to choose from. */
     var prompt: PagePrompt? by mutableStateOf(null)
@@ -463,6 +533,10 @@ class Tab(
     var security: PageSecurity? by mutableStateOf(null)
         private set
 
+    /** The web app the page's manifest describes, when it asks for a window of its own, or null (SPEC, "Web apps"). */
+    var webApp: app.jrny.browser.window.WebApp? by mutableStateOf(null)
+        private set
+
     /**
      * True after Android ended the page's content process to free memory, until the Tab is shown
      * again ([showing]): nothing went wrong with the page, so it then loads again by itself.
@@ -531,6 +605,7 @@ class Tab(
      * when [shown], for one the person asked for. The load is the person's unless [byPerson] is false.
      */
     private fun start(address: String, shown: Boolean = true, byPerson: Boolean = true, go: () -> Unit) {
+        closeReader()
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -574,7 +649,9 @@ class Tab(
     var sessionState: GeckoSession.SessionState? = null
         private set
 
+    /** Back: closes Reader view while it shows, else goes to the page before. */
     fun goBack() {
+        if (reader != null) return closeReader()
         if (!canGoBack) return
         historyStep = true
         historyStepDirection = -1
@@ -690,6 +767,7 @@ class Tab(
         download?.let(::discard)
         download = null
         pagePrint?.finish(printed = false)
+        closeReader()
         findInPage.close()
         allowedOnce.clear()
         endMedia()
@@ -743,10 +821,23 @@ class Tab(
         return asked.result
     }
 
-    private fun newBridge() = PageBridge(onIcon = { page, icon ->
-        // The page's own, not an error page's.
-        if (!loadFailed && page == loadedUrl) onIcon(page, icon)
-    }).also { it.dark = darkPages }
+    /** Asks the page that has loaded whether it has an article for Reader view. */
+    private fun checkReaderable() {
+        val page = bridge
+        val address = loadedUrl?.takeIf { WebAddress.isWebAddress(it) } ?: return
+        scope.launch {
+            val yes = page.readerable()
+            if (page == bridge && loadedUrl == address && !pageStarting && !loadFailed) readerable = yes
+        }
+    }
+
+    private fun newBridge() = PageBridge(
+        onIcon = { page, icon ->
+            // The page's own, not an error page's.
+            if (!loadFailed && page == loadedUrl) onIcon(page, icon)
+        },
+        zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
+    ).also { it.dark = darkPages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
@@ -765,6 +856,7 @@ class Tab(
             .contextId(profile.name)
             .usePrivateMode(profile.isPrivate)
             .useTrackingProtection(false)
+            .apply { this@Tab.displayMode?.let { displayMode(it) } }
             .build()
         return GeckoSession(settings).apply {
             navigationDelegate = navigation
@@ -772,6 +864,7 @@ class Tab(
             promptDelegate = Prompts()
             permissionDelegate = Permissions()
             mediaSessionDelegate = PageMediaSession()
+            translationsSessionDelegate = translation.delegate
             val of = this
             printDelegate = object : GeckoSession.PrintDelegate {
                 // `window.print()`: the engine hands over the page laid out as a PDF.
@@ -870,6 +963,9 @@ class Tab(
      */
     private fun replaceDeadSession(dead: GeckoSession, crashed: Boolean) {
         if (dead != session) return
+        closeReader()
+        readerable = false
+        translation.reset()
         val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
         val crash = crashed || again
         restoreScrollY = scrollY
@@ -1000,8 +1096,11 @@ class Tab(
             // The page before's connection says nothing about this one, whose own the engine
             // reports next. It stays while the address does, for a load that brings no page.
             if (newPage) security = null
+            // Reader view shows one page's article: the address it shows can't change under it.
+            if (url != reader?.address) closeReader()
             this@Tab.url = url
             loadedUrl = url
+            zoom = wantsZoom(SiteOrigin.of(url))
             pageStarting = false
             addressRequested = false
             onPageChanged(this@Tab)
@@ -1049,6 +1148,11 @@ class Tab(
             // A new session's own empty page, which no one asked for: it isn't the Tab's page.
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
+            // Reader view belongs to the page that was there, as does whether it has an article.
+            closeReader()
+            readerable = false
+            webApp = null
+            translation.reset()
             isLoading = true
             progress = 0
             loadFailed = false
@@ -1118,6 +1222,7 @@ class Tab(
             pageStarting = false
             onPageChanged(this@Tab)
             if (loadFailed) return
+            checkReaderable()
             // Seen once it has stayed a moment: a page whose script sends the person on as it loads
             // is a redirect's stop, and the next page starting cancels this.
             loadedUrl?.let { page ->
@@ -1155,6 +1260,11 @@ class Tab(
         }
 
         override fun onExternalResponse(session: GeckoSession, response: WebResponse) = offerDownload(session, response)
+
+        // The page's web app, for Add to Home screen (SPEC, "Web apps").
+        override fun onWebAppManifest(session: GeckoSession, manifest: org.json.JSONObject) {
+            if (session == this@Tab.session) webApp = app.jrny.browser.window.WebApp.fromManifest(manifest, loadedUrl)
+        }
 
         override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: ContentDelegate.ContextElement) {
             if (session != this@Tab.session) return
@@ -1248,6 +1358,17 @@ class Tab(
                             onDeny = { answer.complete(deny); forget(perm) },
                         )
                         raise(ask, perm)
+                    }
+                }
+                // Notifications, which the engine keeps allowed or blocked for the Profile's site,
+                // so a page can show one without asking again. A Private Tab never shows any
+                // (SPEC, "Web notifications").
+                PermissionDelegate.PERMISSION_DESKTOP_NOTIFICATION -> {
+                    val site = SiteOrigin.of(perm.uri)
+                    if (site == null || profile.isPrivate || !shows(session)) {
+                        answer.complete(deny)
+                    } else {
+                        raise(PermissionAsk(site, setOf(SiteSetting.Notifications), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
                     }
                 }
                 // A video without sound plays; one with sound waits for a tap, unless the

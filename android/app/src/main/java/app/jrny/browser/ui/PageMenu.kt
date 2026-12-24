@@ -93,6 +93,10 @@ fun PageMenu(
     onFind: () -> Unit = {},
     /** Desktop site on or off for the page's site, or null where it can't be set. */
     onDesktopSite: ((Boolean) -> Unit)? = null,
+    /** Zooms the page's site to a percentage, or null where it can't be set (SPEC, "Zoom"). */
+    onZoom: ((Int) -> Unit)? = null,
+    /** Opens Translate page, or null where the page can't be translated (SPEC, "Translate pages"). */
+    onTranslate: (() -> Unit)? = null,
     /** Add to Home screen, or null where it isn't offered: a Private Tab, or a launcher without pinned shortcuts. */
     onAddToHome: (() -> Unit)? = null,
     /** Saves the page as a PDF in Downloads. */
@@ -197,9 +201,21 @@ fun PageMenu(
                 Sharing.copyAddress(context, linkLabel, url!!, private)
             }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
+            // Never for a Private Tab, whose pages stay off the disk (SPEC, "Reading list").
+            val reading = library.isOnReadingList(url)
+            Item(if (reading) R.string.reading_list_remove_page else R.string.reading_list_add, JrnyIcons.ReadingList, "menu-reading-list-add", enabled = url != null && !private) {
+                library.toggleReading(url!!, tab.pageTitle.orEmpty())
+            }
             // Whether the site gets its desktop version.
             SwitchItem(R.string.site_setting_desktop, JrnyIcons.Desktop, "menu-desktop-site", tab.desktopSite, enabled = url != null && onDesktopSite != null) {
                 onDesktopSite?.invoke(it)
+            }
+            ZoomControl(tab.zoom, onZoom?.takeIf { url != null })
+            // A translated page offers its original instead.
+            if (tab.translation.status?.translation != null) {
+                Item(R.string.translate_show_original, JrnyIcons.Translate, "menu-translate") { tab.translation.showOriginal() }
+            } else {
+                Item(R.string.translate_page, JrnyIcons.Translate, "menu-translate", enabled = url != null && onTranslate != null) { onTranslate?.invoke() }
             }
             // The way out when the engine's list breaks a site (SPEC, "Fingerprinters and cryptominers").
             SwitchItem(R.string.block_fingerprinters, JrnyIcons.Shield, "menu-fingerprinters", tab.blocksFingerprinters, enabled = url != null) {
@@ -210,7 +226,8 @@ fun PageMenu(
             }
             Item(R.string.save_as_pdf, JrnyIcons.Print, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
             if (onAddToHome != null) {
-                Item(R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)
+                // A page whose manifest asks for a window of its own is installed as a web app (SPEC, "Web apps").
+                Item(if (tab.webApp != null) R.string.install_app else R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)
             }
 
             Section(R.string.extensions)
@@ -240,6 +257,7 @@ fun PageMenu(
             Item(R.string.new_tab, Icons.Filled.Add, "menu-new-tab", onClick = tabs.open)
             Item(R.string.new_private_tab, JrnyIcons.Private, "menu-new-private-tab", onClick = tabs.openPrivate)
             Item(R.string.bookmarks, Icons.Filled.Star, "menu-bookmarks") { onPanel(Panel.Bookmarks) }
+            Item(R.string.reading_list, JrnyIcons.ReadingList, "menu-reading-list") { onPanel(Panel.ReadingList) }
             Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
             Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
             Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }
@@ -459,7 +477,7 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
  * page raised, the action is an [ArmedButton]. A screen reader reads it out once it shows.
  */
 @Composable
-private fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
+internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),

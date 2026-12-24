@@ -12,7 +12,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ## Profiles
 
-- A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers, connections, HTTP sign-ins and the sites it must reach only over HTTPS), **Tabs**, recently closed Tabs, history, bookmarks, downloads, Site settings and Home Screen Shortcuts.
+- A **Profile** has a name and a look: a color, how strongly that color shows, and an icon or an emoji for its avatar. It owns its own web data (cookies, site storage, cache, site permissions, service workers, connections, HTTP sign-ins and the sites it must reach only over HTTPS), **Tabs**, recently closed Tabs, history, bookmarks, reading list, downloads, Site settings and Home Screen Shortcuts.
 - App settings (search engine, suggestions, Safe Browsing, Only secure connections, Global Privacy Control, Secure DNS, theme, text size, dark pages, pull to refresh) are shared by all Profiles.
 - On first launch the app creates one Profile, which becomes the **Active Profile**. It does so off the main thread, so opening or migrating the database never holds up the first frame.
 - There is always exactly one **Active Profile**. Switching Profiles changes it.
@@ -89,6 +89,20 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A search field at the top of the Bookmarks panel shows only the bookmarks whose name or address contains what is typed, ignoring case, in one list.
 - Each bookmark's edit button there offers "Rename…" and "Move to Folder…", as its Pinned Tab's menu does.
 
+### Tabs in Folders
+
+- A Folder also holds open Tabs that aren't pinned. They are listed under its Pinned Tabs, set in as those are, in the Sidebar and in the Tab Overview, and collapsing the Folder hides them too, except the Tab on screen, which stays listed under it. A collapsed Folder's count includes them.
+- A Tab goes into a Folder from its row: hold it, then "Move to Folder…", which offers the Profile's Folders, "Out of Folder" for a Tab already in one, and "New Folder…". A Tab held and let go on a Folder's row goes into it; a Folder's Tab dragged above its Folder's row or past its last row leaves it.
+- A Folder's menu offers "Close its Tabs" while it has open Tabs: it closes its Tabs and its Pinned Tabs' open Tabs together, and keeps the Folder and its bookmarks. So a group of Tabs ends the way a Tab does, and the Folder stays, as it does for Pinned Tabs.
+- A Folder holds only its own Profile's Tabs, and never a Private Tab. A Tab in a Folder isn't an Inactive Tab. A closed Tab that is reopened goes back in its Folder, if that is still there. Deleting a Folder leaves its Tabs open, outside any Folder.
+
+### Reading list
+
+- Each Profile has a **Reading list**: pages saved to read later, which aren't bookmarks, so they don't show as Pinned Tabs and stay out of the Tab list. A "Read later" Folder couldn't do this: a Profile's bookmarks are its Pinned Tabs, so every saved article would sit in the Tab list until removed.
+- Page menu → "Add to reading list" saves the shown page with its title, unread, at the top. On a page already there it reads "Remove from reading list". A Private Tab can't add one, so nothing of it reaches the disk.
+- Page menu → "Reading list" opens it in the page's place, like the bookmarks: "Unread", then "Read", each newest first. Choosing a page loads it in the shown Tab and marks it read, except from a Private Tab, which leaves the list as it was. Each row's buttons mark it read or unread and remove it. Saving a page that is there brings it back to the top, unread.
+- The list belongs to the Profile: deleting the Profile removes it at once, a backup carries it, and Clear browsing data leaves it, as it does bookmarks.
+
 ### Styling
 
 - While a Profile is active, the browser wears its color: the Sidebar, the Bottom Bar and the Tab Overview are tinted with it, and the browser's accents (the chosen option, switches, buttons, links in dialogs) take it. Switching Profiles glides from one color to the other.
@@ -140,7 +154,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Only `http` and `https` links are accepted.
 - Okapi also takes text: text another app shares with it, a web search another app asks for, and "Search in Okapi" in the menu of text selected in another app. Only the text is read, at most 16,384 characters of it. Text that holds one `http` or `https` address, such as "Look at this: https://example.com/a.", or that is an address as typed (`example.com`), opens that address as an Incoming Link, Site Rules and all. Any other text, two addresses included, is searched for on one line, at most 1,000 characters, with the search engine, in a new normal Tab of the Active Profile. Anything else another app sends is ignored.
 - A Home Screen Shortcut is not an Incoming Link: it opens in its own Profile (see "Add to Home screen").
-- v1 does not provide a Custom Tabs service. Apps that ask for Custom Tabs fall back to opening a normal Tab.
+- An app that asks for a Custom Tab gets one over itself instead (see "Custom Tabs").
 
 ### Site Rules
 
@@ -169,6 +183,17 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - Site Rules belong to the app, not to one Profile. They are listed, added, changed and deleted under Settings → Site Rules, where "Check a link" says which Profile a given link would open in.
 - After an Incoming Link is Moved to another Profile, the page offers a rule with one tap ("Always"): for that link's site, or, when a rule sent the link elsewhere, a change of that rule.
 - Deleting a Profile deletes the rules that name it. Their links open in the Active Profile again.
+
+### Custom Tabs
+
+- A **Custom Tab** is a page another app opens over itself, such as a link tapped in a mail or chat app, when Okapi is the default browser. It opens in the Profile a Site Rule names for its address, or else the Active Profile, which stays the Active Profile. It is never a Private Tab.
+- Its bar shows a close button, the page's connection mark (see "Connection security"), its site, with its title above when the app asks for it, the app's one action button when its icon is small (at most 256 pixels a side), and a menu: Share, Find in page, "Open in Okapi" with the Profile's name, then the app's own items, at most 5. The bar takes the app's color, opaque, with black or white on it, whichever stands out more.
+- "Open in Okapi" opens the page as a new Tab of the same Profile in the browser window, and closes the Custom Tab. A link's menu offers it too, as "Open in new Tab"; Open in Private Tab and Open in Profile aren't offered.
+- Back goes back in the page's history, then closes the Custom Tab. A window its page opens (a sign-in window) shows on top, up to 3 pages, and closes back to the page under it.
+- Its pages go into the Profile's history, and its downloads, site permissions and Site settings are the Profile's. Page dialogs, file fields, sign-ins, downloads, fullscreen video and links for other apps work as in a Tab. A site's ask to show notifications is refused there; it is asked in the browser window. A Custom Tab doesn't float in picture-in-picture.
+- A Profile with its lock on shows only its name and "Unlock" until the person unlocks, and loads nothing before. Leaving the Custom Tab locks it again, and it stays out of the recent apps' previews (see "Locks").
+- The app learns nothing about the Profile, its sign-ins or its lock. It gets no result and Okapi never calls it back. Its own item or button, when the person taps it, gets the address of the page on screen, nothing else. The Custom Tabs service, which apps bind to first, keeps only which app made each session, so when an app made its session there, only items that app made itself show. It refuses to load or preload a page ("may launch", prefetch), to open a message channel to a page, to take a file and to report what the page does. Headers, a referrer and other extras the app sends are ignored.
+- At most 3 Custom Tabs or web app windows are open; a new one closes the oldest.
 
 ## Layout
 
@@ -225,10 +250,10 @@ A page doesn't get these keys.
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. **Page**: Copy link, Find in page, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Print, Save as PDF, Add to Home screen.
+2. **Page**: Copy link, Find in page, Add to reading list, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") and Translate page (see "Translate pages") between them, Print, Save as PDF, Add to Home screen.
 3. **Extensions**: each extension that is on and has a popup, then "Manage extensions".
 4. **Profile**: Move, Open in Profile.
-5. **Browser**: New Tab, New Private Tab, Bookmarks, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
+5. **Browser**: New Tab, New Private Tab, Bookmarks, Reading list, History, Downloads, Settings, and "Set as default browser" while Okapi isn't.
 
 Items that need a web page, such as Share and Find in page, are disabled on the Start Page. At twice the font size every row still shows in this order, and the menu scrolls (`PageToolsUiTest`).
 
@@ -243,9 +268,18 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - For location, Okapi asks Android for precise location, and Android's dialog lets the person choose approximate instead.
 - A site can only ask from a page the person is looking at. A site in a background Tab or an unloaded Tab gets a refusal.
 - A video or sound with audio waits for a tap before it plays; one without sound plays by itself. "Sound autoplay" set to Allow for a site in a Profile lets that site's media play with sound by itself, in that Profile's Tabs and its Private Tabs.
-- Settings → Site settings lists the Active Profile's sites that have a permission, a sound autoplay or a Desktop site choice. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
+- Settings → Site settings lists the Active Profile's sites that have a permission (camera, microphone, location, notifications), a sound autoplay, a Desktop site choice or a zoom. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
 - The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay says "Blocked" and Desktop site "Off" until they are set.
 - Deleting a Profile deletes its Site settings.
+
+### Web notifications
+
+- A site's page can ask to show notifications after a tap on it. The dialog says "Let example.com show notifications?" and that its notifications name the Profile and show while one of its pages is open, with "Allow" and "Block". Android is asked for its notifications permission only after "Allow". Each Profile keeps the answer with the site's Site settings, where it can be changed or reset; a blocked site gets a refusal at once and isn't asked again.
+- A notification shows the site's title and text, and under them "example.com in <Profile>". On the lock screen it reads only "A site sent a notification". A tap shows the Tab at the page that sent it, or another of the site's Tabs in that Profile, or opens that page in a new Tab there, and the page hears the click. A site's notification with the same tag replaces its last one, and one the page closes goes.
+- A Private Tab is never asked and never shows one. A locked Profile's notification reads "A site in a locked Profile has a notification": no site, text or Profile name.
+- Blocking or resetting a site in Site settings, "Reset all", Clear browsing data's Site settings and deleting the Profile take its notifications back, and the engine's own answer follows.
+- Notifications come only from open pages: there is no push yet ([ADR 0013](adr/0013-web-notifications-and-push-without-google.md), [#35](https://github.com/cylim/android-browser/issues/35)). A notification left from an earlier run of the app goes at the next start.
+- `WebNotificationsTest` asks, allows, checks the notification's text and lock-screen version, taps it from another Tab, blocks the site, and checks a locked Profile's and a Private Tab's. `NotificationSourceTest` checks which origins name a Profile.
 
 ### File upload
 
@@ -401,6 +435,37 @@ Holding a link or an image opens a menu:
 - Turned off, Settings → Text size scales the text of every page, from 50% to 200%. The default is 100%. A text size other than 100% chosen before "Use Android's font size" existed stays. It is one setting for all Profiles.
 - Pinch zoom works on top of it, on every page, also one that asks not to be zoomed (`user-scalable=no`), as in Safari.
 
+### Zoom
+
+- Page menu → "Zoom" zooms the shown site: smaller and larger step through 50%, 67%, 75%, 80%, 90%, 100%, 110%, 125%, 150%, 175%, 200%, 250% and 300%, as in Chrome, and the percentage between them resets it to 100%. The menu stays open, so the page can be watched as it changes.
+- It scales the whole page, text, pictures and layout, and the page reflows to its new width, as Firefox's zoom on a computer does. It works on top of Settings → Text size, and pinch zoom on top of both.
+- The zoom is remembered for each site (scheme, host and port), in each Profile, with its Site settings, where a tap resets it. Every Tab of the Profile on that site takes it at once, without loading again. 100% keeps nothing. A backup carries it, and Clear browsing data clears it with the site permissions.
+- In a Private Tab the choice lasts until the Tab closes. A Private Tab starts with its Profile's zooms.
+- GeckoView 162 has no zoom call, and its `tabs.setZoom` for extensions is unsupported. Okapi's built-in extension sets the engine's own full zoom on the Tab's session as each page starts, since the engine keeps it from page to page; `ZoomTest` checks a site's zoom and that another site's page doesn't get it. Firefox for Android has no zoom for each site, only "Zoom on all websites", which lets pinch zoom work everywhere, as Okapi's does.
+
+### Reader view
+
+- When a web page looks like an article, as Mozilla's Readability (version 0.6.0, Apache 2.0, in Okapi's built-in extension) judges it once the page has loaded, the address field shows a book button, "Show in Reader view", in both layouts. In the Bottom Bar it takes the place of reload, which stays in the page menu and pull to refresh, so the site keeps its room. In the Rail, which has no address field, it shows once the Sidebar is expanded. Tapping it shows the article alone over the page: its site, title, byline, text and pictures, in the browser's theme colors, its text at the size Settings → Text size gives every page. The button, now "Close Reader view", or Back closes it, and the page beneath is as it was, never loaded again.
+- The address field keeps the page's address and connection mark, since what shows is that page's article. A new page in the Tab, the page moving to another address, or its process ending closes Reader view.
+- Find in page searches the article while Reader view shows.
+- The article comes from the page, so none of it is trusted. Three walls keep it in:
+  1. The built-in extension reads the page in its own world, apart from the page's scripts, on a copy of the page that loads nothing, and keeps only plain text elements (paragraphs, headings, lists, quotes, tables, figures, code) with a few attributes. Scripts, styles, frames, forms, SVG, MathML, media and every event handler go; a link keeps only an `http` or `https` address or a `#` within the article, and a picture only a web address or an inline PNG, GIF, JPEG, WebP or AVIF.
+  2. Okapi writes the page around it, the title, byline and site as text, and shows it in a session of its own with scripts off, as a `data:` page, whose origin is no site's. Its Content Security Policy allows only pictures, over `https` (also `http` when the page itself was) or inline, and its own style: no scripts, frames, forms, fonts or fetches.
+  3. That session loads nothing but its page. A tapped link loads in the Tab, without its tracking parameters, like a link on the page; anything else, such as a refresh, is refused.
+- `ReaderViewTest` shows Reader view an article that tries each of these, and checks that only its picture is asked for and the address stays the page's.
+- In a Private Tab it works the same, in the Private Tabs' store, so its pictures stay in memory; nothing of it goes into the history or onto the disk.
+
+### Translate pages
+
+- The engine translates pages on the device, with Mozilla's language models ([ADR 0012](adr/0012-translate-pages-on-the-device.md)). The page's text never leaves it.
+- When a page is in another language than the person's, which the engine finds from its `lang` and its text, a bar over the page says "This page is in French" with "Translate". The engine offers each site once while the app runs; page menu → "Translate page…" translates any page at any time.
+- "Translate" translates at once when the models for the two languages are on the device. Otherwise, and always from the page menu, a dialog shows the languages to translate from and to, which start as the page's and the person's and can be changed, and the size of the models to download, "Translating downloads 23 MB of language models from Mozilla, once". Nothing downloads before the person taps Translate there.
+- While the page is translated, a bar says "Translated from French to English" with "Show original", and the page menu's row reads "Show original". It loads the page again as it came. A translation that fails says "Couldn't translate this page".
+- Settings → Pages → Translations lists every language the engine translates, with its models' size, and downloads or deletes them. "Delete all" deletes every model, also those a translation downloaded for one direction only. The models belong to the engine, so every Profile and Private Tabs use the same ones, and deleting a Profile leaves them.
+- In a Private Tab it works the same. Only the languages translated to are kept, the engine's last three, never a page or a site.
+- On a device whose processor lacks WebAssembly SIMD, the engine can't translate, and the dialog and Settings say so.
+- `TranslateTest` translates a Spanish page from the test's own server on the emulator, with models it downloads, checks the download's size before and none after, shows the original again and deletes the models. Its second test goes through the bar, the dialog with the size, the note and the page menu.
+
 ### Dark pages
 
 - Settings → "Darken pages without a dark theme" is off by default. It applies only while the app's theme is dark.
@@ -414,13 +479,13 @@ Holding a link or an image opens a menu:
 ### Clear browsing data
 
 - Settings → "Clear browsing data" clears data of the Active Profile only. It names the Profile.
-- It offers checkboxes for: history, cookies and site data, cached files, site permissions and Desktop site choices, recently closed Tabs, and site icons. History and cached files are checked at first.
+- It offers checkboxes for: history, cookies and site data, cached files, site permissions with Desktop site and zoom choices, recently closed Tabs, and site icons. History and cached files are checked at first.
 - It clears everything stored, from all time. The engine can't clear a Profile's cookies for a time range, so the dialog offers no range.
 - With "cookies and site data" checked, the dialog warns that every Account signed in within the Profile will be signed out. It clears everything sites stored in the Profile's store: cookies, site storage, service workers, Cache Storage and its cached files, and the access to their cookies that embedded sign-ins were given.
 - It doesn't clear the engine's list of sites that asked to be reached only over HTTPS (HSTS), which it keeps for each Profile on disk: GeckoView's call for one session context skips it, as it does in Firefox for Android. A site could read back a mark it set there, so the warning says the names stay until Okapi's storage is cleared in Android's settings. Deleting a Profile leaves them too, with the same sentence in its dialog; a deleted Profile's store is never reused, so no site can read them back. Observed on emulator-5560 on 2026-12-23: after a wipe, `SiteSecurityServiceState` still held the Profile's entries for `github.com` and its subdomains.
 - "Cached files" clears the engine's cache of pages and images. Each Profile's cache is kept apart, so no Profile can read another's, but the engine can only clear it for every Profile at once. While it is checked, the dialog says so.
 - Site icons of the Profile's bookmarks and open Tabs are kept, as when history is cleared.
-- Bookmarks, downloaded files and Site Rules are never cleared here.
+- Bookmarks, the reading list, downloaded files and Site Rules are never cleared here.
 
 ### Add to Home screen
 
@@ -429,6 +494,17 @@ Holding a link or an image opens a menu:
 - The shortcut carries only an id the app made. The address and the Profile stay in the app, so another app can't use a shortcut's form to open a page in a chosen Profile.
 - Deleting the Profile disables its shortcuts. Tapping one then says "This Profile was deleted", and so does a shortcut the app no longer knows.
 - The action is hidden in Private Tabs.
+- A page whose manifest asks for a window of its own (`display` is `standalone`, `fullscreen` or `minimal-ui`) is installed as a web app instead: the page menu says "Install app" (see "Web apps"). The engine fetches a page's manifest from the page's own site once it has loaded.
+
+### Web apps
+
+- A **web app**'s Home Screen Shortcut opens it in a window and task of its own, the same task each time, apart from the browser window, in the Profile it was installed from. It opens at the manifest's start, named by its name (at most 64 characters), with its icon, the plain one closest to 192 pixels, fetched from the page as the page would, and its Profile's badge. Recents names it, in its theme color.
+- The manifest comes from the site, so Okapi takes its start and scope only on the page's own origin, and a scope that doesn't hold the start becomes the start's folder. Its colors are made opaque, and an icon from another site isn't taken.
+- On the app's own pages, those at or under its scope, the window shows only the app's name and a menu, in its theme color with black or white on it. Pages see `display-mode: standalone`. A page outside the scope, such as a sign-in on another site, shows the bar of a Custom Tab: close, the connection mark and the site. Close goes back to the app's start, or closes a window the page opened.
+- The menu has Share, Find in page and "Open in Okapi", which opens the page on screen as a new Tab of the Profile and keeps the web app open.
+- Everything a page can ask works as in a Custom Tab, and is refused where a Custom Tab refuses it (see "Custom Tabs"). Its pages go into the Profile's history.
+- A locked Profile's web app shows only the Profile's name and "Unlock", and loads nothing before the unlock. Leaving it locks it again (see "Locks").
+- The shortcut carries only its random id. A shortcut the app doesn't know, or one whose Profile was deleted, opens nothing and says "This Profile was deleted".
 
 ## Browsing features
 
@@ -437,7 +513,7 @@ Holding a link or an image opens a menu:
   - History and bookmarks open in the page's place: beside the Sidebar, or full screen above the Bottom Bar layout.
   - The history lists every visit the Profile keeps, newest first, under a heading for each day: "Today", "Yesterday", then the date. Each visit shows its time. It reads 200 visits at a time as the person scrolls.
   - A search field at the top of the history shows only the visits whose address or title contains what is typed, ignoring case. "Recently closed" is hidden while it has text.
-  - Deleting a Profile removes its history, its bookmarks, its Folders and its list of downloads at once. Downloaded files stay on the device.
+  - Deleting a Profile removes its history, its bookmarks, its Folders, its reading list and its list of downloads at once. Downloaded files stay on the device.
   - A page can only offer a file: it downloads once the person agrees. The engine asks for it as the page would, with the Profile's cookies, and Okapi starts reading the file only once the person agrees; declining drops it. Okapi saves it to the device's Downloads folder and lists it at once, with its progress. A file that can't be saved at all says so in a bar. A Private Tab's download isn't listed, so a bar says once it is saved, or that it couldn't be.
   - A download goes on after the person leaves the app: a foreground service keeps the app running while files are written, for up to the six hours a day Android allows it, with a notification of the progress. At the first download Okapi asks Android whether it may post notifications; the download runs either way.
   - When a file is whole, a notification says so, and tapping it opens the file. One that fails says so too. Neither shows a file's name on the lock screen, and a file from a Private Tab or a locked Profile is never named in one: it reads "A file".
@@ -457,7 +533,7 @@ Holding a link or an image opens a menu:
   - Typed text goes to the search engine only when it would be searched for anyway and typing on can't turn it into credentials. An address, text shaped like credentials, or text with a colon before its first `/`, `?` or `#` (`admin:hunter2`, where an `@` may come next) is never sent. So a search with an early colon, such as `python: list comprehension`, gets only bookmark and history suggestions while it is typed, and Go still searches for it. The request carries no cookies. A Private Tab offers no suggestions at all.
 - Safe Browsing: on by default and can be turned off. The change also reaches pages that are already open. Off, nothing goes to Google: pages aren't checked, and the engine no longer downloads Google's lists, which GeckoView's own switch leaves on. The engine still blocks requests from extensions Mozilla lists as harmful, a list that comes from Remote Settings.
 - Theme: the device's, light or dark. It sets the browser's own bars and lists; pages keep following the device's setting, unless "Darken pages without a dark theme" is on (see "Dark pages").
-- Settings open in the page's place, like history and bookmarks. Their sections, in order: Search engine, Safety (Safe Browsing, Only secure connections, Secure DNS, Global Privacy Control, Hide cookie notices, Lock Private Tabs), Theme (with Compact rows and Inactive Tabs), Pages (Android's font size, text size, dark pages, pull to refresh), Links from other apps, Extensions, then "Only in <Profile>" with the Active Profile's Site settings and Clear browsing data, then Backup and About.
+- Settings open in the page's place, like history and bookmarks. Their sections, in order: Search engine, Safety (Safe Browsing, Only secure connections, Secure DNS, Global Privacy Control, Hide cookie notices, Lock Private Tabs), Theme (with Compact rows and Inactive Tabs), Pages (Android's font size, text size, dark pages, pull to refresh, Translations), Links from other apps, Extensions, then "Only in <Profile>" with the Active Profile's Site settings and Clear browsing data, then Backup and About.
 - About shows Okapi's version and its engine's, and leads to the privacy policy and the source code, which open in a new Tab of the Active Profile, and to the open-source licenses: each library Okapi ships, with its license. The licenses of uBlock Origin and the Apache-licensed libraries show in the app; GeckoView's opens `about:license`, the engine's own page with its license and every notice it carries. The build fails when a library the app ships has no entry in that list.
 - Okapi doesn't update itself. Once its engine is more than 28 days past its build date, which GeckoView's build ID carries, About says "The engine in this version was built on <date>. Newer versions with security fixes may be out." with "Get the newest version", which opens the latest release on GitHub in a new Tab of the Active Profile. A bar says the same at start, at most once every 7 days. Okapi asks no server for this: nothing leaves the device until the person taps. Mozilla has shipped a GeckoView build at most 19 days after the one before, so 28 days leaves a margin.
 - Password managers work through the Android Autofill framework. Okapi does not store passwords itself.
@@ -505,14 +581,14 @@ Holding a link or an image opens a menu:
 
 ## Backup
 
-- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, history, open Tabs (address, title, scroll position, which is selected and which are Pinned Tabs), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings, the person's changes to the default list of Link Wrappers, and the Profiles each extension works in, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, reading list, history, open Tabs (address, title, scroll position, which is selected, which are Pinned Tabs and which Folder each is in), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings, the person's changes to the default list of Link Wrappers, and the Profiles each extension works in, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
 - "Include history" is on at first. Turned off, the backup holds no history, so a backup that would be too large with it still fits. A backup larger than 16 MB isn't saved, and the message says to leave history out.
-- A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules and 10,000 Site settings, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
+- A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules, 10,000 Site settings and 10,000 pages on the reading list, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
 - Never in a backup: cookies, site storage and other web data, so no sign-in; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.
 - A backup is encrypted by default, with a password typed twice, of at least 8 characters: AES-256-GCM with a key derived by PBKDF2-HMAC-SHA256 (600,000 iterations). The dialog says that a forgotten password can't be recovered. Turning the password off saves plain JSON, and the dialog warns that anyone with the file can read it.
 - Settings → "Import backup" opens a file with Android's file picker. An encrypted one asks for its password and says when it's wrong. The dialog then names the backup's Profiles and counts its bookmarks, visits and open Tabs, and offers two ways to import it, Merge first:
-  - The sites the backup allows the camera, the microphone or location are named under "Also allow these sites", which is unticked. Unticked, either way of importing leaves those permissions out, so the sites ask again. A site's blocks and its Desktop site choice always come in.
-  - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern or a site's setting stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs, the app settings and the Profiles each extension works in stay.
+  - The sites the backup allows the camera, the microphone or location are named under "Also allow these sites", which is unticked. Unticked, either way of importing leaves those permissions out, so the sites ask again. A site's blocks, its Desktop site choice and its zoom always come in.
+  - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern, a site's setting or a page on the reading list stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs, the app settings and the Profiles each extension works in stay.
   - **Replace** deletes every Profile here, as deleting a Profile does, and adds the backup's Profiles with its settings, its changes to the Link Wrappers (none, when it has the default list) and the Profiles each extension works in; the backup's Active Profile becomes the Active Profile. The dialog warns that every Account will be signed out, and lists each app setting the backup sets otherwise, such as "Safe Browsing: Off".
 - The Profiles and what they hold are imported in one database transaction: all of it or none of it. Replace's app settings and the Link Wrappers are written right after. The file format is in [ADR 0007](adr/0007-backup-file-format.md). What Okapi wouldn't store itself is left out, such as an address that isn't a web address or an unknown Site setting. A file from a later version of Okapi, or one that isn't a backup, is refused with a message. So is an encrypted file that asks for more than 2,000,000 PBKDF2 iterations, which would keep the phone busy for minutes. Okapi reads only a file's header before it knows the file is a backup, so a large file that isn't one can't fill the memory.
 
@@ -545,6 +621,8 @@ With no page open, a fresh install contacts only these hosts in its first 10 min
 
 [security-observations.md](security-observations.md) records the engine's lookups over 4 minutes with Safe Browsing off and on, with the list updates made due at once, and what Android's backup takes from Okapi: nothing.
 
+Only once the person asks for a translation, or taps Download in Settings → Translations, the engine downloads that language's models and its translator from `firefox-settings-attachments.cdn.mozilla.net` (see "Translate pages").
+
 Remote Settings stays on: it keeps revoked and intermediate certificates, the list of blocked extensions, Mozilla's list of harmful extensions and the tracker lists current, and every one of them comes from the same host, so turning one off would remove no contact. `ManifestTest#theEngineKeepsItsSecurityLists` fails when one is turned off.
 
 Okapi turns off two things the engine would also contact (`Engine.PREFS`, checked by `ManifestTest`):
@@ -554,9 +632,8 @@ Okapi turns off two things the engine would also contact (`Engine.PREFS`, checke
 
 ## Out of scope for v1
 
-Sync, our own password manager, Custom Tabs, and passkeys.
+Sync, our own password manager, and passkeys.
 
-Two features other browsers have are left out on purpose:
+One feature other browsers have is left out on purpose:
 
-- **Tab groups.** A Profile already groups Tabs by who the person is, with their own Accounts, and a Folder groups the Pinned Tabs a Profile keeps. A third kind of group, for open Tabs that aren't kept, would put two kinds of Folder in one list and leave a group with no clear end: closing its Tabs would have to either keep it, as a Folder does, or drop it, as a Tab does. What a group of open Tabs is for is served without it: Tabs can be put side by side (see "Tabs"), Tabs left alone fold away under "Inactive", a set worth naming is pinned into a Folder, and a separate piece of work, such as a trip, can have its own Profile, which Delete clears in one step.
 - **Clear browsing data when the app closes.** Android tells an app neither reliably nor in time that it is being closed: swiping it out of the recent apps, and Android ending it for memory, give the app no moment to finish wiping a Profile's store, so a Profile's cookies could outlive a "quit" without the person knowing. Keeping the app running until the wipe ends would need a foreground service and a notification each time. Private Tabs are the reliable form of this: their store is in memory, and goes with the app whenever and however it ends (see "Private Tabs"). Clear browsing data clears a Profile at any time.

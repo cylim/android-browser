@@ -93,6 +93,8 @@ fun SettingsPanel(
     /** How many extensions are installed, shown on the row that leads to them. */
     extensions: Int = 0,
     onExtensions: () -> Unit = {},
+    /** Opens Translations, the language models for translating pages (SPEC, "Translate pages"). */
+    onTranslations: () -> Unit = {},
     /** Opens a web address in a new Tab of the Active Profile: the privacy policy, the source code. */
     onOpenWeb: (String) -> Unit = {},
     /** Opens uBlock Origin's cookie notice list to subscribe to; null while it is off or removed. */
@@ -306,6 +308,13 @@ fun SettingsPanel(
                 checked = settings.pullToRefresh,
                 tag = "setting-pull-to-refresh",
             ) { on -> ui.update { it.copy(pullToRefresh = on) } }
+            Link(
+                title = R.string.translations,
+                explanation = stringResource(R.string.translations_explanation),
+                value = "",
+                tag = "setting-translations",
+                onClick = onTranslations,
+            )
 
             Section(R.string.links_from_other_apps)
             Link(

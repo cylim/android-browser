@@ -272,4 +272,20 @@ class DownloadRepository(private val dao: DownloadDao, private val now: () -> Lo
 }
 
 /** An image's bytes and its MIME type, for "Copy image" and "Share image". */
-class FetchedImage(val bytes: ByteArray, val mimeType: String)
+class FetchedImage(val bytes: ByteArray, val mimeType: String) {
+    companion object {
+        /**
+         * The image at [url] that the person held in [live]: decoded from a `data:` address, or
+         * fetched from the page as the page would, with the cookies of the Tab's own store. Null
+         * when it can't be had.
+         */
+        suspend fun fromPage(live: app.jrny.browser.tab.Tab, url: String): FetchedImage? {
+            if (url.startsWith("data:", ignoreCase = true)) {
+                return DataAddress.decode(url)?.takeIf { it.mimeType.startsWith("image/") }?.let { FetchedImage(it.bytes, it.mimeType) }
+            }
+            val file = live.fetchFromPage(url) ?: return null
+            val type = file.mimeType.ifBlank { "image/png" }
+            return if (type.startsWith("image/")) FetchedImage(file.bytes, type) else null
+        }
+    }
+}

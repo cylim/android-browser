@@ -1,0 +1,124 @@
+"use strict";
+// Reader view's side of each page (SPEC, "Reader view"), in the content script's world, after
+// page.js and Mozilla's Readability (readability/, version 0.6.0). The app asks two questions:
+//   - "readerable": whether the page looks like an article, once it has loaded;
+//   - "article": the article, as Readability finds it, with its HTML cleaned to a short list of
+//     elements and attributes that can't run anything or load anything but images.
+// The app shows the article in a session of its own with scripts off and a Content Security
+// Policy that allows only images and its own style, so a hole in this cleaning still runs nothing.
+(() => {
+  // The largest article handed to the app, in characters of HTML.
+  const MAX_HTML = 1000000;
+
+  // Elements kept, with the attributes each may have besides [COMMON]. Any other element is
+  // dropped, its text and kept children taking its place, unless it is in [DROPPED].
+  const KEPT = {
+    a: ["href"], abbr: [], article: [], b: [], bdi: [], bdo: [], blockquote: [], br: [], caption: [],
+    cite: [], code: [], dd: [], del: [], details: [], dfn: [], div: [], dl: [], dt: [], em: [],
+    figcaption: [], figure: [], h1: [], h2: [], h3: [], h4: [], h5: [], h6: [], hr: [], i: [],
+    img: ["src", "alt", "width", "height"], ins: [], kbd: [], li: [], mark: [], ol: ["start", "reversed"],
+    p: [], pre: [], q: [], s: [], samp: [], section: [], small: [], span: [], strong: [], sub: [],
+    summary: [], sup: [], table: [], tbody: [], td: ["colspan", "rowspan"], tfoot: [],
+    th: ["colspan", "rowspan", "scope"], thead: [], time: [], tr: [], u: [], ul: [], var: [], wbr: [],
+  };
+  const COMMON = ["id", "dir", "lang"];
+  // Dropped with everything inside: what runs, loads, takes input or isn't HTML.
+  const DROPPED = new Set([
+    "script", "noscript", "style", "link", "meta", "base", "title", "head", "template", "iframe",
+    "frame", "frameset", "object", "embed", "applet", "param", "form", "input", "button", "select",
+    "option", "textarea", "label", "fieldset", "output", "canvas", "video", "audio", "source",
+    "track", "picture", "map", "area", "portal", "dialog", "slot", "math", "svg",
+  ]);
+  const HTML_NS = "http://www.w3.org/1999/xhtml";
+
+  // [value] as an absolute http or https address, or null.
+  function webAddress(value, base) {
+    try {
+      const url = new URL(value, base);
+      return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function keptAttribute(tag, name, value, base) {
+    if (name === "href") {
+      // A footnote's link within the article stays one.
+      if (/^#[\w.:-]+$/.test(value)) return value;
+      return webAddress(value, base);
+    }
+    if (name === "src") {
+      if (/^data:image\/(png|gif|jpeg|webp|avif);base64,[a-z0-9+/=\s]+$/i.test(value)) return value;
+      return webAddress(value, base);
+    }
+    if (name === "dir") return /^(ltr|rtl|auto)$/i.test(value) ? value : null;
+    if (name === "lang") return /^[a-z]{1,8}(-[a-z0-9]{1,8})*$/i.test(value) ? value : null;
+    if (name === "id") return /^[\w.:-]{1,64}$/.test(value) ? value : null;
+    if (name === "alt") return value.slice(0, 1000);
+    if (name === "scope") return /^(row|col|rowgroup|colgroup)$/i.test(value) ? value : null;
+    if (name === "reversed") return "";
+    // width, height, colspan, rowspan, start: a number.
+    return /^\d{1,5}$/.test(value) ? value : null;
+  }
+
+  // A copy of [source]'s children in [target], made in an inert document, with only what [KEPT] allows.
+  function copyClean(source, target, base, out) {
+    for (const node of source.childNodes) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        target.appendChild(out.createTextNode(node.data));
+        continue;
+      }
+      if (node.nodeType !== Node.ELEMENT_NODE) continue;
+      const tag = node.localName;
+      if (node.namespaceURI !== HTML_NS || DROPPED.has(tag)) continue;
+      const allowed = KEPT[tag];
+      if (!allowed) {
+        copyClean(node, target, base, out);
+        continue;
+      }
+      const copy = out.createElement(tag);
+      for (const name of allowed.concat(COMMON)) {
+        const value = node.getAttribute(name);
+        if (value === null) continue;
+        const clean = keptAttribute(tag, name, value.trim(), base);
+        if (clean !== null) copy.setAttribute(name, clean);
+      }
+      // An image with nowhere safe to load from is left out, its words kept.
+      if (tag === "img" && !copy.hasAttribute("src")) {
+        if (copy.hasAttribute("alt")) target.appendChild(out.createTextNode(copy.getAttribute("alt")));
+        continue;
+      }
+      copyClean(node, copy, base, out);
+      target.appendChild(copy);
+    }
+  }
+
+  // Text from the page, on one line and not too long.
+  function line(value, max) {
+    return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
+  }
+
+  okapiQuestions.readerable = () => /^https?:$/.test(location.protocol) && isProbablyReaderable(document);
+
+  okapiQuestions.article = () => {
+    if (!/^https?:$/.test(location.protocol)) return null;
+    // Readability changes the document it reads, so it reads a copy, which loads nothing. It
+    // hands over the article's element, not its HTML, so nothing is parsed twice.
+    const reader = new Readability(document.cloneNode(true), { serializer: (element) => element, maxElemsToParse: 200000 });
+    const found = reader.parse();
+    if (!found || !found.content) return null;
+    const out = document.implementation.createHTMLDocument("");
+    const root = out.createElement("div");
+    copyClean(found.content, root, document.baseURI, out);
+    const html = root.innerHTML;
+    if (!html.trim() || html.length > MAX_HTML) return null;
+    return {
+      title: line(found.title, 500) || line(document.title, 500),
+      byline: line(found.byline, 300),
+      siteName: line(found.siteName, 200),
+      lang: keptAttribute("", "lang", line(found.lang, 40), "") || "",
+      dir: found.dir === "rtl" ? "rtl" : "ltr",
+      html,
+    };
+  };
+})();

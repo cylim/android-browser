@@ -41,6 +41,7 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.site.SiteOrigin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.backup.ImportMode
@@ -137,6 +138,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             reorder = { browser.reorderPinned(profile, it) },
             reorderIn = { browser.reorderFolder(profile, it) },
             openHere = { browser.openPinnedHere(profile, current.selected, it) },
+            moveTab = browser::moveTabToFolder,
+            addFolderWithTab = { name, tab -> browser.addFolderWithTab(profile, name, tab) },
         ),
     )
 
@@ -164,6 +167,11 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,
+        readingList = browser.readingList.collectAsState().value,
+        toggleReading = { url, title -> browser.toggleReading(current.selected, url, title) },
+        openedReading = browser::openedReading,
+        setRead = browser::setRead,
+        deleteReading = browser::deleteReading,
     )
 
     val appSettings by browser.settings.collectAsState()
@@ -229,6 +237,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         engineOld = browser.engineNoticeDue,
         dismissEngineOld = browser::dismissEngineNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
+        setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
         } else {
@@ -250,6 +259,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         set = { origin, setting, enabled -> browser.setSiteSetting(profile, origin, setting, enabled) },
         reset = { origin, setting -> browser.resetSiteSetting(profile, origin, setting) },
         resetAll = { browser.resetAllSiteSettings(profile) },
+        resetZoom = { origin -> browser.resetZoom(profile, origin) },
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
     )
 
@@ -360,10 +370,10 @@ fun BrowserWindow(
     siteSettings: SiteSettingsUi = SiteSettingsUi(),
     links: LinksUi = LinksUi(),
 ) {
-    // Back goes back in the page's history. Past a new window's first page, it closes the
-    // window's Tab, and its opener shows again.
-    BackHandler(enabled = tab.canGoBack || tab.isWindow) {
-        if (tab.canGoBack) tab.goBack() else tab.closeWindow()
+    // Back closes Reader view, then goes back in the page's history. Past a new window's first
+    // page, it closes the window's Tab, and its opener shows again.
+    BackHandler(enabled = tab.reader != null || tab.canGoBack || tab.isWindow) {
+        if (tab.reader != null || tab.canGoBack) tab.goBack() else tab.closeWindow()
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
@@ -387,10 +397,43 @@ fun BrowserWindow(
     var siteSettingsAt by remember { mutableStateOf<SiteOrigin?>(null) }
     // The file whose download just started, named over the page with a way to the Downloads list.
     var downloading by remember(tab) { mutableStateOf<String?>(null) }
+    // Translate page's dialog is open for the shown Tab (SPEC, "Translate pages").
+    var askTranslate by remember(tab) { mutableStateOf(false) }
+    // The engine's offer to translate the page, or what its translation is doing.
+    val translation = tab.translation
+    val translationStatus = translation.status
+    val translating = translationStatus?.translation
+    val translationPrompt: (@Composable () -> Unit)? = when {
+        translating != null && !translation.noteClosed -> {
+            {
+                TranslatedPrompt(
+                    translating.first,
+                    translating.second,
+                    done = translationStatus.translated,
+                    failed = translationStatus.failed,
+                    onShowOriginal = translation::showOriginal,
+                    onDismiss = translation::closeNote,
+                )
+            }
+        }
+        translation.offered && translating == null && translationStatus?.foreign == true -> {
+            {
+                TranslateOfferPrompt(
+                    translationStatus.page!!,
+                    onTranslate = {
+                        translation.dismissOffer()
+                        scope.launch { translateOrAsk(translation, translationStatus.page, translationStatus.person!!) { askTranslate = true } }
+                    },
+                    onDismiss = translation::dismissOffer,
+                )
+            }
+        }
+        else -> null
+    }
     // The Site Rules and Site settings are reached from the settings, and Back leads there again.
     val panelBack = rememberPredictiveBack(enabled = panel != null) {
         panel = when (panel) {
-            Panel.SiteRules, Panel.SiteSettings -> Panel.Settings
+            Panel.SiteRules, Panel.SiteSettings, Panel.Translations -> Panel.Settings
             Panel.LinkWrappers -> Panel.SiteRules
             Panel.Extension -> Panel.Extensions
             Panel.Extensions -> extensionsBack
@@ -538,6 +581,8 @@ fun BrowserWindow(
                             tab.findInPage.open()
                         },
                         onDesktopSite = links.setDesktopSite,
+                        onZoom = links.setZoom,
+                        onTranslate = { askTranslate = true },
                         onAddToHome = links.addToHomeScreen,
                         onSavePdf = links.savePdf,
                         extensions = Extensions.installed.filter { it.metaData.enabled && Extensions.actions.containsKey(it.id) },
@@ -626,6 +671,8 @@ fun BrowserWindow(
                                 onDismiss = tabs.dismissIncomingLink,
                                 byRule = offer.rule != null,
                             )
+                        } else {
+                            translationPrompt?.invoke()
                         }
                         is LinkOffer.Always ->
                             SiteRuleOfferPrompt(offer.pattern.text, offer.profile.name, onAlways = tabs.acceptRuleOffer, onDismiss = tabs.dismissIncomingLink)
@@ -638,7 +685,9 @@ fun BrowserWindow(
                             },
                             onDismiss = tabs.dismissIncomingLink,
                         )
-                        null -> if (links.engineOld) {
+                        null -> if (translationPrompt != null) {
+                            translationPrompt()
+                        } else if (links.engineOld) {
                             EngineOldPrompt(
                                 onGet = {
                                     links.dismissEngineOld()
@@ -697,6 +746,7 @@ fun BrowserWindow(
                                 contentPadding = padding,
                                 siteRules = siteRules.rules.size,
                                 onSiteRules = { panel = Panel.SiteRules },
+                                onTranslations = { panel = Panel.Translations },
                                 profileName = profiles.active.name,
                                 sites = siteSettings.sites.size,
                                 onSiteSettings = {
@@ -759,10 +809,31 @@ fun BrowserWindow(
                                 onClose = { panel = null },
                                 contentPadding = padding,
                             )
+                        } else if (open == Panel.Translations) {
+                            TranslationsPanel(
+                                onBack = { panel = Panel.Settings },
+                                onClose = { panel = null },
+                                contentPadding = padding,
+                            )
                         } else if (open == Panel.LinkWrappers) {
                             LinkWrappersPanel(
                                 siteRules,
                                 onBack = { panel = Panel.SiteRules },
+                                onClose = { panel = null },
+                                contentPadding = padding,
+                            )
+                        } else if (open == Panel.ReadingList) {
+                            ReadingListPanel(
+                                library.readingList,
+                                profileName = profiles.active.name,
+                                onOpen = {
+                                    // A Private Tab leaves no mark on the Profile's list.
+                                    if (!tabs.selected.isPrivate) library.openedReading(it)
+                                    tab.load(it.url)
+                                    panel = null
+                                },
+                                onSetRead = library.setRead,
+                                onDelete = library.deleteReading,
                                 onClose = { panel = null },
                                 contentPadding = padding,
                             )
@@ -803,6 +874,20 @@ fun BrowserWindow(
     PagePrompts(tab)
     ExtensionPopup(private, profiles.all)
     ExtensionAsks()
+
+    // Translate page: the languages, and the models' size before anything downloads (SPEC, "Translate pages").
+    if (askTranslate) {
+        val status = tab.translation.status
+        TranslateDialog(
+            page = status?.page,
+            person = status?.person,
+            onTranslate = { from, to ->
+                askTranslate = false
+                tab.translation.translate(from, to)
+            },
+            onDismiss = { askTranslate = false },
+        )
+    }
 
     // A page can only offer a file. It downloads once the person agrees.
     tab.download?.let { request ->

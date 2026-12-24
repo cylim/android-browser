@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
@@ -98,6 +100,30 @@ class AddressSiteUiTest {
             compose.onNodeWithTag("address").performClick()
             compose.onNodeWithTag("address-site", useUnmergedTree = true).assertDoesNotExist()
             compose.onNodeWithTag("address").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)))
+        }
+    }
+
+    /**
+     * On a phone, an article's Reader view button takes reload's place in the field, so the site
+     * keeps its room and stays on one line (SPEC, "Reader view"). Reload stays in the page menu.
+     */
+    @Test
+    fun onAPhoneReaderViewTakesReloadsPlaceAndTheSiteStaysOnOneLine() {
+        val words = "The okapi lives in the rainforest of the Congo and eats leaves, fruit and fungi. ".repeat(12)
+        val article = "<title>Okapis</title><article><h1>Okapis</h1>" + "<p>$words</p>".repeat(6) + "</article>"
+        val reload = InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.reload)
+        TestServer(mapOf("/okapis" to article)).use { server ->
+            newTab()
+            compose.runOnUiThread { tab.load(server.url("/okapis")) }
+            compose.waitUntil(20_000) { tab.readerable }
+            compose.setContent {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                    JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(TestTabs.tab(1, "Okapis", server.url("/okapis"), selected = true))), TestProfiles.ui()) }
+                }
+            }
+            compose.onNodeWithTag("reader-view").assertIsDisplayed()
+            compose.onAllNodesWithContentDescription(reload).assertCountEquals(0)
+            assertEquals(1, compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().lineCount)
         }
     }
 

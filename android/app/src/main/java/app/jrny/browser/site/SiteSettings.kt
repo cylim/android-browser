@@ -4,6 +4,7 @@ import app.jrny.browser.data.SiteSettingDao
 import app.jrny.browser.data.SiteSettingEntity
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.Flow
+import app.jrny.browser.tab.Zoom
 import kotlinx.coroutines.flow.map
 
 /**
@@ -15,14 +16,17 @@ enum class SiteSetting(val key: String) {
     Microphone("microphone"),
     Location("location"),
 
+    /** The site may show notifications while one of its pages is open (SPEC, "Web notifications"). */
+    Notifications("notifications"),
+
     /** The site gets its desktop version (SPEC, "Desktop site"). */
     DesktopSite("desktop"),
 
     /** The site's video and sound play by themselves; blocked until set (SPEC, "Site permissions and Site settings"). */
     Autoplay("autoplay");
 
-    /** True for what a site asks the person for: the camera, the microphone and location. */
-    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location
+    /** True for what a site asks the person for: the camera, the microphone, location and notifications. */
+    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications
 
     companion object {
         fun fromKey(key: String): SiteSetting? = entries.firstOrNull { it.key == key }
@@ -31,8 +35,11 @@ enum class SiteSetting(val key: String) {
     }
 }
 
-/** One site of a Profile's Site settings, with each setting it has: on (allowed) or off (blocked). */
-data class SiteSettingsEntry(val origin: SiteOrigin, val settings: Map<SiteSetting, Boolean>)
+/**
+ * One site of a Profile's Site settings, with each setting it has: on (allowed) or off (blocked),
+ * and its [zoom] in percent, or null for none (SPEC, "Zoom").
+ */
+data class SiteSettingsEntry(val origin: SiteOrigin, val settings: Map<SiteSetting, Boolean>, val zoom: Int? = null)
 
 /**
  * Each Profile's Site settings. A setting a site doesn't have is unset: a permission is asked for,
@@ -44,8 +51,25 @@ class SiteSettingsRepository(private val dao: SiteSettingDao) {
     fun sites(profile: ProfileId): Flow<List<SiteSettingsEntry>> = dao.observe(profile.rowId).map { rows ->
         rows.groupBy { it.origin }.mapNotNull { (origin, settings) ->
             val site = SiteOrigin.of(origin) ?: return@mapNotNull null
-            SiteSettingsEntry(site, settings.mapNotNull { row -> SiteSetting.fromKey(row.setting)?.let { it to row.enabled } }.toMap())
+            SiteSettingsEntry(
+                site,
+                settings.mapNotNull { row -> SiteSetting.fromKey(row.setting)?.let { it to row.enabled } }.toMap(),
+                zoom = settings.firstOrNull { it.setting == ZOOM }?.level?.takeIf(Zoom::isLevel),
+            )
         }
+    }
+
+    /** For every Profile, the zoom of each site it zoomed, in percent (SPEC, "Zoom"). */
+    fun zooms(): Flow<Map<ProfileId, Map<SiteOrigin, Int>>> = dao.observeAll(ZOOM).map { rows ->
+        rows.groupBy { ProfileId(it.profileId.toString()) }.mapValues { (_, sites) ->
+            sites.mapNotNull { row -> SiteOrigin.of(row.origin)?.let { site -> row.level?.takeIf(Zoom::isLevel)?.let { site to it } } }.toMap()
+        }
+    }
+
+    /** Keeps [percent] as [origin]'s zoom, or forgets its zoom at 100%. Nothing is kept for a deleted Profile. */
+    suspend fun setZoom(profile: ProfileId, origin: SiteOrigin, percent: Int) {
+        if (percent == Zoom.DEFAULT || !Zoom.isLevel(percent)) return dao.delete(profile.rowId, origin.text, ZOOM)
+        dao.set(SiteSettingEntity(profile.rowId, origin.text, ZOOM, enabled = true, level = percent))
     }
 
     /** For every Profile, its sites that have [setting] on, such as those that get their desktop version. */
@@ -70,4 +94,9 @@ class SiteSettingsRepository(private val dao: SiteSettingDao) {
     suspend fun resetAll(profile: ProfileId) = dao.deleteAll(profile.rowId)
 
     private val ProfileId.rowId: Long get() = value.toLong()
+
+    companion object {
+        /** The key of a site's zoom, which keeps its percentage beside it. */
+        const val ZOOM = "zoom"
+    }
 }

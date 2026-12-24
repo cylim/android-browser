@@ -82,7 +82,7 @@ class SiteSettingsUiTest {
         // Set or not, every setting shows, with what the site gets until it is set.
         for (setting in SiteSetting.entries) compose.onNodeWithTag("site-setting-meet.example.com-${setting.key}").assertExists()
         compose.onNodeWithText("Allowed").assertExists()
-        compose.onAllNodesWithText("Ask").assertCountEquals(2)
+        compose.onAllNodesWithText("Ask").assertCountEquals(3)
         compose.onNodeWithText("Sound autoplay").assertExists()
         compose.onNodeWithText("Blocked").assertExists()
 

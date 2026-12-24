@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 15,
-    "identityHash": "13a0b3a1dc2d39acb72cfd7e87672a67",
+    "identityHash": "b008283e1fa9535392345afb00d866d3",
     "entities": [
       {
         "tableName": "profiles",
@@ -550,7 +550,7 @@
       },
       {
         "tableName": "site_settings",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profileId` INTEGER NOT NULL, `origin` TEXT NOT NULL, `setting` TEXT NOT NULL, `enabled` INTEGER NOT NULL, PRIMARY KEY(`profileId`, `origin`, `setting`), FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`profileId` INTEGER NOT NULL, `origin` TEXT NOT NULL, `setting` TEXT NOT NULL, `enabled` INTEGER NOT NULL, `level` INTEGER, PRIMARY KEY(`profileId`, `origin`, `setting`), FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "profileId",
@@ -575,6 +575,11 @@
             "columnName": "enabled",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "level",
+            "columnName": "level",
+            "affinity": "INTEGER"
           }
         ],
         "primaryKey": {
@@ -744,89 +749,11 @@
             ]
           }
         ]
-      },
-      {
-        "tableName": "limited_extensions",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`extensionId` TEXT NOT NULL, PRIMARY KEY(`extensionId`))",
-        "fields": [
-          {
-            "fieldPath": "extensionId",
-            "columnName": "extensionId",
-            "affinity": "TEXT",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "extensionId"
-          ]
-        }
-      },
-      {
-        "tableName": "extension_profiles",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`extensionId` TEXT NOT NULL, `profileId` INTEGER NOT NULL, PRIMARY KEY(`extensionId`, `profileId`), FOREIGN KEY(`extensionId`) REFERENCES `limited_extensions`(`extensionId`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`profileId`) REFERENCES `profiles`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
-        "fields": [
-          {
-            "fieldPath": "extensionId",
-            "columnName": "extensionId",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "profileId",
-            "columnName": "profileId",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "extensionId",
-            "profileId"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_extension_profiles_profileId",
-            "unique": false,
-            "columnNames": [
-              "profileId"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_extension_profiles_profileId` ON `${TABLE_NAME}` (`profileId`)"
-          }
-        ],
-        "foreignKeys": [
-          {
-            "table": "limited_extensions",
-            "onDelete": "CASCADE",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "extensionId"
-            ],
-            "referencedColumns": [
-              "extensionId"
-            ]
-          },
-          {
-            "table": "profiles",
-            "onDelete": "CASCADE",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "profileId"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          }
-        ]
       }
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '13a0b3a1dc2d39acb72cfd7e87672a67')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b008283e1fa9535392345afb00d866d3')"
     ]
   }
 }

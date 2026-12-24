@@ -168,6 +168,46 @@ object JrnyIcons {
         "M12,1L3,5v6c0,5.55 3.84,10.74 9,12 5.16,-1.26 9,-6.45 9,-12V5l-9,-4z",
     )
 
+    /** A circle: not read yet. */
+    val MarkUnread: ImageVector = icon(
+        "MarkUnread",
+        "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8z",
+    )
+
+    /** Glasses on a page: the reading list. */
+    val ReadingList: ImageVector = icon(
+        "ReadingList",
+        "M4,6H2v14c0,1.1 0.9,2 2,2h14v-2H4V6zM20,2H8C6.9,2 6,2.9 6,4v12c0,1.1 0.9,2 2,2h12c1.1,0 2,-0.9 2,-2V4C22,2.9 21.1,2 20,2zM19,11H9V9h10V11zM15,15H9v-2h6V15zM19,7H9V5h10V7z",
+    )
+
+    /** A letter and a character side by side: translate the page. */
+    val Translate: ImageVector = icon(
+        "Translate",
+        "M12.87,15.07l-2.54,-2.51 0.03,-0.03c1.74,-1.94 2.98,-4.17 3.71,-6.53L17,6L17,4h-7L10,2L8,2v2L1,4v1.99h11.17" +
+            "C11.5,7.92 10.44,9.75 9,11.35 8.07,10.32 7.3,9.19 6.69,8h-2c0.73,1.63 1.73,3.17 2.98,4.56l-5.09,5.02L4,19l5,-5 3.11,3.11 0.76,-2.04z" +
+            "M18.5,10h-2L12,22h2l1.12,-3h4.75L21,22h2l-4.5,-12zM15.88,17l1.62,-4.33L19.12,17h-3.24z",
+    )
+
+    /** A magnifier: the page's zoom. */
+    val Zoom: ImageVector = icon(
+        "Zoom",
+        "M15.5,14h-0.79l-0.28,-0.27C15.41,12.59 16,11.11 16,9.5 16,5.91 13.09,3 9.5,3S3,5.91 3,9.5 5.91,16 9.5,16" +
+            "c1.61,0 3.09,-0.59 4.23,-1.57l0.27,0.28v0.79l5,4.99L20.49,19l-4.99,-5zM9.5,14C7.01,14 5,11.99 5,9.5S7.01,5 9.5,5 14,7.01 14,9.5 11.99,14 9.5,14z",
+    )
+
+    /** A minus: smaller. */
+    val ZoomOut: ImageVector = icon("ZoomOut", "M19,13H5v-2h14v2z")
+
+    /** A plus: larger. */
+    val ZoomIn: ImageVector = icon("ZoomIn", "M19,13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z")
+
+    /** An open book (Material's "Chrome Reader Mode"): Reader view. */
+    val ReaderView: ImageVector = icon(
+        "ReaderView",
+        "M21,4H3C1.9,4 1,4.9 1,6v13c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V6C23,4.9 22.1,4 21,4zM21,19h-9V6h9V19z" +
+            "M13,9.5h7V11h-7V9.5zM13,12h7v1.5h-7V12zM13,14.5h7V16h-7V14.5z",
+    )
+
     private fun icon(name: String, path: String, fillType: PathFillType = PathFillType.NonZero): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f)
             .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black), pathFillType = fillType)

@@ -17,23 +17,22 @@ import java.time.Instant
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
-import app.jrny.browser.download.DataAddress
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
+import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.ExtensionLimits
 import app.jrny.browser.engine.Extensions
-import app.jrny.browser.engine.PageSettings
-import app.jrny.browser.engine.PageFile
+import app.jrny.browser.engine.pageSettings
+import app.jrny.browser.engine.pagesDark
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.Bookmark
@@ -42,12 +41,14 @@ import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
+import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
+import app.jrny.browser.notify.NotificationPermissions
+import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
-import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.profile.ProfileLook
@@ -71,6 +72,8 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabSearch
 import app.jrny.browser.tab.UploadFiles
+import app.jrny.browser.tab.Zoom
+import app.jrny.browser.library.ReadingItem
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -91,8 +94,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
@@ -152,6 +153,7 @@ class BrowserState(
     private val tabRepository = repositories.tabs
     private val history = repositories.history
     private val bookmarkRepository = repositories.bookmarks
+    private val readingListRepository = repositories.readingList
     private val downloadRepository = repositories.downloads
     private val siteRuleRepository = repositories.siteRules
     private val linkWrapperRepository = services.linkWrappers
@@ -377,6 +379,9 @@ class BrowserState(
     /** Every Profile's desktop sites, kept here so a Tab can ask before each page loads. */
     private var desktopSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** Every Profile's zoomed sites, in percent, so each page gets its site's zoom as it starts (SPEC, "Zoom"). */
+    private var zoomedSites: Map<ProfileId, Map<SiteOrigin, Int>> = emptyMap()
+
     /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
     private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
@@ -429,13 +434,8 @@ class BrowserState(
     private fun isDeviceDark(): Boolean =
         context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
-    /** Whether pages are shown dark now: "Darken pages" is on and the app's theme is dark (SPEC, "Dark pages"). */
-    private fun pagesDark(current: Settings = settings.value): Boolean =
-        current.darkenPages && when (current.theme) {
-            ThemeChoice.Dark -> true
-            ThemeChoice.Light -> false
-            ThemeChoice.System -> deviceDark
-        }
+    /** Whether pages are shown dark now (SPEC, "Dark pages"). */
+    private fun pagesDark(current: Settings = settings.value): Boolean = current.pagesDark(deviceDark)
 
     /** The device switched between light and dark: with the app's theme following it, so do dark pages. */
     fun deviceThemeChanged() {
@@ -447,17 +447,27 @@ class BrowserState(
 
     /** Gives the engine the settings that belong to every page: Safe Browsing, text size, dark pages, secure connections, Global Privacy Control, Secure DNS. */
     private fun applyEngineSettings(current: Settings = settings.value) {
-        Engine.applyPageSettings(
-            context,
-            PageSettings(current.textZoom.takeUnless { current.textFollowsDevice }, current.safeBrowsing, pagesDark(current), current.httpsOnly, current.globalPrivacyControl, current.secureDns.address, current.secureDns.strict),
-        )
+        Engine.applyPageSettings(context, current.pageSettings(deviceDark))
     }
+
+    /**
+     * Sites' notifications, while one of their pages is open (SPEC, "Web notifications"). Each
+     * names its Profile, unless the Profile is locked, and only a site its Profile allows shows one.
+     */
+    private val siteNotifications = SiteNotifications(
+        context,
+        scope,
+        profileOf = { id -> profiles.value.firstOrNull { it.id == id } },
+        allowed = { profile, site -> siteSettingsRepository.get(profile, site, SiteSetting.Notifications) == true },
+    )
 
     init {
         scope.launch { extensionLimits.collect { if (it != null) Extensions.limits = it } }
         // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
+        Engine.runtime(context).webNotificationDelegate = siteNotifications
+        siteNotifications.cancelLeftOver()
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -476,11 +486,35 @@ class BrowserState(
             siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
         }
         scope.launch {
+            siteSettingsRepository.zooms().collect { sites ->
+                zoomedSites = sites
+                live.values.filter { !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
+            }
+        }
+        scope.launch {
             siteSettingsRepository.sitesOn(SiteSetting.DesktopSite).collect { sites ->
                 desktopSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
             }
         }
+    }
+
+    /**
+     * Zooms the site [tab] shows to [percent] (SPEC, "Zoom"). A Profile remembers it for the site;
+     * a Private Tab only until it closes. Every Tab of the Profile on that site takes it at once.
+     */
+    fun setZoom(tab: SavedTab, live: Tab, percent: Int) {
+        val origin = SiteOrigin.of(live.url) ?: return
+        if (tab.isPrivate) return live.setZoom(origin, percent)
+        val sites = zoomedSites[tab.profileId].orEmpty()
+        zoomedSites = zoomedSites + (tab.profileId to if (percent == Zoom.DEFAULT) sites - origin else sites + (origin to percent))
+        this.live.values.filter { it.saved.profileId == tab.profileId && !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
+        scope.launch { siteSettingsRepository.setZoom(tab.profileId, origin, percent) }
+    }
+
+    /** Forgets [profile]'s zoom for [origin], in Site settings: its pages show at 100%. */
+    fun resetZoom(profile: Profile, origin: SiteOrigin) {
+        scope.launch { siteSettingsRepository.setZoom(profile.id, origin, Zoom.DEFAULT) }
     }
 
     /**
@@ -552,39 +586,20 @@ class BrowserState(
         // Keep the saved address and title current, so a kill loses at most the scroll position.
         // Saved one at a time, latest first: a burst of changes during a load writes only the last.
         val page = MutableStateFlow(saved.url to saved.title)
-        // The Tab's newest visit until the Tab reports its page as seen: it got a title, or it
-        // finished loading. If the next visit arrives first, it was only a redirect's stop on the
-        // way, and leaves the history again.
-        var unconfirmed: Pair<RecordedVisit, String>? = null
-        // A visit is written before its title, and before the visit after it: one at a time, in
-        // the order the Tab reported them. Without this, a title could arrive before its row.
-        val historyOrder = Mutex()
+        val visits = VisitRecorder(history, scope, saved.profileId)
         val tab = Tab(
             context,
             WebProfile.of(saved.profileId),
             onPageChanged = { page.value = it.url to it.title },
-            onVisited = { url ->
-                scope.launch {
-                    historyOrder.withLock {
-                        unconfirmed?.let { (recorded, _) -> history.takeBack(recorded) }
-                        unconfirmed = history.record(saved.profileId, url)?.let { it to url }
-                    }
-                }
-            },
-            onPageSeen = { url, title ->
-                scope.launch {
-                    historyOrder.withLock {
-                        history.setTitle(saved.profileId, url, title)
-                        if (unconfirmed?.second == url) unconfirmed = null
-                    }
-                }
-            },
+            onVisited = visits::visited,
+            onPageSeen = visits::seen,
             // Kept with the Profile the page was shown in. A Private Tab's are never kept.
             onIcon = { url, icon -> scope.launch { siteIcons.save(saved.profileId, url, icon) } },
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
@@ -621,6 +636,7 @@ class BrowserState(
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
@@ -765,19 +781,8 @@ class BrowserState(
         }
     }
 
-    /**
-     * The image at [url] that the person held in [live], for "Copy image" and "Share image":
-     * decoded from a `data:` address, or fetched from the page as the page would, with the
-     * cookies of the Tab's own store. Null when it can't be had.
-     */
-    suspend fun fetchImage(live: Tab, url: String): FetchedImage? {
-        if (url.startsWith("data:", ignoreCase = true)) {
-            return DataAddress.decode(url)?.takeIf { it.mimeType.startsWith("image/") }?.let { FetchedImage(it.bytes, it.mimeType) }
-        }
-        val file = live.fetchFromPage(url) ?: return null
-        val type = file.mimeType.ifBlank { "image/png" }
-        return if (type.startsWith("image/")) FetchedImage(file.bytes, type) else null
-    }
+    /** The image at [url] that the person held in [live], for "Copy image" and "Share image". */
+    suspend fun fetchImage(live: Tab, url: String): FetchedImage? = FetchedImage.fromPage(live, url)
 
     /**
      * What happened to a file Okapi saved without listing it first ("Save image", or any file of a
@@ -858,29 +863,7 @@ class BrowserState(
                 }
             }
             DownloadSource.FromPage -> scope.launch {
-                val fetched = if (request.url.startsWith("data:", ignoreCase = true)) {
-                    DataAddress.decode(request.url)?.let { PageFile(it.bytes, it.mimeType) }
-                } else {
-                    live.fetchFromPage(request.url)
-                }
-                val mimeType = request.mimeType.ifBlank { fetched?.mimeType.orEmpty() }
-                val file = fetched?.let { found ->
-                    withContext(Dispatchers.IO) {
-                        // Written to the app's cache first, then moved into Downloads. A full
-                        // device is reported as a file that wasn't saved.
-                        try {
-                            val staged = java.io.File.createTempFile("page-file", null, context.cacheDir)
-                            try {
-                                staged.writeBytes(found.bytes)
-                                downloader.save(request.fileName, mimeType, staged)
-                            } finally {
-                                staged.delete()
-                            }
-                        } catch (_: java.io.IOException) {
-                            null
-                        }
-                    }
-                }
+                val (file, mimeType) = saveFromPage(context, downloader, live, request) ?: (null to request.mimeType)
                 if (file != null && !tab.isPrivate) downloadRepository.addSaved(tab.profileId, file, request.copy(mimeType = mimeType))
                 pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = file != null)
             }
@@ -896,19 +879,63 @@ class BrowserState(
         scope.launch { settings.forEach { siteSettingsRepository.set(tab.profileId, origin, it, allowed) } }
     }
 
+    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
+    fun openInProfile(profile: ProfileId, url: String) {
+        scope.launch { openLinkInProfileId(profile, url) }
+    }
+
+    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
+    private suspend fun openLinkInProfileId(profile: ProfileId, url: String) {
+        val opened = tabRepository.openIn(profile, url) ?: return
+        privateTabs.select(profile, null)
+        visitFirstPage(opened)
+    }
+
     /** Changes [profile]'s [setting] for [origin], in Site settings. */
     fun setSiteSetting(profile: Profile, origin: SiteOrigin, setting: SiteSetting, enabled: Boolean) {
         scope.launch { siteSettingsRepository.set(profile.id, origin, setting, enabled) }
+        if (setting == SiteSetting.Notifications) notificationsChanged(profile.id, origin, enabled)
+    }
+
+    /** The engine follows the Site settings for [origin]'s notifications, and a site no longer allowed has none on screen. */
+    private fun notificationsChanged(profile: ProfileId, origin: SiteOrigin?, allowed: Boolean?) {
+        if (origin == null) NotificationPermissions.resetAll(context, profile) else NotificationPermissions.set(context, profile, origin, allowed)
+        if (allowed != true) siteNotifications.cancel(profile, origin)
+    }
+
+    /**
+     * The person tapped a site's notification: the page hears of it, and its site's Tab in its
+     * Profile shows, the one shown last, or a new Tab at the page that sent it (SPEC, "Web
+     * notifications"). A key this process didn't make opens nothing.
+     */
+    fun openWebNotification(key: String) {
+        val tapped = siteNotifications.tap(key) ?: return
+        val profile = tapped.source.profile
+        scope.launch {
+            // The Tab at the page that sent it, else another of the site's.
+            val tabs = tabRepository.tabs(profile).first()
+            val tab = tabs.firstOrNull { tapped.page != null && currentUrl(it) == tapped.page }
+                ?: tabs.firstOrNull { SiteOrigin.of(currentUrl(it)) == tapped.source.site }
+            if (tab != null) {
+                profileRepository.activate(profile)
+                tabRepository.select(tab.id)
+                privateTabs.select(profile, null)
+            } else {
+                openLinkInProfileId(profile, tapped.page ?: tapped.source.site.text)
+            }
+        }
     }
 
     /** Unsets [profile]'s [setting] for [origin]: the site asks again. */
     fun resetSiteSetting(profile: Profile, origin: SiteOrigin, setting: SiteSetting) {
         scope.launch { siteSettingsRepository.reset(profile.id, origin, setting) }
+        if (setting == SiteSetting.Notifications) notificationsChanged(profile.id, origin, null)
     }
 
     /** Unsets every Site setting of [profile]. */
     fun resetAllSiteSettings(profile: Profile) {
         scope.launch { siteSettingsRepository.resetAll(profile.id) }
+        notificationsChanged(profile.id, null, null)
     }
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
@@ -1052,6 +1079,7 @@ class BrowserState(
      * web data and site icons go. Its Home Screen Shortcuts are the caller's to disable.
      */
     private suspend fun forget(profile: ProfileId) {
+        siteNotifications.cancel(profile)
         live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
         unloadedStates.values.removeAll { it.first == profile }
         // Its web data goes at once. The next cold start wipes it again, in case a page
@@ -1450,6 +1478,32 @@ class BrowserState(
         return pages + searches
     }
 
+    /** The Active Profile's reading list (SPEC, "Reading list"). */
+    val readingList: StateFlow<List<ReadingItem>> = profileRepository.activeProfile
+        .filterNotNull()
+        .flatMapLatest { readingListRepository.items(it.id) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Puts [url] on [tab]'s Profile's reading list, or takes it off. Never from a Private Tab. */
+    fun toggleReading(tab: SavedTab, url: String, title: String) {
+        if (tab.isPrivate) return
+        val there = readingList.value.firstOrNull { it.url == url }
+        scope.launch { if (there != null) readingListRepository.delete(there) else readingListRepository.add(tab.profileId, url, title) }
+    }
+
+    /** The person opened [item] from the reading list: it counts as read. */
+    fun openedReading(item: ReadingItem) = setRead(item, true)
+
+    /** Marks [item] read or unread. */
+    fun setRead(item: ReadingItem, read: Boolean) {
+        scope.launch { readingListRepository.setRead(item, read) }
+    }
+
+    /** Takes [item] off its Profile's reading list. */
+    fun deleteReading(item: ReadingItem) {
+        scope.launch { readingListRepository.delete(item) }
+    }
+
     /**
      * Bookmarks the page [tab] shows, [url], in its Profile, or removes the bookmark if that
      * Profile has one. A newly bookmarked page's Tab becomes its Pinned Tab. A Private Tab stays
@@ -1535,6 +1589,21 @@ class BrowserState(
         }
     }
 
+    /** Groups [tab] in [folder], or takes it out with null (SPEC, "Tabs in Folders"). A Private Tab never is. */
+    fun moveTabToFolder(tab: SavedTab, folder: Folder?) {
+        if (tab.isPrivate) return
+        scope.launch { tabRepository.setFolder(tab.id, folder?.id) }
+    }
+
+    /** A new Folder named [name], with [tab] grouped in it. */
+    fun addFolderWithTab(profile: Profile, name: String, tab: SavedTab) {
+        if (tab.isPrivate) return
+        scope.launch {
+            val id = bookmarkRepository.addFolder(profile.id, name) ?: return@launch
+            tabRepository.setFolder(tab.id, id)
+        }
+    }
+
     fun renameFolder(folder: Folder, name: String) {
         scope.launch { bookmarkRepository.renameFolder(folder, name) }
     }
@@ -1591,7 +1660,10 @@ class BrowserState(
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         scope.launch {
             if (BrowsingData.History in choices) history.clear(profile.id)
-            if (BrowsingData.SiteSettings in choices) siteSettingsRepository.resetAll(profile.id)
+            if (BrowsingData.SiteSettings in choices) {
+                siteSettingsRepository.resetAll(profile.id)
+                notificationsChanged(profile.id, null, null)
+            }
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
                 closedTabRepository.clear(profile.id)
                 if (justClosed?.profileId == profile.id) justClosed = null
@@ -1608,20 +1680,24 @@ class BrowserState(
 
     /**
      * Pins a shortcut to the page [live] shows to the launcher, which opens it in [tab]'s Profile
-     * (SPEC, "Add to Home screen"). Never for a Private Tab.
+     * (SPEC, "Add to Home screen"). A page whose manifest asks for a window of its own pins its
+     * web app, with the manifest's start, name and icon (SPEC, "Web apps"). Never for a Private Tab.
      */
     fun addToHomeScreen(tab: SavedTab, live: Tab, profile: Profile) {
         if (tab.isPrivate) return
         val url = live.url?.takeIf(WebAddress::isWebAddress) ?: return
         val title = live.pageTitle ?: live.displayHost
+        val webApp = live.webApp
         scope.launch {
-            val shortcut = shortcutRepository.add(tab.profileId, url, title) ?: return@launch
+            val shortcut = shortcutRepository.add(tab.profileId, url, title, webApp) ?: return@launch
             // Android takes a pin request only from an app in the foreground. If the person left
             // while the icon was made, nothing is asked, and nothing is kept.
             fun foreground() = (context as? androidx.lifecycle.LifecycleOwner)?.lifecycle?.currentState?.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) != false
             val (letter, color) = app.jrny.browser.ui.siteLetterMark(url) ?: ("?" to androidx.compose.ui.graphics.Color.Gray)
             val mark = profile.emoji ?: profile.name.take(1).uppercase()
-            val icon = siteIcons.load(tab.profileId, url)
+            // The manifest's icon, fetched from the page as the page would, else the site's.
+            val icon = webApp?.icon?.let { live.fetchFromPage(it) }?.let { HomeShortcuts.decodeIcon(it.bytes) }
+                ?: siteIcons.load(tab.profileId, url)
             val asked = foreground() && HomeShortcuts.pin(
                 context,
                 shortcut,

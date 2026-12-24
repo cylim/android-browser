@@ -296,4 +296,36 @@ class PinnedRepositoryTest {
         assertNull(bookmarks.addFolder(work, "Late"))
         assertEquals(listOf("Reading[]"), shape())
     }
+
+    @Test
+    fun aTabIsGroupedInAFolderOfItsOwnProfileAndLeftOutWhenTheFolderGoes() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        val reading = bookmarks.addFolder(personal, "Reading")!!
+        val projects = bookmarks.addFolder(work, "Projects")!!
+        val news = tabs.open(personal, "https://news.example/")
+        fun folderOf(id: app.jrny.browser.tab.TabId) = runBlocking { open().single { it.id == id }.folderId }
+
+        tabs.setFolder(news, reading)
+        assertEquals(reading, folderOf(news))
+        // Another Profile's Folder takes it out instead of holding it.
+        tabs.setFolder(news, projects)
+        assertNull(folderOf(news))
+
+        tabs.setFolder(news, reading)
+        tabs.setFolder(news, null)
+        assertNull(folderOf(news))
+
+        // Reopened, a closed Tab goes back in its Folder.
+        tabs.setFolder(news, reading)
+        val back = tabs.reopen(tabs.closeRemembering(news, "https://news.example/", "News")!!, atEnd = false)!!
+        assertEquals(reading, folderOf(back))
+
+        // Deleting the Folder leaves its Tab open, in no Folder, and one reopened after comes back in none.
+        val other = tabs.open(personal, "https://other.example/")
+        tabs.setFolder(other, reading)
+        val closed = tabs.closeRemembering(other, "https://other.example/", "Other")!!
+        bookmarks.deleteFolder(Folder(reading, "Reading"))
+        assertEquals("https://news.example/" to null, open().single { it.id == back }.let { it.url to it.folderId })
+        assertNull(folderOf(tabs.reopen(closed, atEnd = true)!!))
+    }
 }

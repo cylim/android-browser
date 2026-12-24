@@ -143,6 +143,7 @@ class SettingsUiTest {
             "setting-text-follows-device" to "Pages",
             "setting-darken-pages" to "Pages",
             "setting-pull-to-refresh" to "Pages",
+            "setting-translations" to "Pages",
         )
         assertEquals(expected, groups.filterKeys { it in expected })
     }

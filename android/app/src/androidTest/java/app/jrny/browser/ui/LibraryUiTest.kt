@@ -111,7 +111,8 @@ class LibraryUiTest {
 
     private fun openFromMenu(item: String) {
         compose.onNodeWithTag("page-menu").performClick()
-        compose.onNodeWithTag(item).performClick()
+        // The menu is longer than a phone: the item may need to be scrolled to.
+        compose.onNodeWithTag(item).performScrollTo().performClick()
     }
 
     @Test

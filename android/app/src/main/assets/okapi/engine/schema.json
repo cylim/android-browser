@@ -4,6 +4,16 @@
     "description": "Engine settings GeckoView has no call for. Only Okapi's built-in extension has it.",
     "functions": [
       {
+        "name": "setZoom",
+        "type": "function",
+        "async": true,
+        "description": "Sets the full zoom of the session that shows a Tab, from 0.3 to 3.",
+        "parameters": [
+          { "name": "tabId", "type": "integer" },
+          { "name": "zoom", "type": "number" }
+        ]
+      },
+      {
         "name": "allowInsecure",
         "type": "function",
         "async": true,

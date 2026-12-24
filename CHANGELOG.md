@@ -300,10 +300,31 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a page could raise the ask to install an extension by itself, by sending the person to an extension file through a redirect with a tracking parameter such as `fbclid`. Okapi loads such an address again without the parameter, and that load counted as the person's. It now counts as theirs only after a tap or their own load.
 
+### Reading and Tabs, 2026-12-24
+
+- Reader view: a book button in the address field shows an article alone, in the browser's colors and text size, with Mozilla's Readability. The article's HTML is cleaned and shown with scripts off, so a page can't run anything in it, and the address stays the page's. It works in Private Tabs too ([#40](https://github.com/cylim/android-browser/issues/40)).
+- Reading list: page menu → "Add to reading list" saves a page to read later without pinning it, and "Reading list" shows each Profile's unread and read pages. Backups carry it.
+- Zoom for each site: page menu → "Zoom" makes a site's pages smaller or larger, from 50% to 300%, and each Profile remembers it with the site's Site settings and in backups.
+- Tabs in Folders: a Folder also holds open Tabs. Hold a Tab, then "Move to Folder…", or drag it onto a Folder. The Folder's menu → "Close its Tabs" closes them all and keeps the Folder. Backups carry it.
+
+### Translations and notifications, 2026-12-24
+
+- Translate pages on the device: a bar offers to translate a page in another language, and page menu → "Translate page…" chooses the languages. The page's text never leaves the device. The engine downloads a language's models from Mozilla only after you tap Translate, which shows their size first, and Settings → Translations downloads or deletes them ([#39](https://github.com/cylim/android-browser/issues/39), [ADR 0012](docs/adr/0012-translate-pages-on-the-device.md)).
+- Web notifications: a site you allow, once per Profile with its Site settings, shows Android notifications while one of its pages is open. Each names the site and the Profile, a tap shows the site's Tab, a locked Profile's name nothing, and Private Tabs get none. Push without Google is proposed in [ADR 0013](docs/adr/0013-web-notifications-and-push-without-google.md) ([#35](https://github.com/cylim/android-browser/issues/35)).
+
+### Custom Tabs and web apps, 2026-12-24
+
+- Custom Tabs: a link another app opens as an in-app tab now shows over that app, in the Profile a Site Rule names, with the app's color and items, Share, Find in page and "Open in Okapi". The app learns nothing about your Profiles, sign-ins or locks, and can't preload pages ([#37](https://github.com/cylim/android-browser/issues/37)).
+- Web apps: page menu → "Install app" on a site whose manifest asks for its own window pins it to the Home screen. It opens in a window and task of its own, in its Profile, with the app's name, icon and color and no address bar on its own pages. A page outside the app shows its site and a way back, and a locked Profile's web app asks for the unlock first.
+
+### Fixed after review, 2026-12-24
+
+- A collapsed Folder still lists the Tab on screen under it, so the shown Tab never disappears from the Tab list.
+- On a phone, Reader view's button takes reload's place in the address field, so the site's name no longer wraps onto two lines. Reload stays in the page menu.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
-- There is no Custom Tabs service. An app that asks for a Custom Tab gets a normal Tab.
 - A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
 - Back/forward history isn't restored after Android kills the app.
 - A Move loses unsaved form input and pages reached by submitting a form.

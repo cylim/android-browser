@@ -110,7 +110,10 @@ object MediaPlayback {
      * Whether the notification and the lock screen may name [tab]'s page: not a Private Tab's,
      * nor a locked Profile's. Everything they show about the page goes through here.
      */
-    internal fun named(tab: Tab): Boolean = !tab.profile.isPrivate && !locked(tab)
+    internal fun named(tab: Tab): Boolean = !tab.profile.isPrivate && !locked(tab) && tab !in hidden
+
+    /** Pages outside the browser window whose Profile has its lock on: a Custom Tab's or a web app's (SPEC, "Locks"). */
+    val hidden: MutableSet<Tab> = java.util.Collections.newSetFromMap(java.util.WeakHashMap())
 
     /** The title and the line under it: what the page names, else its title and site. A page that isn't [named] gets neither. */
     private fun title(context: Context, tab: Tab): Pair<String, String?> {

@@ -1,8 +1,8 @@
 {
   "manifest_version": 2,
   "name": "Okapi",
-  "version": "1.6",
-  "description": "Built into Okapi. Lets the browser show a page's icon, darken a page without a dark theme, save a file or image from the page, and open a site over http when the person asks. It reads nothing else.",
+  "version": "1.8",
+  "description": "Built into Okapi. Lets the browser show a page's icon, darken a page without a dark theme, save a file or image from the page, show its article in Reader view, zoom it, and open a site over http when the person asks. It reads nothing else.",
   "browser_specific_settings": {
     "gecko": {
       "id": "bridge@okapi.jrny.app"
@@ -26,7 +26,7 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["page.js", "test.js"],
+      "js": ["page.js", "readability/Readability-readerable.js", "readability/Readability.js", "reader.js", "test.js"],
       "run_at": "document_start",
       "all_frames": false
     }

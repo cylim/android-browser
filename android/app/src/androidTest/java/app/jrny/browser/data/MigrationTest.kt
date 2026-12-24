@@ -270,12 +270,77 @@ class MigrationTest {
     }
 
     @Test
-    fun version15LetsExtensionsBeLimitedAndKeepsProfiles() {
+    fun version15KeepsSiteSettingsWithNoZoomLevel() {
         helper.createDatabase(DB, 14).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO site_settings (profileId, origin, setting, enabled) VALUES (1, 'https://meet.example', 'camera', 1)")
+        }
+        helper.runMigrationsAndValidate(DB, 15, true).use { db ->
+            db.query("SELECT setting, enabled, level FROM site_settings").use { rows ->
+                rows.moveToFirst()
+                assertEquals(Triple("camera", 1, true), Triple(rows.getString(0), rows.getInt(1), rows.isNull(2)))
+            }
+        }
+    }
+
+    @Test
+    fun version16AddsAnEmptyReadingListAndKeepsProfiles() {
+        helper.createDatabase(DB, 15).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 16, true).use { db ->
+            db.query("SELECT COUNT(*) FROM reading_list").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+            db.query("SELECT name FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Personal", rows.getString(0))
+            }
+        }
+    }
+
+    @Test
+    fun version17LeavesEveryTabOutOfAFolderOpenOrClosed() {
+        helper.createDatabase(DB, 16).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position) VALUES (3, 1, 'https://a.example/', 'A', 0, 1, 0)")
+            db.execSQL("INSERT INTO closed_tabs (id, profileId, tabId, url, title, closedAt, position) VALUES (1, 1, 4, 'https://b.example/', 'B', 5, 1)")
+        }
+        helper.runMigrationsAndValidate(DB, 17, true).use { db ->
+            db.query("SELECT url, folderId FROM tabs").use { rows ->
+                rows.moveToFirst()
+                assertEquals("https://a.example/" to true, rows.getString(0) to rows.isNull(1))
+            }
+            db.query("SELECT folderId FROM closed_tabs").use { rows ->
+                rows.moveToFirst()
+                assertTrue(rows.isNull(0))
+            }
+        }
+    }
+
+    @Test
+    fun version18KeepsEveryShortcutAPagesShortcut() {
+        helper.createDatabase(DB, 17).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
+            db.execSQL("INSERT INTO shortcuts (id, profileId, url, title, createdAt) VALUES ('okapi-1', 1, 'https://a.example/', 'A', 5)")
+        }
+        helper.runMigrationsAndValidate(DB, 18, true).use { db ->
+            db.query("SELECT url, scope, appName, themeColor, backgroundColor FROM shortcuts").use { rows ->
+                rows.moveToFirst()
+                assertEquals("https://a.example/", rows.getString(0))
+                assertTrue((1..4).all(rows::isNull))
+            }
+        }
+    }
+
+    @Test
+    fun version19LetsExtensionsBeLimitedAndKeepsProfiles() {
+        helper.createDatabase(DB, 18).use { db ->
             db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0)")
             db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked) VALUES (2, 'Work', 'Teal', 'Build', 0, 0, 'Medium', 1, 0)")
         }
-        helper.runMigrationsAndValidate(DB, 15, true).use { db ->
+        helper.runMigrationsAndValidate(DB, 19, true).use { db ->
             db.query("SELECT COUNT(*) FROM profiles").use { rows ->
                 rows.moveToFirst()
                 assertEquals(2, rows.getInt(0))

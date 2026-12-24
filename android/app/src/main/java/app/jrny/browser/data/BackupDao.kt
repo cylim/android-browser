@@ -6,12 +6,13 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import app.jrny.browser.library.ReadingEntity
 
 /**
  * One Profile's rows, as a backup holds them (SPEC, "Backup"). Read from the database, ids are
  * the database's own. Handed to [BackupDao.restore], ids are the backup's: a bookmark's
  * [BookmarkEntity.folderId] names one of [folders] by its id, a Tab's [TabEntity.bookmarkId] one
- * of [bookmarks], the Active Profile has an [ProfileEntity.activation] above 0, and the selected
+ * of [bookmarks] and its [TabEntity.folderId] one of [folders], the Active Profile has an [ProfileEntity.activation] above 0, and the selected
  * Tab a [TabEntity.lastUsed] above 0. Every `profileId` is ignored.
  */
 data class ProfileRows(
@@ -22,6 +23,7 @@ data class ProfileRows(
     val tabs: List<TabEntity> = emptyList(),
     val siteRules: List<SiteRuleEntity> = emptyList(),
     val siteSettings: List<SiteSettingEntity> = emptyList(),
+    val readingList: List<ReadingEntity> = emptyList(),
 )
 
 /** What [BackupDao.restore] took away: the Profiles it replaced, and their Home Screen Shortcuts. */
@@ -64,6 +66,9 @@ abstract class BackupDao(private val database: RoomDatabase) {
     open suspend fun extensionLimits(): Map<String, List<Long>> =
         extensionLimitRows().groupBy { it.extensionId }.mapValues { (_, rows) -> rows.mapNotNull { it.profileId } }
 
+    @Query("SELECT * FROM reading_list WHERE profileId = :profileId ORDER BY addedAt, id")
+    protected abstract suspend fun readingList(profileId: Long): List<ReadingEntity>
+
     /** Every live Profile and what it holds, read together. */
     @Transaction
     open suspend fun snapshot(): List<ProfileRows> = liveProfiles().map { profile ->
@@ -75,6 +80,7 @@ abstract class BackupDao(private val database: RoomDatabase) {
             tabs(profile.id),
             siteRules(profile.id),
             siteSettings(profile.id),
+            readingList(profile.id),
         )
     }
 
@@ -98,6 +104,10 @@ abstract class BackupDao(private val database: RoomDatabase) {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     protected abstract suspend fun insertSiteSetting(setting: SiteSettingEntity): Long
+
+    /** A page the reading list has already stays as it is here. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    protected abstract suspend fun insertReading(item: ReadingEntity): Long
 
     @Query("SELECT id FROM bookmarks WHERE profileId = :profileId AND url = :url")
     protected abstract suspend fun bookmarkOf(profileId: Long, url: String): Long?
@@ -124,7 +134,8 @@ abstract class BackupDao(private val database: RoomDatabase) {
      * To merge ([replace] false), each incoming Profile joins the live Profile of the same name,
      * ignoring case, one to one, and the rest are added. Only what is missing is added: a
      * bookmark or Folder the Profile has, by address or name, a visit at the same time, a Tab
-     * with the same address, a Site Rule's pattern or a site's setting stays as it is here. The
+     * with the same address, a Site Rule's pattern, a site's setting or a page on the reading
+     * list stays as it is here. The
      * Active Profile and every selected Tab stay too, and the added Tabs come last in use.
      *
      * To replace, every incoming Profile is added as a new one, the backup's Active Profile
@@ -233,7 +244,16 @@ abstract class BackupDao(private val database: RoomDatabase) {
             tab.url?.let(open::add)
             val pinned = tab.bookmarkId?.let(bookmarkIds::get)?.takeIf { it in added && !isOpen(it) }
             // At the end of the Tab list, in the backup's order.
-            val id = insertTab(tab.copy(id = 0, profileId = profileId, lastUsed = 0, bookmarkId = pinned, position = jrny.tabs().nextPosition(profileId)))
+            val id = insertTab(
+                tab.copy(
+                    id = 0,
+                    profileId = profileId,
+                    lastUsed = 0,
+                    bookmarkId = pinned,
+                    folderId = tab.folderId?.let(folderIds::get),
+                    position = jrny.tabs().nextPosition(profileId),
+                ),
+            )
             if (!target.merged && tab.lastUsed > 0) selected = id
         }
         if (!target.merged) {
@@ -242,5 +262,6 @@ abstract class BackupDao(private val database: RoomDatabase) {
         }
 
         rows.siteSettings.forEach { insertSiteSetting(it.copy(profileId = profileId)) }
+        rows.readingList.forEach { insertReading(it.copy(id = 0, profileId = profileId)) }
     }
 }

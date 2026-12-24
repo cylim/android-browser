@@ -27,6 +27,7 @@ class Repositories(database: JrnyDatabase) {
     val siteSettings = SiteSettingsRepository(database.siteSettings())
     val closedTabs = app.jrny.browser.tab.ClosedTabRepository(database.closedTabs())
     val shortcuts = app.jrny.browser.shortcut.ShortcutRepository(database.shortcuts())
+    val readingList = app.jrny.browser.library.ReadingListRepository(database.readingList())
 
     /** The Profiles each extension works in (SPEC, "Extensions"). */
     val extensionLimits = app.jrny.browser.engine.ExtensionLimitRepository(database.extensionLimits())
