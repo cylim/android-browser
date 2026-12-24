@@ -330,6 +330,9 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a Folder that held only open Tabs was listed under "Pinned". It is now listed at the top of the Tabs, under their label, in the Sidebar and in the Tab Overview.
 
+- Fixed: at 200% text the address field wrapped the site onto several lines. It stays on one line: the part before the site's owner goes first, then the owner's text gets smaller, down to 12dp.
+- Print and Save as PDF have different icons in the page menu: Save as PDF shows a PDF page.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

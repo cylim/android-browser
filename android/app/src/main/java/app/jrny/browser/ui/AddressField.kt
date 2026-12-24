@@ -7,7 +7,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
@@ -247,11 +248,11 @@ fun AddressField(
 }
 
 /**
- * A web page's [host] as the field shows it while not typing. Its registrable domain (who owns the
- * site, from the Public Suffix List) always shows in full, wrapping if it must; only the part before
- * it is cut, from the start, so `accounts.google.com.signin-verify.com` shows
- * `…signin-verify.com`. A host is written left to right, whatever the layout's direction. The
- * screen reader reads the address itself, so this is hidden from it.
+ * A web page's [host] as the field shows it while not typing, always on one line. Its registrable
+ * domain (who owns the site, from the Public Suffix List) shows in full; only the part before it
+ * is cut, from the start, so `accounts.google.com.signin-verify.com` shows `…signin-verify.com`.
+ * A host is written left to right, whatever the layout's direction. The screen reader reads the
+ * address itself, so this is hidden from it.
  */
 @Composable
 internal fun SiteName(host: String, prefixColor: androidx.compose.ui.graphics.Color = MaterialTheme.colorScheme.onSurfaceVariant) {
@@ -273,27 +274,31 @@ internal fun SiteName(host: String, prefixColor: androidx.compose.ui.graphics.Co
 }
 
 /**
- * The site's registrable domain, never cut: on one line, its text made smaller down to
- * [SITE_OWNER_MIN_SIZE] if it must (large text, a narrow field), and wrapped only if even that
- * doesn't fit.
+ * The site's registrable domain, on one line: its text made smaller if it must (large text, a
+ * narrow field), down to [SITE_OWNER_MIN] whatever the font scale. An owner that is longer even
+ * then is cut from its start, so its end, with the public suffix, still shows.
  */
 @Composable
 private fun SiteOwner(site: String) {
     val style = LocalTextStyle.current
     val measurer = rememberTextMeasurer()
+    val least = with(LocalDensity.current) { SITE_OWNER_MIN.toSp() }.let { if (it.value < style.fontSize.value) it else style.fontSize }
     BoxWithConstraints {
-        val fitsOneLine = measurer.measure(site, style.copy(fontSize = SITE_OWNER_MIN_SIZE), maxLines = 1).size.width <= constraints.maxWidth
+        val fits = measurer.measure(site, style.copy(fontSize = least), maxLines = 1, softWrap = false).size.width <= constraints.maxWidth
         Text(
             site,
-            maxLines = if (fitsOneLine) 1 else Int.MAX_VALUE,
-            autoSize = if (fitsOneLine) TextAutoSize.StepBased(minFontSize = SITE_OWNER_MIN_SIZE, maxFontSize = style.fontSize) else null,
+            maxLines = 1,
+            softWrap = false,
+            overflow = if (fits) TextOverflow.Clip else TextOverflow.StartEllipsis,
+            autoSize = if (fits) TextAutoSize.StepBased(minFontSize = least, maxFontSize = style.fontSize) else null,
+            fontSize = if (fits) TextUnit.Unspecified else least,
             modifier = Modifier.testTag("address-site-owner"),
         )
     }
 }
 
-/** The least size the site's owner is made in the address field before it wraps. */
-private val SITE_OWNER_MIN_SIZE = 12.sp
+/** The least size of the site's owner in the address field, in dp so that large text can still fit. */
+private val SITE_OWNER_MIN = 12.dp
 
 /**
  * The address the field shows: none while the Tab has no web page and shows the Start Page. A

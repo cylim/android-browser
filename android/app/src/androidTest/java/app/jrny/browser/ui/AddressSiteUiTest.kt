@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -77,6 +78,38 @@ class AddressSiteUiTest {
         }
         // What comes before is cut, from its start.
         assertTrue(compose.onNodeWithTag("address-site-prefix", useUnmergedTree = true).textLayout().isLineEllipsized(0))
+    }
+
+    /**
+     * At 200% font scale in a phone's field, the site stays on one line: the part before the
+     * owner goes first, then the owner's text gets smaller, down to 12dp whatever the font scale.
+     */
+    @Test
+    fun atDoubleTextTheSiteStaysOnOneLineWithItsOwnerWhole() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                JrnyTheme { Box(Modifier.width(96.dp)) { SiteName("fr.wikipedia.org") } }
+            }
+        }
+        compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().run {
+            assertEquals(1, lineCount)
+            assertEquals("wikipedia.org".length, getLineEnd(0))
+            assertFalse(isLineEllipsized(0))
+        }
+    }
+
+    /** An owner too long for the field even at its smallest stays on one line, cut from its start, so its end shows. */
+    @Test
+    fun anOwnerTooLongForTheFieldIsCutFromItsStartOnOneLine() {
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(2f)) {
+                JrnyTheme { Box(Modifier.width(96.dp)) { SiteName("a-very-long-registrable-name-for-a-shop.example") } }
+            }
+        }
+        compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().run {
+            assertEquals(1, lineCount)
+            assertTrue(isLineEllipsized(0))
+        }
     }
 
     @Test

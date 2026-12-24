@@ -224,7 +224,7 @@ fun PageMenu(
             Item(R.string.print, JrnyIcons.Print, "menu-print", enabled = url != null) {
                 Sharing.print(context, tab)
             }
-            Item(R.string.save_as_pdf, JrnyIcons.Print, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
+            Item(R.string.save_as_pdf, JrnyIcons.PictureAsPdf, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
             if (onAddToHome != null) {
                 // A page whose manifest asks for a window of its own is installed as a web app (SPEC, "Web apps").
                 Item(if (tab.webApp != null) R.string.install_app else R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)
