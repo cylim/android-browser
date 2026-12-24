@@ -542,7 +542,23 @@ class Tab(
         val ask = fileChooser ?: return
         fileChooser = null
         // Cancelling can't wait: it is also how a closing Tab answers, after its scope has ended.
-        if (files.isNullOrEmpty()) ask.cancel() else scope.launch { ask.answer(files) }
+        if (files.isNullOrEmpty()) ask.cancel() else scope.launch { handedFiles += ask.answer(files).map { pageStarts to it } }
+    }
+
+    /**
+     * The files handed to the Tab's pages (SPEC, "File upload"), each with the [pageStarts] count of
+     * the page it went to. Once a later page has loaded, that page's form has been sent, and its
+     * files go; the rest go with the Tab.
+     */
+    private val handedFiles = mutableListOf<Pair<Int, java.io.File>>()
+    private var pageStarts = 0
+
+    private fun deleteHandedFiles(all: Boolean) {
+        val done = handedFiles.filter { all || it.first < pageStarts }
+        if (done.isEmpty()) return
+        handedFiles -= done.toSet()
+        val files = done.map { it.second }
+        Thread { UploadFiles.delete(context, files) }.start()
     }
 
     /** The [httpAuth] ask has been answered. */
@@ -927,6 +943,7 @@ class Tab(
     /** Frees the sessions. The Tab can't be used afterwards. */
     fun destroy() {
         scope.cancel()
+        deleteHandedFiles(all = true)
         pendingSeen?.let(main::removeCallbacks)
         endAsks()
         download?.let(::discard)
@@ -1357,6 +1374,7 @@ class Tab(
             // A new session's own empty page, which no one asked for: it isn't the Tab's page.
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
+            pageStarts++
             // Reader view belongs to the page that was there, as does whether it has an article.
             closeReader()
             readerable = false
@@ -1434,6 +1452,9 @@ class Tab(
                 titleBeforeStart?.let { title = it }
                 url = loadedUrl
                 addressRequested = false
+            } else {
+                // A later page arrived, so the earlier pages' forms have been sent.
+                deleteHandedFiles(all = false)
             }
             pageStarting = false
             onPageChanged(this@Tab)

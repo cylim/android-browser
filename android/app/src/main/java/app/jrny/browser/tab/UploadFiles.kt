@@ -47,7 +47,11 @@ object UploadFiles {
      * ended (SPEC, "Private Tabs"). Each copy's own folder goes with it.
      */
     fun discard(context: Context, store: WebProfile) {
-        val files = synchronized(privateFiles) { privateFiles.remove(store.name) } ?: return
+        delete(context, synchronized(privateFiles) { privateFiles.remove(store.name) } ?: return)
+    }
+
+    /** Deletes [files] handed to a page, and each copy's own folder with it. */
+    fun delete(context: Context, files: List<File>) {
         val copies = File(context.cacheDir, COPY_FOLDER).canonicalFile
         for (file in files) {
             file.delete()

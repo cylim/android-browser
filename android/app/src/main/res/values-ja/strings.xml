@@ -352,6 +352,7 @@
     <string name="choose_files">ファイルを選択</string>
     <string name="take_photo">写真を撮る</string>
     <string name="record_video">動画を撮る</string>
+    <string name="file_not_handed">Okapi はこのファイルをページに渡せませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>

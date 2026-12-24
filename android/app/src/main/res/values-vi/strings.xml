@@ -352,6 +352,7 @@
     <string name="choose_files">Chọn các tệp</string>
     <string name="take_photo">Chụp ảnh</string>
     <string name="record_video">Quay video</string>
+    <string name="file_not_handed">Okapi không thể chuyển tệp này cho trang. Thiết bị có thể đã hết dung lượng.</string>
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>

@@ -352,6 +352,7 @@
     <string name="choose_files">選擇多個檔案</string>
     <string name="take_photo">拍照</string>
     <string name="record_video">錄製影片</string>
+    <string name="file_not_handed">Okapi 無法將這個檔案交給網頁。裝置的儲存空間可能已滿。</string>
     <string name="http_auth_title">登入 %1$s</string>
     <string name="http_auth_realm">網站提示：「%1$s」</string>
     <string name="http_auth_not_kept">Okapi 不會保留你在這裡輸入的內容。密碼管理工具可以幫你填寫。</string>

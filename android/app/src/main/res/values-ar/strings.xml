@@ -397,6 +397,7 @@
     <string name="choose_files">اختيار ملفات</string>
     <string name="take_photo">التقاط صورة</string>
     <string name="record_video">تسجيل فيديو</string>
+    <string name="file_not_handed">تعذّر على Okapi تسليم هذا الملف إلى الصفحة. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>

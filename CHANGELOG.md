@@ -399,6 +399,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Settings has a "Password manager" row that names the one Android uses, or says there is none and opens Android's list to choose one.
 - Custom Tab and web app windows count toward the number of live pages, and a window behind the browser unloads its page when memory runs short, then loads it again when you come back. On Android 14 and later, which no longer warns an app in front, the engine's page process ending now counts as that warning.
 - Fixed: a tapped link that reached an app's site through a redirect, or lost a tracking parameter such as `fbclid`, didn't offer the app.
+- A file handed to a page's file field, and its copy, is removed once a later page has loaded or the Tab closes, not only at the next start. A copy that fails, as on a full device, now says so.
 - Fixed: with "Darken pages" on, a light frame inside a darkened page, such as a comment box, stayed bright white. Each frame now darkens by its own colors.
 - An alert, question or text prompt from a frame of another site, such as an ad, names that site instead of the page's.
 - The HTTP sign-in dialog says when the last try was wrong, when the password is sent without encryption, and when another site asks from a frame inside the page.

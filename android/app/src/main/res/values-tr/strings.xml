@@ -361,6 +361,7 @@
     <string name="choose_files">Dosyaları seç</string>
     <string name="take_photo">Fotoğraf çek</string>
     <string name="record_video">Video kaydet</string>
+    <string name="file_not_handed">Okapi bu dosyayı sayfaya veremedi. Cihazda yer kalmamış olabilir.</string>
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>

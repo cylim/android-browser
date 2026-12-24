@@ -379,6 +379,7 @@
     <string name="choose_files">Wybierz pliki</string>
     <string name="take_photo">Zrób zdjęcie</string>
     <string name="record_video">Nagraj film</string>
+    <string name="file_not_handed">Okapi nie mógł przekazać tego pliku stronie. Na urządzeniu może brakować miejsca.</string>
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>

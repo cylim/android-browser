@@ -379,6 +379,7 @@
     <string name="choose_files">Выбрать файлы</string>
     <string name="take_photo">Сделать фото</string>
     <string name="record_video">Записать видео</string>
+    <string name="file_not_handed">Okapi не удалось передать этот файл странице. Возможно, на устройстве закончилось место.</string>
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>

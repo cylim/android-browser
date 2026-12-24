@@ -316,8 +316,8 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 - A page's file field opens Android's file picker. The picker shows the kinds of file the page accepts, and allows several files if the page does.
 - When the page accepts images or video, the picker also offers "Take photo" or "Record video", which open the camera app. With `capture` set, the page still gets the choice, not the camera straight away.
-- A photo or video the camera app makes is kept in the app's cache, where the page can read it, and removed the next time the app starts, or for a Private Tab when its private session ends (see "Private Tabs"). So is a page's file that a save or a print left behind when Android ended the app mid-way.
-- The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed the next time the app starts. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder, and not through a link or a `..` out of it.
+- A photo or video the camera app makes is kept in the app's cache, where the page can read it. It is removed once a later page has loaded in the Tab, so the form that sent it is done, or when the Tab closes, and at the latest the next time the app starts, or for a Private Tab when its private session ends (see "Private Tabs"). So is a page's file that a save or a print left behind when Android ended the app mid-way.
+- The engine reads only files on disk. A file chosen in the picker is copied into the app's cache first, under the name the picker gives it, and the copy is removed as a camera photo is. When the copy fails, as on a full device, the page gets no file and a message says so. A picker app can't hand the page a file of Okapi's own: a file on disk is taken only from the camera's folder, and not through a link or a `..` out of it.
 
 ### Fullscreen video
 

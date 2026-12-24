@@ -361,6 +361,7 @@
     <string name="choose_files">Dateien auswählen</string>
     <string name="take_photo">Foto aufnehmen</string>
     <string name="record_video">Video aufnehmen</string>
+    <string name="file_not_handed">Okapi konnte diese Datei nicht an die Seite übergeben. Der Speicher des Geräts ist vielleicht voll.</string>
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>

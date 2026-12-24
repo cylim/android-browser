@@ -342,6 +342,14 @@ class PageAsksUiTest {
         compose.waitUntil(15_000) { exists("file-source-dialog") }
         compose.runOnUiThread { tab.answerFileChooser(listOf(address)) }
         awaitTitle("got note.txt: hello upload")
+
+        // The copy stays while its page may still send it, and goes once a later page has loaded.
+        val copies = File(instrumentation.targetContext.cacheDir, "uploads")
+        val copy = copies.walk().single { it.name == "note.txt" }
+        compose.runOnUiThread { tab.load(server!!.url("/page")) }
+        awaitTitle("upload")
+        compose.waitUntil(5_000) { !copy.exists() && !copy.parentFile!!.exists() }
+        assertTrue("the shared file itself stays", shared.exists())
     }
 
     @Test

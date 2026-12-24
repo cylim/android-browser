@@ -361,6 +361,7 @@
     <string name="choose_files">Bestanden kiezen</string>
     <string name="take_photo">Foto maken</string>
     <string name="record_video">Video opnemen</string>
+    <string name="file_not_handed">Okapi kon dit bestand niet aan de pagina geven. Het apparaat heeft misschien geen ruimte meer.</string>
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>

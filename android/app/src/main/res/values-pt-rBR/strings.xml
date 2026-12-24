@@ -370,6 +370,7 @@
     <string name="choose_files">Escolher arquivos</string>
     <string name="take_photo">Tirar foto</string>
     <string name="record_video">Gravar vídeo</string>
+    <string name="file_not_handed">O Okapi não conseguiu passar este arquivo para a página. O dispositivo pode estar sem espaço.</string>
     <string name="http_auth_title">Fazer login em %1$s</string>
     <string name="http_auth_realm">O site diz: \"%1$s\"</string>
     <string name="http_auth_not_kept">O Okapi não guarda o que você digita aqui. Um gerenciador de senhas pode preencher.</string>
