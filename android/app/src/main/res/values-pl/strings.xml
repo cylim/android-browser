@@ -399,6 +399,14 @@
     <string name="share_link">Udostępnij link</string>
     <string name="open_image_in_new_tab">Otwórz obraz w nowej karcie</string>
     <string name="save_image">Zapisz obraz</string>
+    <string name="download_link">Pobierz link</string>
+    <string name="copy_link_text">Kopiuj tekst linku</string>
+    <string name="open_video_in_new_tab">Otwórz wideo w nowej karcie</string>
+    <string name="save_video">Zapisz wideo</string>
+    <string name="copy_video_address">Kopiuj adres wideo</string>
+    <string name="open_audio_in_new_tab">Otwórz audio w nowej karcie</string>
+    <string name="save_audio">Zapisz audio</string>
+    <string name="copy_audio_address">Kopiuj adres audio</string>
     <string name="copy_image">Kopiuj obraz</string>
     <string name="share_image">Udostępnij obraz</string>
     <string name="opened_in_new_tab">Otwarto w nowej karcie</string>

@@ -381,6 +381,14 @@
     <string name="share_link">Bağlantıyı paylaş</string>
     <string name="open_image_in_new_tab">Görseli yeni sekmede aç</string>
     <string name="save_image">Görseli kaydet</string>
+    <string name="download_link">Bağlantıyı indir</string>
+    <string name="copy_link_text">Bağlantı metnini kopyala</string>
+    <string name="open_video_in_new_tab">Videoyu yeni sekmede aç</string>
+    <string name="save_video">Videoyu kaydet</string>
+    <string name="copy_video_address">Video adresini kopyala</string>
+    <string name="open_audio_in_new_tab">Sesi yeni sekmede aç</string>
+    <string name="save_audio">Sesi kaydet</string>
+    <string name="copy_audio_address">Ses adresini kopyala</string>
     <string name="copy_image">Görseli kopyala</string>
     <string name="share_image">Görseli paylaş</string>
     <string name="opened_in_new_tab">Yeni sekmede açıldı</string>

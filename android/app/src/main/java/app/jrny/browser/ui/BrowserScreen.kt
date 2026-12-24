@@ -948,7 +948,7 @@ fun BrowserWindow(
             private = private,
             canUseOtherProfile = profiles.all.size > 1,
             links = links,
-            onSaveImage = { tab.offerFile(it) },
+            onSaveFile = { tab.offerFile(it) },
             onPickProfile = { linkToPick = it },
             onDismiss = tab::dismissPressed,
             scope = scope,

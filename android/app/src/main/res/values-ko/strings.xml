@@ -372,6 +372,14 @@
     <string name="share_link">링크 공유</string>
     <string name="open_image_in_new_tab">새 탭에서 이미지 열기</string>
     <string name="save_image">이미지 저장</string>
+    <string name="download_link">링크 다운로드</string>
+    <string name="copy_link_text">링크 텍스트 복사</string>
+    <string name="open_video_in_new_tab">새 탭에서 동영상 열기</string>
+    <string name="save_video">동영상 저장</string>
+    <string name="copy_video_address">동영상 주소 복사</string>
+    <string name="open_audio_in_new_tab">새 탭에서 오디오 열기</string>
+    <string name="save_audio">오디오 저장</string>
+    <string name="copy_audio_address">오디오 주소 복사</string>
     <string name="copy_image">이미지 복사</string>
     <string name="share_image">이미지 공유</string>
     <string name="opened_in_new_tab">새 탭에서 열림</string>

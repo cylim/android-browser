@@ -120,7 +120,7 @@ fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
                 openInPrivateTab = null,
                 fetchImage = { url -> app.jrny.browser.download.FetchedImage.fromPage(tab, url) },
             ),
-            onSaveImage = { tab.offerFile(it) },
+            onSaveFile = { tab.offerFile(it) },
             onPickProfile = {},
             onDismiss = tab::dismissPressed,
             scope = scope,

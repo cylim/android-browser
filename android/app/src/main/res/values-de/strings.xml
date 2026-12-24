@@ -381,6 +381,14 @@
     <string name="share_link">Link teilen</string>
     <string name="open_image_in_new_tab">Bild in neuem Tab öffnen</string>
     <string name="save_image">Bild speichern</string>
+    <string name="download_link">Link herunterladen</string>
+    <string name="copy_link_text">Linktext kopieren</string>
+    <string name="open_video_in_new_tab">Video in neuem Tab öffnen</string>
+    <string name="save_video">Video speichern</string>
+    <string name="copy_video_address">Videoadresse kopieren</string>
+    <string name="open_audio_in_new_tab">Audio in neuem Tab öffnen</string>
+    <string name="save_audio">Audio speichern</string>
+    <string name="copy_audio_address">Audioadresse kopieren</string>
     <string name="copy_image">Bild kopieren</string>
     <string name="share_image">Bild teilen</string>
     <string name="opened_in_new_tab">In einem neuen Tab geöffnet</string>

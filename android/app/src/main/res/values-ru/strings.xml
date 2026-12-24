@@ -399,6 +399,14 @@
     <string name="share_link">Поделиться ссылкой</string>
     <string name="open_image_in_new_tab">Открыть изображение в новой вкладке</string>
     <string name="save_image">Сохранить изображение</string>
+    <string name="download_link">Скачать по ссылке</string>
+    <string name="copy_link_text">Копировать текст ссылки</string>
+    <string name="open_video_in_new_tab">Открыть видео в новой вкладке</string>
+    <string name="save_video">Сохранить видео</string>
+    <string name="copy_video_address">Копировать адрес видео</string>
+    <string name="open_audio_in_new_tab">Открыть аудио в новой вкладке</string>
+    <string name="save_audio">Сохранить аудио</string>
+    <string name="copy_audio_address">Копировать адрес аудио</string>
     <string name="copy_image">Копировать изображение</string>
     <string name="share_image">Поделиться изображением</string>
     <string name="opened_in_new_tab">Открыто в новой вкладке</string>

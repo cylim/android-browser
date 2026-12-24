@@ -390,6 +390,14 @@
     <string name="share_link">Share link</string>
     <string name="open_image_in_new_tab">Open image in new Tab</string>
     <string name="save_image">Save image</string>
+    <string name="download_link">Download link</string>
+    <string name="copy_link_text">Copy link text</string>
+    <string name="open_video_in_new_tab">Open video in new Tab</string>
+    <string name="save_video">Save video</string>
+    <string name="copy_video_address">Copy video address</string>
+    <string name="open_audio_in_new_tab">Open audio in new Tab</string>
+    <string name="save_audio">Save audio</string>
+    <string name="copy_audio_address">Copy audio address</string>
     <string name="copy_image">Copy image</string>
     <string name="share_image">Share image</string>
     <string name="opened_in_new_tab">Opened in a new Tab</string>

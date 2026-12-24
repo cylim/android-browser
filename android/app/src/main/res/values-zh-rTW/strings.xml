@@ -372,6 +372,14 @@
     <string name="share_link">分享連結</string>
     <string name="open_image_in_new_tab">在新分頁中開啟圖片</string>
     <string name="save_image">儲存圖片</string>
+    <string name="download_link">下載連結</string>
+    <string name="copy_link_text">複製連結文字</string>
+    <string name="open_video_in_new_tab">在新分頁中開啟影片</string>
+    <string name="save_video">儲存影片</string>
+    <string name="copy_video_address">複製影片網址</string>
+    <string name="open_audio_in_new_tab">在新分頁中開啟音訊</string>
+    <string name="save_audio">儲存音訊</string>
+    <string name="copy_audio_address">複製音訊網址</string>
     <string name="copy_image">複製圖片</string>
     <string name="share_image">分享圖片</string>
     <string name="opened_in_new_tab">已在新分頁中開啟</string>

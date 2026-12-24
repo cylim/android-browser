@@ -443,14 +443,15 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 
 ### Link and image menu
 
-Holding a link or an image opens a menu:
+Holding a link, an image, a video or an audio player opens a menu:
 
-- On a link: Open in new Tab, Open in Private Tab, Open in Profile…, Copy link, Share link.
+- On a link: Open in new Tab, Open in Private Tab, Open in Profile…, Copy link, Share link, Copy link text and Download link. Copy link text is offered only when the link has text, and Download link only for a web address, not a `data:` or `blob:` link.
 - On an image: Open image in new Tab, Save image, Copy image, Share image. An image that is also a link gets both sets.
+- On a video or an audio player that plays a web address: Open video in new Tab, Save video and Copy video address, or the same for audio. One that plays a `blob:` stream, as most streaming sites do, keeps the engine's own handling, since its address can't be opened or saved.
 - Copy image and Share image fetch the image as the page would. An image that can't be fetched, such as one its site refuses to hand over, says so in a short message.
 - "Open in new Tab" opens the address as a new Tab at the end of the Profile's Tab list and stays on the current Tab. A bar offers "Show" to go to it.
 - In a Private Tab, "Open in new Tab" opens a Private Tab, "Open in Private Tab" is not offered, and "Open in Profile…" is hidden.
-- "Save image" works like a download from the page: it asks first, and it uses the Tab's Profile.
+- "Save image", "Download link" and "Save video" work like a download from the page: they ask first, and they use the Tab's Profile.
 
 ### Share, Copy link and Print
 

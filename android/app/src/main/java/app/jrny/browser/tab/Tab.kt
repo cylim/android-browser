@@ -1467,12 +1467,20 @@ class Tab(
 
         override fun onContextMenu(session: GeckoSession, screenX: Int, screenY: Int, element: ContentDelegate.ContextElement) {
             if (session != this@Tab.session) return
-            // Holding a link or an image opens its menu; anything else keeps GeckoView's own
-            // handling, such as selecting text.
+            // Holding a link, an image, or a video or audio with a web address opens its menu;
+            // anything else keeps GeckoView's own handling, such as selecting text.
             val link = element.linkUri?.takeIf { it.isNotBlank() }
-            val image = element.srcUri?.takeIf { it.isNotBlank() && element.type == ContentDelegate.ContextElement.TYPE_IMAGE }
-            if (link == null && image == null) return
-            pressed = PressedItem(link = link, image = image)
+            val src = element.srcUri?.takeIf { it.isNotBlank() }
+            val image = src?.takeIf { element.type == ContentDelegate.ContextElement.TYPE_IMAGE }
+            val media = src?.takeIf(WebAddress::isWebAddress)?.let {
+                when (element.type) {
+                    ContentDelegate.ContextElement.TYPE_VIDEO -> PressedMedia(it, video = true)
+                    ContentDelegate.ContextElement.TYPE_AUDIO -> PressedMedia(it, video = false)
+                    else -> null
+                }
+            }
+            if (link == null && image == null && media == null) return
+            pressed = PressedItem(link = link, image = image, linkText = element.linkText?.trim()?.takeIf { link != null && it.isNotEmpty() }, media = media)
         }
 
         override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
@@ -1782,8 +1790,14 @@ class Tab(
 
 private typealias Uri = android.net.Uri
 
-/** What the person is holding on the page: a link, an image, or an image that is a link. */
-data class PressedItem(val link: String?, val image: String?)
+/**
+ * What the person is holding on the page: a link, an image, a video or audio, or an image or a
+ * video that is a link. [linkText] is the link's text, when it has any.
+ */
+data class PressedItem(val link: String?, val image: String?, val linkText: String? = null, val media: PressedMedia? = null)
+
+/** A video or audio element the person holds, by the web address of what it plays. */
+data class PressedMedia(val address: String, val video: Boolean)
 
 /**
  * A pop-up the page at [site] opened without a tap, blocked (SPEC, "New windows"). [target] is

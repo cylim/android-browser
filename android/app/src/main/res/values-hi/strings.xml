@@ -381,6 +381,14 @@
     <string name="share_link">लिंक शेयर करें</string>
     <string name="open_image_in_new_tab">इमेज नए टैब में खोलें</string>
     <string name="save_image">इमेज सेव करें</string>
+    <string name="download_link">लिंक डाउनलोड करें</string>
+    <string name="copy_link_text">लिंक का टेक्स्ट कॉपी करें</string>
+    <string name="open_video_in_new_tab">वीडियो नए टैब में खोलें</string>
+    <string name="save_video">वीडियो सेव करें</string>
+    <string name="copy_video_address">वीडियो का पता कॉपी करें</string>
+    <string name="open_audio_in_new_tab">ऑडियो नए टैब में खोलें</string>
+    <string name="save_audio">ऑडियो सेव करें</string>
+    <string name="copy_audio_address">ऑडियो का पता कॉपी करें</string>
     <string name="copy_image">इमेज कॉपी करें</string>
     <string name="share_image">इमेज शेयर करें</string>
     <string name="opened_in_new_tab">नए टैब में खोला गया</string>

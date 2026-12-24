@@ -372,6 +372,14 @@
     <string name="share_link">リンクを共有</string>
     <string name="open_image_in_new_tab">画像を新しいタブで開く</string>
     <string name="save_image">画像を保存</string>
+    <string name="download_link">リンク先をダウンロード</string>
+    <string name="copy_link_text">リンクのテキストをコピー</string>
+    <string name="open_video_in_new_tab">動画を新しいタブで開く</string>
+    <string name="save_video">動画を保存</string>
+    <string name="copy_video_address">動画のアドレスをコピー</string>
+    <string name="open_audio_in_new_tab">音声を新しいタブで開く</string>
+    <string name="save_audio">音声を保存</string>
+    <string name="copy_audio_address">音声のアドレスをコピー</string>
     <string name="copy_image">画像をコピー</string>
     <string name="share_image">画像を共有</string>
     <string name="opened_in_new_tab">新しいタブで開きました</string>

@@ -381,6 +381,14 @@
     <string name="share_link">Link delen</string>
     <string name="open_image_in_new_tab">Afbeelding openen in nieuw tabblad</string>
     <string name="save_image">Afbeelding opslaan</string>
+    <string name="download_link">Link downloaden</string>
+    <string name="copy_link_text">Linktekst kopiëren</string>
+    <string name="open_video_in_new_tab">Video openen in nieuw tabblad</string>
+    <string name="save_video">Video opslaan</string>
+    <string name="copy_video_address">Videoadres kopiëren</string>
+    <string name="open_audio_in_new_tab">Audio openen in nieuw tabblad</string>
+    <string name="save_audio">Audio opslaan</string>
+    <string name="copy_audio_address">Audioadres kopiëren</string>
     <string name="copy_image">Afbeelding kopiëren</string>
     <string name="share_image">Afbeelding delen</string>
     <string name="opened_in_new_tab">Geopend in een nieuw tabblad</string>

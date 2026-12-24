@@ -417,6 +417,14 @@
     <string name="share_link">مشاركة الرابط</string>
     <string name="open_image_in_new_tab">فتح الصورة في علامة تبويب جديدة</string>
     <string name="save_image">حفظ الصورة</string>
+    <string name="download_link">تنزيل الرابط</string>
+    <string name="copy_link_text">نسخ نص الرابط</string>
+    <string name="open_video_in_new_tab">فتح الفيديو في علامة تبويب جديدة</string>
+    <string name="save_video">حفظ الفيديو</string>
+    <string name="copy_video_address">نسخ عنوان الفيديو</string>
+    <string name="open_audio_in_new_tab">فتح الصوت في علامة تبويب جديدة</string>
+    <string name="save_audio">حفظ الصوت</string>
+    <string name="copy_audio_address">نسخ عنوان الصوت</string>
     <string name="copy_image">نسخ الصورة</string>
     <string name="share_image">مشاركة الصورة</string>
     <string name="opened_in_new_tab">فُتح في علامة تبويب جديدة</string>

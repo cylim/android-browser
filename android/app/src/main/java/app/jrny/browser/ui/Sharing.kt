@@ -42,8 +42,12 @@ object Sharing {
      * From a Private Tab ([private]) it is marked sensitive, so Android doesn't show it in its
      * clipboard preview.
      */
-    fun copyAddress(context: Context, label: String, address: String, private: Boolean) {
-        val clip = ClipData.newPlainText(label, TrackingParameters.strip(address))
+    fun copyAddress(context: Context, label: String, address: String, private: Boolean) =
+        copyText(context, label, TrackingParameters.strip(address), private)
+
+    /** Puts [text] on the clipboard as it is, marked sensitive from a Private Tab ([private]). */
+    fun copyText(context: Context, label: String, text: String, private: Boolean) {
+        val clip = ClipData.newPlainText(label, text)
         if (private) clip.markSensitive()
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
     }
