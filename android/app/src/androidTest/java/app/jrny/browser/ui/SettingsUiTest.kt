@@ -14,6 +14,8 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.filter
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOn
@@ -424,7 +426,8 @@ class SettingsUiTest {
         assertEquals(listOf("kotlin"), asked)
         // The suggestions take the Tab list's place while typing.
         compose.onNodeWithTag("tab-list").assertDoesNotExist()
-        compose.onNodeWithText("kotlinlang.org").assertExists()
+        // The address field completes the site too (SPEC, "Browsing features"): the row is the one asked for.
+        compose.onAllNodesWithTag("suggestion").filter(hasText("kotlinlang.org", substring = true)).assertCountEquals(1)
 
         compose.onNodeWithText("Kotlin docs").performClick()
         assertEquals("https://kotlinlang.org/docs/", tab.url)
