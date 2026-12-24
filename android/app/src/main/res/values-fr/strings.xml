@@ -471,6 +471,8 @@
     <string name="darken_pages_explanation">Tant que le thème d\'Okapi est sombre, les pages affichent leur thème sombre, et celles qui n\'en ont pas sont assombries.</string>
     <string name="pull_to_refresh">Tirer pour actualiser</string>
     <string name="pull_to_refresh_explanation">Tirez vers le bas en haut d\'une page pour la recharger. Désactivez-le pour les sites qui ont leur propre geste.</string>
+    <string name="desktop_everywhere">Version ordinateur partout</string>
+    <string name="desktop_everywhere_explanation">Demander à chaque site sa version ordinateur. Un site réglé autrement depuis le menu de la page garde son propre choix.</string>
     <string name="tab_closed">%1$s fermé</string>
     <string name="tab_closed_untitled">Un onglet a été fermé</string>
     <string name="undo">Annuler</string>

@@ -471,6 +471,8 @@
     <string name="darken_pages_explanation">Mientras el tema de Okapi sea oscuro, las páginas muestran su tema oscuro, y las que no lo tienen se oscurecen.</string>
     <string name="pull_to_refresh">Deslizar para actualizar</string>
     <string name="pull_to_refresh_explanation">Desliza hacia abajo en lo alto de una página para recargarla. Desactívalo para sitios con su propio gesto de deslizar.</string>
+    <string name="desktop_everywhere">Versión para ordenador en todos los sitios</string>
+    <string name="desktop_everywhere_explanation">Pide a cada sitio su versión para ordenador. Un sitio que hayas configurado de otra forma desde el menú de la página conserva su elección.</string>
     <string name="tab_closed">Se cerró %1$s</string>
     <string name="tab_closed_untitled">Se cerró una pestaña</string>
     <string name="undo">Deshacer</string>

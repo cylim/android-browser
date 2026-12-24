@@ -86,6 +86,12 @@ class SiteSettingsRepository(private val dao: SiteSettingDao) {
         rows.groupBy { ProfileId(it.profileId.toString()) }.mapValues { (_, sites) -> sites.mapNotNull { SiteOrigin.of(it.origin) }.toSet() }
     }
 
+    /** For every Profile, what each site it set [setting] for has: on or off. */
+    fun choices(setting: SiteSetting): Flow<Map<ProfileId, Map<SiteOrigin, Boolean>>> = dao.observeAll(setting.key).map { rows ->
+        rows.groupBy { ProfileId(it.profileId.toString()) }
+            .mapValues { (_, sites) -> sites.mapNotNull { row -> SiteOrigin.of(row.origin)?.let { it to row.enabled } }.toMap() }
+    }
+
     /** For every Profile, its sites that have [setting] off, such as those whose scripts don't run. */
     fun sitesOff(setting: SiteSetting): Flow<Map<ProfileId, Set<SiteOrigin>>> = dao.observeAll(setting.key).map { rows ->
         rows.filter { !it.enabled }.groupBy { ProfileId(it.profileId.toString()) }

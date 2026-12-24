@@ -35,6 +35,8 @@ import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.SearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.Suggestion
+import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
@@ -204,6 +206,34 @@ class BrowserStateTest {
             assertEquals(listOf("https://kept.example/"), runBlocking { repositories.bookmarks.bookmarks(restored.id).first().map { it.url } })
         } finally {
             file.delete()
+        }
+    }
+
+    @Test
+    fun desktopSiteEverywhereAsksEverySiteButOneSetOtherwise() {
+        TestServer(mapOf("/agent" to "echo-agent")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            onMain { browser.openLinkInProfile(profile, server.url("/agent")) }
+            await("the page") { browser.active.value?.selected?.url == server.url("/agent") }
+            val saved = onMain { browser.active.value!!.selected }
+            val tab = onMain { browser.tabFor(saved) }
+            await("mobile agent") { !tab.isLoading && "Android" in tab.title }
+
+            // On: the open page loads again as the desktop version, as will every other site.
+            settings.update { it.copy(desktopEverywhere = true) }
+            await("desktop agent") { !tab.isLoading && "X11" in tab.title && "Android" !in tab.title }
+
+            // Set otherwise for the site from the page menu: the Profile keeps it.
+            onMain { browser.setDesktopSite(saved, tab, false) }
+            await("mobile agent again") { !tab.isLoading && "Android" in tab.title }
+            val site = SiteOrigin.of(server.url("/agent"))!!
+            await("kept") { runBlocking { repositories.siteSettings.get(saved.profileId, site, SiteSetting.DesktopSite) } == false }
+
+            // Back to the setting's choice: nothing is kept for the site.
+            onMain { browser.setDesktopSite(saved, tab, true) }
+            await("desktop agent again") { !tab.isLoading && "X11" in tab.title }
+            await("forgotten") { runBlocking { repositories.siteSettings.get(saved.profileId, site, SiteSetting.DesktopSite) } == null }
         }
     }
 

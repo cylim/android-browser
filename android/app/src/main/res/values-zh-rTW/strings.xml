@@ -451,6 +451,8 @@
     <string name="darken_pages_explanation">當 Okapi 的主題為深色時，頁面會顯示其深色主題，沒有深色主題的頁面會被調暗。</string>
     <string name="pull_to_refresh">下拉重新整理</string>
     <string name="pull_to_refresh_explanation">在頁面頂端向下拉即可重新載入。對有自己下拉手勢的網站請關閉。</string>
+    <string name="desktop_everywhere">所有網站都用電腦版網站</string>
+    <string name="desktop_everywhere_explanation">向每個網站要求電腦版。你在網頁選單中另外設定的網站會保留自己的選擇。</string>
     <string name="tab_closed">已關閉 %1$s</string>
     <string name="tab_closed_untitled">已關閉分頁</string>
     <string name="undo">復原</string>

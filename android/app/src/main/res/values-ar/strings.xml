@@ -501,6 +501,8 @@
     <string name="darken_pages_explanation">ما دام مظهر Okapi داكنًا، تعرض الصفحات مظهرها الداكن، وتُعتَّم الصفحات التي ليس لها مظهر داكن.</string>
     <string name="pull_to_refresh">السحب للتحديث</string>
     <string name="pull_to_refresh_explanation">اسحب لأسفل في أعلى الصفحة لتحميلها من جديد. أوقفه للمواقع التي لها إيماءة سحب خاصة بها.</string>
+    <string name="desktop_everywhere">موقع سطح المكتب في كل مكان</string>
+    <string name="desktop_everywhere_explanation">اطلب من كل موقع نسخة سطح المكتب. الموقع الذي غيّرت إعداده من قائمة الصفحة يحتفظ باختياره.</string>
     <string name="tab_closed">أُغلقت %1$s</string>
     <string name="tab_closed_untitled">أُغلقت علامة تبويب</string>
     <string name="undo">تراجع</string>

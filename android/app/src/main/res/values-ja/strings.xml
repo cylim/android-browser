@@ -451,6 +451,8 @@
     <string name="darken_pages_explanation">Okapi のテーマがダークの間、ページはダークテーマで表示され、ダークテーマのないページは暗くされます。</string>
     <string name="pull_to_refresh">引っ張って更新</string>
     <string name="pull_to_refresh_explanation">ページの一番上で下に引っ張ると再読み込みします。独自の引っ張り操作があるサイトではオフにしてください。</string>
+    <string name="desktop_everywhere">すべてのサイトで PC 版サイト</string>
+    <string name="desktop_everywhere_explanation">すべてのサイトに PC 版を求めます。ページメニューで個別に設定したサイトはその設定を保ちます。</string>
     <string name="tab_closed">%1$s を閉じました</string>
     <string name="tab_closed_untitled">タブを閉じました</string>
     <string name="undo">元に戻す</string>

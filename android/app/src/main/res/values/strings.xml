@@ -476,6 +476,8 @@
     <string name="darken_pages_explanation">While Okapi\'s theme is dark, pages show their dark theme, and pages without one are darkened.</string>
     <string name="pull_to_refresh">Pull to refresh</string>
     <string name="pull_to_refresh_explanation">Pull down on a page at its top to load it again. Turn it off for sites with their own pull gesture.</string>
+    <string name="desktop_everywhere">Desktop site everywhere</string>
+    <string name="desktop_everywhere_explanation">Ask every site for its desktop version. A site you set otherwise from the page menu keeps its own choice.</string>
 
     <!-- Tabs and data (SPEC, "Reopen closed Tab", "Clear browsing data", "Add to Home screen") -->
     <string name="tab_closed">Closed %1$s</string>

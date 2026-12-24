@@ -451,6 +451,8 @@
     <string name="darken_pages_explanation">Saat tema Okapi gelap, halaman menampilkan tema gelapnya, dan halaman tanpa tema gelap digelapkan.</string>
     <string name="pull_to_refresh">Tarik untuk memuat ulang</string>
     <string name="pull_to_refresh_explanation">Tarik ke bawah di bagian atas halaman untuk memuatnya ulang. Nonaktifkan untuk situs dengan gerakan tarik sendiri.</string>
+    <string name="desktop_everywhere">Situs desktop di mana saja</string>
+    <string name="desktop_everywhere_explanation">Minta versi desktop dari setiap situs. Situs yang Anda atur berbeda dari menu halaman tetap memakai pilihannya sendiri.</string>
     <string name="tab_closed">%1$s ditutup</string>
     <string name="tab_closed_untitled">Tab ditutup</string>
     <string name="undo">Urungkan</string>

@@ -461,6 +461,8 @@
     <string name="darken_pages_explanation">जब Okapi की थीम गहरी हो, तो पेज अपनी गहरी थीम दिखाते हैं, और जिनमें गहरी थीम नहीं है वे गहरे किए जाते हैं।</string>
     <string name="pull_to_refresh">रीफ़्रेश करने के लिए खींचें</string>
     <string name="pull_to_refresh_explanation">पेज को फिर से लोड करने के लिए उसके ऊपर से नीचे खींचें। जिन साइटों का अपना खींचने वाला जेस्चर है उनके लिए बंद करें।</string>
+    <string name="desktop_everywhere">हर जगह डेस्कटॉप साइट</string>
+    <string name="desktop_everywhere_explanation">हर साइट से उसका डेस्कटॉप वर्शन मांगें। जिस साइट को आपने पेज मेन्यू से अलग सेट किया है, वह अपनी पसंद रखती है।</string>
     <string name="tab_closed">%1$s बंद किया गया</string>
     <string name="tab_closed_untitled">टैब बंद किया गया</string>
     <string name="undo">वापस लें</string>

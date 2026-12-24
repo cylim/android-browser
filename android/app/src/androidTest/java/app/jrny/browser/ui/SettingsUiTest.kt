@@ -173,6 +173,7 @@ class SettingsUiTest {
             "setting-text-follows-device" to "Pages",
             "setting-darken-pages" to "Pages",
             "setting-pull-to-refresh" to "Pages",
+            "setting-desktop-everywhere" to "Pages",
             "setting-translations" to "Pages",
             "setting-sync" to "Sync",
             "setting-export-backup" to "Backup",

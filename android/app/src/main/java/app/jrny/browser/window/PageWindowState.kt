@@ -61,7 +61,7 @@ class PageWindowState(
     /** The page on screen. */
     val tab: Tab get() = tabs.last()
 
-    private var desktopSites: Set<SiteOrigin> = emptySet()
+    private var desktopSites: Map<SiteOrigin, Boolean> = emptyMap()
     private var autoplaySites: Set<SiteOrigin> = emptySet()
     private var popupSites: Set<SiteOrigin> = emptySet()
     private var scriptBlockedSites: Set<SiteOrigin> = emptySet()
@@ -74,7 +74,7 @@ class PageWindowState(
         // The engine's settings are every window's: the browser window may not be open.
         applyEngineSettings()
         scope.launch { settings.drop(1).collect { applyEngineSettings() } }
-        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
+        scope.launch { repositories.siteSettings.choices(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
         scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it[profile.id].orEmpty() } }
         scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Popups).collect { popupSites = it[profile.id].orEmpty() } }
         scope.launch {
@@ -117,7 +117,7 @@ class PageWindowState(
             onIcon = { url, icon -> scope.launch { app.services.siteIcons.save(profile.id, url, icon) } },
             onPermissionAsk = ::answerPermissionAsk,
             onHandoff = ::handOff,
-            desktopFor = { it in desktopSites },
+            desktopFor = { desktopSites[it] ?: settings.value.desktopEverywhere },
             autoplayFor = { it in autoplaySites },
             popupsFor = { it in popupSites },
             scriptsBlockedFor = { it in scriptBlockedSites },

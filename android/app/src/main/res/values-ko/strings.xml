@@ -451,6 +451,8 @@
     <string name="darken_pages_explanation">Okapi 테마가 어두우면 페이지는 자체 어두운 테마를 표시하고, 어두운 테마가 없는 페이지는 어둡게 바뀝니다.</string>
     <string name="pull_to_refresh">당겨서 새로고침</string>
     <string name="pull_to_refresh_explanation">페이지 맨 위에서 아래로 당기면 다시 로드됩니다. 자체 당기기 동작이 있는 사이트에서는 끄세요.</string>
+    <string name="desktop_everywhere">모든 곳에서 데스크톱 사이트</string>
+    <string name="desktop_everywhere_explanation">모든 사이트에 데스크톱 버전을 요청합니다. 페이지 메뉴에서 따로 설정한 사이트는 그 설정을 유지합니다.</string>
     <string name="tab_closed">%1$s 닫힘</string>
     <string name="tab_closed_untitled">탭 닫힘</string>
     <string name="undo">실행취소</string>

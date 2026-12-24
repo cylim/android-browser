@@ -481,6 +481,8 @@
     <string name="darken_pages_explanation">Gdy motyw Okapi jest ciemny, strony pokazują swój ciemny motyw, a strony bez niego są przyciemniane.</string>
     <string name="pull_to_refresh">Przeciągnij, aby odświeżyć</string>
     <string name="pull_to_refresh_explanation">Przeciągnij w dół na górze strony, aby wczytać ją ponownie. Wyłącz dla witryn z własnym gestem przeciągania.</string>
+    <string name="desktop_everywhere">Wersja na komputery wszędzie</string>
+    <string name="desktop_everywhere_explanation">Proś każdą witrynę o wersję na komputery. Witryna ustawiona inaczej w menu strony zachowuje swój wybór.</string>
     <string name="tab_closed">Zamknięto %1$s</string>
     <string name="tab_closed_untitled">Zamknięto kartę</string>
     <string name="undo">Cofnij</string>

@@ -481,6 +481,8 @@
     <string name="darken_pages_explanation">Когда тема Okapi тёмная, страницы показывают свою тёмную тему, а страницы без неё затемняются.</string>
     <string name="pull_to_refresh">Потяните, чтобы обновить</string>
     <string name="pull_to_refresh_explanation">Потяните вниз в начале страницы, чтобы перезагрузить её. Выключите для сайтов с собственным жестом потягивания.</string>
+    <string name="desktop_everywhere">Версия для ПК везде</string>
+    <string name="desktop_everywhere_explanation">Запрашивать у каждого сайта версию для ПК. Сайт, для которого вы выбрали иначе в меню страницы, сохраняет свой выбор.</string>
     <string name="tab_closed">%1$s закрыта</string>
     <string name="tab_closed_untitled">Вкладка закрыта</string>
     <string name="undo">Отменить</string>

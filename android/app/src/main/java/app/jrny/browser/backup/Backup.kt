@@ -59,6 +59,7 @@ data class BackupSettings(
     val textZoom: Int? = null,
     val darkenPages: Boolean? = null,
     val pullToRefresh: Boolean? = null,
+    val desktopEverywhere: Boolean? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
     /** A `DnsProvider` name. */
@@ -79,6 +80,7 @@ data class BackupSettings(
             textZoom = (textZoom ?: defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM),
             darkenPages = darkenPages ?: defaults.darkenPages,
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
+            desktopEverywhere = desktopEverywhere ?: defaults.desktopEverywhere,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
             secureDns = SecureDns(

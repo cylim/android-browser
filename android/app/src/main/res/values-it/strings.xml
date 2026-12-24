@@ -471,6 +471,8 @@
     <string name="darken_pages_explanation">Finché il tema di Okapi è scuro, le pagine mostrano il loro tema scuro e quelle che non ne hanno uno vengono scurite.</string>
     <string name="pull_to_refresh">Trascina per aggiornare</string>
     <string name="pull_to_refresh_explanation">Trascina verso il basso in cima a una pagina per ricaricarla. Disattivalo per i siti con un proprio gesto di trascinamento.</string>
+    <string name="desktop_everywhere">Versione desktop ovunque</string>
+    <string name="desktop_everywhere_explanation">Chiedi a ogni sito la sua versione desktop. Un sito impostato diversamente dal menu della pagina mantiene la sua scelta.</string>
     <string name="tab_closed">%1$s chiusa</string>
     <string name="tab_closed_untitled">Una scheda è stata chiusa</string>
     <string name="undo">Annulla</string>

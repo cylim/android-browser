@@ -385,8 +385,11 @@ class BrowserState(
     /** A live Tab. [opener] is the Tab whose page opened it as a new window, which stays live while this one is. */
     private class LiveTab(val tab: Tab, val saving: Job?, val saved: SavedTab, val opener: TabId? = null)
 
-    /** Every Profile's desktop sites, kept here so a Tab can ask before each page loads. */
-    private var desktopSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+    /**
+     * Every Profile's Desktop site choices, on or off, kept here so a Tab can ask before each page
+     * loads. A site without one follows Settings → "Desktop site everywhere".
+     */
+    private var desktopSites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
 
     /** Every Profile's zoomed sites, in percent, so each page gets its site's zoom as it starts (SPEC, "Zoom"). */
     private var zoomedSites: Map<ProfileId, Map<SiteOrigin, Int>> = emptyMap()
@@ -501,6 +504,11 @@ class BrowserState(
                 live.values.forEach { it.tab.dark = dark }
             }
         }
+        scope.launch {
+            settings.map { it.desktopEverywhere }.distinctUntilChanged().drop(1).collect {
+                live.values.forEach { it.tab.desktopChoicesChanged() }
+            }
+        }
         // Every change reaches the open pages, the first one too: at start, a page can be restored
         // before the Profile's desktop sites have been read.
         scope.launch {
@@ -523,7 +531,7 @@ class BrowserState(
             }
         }
         scope.launch {
-            siteSettingsRepository.sitesOn(SiteSetting.DesktopSite).collect { sites ->
+            siteSettingsRepository.choices(SiteSetting.DesktopSite).collect { sites ->
                 desktopSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
             }
@@ -555,12 +563,14 @@ class BrowserState(
     fun setDesktopSite(tab: SavedTab, live: Tab, on: Boolean) {
         val origin = SiteOrigin.of(live.url) ?: return
         if (tab.isPrivate) return live.setDesktopSite(origin, on)
+        // A choice the same as "Desktop site everywhere" isn't kept: the site follows that setting.
+        val follows = on == settings.value.desktopEverywhere
         // Known at once, so the page loads again with it before the database has written it.
         val sites = desktopSites[tab.profileId].orEmpty()
-        desktopSites = desktopSites + (tab.profileId to if (on) sites + origin else sites - origin)
+        desktopSites = desktopSites + (tab.profileId to if (follows) sites - origin else sites + (origin to on))
         this.live.values.filter { it.saved.profileId == tab.profileId && !it.saved.isPrivate }.forEach { it.tab.desktopChoicesChanged() }
         scope.launch {
-            if (on) siteSettingsRepository.set(tab.profileId, origin, SiteSetting.DesktopSite, true) else siteSettingsRepository.reset(tab.profileId, origin, SiteSetting.DesktopSite)
+            if (follows) siteSettingsRepository.reset(tab.profileId, origin, SiteSetting.DesktopSite) else siteSettingsRepository.set(tab.profileId, origin, SiteSetting.DesktopSite, on)
         }
     }
 
@@ -643,7 +653,7 @@ class BrowserState(
             onIcon = { url, icon -> scope.launch { siteIcons.save(saved.profileId, url, icon) } },
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
-            desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
+            desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
@@ -684,7 +694,7 @@ class BrowserState(
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
-            desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
+            desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },

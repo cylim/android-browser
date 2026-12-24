@@ -461,6 +461,8 @@
     <string name="darken_pages_explanation">Solange Okapis Design dunkel ist, zeigen Seiten ihr dunkles Design, und Seiten ohne eines werden abgedunkelt.</string>
     <string name="pull_to_refresh">Zum Aktualisieren ziehen</string>
     <string name="pull_to_refresh_explanation">Ziehe oben auf einer Seite nach unten, um sie neu zu laden. Schalte es für Websites mit eigener Ziehgeste aus.</string>
+    <string name="desktop_everywhere">Desktop-Website überall</string>
+    <string name="desktop_everywhere_explanation">Fordere von jeder Website die Desktop-Version an. Eine Website, die du im Seitenmenü anders eingestellt hast, behält ihre eigene Wahl.</string>
     <string name="tab_closed">%1$s geschlossen</string>
     <string name="tab_closed_untitled">Ein Tab wurde geschlossen</string>
     <string name="undo">Rückgängig</string>

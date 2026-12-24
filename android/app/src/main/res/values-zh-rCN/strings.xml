@@ -451,6 +451,8 @@
     <string name="darken_pages_explanation">当 Okapi 的主题为深色时，页面会显示其深色主题，没有深色主题的页面会被调暗。</string>
     <string name="pull_to_refresh">下拉刷新</string>
     <string name="pull_to_refresh_explanation">在页面顶部向下拉即可重新加载。对有自己下拉手势的网站请关闭。</string>
+    <string name="desktop_everywhere">所有网站都用桌面版网站</string>
+    <string name="desktop_everywhere_explanation">向每个网站请求桌面版。你在网页菜单中单独设置过的网站保留自己的选择。</string>
     <string name="tab_closed">已关闭 %1$s</string>
     <string name="tab_closed_untitled">已关闭标签页</string>
     <string name="undo">撤消</string>
