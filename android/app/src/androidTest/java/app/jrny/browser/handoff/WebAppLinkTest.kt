@@ -48,21 +48,57 @@ class WebAppLinkTest {
                 TestPages.onMain { tab.load(from.url("/from")) }
                 TestPages.await("link page") { tab.title == "from" && !tab.isLoading }
                 assertNull("no offer before the tap", TestPages.onMain { tab.handoff })
-                // A page that has only just loaded may not take touches yet: a person would tap again.
-                repeat(5) {
-                    if (TestPages.onMain { tab.url } != linkTo) {
-                        compose.waitForIdle()
-                        TestPages.tapPage(tab)
-                        runCatching { TestPages.await("followed", 3_000) { tab.url == linkTo } }
-                    }
-                }
+                tapUntil(tab, linkTo)
                 // The Tab goes to the link, and the bar offers the app: nothing leaves without "Open".
-                try {
-                    TestPages.await("the app offered") { tab.url == linkTo && !tab.isLoading && tab.handoff?.appName(context) == "Test link app" }
-                } catch (e: AssertionError) {
-                    throw AssertionError("${e.message} in ${profile.name}, but the Tab has " + TestPages.onMain { "url=${tab.url} loading=${tab.isLoading} handoff=${tab.handoff?.appName(context)}" })
-                }
+                awaitOffer(tab, linkTo, profile.name)
             }
+        }
+    }
+
+    @Test
+    fun aTappedLinkThatRedirectsToTheAppsSiteOrLosesATrackingParameterOffersTheApp() {
+        approve()
+        compose.setContent { shown?.let { key(it) { SessionHost(it.session) } } }
+        val linkTo = "https://$SITE/video"
+        val pages = mapOf(
+            "/redirect" to "redirect:$linkTo",
+            "/through-redirect" to "<title>from</title><a href='/redirect' style='display:block;width:100vw;height:100vh'>video</a>",
+            "/with-tracking" to "<title>from</title><a href='$linkTo?fbclid=abc' style='display:block;width:100vw;height:100vh'>video</a>",
+        )
+        TestServer(pages).use { from ->
+            for (page in listOf("/through-redirect", "/with-tracking")) {
+                val tab = TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-app-links"))).also { tabs += it; shown = it } }
+                TestPages.onMain { tab.load(from.url(page)) }
+                TestPages.await("link page") { tab.title == "from" && !tab.isLoading }
+                tapUntil(tab, linkTo)
+                awaitOffer(tab, linkTo, page)
+            }
+
+            // An address the person typed that redirects there is theirs to open here: no offer.
+            val tab = TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-app-links"))).also { tabs += it; shown = it } }
+            TestPages.onMain { tab.load(from.url("/redirect")) }
+            TestPages.await("redirected") { tab.url == linkTo && !tab.isLoading }
+            Thread.sleep(500)
+            assertNull("no offer for a typed address", TestPages.onMain { tab.handoff })
+        }
+    }
+
+    /** Taps the page until the Tab goes to [address]: a page that has only just loaded may not take touches yet, and a person would tap again. */
+    private fun tapUntil(tab: Tab, address: String) {
+        repeat(5) {
+            if (TestPages.onMain { tab.url } != address) {
+                compose.waitForIdle()
+                TestPages.tapPage(tab)
+                runCatching { TestPages.await("followed", 3_000) { tab.url == address } }
+            }
+        }
+    }
+
+    private fun awaitOffer(tab: Tab, address: String, where: String) {
+        try {
+            TestPages.await("the app offered") { tab.url == address && !tab.isLoading && tab.handoff?.appName(context) == "Test link app" }
+        } catch (e: AssertionError) {
+            throw AssertionError("${e.message} in $where, but the Tab has " + TestPages.onMain { "url=${tab.url} loading=${tab.isLoading} handoff=${tab.handoff?.appName(context)}" })
         }
     }
 }

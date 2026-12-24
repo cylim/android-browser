@@ -759,6 +759,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        tappedLoad = false
         if (shown) {
             url = address
             // The address shows at once: the page before's connection must not show beside it.
@@ -840,6 +841,12 @@ class Tab(
      * theirs: a file a subframe or the page loads later isn't, though a tap brought the page.
      */
     private var personLoadUri: String? = null
+
+    /**
+     * The top-level load in progress began with the person's tap on a link, followed through its
+     * redirects: where it lands, an app that opens that site is offered (SPEC, "Links to other apps").
+     */
+    private var tappedLoad = false
 
     /** True while a new session loads the empty page it starts with, which no one asked for. */
     private var loadingOwnBlank = false
@@ -1226,7 +1233,13 @@ class Tab(
                 if (clean != request.uri) {
                     // Still the person's only when they tapped it, or it redirects their own load.
                     val byPerson = request.hasUserGesture || personLoadUri != null
-                    main.post { if (from == session) start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) } }
+                    val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
+                    main.post {
+                        if (from != session) return@post
+                        start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) }
+                        tappedLoad = tapped
+                        if (tapped) offerAppFor(clean)
+                    }
                     return GeckoResult.deny()
                 }
             }
@@ -1237,12 +1250,13 @@ class Tab(
             } else if (from == session && !request.isRedirect) {
                 nextLoadByPerson = request.hasUserGesture
                 personLoadUri = request.uri.takeIf { request.hasUserGesture }
+                tappedLoad = request.hasUserGesture
             } else if (from == session && personLoadUri != null) {
                 personLoadUri = request.uri
             }
             if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
             applyScripts(from, request.uri)
-            if (from == session && request.hasUserGesture && !request.isRedirect) offerAppFor(request.uri)
+            if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
             return GeckoResult.allow()
         }
         val scheme = schemeOf(request.uri)
