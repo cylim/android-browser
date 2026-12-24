@@ -13,6 +13,8 @@ class PageSecurity(
     val connection: Connection,
     /** The site's certificate, or null on a connection that has none. */
     val certificate: X509Certificate?,
+    /** True while the person lets the site's untrusted certificate through (SPEC, "Error pages"): never secure. */
+    val exception: Boolean = false,
 ) {
     enum class Connection {
         /** Over https, and everything the page loaded came that way too. */
@@ -26,8 +28,12 @@ class PageSecurity(
     }
 
     companion object {
-        fun of(info: SecurityInformation): PageSecurity =
-            PageSecurity(info.host.orEmpty(), connectionOf(info.isSecure, info.mixedModePassive, info.mixedModeActive), info.certificate)
+        /** The engine's report, for a site whose untrusted certificate the person let through when [exception]. */
+        fun of(info: SecurityInformation, exception: Boolean = false): PageSecurity {
+            val excepted = exception || info.isException
+            val connection = if (excepted) Connection.NotSecure else connectionOf(info.isSecure, info.mixedModePassive, info.mixedModeActive)
+            return PageSecurity(info.host.orEmpty(), connection, info.certificate, excepted)
+        }
 
         /**
          * The connection from the engine's report. Gecko blocks scripts and frames over http in an

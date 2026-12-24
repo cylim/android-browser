@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Okapi",
-  "version": "1.8",
+  "version": "1.9",
   "description": "Built into Okapi. Lets the browser show a page's icon, darken a page without a dark theme, save a file or image from the page, show its article in Reader view, zoom it, and open a site over http when the person asks. It reads nothing else.",
   "browser_specific_settings": {
     "gecko": {

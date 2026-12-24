@@ -773,4 +773,15 @@
     <string name="recording_stop">रोकें</string>
     <string name="popup_blocked">%1$s का पॉप-अप ब्लॉक किया गया</string>
     <string name="site_setting_popups">पॉप-अप</string>
+    <string name="error_certificate_details">विवरण</string>
+    <string name="certificate_problem_title">%1$s का प्रमाणपत्र ऐसा है जिस पर Okapi भरोसा नहीं करता</string>
+    <string name="certificate_problem_expired">इसका प्रमाणपत्र %1$s को समाप्त हो गया।</string>
+    <string name="certificate_problem_not_yet_valid">इसका प्रमाणपत्र %1$s तक मान्य नहीं है।</string>
+    <string name="certificate_problem_wrong_site">इसका प्रमाणपत्र %1$s के लिए है, इस पते के लिए नहीं।</string>
+    <string name="certificate_problem_no_site">इसके प्रमाणपत्र में यह पता नहीं है।</string>
+    <string name="certificate_problem_self_signed">डिवाइस ने अपना प्रमाणपत्र खुद साइन किया है, इसलिए कोई प्राधिकरण इसकी पुष्टि नहीं करता।</string>
+    <string name="certificate_problem_unknown_issuer">इसका प्रमाणपत्र ऐसे प्राधिकरण ने जारी किया है जिस पर Okapi भरोसा नहीं करता।</string>
+    <string name="certificate_continue_warning">आगे तभी बढ़ें जब यह आपके नेटवर्क पर आपका अपना डिवाइस हो, जैसे आपका राउटर या NAS: कोई और इसका रूप धारण कर सकता है। इसके बाद Okapi यह प्रमाणपत्र %1$s के लिए केवल इसी प्रोफ़ाइल में स्वीकार करेगा, जब तक आप ऐप बंद नहीं करते, और पता फ़ील्ड में असुरक्षित लिखा रहेगा।</string>
+    <string name="certificate_continue">%1$s पर जारी रखें</string>
+    <string name="not_secure">असुरक्षित</string>
 </resources>

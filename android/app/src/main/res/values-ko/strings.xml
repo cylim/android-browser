@@ -753,4 +753,15 @@
     <string name="recording_stop">중지</string>
     <string name="popup_blocked">%1$s의 팝업을 차단했습니다</string>
     <string name="site_setting_popups">팝업</string>
+    <string name="error_certificate_details">세부정보</string>
+    <string name="certificate_problem_title">%1$s의 인증서는 Okapi가 신뢰하지 않는 인증서입니다</string>
+    <string name="certificate_problem_expired">인증서가 %1$s에 만료되었습니다.</string>
+    <string name="certificate_problem_not_yet_valid">인증서는 %1$s부터 유효합니다.</string>
+    <string name="certificate_problem_wrong_site">인증서는 이 주소가 아닌 %1$s용입니다.</string>
+    <string name="certificate_problem_no_site">인증서에 이 주소가 없습니다.</string>
+    <string name="certificate_problem_self_signed">기기가 인증서에 직접 서명했기 때문에 이를 보증하는 기관이 없습니다.</string>
+    <string name="certificate_problem_unknown_issuer">Okapi가 신뢰하지 않는 기관이 인증서를 발급했습니다.</string>
+    <string name="certificate_continue_warning">공유기나 NAS처럼 내 네트워크에 있는 내 기기인 경우에만 계속하세요. 다른 사람이 이 기기로 위장하고 있을 수 있습니다. 계속하면 Okapi는 앱을 닫을 때까지 이 프로필에서만 %1$s의 이 인증서를 허용하며, 주소 입력란에 안전하지 않음이라고 표시됩니다.</string>
+    <string name="certificate_continue">%1$s(으)로 계속</string>
+    <string name="not_secure">안전하지 않음</string>
 </resources>

@@ -17,12 +17,12 @@ import java.util.Locale
 object InsecureSites {
     private var port: WebExtension.Port? = null
     private var nextId = 1
-    private val pending = mutableMapOf<Int, (Boolean) -> Unit>()
+    private val pending = mutableMapOf<Int, (JSONObject?) -> Unit>()
 
     private val portDelegate = object : WebExtension.PortDelegate {
         override fun onPortMessage(message: Any, port: WebExtension.Port) {
             val reply = message as? JSONObject ?: return
-            pending.remove(reply.optInt("id"))?.invoke(reply.optBoolean("ok"))
+            pending.remove(reply.optInt("id"))?.invoke(reply)
         }
 
         override fun onDisconnect(port: WebExtension.Port) {
@@ -30,7 +30,7 @@ object InsecureSites {
             this@InsecureSites.port = null
             val waiting = pending.values.toList()
             pending.clear()
-            waiting.forEach { it(false) }
+            waiting.forEach { it(null) }
         }
     }
 
@@ -48,17 +48,45 @@ object InsecureSites {
      * Lets the site of [url] load over http in [profile]'s store until the app's process ends.
      * [then] gets true once it may, or false when the engine couldn't be told.
      */
-    fun allow(url: String, profile: WebProfile, then: (Boolean) -> Unit) {
-        val line = port ?: return then(false)
+    fun allow(url: String, profile: WebProfile, then: (Boolean) -> Unit) =
+        ask("allowInsecure", profile, { it?.optBoolean("ok") == true }, then) { put("url", url) }
+
+    /**
+     * Lets [certificate], base64 DER, through for [host] on [port] in [profile]'s store until the
+     * app's process ends ([CertificateExceptions]). [then] gets true once it may, or false when
+     * the engine couldn't be told or refused, as for a host with HSTS.
+     */
+    fun allowCertificate(host: String, port: Int, profile: WebProfile, certificate: String, then: (Boolean) -> Unit) =
+        ask("allowCertificate", profile, { it?.optBoolean("ok") == true }, then) {
+            put("host", host)
+            put("port", port)
+            put("certificate", certificate)
+        }
+
+    /**
+     * Connects to [host] on [port] from [profile]'s store, without cookies and without sending a
+     * request, to read the certificate the site shows ([CertificateExceptions]). [then] gets the
+     * engine's answer: `certificate` (base64 DER), `overridable` and `hsts`, or null when it
+     * couldn't connect.
+     */
+    fun inspectCertificate(host: String, port: Int, profile: WebProfile, then: (JSONObject?) -> Unit) =
+        ask("inspectCertificate", profile, { reply -> reply?.optJSONObject("result")?.takeIf { reply.optBoolean("ok") } }, then) {
+            put("host", host)
+            put("port", port)
+        }
+
+    /** Sends the background script a request of [type] for [profile]'s store, and [then] what [read] makes of its reply. */
+    private fun <T> ask(type: String, profile: WebProfile, read: (JSONObject?) -> T, then: (T) -> Unit, fill: JSONObject.() -> Unit) {
+        val line = port ?: return then(read(null))
         val id = nextId++
-        pending[id] = then
+        pending[id] = { then(read(it)) }
         line.postMessage(
             JSONObject()
-                .put("type", "allowInsecure")
+                .put("type", type)
                 .put("id", id)
-                .put("url", url)
                 .put("contextId", engineContextId(profile.name))
-                .put("private", profile.isPrivate),
+                .put("private", profile.isPrivate)
+                .apply(fill),
         )
     }
 

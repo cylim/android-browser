@@ -115,6 +115,7 @@ fun PageAsks(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteO
             },
         )
     }
+    tab.certificateAsk?.let { CertificateDialog(it, onContinue = tab::acceptCertificate, onDismiss = tab::closeCertificateAsk) }
 }
 
 /**

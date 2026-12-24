@@ -753,4 +753,15 @@
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">%1$s のポップアップをブロックしました</string>
     <string name="site_setting_popups">ポップアップ</string>
+    <string name="error_certificate_details">詳細</string>
+    <string name="certificate_problem_title">%1$s の証明書は Okapi が信頼していないものです</string>
+    <string name="certificate_problem_expired">証明書の有効期限は %1$s に切れています。</string>
+    <string name="certificate_problem_not_yet_valid">証明書は %1$s まで有効になりません。</string>
+    <string name="certificate_problem_wrong_site">証明書は %1$s 用で、このアドレス用ではありません。</string>
+    <string name="certificate_problem_no_site">証明書にこのアドレスが記載されていません。</string>
+    <string name="certificate_problem_self_signed">デバイスが証明書に自分で署名しているため、保証する認証局がありません。</string>
+    <string name="certificate_problem_unknown_issuer">証明書は Okapi が信頼していない認証局が発行しました。</string>
+    <string name="certificate_continue_warning">ルーターや NAS など、自分のネットワーク上の自分のデバイスである場合にのみ続行してください。別の誰かがなりすましている可能性があります。続行すると Okapi はアプリを閉じるまで、このプロファイルでのみ %1$s のこの証明書を通し、アドレス欄に「安全ではありません」と表示します。</string>
+    <string name="certificate_continue">%1$s に進む</string>
+    <string name="not_secure">安全ではありません</string>
 </resources>

@@ -853,4 +853,15 @@
     <string name="recording_stop">إيقاف</string>
     <string name="popup_blocked">تم حظر نافذة منبثقة من %1$s</string>
     <string name="site_setting_popups">النوافذ المنبثقة</string>
+    <string name="error_certificate_details">التفاصيل</string>
+    <string name="certificate_problem_title">لدى %1$s شهادة لا يثق بها Okapi</string>
+    <string name="certificate_problem_expired">انتهت صلاحية شهادته في %1$s.</string>
+    <string name="certificate_problem_not_yet_valid">شهادته ليست صالحة حتى %1$s.</string>
+    <string name="certificate_problem_wrong_site">شهادته مخصّصة لـ %1$s، وليس لهذا العنوان.</string>
+    <string name="certificate_problem_no_site">شهادته لا تذكر هذا العنوان.</string>
+    <string name="certificate_problem_self_signed">وقّع الجهاز شهادته بنفسه، لذا لا تضمنها أي جهة.</string>
+    <string name="certificate_problem_unknown_issuer">أصدرت شهادته جهة لا يثق بها Okapi.</string>
+    <string name="certificate_continue_warning">لا تتابع إلا إذا كان هذا جهازًا خاصًا بك على شبكتك، مثل جهاز التوجيه أو جهاز NAS: فقد ينتحل شخص آخر صفته. سيسمح Okapi بعدها بهذه الشهادة لـ %1$s في هذا الملف الشخصي فقط، حتى تغلق التطبيق، وسيعرض حقل العنوان «غير آمن».</string>
+    <string name="certificate_continue">المتابعة إلى %1$s</string>
+    <string name="not_secure">غير آمن</string>
 </resources>

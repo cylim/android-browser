@@ -793,4 +793,15 @@
     <string name="recording_stop">Parar</string>
     <string name="popup_blocked">Pop-up de %1$s bloqueado</string>
     <string name="site_setting_popups">Pop-ups</string>
+    <string name="error_certificate_details">Detalhes</string>
+    <string name="certificate_problem_title">%1$s tem um certificado em que o Okapi não confia</string>
+    <string name="certificate_problem_expired">O certificado expirou em %1$s.</string>
+    <string name="certificate_problem_not_yet_valid">O certificado só é válido a partir de %1$s.</string>
+    <string name="certificate_problem_wrong_site">O certificado é de %1$s, não deste endereço.</string>
+    <string name="certificate_problem_no_site">O certificado não indica este endereço.</string>
+    <string name="certificate_problem_self_signed">O dispositivo assinou o próprio certificado, então nenhuma autoridade o garante.</string>
+    <string name="certificate_problem_unknown_issuer">Uma autoridade em que o Okapi não confia emitiu o certificado.</string>
+    <string name="certificate_continue_warning">Continue apenas se for um dispositivo seu na sua rede, como seu roteador ou NAS: outra pessoa pode estar se passando por ele. O Okapi então aceita este certificado para %1$s somente neste perfil, até você fechar o app, e o campo de endereço mostra Não seguro.</string>
+    <string name="certificate_continue">Continuar para %1$s</string>
+    <string name="not_secure">Não seguro</string>
 </resources>

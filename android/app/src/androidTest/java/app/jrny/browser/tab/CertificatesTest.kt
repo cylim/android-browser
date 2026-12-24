@@ -1,0 +1,150 @@
+package app.jrny.browser.tab
+
+import android.util.Base64
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestCertificate
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestServer
+import app.jrny.browser.engine.CertificateExceptions
+import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.InsecureSites
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.ui.connectionOf
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.mozilla.geckoview.ExperimentalGeckoViewApi
+import org.mozilla.geckoview.GeckoPreferenceController
+import java.util.concurrent.atomic.AtomicReference
+
+/**
+ * A site whose certificate the engine can't trust doesn't open, and only a device of the
+ * person's own gets a way past it, in two steps, for one Profile's store until the app ends
+ * (SPEC, "Error pages"). The site is [TestServer] over TLS on 127.0.0.1, with a certificate it
+ * signs itself, as a router's or a NAS's is.
+ */
+@RunWith(AndroidJUnit4::class)
+@androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
+class CertificatesTest {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val tabs = mutableListOf<Tab>()
+    private val server = TestServer(mapOf("/" to "<title>router</title>"), loopback = true, tls = true)
+
+    @Before
+    fun nameTheServer() = onMain {
+        Engine.runtime(context)
+        // A public name, and one under .dev, which every browser keeps to HTTPS only (HSTS preload).
+        GeckoPreferenceController.setGeckoPref("network.dns.localDomains", "$PUBLIC,$HSTS", GeckoPreferenceController.PREF_BRANCH_USER)
+        Unit
+    }
+
+    @After
+    fun cleanUp() {
+        onMain {
+            tabs.forEach(Tab::destroy)
+            GeckoPreferenceController.clearGeckoUserPref("network.dns.localDomains")
+        }
+        server.close()
+    }
+
+    private fun newTab(profile: WebProfile): Tab = onMain { Tab(context, profile).also { tabs += it } }
+
+    /** Loads [address] in [tab] and waits for its error page: no page, no request served. */
+    private fun assertRefused(tab: Tab, address: String) {
+        onMain { tab.load(address) }
+        runCatching { await("refused", timeoutMs = 30_000) { tab.loadError != null && !tab.isLoading } }.onFailure {
+            throw AssertionError("not refused: title=${onMain { tab.title }} loading=${onMain { tab.isLoading }} url=${onMain { tab.url }} requests=${server.requests.size}", it)
+        }
+        assertEquals(ErrorPages.Kind.Insecure, onMain { tab.loadError })
+        assertEquals("", onMain { tab.title })
+    }
+
+    @Test
+    fun anUntrustedCertificateIsRefusedAndAuthoritiesOnTheDeviceArentTrusted() {
+        assertFalse(onMain { Engine.runtime(context).settings.enterpriseRootsEnabled })
+        val tab = newTab(WebProfile.of(ProfileId("test-cert-refused")))
+        assertRefused(tab, server.url("/"))
+        // The handshake failed: the server never got a request.
+        assertTrue(server.requests.isEmpty())
+        assertEquals(null, onMain { tab.certificateAsk })
+    }
+
+    @Test
+    fun aPublicSiteOrOneWithHstsGetsNoWayPast() {
+        val tab = newTab(WebProfile.of(ProfileId("test-cert-public")))
+        for (host in listOf(PUBLIC, HSTS)) {
+            assertRefused(tab, server.url("/").replace("127.0.0.1", host))
+            onMain { tab.showCertificateDetails() }
+            Thread.sleep(1_000)
+            assertNull(onMain { tab.certificateAsk })
+        }
+        // The engine refuses an exception for a host with HSTS, even when asked.
+        val answer = AtomicReference<Boolean>()
+        val port = server.url("/").substringAfterLast(':').trimEnd('/').toInt()
+        val encoded = Base64.encodeToString(TestCertificate.certificate.encoded, Base64.NO_WRAP)
+        onMain { InsecureSites.allowCertificate(HSTS, port, WebProfile.of(ProfileId("test-cert-public")), encoded) { answer.set(it) } }
+        await("engine answered") { answer.get() != null }
+        assertFalse(answer.get())
+        assertTrue(server.requests.isEmpty())
+    }
+
+    @Test
+    fun aDeviceOfYourOwnOpensAfterDetailsAndContinueInThatProfileOnlyAndIsNeverSecure() {
+        val profile = WebProfile.of(ProfileId("test-cert-own"))
+        val tab = newTab(profile)
+        val address = server.url("/")
+        assertRefused(tab, address)
+
+        // The first step shows what is wrong; nothing goes through before the second.
+        onMain { tab.showCertificateDetails() }
+        await("details") { tab.certificateAsk != null }
+        val ask = onMain { tab.certificateAsk }!!
+        assertEquals(TestCertificate.certificate, ask.certificate)
+        assertEquals("127.0.0.1", ask.host)
+        assertTrue(CertificateExceptions.Problem.SelfSigned in ask.problems)
+        assertTrue(ask.problems.any { it is CertificateExceptions.Problem.WrongSite })
+        assertTrue(server.requests.isEmpty())
+
+        onMain { tab.acceptCertificate() }
+        await("opened", timeoutMs = 30_000) { !tab.isLoading && tab.title == "router" }
+        await("marked") { tab.security != null }
+        assertTrue(onMain { tab.security!!.exception })
+        assertEquals(PageSecurity.Connection.NotSecure, onMain { connectionOf(tab.url, tab.security) })
+
+        // Another Profile, and the Profile's own Private Tabs, still get the error page.
+        // Another Profile, and the Profile's own Private Tabs, still get the error page, and
+        // send the device nothing: the engine would let its certificate through everywhere.
+        val served = server.requests.size
+        assertRefused(newTab(WebProfile.of(ProfileId("test-cert-other"))), address)
+        val privateTab = newTab(WebProfile.privateOf(ProfileId("test-cert-own"), 1))
+        assertRefused(privateTab, address)
+        assertEquals(served, server.requests.size)
+        // Each gets its own way past, in two steps.
+        onMain { privateTab.showCertificateDetails() }
+        await("private details") { privateTab.certificateAsk != null }
+    }
+
+    @Test
+    fun aPageCantOpenTheDetailsItself() {
+        TestServer(mapOf("/page" to "<title>page</title><script>setTimeout(function(){location.href='${ErrorPages.CERTIFICATE_DETAILS}'},0)</script>")).use { page ->
+            val tab = newTab(WebProfile.of(ProfileId("test-cert-script")))
+            onMain { tab.load(page.url("/page")) }
+            await("loaded") { !tab.isLoading && tab.title == "page" }
+            Thread.sleep(1_000)
+            assertNull(onMain { tab.certificateAsk })
+        }
+    }
+
+    private companion object {
+        const val PUBLIC = "router.okapi-test.com"
+        const val HSTS = "nas.dev"
+    }
+}

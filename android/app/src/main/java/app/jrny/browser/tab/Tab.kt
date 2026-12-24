@@ -17,6 +17,7 @@ import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
+import app.jrny.browser.engine.CertificateExceptions
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.InsecureSites
@@ -655,6 +656,68 @@ class Tab(
     var loadError: ErrorPages.Kind? by mutableStateOf(null)
         private set
 
+    /**
+     * The certificate the engine refused for the failed page, while its error page shows, when
+     * the page is on a device of the person's own ([CertificateExceptions.local]): its error page
+     * then offers "Details", the first of two steps past it. Null otherwise.
+     */
+    private var refusedCertificate: RefusedPage? = null
+
+    /**
+     * What is wrong with the refused certificate, shown after "Details" on the error page, with
+     * "Continue" as the second step (SPEC, "Error pages"). Only Okapi's own error page, in the
+     * Tab's own session, opens it, and only the person's tap on "Continue" lets the site through.
+     */
+    var certificateAsk: RefusedCertificate? by mutableStateOf(null)
+        private set
+
+    /**
+     * "Details" on the error page of a refused certificate: the engine reads the certificate the
+     * site shows, and the Tab shows what is wrong with it. Nothing shows for a site without a
+     * way past it, such as one that keeps to HTTPS only (HSTS).
+     */
+    internal fun showCertificateDetails() {
+        val refused = refusedCertificate?.takeIf { loadFailed } ?: return
+        CertificateExceptions.inspect(profile, refused.host, refused.port) { certificate ->
+            if (certificate != null && loadFailed && refusedCertificate === refused) {
+                certificateAsk = RefusedCertificate(refused.url, refused.host, refused.port, certificate)
+            }
+        }
+    }
+
+    fun closeCertificateAsk() {
+        certificateAsk = null
+    }
+
+    /** Shows the error page of [refused], as the engine would have, for a page it would let through. */
+    private fun refuseCertificate(refused: RefusedPage) {
+        closeReader()
+        loadFailed = true
+        loadError = ErrorPages.Kind.Insecure
+        refusedCertificate = refused
+        certificateAsk = null
+        title = ""
+        isLoading = false
+        pageStarting = false
+        url = refused.url
+        security = null
+        onPageChanged(this)
+        val page = ErrorPages.page(context, refused.url, ErrorPages.Kind.Insecure, darkPages, certificateDetails = true)
+        session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
+    }
+
+    /**
+     * "Continue" after "Details": the refused certificate goes through for its host and port in
+     * this Tab's store until the app's process ends, and the page loads again.
+     */
+    fun acceptCertificate() {
+        val refused = certificateAsk ?: return
+        certificateAsk = null
+        CertificateExceptions.allow(profile, refused.host, refused.port, refused.certificate) { ok ->
+            if (ok && loadFailed && url == refused.url) load(refused.url)
+        }
+    }
+
     /** Loads [address] in the Tab. */
     fun load(address: String) = start(address) { loadInto(session, address) }
 
@@ -1099,9 +1162,22 @@ class Tab(
             if (from == session) main.post(::continueOverHttp)
             return GeckoResult.deny()
         }
+        // Only opens the details, with their "Continue": the error page can't let a site through by itself.
+        if (request.uri == ErrorPages.CERTIFICATE_DETAILS) {
+            if (from == session) main.post(::showCertificateDetails)
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
+            // A device whose certificate another Profile let through is refused here, before
+            // anything is sent to it: the engine's exception isn't kept to one Profile.
+            if (from == session) {
+                RefusedPage.ifHeldElsewhere(profile, request.uri)?.let { refused ->
+                    main.post { if (from == session) refuseCertificate(refused) }
+                    return GeckoResult.deny()
+                }
+            }
             // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
             // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
             // The page chose the link, so its address waits for its page, as any link's does.
@@ -1207,12 +1283,14 @@ class Tab(
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
             loadError = ErrorPages.kindOf(error)
+            refusedCertificate = RefusedPage.of(uri, error)
+            certificateAsk = null
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri
             security = null
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, darkPages))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, darkPages, certificateDetails = refusedCertificate != null))
         }
     }
 
@@ -1233,6 +1311,8 @@ class Tab(
             progress = 0
             loadFailed = false
             loadError = null
+            refusedCertificate = null
+            certificateAsk = null
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -1278,7 +1358,9 @@ class Tab(
 
         override fun onSecurityChange(session: GeckoSession, securityInfo: ProgressDelegate.SecurityInformation) {
             if (session != this@Tab.session || loadingOwnBlank) return
-            security = PageSecurity.of(securityInfo)
+            val origin = runCatching { securityInfo.origin?.toUri() }.getOrNull()
+            val port = origin?.port?.takeIf { it > 0 } ?: 443
+            security = PageSecurity.of(securityInfo, exception = CertificateExceptions.holds(profile, securityInfo.host.orEmpty(), port))
         }
 
         override fun onSessionStateChange(session: GeckoSession, sessionState: GeckoSession.SessionState) {
@@ -1677,5 +1759,41 @@ class BlockedPopup(val site: SiteOrigin, val target: String?, private val reply:
         if (answered) return
         answered = true
         reply(open)
+    }
+}
+
+/**
+ * The certificate the site at [host] and [port] showed for [url], a page on a device of the
+ * person's own that the engine refused (SPEC, "Error pages"), with what is wrong with it.
+ */
+class RefusedCertificate(val url: String, val host: String, val port: Int, val certificate: java.security.cert.X509Certificate) {
+    val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host)
+}
+
+/** A page on a device of the person's own, at [host] and [port], that didn't open for its certificate. */
+class RefusedPage(val url: String, val host: String, val port: Int) {
+    companion object {
+        /**
+         * [uri]'s failed load, when its certificate was refused, or null for any other error: one
+         * the engine refuses for a site that asked for HTTPS only (HSTS), a connection that failed
+         * for another reason, or a site that isn't on the person's own network. GeckoView 162
+         * gives no certificate with the error, so "Details" reads it again.
+         */
+        fun of(uri: String, error: WebRequestError): RefusedPage? {
+            if (error.code != WebRequestError.ERROR_SECURITY_BAD_CERT) return null
+            val address = runCatching { uri.toUri() }.getOrNull() ?: return null
+            if (address.scheme?.lowercase() != "https") return null
+            val host = address.host?.takeIf { CertificateExceptions.local(it) } ?: return null
+            return RefusedPage(uri, host, address.port.takeIf { it > 0 } ?: 443)
+        }
+
+        /** The page at [uri], when another store than [profile]'s let its certificate through ([CertificateExceptions.heldElsewhere]). */
+        fun ifHeldElsewhere(profile: WebProfile, uri: String): RefusedPage? {
+            val address = runCatching { uri.toUri() }.getOrNull() ?: return null
+            if (address.scheme?.lowercase() != "https") return null
+            val host = address.host ?: return null
+            val port = address.port.takeIf { it > 0 } ?: 443
+            return RefusedPage(uri, host, port).takeIf { CertificateExceptions.heldElsewhere(profile, host, port) }
+        }
     }
 }

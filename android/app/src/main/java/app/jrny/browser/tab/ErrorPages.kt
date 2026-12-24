@@ -28,7 +28,7 @@ object ErrorPages {
     }
 
     /** The error page for [failed], an address that couldn't be loaded, as a `data:` address. */
-    fun page(context: Context, failed: String, kind: Kind, dark: Boolean): String {
+    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, certificateDetails: Boolean = false): String {
         val (title, body) = when (kind) {
             Kind.Offline -> R.string.error_offline_title to R.string.error_offline_body
             Kind.NotFound -> R.string.error_not_found_title to R.string.error_not_found_body
@@ -44,6 +44,9 @@ object ErrorPages {
         } else if (kind == Kind.HttpOnly) {
             """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>
 <a class="other" href="$OPEN_INSECURE">${escape(context.getString(R.string.error_open_insecure))}</a>"""
+        } else if (certificateDetails) {
+            """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>
+<a class="other" href="$CERTIFICATE_DETAILS">${escape(context.getString(R.string.error_certificate_details))}</a>"""
         } else {
             """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>"""
         }
@@ -90,6 +93,12 @@ $action
      * secure connections" is on. The Tab takes it, lets the site use http and loads it again.
      */
     const val OPEN_INSECURE = "okapi-error:open-insecure"
+
+    /**
+     * The address of "Details" on the error page of a certificate Okapi refused for a device of
+     * the person's own. The Tab takes it and shows what is wrong, with "Continue".
+     */
+    const val CERTIFICATE_DETAILS = "okapi-error:certificate-details"
 
     private val PREFIX = "data:text/html;charset=utf-8;okapi-error=${java.util.UUID.randomUUID().toString().replace("-", "")};base64,"
 

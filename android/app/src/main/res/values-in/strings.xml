@@ -753,4 +753,15 @@
     <string name="recording_stop">Hentikan</string>
     <string name="popup_blocked">Pop-up dari %1$s diblokir</string>
     <string name="site_setting_popups">Pop-up</string>
+    <string name="error_certificate_details">Detail</string>
+    <string name="certificate_problem_title">%1$s memiliki sertifikat yang tidak dipercaya Okapi</string>
+    <string name="certificate_problem_expired">Sertifikatnya kedaluwarsa pada %1$s.</string>
+    <string name="certificate_problem_not_yet_valid">Sertifikatnya belum berlaku hingga %1$s.</string>
+    <string name="certificate_problem_wrong_site">Sertifikatnya untuk %1$s, bukan untuk alamat ini.</string>
+    <string name="certificate_problem_no_site">Sertifikatnya tidak menyebut alamat ini.</string>
+    <string name="certificate_problem_self_signed">Perangkat menandatangani sertifikatnya sendiri, jadi tidak ada otoritas yang menjaminnya.</string>
+    <string name="certificate_problem_unknown_issuer">Sertifikatnya diterbitkan oleh otoritas yang tidak dipercaya Okapi.</string>
+    <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan kolom alamat menampilkan Tidak aman.</string>
+    <string name="certificate_continue">Lanjutkan ke %1$s</string>
+    <string name="not_secure">Tidak aman</string>
 </resources>

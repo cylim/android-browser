@@ -34,11 +34,15 @@ import kotlin.concurrent.thread
  *
  * With [keepAlive] a connection stays open for more requests, as real servers keep it, so a test
  * can see which client reuses which connection in [ports].
+ *
+ * With [tls] it answers over https only, with a certificate it signs itself, which no authority
+ * vouches for and which names no site ([TestCertificate]).
  */
 class TestServer(
     private val pages: Map<String, String>,
     loopback: Boolean = false,
     private val keepAlive: Boolean = false,
+    private val tls: Boolean = false,
 ) : AutoCloseable {
 
     /** Every request so far: its path and the `Cookie` header it carried (empty when none). */
@@ -66,10 +70,11 @@ class TestServer(
             .first { it is Inet4Address }
     }
 
-    private val socket = ServerSocket(0, 16, host)
+    private val socket: ServerSocket =
+        if (tls) TestCertificate.serverSockets().createServerSocket(0, 16, host) else ServerSocket(0, 16, host)
 
     /** The address of [path] on this server, for example `http://10.0.2.15:40949/popup`. */
-    fun url(path: String): String = "http://${host.hostAddress}:${socket.localPort}$path"
+    fun url(path: String): String = "${if (tls) "https" else "http"}://${host.hostAddress}:${socket.localPort}$path"
 
     init {
         thread(isDaemon = true) {

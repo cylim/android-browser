@@ -753,4 +753,15 @@
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">已封鎖來自 %1$s 的彈出式視窗</string>
     <string name="site_setting_popups">彈出式視窗</string>
+    <string name="error_certificate_details">詳細資料</string>
+    <string name="certificate_problem_title">%1$s 的憑證不受 Okapi 信任</string>
+    <string name="certificate_problem_expired">它的憑證已於 %1$s 過期。</string>
+    <string name="certificate_problem_not_yet_valid">它的憑證在 %1$s 之前無效。</string>
+    <string name="certificate_problem_wrong_site">它的憑證是核發給 %1$s 的，不是此位址。</string>
+    <string name="certificate_problem_no_site">它的憑證中沒有此位址。</string>
+    <string name="certificate_problem_self_signed">該裝置自己簽署了憑證，因此沒有任何機構為其擔保。</string>
+    <string name="certificate_problem_unknown_issuer">它的憑證由 Okapi 不信任的機構核發。</string>
+    <string name="certificate_continue_warning">僅當這是你網路中你自己的裝置（例如路由器或 NAS）時才繼續：其他人可能在冒充它。之後 Okapi 會僅在此設定檔中為 %1$s 放行此憑證，直到你關閉應用程式，網址列會顯示「不安全」。</string>
+    <string name="certificate_continue">繼續前往 %1$s</string>
+    <string name="not_secure">不安全</string>
 </resources>

@@ -813,4 +813,15 @@
     <string name="recording_stop">Остановить</string>
     <string name="popup_blocked">Всплывающее окно с %1$s заблокировано</string>
     <string name="site_setting_popups">Всплывающие окна</string>
+    <string name="error_certificate_details">Подробнее</string>
+    <string name="certificate_problem_title">У %1$s сертификат, которому Okapi не доверяет</string>
+    <string name="certificate_problem_expired">Срок действия его сертификата истёк %1$s.</string>
+    <string name="certificate_problem_not_yet_valid">Его сертификат действует только с %1$s.</string>
+    <string name="certificate_problem_wrong_site">Его сертификат выдан для %1$s, а не для этого адреса.</string>
+    <string name="certificate_problem_no_site">В его сертификате не указан этот адрес.</string>
+    <string name="certificate_problem_self_signed">Устройство само подписало свой сертификат, поэтому за него не ручается ни один центр сертификации.</string>
+    <string name="certificate_problem_unknown_issuer">Его сертификат выдан центром сертификации, которому Okapi не доверяет.</string>
+    <string name="certificate_continue_warning">Продолжайте, только если это ваше собственное устройство в вашей сети, например роутер или NAS: кто-то другой может выдавать себя за него. Тогда Okapi пропустит этот сертификат для %1$s только в этом профиле, пока вы не закроете приложение, а в адресной строке будет написано «Небезопасно».</string>
+    <string name="certificate_continue">Перейти на %1$s</string>
+    <string name="not_secure">Небезопасно</string>
 </resources>

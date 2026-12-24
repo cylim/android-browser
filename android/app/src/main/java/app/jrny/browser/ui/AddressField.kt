@@ -154,7 +154,22 @@ fun AddressField(
         // While not typing, a web page's site in the address's place, its owner never cut
         // (SPEC, "Bottom Bar"). The address itself stays the field's text, for a screen reader,
         // and takes no room.
-        prefix = site?.let { { SiteName(it) } },
+        // A site whose untrusted certificate the person let through says so before its name (SPEC, "Error pages").
+        prefix = site?.let {
+            {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (tab.security?.exception == true) {
+                        Text(
+                            stringResource(R.string.not_secure),
+                            color = MaterialTheme.colorScheme.error,
+                            maxLines = 1,
+                            modifier = Modifier.padding(end = 8.dp).testTag("not-secure-label"),
+                        )
+                    }
+                    SiteName(it)
+                }
+            }
+        },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
         // While typing, the QR code scanner where there is a camera, and voice search where the

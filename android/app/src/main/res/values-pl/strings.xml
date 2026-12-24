@@ -813,4 +813,15 @@
     <string name="recording_stop">Zatrzymaj</string>
     <string name="popup_blocked">Zablokowano wyskakujące okno z %1$s</string>
     <string name="site_setting_popups">Wyskakujące okna</string>
+    <string name="error_certificate_details">Szczegóły</string>
+    <string name="certificate_problem_title">%1$s ma certyfikat, któremu Okapi nie ufa</string>
+    <string name="certificate_problem_expired">Jego certyfikat wygasł %1$s.</string>
+    <string name="certificate_problem_not_yet_valid">Jego certyfikat jest ważny dopiero od %1$s.</string>
+    <string name="certificate_problem_wrong_site">Jego certyfikat jest dla %1$s, a nie dla tego adresu.</string>
+    <string name="certificate_problem_no_site">Jego certyfikat nie wymienia tego adresu.</string>
+    <string name="certificate_problem_self_signed">Urządzenie samo podpisało swój certyfikat, więc żaden urząd za niego nie ręczy.</string>
+    <string name="certificate_problem_unknown_issuer">Jego certyfikat wydał urząd, któremu Okapi nie ufa.</string>
+    <string name="certificate_continue_warning">Kontynuuj tylko, jeśli to Twoje własne urządzenie w Twojej sieci, takie jak router lub NAS: ktoś inny może się pod nie podszywać. Okapi przepuści wtedy ten certyfikat dla %1$s tylko w tym profilu, dopóki nie zamkniesz aplikacji, a pole adresu pokaże Niezabezpieczone.</string>
+    <string name="certificate_continue">Przejdź do %1$s</string>
+    <string name="not_secure">Niezabezpieczone</string>
 </resources>
