@@ -94,6 +94,8 @@ adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk
 ANDROID_SERIAL=<serial> ./gradlew connectedDebugAndroidTest
 ```
 
+`AccessibilityChecksTest` runs Google's open-source Accessibility Test Framework over the window, the page menu, Settings, History, Bookmarks and Downloads, at normal and 200% text. It checks touch target size, labels, contrast and the rest the framework knows, and names the view that fails. Run it on the phone for the Bottom Bar layout and on the tablet for the Sidebar layout. It runs on Android 14 and later, and is skipped on older versions. The framework is a test dependency only. It isn't in the app.
+
 ### The sign-in test site
 
 `android/signin-site` is a small sign-in site with made-up Accounts, for checking that each Profile keeps its own Account. One server on 127.0.0.1 answers three sites: `app.localhost` and `forum.localhost`, which you sign in to, and `accounts.localhost`, the identity provider both use. GeckoView sends every `*.localhost` name to 127.0.0.1 and treats each one as a separate site and a secure origin, so the site needs no certificate.
