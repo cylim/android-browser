@@ -44,6 +44,23 @@ class WebAppTest {
     }
 
     @Test
+    fun aManifestCantStartElsewhereOrHideAnotherSitesAddress() {
+        // A start that runs script, or that drops to http or another port, is not the site's.
+        val page = "https://mail.example/app/inbox?x=1"
+        assertEquals(page, app(start = "javascript:alert(document.cookie)")!!.start)
+        assertEquals(page, app(start = "http://mail.example/app/inbox")!!.start)
+        assertEquals(page, app(start = "https://mail.example:8443/app/inbox")!!.start)
+        assertEquals(page, app(start = "https://mail.example@evil.example/app/")!!.start)
+        // The window hides the address only on the app's own origin, however the address is written.
+        val app = app()!!
+        assertFalse(app.inScope("https://mail.example:8443/app/"))
+        assertFalse(app.inScope("https://mail.example@evil.example/app/"))
+        assertFalse(app.inScope("https://mail.example.evil.example/app/"))
+        assertFalse(app.inScope("data:text/html,https://mail.example/app/"))
+        assertFalse(app.inScope("javascript:'https://mail.example/app/'"))
+    }
+
+    @Test
     fun colorsAreOpaqueAndOnlyHex() {
         // GeckoView hands a manifest's colors over as #AARRGGBB.
         assertEquals(0xFF123456.toInt(), WebApp.color("#80123456"))

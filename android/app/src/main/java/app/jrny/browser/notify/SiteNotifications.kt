@@ -123,6 +123,18 @@ class SiteNotifications(
     }
 
     /**
+     * [profile]'s lock was just turned on: its notifications on screen now say only that a site
+     * has one, as its new ones do, and change quietly.
+     */
+    fun hide(profile: Profile) {
+        // Only those still on screen: one the person cleared stays gone.
+        val onScreen = manager().activeNotifications.filter { it.id == ID }.mapTo(mutableSetOf()) { it.tag }
+        shown.filter { (key, it) -> it.source.profile == profile.id && key in onScreen }.forEach { (key, it) ->
+            manager().notify(key, ID, build(key, it.notification, it.source, profile, icon = null, quiet = true))
+        }
+    }
+
+    /**
      * Takes back the notifications a process before this one left: their pages are gone, and a
      * tap would have nothing to open.
      */
@@ -131,7 +143,7 @@ class SiteNotifications(
         manager.activeNotifications.filter { it.id == ID && it.tag !in shown }.forEach { manager.cancel(it.tag, ID) }
     }
 
-    private fun build(key: String, notification: WebNotification, source: NotificationSource, profile: Profile, icon: android.graphics.Bitmap?): android.app.Notification {
+    private fun build(key: String, notification: WebNotification, source: NotificationSource, profile: Profile, icon: android.graphics.Bitmap?, quiet: Boolean = false): android.app.Notification {
         val public = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(context.getString(R.string.web_notification_public))
@@ -143,7 +155,7 @@ class SiteNotifications(
             .setAutoCancel(true)
             .setContentIntent(tapIntent(key, null))
             .setDeleteIntent(swipeIntent(key))
-            .setSilent(notification.silent)
+            .setSilent(quiet || notification.silent)
         if (profile.locked) {
             // Neither the site, nor what it says, nor whose it is.
             builder.setContentTitle(context.getString(R.string.web_notification_locked))

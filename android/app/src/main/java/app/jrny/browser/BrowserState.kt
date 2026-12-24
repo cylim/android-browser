@@ -1158,7 +1158,11 @@ class BrowserState(
         // Only the person who can unlock a Profile can take its lock off.
         val kept = if (!profile.locked && locksBefore(profile).isNotEmpty()) profile.copy(locked = true) else profile
         // Turned on, it stays open until the person leaves the app.
-        if (kept.locked && !isLocked(kept.id)) unlock(setOf(Lock.Profile(kept.id)))
+        if (kept.locked && !isLocked(kept.id)) {
+            unlock(setOf(Lock.Profile(kept.id)))
+            // Its notifications already on screen stop naming their sites.
+            siteNotifications.hide(kept)
+        }
         scope.launch { profileRepository.update(kept) }
     }
 

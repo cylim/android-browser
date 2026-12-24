@@ -172,6 +172,29 @@ class CustomTabTest {
     }
 
     @Test
+    fun aCustomTabOfAnythingButAWebPageOpensNothing() {
+        val before = runBlocking { app.repositories.tabs.tabs(personal.id).first() }.map { it.id }
+        val hostile = listOf(
+            "javascript:alert(document.cookie)",
+            "file:///data/data/${context.packageName}/databases/jrny.db",
+            "content://${context.packageName}.files/shared/a.png",
+            "intent://x#Intent;scheme=https;package=${context.packageName};end",
+            "data:text/html,<script>alert(1)</script>",
+            "about:config",
+        )
+        for (address in hostile) {
+            val session = android.os.Bundle().apply { putBinder(CustomTabRequest.EXTRA_SESSION, null) }
+            context.startActivity(
+                Intent(Intent.ACTION_VIEW, android.net.Uri.parse(address)).setClass(context, LinkActivity::class.java)
+                    .putExtras(session).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+        Thread.sleep(3_000)
+        assertNull(onMain { customTab() })
+        assertEquals(before, runBlocking { app.repositories.tabs.tabs(personal.id).first() }.map { it.id })
+    }
+
+    @Test
     fun aPlainLinkStillOpensAsATabInTheBrowserWindow() {
         TestServer(mapOf("/plain" to "<title>plain</title>")).use { server ->
             // As another app sends a link without asking for a Custom Tab.

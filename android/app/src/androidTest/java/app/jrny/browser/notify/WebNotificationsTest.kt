@@ -181,6 +181,27 @@ class WebNotificationsTest {
     }
 
     @Test
+    fun aNotificationOnScreenSaysNothingOfItsSiteOnceTheLockIsOn() {
+        val profile = browser.activeProfile.value!!
+        val tab = open(address("/"))
+        ask(tab, "permission-always")
+        compose.waitUntil(10_000) { shown().isNotEmpty() }
+        assertEquals("Lunch is ready", text(shown().single(), NotificationCompat.EXTRA_TITLE))
+        compose.runOnUiThread { browser.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser.activeProfile.value?.locked == true }
+            compose.waitUntil(5_000) { shown().singleOrNull()?.let { text(it, NotificationCompat.EXTRA_TITLE) } == "A site in a locked Profile has a notification" }
+            val notification = shown().single()
+            val everything = notification.extras.keySet().joinToString { "${notification.extras.get(it)}" }
+            assertFalse(everything, everything.contains("Lunch") || everything.contains("Soup") || everything.contains(site) || everything.contains(profile.name))
+            assertEquals(null, notification.getLargeIcon())
+            assertTrue(notification.actions.isNullOrEmpty())
+        } finally {
+            compose.runOnUiThread { browser.update(profile.copy(locked = false)) }
+        }
+    }
+
+    @Test
     fun aPrivateTabIsNeverAskedAndShowsNone() {
         val tab = open(address("/"), private = true)
         repeat(5) { if (onMain { tab.title } != "denied") { tap(tab); runCatching { await("refused", 3_000) { tab.title == "denied" } } } }
