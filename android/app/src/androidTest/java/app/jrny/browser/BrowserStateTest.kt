@@ -19,6 +19,7 @@ import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
@@ -112,6 +113,18 @@ class BrowserStateTest {
     private fun active(browser: BrowserState): ActiveProfileTabs {
         await("active Profile") { browser.active.value != null }
         return onMain { browser.active.value!! }
+    }
+
+    /**
+     * Personal, active, and a new Work Profile, made before any BrowserState. Creating a Profile
+     * makes it active, and a BrowserState made earlier gives that change some milliseconds later:
+     * a test that then read "the Active Profile's selected Tab" got Personal's or Work's Tab by timing.
+     */
+    private fun personalAndWork(): Pair<Profile, Profile> = runBlocking {
+        val personal = profiles.activeProfile.first()!!
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build)
+        profiles.activate(personal.id)
+        personal to work
     }
 
     /** Waits for the Active Profile's selected Tab to be [id], then shows it, as BrowserScreen does. */
@@ -1844,12 +1857,10 @@ class BrowserStateTest {
     @Test
     fun clearingCookiesSignsTheProfileOutAndLeavesOthersAlone() {
         TestServer(mapOf("/a" to "set-cookie:a=1", "/b" to "set-cookie:b=2", "/echo" to "echo-cookies")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val mine = show(browser, active(browser).selected.id)
+            assertEquals(WebProfile.of(personal.id), mine.profile)
             val theirs = onMain { Tab(context, WebProfile.of(work.id)) }
             try {
                 load(mine, server.url("/a"), "cookie set")
@@ -1874,10 +1885,10 @@ class BrowserStateTest {
             "function count(){caches.keys().then(function(k){document.title='caches '+k.length})}" +
             "caches.open('okapi-test').then(function(c){return c.put('/x',new Response('a'))}).then(count)</script>"
         TestServer(mapOf("/cache" to page), loopback = true).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
             val mine = show(browser, active(browser).selected.id)
+            assertEquals(WebProfile.of(personal.id), mine.profile)
             val theirs = onMain { Tab(context, WebProfile.of(work.id)) }
             try {
                 load(mine, server.url("/cache"), "caches 1")
