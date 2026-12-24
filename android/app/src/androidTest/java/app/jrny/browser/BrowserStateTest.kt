@@ -518,11 +518,8 @@ class BrowserStateTest {
     @Test
     fun aSiteRuleSendsAnIncomingLinkToItsProfileWhichBecomesTheActiveProfile() {
         TestServer(mapOf("/work/board" to "<title>board</title>", "/news" to "<title>news</title>")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val site = SitePattern.forSiteOf(server.url("/"))!!.text
             onMain { browser.saveSiteRule(null, SitePattern.parse("$site/work")!!, work) }
             await("rule saved") { browser.siteRules.value.size == 1 }
@@ -561,11 +558,8 @@ class BrowserStateTest {
         val board = "/wrap?to=" + java.net.URLEncoder.encode("http://127.0.0.1:1/work/board", "UTF-8")
         val elsewhere = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
         TestServer(mapOf(board to "<title>wrapped board</title>", elsewhere to "<title>wrapped elsewhere</title>")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val site = SitePattern.forSiteOf(server.url("/"))!!.text
             // The test server's /wrap is a wrapper, like Safe Links: its link says where it goes in "to".
             onMain {
@@ -597,10 +591,9 @@ class BrowserStateTest {
     fun aMovedWrappedLinkThatOnlyTheWrappersRuleSentOffersANewRuleForTheSiteItCarries() {
         val wrapped = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
         TestServer(mapOf(wrapped to "<title>wrapped elsewhere</title>")).use { server ->
-            val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
+            val (personal, work) = personalAndWork()
             runBlocking { profiles.activate(work.id) }
+            val browser = newBrowser()
             await("work active") { browser.active.value?.profile?.id == work.id }
             val site = SitePattern.forSiteOf(server.url("/"))!!.text
             onMain {
@@ -638,11 +631,8 @@ class BrowserStateTest {
     @Test
     fun movingAnIncomingLinkOffersARuleForItsSiteAndTakingItSendsTheNextLinkThere() {
         TestServer(mapOf("/a" to "<title>a</title>", "/b" to "<title>b</title>")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val site = SitePattern.forSiteOf(server.url("/"))!!
 
             onMain { browser.openIncomingLink(server.url("/a")) }
@@ -687,11 +677,8 @@ class BrowserStateTest {
     @Test
     fun movingALinkThatANarrowRuleSentOffersToChangeThatRule() {
         TestServer(mapOf("/work/board" to "<title>board</title>")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val site = SitePattern.forSiteOf(server.url("/"))!!
             val narrow = SitePattern.parse("${site.text}/work")!!
             onMain { browser.saveSiteRule(null, narrow, work) }
@@ -724,10 +711,9 @@ class BrowserStateTest {
     @Test
     fun takingTheOfferChangesTheDecidingRuleAndKeepsItTheOlderOfTwoEquallyNarrowOnes() {
         TestServer(mapOf("/a" to "<title>a</title>")).use { server ->
-            val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
+            val (personal, work) = personalAndWork()
             runBlocking { profiles.activate(work.id) }
+            val browser = newBrowser()
             await("work active") { browser.active.value?.profile?.id == work.id }
             // Two rules that cover the link and name as much of it: the older decides.
             val host = SitePattern.forSiteOf(server.url("/"))!!.text
@@ -765,11 +751,8 @@ class BrowserStateTest {
     @Test
     fun aMoveFromTheMenuOrToTheRulesOwnProfileOffersNoRule() {
         TestServer(mapOf("/a" to "<title>a</title>")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
 
             // An ordinary Tab, moved from the page menu.
             val id = runBlocking { tabs.open(personal.id, server.url("/a")) }
@@ -800,9 +783,8 @@ class BrowserStateTest {
     @Test
     fun aRuleForADeletedProfileIsGoneAndTheLinkOpensInTheActiveProfile() {
         TestServer(mapOf("/a" to "<title>a</title>")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
             onMain { browser.saveSiteRule(null, SitePattern.forSiteOf(server.url("/"))!!, work) }
             await("rule saved") { browser.siteRules.value.size == 1 }
 
@@ -819,11 +801,9 @@ class BrowserStateTest {
 
     @Test
     fun aMoveTakesTheLivePagesAddressToTheOtherProfile() {
+        val (personalProfile, work) = personalAndWork()
+        val personal = personalProfile.id
         val browser = newBrowser()
-        val personal = active(browser).profile.id
-        val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-        runBlocking { profiles.activate(personal) }
-        await("personal active") { browser.active.value?.profile?.id == personal }
         val id = runBlocking { tabs.open(personal) }
         val tab = show(browser, id)
         load(tab, titled("moved"), "moved navigate")
@@ -853,11 +833,9 @@ class BrowserStateTest {
             "/untitled" to "<p>A page that never gives itself a title.</p>",
         )
         TestServer(pages).use { server ->
+            val (personalProfile, work) = personalAndWork()
+            val personal = personalProfile.id
             val browser = newBrowser()
-            val personal = active(browser).profile.id
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal) }
-            await("personal active") { browser.active.value?.profile?.id == personal }
 
             val id = runBlocking { tabs.open(personal) }
             val tab = show(browser, id)
@@ -969,11 +947,8 @@ class BrowserStateTest {
         val redSquare = "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAF0lEQVR4nGP4z8BAEiJN9aiGUQ1DSgMAkPn/Afnh+ngAAAAASUVORK5CYII="
         val page = "<title>Icon page</title><link rel=\"icon\" type=\"image/png\" href=\"data:image/png;base64,$redSquare\"><p>hi</p>"
         TestServer(mapOf("/icon" to page)).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val id = runBlocking { tabs.open(personal.id) }
             val tab = show(browser, id)
             // WebView reports a page's icon some time after the page, and on a slow device not
@@ -1452,11 +1427,8 @@ class BrowserStateTest {
 
     @Test
     fun aPrivateTabStaysPrivate() {
+        val (personal, work) = personalAndWork()
         val browser = newBrowser()
-        val personal = active(browser).profile
-        val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-        runBlocking { profiles.activate(personal.id) }
-        await("personal active") { browser.active.value?.profile?.id == personal.id }
         show(browser, active(browser).selected.id)
         val (_, tab) = openPrivate(browser)
         load(tab, titled("private"), "private navigate")
@@ -1915,13 +1887,10 @@ class BrowserStateTest {
 
     @Test
     fun aShortcutOpensInItsOwnProfileAndAnUnknownOneOpensNothing() {
-        val browser = newBrowser()
-        val personal = active(browser).profile
-        val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
+        // Personal is the Active Profile: the shortcut still opens in Work.
+        val (personal, work) = personalAndWork()
         val shortcut = runBlocking { repositories.shortcuts.add(work.id, "https://example.com/work", "Work page") }!!
-        // A new Profile becomes the Active Profile, so Personal is made active again: the shortcut
-        // still opens in Work. Read before the database said so, Personal only seemed active.
-        runBlocking { profiles.activate(personal.id) }
+        val browser = newBrowser()
         await("personal active") { browser.active.value?.profile?.id == personal.id }
         assertTrue(runBlocking { browser.openShortcut(shortcut.id) })
         await("work active") { browser.active.value?.profile?.id == work.id }
