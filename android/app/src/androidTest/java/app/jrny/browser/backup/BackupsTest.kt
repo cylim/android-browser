@@ -542,7 +542,7 @@ class BackupsTest {
     fun replacingKeepsThisDevicesPushDistributor() = runBlocking {
         val source = filledDevice().backups.snapshot()
         val target = freshDevice()
-        target.settings.update { it.copy(pushDistributor = "org.example.here", lockPrivateTabs = true, inactiveTabs = false) }
+        target.settings.update { it.copy(pushDistributor = "org.example.here", lockPrivateTabs = true, inactiveTabs = false, closeOldTabs = true) }
 
         target.backups.restore(source, ImportMode.Replace, allows = false)
 
@@ -551,6 +551,7 @@ class BackupsTest {
         assertEquals("org.example.here", after.pushDistributor)
         assertTrue(after.lockPrivateTabs)
         assertFalse(after.inactiveTabs)
+        assertTrue(after.closeOldTabs)
         assertEquals(SearchEngine.Brave, after.searchEngine)
     }
 

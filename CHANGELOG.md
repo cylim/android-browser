@@ -421,6 +421,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Settings has a "Default browser" row.
 - Fixed: choosing a second extension file while the first one's install still asked could put the second in the first one's place.
 - CI keeps a report of the lines the unit tests reach.
+- "Close Tabs after 30 days" in Settings closes the Tabs you haven't looked at for a month and puts them on "Recently closed".
 
 ### Known limits
 

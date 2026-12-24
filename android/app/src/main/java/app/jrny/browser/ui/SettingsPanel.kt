@@ -298,6 +298,12 @@ fun SettingsPanel(
                 checked = settings.inactiveTabs,
                 tag = "setting-inactive-tabs",
             ) { on -> ui.update { it.copy(inactiveTabs = on) } }
+            Toggle(
+                title = R.string.close_old_tabs_setting,
+                explanation = stringResource(R.string.close_old_tabs_explanation),
+                checked = settings.closeOldTabs,
+                tag = "setting-close-old-tabs",
+            ) { on -> ui.update { it.copy(closeOldTabs = on) } }
             LanguageRow()
             DefaultBrowserRow()
 

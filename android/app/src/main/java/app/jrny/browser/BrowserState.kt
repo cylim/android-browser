@@ -496,6 +496,8 @@ class BrowserState(
         scope.launch {
             settings.drop(1).collect { applyEngineSettings(it) }
         }
+        // Turned on, it closes the old Tabs at once (SPEC, "Inactive Tabs").
+        scope.launch { settings.map { it.closeOldTabs }.distinctUntilChanged().drop(1).collect { closeOldTabs() } }
         scope.launch {
             settings.map { pagesDark(it) }.distinctUntilChanged().drop(1).collect { dark ->
                 live.values.forEach { it.tab.darkPages = dark }
@@ -986,6 +988,7 @@ class BrowserState(
     fun foreground() {
         // Each start of the app reads what the other devices changed (SPEC, "Sync").
         sync.syncSoon()
+        closeOldTabs()
         val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
         extensionGate.serve(profile)
     }
@@ -1091,6 +1094,23 @@ class BrowserState(
     /** Puts the Profiles in the order of [order], for the switcher and swiping. */
     fun reorderProfiles(order: List<Profile>) {
         scope.launch { profileRepository.reorder(order.map { it.id }) }
+    }
+
+    /**
+     * With "Close Tabs after 30 days" on, closes every Profile's Tabs not shown for 30 days onto
+     * its Recently closed list (SPEC, "Inactive Tabs"). A Tab closed twice is closed once.
+     */
+    fun closeOldTabs(now: Long = System.currentTimeMillis()) {
+        if (!settings.value.closeOldTabs) return
+        scope.launch {
+            for (profile in profileRepository.profiles.first()) {
+                for (tab in tabRepository.tabs(profile.id).first().filter { it.isOld(now) }) {
+                    val page = closedPage(tab)
+                    retire(tab.id)
+                    if (page != null) tabRepository.closeRemembering(tab.id, page.first, page.second) else tabRepository.close(tab.id)
+                }
+            }
+        }
     }
 
     /** Closes the Inactive Tabs [ids] together, from the Tab list's "Close all" (SPEC, "Inactive Tabs"). */

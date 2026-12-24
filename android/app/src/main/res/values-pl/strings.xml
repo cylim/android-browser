@@ -650,6 +650,8 @@
     <string name="close_all">Zamknij wszystko</string>
     <string name="inactive_tabs_setting">Nieaktywne karty</string>
     <string name="inactive_tabs_explanation">Karty, których nie oglądasz od 14 dni, zbierają się w „Nieaktywne” na końcu listy kart</string>
+    <string name="close_old_tabs_setting">Zamykaj karty po 30 dniach</string>
+    <string name="close_old_tabs_explanation">Karty, których nie oglądasz od 30 dni, zamykają się, gdy otwierasz Okapi, i trafiają do „Ostatnio zamknięte”. Przypięte karty i karty w folderach zostają</string>
     <string name="get_newest_version">Pobierz najnowszą wersję</string>
     <string name="engine_old">Silnik w tej wersji zbudowano %1$s. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
     <string name="engine_old_prompt">Silnik Okapi ma ponad cztery tygodnie. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>

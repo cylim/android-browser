@@ -614,6 +614,8 @@
     <string name="close_all">Alles sluiten</string>
     <string name="inactive_tabs_setting">Inactieve tabbladen</string>
     <string name="inactive_tabs_explanation">Tabbladen die je 14 dagen niet hebt bekeken, komen samen onder \"Inactief\" aan het eind van de tabbladlijst</string>
+    <string name="close_old_tabs_setting">Tabbladen na 30 dagen sluiten</string>
+    <string name="close_old_tabs_explanation">Tabbladen die je 30 dagen niet hebt bekeken, sluiten als je Okapi opent en komen onder \"Onlangs gesloten\". Vastgezette tabbladen en tabbladen in mappen blijven</string>
     <string name="get_newest_version">De nieuwste versie halen</string>
     <string name="engine_old">De engine in deze versie is gebouwd op %1$s. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
     <string name="engine_old_prompt">De engine van Okapi is meer dan vier weken oud. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>

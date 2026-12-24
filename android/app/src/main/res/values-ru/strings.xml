@@ -650,6 +650,8 @@
     <string name="close_all">Закрыть все</string>
     <string name="inactive_tabs_setting">Неактивные вкладки</string>
     <string name="inactive_tabs_explanation">Вкладки, которые вы не открывали 14 дней, собираются в «Неактивные» в конце списка вкладок</string>
+    <string name="close_old_tabs_setting">Закрывать вкладки через 30 дней</string>
+    <string name="close_old_tabs_explanation">Вкладки, которые вы не открывали 30 дней, закрываются, когда вы открываете Okapi, и попадают в «Недавно закрытые». Закреплённые вкладки и вкладки в папках остаются</string>
     <string name="get_newest_version">Получить новую версию</string>
     <string name="engine_old">Движок этой версии собран %1$s. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
     <string name="engine_old_prompt">Движку Okapi больше четырёх недель. Возможно, уже вышли новые версии с исправлениями безопасности.</string>

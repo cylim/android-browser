@@ -239,6 +239,8 @@ data class Settings(
     val lockPrivateTabs: Boolean = false,
     /** Whether Tabs not shown for 14 days gather under "Inactive" in the Tab list (SPEC, "Inactive Tabs"). */
     val inactiveTabs: Boolean = true,
+    /** Whether Tabs not shown for 30 days close by themselves (SPEC, "Inactive Tabs"). */
+    val closeOldTabs: Boolean = false,
     /** Whether a page that has no secure connection doesn't open over http (SPEC, "Secure connections"). */
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
@@ -302,6 +304,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
             putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
             putBoolean(INACTIVE_TABS, changed.inactiveTabs)
+            putBoolean(CLOSE_OLD_TABS, changed.closeOldTabs)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
@@ -349,6 +352,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
             lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
             inactiveTabs = preferences.getBoolean(INACTIVE_TABS, defaults.inactiveTabs),
+            closeOldTabs = preferences.getBoolean(CLOSE_OLD_TABS, defaults.closeOldTabs),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
             secureDns = SecureDns(
@@ -379,6 +383,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
+        const val CLOSE_OLD_TABS = "close_old_tabs"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
         const val HTTPS_ONLY = "https_only"

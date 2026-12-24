@@ -886,6 +886,45 @@ class BrowserStateTest {
     }
 
     @Test
+    fun closeTabsAfter30DaysClosesEveryProfilesOldTabsOntoItsRecentlyClosedList() {
+        val (personal, work) = personalAndWork()
+        val now = System.currentTimeMillis()
+        val day = 24L * 60 * 60 * 1000
+        fun openTab(profile: Profile, url: String, shownDaysAgo: Long) = runBlocking {
+            tabs.open(profile.id, url).also { tabs.markShown(it, now - shownDaysAgo * day) }
+        }
+        openTab(personal, "https://old.example/", shownDaysAgo = 31)
+        openTab(personal, "https://recent.example/", shownDaysAgo = 20)
+        openTab(work, "https://work-old.example/", shownDaysAgo = 40)
+        // Opened last, so each Profile shows it: a shown Tab never closes, however old.
+        openTab(personal, "https://shown.example/", shownDaysAgo = 90)
+        openTab(work, "https://work-shown.example/", shownDaysAgo = 90)
+        fun urls(profile: Profile) = runBlocking { tabs.tabs(profile.id).first() }.map { it.url }
+        fun closed(profile: Profile) = runBlocking { repositories.closedTabs.closed(profile.id).first() }.map { it.url }
+        val browser = newBrowser()
+        active(browser)
+        val before = urls(personal) to urls(work)
+
+        // Off at first: coming back to the app closes nothing.
+        onMain { browser.foreground() }
+        Thread.sleep(1_000)
+        assertEquals(before, urls(personal) to urls(work))
+
+        // Turned on, it closes the old Tabs of every Profile at once.
+        settings.update { it.copy(closeOldTabs = true) }
+        await("old Tabs closed") { "https://old.example/" !in urls(personal) && "https://work-old.example/" !in urls(work) }
+        assertEquals(before.first - "https://old.example/", urls(personal))
+        assertEquals(before.second - "https://work-old.example/", urls(work))
+        assertEquals(listOf("https://old.example/"), closed(personal))
+        assertEquals(listOf("https://work-old.example/"), closed(work))
+
+        // Run again, as at each start, it closes nothing twice.
+        onMain { browser.foreground() }
+        Thread.sleep(1_000)
+        assertEquals(listOf("https://old.example/"), closed(personal))
+    }
+
+    @Test
     fun visitsGoIntoTheHistoryOfTheirOwnProfileButRestoredPagesAndReloadsDoNot() {
         // /hop sends the page on from a script, before it has a title: a redirect's stop on the way.
         val pages = mapOf(

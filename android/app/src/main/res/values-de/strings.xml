@@ -614,6 +614,8 @@
     <string name="close_all">Alle schließen</string>
     <string name="inactive_tabs_setting">Inaktive Tabs</string>
     <string name="inactive_tabs_explanation">Tabs, die du 14 Tage nicht angesehen hast, sammeln sich unter \"Inaktiv\" am Ende der Tab-Liste</string>
+    <string name="close_old_tabs_setting">Tabs nach 30 Tagen schließen</string>
+    <string name="close_old_tabs_explanation">Tabs, die du 30 Tage nicht angesehen hast, schließen sich, wenn du Okapi öffnest, und kommen unter \"Zuletzt geschlossen\". Angeheftete Tabs und Tabs in Ordnern bleiben</string>
     <string name="get_newest_version">Neueste Version holen</string>
     <string name="engine_old">Die Engine in dieser Version wurde am %1$s gebaut. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
     <string name="engine_old_prompt">Okapis Engine ist über vier Wochen alt. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>

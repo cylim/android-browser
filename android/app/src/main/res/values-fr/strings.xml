@@ -632,6 +632,8 @@
     <string name="close_all">Tout fermer</string>
     <string name="inactive_tabs_setting">Onglets inactifs</string>
     <string name="inactive_tabs_explanation">Les onglets que vous n\'avez pas regardés depuis 14 jours se regroupent sous « Inactifs » à la fin de la liste des onglets</string>
+    <string name="close_old_tabs_setting">Fermer les onglets après 30 jours</string>
+    <string name="close_old_tabs_explanation">Les onglets que vous n\'avez pas regardés depuis 30 jours se ferment à l\'ouverture d\'Okapi et vont dans « Fermés récemment ». Les onglets épinglés et les onglets dans des dossiers restent</string>
     <string name="get_newest_version">Obtenir la dernière version</string>
     <string name="engine_old">Le moteur de cette version a été compilé le %1$s. Des versions plus récentes avec des correctifs de sécurité sont peut-être sorties.</string>
     <string name="engine_old_prompt">Le moteur d\'Okapi a plus de quatre semaines. Des versions plus récentes avec des correctifs de sécurité sont peut-être sorties.</string>

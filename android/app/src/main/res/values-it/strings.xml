@@ -632,6 +632,8 @@
     <string name="close_all">Chiudi tutto</string>
     <string name="inactive_tabs_setting">Schede inattive</string>
     <string name="inactive_tabs_explanation">Le schede che non guardi da 14 giorni si raccolgono in \"Inattive\" alla fine dell\'elenco delle schede</string>
+    <string name="close_old_tabs_setting">Chiudi le schede dopo 30 giorni</string>
+    <string name="close_old_tabs_explanation">Le schede che non guardi da 30 giorni si chiudono quando apri Okapi e vanno in \"Chiuse di recente\". Le schede fissate e le schede nelle cartelle restano</string>
     <string name="get_newest_version">Scarica la versione più recente</string>
     <string name="engine_old">Il motore di questa versione è stato compilato il %1$s. Potrebbero essere uscite versioni più recenti con correzioni di sicurezza.</string>
     <string name="engine_old_prompt">Il motore di Okapi ha più di quattro settimane. Potrebbero essere uscite versioni più recenti con correzioni di sicurezza.</string>
