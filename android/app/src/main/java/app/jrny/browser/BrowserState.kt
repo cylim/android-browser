@@ -1038,12 +1038,17 @@ class BrowserState(
     /**
      * Unloads the least recently shown Tabs until at most [limit] are live. The shown Tab stays,
      * and so does a Tab whose page opened a window that is still live, so the window can still
-     * reach it, as a sign-in window does, and any Tab [stays] keeps.
+     * reach it, as a sign-in window does, and any Tab [stays] keeps. So does the last live Private
+     * Tab with a page in its store: the engine empties the private stores once no private page is
+     * live, which would sign its Private Tabs out before the last one closes (SPEC, "Private Tabs").
+     * A new Private Tab without a page yet holds nothing.
      */
     private fun unloadPast(limit: Int, stays: (LiveTab) -> Boolean = { false }) {
+        fun holdsPrivateStore(entry: LiveTab) = entry.saved.isPrivate &&
+            live.values.none { it !== entry && it.tab.profile == entry.tab.profile && it.tab.url != null }
         while (live.size > limit) {
             val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
-            val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) }?.key ?: break
+            val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) && !holdsPrivateStore(entry) }?.key ?: break
             unload(oldest)
         }
     }

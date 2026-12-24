@@ -369,6 +369,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - Long words at a large font size break between syllables, such as "Desktop-" and "Website" on two lines.
 - A unit test checks that every language has every string, the same placeholders, the plural forms it needs and the app's name, and that the launcher shortcuts' names fit. Lint fails on a missing or extra translation.
 
+### Final check of the merged app, 2026-12-24
+
+- Fixed: on a phone with less than 4.8 GB of memory, opening more Tabs than stay live, or opening a new Private Tab, could unload the last Private Tab with a page and sign every Private Tab out. The engine empties the private stores once no private page is live. That Tab now stays live until another Private Tab of its store has a page.
+- The privacy policy, the website, the store listing and the Data safety answers now say what the merged app does: Android 12, Custom Tabs, sync, push, the reading list and extensions kept to some Profiles.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

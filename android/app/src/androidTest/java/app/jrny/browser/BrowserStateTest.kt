@@ -253,6 +253,50 @@ class BrowserStateTest {
         assertFalse(onMain { browser.isLive(opened[0]) })
     }
 
+    /**
+     * The engine empties the private stores once no private page is live, so a Profile's last live
+     * Private Tab stays live past the limit and through memory warnings: its sign-ins last until
+     * the last Private Tab closes (SPEC, "Private Tabs").
+     */
+    @Test
+    fun aPrivateTabKeepsItsCookiesWhileOtherTabsPushItPastTheLimit() =
+        TestServer(mapOf("/set" to "set-cookie:jrny_private=a", "/echo" to "echo-cookies")).use { server ->
+            val browser = newBrowser(liveTabLimit = 2)
+            val personal = active(browser).profile.id
+            val (privateId, private) = openPrivate(browser)
+            loadUntil(private, server.url("/set")) { it == "cookie set" }
+            val profile = active(browser).profile
+            repeat(3) {
+                val id = runBlocking { tabs.open(personal) }
+                onMain { browser.selectTab(profile, id) }
+                show(browser, id)
+            }
+            onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
+            assertTrue(onMain { browser.isLive(privateId) })
+
+            // A new Private Tab, still without a page, doesn't hold the store yet.
+            onMain { browser.openPrivateTab(profile) }
+            await("new private tab selected") { browser.active.value?.selected?.let { it.isPrivate && it.id != privateId } == true }
+            val second = show(browser, active(browser).selected.id)
+            loadUntil(second, server.url("/echo")) { it.startsWith("cookies:") }
+            assertEquals("cookies: jrny_private=a", onMain { second.title.trim() })
+        }
+
+    /** A Profile's Private Tabs share one store (SPEC, "Private Tabs"). */
+    @Test
+    fun aProfilesPrivateTabsShareTheirCookies() =
+        TestServer(mapOf("/set" to "set-cookie:jrny_private=b", "/echo" to "echo-cookies")).use { server ->
+            val browser = newBrowser()
+            val (firstId, first) = openPrivate(browser)
+            loadUntil(first, server.url("/set")) { it == "cookie set" }
+            val profile = active(browser).profile
+            onMain { browser.openPrivateTab(profile) }
+            await("second private tab selected") { browser.active.value?.selected?.let { it.isPrivate && it.id != firstId } == true }
+            val second = show(browser, active(browser).selected.id)
+            loadUntil(second, server.url("/echo")) { it.startsWith("cookies:") }
+            assertEquals("cookies: jrny_private=b", onMain { second.title.trim() })
+        }
+
     @Test
     fun androidsMemoryWarningsUnloadTheTabsNotOnScreenAndTheyComeBackWithTheirPages() {
         val browser = newBrowser()
