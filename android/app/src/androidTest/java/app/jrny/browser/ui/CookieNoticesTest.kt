@@ -102,9 +102,17 @@ class CookieNoticesTest {
         return TestPages.runInPage(tab, "getComputedStyle(document.getElementById('onetrust-banner-sdk')).display")
     }
 
-    /** Every button under [node], walking the tree: the engine's page answers no search by text. */
+    /**
+     * Every button under [node], walking the tree: the engine's page answers no search by text.
+     * Android keeps what it read of the page, and a node read before uBlock Origin filled it in
+     * has no children or words, so each one is read again. The walk leaves out the list's text
+     * (the element with the id "content"): reading its lines for accessibility can block the main
+     * thread for good in GeckoView 162.
+     */
     private fun buttons(node: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> {
         node ?: return emptyList()
+        node.refresh()
+        if (node.viewIdResourceName == "content") return emptyList()
         val own = if (node.className == "android.widget.Button") listOf(node) else emptyList()
         return own + (0 until node.childCount).flatMap { buttons(node.getChild(it)) }
     }
@@ -114,16 +122,21 @@ class CookieNoticesTest {
         (node.text ?: node.contentDescription)?.toString()?.trim()
             ?: (0 until node.childCount).mapNotNull { node.getChild(it)?.let(::label) }.joinToString(" ").trim()
 
-    /** Taps Subscribe on uBlock Origin's page the way TalkBack would: the engine lists its page's buttons for accessibility. */
+    /**
+     * Taps Subscribe on uBlock Origin's page the way TalkBack would: the engine lists its page's
+     * buttons for accessibility. uBlock Origin takes the tap only once it has the list, and then
+     * hides its prompt, so the tap is made again until the button is gone. Closing the page while
+     * the engine still answers for it can block the main thread for good in GeckoView 162.
+     */
     private fun tapSubscribe() {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        val deadline = System.currentTimeMillis() + 30_000
+        val deadline = System.currentTimeMillis() + 60_000
+        var tapped = false
         while (true) {
-            // Android keeps what it read of the page, and a button read before uBlock Origin put
-            // in its words has none. Each button is read again; the whole page would take minutes.
-            val found = buttons(automation.rootInActiveWindow).onEach { it.refresh() }
+            val found = buttons(automation.rootInActiveWindow)
             val subscribe = found.firstOrNull { label(it) == "Subscribe" }
-            if (subscribe != null && subscribe.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
+            if (subscribe == null && tapped) return
+            if (subscribe != null) tapped = subscribe.performAction(AccessibilityNodeInfo.ACTION_CLICK) || tapped
             check(System.currentTimeMillis() < deadline) {
                 "uBlock Origin's Subscribe button never showed; buttons: ${found.map { "${it.text}/${it.contentDescription}/${label(it)}" }}"
             }
