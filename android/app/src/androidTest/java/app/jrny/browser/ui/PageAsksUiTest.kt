@@ -471,6 +471,20 @@ class PageAsksUiTest {
     }
 
     @Test
+    fun anAlertFromAFrameOfAnotherSiteNamesThatSite() {
+        // Another host: 127.0.0.1, inside a page from the network address.
+        TestServer(mapOf("/frame" to "<script>setTimeout(function(){alert('From the frame')},300)</script>"), loopback = true).use { other ->
+            show()
+            load(serve("<title>outer</title><iframe src='${other.url("/frame")}'></iframe>", loopback = false))
+            compose.waitUntil(15_000) { exists("page-alert") }
+            compose.onNodeWithText("From the frame").assertExists()
+            compose.onNodeWithText("127.0.0.1 says").assertExists()
+            compose.onNodeWithText("${compose.runOnUiThread { tab.displayHost }} says").assertDoesNotExist()
+            compose.onNodeWithTag("page-prompt-ok").performClick()
+        }
+    }
+
+    @Test
     fun aQuestionsAnswerReachesThePage() {
         show()
         load(serve("<title>before</title><script>onload=function(){setTimeout(function(){document.title='answered '+confirm('Leave?')},0)}</script>"))

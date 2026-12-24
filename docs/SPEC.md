@@ -353,7 +353,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 ### Page dialogs
 
 - What a page's scripts ask the person shows as a dialog: an alert, a question with OK and Cancel, and a line of text to type. Each names the site of the page on screen, not of one still loading, so a page can't pass its words off as Okapi's or another site's.
-- A dialog from a frame of another site embedded in the page, such as an ad, also names the page's site, as in Firefox for Android: GeckoView 162 tells Okapi only a dialog's title, message and default text, not the frame it came from. Chrome and Brave say "An embedded page at <site> says".
+- A dialog from a frame of another site embedded in the page, such as an ad, names the frame's site. The engine puts the calling frame's origin in a script dialog's title ("The page at <origin> says:"), and Okapi reads it from there. A title with no origin in it ("This page says:") leaves the page's site as the name. "Don't let this site show more dialogs" still counts and stops the page's dialogs, its frames' included.
 - A list field (`<select>`) shows its items in a dialog, grouped as the page groups them. A list that takes several items has checkboxes and OK.
 - Date, month, week, time and date-and-time fields open Android-style pickers; "Clear" empties the field. A color field offers a set of colors and a color code.
 - A page that wants to stop the person leaving (it may have unsaved changes) asks "Leave this page?". Reloading a page a form made asks before the form is sent again.

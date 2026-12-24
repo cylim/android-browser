@@ -1671,7 +1671,11 @@ class Tab(
                 return answer.result
             }
             val shown = make(answer)
-            shown.site = site
+            // The engine titles a script's dialog with the origin of the frame that called it
+            // ("The page at https://ads.example says:"), so a frame of another site is named as
+            // itself, not as the page. The guard still counts the page's dialogs.
+            val caller = DIALOG_ORIGIN.find(prompt.title.orEmpty())?.value?.trimEnd('.', ':', ',', ')')
+            shown.site = caller?.let(::displayHost)?.takeIf { script && it.isNotEmpty() } ?: site
             if (script) {
                 shown.offersStop = dialogGuard.shows(site, restored = restoring || restoreDone)
                 shown.onStop = { dialogGuard.block(site) }
@@ -1811,6 +1815,9 @@ class Tab(
 
         /** The realm in GeckoView's sign-in message: “…”. */
         val REALM = Regex("[“\"]([^”\"]*)[”\"]")
+
+        /** The calling frame's origin in the engine's title for a script dialog, in any of its languages. */
+        val DIALOG_ORIGIN = Regex("[a-z][a-z0-9+.-]*://[^\\s\"'“”«»„]+", RegexOption.IGNORE_CASE)
     }
 }
 
