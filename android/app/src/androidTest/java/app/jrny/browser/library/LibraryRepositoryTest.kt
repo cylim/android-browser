@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,8 +63,69 @@ class LibraryRepositoryTest {
         assertEquals(listOf("https://shop.example/100%_off"), found("0%_"))
         assertEquals(listOf("https://shop.example/a\\b"), found("a\\b"))
         assertEquals(emptyList<String>(), found("nowhere"))
+        // Letters beyond ASCII too.
+        history.record(personal, "https://news.example.ru/")
+        history.setTitle(personal, "https://news.example.ru/", "Новости дня")
+        history.record(personal, "https://firma.example.de/")
+        history.setTitle(personal, "https://firma.example.de/", "über uns")
+        assertEquals(listOf("https://news.example.ru/"), found("новости"))
+        assertEquals(listOf("https://firma.example.de/"), found("ÜBER"))
+        // The four Turkish i's are one letter, as a Turkish keyboard may type any of them.
+        history.record(personal, "https://haber.example.tr/")
+        history.setTitle(personal, "https://haber.example.tr/", "İSTANBUL HABERLERİ")
+        history.record(personal, "https://isik.example.tr/")
+        history.setTitle(personal, "https://isik.example.tr/", "Işık")
+        assertEquals(listOf("https://haber.example.tr/"), found("istanbul haberleri"))
+        assertEquals(listOf("https://isik.example.tr/"), found("ışık"))
+        assertEquals(listOf("https://isik.example.tr/"), found("IŞIK"))
         // Another Profile's history is never searched.
         assertEquals(emptyList<Visit>(), history.search(ProfileId("2"), "", limit = 100).first())
+    }
+
+    @Test
+    fun matchingPagesIgnoreCaseInEveryShippedLanguage() = runBlocking {
+        history.record(personal, "https://pogoda.example.ru/")
+        history.setTitle(personal, "https://pogoda.example.ru/", "Погода в Москве")
+        history.record(personal, "https://haber.example.tr/")
+        history.setTitle(personal, "https://haber.example.tr/", "İSTANBUL HABERLERİ")
+        history.record(personal, "https://sub.example.de/")
+        assertEquals(listOf("https://pogoda.example.ru/"), history.matching(personal, "погода").map { it.url })
+        assertEquals(listOf("https://haber.example.tr/"), history.matching(personal, "istanbul").map { it.url })
+        // The site that starts with the text comes first, whatever the case typed.
+        assertEquals("https://sub.example.de/", history.matching(personal, "SUB").first().url)
+    }
+
+    @Test
+    fun searchingFiveThousandVisitsTakesLittleTime() = runBlocking {
+        val dao = database.history()
+        repeat(HistoryRepository.MAX_VISITS) { i ->
+            dao.record(HistoryEntity(profileId = 1, url = "https://site${i % 700}.example/page/$i", title = "Страница $i İçerik", visitedAt = i.toLong()), HistoryRepository.MAX_VISITS)
+        }
+        // The first query warms the statement up, as the person's first letter does.
+        history.matching(personal, "x")
+        val took = (1..10).map { i ->
+            val start = System.nanoTime()
+            history.matching(personal, if (i % 2 == 0) "страница 4" else "içerik")
+            history.search(personal, "страница 4", limit = 200).first()
+            (System.nanoTime() - start) / 1_000_000
+        }.sorted()
+        assertEquals(HistoryRepository.MAX_MATCHES, history.matching(personal, "içerik").size)
+        // A letter typed must not wait on the history. It takes about 50 ms on the emulator.
+        assertTrue("Searching 5,000 visits took ${took} ms", took[took.size / 2] < MAX_SEARCH_MS)
+    }
+
+    @Test
+    fun everyVisitToAPageGoesAtOnceAndClearingCanStopAtATime() = runBlocking {
+        listOf("a", "b", "a#top", "c", "a", "d").forEach { history.record(personal, "https://example.com/$it") }
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        history.record(work, "https://example.com/a")
+        history.deletePage(personal, visited().first { it.url == "https://example.com/a" }.url)
+        assertEquals(listOf("d", "c", "b"), visited().map { it.url.substringAfterLast('/') })
+        assertEquals(1, visited(work).size)
+        // Clearing from c's visit on keeps the older b.
+        val since = visited().first { it.url.endsWith("/c") }.visitedAt
+        history.clear(personal, since)
+        assertEquals(listOf("b"), visited().map { it.url.substringAfterLast('/') })
     }
 
     @Test
@@ -193,6 +255,25 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun aBookmarkTakesANewAddressButNotOneItsProfileHasAlready() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        bookmarks.add(personal, "https://old.example/page", "Page")
+        bookmarks.add(personal, "https://taken.example/", "Taken")
+        bookmarks.add(work, "https://new.example/page", "At work")
+        val page = marked().first { it.title == "Page" }
+
+        assertEquals(AddressChange.NotAnAddress, bookmarks.setAddress(page, "two words"))
+        assertEquals(AddressChange.NotAnAddress, bookmarks.setAddress(page, "https://user:secret@new.example/"))
+        assertEquals(AddressChange.AlreadyBookmarked, bookmarks.setAddress(page, "https://taken.example/"))
+        // Another Profile's bookmark of it doesn't count. Typed as in the address field.
+        assertEquals(AddressChange.Done, bookmarks.setAddress(page, " new.example/page "))
+        val moved = marked().first { it.id == page.id }
+        assertEquals("http://new.example/page" to "Page", moved.url to moved.title)
+        assertEquals(page.folderId, moved.folderId)
+        assertEquals(listOf("https://new.example/page"), marked(work).map { it.url })
+    }
+
+    @Test
     fun aBookmarkIsToggledByWhatThatProfileHasNotByWhatAnotherHas() = runBlocking {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         bookmarks.add(personal, "https://example.com/", "Example")
@@ -225,5 +306,10 @@ class LibraryRepositoryTest {
         assertEquals(emptyList<Visit>(), visited(work))
         assertEquals(emptyList<Bookmark>(), marked(work))
         assertEquals(1, visited(personal).size)
+    }
+
+    private companion object {
+        /** The median time of one search and one matching, both over 5,000 visits. */
+        const val MAX_SEARCH_MS = 250L
     }
 }

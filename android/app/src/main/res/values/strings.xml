@@ -171,7 +171,7 @@
     <string name="remove_bookmark">Remove bookmark</string>
     <string name="clear_history">Clear history</string>
     <string name="clear_history_title">Clear the history of %1$s?</string>
-    <string name="clear_history_body">Every page in this Profile\'s history is removed, and its recently closed Tabs. Sign-ins, cookies and open Tabs stay.</string>
+    <string name="clear_history_body">The pages this Profile visited in that time are removed from its history, with the Tabs it closed then. Sign-ins, cookies and open Tabs stay.</string>
     <string name="history_empty">Pages you visit in this Profile show here.</string>
     <string name="bookmarks_empty">Pages you bookmark or pin in this Profile show here.</string>
     <string name="delete_from_history">Remove %1$s from history</string>
@@ -183,7 +183,7 @@
     <string name="search_suggestions_explanation">What you type in the address field is sent to %1$s to suggest searches. Addresses are not sent, and nothing is sent from a Private Tab.</string>
     <string name="safety">Safety</string>
     <string name="safe_browsing">Safe Browsing</string>
-    <string name="safe_browsing_explanation">Warns before a page known to be dangerous opens. The engine checks addresses with Google Safe Browsing. Off, nothing goes to Google.</string>
+    <string name="safe_browsing_explanation">Warns before a page known to be dangerous opens. The engine checks addresses with Google Safe Browsing. Off, nothing goes to Google. Downloaded files aren\'t checked, as in Firefox.</string>
     <string name="theme">Theme</string>
     <string name="theme_system">Same as the device</string>
     <string name="theme_light">Light</string>
@@ -474,7 +474,7 @@
     <string name="clear_browsing_data">Clear browsing data</string>
     <string name="clear_browsing_data_explanation">History, cookies, cached files and more of %1$s</string>
     <string name="clear_browsing_data_title">Clear browsing data of %1$s?</string>
-    <string name="clear_browsing_data_body">From all time. Bookmarks, downloaded files and Site Rules stay.</string>
+    <string name="clear_browsing_data_body">Bookmarks, downloaded files and Site Rules stay.</string>
     <string name="data_history">History</string>
     <string name="data_cookies">Cookies and site data</string>
     <string name="data_cache">Cached images and files</string>
@@ -638,6 +638,8 @@
     <string name="close_all">Close all</string>
     <string name="inactive_tabs_setting">Inactive Tabs</string>
     <string name="inactive_tabs_explanation">Tabs you haven\'t looked at for 14 days gather under \"Inactive\" at the end of the Tab list</string>
+    <string name="close_old_tabs_setting">Close Tabs after 30 days</string>
+    <string name="close_old_tabs_explanation">Tabs you haven\'t looked at for 30 days close when you open Okapi and go on \"Recently closed\". Pinned Tabs and Tabs in Folders stay</string>
     <!-- The engine's age (SPEC, "About") -->
     <string name="get_newest_version">Get the newest version</string>
     <string name="engine_old">The engine in this version was built on %1$s. Newer versions with security fixes may be out.</string>
@@ -691,8 +693,6 @@
     <string name="switch_to_tab">Switch to Tab</string>
     <string name="search_tabs">Search Tabs</string>
     <string name="no_matching_tabs">No Tab matches</string>
-    <string name="custom_search">Your own…</string>
-    <string name="custom_search_named">Your own: %1$s</string>
     <string name="custom_search_title">Your own search engine</string>
     <string name="custom_search_address">Search address</string>
     <string name="custom_search_explanation" formatted="false">An https address with %s where the search goes, such as https://kagi.com/search?q=%s</string>
@@ -806,4 +806,60 @@
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Language</string>
     <string name="language_explanation">Okapi\'s language, which can differ from the device\'s</string>
+    <string name="history_range_hour">Last hour</string>
+    <string name="history_range_days">Today and yesterday</string>
+    <string name="history_range_all">Everything</string>
+    <string name="clear_range_note">The time applies only to history and recently closed Tabs. The engine clears the rest from all time.</string>
+    <string name="remove_visit">Remove this visit</string>
+    <string name="remove_page_visits">Remove every visit to this page</string>
+    <string name="download_paused">Paused</string>
+    <string name="download_no_space">Not enough storage</string>
+    <string name="pause_download">Pause the download of %1$s</string>
+    <string name="resume_download">Resume the download of %1$s</string>
+    <string name="remove_from_list">Remove from the list</string>
+    <string name="delete_file">Delete the file</string>
+    <string name="download_cant_delete">This file couldn\'t be deleted. A file manager app can still delete it.</string>
+    <string name="notification_download_no_space">%1$s didn\'t download: the device\'s storage is full</string>
+    <string name="notification_cancel_all">Cancel all</string>
+    <string name="edit_address">Edit address…</string>
+    <string name="edit_address_title">Edit address</string>
+    <string name="bookmark_address">Address</string>
+    <string name="bookmark_address_invalid">Enter a web address, such as example.com.</string>
+    <string name="bookmark_address_taken">This Profile already has a bookmark of this address.</string>
+    <string name="edit_folder">Edit the Folder %1$s</string>
+    <string name="search_engine_for">Search %1$s for %2$s</string>
+    <string name="fill_in">Edit %1$s in the address field</string>
+    <string name="search_this_time_with">Search this time with</string>
+    <string name="search_keyword">Keyword</string>
+    <string name="search_keyword_explanation">One word, without @. Type it and a space before a search to search with this engine once.</string>
+    <string name="search_keyword_taken">Another search engine has this keyword.</string>
+    <string name="custom_suggest_address">Suggestions address (optional)</string>
+    <string name="custom_suggest_explanation" formatted="false">Asked for suggestions as you type, with %s where the text goes. It must be on the same site as the search address.</string>
+    <string name="custom_search_add">Add a search engine…</string>
+    <string name="edit_search_engine">Edit %1$s</string>
+    <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
+    <string name="cookie_offer_title">Hide cookie notices?</string>
+    <string name="cookie_offer_text">uBlock Origin can hide cookie notices on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing. To hide them, tap Subscribe on the page that opens. Settings keeps this choice under Safety.</string>
+    <string name="cookie_offer_keep">Keep them</string>
+    <string name="cookie_offer_hide">Hide them</string>
+    <string name="reading_copy_note">This page didn\'t load, so this is the copy Okapi kept when you added it to the reading list. It may be out of date. Close Reader view to try again.</string>
+    <string name="reading_list_saved_copy">Saved to read offline</string>
+    <string name="translate_always">Always translate %1$s</string>
+    <string name="translate_always_explanation">Its pages are translated as they load, in every Profile and in Private Tabs. Its language models download from Mozilla the first time.</string>
+    <string name="translations_always">Always translated</string>
+    <string name="translations_always_stop">Stop always translating %1$s</string>
+    <string name="reader_options">Reader view options</string>
+    <string name="reader_font">Font</string>
+    <string name="reader_font_serif">Serif</string>
+    <string name="reader_font_sans">Sans serif</string>
+    <string name="reader_smaller">Smaller text</string>
+    <string name="reader_larger">Larger text</string>
+    <string name="reader_background">Background</string>
+    <string name="reader_background_app">Like the app</string>
+    <string name="reader_background_sepia">Sepia</string>
+    <string name="content_blocker_off_note">Where uBlock Origin is off, or not on in a Profile, pages load their ads and trackers. Okapi still blocks fingerprinters and cryptominers, and keeps each site\'s cookies apart, so trackers can\'t follow you from site to site with them.</string>
+    <string name="folder_name_fallback">Folder</string>
+    <string name="default_browser">Default browser</string>
+    <string name="default_browser_on">Okapi opens the links you tap in other apps</string>
+    <string name="default_browser_off">Links you tap in other apps open in another browser. Tap to make Okapi the default.</string>
 </resources>

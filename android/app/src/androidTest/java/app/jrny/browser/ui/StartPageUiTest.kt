@@ -74,6 +74,9 @@ class StartPageUiTest {
     /** The Start Page's pages as the browser hands them over; by default the shown Profile's [pinned] and [visits]. */
     private var pages by mutableStateOf<(() -> ProfilePages?)>({ ProfilePages(TestProfiles.personal.id, pinned, visits) })
     private val openedHere = mutableListOf<Bookmark>()
+    /** How the person answered the offer to hide cookie notices, while it is made. */
+    private var cookieOffer by mutableStateOf<((Boolean) -> Unit)?>(null)
+    private val cookieAnswers = mutableListOf<Boolean>()
     private val opened = mutableListOf<Bookmark>()
 
     @Before
@@ -111,6 +114,7 @@ class StartPageUiTest {
                         ),
                         TestProfiles.ui(),
                         library = LibraryUi(visits = visits),
+                        settings = SettingsUi(cookieOffer = cookieOffer),
                         startPagePages = pages(),
                     )
                 }
@@ -215,6 +219,40 @@ class StartPageUiTest {
             compose.onNodeWithTag("close-panel").performClick()
             compose.onNodeWithTag("start-page").assertIsDisplayed()
         }
+    }
+
+    @Test
+    fun theOfferToHideCookieNoticesGivesBothAnswersTheSameWeightAndGoesOnceAnswered() {
+        cookieOffer = { cookieAnswers += it; cookieOffer = null }
+        show(PHONE_PORTRAIT)
+        listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).forEach { size ->
+            windowSize = size
+            putKeyboardAway()
+            compose.onNodeWithTag("start-page-cookie-offer").assertIsDisplayed()
+            compose.onNodeWithText("Hide cookie notices?").assertIsDisplayed()
+            // Neither answer is the one the page leans to: the same kind of button, the same size.
+            val hide = compose.onNodeWithTag("cookie-offer-hide").assertIsDisplayed().getUnclippedBoundsInRoot()
+            val keep = compose.onNodeWithTag("cookie-offer-keep").assertIsDisplayed().getUnclippedBoundsInRoot()
+            // Within a pixel, which the layout rounds one way or the other.
+            assertEquals((hide.right - hide.left).value, (keep.right - keep.left).value, 1.5f)
+            assertEquals((hide.bottom - hide.top).value, (keep.bottom - keep.top).value, 1.5f)
+            assertTrue("a 48dp target", hide.bottom - hide.top >= 48.dp)
+        }
+        compose.onNodeWithTag("cookie-offer-keep").performClick()
+        compose.onNodeWithTag("start-page-cookie-offer").assertDoesNotExist()
+        assertEquals(listOf(false), cookieAnswers)
+
+        cookieOffer = { cookieAnswers += it; cookieOffer = null }
+        compose.onNodeWithTag("cookie-offer-hide").performClick()
+        assertEquals(listOf(false, true), cookieAnswers)
+    }
+
+    @Test
+    fun aPrivateTabMakesNoOfferToHideCookieNotices() {
+        cookieOffer = { cookieAnswers += it }
+        show(PHONE_PORTRAIT, selected = private)
+        compose.onNodeWithTag("start-page-private").assertIsDisplayed()
+        compose.onNodeWithTag("start-page-cookie-offer").assertDoesNotExist()
     }
 
     @Test

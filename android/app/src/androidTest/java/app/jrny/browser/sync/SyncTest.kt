@@ -3,6 +3,7 @@ package app.jrny.browser.sync
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.backup.Backup
 import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.Backups
 import app.jrny.browser.data.BookmarkEntity
@@ -40,7 +41,7 @@ class SyncTest {
     private val devices = mutableListOf<Device>()
     private var clock = 1_800_000_000_000L
 
-    private inner class Device(val name: String, val folder: File = shared) {
+    private inner class Device(val name: String, val folder: File = shared, val iterations: Int = 1_000) {
         val database = JrnyDatabase.inMemory(context)
         private val prefs = "sync-test-$name-${System.nanoTime()}"
         val store = SyncStore(context.getSharedPreferences(prefs, Context.MODE_PRIVATE), File(root, name), keyAlias = "okapi-sync-test-$name")
@@ -49,7 +50,25 @@ class SyncTest {
             SettingsRepository(context.getSharedPreferences("$prefs-settings", Context.MODE_PRIVATE)),
             LinkWrapperRepository(context.getSharedPreferences("$prefs-wrappers", Context.MODE_PRIVATE)),
         )
-        val sync = Sync(store, database.sync(), backups, folderOf = { LocalFolder(File(it)) }, scope, now = { clock += 1_000; clock }, iterations = 1_000)
+        /** How many other devices' files this device read. */
+        var reads = 0
+
+        var sync = newSync()
+
+        /** As when Android ends the app: what the last sync read in memory is gone. */
+        fun restart() {
+            sync = newSync()
+        }
+
+        private fun newSync(): Sync {
+            val folder = { path: String ->
+                val local = LocalFolder(File(path))
+                object : SyncFolder by local {
+                    override fun read(entry: SyncEntry): ByteArray? = local.read(entry).also { reads++ }
+                }
+            }
+            return Sync(store, database.sync(), backups, folderOf = folder, scope, now = { clock += 1_000; clock }, iterations = iterations)
+        }
 
         init {
             devices += this
@@ -107,7 +126,7 @@ class SyncTest {
             val folder = device.database.bookmarks().observeFolders(profile.id).first().single()
             assertEquals("Docs", folder.name)
             assertEquals(folder.id, device.bookmarks(profile.id).single { it.url == "https://docs.example/manual" }.folderId)
-            assertEquals(listOf("https://long.example/read"), device.database.readingList().observe(profile.id).first().map { it.url })
+            assertEquals(listOf("https://long.example/read"), device.database.readingList().observe(profile.id).first().map { it.row.url })
         }
         assertEquals(phone.only("work").syncId, tablet.only("work").syncId)
         // History stays out unless chosen.
@@ -171,6 +190,38 @@ class SyncTest {
         assertEquals(1, tablet.bookmarks(tablet.only("Work").id).size)
         assertEquals(1, tablet.sync.status.value.unreadable)
         assertNull(tablet.sync.status.value.problem)
+    }
+
+    @Test
+    fun aFolderFullOfStrangeFilesCostsOneSyncLittleAndHidesNoDevice() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.start()
+        val tablet = Device("tablet")
+        tablet.start()
+        assertEquals(1, tablet.bookmarks(tablet.only("Work").id).size)
+
+        // Someone else who can write to the folder fills it with newer files.
+        val stranger = BackupFile.write(Backup(createdAt = 0, profiles = emptyList()), "another passphrase".toCharArray(), iterations = 1_000)
+        repeat(Sync.MAX_FILES * 3) { n ->
+            File(shared, SyncFile.nameOf("stranger-$n")).apply { writeBytes(stranger) }.setLastModified(System.currentTimeMillis() + 60_000)
+        }
+        // One opens with the passphrase but asks for more work than any device's file does.
+        val greedy = Device("greedy", iterations = BackupFile.ITERATIONS + 1)
+        greedy.database.bookmarks().add(BookmarkEntity(profileId = greedy.profile("Work"), url = "https://greedy.example/", title = "Greedy", createdAt = 2))
+        greedy.start()
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://mail.example/", title = "Mail", createdAt = 3))
+        phone.sync.syncNow()
+
+        tablet.restart()
+        tablet.reads = 0
+        tablet.sync.syncNow()
+        // The phone, which the tablet merged before, is read before the newest strangers.
+        assertEquals(setOf("https://news.example/", "https://mail.example/"), tablet.bookmarks(tablet.only("Work").id).map { it.url }.toSet())
+        assertTrue("Read ${tablet.reads} files", tablet.reads <= Sync.MAX_FILES)
+        assertNull(tablet.sync.status.value.problem)
+        assertEquals(1, tablet.sync.status.value.devices)
     }
 
     @Test

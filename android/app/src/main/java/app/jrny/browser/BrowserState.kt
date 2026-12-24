@@ -10,17 +10,20 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.BackupProblem
 import app.jrny.browser.backup.BackupStep
+import app.jrny.browser.backup.ExtensionAfterReplace
 import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.backup.OpenedBackup
 import app.jrny.browser.backup.summary
 import java.io.IOException
 import java.time.Instant
+import java.time.ZoneId
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Refetched
@@ -37,8 +40,11 @@ import app.jrny.browser.engine.pageSettings
 import app.jrny.browser.engine.pagesDark
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
+import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
+import app.jrny.browser.library.HistoryRange
+import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
@@ -53,6 +59,7 @@ import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.settings.Suggestion
+import app.jrny.browser.settings.searches
 import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.Unlocked
@@ -76,6 +83,7 @@ import app.jrny.browser.tab.TabSearch
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
+import app.jrny.browser.tab.Article
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -355,6 +363,15 @@ class BrowserState(
         settingsRepository.engineNoticeDismissedAt = Instant.now()
     }
 
+    /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
+    var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered)
+        private set
+
+    fun answerCookieOffer() {
+        cookieOfferDue = false
+        settingsRepository.cookieOfferAnswered = true
+    }
+
     /**
      * The pages and Back and Forward pages of the Tabs unloaded in this run, to bring them back
      * when shown. Kept in memory only, never on disk (SPEC, "Tabs").
@@ -479,6 +496,8 @@ class BrowserState(
         scope.launch {
             settings.drop(1).collect { applyEngineSettings(it) }
         }
+        // Turned on, it closes the old Tabs at once (SPEC, "Inactive Tabs").
+        scope.launch { settings.map { it.closeOldTabs }.distinctUntilChanged().drop(1).collect { closeOldTabs() } }
         scope.launch {
             settings.map { pagesDark(it) }.distinctUntilChanged().drop(1).collect { dark ->
                 live.values.forEach { it.tab.darkPages = dark }
@@ -633,7 +652,11 @@ class BrowserState(
                 // Once no extension that doesn't work in the Profile runs (SPEC, "Extensions").
                 extensionGate.beforeOpening(saved.profileId) {
                     if (live[saved.id]?.tab !== tab) return@beforeOpening
-                    if (firstVisits.remove(saved.id)) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                    val first = firstVisits.remove(saved.id)
+                    val state = unloadedStates.remove(saved.id)?.second
+                    // A page opened in the Tab while it waited takes the saved page's place.
+                    if (tab.started) return@beforeOpening
+                    if (first) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, state)
                 }
             }
         }
@@ -667,7 +690,7 @@ class BrowserState(
         if (window == null) {
             saved.url?.let {
                 extensionGate.beforeOpening(saved.profileId) {
-                    if (live[saved.id]?.tab === tab) tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                    if (live[saved.id]?.tab === tab && !tab.started) tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
                 }
             }
         }
@@ -969,6 +992,7 @@ class BrowserState(
     fun foreground() {
         // Each start of the app reads what the other devices changed (SPEC, "Sync").
         sync.syncSoon()
+        closeOldTabs()
         val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
         extensionGate.serve(profile)
     }
@@ -1074,6 +1098,23 @@ class BrowserState(
     /** Puts the Profiles in the order of [order], for the switcher and swiping. */
     fun reorderProfiles(order: List<Profile>) {
         scope.launch { profileRepository.reorder(order.map { it.id }) }
+    }
+
+    /**
+     * With "Close Tabs after 30 days" on, closes every Profile's Tabs not shown for 30 days onto
+     * its Recently closed list (SPEC, "Inactive Tabs"). A Tab closed twice is closed once.
+     */
+    fun closeOldTabs(now: Long = System.currentTimeMillis()) {
+        if (!settings.value.closeOldTabs) return
+        scope.launch {
+            for (profile in profileRepository.profiles.first()) {
+                for (tab in tabRepository.tabs(profile.id).first().filter { it.isOld(now) }) {
+                    val page = closedPage(tab)
+                    retire(tab.id)
+                    if (page != null) tabRepository.closeRemembering(tab.id, page.first, page.second) else tabRepository.close(tab.id)
+                }
+            }
+        }
     }
 
     /** Closes the Inactive Tabs [ids] together, from the Tab list's "Close all" (SPEC, "Inactive Tabs"). */
@@ -1310,9 +1351,13 @@ class BrowserState(
         return stream.use { it.readAtMost(BackupFile.MAX_BYTES + 1) }
     }
 
-    private fun ready(backup: Backup): BackupStep {
+    private suspend fun ready(backup: Backup): BackupStep {
+        val changes = backups.replaceChanges(backup)
+        val extensions = Extensions.installed.mapNotNull { extension ->
+            changes.limits[extension.id]?.let { ExtensionAfterReplace(app.jrny.browser.ui.nameOf(extension), it, Extensions.isContentBlocker(extension.id)) }
+        }
         openedBackup = backup
-        return BackupStep.Ready(backup.summary)
+        return BackupStep.Ready(backup.summary.copy(extensions = extensions, defaultLinkWrappers = changes.linkWrappers?.isDefault))
     }
 
     /** Tries [password] on the encrypted backup the person chose. The password is wiped once used. */
@@ -1583,12 +1628,25 @@ class BrowserState(
      * the search engine suggests.
      *
      * The text goes to the search engine only if the setting is on and it would be searched for
-     * anyway: an address, or text shaped like credentials, is never sent. A Private Tab offers
-     * nothing: what is typed there stays there, and it has no history to draw on.
+     * anyway: an address, or text shaped like credentials, is never sent. Text that starts with an
+     * engine's keyword offers only that engine's searches, and sends the rest to it, if it has a
+     * suggestions address (ADR 0015). A Private Tab offers nothing: what is typed there stays
+     * there, and it has no history to draw on.
      */
     suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
+        val current = settings.value
+        current.searches.keyworded(query)?.let { (engine, rest) ->
+            // Text shaped like credentials goes to no engine, so it isn't offered as a search.
+            if (current.searches.searchWith(engine, rest) == null) return emptyList()
+            val asked = if (current.suggestions && engine.suggestTemplate != null && AddressInput.isSearch(rest)) {
+                searchSuggestions.fetch(engine, rest)
+            } else {
+                emptyList()
+            }
+            return (listOf(rest) + asked).distinct().take(1 + MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search, engine = engine) }
+        }
         // The Profile's other open Tabs come first: a page already open is shown, not opened twice.
         val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
             .take(MAX_TAB_SUGGESTIONS)
@@ -1600,8 +1658,7 @@ class BrowserState(
             // One page can be on record under more than one address. It is offered once.
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
-        val current = settings.value
-        // A custom search engine is asked for none.
+        // An engine of the person's own is asked only when they gave its suggestions address.
         val searches = if (current.suggestions && current.searchEngine.suggestTemplate != null && AddressInput.isSearch(query)) {
             searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
         } else {
@@ -1616,12 +1673,23 @@ class BrowserState(
         .flatMapLatest { readingListRepository.items(it.id) }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    /** Puts [url] on [tab]'s Profile's reading list, or takes it off. Never from a Private Tab. */
+    /**
+     * Puts [url] on [tab]'s Profile's reading list, with Reader view's copy of the page when it
+     * has one, or takes it off. Never from a Private Tab.
+     */
     fun toggleReading(tab: SavedTab, url: String, title: String) {
         if (tab.isPrivate) return
         val there = readingList.value.firstOrNull { it.url == url }
-        scope.launch { if (there != null) readingListRepository.delete(there) else readingListRepository.add(tab.profileId, url, title) }
+        val live = live[tab.id]?.tab
+        scope.launch {
+            if (there != null) return@launch readingListRepository.delete(there)
+            readingListRepository.add(tab.profileId, url, title, live?.articleOf(url)?.toJson())
+        }
     }
+
+    /** The reading list's copy of the page at [url] in [profile], to show when it can't load. */
+    suspend fun readingCopy(profile: ProfileId, url: String): Article? =
+        readingListRepository.copyOf(profile, url)?.let(Article::parse)
 
     /** The person opened [item] from the reading list: it counts as read. */
     fun openedReading(item: ReadingItem) = setRead(item, true)
@@ -1708,6 +1776,9 @@ class BrowserState(
         scope.launch { bookmarkRepository.rename(bookmark, title) }
     }
 
+    /** Gives [bookmark] the address [typed]. Its name, place and Pinned Tab stay. */
+    suspend fun setBookmarkAddress(bookmark: Bookmark, typed: String): AddressChange = bookmarkRepository.setAddress(bookmark, typed)
+
     /** Moves [bookmark] to the end of [folder], or of the top level with null. */
     fun moveBookmark(bookmark: Bookmark, folder: Folder?) {
         scope.launch { bookmarkRepository.move(bookmark, folder) }
@@ -1763,30 +1834,42 @@ class BrowserState(
         scope.launch { history.delete(visit) }
     }
 
-    /** Clears [profile]'s history, and the icons of every site it has no bookmark or open Tab of. */
-    fun clearHistory(profile: Profile) {
-        scope.launch {
-            history.clear(profile.id)
-            // Recently closed Tabs are part of what the Profile visited.
-            closedTabRepository.clear(profile.id)
-            if (justClosed?.profileId == profile.id) justClosed = null
-            // What its live Tabs show now counts too: a page just opened may not be in its Tab's
-            // saved row yet. A closed Tab still on screen is not one of them.
-            val showing = live.entries
-                .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
-                .mapNotNull { it.value.tab.url }
-            val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing
-            siteIcons.keepOnly(profile.id, kept)
-        }
+    /** Deletes every visit the Active Profile made to [visit]'s page. */
+    fun deletePage(visit: Visit) {
+        val profile = active.value?.profile?.id ?: return
+        scope.launch { history.deletePage(profile, visit.url) }
+    }
+
+    /** Removes every visit [tab]'s Profile made to the page at [url], as a long press on a suggestion from its history does. Never from a Private Tab. */
+    fun forgetPage(tab: SavedTab, url: String) {
+        if (tab.isPrivate) return
+        scope.launch { history.deletePage(tab.profileId, url) }
+    }
+
+    /** Clears [profile]'s history over [range], and the icons of every site it no longer has a visit, bookmark or open Tab of. */
+    fun clearHistory(profile: Profile, range: HistoryRange = HistoryRange.Everything) =
+        clearBrowsingData(profile, setOf(BrowsingData.History), range)
+
+    /** Keeps only the icons of [profile]'s bookmarks, open Tabs and, with [visited], its kept history. */
+    private suspend fun keepIcons(profile: Profile, visited: Boolean) {
+        // What its live Tabs show now counts too: a page just opened may not be in its Tab's
+        // saved row yet. A closed Tab still on screen is not one of them.
+        val showing = live.entries
+            .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
+            .mapNotNull { it.value.tab.url }
+        val pages = if (visited) history.search(profile.id, "", HistoryRepository.MAX_VISITS).first().map { it.url } else emptyList()
+        val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing + pages
+        siteIcons.keepOnly(profile.id, kept)
     }
 
     /**
      * Clears what [choices] names from [profile] (SPEC, "Clear browsing data"). Cookies and site
      * data go from the Profile's own store only. The engine's cache is kept apart for each
      * Profile but can only be cleared for all of them at once. Icons of its bookmarks and open
-     * Tabs stay.
+     * Tabs stay. History and recently closed Tabs go over [range]; the engine can clear the rest
+     * only from all time.
      */
-    fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>) {
+    fun clearBrowsingData(profile: Profile, choices: Set<BrowsingData>, range: HistoryRange = HistoryRange.Everything) {
         if (choices.isEmpty()) return
         if (BrowsingData.Cookies in choices) {
             // Its service workers go with its site data, and their subscriptions with them.
@@ -1794,23 +1877,21 @@ class BrowserState(
             WebProfile.of(profile.id).clear(context)
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
+        val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
         scope.launch {
-            if (BrowsingData.History in choices) history.clear(profile.id)
+            if (BrowsingData.History in choices) history.clear(profile.id, since)
             if (BrowsingData.SiteSettings in choices) {
+                // "Block fingerprinters" is on again too: the engine keeps those exceptions itself.
+                WebProfile.of(profile.id).clearTrackingExceptions(context)
                 siteSettingsRepository.resetAll(profile.id)
                 notificationsChanged(profile.id, null, null)
             }
+            // Recently closed Tabs are part of what the Profile visited.
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
-                closedTabRepository.clear(profile.id)
+                closedTabRepository.clear(profile.id, since)
                 if (justClosed?.profileId == profile.id) justClosed = null
             }
-            if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) {
-                val showing = live.entries
-                    .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
-                    .mapNotNull { it.value.tab.url }
-                val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing
-                siteIcons.keepOnly(profile.id, kept)
-            }
+            if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
         }
     }
 
@@ -1927,6 +2008,42 @@ class BrowserState(
     /** Opens a finished download. False when no app can show it, or the file is gone. */
     fun openDownload(download: Download): Boolean = downloader.open(download)
 
+    /** Pauses a running download. It keeps what it got, and "Resume" retries it from there. */
+    fun pauseDownload(download: Download) {
+        val saved = download.fileUri ?: return
+        scope.launch(Dispatchers.IO) { downloader.pauseSaved(saved) }
+    }
+
+    /** Deletes [download]'s finished file and takes it off the list. False, with both kept, when the file couldn't be deleted. */
+    suspend fun deleteDownload(download: Download): Boolean {
+        val saved = download.fileUri ?: return false
+        if (!withContext(Dispatchers.IO) { downloader.deleteSaved(saved) }) return false
+        downloadRepository.remove(download)
+        return true
+    }
+
+    /**
+     * The device is online again, as Android says when a network becomes the default while the
+     * window shows. The Active Profile's downloads that a broken connection stopped go on by
+     * themselves, as in Chrome, each at most [MAX_AUTO_RESUMES] times while the app runs.
+     */
+    fun networkReturned() {
+        val profile = active.value?.profile ?: return
+        val listed = downloads.value
+        scope.launch {
+            val broken = withContext(Dispatchers.IO) {
+                listed.filter { download ->
+                    download.webFile && download.id !in retrying &&
+                        download.fileUri?.let(downloader::savedStatus) == DownloadStatus.Failed(Failure.Network)
+                }
+            }
+            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it) }
+        }
+    }
+
+    /** How often each download went on by itself, by list id ([networkReturned]). */
+    private val autoResumes = java.util.concurrent.ConcurrentHashMap<Long, Int>()
+
     /**
      * Takes [download] off the list. One that is still running is stopped first; a finished file
      * stays on the device. Whether it is running is asked now, not taken from what the list last
@@ -2023,6 +2140,9 @@ class BrowserState(
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L
+
+        /** How often one download goes on by itself once the device is online again. */
+        const val MAX_AUTO_RESUMES = 3
         private const val PDF = "application/pdf"
 
         /** How long "Undo" for a closed Tab is offered. */

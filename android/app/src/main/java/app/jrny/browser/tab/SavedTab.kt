@@ -40,8 +40,17 @@ data class SavedTab(
      */
     fun isInactive(now: Long): Boolean = !isPrivate && !isPinned && !selected && now - shownAt >= INACTIVE_AFTER_MS
 
+    /**
+     * Whether "Close Tabs after 30 days" closes it at [now] (SPEC, "Inactive Tabs"): an Inactive
+     * Tab outside any Folder that hasn't been shown for [CLOSE_AFTER_MS].
+     */
+    fun isOld(now: Long): Boolean = isInactive(now) && folderId == null && now - shownAt >= CLOSE_AFTER_MS
+
     companion object {
         /** 14 days. */
         const val INACTIVE_AFTER_MS = 14L * 24 * 60 * 60 * 1000
+
+        /** 30 days. */
+        const val CLOSE_AFTER_MS = 30L * 24 * 60 * 60 * 1000
     }
 }

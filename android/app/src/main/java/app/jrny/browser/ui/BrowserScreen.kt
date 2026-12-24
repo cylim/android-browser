@@ -32,6 +32,8 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import app.jrny.browser.BrowserState
 import app.jrny.browser.BuildConfig
 import app.jrny.browser.LinkOffer
@@ -39,6 +41,7 @@ import app.jrny.browser.address.AddressInput
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
+import app.jrny.browser.settings.searches
 import app.jrny.browser.site.SiteOrigin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -135,6 +138,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
                 }
             },
             rename = browser::renameBookmark,
+            setAddress = browser::setBookmarkAddress,
             move = browser::moveBookmark,
             addFolder = { name, first -> browser.addFolder(profile, name, first) },
             renameFolder = browser::renameFolder,
@@ -159,7 +163,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         toggleBookmark = { url, title -> browser.toggleBookmark(current.selected, url, title) },
         deleteBookmark = browser::deleteBookmark,
         deleteVisit = browser::deleteVisit,
-        clearHistory = { browser.clearHistory(profile) },
+        deletePage = browser::deletePage,
+        clearHistory = { browser.clearHistory(profile, it) },
         downloads = downloads,
         startDownload = {
             askNotifications()
@@ -169,6 +174,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openDownload = browser::openDownload,
         removeDownload = browser::removeDownload,
         retryDownload = { browser.retryDownload(profile, it) },
+        pauseDownload = browser::pauseDownload,
+        deleteDownload = browser::deleteDownload,
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,
@@ -178,6 +185,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openedReading = browser::openedReading,
         setRead = browser::setRead,
         deleteReading = browser::deleteReading,
+        readingCopy = { url -> if (current.selected.isPrivate) null else browser.readingCopy(profile.id, url) },
     )
 
     val appSettings by browser.settings.collectAsState()
@@ -211,7 +219,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         browser::updateSettings,
         pending,
         BuildConfig.VERSION_NAME,
-        clearBrowsingData = { browser.clearBrowsingData(profile, it) },
+        clearBrowsingData = { chosen, range -> browser.clearBrowsingData(profile, chosen, range) },
         backup = backup,
         lockPrivateTabs = { on -> guarded(if (on) emptySet() else browser.locksBeforePrivateLockOff()) { browser.setLockPrivateTabs(on) } },
         canLock = authenticator.available,
@@ -229,6 +237,14 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             setFolder = browser::setSyncFolder,
             stop = browser::stopSync,
         ),
+        cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
+            { hide ->
+                browser.answerCookieOffer()
+                if (hide) Extensions.openCookieNotices()
+            }
+        } else {
+            null
+        },
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -349,6 +365,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             onSetDefaultBrowser,
             settings,
             suggest = { browser.suggest(current.selected, it) },
+            forgetPage = { browser.forgetPage(current.selected, it) },
             siteRules = siteRules,
             startPagePages = startPagePages,
             siteSettings = siteSettings,
@@ -380,6 +397,8 @@ fun BrowserWindow(
     settings: SettingsUi = SettingsUi(),
     /** What to offer for the text typed in the address field so far. */
     suggest: suspend (String) -> List<Suggestion> = { emptyList() },
+    /** Removes every visit to a page from the Profile's history. */
+    forgetPage: (String) -> Unit = {},
     siteRules: SiteRulesUi = SiteRulesUi(),
     /**
      * The Pinned Tabs and history the Start Page shows, with the Profile they belong to, or null
@@ -482,11 +501,11 @@ fun BrowserWindow(
     // half-typed address survives a resize across 840dp.
     val draft = remember(tab) { AddressDraft() }
     val private = tabs.selected.isPrivate
-    val searchTemplate = settings.settings.searchEngine.searchTemplate
-    val movableAddressField = remember(tab, private, searchTemplate) {
+    val searches = settings.settings.searches
+    val movableAddressField = remember(tab, private, searches) {
         movableContentOf { modifier: Modifier, shape: Shape, layout: BrowserLayout ->
             AddressField(
-                tab, draft, modifier, shape, layout, private, searchTemplate,
+                tab, draft, modifier, shape, layout, private, searches,
                 // A Private Tab remembers nothing for its sites (SPEC, "Private Tabs").
                 onSiteSettings = if (private) null else ({
                     siteSettingsAt = SiteOrigin.of(tab.url)
@@ -522,24 +541,49 @@ fun BrowserWindow(
     // "Paste and go" while nothing is typed yet, never in a Private Tab (SPEC, "Browsing features").
     val pasteOffered = !private && rememberCopiedTextOffered()
     val focusManager = LocalFocusManager.current
-    val openSuggestion:(Suggestion) -> Unit = { suggestion ->
-        val open = suggestion.tab
-        if (open != null) {
+    val load: (String?) -> Unit = { address ->
+        if (address != null) {
+            tab.load(address)
             draft.value = null
             suggestions = emptyList()
+            // As after Go: the page takes the focus, and the keyboard closes.
             focusManager.clearFocus(force = true)
-            tabs.switchTo(open)
-        } else {
-            (suggestion.url ?: AddressInput.toAddress(suggestion.text, searchTemplate))?.let { address ->
-                tab.load(address)
-                draft.value = null
-                suggestions = emptyList()
-                // As after Go: the page takes the focus, and the keyboard closes.
-                focusManager.clearFocus(force = true)
-                focusPage(tab)
-            }
+            focusPage(tab)
         }
     }
+    val openSuggestion: (Suggestion) -> Unit = { suggestion ->
+        val open = suggestion.tab
+        val engine = suggestion.engine
+        when {
+            open != null -> {
+                draft.value = null
+                suggestions = emptyList()
+                focusManager.clearFocus(force = true)
+                tabs.switchTo(open)
+            }
+            suggestion.url != null -> load(suggestion.url)
+            engine != null -> load(searches.searchWith(engine, suggestion.text))
+            // A suggested search goes to the chosen engine, whatever word it starts with.
+            else -> load(AddressInput.toAddress(suggestion.text, searches.chosen.searchTemplate))
+        }
+    }
+    // The end button of a suggestion: its address, or its search, to go on typing. A search
+    // named by its engine's keyword keeps the keyword.
+    val fillIn: (Suggestion) -> Unit = { suggestion ->
+        val text = suggestion.url ?: (listOfNotNull(suggestion.engine?.keyword, suggestion.text).joinToString(" ") + " ")
+        draft.value = TextFieldValue(text, TextRange(text.length))
+    }
+    val forget: ((Suggestion) -> Unit)? = if (private) {
+        null
+    } else {
+        { suggestion ->
+            suggestion.url?.let(forgetPage)
+            suggestions = suggestions - suggestion
+        }
+    }
+    // While a search is typed with no keyword, the other engines are offered for it, this once.
+    val searchedFor = typed?.trim()?.takeIf { it.isNotEmpty() && it != tab.url && searches.keyworded(it) == null && AddressInput.isSearch(it) }
+    val otherEngines = if (searchedFor != null) searches.all.filter { it.key != searches.chosen.key } else emptyList()
     // Leaving the Start Page gives up an address being typed, and the keyboard closes.
     val leaveStartPage = {
         draft.value = null
@@ -553,7 +597,13 @@ fun BrowserWindow(
     CompositionLocalProvider(
         LocalCompactTabs provides settings.settings.compactTabs,
         LocalPullToRefresh provides settings.settings.pullToRefresh,
+        LocalReaderStyle provides settings.settings.reader,
+        LocalSetReaderStyle provides { style -> settings.update { it.copy(reader = style) } },
     ) {
+    // Reader view takes a new style at once, as the person changes it (SPEC, "Reader view").
+    val readerLook = readerLook()
+    LaunchedEffect(tab.reader, readerLook) { tab.reader?.restyle(readerLook) }
+    OfflineCopy(tab, library.readingCopy)
     Surface(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val layout = BrowserLayout.forWindowWidth(maxWidth.value)
@@ -604,8 +654,9 @@ fun BrowserWindow(
                         onTranslate = { askTranslate = true },
                         onAddToHome = links.addToHomeScreen,
                         onSavePdf = links.savePdf,
-                        extensions = Extensions.installed.filter { it.metaData.enabled && Extensions.actions.containsKey(it.id) },
-                        onExtension = Extensions::openPopup,
+                        extensions = Extensions.installed.filter { it.metaData.enabled }
+                            .mapNotNull { extension -> Extensions.buttonFor(extension, tab.session)?.let { extension to it } },
+                        onExtension = { Extensions.openPopup(it, tab.session) },
                     )
                 },
                 findBar = if (tab.findInPage.state != null) {
@@ -717,8 +768,18 @@ fun BrowserWindow(
                         }
                     }
                 },
-                suggestions = if (suggestions.isNotEmpty() && draft.value != null) {
-                    { modifier -> SuggestionList(suggestions, openSuggestion, modifier) }
+                suggestions = if ((suggestions.isNotEmpty() || otherEngines.isNotEmpty()) && draft.value != null) {
+                    { modifier ->
+                        SuggestionList(
+                            suggestions,
+                            openSuggestion,
+                            modifier,
+                            onFillIn = fillIn,
+                            onForget = forget,
+                            engines = otherEngines,
+                            onSearchWith = { engine -> searchedFor?.let { load(searches.searchWith(engine, it)) } },
+                        )
+                    }
                 } else {
                     null
                 },
@@ -748,6 +809,7 @@ fun BrowserWindow(
                                 leaveStartPage()
                                 panel = Panel.History
                             },
+                            cookieOffer = settings.cookieOffer,
                             contentPadding = padding,
                             contentInsets = insets,
                         )
@@ -836,6 +898,8 @@ fun BrowserWindow(
                                 onBack = { panel = Panel.Settings },
                                 onClose = { panel = null },
                                 contentPadding = padding,
+                                alwaysTranslate = settings.settings.alwaysTranslate,
+                                onStopAlways = { code -> settings.update { it.copy(alwaysTranslate = it.alwaysTranslate - code) } },
                             )
                         } else if (open == Panel.LinkWrappers) {
                             LinkWrappersPanel(
@@ -908,6 +972,11 @@ fun BrowserWindow(
                 tab.translation.translate(from, to)
             },
             onDismiss = { askTranslate = false },
+            // A Private Tab changes nothing that is kept.
+            alwaysTranslate = settings.settings.alwaysTranslate.takeUnless { tabs.selected.isPrivate },
+            onAlwaysTranslate = { language, always ->
+                settings.update { it.copy(alwaysTranslate = if (always) it.alwaysTranslate + language else it.alwaysTranslate - language) }
+            },
         )
     }
 

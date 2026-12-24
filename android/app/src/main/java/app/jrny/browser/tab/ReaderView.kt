@@ -2,6 +2,7 @@ package app.jrny.browser.tab
 
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.settings.ReaderStyle
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import org.mozilla.geckoview.AllowOrDeny
@@ -33,10 +34,23 @@ data class Article(
         fun parse(answer: String): Article? =
             runCatching { json.decodeFromString<Article>(answer) }.getOrNull()?.takeIf { it.html.isNotBlank() }
     }
+
+    /** As JSON, which [parse] reads back: how the reading list keeps a copy. */
+    fun toJson(): String = json.encodeToString(serializer(), this)
 }
 
-/** The browser's theme colors for the reader page, as CSS colors (`#rrggbb`). */
-data class ReaderColors(val background: String, val text: String, val secondary: String, val link: String)
+/**
+ * How the reader page looks: its colors, as CSS colors (`#rrggbb`), its text in a [sans] serif
+ * font or not, and its text's [size] in percent of the usual (SPEC, "Reader view").
+ */
+data class ReaderLook(
+    val background: String,
+    val text: String,
+    val secondary: String,
+    val link: String,
+    val sans: Boolean = false,
+    val size: Int = 100,
+)
 
 /**
  * Reader view of one page: its [article] shown in a session of its own over the Tab's page, which
@@ -53,13 +67,44 @@ class ReaderView private constructor(
     val address: String,
     val article: Article,
     val session: GeckoSession,
+    shownWith: ReaderLook,
+    private val note: String?,
 ) {
+    /** How the article shows now. */
+    var look = shownWith
+        private set
+
+    /** The `data:` address of the reader page now shown: the only page the session may load. */
+    private var page = page(look)
+
+    private fun page(look: ReaderLook) = ReaderPage.dataUri(ReaderPage.html(article, address, look, note))
+
+    private fun show() = session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
+
+    /** Shows the article with [look], as the person changed it, from its top. */
+    fun restyle(look: ReaderLook) {
+        if (look == this.look) return
+        this.look = look
+        page = page(look)
+        show()
+    }
+
     fun close() = session.close()
 
     companion object {
-        /** Opens [article], from the page at [address], in a new session of [profile]'s store. */
-        fun open(runtime: GeckoRuntime, profile: WebProfile, address: String, article: Article, colors: ReaderColors, onLink: (String) -> Unit): ReaderView {
-            val page = ReaderPage.dataUri(ReaderPage.html(article, address, colors))
+        /**
+         * Opens [article], from the page at [address], in a new session of [profile]'s store,
+         * with [note] above it when it isn't the page's own article now.
+         */
+        fun open(
+            runtime: GeckoRuntime,
+            profile: WebProfile,
+            address: String,
+            article: Article,
+            look: ReaderLook,
+            note: String? = null,
+            onLink: (String) -> Unit,
+        ): ReaderView {
             val settings = GeckoSessionSettings.Builder()
                 .contextId(profile.name)
                 .usePrivateMode(profile.isPrivate)
@@ -67,9 +112,10 @@ class ReaderView private constructor(
                 .allowJavascript(false)
                 .build()
             val session = GeckoSession(settings)
+            val reader = ReaderView(address, article, session, look, note)
             session.navigationDelegate = object : NavigationDelegate {
                 override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
-                    if (request.uri == page) return GeckoResult.allow()
+                    if (request.uri == reader.page) return GeckoResult.allow()
                     // Only the person's tap leaves the article, and only for a web page, which
                     // loads in the Tab. A page can't navigate here by itself: it runs no scripts.
                     if (request.hasUserGesture && !request.isRedirect && WebAddress.isWebAddress(request.uri)) onLink(request.uri)
@@ -82,8 +128,8 @@ class ReaderView private constructor(
                 override fun onNewSession(session: GeckoSession, uri: String): GeckoResult<GeckoSession>? = null
             }
             session.open(runtime)
-            session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
-            return ReaderView(address, article, session)
+            reader.show()
+            return reader
         }
     }
 }
@@ -100,8 +146,8 @@ object ReaderPage {
         return "default-src 'none'; img-src $images; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
     }
 
-    /** The page for [article], from [address], in the browser's [colors]. */
-    fun html(article: Article, address: String, colors: ReaderColors): String {
+    /** The page for [article], from [address], with [look], and with Okapi's [note] first. */
+    fun html(article: Article, address: String, look: ReaderLook, note: String? = null): String {
         val dir = if (article.dir == "rtl") "rtl" else "ltr"
         val lang = article.lang.takeIf { LANG.matches(it) }?.let { " lang=\"$it\"" }.orEmpty()
         val site = article.siteName.ifBlank { WebAddress.hostOf(address).removePrefix("www.") }
@@ -111,7 +157,8 @@ object ReaderPage {
             append("<meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\">")
             append("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">")
             append("<title>").append(escape(article.title)).append("</title>")
-            append("<style>").append(style(colors)).append("</style></head><body><main>")
+            append("<style>").append(style(look)).append("</style></head><body><main>")
+            if (note != null) append("<p class=\"note\" id=\"okapi-note\">").append(escape(note)).append("</p>")
             append("<p class=\"site\">").append(escape(site)).append("</p>")
             if (article.title.isNotBlank()) append("<h1 class=\"title\">").append(escape(article.title)).append("</h1>")
             if (article.byline.isNotBlank()) append("<p class=\"byline\">").append(escape(article.byline)).append("</p>")
@@ -138,24 +185,28 @@ object ReaderPage {
     private val LANG = Regex("[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*")
     private val COLOR = Regex("#[0-9a-fA-F]{6}")
 
-    // Text size comes from the engine, which scales every page's text as Settings say (SPEC, "Text size").
-    private fun style(colors: ReaderColors): String {
+    // Settings → Text size scales every page's text, this one's too (SPEC, "Text size"), and the
+    // reader's own size scales it again.
+    private fun style(look: ReaderLook): String {
         fun c(value: String) = value.takeIf { COLOR.matches(it) } ?: "inherit"
+        fun px(size: Int) = size * look.size.coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE) / 100
+        val body = if (look.sans) "sans-serif" else "serif"
         return """
-            html { background: ${c(colors.background)}; color: ${c(colors.text)}; }
-            body { margin: 0; padding: 24px 16px 48px; font: 18px/1.6 serif; overflow-wrap: break-word; }
+            html { background: ${c(look.background)}; color: ${c(look.text)}; }
+            body { margin: 0; padding: 24px 16px 48px; font: ${px(18)}px/1.6 $body; overflow-wrap: break-word; }
             main { max-width: 38em; margin: 0 auto; }
-            .site, .byline { color: ${c(colors.secondary)}; font: 15px/1.4 sans-serif; margin: 0 0 8px; }
-            .title { font: bold 28px/1.25 sans-serif; margin: 0 0 8px; }
+            .note { border-block-end: 1px solid ${c(look.secondary)}; padding-block-end: 16px; font: ${px(15)}px/1.4 sans-serif; margin: 0 0 24px; }
+            .site, .byline { color: ${c(look.secondary)}; font: ${px(15)}px/1.4 sans-serif; margin: 0 0 8px; }
+            .title { font: bold ${px(28)}px/1.25 sans-serif; margin: 0 0 8px; }
             article { margin-top: 24px; }
-            a { color: ${c(colors.link)}; }
+            a { color: ${c(look.link)}; }
             img { max-width: 100%; height: auto; }
             figure { margin: 16px 0; }
-            figcaption { color: ${c(colors.secondary)}; font-size: 15px; }
+            figcaption { color: ${c(look.secondary)}; font-size: ${px(15)}px; }
             pre { overflow-x: auto; white-space: pre-wrap; }
-            blockquote { margin: 16px 0; padding-inline-start: 16px; border-inline-start: 3px solid ${c(colors.secondary)}; }
+            blockquote { margin: 16px 0; padding-inline-start: 16px; border-inline-start: 3px solid ${c(look.secondary)}; }
             table { border-collapse: collapse; display: block; overflow-x: auto; }
-            td, th { border: 1px solid ${c(colors.secondary)}; padding: 4px 8px; }
+            td, th { border: 1px solid ${c(look.secondary)}; padding: 4px 8px; }
         """.trimIndent()
     }
 }

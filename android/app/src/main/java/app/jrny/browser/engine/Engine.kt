@@ -9,6 +9,7 @@ import org.mozilla.geckoview.ExperimentalGeckoViewApi
 import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
+import org.mozilla.geckoview.GeckoSession.PermissionDelegate
 import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebExtension
 import java.io.File
@@ -69,9 +70,9 @@ object Engine {
                     .antiTracking(ContentBlocking.AntiTracking.FINGERPRINTING or ContentBlocking.AntiTracking.CRYPTOMINING)
                     .enhancedTrackingProtectionLevel(ContentBlocking.EtpLevel.NONE)
                     .safeBrowsing(ContentBlocking.SafeBrowsing.DEFAULT)
-                    // A site that only redirected the person on, and that they never used, loses
-                    // its cookies and site data after an hour (SPEC, "Bounce tracking").
-                    .bounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED)
+                    // Bounce trackers are only recorded, as in Firefox for Android: a purge would sign
+                    // people out of a provider they reach only by redirect (SPEC, "Bounce tracking").
+                    .bounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED_DRY_RUN)
                     .build(),
             )
             .build()
@@ -86,6 +87,9 @@ object Engine {
 
     /** Whether the engine downloads Google's Safe Browsing lists, as last set in this process. */
     private var googleLists: Boolean? = null
+
+    /** The languages last given to the engine to translate always, in this process. */
+    private var appliedAlways: Set<String>? = null
 
     /**
      * Applies [pages] to every page, open or not: these settings belong to the whole engine.
@@ -117,6 +121,11 @@ object Engine {
         // with ERROR_HTTPS_ONLY instead of falling back (SPEC, "Secure connections").
         val insecure = if (pages.httpsOnly) GeckoRuntimeSettings.HTTPS_ONLY else GeckoRuntimeSettings.ALLOW_ALL
         if (settings.allowInsecureConnections != insecure) settings.setAllowInsecureConnections(insecure)
+        // The engine keeps these languages in its own preferences; Okapi's settings say which.
+        if (appliedAlways != pages.alwaysTranslate) {
+            appliedAlways = pages.alwaysTranslate
+            Translations.translateAlways(pages.alwaysTranslate)
+        }
         // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
         if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
         // Secure DNS: the engine asks the chosen resolver over https, and with [PageSettings.dnsStrict]
@@ -241,6 +250,21 @@ object Engine {
     }
 
     /**
+     * Blocks fingerprinters and cryptominers again on every site the store [contextId] let load
+     * them (SPEC, "Clear browsing data"), with the value "Block fingerprinters" sets.
+     */
+    fun clearTrackingExceptions(context: Context, contextId: String) {
+        val storage = runtime(context).storageController
+        whenStarted {
+            storage.getAllPermissions().accept { all ->
+                all.orEmpty()
+                    .filter { it.permission == PermissionDelegate.PERMISSION_TRACKING && it.contextId == contextId }
+                    .forEach { storage.setPermission(it, PermissionDelegate.ContentPermission.VALUE_DENY) }
+            }
+        }
+    }
+
+    /**
      * Runs [then] once Gecko has started, now if it has. GeckoView has no call for that; it
      * answers the built-in extension's install once it has, whether the install worked or not.
      */
@@ -276,6 +300,8 @@ data class PageSettings(
     val dnsResolver: String? = null,
     /** Whether pages load only through [dnsResolver], never the network's own resolver. */
     val dnsStrict: Boolean = false,
+    /** The languages the engine translates as their pages load (SPEC, "Translate pages"). */
+    val alwaysTranslate: Set<String> = emptySet(),
 )
 
 /**
@@ -291,4 +317,4 @@ fun app.jrny.browser.settings.Settings.pagesDark(deviceDark: Boolean): Boolean =
 
 /** The engine's part of these settings, which every window that shows pages gives it. */
 fun app.jrny.browser.settings.Settings.pageSettings(deviceDark: Boolean): PageSettings =
-    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, pagesDark(deviceDark), httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict)
+    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, pagesDark(deviceDark), httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate)

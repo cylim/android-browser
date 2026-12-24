@@ -9,6 +9,7 @@ Fails, and writes nothing, when:
 - a relative link or asset points to a file that isn't in public/, or
 - a protective sentence (data-claim="id") has no entry in claims.json, or its entry names a
   device or unit test ("Class#method") or a check script that doesn't exist in the repository.
+- .well-known/security.txt (RFC 9116) lacks a Contact or a Policy, or expires within 30 days.
 
 The output is public/ with __BASE_PATH__ replaced by --base-path: the site's path on its
 host, such as "/android-browser" for a GitHub Pages project site, or "" on its own domain.
@@ -16,6 +17,7 @@ Only the standard library is used, so it runs anywhere Python 3.9+ does.
 """
 
 import argparse
+import datetime
 import json
 import re
 import shutil
@@ -69,6 +71,31 @@ def check_claims(errors):
                         errors.append(f"{where}: claim {ident!r} names a proof that doesn't exist: {proof}")
 
 
+def check_security_txt(errors, today=None):
+    """security.txt names where to report and why, and is renewed at least 30 days before it expires."""
+    path = PUBLIC / ".well-known" / "security.txt"
+    if not path.is_file():
+        errors.append(f"{path.relative_to(HERE)}: missing")
+        return
+    fields = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#") and ":" in line:
+            key, value = line.split(":", 1)
+            fields.setdefault(key.strip().lower(), value.strip())
+    for key in ("contact", "policy", "expires"):
+        if key not in fields:
+            errors.append(f"{path.relative_to(HERE)}: no {key.capitalize()} field")
+    if "expires" in fields:
+        try:
+            expires = datetime.datetime.fromisoformat(fields["expires"].replace("Z", "+00:00"))
+        except ValueError:
+            errors.append(f"{path.relative_to(HERE)}: Expires isn't a date: {fields['expires']}")
+            return
+        now = today or datetime.datetime.now(datetime.timezone.utc)
+        if expires - now < datetime.timedelta(days=30):
+            errors.append(f"{path.relative_to(HERE)}: expires on {fields['expires']}; set a date up to a year ahead")
+
+
 def proof_exists(proof):
     """True for "Class#method" naming a test function, or for a path to a file in the repository."""
     if "#" not in proof:
@@ -111,6 +138,7 @@ def main():
     errors = []
     check(errors)
     check_claims(errors)
+    check_security_txt(errors)
     if errors:
         print("\n".join(errors), file=sys.stderr)
         print(f"{len(errors)} problem(s) found; nothing written.", file=sys.stderr)

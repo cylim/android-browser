@@ -3,6 +3,7 @@ package app.jrny.browser.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsEnabled
@@ -24,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.library.AddressChange
+import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.TestServer
 import app.jrny.browser.library.Bookmark
@@ -56,7 +59,8 @@ class LibraryUiTest {
     private val toggled = mutableListOf<Pair<String, String>>()
     private val deletedVisits = mutableListOf<Visit>()
     private val deletedBookmarks = mutableListOf<Bookmark>()
-    private var cleared = 0
+    private val cleared = mutableListOf<HistoryRange>()
+    private val deletedPages = mutableListOf<Visit>()
     private val openedPinned = mutableListOf<Bookmark>()
     private var folders by mutableStateOf(emptyList<Folder>())
     private var incomingLink by mutableStateOf(false)
@@ -104,7 +108,8 @@ class LibraryUiTest {
                         toggleBookmark = { url, title -> toggled += url to title },
                         deleteBookmark = { deletedBookmarks += it },
                         deleteVisit = { deletedVisits += it },
-                        clearHistory = { cleared++ },
+                        deletePage = { deletedPages += it },
+                        clearHistory = { cleared += it },
                         otherTabs = otherTabs,
                     ),
                 )
@@ -201,13 +206,23 @@ class LibraryUiTest {
         show(PHONE_PORTRAIT)
         openFromMenu("menu-history")
         compose.onNodeWithContentDescription("Remove Mail from history").performClick()
+        compose.onNodeWithText("Remove this visit").performClick()
+        assertEquals(listOf(visits[0]), deletedVisits)
+        compose.onNodeWithContentDescription("Remove Mail from history").performClick()
+        compose.onNodeWithText("Remove every visit to this page").performClick()
+        assertEquals(listOf(visits[0]), deletedPages)
         assertEquals(listOf(visits[0]), deletedVisits)
 
+        // Everything at first, as before there was a choice.
         compose.onNodeWithTag("clear-history").performClick()
         compose.onNodeWithText("Clear the history of Personal?").assertExists()
-        assertEquals(0, cleared)
+        compose.onNodeWithTag("range-Everything").assertIsSelected()
+        assertEquals(emptyList<HistoryRange>(), cleared)
         compose.onNodeWithTag("confirm-clear-history").performClick()
-        assertEquals(1, cleared)
+        compose.onNodeWithTag("clear-history").performClick()
+        compose.onNodeWithText("Today and yesterday").performClick()
+        compose.onNodeWithTag("confirm-clear-history").performClick()
+        assertEquals(listOf(HistoryRange.Everything, HistoryRange.TodayAndYesterday), cleared)
     }
 
     @Test
@@ -283,6 +298,56 @@ class LibraryUiTest {
         compose.onNodeWithTag("bookmark-move").performClick()
         compose.onNodeWithTag("move-to-folder-9").performClick()
         assertEquals(listOf(bookmarks[0] to folders[0]), moved)
+    }
+
+    @Test
+    fun aBookmarksAddressIsEditedAndItsFolderRenamedOrDeletedFromTheBookmarksPanel() {
+        val addressed = mutableListOf<Pair<Bookmark, String>>()
+        val renamedFolders = mutableListOf<Pair<Folder, String>>()
+        val deletedFolders = mutableListOf<Folder>()
+        folders = listOf(Folder(9, "Every morning", bookmarks = listOf(bookmarks[0])))
+        compose.setContent {
+            JrnyTheme {
+                LibraryPanel(
+                    panel = Panel.Bookmarks,
+                    library = LibraryUi(bookmarks = bookmarks),
+                    profileName = "Personal",
+                    onOpen = {},
+                    onClose = {},
+                    pins = PinsUi(
+                        items = folders.map { PinnedItem.Group(it) },
+                        setAddress = { b, typed ->
+                            addressed += b to typed
+                            if (typed.contains("taken")) AddressChange.AlreadyBookmarked else AddressChange.Done
+                        },
+                        renameFolder = { f, name -> renamedFolders += f to name },
+                        deleteFolder = { deletedFolders += it },
+                    ),
+                )
+            }
+        }
+        compose.onNodeWithContentDescription("Edit the bookmark News").performClick()
+        compose.onNodeWithTag("bookmark-address").performClick()
+        // Text the address field would search for isn't taken.
+        compose.onNodeWithTag("address-field").performTextReplacement("morning news")
+        compose.onNodeWithText("Enter a web address, such as example.com.").assertExists()
+        compose.onNodeWithTag("confirm-address").assertIsNotEnabled()
+        compose.onNodeWithTag("address-field").performTextReplacement("taken.example")
+        compose.onNodeWithTag("confirm-address").performClick()
+        compose.onNodeWithText("This Profile already has a bookmark of this address.").assertExists()
+        compose.onNodeWithTag("address-field").performTextReplacement("news.example/today")
+        compose.onNodeWithTag("confirm-address").performClick()
+        compose.onNodeWithTag("address-dialog").assertDoesNotExist()
+        assertEquals(listOf("taken.example", "news.example/today"), addressed.map { it.second })
+
+        compose.onNodeWithContentDescription("Edit the Folder Every morning").performClick()
+        compose.onNodeWithTag("folder-rename").performClick()
+        compose.onNodeWithTag("name-field").performTextReplacement("Mornings")
+        compose.onNodeWithTag("confirm-name").performClick()
+        assertEquals(listOf(folders[0] to "Mornings"), renamedFolders)
+        compose.onNodeWithContentDescription("Edit the Folder Every morning").performClick()
+        compose.onNodeWithTag("folder-delete").performClick()
+        assertEquals(folders, deletedFolders)
     }
 
     @Test

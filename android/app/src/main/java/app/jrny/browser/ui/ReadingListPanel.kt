@@ -66,7 +66,7 @@ fun ReadingListPanel(
                     PanelRow(
                         title = item.title,
                         url = item.url,
-                        detail = null,
+                        detail = if (item.savedCopy) stringResource(R.string.reading_list_saved_copy) else null,
                         deleteLabel = R.string.reading_list_remove,
                         onOpen = { onOpen(item) },
                         onDelete = { onDelete(item) },

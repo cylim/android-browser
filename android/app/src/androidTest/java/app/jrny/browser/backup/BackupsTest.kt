@@ -167,6 +167,30 @@ class BackupsTest {
         val target = freshDevice()
         target.backups.restore(carried, ImportMode.Replace, allows = false)
         assertEquals(kagi, target.settings.settings.value.searchEngine)
+        assertEquals(listOf(kagi), target.settings.settings.value.customSearches)
+    }
+
+    @Test
+    fun everyEngineOfTheirOwnGoesWithTheBackupWithItsKeywordAndSuggestions() = runBlocking {
+        val searx = app.jrny.browser.settings.CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        val kagi = app.jrny.browser.settings.CustomSearch.of("https://kagi.com/search?q=%s", "k")!!
+        val source = filledDevice().apply { settings.update { it.copy(searchEngine = kagi, customSearches = listOf(searx, kagi)) } }.backups.snapshot()
+        val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
+        val target = freshDevice()
+        target.backups.restore(carried, ImportMode.Replace, allows = false)
+        assertEquals(listOf(searx, kagi), target.settings.settings.value.customSearches)
+        assertEquals(kagi, target.settings.settings.value.searchEngine)
+    }
+
+    @Test
+    fun readerViewsStyleAndTheLanguagesAlwaysTranslatedGoWithTheBackup() = runBlocking {
+        val reader = app.jrny.browser.settings.ReaderStyle(app.jrny.browser.settings.ReaderFont.Sans, 130, app.jrny.browser.settings.ReaderBackground.Dark)
+        val source = filledDevice().apply { settings.update { it.copy(reader = reader, alwaysTranslate = setOf("es")) } }.backups.snapshot()
+        val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
+        val target = freshDevice()
+        target.backups.restore(carried, ImportMode.Replace, allows = false)
+        assertEquals(reader, target.settings.settings.value.reader)
+        assertEquals(setOf("es"), target.settings.settings.value.alwaysTranslate)
     }
 
     @Test
@@ -318,6 +342,26 @@ class BackupsTest {
         val settings = target.settings.settings.value
         assertEquals(SearchEngine.Google, settings.searchEngine)
         assertEquals(200, settings.textZoom)
+    }
+
+    @Test
+    fun aNameThatIsNoneComesBackInThePersonsLanguage() = runBlocking {
+        val german = android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.GERMAN) }
+        val resources = context.createConfigurationContext(german).resources
+        val database = JrnyDatabase.inMemory(context).also { databases += it }
+        val backups = Backups(
+            database.backup(),
+            Device().settings,
+            Device().linkWrappers,
+            fallbackProfile = { resources.getString(app.jrny.browser.R.string.menu_profile) },
+            fallbackFolder = { resources.getString(app.jrny.browser.R.string.folder_name_fallback) },
+        )
+        val crafted = Backup(createdAt = 0, profiles = listOf(BackupProfile(name = " ", color = "Blue", icon = "Person", folders = listOf(BackupFolder("   ")))))
+        backups.restore(crafted, ImportMode.Replace, allows = true)
+
+        val profile = backups.snapshot().profiles.single()
+        assertEquals("Profil", profile.name)
+        assertEquals(listOf("Ordner"), profile.folders.map { it.name })
     }
 
     private val proofpoint = requireNotNull(LinkWrapper.parse("urldefense.example", "u, url"))
@@ -492,5 +536,52 @@ class BackupsTest {
         replaced.backups.restore(carried, ImportMode.Replace, allows = false)
         val after = replaced.backups.snapshot()
         assertEquals(listOf(BackupExtensionLimit("pm@example", listOf(after.profiles.indexOfFirst { it.name == "Work" }))), after.extensionLimits)
+    }
+
+    @Test
+    fun replacingKeepsThisDevicesPushDistributor() = runBlocking {
+        val source = filledDevice().backups.snapshot()
+        val target = freshDevice()
+        target.settings.update { it.copy(pushDistributor = "org.example.here", lockPrivateTabs = true, inactiveTabs = false, closeOldTabs = true) }
+
+        target.backups.restore(source, ImportMode.Replace, allows = false)
+
+        // The distributor is an app on this device, which no backup carries; so are the locks.
+        val after = target.settings.settings.value
+        assertEquals("org.example.here", after.pushDistributor)
+        assertTrue(after.lockPrivateTabs)
+        assertFalse(after.inactiveTabs)
+        assertTrue(after.closeOldTabs)
+        assertEquals(SearchEngine.Brave, after.searchEngine)
+    }
+
+    @Test
+    fun replacingNeverWidensALimitTheBackupDoesNotName() = runBlocking {
+        val source = filledDevice().backups.snapshot()
+        val target = freshDevice()
+        target.database.extensionLimits().set("pm@example", setOf(1L))
+
+        // The person sees it before choosing Replace.
+        assertEquals(mapOf("pm@example" to emptyList<String>()), target.backups.replaceChanges(source).limits)
+        target.backups.restore(source, ImportMode.Replace, allows = false)
+
+        // Its Profile is deleted, so it works in none of the backup's, as when a person deletes it.
+        assertEquals(listOf(BackupExtensionLimit("pm@example", emptyList())), target.backups.snapshot().extensionLimits)
+    }
+
+    @Test
+    fun replaceChangesNameTheBackupsProfilesAndTheLinkWrappers() = runBlocking {
+        val device = filledDevice()
+        val work = device.database.backup().snapshot().first { it.profile.name == "Work" }.profile.id
+        device.database.extensionLimits().set("uBlock0@raymondhill.net", setOf(work))
+        val source = device.backups.snapshot()
+        val target = freshDevice()
+
+        val changes = target.backups.replaceChanges(source)
+        assertEquals(mapOf("uBlock0@raymondhill.net" to listOf("Work")), changes.limits)
+        // The backup's Link Wrappers are the default list, as they are here.
+        assertEquals(null, changes.linkWrappers)
+        target.linkWrappers.update { it.delete(LinkWrappers.DEFAULT.first()) }
+        assertTrue(target.backups.replaceChanges(source).linkWrappers!!.isDefault)
     }
 }

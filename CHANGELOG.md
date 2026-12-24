@@ -291,7 +291,6 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Security proofs, 2026-12-24
 
 - Tests now hold the engine to keeping each Profile's connections and HTTP sign-ins apart, and [docs/security-observations.md](docs/security-observations.md) records that HSTS is kept for each Profile, that Android's backup takes nothing from Okapi, and that with Safe Browsing off the engine doesn't contact Google's list server.
-- A site that only redirects you on, setting a cookie as it does, loses its cookies an hour later (the engine's bounce tracking protection, which the engine's default only records). Sites you use keep theirs, and sign-ins work as before.
 - Fixed: Okapi's request for a page's icon on another origin carried the cookies of the page's host. It now carries none, and only the page's origin as referrer.
 - Fixed: Retry on a download from a site that took more than 2 seconds to answer found no file and said it couldn't be had. The engine's first empty page in the retry's hidden session ended the wait early. It may also be why a test of the retry's cookies failed now and then.
 - The privacy policy now says that search suggestions use your device's DNS even with Secure DNS on, as the Secure DNS dialog does, and no longer says that Okapi doesn't use DNS over HTTPS.
@@ -385,6 +384,45 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Whole device suite, 2026-12-24
 
 - Fixed: Gboard could keep Ctrl+Shift+Tab for itself, so the previous Tab didn't open. Okapi now takes its keyboard shortcuts before the keyboard app sees them.
+
+### Rescore, backups, sync and protections, 2026-12-24
+
+- Fixed: a backup imported with Replace made an extension you had kept to some Profiles work in every Profile when the backup didn't name it. It now works in none until you tick one. The Replace dialog now lists each installed extension the backup limits, with the Profiles it works in then, and the Link Wrappers when they change. It turns red when uBlock Origin would leave a Profile.
+- Fixed: Replace turned Push off, because it cleared the Distributor app chosen on this device.
+- Sync opens at most 16 other devices' files and 64 MB in one sync, the devices it has merged first, and skips a file that asks for more key work than Okapi writes. A folder that someone else fills with files can't keep the phone busy at each start.
+- Fixed: clearing a Profile's site permissions left "Block fingerprinters" off for the sites where you had turned it off. It now turns it back on there.
+- The Safe Browsing setting now says that downloaded files aren't checked, as in Firefox for Android. Google's own test pages were seen stopped once the engine had Google's lists, and a test now holds the engine's Certificate Transparency enforcement, on by default since GeckoView 145.
+- The website publishes `.well-known/security.txt`, which says where to report a security problem.
+- Bounce tracking protection only records bounce trackers, as in Firefox for Android. Deleting their cookies signed people out of a sign-in provider they reach only by redirect. uBlock Origin still stops a redirect through a tracker on its lists before it reaches it.
+
+### Rescore, history, downloads, bookmarks and search, 2026-12-25
+
+- Fixed: the history search and the address field's suggestions missed pages whose title had a Turkish "İ" or "ı" in another case than typed. Case now never matters in any shipped language.
+- Clear history, and Clear browsing data, ask how far back: the last hour, today and yesterday, or everything. Recently closed Tabs go over the same time.
+- A visit's remove button can also remove every visit to that page at once.
+- Downloads can be paused and resumed, and one that a broken connection stopped goes on by itself once the device is online again. The download notification has Cancel.
+- A finished download's file can be deleted from the Downloads list.
+- A download that fails because the device's storage is full says so.
+- A bookmark's address can be changed, from the Bookmarks panel or its Pinned Tab's menu, and a Folder can be renamed or deleted from the Bookmarks panel.
+- Fixed: cancelling a download whose connection had stalled left it running for up to 30 seconds. A file that ends before the size the site gave now always counts as failed.
+- Several search engines of your own, each with a keyword and an optional suggestions address on its own site. A keyword and a space before a search, such as `@bing cats`, search that engine once, and while you type a search the other engines are a tap away.
+- Each suggestion has a button that puts it into the address field to type on, and a long press removes a page from the history.
+
+### Rescore, cookie notices, reading and settings, 2026-12-25
+
+- The Start Page asks once whether to hide cookie notices, with both answers side by side.
+- A page added to the reading list keeps Reader view's copy, which shows when the page can't load, as on a plane.
+- Reader view has options: a font with or without serifs, a text size and a light, sepia or dark background.
+- "Always translate" a language: its pages are translated as they load.
+- A device test times the suggestions and the window's start with a full history, and fails when a history query reads the whole table.
+- uBlock Origin's page in Settings, and the dialog that removes it, say that pages load their ads and trackers where it is off.
+- A Profile or Folder whose name in a backup is blank comes back named in the app's language, not in English.
+- The page menu shows each extension's badge for the page, such as uBlock Origin's count, and lists an extension whose button is a page action on the pages it shows it on.
+- Settings has a "Default browser" row.
+- Fixed: choosing a second extension file while the first one's install still asked could put the second in the first one's place.
+- CI keeps a report of the lines the unit tests reach.
+- Fixed: a page opened in a Tab just after switching Profile could be replaced by the page the Tab had before.
+- "Close Tabs after 30 days" in Settings closes the Tabs you haven't looked at for a month and puts them on "Recently closed".
 
 ### Known limits
 

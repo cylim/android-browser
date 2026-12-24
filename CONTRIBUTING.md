@@ -77,6 +77,14 @@ Build, lint and run the unit tests, the same as CI:
 ./gradlew assembleDebug lintDebug testDebugUnitTest
 ```
 
+CI also measures which lines the unit tests reach and keeps the report as the `unit-test-coverage` artifact. It is a report: no threshold fails the build. JaCoCo's agent doesn't work with Gradle's configuration cache, so the same report needs it off:
+
+```sh
+./gradlew --no-configuration-cache -Pcoverage testDebugUnitTest createDebugUnitTestCoverageReport
+```
+
+The report is in `app/build/reports/coverage/test/debug/`. The device tests run without coverage, because it would slow the app they time.
+
 CI also builds the release APK for `arm64-v8a` and checks it with `.github/scripts/check-release-apk.sh`: no debug log call may be left in it, because GeckoView writes page addresses to them.
 
 Gradle checks every dependency against its SHA-256 hash in `gradle/verification-metadata.xml`, and refuses one that doesn't match. After you change a version, write the hashes again and read the diff:

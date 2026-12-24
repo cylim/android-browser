@@ -1,8 +1,14 @@
 package app.jrny.browser.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -15,37 +21,90 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.settings.CustomSearch
+import app.jrny.browser.settings.SearchChoice
 
 /**
- * Asks for the address of the person's own search engine (SPEC, "Browsing features"), starting
- * from [current]. "Use" takes only an `https` address with `%s` where the search goes.
+ * Asks for one of the person's own search engines (SPEC, "Browsing features"), starting from
+ * [current], or a new one when it is null: its search address, its keyword, and, if they want
+ * suggestions from it, its suggestions address on the same site (ADR 0015). "Use" takes only an
+ * engine [CustomSearch.of] takes, under a keyword none of [others] has. [onDelete] is null for a
+ * new engine.
  */
 @Composable
-fun CustomSearchDialog(current: CustomSearch?, onUse: (CustomSearch) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf(current?.searchTemplate.orEmpty()) }
-    val parsed = CustomSearch.parse(text)
+fun CustomSearchDialog(
+    current: CustomSearch?,
+    others: List<SearchChoice>,
+    onUse: (CustomSearch) -> Unit,
+    onDelete: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    var address by rememberSaveable { mutableStateOf(current?.searchTemplate.orEmpty()) }
+    var keyword by rememberSaveable { mutableStateOf(current?.keyword.orEmpty()) }
+    var suggest by rememberSaveable { mutableStateOf(current?.suggestTemplate.orEmpty()) }
+    val plain = CustomSearch.parse(address)
+    // A blank keyword is the first word of the site's name.
+    val word = keyword.trim().ifEmpty { plain?.keyword.orEmpty() }
+    val taken = others.any { it.keyword.equals(word, ignoreCase = true) }
+    val badKeyword = keyword.isNotBlank() && !CustomSearch.isKeyword(keyword.trim())
+    val engine = CustomSearch.of(address, word, suggest).takeIf { !taken }
+    val badSuggest = suggest.isNotBlank() && plain != null && !badKeyword && !taken && engine == null
+    val uri = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false)
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("custom-search-dialog"),
         title = { Text(stringResource(R.string.custom_search_title)) },
         text = {
-            OutlinedTextField(
-                value = text,
-                onValueChange = { text = it },
-                label = { Text(stringResource(R.string.custom_search_address)) },
-                supportingText = { Text(stringResource(R.string.custom_search_explanation)) },
-                isError = text.isNotBlank() && parsed == null,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
-                modifier = Modifier.fillMaxWidth().testTag("custom-search-address"),
-            )
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = address,
+                    onValueChange = { address = it },
+                    label = { Text(stringResource(R.string.custom_search_address)) },
+                    supportingText = { Text(stringResource(R.string.custom_search_explanation)) },
+                    isError = address.isNotBlank() && plain == null,
+                    keyboardOptions = uri,
+                    modifier = Modifier.fillMaxWidth().testTag("custom-search-address"),
+                )
+                OutlinedTextField(
+                    value = keyword,
+                    onValueChange = { keyword = it },
+                    label = { Text(stringResource(R.string.search_keyword)) },
+                    placeholder = plain?.let { { Text(it.keyword) } },
+                    supportingText = {
+                        Text(stringResource(if (taken) R.string.search_keyword_taken else R.string.search_keyword_explanation))
+                    },
+                    isError = badKeyword || taken,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                    modifier = Modifier.fillMaxWidth().testTag("custom-search-keyword"),
+                )
+                OutlinedTextField(
+                    value = suggest,
+                    onValueChange = { suggest = it },
+                    label = { Text(stringResource(R.string.custom_suggest_address)) },
+                    supportingText = { Text(stringResource(R.string.custom_suggest_explanation)) },
+                    isError = badSuggest,
+                    keyboardOptions = uri,
+                    modifier = Modifier.fillMaxWidth().testTag("custom-search-suggest"),
+                )
+            }
         },
         confirmButton = {
-            TextButton(onClick = { parsed?.let(onUse) }, enabled = parsed != null, modifier = Modifier.testTag("custom-search-use")) {
+            TextButton(onClick = { engine?.let(onUse) }, enabled = engine != null, modifier = Modifier.testTag("custom-search-use")) {
                 Text(stringResource(R.string.custom_search_use))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            Row {
+                if (onDelete != null) {
+                    TextButton(onClick = onDelete, modifier = Modifier.testTag("custom-search-delete")) {
+                        Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+            }
+        },
     )
 }

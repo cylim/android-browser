@@ -242,6 +242,15 @@ fun ExtensionPanel(
                 }
             }
             Toggle(R.string.extension_on, worksIn(extension, profiles), Extensions.isOnForPerson(extension), "extension-enabled") { Extensions.setEnabled(extension, it) }
+            // The engine's own lists are no fallback for the Content blocker (SPEC, "uBlock Origin, installed by default").
+            if (Extensions.isContentBlocker(id)) {
+                Text(
+                    stringResource(R.string.content_blocker_off_note),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("content-blocker-off-note"),
+                )
+            }
             Toggle(R.string.extension_private_tabs, stringResource(R.string.extension_private_tabs_explanation), meta.allowedInPrivateBrowsing, "extension-private-tabs") {
                 Extensions.setInPrivateTabs(extension, it)
             }
@@ -278,7 +287,10 @@ fun ExtensionPanel(
             onDismissRequest = { confirmRemove = false },
             modifier = Modifier.testTag("extension-remove-dialog"),
             title = { Text(stringResource(R.string.extension_remove_title, nameOf(extension))) },
-            text = { Text(stringResource(R.string.extension_remove_body)) },
+            text = {
+                val body = stringResource(R.string.extension_remove_body)
+                Text(if (Extensions.isContentBlocker(id)) body + "\n\n" + stringResource(R.string.content_blocker_off_note) else body)
+            },
             confirmButton = {
                 TextButton(onClick = {
                     confirmRemove = false

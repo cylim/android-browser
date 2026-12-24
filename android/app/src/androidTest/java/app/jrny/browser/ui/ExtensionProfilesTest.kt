@@ -172,6 +172,39 @@ class ExtensionProfilesTest {
     }
 
     @Test
+    fun aPageOpenedWhileASavedPageWaitsForTheExtensionToStopStays() {
+        val limited = install(LIMITED)
+        val personal = active()
+        val (work) = createWorkAndLimit(limited)
+        switchTo(personal)
+        loadInSelected("/personal", "personal")
+        switchTo(work)
+        val saved = runBlocking { repositories.tabs.tabs(personal.id).first().single() }
+        await("Personal's Tab unloaded") { !browser.isLive(saved.id) }
+
+        // Shown again, its saved page waits until the extension stops. Another page opens in it at once.
+        onMain { browser.switchTo(personal) }
+        val deadline = SystemClock.elapsedRealtime() + 10_000
+        while (onMain { browser.activeProfile.value?.id } != personal.id) {
+            check(SystemClock.elapsedRealtime() < deadline) { "Personal didn't become the Active Profile" }
+            Thread.sleep(2)
+        }
+        val tab = onMain {
+            assertNull("the extension already stopped: the test is too late", browser.extensionGate.serving.value)
+            browser.tabFor(saved).also { it.load(server.url("/personal-new")) }
+        }
+        await("serving Personal", timeoutMs = 30_000) { browser.extensionGate.serving.value == personal.id }
+        try {
+            await("new page", timeoutMs = 30_000) { !tab.isLoading && tab.title == "personal new" }
+            Thread.sleep(2_000)
+        } catch (e: AssertionError) {
+            throw AssertionError("The Tab shows ${onMain { tab.url }}, titled \"${onMain { tab.title }}\"", e)
+        }
+        assertEquals("the saved page replaced the one opened since", "personal new", onMain { tab.title })
+        assertEquals(server.url("/personal-new"), onMain { tab.url })
+    }
+
+    @Test
     fun anotherProfilesDownloadEndsBeforeTheExtensionStarts() {
         val limited = install(LIMITED)
         val personal = active()

@@ -1,9 +1,12 @@
 package app.jrny.browser.backup
 
 import app.jrny.browser.settings.DnsProvider
-import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
+import app.jrny.browser.settings.ReaderBackground
+import app.jrny.browser.settings.ReaderFont
+import app.jrny.browser.settings.ReaderStyle
+import app.jrny.browser.settings.StoredSearch
 import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -51,6 +54,8 @@ data class Backup(
 data class BackupSettings(
     /** A built-in engine's name, or the address of the person's own search engine, with `%s`. */
     val searchEngine: String? = null,
+    /** The person's own search engines, absent from backups of versions that kept only one, in [searchEngine]. */
+    val customSearches: List<StoredSearch>? = null,
     val suggestions: Boolean? = null,
     val safeBrowsing: Boolean? = null,
     val theme: String? = null,
@@ -65,12 +70,20 @@ data class BackupSettings(
     val dnsProvider: String? = null,
     val dnsCustomAddress: String? = null,
     val dnsStrict: Boolean? = null,
+    /** Languages translated as their pages load, absent from backups of versions without them. */
+    val alwaysTranslate: List<String>? = null,
+    /** Reader view's `ReaderFont` and `ReaderBackground` names, and its text size in percent. */
+    val readerFont: String? = null,
+    val readerSize: Int? = null,
+    val readerBackground: String? = null,
 ) {
-    /** The settings a Replace takes. A value this version doesn't know is the default. */
-    fun toSettings(): Settings {
+    /**
+     * [here] with the settings a Replace takes. A value this version doesn't know is the default,
+     * and what no backup carries, such as the Push distributor or the Private Tabs' lock, stays.
+     */
+    fun applyTo(here: Settings): Settings {
         val defaults = Settings()
-        return Settings(
-            searchEngine = SearchChoice.fromKey(searchEngine) ?: defaults.searchEngine,
+        return StoredSearch.applyTo(here, searchEngine, customSearches.orEmpty()).copy(
             suggestions = suggestions ?: defaults.suggestions,
             safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
             theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,
@@ -85,6 +98,12 @@ data class BackupSettings(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,
                 customAddress = dnsCustomAddress ?: defaults.secureDns.customAddress,
                 strict = dnsStrict ?: defaults.secureDns.strict,
+            ),
+            alwaysTranslate = alwaysTranslate.orEmpty().filter(Settings::isLanguage).take(Settings.MAX_ALWAYS_TRANSLATE).toSet(),
+            reader = ReaderStyle(
+                font = ReaderFont.entries.firstOrNull { it.name == readerFont } ?: defaults.reader.font,
+                size = (readerSize ?: defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
+                background = ReaderBackground.entries.firstOrNull { it.name == readerBackground } ?: defaults.reader.background,
             ),
         )
     }
@@ -206,7 +225,8 @@ val Backup.withinLimits: Boolean
 /**
  * What a backup holds, for the person to see before importing it. [allowedSites] are the sites
  * it allows the camera, the microphone or location, which an import takes only when the person
- * ticks them. [settings] are the app settings a Replace takes.
+ * ticks them. [settings] are the app settings a Replace takes, [extensions] and
+ * [defaultLinkWrappers] what else it changes.
  */
 data class BackupSummary(
     val profiles: List<String>,
@@ -215,7 +235,17 @@ data class BackupSummary(
     val tabs: Int,
     val allowedSites: List<String> = emptyList(),
     val settings: Settings = Settings(),
+    /** Each installed extension a Replace limits, with the backup's Profiles it works in then. */
+    val extensions: List<ExtensionAfterReplace> = emptyList(),
+    /** The Link Wrappers a Replace brings: true for the default list, false for a changed one, null when they stay. */
+    val defaultLinkWrappers: Boolean? = null,
 )
+
+/**
+ * An installed extension, by [name], that works only in [profiles] after a Replace, or in none.
+ * [contentBlocker] marks uBlock Origin, whose limit lets ads and trackers through elsewhere.
+ */
+data class ExtensionAfterReplace(val name: String, val profiles: List<String>, val contentBlocker: Boolean = false)
 
 val Backup.summary: BackupSummary
     get() = BackupSummary(
@@ -224,7 +254,7 @@ val Backup.summary: BackupSummary
         visits = profiles.sumOf { it.history.size },
         tabs = profiles.sumOf { profile -> profile.tabs.count { it.url != null } },
         allowedSites = profiles.flatMap { it.siteSettings }.filter { it.isAllow }.mapNotNull { SiteOrigin.of(it.origin)?.host }.distinct(),
-        settings = settings.toSettings(),
+        settings = settings.applyTo(Settings()),
     )
 
 /** True for a permission the site is given without asking: what an import takes only when the person ticks it. */

@@ -2,6 +2,7 @@ package app.jrny.browser.tab
 
 import app.jrny.browser.library.PageCandidate
 import app.jrny.browser.library.PageRanking
+import app.jrny.browser.library.SearchText
 
 /**
  * Finding open Tabs by what is typed (SPEC, "Tab search"): by their page's title and address,
@@ -11,7 +12,7 @@ object TabSearch {
 
     /** [tabs] whose page matches [query], best match first, else in their order. */
     fun find(query: String, tabs: List<SavedTab>): List<SavedTab> {
-        val typed = query.trim().lowercase()
+        val typed = SearchText.fold(query.trim())
         if (typed.isEmpty()) return emptyList()
         return tabs
             .mapNotNull { tab -> match(typed, tab)?.let { tab to it } }
@@ -21,7 +22,7 @@ object TabSearch {
 
     /** [tabs] whose page matches [query], in their order. */
     fun filter(query: String, tabs: List<SavedTab>): List<SavedTab> {
-        val typed = query.trim().lowercase()
+        val typed = SearchText.fold(query.trim())
         return if (typed.isEmpty()) tabs else tabs.filter { match(typed, it) != null }
     }
 

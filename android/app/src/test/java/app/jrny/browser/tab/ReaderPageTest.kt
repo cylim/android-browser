@@ -8,7 +8,7 @@ import org.junit.Test
 
 /** The page Okapi writes around an article for Reader view (SPEC, "Reader view"). */
 class ReaderPageTest {
-    private val colors = ReaderColors("#ffffff", "#000000", "#444444", "#0000ff")
+    private val colors = ReaderLook("#ffffff", "#000000", "#444444", "#0000ff")
 
     @Test
     fun thePageHoldsItselfToItsPolicyBeforeAnythingElse() {
@@ -44,6 +44,17 @@ class ReaderPageTest {
         val page = ReaderPage.html(Article(lang = "en\" onload=\"x", dir = "rtl\"", html = "<p>x</p>"), "https://example.com/", colors.copy(text = "red;}</style><script>"))
         assertTrue(page.startsWith("<!DOCTYPE html><html dir=\"ltr\"><head>"))
         assertFalse(page.contains("</style><script>"))
+    }
+
+    @Test
+    fun theReadersFontAndSizeAreThePersons() {
+        val serif = ReaderPage.html(Article(html = "<p>x</p>"), "https://example.com/", colors)
+        assertTrue(serif.contains("font: 18px/1.6 serif;"))
+        val sans = ReaderPage.html(Article(html = "<p>x</p>"), "https://example.com/", colors.copy(sans = true, size = 150))
+        assertTrue(sans.contains("font: 27px/1.6 sans-serif;"))
+        assertTrue(sans.contains("font: bold 42px/1.25 sans-serif;"))
+        // A size beyond the range, as a hand-made backup could hold, stays within it.
+        assertTrue(ReaderPage.html(Article(html = "<p>x</p>"), "https://example.com/", colors.copy(size = 9_000)).contains("font: 36px/1.6 serif;"))
     }
 
     @Test

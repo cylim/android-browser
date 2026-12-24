@@ -1,0 +1,28 @@
+package app.jrny.browser.library
+
+import java.text.Normalizer
+
+/**
+ * Text as searches compare it, so that case never matters in any language Okapi ships (SPEC,
+ * "Browsing features"). Each letter becomes the lower case of its upper case, which Android
+ * gives the same in every locale, as Kotlin's `ignoreCase` compares: "Новости" and "новости",
+ * "Über" and "über", and the four Turkish i's, "I", "ı", "İ" and "i", all match. Lower case
+ * alone wouldn't do: in Turkish "I" lowers to "ı", and elsewhere "İ" lowers to two letters.
+ * Letters written with a separate accent (NFD) are first joined (NFC), as keyboards type them.
+ */
+object SearchText {
+
+    fun fold(text: String): String {
+        val joined = Normalizer.normalize(text, Normalizer.Form.NFC)
+        val folded = StringBuilder(joined.length)
+        joined.codePoints().forEach { folded.appendCodePoint(Character.toLowerCase(Character.toUpperCase(it))) }
+        return folded.toString()
+    }
+
+    /**
+     * What a visit's history row keeps to be found by ([app.jrny.browser.data.HistoryEntity.search]):
+     * its address and title folded, a line apart, so typed text, which has no line break, never
+     * spans the two.
+     */
+    fun ofVisit(url: String, title: String): String = fold(url) + "\n" + fold(title)
+}

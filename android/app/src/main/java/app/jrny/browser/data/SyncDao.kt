@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
 import app.jrny.browser.library.ReadingEntity
+import app.jrny.browser.library.SearchText
 
 /**
  * One change a sync makes to a Profile here, named by the Profile's stable id (ADR 0014). Each
@@ -114,8 +115,8 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Insert
     protected abstract suspend fun insertVisit(visit: HistoryEntity): Long
 
-    @Query("UPDATE history SET title = :title WHERE profileId = :profileId AND url = :url AND visitedAt = :visitedAt")
-    protected abstract suspend fun setVisitTitle(profileId: Long, url: String, visitedAt: Long, title: String)
+    @Query("UPDATE history SET title = :title, search = :search WHERE profileId = :profileId AND url = :url AND visitedAt = :visitedAt")
+    protected abstract suspend fun setVisitTitle(profileId: Long, url: String, visitedAt: Long, title: String, search: String)
 
     @Query("DELETE FROM history WHERE profileId = :profileId AND url = :url AND visitedAt = :visitedAt")
     protected abstract suspend fun deleteVisit(profileId: Long, url: String, visitedAt: Long)
@@ -174,7 +175,7 @@ abstract class SyncDao(private val database: RoomDatabase) {
                     ?: insertReading(ReadingEntity(profileId = id, url = change.url, title = change.title, addedAt = change.addedAt, readAt = change.readAt))
                 is SyncChange.ReadingGone -> deleteReading(id, change.url)
                 is SyncChange.Visit -> if (hasVisit(id, change.url, change.visitedAt)) {
-                    setVisitTitle(id, change.url, change.visitedAt, change.title)
+                    setVisitTitle(id, change.url, change.visitedAt, change.title, SearchText.ofVisit(change.url, change.title))
                 } else {
                     insertVisit(HistoryEntity(profileId = id, url = change.url, title = change.title, visitedAt = change.visitedAt))
                     visited += id

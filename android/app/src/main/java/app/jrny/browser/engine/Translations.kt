@@ -40,6 +40,22 @@ object Translations {
         }
         ?.sortedBy { it.language.name }
 
+    /**
+     * Makes the engine translate pages in [languages] as they load, and offer the others again,
+     * whatever it held before: so it can run any number of times and ends the same.
+     */
+    fun translateAlways(languages: Set<String>) {
+        RuntimeTranslation.getLanguageSettings().accept { held ->
+            held.orEmpty().forEach { (language, setting) ->
+                if (setting == RuntimeTranslation.ALWAYS && language !in languages) RuntimeTranslation.setLanguageSettings(language, RuntimeTranslation.OFFER)
+            }
+            languages.forEach { if (held?.get(it) != RuntimeTranslation.ALWAYS) RuntimeTranslation.setLanguageSettings(it, RuntimeTranslation.ALWAYS) }
+        }
+    }
+
+    /** The engine's setting for [language]: `always`, `offer` or `never`. */
+    suspend fun languageSetting(language: String): String? = RuntimeTranslation.getLanguageSetting(language).await()
+
     /** Downloads [code]'s models, which the person asked for. True once they are on the device. */
     suspend fun download(code: String): Boolean = manage(RuntimeTranslation.DOWNLOAD, code)
 

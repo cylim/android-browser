@@ -22,6 +22,8 @@ data class Suggestion(
     val kind: Kind,
     /** For [Kind.OpenTab], the open Tab to show instead of loading [url] again. */
     val tab: TabId? = null,
+    /** For a search the person named an engine for with its keyword, that engine. */
+    val engine: SearchChoice? = null,
 ) {
     enum class Kind { Search, History, Bookmark, OpenTab }
 }

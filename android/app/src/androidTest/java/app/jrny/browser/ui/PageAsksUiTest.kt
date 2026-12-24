@@ -185,6 +185,75 @@ class PageAsksUiTest {
     }
 
     @Test
+    fun aPrivateTabsStorageAccessNeverReachesDisk() {
+        // Names new on each run, so the engine's file holds none yet. Each *.localhost name is a site of its own.
+        val run = System.nanoTime()
+        val embedded = "okapi-embedded-$run.localhost"
+        val frame = "<body style='margin:0;height:100vh' onclick=\"document.requestStorageAccess()" +
+            ".then(function(){parent.postMessage('granted','*')},function(){parent.postMessage('denied','*')})\">tap</body>"
+        val started = TestServer(
+            mapOf(
+                "/first" to "<title>first</title><body style='height:100vh'>first</body>",
+                "/page" to "<title>page</title><script>var n=0;onmessage=function(e){document.title=e.data+' '+(++n)}</script>" +
+                    "<iframe id=f style='position:fixed;inset:0;width:100%;height:100%;border:0'></iframe>" +
+                    "<script>f.src=location.href.replace(location.hostname,'$embedded').replace('/page','/frame')</script>",
+                "/frame" to frame,
+            ),
+            loopback = true,
+        )
+        server = started
+        val id = ProfileId("test-storage-access-disk-$run")
+        val ask = { asking: Tab, it: app.jrny.browser.tab.PermissionAsk -> asking.showPermissionAsk(it) }
+        val private = compose.runOnUiThread {
+            tab.destroy()
+            Tab(instrumentation.targetContext, WebProfile.privateOf(id, 1), onPermissionAsk = ask)
+        }
+        val normal = compose.runOnUiThread { Tab(instrumentation.targetContext, WebProfile.of(id), onPermissionAsk = ask) }
+        val shown = androidx.compose.runtime.mutableStateOf(private)
+        tab = private
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    val showing = shown.value
+                    val saved = SavedTab(TabId(if (showing == private) -1 else 1), TestProfiles.personal.id, showing.url, "", 0, selected = true, isPrivate = showing == private)
+                    BrowserWindow(showing, TestTabs.ui(all = listOf(saved)), TestProfiles.ui())
+                }
+            }
+        }
+        try {
+            for ((into, top) in listOf(private to "okapi-top-private-$run.localhost", normal to "okapi-top-normal-$run.localhost")) {
+                compose.runOnUiThread {
+                    tab = into
+                    shown.value = into
+                }
+                // The engine asks only for a site the person has used as a page of its own.
+                load(started.url("/first").replace("127.0.0.1", embedded))
+                awaitTitle("first")
+                tapPage()
+                Thread.sleep(500)
+                load(started.url("/page").replace("127.0.0.1", top))
+                awaitTitle("page")
+                Thread.sleep(1_000)
+                tapPage()
+                compose.waitUntil(15_000) { exists("storage-access-dialog") }
+                compose.onNodeWithTag("storage-access-allow").performClick()
+                awaitTitle("granted 1")
+            }
+            // The engine writes its permissions in moments; the Profile's own answer shows it did.
+            compose.waitUntil(20_000) { permissionFiles().any { "okapi-top-normal-$run" in it } }
+            assertTrue("A Private Tab's storage access was written to disk", permissionFiles().none { "okapi-top-private-$run" in it })
+        } finally {
+            compose.runOnUiThread { private.destroy() }
+        }
+    }
+
+    /** The text of the engine's permission database and its write-ahead log, read as bytes. */
+    private fun permissionFiles(): List<String> = instrumentation.targetContext.filesDir.walkTopDown()
+        .filter { it.isFile && it.name.startsWith("permissions.sqlite") }
+        .map { String(it.readBytes(), Charsets.ISO_8859_1) }
+        .toList()
+
+    @Test
     fun allowOnceGivesTheCameraAndKeepsNothing() {
         show()
         load(serve(askForCamera))

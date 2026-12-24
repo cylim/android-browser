@@ -2,12 +2,14 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -19,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -32,7 +35,8 @@ import app.jrny.browser.library.Folder
  * The Profile's bookmarks in the Bookmarks panel (SPEC, "Pinned Tabs"): a search field, then the
  * bookmarks outside a Folder and each Folder under its name. While the field has text, only the
  * bookmarks whose name or address contains it show, in one list. Each row's edit button renames
- * the bookmark or moves it to a Folder, as its Pinned Tab's menu does.
+ * the bookmark, changes its address or moves it to a Folder, as its Pinned Tab's menu does. Each
+ * Folder's heading has a button that renames or deletes the Folder, as in the Tab list.
  */
 @Composable
 fun BookmarkList(
@@ -66,7 +70,7 @@ fun BookmarkList(
     LazyColumn(contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
         items(rows, key = { if (it is Folder) "folder-${it.id}" else (it as Bookmark).id }) { row ->
             when (row) {
-                is Folder -> PanelHeading(row.name, tag = "bookmark-folder")
+                is Folder -> FolderHeading(row, pins) { dialog = it }
                 is Bookmark -> PanelRow(
                     title = row.title,
                     url = row.url,
@@ -100,6 +104,14 @@ private fun EditButton(bookmark: Bookmark, onDialog: (PinDialog) -> Unit) {
                 modifier = Modifier.testTag("bookmark-rename"),
             )
             DropdownMenuItem(
+                text = { Text(stringResource(R.string.edit_address)) },
+                onClick = {
+                    open = false
+                    onDialog(PinDialog.EditAddress(bookmark))
+                },
+                modifier = Modifier.testTag("bookmark-address"),
+            )
+            DropdownMenuItem(
                 text = { Text(stringResource(R.string.move_to_folder)) },
                 onClick = {
                     open = false
@@ -107,6 +119,39 @@ private fun EditButton(bookmark: Bookmark, onDialog: (PinDialog) -> Unit) {
                 },
                 modifier = Modifier.testTag("bookmark-move"),
             )
+        }
+    }
+}
+
+/** A Folder's name over its bookmarks, with a button that renames or deletes it. Its bookmarks stay when it goes. */
+@Composable
+private fun FolderHeading(folder: Folder, pins: PinsUi, onDialog: (PinDialog) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    // The button sits on the heading's text line, at the end, where the rows' buttons are.
+    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
+        Box(Modifier.weight(1f)) { PanelHeading(folder.name, tag = "bookmark-folder") }
+        Box(Modifier.padding(end = PANEL_ICON_INSET)) {
+            IconButton(onClick = { open = true }, modifier = Modifier.testTag("bookmark-folder-edit")) {
+                Icon(Icons.Filled.MoreVert, stringResource(R.string.edit_folder, folder.name))
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.rename)) },
+                    onClick = {
+                        open = false
+                        onDialog(PinDialog.RenameFolder(folder))
+                    },
+                    modifier = Modifier.testTag("folder-rename"),
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.delete_folder)) },
+                    onClick = {
+                        open = false
+                        pins.deleteFolder(folder)
+                    },
+                    modifier = Modifier.testTag("folder-delete"),
+                )
+            }
         }
     }
 }

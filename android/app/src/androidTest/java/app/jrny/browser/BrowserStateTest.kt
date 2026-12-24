@@ -12,11 +12,13 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.profile.Lock
@@ -29,6 +31,8 @@ import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.SiteRule
 import app.jrny.browser.library.PinnedItem
+import app.jrny.browser.library.HistoryRange
+import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.library.Visit
 import app.jrny.browser.settings.SearchEngine
 import app.jrny.browser.settings.SearchChoice
@@ -852,6 +856,75 @@ class BrowserStateTest {
     }
 
     @Test
+    fun clearingTheLastHourKeepsOlderVisitsAndTabsClosedBefore() {
+        val (personal, work) = personalAndWork()
+        val now = System.currentTimeMillis()
+        val earlier = now - 2 * 60 * 60 * 1000
+        runBlocking {
+            listOf(personal, work).forEach { profile ->
+                val id = profile.id.value.toLong()
+                database.history().record(HistoryEntity(profileId = id, url = "https://old.example/", visitedAt = earlier), HistoryRepository.MAX_VISITS)
+                database.history().record(HistoryEntity(profileId = id, url = "https://new.example/", visitedAt = now - 60_000), HistoryRepository.MAX_VISITS)
+                tabs.closeRemembering(tabs.open(profile.id), "https://old-tab.example/", "Old", earlier)
+                tabs.closeRemembering(tabs.open(profile.id), "https://new-tab.example/", "New", now - 60_000)
+            }
+        }
+        val browser = newBrowser()
+        fun visited(profile: Profile) = runBlocking { repositories.history.visits(profile.id).first() }.map { it.url }
+        fun closed(profile: Profile) = runBlocking { repositories.closedTabs.closed(profile.id).first() }.map { it.url }
+        onMain { browser.clearHistory(personal, HistoryRange.LastHour) }
+        await("the last hour cleared") { visited(personal) == listOf("https://old.example/") }
+        await("its closed Tabs too") { closed(personal) == listOf("https://old-tab.example/") }
+        // Only that Profile's.
+        assertEquals(listOf("https://new.example/", "https://old.example/"), visited(work))
+        assertEquals(2, closed(work).size)
+
+        onMain { browser.clearBrowsingData(work, setOf(BrowsingData.History), HistoryRange.LastHour) }
+        await("Clear browsing data clears the last hour") { visited(work) == listOf("https://old.example/") && closed(work) == listOf("https://old-tab.example/") }
+        onMain { browser.clearHistory(personal, HistoryRange.Everything) }
+        await("everything cleared") { visited(personal).isEmpty() && closed(personal).isEmpty() }
+    }
+
+    @Test
+    fun closeTabsAfter30DaysClosesEveryProfilesOldTabsOntoItsRecentlyClosedList() {
+        val (personal, work) = personalAndWork()
+        val now = System.currentTimeMillis()
+        val day = 24L * 60 * 60 * 1000
+        fun openTab(profile: Profile, url: String, shownDaysAgo: Long) = runBlocking {
+            tabs.open(profile.id, url).also { tabs.markShown(it, now - shownDaysAgo * day) }
+        }
+        openTab(personal, "https://old.example/", shownDaysAgo = 31)
+        openTab(personal, "https://recent.example/", shownDaysAgo = 20)
+        openTab(work, "https://work-old.example/", shownDaysAgo = 40)
+        // Opened last, so each Profile shows it: a shown Tab never closes, however old.
+        openTab(personal, "https://shown.example/", shownDaysAgo = 90)
+        openTab(work, "https://work-shown.example/", shownDaysAgo = 90)
+        fun urls(profile: Profile) = runBlocking { tabs.tabs(profile.id).first() }.map { it.url }
+        fun closed(profile: Profile) = runBlocking { repositories.closedTabs.closed(profile.id).first() }.map { it.url }
+        val browser = newBrowser()
+        active(browser)
+        val before = urls(personal) to urls(work)
+
+        // Off at first: coming back to the app closes nothing.
+        onMain { browser.foreground() }
+        Thread.sleep(1_000)
+        assertEquals(before, urls(personal) to urls(work))
+
+        // Turned on, it closes the old Tabs of every Profile at once.
+        settings.update { it.copy(closeOldTabs = true) }
+        await("old Tabs closed") { "https://old.example/" !in urls(personal) && "https://work-old.example/" !in urls(work) }
+        assertEquals(before.first - "https://old.example/", urls(personal))
+        assertEquals(before.second - "https://work-old.example/", urls(work))
+        assertEquals(listOf("https://old.example/"), closed(personal))
+        assertEquals(listOf("https://work-old.example/"), closed(work))
+
+        // Run again, as at each start, it closes nothing twice.
+        onMain { browser.foreground() }
+        Thread.sleep(1_000)
+        assertEquals(listOf("https://old.example/"), closed(personal))
+    }
+
+    @Test
     fun visitsGoIntoTheHistoryOfTheirOwnProfileButRestoredPagesAndReloadsDoNot() {
         // /hop sends the page on from a script, before it has a title: a redirect's stop on the way.
         val pages = mapOf(
@@ -1135,7 +1208,7 @@ class BrowserStateTest {
         val (c, b, a) = onMain { browser.downloads.value }
         downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
         // Left unfinished when the app ended.
-        downloader.status[c.fileUri!!] = DownloadStatus.Failed
+        downloader.status[c.fileUri!!] = DownloadStatus.Failed()
 
         onMain { browser.removeDownload(a) }
         onMain { browser.removeDownload(b) }
@@ -1143,6 +1216,42 @@ class BrowserStateTest {
         await("removed") { browser.downloads.value.isEmpty() }
         // The one still running is stopped and the unfinished one deleted. The finished file stays.
         assertEquals(setOf(b.fileUri, c.fileUri), downloader.cancelled.toSet())
+    }
+
+    @Test
+    fun aPageOnTheReadingListKeepsReaderViewsCopyButNoneComesFromAPrivateTab() {
+        val words = "Okapis live in the rainforest of the Congo, and they eat leaves, fruit and fungi. ".repeat(12)
+        val article = { title: String -> "<title>$title</title><article><h1>$title</h1><p>$words</p><p>$words</p></article>" }
+        val server = TestServer(mapOf("/story" to article("Story"), "/secret" to article("Secret")))
+        try {
+            val browser = newBrowser()
+            val shown = active(browser).selected
+            val profile = active(browser).profile.id
+            val tab = show(browser, shown.id)
+            load(tab, server.url("/story"), "Story")
+            await("an article") { tab.readerable }
+            onMain { browser.toggleReading(shown, server.url("/story"), "Story") }
+            await("saved with its copy") { browser.readingList.value.singleOrNull()?.savedCopy == true }
+            assertTrue(runBlocking { browser.readingCopy(profile, server.url("/story")) }!!.html.contains("rainforest"))
+
+            val (_, privateTab) = openPrivate(browser)
+            load(privateTab, server.url("/secret"), "Secret")
+            await("an article") { privateTab.readerable }
+            val private = active(browser).selected
+            onMain { browser.toggleReading(private, server.url("/secret"), "Secret") }
+            Thread.sleep(2_000)
+            assertEquals(listOf(server.url("/story")), browser.readingList.value.map { it.url })
+            assertFalse(
+                "nothing of the Private Tab's page is kept",
+                database.query("SELECT article FROM reading_copies", null).use { rows -> buildList { while (rows.moveToNext()) add(rows.getString(0)) } }.any { "Secret" in it },
+            )
+
+            onMain { browser.deleteReading(browser.readingList.value.single()) }
+            await("removed") { browser.readingList.value.isEmpty() }
+            assertNull(runBlocking { browser.readingCopy(profile, server.url("/story")) })
+        } finally {
+            server.close()
+        }
     }
 
     @Test
@@ -1540,7 +1649,7 @@ class BrowserStateTest {
 
             // The connection dropped after 4 bytes.
             val file = listed.fileUri!!
-            downloader.status[file] = DownloadStatus.Failed
+            downloader.status[file] = DownloadStatus.Failed()
             downloader.partial[file] = 4
             val profile = active(browser).profile
             // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
@@ -1559,6 +1668,71 @@ class BrowserStateTest {
             // A file a page made can't be fetched again: its page opens in a new Tab instead.
             onMain { browser.retryDownload(profile, listed.copy(webFile = false)) }
             await("opened behind") { browser.openedBehind?.url == listed.url }
+        }
+    }
+
+    @Test
+    fun aDownloadABrokenConnectionStoppedGoesOnOnceTheDeviceIsOnlineAgain() {
+        TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789", "/paused.txt" to "ranged:paused.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            fun listed(path: String): Download {
+                onMain { tab.load(server.url(path)) }
+                await("offered $path") { tab.download != null }
+                val request = onMain { tab.download!! }
+                val shown = active(browser).selected
+                onMain {
+                    browser.saveDownload(shown, tab, request)
+                    tab.dismissDownload(kept = true)
+                }
+                await("listed $path") { browser.downloads.value.any { it.url == server.url(path) } }
+                return onMain { browser.downloads.value.first { it.url == server.url(path) } }
+            }
+            val broken = listed("/report.txt")
+            val paused = listed("/paused.txt")
+            downloader.status[broken.fileUri!!] = DownloadStatus.Failed(Failure.Network)
+            downloader.partial[broken.fileUri!!] = 4
+            downloader.status[paused.fileUri!!] = DownloadStatus.Failed(Failure.Paused)
+
+            onMain { browser.networkReturned() }
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            Thread.sleep(1_000)
+            // Only the one the connection stopped, from where it stopped. A paused one waits for the person.
+            assertEquals(listOf(broken.fileUri to "456789"), downloader.resumed.map { it.first to String(it.third) })
+
+            // Each goes on by itself only a few times.
+            repeat(BrowserState.MAX_AUTO_RESUMES) {
+                downloader.status[broken.fileUri!!] = DownloadStatus.Failed(Failure.Network)
+                val before = downloader.resumed.size
+                onMain { browser.networkReturned() }
+                val deadline = System.currentTimeMillis() + 5_000
+                while (downloader.resumed.size == before && System.currentTimeMillis() < deadline) Thread.sleep(100)
+            }
+            assertEquals(BrowserState.MAX_AUTO_RESUMES, downloader.resumed.size)
+        }
+    }
+
+    @Test
+    fun aFinishedDownloadsFileCanBeDeletedWithItsRow() {
+        TestServer(mapOf("/report.txt" to "download:report.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(server.url("/report.txt")) }
+            await("offered") { tab.download != null }
+            val shown = active(browser).selected
+            onMain {
+                browser.saveDownload(shown, tab, tab.download!!)
+                tab.dismissDownload(kept = true)
+            }
+            await("listed") { browser.downloads.value.size == 1 }
+            val listed = onMain { browser.downloads.value.single() }
+            downloader.canDelete = false
+            assertFalse(runBlocking { browser.deleteDownload(listed) })
+            assertEquals(1, onMain { browser.downloads.value.size })
+            downloader.canDelete = true
+            assertTrue(runBlocking { browser.deleteDownload(listed) })
+            assertEquals(listOf(listed.fileUri), downloader.deleted)
+            await("its row gone") { browser.downloads.value.isEmpty() }
         }
     }
 
@@ -1648,6 +1822,22 @@ class BrowserStateTest {
         onMain { browser.updateSettings { it.copy(searchEngine = app.jrny.browser.settings.CustomSearch.parse("https://kagi.com/search?q=%s")!!) } }
         assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "weather") })
         assertEquals(1, asked.size)
+
+        // A keyword asks only its engine, for the rest, and only one of their own that has a suggestions address.
+        val searx = app.jrny.browser.settings.CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        val kagi = app.jrny.browser.settings.CustomSearch.of("https://kagi.com/search?q=%s", "k")!!
+        onMain { browser.updateSettings { it.copy(searchEngine = SearchEngine.Google, customSearches = listOf(searx, kagi)) } }
+        val keyed = runBlocking { browser.suggest(tab, "sx  weather ") }
+        assertEquals(searx to "weather", asked.last())
+        assertEquals(Suggestion("weather", null, Suggestion.Kind.Search, engine = searx), keyed.first())
+        assertTrue(keyed.size > 1 && keyed.all { it.engine == searx && it.kind == Suggestion.Kind.Search })
+        assertEquals(listOf(Suggestion("weather", null, Suggestion.Kind.Search, engine = kagi)), runBlocking { browser.suggest(tab, "k weather") })
+        assertEquals(2, asked.size)
+        // Text shaped like credentials after a keyword goes nowhere, and isn't offered as a search.
+        assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "sx user:secret@example.com") })
+        // Text an "@" could turn into credentials is offered as the search Go makes, and isn't sent.
+        assertEquals(listOf(Suggestion("admin:hunter2", null, Suggestion.Kind.Search, engine = searx)), runBlocking { browser.suggest(tab, "sx admin:hunter2") })
+        assertEquals(2, asked.size)
     }
 
     @Test

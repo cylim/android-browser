@@ -106,7 +106,7 @@ class Sync(
             val device = store.deviceId()
             val opened = try {
                 val place = folderOf(folder)
-                place.files().filter { it.name != SyncFile.nameOf(device) }.map { open(place, it, passphrase) }
+                within(place.files().filter { it.name != SyncFile.nameOf(device) }, known = emptySet()).map { open(place, it, passphrase) }
             } catch (_: SyncFolderGone) {
                 return@withContext SyncStart.FolderGone
             }
@@ -166,11 +166,25 @@ class Sync(
         data object Unreadable : Opened
     }
 
-    /** Opens another device's file: only an encrypted one that is a sync file is read. */
+    /**
+     * The files one sync may open, so a folder that another account can write to can't keep the
+     * phone busy: the [known] ones first, then the newest, at most [MAX_FILES] and [MAX_READ_BYTES].
+     */
+    private fun within(entries: List<SyncEntry>, known: Set<String>): List<SyncEntry> {
+        var bytes = 0L
+        return entries.sortedWith(compareByDescending<SyncEntry> { it.name in known }.thenByDescending { it.modified })
+            .take(MAX_FILES)
+            .filter { entry -> (bytes + entry.size.coerceAtLeast(0) <= MAX_READ_BYTES).also { if (it) bytes += entry.size.coerceAtLeast(0) } }
+    }
+
+    /**
+     * Opens another device's file: only an encrypted one that is a sync file is read, and only
+     * with the work factor every device writes, so each costs one key at most.
+     */
     private fun open(folder: SyncFolder, entry: SyncEntry, passphrase: CharArray): Opened {
         val bytes = folder.read(entry) ?: return Opened.Unreadable
         return try {
-            val locked = BackupFile.read(bytes) as? OpenedBackup.Locked ?: return Opened.Unreadable
+            val locked = BackupFile.read(bytes, maxIterations = BackupFile.ITERATIONS) as? OpenedBackup.Locked ?: return Opened.Unreadable
             val backup = BackupFile.unlock(locked, passphrase, sync = true)
             SyncFile.read(backup.copy(profiles = backup.profiles.mapNotNull(backups::clean)))?.let(Opened::Device) ?: Opened.Unreadable
         } catch (e: BackupException) {
@@ -206,9 +220,11 @@ class Sync(
         val folder = folderOf(config.folder)
         val own = SyncFile.nameOf(config.device)
         val entries = folder.files().filter { it.name != own }
-        read = entries.associate { entry ->
-            val known = read[entry.name]?.takeIf { it.first == entry.version }
-            entry.name to (known ?: (entry.version to (open(folder, entry, passphrase) as? Opened.Device)?.device))
+        // The devices this one has merged, and those it read since it started, come before the newest strangers.
+        val known = store.ledger().seen.values.mapTo(HashSet()) { SyncFile.nameOf(it.stamp.device) } + read.filterValues { it.second != null }.keys
+        read = within(entries, known).associate { entry ->
+            val cached = read[entry.name]?.takeIf { it.first == entry.version }
+            entry.name to (cached ?: (entry.version to (open(folder, entry, passphrase) as? Opened.Device)?.device))
         }
         val devices = read.values.mapNotNull { it.second }.filter { it.state.device != config.device }
 
@@ -239,5 +255,13 @@ class Sync(
         }.filter { it.second.tabs.isNotEmpty() }.groupBy({ it.first }, { it.second }).mapValues { (_, list) -> list.sortedByDescending { it.writtenAt } }
         _status.update { it.copy(unreadable = entries.size - devices.size, devices = devices.size) }
         return null
+    }
+
+    companion object {
+        /** The most other devices' files one sync opens. Each costs a key from the passphrase: PBKDF2 with [BackupFile.ITERATIONS] rounds. */
+        const val MAX_FILES = 16
+
+        /** The most one sync reads of them, as the folder gives their sizes. A device's file is about 1 MB. */
+        const val MAX_READ_BYTES = 4L * BackupFile.MAX_BYTES
     }
 }

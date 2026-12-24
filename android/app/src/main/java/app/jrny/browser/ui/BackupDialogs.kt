@@ -359,11 +359,13 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(top = 8.dp).testTag("backup-replace-warning"),
                     )
-                    val changes = changedSettings(ui.here, summary.settings)
+                    val changes = changedSettings(ui.here, summary.settings) + otherChanges(summary)
                     if (changes.isNotEmpty()) {
+                        // Red when it lets through what is blocked here: Safe Browsing off, or uBlock Origin out of a Profile.
+                        val unprotects = (!summary.settings.safeBrowsing && ui.here.safeBrowsing) || summary.extensions.any { it.contentBlocker }
                         Text(
                             stringResource(R.string.backup_replace_settings, changes.joinToString("\n")),
-                            color = if (!summary.settings.safeBrowsing && ui.here.safeBrowsing) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                            color = if (unprotects) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(top = 8.dp).testTag("backup-replace-settings"),
                         )
@@ -378,6 +380,21 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
         },
         dismissButton = { TextButton(onClick = ui.dismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * What else a Replace changes: the Profiles each limited extension works in then, "uBlock Origin:
+ * Works in Work", and the Link Wrappers it brings.
+ */
+@Composable
+private fun otherChanges(summary: BackupSummary): List<String> = buildList {
+    summary.extensions.forEach { extension ->
+        val works = if (extension.profiles.isEmpty()) stringResource(R.string.extension_works_in_none) else stringResource(R.string.extension_works_in_profiles, andList(extension.profiles))
+        add(stringResource(R.string.setting_change, extension.name, works))
+    }
+    summary.defaultLinkWrappers?.let { default ->
+        add(stringResource(R.string.setting_change, stringResource(R.string.link_wrappers), stringResource(if (default) R.string.link_wrappers_default else R.string.link_wrappers_own)))
+    }
 }
 
 /** Each app setting that [incoming] sets otherwise than [here], with the value it gets: "Safe Browsing: Off". */
@@ -396,6 +413,10 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         }
         if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
         if (incoming.searchEngine != here.searchEngine) add(stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
+        // An engine of the person's own may be asked for suggestions as they type.
+        if (incoming.customSearches != here.customSearches) {
+            add(stringResource(R.string.setting_change, stringResource(R.string.custom_search_title), incoming.customSearches.joinToString { it.label }.ifEmpty { off }))
+        }
         if (incoming.suggestions != here.suggestions) add(stringResource(R.string.setting_change, stringResource(R.string.search_suggestions), incoming.suggestions.word()))
         if (incoming.theme != here.theme) {
             val theme = when (incoming.theme) {
@@ -410,5 +431,22 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         if (incoming.darkenPages != here.darkenPages) add(stringResource(R.string.setting_change, stringResource(R.string.darken_pages), incoming.darkenPages.word()))
         if (incoming.pullToRefresh != here.pullToRefresh) add(stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
         if (incoming.compactTabs != here.compactTabs) add(stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
+        // Each language always translated downloads its models when its first page loads.
+        if (incoming.alwaysTranslate != here.alwaysTranslate) {
+            add(stringResource(R.string.setting_change, stringResource(R.string.translations_always), incoming.alwaysTranslate.map(::languageName).sorted().joinToString().ifEmpty { off }))
+        }
+        if (incoming.reader != here.reader) {
+            val reader = incoming.reader
+            val font = stringResource(if (reader.font == app.jrny.browser.settings.ReaderFont.Sans) R.string.reader_font_sans else R.string.reader_font_serif)
+            val background = stringResource(
+                when (reader.background) {
+                    app.jrny.browser.settings.ReaderBackground.App -> R.string.reader_background_app
+                    app.jrny.browser.settings.ReaderBackground.Light -> R.string.theme_light
+                    app.jrny.browser.settings.ReaderBackground.Sepia -> R.string.reader_background_sepia
+                    app.jrny.browser.settings.ReaderBackground.Dark -> R.string.theme_dark
+                },
+            )
+            add(stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
+        }
     }
 }

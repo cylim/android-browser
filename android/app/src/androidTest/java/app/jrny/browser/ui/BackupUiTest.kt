@@ -18,6 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
+import app.jrny.browser.backup.ExtensionAfterReplace
 import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchEngine
@@ -132,6 +133,17 @@ class BackupUiTest {
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
         compose.onNodeWithText("These settings change:\nSafe Browsing: Off\nSearch engine: Bing").assertExists()
+    }
+
+    @Test
+    fun replacingNamesTheProfilesEachExtensionWorksInAndTheLinkWrappers() {
+        val extensions = listOf(ExtensionAfterReplace("uBlock Origin", listOf("Shopping"), contentBlocker = true), ExtensionAfterReplace("Password manager", emptyList()))
+        showStep(BackupStep.Ready(BackupSummary(listOf("Personal", "Shopping"), bookmarks = 0, visits = 0, tabs = 0, extensions = extensions, defaultLinkWrappers = true)))
+        compose.onNodeWithTag("import-Replace").performClick()
+        compose.onNodeWithTag("backup-replace-settings").performScrollTo()
+        compose.onNodeWithText(
+            "These settings change:\nuBlock Origin: Works in Shopping\nPassword manager: Works in no Profile\nLink wrappers: Default list",
+        ).assertExists()
     }
 
     @Test

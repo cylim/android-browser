@@ -101,8 +101,8 @@ fun PageMenu(
     onAddToHome: (() -> Unit)? = null,
     /** Saves the page as a PDF in Downloads. */
     onSavePdf: () -> Unit = {},
-    /** The extensions with a popup, in the order to list them. */
-    extensions: List<WebExtension> = emptyList(),
+    /** The extensions with a button for this page, in the order to list them, each with its button. */
+    extensions: List<Pair<WebExtension, WebExtension.Action>> = emptyList(),
     /** Opens an extension's popup for the page. */
     onExtension: (WebExtension) -> Unit = {},
 ) {
@@ -231,11 +231,13 @@ fun PageMenu(
             }
 
             Section(R.string.extensions)
-            extensions.forEach { extension ->
+            extensions.forEach { (extension, button) ->
                 DropdownMenuItem(
                     text = { Text(nameOf(extension)) },
                     leadingIcon = { ExtensionIcon(extension, 24.dp) },
-                    enabled = url != null,
+                    // The badge the extension shows for this page, such as uBlock Origin's count of what it blocked.
+                    trailingIcon = button.badgeText?.takeIf { it.isNotEmpty() }?.let { badge -> { ExtensionBadge(badge, button, extension.id) } },
+                    enabled = url != null && button.enabled != false,
                     onClick = {
                         open = false
                         onExtension(extension)
@@ -552,4 +554,23 @@ fun DownloadDialog(request: DownloadRequest, onDownload: () -> Unit, onDismiss: 
             if (request.supported) TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+/**
+ * An extension's badge for the page, in the extension's colors when it gave both, so its count
+ * reads as it does in Firefox, and otherwise in the app's.
+ */
+@Composable
+private fun ExtensionBadge(text: String, button: WebExtension.Action, id: String) {
+    val background = button.badgeBackgroundColor
+    val foreground = button.badgeTextColor
+    val own = background != null && foreground != null
+    Surface(
+        shape = RoundedCornerShape(8.dp),
+        color = if (own) androidx.compose.ui.graphics.Color(background!!) else MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = if (own) androidx.compose.ui.graphics.Color(foreground!!) else MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.testTag("menu-extension-badge-$id"),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
+    }
 }

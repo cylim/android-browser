@@ -106,8 +106,11 @@ object BackupFile {
         if (file.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)
     }
 
-    /** Reads [bytes] as a backup file. Throws [BackupException] when it isn't one this version can read. */
-    fun read(bytes: ByteArray): OpenedBackup {
+    /**
+     * Reads [bytes] as a backup file. Throws [BackupException] when it isn't one this version can
+     * read, or an encrypted one that asks for more than [maxIterations].
+     */
+    fun read(bytes: ByteArray, maxIterations: Int = MAX_ITERATIONS): OpenedBackup {
         if (bytes.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)
         val text = bytes.toString(Charsets.UTF_8)
         // Only the header, read as it streams past: a tree of the whole file could fill the memory.
@@ -121,7 +124,7 @@ object BackupFile {
             SEALED_FORMAT -> {
                 checkVersion(version, SEALED_VERSION)
                 val sealed = decoding { json.decodeFromString(SealedBackup.serializer(), text) }
-                if (sealed.kdf != KDF || sealed.iterations !in 1..MAX_ITERATIONS) throw BackupException(BackupProblem.NotABackup)
+                if (sealed.kdf != KDF || sealed.iterations !in 1..minOf(maxIterations, MAX_ITERATIONS)) throw BackupException(BackupProblem.NotABackup)
                 OpenedBackup.Locked(sealed)
             }
             else -> throw BackupException(BackupProblem.NotABackup)

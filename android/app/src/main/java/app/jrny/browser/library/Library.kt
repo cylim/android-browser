@@ -1,5 +1,6 @@
 package app.jrny.browser.library
 
+import android.database.sqlite.SQLiteConstraintException
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.data.BookmarkDao
 import app.jrny.browser.data.BookmarkEntity
@@ -58,8 +59,7 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      * most [limit]. An empty [query] matches every visit (SPEC, "Browsing features").
      */
     fun search(profile: ProfileId, query: String, limit: Int): Flow<List<Visit>> {
-        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        return dao.search(profile.toLong(), "%$escaped%", limit).map { rows -> rows.map(::toVisit) }
+        return dao.search(profile.toLong(), SearchText.fold(query.trim()), limit).map { rows -> rows.map(::toVisit) }
     }
 
     /** Every visit of [profile]'s latest [pages] distinct pages, newest first, for the Start Page's "Recent". */
@@ -98,15 +98,19 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      * a rarely visited one isn't left out among the often visited pages that only contain it.
      */
     suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
-        val escaped = query.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-        if (escaped.isEmpty()) return emptyList()
-        return dao.matching(profile.toLong(), "%$escaped%", "$escaped%", MAX_MATCHES)
+        val folded = SearchText.fold(query.trim())
+        if (folded.isEmpty()) return emptyList()
+        return dao.matching(profile.toLong(), folded, MAX_MATCHES)
             .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
     }
 
     suspend fun delete(visit: Visit) = dao.delete(visit.id)
 
-    suspend fun clear(profile: ProfileId) = dao.clear(profile.toLong())
+    /** Every visit to the page at [url], under any fragment, goes. */
+    suspend fun deletePage(profile: ProfileId, url: String) = dao.deletePage(profile.toLong(), url.substringBefore('#'))
+
+    /** Deletes [profile]'s visits since [since], or all of them. */
+    suspend fun clear(profile: ProfileId, since: Long = Long.MIN_VALUE) = dao.clear(profile.toLong(), since)
 
     companion object {
         const val MAX_VISITS = 5_000
@@ -182,6 +186,21 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
 
     /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
     suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
+
+    /**
+     * Gives [bookmark] the address [typed], as the address field would read it: `example.com/new`
+     * is `http://example.com/new`. Its name, place and Pinned Tab stay.
+     */
+    suspend fun setAddress(bookmark: Bookmark, typed: String): AddressChange {
+        val url = BookmarkAddress.parse(typed) ?: return AddressChange.NotAnAddress
+        if (url == bookmark.url) return AddressChange.Done
+        return try {
+            dao.setUrl(bookmark.id, url)
+            AddressChange.Done
+        } catch (_: SQLiteConstraintException) {
+            AddressChange.AlreadyBookmarked
+        }
+    }
 
     /** Gives [bookmark] another name. A blank one is refused. */
     suspend fun rename(bookmark: Bookmark, title: String) {

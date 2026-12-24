@@ -38,6 +38,12 @@ object JrnyIcons {
     /** An arrow down onto a tray: downloads. */
     val Download: ImageVector = icon("Download", "M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z")
 
+    /** Material's "North West": puts a suggestion into the address field. */
+    val FillIn: ImageVector = icon("FillIn", "M5,15h2V8.41L18.59,20 20,18.59 8.41,7H15V5H5V15z")
+
+    /** Material's "Pause". */
+    val Pause: ImageVector = icon("Pause", "M6,19h4V5H6v14zM14,5v14h4V5h-4z")
+
     /** A push pin: a Pinned Tab. */
     val Pin: ImageVector = icon(
         "Pin",
@@ -217,6 +223,12 @@ object JrnyIcons {
         "ReaderView",
         "M21,4H3C1.9,4 1,4.9 1,6v13c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V6C23,4.9 22.1,4 21,4zM21,19h-9V6h9V19z" +
             "M13,9.5h7V11h-7V9.5zM13,12h7v1.5h-7V12zM13,14.5h7V16h-7V14.5z",
+    )
+
+    /** Material's "text format": Reader view's options. */
+    val TextFormat: ImageVector = icon(
+        "TextFormat",
+        "M5,17v2h14v-2H5zM9.5,12.8h5l0.9,2.2h2.1L12.75,4h-1.5L6.5,15h2.1l0.9,-2.2zM12,5.98L13.87,11h-3.74L12,5.98z",
     )
 
     private fun icon(name: String, path: String, fillType: PathFillType = PathFillType.NonZero): ImageVector =

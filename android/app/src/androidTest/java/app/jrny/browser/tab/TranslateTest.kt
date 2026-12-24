@@ -56,7 +56,12 @@ class TranslateTest {
         "El gato duerme sobre la mesa de la cocina. Mañana por la mañana vamos al mercado a comprar pan, " +
             "manzanas y queso. Mi hermana prefiere las flores amarillas, pero mi hermano quiere las flores rojas.",
     )
-    private val server = TestServer(mapOf("/" to french, "/es" to spanish), loopback = true)
+    private val italian = page(
+        "it", "Il mercato",
+        "Il gatto dorme sul tavolo della cucina. Domani mattina andiamo al mercato a comprare il pane, " +
+            "le mele e il formaggio. Mia sorella preferisce i fiori gialli, ma mio fratello ama i fiori rossi.",
+    )
+    private val server = TestServer(mapOf("/" to french, "/es" to spanish, "/it" to italian), loopback = true)
 
     /**
      * The page's address on a site of its own: the engine offers to translate each site once
@@ -182,5 +187,37 @@ class TranslateTest {
         compose.onNodeWithTag("translate-size").assertTextContains("never leaves it", substring = true)
         compose.onNodeWithText("Cancel").performClick()
         assertTrue(call { Translations.delete(null) })
+    }
+
+    private fun settings(change: (app.jrny.browser.settings.Settings) -> app.jrny.browser.settings.Settings) =
+        compose.activityRule.scenario.onActivity { it.browser!!.updateSettings(change) }
+
+    /**
+     * "Always translate Italian", ticked in the dialog: the engine then translates Italian pages as
+     * they load, downloading the models itself, and offers them again once it is off.
+     */
+    @Test
+    fun aLanguageAlwaysTranslatedIsTranslatedAsItsPagesLoad() {
+        assertTrue(call { Translations.delete(null) })
+        try {
+            val tab = open(address("/it"))
+            await("the engine finds the page's language", timeoutMs = 60_000) { tab.translation.status?.page == "it" }
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-translate").performScrollTo().performClick()
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("translate-always").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("translate-always").assertTextContains("Always translate Italian", substring = true).performClick()
+            compose.onNodeWithText("Cancel").performClick()
+            compose.activityRule.scenario.onActivity { assertEquals(setOf("it"), it.browser!!.settings.value.alwaysTranslate) }
+            compose.waitUntil(15_000) { call { Translations.languageSetting("it") } == "always" }
+
+            onMain { tab.reload() }
+            awaitText(tab, "cat", timeoutMs = 150_000)
+
+            settings { it.copy(alwaysTranslate = emptySet()) }
+            compose.waitUntil(15_000) { call { Translations.languageSetting("it") } == "offer" }
+        } finally {
+            settings { it.copy(alwaysTranslate = emptySet()) }
+            assertTrue(call { Translations.delete(null) })
+        }
     }
 }

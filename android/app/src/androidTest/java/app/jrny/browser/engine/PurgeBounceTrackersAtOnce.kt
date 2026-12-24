@@ -7,10 +7,8 @@ import org.mozilla.geckoview.ExperimentalGeckoViewApi
 import org.mozilla.geckoview.GeckoPreferenceController
 
 /**
- * Makes the engine purge bounce trackers within moments instead of after an hour (SPEC,
- * "Bounce tracking"): a site that redirected the person on without being touched loses its
- * cookies a second after the redirect. The sign-in tests run under it, so a sign-in the purge
- * would break fails there.
+ * Makes the engine classify and purge bounce trackers within moments instead of after an hour
+ * (SPEC, "Bounce tracking"), so a test sees within seconds what a purge would take.
  */
 @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
 class PurgeBounceTrackersAtOnce : ExternalResource() {

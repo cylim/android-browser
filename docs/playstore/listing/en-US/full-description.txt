@@ -3,17 +3,17 @@ Okapi, a browser by JRNY, signs you in to the same site with two different accou
 Profiles
 - Give each Profile a name, a color and an icon or an emoji. The browser takes the color of the Profile you are in.
 - Move a Tab to another Profile to open the same page under that Profile's accounts. Only the address goes along, and the page reloads there.
-- Open in Profile opens the page in another Profile and keeps the original Tab.
+- Open in Profile opens the page in another Profile and keeps the Tab.
 - Lock a Profile, or your Private Tabs, behind your fingerprint, face or screen lock once you leave the app.
 
 Links from other apps
-- Make Okapi your default browser, and a link from another app opens in the Profile you used last. "Move to Profile…" is one tap away on the page.
+- Make Okapi your default browser, and a link from another app opens in the Profile you used last. "Move to Profile…" is one tap away.
 - Site Rules send links for a site, or for part of a site, to the Profile you chose.
 
 Tabs
-- After Android closes the app, Tabs come back with their address, title and scroll position.
+- Tabs come back after Android closes the app, with their address and scroll position.
 - Drag Tabs into any order. Tabs you haven't looked at for two weeks fold away under "Inactive".
-- Pinned Tabs: a Profile's bookmarks sit at the top of its Tab list. Group them in Folders and drag them into order.
+- Pinned Tabs: a Profile's bookmarks sit atop its Tab list, in Folders and in your order.
 - Private Tabs never write to history and block screenshots. When the last one in a Profile closes, its cookies and site data are cleared.
 - A new Tab opens on a Start Page with the Profile's Pinned Tabs and recent pages.
 
@@ -25,14 +25,14 @@ Layouts
 - A Sidebar of Tabs in wide windows, and a Bottom Bar with the address field in narrow ones.
 
 Settings
-- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or your own.
+- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or several of your own, each with a keyword.
 - Suggestions from the Profile's bookmarks and history, then from the search engine.
 - Safe Browsing, theme, text size, dark pages and compact rows.
 - Export an encrypted backup of your Profiles, bookmarks, history and open Tabs, and import it.
-- Sync through an encrypted file in a folder you pick, which an app such as Syncthing carries.
+- Sync through an encrypted file in a folder that an app such as Syncthing carries.
 
 Privacy
-Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Pages render in GeckoView, Mozilla's engine, which ships inside the app with telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out.
+Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Mozilla's GeckoView engine ships inside the app with telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out. Sync, when on, writes bookmarks, Tabs and, if you choose, history, encrypted, to your folder.
 
 Besides the pages you open, these requests leave your device:
 - Search suggestions: while you type, the text goes to your search engine, without cookies. You can turn suggestions off.
@@ -43,7 +43,7 @@ Besides the pages you open, these requests leave your device:
 - Off until you turn them on: Secure DNS, push through a UnifiedPush app and translation.
 The privacy policy names every server.
 
-Okapi asks for the camera, the microphone or your location only when a site you allowed wants them, and for notifications of downloads, media and the sites you allow.
+Okapi asks for the camera, the microphone or your location only when a site you allowed wants them, and for notifications of downloads, media and sites you allow.
 
 Requirements
 Android 12 or later.

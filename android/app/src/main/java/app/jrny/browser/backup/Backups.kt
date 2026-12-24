@@ -20,10 +20,12 @@ import app.jrny.browser.profile.ProfileName
 import app.jrny.browser.profile.ProfileRepository
 import app.jrny.browser.profile.ProfileTint
 import app.jrny.browser.rules.LinkWrapper
+import app.jrny.browser.rules.LinkWrapperList
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
+import app.jrny.browser.settings.StoredSearch
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.library.ReadingEntity
 import app.jrny.browser.site.SiteSetting
@@ -38,6 +40,13 @@ enum class ImportMode {
     /** Deletes every Profile here and puts the backup's in their place, with its settings. */
     Replace,
 }
+
+/**
+ * What a Replace changes besides the Profiles and the app settings: by extension id, the names of
+ * the backup's Profiles each limited extension works in then, an empty list for none, and the
+ * Link Wrappers it brings, or null when they stay.
+ */
+data class ReplaceChanges(val limits: Map<String, List<String>>, val linkWrappers: LinkWrapperList?)
 
 /** What an import took away: the Profiles it replaced, whose web data must go, and their shortcuts. */
 data class Restored(val replaced: List<ProfileId>, val shortcuts: List<String>)
@@ -57,6 +66,10 @@ class Backups(
      * the cookies permission (ADR 0009). A backup made by hand is held to that too.
      */
     private val canLimit: (String) -> Boolean = { true },
+    /** The name, in the person's language, of a Profile whose name in the backup isn't one, read when it is needed. */
+    private val fallbackProfile: () -> String = { "Profile" },
+    /** The name, in the person's language, of a Folder whose name in the backup isn't one. */
+    private val fallbackFolder: () -> String = { "Folder" },
 ) {
 
     /** Every live Profile, with its history unless [history] is false, and the settings. */
@@ -82,24 +95,50 @@ class Backups(
      */
     suspend fun restore(backup: Backup, mode: ImportMode, allows: Boolean): Restored {
         val incoming = backup.profiles.withOneActive().map { it.toRows(allows) }
-        val limits = backup.extensionLimits
-            .filter { it.extension.isNotBlank() && it.extension.length <= MAX_EXTENSION_ID && canLimit(it.extension) }
-            .associate { limit -> limit.extension to limit.profiles.filter { it in backup.profiles.indices } }
+        val limits = if (mode == ImportMode.Replace) limitsAfterReplace(backup) else emptyMap()
         val outcome = dao.restore(incoming, replace = mode == ImportMode.Replace, keepVisits = HistoryRepository.MAX_VISITS, extensionLimits = limits)
-        // As a Site Rule's pattern, each wrapper is checked as if a person had typed it.
-        val changes = backup.linkWrappers
-        val own = changes?.own.orEmpty().mapNotNull { LinkWrapper.of(it.pattern, it.parameters) }
-        val removed = changes?.removed.orEmpty().mapNotNull(SitePattern::parse)
         if (mode == ImportMode.Replace) {
-            val restored = backup.settings.toSettings()
             // What a backup doesn't carry stays as it is here, such as the Private Tabs' lock (SPEC, "Locks").
-            settings.update { restored.copy(lockPrivateTabs = it.lockPrivateTabs, inactiveTabs = it.inactiveTabs) }
-            linkWrappers.update { LinkWrapperRepository.restore(it.useDefault(), own, removed) }
-        } else if (changes != null) {
+            settings.update { backup.settings.applyTo(it) }
+            linkWrappers.update { wrappersAfterReplace(backup, it) }
+        } else if (backup.linkWrappers != null) {
             // Like Site Rules: what is missing here is added, and nothing here is changed or removed.
-            linkWrappers.update { it.merge(LinkWrapperRepository.restore(it.useDefault(), own, removed)) }
+            linkWrappers.update { it.merge(wrappersAfterReplace(backup, it)) }
         }
         return Restored(outcome.replaced.map { ProfileId(it.toString()) }, outcome.shortcuts)
+    }
+
+    /**
+     * What a Replace with [backup] changes besides the Profiles and the app settings, for the
+     * person to see before choosing it: the Profiles each limited extension works in then, by
+     * name, and the Link Wrappers, or null when they stay as they are.
+     */
+    suspend fun replaceChanges(backup: Backup): ReplaceChanges {
+        val wrappers = wrappersAfterReplace(backup, linkWrappers.list.value)
+        return ReplaceChanges(
+            limits = limitsAfterReplace(backup).mapValues { (_, places) -> places.map { backup.profiles[it].name } },
+            linkWrappers = wrappers.takeIf { it != linkWrappers.list.value },
+        )
+    }
+
+    /**
+     * The Profiles, by place in [backup], each limited extension works in after a Replace: the
+     * backup's limits, and none for one limited here that the backup doesn't name. Its Profiles
+     * are deleted, and a deleted Profile never widens a limit (SPEC, "Extensions").
+     */
+    private suspend fun limitsAfterReplace(backup: Backup): Map<String, List<Int>> {
+        val named = backup.extensionLimits
+            .filter { it.extension.isNotBlank() && it.extension.length <= MAX_EXTENSION_ID && canLimit(it.extension) }
+            .associate { limit -> limit.extension to limit.profiles.filter { it in backup.profiles.indices }.distinct() }
+        return dao.extensionLimits().keys.associateWith { emptyList<Int>() } + named
+    }
+
+    /** The Link Wrappers after a Replace with [backup]: the default list with the backup's changes. */
+    private fun wrappersAfterReplace(backup: Backup, here: LinkWrapperList): LinkWrapperList {
+        // As a Site Rule's pattern, each wrapper is checked as if a person had typed it.
+        val own = backup.linkWrappers?.own.orEmpty().mapNotNull { LinkWrapper.of(it.pattern, it.parameters) }
+        val removed = backup.linkWrappers?.removed.orEmpty().mapNotNull(SitePattern::parse)
+        return LinkWrapperRepository.restore(here.useDefault(), own, removed)
     }
 
     /**
@@ -149,7 +188,7 @@ class Backups(
         val emoji = emoji?.let(ProfileEmoji::clean)
         val icon = if (emoji != null) ProfileRepository.EMOJI + emoji else enumName<ProfileIcon>(icon) ?: ProfileIcon.Person.name
         val profile = ProfileEntity(
-            name = ProfileName.clean(name) ?: ProfileName.clean(name.trim().take(ProfileName.MAX_LENGTH)) ?: FALLBACK_NAME,
+            name = ProfileName.clean(name) ?: ProfileName.clean(name.trim().take(ProfileName.MAX_LENGTH)) ?: fallbackProfile(),
             color = enumName<ProfileColor>(color) ?: ProfileColor.Blue.name,
             icon = icon,
             tint = enumName<ProfileTint>(tint) ?: ProfileTint.Medium.name,
@@ -162,7 +201,7 @@ class Backups(
             FolderEntity(
                 id = index + 1L,
                 profileId = 0,
-                name = FolderName.clean(folder.name) ?: FolderName.clean(folder.name.trim().take(FolderName.MAX_LENGTH)) ?: FALLBACK_FOLDER,
+                name = FolderName.clean(folder.name) ?: FolderName.clean(folder.name.trim().take(FolderName.MAX_LENGTH)) ?: fallbackFolder(),
                 position = folder.position,
                 collapsed = folder.collapsed,
                 createdAt = folder.createdAt,
@@ -225,6 +264,7 @@ class Backups(
 
     private fun Settings.toBackup() = BackupSettings(
         searchEngine = searchEngine.key,
+        customSearches = customSearches.map(StoredSearch::of),
         suggestions = suggestions,
         safeBrowsing = safeBrowsing,
         theme = theme.name,
@@ -238,6 +278,10 @@ class Backups(
         dnsProvider = secureDns.provider.name,
         dnsCustomAddress = secureDns.customAddress,
         dnsStrict = secureDns.strict,
+        alwaysTranslate = alwaysTranslate.sorted(),
+        readerFont = reader.font.name,
+        readerSize = reader.size,
+        readerBackground = reader.background.name,
     )
 
     private companion object {
@@ -248,7 +292,5 @@ class Backups(
         /** Longer than any extension's id. */
         const val MAX_EXTENSION_ID = 256
         const val MAX_SYNC_ID = 64
-        const val FALLBACK_NAME = "Profile"
-        const val FALLBACK_FOLDER = "Folder"
     }
 }

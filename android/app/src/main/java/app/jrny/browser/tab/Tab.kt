@@ -218,10 +218,10 @@ class Tab(
         private set
 
     /**
-     * Shows the page's article in Reader view, in the browser's [colors], over the page. [failed]
+     * Shows the page's article in Reader view, with [look], over the page. [failed]
      * runs when the page turns out to have none. The address stays the page's.
      */
-    fun openReader(colors: ReaderColors, failed: () -> Unit) {
+    fun openReader(look: ReaderLook, failed: () -> Unit) {
         val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return failed()
         val page = bridge
         scope.launch {
@@ -229,7 +229,7 @@ class Tab(
             // The page may have moved on meanwhile: the article is only for the page it came from.
             if (page != bridge || loadedUrl != address || url != address || pageStarting || reader != null) return@launch
             if (article == null) return@launch failed()
-            reader = ReaderView.open(runtime, profile, address, article, colors) { link ->
+            reader = ReaderView.open(runtime, profile, address, article, look) { link ->
                 // A link in the article loads in the Tab, without its tracking parameters, its
                 // address shown once its page arrives, as a link on the page would.
                 main.post {
@@ -237,6 +237,33 @@ class Tab(
                     val clean = TrackingParameters.strip(link)
                     start(clean, shown = false) { loadInto(session, clean) }
                 }
+            }
+        }
+    }
+
+    /**
+     * The shown page's article, as Reader view shows it, for the reading list to keep: null
+     * unless [address] is the page loaded now and it looks like an article.
+     */
+    suspend fun articleOf(address: String): Article? {
+        reader?.takeIf { it.address == address }?.let { return it.article }
+        if (!readerable || loadedUrl != address || url != address || loadFailed || pageStarting) return null
+        val page = bridge
+        val article = page.article()?.let(Article::parse)
+        return article?.takeIf { page == bridge && loadedUrl == address && url == address && !pageStarting }
+    }
+
+    /**
+     * Shows [article], the reading list's copy of [address], in Reader view over the error page
+     * of [address], which didn't load, with [note] above it (SPEC, "Reading list").
+     */
+    fun showCopy(address: String, article: Article, look: ReaderLook, note: String) {
+        if (!loadFailed || url != address || reader != null) return
+        reader = ReaderView.open(runtime, profile, address, article, look, note) { link ->
+            main.post {
+                closeReader()
+                val clean = TrackingParameters.strip(link)
+                start(clean, shown = false) { loadInto(session, clean) }
             }
         }
     }
@@ -601,6 +628,13 @@ class Tab(
     fun load(address: String) = start(address) { loadInto(session, address) }
 
     /**
+     * True once a page was asked to load in the Tab, so a saved page waiting for the extensions
+     * (SPEC, "Extensions") doesn't replace one the person opened meanwhile.
+     */
+    var started = false
+        private set
+
+    /**
      * Starts the Tab on a page at [address], which [go] then loads. The address shows at once only
      * when [shown], for one the person asked for. The load is the person's unless [byPerson] is false.
      */
@@ -614,6 +648,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        started = true
         if (shown) {
             url = address
             // The address shows at once: the page before's connection must not show beside it.

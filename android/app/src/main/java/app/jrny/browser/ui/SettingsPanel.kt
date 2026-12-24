@@ -45,8 +45,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
-import app.jrny.browser.settings.CustomSearch
-import app.jrny.browser.settings.SearchEngine
+import app.jrny.browser.library.HistoryRange
 import kotlin.math.roundToInt
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
@@ -59,7 +58,7 @@ class SettingsUi(
     val pendingDeletions: Int = 0,
     val version: String = "",
     /** Clears what is chosen from the Active Profile (SPEC, "Clear browsing data"). */
-    val clearBrowsingData: (Set<BrowsingData>) -> Unit = {},
+    val clearBrowsingData: (Set<BrowsingData>, HistoryRange) -> Unit = { _, _ -> },
     val backup: BackupUi = BackupUi(),
     /** Turns "Lock Private Tabs when you leave" on or off, asking first to turn it off (SPEC, "Locks"). */
     val lockPrivateTabs: (Boolean) -> Unit = {},
@@ -75,6 +74,11 @@ class SettingsUi(
     val setPush: (String?, Set<app.jrny.browser.profile.ProfileId>) -> Unit = { _, _ -> },
     /** Sync through a folder the person picks (SPEC, "Sync"). */
     val sync: SyncUi = SyncUi(),
+    /**
+     * Answers the Start Page's one offer to hide cookie notices, true to hide them, or null while
+     * no offer is made: once answered, or while uBlock Origin is off.
+     */
+    val cookieOffer: ((Boolean) -> Unit)? = null,
 )
 
 /**
@@ -109,17 +113,6 @@ fun SettingsPanel(
     onCookieNotices: (() -> Unit)? = null,
 ) {
     val settings = ui.settings
-    var editingCustomSearch by remember { mutableStateOf(false) }
-    if (editingCustomSearch) {
-        CustomSearchDialog(
-            settings.searchEngine as? CustomSearch,
-            onUse = { search ->
-                ui.update { it.copy(searchEngine = search) }
-                editingCustomSearch = false
-            },
-            onDismiss = { editingCustomSearch = false },
-        )
-    }
     var clearing by remember(profileId) { mutableStateOf(false) }
     var choosingDns by remember { mutableStateOf(false) }
     if (choosingDns) {
@@ -151,8 +144,8 @@ fun SettingsPanel(
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
-            onClear = {
-                ui.clearBrowsingData(it)
+            onClear = { chosen, range ->
+                ui.clearBrowsingData(chosen, range)
                 clearing = false
             },
             onDismiss = { clearing = false },
@@ -218,24 +211,11 @@ fun SettingsPanel(
         // Profile alone, under its name; then backups and About.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
             Section(R.string.search_engine)
-            val custom = settings.searchEngine as? CustomSearch
-            Column(Modifier.selectableGroup()) {
-                SearchEngine.entries.forEach { engine ->
-                    Choice(engine.label, selected = settings.searchEngine == engine, tag = "engine-${engine.name}") {
-                        ui.update { it.copy(searchEngine = engine) }
-                    }
-                }
-                // The person's own, by its address: chosen or changed in a dialog.
-                Choice(
-                    custom?.let { stringResource(R.string.custom_search_named, it.label) } ?: stringResource(R.string.custom_search),
-                    selected = custom != null,
-                    tag = "engine-custom",
-                ) { editingCustomSearch = true }
-            }
+            SearchEngineChoices(settings, ui.update)
             Toggle(
                 title = R.string.search_suggestions,
-                explanation = if (custom != null) {
-                    stringResource(R.string.search_suggestions_custom_explanation, custom.label)
+                explanation = if (settings.searchEngine.suggestTemplate == null) {
+                    stringResource(R.string.search_suggestions_custom_explanation, settings.searchEngine.label)
                 } else {
                     stringResource(R.string.search_suggestions_explanation, settings.searchEngine.label)
                 },
@@ -318,7 +298,14 @@ fun SettingsPanel(
                 checked = settings.inactiveTabs,
                 tag = "setting-inactive-tabs",
             ) { on -> ui.update { it.copy(inactiveTabs = on) } }
+            Toggle(
+                title = R.string.close_old_tabs_setting,
+                explanation = stringResource(R.string.close_old_tabs_explanation),
+                checked = settings.closeOldTabs,
+                tag = "setting-close-old-tabs",
+            ) { on -> ui.update { it.copy(closeOldTabs = on) } }
             LanguageRow()
+            DefaultBrowserRow()
 
             Section(R.string.pages)
             Toggle(
@@ -521,20 +508,23 @@ private fun TextSize(zoom: Int, onChange: (Int) -> Unit) {
 }
 
 /**
- * Asks what to clear from the Active Profile (SPEC, "Clear browsing data"), from all time: a
- * checkbox each, history and cached files checked at first. Checking cookies says that every
- * Account in the Profile will be signed out.
+ * Asks what to clear from the Active Profile (SPEC, "Clear browsing data"): how far back, then a
+ * checkbox each, history and cached files checked at first. The time applies to history and
+ * recently closed Tabs only, and the dialog says so once something else is checked. Checking
+ * cookies says that every Account in the Profile will be signed out.
  */
 @Composable
-private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingData>) -> Unit, onDismiss: () -> Unit) {
+private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingData>, HistoryRange) -> Unit, onDismiss: () -> Unit) {
     var chosen by remember { mutableStateOf(setOf(BrowsingData.History, BrowsingData.Cache)) }
+    var range by remember { mutableStateOf(HistoryRange.Everything) }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("clear-data-dialog"),
         title = { Text(stringResource(R.string.clear_browsing_data_title, profileName)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(R.string.clear_browsing_data_body), modifier = Modifier.padding(bottom = 8.dp))
+                HistoryRangeChoice(range) { range = it }
+                Text(stringResource(R.string.clear_browsing_data_body), modifier = Modifier.padding(vertical = 8.dp))
                 BrowsingData.entries.forEach { data ->
                     val label = when (data) {
                         BrowsingData.History -> R.string.data_history
@@ -557,6 +547,14 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         Text(stringResource(label), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
                     }
                 }
+                // The engine clears cookies, its cache, permissions and icons only from all time.
+                if (range != HistoryRange.Everything && (chosen - BrowsingData.History - BrowsingData.ClosedTabs).isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.clear_range_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.padding(top = 8.dp).testTag("clear-range-note"),
+                    )
+                }
                 // The engine can clear its cache only for every Profile at once (SPEC, "Clear browsing data").
                 if (BrowsingData.Cache in chosen) {
                     Text(
@@ -576,7 +574,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
             }
         },
         confirmButton = {
-            TextButton(onClick = { onClear(chosen) }, enabled = chosen.isNotEmpty(), modifier = Modifier.testTag("confirm-clear-data")) {
+            TextButton(onClick = { onClear(chosen, range) }, enabled = chosen.isNotEmpty(), modifier = Modifier.testTag("confirm-clear-data")) {
                 Text(stringResource(R.string.clear))
             }
         },

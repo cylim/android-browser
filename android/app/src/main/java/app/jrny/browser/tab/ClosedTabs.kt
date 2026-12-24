@@ -15,7 +15,8 @@ class ClosedTabRepository(private val dao: ClosedTabDao) {
     /** [profile]'s recently closed Tabs, newest first. */
     fun closed(profile: ProfileId): Flow<List<ClosedTab>> = dao.observe(profile.value.toLong()).map { rows -> rows.map(::toClosed) }
 
-    suspend fun clear(profile: ProfileId) = dao.clear(profile.value.toLong())
+    /** Forgets the Tabs [profile] closed since [since], or all of them. */
+    suspend fun clear(profile: ProfileId, since: Long = Long.MIN_VALUE) = dao.clear(profile.value.toLong(), since)
 
     private fun toClosed(row: ClosedTabEntity) = ClosedTab(row.id, ProfileId(row.profileId.toString()), TabId(row.tabId), row.url, row.title)
 }

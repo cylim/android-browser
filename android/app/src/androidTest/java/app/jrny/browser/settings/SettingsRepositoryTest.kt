@@ -52,6 +52,30 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun readerViewsStyleAndTheLanguagesAlwaysTranslatedAreKept() {
+        val repository = SettingsRepository(preferences)
+        val reader = ReaderStyle(ReaderFont.Sans, 140, ReaderBackground.Sepia)
+        repository.update { it.copy(reader = reader, alwaysTranslate = setOf("es", "zh-Hant")) }
+        val again = SettingsRepository(preferences).settings.value
+        assertEquals(reader, again.reader)
+        assertEquals(setOf("es", "zh-Hant"), again.alwaysTranslate)
+        // What this version wouldn't take falls back.
+        preferences.edit().putInt("reader_size", 9_000).putString("reader_font", "Comic").putStringSet("always_translate", setOf("es", "<script>")).commit()
+        val odd = SettingsRepository(preferences).settings.value
+        assertEquals(ReaderStyle(ReaderFont.Serif, ReaderStyle.MAX_SIZE, ReaderBackground.Sepia), odd.reader)
+        assertEquals(setOf("es"), odd.alwaysTranslate)
+    }
+
+    @Test
+    fun theOfferToHideCookieNoticesIsAnsweredOnceForGood() {
+        assertEquals(false, SettingsRepository(preferences).cookieOfferAnswered)
+        SettingsRepository(preferences).cookieOfferAnswered = true
+        // As after the app restarts. It is no setting, so a backup's settings never bring it back.
+        assertEquals(true, SettingsRepository(preferences).cookieOfferAnswered)
+        assertEquals(Settings(), SettingsRepository(preferences).settings.value)
+    }
+
+    @Test
     fun aTextSizeChosenBeforeTextFollowedAndroidStays() {
         preferences.edit().putInt("text_zoom", 130).commit()
         assertEquals(false, SettingsRepository(preferences).settings.value.textFollowsDevice)
@@ -72,8 +96,26 @@ class SettingsRepositoryTest {
         val kagi = CustomSearch.parse("https://kagi.com/search?q=%s")!!
         SettingsRepository(preferences).update { it.copy(searchEngine = kagi) }
         assertEquals(kagi, SettingsRepository(preferences).settings.value.searchEngine)
+        assertEquals(listOf(kagi), SettingsRepository(preferences).settings.value.customSearches)
         preferences.edit().putString("search_engine", "http://kagi.com/search?q=%s").commit()
         assertEquals(SearchEngine.Google, SettingsRepository(preferences).settings.value.searchEngine)
+    }
+
+    @Test
+    fun severalEnginesOfTheirOwnAreKeptWithTheirKeywordsAndAnOldOneComesAlong() {
+        // A version with one engine of their own kept only its address, as the chosen engine.
+        preferences.edit().putString("search_engine", "https://kagi.com/search?q=%s").commit()
+        val kagi = CustomSearch.parse("https://kagi.com/search?q=%s")!!
+        assertEquals(listOf(kagi), SettingsRepository(preferences).settings.value.customSearches)
+        val searx = CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        SettingsRepository(preferences).update { it.copy(customSearches = it.customSearches + searx, searchEngine = searx) }
+        val read = SettingsRepository(preferences).settings.value
+        assertEquals(listOf(kagi, searx), read.customSearches)
+        assertEquals(searx, read.searchEngine)
+        assertEquals("https://searx.example.org/ac?q=%s", read.searchEngine.suggestTemplate)
+        // Stored text this version can't read leaves the chosen engine, and only it.
+        preferences.edit().putString("custom_searches", "not json").commit()
+        assertEquals(listOf(CustomSearch.parse("https://searx.example.org/search?q=%s")), SettingsRepository(preferences).settings.value.customSearches)
     }
 
     @Test

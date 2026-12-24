@@ -34,7 +34,7 @@ Each Profile keeps its own:
 - Tabs: the address, title and scroll position of each normal Tab, so that they come back after Android closes the app
 - history, up to its latest 5,000 visits
 - bookmarks, which are its Pinned Tabs, and its Folders
-- reading list
+- reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.
 - its last 10 closed Tabs, with only their address and title
 - with push on, the push subscriptions of its sites, with the keys that decrypt them
 - list of downloads
@@ -50,7 +50,7 @@ Okapi sends none of this to us or to anyone else. Extensions you add are the exc
 
 ### Backup files you make
 
-Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
+Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, reading list, history, open Tabs and Site settings, with your settings, Site Rules, changes to the list of link wrappers, the Profiles each extension works in and which Profiles take push, to a file in a place you choose. Cookies, site storage, sign-ins, push subscriptions and their keys, Private Tabs, the reading list's copies of pages and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
 
 ### Sync files
 
@@ -68,7 +68,7 @@ If you use a password manager through Android Autofill, that app sees the forms 
 
 ### Your search engine
 
-Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or give your own search engine's address. It receives your text in two ways:
+Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or add search engines of your own by their addresses. A keyword typed before a search, or a tap on another engine under the suggestions, sends that one search to that engine instead. The search engine receives your text in two ways:
 
 - **When you search.** The search opens as a page in the Tab, like any other site you open.
 - **Search suggestions.** While you type in the address field, the app sends what you have typed to the search engine, a moment (150 milliseconds) after you stop typing, and shows the searches it suggests. The request goes over HTTPS and carries no cookies, so the search engine can't link it to an Account or a Profile. Its user agent names a browser, but not your device. The search engine still sees your IP address.
@@ -77,7 +77,7 @@ The app doesn't send text to the search engine for suggestions:
 
 - when Search suggestions is off in Settings
 - from a Private Tab
-- when your own search engine is chosen: it receives only your searches
+- when the engine is one of your own and you gave it no suggestions address: it receives only your searches. A suggestions address must be on the same site as the engine's search address
 - when the text starts with `http://` or `https://`, or reads as a web address
 - when the text is shaped like credentials, such as `name:secret@example.com`
 - when the text has a colon before its first `/`, `?` or `#`, such as `admin:hunter2`, because an `@` typed next would make it credentials
@@ -89,6 +89,8 @@ With Search suggestions off, the address field still suggests pages from the Pro
 ### Google Safe Browsing
 
 The engine downloads Google Safe Browsing's lists of dangerous sites and checks the addresses of pages against them on your device, and warns you before a page known to be dangerous opens. When an address matches an entry, the engine sends Google a short part of a hash of the address to confirm it, not the address itself. Google runs the service; the engine uses Mozilla's access to it. Safe Browsing is on by default. To turn it off, turn off Safe Browsing in Settings. The change also applies to pages that are already open. Off, the engine no longer checks pages with Google or downloads Google's lists. Mozilla's list of harmful extensions, which comes from Mozilla's servers, stays on.
+
+Files you download aren't checked against Safe Browsing, as in Firefox for Android: that check would send each file's hash to Google.
 
 ### Secure DNS
 
@@ -116,15 +118,15 @@ Push is off by default. It lets a site you allow notify you while its pages are 
 
 ### Page translation
 
-Okapi translates pages on your device, with the engine's own translator and Mozilla's language models. The page's text never leaves your device. A language's models download only when you ask for a translation, after Okapi has shown their size, or when you tap Download in Settings → Translations. The engine downloads them, and the translator itself, from Mozilla's `firefox-settings-attachments.cdn.mozilla.net`, which it also uses for its security lists. Mozilla signs them, and the engine checks the signature. That server receives your IP address and the files asked for, so it can tell which languages you translate. It receives no cookies of any Profile and nothing about the pages you open.
+Okapi translates pages on your device, with the engine's own translator and Mozilla's language models. The page's text never leaves your device. A language's models download only when you ask for a translation, after Okapi has shown their size, when you tap Download in Settings → Translations, or the first time a page in a language you chose to always translate loads. The engine downloads them, and the translator itself, from Mozilla's `firefox-settings-attachments.cdn.mozilla.net`, which it also uses for its security lists. Mozilla signs them, and the engine checks the signature. That server receives your IP address and the files asked for, so it can tell which languages you translate. It receives no cookies of any Profile and nothing about the pages you open.
 
-The models stay on your device for all Profiles together, until you delete them in Settings → Translations. The engine also keeps the last three languages you translated to, never a page or a site. To find a page's language, the engine reads the list of languages it can translate from Mozilla's Remote Settings, described under "The engine's own updates", which carries nothing about the page.
+The models stay on your device for all Profiles together, until you delete them in Settings → Translations. The engine also keeps the last three languages you translated to and the languages you chose to always translate, never a page or a site. To find a page's language, the engine reads the list of languages it can translate from Mozilla's Remote Settings, described under "The engine's own updates", which carries nothing about the page.
 
 ### The engine's own updates
 
 GeckoView keeps its security data current by itself. At the first start and then once a day, it downloads Mozilla's Remote Settings from `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: lists of revoked and intermediate certificates, of blocked extensions and graphics drivers, and of tracker addresses that the engine reads to label requests. Mozilla signs each list, and the engine checks the signature. These servers receive your IP address, the engine's version and which lists it already has. They receive no cookies of any Profile and nothing about the pages you open.
 
-We recorded every host a fresh install contacts with no page open, over its first 10 minutes. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Unless you turn on Secure DNS, your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
+We recorded every host a fresh install contacts with no page open, over its first 10 minutes, from the engine's log of each lookup and of each request it sends. None of those requests carried a cookie. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Unless you turn on Secure DNS, your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
 
 Okapi sets up no telemetry and no crash reporting in the engine, so the engine sends Mozilla no usage statistics or crash reports.
 

@@ -31,7 +31,8 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
     val size: Long
         get() = when (response.statusCode) {
             206 -> header("Content-Range")?.substringAfterLast('/')?.trim()?.toLongOrNull()
-            else -> header("Content-Length")?.trim()?.toLongOrNull()
+            // An encoded body's Content-Length counts the encoded bytes, not those written.
+            else -> header("Content-Length")?.trim()?.toLongOrNull()?.takeIf { header("Content-Encoding")?.trim()?.let { it.isEmpty() || it.equals("identity", ignoreCase = true) } ?: true }
         } ?: -1
 
     private fun header(name: String) = response.headers.entries.firstOrNull { it.key.equals(name, ignoreCase = true) }?.value

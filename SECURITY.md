@@ -28,6 +28,8 @@ You can expect:
 
 Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mozilla.org/security/bug-bounty/) through [Bugzilla](https://bugzilla.mozilla.org/). Bugs in uBlock Origin go to [its own issue tracker](https://github.com/uBlockOrigin/uBlock-issues). Tell us as well if Okapi makes the bug worse, or ships a GeckoView or uBlock Origin with a known security hole.
 
+The website also publishes these steps as [security.txt](website/public/.well-known/security.txt) (RFC 9116).
+
 ## Supported versions
 
 Only the latest release receives security fixes.

@@ -120,6 +120,12 @@ android {
     }
 
     buildTypes {
+        // With -Pcoverage, the unit tests measure the lines they reach, for the report CI keeps
+        // (createDebugUnitTestCoverageReport). JaCoCo's agent doesn't fit the configuration cache,
+        // so a coverage build turns that off and other builds leave coverage out.
+        debug {
+            enableUnitTestCoverage = providers.gradleProperty("coverage").isPresent
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true

@@ -60,7 +60,7 @@ class ReaderViewTest {
         server.close()
     }
 
-    private val colors = ReaderColors("#ffffff", "#000000", "#444444", "#0000ff")
+    private val colors = ReaderLook("#ffffff", "#000000", "#444444", "#0000ff")
 
     /** Loads the article in [tab], opens Reader view, and gives what the page asked the server for meanwhile. */
     private fun openReader(tab: Tab): List<String> {

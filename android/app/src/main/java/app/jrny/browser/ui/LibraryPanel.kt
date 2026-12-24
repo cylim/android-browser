@@ -15,14 +15,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,14 +60,17 @@ import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Failure
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
+import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.displayHost
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 /**
  * What takes the page's place: the Active Profile's history, bookmarks or downloads, the app's
@@ -84,7 +93,10 @@ class LibraryUi(
     val toggleBookmark: (url: String, title: String) -> Unit = { _, _ -> },
     val deleteBookmark: (Bookmark) -> Unit = {},
     val deleteVisit: (Visit) -> Unit = {},
-    val clearHistory: () -> Unit = {},
+    /** Deletes every visit to the visit's page. */
+    val deletePage: (Visit) -> Unit = {},
+    /** Clears the Profile's history and recently closed Tabs over the time chosen. */
+    val clearHistory: (HistoryRange) -> Unit = {},
     val downloads: List<Download> = emptyList(),
     /** Starts the download the person agreed to. */
     val startDownload: (DownloadRequest) -> Unit = {},
@@ -96,6 +108,10 @@ class LibraryUi(
     val removeDownload: (Download) -> Unit = {},
     /** Tries a failed download again. */
     val retryDownload: (Download) -> Unit = {},
+    /** Pauses a running download, keeping what it got. */
+    val pauseDownload: (Download) -> Unit = {},
+    /** Deletes a finished download's file and its row. False when the file stays. */
+    val deleteDownload: suspend (Download) -> Boolean = { false },
     /** The Profile's recently closed Tabs, newest first (SPEC, "Reopen closed Tab"). */
     val recentlyClosed: List<ClosedTab> = emptyList(),
     /** Opens a closed Tab again, at the end of the Tab list, and shows it. */
@@ -110,6 +126,8 @@ class LibraryUi(
     val openedReading: (ReadingItem) -> Unit = {},
     val setRead: (ReadingItem, Boolean) -> Unit = { _, _ -> },
     val deleteReading: (ReadingItem) -> Unit = {},
+    /** The reading list's copy of a page of the shown Tab's Profile, or null; none for a Private Tab. */
+    val readingCopy: suspend (url: String) -> app.jrny.browser.tab.Article? = { null },
 ) {
     fun isBookmarked(url: String?): Boolean = url != null && bookmarks.any { it.url == url }
 
@@ -175,6 +193,7 @@ fun LibraryPanel(
                         otherTabs = library.otherTabs,
                         onOpen = onOpen,
                         onDeleteVisit = library.deleteVisit,
+                        onDeletePage = library.deletePage,
                         onReopen = {
                             library.reopenClosed(it)
                             onClose()
@@ -189,14 +208,20 @@ fun LibraryPanel(
     }
 
     if (confirmClear) {
+        var range by remember { mutableStateOf(HistoryRange.Everything) }
         AlertDialog(
             onDismissRequest = { confirmClear = false },
             title = { Text(stringResource(R.string.clear_history_title, profileName)) },
-            text = { Text(stringResource(R.string.clear_history_body)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    HistoryRangeChoice(range) { range = it }
+                    Text(stringResource(R.string.clear_history_body), modifier = Modifier.padding(top = 8.dp))
+                }
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
-                        library.clearHistory()
+                        library.clearHistory(range)
                         confirmClear = false
                     },
                     modifier = Modifier.testTag("confirm-clear-history"),
@@ -294,6 +319,8 @@ internal fun PanelRow(
     enabled: Boolean = true,
     /** Another button, before the one that removes the row. */
     extra: (@Composable () -> Unit)? = null,
+    /** What the remove button offers, in a menu, instead of removing the row at once. It closes the menu with the function it gets. */
+    deleteMenu: (@Composable (close: () -> Unit) -> Unit)? = null,
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
@@ -323,23 +350,30 @@ internal fun PanelRow(
             }
         }
         extra?.invoke()
-        IconButton(onClick = onDelete, modifier = Modifier.padding(end = PANEL_ICON_INSET)) {
-            Icon(deleteIcon, stringResource(deleteLabel, name))
+        Box {
+            var menu by remember { mutableStateOf(false) }
+            IconButton(onClick = { if (deleteMenu != null) menu = true else onDelete() }, modifier = Modifier.padding(end = PANEL_ICON_INSET)) {
+                Icon(deleteIcon, stringResource(deleteLabel, name))
+            }
+            if (deleteMenu != null) DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) { deleteMenu { menu = false } }
         }
     }
 }
 
 /**
  * The Profile's downloads with where each stands, asked again every second while the list shows.
- * A tap opens a finished file; the row's button stops a running download or takes a finished one
- * off the list (the file stays on the device). A failed one has "Retry" too.
+ * A tap opens a finished file. The row's button stops a running download, or offers to take a
+ * finished one off the list or delete its file. A running file from the web can be paused, and a
+ * paused or failed one has "Resume" or "Retry".
  */
 @Composable
 private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var statuses by remember { mutableStateOf(emptyMap<Long, DownloadStatus>()) }
     var cantOpen by remember { mutableStateOf(false) }
-    // Counts the retries, so the list is asked again after one: the retried row runs once more.
+    var cantDelete by remember { mutableStateOf(false) }
+    // Counts the retries and pauses, so the list is asked again after one.
     var retries by remember { mutableIntStateOf(0) }
     LaunchedEffect(library.downloads, retries) {
         while (true) {
@@ -352,11 +386,18 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     PanelList(items = library.downloads, key = { it.id }, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
         val status = statuses[download.id]
         val running = status is DownloadStatus.Running
+        val paused = status == DownloadStatus.Failed(Failure.Paused)
         val state = when (status) {
             is DownloadStatus.Running ->
                 status.fraction?.let { stringResource(R.string.download_running_percent, (it * 100).toInt()) } ?: stringResource(R.string.download_running)
             is DownloadStatus.Done -> Formatter.formatShortFileSize(context, status.bytes)
-            DownloadStatus.Failed -> stringResource(R.string.download_failed)
+            is DownloadStatus.Failed -> stringResource(
+                when (status.why) {
+                    Failure.Paused -> R.string.download_paused
+                    Failure.NoSpace -> R.string.download_no_space
+                    Failure.Network, Failure.Unknown -> R.string.download_failed
+                },
+            )
             DownloadStatus.Gone -> stringResource(R.string.download_gone)
             null -> null
         }
@@ -369,20 +410,49 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             enabled = status is DownloadStatus.Done,
             onOpen = { if (!library.openDownload(download)) cantOpen = true },
             onDelete = { library.removeDownload(download) },
-            extra = if (status != DownloadStatus.Failed) null else {
-                {
-                    IconButton(onClick = { library.retryDownload(download); retries++ }, modifier = Modifier.testTag("retry-download")) {
-                        Icon(Icons.Filled.Refresh, stringResource(R.string.retry_download, download.fileName))
+            deleteMenu = if (status !is DownloadStatus.Done || download.fileUri == null) null else { close ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.remove_from_list)) },
+                    onClick = { close(); library.removeDownload(download) },
+                    modifier = Modifier.testTag("remove-from-list"),
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.delete_file)) },
+                    onClick = {
+                        close()
+                        scope.launch { if (!library.deleteDownload(download)) cantDelete = true }
+                    },
+                    modifier = Modifier.testTag("delete-file"),
+                )
+            },
+            extra = when {
+                running && download.webFile && download.fileUri != null -> {
+                    {
+                        IconButton(onClick = { library.pauseDownload(download); retries++ }, modifier = Modifier.testTag("pause-download")) {
+                            Icon(JrnyIcons.Pause, stringResource(R.string.pause_download, download.fileName))
+                        }
                     }
                 }
+                status is DownloadStatus.Failed -> {
+                    {
+                        IconButton(onClick = { library.retryDownload(download); retries++ }, modifier = Modifier.testTag("retry-download")) {
+                            if (paused) {
+                                Icon(Icons.Filled.PlayArrow, stringResource(R.string.resume_download, download.fileName))
+                            } else {
+                                Icon(Icons.Filled.Refresh, stringResource(R.string.retry_download, download.fileName))
+                            }
+                        }
+                    }
+                }
+                else -> null
             },
         )
     }
-    if (cantOpen) {
+    if (cantOpen || cantDelete) {
         AlertDialog(
-            onDismissRequest = { cantOpen = false },
-            text = { Text(stringResource(R.string.cant_open_file)) },
-            confirmButton = { TextButton(onClick = { cantOpen = false }) { Text(stringResource(R.string.ok)) } },
+            onDismissRequest = { cantOpen = false; cantDelete = false },
+            text = { Text(stringResource(if (cantOpen) R.string.cant_open_file else R.string.download_cant_delete)) },
+            confirmButton = { TextButton(onClick = { cantOpen = false; cantDelete = false }) { Text(stringResource(R.string.ok)) } },
         )
     }
 }

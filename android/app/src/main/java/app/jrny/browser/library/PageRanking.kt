@@ -30,7 +30,7 @@ object PageRanking {
 
     /** [pages] that match [query], best first, as of [now]. */
     fun rank(query: String, pages: List<PageCandidate>, now: Long): List<PageCandidate> {
-        val typed = query.trim().lowercase()
+        val typed = SearchText.fold(query.trim())
         if (typed.isEmpty()) return emptyList()
         return pages
             .mapNotNull { page -> matchOf(typed, page)?.let { Triple(page, it, frecency(page, now)) } }
@@ -39,12 +39,12 @@ object PageRanking {
     }
 
     /**
-     * How [page] matches [typed], already trimmed and in lower case, or null. The address is
+     * How [page] matches [typed], already trimmed and folded by [SearchText], or null. The address is
      * read without its scheme and `www.`, so `https` or `www` alone match no page by those; typed
      * with its scheme, the text is matched against the whole address.
      */
     fun matchOf(typed: String, page: PageCandidate): Match? {
-        val url = page.url.lowercase()
+        val url = SearchText.fold(page.url)
         if ("://" in typed) {
             return when {
                 url.startsWith(typed) -> Match.Site
@@ -53,14 +53,14 @@ object PageRanking {
             }
         }
         val bare = url.substringAfter("://").removePrefix("www.")
-        val host = WebAddress.hostOf(page.url).lowercase().removePrefix("www.")
+        val host = SearchText.fold(WebAddress.hostOf(page.url)).removePrefix("www.")
         // The typed words at the start of a word of the title: "hack" or "hacker ne" in "Hacker News".
         val phrase = words(typed)
         return when {
             bare.startsWith(typed) -> Match.Site
             host.split('.').any { it.startsWith(typed) } -> Match.Word
             phrase.isNotEmpty() && " ${words(page.title)}".contains(" $phrase") -> Match.Word
-            typed in bare || typed in page.title.lowercase() -> Match.Anywhere
+            typed in bare || typed in SearchText.fold(page.title) -> Match.Anywhere
             else -> null
         }
     }
@@ -88,8 +88,8 @@ object PageRanking {
         return fromHistory + bookmarks.filter { it.url !in seen }.map { PageCandidate(it.url, it.title, visits = 0, lastVisited = null, bookmarked = true) }
     }
 
-    /** [text] in lower case, its words split by anything that isn't a letter or a digit, one space apart. */
-    private fun words(text: String): String = text.lowercase().split(NOT_WORD).filter { it.isNotEmpty() }.joinToString(" ")
+    /** [text] folded by [SearchText], its words split by anything that isn't a letter or a digit, one space apart. */
+    private fun words(text: String): String = SearchText.fold(text).split(NOT_WORD).filter { it.isNotEmpty() }.joinToString(" ")
 
     private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
     private const val DAY_MS = 24.0 * 60 * 60 * 1000

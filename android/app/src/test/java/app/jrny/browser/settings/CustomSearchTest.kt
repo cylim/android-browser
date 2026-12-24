@@ -16,6 +16,50 @@ class CustomSearchTest {
         assertNull(kagi.suggestTemplate)
         assertEquals("searx.example.org", CustomSearch.parse("https://www.searx.example.org/search?q=%s&language=all")!!.label)
         assertEquals("example.com", CustomSearch.parse("https://example.com/find/%s")!!.label)
+        // Its keyword is the first word of its site.
+        assertEquals("kagi", kagi.keyword)
+        assertEquals("wikipedia", CustomSearch.parse("https://en.wikipedia.org/w/index.php?search=%s")!!.keyword)
+    }
+
+    @Test
+    fun anEngineOfTheirOwnSuggestsOnlyFromItsOwnSite() {
+        val searx = CustomSearch.of("https://searx.example.org/search?q=%s", " sx ", "https://suggest.example.org/autocompleter?q=%s")!!
+        assertEquals("sx", searx.keyword)
+        assertEquals("https://suggest.example.org/autocompleter?q=%s", searx.suggestTemplate)
+        assertNull(CustomSearch.of("https://kagi.com/search?q=%s", "k")!!.suggestTemplate)
+        listOf(
+            // Suggestions from another site would tell it what is typed.
+            CustomSearch.of("https://kagi.com/search?q=%s", "k", "https://tracker.example/s?q=%s"),
+            CustomSearch.of("https://kagi.com/search?q=%s", "k", "http://kagi.com/s?q=%s"),
+            CustomSearch.of("https://kagi.com/search?q=%s", "k", "https://kagi.com/s"),
+            // A keyword is one word, not too long, and never starts with the built-in engines' @.
+            CustomSearch.of("https://kagi.com/search?q=%s", ""),
+            CustomSearch.of("https://kagi.com/search?q=%s", "two words"),
+            CustomSearch.of("https://kagi.com/search?q=%s", "@kagi"),
+            CustomSearch.of("https://kagi.com/search?q=%s", "k".repeat(CustomSearch.MAX_KEYWORD + 1)),
+        ).forEach { assertNull(it) }
+    }
+
+    @Test
+    fun storedEnginesComeBackWithoutTwoUnderOneKeywordOrAddress() {
+        val kagi = StoredSearch("https://kagi.com/search?q=%s", "k")
+        val stored = listOf(
+            kagi,
+            StoredSearch("https://kagi.com/search?q=%s", "kagi"),
+            StoredSearch("https://other.example/?q=%s", "K"),
+            StoredSearch("http://bad.example/?q=%s", "b"),
+            StoredSearch("https://searx.example.org/?q=%s", "sx", "https://searx.example.org/ac?q=%s"),
+        )
+        assertEquals(listOf("k", "sx"), StoredSearch.searches(stored, null).map { it.keyword })
+        assertEquals(stored.last(), StoredSearch.of(StoredSearch.searches(stored, null).last()))
+        // A version that kept one engine of their own stored only its address, as the chosen engine.
+        val before = StoredSearch.applyTo(Settings(), "https://kagi.com/search?q=%s", emptyList())
+        assertEquals(listOf(CustomSearch.parse("https://kagi.com/search?q=%s")), before.customSearches)
+        assertEquals(before.customSearches.single(), before.searchEngine)
+        val chosen = StoredSearch.applyTo(Settings(), "https://kagi.com/search?q=%s", stored)
+        assertEquals("k", chosen.searchEngine.keyword)
+        assertEquals(SearchEngine.Bing, StoredSearch.applyTo(Settings(), "Bing", stored).searchEngine)
+        assertEquals(SearchEngine.Google, StoredSearch.applyTo(Settings(), "http://bad.example/?q=%s", stored).searchEngine)
     }
 
     @Test
