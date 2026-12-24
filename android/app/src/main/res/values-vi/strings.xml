@@ -646,6 +646,8 @@
     <string name="shortcut_reopen_closed_tab">Mở lại thẻ vừa đóng</string>
     <string name="shortcut_next_tab">Thẻ tiếp theo</string>
     <string name="shortcut_previous_tab">Thẻ trước</string>
+    <string name="shortcut_tab_n">Đến thẻ %1$d</string>
+    <string name="shortcut_last_tab">Đến thẻ cuối cùng</string>
     <string name="shortcut_address">Đến ô địa chỉ</string>
     <string name="unpinned">Đã bỏ ghim %1$s</string>
     <string name="switch_to_tab">Chuyển đến thẻ</string>

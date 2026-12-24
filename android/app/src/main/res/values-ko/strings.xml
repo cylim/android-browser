@@ -646,6 +646,8 @@
     <string name="shortcut_reopen_closed_tab">닫은 탭 다시 열기</string>
     <string name="shortcut_next_tab">다음 탭</string>
     <string name="shortcut_previous_tab">이전 탭</string>
+    <string name="shortcut_tab_n">탭 %1$d(으)로 이동</string>
+    <string name="shortcut_last_tab">마지막 탭으로 이동</string>
     <string name="shortcut_address">주소창으로 이동</string>
     <string name="unpinned">%1$s 고정 해제됨</string>
     <string name="switch_to_tab">탭으로 전환</string>

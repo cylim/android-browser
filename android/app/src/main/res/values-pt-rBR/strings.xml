@@ -686,6 +686,8 @@
     <string name="shortcut_reopen_closed_tab">Abrir de novo a última aba fechada</string>
     <string name="shortcut_next_tab">Próxima aba</string>
     <string name="shortcut_previous_tab">Aba anterior</string>
+    <string name="shortcut_tab_n">Ir para a aba %1$d</string>
+    <string name="shortcut_last_tab">Ir para a última aba</string>
     <string name="shortcut_address">Ir para o campo de endereço</string>
     <string name="unpinned">%1$s desafixada</string>
     <string name="switch_to_tab">Mudar para a aba</string>

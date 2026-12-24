@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.LocalShortcutRequests
 import app.jrny.browser.R
 import androidx.compose.ui.res.stringResource
 import app.jrny.browser.profile.ProfileId
@@ -549,6 +550,16 @@ fun BrowserWindow(
         draft.value = null
         suggestions = emptyList()
         focusManager.clearFocus(force = true)
+    }
+    // Ctrl+H, Ctrl+J and Ctrl+Shift+O open their panel (SPEC, "Keyboard shortcuts").
+    val requests = LocalShortcutRequests.current
+    val requested = requests.panel.value
+    LaunchedEffect(requested) {
+        if (requested != null) {
+            leaveStartPage()
+            panel = requested
+            requests.panel.value = null
+        }
     }
     // What a Private Tab shows can't be captured (SPEC, "Private Tabs").
     SecureWindow(private)

@@ -666,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">Het laatst gesloten tabblad opnieuw openen</string>
     <string name="shortcut_next_tab">Volgend tabblad</string>
     <string name="shortcut_previous_tab">Vorig tabblad</string>
+    <string name="shortcut_tab_n">Naar tabblad %1$d</string>
+    <string name="shortcut_last_tab">Naar het laatste tabblad</string>
     <string name="shortcut_address">Naar het adresveld</string>
     <string name="unpinned">%1$s losgemaakt</string>
     <string name="switch_to_tab">Naar tabblad gaan</string>

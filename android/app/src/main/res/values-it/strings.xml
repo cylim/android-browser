@@ -686,6 +686,8 @@
     <string name="shortcut_reopen_closed_tab">Riapri l\'ultima scheda chiusa</string>
     <string name="shortcut_next_tab">Scheda successiva</string>
     <string name="shortcut_previous_tab">Scheda precedente</string>
+    <string name="shortcut_tab_n">Vai alla scheda %1$d</string>
+    <string name="shortcut_last_tab">Vai all\'ultima scheda</string>
     <string name="shortcut_address">Vai al campo dell\'indirizzo</string>
     <string name="unpinned">%1$s non è più fissata</string>
     <string name="switch_to_tab">Passa alla scheda</string>

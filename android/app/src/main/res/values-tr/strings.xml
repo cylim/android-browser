@@ -666,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">Son kapatılan sekmeyi yeniden aç</string>
     <string name="shortcut_next_tab">Sonraki sekme</string>
     <string name="shortcut_previous_tab">Önceki sekme</string>
+    <string name="shortcut_tab_n">%1$d. sekmeye git</string>
+    <string name="shortcut_last_tab">Son sekmeye git</string>
     <string name="shortcut_address">Adres alanına git</string>
     <string name="unpinned">%1$s artık sabitlenmiş değil</string>
     <string name="switch_to_tab">Sekmeye geç</string>

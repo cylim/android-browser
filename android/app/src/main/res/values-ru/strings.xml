@@ -706,6 +706,8 @@
     <string name="shortcut_reopen_closed_tab">Снова открыть закрытую вкладку</string>
     <string name="shortcut_next_tab">Следующая вкладка</string>
     <string name="shortcut_previous_tab">Предыдущая вкладка</string>
+    <string name="shortcut_tab_n">Перейти на вкладку %1$d</string>
+    <string name="shortcut_last_tab">Перейти на последнюю вкладку</string>
     <string name="shortcut_address">Перейти в адресную строку</string>
     <string name="unpinned">%1$s откреплена</string>
     <string name="switch_to_tab">Перейти на вкладку</string>

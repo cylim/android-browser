@@ -8,44 +8,94 @@ import android.view.KeyboardShortcutInfo
 import androidx.annotation.StringRes
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.SavedTab
+import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabListOrder
+import app.jrny.browser.tab.Zoom
+import app.jrny.browser.ui.Panel
 
 /**
- * The browser's keyboard shortcuts, all with Ctrl (SPEC, "Keyboard shortcuts"). They work while
- * the page has the keyboard's focus too: [ShortcutKeys] sees them before the keyboard app and any
- * view do. Meta+/ lists them in Android's shortcut helper.
+ * The browser's keyboard shortcuts, Chrome's (SPEC, "Keyboard shortcuts"), and the mouse's Forward
+ * button, which Android sends as [KeyEvent.KEYCODE_FORWARD]. They work while the page has the
+ * keyboard's focus too: [ShortcutKeys] sees them before the keyboard app and any view do. Meta+/
+ * lists them in Android's shortcut helper. [modifiers] are exactly the ones held, from [CTRL],
+ * [SHIFT] and [ALT]; [tab] is the place in the Tab list that Ctrl and a digit goes to.
  */
-enum class Shortcut(val keyCode: Int, val shift: Boolean, @StringRes val label: Int) {
-    NewTab(KeyEvent.KEYCODE_T, shift = false, R.string.new_tab),
-    NewPrivateTab(KeyEvent.KEYCODE_N, shift = true, R.string.new_private_tab),
-    CloseTab(KeyEvent.KEYCODE_W, shift = false, R.string.close_tab),
-    ReopenClosedTab(KeyEvent.KEYCODE_T, shift = true, R.string.shortcut_reopen_closed_tab),
-    NextTab(KeyEvent.KEYCODE_TAB, shift = false, R.string.shortcut_next_tab),
-    PreviousTab(KeyEvent.KEYCODE_TAB, shift = true, R.string.shortcut_previous_tab),
-    FocusAddress(KeyEvent.KEYCODE_L, shift = false, R.string.shortcut_address),
-    Reload(KeyEvent.KEYCODE_R, shift = false, R.string.reload),
-    Find(KeyEvent.KEYCODE_F, shift = false, R.string.find_in_page),
+enum class Shortcut(val keyCode: Int, val modifiers: Int, @StringRes val label: Int, val tab: Int? = null) {
+    NewTab(KeyEvent.KEYCODE_T, CTRL, R.string.new_tab),
+    NewPrivateTab(KeyEvent.KEYCODE_N, CTRL or SHIFT, R.string.new_private_tab),
+    CloseTab(KeyEvent.KEYCODE_W, CTRL, R.string.close_tab),
+    ReopenClosedTab(KeyEvent.KEYCODE_T, CTRL or SHIFT, R.string.shortcut_reopen_closed_tab),
+    NextTab(KeyEvent.KEYCODE_TAB, CTRL, R.string.shortcut_next_tab),
+    PreviousTab(KeyEvent.KEYCODE_TAB, CTRL or SHIFT, R.string.shortcut_previous_tab),
+    NextTabPage(KeyEvent.KEYCODE_PAGE_DOWN, CTRL, R.string.shortcut_next_tab),
+    PreviousTabPage(KeyEvent.KEYCODE_PAGE_UP, CTRL, R.string.shortcut_previous_tab),
+    Tab1(KeyEvent.KEYCODE_1, CTRL, R.string.shortcut_tab_n, tab = 1),
+    Tab2(KeyEvent.KEYCODE_2, CTRL, R.string.shortcut_tab_n, tab = 2),
+    Tab3(KeyEvent.KEYCODE_3, CTRL, R.string.shortcut_tab_n, tab = 3),
+    Tab4(KeyEvent.KEYCODE_4, CTRL, R.string.shortcut_tab_n, tab = 4),
+    Tab5(KeyEvent.KEYCODE_5, CTRL, R.string.shortcut_tab_n, tab = 5),
+    Tab6(KeyEvent.KEYCODE_6, CTRL, R.string.shortcut_tab_n, tab = 6),
+    Tab7(KeyEvent.KEYCODE_7, CTRL, R.string.shortcut_tab_n, tab = 7),
+    Tab8(KeyEvent.KEYCODE_8, CTRL, R.string.shortcut_tab_n, tab = 8),
+    LastTab(KeyEvent.KEYCODE_9, CTRL, R.string.shortcut_last_tab),
+    FocusAddress(KeyEvent.KEYCODE_L, CTRL, R.string.shortcut_address),
+    FocusAddressAlt(KeyEvent.KEYCODE_D, ALT, R.string.shortcut_address),
+    Back(KeyEvent.KEYCODE_DPAD_LEFT, ALT, R.string.back),
+    Forward(KeyEvent.KEYCODE_DPAD_RIGHT, ALT, R.string.forward),
+    MouseForward(KeyEvent.KEYCODE_FORWARD, 0, R.string.forward),
+    Reload(KeyEvent.KEYCODE_R, CTRL, R.string.reload),
+    ReloadF5(KeyEvent.KEYCODE_F5, 0, R.string.reload),
+    Stop(KeyEvent.KEYCODE_ESCAPE, 0, R.string.stop),
+    Find(KeyEvent.KEYCODE_F, CTRL, R.string.find_in_page),
+    Bookmark(KeyEvent.KEYCODE_D, CTRL, R.string.bookmark_page),
+    Print(KeyEvent.KEYCODE_P, CTRL, R.string.print),
+    History(KeyEvent.KEYCODE_H, CTRL, R.string.history),
+    Downloads(KeyEvent.KEYCODE_J, CTRL, R.string.downloads),
+    Bookmarks(KeyEvent.KEYCODE_O, CTRL or SHIFT, R.string.bookmarks),
+    ZoomIn(KeyEvent.KEYCODE_EQUALS, CTRL, R.string.zoom_in),
+    ZoomOut(KeyEvent.KEYCODE_MINUS, CTRL, R.string.zoom_out),
+    ZoomReset(KeyEvent.KEYCODE_0, CTRL, R.string.zoom_reset),
     ;
 
     companion object {
-        /** The shortcut [event] presses: Ctrl, with Shift or without, and no Alt or Meta. */
+        /**
+         * The shortcut [event] presses, with exactly its modifiers held. Never with Meta, which is
+         * Android's own, or the right Alt, which is AltGr on many keyboards and types letters.
+         * Ctrl and + is Ctrl, Shift and = on most keyboards, and the number pad's keys count as
+         * the main ones.
+         */
         fun of(event: KeyEvent): Shortcut? {
-            if (!event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return null
-            return entries.firstOrNull { it.keyCode == event.keyCode && it.shift == event.isShiftPressed }
+            if (event.isMetaPressed || event.metaState and KeyEvent.META_ALT_RIGHT_ON != 0) return null
+            val key = SAME_KEYS[event.keyCode] ?: event.keyCode
+            var held = (if (event.isCtrlPressed) CTRL else 0) or (if (event.isShiftPressed) SHIFT else 0) or (if (event.isAltPressed) ALT else 0)
+            if (event.keyCode == KeyEvent.KEYCODE_PLUS || (key == KeyEvent.KEYCODE_EQUALS && held == CTRL or SHIFT)) held = held and SHIFT.inv()
+            return entries.firstOrNull { it.keyCode == key && it.modifiers == held }
         }
+
+        private val SAME_KEYS = mapOf(
+            KeyEvent.KEYCODE_PLUS to KeyEvent.KEYCODE_EQUALS,
+            KeyEvent.KEYCODE_NUMPAD_ADD to KeyEvent.KEYCODE_EQUALS,
+            KeyEvent.KEYCODE_NUMPAD_SUBTRACT to KeyEvent.KEYCODE_MINUS,
+            KeyEvent.KEYCODE_NUMPAD_0 to KeyEvent.KEYCODE_0,
+        )
 
         /** The list Android's shortcut helper (Meta+/) shows. */
         fun group(context: Context): KeyboardShortcutGroup = KeyboardShortcutGroup(
             context.getString(R.string.app_name),
             entries.map { shortcut ->
-                val modifiers = KeyEvent.META_CTRL_ON or (if (shortcut.shift) KeyEvent.META_SHIFT_ON else 0)
-                KeyboardShortcutInfo(context.getString(shortcut.label), shortcut.keyCode, modifiers)
+                val label = shortcut.tab?.let { context.getString(shortcut.label, it) } ?: context.getString(shortcut.label)
+                KeyboardShortcutInfo(label, shortcut.keyCode, shortcut.modifiers)
             },
         )
     }
 }
+
+private const val CTRL = KeyEvent.META_CTRL_ON
+private const val SHIFT = KeyEvent.META_SHIFT_ON
+private const val ALT = KeyEvent.META_ALT_ON
 
 /**
  * The activity's root view, which hands each key to [take] before the keyboard app gets it.
@@ -58,31 +108,38 @@ class ShortcutKeys(context: Context, private val take: (KeyEvent) -> Boolean) : 
 }
 
 /**
- * Asks the address field for the keyboard's focus: each [request] that raises the count. Set by
- * Ctrl+L, read by the address field wherever it is shown.
+ * What a shortcut asks of the window: the address field's focus, each [requestAddress] raising
+ * [address], read by the address field wherever it is shown; a [panel] in the page's place, which
+ * the window opens and clears; and [print], which needs the activity.
  */
-class AddressFocusRequests {
-    val count = mutableIntStateOf(0)
+class ShortcutRequests(val print: (Tab) -> Unit = {}) {
+    val address = mutableIntStateOf(0)
+    val panel = mutableStateOf<Panel?>(null)
 
-    fun request() {
-        count.intValue++
+    fun requestAddress() {
+        address.intValue++
     }
 }
 
-val LocalAddressFocusRequests = compositionLocalOf { AddressFocusRequests() }
+val LocalShortcutRequests = compositionLocalOf { ShortcutRequests() }
 
 /**
- * Does what [shortcut] stands for in the Active Profile, on its selected Tab. Behind a lock's
- * screen it does nothing: the screen offers its own ways out (SPEC, "Locks").
+ * Does what [shortcut] stands for in the Active Profile, on its selected Tab, and says whether
+ * the key was used. Esc is used only to stop a page loading, so it still reaches the page and
+ * the address field otherwise. Behind a lock's screen nothing happens, and the key goes no
+ * further: the screen offers its own ways out (SPEC, "Locks").
  */
-fun BrowserState.run(shortcut: Shortcut, address: AddressFocusRequests) {
-    val current = active.value ?: return
-    if (covering(current).isNotEmpty()) return
+fun BrowserState.run(shortcut: Shortcut, requests: ShortcutRequests): Boolean {
+    val current = active.value ?: return true
+    if (covering(current).isNotEmpty()) return true
     val selected = current.selected
-    // Round the list, in the order the Tab list shows it.
-    fun neighbour(step: Int): SavedTab {
-        val order = TabListOrder.of(current.tabs, pinned.value, selected.id, settings.value.inactiveTabs, System.currentTimeMillis())
-        return order[(order.indexOfFirst { it.id == selected.id } + step).mod(order.size)]
+    val order = { TabListOrder.of(current.tabs, pinned.value, selected.id, settings.value.inactiveTabs, System.currentTimeMillis()) }
+    // Round the list, in the order the Tab list shows it, past either end.
+    fun neighbour(step: Int): SavedTab = order().let { it[(it.indexOfFirst { tab -> tab.id == selected.id } + step).mod(it.size)] }
+    val web = currentUrl(selected)?.takeIf(WebAddress::isWebAddress)
+    fun zoom(to: (Int) -> Int?) {
+        val live = tabFor(selected)
+        if (web != null) to(live.zoom)?.let { setZoom(selected, live, it) }
     }
     when (shortcut) {
         Shortcut.NewTab -> openTab(current.profile)
@@ -94,12 +151,31 @@ fun BrowserState.run(shortcut: Shortcut, address: AddressFocusRequests) {
         } else {
             recentlyClosed.value?.takeIf { it.first == current.profile.id }?.second?.firstOrNull()?.let(::reopenClosed)
         }
-        // Round the list, past either end.
-        Shortcut.NextTab -> selectTab(current.profile, neighbour(1).id)
-        Shortcut.PreviousTab -> selectTab(current.profile, neighbour(-1).id)
-        Shortcut.FocusAddress -> address.request()
-        Shortcut.Reload -> tabFor(selected).reload()
+        Shortcut.NextTab, Shortcut.NextTabPage -> selectTab(current.profile, neighbour(1).id)
+        Shortcut.PreviousTab, Shortcut.PreviousTabPage -> selectTab(current.profile, neighbour(-1).id)
+        // Ctrl+1 to 8 go to that place in the list, if it has one; Ctrl+9 to the last.
+        Shortcut.Tab1, Shortcut.Tab2, Shortcut.Tab3, Shortcut.Tab4, Shortcut.Tab5, Shortcut.Tab6, Shortcut.Tab7, Shortcut.Tab8 ->
+            order().getOrNull(shortcut.tab!! - 1)?.let { selectTab(current.profile, it.id) }
+        Shortcut.LastTab -> selectTab(current.profile, order().last().id)
+        Shortcut.FocusAddress, Shortcut.FocusAddressAlt -> requests.requestAddress()
+        Shortcut.Back -> tabFor(selected).goBack()
+        Shortcut.Forward, Shortcut.MouseForward -> tabFor(selected).goForward()
+        Shortcut.Reload, Shortcut.ReloadF5 -> tabFor(selected).reload()
+        Shortcut.Stop -> {
+            val live = tabFor(selected)
+            if (!live.isLoading) return false
+            live.stop()
+        }
         // As in the page menu: only on a web page.
-        Shortcut.Find -> if (WebAddress.isWebAddress(selected.url)) tabFor(selected).findInPage.open()
+        Shortcut.Find -> if (web != null) tabFor(selected).findInPage.open()
+        Shortcut.Bookmark -> if (web != null) toggleBookmark(selected, web, tabFor(selected).pageTitle.orEmpty())
+        Shortcut.Print -> if (web != null) requests.print(tabFor(selected))
+        Shortcut.History -> requests.panel.value = Panel.History
+        Shortcut.Downloads -> requests.panel.value = Panel.Downloads
+        Shortcut.Bookmarks -> requests.panel.value = Panel.Bookmarks
+        Shortcut.ZoomIn -> zoom(Zoom::larger)
+        Shortcut.ZoomOut -> zoom(Zoom::smaller)
+        Shortcut.ZoomReset -> zoom { Zoom.DEFAULT }
     }
+    return true
 }

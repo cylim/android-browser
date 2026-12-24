@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import android.widget.Toast
 import kotlinx.coroutines.launch
 import app.jrny.browser.ui.BrowserScreen
+import app.jrny.browser.ui.Sharing
 import app.jrny.browser.ui.StartPage
 import app.jrny.browser.ui.SystemBarsFollowTheme
 import app.jrny.browser.ui.theme.JrnyTheme
@@ -79,25 +80,36 @@ class MainActivity : ComponentActivity() {
             val settings by browser.settings.collectAsState()
             SystemBarsFollowTheme(settings.theme.isDark())
             JrnyTheme(settings.theme) {
-                CompositionLocalProvider(LocalAddressFocusRequests provides addressFocus) {
+                CompositionLocalProvider(LocalShortcutRequests provides shortcutRequests) {
                     BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)
                 }
             }
         }
     }
 
-    /** Ctrl+L's requests for the address field. */
-    private val addressFocus = AddressFocusRequests()
+    /** What the shortcuts ask of the window: the address field, a panel, or printing. */
+    private val shortcutRequests = ShortcutRequests(print = { Sharing.print(this, it) })
+
+    /** Keys whose press a shortcut used, so their release goes no further either. */
+    private val taken = mutableSetOf<Int>()
 
     /**
      * Runs the browser's keyboard shortcut ([Shortcut]) that [event] presses, if it presses one.
      * True keeps the press and the release from the keyboard app and the views.
      */
     private fun takeShortcut(event: KeyEvent): Boolean {
-        val shortcut = Shortcut.of(event) ?: return false
         val browser = browser ?: return false
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) browser.run(shortcut, addressFocus)
-        return true
+        return when (event.action) {
+            KeyEvent.ACTION_DOWN -> when {
+                event.repeatCount > 0 -> event.keyCode in taken
+                else -> {
+                    val shortcut = Shortcut.of(event) ?: return false
+                    browser.run(shortcut, shortcutRequests).also { if (it) taken += event.keyCode }
+                }
+            }
+            KeyEvent.ACTION_UP -> taken.remove(event.keyCode)
+            else -> false
+        }
     }
 
     /**
@@ -191,7 +203,7 @@ class MainActivity : ComponentActivity() {
             val selected = current.selected
             when {
                 private -> browser.openPrivateTab(current.profile)
-                !selected.isPrivate && StartPage.shows(browser.currentUrl(selected)) -> addressFocus.request()
+                !selected.isPrivate && StartPage.shows(browser.currentUrl(selected)) -> shortcutRequests.requestAddress()
                 else -> browser.openTab(current.profile)
             }
         }

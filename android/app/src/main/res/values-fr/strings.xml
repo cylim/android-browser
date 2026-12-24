@@ -686,6 +686,8 @@
     <string name="shortcut_reopen_closed_tab">Rouvrir le dernier onglet fermé</string>
     <string name="shortcut_next_tab">Onglet suivant</string>
     <string name="shortcut_previous_tab">Onglet précédent</string>
+    <string name="shortcut_tab_n">Aller à l\'onglet %1$d</string>
+    <string name="shortcut_last_tab">Aller au dernier onglet</string>
     <string name="shortcut_address">Aller au champ d\'adresse</string>
     <string name="unpinned">%1$s désépinglé</string>
     <string name="switch_to_tab">Aller à l\'onglet</string>

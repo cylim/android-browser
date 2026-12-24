@@ -646,6 +646,8 @@
     <string name="shortcut_reopen_closed_tab">重新打开关闭的标签页</string>
     <string name="shortcut_next_tab">下一个标签页</string>
     <string name="shortcut_previous_tab">上一个标签页</string>
+    <string name="shortcut_tab_n">转到标签页 %1$d</string>
+    <string name="shortcut_last_tab">转到最后一个标签页</string>
     <string name="shortcut_address">转到地址栏</string>
     <string name="unpinned">已取消固定 %1$s</string>
     <string name="switch_to_tab">切换到标签页</string>

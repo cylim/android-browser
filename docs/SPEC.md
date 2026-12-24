@@ -238,19 +238,25 @@ Back follows Android's predictive back gesture. While the person swipes back, an
 
 ### Keyboard shortcuts
 
-With a hardware keyboard, these work in both layouts, also while the page has the focus, and Android's shortcut list (Meta+/) shows them:
+With a hardware keyboard, these work in both layouts, also while the page has the focus, and Android's shortcut list (Meta+/) shows them. They are Chrome's:
 
 - Ctrl+T: New Tab. Ctrl+Shift+N: New Private Tab. Ctrl+W: close the Tab.
 - Ctrl+Shift+T: open the Tab that just closed again, or else the newest of Recently closed.
-- Ctrl+Tab and Ctrl+Shift+Tab: the next and the previous Tab, round the list, in the order swiping along the Bottom Bar follows.
-- Ctrl+L: the address field, with the whole address selected. In the Rail, which has none, it does nothing.
-- Ctrl+R: Reload. Ctrl+F: Find in page, on a web page.
+- Ctrl+Tab and Ctrl+Shift+Tab, or Ctrl+Page Down and Ctrl+Page Up: the next and the previous Tab, round the list, in the order swiping along the Bottom Bar follows.
+- Ctrl+1 to Ctrl+8: the Tab at that place in the same order, if there is one. Ctrl+9: the last Tab.
+- Ctrl+L or Alt+D: the address field, with the whole address selected. In the Rail, which has none, it does nothing.
+- Alt+Left and Alt+Right: Back and Forward. Alt means the left Alt: the right one is AltGr on many keyboards, which types letters.
+- Ctrl+R or F5: Reload. Esc: stop loading, while the page loads; otherwise Esc goes to the page or the address field.
+- Ctrl+F: Find in page. Ctrl+D: bookmark the page, or remove its bookmark, as the star in the page menu does. Ctrl+P: Print. These need a web page.
+- Ctrl+H: History. Ctrl+J: Downloads. Ctrl+Shift+O: Bookmarks.
+- Ctrl+= or Ctrl++, Ctrl+- and Ctrl+0: zoom the site in, out, and back to 100%, as Zoom in the page menu does (see "Zoom"). The number pad's keys work too.
 
-Neither a page nor the keyboard app gets these keys: Okapi takes them before the keyboard app does.
+Neither a page nor the keyboard app gets these keys: Okapi takes them before the keyboard app does. Behind a lock's screen they do nothing. `KeyboardShortcutsTest` presses them on a page that has the focus.
 
 ### Mouse
 
 - Over a row of the Tab list, in the Sidebar and the Tab Overview, the pointer turns to a hand and the row is highlighted. The right button opens the row's menu, as holding the row does, without choosing the Tab. The middle button closes the Tab; on a Pinned Tab it closes its open Tab and keeps the bookmark. The left button chooses the row as a tap does.
+- The mouse's Back button goes back, as Android's Back does, and its Forward button goes forward. Android sends Forward as a key, `KEYCODE_FORWARD`, which Okapi takes before the page, as it takes its shortcuts.
 
 ### Drag and drop
 

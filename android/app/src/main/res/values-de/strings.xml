@@ -666,6 +666,8 @@
     <string name="shortcut_reopen_closed_tab">Zuletzt geschlossenen Tab wieder öffnen</string>
     <string name="shortcut_next_tab">Nächster Tab</string>
     <string name="shortcut_previous_tab">Vorheriger Tab</string>
+    <string name="shortcut_tab_n">Zu Tab %1$d</string>
+    <string name="shortcut_last_tab">Zum letzten Tab</string>
     <string name="shortcut_address">Zum Adressfeld</string>
     <string name="unpinned">%1$s losgelöst</string>
     <string name="switch_to_tab">Zum Tab wechseln</string>

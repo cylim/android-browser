@@ -9,7 +9,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.jrny.browser.AddressFocusRequests
+import app.jrny.browser.ShortcutRequests
+import app.jrny.browser.tab.Tab
 import app.jrny.browser.BrowserServices
 import app.jrny.browser.BrowserState
 import app.jrny.browser.FakeDownloader
@@ -259,14 +260,17 @@ class LocksUiTest {
             onMain { browser.openIncomingLink(server.url("/page")) }
             await("link opened") { browser.active.value?.selected?.url == server.url("/page") }
             val before = browser.active.value!!
-            val focus = AddressFocusRequests()
+            val printed = mutableListOf<Tab>()
+            val focus = ShortcutRequests(print = { printed += it })
 
             onMain { Shortcut.entries.forEach { browser.run(it, focus) } }
             compose.waitForIdle()
             Thread.sleep(2_000)
             assertEquals(before.tabs.map { it.id }, browser.active.value!!.tabs.map { it.id })
             assertEquals(before.selected.id, browser.active.value!!.selected.id)
-            assertEquals(0, focus.count.intValue)
+            assertEquals(0, focus.address.intValue)
+            assertEquals(null, focus.panel.value)
+            assertTrue(printed.isEmpty())
             assertTrue(server.requests.none { it.first == "/page" })
             compose.onNodeWithTag("locked-screen").assertExists()
         }
@@ -282,7 +286,7 @@ class LocksUiTest {
         compose.onNodeWithText("Private Tabs are locked").assertExists()
         val before = browser.active.value!!
 
-        onMain { listOf(Shortcut.CloseTab, Shortcut.NextTab, Shortcut.NewTab).forEach { browser.run(it, AddressFocusRequests()) } }
+        onMain { listOf(Shortcut.CloseTab, Shortcut.NextTab, Shortcut.NewTab).forEach { browser.run(it, ShortcutRequests()) } }
         compose.waitForIdle()
         assertEquals(before.tabs.map { it.id }, browser.active.value!!.tabs.map { it.id })
         assertEquals(before.selected.id, browser.active.value!!.selected.id)

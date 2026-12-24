@@ -686,6 +686,8 @@
     <string name="shortcut_reopen_closed_tab">Volver a abrir la última pestaña cerrada</string>
     <string name="shortcut_next_tab">Pestaña siguiente</string>
     <string name="shortcut_previous_tab">Pestaña anterior</string>
+    <string name="shortcut_tab_n">Ir a la pestaña %1$d</string>
+    <string name="shortcut_last_tab">Ir a la última pestaña</string>
     <string name="shortcut_address">Ir al campo de dirección</string>
     <string name="unpinned">Se desfijó %1$s</string>
     <string name="switch_to_tab">Cambiar a la pestaña</string>

@@ -646,6 +646,8 @@
     <string name="shortcut_reopen_closed_tab">最後に閉じたタブをもう一度開く</string>
     <string name="shortcut_next_tab">次のタブ</string>
     <string name="shortcut_previous_tab">前のタブ</string>
+    <string name="shortcut_tab_n">タブ %1$d へ移動</string>
+    <string name="shortcut_last_tab">最後のタブへ移動</string>
     <string name="shortcut_address">アドレス欄へ移動</string>
     <string name="unpinned">%1$s の固定を解除しました</string>
     <string name="switch_to_tab">タブに切り替え</string>

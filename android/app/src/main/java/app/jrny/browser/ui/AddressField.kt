@@ -48,7 +48,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.jrny.browser.LocalAddressFocusRequests
+import app.jrny.browser.LocalShortcutRequests
 import app.jrny.browser.R
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.scan.ScanActivity
@@ -231,7 +231,7 @@ fun AddressField(
     // Ctrl+L: the field takes the focus, which selects the whole address (SPEC, "Keyboard shortcuts").
     // Only a request made while this field is shown: a field that comes later, for another Tab,
     // doesn't take one made before.
-    val requests = LocalAddressFocusRequests.current.count
+    val requests = LocalShortcutRequests.current.address
     val handled = remember { mutableIntStateOf(requests.intValue) }
     LaunchedEffect(requests.intValue) {
         if (requests.intValue > handled.intValue) {

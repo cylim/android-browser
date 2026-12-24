@@ -2148,14 +2148,14 @@ class BrowserStateTest {
         onMain { browser.tabFor(private) }
 
         val selectedNext = onMain {
-            browser.run(Shortcut.CloseTab, AddressFocusRequests())
+            browser.run(Shortcut.CloseTab, ShortcutRequests())
             val afterClose = browser.active.value!!.selected.id
-            browser.run(Shortcut.Reload, AddressFocusRequests())
+            browser.run(Shortcut.Reload, ShortcutRequests())
             afterClose
         }
         assertNotEquals(private.id, selectedNext)
         onMain {
-            browser.run(Shortcut.Find, AddressFocusRequests())
+            browser.run(Shortcut.Find, ShortcutRequests())
         }
         await("private closed") { browser.active.value?.tabs?.none { it.isPrivate } == true }
         assertFalse(browser.isLive(private.id))

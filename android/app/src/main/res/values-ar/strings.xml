@@ -746,6 +746,8 @@
     <string name="shortcut_reopen_closed_tab">فتح آخر علامة تبويب مغلقة مجددًا</string>
     <string name="shortcut_next_tab">علامة التبويب التالية</string>
     <string name="shortcut_previous_tab">علامة التبويب السابقة</string>
+    <string name="shortcut_tab_n">الانتقال إلى علامة التبويب %1$d</string>
+    <string name="shortcut_last_tab">الانتقال إلى آخر علامة تبويب</string>
     <string name="shortcut_address">الانتقال إلى حقل العنوان</string>
     <string name="unpinned">أُلغي تثبيت %1$s</string>
     <string name="switch_to_tab">التبديل إلى علامة التبويب</string>

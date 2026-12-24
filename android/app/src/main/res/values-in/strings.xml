@@ -646,6 +646,8 @@
     <string name="shortcut_reopen_closed_tab">Buka lagi tab yang baru ditutup</string>
     <string name="shortcut_next_tab">Tab berikutnya</string>
     <string name="shortcut_previous_tab">Tab sebelumnya</string>
+    <string name="shortcut_tab_n">Ke tab %1$d</string>
+    <string name="shortcut_last_tab">Ke tab terakhir</string>
     <string name="shortcut_address">Ke kolom alamat</string>
     <string name="unpinned">Sematan %1$s dilepas</string>
     <string name="switch_to_tab">Beralih ke tab</string>

@@ -706,6 +706,8 @@
     <string name="shortcut_reopen_closed_tab">Otwórz ponownie ostatnio zamkniętą kartę</string>
     <string name="shortcut_next_tab">Następna karta</string>
     <string name="shortcut_previous_tab">Poprzednia karta</string>
+    <string name="shortcut_tab_n">Przejdź do karty %1$d</string>
+    <string name="shortcut_last_tab">Przejdź do ostatniej karty</string>
     <string name="shortcut_address">Przejdź do pola adresu</string>
     <string name="unpinned">Odpięto %1$s</string>
     <string name="switch_to_tab">Przełącz na kartę</string>
