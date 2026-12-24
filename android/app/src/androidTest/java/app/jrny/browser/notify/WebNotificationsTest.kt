@@ -86,7 +86,8 @@ class WebNotificationsTest {
             tab != null
         }
         Espresso.closeSoftKeyboard()
-        await("page on screen") { SessionViews.viewOf(tab!!.session) != null && tab!!.title != "-" && !tab!!.isLoading }
+        // The address shows before the load starts, so the page's own title is what says it ran.
+        await("page on screen") { SessionViews.viewOf(tab!!.session) != null && tab!!.title.isNotEmpty() && tab!!.title != "-" && !tab!!.isLoading }
         return tab!!
     }
 
