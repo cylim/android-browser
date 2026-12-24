@@ -57,12 +57,33 @@ class SiteDataTest {
         runCatching { await(title) { !tab.isLoading && tab.title == title } }
             .getOrElse { throw AssertionError("wanted '$title', title is '${onMain { tab.title }}'", it) }
 
+    /** A Tab of [profile] that shows the site's page for the first time, and finds what the store kept. */
+    private fun reopened(profile: WebProfile, title: String): Tab {
+        val tab = onMain { Tab(context, profile).also { tabs += it } }
+        onMain { tab.load(server.url("/")) }
+        awaitTitle(tab, title)
+        return tab
+    }
+
+    /**
+     * The other stores' pages are closed while the site is cleared, so what they find afterwards
+     * comes from their stores, not from a live page's copy: with the clear made for every store,
+     * this fails. A blank Tab keeps the private store open, as its other Tabs would.
+     */
     @Test
     fun clearingASiteInOneProfileLeavesOtherProfilesAndPrivateTabsTheirs() {
         val profile = ProfileId("test-site-data-a")
+        val privateStore = WebProfile.privateOf(profile, 1)
         val tab = opened(WebProfile.of(profile))
         val other = opened(WebProfile.of(ProfileId("test-site-data-b")))
-        val privateTab = opened(WebProfile.privateOf(profile, 1))
+        val privateTab = opened(privateStore)
+        onMain { Tab(context, privateStore).also { tabs += it }.load("about:blank") }
+        onMain {
+            listOf(other, privateTab).forEach { closed ->
+                closed.destroy()
+                tabs -= closed
+            }
+        }
 
         val cleared = AtomicReference<Boolean>()
         onMain { tab.clearSiteData { cleared.set(it) } }
@@ -71,9 +92,7 @@ class SiteDataTest {
         // The page loads again by itself, and finds nothing kept.
         awaitTitle(tab, "no cookie, no storage")
 
-        onMain { other.reload() }
-        awaitTitle(other, "cookie, storage")
-        onMain { privateTab.reload() }
-        awaitTitle(privateTab, "cookie, storage")
+        reopened(WebProfile.of(ProfileId("test-site-data-b")), "cookie, storage")
+        reopened(privateStore, "cookie, storage")
     }
 }
