@@ -732,9 +732,10 @@
     <string name="push_off">बंद</string>
     <string name="push_no_distributor">कोई डिस्ट्रीब्यूटर ऐप इंस्टॉल नहीं है। पुश इस्तेमाल करने के लिए ntfy जैसा कोई ऐप इंस्टॉल करें।</string>
     <string name="push_profiles">वे प्रोफ़ाइल जिनकी साइटें पुश भेज सकती हैं</string>
+    <string name="push_locked">लॉक की गई प्रोफ़ाइल को पुश नहीं मिलता। उसके लिए आया संदेश हटा दिया जाता है, बाद के लिए नहीं रखा जाता, और उसकी साइटें तभी सूचना दिखाती हैं जब उनका कोई पेज खुला हो।</string>
     <string name="secure_dns">सुरक्षित DNS</string>
     <string name="secure_dns_explanation">साइटों को आपके चुने DNS सर्वर से, https पर, ढूंढता है, ताकि नेटवर्क यह न देख या बदल सके कि आप कौन सी साइटें ढूंढते हैं।</string>
-    <string name="secure_dns_dialog_body">आपका चुना DNS सर्वर हर प्रोफ़ाइल में आपकी ढूंढी हर साइट जानता है। बंद होने पर, हमेशा की तरह नेटवर्क का DNS सर्वर इसे जानता है। खोज सुझाव फिर भी Android का DNS इस्तेमाल करते हैं, जो केवल यह दिखाता है कि आप कौन सा सर्च इंजन इस्तेमाल करते हैं।</string>
+    <string name="secure_dns_dialog_body">आपका चुना DNS सर्वर हर प्रोफ़ाइल में आपकी ढूंढी हर साइट जानता है। बंद होने पर, हमेशा की तरह नेटवर्क का DNS सर्वर इसे जानता है।</string>
     <string name="secure_dns_off">बंद</string>
     <string name="secure_dns_custom">कस्टम</string>
     <string name="secure_dns_custom_address">DNS सर्वर का पता</string>

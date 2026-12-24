@@ -712,9 +712,10 @@
     <string name="push_off">オフ</string>
     <string name="push_no_distributor">ディストリビューター アプリがインストールされていません。プッシュを使うには ntfy などをインストールしてください。</string>
     <string name="push_profiles">サイトがプッシュできるプロファイル</string>
+    <string name="push_locked">ロックされたプロファイルはプッシュを受け取りません。そのプロファイル宛てのメッセージは後で使うために保存されず破棄され、そのサイトはページのどれかが開いている間だけ通知します。</string>
     <string name="secure_dns">セキュア DNS</string>
     <string name="secure_dns_explanation">選んだリゾルバーで https を使ってサイトを検索するため、どのサイトを検索したかをネットワークが見たり変えたりできません。</string>
-    <string name="secure_dns_dialog_body">選んだリゾルバーは、すべてのプロファイルで、あなたが検索するすべてのサイトを知ることになります。オフの場合は、これまでどおりネットワークのリゾルバーがそれを知ります。検索候補は引き続き Android の DNS を使い、それでわかるのはどの検索エンジンを使っているかだけです。</string>
+    <string name="secure_dns_dialog_body">選んだリゾルバーは、すべてのプロファイルで、あなたが検索するすべてのサイトを知ることになります。オフの場合は、これまでどおりネットワークのリゾルバーがそれを知ります。</string>
     <string name="secure_dns_off">オフ</string>
     <string name="secure_dns_custom">カスタム</string>
     <string name="secure_dns_custom_address">リゾルバーのアドレス</string>

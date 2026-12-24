@@ -732,9 +732,10 @@
     <string name="push_off">Uit</string>
     <string name="push_no_distributor">Er is geen distributeur-app geïnstalleerd. Installeer er een, zoals ntfy, om push te gebruiken.</string>
     <string name="push_profiles">Profielen waarvan de sites push mogen sturen</string>
+    <string name="push_locked">Een vergrendeld profiel krijgt geen push. Een bericht ervoor wordt weggegooid, niet bewaard voor later, en de sites ervan melden alleen iets terwijl een van hun pagina\'s open is.</string>
     <string name="secure_dns">Beveiligde DNS</string>
     <string name="secure_dns_explanation">Zoekt sites op via een resolver die je kiest, via https, zodat het netwerk niet kan zien of wijzigen welke sites je opzoekt.</string>
-    <string name="secure_dns_dialog_body">De resolver die je kiest, weet elke site die je opzoekt, in elk profiel. Uit weet de resolver van het netwerk het, zoals altijd. Zoeksuggesties gebruiken nog steeds de DNS van Android, die alleen laat zien welke zoekmachine je gebruikt.</string>
+    <string name="secure_dns_dialog_body">De resolver die je kiest, weet elke site die je opzoekt, in elk profiel. Uit weet de resolver van het netwerk het, zoals altijd.</string>
     <string name="secure_dns_off">Uit</string>
     <string name="secure_dns_custom">Aangepast</string>
     <string name="secure_dns_custom_address">Adres van de resolver</string>

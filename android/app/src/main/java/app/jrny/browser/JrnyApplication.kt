@@ -37,7 +37,7 @@ class JrnyApplication : Application() {
             privateTabs = privateTabs,
             settings = SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE)),
             linkWrappers = LinkWrapperRepository(getSharedPreferences("settings", MODE_PRIVATE)),
-            searchSuggestions = HttpSearchSuggestions(),
+            searchSuggestions = HttpSearchSuggestions(this),
             siteIcons = SiteIconStore(File(filesDir, "site-icons")),
             liveTabLimit = LiveTabLimit.forDevice(this),
         )

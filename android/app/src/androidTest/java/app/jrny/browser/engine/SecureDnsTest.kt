@@ -8,7 +8,10 @@ import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
 import org.junit.After
+import app.jrny.browser.settings.HttpSearchSuggestions
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -41,6 +44,24 @@ class SecureDnsTest {
         onMain { dns(null, strict = false) }
         val org = load("https://example.org/")
         assertEquals("Example Domain", onMain { org.title })
+    }
+
+    /**
+     * Search suggestions look up the search engine's host through the chosen resolver too: with
+     * one that can't be reached and "Only use secure DNS", the device's own resolver isn't asked,
+     * so none come. With Secure DNS off, the same request gets them.
+     */
+    @Test
+    fun suggestionsLookUpTheSearchEngineThroughTheChosenResolver() {
+        val suggestions = HttpSearchSuggestions(context)
+        val google = "https://suggestqueries.google.com/complete/search?client=firefox&q=%s"
+        onMain { dns("https://127.0.0.1:9/dns-query", strict = true) }
+        // The engine takes the setting on its own thread.
+        Thread.sleep(2_000)
+        assertEquals(emptyList<String>(), runBlocking { suggestions.fetch(google, "weather") })
+        onMain { dns(null, strict = false) }
+        val offered = runBlocking { suggestions.fetch(google, "weather") }
+        assertTrue(offered.toString(), offered.isNotEmpty())
     }
 
     private fun load(url: String): Tab {

@@ -378,6 +378,8 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Independent security review, 2026-12-24
 
 - Fixed: a device that was away from sync for more than 90 days, or an old copy of a device's file that the carrier app put back, brought back bookmarks, Folders, reading list pages and visits deleted on the other devices. A tombstone now stays while any device's file still holds the thing from before the delete, and a thing older than every tombstone a device has let go of stays deleted.
+- Search suggestions now go through the engine's network stack, as in Firefox for Android. With Secure DNS on, the chosen resolver looks up the search engine too, and with "Only use secure DNS" the network's resolver is never asked. They keep nothing in the engine's cache and follow no redirect.
+- The Push dialog says that a locked Profile gets no push: a message for it is dropped, not kept for later.
 
 ### Known limits
 

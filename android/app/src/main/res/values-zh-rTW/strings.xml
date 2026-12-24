@@ -712,9 +712,10 @@
     <string name="push_off">已關閉</string>
     <string name="push_no_distributor">未安裝發布應用程式。請安裝一個，例如 ntfy，以使用推播。</string>
     <string name="push_profiles">其網站可以推播的設定檔</string>
+    <string name="push_locked">鎖定的設定檔不會收到推播。發給它的訊息會被丟棄，不會留到以後，它的網站只在其某個頁面開啟時傳送通知。</string>
     <string name="secure_dns">安全 DNS</string>
     <string name="secure_dns_explanation">透過你選擇的 DNS 伺服器，經由 https 查詢網站，讓網路無法看到或變更你查詢了哪些網站。</string>
-    <string name="secure_dns_dialog_body">你選擇的 DNS 伺服器會知道你在每個設定檔中查詢的每個網站。關閉後，像往常一樣由網路的 DNS 伺服器知道。搜尋建議仍使用 Android 的 DNS，這只會透露你使用的搜尋引擎。</string>
+    <string name="secure_dns_dialog_body">你選擇的 DNS 伺服器會知道你在每個設定檔中查詢的每個網站。關閉後，像往常一樣由網路的 DNS 伺服器知道。</string>
     <string name="secure_dns_off">已關閉</string>
     <string name="secure_dns_custom">自訂</string>
     <string name="secure_dns_custom_address">DNS 伺服器位址</string>

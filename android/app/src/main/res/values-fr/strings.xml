@@ -752,9 +752,10 @@
     <string name="push_off">Désactivé</string>
     <string name="push_no_distributor">Aucune appli distributrice n\'est installée. Installez-en une, comme ntfy, pour utiliser push.</string>
     <string name="push_profiles">Profils dont les sites peuvent envoyer du push</string>
+    <string name="push_locked">Un profil verrouillé ne reçoit pas de push. Un message qui lui est destiné est supprimé, pas gardé pour plus tard, et ses sites n\'envoient de notifications que pendant qu\'une de leurs pages est ouverte.</string>
     <string name="secure_dns">DNS sécurisé</string>
     <string name="secure_dns_explanation">Recherche les sites via un résolveur de votre choix, en https, pour que le réseau ne puisse ni voir ni modifier les sites que vous recherchez.</string>
-    <string name="secure_dns_dialog_body">Le résolveur choisi apprend chaque site que vous recherchez, dans tous les profils. Désactivé, c\'est le résolveur du réseau qui l\'apprend, comme toujours. Les suggestions de recherche utilisent toujours le DNS d\'Android, qui ne montre que le moteur de recherche que vous utilisez.</string>
+    <string name="secure_dns_dialog_body">Le résolveur choisi apprend chaque site que vous recherchez, dans tous les profils. Désactivé, c\'est le résolveur du réseau qui l\'apprend, comme toujours.</string>
     <string name="secure_dns_off">Désactivé</string>
     <string name="secure_dns_custom">Personnalisé</string>
     <string name="secure_dns_custom_address">Adresse du résolveur</string>

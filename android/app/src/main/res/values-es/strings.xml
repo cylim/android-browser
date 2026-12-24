@@ -752,9 +752,10 @@
     <string name="push_off">Desactivado</string>
     <string name="push_no_distributor">No hay ninguna app distribuidora instalada. Instala una, como ntfy, para usar push.</string>
     <string name="push_profiles">Perfiles cuyos sitios pueden enviar push</string>
+    <string name="push_locked">Un perfil bloqueado no recibe push. Un mensaje para él se descarta, no se guarda para después, y sus sitios solo notifican mientras una de sus páginas está abierta.</string>
     <string name="secure_dns">DNS seguro</string>
     <string name="secure_dns_explanation">Busca los sitios a través de un resolvedor que eliges, por https, para que la red no pueda ver ni cambiar qué sitios buscas.</string>
-    <string name="secure_dns_dialog_body">El resolvedor que elijas sabe cada sitio que buscas, en todos los perfiles. Desactivado, lo sabe el resolvedor de la red, como siempre. Las sugerencias de búsqueda siguen usando el DNS de Android, que solo muestra qué buscador usas.</string>
+    <string name="secure_dns_dialog_body">El resolvedor que elijas sabe cada sitio que buscas, en todos los perfiles. Desactivado, lo sabe el resolvedor de la red, como siempre.</string>
     <string name="secure_dns_off">Desactivado</string>
     <string name="secure_dns_custom">Personalizado</string>
     <string name="secure_dns_custom_address">Dirección del resolvedor</string>

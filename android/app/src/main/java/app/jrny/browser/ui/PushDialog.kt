@@ -97,6 +97,11 @@ internal fun PushDialog(
                             Text(profile.name)
                         }
                     }
+                    Text(
+                        stringResource(R.string.push_locked),
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 8.dp).testTag("push-locked"),
+                    )
                 }
             }
         },

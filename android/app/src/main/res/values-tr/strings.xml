@@ -732,9 +732,10 @@
     <string name="push_off">Kapalı</string>
     <string name="push_no_distributor">Dağıtıcı uygulaması yüklü değil. Push kullanmak için ntfy gibi bir tane yükleyin.</string>
     <string name="push_profiles">Siteleri push gönderebilen profiller</string>
+    <string name="push_locked">Kilitli bir profil push almaz. Ona gelen bir mesaj sonrası için saklanmaz, atılır ve siteleri yalnızca sayfalarından biri açıkken bildirim gönderir.</string>
     <string name="secure_dns">Güvenli DNS</string>
     <string name="secure_dns_explanation">Siteleri seçtiğiniz DNS sunucusu aracılığıyla https üzerinden arar, böylece ağ hangi siteleri aradığınızı göremez veya değiştiremez.</string>
-    <string name="secure_dns_dialog_body">Seçtiğiniz DNS sunucusu, her profilde aradığınız her siteyi öğrenir. Kapalıyken bunu her zamanki gibi ağın DNS sunucusu öğrenir. Arama önerileri yine Android\'in DNS\'ini kullanır; bu yalnızca hangi arama motorunu kullandığınızı gösterir.</string>
+    <string name="secure_dns_dialog_body">Seçtiğiniz DNS sunucusu, her profilde aradığınız her siteyi öğrenir. Kapalıyken bunu her zamanki gibi ağın DNS sunucusu öğrenir.</string>
     <string name="secure_dns_off">Kapalı</string>
     <string name="secure_dns_custom">Özel</string>
     <string name="secure_dns_custom_address">DNS sunucusu adresi</string>

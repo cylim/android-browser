@@ -1,6 +1,7 @@
 package app.jrny.browser.settings
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -14,7 +15,7 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class HttpSearchSuggestionsTest {
 
-    private val suggestions = HttpSearchSuggestions()
+    private val suggestions = HttpSearchSuggestions(InstrumentationRegistry.getInstrumentation().targetContext)
 
     @Test
     fun theAnswerIsReadAndTheRequestCarriesNoCookies() {

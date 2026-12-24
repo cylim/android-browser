@@ -812,9 +812,10 @@
     <string name="push_off">متوقف</string>
     <string name="push_no_distributor">لا يوجد تطبيق موزّع مثبّت. ثبّت واحدًا، مثل ntfy، لاستخدام الدفع.</string>
     <string name="push_profiles">الملفات الشخصية التي يمكن لمواقعها الدفع</string>
+    <string name="push_locked">لا يتلقى الملف الشخصي المقفل أي دفع. تُحذف الرسالة المرسلة إليه ولا تُحفظ لوقت لاحق، ولا تُظهر مواقعه إشعارات إلا أثناء فتح إحدى صفحاتها.</string>
     <string name="secure_dns">DNS الآمن</string>
     <string name="secure_dns_explanation">يبحث عن المواقع عبر محلّل تختاره، عبر https، فلا تستطيع الشبكة رؤية المواقع التي تبحث عنها أو تغييرها.</string>
-    <string name="secure_dns_dialog_body">يعرف المحلّل الذي تختاره كل موقع تبحث عنه، في كل ملف شخصي. عند الإيقاف، يعرفه محلّل الشبكة، كما كان دائمًا. تظل اقتراحات البحث تستخدم DNS في Android، الذي لا يكشف إلا محرك البحث الذي تستخدمه.</string>
+    <string name="secure_dns_dialog_body">يعرف المحلّل الذي تختاره كل موقع تبحث عنه، في كل ملف شخصي. عند الإيقاف، يعرفه محلّل الشبكة، كما كان دائمًا.</string>
     <string name="secure_dns_off">متوقف</string>
     <string name="secure_dns_custom">مخصّص</string>
     <string name="secure_dns_custom_address">عنوان المحلّل</string>

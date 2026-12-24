@@ -772,9 +772,10 @@
     <string name="push_off">Wyłączone</string>
     <string name="push_no_distributor">Nie zainstalowano aplikacji dystrybutora. Zainstaluj taką, na przykład ntfy, aby używać push.</string>
     <string name="push_profiles">Profile, których witryny mogą wysyłać push</string>
+    <string name="push_locked">Zablokowany profil nie otrzymuje push. Wiadomość dla niego jest odrzucana, a nie zachowywana na później, a jego witryny powiadamiają tylko wtedy, gdy jedna z ich stron jest otwarta.</string>
     <string name="secure_dns">Bezpieczny DNS</string>
     <string name="secure_dns_explanation">Wyszukuje witryny przez wybrany serwer DNS, przez https, aby sieć nie mogła widzieć ani zmieniać, jakich witryn szukasz.</string>
-    <string name="secure_dns_dialog_body">Wybrany serwer DNS poznaje każdą witrynę, której szukasz, w każdym profilu. Po wyłączeniu poznaje ją serwer DNS sieci, jak zawsze. Podpowiedzi wyszukiwania nadal używają DNS Androida, który pokazuje tylko, jakiej wyszukiwarki używasz.</string>
+    <string name="secure_dns_dialog_body">Wybrany serwer DNS poznaje każdą witrynę, której szukasz, w każdym profilu. Po wyłączeniu poznaje ją serwer DNS sieci, jak zawsze.</string>
     <string name="secure_dns_off">Wyłączony</string>
     <string name="secure_dns_custom">Własny</string>
     <string name="secure_dns_custom_address">Adres serwera DNS</string>

@@ -92,7 +92,7 @@ The engine downloads Google Safe Browsing's lists of dangerous sites and checks 
 
 ### Secure DNS
 
-Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't. Search suggestions don't go through it: Okapi asks the search engine for them itself, so your device's own resolver looks up the search engine's name. It never sees what you type.
+Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't. It looks up the search engine's name for search suggestions too, and never sees what you type.
 
 ### Filter lists for ad and tracker blocking
 

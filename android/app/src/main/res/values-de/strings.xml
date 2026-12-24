@@ -732,9 +732,10 @@
     <string name="push_off">Aus</string>
     <string name="push_no_distributor">Keine Verteiler-App ist installiert. Installiere eine, etwa ntfy, um Push zu verwenden.</string>
     <string name="push_profiles">Profile, deren Websites Push senden dürfen</string>
+    <string name="push_locked">Ein gesperrtes Profil erhält kein Push. Eine Nachricht dafür wird verworfen, nicht für später aufbewahrt, und seine Websites benachrichtigen nur, während eine ihrer Seiten geöffnet ist.</string>
     <string name="secure_dns">Sicheres DNS</string>
     <string name="secure_dns_explanation">Schlägt Websites über einen Resolver deiner Wahl nach, über https, sodass das Netzwerk nicht sehen oder ändern kann, welche Websites du nachschlägst.</string>
-    <string name="secure_dns_dialog_body">Der gewählte Resolver erfährt jede Website, die du nachschlägst, in jedem Profil. Ist es aus, erfährt es der Resolver des Netzwerks, wie bisher. Suchvorschläge verwenden weiter Androids DNS, das nur zeigt, welche Suchmaschine du verwendest.</string>
+    <string name="secure_dns_dialog_body">Der gewählte Resolver erfährt jede Website, die du nachschlägst, in jedem Profil. Ist es aus, erfährt es der Resolver des Netzwerks, wie bisher.</string>
     <string name="secure_dns_off">Aus</string>
     <string name="secure_dns_custom">Eigener</string>
     <string name="secure_dns_custom_address">Adresse des Resolvers</string>

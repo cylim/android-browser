@@ -712,9 +712,10 @@
     <string name="push_off">Nonaktif</string>
     <string name="push_no_distributor">Tidak ada aplikasi distributor yang terpasang. Pasang satu, seperti ntfy, untuk menggunakan push.</string>
     <string name="push_profiles">Profil yang situsnya dapat mengirim push</string>
+    <string name="push_locked">Profil yang terkunci tidak menerima push. Pesan untuknya dibuang, tidak disimpan untuk nanti, dan situsnya hanya memberi notifikasi saat salah satu halamannya terbuka.</string>
     <string name="secure_dns">DNS aman</string>
     <string name="secure_dns_explanation">Mencari situs melalui server DNS yang Anda pilih, melalui https, agar jaringan tidak dapat melihat atau mengubah situs yang Anda cari.</string>
-    <string name="secure_dns_dialog_body">Server DNS yang Anda pilih mengetahui setiap situs yang Anda cari, di setiap profil. Jika nonaktif, server DNS jaringan yang mengetahuinya, seperti biasa. Saran penelusuran tetap memakai DNS Android, yang hanya menunjukkan mesin pencari yang Anda gunakan.</string>
+    <string name="secure_dns_dialog_body">Server DNS yang Anda pilih mengetahui setiap situs yang Anda cari, di setiap profil. Jika nonaktif, server DNS jaringan yang mengetahuinya, seperti biasa.</string>
     <string name="secure_dns_off">Nonaktif</string>
     <string name="secure_dns_custom">Kustom</string>
     <string name="secure_dns_custom_address">Alamat server DNS</string>

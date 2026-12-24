@@ -763,9 +763,10 @@
     <string name="push_off">Off</string>
     <string name="push_no_distributor">No distributor app is installed. Install one, such as ntfy, to use push.</string>
     <string name="push_profiles">Profiles whose sites can push</string>
+    <string name="push_locked">A locked Profile gets no push. A message for it is dropped, not kept for later, and its sites notify only while one of their pages is open.</string>
     <string name="secure_dns">Secure DNS</string>
     <string name="secure_dns_explanation">Looks up sites through a resolver you choose, over https, so the network can\'t see or change which sites you look up.</string>
-    <string name="secure_dns_dialog_body">The resolver you choose learns every site you look up, in every Profile. Off, the network\'s own resolver does, as it always has. Search suggestions still use Android\'s DNS, which shows only which search engine you use.</string>
+    <string name="secure_dns_dialog_body">The resolver you choose learns every site you look up, in every Profile. Off, the network\'s own resolver does, as it always has.</string>
     <string name="secure_dns_off">Off</string>
     <string name="secure_dns_custom">Custom</string>
     <string name="secure_dns_custom_address">Resolver address</string>

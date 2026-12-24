@@ -772,9 +772,10 @@
     <string name="push_off">Выкл.</string>
     <string name="push_no_distributor">Приложение-дистрибьютор не установлено. Установите какое-нибудь, например ntfy, чтобы использовать пуш.</string>
     <string name="push_profiles">Профили, сайты которых могут присылать пуш</string>
+    <string name="push_locked">Заблокированный профиль не получает пуш. Сообщение для него отбрасывается, а не сохраняется на потом, и его сайты присылают уведомления, только пока открыта одна из их страниц.</string>
     <string name="secure_dns">Безопасный DNS</string>
     <string name="secure_dns_explanation">Ищет сайты через выбранный вами DNS-сервер по https, чтобы сеть не могла видеть или изменять, какие сайты вы ищете.</string>
-    <string name="secure_dns_dialog_body">Выбранный вами DNS-сервер узнаёт каждый сайт, который вы ищете, во всех профилях. Когда функция выключена, его узнаёт DNS-сервер сети, как обычно. Поисковые подсказки по-прежнему используют DNS Android, который раскрывает только то, какой поисковой системой вы пользуетесь.</string>
+    <string name="secure_dns_dialog_body">Выбранный вами DNS-сервер узнаёт каждый сайт, который вы ищете, во всех профилях. Когда функция выключена, его узнаёт DNS-сервер сети, как обычно.</string>
     <string name="secure_dns_off">Выкл.</string>
     <string name="secure_dns_custom">Свой</string>
     <string name="secure_dns_custom_address">Адрес DNS-сервера</string>

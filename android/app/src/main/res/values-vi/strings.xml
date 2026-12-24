@@ -712,9 +712,10 @@
     <string name="push_off">Tắt</string>
     <string name="push_no_distributor">Chưa cài ứng dụng phân phối. Hãy cài một ứng dụng, như ntfy, để dùng push.</string>
     <string name="push_profiles">Các hồ sơ có trang được gửi push</string>
+    <string name="push_locked">Hồ sơ bị khóa không nhận push. Tin nhắn gửi cho hồ sơ đó bị bỏ, không giữ lại để dùng sau, và các trang của hồ sơ chỉ thông báo khi một trang của chúng đang mở.</string>
     <string name="secure_dns">DNS an toàn</string>
     <string name="secure_dns_explanation">Tra cứu trang qua máy chủ DNS bạn chọn, bằng https, để mạng không thể thấy hoặc thay đổi những trang bạn tra cứu.</string>
-    <string name="secure_dns_dialog_body">Máy chủ DNS bạn chọn biết mọi trang bạn tra cứu, trong mọi hồ sơ. Khi tắt, máy chủ DNS của mạng biết như thường lệ. Gợi ý tìm kiếm vẫn dùng DNS của Android, chỉ cho thấy bạn dùng công cụ tìm kiếm nào.</string>
+    <string name="secure_dns_dialog_body">Máy chủ DNS bạn chọn biết mọi trang bạn tra cứu, trong mọi hồ sơ. Khi tắt, máy chủ DNS của mạng biết như thường lệ.</string>
     <string name="secure_dns_off">Tắt</string>
     <string name="secure_dns_custom">Tùy chỉnh</string>
     <string name="secure_dns_custom_address">Địa chỉ máy chủ DNS</string>

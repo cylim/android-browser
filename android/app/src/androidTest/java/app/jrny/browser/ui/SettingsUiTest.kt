@@ -195,8 +195,7 @@ class SettingsUiTest {
         openSettings()
         compose.onNodeWithTag("setting-secure-dns").performScrollTo().assert(hasText("Off", substring = true)).performClick()
         compose.onNodeWithTag("dns-Off").assertIsSelected()
-        // Suggestions are Okapi's own requests, which the engine's resolver doesn't look up.
-        compose.onNodeWithText("Search suggestions still use Android's DNS", substring = true).assertExists()
+        compose.onNodeWithText("The resolver you choose learns every site you look up, in every Profile.", substring = true).assertExists()
         compose.onNodeWithTag("dns-Custom").performClick()
         compose.onNodeWithTag("dns-custom-field").performTextReplacement("http://dns.example/dns-query")
         compose.onNodeWithTag("dns-save").assertIsNotEnabled()
@@ -255,6 +254,8 @@ class SettingsUiTest {
         // Chosen, it starts in every Profile, and each can be left out.
         compose.onNodeWithTag("push-profile-test-1").performScrollTo().assertIsOn()
         compose.onNodeWithTag("push-profile-test-2").performScrollTo().assertIsOn().performClick().assertIsOff()
+        // A locked Profile's messages are dropped, and the dialog says so.
+        compose.onNodeWithTag("push-locked").performScrollTo().assert(hasText("A locked Profile gets no push.", substring = true))
         compose.onNodeWithTag("push-save").performClick()
         assertEquals(listOf<Pair<String?, Set<ProfileId>>>("org.example.ntfy" to setOf(TestProfiles.personal.id)), pushed)
         compose.onNodeWithTag("setting-push").assert(hasText("ntfy", substring = true))
