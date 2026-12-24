@@ -10,11 +10,11 @@ import android.view.KeyboardShortcutGroup
 import android.view.Menu
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.ComposeView
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -72,7 +72,9 @@ class MainActivity : ComponentActivity() {
             openNewTab(intent)
             openSharedText(intent)
         }
-        setContent {
+        val content = ComposeView(this)
+        setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(content) })
+        content.setContent {
             // The theme is a setting: the device's, or always light or dark.
             val settings by browser.settings.collectAsState()
             SystemBarsFollowTheme(settings.theme.isDark())
@@ -88,19 +90,24 @@ class MainActivity : ComponentActivity() {
     private val addressFocus = AddressFocusRequests()
 
     /**
-     * The browser's keyboard shortcuts ([Shortcut]), seen here before any view: the page's view
-     * would otherwise take them while it has the focus. Both the press and the release are kept
-     * from the views.
+     * Runs the browser's keyboard shortcut ([Shortcut]) that [event] presses, if it presses one.
+     * True keeps the press and the release from the keyboard app and the views.
+     */
+    private fun takeShortcut(event: KeyEvent): Boolean {
+        val shortcut = Shortcut.of(event) ?: return false
+        val browser = browser ?: return false
+        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) browser.run(shortcut, addressFocus)
+        return true
+    }
+
+    /**
+     * The shortcuts while no view has the focus: [ShortcutKeys] sees keys only on their way to
+     * a focused view.
      *
      * androidx.core marks its own override restricted; calling the activity's own super is meant.
      */
     @SuppressLint("RestrictedApi")
-    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        val shortcut = Shortcut.of(event) ?: return super.dispatchKeyEvent(event)
-        val browser = browser ?: return super.dispatchKeyEvent(event)
-        if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) browser.run(shortcut, addressFocus)
-        return true
-    }
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean = takeShortcut(event) || super.dispatchKeyEvent(event)
 
     /** Lists the shortcuts in Android's keyboard shortcut helper (Meta+/). */
     override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {

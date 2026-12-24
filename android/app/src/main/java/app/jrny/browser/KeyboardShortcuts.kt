@@ -1,6 +1,7 @@
 package app.jrny.browser
 
 import android.content.Context
+import android.widget.FrameLayout
 import android.view.KeyEvent
 import android.view.KeyboardShortcutGroup
 import android.view.KeyboardShortcutInfo
@@ -11,8 +12,8 @@ import app.jrny.browser.address.WebAddress
 
 /**
  * The browser's keyboard shortcuts, all with Ctrl (SPEC, "Keyboard shortcuts"). They work while
- * the page has the keyboard's focus too: the activity sees them before any view does. Meta+/
- * lists them in Android's shortcut helper.
+ * the page has the keyboard's focus too: [ShortcutKeys] sees them before the keyboard app and any
+ * view do. Meta+/ lists them in Android's shortcut helper.
  */
 enum class Shortcut(val keyCode: Int, val shift: Boolean, @StringRes val label: Int) {
     NewTab(KeyEvent.KEYCODE_T, shift = false, R.string.new_tab),
@@ -42,6 +43,16 @@ enum class Shortcut(val keyCode: Int, val shift: Boolean, @StringRes val label: 
             },
         )
     }
+}
+
+/**
+ * The activity's root view, which hands each key to [take] before the keyboard app gets it.
+ * Android gives a hardware key to the keyboard app before the activity sees it, and Gboard can
+ * keep one for itself: on a device that had just started, it kept Ctrl+Shift+Tab. [take] returns
+ * true for a key it used.
+ */
+class ShortcutKeys(context: Context, private val take: (KeyEvent) -> Boolean) : FrameLayout(context) {
+    override fun dispatchKeyEventPreIme(event: KeyEvent): Boolean = take(event) || super.dispatchKeyEventPreIme(event)
 }
 
 /**

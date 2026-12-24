@@ -240,7 +240,7 @@ With a hardware keyboard, these work in both layouts, also while the page has th
 - Ctrl+L: the address field, with the whole address selected. In the Rail, which has none, it does nothing.
 - Ctrl+R: Reload. Ctrl+F: Find in page, on a web page.
 
-A page doesn't get these keys.
+Neither a page nor the keyboard app gets these keys: Okapi takes them before the keyboard app does.
 
 ### Mouse
 

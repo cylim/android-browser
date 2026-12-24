@@ -382,6 +382,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Push dialog says that a locked Profile gets no push: a message for it is dropped, not kept for later.
 - Fixed: a site's notification shown before its Profile's lock was turned on kept naming the site and what it said. It now changes to "A site in a locked Profile has a notification" once the lock is on.
 
+### Whole device suite, 2026-12-24
+
+- Fixed: Gboard could keep Ctrl+Shift+Tab for itself, so the previous Tab didn't open. Okapi now takes its keyboard shortcuts before the keyboard app sees them.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
