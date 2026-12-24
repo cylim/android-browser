@@ -313,6 +313,34 @@ class BrowserStateTest {
             assertEquals("cookies: jrny_private=c", onMain { back.title.trim() })
         }
 
+    /**
+     * Android can end the engine's page process to free memory, as on a phone with 2 GB. A normal
+     * Tab and a Private Tab keep their sign-ins: cookies live in the app's own process (SPEC, "Tabs").
+     */
+    @Test
+    fun signInsOutliveThePageProcessThatAndroidEnds() =
+        TestServer(mapOf("/set-normal" to "set-cookie:jrny_normal=d", "/set-private" to "set-cookie:jrny_private=d", "/echo" to "echo-cookies")).use { server ->
+            val browser = newBrowser()
+            val normalId = active(browser).selected.id
+            val normal = show(browser, normalId)
+            loadUntil(normal, server.url("/set-normal")) { it == "cookie set" }
+            val (_, private) = openPrivate(browser)
+            loadUntil(private, server.url("/set-private")) { it == "cookie set" }
+            for ((tab, cookie) in listOf(private to "jrny_private=d", normal to "jrny_normal=d")) {
+                if (tab === normal) {
+                    val profile = active(browser).profile
+                    onMain { browser.leavePrivateTabs(profile) }
+                    show(browser, normalId)
+                }
+                val ended = onMain { tab.session }
+                // Without a crash report the engine takes this for Android ending the process (TabTest).
+                onMain { ended.load(org.mozilla.geckoview.GeckoSession.Loader().uri("about:crashcontent").flags(org.mozilla.geckoview.GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
+                await("a new session", 15_000) { tab.session !== ended }
+                loadUntil(tab, server.url("/echo")) { it.startsWith("cookies:") }
+                assertEquals("cookies: $cookie", onMain { tab.title.trim() })
+            }
+        }
+
     /** A Profile's Private Tabs share one store (SPEC, "Private Tabs"). */
     @Test
     fun aProfilesPrivateTabsShareTheirCookies() =
