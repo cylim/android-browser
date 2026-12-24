@@ -65,16 +65,16 @@ class CustomTabActivity : PageWindowActivity() {
      */
     private fun send(window: PageWindowState, action: CustomTabRequest.CallerAction) {
         val url = window.tab.url ?: return
-        val options = ActivityOptions.makeBasic().apply {
-            if (Build.VERSION.SDK_INT >= 36) {
-                setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
-            } else {
-                @Suppress("DEPRECATION")
-                setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
-            }
+        // Before Android 14, a visible app's PendingIntent may open the caller's screens without asking.
+        val options = when {
+            Build.VERSION.SDK_INT >= 36 -> ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOW_IF_VISIBLE)
+            Build.VERSION.SDK_INT >= 34 -> @Suppress("DEPRECATION") ActivityOptions.makeBasic()
+                .setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
+            else -> null
         }
         try {
-            action.intent.send(this, 0, Intent().setData(Uri.parse(url)), null, null, null, options.toBundle())
+            action.intent.send(this, 0, Intent().setData(Uri.parse(url)), null, null, null, options?.toBundle())
         } catch (_: PendingIntent.CanceledException) {
         }
     }

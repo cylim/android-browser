@@ -111,7 +111,7 @@ android {
 
     defaultConfig {
         applicationId = "app.jrny.browser"
-        minSdk = 35
+        minSdk = 31
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"
@@ -135,6 +135,9 @@ android {
     packaging {
         jniLibs.useLegacyPackaging = true
     }
+
+    // The device tests run on Android 12 too, so lint's NewApi check reads them as well.
+    lint { checkTestSources = true }
 
     buildFeatures {
         compose = true

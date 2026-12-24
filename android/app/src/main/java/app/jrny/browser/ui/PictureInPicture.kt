@@ -36,6 +36,8 @@ fun floatsWhilePlaying(tab: Tab, size: Pair<Int, Int>?): Boolean {
         PictureInPictureParams.Builder().setAutoEnterEnabled(playing).setAspectRatio(ratio).setSeamlessResizeEnabled(true).build()
     }
     val current by rememberUpdatedState(params)
+    // PictureInPictureParams.isAutoEnterEnabled reads it back only on Android 13 and later.
+    val enters by rememberUpdatedState(playing)
     DisposableEffect(activity, tab) {
         val changed = Consumer<PictureInPictureModeChangedInfo> { info ->
             floating = info.isInPictureInPictureMode
@@ -43,7 +45,7 @@ fun floatsWhilePlaying(tab: Tab, size: Pair<Int, Int>?): Boolean {
             if (!info.isInPictureInPictureMode && !activity.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) tab.media?.controls?.pause()
         }
         val leaving = Runnable {
-            if (current.isAutoEnterEnabled) runCatching { activity.enterPictureInPictureMode(current) }
+            if (enters) runCatching { activity.enterPictureInPictureMode(current) }
         }
         activity.addOnPictureInPictureModeChangedListener(changed)
         activity.addOnUserLeaveHintListener(leaving)

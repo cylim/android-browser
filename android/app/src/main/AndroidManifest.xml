@@ -260,7 +260,7 @@
 
         <!--
             Off: at start, androidx.emoji2 asks the device's font provider, Google Play services on
-            most phones, for an emoji font. Android 15 and later have current emoji themselves.
+            most phones, for an emoji font. Android has its own; the emoji the Profile editor offers are in Android 12's.
         -->
         <provider
             android:name="androidx.startup.InitializationProvider"

@@ -38,6 +38,7 @@ class JrnyApplication : Application() {
             linkWrappers = LinkWrapperRepository(getSharedPreferences("settings", MODE_PRIVATE)),
             searchSuggestions = HttpSearchSuggestions(),
             siteIcons = SiteIconStore(File(filesDir, "site-icons")),
+            liveTabLimit = LiveTabLimit.forDevice(this),
         )
     }
 

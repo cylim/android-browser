@@ -1,5 +1,6 @@
 package app.jrny.browser.settings
 
+import app.jrny.browser.readAtMost
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -36,7 +37,7 @@ class HttpSearchSuggestions : SearchSuggestions {
     /** Asks the address made from [template], with `%s` replaced by the encoded [query]. */
     internal suspend fun fetch(template: String, query: String): List<String> = withContext(Dispatchers.IO) {
         runCatching {
-            val url = URL(template.replace("%s", URLEncoder.encode(query, Charsets.UTF_8)))
+            val url = URL(template.replace("%s", URLEncoder.encode(query, "UTF-8")))
             val connection = (url.openConnection() as HttpURLConnection).apply {
                 connectTimeout = TIMEOUT_MS
                 readTimeout = TIMEOUT_MS
@@ -46,7 +47,7 @@ class HttpSearchSuggestions : SearchSuggestions {
             }
             try {
                 if (connection.responseCode != HttpURLConnection.HTTP_OK) return@runCatching emptyList()
-                val body = connection.inputStream.use { it.readNBytes(MAX_BYTES) }.toString(Charsets.UTF_8)
+                val body = connection.inputStream.use { it.readAtMost(MAX_BYTES) }.toString(Charsets.UTF_8)
                 SuggestionParser.parse(body)
             } finally {
                 connection.disconnect()

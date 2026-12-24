@@ -232,6 +232,8 @@ private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowS
             if (suggestions != null) {
                 suggestions(Modifier.weight(1f).padding(top = GUTTER).imePadding())
             } else {
+            // "Paste and go" sits above the Tab list while nothing is typed, and leaves it in place.
+            slots.pasteAndGo?.invoke(Modifier.padding(top = GUTTER))
             // "Pinned" comes first, once something is pinned. The "Tabs" label's text starts on
             // the content line; the new-Tab button sits in the icon column at the end, under the
             // collapse arrow. Both labels scroll with the list.

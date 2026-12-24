@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Bundle
+import androidx.core.os.BundleCompat
 import app.jrny.browser.address.WebAddress
 
 /**
@@ -75,16 +76,16 @@ class CustomTabRequest(
             } catch (_: RuntimeException) {
                 null
             }
-            val darkParams = if (dark) read { extras.getSparseParcelableArray(EXTRA_COLOR_SCHEME_PARAMS, Bundle::class.java)?.get(COLOR_SCHEME_DARK) } else null
+            val darkParams = if (dark) read { BundleCompat.getSparseParcelableArray(extras, EXTRA_COLOR_SCHEME_PARAMS, Bundle::class.java)?.get(COLOR_SCHEME_DARK) } else null
             val color = read { darkParams?.takeIf { it.containsKey(EXTRA_TOOLBAR_COLOR) }?.getInt(EXTRA_TOOLBAR_COLOR) }
                 ?: read { extras.takeIf { it.containsKey(EXTRA_TOOLBAR_COLOR) }?.getInt(EXTRA_TOOLBAR_COLOR) }
-            val items = read { extras.getParcelableArrayList(EXTRA_MENU_ITEMS, Bundle::class.java) }.orEmpty()
+            val items = read { BundleCompat.getParcelableArrayList(extras, EXTRA_MENU_ITEMS, Bundle::class.java) }.orEmpty()
                 .asSequence()
                 .mapNotNull { item -> read { action(item.getString(KEY_MENU_ITEM_TITLE), null, item) } }
                 .take(MAX_MENU_ITEMS)
                 .toList()
             val button = read { extras.getBundle(EXTRA_ACTION_BUTTON) }?.let { bundle ->
-                read { bundle.getParcelable(KEY_ICON, Bitmap::class.java) }
+                read { BundleCompat.getParcelable(bundle, KEY_ICON, Bitmap::class.java) }
                     ?.takeIf(::fitsTheBar)
                     ?.let { icon -> read { action(bundle.getString(KEY_DESCRIPTION), icon, bundle) } }
             }
@@ -100,7 +101,7 @@ class CustomTabRequest(
 
         private fun action(label: String?, icon: Bitmap?, bundle: Bundle): CallerAction? {
             val text = label?.trim()?.take(MAX_LABEL)?.takeIf { it.isNotEmpty() } ?: return null
-            val intent = bundle.getParcelable(KEY_PENDING_INTENT, PendingIntent::class.java) ?: return null
+            val intent = BundleCompat.getParcelable(bundle, KEY_PENDING_INTENT, PendingIntent::class.java) ?: return null
             return CallerAction(text, icon, intent)
         }
 

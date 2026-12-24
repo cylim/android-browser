@@ -20,13 +20,13 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.hasEditableText
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.PinnedItem
@@ -136,7 +136,7 @@ class StartPageUiTest {
             putKeyboardAway()
             compose.onNodeWithTag("start-page").assertIsDisplayed()
             compose.onNodeWithTag("start-page-profile").assert(contains("Personal"))
-            compose.onNodeWithTag("address").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("")))
+            compose.onNodeWithTag("address").assert(hasEditableText(""))
         }
     }
 

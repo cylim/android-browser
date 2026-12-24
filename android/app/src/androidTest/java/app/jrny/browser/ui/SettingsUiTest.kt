@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasText
@@ -33,6 +32,7 @@ import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.hasEditableText
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.settings.DnsProvider
@@ -363,7 +363,7 @@ class SettingsUiTest {
         compose.onNodeWithTag("tab-list").assertExists()
         // The field shows the page's own address again.
         compose.onNodeWithTag("address").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(tab.url!!)),
+            hasEditableText(tab.url!!),
         )
     }
 

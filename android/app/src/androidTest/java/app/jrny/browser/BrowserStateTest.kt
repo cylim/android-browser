@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import android.content.ComponentCallbacks2
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -18,6 +19,7 @@ import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
@@ -100,10 +102,10 @@ class BrowserStateTest {
     }
 
     /** A BrowserState, as the activity makes one, on the shared database. */
-    private fun newBrowser(): BrowserState {
+    private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST): BrowserState {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scopes += scope
-        val services = BrowserServices(repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+        val services = BrowserServices(repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
     }
 
@@ -111,6 +113,18 @@ class BrowserStateTest {
     private fun active(browser: BrowserState): ActiveProfileTabs {
         await("active Profile") { browser.active.value != null }
         return onMain { browser.active.value!! }
+    }
+
+    /**
+     * Personal, active, and a new Work Profile, made before any BrowserState. Creating a Profile
+     * makes it active, and a BrowserState made earlier gives that change some milliseconds later:
+     * a test that then read "the Active Profile's selected Tab" got Personal's or Work's Tab by timing.
+     */
+    private fun personalAndWork(): Pair<Profile, Profile> = runBlocking {
+        val personal = profiles.activeProfile.first()!!
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build)
+        profiles.activate(personal.id)
+        personal to work
     }
 
     /** Waits for the Active Profile's selected Tab to be [id], then shows it, as BrowserScreen does. */
@@ -217,7 +231,7 @@ class BrowserStateTest {
             awaitSaved(browser, id, titled("page$n"), "page$n navigate")
             id
         }
-        assertEquals(BrowserState.MAX_LIVE_TABS, onMain { browser.liveTabCount })
+        assertEquals(onMain { browser.liveTabLimit }, onMain { browser.liveTabCount })
         assertFalse(onMain { browser.isLive(opened[0]) })
         assertFalse(onMain { browser.isLive(opened[1]) })
         (2..6).forEach { assertTrue(onMain { browser.isLive(opened[it]) }) }
@@ -226,8 +240,66 @@ class BrowserStateTest {
         runBlocking { tabs.select(opened[0]) }
         val reloaded = show(browser, opened[0])
         await("first page back") { !reloaded.isLoading && reloaded.url == titled("page1") && reloaded.title == "page1 navigate" }
-        assertEquals(BrowserState.MAX_LIVE_TABS, onMain { browser.liveTabCount })
+        assertEquals(onMain { browser.liveTabLimit }, onMain { browser.liveTabCount })
         assertFalse(onMain { browser.isLive(opened[2]) })
+    }
+
+    @Test
+    fun aDeviceWithLessMemoryKeepsFewerTabsLive() {
+        val browser = newBrowser(liveTabLimit = 2)
+        val personal = active(browser).profile.id
+        val opened = (1..3).map { show(browser, runBlocking { tabs.open(personal) }); active(browser).selected.id }
+        assertEquals(2, onMain { browser.liveTabCount })
+        assertFalse(onMain { browser.isLive(opened[0]) })
+    }
+
+    @Test
+    fun androidsMemoryWarningsUnloadTheTabsNotOnScreenAndTheyComeBackWithTheirPages() {
+        val browser = newBrowser()
+        val personal = active(browser).profile.id
+        val first = runBlocking { tabs.open(personal) }
+        val firstTab = show(browser, first)
+        load(firstTab, titled("one"), "one navigate")
+        load(firstTab, titled("two"), "two navigate")
+        await("both pages described") { firstTab.sessionState?.size == 2 }
+        val opened = listOf(first) + (2..4).map { n ->
+            val id = runBlocking { tabs.open(personal) }
+            load(show(browser, id), titled("page$n"), "page$n navigate")
+            id
+        }
+        assertEquals(4, onMain { browser.liveTabCount })
+
+        // Memory runs low: half of the 5 stay, the least recently shown go.
+        onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) }
+        assertEquals(3, onMain { browser.liveTabCount })
+        assertFalse(onMain { browser.isLive(first) })
+        // The app went to the background: only the Tab on screen stays.
+        onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
+        assertEquals(listOf(false, false, false, true), opened.map { onMain { browser.isLive(it) } })
+
+        runBlocking { tabs.select(first) }
+        val back = show(browser, first)
+        await("page two back") { !back.isLoading && back.url == titled("two") && back.title.startsWith("two") }
+        await("Back works") { back.canGoBack }
+    }
+
+    @Test
+    fun aTabPlayingSoundStaysThroughAMemoryWarning() = TestServer(mapOf("/page" to app.jrny.browser.media.tonePage("<audio id=a loop autoplay></audio>", onTap = "a.play()"))).use { server ->
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        val site = app.jrny.browser.site.SiteOrigin.of(server.url("/"))!!
+        onMain { browser.setSiteSetting(profile, site, app.jrny.browser.site.SiteSetting.Autoplay, true) }
+        await("autoplay allowed") { runBlocking { repositories.siteSettings.sitesOn(app.jrny.browser.site.SiteSetting.Autoplay).first() }[profile.id].orEmpty().contains(site) }
+        val song = active(browser).selected.id
+        val playing = show(browser, song)
+        onMain { playing.load(server.url("/page")) }
+        await("playing") { playing.media?.playing == true }
+        val other = runBlocking { tabs.open(profile.id) }
+        show(browser, other)
+
+        onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
+        assertTrue(onMain { browser.isLive(song) })
+        assertTrue(onMain { browser.isLive(other) })
     }
 
     @Test
@@ -242,7 +314,7 @@ class BrowserStateTest {
         // The engine describes the Tab's pages a moment after they load.
         await("both pages described") { tab.sessionState?.size == 2 }
         // Five other Tabs shown: the first one unloads.
-        repeat(BrowserState.MAX_LIVE_TABS) { show(browser, runBlocking { tabs.open(personal) }) }
+        repeat(onMain { browser.liveTabLimit }) { show(browser, runBlocking { tabs.open(personal) }) }
         assertFalse(onMain { browser.isLive(first) })
 
         runBlocking { tabs.select(first) }
@@ -254,7 +326,7 @@ class BrowserStateTest {
 
         // A new run of the app has only the saved address: page content never reaches the disk.
         val restarted = newBrowser()
-        repeat(BrowserState.MAX_LIVE_TABS) { show(restarted, runBlocking { tabs.open(personal) }) }
+        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(personal) }) }
         runBlocking { tabs.select(first) }
         val fresh = show(restarted, first)
         await("restored") { !fresh.isLoading && fresh.url == titled("one") }
@@ -294,7 +366,7 @@ class BrowserStateTest {
             show(browser, id)
             ids += id
         }
-        assertEquals(BrowserState.MAX_LIVE_TABS, onMain { browser.liveTabCount })
+        assertEquals(onMain { browser.liveTabLimit }, onMain { browser.liveTabCount })
         assertFalse(onMain { browser.isLive(ids.first()) })
     }
 
@@ -411,8 +483,8 @@ class BrowserStateTest {
 
     @Test
     fun aWrappedIncomingLinkOpensWhereTheAddressItCarriesWouldAndAMoveOffersThatSite() {
-        val board = "/wrap?to=" + java.net.URLEncoder.encode("http://127.0.0.1:1/work/board", Charsets.UTF_8)
-        val elsewhere = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", Charsets.UTF_8)
+        val board = "/wrap?to=" + java.net.URLEncoder.encode("http://127.0.0.1:1/work/board", "UTF-8")
+        val elsewhere = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
         TestServer(mapOf(board to "<title>wrapped board</title>", elsewhere to "<title>wrapped elsewhere</title>")).use { server ->
             val browser = newBrowser()
             val personal = active(browser).profile
@@ -448,7 +520,7 @@ class BrowserStateTest {
 
     @Test
     fun aMovedWrappedLinkThatOnlyTheWrappersRuleSentOffersANewRuleForTheSiteItCarries() {
-        val wrapped = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", Charsets.UTF_8)
+        val wrapped = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
         TestServer(mapOf(wrapped to "<title>wrapped elsewhere</title>")).use { server ->
             val browser = newBrowser()
             val personal = active(browser).profile
@@ -1785,12 +1857,10 @@ class BrowserStateTest {
     @Test
     fun clearingCookiesSignsTheProfileOutAndLeavesOthersAlone() {
         TestServer(mapOf("/a" to "set-cookie:a=1", "/b" to "set-cookie:b=2", "/echo" to "echo-cookies")).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
-            runBlocking { profiles.activate(personal.id) }
-            await("personal active") { browser.active.value?.profile?.id == personal.id }
             val mine = show(browser, active(browser).selected.id)
+            assertEquals(WebProfile.of(personal.id), mine.profile)
             val theirs = onMain { Tab(context, WebProfile.of(work.id)) }
             try {
                 load(mine, server.url("/a"), "cookie set")
@@ -1815,10 +1885,10 @@ class BrowserStateTest {
             "function count(){caches.keys().then(function(k){document.title='caches '+k.length})}" +
             "caches.open('okapi-test').then(function(c){return c.put('/x',new Response('a'))}).then(count)</script>"
         TestServer(mapOf("/cache" to page), loopback = true).use { server ->
+            val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val personal = active(browser).profile
-            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
             val mine = show(browser, active(browser).selected.id)
+            assertEquals(WebProfile.of(personal.id), mine.profile)
             val theirs = onMain { Tab(context, WebProfile.of(work.id)) }
             try {
                 load(mine, server.url("/cache"), "caches 1")

@@ -73,8 +73,9 @@ fun rememberCopiedTextOffered(): Boolean {
 }
 
 /**
- * "Paste and go", in the suggestions' place while nothing is typed: it reads the clipboard and
- * opens what was copied as if it had been typed and sent with Go. Laid out like a suggestion.
+ * "Paste and go", while nothing is typed: it reads the clipboard and opens what was copied as if
+ * it had been typed and sent with Go. Laid out like a suggestion, in the suggestions' place under
+ * the bottom bar's field and above the Sidebar's Tab list.
  */
 @Composable
 fun PasteAndGoRow(onPaste: (String) -> Unit, modifier: Modifier = Modifier) {

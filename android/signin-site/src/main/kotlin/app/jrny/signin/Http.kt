@@ -57,7 +57,7 @@ class Request(
         private fun decodeForm(text: String): Map<String, String> = text.split('&').filter { it.isNotEmpty() }
             .associate { decode(it.substringBefore('=')) to decode(it.substringAfter('=', "")) }
 
-        private fun decode(text: String): String = URLDecoder.decode(text, Charsets.UTF_8)
+        private fun decode(text: String): String = URLDecoder.decode(text, "UTF-8")
     }
 }
 
@@ -103,4 +103,4 @@ fun html(text: String): String = text.replace("&", "&amp;").replace("<", "&lt;")
 /** [text] made safe inside a JavaScript or JSON string. */
 fun jsEscape(text: String): String = text.replace("\\", "\\\\").replace("\"", "\\\"").replace("'", "\\'").replace("<", "\\u003c").replace("\n", "\\n")
 
-fun encode(text: String): String = URLEncoder.encode(text, Charsets.UTF_8)
+fun encode(text: String): String = URLEncoder.encode(text, "UTF-8")

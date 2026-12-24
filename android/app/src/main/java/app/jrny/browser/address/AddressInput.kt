@@ -63,7 +63,7 @@ object AddressInput {
         if (scheme == null && text.none(Char::isWhitespace)) {
             webAddressWithoutScheme(text)?.let { return it }
         }
-        return searchTemplate.replace("%s", URLEncoder.encode(text, Charsets.UTF_8))
+        return searchTemplate.replace("%s", URLEncoder.encode(text, "UTF-8"))
     }
 
     /**

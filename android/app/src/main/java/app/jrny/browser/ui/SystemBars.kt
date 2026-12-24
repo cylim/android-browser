@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.graphics.Color
+import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -20,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import java.util.WeakHashMap
 
 /**
  * Hides the status bar, so the page and controls run to the top edge with no reserved strip.
@@ -53,16 +55,30 @@ fun HideStatusBar(fullscreen: Boolean = false) {
 /**
  * While [secure], the window can't be captured: no screenshots, no screen recording, and a blank
  * card in the recent-apps list (SPEC, "Private Tabs"). Dialogs, menus and sheets opened from the
- * window take the same protection.
+ * window take the same protection. The window stays secure while any caller asks: a Private Tab,
+ * or a locked Profile before Android 13 (see [HiddenFromRecents]).
  */
 @Composable
 fun SecureWindow(secure: Boolean) {
     val window = LocalActivity.current?.window ?: return
     DisposableEffect(window, secure) {
-        if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        if (!secure) return@DisposableEffect onDispose {}
+        secureAsks[window] = (secureAsks[window] ?: 0) + 1
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        onDispose {
+            val left = (secureAsks[window] ?: 1) - 1
+            if (left > 0) {
+                secureAsks[window] = left
+            } else {
+                secureAsks.remove(window)
+                window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            }
+        }
     }
 }
+
+/** How many [SecureWindow] calls ask each window to be secure now. Main thread only. */
+private val secureAsks = WeakHashMap<Window, Int>()
 
 /**
  * Dark mode doesn't recreate the activity (`configChanges` includes `uiMode`), so the status and

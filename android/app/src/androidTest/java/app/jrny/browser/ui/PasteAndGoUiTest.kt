@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.DpSize
@@ -22,6 +23,8 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,13 +46,13 @@ class PasteAndGoUiTest {
     }
 
     /** A new, empty Tab, private or not, with [clip] on the clipboard. */
-    private fun show(private: Boolean, clip: ClipData) {
+    private fun show(private: Boolean, clip: ClipData, size: DpSize = DpSize(411.dp, 891.dp)) {
         compose.runOnUiThread {
             val id = ProfileId("test-paste-and-go")
             tab = Tab(context, if (private) WebProfile.privateOf(id, 1) else WebProfile.of(id))
         }
         compose.setContent {
-            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
                 JrnyTheme {
                     val saved = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, null, "", 0, selected = true, isPrivate = private)
                     BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
@@ -72,6 +75,23 @@ class PasteAndGoUiTest {
         compose.onNodeWithTag("address").performTextReplacement("")
         compose.onNodeWithTag("paste-and-go").assertIsDisplayed().performClick()
         compose.waitUntil(15_000) { tab.url == "https://example.com/copied" }
+    }
+
+    @Test
+    fun inTheSidebarTheOfferSitsAboveTheTabsAndLeavesThemInPlace() {
+        // On a phone the keyboard squeezes a forced tablet-sized window's Tab list to nothing.
+        val metrics = context.resources.displayMetrics
+        assumeTrue(metrics.widthPixels / metrics.density >= 1280 && metrics.heightPixels / metrics.density >= 800)
+        show(private = false, ClipData.newPlainText("link", "https://example.com/copied"), size = DpSize(1280.dp, 800.dp))
+        compose.onNodeWithTag("sidebar").assertExists()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTagExists("paste-and-go") }
+        compose.onNodeWithText("Tabs").assertIsDisplayed()
+        val offer = compose.onNodeWithTag("paste-and-go").fetchSemanticsNode().boundsInRoot
+        val tabs = compose.onNodeWithText("Tabs").fetchSemanticsNode().boundsInRoot
+        assertTrue("the offer ends above the Tabs label", offer.bottom <= tabs.top)
+        // Once something is typed, the offer goes.
+        compose.onNodeWithTag("address").performTextReplacement("x")
+        compose.waitUntil(5_000) { !compose.onAllNodesWithTagExists("paste-and-go") }
     }
 
     @Test

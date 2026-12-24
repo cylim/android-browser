@@ -1,5 +1,7 @@
 package app.jrny.browser
 
+import android.os.Build
+import android.view.WindowManager
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -82,16 +84,78 @@ class MainActivityTest {
     }
 
     @Test
+    fun androidsMemoryWarningLeavesOnlyTheTabOnScreenLive() {
+        tab()
+        var browser: BrowserState? = null
+        compose.activityRule.scenario.onActivity { browser = it.browser }
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // The app's limit comes from this device's memory.
+        assertEquals(LiveTabLimit.forDevice(context), TestPages.onMain { browser!!.liveTabLimit })
+        val profile = TestPages.onMain { browser!!.activeProfile.value!! }
+        val first = TestPages.onMain { browser!!.active.value!!.selected.id }
+        compose.runOnUiThread { browser!!.openTab(profile) }
+        await("the new Tab shown") { browser!!.active.value?.selected?.id != first }
+        compose.waitForIdle()
+        await("two Tabs live") { browser!!.liveTabCount == 2 }
+        val second = TestPages.onMain { browser!!.active.value!!.selected.id }
+        try {
+            // As Android sends it, through the system. Android refuses a background level for the app in front.
+            val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+            val said = android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand("am send-trim-memory ${context.packageName} RUNNING_CRITICAL")).readBytes().decodeToString()
+            await("only the Tab on screen live, after: $said") { browser!!.liveTabCount == 1 }
+            assertTrue(TestPages.onMain { browser!!.isLive(second) })
+            assertFalse(TestPages.onMain { browser!!.isLive(first) })
+        } finally {
+            compose.runOnUiThread { browser!!.closeTab(second) }
+        }
+    }
+
+    /** Whether the recent apps may show a preview of the window. */
+    private fun preview(): Boolean {
+        var preview = false
+        // Android 12 has no way to leave out only the preview: the window is secure instead.
+        compose.activityRule.scenario.onActivity {
+            preview = if (Build.VERSION.SDK_INT >= 33) it.recentsPreview else it.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+        }
+        return preview
+    }
+
+    @Test
+    fun aLockedProfileStaysOutOfTheRecentAppsPreviewsAfterItsPrivateTabs() {
+        tab()
+        var browser: BrowserState? = null
+        compose.activityRule.scenario.onActivity { browser = it.browser }
+        val profile = browser!!.activeProfile.value!!
+        compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser!!.activeProfile.value?.locked == true }
+            compose.runOnUiThread { browser!!.openPrivateTab(profile) }
+            await("Private Tab shown") { browser!!.active.value?.selected?.isPrivate == true }
+            compose.waitForIdle()
+            assertFalse(preview())
+            // The Private Tab's protection ends, the lock's goes on.
+            compose.runOnUiThread { browser!!.leavePrivateTabs(profile) }
+            await("Private Tabs left") { browser!!.active.value?.selected?.isPrivate == false }
+            compose.waitForIdle()
+            assertFalse(preview())
+        } finally {
+            compose.runOnUiThread {
+                browser!!.closeAllPrivateTabs()
+                browser!!.unlock(setOf(Lock.Profile(profile.id)))
+                browser!!.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser!!.activeProfile.value?.locked == false }
+        }
+        compose.waitForIdle()
+        assertTrue(preview())
+    }
+
+    @Test
     fun aLockedProfileIsKeptOutOfTheRecentAppsPreviews() {
         tab()
         var browser: BrowserState? = null
         compose.activityRule.scenario.onActivity { browser = it.browser }
         val profile = browser!!.activeProfile.value!!
-        fun preview(): Boolean {
-            var preview = false
-            compose.activityRule.scenario.onActivity { preview = it.recentsPreview }
-            return preview
-        }
         assertTrue(preview())
         compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
         try {

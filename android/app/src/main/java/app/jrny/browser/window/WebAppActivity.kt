@@ -1,6 +1,7 @@
 package app.jrny.browser.window
 
 import android.app.ActivityManager
+import android.os.Build
 import android.widget.Toast
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -38,7 +39,14 @@ class WebAppActivity : PageWindowActivity() {
         }
         this.app = app
         // Recents names the app, in its color.
-        setTaskDescription(ActivityManager.TaskDescription.Builder().setLabel(app.name).apply { app.themeColor?.let(::setPrimaryColor) }.build())
+        setTaskDescription(
+            if (Build.VERSION.SDK_INT >= 33) {
+                ActivityManager.TaskDescription.Builder().setLabel(app.name).apply { app.themeColor?.let(::setPrimaryColor) }.build()
+            } else {
+                // 0 leaves Android's own color.
+                @Suppress("DEPRECATION") ActivityManager.TaskDescription(app.name, app.themeColor ?: 0)
+            },
+        )
         app.backgroundColor?.let { window.decorView.setBackgroundColor(it) }
         return profile to shortcut.url
     }
