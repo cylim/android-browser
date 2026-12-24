@@ -34,7 +34,7 @@ import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.engine.ExtensionLimits
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.pageSettings
-import app.jrny.browser.engine.pagesDark
+import app.jrny.browser.engine.darkness
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.Bookmark
@@ -449,15 +449,15 @@ class BrowserState(
     private fun isDeviceDark(): Boolean =
         context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
-    /** Whether pages are shown dark now (SPEC, "Dark pages"). */
-    private fun pagesDark(current: Settings = settings.value): Boolean = current.pagesDark(deviceDark)
+    /** How dark the app and its pages are now (SPEC, "Dark pages"). */
+    private fun darkness(current: Settings = settings.value) = current.darkness(deviceDark)
 
     /** The device switched between light and dark: with the app's theme following it, so do dark pages. */
     fun deviceThemeChanged() {
         deviceDark = isDeviceDark()
-        val dark = pagesDark()
+        val dark = darkness()
         applyEngineSettings()
-        live.values.forEach { it.tab.darkPages = dark }
+        live.values.forEach { it.tab.dark = dark }
     }
 
     /** Gives the engine the settings that belong to every page: Safe Browsing, text size, dark pages, secure connections, Global Privacy Control, Secure DNS. */
@@ -497,8 +497,8 @@ class BrowserState(
             settings.drop(1).collect { applyEngineSettings(it) }
         }
         scope.launch {
-            settings.map { pagesDark(it) }.distinctUntilChanged().drop(1).collect { dark ->
-                live.values.forEach { it.tab.darkPages = dark }
+            settings.map { darkness(it) }.distinctUntilChanged().drop(1).collect { dark ->
+                live.values.forEach { it.tab.dark = dark }
             }
         }
         // Every change reaches the open pages, the first one too: at start, a page can be restored
@@ -648,7 +648,7 @@ class BrowserState(
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
-            darkPages = pagesDark(),
+            dark = darkness(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -689,7 +689,7 @@ class BrowserState(
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
-            darkPages = pagesDark(),
+            dark = darkness(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,

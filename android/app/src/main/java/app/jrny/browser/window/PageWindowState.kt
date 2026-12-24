@@ -11,7 +11,7 @@ import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.pageSettings
-import app.jrny.browser.engine.pagesDark
+import app.jrny.browser.engine.darkness
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.VisitRecorder
@@ -94,8 +94,8 @@ class PageWindowState(
     /** The device switched between light and dark. */
     fun deviceThemeChanged() {
         applyEngineSettings()
-        val dark = settings.value.pagesDark(deviceDark())
-        tabs.forEach { it.darkPages = dark }
+        val dark = settings.value.darkness(deviceDark())
+        tabs.forEach { it.dark = dark }
     }
 
     private fun applyEngineSettings() = Engine.applyPageSettings(context, settings.value.pageSettings(deviceDark()))
@@ -122,7 +122,7 @@ class PageWindowState(
             popupsFor = { it in popupSites },
             scriptsBlockedFor = { it in scriptBlockedSites },
             zoomFor = { zoomedSites[it] },
-            darkPages = settings.value.pagesDark(deviceDark()),
+            dark = settings.value.darkness(deviceDark()),
             onNewWindow = { _, uri -> openWindow(uri) },
             onCloseWindow = ::closeWindow,
             window = window,

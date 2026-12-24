@@ -11,8 +11,10 @@ import app.jrny.browser.TestPages.page
 import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.TestServer
+import app.jrny.browser.engine.Darkness
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.PageSettings
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
@@ -294,6 +296,39 @@ class TabTest {
     }
 
     @Test
+    fun anErrorPageFollowsTheAppsDarkThemeWithPagesNotDarkened() {
+        val tab = newTab("test-error-dark")
+        // The error pages the Tab gives the engine, read where it hands them over.
+        val shown = java.util.Collections.synchronizedList(mutableListOf<String>())
+        onMain {
+            val navigation = tab.session.navigationDelegate!!
+            tab.session.navigationDelegate = java.lang.reflect.Proxy.newProxyInstance(
+                GeckoSession.NavigationDelegate::class.java.classLoader,
+                arrayOf(GeckoSession.NavigationDelegate::class.java),
+            ) { _, method, args ->
+                val result = method.invoke(navigation, *(args ?: emptyArray()))
+                if (method.name == "onLoadError") (result as GeckoResult<*>?)?.accept { page -> shown += page as String }
+                result
+            } as GeckoSession.NavigationDelegate
+        }
+        fun background(): String {
+            val html = String(android.util.Base64.decode(shown.last().substringAfter(";base64,"), android.util.Base64.DEFAULT))
+            return Regex("html,body\\{[^}]*background:(#[0-9a-f]+)").find(html)!!.groupValues[1]
+        }
+
+        // Dark theme, pages not darkened: the error page is dark, as the app around it.
+        onMain { tab.dark = Darkness(theme = true) }
+        onMain { tab.load("http://127.0.0.1:9/dark") }
+        await("dark error page") { shown.size == 1 }
+        assertEquals("#141218", background())
+
+        onMain { tab.dark = Darkness() }
+        onMain { tab.load("http://127.0.0.1:9/light") }
+        await("light error page") { shown.size == 2 }
+        assertEquals("#fef7ff", background())
+    }
+
+    @Test
     fun onlyPagesThePersonGoesToCountAsVisits() {
         val visits = java.util.Collections.synchronizedList(mutableListOf<String>())
         val tab = onMain {
@@ -450,7 +485,7 @@ class TabTest {
             try {
                 onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
                 val tab = newTab("test-dark")
-                onMain { tab.darkPages = true }
+                onMain { tab.dark = Darkness(theme = true, pages = true) }
                 onMain { tab.load(server.url("/light")) }
                 awaitPage(tab, server.url("/light"), "light")
                 awaitInPage("light page darkened", tab, darkened, "true")
@@ -465,7 +500,7 @@ class TabTest {
                 onMain { tab.load(server.url("/light")) }
                 awaitPage(tab, server.url("/light"), "light")
                 awaitInPage("darkened again", tab, darkened, "true")
-                onMain { tab.darkPages = false }
+                onMain { tab.dark = Darkness(theme = true) }
                 awaitInPage("light again", tab, darkened, "false")
             } finally {
                 onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
@@ -488,7 +523,7 @@ class TabTest {
             try {
                 onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
                 val tab = newTab("test-dark-late")
-                onMain { tab.darkPages = true }
+                onMain { tab.dark = Darkness(theme = true, pages = true) }
                 onMain { tab.load(server.url("/picture")) }
                 awaitPage(tab, server.url("/picture"), "picture")
                 awaitInPage("picture page darkened", tab, darkened, "true")

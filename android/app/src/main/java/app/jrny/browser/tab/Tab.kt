@@ -18,6 +18,7 @@ import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.engine.CertificateExceptions
+import app.jrny.browser.engine.Darkness
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.InsecureSites
@@ -96,8 +97,8 @@ class Tab(
     private val scriptsBlockedFor: (SiteOrigin) -> Boolean = { false },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
-    /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
-    darkPages: Boolean = false,
+    /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
+    dark: Darkness = Darkness(),
     /**
      * The page opens a new window at [uri] (`target=_blank`, `window.open`). The owner makes it a
      * Tab of the same Profile with [window], and gives its session, or null to open none.
@@ -120,10 +121,10 @@ class Tab(
     private val scope = MainScope()
 
     /** Whether pages are shown dark. It reaches the page that is open at once. */
-    var darkPages: Boolean = darkPages
+    var dark: Darkness = dark
         set(value) {
             field = value
-            bridge.dark = value
+            bridge.dark = value.pages
         }
 
     /** The Desktop site choices a Private Tab made: it keeps them only here. A normal Tab follows its Profile's. */
@@ -724,7 +725,7 @@ class Tab(
         url = refused.url
         security = null
         onPageChanged(this)
-        val page = ErrorPages.page(context, refused.url, ErrorPages.Kind.Insecure, darkPages, certificateDetails = true)
+        val page = ErrorPages.page(context, refused.url, ErrorPages.Kind.Insecure, dark.theme, certificateDetails = true)
         session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
     }
 
@@ -995,7 +996,7 @@ class Tab(
             if (!loadFailed && page == loadedUrl) onIcon(page, icon)
         },
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
-    ).also { it.dark = darkPages }
+    ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
@@ -1330,7 +1331,7 @@ class Tab(
             url = uri
             security = null
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, darkPages, certificateDetails = refusedCertificate != null))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, dark.theme, certificateDetails = refusedCertificate != null))
         }
     }
 
