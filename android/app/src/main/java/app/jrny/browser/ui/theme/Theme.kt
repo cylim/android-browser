@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -11,6 +12,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import app.jrny.browser.settings.ThemeChoice
 
 /** Whether [this] choice means dark right now: its own answer, or the device's. */
@@ -56,6 +60,22 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = colors, content = content)
 }
 
+/**
+ * Material's type scale, with words that do not fit on a line hyphenated where the language
+ * allows it, so a long German or Dutch word at 200% font size breaks between syllables and
+ * not after whatever letter reached the edge.
+ */
+private val Wrapping: Typography = Typography().run {
+    fun TextStyle.wraps() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
+    Typography(
+        displayLarge.wraps(), displayMedium.wraps(), displaySmall.wraps(),
+        headlineLarge.wraps(), headlineMedium.wraps(), headlineSmall.wraps(),
+        titleLarge.wraps(), titleMedium.wraps(), titleSmall.wraps(),
+        bodyLarge.wraps(), bodyMedium.wraps(), bodySmall.wraps(),
+        labelLarge.wraps(), labelMedium.wraps(), labelSmall.wraps(),
+    )
+}
+
 /** The browser's accent for a Profile's [color]: as it is on a light surface, lightened on a dark one. */
 fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.White, 0.6f) else color
 
@@ -64,5 +84,5 @@ fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.W
 fun JrnyTheme(theme: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val colors = if (theme.isDark()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-    MaterialTheme(colorScheme = colors, content = content)
+    MaterialTheme(colorScheme = colors, typography = Wrapping, content = content)
 }
