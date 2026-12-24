@@ -43,13 +43,16 @@ data class Seen(val hash: String?, val stamp: Stamp)
  * A device's own record of its last sync, kept on the device (ADR 0014). [seen] holds no value,
  * only hashes. [aliases] map a Profile id of another device to the one this device keeps for that
  * Profile, after two Profiles of the same name met. [left] are the Profiles deleted on this device,
- * which it no longer syncs. [clock] is the newest stamp's time it has made or read.
+ * which it no longer syncs. [clock] is the newest stamp's time it has made or read. [forgotten] is
+ * the newest stamp's time of the tombstones it no longer keeps: a thing it hasn't seen that is no
+ * newer than that was deleted, so an old file can't bring it back.
  */
 data class Ledger(
     val seen: Map<SyncKey, Seen> = emptyMap(),
     val aliases: Map<String, String> = emptyMap(),
     val left: Set<String> = emptySet(),
     val clock: Long = 0,
+    val forgotten: Long = 0,
 )
 
 /**
@@ -148,6 +151,8 @@ object SyncMerge {
             if (!syncs(key)) return
             val was = seen[key]
             if (was != null && at <= was.stamp) return
+            // A thing whose tombstone was forgotten, from a file older than the delete.
+            if (was == null && ledger.forgotten > 0 && at.time <= ledger.forgotten) return
             seen[key] = Seen(value?.let(SyncItems::hash), at)
             won[key] = value
         }
@@ -160,11 +165,18 @@ object SyncMerge {
         }
         val changes = won.filter { (key, value) -> items[key] != value }
 
-        seen.entries.removeAll { (_, it) -> it.hash == null && it.stamp.time < now - TOMBSTONE_MS }
+        // A tombstone goes after 90 days, unless a file still holds the thing from before the
+        // delete: that device was away, and hears of the delete when it is back.
+        var forgotten = ledger.forgotten
+        seen.entries.removeAll { (key, it) ->
+            val old = it.hash == null && it.stamp.time < now - TOMBSTONE_MS && read.none { remote -> remote.items[key]?.second?.let { held -> held < it.stamp } == true }
+            if (old) forgotten = maxOf(forgotten, it.stamp.time)
+            old
+        }
 
         val after = (items + changes).filter { (key, value) -> value != null && syncs(key) }
         return SyncOutcome(
-            ledger = Ledger(seen, aliases, left, clock = maxOf(newest, stamp.time)),
+            ledger = Ledger(seen, aliases, left, clock = maxOf(newest, stamp.time), forgotten = forgotten),
             changes = changes,
             renames = renames,
             items = after.mapValues { (key, value) -> checkNotNull(value) to (seen[key]?.stamp ?: stamp) },

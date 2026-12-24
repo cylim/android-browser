@@ -245,9 +245,72 @@ class SyncMergeTest {
         a.items -= bookmark
         a.sync(b)
         assertTrue(bookmark in checkNotNull(a.file).deleted)
+        b.sync(a)
         time += SyncMerge.TOMBSTONE_MS + 1
         a.sync(b)
         assertFalse(bookmark in checkNotNull(a.file).deleted)
+    }
+
+    @Test
+    fun aTombstoneStaysWhileAFileHoldsTheThingFromBefore() {
+        val a = Device("a").apply { profile("p1", "Work"); items[bookmark] = "news" }
+        val b = Device("b")
+        all(a, b)
+        a.items -= bookmark
+        a.sync(b)
+        time += SyncMerge.TOMBSTONE_MS + 1
+        a.sync(b)
+        assertTrue(bookmark in checkNotNull(a.file).deleted)
+        b.sync(a)
+        assertNull(b.items[bookmark])
+    }
+
+    @Test
+    fun aDeviceAwayForMonthsBringsNoDeletedThingBack() {
+        val a = Device("a").apply { profile("p1", "Work"); items[bookmark] = "news" }
+        val b = Device("b")
+        val c = Device("c")
+        all(a, b, c)
+        a.items -= bookmark
+        a.sync(b, c)
+        b.sync(a, c)
+        assertNull(b.items[bookmark])
+        // c stays off for longer than a tombstone lasts; its file, still in the folder, holds the bookmark.
+        time += SyncMerge.TOMBSTONE_MS + 1
+        repeat(2) {
+            a.sync(b, c)
+            b.sync(a, c)
+        }
+        assertNull(a.items[bookmark])
+        assertNull(b.items[bookmark])
+        c.sync(a, b)
+        all(a, b, c)
+        assertNull(a.items[bookmark])
+        assertNull(c.items[bookmark])
+    }
+
+    @Test
+    fun anOlderCopyOfAFileBringsNoDeletedThingBack() {
+        val a = Device("a").apply { profile("p1", "Work"); items[bookmark] = "news" }
+        val b = Device("b")
+        all(a, b)
+        val old = checkNotNull(b.file)
+        b.items -= bookmark
+        all(a, b)
+        assertNull(a.items[bookmark])
+        // The carrier app puts back b's file from before the delete.
+        b.file = old
+        a.sync(b)
+        assertNull(a.items[bookmark])
+        // Put back after the tombstone is forgotten, it brings nothing back either.
+        b.file = null
+        b.sync(a)
+        time += SyncMerge.TOMBSTONE_MS + 1
+        all(a, b)
+        assertFalse(bookmark in checkNotNull(a.file).deleted)
+        b.file = old
+        a.sync(b)
+        assertNull(a.items[bookmark])
     }
 
     @Test

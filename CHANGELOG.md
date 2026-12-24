@@ -375,6 +375,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: the address field's hint was cut off on a phone in every language, such as "Search or t…". While you type, Back and Forward now leave the Bottom Bar, and the hint is shorter: "Search or address" in English.
 - The privacy policy, the website, the store listing and the Data safety answers now say what the merged app does: Android 12, Custom Tabs, sync, push, the reading list and extensions kept to some Profiles.
 
+### Independent security review, 2026-12-24
+
+- Fixed: a device that was away from sync for more than 90 days, or an old copy of a device's file that the carrier app put back, brought back bookmarks, Folders, reading list pages and visits deleted on the other devices. A tombstone now stays while any device's file still holds the thing from before the delete, and a thing older than every tombstone a device has let go of stays deleted.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
