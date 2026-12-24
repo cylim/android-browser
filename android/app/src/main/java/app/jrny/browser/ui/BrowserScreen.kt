@@ -167,6 +167,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Only the Active Profile's own list; none while it is still being read.
         recentlyClosed = browser.recentlyClosed.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty(),
         reopenClosed = browser::reopenClosed,
+        otherTabs = browser.sync.otherTabs.collectAsState().value[profile.id].orEmpty(),
         readingList = browser.readingList.collectAsState().value,
         toggleReading = { url, title -> browser.toggleReading(current.selected, url, title) },
         openedReading = browser::openedReading,
@@ -213,6 +214,16 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         pushDistributors = browser::pushDistributors,
         profiles = all,
         setPush = browser::setPush,
+        sync = SyncUi(
+            status = browser.sync.status.collectAsState().value,
+            config = browser.sync.config,
+            start = browser::startSync,
+            syncNow = browser.sync::syncSoon,
+            setHistory = browser::setSyncHistory,
+            setPassphrase = browser::setSyncPassphrase,
+            setFolder = browser::setSyncFolder,
+            stop = browser::stopSync,
+        ),
     )
 
     val rules by browser.siteRules.collectAsState()

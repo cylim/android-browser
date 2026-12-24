@@ -59,6 +59,14 @@ _Avoid_: Duplicate, copy
 A file the person exports from Okapi with every Profile's bookmarks, reading list, history, open Tabs, Site Rules and Site settings, the app settings and the person's changes to the Link Wrappers, but no web data, so no Account. Importing one either merges it, adding only what is missing, or replaces every Profile on the device with its own.
 _Avoid_: Sync, export (as a noun), archive
 
+**Sync**:
+Keeping a person's devices the same through a **Sync folder**: each device writes its own encrypted file there and merges the others' into its Profiles. No server of Okapi's takes part.
+_Avoid_: Backup, cloud sync, account sync
+
+**Sync folder**:
+The folder the person picks for Sync, which an app they already use, such as a cloud drive or Syncthing, carries between their devices.
+_Avoid_: Sync server, cloud
+
 **Custom Tab**:
 A page another app opens over itself, outside the browser window, in the Profile a Site Rule names for it or else the Active Profile. "Open in Okapi" makes it a Tab.
 _Avoid_: In-app browser, CCT

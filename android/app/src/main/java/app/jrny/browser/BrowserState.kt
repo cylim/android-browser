@@ -2,6 +2,7 @@ package app.jrny.browser
 
 import android.view.accessibility.AccessibilityManager
 import android.content.Context
+import android.content.Intent
 import android.net.Uri
 import app.jrny.browser.backup.Backup
 import app.jrny.browser.backup.BackupException
@@ -945,8 +946,61 @@ class BrowserState(
      * Profile: the extensions follow the Profile it shows (SPEC, "Extensions").
      */
     fun foreground() {
+        // Each start of the app reads what the other devices changed (SPEC, "Sync").
+        sync.syncSoon()
         val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
         extensionGate.serve(profile)
+    }
+
+    /** Sync through a folder the person picks (SPEC, "Sync"). */
+    val sync = services.sync
+
+    /** Turns sync on with [folder], which Okapi keeps the leave to use, and says what it found there. */
+    fun startSync(folder: Uri, passphrase: CharArray, name: String, history: Boolean, done: (app.jrny.browser.sync.SyncStart) -> Unit) {
+        keepFolder(folder)
+        scope.launch {
+            val found = sync.start(folder.toString(), passphrase, name, history)
+            if (found != app.jrny.browser.sync.SyncStart.Started) releaseFolder(folder.toString())
+            done(found)
+        }
+    }
+
+    /** Uses [folder] in place of one that can't be reached. */
+    fun setSyncFolder(folder: Uri) {
+        keepFolder(folder)
+        val old = sync.config?.folder
+        scope.launch {
+            sync.setFolder(folder.toString())
+            if (old != null && old != folder.toString()) releaseFolder(old)
+        }
+    }
+
+    fun setSyncHistory(history: Boolean) {
+        scope.launch { sync.setHistory(history) }
+    }
+
+    fun setSyncPassphrase(passphrase: CharArray) {
+        scope.launch { sync.setPassphrase(passphrase) }
+    }
+
+    fun stopSync() {
+        val old = sync.config?.folder
+        scope.launch {
+            sync.stop()
+            old?.let(::releaseFolder)
+        }
+    }
+
+    private fun keepFolder(folder: Uri) = try {
+        context.contentResolver.takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    } catch (_: SecurityException) {
+        // A folder Android doesn't let Okapi keep: the sync says it can't reach it.
+    }
+
+    private fun releaseFolder(folder: String) = try {
+        context.contentResolver.releasePersistableUriPermission(Uri.parse(folder), Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    } catch (_: SecurityException) {
+        // Not kept.
     }
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */

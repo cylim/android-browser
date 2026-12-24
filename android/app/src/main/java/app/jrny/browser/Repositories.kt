@@ -54,6 +54,9 @@ class Repositories(database: JrnyDatabase) {
 
     /** Everything at once, for backups (SPEC, "Backup"). */
     val backup = database.backup()
+
+    /** What a sync writes (SPEC, "Sync"). */
+    val sync = database.sync()
 }
 
 /** What a [BrowserState] works with besides the screen: what is stored, and the services around it. */
@@ -74,6 +77,17 @@ class BrowserServices(
 
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()
+
+    /** Sync through the folder the person picked (SPEC, "Sync"). Its settings and ledger stay out of Android's backup. */
+    val sync: app.jrny.browser.sync.Sync by lazy {
+        app.jrny.browser.sync.Sync(
+            app.jrny.browser.sync.SyncStore(context.getSharedPreferences("sync", android.content.Context.MODE_PRIVATE), java.io.File(context.noBackupFilesDir, "sync")),
+            repositories.sync,
+            backups,
+            folderOf = { app.jrny.browser.sync.DocumentFolder(context.contentResolver, android.net.Uri.parse(it)) },
+            scope,
+        )
+    }
 
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)

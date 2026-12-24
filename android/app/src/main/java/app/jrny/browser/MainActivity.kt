@@ -260,6 +260,8 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         browser?.flush()
         browser?.lockAll()
+        // What changed here reaches the folder when the person leaves (SPEC, "Sync").
+        browser?.sync?.syncSoon()
     }
 
     /**

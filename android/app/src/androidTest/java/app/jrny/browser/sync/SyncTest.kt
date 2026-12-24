@@ -1,0 +1,237 @@
+package app.jrny.browser.sync
+
+import android.content.Context
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.backup.BackupFile
+import app.jrny.browser.backup.Backups
+import app.jrny.browser.data.BookmarkEntity
+import app.jrny.browser.data.HistoryEntity
+import app.jrny.browser.data.JrnyDatabase
+import app.jrny.browser.data.ProfileEntity
+import app.jrny.browser.library.ReadingEntity
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.rules.LinkWrapperRepository
+import app.jrny.browser.settings.SettingsRepository
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * Two devices, each with its own database, sync through one folder (SPEC, "Sync"; ADR 0014). The
+ * folder is a directory on this device in place of one the person picks.
+ */
+@RunWith(AndroidJUnit4::class)
+class SyncTest {
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val root = File(context.cacheDir, "sync-test-${System.nanoTime()}")
+    private val shared = File(root, "folder").apply { mkdirs() }
+    private val scope = MainScope()
+    private val devices = mutableListOf<Device>()
+    private var clock = 1_800_000_000_000L
+
+    private inner class Device(val name: String, val folder: File = shared) {
+        val database = JrnyDatabase.inMemory(context)
+        private val prefs = "sync-test-$name-${System.nanoTime()}"
+        val store = SyncStore(context.getSharedPreferences(prefs, Context.MODE_PRIVATE), File(root, name), keyAlias = "okapi-sync-test-$name")
+        val backups = Backups(
+            database.backup(),
+            SettingsRepository(context.getSharedPreferences("$prefs-settings", Context.MODE_PRIVATE)),
+            LinkWrapperRepository(context.getSharedPreferences("$prefs-wrappers", Context.MODE_PRIVATE)),
+        )
+        val sync = Sync(store, database.sync(), backups, folderOf = { LocalFolder(File(it)) }, scope, now = { clock += 1_000; clock }, iterations = 1_000)
+
+        init {
+            devices += this
+        }
+
+        fun close() {
+            database.close()
+            store.clear()
+            context.deleteSharedPreferences(prefs)
+            context.deleteSharedPreferences("$prefs-settings")
+            context.deleteSharedPreferences("$prefs-wrappers")
+        }
+
+        suspend fun profile(name: String): Long = database.profiles().insertActive(ProfileEntity(name = name, color = "Blue", icon = "Person"))
+
+        suspend fun start(passphrase: String = PASSPHRASE, history: Boolean = false) = sync.start(folder.path, passphrase.toCharArray(), name, history)
+
+        suspend fun profiles() = database.profiles().observeLive().first()
+
+        suspend fun only(name: String) = profiles().single { it.name.equals(name, ignoreCase = true) }
+
+        suspend fun bookmarks(profile: Long) = database.bookmarks().observe(profile).first()
+    }
+
+    @After
+    fun close() {
+        devices.forEach { it.close() }
+        scope.cancel()
+        root.deleteRecursively()
+    }
+
+    @Test
+    fun bookmarksFoldersAndTheReadingListReachTheOtherDeviceAndProfilesOfOneNameJoin() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        val docs = phone.database.bookmarks().addFolder(work, "Docs", createdAt = 1)!!
+        val manual = phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://docs.example/manual", title = "Manual", createdAt = 2))!!
+        phone.database.bookmarks().move(manual, docs)
+        phone.database.readingList().add(ReadingEntity(profileId = work, url = "https://long.example/read", title = "Long read", addedAt = 3))
+        phone.database.tabs().open(work, "https://mail.example/inbox")
+        phone.database.history().record(HistoryEntity(profileId = work, url = "https://docs.example/manual", title = "Manual", visitedAt = 4), keep = 100)
+        assertEquals(SyncStart.Started, phone.start())
+
+        // The tablet never met the phone, and has a Profile of the same name with its own bookmark.
+        val tablet = Device("tablet")
+        val tabletWork = tablet.profile("work")
+        tablet.database.bookmarks().add(BookmarkEntity(profileId = tabletWork, url = "https://news.example/", title = "News", createdAt = 5))
+        assertEquals(SyncStart.Started, tablet.start())
+        phone.sync.syncNow()
+
+        for (device in listOf(phone, tablet)) {
+            val profile = device.only("work")
+            assertEquals(device.name, 1, device.profiles().count { it.name.equals("work", ignoreCase = true) })
+            assertEquals(device.name, setOf("https://docs.example/manual", "https://news.example/"), device.bookmarks(profile.id).map { it.url }.toSet())
+            val folder = device.database.bookmarks().observeFolders(profile.id).first().single()
+            assertEquals("Docs", folder.name)
+            assertEquals(folder.id, device.bookmarks(profile.id).single { it.url == "https://docs.example/manual" }.folderId)
+            assertEquals(listOf("https://long.example/read"), device.database.readingList().observe(profile.id).first().map { it.url })
+        }
+        assertEquals(phone.only("work").syncId, tablet.only("work").syncId)
+        // History stays out unless chosen.
+        assertTrue(tablet.database.history().observe(tablet.only("work").id, 10).first().isEmpty())
+        // The phone's open Tab shows on the tablet, under the phone's name.
+        val shown = tablet.sync.otherTabs.value[ProfileId(tablet.only("work").id.toString())].orEmpty()
+        assertEquals(listOf("phone"), shown.map { it.device })
+        assertEquals(listOf("https://mail.example/inbox"), shown.single().tabs.map { it.url })
+        // The file is an encrypted backup: no address in it can be read.
+        val file = shared.listFiles()!!.first { it.name == SyncFile.nameOf(phone.store.config!!.device) }.readText()
+        assertFalse(file.contains("docs.example"))
+        assertTrue(BackupFile.read(file.toByteArray()) is app.jrny.browser.backup.OpenedBackup.Locked)
+    }
+
+    @Test
+    fun aDeleteReachesTheOtherDeviceAndALaterEditBringsItBack() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.start()
+        val tablet = Device("tablet")
+        tablet.start()
+        val tabletWork = tablet.only("Work").id
+        assertEquals(1, tablet.bookmarks(tabletWork).size)
+
+        phone.database.bookmarks().remove(work, "https://news.example/")
+        phone.sync.syncNow()
+        tablet.sync.syncNow()
+        assertTrue(tablet.bookmarks(tabletWork).isEmpty())
+        // The deleted page's address isn't kept in the file, only a hash of it.
+        val file = BackupFile.unlock(
+            BackupFile.read(File(shared, SyncFile.nameOf(phone.store.config!!.device)).readBytes()) as app.jrny.browser.backup.OpenedBackup.Locked,
+            PASSPHRASE.toCharArray(),
+        )
+        assertEquals(1, file.sync!!.deleted.size)
+        assertFalse(file.toString().contains("news.example"))
+
+        // Added again on the tablet, later: it comes back on the phone.
+        tablet.database.bookmarks().add(BookmarkEntity(profileId = tabletWork, url = "https://news.example/", title = "News again", createdAt = 9))
+        tablet.sync.syncNow()
+        phone.sync.syncNow()
+        assertEquals(listOf("News again"), phone.bookmarks(work).map { it.title })
+    }
+
+    @Test
+    fun aWrongPassphraseIsRefusedAndADamagedFileDeletesNothing() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.start()
+        val tablet = Device("tablet")
+        assertEquals(SyncStart.WrongPassphrase, tablet.start(passphrase = "another passphrase"))
+        assertNull(tablet.store.config)
+        assertEquals(SyncStart.Started, tablet.start())
+        assertEquals(1, tablet.bookmarks(tablet.only("Work").id).size)
+
+        // The phone's file is half written, as a carrier app may leave it.
+        val phoneFile = File(shared, SyncFile.nameOf(phone.store.config!!.device))
+        phoneFile.writeBytes(phoneFile.readBytes().copyOf(phoneFile.length().toInt() / 2))
+        tablet.sync.syncNow()
+        assertEquals(1, tablet.bookmarks(tablet.only("Work").id).size)
+        assertEquals(1, tablet.sync.status.value.unreadable)
+        assertNull(tablet.sync.status.value.problem)
+    }
+
+    @Test
+    fun aProfileWithALockIsNeitherWrittenNorChanged() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.start()
+        val tablet = Device("tablet")
+        tablet.start()
+        val tabletWork = tablet.only("Work")
+        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = true)
+        tablet.database.tabs().open(tabletWork.id, "https://secret.example/")
+        tablet.database.bookmarks().add(BookmarkEntity(profileId = tabletWork.id, url = "https://private.example/", title = "Private", createdAt = 2))
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://later.example/", title = "Later", createdAt = 3))
+        phone.sync.syncNow()
+        tablet.sync.syncNow()
+        phone.sync.syncNow()
+
+        assertEquals(setOf("https://news.example/", "https://private.example/"), tablet.bookmarks(tabletWork.id).map { it.url }.toSet())
+        assertEquals(setOf("https://news.example/", "https://later.example/"), phone.bookmarks(work).map { it.url }.toSet())
+        assertTrue(phone.sync.otherTabs.value.isEmpty())
+        val tabletFile = BackupFile.unlock(
+            BackupFile.read(File(shared, SyncFile.nameOf(tablet.store.config!!.device)).readBytes()) as app.jrny.browser.backup.OpenedBackup.Locked,
+            PASSPHRASE.toCharArray(),
+            sync = true,
+        )
+        assertTrue(tabletFile.profiles.none { it.name == "Work" })
+    }
+
+    @Test
+    fun aRemovedFolderStopsSyncAndChangesNothing() = runBlocking {
+        val own = File(root, "own").apply { mkdirs() }
+        val phone = Device("phone", folder = own)
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.start()
+        own.deleteRecursively()
+        phone.sync.syncNow()
+        assertEquals(SyncProblem.FolderGone, phone.sync.status.value.problem)
+        assertEquals(1, phone.bookmarks(work).size)
+    }
+
+    @Test
+    fun thePassphraseIsKeptUnderAKeystoreKeyAndHistoryComesWhenChosen() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.history().record(HistoryEntity(profileId = work, url = "https://docs.example/", title = "Docs", visitedAt = 4), keep = 100)
+        phone.start(history = true)
+        assertEquals(PASSPHRASE, phone.store.passphrase()?.concatToString())
+        val prefsFile = File(context.dataDir, "shared_prefs").listFiles()!!.filter { it.name.startsWith("sync-test-phone") }
+        assertTrue(prefsFile.isNotEmpty())
+        prefsFile.forEach { assertFalse(it.readText().contains(PASSPHRASE)) }
+
+        val tablet = Device("tablet")
+        tablet.start(history = true)
+        val visits = tablet.database.history().observe(tablet.only("Work").id, 10).first()
+        assertEquals(listOf("https://docs.example/"), visits.map { it.url })
+    }
+
+    private companion object {
+        const val PASSPHRASE = "correct horse battery"
+    }
+}

@@ -1,0 +1,222 @@
+package app.jrny.browser.sync
+
+import kotlinx.serialization.Serializable
+
+/**
+ * When a thing last changed, and on which device (ADR 0014). The later [time] wins, and the
+ * [device] id breaks a tie, so every device orders two stamps the same way.
+ */
+@Serializable
+data class Stamp(val time: Long, val device: String) : Comparable<Stamp> {
+    override fun compareTo(other: Stamp): Int = compareValuesBy(this, other, { it.time }, { it.device })
+}
+
+/**
+ * One thing that sync keeps the same on every device: [thing] in the Profile whose stable id is
+ * [profile]. [thing] is [LOOK] for the Profile's name and look, or a kind's letter and a hash
+ * (see [SyncItems]), so a deleted page's address isn't kept.
+ */
+data class SyncKey(val profile: String, val thing: String) {
+    val kind: Char get() = thing[0]
+
+    override fun toString(): String = "$profile/$thing"
+
+    /** The same thing, in the Profile [ids] maps this one's to, if it maps it. */
+    fun mapped(ids: Map<String, String>): SyncKey = ids[profile]?.let { copy(profile = it) } ?: this
+
+    companion object {
+        const val LOOK = "p"
+
+        fun parse(text: String): SyncKey? {
+            val slash = text.indexOf('/')
+            if (slash <= 0 || slash == text.length - 1) return null
+            return SyncKey(text.substring(0, slash), text.substring(slash + 1))
+        }
+    }
+}
+
+/** What a device last knew of a thing: the hash of its value, or null for a deleted one, and its [stamp]. */
+@Serializable
+data class Seen(val hash: String?, val stamp: Stamp)
+
+/**
+ * A device's own record of its last sync, kept on the device (ADR 0014). [seen] holds no value,
+ * only hashes. [aliases] map a Profile id of another device to the one this device keeps for that
+ * Profile, after two Profiles of the same name met. [left] are the Profiles deleted on this device,
+ * which it no longer syncs. [clock] is the newest stamp's time it has made or read.
+ */
+data class Ledger(
+    val seen: Map<SyncKey, Seen> = emptyMap(),
+    val aliases: Map<String, String> = emptyMap(),
+    val left: Set<String> = emptySet(),
+    val clock: Long = 0,
+)
+
+/**
+ * What this device has now. [items] are the things of its Profiles that sync, by key, with their
+ * values; [names] are those Profiles' names by id. [held] are its Profiles that take no part, each
+ * with its name: those with a lock. Nothing of theirs is written, and nothing from another device
+ * changes them.
+ */
+data class LocalState(
+    val items: Map<SyncKey, String>,
+    val names: Map<String, String>,
+    val held: Map<String, String> = emptyMap(),
+)
+
+/** What another device's file holds: its things with their stamps, its tombstones, and its Profiles' names. */
+data class RemoteState(
+    val device: String,
+    val items: Map<SyncKey, Pair<String, Stamp>>,
+    val deleted: Map<SyncKey, Stamp>,
+    val names: Map<String, String>,
+)
+
+/**
+ * What a sync does. [changes] are what this device must make so: a new value for a thing, or null
+ * to delete it. [renames] give this device's Profiles that take another id, a Profile of the same
+ * name on a device it met for the first time. [items] and [deleted] are what its own file holds.
+ */
+data class SyncOutcome(
+    val ledger: Ledger,
+    val changes: Map<SyncKey, String?>,
+    val renames: Map<String, String>,
+    val items: Map<SyncKey, Pair<String, Stamp>>,
+    val deleted: Map<SyncKey, Stamp>,
+)
+
+/**
+ * The merge, as a pure function of what this device has, what it last synced and the other
+ * devices' files (ADR 0014). For each thing, the change with the newer [Stamp] wins, a delete
+ * included. A file that is missing or skipped deletes nothing: only a tombstone does. Any order of
+ * the same files gives the same result.
+ */
+object SyncMerge {
+    /** How long a tombstone is kept, in milliseconds. */
+    const val TOMBSTONE_MS = 90L * 24 * 60 * 60 * 1000
+
+    /** A visit's kind: only synced when the person includes history. */
+    const val VISIT = 'v'
+
+    fun merge(
+        local: LocalState,
+        ledger: Ledger,
+        remotes: List<RemoteState>,
+        device: String,
+        now: Long,
+        history: Boolean,
+    ): SyncOutcome {
+        val others = remotes.filter { it.device != device }
+        val (aliases, renames, postponed) = join(local, ledger, others)
+
+        val items = local.items.mapKeys { it.key.mapped(renames) }
+        val names = local.names.mapKeys { renames[it.key] ?: it.key }
+        val before = ledger.seen.mapKeys { it.key.mapped(renames) }
+        val left = (ledger.left + before.keys.map { it.profile } - local.held.keys) - names.keys
+        fun syncs(key: SyncKey) =
+            key.profile !in local.held && key.profile !in left && key.profile !in postponed && (history || key.kind != VISIT)
+        // A Profile that isn't synced now keeps what was seen of it, for when it is again; a deleted one keeps nothing.
+        val seen = before.filterKeys { it.profile !in left && (history || it.kind != VISIT) }.toMutableMap()
+
+        val read = others.map { remote ->
+            RemoteState(
+                remote.device,
+                remote.items.mapKeys { it.key.mapped(aliases) },
+                remote.deleted.mapKeys { it.key.mapped(aliases) },
+                remote.names.mapKeys { aliases[it.key] ?: it.key },
+            )
+        }
+        val newest = maxOf(ledger.clock, read.maxOfOrNull { remote -> (remote.items.values.map { it.second.time } + remote.deleted.values.map { it.time }).maxOrNull() ?: 0 } ?: 0)
+        // Later than every stamp read: a change made after reading another wins over it, whatever the clocks say.
+        val stamp = Stamp(maxOf(now, newest + 1), device)
+        // At a device's first sync, what it had before that another device's file also has counts
+        // as older than that file's, so joining a folder adds what is missing and changes nothing elsewhere.
+        val elsewhere = if (ledger.clock == 0L) read.flatMapTo(mutableSetOf()) { it.items.keys + it.deleted.keys } else emptySet()
+
+        // This device's own changes since its last sync.
+        for (key in items.keys + seen.keys) {
+            if (!syncs(key)) continue
+            val hash = items[key]?.let(SyncItems::hash)
+            val was = seen[key]
+            if (was == null && hash == null) continue
+            if (was?.hash != hash) seen[key] = Seen(hash, if (was == null && key in elsewhere) Stamp(0, device) else stamp)
+        }
+
+        // The other devices' changes, where newer.
+        val won = mutableMapOf<SyncKey, String?>()
+        fun take(key: SyncKey, value: String?, at: Stamp) {
+            if (!syncs(key)) return
+            val was = seen[key]
+            if (was != null && at <= was.stamp) return
+            seen[key] = Seen(value?.let(SyncItems::hash), at)
+            won[key] = value
+        }
+        // Looks first: a thing joins only a Profile that is here or comes now. No Profile is deleted by another device.
+        read.forEach { remote -> remote.items.forEach { (key, value) -> if (key.thing == SyncKey.LOOK) take(key, value.first, value.second) } }
+        val profiles = names.keys + won.filterValues { it != null }.keys.map { it.profile }
+        read.forEach { remote ->
+            remote.items.forEach { (key, value) -> if (key.thing != SyncKey.LOOK && key.profile in profiles) take(key, value.first, value.second) }
+            remote.deleted.forEach { (key, at) -> if (key.thing != SyncKey.LOOK && key.profile in profiles) take(key, null, at) }
+        }
+        val changes = won.filter { (key, value) -> items[key] != value }
+
+        seen.entries.removeAll { (_, it) -> it.hash == null && it.stamp.time < now - TOMBSTONE_MS }
+
+        val after = (items + changes).filter { (key, value) -> value != null && syncs(key) }
+        return SyncOutcome(
+            ledger = Ledger(seen, aliases, left, clock = maxOf(newest, stamp.time)),
+            changes = changes,
+            renames = renames,
+            items = after.mapValues { (key, value) -> checkNotNull(value) to (seen[key]?.stamp ?: stamp) },
+            deleted = seen.filter { (key, it) -> it.hash == null && syncs(key) }.mapValues { it.value.stamp },
+        )
+    }
+
+    private data class Joined(val aliases: Map<String, String>, val renames: Map<String, String>, val postponed: Set<String>)
+
+    /**
+     * Profiles of the same name, ignoring case, on devices that never met become one: each new id
+     * joins a Profile of its name that is here, or that another file brings now, and the group
+     * keeps its smallest id, so every device makes the same choice without asking another. Two
+     * Profiles of one device never join. [Joined.aliases] map an id to the one kept,
+     * [Joined.renames] this device's own Profiles that take another id. An id named like a Profile
+     * here that has a lock waits, [Joined.postponed], so its unlock doesn't find two of that name.
+     */
+    private fun join(local: LocalState, ledger: Ledger, others: List<RemoteState>): Joined {
+        val aliases = ledger.aliases.toMutableMap()
+        val renames = mutableMapOf<String, String>()
+        val postponed = mutableSetOf<String>()
+        val known = ledger.seen.keys.mapTo(mutableSetOf()) { it.profile } + ledger.left + local.names.keys + local.held.keys
+        // The Profiles a new id may join, by the id they keep now.
+        val candidates = local.names.toMutableMap()
+        for (remote in others) {
+            val joined = mutableSetOf<String>()
+            for ((id, name) in remote.names) {
+                if (id in aliases || id in known || id in candidates) continue
+                if (local.held.values.any { it.equals(name, ignoreCase = true) }) {
+                    postponed += id
+                    continue
+                }
+                val match = candidates.entries.firstOrNull { (kept, hers) ->
+                    kept !in remote.names && kept !in joined && hers.equals(name, ignoreCase = true)
+                }?.key
+                if (match == null) {
+                    candidates[id] = name
+                    continue
+                }
+                if (match < id) {
+                    aliases[id] = match
+                    joined += match
+                } else {
+                    aliases.replaceAll { _, to -> if (to == match) id else to }
+                    aliases[match] = id
+                    local.names.keys.firstOrNull { (renames[it] ?: it) == match }?.let { renames[it] = id }
+                    candidates.remove(match)
+                    candidates[id] = name
+                    joined += id
+                }
+            }
+        }
+        return Joined(aliases, renames, postponed)
+    }
+}

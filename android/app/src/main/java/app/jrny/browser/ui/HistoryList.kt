@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import java.time.Instant
@@ -103,6 +104,8 @@ fun rememberHistoryState(library: LibraryUi): HistoryState {
 fun HistoryList(
     state: HistoryState,
     recentlyClosed: List<ClosedTab>,
+    /** The Profile's Tabs open on other devices (SPEC, "Sync"), newest device first. */
+    otherTabs: List<app.jrny.browser.sync.DeviceTabs>,
     onOpen: (String) -> Unit,
     onDeleteVisit: (Visit) -> Unit,
     onReopen: (ClosedTab) -> Unit,
@@ -111,6 +114,7 @@ fun HistoryList(
     val visits = state.visits ?: return
     val zone = ZoneId.systemDefault()
     val closed = recentlyClosed.takeIf { state.query.isEmpty() }.orEmpty()
+    val others = otherTabs.takeIf { state.query.isEmpty() }.orEmpty()
     val days = remember(visits, zone) { historyRows(visits, zone) }
     val list = rememberLazyListState()
     // Near the end of what was read, and the database may hold more: read the next page.
@@ -120,7 +124,7 @@ fun HistoryList(
         }
     }
     PanelSearchField(state.query, { state.query = it; state.limit = HISTORY_PAGE }, R.string.search_history, "history-search")
-    if (visits.isEmpty() && closed.isEmpty()) {
+    if (visits.isEmpty() && closed.isEmpty() && others.isEmpty()) {
         Text(
             stringResource(if (state.query.isEmpty()) R.string.history_empty else R.string.history_no_match),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -130,6 +134,23 @@ fun HistoryList(
         return
     }
     LazyColumn(state = list, contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
+        others.forEachIndexed { index, device ->
+            item(key = "heading-device-$index") {
+                PanelHeading(stringResource(R.string.sync_other_tabs, device.device.ifBlank { stringResource(R.string.sync_another_device) }), tag = "other-tabs-heading")
+            }
+            items(device.tabs.size, key = { "device-$index-$it" }) { at ->
+                val tab = device.tabs[at]
+                PanelRow(
+                    title = tab.title,
+                    url = tab.url,
+                    detail = null,
+                    deleteLabel = R.string.open_app,
+                    deleteIcon = Icons.AutoMirrored.Filled.ArrowForward,
+                    onOpen = { onOpen(tab.url) },
+                    onDelete = { onOpen(tab.url) },
+                )
+            }
+        }
         if (closed.isNotEmpty()) {
             item(key = "heading-closed") { PanelHeading(stringResource(R.string.recently_closed)) }
             items(closed, key = { "closed-${it.id}" }) { tab ->

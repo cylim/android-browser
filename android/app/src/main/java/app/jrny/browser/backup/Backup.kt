@@ -37,6 +37,8 @@ data class Backup(
      * Profiles it works in (SPEC, "Extensions"). The extensions themselves aren't in a backup.
      */
     val extensionLimits: List<BackupExtensionLimit> = emptyList(),
+    /** Set only in a device's sync file (ADR 0014): which device wrote it, and when each thing changed. */
+    val sync: BackupSync? = null,
 ) {
     companion object {
         const val FORMAT = "okapi-backup"
@@ -114,6 +116,8 @@ data class BackupProfile(
     val siteSettings: List<BackupSiteSetting> = emptyList(),
     /** The reading list, oldest first (SPEC, "Reading list"). */
     val readingList: List<BackupReading> = emptyList(),
+    /** Its stable id, the same on every device that syncs it (ADR 0014). Backups made before sync have none. */
+    val id: String? = null,
 )
 
 /**
@@ -229,3 +233,16 @@ val BackupSiteSetting.isAllow: Boolean get() = enabled && SiteSetting.fromKey(se
 /** An extension that works only in some of the backup's Profiles: their places in its list. */
 @Serializable
 data class BackupExtensionLimit(val extension: String, val profiles: List<Int>)
+
+/**
+ * What makes a backup a device's sync file (ADR 0014): the device's id and the name the person
+ * gave it, the stamp of each thing the file holds, and the tombstones of deleted things, by
+ * [app.jrny.browser.sync.SyncKey]. A tombstone names a thing by a hash, never by its address.
+ */
+@Serializable
+data class BackupSync(
+    val device: String,
+    val name: String = "",
+    val stamps: Map<String, app.jrny.browser.sync.Stamp> = emptyMap(),
+    val deleted: Map<String, app.jrny.browser.sync.Stamp> = emptyMap(),
+)

@@ -727,6 +727,35 @@
     <string name="global_privacy_control">Tell sites not to sell or share my data</string>
     <string name="global_privacy_control_explanation">Sends Global Privacy Control with every page. In some places, such as California, the law makes sites follow it. Private Tabs always send it.</string>
     <!-- Secure DNS (SPEC, "Secure DNS"). -->
+    <string name="sync">Sync</string>
+    <string name="sync_explanation">Bookmarks, the reading list and open Tabs, the same on your devices, through a folder an app you already use carries between them.</string>
+    <string name="sync_body">Okapi writes an encrypted file for this device to a folder you choose, and reads the files your other devices write there. An app you already use, such as a cloud drive or Syncthing, carries the folder between devices. Okapi contacts no server.</string>
+    <string name="sync_what">Each Profile without a lock syncs its name and look, bookmarks, Folders and reading list, and shows its open Tabs on your other devices. Private Tabs, cookies, sign-ins and Site settings stay on each device.</string>
+    <string name="sync_device_name">This device\'s name</string>
+    <string name="sync_passphrase">Passphrase</string>
+    <string name="sync_passphrase_again">Passphrase again</string>
+    <string name="sync_passphrases_differ">The passphrases are different</string>
+    <string name="sync_passphrase_explanation">Type the same passphrase on each of your devices. A forgotten passphrase can\'t be recovered.</string>
+    <string name="sync_choose_folder">Choose folder</string>
+    <string name="sync_wrong_passphrase">This passphrase doesn\'t open the files already in this folder. Type the one your other devices use.</string>
+    <string name="sync_folder_gone">Okapi can\'t reach the folder. It may have been removed. Choose it again.</string>
+    <string name="sync_too_large">This device\'s file would be too large. Turn history off.</string>
+    <string name="sync_failed">Sync stopped before it finished. Okapi tries again the next time you open the app, or tap Sync now.</string>
+    <string name="sync_passphrase_lost">Android no longer has the key that kept the passphrase, as after a new screen lock. Type it again.</string>
+    <plurals name="sync_unreadable">
+        <item quantity="one">%d device\'s file doesn\'t open with this passphrase, or isn\'t whole yet.</item>
+        <item quantity="other">%d devices\' files don\'t open with this passphrase, or aren\'t whole yet.</item>
+    </plurals>
+    <string name="sync_off">Off</string>
+    <string name="sync_on">On</string>
+    <string name="sync_running">Syncing…</string>
+    <string name="sync_needs_you">Needs you</string>
+    <string name="sync_last">Last synced %1$s</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_just_now">just now</string>
+    <string name="sync_turn_off">Turn off sync</string>
+    <string name="sync_other_tabs">Tabs on %1$s</string>
+    <string name="sync_another_device">another device</string>
     <string name="push">Push</string>
     <string name="push_explanation">Sites you allow to show notifications can send them while their pages are closed, through a distributor app you install.</string>
     <string name="push_dialog_body">A UnifiedPush distributor app, such as ntfy, keeps one connection to a server you choose and wakes Okapi when a site sends a notification. That server learns which sites send you notifications, and when, but not what they say: each one is encrypted for this device. Off, sites notify only while one of their pages is open.</string>

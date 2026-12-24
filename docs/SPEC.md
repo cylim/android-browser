@@ -597,7 +597,7 @@ Holding a link or an image opens a menu:
 
 ## Backup
 
-- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, reading list, history, open Tabs (address, title, scroll position, which is selected, which are Pinned Tabs and which Folder each is in), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings, the person's changes to the default list of Link Wrappers, the Profiles each extension works in, and which Profiles take push, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
+- Settings → "Export backup" saves every live Profile's name and look, bookmarks and Folders, reading list, history, open Tabs (address, title, scroll position, which is selected, which are Pinned Tabs and which Folder each is in), in the order of the Profile list and the Tab list, Site Rules and Site settings, with the app settings, the person's changes to the default list of Link Wrappers, the Profiles each extension works in, which Profiles take push, and each Profile's stable id for sync, to one file. The person picks the place with Android's file picker; Okapi sends the file nowhere itself.
 - "Include history" is on at first. Turned off, the backup holds no history, so a backup that would be too large with it still fits. A backup larger than 16 MB isn't saved, and the message says to leave history out.
 - A backup holds at most 100 Profiles, and each Profile at most 2,000 Tabs, 10,000 bookmarks, 1,000 Folders, 1,000 Site Rules, 10,000 Site settings and 10,000 pages on the reading list, with at most 1,000 changes to the Link Wrappers. Okapi saves no backup beyond these, and refuses a file beyond them as too large.
 - Never in a backup: cookies, site storage and other web data, so no sign-in; push subscriptions and their keys, and the push distributor; Private Tabs; downloaded files and the list of downloads; recently closed Tabs; Home Screen Shortcuts; site icons; extensions and their settings, such as uBlock Origin's filters and trusted sites.
@@ -607,6 +607,24 @@ Holding a link or an image opens a menu:
   - **Merge** adds what is missing. Nothing here is changed or removed: a Profile keeps every visit it has, and only the newest incoming visits that fit under its limit are added. A backup Profile joins the Profile here with the same name, ignoring case; the others are added. A bookmark or Folder the Profile already has (same address, or same name), a visit at the same time, a Tab with the same address, a Site Rule's pattern, a site's setting or a page on the reading list stays as it is here; an added Tab becomes the Pinned Tab only of a bookmark the import added. The backup's own Link Wrappers for sites that have none here are added; the ones here stay as they are. The added Profiles and Tabs go after the ones here, in the backup's order. The Active Profile, the selected Tabs, the app settings and the Profiles each extension works in stay.
   - **Replace** deletes every Profile here, as deleting a Profile does, and adds the backup's Profiles with its settings, its changes to the Link Wrappers (none, when it has the default list) and the Profiles each extension works in; the backup's Active Profile becomes the Active Profile. The dialog warns that every Account will be signed out, and lists each app setting the backup sets otherwise, such as "Safe Browsing: Off".
 - The Profiles and what they hold are imported in one database transaction: all of it or none of it. Replace's app settings and the Link Wrappers are written right after. The file format is in [ADR 0007](adr/0007-backup-file-format.md). What Okapi wouldn't store itself is left out, such as an address that isn't a web address or an unknown Site setting. A file from a later version of Okapi, or one that isn't a backup, is refused with a message. So is an encrypted file that asks for more than 2,000,000 PBKDF2 iterations, which would keep the phone busy for minutes. Okapi reads only a file's header before it knows the file is a backup, so a large file that isn't one can't fill the memory.
+
+## Sync
+
+Sync keeps a person's devices the same without a service of ours ([ADR 0014](adr/0014-sync-through-a-folder-the-person-picks.md), proposed). Each device writes one encrypted file to a folder the person picks, and reads the files the other devices write there. An app the person already uses carries the folder between devices, such as a cloud drive's app or Syncthing. Okapi contacts no server for it.
+
+- Settings → Sync is off at first. Turning it on asks for this device's name, a passphrase typed twice, of at least 8 characters, and "Include history", off at first, then opens Android's folder picker. Every device needs the same passphrase. The dialog says that a forgotten one can't be recovered. When the folder already holds other devices' files and the passphrase opens none of them, sync stays off and the dialog says to type the one the other devices use.
+- The passphrase is kept on the device, encrypted with an AES key in Android's keystore that never leaves it. If Android loses the key, as a new screen lock can make it, the dialog asks for the passphrase again. A backup never holds the passphrase, the folder or the device's name.
+- What syncs, for each Profile without a lock: its name and look, its bookmarks and Folders, its reading list, its history when "Include history" is on, and its open Tabs, which the other devices show and don't open. Each Profile has a stable id, the same on every device; a backup carries it.
+- What stays on each device: Private Tabs, which never reach the database, web data and sign-ins, Site settings, Site Rules, downloads, recently closed Tabs, Home Screen Shortcuts, site icons, push, extensions and the app settings. Whether a Folder is collapsed and which Tab is selected stay too.
+- A Profile with its lock on takes no part: its device neither writes it to its file nor changes it from the other files. Turned off, the lock lets it catch up at the next sync.
+- Okapi syncs when the app opens, when the person leaves it, after a change in the dialog, and on "Sync now". Android gives an app no word when a file in a picked folder changes.
+- The History panel lists "Tabs on <device>" above "Recently closed", for the Active Profile, newest device first, while nothing is searched for. Choosing one opens it in the shown Tab.
+- Each change to a thing wins over older ones, a delete included: a bookmark, a Folder, a page on the reading list, a visit, a Profile's name and look. A device's own change counts as later than every change it has read, even when its clock is behind. So clearing history on one device clears it on the others while history syncs. A delete is kept in the file as a hash of the thing's address, never the address, for 90 days.
+- Two devices that never synced before and each have a Profile of the same name, ignoring case, join the two. Two Profiles of one name on one device stay two. At a device's first sync, what it holds that another device's file also holds takes the other device's version, so joining a folder adds what is missing and changes nothing on the other devices.
+- A Profile deleted on one device stays on the others, since deleting it signs its Accounts out. The device that deleted it stops syncing it.
+- A file that is half written, damaged, from a later version or under another passphrase is skipped and deletes nothing; the dialog counts such files. A removed folder, or one Okapi may no longer use, stops sync without changing anything, and the dialog says to choose the folder again.
+- "Turn off sync" removes this device's file from the folder, so the other devices stop showing its Tabs, and forgets the folder and the passphrase. Nothing on any device is deleted.
+- Import backup can open a device's sync file, as it is an encrypted backup ([ADR 0007](adr/0007-backup-file-format.md)).
 
 ## Data protection
 
@@ -648,7 +666,7 @@ Okapi turns off two things the engine would also contact (`Engine.PREFS`, checke
 
 ## Out of scope for v1
 
-Sync, our own password manager, and passkeys.
+Our own password manager, and passkeys.
 
 One feature other browsers have is left out on purpose:
 

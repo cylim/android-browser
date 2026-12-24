@@ -147,7 +147,7 @@ fun ExportBackupDialog(onExport: (password: CharArray?, history: Boolean) -> Uni
 }
 
 @Composable
-private fun SwitchRow(label: Int, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+internal fun SwitchRow(label: Int, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -163,7 +163,7 @@ private fun SwitchRow(label: Int, checked: Boolean, tag: String, onChange: (Bool
 }
 
 @Composable
-private fun PasswordField(
+internal fun PasswordField(
     value: String,
     onChange: (String) -> Unit,
     label: Int,

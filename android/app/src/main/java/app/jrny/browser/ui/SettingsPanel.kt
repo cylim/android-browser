@@ -73,6 +73,8 @@ class SettingsUi(
     val profiles: List<app.jrny.browser.profile.Profile> = emptyList(),
     /** Brings pushes through a distributor, or none, to the Profiles chosen. */
     val setPush: (String?, Set<app.jrny.browser.profile.ProfileId>) -> Unit = { _, _ -> },
+    /** Sync through a folder the person picks (SPEC, "Sync"). */
+    val sync: SyncUi = SyncUi(),
 )
 
 /**
@@ -144,6 +146,8 @@ fun SettingsPanel(
             onDismiss = { choosingPush = false },
         )
     }
+    var syncing by remember { mutableStateOf(false) }
+    if (syncing) SyncDialog(ui.sync) { syncing = false }
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
@@ -375,6 +379,15 @@ fun SettingsPanel(
                 value = "",
                 tag = "setting-clear-data",
                 onClick = { clearing = true },
+            )
+
+            Section(R.string.sync)
+            Link(
+                title = R.string.sync,
+                explanation = stringResource(R.string.sync_explanation),
+                value = syncLabel(ui.sync),
+                tag = "setting-sync",
+                onClick = { syncing = true },
             )
 
             Section(R.string.backup)

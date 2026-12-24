@@ -393,6 +393,22 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version21GivesEveryProfileItsOwnStableIdForSync() {
+        helper.createDatabase(DB, 20).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0)")
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push) VALUES (2, 'Work', 'Teal', 'Build', 0, 0, 'Medium', 1, 0, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 21, true).use { db ->
+            db.query("SELECT name, syncId FROM profiles ORDER BY id").use { rows ->
+                val ids = buildList { while (rows.moveToNext()) add(rows.getString(0) to rows.getString(1)) }
+                assertEquals(listOf("Personal", "Work"), ids.map { it.first })
+                ids.forEach { (_, id) -> assertTrue(id, id.matches(Regex("[0-9a-f]{32}"))) }
+                assertEquals(2, ids.map { it.second }.toSet().size)
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

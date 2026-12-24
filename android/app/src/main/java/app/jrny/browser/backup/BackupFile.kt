@@ -128,8 +128,12 @@ object BackupFile {
         }
     }
 
-    /** Opens [locked] with [password]. Throws [BackupException] with [BackupProblem.WrongPassword] when it doesn't. */
-    fun unlock(locked: OpenedBackup.Locked, password: CharArray): Backup {
+    /**
+     * Opens [locked] with [password]. Throws [BackupException] with [BackupProblem.WrongPassword]
+     * when it doesn't. A device's sync file may hold no Profile, when each of that device's has a
+     * lock (ADR 0014); only [sync] reads one.
+     */
+    fun unlock(locked: OpenedBackup.Locked, password: CharArray, sync: Boolean = false): Backup {
         val sealed = locked.sealed
         val plain = try {
             val salt = decode(sealed.salt)
@@ -148,7 +152,7 @@ object BackupFile {
         }
         try {
             val text = plain.toString(Charsets.UTF_8)
-            val inner = OpenedBackup.Plain(decodeBackup(text))
+            val inner = OpenedBackup.Plain(decodeBackup(text, empty = sync))
             // What was inside must itself be a backup this version reads.
             if (inner.backup.format != Backup.FORMAT) throw BackupException(BackupProblem.NotABackup)
             checkVersion(inner.backup.version, Backup.VERSION)
@@ -164,9 +168,9 @@ object BackupFile {
         if (version < 1) throw BackupException(BackupProblem.NotABackup)
     }
 
-    private fun decodeBackup(text: String): Backup {
+    private fun decodeBackup(text: String, empty: Boolean = false): Backup {
         val backup = decoding { json.decodeFromString(Backup.serializer(), text) }
-        if (backup.profiles.isEmpty()) throw BackupException(BackupProblem.NotABackup)
+        if (backup.profiles.isEmpty() && !(empty && backup.sync != null)) throw BackupException(BackupProblem.NotABackup)
         if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
         return backup
     }

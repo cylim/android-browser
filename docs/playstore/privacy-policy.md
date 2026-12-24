@@ -49,6 +49,10 @@ Okapi sends none of this to us or to anyone else. Extensions you add are the exc
 
 Settings → Export backup saves a copy of every Profile's name and look, bookmarks and Folders, history, open Tabs and Site settings, with your settings, Site Rules and changes to the list of link wrappers, to a file in a place you choose. Cookies, site storage, sign-ins, Private Tabs and downloaded files are never in it. The file is encrypted with a password you set (AES-256-GCM, with a key derived from the password by PBKDF2), unless you turn that off; then anyone who has the file can read it. Okapi sends the file nowhere itself. If you save it to a cloud drive, that drive's provider holds it, under their own terms. Import backup reads a file you choose, only when you ask.
 
+### Sync files
+
+Settings → Sync is off until you turn it on. Then Okapi writes an encrypted file for this device to a folder you pick, and reads the files your other devices write there: each Profile's name and look, bookmarks, Folders, reading list and open Tabs, and its history if you choose. A Profile with a lock, Private Tabs, cookies, site storage, sign-ins and Site settings are never in it. The file is encrypted with a passphrase you set (AES-256-GCM, with a key derived from the passphrase by PBKDF2), which Okapi keeps on the device under a key in Android's keystore. Okapi contacts no server for sync. The app that carries the folder between your devices, such as a cloud drive's app or Syncthing, is one you chose, and holds the encrypted files under its own terms. It can see their names, sizes and when they change, but not what they hold. "Turn off sync" removes this device's file from the folder.
+
 ## What leaves your device, and who receives it
 
 ### Sites you open

@@ -158,11 +158,16 @@ abstract class BackupDao(private val database: RoomDatabase) {
         require(incoming.isNotEmpty()) { "A backup has a Profile" }
         val before = liveProfiles()
         val taken = mutableSetOf<Long>()
+        val syncIds = if (replace) mutableSetOf() else before.mapTo(mutableSetOf()) { it.syncId }
         var active: Long? = null
         val targets = incoming.map { rows ->
             val same = if (replace) null else before.firstOrNull { it.id !in taken && it.name.equals(rows.profile.name, ignoreCase = true) }
             // An added Profile goes at the end of the list, the backup's in their order.
-            val id = same?.id ?: insertProfile(rows.profile.copy(id = 0, activation = 0, pendingDeletion = false, position = jrny.profiles().nextPosition()))
+            // An added Profile keeps the backup's stable id unless another Profile has it (ADR 0014).
+            val syncId = rows.profile.syncId.takeIf { it !in syncIds } ?: newSyncId()
+            if (same == null) syncIds += syncId
+            val id = same?.id
+                ?: insertProfile(rows.profile.copy(id = 0, activation = 0, pendingDeletion = false, position = jrny.profiles().nextPosition(), syncId = syncId))
             taken += id
             if (rows.profile.activation > 0 && active == null) active = id
             Target(id, merged = same != null, rows)

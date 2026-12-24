@@ -1,0 +1,194 @@
+package app.jrny.browser.ui
+
+import android.net.Uri
+import android.text.format.DateUtils
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import app.jrny.browser.R
+import app.jrny.browser.backup.BackupFile
+import app.jrny.browser.sync.SyncConfig
+import app.jrny.browser.sync.SyncProblem
+import app.jrny.browser.sync.SyncStart
+import app.jrny.browser.sync.SyncStatus
+
+/** Sync as Settings shows it (SPEC, "Sync"), and how to change it. */
+class SyncUi(
+    val status: SyncStatus = SyncStatus(),
+    val config: SyncConfig? = null,
+    /** Turns sync on with the folder picked; says what it found there. */
+    val start: (folder: Uri, passphrase: CharArray, name: String, history: Boolean, done: (SyncStart) -> Unit) -> Unit = { _, _, _, _, _ -> },
+    val syncNow: () -> Unit = {},
+    val setHistory: (Boolean) -> Unit = {},
+    val setPassphrase: (CharArray) -> Unit = {},
+    /** Uses another folder, after the last one couldn't be reached. */
+    val setFolder: (Uri) -> Unit = {},
+    val stop: () -> Unit = {},
+)
+
+/** What the Settings row says: Off, or when sync last finished, or what went wrong. */
+@Composable
+internal fun syncLabel(sync: SyncUi): String {
+    val status = sync.status
+    return when {
+        sync.config == null -> stringResource(R.string.sync_off)
+        status.problem != null -> stringResource(R.string.sync_needs_you)
+        status.running -> stringResource(R.string.sync_running)
+        status.lastSynced != null -> syncedAgo(status.lastSynced)
+        else -> stringResource(R.string.sync_on)
+    }
+}
+
+/**
+ * Turns sync on with a passphrase, typed twice, and a folder the person picks, or shows how it
+ * stands and offers "Sync now" and "Turn off" (SPEC, "Sync").
+ */
+@Composable
+internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
+    val config = sync.config
+    var found by remember { mutableStateOf<SyncStart?>(null) }
+    var passphrase by remember { mutableStateOf("") }
+    var again by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf(android.os.Build.MODEL.orEmpty()) }
+    var history by rememberSaveable { mutableStateOf(false) }
+    val pickFolder = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { folder ->
+        if (folder == null) return@rememberLauncherForActivityResult
+        if (config != null) {
+            sync.setFolder(folder)
+        } else {
+            found = null
+            sync.start(folder, passphrase.toCharArray(), name.trim(), history) { found = it }
+        }
+    }
+    val tooShort = passphrase.length < BackupFile.MIN_PASSWORD_LENGTH
+    val differ = again != passphrase
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("sync-dialog"),
+        title = { Text(stringResource(R.string.sync)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                Text(stringResource(R.string.sync_body), style = MaterialTheme.typography.bodyMedium)
+                if (config == null) {
+                    Text(stringResource(R.string.sync_what), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it.take(MAX_NAME) },
+                        label = { Text(stringResource(R.string.sync_device_name)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("sync-name"),
+                    )
+                    PasswordField(passphrase, { passphrase = it }, R.string.sync_passphrase, "sync-passphrase", ImeAction.Next, Modifier.padding(top = 8.dp))
+                    PasswordField(
+                        again,
+                        { again = it },
+                        R.string.sync_passphrase_again,
+                        "sync-passphrase-again",
+                        ImeAction.Done,
+                        Modifier.padding(top = 8.dp),
+                        error = when {
+                            passphrase.isNotEmpty() && tooShort -> pluralStringResource(R.plurals.backup_password_too_short, BackupFile.MIN_PASSWORD_LENGTH, BackupFile.MIN_PASSWORD_LENGTH)
+                            again.isNotEmpty() && differ -> stringResource(R.string.sync_passphrases_differ)
+                            else -> null
+                        },
+                    )
+                    Text(stringResource(R.string.sync_passphrase_explanation), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
+                    SwitchRow(R.string.backup_include_history, history, "sync-history") { history = it }
+                    when (found) {
+                        SyncStart.WrongPassphrase -> Problem(R.string.sync_wrong_passphrase)
+                        SyncStart.FolderGone -> Problem(R.string.sync_folder_gone)
+                        else -> Unit
+                    }
+                } else {
+                    val status = sync.status
+                    Text(
+                        when {
+                            status.running -> stringResource(R.string.sync_running)
+                            status.lastSynced != null -> stringResource(R.string.sync_last, syncedAgo(status.lastSynced))
+                            else -> stringResource(R.string.sync_on)
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier.padding(top = 8.dp).testTag("sync-status"),
+                    )
+                    when (status.problem) {
+                        SyncProblem.FolderGone -> Problem(R.string.sync_folder_gone)
+                        SyncProblem.TooLarge -> Problem(R.string.sync_too_large)
+                        SyncProblem.Failed -> Problem(R.string.sync_failed)
+                        SyncProblem.NoPassphrase -> {
+                            Problem(R.string.sync_passphrase_lost)
+                            PasswordField(passphrase, { passphrase = it }, R.string.sync_passphrase, "sync-passphrase", ImeAction.Done, Modifier.padding(top = 8.dp), autofill = androidx.compose.ui.autofill.ContentType.Password)
+                            TextButton(onClick = { sync.setPassphrase(passphrase.toCharArray()) }, enabled = !tooShort, modifier = Modifier.testTag("sync-save-passphrase")) {
+                                Text(stringResource(R.string.save))
+                            }
+                        }
+                        null -> Unit
+                    }
+                    if (status.unreadable > 0) {
+                        Text(
+                            pluralStringResource(R.plurals.sync_unreadable, status.unreadable, status.unreadable),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 8.dp).testTag("sync-unreadable"),
+                        )
+                    }
+                    SwitchRow(R.string.backup_include_history, config.history, "sync-history") { sync.setHistory(it) }
+                    TextButton(onClick = sync.stop, modifier = Modifier.testTag("sync-stop")) { Text(stringResource(R.string.sync_turn_off)) }
+                }
+            }
+        },
+        confirmButton = {
+            when {
+                config == null -> TextButton(
+                    onClick = { pickFolder.launch(null) },
+                    enabled = !tooShort && !differ,
+                    modifier = Modifier.testTag("sync-choose-folder"),
+                ) { Text(stringResource(R.string.sync_choose_folder)) }
+                sync.status.problem == SyncProblem.FolderGone -> TextButton(onClick = { pickFolder.launch(null) }, modifier = Modifier.testTag("sync-choose-folder")) {
+                    Text(stringResource(R.string.sync_choose_folder))
+                }
+                else -> TextButton(onClick = sync.syncNow, enabled = !sync.status.running, modifier = Modifier.testTag("sync-now")) { Text(stringResource(R.string.sync_now)) }
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(if (config == null) R.string.cancel else R.string.close)) } },
+    )
+}
+
+@Composable
+private fun Problem(text: Int) {
+    Text(
+        stringResource(text),
+        color = MaterialTheme.colorScheme.error,
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 8.dp).testTag("sync-problem"),
+    )
+}
+
+/** When a sync finished: "just now" within a minute, else "5 minutes ago" and the like. */
+@Composable
+private fun syncedAgo(time: Long): String =
+    if (System.currentTimeMillis() - time < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.sync_just_now) else DateUtils.getRelativeTimeSpanString(time).toString()
+
+/** Longer than any device's name. */
+private const val MAX_NAME = 60

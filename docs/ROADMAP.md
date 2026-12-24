@@ -78,7 +78,7 @@ Each item closes a gap between Okapi and Chrome or Firefox for Android. Items th
 - Memory use and download size measured on real phones, with the live-Tab limit set from the device's memory ([#45](https://github.com/cylim/android-browser/issues/45)).
 - Android versions older than 15. GeckoView supports Android 8 and later ([#44](https://github.com/cylim/android-browser/issues/44)).
 - A separate set of extensions per Profile, with each Profile's own settings for an extension such as uBlock Origin, if GeckoView adds a switch per session context. Today an extension can be kept to chosen Profiles by turning it off and on as the Profile shown changes ([#43](https://github.com/cylim/android-browser/issues/43)).
-- Sync between devices ([#38](https://github.com/cylim/android-browser/issues/38)).
+- Sync between devices through a folder the person picks, which an app they already use carries ([#38](https://github.com/cylim/android-browser/issues/38), [ADR 0014](adr/0014-sync-through-a-folder-the-person-picks.md), proposed). Built: bookmarks, Folders, reading list, history when chosen, Profiles and the other devices' open Tabs. Left: a check with a real carrier app (a cloud drive and Syncthing) on two phones, and sync of the Profiles each extension works in and of Site settings, which stay on each device for now.
 - Bookmark export and import.
 - Google Play release.
 - A decision on a news or content feed for the Start Page ([#46](https://github.com/cylim/android-browser/issues/46)).
