@@ -158,6 +158,9 @@ class WebAppTest {
         val (x, y) = 96 to 96 - 60
         assertEquals(android.graphics.Color.RED, drawn(maskable = true).getPixel(x, y))
         assertEquals(android.graphics.Color.WHITE, drawn(maskable = false).getPixel(x, y))
+        // One that leaves its corners clear sits on white, not black, at the icon's edge.
+        val clear = androidx.core.graphics.createBitmap(96, 96).apply { eraseColor(android.graphics.Color.TRANSPARENT); setPixel(48, 48, android.graphics.Color.RED) }
+        assertEquals(android.graphics.Color.WHITE, HomeShortcuts.icon(clear, "G", android.graphics.Color.BLUE, android.graphics.Color.GREEN, "W", maskable = true).getPixel(96, 2))
     }
 
     @Test

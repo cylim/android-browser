@@ -131,7 +131,9 @@ object HomeShortcuts {
         val inner = RectF(center - half, center - half, center + half, center + half)
         val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
         if (siteIcon != null && maskable) {
-            canvas.drawColor(siteIcon.getPixel(0, 0) or 0xFF000000.toInt())
+            // A maskable icon fills its corners; one that leaves them clear gets white, not black.
+            val corner = siteIcon.getPixel(0, 0)
+            canvas.drawColor(if (android.graphics.Color.alpha(corner) == 255) corner else android.graphics.Color.WHITE)
             val side = visible / MASKABLE_SAFE_RADIUS
             canvas.drawBitmap(siteIcon, null, RectF(center - side / 2, center - side / 2, center + side / 2, center + side / 2), paint)
         } else if (siteIcon != null) {
