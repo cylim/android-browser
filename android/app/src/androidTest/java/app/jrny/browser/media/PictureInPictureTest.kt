@@ -69,8 +69,14 @@ class PictureInPictureTest {
         // The window learns that it may float at its next frame, which the test's clock draws here.
         compose.waitForIdle()
         // Home, as the person presses it.
-        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
-        TestPages.await("floating") { floating() }
+        // Read to the end, so the key has been sent when the wait starts.
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME")
+            .let { android.os.ParcelFileDescriptor.AutoCloseInputStream(it).use { out -> out.readBytes() } }
+        runCatching { TestPages.await("floating") { floating() } }.onFailure { timedOut ->
+            var state = ""
+            compose.activityRule.scenario.onActivity { state = "${it.lifecycle.currentState}, focused ${it.hasWindowFocus()}" }
+            throw AssertionError("Not floating after Home: activity $state, playing ${tab.media?.playing}, fullscreen ${tab.fullscreen != null}", timedOut)
+        }
         // The video plays on in the floating window.
         Thread.sleep(1_000)
         TestPages.await("still playing") { tab.media?.playing == true }

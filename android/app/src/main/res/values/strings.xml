@@ -230,13 +230,13 @@
     <string name="site_settings">Site settings</string>
     <string name="extensions">Extensions</string>
     <string name="manage_extensions">Manage extensions</string>
-    <string name="extensions_explanation">Add-ons such as uBlock Origin, which blocks ads and trackers. They work in every Profile.</string>
+    <string name="extensions_explanation">Add-ons such as uBlock Origin, which blocks ads and trackers. Each works in every Profile unless you choose some.</string>
     <string name="extensions_none">None</string>
     <plurals name="extension_count">
         <item quantity="one">%d installed</item>
         <item quantity="other">%d installed</item>
     </plurals>
-    <string name="extensions_every_profile">Extensions work in every Profile and can read and change the pages of all of them.</string>
+    <string name="extensions_every_profile">Extensions work in every Profile unless you choose some for one. They can read and change the pages of the Profiles they work in.</string>
     <string name="extensions_empty">No extensions yet.</string>
     <string name="find_extensions">Find extensions</string>
     <string name="find_extensions_explanation">addons.mozilla.org opens in a new Tab. Tap "Add to Firefox" there.</string>
@@ -255,9 +255,19 @@
     <string name="extension_remove_title">Remove %1$s?</string>
     <string name="extension_remove_body">Its settings and everything it kept are deleted, in every Profile.</string>
     <string name="extension_page_note">Works in every Profile</string>
+    <string name="extension_works_in_profiles">Works in %1$s</string>
+    <string name="extension_works_in_none">Works in no Profile</string>
+    <string name="extension_works_in">Works in</string>
+    <string name="extension_works_in_every_explanation">Untick a Profile to keep the extension out of its pages.</string>
+    <string name="extension_works_in_limited_explanation">It stops while another Profile is shown and starts again when you come back, so it may ask you to sign in or unlock it again. Showing one of these Profiles reloads the open pages of the others. A new Profile doesn\'t get it.</string>
+    <string name="extension_works_in_none_explanation">The Profiles chosen for it were deleted. Tick one to use it again.</string>
+    <string name="extension_cannot_limit">It can read the cookies of every Profile, so it can\'t be kept to some of them. It works in every Profile.</string>
+    <string name="extension_not_here">Not in %1$s. %2$s</string>
+    <string name="extension_allow_ends_limit">It can then read the cookies of every Profile, so it will work in every Profile again.</string>
     <string name="add_extension_title">Add %1$s?</string>
     <string name="add_extension">Add</string>
-    <string name="extension_every_profile">It works in every Profile and can read and change the pages of all of them.</string>
+    <string name="extension_every_profile">It works in every Profile and can read and change the pages of all of them. Once it is added, you can choose its Profiles in Extensions.</string>
+    <string name="extension_every_profile_cookies">It works in every Profile and can read and change the pages of all of them. It can read the cookies of every Profile, so it can\'t be kept to some of them.</string>
     <string name="extension_update_title">The update of %1$s asks for more</string>
     <string name="extension_optional_title">%1$s asks for more</string>
     <string name="not_now">Not now</string>
@@ -553,7 +563,7 @@
     <string name="extension_from_file">Not from addons.mozilla.org. Add it only if you trust where the file came from.</string>
     <!-- Locks (SPEC, "Locks") -->
     <string name="lock_profile">Lock this Profile</string>
-    <string name="lock_profile_explanation">After you leave the app, its Tabs, history, bookmarks and downloads show only after your fingerprint, face or screen lock. Files it saved stay in your Downloads folder.</string>
+    <string name="lock_profile_explanation">After you leave the app, its Tabs, history, bookmarks and downloads show only after your fingerprint, face or screen lock. Files it saved stay in your Downloads folder, and an extension keeps what it already read.</string>
     <string name="lock_private_tabs">Lock Private Tabs when you leave</string>
     <string name="lock_private_tabs_explanation">Private Tabs show again only after your fingerprint, face or screen lock</string>
     <string name="lock_needs_screen_lock">Set a screen lock in Android\'s settings first</string>

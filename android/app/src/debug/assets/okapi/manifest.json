@@ -22,7 +22,7 @@
     }
   },
   "content_security_policy": "script-src 'self' 'unsafe-eval'; object-src 'self'",
-  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "<all_urls>", "cookies"],
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "<all_urls>", "cookies", "tabs"],
   "content_scripts": [
     {
       "matches": ["<all_urls>"],

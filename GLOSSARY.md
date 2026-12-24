@@ -84,11 +84,11 @@ What a Profile remembers about each site: the permissions it was given or refuse
 _Avoid_: Site permissions (for the whole list), content settings
 
 **Extension**:
-A program from addons.mozilla.org, signed by Mozilla, that the engine runs for every Profile at once. It can see and change the pages that its permissions allow, in every Profile, and in Private Tabs only when the person allows it.
+A program from addons.mozilla.org, signed by Mozilla, that the engine runs for every Profile at once, or only while one of the Profiles the person chose for it is shown. It can see and change the pages that its permissions allow, in the Profiles it works in, and in Private Tabs only when the person allows it.
 _Avoid_: Add-on (except when naming addons.mozilla.org), plugin
 
 **Content blocker**:
-uBlock Origin, the Extension Okapi installs by default, which stops pages from loading what its filter lists name, such as ads and trackers. Its settings and trusted sites apply in every Profile.
+uBlock Origin, the Extension Okapi installs by default, which stops pages from loading what its filter lists name, such as ads and trackers. Its settings and trusted sites apply in every Profile it works in.
 _Avoid_: Ad blocker, tracking protection (the engine's own feature, which blocks only fingerprinters and cryptominers)
 
 ### Layout

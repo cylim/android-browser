@@ -43,6 +43,16 @@ class MainActivity : ComponentActivity() {
     internal var browser: BrowserState? = null
         private set
 
+    /** Whether the recent apps may show a preview of this window: off for a locked Profile (SPEC, "Locks"). */
+    @VisibleForTesting
+    internal var recentsPreview = true
+        private set
+
+    override fun setRecentsScreenshotEnabled(enabled: Boolean) {
+        recentsPreview = enabled
+        super.setRecentsScreenshotEnabled(enabled)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

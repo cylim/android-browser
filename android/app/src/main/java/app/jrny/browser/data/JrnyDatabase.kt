@@ -1069,8 +1069,9 @@ abstract class ShortcutDao {
     entities = [
         ProfileEntity::class, TabEntity::class, HistoryEntity::class, BookmarkEntity::class, DownloadEntity::class,
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
+        LimitedExtensionEntity::class, ExtensionProfileEntity::class,
     ],
-    version = 14,
+    version = 15,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1086,6 +1087,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 11, to = 12),
         AutoMigration(from = 12, to = 13),
         AutoMigration(from = 13, to = 14, spec = JrnyDatabase.ShownWhenUpdated::class),
+        AutoMigration(from = 14, to = 15),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1105,6 +1107,7 @@ abstract class JrnyDatabase : RoomDatabase() {
     abstract fun siteSettings(): SiteSettingDao
     abstract fun closedTabs(): ClosedTabDao
     abstract fun shortcuts(): ShortcutDao
+    abstract fun extensionLimits(): ExtensionLimitDao
     abstract fun backup(): BackupDao
 
     companion object {

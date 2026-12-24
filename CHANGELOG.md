@@ -276,6 +276,30 @@ Everything below is new in 0.1.0, in the order it landed.
 - Tests now hold the engine to what Okapi relies on: WebRTC hides the device's addresses, pages can't reach your own network, and other sites get only a page's origin as referrer.
 - A Private Tab's photos and file copies for file fields are deleted when its last Private Tab closes, and Android's print notification names a Private Tab's page only "Okapi page".
 
+### Security of the locks, 2026-12-24
+
+- Fixed: an extension with access to Tabs, such as uBlock Origin, could list the addresses and titles of a locked Profile's live Tabs, and of locked Private Tabs, from another Profile. A closed lock now unloads the Tabs it covers. The Tab on screen keeps its page until the person switches away, so an unlock finds it as it was.
+- Fixed: typing the address of an extension file (`.xpi`), or opening one from another app, didn't ask to install it. The engine reports such a load with no tap, and a new Tab's own empty page arrived after it; both made Okapi treat the file as one the page sent by itself. A file a page loads by itself is still dropped.
+- Fixed: at a large text size on a phone turned on its side, a site's ask for the camera, microphone or location, and an embedded site's ask to use its cookies, cut off their text. The question and its explanation now scroll, and the answers stay whole below them.
+
+### Extensions per Profile, 2026-12-24
+
+- Settings → Extensions → an extension → "Works in" keeps it to the Profiles you tick ([#43](https://github.com/cylim/android-browser/issues/43)). It stops while another Profile is shown, and starts again in its own once the other Profiles' live Tabs have unloaded and their downloads have finished. Limited to Work, a test extension saw no page, request, Tab or download of Personal.
+- An extension with the cookies permission can't be limited, because the engine gives it every Profile's cookies. Its panel and the add dialog say so.
+- Backups hold the Profiles each extension works in.
+
+### Security proofs, 2026-12-24
+
+- Tests now hold the engine to keeping each Profile's connections and HTTP sign-ins apart, and [docs/security-observations.md](docs/security-observations.md) records that HSTS is kept for each Profile, that Android's backup takes nothing from Okapi, and that with Safe Browsing off the engine doesn't contact Google's list server.
+- A site that only redirects you on, setting a cookie as it does, loses its cookies an hour later (the engine's bounce tracking protection, which the engine's default only records). Sites you use keep theirs, and sign-ins work as before.
+- Fixed: Okapi's request for a page's icon on another origin carried the cookies of the page's host. It now carries none, and only the page's origin as referrer.
+- Fixed: Retry on a download from a site that took more than 2 seconds to answer found no file and said it couldn't be had. The engine's first empty page in the retry's hidden session ended the wait early. It may also be why a test of the retry's cookies failed now and then.
+- The privacy policy now says that search suggestions use your device's DNS even with Secure DNS on, as the Secure DNS dialog does, and no longer says that Okapi doesn't use DNS over HTTPS.
+
+### Review of the security work, 2026-12-24
+
+- Fixed: a page could raise the ask to install an extension by itself, by sending the person to an extension file through a redirect with a tracking parameter such as `fbclid`. Okapi loads such an address again without the parameter, and that load counted as the person's. It now counts as theirs only after a tap or their own load.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
@@ -285,7 +309,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
-- Extensions work in every Profile at once. uBlock Origin's trusted sites and settings apply in every Profile.
+- Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Not in v1: sync and a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

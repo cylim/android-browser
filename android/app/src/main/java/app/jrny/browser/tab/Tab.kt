@@ -528,9 +528,9 @@ class Tab(
 
     /**
      * Starts the Tab on a page at [address], which [go] then loads. The address shows at once only
-     * when [shown], for one the person asked for.
+     * when [shown], for one the person asked for. The load is the person's unless [byPerson] is false.
      */
-    private fun start(address: String, shown: Boolean = true, go: () -> Unit) {
+    private fun start(address: String, shown: Boolean = true, byPerson: Boolean = true, go: () -> Unit) {
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         crashed = false
         restoreScrollY = 0
@@ -538,7 +538,7 @@ class Tab(
         restoring = false
         restoringTitle = null
         addressRequested = true
-        personLoadUri = address
+        personLoadUri = address.takeIf { byPerson }
         if (shown) {
             url = address
             // The address shows at once: the page before's connection must not show beside it.
@@ -936,11 +936,17 @@ class Tab(
             if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
                 val clean = TrackingParameters.strip(request.uri)
                 if (clean != request.uri) {
-                    main.post { if (from == session) start(clean, shown = false) { loadInto(session, clean) } }
+                    // Still the person's only when they tapped it, or it redirects their own load.
+                    val byPerson = request.hasUserGesture || personLoadUri != null
+                    main.post { if (from == session) start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) } }
                     return GeckoResult.deny()
                 }
             }
-            if (from == session && !request.isRedirect) {
+            // A load Okapi started, from an address the person typed or Tab.load, comes with no
+            // gesture: start() has already marked it as the person's.
+            if (from == session && request.isDirectNavigation && !request.isRedirect) {
+                nextLoadByPerson = false
+            } else if (from == session && !request.isRedirect) {
                 nextLoadByPerson = request.hasUserGesture
                 personLoadUri = request.uri.takeIf { request.hasUserGesture }
             } else if (from == session && personLoadUri != null) {
@@ -973,12 +979,14 @@ class Tab(
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
             trackingException = perms.firstOrNull { it.permission == PermissionDelegate.PERMISSION_TRACKING }
             blocksFingerprinters = trackingException?.value != PermissionDelegate.ContentPermission.VALUE_ALLOW
+            // A new session starts at an empty page of its own, which no one went to. It can
+            // arrive after the load the person started, which stays theirs.
+            val ownBlank = url == "about:blank" && this@Tab.url != "about:blank"
             // A page has arrived: what loads from here on wasn't the person's tap.
-            personLoadUri = null
+            if (!ownBlank) personLoadUri = null
             // Okapi's error page shows in the failed page's place: the address stays the page's.
             if (ErrorPages.isErrorPage(url) || (loadFailed && url == "about:blank")) return
-            // A new session starts at an empty page of its own, which no one went to.
-            if (url == "about:blank" && this@Tab.url != "about:blank") return
+            if (ownBlank) return
             if (loadFailed) {
                 // GeckoView names the failed page itself while the error page shows. No visit.
                 this@Tab.url = url

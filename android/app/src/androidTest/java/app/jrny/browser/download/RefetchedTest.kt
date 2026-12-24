@@ -25,6 +25,7 @@ class RefetchedTest {
             "/plain" to "download:plain.txt:0123456789",
             "/page" to "<title>a page</title>",
             "/sign-in" to "set-cookie:session=retry",
+            "/slow" to "slow:4000:download:slow.txt:0123456789",
         ),
     )
     private val profile = WebProfile.of(ProfileId("test-refetch-${System.nanoTime()}"))
@@ -58,6 +59,13 @@ class RefetchedTest {
     @Test
     fun aPageInsteadOfAFileIsNoRetry() {
         assertNull(fetch("/page", offset = 0, validator = null))
+    }
+
+    @Test
+    fun aSiteThatTakesAWhileToAnswerStillGetsItsRetry() {
+        // The engine's first empty page stops at once; the site's file comes seconds later.
+        val fetched = fetch("/slow", offset = 0, validator = null)
+        assertEquals("0123456789", fetched?.text())
     }
 
     @Test

@@ -201,6 +201,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         backup = backup,
         lockPrivateTabs = { on -> guarded(if (on) emptySet() else browser.locksBeforePrivateLockOff()) { browser.setLockPrivateTabs(on) } },
         canLock = authenticator.available,
+        setExtensionProfiles = browser::setExtensionProfiles,
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -684,7 +685,7 @@ fun BrowserWindow(
                     null
                 },
                 panel = if (Extensions.pages.isNotEmpty()) {
-                    { padding -> ExtensionPagePanel(padding) }
+                    { padding -> ExtensionPagePanel(padding, profiles.all) }
                 } else panel?.let { open ->
                     // The panel follows a back swipe (SPEC, "Layout").
                     { padding -> Box(Modifier.backPreview(panelBack)) {
@@ -715,6 +716,8 @@ fun BrowserWindow(
                             )
                         } else if (open == Panel.Extensions) {
                             ExtensionsPanel(
+                                profiles = profiles.all,
+                                active = profiles.active,
                                 onOpen = {
                                     extensionId = it.id
                                     panel = Panel.Extension
@@ -730,6 +733,8 @@ fun BrowserWindow(
                         } else if (open == Panel.Extension) {
                             ExtensionPanel(
                                 id = extensionId.orEmpty(),
+                                profiles = profiles.all,
+                                onWorksIn = settings.setExtensionProfiles,
                                 onBack = { panel = Panel.Extensions },
                                 onClose = { panel = null },
                                 contentPadding = padding,
@@ -796,7 +801,7 @@ fun BrowserWindow(
     PageAsks(tab, profiles.active.name, private, onRemember = siteSettings.rememberPermission)
     // What its scripts and form fields ask: alerts, questions, lists, dates and colors.
     PagePrompts(tab)
-    ExtensionPopup(private)
+    ExtensionPopup(private, profiles.all)
     ExtensionAsks()
 
     // A page can only offer a file. It downloads once the person agrees.

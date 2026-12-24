@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowsingData
 import app.jrny.browser.MainActivity
+import app.jrny.browser.engine.PurgeBounceTrackersAtOnce
 import app.jrny.signin.APP
 import app.jrny.signin.SignInSite
 import org.junit.After
@@ -23,6 +24,10 @@ class TokenSignInTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    /** Bounce trackers are purged within a second, so a sign-in the purge would break fails here. */
+    @get:Rule
+    val purge = PurgeBounceTrackersAtOnce()
 
     private val site = SignInSite(tokenSeconds = 2)
     private val driver = SignInDriver(compose, site)

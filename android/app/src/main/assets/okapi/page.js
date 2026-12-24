@@ -120,7 +120,14 @@ var okapiQuestions = {};
     if (!/^https?:$/.test(location.protocol)) return;
     for (const href of iconCandidates()) {
       try {
-        const response = await fetch(href, { credentials: "include", referrer: location.href });
+        // As the page's own image would be asked for: its cookies go only to its own origin,
+        // and another origin learns only which site the page is on (SPEC, "Site icons"). Without
+        // the page as referrer, a content script's fetch sends none, which sites that keep their
+        // images to their own pages refuse. A
+        // content script may fetch any origin, so the engine counts every one as its own:
+        // "same-origin" would send cookies everywhere.
+        const own = new URL(href).origin === location.origin;
+        const response = await fetch(href, { credentials: own ? "include" : "omit", referrer: location.href, referrerPolicy: "strict-origin-when-cross-origin" });
         if (!response.ok) continue;
         let blob = await response.blob();
         if (!blob.size || blob.size > 512 * 1024) continue;

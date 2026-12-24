@@ -59,8 +59,16 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
                 }
             }
             session.progressDelegate = object : GeckoSession.ProgressDelegate {
+                // A new session first shows its own empty page, which stops at once. Only the
+                // stop of the site's own load means the site sent no file.
+                private var started = false
+
+                override fun onPageStart(session: GeckoSession, url: String) {
+                    if (url != "about:blank") started = true
+                }
+
                 override fun onPageStop(session: GeckoSession, success: Boolean) {
-                    stopped.complete(Unit)
+                    if (started) stopped.complete(Unit)
                 }
             }
             session.open(Engine.runtime(context))

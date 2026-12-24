@@ -29,6 +29,9 @@ import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.ExtensionGate
+import app.jrny.browser.engine.ExtensionLimits
+import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.PageSettings
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
@@ -377,6 +380,49 @@ class BrowserState(
     /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
     private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
+    val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** How many files each Profile has coming from the engine now, such as downloads. */
+    private val openFiles = MutableStateFlow<Map<ProfileId, Int>>(emptyMap())
+
+    /** Keeps each extension to the Profiles the person chose for it. */
+    val extensionGate = ExtensionGate(
+        scope,
+        extensionLimits,
+        Extensions,
+        live = { live.values.mapTo(mutableSetOf()) { it.saved.profileId } },
+        unload = { keptOut ->
+            val ids = live.values.filter { it.saved.id != shownId && keptOut(it.saved.profileId) }.map { it.saved.id }
+            ids.forEach(::unload)
+            ids.isNotEmpty()
+        },
+        openFiles = openFiles.map { it.keys }.stateIn(scope, SharingStarted.Eagerly, emptySet()),
+    )
+
+    /** Counts a file of [profile] as coming until [release] is called, so the gate waits for it. */
+    private fun holdFile(profile: ProfileId): () -> Unit {
+        openFiles.value = openFiles.value + (profile to (openFiles.value[profile] ?: 0) + 1)
+        var released = false
+        return {
+            if (!released) {
+                released = true
+                val left = (openFiles.value[profile] ?: 1) - 1
+                openFiles.value = if (left > 0) openFiles.value + (profile to left) else openFiles.value - profile
+            }
+        }
+    }
+
+    /**
+     * Lets [extension] work in [profiles] only, or in every Profile when null or all of them
+     * (SPEC, "Extensions"). One with the cookies permission can't be limited.
+     */
+    fun setExtensionProfiles(extension: org.mozilla.geckoview.WebExtension, profiles: Set<ProfileId>?) {
+        if (profiles != null && !Extensions.canLimit(extension)) return
+        val every = profiles == null || this.profiles.value.all { it.id in profiles }
+        scope.launch { repositories.extensionLimits.set(extension.id, if (every) null else profiles) }
+    }
+
     /** True while the device is in dark mode; the app's theme "the device's" follows it. */
     private var deviceDark: Boolean = isDeviceDark()
 
@@ -408,6 +454,10 @@ class BrowserState(
     }
 
     init {
+        scope.launch { extensionLimits.collect { if (it != null) Extensions.limits = it } }
+        // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
+        scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
+        Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -543,12 +593,16 @@ class BrowserState(
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
         }
+        live[saved.id] = LiveTab(tab, saving, saved, opener)
         if (window == null) {
             saved.url?.let {
-                if (firstVisits.remove(saved.id)) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                // Once no extension that doesn't work in the Profile runs (SPEC, "Extensions").
+                extensionGate.beforeOpening(saved.profileId) {
+                    if (live[saved.id]?.tab !== tab) return@beforeOpening
+                    if (firstVisits.remove(saved.id)) tab.load(it) else tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                }
             }
         }
-        live[saved.id] = LiveTab(tab, saving, saved, opener)
         return tab
     }
 
@@ -572,8 +626,14 @@ class BrowserState(
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
         )
-        if (window == null) saved.url?.let { tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second) }
         live[saved.id] = LiveTab(tab, saving = null, saved, opener)
+        if (window == null) {
+            saved.url?.let {
+                extensionGate.beforeOpening(saved.profileId) {
+                    if (live[saved.id]?.tab === tab) tab.restore(it, saved.title, saved.scrollY, unloadedStates.remove(saved.id)?.second)
+                }
+            }
+        }
         return tab
     }
 
@@ -764,14 +824,25 @@ class BrowserState(
         when (val source = request.source) {
             is DownloadSource.Response -> {
                 val body = source.body ?: return
+                // Until the engine has handed over the whole file, no extension that doesn't work in its Profile turns on.
+                val release = holdFile(tab.profileId)
                 scope.launch {
                     val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice(tab)) }
                     if (file == null) {
+                        release()
                         pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
                         return@launch
                     }
+                    scope.launch {
+                        try {
+                            while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
+                        } finally {
+                            release()
+                        }
+                    }
                     // The Profile was deleted meanwhile: nothing of it is fetched or listed any more.
                     if (!tab.isPrivate && !downloadRepository.addSaved(tab.profileId, file, request)) {
+                        release()
                         withContext(Dispatchers.IO) { downloader.cancelSaved(file) }
                         return@launch
                     }
@@ -842,8 +913,10 @@ class BrowserState(
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
     fun shown(id: TabId) {
-        live[id] ?: return
+        val entry = live[id] ?: return
         shownId = id
+        // The extensions follow the Profile shown (SPEC, "Extensions").
+        extensionGate.serve(entry.saved.profileId)
         if (!id.isPrivate) scope.launch { tabRepository.markShown(id) }
         if (id == linkOffer?.tab) {
             linkOfferSeen = true
@@ -853,6 +926,7 @@ class BrowserState(
         // A closed Tab can come back with its id (Undo): then it is no longer to be destroyed.
         retired.remove(id)
         retired.filter { it != id }.forEach { destroy(it); retired.remove(it) }
+        unloadCovered()
         // A Tab whose page opened a window that is still live stays live, so the window can
         // still reach it, as a sign-in window does.
         while (live.size > MAX_LIVE_TABS) {
@@ -898,6 +972,25 @@ class BrowserState(
     /** The person left the app: every lock that is on closes. */
     fun lockAll() {
         unlocked = Unlocked.NONE
+        unloadCovered()
+    }
+
+    /**
+     * Unloads every live Tab that a closed lock covers, except the one on screen and the Tabs
+     * whose windows it is (SPEC, "Locks"). An extension lists every live Tab of every Profile,
+     * so a covered Tab must not stay live behind the screen. The one on screen keeps its page
+     * for the unlock: while the screen covers it, no extension's menu can be opened. It unloads
+     * once another Tab shows. The unloaded Tabs load again, with their Back and Forward pages,
+     * when they are shown after the unlock.
+     */
+    private fun unloadCovered() {
+        val kept = generateSequence(shownId) { live[it]?.opener }.toSet()
+        val lockPrivate = settings.value.lockPrivateTabs
+        live.values
+            .filter { it.saved.id !in kept }
+            .filter { unlocked.covering(it.saved.profileId, isLocked(it.saved.profileId), it.saved.isPrivate, lockPrivate).isNotEmpty() }
+            .map { it.saved.id }
+            .forEach(::unload)
     }
 
     /** The person proved it is them: [locks] stay open until they leave the app. */
@@ -1592,6 +1685,17 @@ class BrowserState(
     private suspend fun retry(profile: Profile, download: Download) {
         val file = download.fileUri?.takeIf { download.webFile }
         val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
+        // Fetched only while the Profile is shown, so no extension that doesn't work in it sees the request (SPEC, "Extensions").
+        if (file != null) extensionGate.awaitServing(profile.id)
+        val release = holdFile(profile.id)
+        try {
+            retryFetch(profile, download, file, offset)
+        } finally {
+            release()
+        }
+    }
+
+    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long) {
         val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
         val append = fetched?.follows(offset)
         val body = fetched?.response?.body

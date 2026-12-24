@@ -48,6 +48,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -1815,5 +1816,37 @@ class BrowserStateTest {
     private companion object {
         /** Deriving the backup's key takes the real work factor here: a few seconds on an emulator. */
         const val BACKUP_WAIT_MS = 60_000L
+    }
+
+    /**
+     * The window makes a Tab live as it draws it, and calls it shown only a moment later. Ctrl+W on
+     * the last Private Tab in that moment destroys its session at once and ends the private store.
+     * Ctrl+R and Ctrl+F right after it, in the same main-thread task, act on the Tab selected next:
+     * [BrowserState.active] follows a closed Private Tab before the call returns, so they never
+     * make the closed Tab live again, which would need its ended session ("No private session").
+     */
+    @Test
+    fun reloadRightAfterTheLastPrivateTabClosesBeforeItWasShownDoesNothing() {
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        onMain { browser.openPrivateTab(profile) }
+        await("private selected") { browser.active.value?.selected?.isPrivate == true }
+        val private = onMain { browser.active.value!!.selected }
+        // Drawn, not yet shown.
+        onMain { browser.tabFor(private) }
+
+        val selectedNext = onMain {
+            browser.run(Shortcut.CloseTab, AddressFocusRequests())
+            val afterClose = browser.active.value!!.selected.id
+            browser.run(Shortcut.Reload, AddressFocusRequests())
+            afterClose
+        }
+        assertNotEquals(private.id, selectedNext)
+        onMain {
+            browser.run(Shortcut.Find, AddressFocusRequests())
+        }
+        await("private closed") { browser.active.value?.tabs?.none { it.isPrivate } == true }
+        assertFalse(browser.isLive(private.id))
+        assertNull(privateTabs.current(profile.id))
     }
 }

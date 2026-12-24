@@ -102,21 +102,31 @@ class CookieNoticesTest {
         return TestPages.runInPage(tab, "getComputedStyle(document.getElementById('onetrust-banner-sdk')).display")
     }
 
-    /** The button named [text] under [node], walking the tree: the engine's page answers no search by text. */
-    private fun button(node: AccessibilityNodeInfo?, text: String): AccessibilityNodeInfo? {
-        node ?: return null
-        if (node.className == "android.widget.Button" && node.text?.toString() == text) return node
-        return (0 until node.childCount).firstNotNullOfOrNull { button(node.getChild(it), text) }
+    /** Every button under [node], walking the tree: the engine's page answers no search by text. */
+    private fun buttons(node: AccessibilityNodeInfo?): List<AccessibilityNodeInfo> {
+        node ?: return emptyList()
+        val own = if (node.className == "android.widget.Button") listOf(node) else emptyList()
+        return own + (0 until node.childCount).flatMap { buttons(node.getChild(it)) }
     }
+
+    /** What [node] says: its own text, or else the text of what is inside it. */
+    private fun label(node: AccessibilityNodeInfo): String =
+        (node.text ?: node.contentDescription)?.toString()?.trim()
+            ?: (0 until node.childCount).mapNotNull { node.getChild(it)?.let(::label) }.joinToString(" ").trim()
 
     /** Taps Subscribe on uBlock Origin's page the way TalkBack would: the engine lists its page's buttons for accessibility. */
     private fun tapSubscribe() {
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val deadline = System.currentTimeMillis() + 30_000
         while (true) {
-            val subscribe = button(automation.rootInActiveWindow, "Subscribe")
+            // Android keeps what it read of the page, and a button read before uBlock Origin put
+            // in its words has none. Each button is read again; the whole page would take minutes.
+            val found = buttons(automation.rootInActiveWindow).onEach { it.refresh() }
+            val subscribe = found.firstOrNull { label(it) == "Subscribe" }
             if (subscribe != null && subscribe.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return
-            check(System.currentTimeMillis() < deadline) { "uBlock Origin's Subscribe button never showed" }
+            check(System.currentTimeMillis() < deadline) {
+                "uBlock Origin's Subscribe button never showed; buttons: ${found.map { "${it.text}/${it.contentDescription}/${label(it)}" }}"
+            }
             Thread.sleep(500)
         }
     }

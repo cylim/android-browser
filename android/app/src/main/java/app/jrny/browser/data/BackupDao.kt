@@ -54,6 +54,16 @@ abstract class BackupDao(private val database: RoomDatabase) {
     @Query("SELECT * FROM site_settings WHERE profileId = :profileId ORDER BY origin, setting")
     protected abstract suspend fun siteSettings(profileId: Long): List<SiteSettingEntity>
 
+    @Query(
+        "SELECT l.extensionId AS extensionId, e.profileId AS profileId FROM limited_extensions l " +
+            "LEFT JOIN extension_profiles e ON e.extensionId = l.extensionId",
+    )
+    protected abstract suspend fun extensionLimitRows(): List<ExtensionLimitRow>
+
+    /** The Profiles each limited extension works in, by Profile id (SPEC, "Extensions"). */
+    open suspend fun extensionLimits(): Map<String, List<Long>> =
+        extensionLimitRows().groupBy { it.extensionId }.mapValues { (_, rows) -> rows.mapNotNull { it.profileId } }
+
     /** Every live Profile and what it holds, read together. */
     @Transaction
     open suspend fun snapshot(): List<ProfileRows> = liveProfiles().map { profile ->
@@ -123,9 +133,17 @@ abstract class BackupDao(private val database: RoomDatabase) {
      *
      * A Profile keeps at most [keepVisits] visits: the newest incoming ones that fit beside
      * those it has, which a merge never removes. Returns what was replaced.
+     *
+     * A replace also takes [extensionLimits]: each limited extension with the Profiles it works in,
+     * by their place in [incoming]. A merge leaves the extensions' Profiles as they are here.
      */
     @Transaction
-    open suspend fun restore(incoming: List<ProfileRows>, replace: Boolean, keepVisits: Int): RestoreOutcome {
+    open suspend fun restore(
+        incoming: List<ProfileRows>,
+        replace: Boolean,
+        keepVisits: Int,
+        extensionLimits: Map<String, List<Int>> = emptyMap(),
+    ): RestoreOutcome {
         require(incoming.isNotEmpty()) { "A backup has a Profile" }
         val before = liveProfiles()
         val taken = mutableSetOf<Long>()
@@ -150,6 +168,10 @@ abstract class BackupDao(private val database: RoomDatabase) {
         val shortcuts = replaced.flatMap { jrny.shortcuts().idsOf(it) }
         jrny.profiles().activate(active ?: targets.first().id)
         replaced.forEach { jrny.profiles().markPendingUnlessLast(it) }
+        jrny.extensionLimits().forgetAll()
+        extensionLimits.forEach { (extension, places) ->
+            jrny.extensionLimits().set(extension, places.mapNotNull { targets.getOrNull(it)?.id }.toSet())
+        }
         // Only now: a pattern names one Profile, and the replaced Profiles' rules are gone.
         rules.forEach { insertSiteRule(it) }
         return RestoreOutcome(replaced, shortcuts)

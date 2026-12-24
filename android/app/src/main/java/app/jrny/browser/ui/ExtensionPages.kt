@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,9 +53,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.SecureFlagPolicy
 import app.jrny.browser.R
 import app.jrny.browser.engine.ExtensionAsk
+import app.jrny.browser.engine.ExtensionLimits
 import app.jrny.browser.engine.ExtensionNotice
 import app.jrny.browser.engine.ExtensionPermissions
 import app.jrny.browser.engine.Extensions
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileId
 import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtension.InstallException.ErrorCodes
 import kotlin.coroutines.resume
@@ -65,7 +70,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExtensionPopup(private: Boolean) {
+fun ExtensionPopup(private: Boolean, profiles: List<Profile>) {
     val popup = Extensions.popup ?: return
     ModalBottomSheet(
         onDismissRequest = Extensions::closePopup,
@@ -78,7 +83,7 @@ fun ExtensionPopup(private: Boolean) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Text(nameOf(popup.extension), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(
-                stringResource(R.string.extension_page_note),
+                worksIn(popup.extension, profiles),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -93,12 +98,12 @@ fun ExtensionPopup(private: Boolean) {
  * opened from, and Close closes them all.
  */
 @Composable
-fun ExtensionPagePanel(contentPadding: PaddingValues) {
+fun ExtensionPagePanel(contentPadding: PaddingValues, profiles: List<Profile>) {
     val page = Extensions.pages.lastOrNull() ?: return
     PanelFrame(
         tag = "panel-ExtensionPage",
         title = nameOf(page.extension),
-        subtitle = stringResource(R.string.extension_page_note),
+        subtitle = worksIn(page.extension, profiles),
         onClose = Extensions::closePages,
         onBack = Extensions::closePage,
     ) {
@@ -109,6 +114,8 @@ fun ExtensionPagePanel(contentPadding: PaddingValues) {
 /** Every installed extension, with a switch each, and ways to find, add and update them (SPEC, "Extensions"). */
 @Composable
 fun ExtensionsPanel(
+    profiles: List<Profile>,
+    active: Profile,
     onOpen: (WebExtension) -> Unit,
     onFindMore: () -> Unit,
     onBack: () -> Unit,
@@ -150,14 +157,16 @@ fun ExtensionsPanel(
                     modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp),
                 )
             }
-            Extensions.installed.forEach { extension -> ExtensionRow(extension, onOpen = { onOpen(extension) }) }
+            Extensions.installed.forEach { extension -> ExtensionRow(extension, profiles, active, onOpen = { onOpen(extension) }) }
         }
     }
 }
 
 @Composable
-private fun ExtensionRow(extension: WebExtension, onOpen: () -> Unit) {
-    val on = extension.metaData.enabled
+private fun ExtensionRow(extension: WebExtension, profiles: List<Profile>, active: Profile, onOpen: () -> Unit) {
+    // The person's own switch. The gate may keep an extension that is on out of the shown Profile.
+    val on = Extensions.isOnForPerson(extension)
+    val here = Extensions.limits.allows(extension.id, active.id)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -172,9 +181,15 @@ private fun ExtensionRow(extension: WebExtension, onOpen: () -> Unit) {
         Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
             Text(nameOf(extension), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
-                if (on) stringResource(R.string.version, extension.metaData.version.orEmpty()) else stringResource(R.string.extension_off),
+                when {
+                    !on -> stringResource(R.string.extension_off)
+                    !here -> stringResource(R.string.extension_not_here, active.name, worksIn(extension, profiles))
+                    Extensions.limits.isLimited(extension.id) -> worksIn(extension, profiles)
+                    else -> stringResource(R.string.version, extension.metaData.version.orEmpty())
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("extension-state-${extension.id}"),
             )
             if (extension.id in Extensions.updatesWaiting) {
                 Text(
@@ -195,7 +210,14 @@ private fun ExtensionRow(extension: WebExtension, onOpen: () -> Unit) {
 
 /** One extension: what it is, what it can do, and its switches, settings and removal. */
 @Composable
-fun ExtensionPanel(id: String, onBack: () -> Unit, onClose: () -> Unit, contentPadding: PaddingValues) {
+fun ExtensionPanel(
+    id: String,
+    profiles: List<Profile>,
+    onWorksIn: (WebExtension, Set<ProfileId>?) -> Unit,
+    onBack: () -> Unit,
+    onClose: () -> Unit,
+    contentPadding: PaddingValues,
+) {
     val extension = Extensions.installed.firstOrNull { it.id == id }
     // Removed meanwhile, here or by the engine: back to the list.
     LaunchedEffect(extension == null) { if (extension == null) onBack() }
@@ -219,10 +241,11 @@ fun ExtensionPanel(id: String, onBack: () -> Unit, onClose: () -> Unit, contentP
                     }
                 }
             }
-            Toggle(R.string.extension_on, stringResource(R.string.extension_page_note), meta.enabled, "extension-enabled") { Extensions.setEnabled(extension, it) }
+            Toggle(R.string.extension_on, worksIn(extension, profiles), Extensions.isOnForPerson(extension), "extension-enabled") { Extensions.setEnabled(extension, it) }
             Toggle(R.string.extension_private_tabs, stringResource(R.string.extension_private_tabs_explanation), meta.allowedInPrivateBrowsing, "extension-private-tabs") {
                 Extensions.setInPrivateTabs(extension, it)
             }
+            WorksIn(extension, profiles) { onWorksIn(extension, it) }
             if (meta.optionsPageUrl != null && meta.enabled) {
                 Link(R.string.extension_settings, "", "", "extension-settings") { Extensions.openSettings(extension) }
             }
@@ -302,7 +325,8 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 ExtensionSource(ask.source)
                 PermissionList(ask.permissions)
-                Text(stringResource(R.string.extension_every_profile), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
+                val note = if (ask.permissions.permissions.contains(ExtensionLimits.COOKIES)) R.string.extension_every_profile_cookies else R.string.extension_every_profile
+                Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp).clickable { privateTabs = !privateTabs }.testTag("extension-add-private"),
@@ -346,7 +370,14 @@ private fun AllowDialog(ask: ExtensionAsk.Allow) {
         modifier = Modifier.testTag("extension-allow-dialog"),
         icon = { ExtensionIcon(ask.extension, 40.dp) },
         title = { Text(stringResource(if (ask.update) R.string.extension_update_title else R.string.extension_optional_title, name)) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { PermissionList(ask.permissions) } },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                PermissionList(ask.permissions)
+                if (ask.endsLimit) {
+                    Text(stringResource(R.string.extension_allow_ends_limit), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp).testTag("extension-allow-ends-limit"))
+                }
+            }
+        },
         confirmButton = { ArmedButton(ask, onClick = { ask.answer(true) }) { Text(stringResource(R.string.allow)) } },
         dismissButton = { TextButton(onClick = { ask.answer(false) }) { Text(stringResource(R.string.not_now)) } },
     )
@@ -421,6 +452,67 @@ fun ExtensionIcon(extension: WebExtension, size: Dp) {
         val loaded = icon
         if (loaded != null) Image(loaded, contentDescription = null, modifier = Modifier.size(size)) else Icon(JrnyIcons.Extension, contentDescription = null)
     }
+}
+
+/**
+ * Where [extension] works (SPEC, "Extensions"): every Profile, the ones chosen for it, by name in
+ * the switcher's order, or none when they were all deleted.
+ */
+@Composable
+fun worksIn(extension: WebExtension, profiles: List<Profile>): String {
+    val chosen = Extensions.limits.chosen[extension.id] ?: return stringResource(R.string.extension_page_note)
+    val names = profiles.filter { it.id in chosen }.map { it.name }
+    return if (names.isEmpty()) stringResource(R.string.extension_works_in_none) else stringResource(R.string.extension_works_in_profiles, names.joinToString(", "))
+}
+
+/**
+ * The Profiles [extension] works in, a box each: all ticked means every Profile, new ones too.
+ * The last ticked one stays, as an extension in no Profile is one that is off. One with the
+ * cookies permission can't be limited, and says why (ADR 0009).
+ */
+@Composable
+private fun WorksIn(extension: WebExtension, profiles: List<Profile>, onChange: (Set<ProfileId>?) -> Unit) {
+    Section(R.string.extension_works_in)
+    if (!Extensions.canLimit(extension)) {
+        Text(
+            stringResource(R.string.extension_cannot_limit),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("extension-cannot-limit"),
+        )
+        return
+    }
+    val chosen = Extensions.limits.chosen[extension.id]
+    val ticked = chosen ?: profiles.map { it.id }.toSet()
+    profiles.forEach { profile ->
+        val on = profile.id in ticked
+        val last = on && ticked.count { id -> profiles.any { it.id == id } } == 1
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .toggleable(value = on, enabled = !last, role = Role.Checkbox) { tick -> onChange(if (tick) ticked + profile.id else ticked - profile.id) }
+                .padding(horizontal = PANEL_TEXT_INSET)
+                .testTag("extension-profile-${profile.id.value}"),
+        ) {
+            ProfileAvatar(profile)
+            Text(profile.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(horizontal = 8.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Checkbox(checked = on, onCheckedChange = null, enabled = !last)
+        }
+    }
+    val explanation = when {
+        chosen == null -> R.string.extension_works_in_every_explanation
+        profiles.none { it.id in chosen } -> R.string.extension_works_in_none_explanation
+        else -> R.string.extension_works_in_limited_explanation
+    }
+    Text(
+        stringResource(explanation),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("extension-works-in-note"),
+    )
 }
 
 /** The name an extension gives itself, else its id. */

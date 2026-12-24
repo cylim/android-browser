@@ -41,7 +41,7 @@ Each Profile keeps its own:
 
 One Profile can't see another Profile's data.
 
-For all Profiles together, the app keeps your settings, such as the search engine, Search suggestions, Safe Browsing and the theme, your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked.
+For all Profiles together, the app keeps your settings, such as the search engine, Search suggestions, Safe Browsing and the theme, your Site Rules and your changes to the list of link wrappers. Extensions you add keep their own settings and data, for all Profiles together, and the app keeps the Profiles you chose for each one. uBlock Origin keeps its settings, its filter lists, your own filters, its trusted sites and its counts of what it blocked.
 
 Okapi sends none of this to us or to anyone else. Extensions you add are the exception: see "Extensions" below.
 
@@ -85,7 +85,7 @@ The engine downloads Google Safe Browsing's lists of dangerous sites and checks 
 
 ### Secure DNS
 
-Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't.
+Secure DNS is off by default, and then the engine looks up the sites you open through your network's own resolver, as any app does. If you choose a resolver in Settings → Secure DNS (Cloudflare, Quad9, NextDNS or an address you type), the engine sends it the name of every site you look up, from every Profile and from Private Tabs, over HTTPS, along with your IP address. The resolver you choose runs that service under its own privacy policy. With "Only use secure DNS" off, your network's resolver still answers when the chosen one can't. Search suggestions don't go through it: Okapi asks the search engine for them itself, so your device's own resolver looks up the search engine's name. It never sees what you type.
 
 ### Filter lists for ad and tracker blocking
 
@@ -99,13 +99,13 @@ uBlock Origin is on by default. To let one site load everything, turn uBlock Ori
 
 When you add an extension from addons.mozilla.org, the engine downloads it from Mozilla's servers, as your browser downloads any file, and checks Mozilla's signature on it. Once a day, and when you tap Check for updates, Okapi asks each extension's update server whether it has a newer version. For an extension from addons.mozilla.org, that server is Mozilla's. An extension installed from a file can name its own update server. The engine sends that server the extension's id and version, with details such as the engine's version, that it runs on Android, the device's processor type and your language. It sends nothing about the pages you open.
 
-Extensions you add are made by their developers, not by us. An extension can see and change the pages its permissions allow, in every Profile, and can send data to its developer under the developer's own policy. Before you add one, Okapi lists what it can do and what it says it sends its developer. To stop an extension, turn it off or remove it in Settings → Extensions. Removing it deletes the data it kept on your device.
+Extensions you add are made by their developers, not by us. An extension can see and change the pages its permissions allow, in every Profile unless you choose its Profiles in Settings → Extensions, and can send data to its developer under the developer's own policy. While another Profile is shown, Okapi turns a limited extension off and unloads that Profile's pages before it turns the extension on again. An extension with the cookies permission can read the cookies of every Profile, so it can't be limited. Before you add one, Okapi lists what it can do and what it says it sends its developer. To stop an extension, turn it off or remove it in Settings → Extensions. Removing it deletes the data it kept on your device.
 
 ### The engine's own updates
 
 GeckoView keeps its security data current by itself. At the first start and then once a day, it downloads Mozilla's Remote Settings from `firefox.settings.services.mozilla.com`, `firefox-settings-attachments.cdn.mozilla.net` and `content-signature-2.cdn.mozilla.net`: lists of revoked and intermediate certificates, of blocked extensions and graphics drivers, and of tracker addresses that the engine reads to label requests. Mozilla signs each list, and the engine checks the signature. These servers receive your IP address, the engine's version and which lists it already has. They receive no cookies of any Profile and nothing about the pages you open.
 
-We recorded every host a fresh install contacts with no page open, over its first 10 minutes. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Okapi doesn't use DNS over HTTPS: your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
+We recorded every host a fresh install contacts with no page open, over its first 10 minutes. Besides Mozilla's Remote Settings, they are Safe Browsing's server and uBlock Origin's filter-list servers, described above. Okapi turns off the engine's network checks, which would fetch a page from `firefox-portal-detection.com` and look up `example.org`, `cloudflare-dns.com` and `ipv4only.arpa` at each start. Unless you turn on Secure DNS, your device's own DNS resolver answers every lookup. It also turns off the engine's fetch of each extension's store listing from `services.addons.mozilla.org`.
 
 Okapi sets up no telemetry and no crash reporting in the engine, so the engine sends Mozilla no usage statistics or crash reports.
 

@@ -55,6 +55,7 @@ class Backups(
     suspend fun snapshot(history: Boolean = true): Backup {
         val rows = dao.snapshot().let { rows -> if (history) rows else rows.map { it.copy(history = emptyList()) } }
         val active = rows.maxByOrNull { it.profile.activation }?.profile?.id
+        val places = rows.mapIndexed { index, it -> it.profile.id to index }.toMap()
         return Backup(
             createdAt = now(),
             settings = settings.settings.value.toBackup(),
@@ -62,6 +63,7 @@ class Backups(
             linkWrappers = linkWrappers.list.value.takeUnless { it.isDefault }?.let { list ->
                 BackupLinkWrappers(list.own.map { BackupLinkWrapper(it.pattern.text, it.parameters) }, list.removed.map { it.text })
             },
+            extensionLimits = dao.extensionLimits().map { (extension, profiles) -> BackupExtensionLimit(extension, profiles.mapNotNull(places::get)) },
         )
     }
 
@@ -72,7 +74,10 @@ class Backups(
      */
     suspend fun restore(backup: Backup, mode: ImportMode, allows: Boolean): Restored {
         val incoming = backup.profiles.withOneActive().map { it.toRows(allows) }
-        val outcome = dao.restore(incoming, replace = mode == ImportMode.Replace, keepVisits = HistoryRepository.MAX_VISITS)
+        val limits = backup.extensionLimits
+            .filter { it.extension.isNotBlank() && it.extension.length <= MAX_EXTENSION_ID }
+            .associate { limit -> limit.extension to limit.profiles.filter { it in backup.profiles.indices } }
+        val outcome = dao.restore(incoming, replace = mode == ImportMode.Replace, keepVisits = HistoryRepository.MAX_VISITS, extensionLimits = limits)
         // As a Site Rule's pattern, each wrapper is checked as if a person had typed it.
         val changes = backup.linkWrappers
         val own = changes?.own.orEmpty().mapNotNull { LinkWrapper.of(it.pattern, it.parameters) }
@@ -204,6 +209,9 @@ class Backups(
         /** Longer addresses and titles than any page gives aren't kept. */
         const val MAX_URL = 64 * 1024
         const val MAX_TITLE = 1_000
+
+        /** Longer than any extension's id. */
+        const val MAX_EXTENSION_ID = 256
         const val FALLBACK_NAME = "Profile"
         const val FALLBACK_FOLDER = "Folder"
     }

@@ -82,6 +82,46 @@ class MainActivityTest {
     }
 
     @Test
+    fun aLockedProfileIsKeptOutOfTheRecentAppsPreviews() {
+        tab()
+        var browser: BrowserState? = null
+        compose.activityRule.scenario.onActivity { browser = it.browser }
+        val profile = browser!!.activeProfile.value!!
+        fun preview(): Boolean {
+            var preview = false
+            compose.activityRule.scenario.onActivity { preview = it.recentsPreview }
+            return preview
+        }
+        assertTrue(preview())
+        compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser!!.activeProfile.value?.locked == true }
+            // Already while it shows: Android takes the preview as the person leaves.
+            compose.waitForIdle()
+            assertFalse(preview())
+            compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+            compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+            compose.onNodeWithTag("locked-screen").assertExists()
+            assertFalse(preview())
+
+            // Another Profile, without a lock, has its preview again.
+            compose.runOnUiThread { browser!!.create("Work", app.jrny.browser.profile.ProfileLook()) }
+            await("Work active") { browser!!.activeProfile.value?.name == "Work" }
+            compose.waitForIdle()
+            assertTrue(preview())
+        } finally {
+            compose.runOnUiThread {
+                browser!!.unlock(setOf(Lock.Profile(profile.id)))
+                browser!!.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser!!.profiles.value.none { it.locked } }
+            // The app's own database outlives the test: Work goes again.
+            compose.runOnUiThread { browser!!.profiles.value.filter { it.name == "Work" }.forEach { browser!!.delete(it) } }
+            await("Work deleted") { browser!!.profiles.value.none { it.name == "Work" } }
+        }
+    }
+
+    @Test
     fun aWindowOpenedAgainFromPictureInPictureCoversALockedProfile() {
         tab()
         var browser: BrowserState? = null

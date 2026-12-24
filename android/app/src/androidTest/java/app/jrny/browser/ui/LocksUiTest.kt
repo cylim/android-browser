@@ -16,11 +16,13 @@ import app.jrny.browser.FakeDownloader
 import app.jrny.browser.Repositories
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.Shortcut
 import app.jrny.browser.TestServer
 import app.jrny.browser.run
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.engine.Engine
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.icons.SiteIconStore
 import app.jrny.browser.profile.Lock
@@ -41,12 +43,15 @@ import kotlinx.coroutines.job
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * The locks (SPEC, "Locks") with the real window, BrowserState and engine, and an authenticator
@@ -302,5 +307,100 @@ class LocksUiTest {
         val offered = runBlocking { browser.suggest(normal, "secret") }
         assertTrue(offered.none { it.kind == Suggestion.Kind.OpenTab })
         assertTrue(offered.none { "secret" in it.text || it.url?.contains("secret") == true })
+    }
+
+    /**
+     * What an extension with the tabs permission lists: the address and title of every live Tab,
+     * one per line, as the debug build's own extension answers tabs.query({}) (`src/debug/assets/okapi`).
+     * It asks from the selected Tab, which shows [server]'s page, where the extension's script runs.
+     */
+    private fun tabsAnExtensionLists(server: TestServer): String {
+        await("Tab shown") { browser.active.value?.let { !it.selected.isPrivate } == true }
+        // The window draws it, and so tells BrowserState which Tab is on screen.
+        compose.waitForIdle()
+        val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
+        if (onMain { tab.url } != server.url("/ask")) onMain { tab.load(server.url("/ask")) }
+        await("asking page loaded") { !tab.isLoading && tab.url == server.url("/ask") && tab.title == "ask" }
+        return runInPage(tab, "browser.runtime.sendMessage({ type: 'test-tabs' })").orEmpty()
+    }
+
+    @Test
+    fun anExtensionListsNoTabOfALockedProfileOnceThePersonLeaves() = TestServer(mapOf("/ask" to "<title>ask</title>")).use { server ->
+        loadInSelected("secret")
+        val personal = active()
+        onMain { browser.update(personal.copy(locked = true)) }
+        await("lock saved") { browser.profiles.value.first().locked }
+        onMain { browser.create("Work", ProfileLook()) }
+        await("Work active") { browser.activeProfile.value?.name == "Work" }
+        // Unlocked, Personal's Tab stays live, and an extension sees it: the test can tell.
+        tabsAnExtensionLists(server).let { assertTrue("the extension can't see other Profiles: $it", it.contains("secret navigate")) }
+
+        onMain { browser.lockAll() }
+        val listed = tabsAnExtensionLists(server)
+        assertTrue("the extension listed nothing: $listed", listed.contains(server.url("/ask")))
+        assertFalse("the extension listed a locked Profile's Tab: $listed", listed.contains("secret"))
+    }
+
+    @Test
+    fun theCoveredTabStaysLiveUntilThePersonSwitchesAway() = TestServer(mapOf("/ask" to "<title>ask</title>")).use { server ->
+        loadInSelected("secret")
+        compose.waitForIdle()
+        val secret = browser.active.value!!.selected.id
+        lockActiveAndLeave()
+        // Its page waits for the unlock as it was, a sign-in form's text included.
+        assertTrue(browser.isLive(secret))
+
+        authenticator.grants = false
+        onMain { browser.create("Work", ProfileLook()) }
+        await("Work active") { browser.activeProfile.value?.name == "Work" }
+        val listed = tabsAnExtensionLists(server)
+        assertFalse("still live, of ${browser.liveTabCount}", browser.isLive(secret))
+        assertFalse("the extension listed a locked Profile's Tab: $listed", listed.contains("secret"))
+    }
+
+    @Test
+    fun anExtensionListsNoLockedPrivateTabOnceTheOtherTabsShow() = TestServer(mapOf("/ask" to "<title>ask</title>")).use { server ->
+        // As uBlock Origin, which Okapi lets run in Private Tabs.
+        bridgeInPrivateTabs(true)
+        try {
+            privateTabsListed(server)
+        } finally {
+            bridgeInPrivateTabs(false)
+        }
+    }
+
+    /** Lets the debug build's own extension run in Private Tabs, or not. */
+    private fun bridgeInPrivateTabs(allowed: Boolean) {
+        val done = CountDownLatch(1)
+        onMain {
+            Engine.withBridge { bridge ->
+                Engine.runtime(context).webExtensionController.setAllowedInPrivateBrowsing(bridge, allowed).accept({ done.countDown() }, { done.countDown() })
+            }
+        }
+        assertTrue("the extension's private access didn't change", done.await(15, TimeUnit.SECONDS))
+    }
+
+    private fun privateTabsListed(server: TestServer) {
+        val profile = active()
+        loadInSelected("normal")
+        onMain { browser.setLockPrivateTabs(true) }
+        onMain { browser.openPrivateTab(profile) }
+        await("private shown") { browser.active.value?.selected?.isPrivate == true }
+        loadInSelected("hidden")
+        val hidden = browser.active.value!!.selected.id
+        // Not yet locked, the Private Tab stays live, and an extension that runs in Private Tabs sees it.
+        onMain { browser.leavePrivateTabs(profile) }
+        tabsAnExtensionLists(server).let { assertTrue("the extension can't see Private Tabs: $it", it.contains("hidden navigate")) }
+        onMain { browser.selectTab(profile, hidden) }
+        await("private shown") { browser.active.value?.selected?.id == hidden }
+        compose.waitForIdle()
+
+        onMain { browser.lockAll() }
+        assertTrue(browser.isLive(hidden))
+
+        compose.onNodeWithTag("leave-private").performClick()
+        val listed = tabsAnExtensionLists(server)
+        assertFalse("the extension listed a locked Private Tab: $listed", listed.contains("hidden"))
+        assertFalse(browser.isLive(hidden))
     }
 }
