@@ -22,7 +22,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -33,6 +32,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.page
 import app.jrny.browser.TestPages.titled
 import app.jrny.browser.TestServer
+import app.jrny.browser.hasEditableText
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
@@ -211,7 +211,7 @@ class BrowserLayoutUiTest {
             if (fitsTheScreen(size)) compose.waitUntil(5_000) { SessionViews.viewOf(tab.session)?.hasFocus() == true }
             compose.onNodeWithTag("address").assertIsNotFocused()
             compose.onNodeWithTag("address").assert(
-                SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)),
+                hasEditableText(address),
             )
         }
     }
@@ -228,7 +228,7 @@ class BrowserLayoutUiTest {
         )
         compose.onNodeWithTag("address").performTextInput("x")
         compose.onNodeWithTag("address").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("x")),
+            hasEditableText("x"),
         )
     }
 
@@ -250,7 +250,7 @@ class BrowserLayoutUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("sidebar").assertExists()
         compose.onNodeWithTag("address").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("half typed")),
+            hasEditableText("half typed"),
         )
         compose.onNodeWithTag("address").assertIsFocused()
     }
@@ -266,7 +266,7 @@ class BrowserLayoutUiTest {
             windowSize = size
             compose.waitForIdle()
             compose.onNodeWithTag("address").assert(
-                SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("half typed")),
+                hasEditableText("half typed"),
             )
             compose.onNodeWithTag("address").assertIsFocused()
         }

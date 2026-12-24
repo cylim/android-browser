@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import android.os.Build
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
@@ -26,6 +27,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestServer
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.hasEditableText
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
@@ -62,6 +64,13 @@ class AddressSiteUiTest {
         return results.single()
     }
 
+    /**
+     * The text is cut to fit its one line. Android 12 draws the start ellipsis ("….com.") but
+     * doesn't report it to the layout, so there a text wider than its box counts.
+     */
+    private fun TextLayoutResult.isCutOnOneLine(): Boolean = lineCount == 1 &&
+        (isLineEllipsized(0) || Build.VERSION.SDK_INT < 33 && multiParagraph.intrinsics.maxIntrinsicWidth > size.width)
+
     @Test
     fun aLongSpoofingHostKeepsItsOwnerWholeAndCutsOnlyThePartBefore() {
         compose.setContent {
@@ -77,7 +86,7 @@ class AddressSiteUiTest {
             assertFalse(isLineEllipsized(0))
         }
         // What comes before is cut, from its start.
-        assertTrue(compose.onNodeWithTag("address-site-prefix", useUnmergedTree = true).textLayout().isLineEllipsized(0))
+        assertTrue(compose.onNodeWithTag("address-site-prefix", useUnmergedTree = true).textLayout().isCutOnOneLine())
     }
 
     /**
@@ -108,7 +117,7 @@ class AddressSiteUiTest {
         }
         compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().run {
             assertEquals(1, lineCount)
-            assertTrue(isLineEllipsized(0))
+            assertTrue(isCutOnOneLine())
         }
     }
 
@@ -128,11 +137,11 @@ class AddressSiteUiTest {
             compose.onNodeWithTag("address-site-owner", useUnmergedTree = true)
                 .assert(SemanticsMatcher.expectValue(SemanticsProperties.Text, listOf(AnnotatedString(host))))
             // A screen reader still gets the whole address.
-            compose.onNodeWithTag("address").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)))
+            compose.onNodeWithTag("address").assert(hasEditableText(address))
 
             compose.onNodeWithTag("address").performClick()
             compose.onNodeWithTag("address-site", useUnmergedTree = true).assertDoesNotExist()
-            compose.onNodeWithTag("address").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(address)))
+            compose.onNodeWithTag("address").assert(hasEditableText(address))
         }
     }
 

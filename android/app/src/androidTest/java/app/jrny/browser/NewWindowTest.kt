@@ -1,11 +1,8 @@
 package app.jrny.browser
 
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.text.AnnotatedString
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.tab.ErrorPages
 import app.jrny.browser.tab.SavedTab
@@ -237,7 +234,7 @@ class NewWindowTest {
         }
         assertEquals("about:blank", window.url)
         compose.onNodeWithTag("address").assert(
-            SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString("about:blank")),
+            hasEditableText("about:blank"),
         )
         compose.waitUntil(10_000) { window.prompt != null }
         assertEquals("", window.prompt!!.site)

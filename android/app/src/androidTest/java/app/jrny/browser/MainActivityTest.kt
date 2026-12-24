@@ -1,5 +1,7 @@
 package app.jrny.browser
 
+import android.os.Build
+import android.view.WindowManager
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -81,17 +83,52 @@ class MainActivityTest {
         }
     }
 
+    /** Whether the recent apps may show a preview of the window. */
+    private fun preview(): Boolean {
+        var preview = false
+        // Android 12 has no way to leave out only the preview: the window is secure instead.
+        compose.activityRule.scenario.onActivity {
+            preview = if (Build.VERSION.SDK_INT >= 33) it.recentsPreview else it.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE == 0
+        }
+        return preview
+    }
+
+    @Test
+    fun aLockedProfileStaysOutOfTheRecentAppsPreviewsAfterItsPrivateTabs() {
+        tab()
+        var browser: BrowserState? = null
+        compose.activityRule.scenario.onActivity { browser = it.browser }
+        val profile = browser!!.activeProfile.value!!
+        compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
+        try {
+            await("lock saved") { browser!!.activeProfile.value?.locked == true }
+            compose.runOnUiThread { browser!!.openPrivateTab(profile) }
+            await("Private Tab shown") { browser!!.active.value?.selected?.isPrivate == true }
+            compose.waitForIdle()
+            assertFalse(preview())
+            // The Private Tab's protection ends, the lock's goes on.
+            compose.runOnUiThread { browser!!.leavePrivateTabs(profile) }
+            await("Private Tabs left") { browser!!.active.value?.selected?.isPrivate == false }
+            compose.waitForIdle()
+            assertFalse(preview())
+        } finally {
+            compose.runOnUiThread {
+                browser!!.closeAllPrivateTabs()
+                browser!!.unlock(setOf(Lock.Profile(profile.id)))
+                browser!!.update(profile.copy(locked = false))
+            }
+            await("lock off") { browser!!.activeProfile.value?.locked == false }
+        }
+        compose.waitForIdle()
+        assertTrue(preview())
+    }
+
     @Test
     fun aLockedProfileIsKeptOutOfTheRecentAppsPreviews() {
         tab()
         var browser: BrowserState? = null
         compose.activityRule.scenario.onActivity { browser = it.browser }
         val profile = browser!!.activeProfile.value!!
-        fun preview(): Boolean {
-            var preview = false
-            compose.activityRule.scenario.onActivity { preview = it.recentsPreview }
-            return preview
-        }
         assertTrue(preview())
         compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
         try {

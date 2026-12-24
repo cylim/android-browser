@@ -83,7 +83,8 @@ class EngineAgeUiTest {
             }
         }
         // The Bottom Bar layout on a phone, the Sidebar layout on a tablet: CI runs this suite on both.
-        for (layout in listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).filter(::fitsTheScreen)) {
+        // A phone smaller than PHONE_PORTRAIT still checks the phone's layout.
+        for (layout in listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).filter(::fitsTheScreen).ifEmpty { listOf(PHONE_PORTRAIT) }) {
             size = layout
             due = true
             opened.clear()

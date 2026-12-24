@@ -5,6 +5,7 @@ import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
 import android.hardware.biometrics.BiometricPrompt
+import android.os.Build
 import android.os.CancellationSignal
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -130,10 +131,13 @@ fun LockedScreen(
 
 /**
  * Keeps the window out of the recent apps' previews while [hidden], as for a Profile with its
- * lock on: the preview is taken as the person leaves, before the lock closes.
+ * lock on: the preview is taken as the person leaves, before the lock closes. Android 12 can't
+ * leave out only the preview, so there the window is made secure, which also blocks screenshots
+ * (SPEC, "Locks").
  */
 @Composable
 fun HiddenFromRecents(hidden: Boolean) {
+    if (Build.VERSION.SDK_INT < 33) return SecureWindow(hidden)
     val activity = LocalActivity.current ?: return
     DisposableEffect(activity, hidden) {
         activity.setRecentsScreenshotEnabled(!hidden)

@@ -1187,7 +1187,7 @@ class BrowserState(
     /** The file's bytes, up to one more than a backup can have, so a larger file reads as too large. */
     private fun readFrom(source: Uri): ByteArray {
         val stream = context.contentResolver.openInputStream(source) ?: throw IOException("No stream")
-        return stream.use { it.readNBytes(BackupFile.MAX_BYTES + 1) }
+        return stream.use { it.readAtMost(BackupFile.MAX_BYTES + 1) }
     }
 
     private fun ready(backup: Backup): BackupStep {

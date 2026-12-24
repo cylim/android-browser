@@ -10,7 +10,7 @@ This repository is public. Names, email addresses, phone numbers, postal address
 
 - [ROADMAP.md](../ROADMAP.md) lists "Google Play release" under "After v1". Milestone 6 comes first: a signed APK on GitHub Releases, built by GitHub Actions, and a check against F-Droid's requirements. Milestone 6 is not started.
 - No release signing key exists. [ADR 0002](../adr/0002-no-proprietary-dependencies-or-telemetry.md) says release signing keys live only in encrypted GitHub Actions secrets and on the maintainer's machine.
-- `android/app/build.gradle.kts` has `versionCode = 1`, `versionName = "0.1.0"`, `minSdk = 35`, `targetSdk = 37` and `compileSdk = 37`. It has no `signingConfigs`. The `release` build type turns on R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) with only the default ProGuard file.
+- `android/app/build.gradle.kts` has `versionCode = 1`, `versionName = "0.1.0"`, `minSdk = 31`, `targetSdk = 37` and `compileSdk = 37`. It has no `signingConfigs`. The `release` build type turns on R8 (`isMinifyEnabled = true`, `isShrinkResources = true`) with only the default ProGuard file.
 - CI (`.github/workflows/ci.yml`) builds and tests only the debug build. Nothing in the repository shows that a release build has ever run on a device.
 - `.gitignore` already ignores `*.jks`, `*.keystore`, `*.p12`, `keystore.properties`, `signing.properties`, `*.aab` and `*.apk`, and CI runs gitleaks over the full history. Those catch mistakes. They don't replace keeping the keystore outside the repository folder.
 - The targetSdk requirement is met. Since 31 August 2026, new Play apps must target API 36 or higher, and Okapi targets API 37.
@@ -250,7 +250,7 @@ The closed test can run in parallel with Milestone 6. ROADMAP.md puts the Play r
 Play Console runs an automated crawl of each build uploaded to a testing track on real devices, and publishes a pre-launch report under Test and release. Confirm in Play Console which tracks trigger it.
 
 - [ ] Read the report for every testing build. Look at crashes, ANRs, accessibility warnings and security warnings.
-- [ ] Expect a small device list. `minSdk = 35` excludes every device below Android 15.
+- [ ] Expect a small device list. `minSdk = 31` excludes every device below Android 12.
 - [ ] Fix every crash before production. Play's policy rejects apps that crash, freeze or fail to load.
 
 ## 14. Release to production with a staged rollout

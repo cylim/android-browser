@@ -24,7 +24,7 @@ Okapi is an Android browser with separate Profiles, so you can stay signed in to
 - **Extensions** from addons.mozilla.org, with uBlock Origin installed by default to block ads and trackers.
 - **No telemetry**: no analytics and no crash reporting, in the app or in its engine. No Google Play Services, no trackers.
 
-Requires Android 15 or later.
+Requires Android 12 or later.
 
 ## Repository layout
 

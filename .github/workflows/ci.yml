@@ -129,7 +129,8 @@ jobs:
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           ../.github/scripts/check-release-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools"
 
-  # The device tests (android/app/src/androidTest) on a phone and a tablet emulator, Android 17.
+  # The device tests (android/app/src/androidTest) on a phone and a tablet emulator with Android 17,
+  # and on a phone with Android 12, the oldest version Okapi supports (SPEC, "Platform").
   device-tests:
     name: Device tests (${{ matrix.device.name }})
     needs: changes
@@ -140,8 +141,9 @@ jobs:
       fail-fast: false
       matrix:
         device:
-          - { name: phone, profile: pixel_7, ram: 4096M }
-          - { name: tablet, profile: pixel_tablet, ram: 3072M }
+          - { name: phone, profile: pixel_7, ram: 4096M, api: '37.0' }
+          - { name: tablet, profile: pixel_tablet, ram: 3072M, api: '37.0' }
+          - { name: phone-android-12, profile: pixel_7, ram: 4096M, api: '31' }
     env:
       # Command-line Tools 22 or later. Older avdmanager writes target=android-0 into the AVD,
       # and Android 17 images then crash in a loop (issuetracker.google.com/issues/557246813).
@@ -183,7 +185,7 @@ jobs:
       - name: Run the device tests
         uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: '37.0'
+          api-level: ${{ matrix.device.api }}
           # Plain AOSP, without Google's apps and services: Okapi uses none (ADR 0002). On the
           # google_apis image they took the runner's CPU for seconds at a time, and the slow
           # tablet's tests timed out waiting for pages (run 45777993303: 12 s with no engine event

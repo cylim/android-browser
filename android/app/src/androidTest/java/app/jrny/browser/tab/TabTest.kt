@@ -5,6 +5,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
+import app.jrny.browser.readAtMost
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestPages.page
 import app.jrny.browser.TestPages.runInPage
@@ -247,7 +248,7 @@ class TabTest {
         awaitPage(tab, page, "receipt")
         val start = java.util.concurrent.CompletableFuture<ByteArray?>()
         // Read off the main thread: the engine writes the PDF as it is read.
-        onMain { tab.print { pdf -> Thread { start.complete(pdf?.use { it.readNBytes(5) }) }.start() } }
+        onMain { tab.print { pdf -> Thread { start.complete(pdf?.use { it.readAtMost(5) }) }.start() } }
         assertEquals("%PDF-", start.get(30, java.util.concurrent.TimeUnit.SECONDS)?.decodeToString())
     }
 
@@ -259,7 +260,7 @@ class TabTest {
         await("asked to print") { tab.pagePrint != null }
         // The window opens the print dialog with the engine's PDF; the person closes it.
         val asked = onMain { tab.takePagePrint()!! }
-        assertEquals("%PDF-", asked.pdf.readNBytes(5).decodeToString())
+        assertEquals("%PDF-", asked.pdf.readAtMost(5).decodeToString())
         onMain {
             asked.finish(printed = true)
             tab.printEnded()

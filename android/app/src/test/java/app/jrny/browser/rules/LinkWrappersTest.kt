@@ -52,7 +52,7 @@ class LinkWrappersTest {
         val safeLink = "https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fpage&data=05"
         assertEquals(
             "https://example.com/page",
-            defaults.unwrap("https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink, Charsets.UTF_8)),
+            defaults.unwrap("https://www.google.com/url?q=" + java.net.URLEncoder.encode(safeLink, "UTF-8")),
         )
     }
 

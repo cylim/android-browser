@@ -3,7 +3,8 @@
     Okapi's own connections, which are search suggestions only, all over https://. Pages don't go
     through it: GeckoView has its own network stack, which loads http:// pages people ask for (a
     router, a NAS, an intranet site) and checks certificates against Mozilla's list (ADR 0006).
-    Android still lets http:// to the device itself through, which tests use.
+    Android 17 still lets http:// to the device itself through, which tests use; the debug build
+    allows it on Android 12 too (src/debug).
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

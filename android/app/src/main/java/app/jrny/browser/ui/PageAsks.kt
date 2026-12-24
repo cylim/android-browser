@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
 import android.webkit.MimeTypeMap
@@ -67,6 +68,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.key
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import app.jrny.browser.R
@@ -304,7 +306,8 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
         SiteSetting.Camera -> listOf(Manifest.permission.CAMERA)
         SiteSetting.Microphone -> listOf(Manifest.permission.RECORD_AUDIO)
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-        SiteSetting.Notifications -> listOf(Manifest.permission.POST_NOTIFICATIONS)
+        // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
+        SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
         SiteSetting.DesktopSite, SiteSetting.Autoplay -> emptyList()
     }
 }
@@ -317,7 +320,8 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Camera -> has(Manifest.permission.CAMERA)
             SiteSetting.Microphone -> has(Manifest.permission.RECORD_AUDIO)
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
-            SiteSetting.Notifications -> has(Manifest.permission.POST_NOTIFICATIONS)
+            SiteSetting.Notifications ->
+                if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
             SiteSetting.DesktopSite, SiteSetting.Autoplay -> true
         }
     }

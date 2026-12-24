@@ -3,6 +3,7 @@ package app.jrny.browser.notify
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
+import android.os.Build
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -58,7 +59,8 @@ class WebNotificationsTest {
 
     @Before
     fun setUp() {
-        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
+        // Before Android 13 notifications need no permission.
+        if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
         compose.activityRule.scenario.onActivity { browser = it.browser!! }
     }
 

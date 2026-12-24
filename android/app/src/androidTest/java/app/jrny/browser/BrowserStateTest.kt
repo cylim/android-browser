@@ -411,8 +411,8 @@ class BrowserStateTest {
 
     @Test
     fun aWrappedIncomingLinkOpensWhereTheAddressItCarriesWouldAndAMoveOffersThatSite() {
-        val board = "/wrap?to=" + java.net.URLEncoder.encode("http://127.0.0.1:1/work/board", Charsets.UTF_8)
-        val elsewhere = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", Charsets.UTF_8)
+        val board = "/wrap?to=" + java.net.URLEncoder.encode("http://127.0.0.1:1/work/board", "UTF-8")
+        val elsewhere = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
         TestServer(mapOf(board to "<title>wrapped board</title>", elsewhere to "<title>wrapped elsewhere</title>")).use { server ->
             val browser = newBrowser()
             val personal = active(browser).profile
@@ -448,7 +448,7 @@ class BrowserStateTest {
 
     @Test
     fun aMovedWrappedLinkThatOnlyTheWrappersRuleSentOffersANewRuleForTheSiteItCarries() {
-        val wrapped = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", Charsets.UTF_8)
+        val wrapped = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
         TestServer(mapOf(wrapped to "<title>wrapped elsewhere</title>")).use { server ->
             val browser = newBrowser()
             val personal = active(browser).profile

@@ -11,13 +11,13 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performTextReplacement
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.titled
+import app.jrny.browser.hasEditableText
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.settings.Suggestion
@@ -68,7 +68,7 @@ class InlineCompletionUiTest {
     }
 
     private fun field(text: String, selection: TextRange) = compose.onNodeWithTag("address")
-        .assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, AnnotatedString(text)))
+        .assert(hasEditableText(text))
         .assert(SemanticsMatcher.expectValue(SemanticsProperties.TextSelectionRange, selection))
 
     private fun type(text: String) {

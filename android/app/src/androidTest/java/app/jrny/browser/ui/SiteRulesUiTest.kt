@@ -309,8 +309,11 @@ class SiteRulesUiTest {
         answer().assertTextEquals("No rule covers this link. It opens in the Active Profile, now Personal.")
     }
 
-    /** The phone's layout on the phone, and the tablet's on the tablet: CI runs this suite on both. */
-    private fun deviceSize(): DpSize = listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).first(::fitsTheScreen)
+    /**
+     * The phone's layout on the phone, and the tablet's on the tablet: CI runs this suite on both.
+     * A phone smaller than [PHONE_PORTRAIT], as the Android 12 emulator can be, gets the phone's.
+     */
+    private fun deviceSize(): DpSize = if (fitsTheScreen(TABLET_LANDSCAPE)) TABLET_LANDSCAPE else PHONE_PORTRAIT
 
     private fun openLinkWrappers() {
         openSiteRules()

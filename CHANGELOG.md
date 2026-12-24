@@ -335,6 +335,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a backup made by hand could limit an extension with the cookies permission to some Profiles. An import now leaves that limit out, as the extension's panel does.
 
+### Android 12 and memory, 2026-12-24
+
+- Okapi runs on Android 12 (API 31) and later, no longer only on Android 15 and later ([#44](https://github.com/cylim/android-browser/issues/44)). On Android 12 a locked Profile is kept out of the recent apps by making its window secure, which also blocks screenshots while it shows, and notifications need no permission. CI runs the device tests on an Android 12 phone too.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
