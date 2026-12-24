@@ -765,4 +765,8 @@
     <string name="certificate_continue">继续前往 %1$s</string>
     <string name="not_secure">不安全</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">清除 Cookie 和网站数据</string>
+    <string name="clear_site_data_title">要清除 %1$s 的 Cookie 和网站数据吗？</string>
+    <string name="clear_site_data_body">你将在此个人资料中退出 %1$s，它在这里保存的数据会被删除。其他个人资料保留各自的数据。</string>
+    <string name="clear_site_data_body_private">你将在隐私标签页中退出 %1$s，它在那里保存的数据会被删除。</string>
 </resources>

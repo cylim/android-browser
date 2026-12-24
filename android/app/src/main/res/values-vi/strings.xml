@@ -765,4 +765,8 @@
     <string name="certificate_continue">Tiếp tục đến %1$s</string>
     <string name="not_secure">Không an toàn</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Xóa cookie và dữ liệu trang</string>
+    <string name="clear_site_data_title">Xóa cookie và dữ liệu trang của %1$s?</string>
+    <string name="clear_site_data_body">Bạn sẽ bị đăng xuất khỏi %1$s trong hồ sơ này, và những gì trang đã lưu ở đây sẽ bị xóa. Các hồ sơ khác giữ nguyên dữ liệu của chúng.</string>
+    <string name="clear_site_data_body_private">Bạn sẽ bị đăng xuất khỏi %1$s trong các thẻ riêng tư, và những gì trang đã lưu ở đó sẽ bị xóa.</string>
 </resources>

@@ -785,4 +785,8 @@
     <string name="certificate_continue">%1$s adresine devam et</string>
     <string name="not_secure">Güvenli değil</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Çerezleri ve site verilerini temizle</string>
+    <string name="clear_site_data_title">%1$s için çerezler ve site verileri temizlensin mi?</string>
+    <string name="clear_site_data_body">Bu profilde %1$s oturumunuz kapanır ve sitenin burada kaydettikleri silinir. Diğer profiller kendi verilerini korur.</string>
+    <string name="clear_site_data_body_private">Gizli sekmelerinizde %1$s oturumunuz kapanır ve sitenin orada kaydettikleri silinir.</string>
 </resources>

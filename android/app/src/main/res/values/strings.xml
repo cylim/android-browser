@@ -827,4 +827,8 @@
     <string name="certificate_continue">Continue to %1$s</string>
     <string name="not_secure">Not secure</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Clear cookies and site data</string>
+    <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>
+    <string name="clear_site_data_body">You\'ll be signed out of %1$s in this Profile, and what it saved here is deleted. Other Profiles keep theirs.</string>
+    <string name="clear_site_data_body_private">You\'ll be signed out of %1$s in your Private Tabs, and what it saved there is deleted.</string>
 </resources>

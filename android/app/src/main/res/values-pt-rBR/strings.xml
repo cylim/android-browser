@@ -805,4 +805,8 @@
     <string name="certificate_continue">Continuar para %1$s</string>
     <string name="not_secure">Não seguro</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Limpar cookies e dados do site</string>
+    <string name="clear_site_data_title">Limpar os cookies e os dados do site %1$s?</string>
+    <string name="clear_site_data_body">Você vai sair de %1$s neste perfil, e o que o site salvou aqui será apagado. Os outros perfis mantêm os dados deles.</string>
+    <string name="clear_site_data_body_private">Você vai sair de %1$s nas suas abas privadas, e o que o site salvou nelas será apagado.</string>
 </resources>

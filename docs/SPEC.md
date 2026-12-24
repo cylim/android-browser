@@ -387,6 +387,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - The Start Page and pages that aren't on the web (`data:`, `about:blank`) have no mark. While the person types, the mark gives way to the text.
 - Tapping the mark opens a sheet with the site's host, the connection in plain words (an `http` page warns not to type passwords or card numbers), the certificate's owner, issuer and expiry date when the site has one, and "Site settings", which opens the Profile's Site settings at that site. A Private Tab's sheet has no "Site settings", since a Private Tab remembers nothing for its sites.
 - In a Private Tab the Private Tab mark comes first, then the connection's.
+- The sheet's "Clear cookies and site data" clears the site's cookies and what it stored (local storage, IndexedDB, caches and service workers), for the site and its subdomains, in the Tab's Profile only, as Firefox's "Clear cookies and site data" does. A dialog names the site and asks first. The page then loads again. Other Profiles keep theirs, and so do the Profile's Private Tabs. In a Private Tab it clears the site in the Profile's Private Tabs only. A Custom Tab's sheet has it too. The engine's own clearing is used, limited to the store's context; its network cache and HSTS clearing ignore the context, so Okapi leaves them out. `SiteDataTest` checks two Profiles and a Private Tab on one site, and `SiteSecurityUiTest` the dialog.
 
 ### Secure connections
 

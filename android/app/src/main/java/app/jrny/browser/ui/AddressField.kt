@@ -145,7 +145,7 @@ fun AddressField(
                             modifier = Modifier.padding(start = 12.dp, end = if (showsConnection) 0.dp else 12.dp).testTag("private-mark"),
                         )
                     }
-                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings)
+                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, onClearSiteData = { tab.clearSiteData() })
                 }
             }
         } else {

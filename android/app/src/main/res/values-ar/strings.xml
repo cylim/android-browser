@@ -865,4 +865,8 @@
     <string name="certificate_continue">المتابعة إلى %1$s</string>
     <string name="not_secure">غير آمن</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">مسح ملفات تعريف الارتباط وبيانات الموقع</string>
+    <string name="clear_site_data_title">هل تريد مسح ملفات تعريف الارتباط وبيانات الموقع لـ %1$s؟</string>
+    <string name="clear_site_data_body">سيتم تسجيل خروجك من %1$s في هذا الملف الشخصي، وسيُحذف ما حفظه هنا. تحتفظ الملفات الشخصية الأخرى ببياناتها.</string>
+    <string name="clear_site_data_body_private">سيتم تسجيل خروجك من %1$s في علامات التبويب الخاصة، وسيُحذف ما حفظه فيها.</string>
 </resources>

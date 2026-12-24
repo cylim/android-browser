@@ -825,4 +825,8 @@
     <string name="certificate_continue">Przejdź do %1$s</string>
     <string name="not_secure">Niezabezpieczone</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Wyczyść pliki cookie i dane witryny</string>
+    <string name="clear_site_data_title">Wyczyścić pliki cookie i dane witryny %1$s?</string>
+    <string name="clear_site_data_body">Zostaniesz wylogowany z %1$s w tym profilu, a to, co witryna tu zapisała, zostanie usunięte. Inne profile zachowają swoje dane.</string>
+    <string name="clear_site_data_body_private">Zostaniesz wylogowany z %1$s w kartach prywatnych, a to, co witryna w nich zapisała, zostanie usunięte.</string>
 </resources>

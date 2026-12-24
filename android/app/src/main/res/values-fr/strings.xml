@@ -805,4 +805,8 @@
     <string name="certificate_continue">Continuer vers %1$s</string>
     <string name="not_secure">Non sécurisé</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Effacer les cookies et les données du site</string>
+    <string name="clear_site_data_title">Effacer les cookies et les données du site %1$s ?</string>
+    <string name="clear_site_data_body">Vous serez déconnecté de %1$s dans ce profil, et ce que le site a enregistré ici sera effacé. Les autres profils gardent leurs données.</string>
+    <string name="clear_site_data_body_private">Vous serez déconnecté de %1$s dans vos onglets privés, et ce que le site y a enregistré sera effacé.</string>
 </resources>

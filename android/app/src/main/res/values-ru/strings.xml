@@ -825,4 +825,8 @@
     <string name="certificate_continue">Перейти на %1$s</string>
     <string name="not_secure">Небезопасно</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Удалить куки и данные сайта</string>
+    <string name="clear_site_data_title">Удалить куки и данные сайта %1$s?</string>
+    <string name="clear_site_data_body">Вы выйдете из %1$s в этом профиле, а то, что сайт здесь сохранил, будет удалено. Другие профили сохранят свои данные.</string>
+    <string name="clear_site_data_body_private">Вы выйдете из %1$s в приватных вкладках, а то, что сайт в них сохранил, будет удалено.</string>
 </resources>

@@ -21,10 +21,11 @@ browser.runtime.onMessage.addListener((message, sender) => {
   return undefined;
 });
 
-// Lets one site open over http while "Only secure connections" is on, when the app asks
-// (InsecureSites.kt). Each request gets its id back, with whether it worked.
+// The engine calls the app asks for (InsecureSites.kt): a site over http while "Only secure
+// connections" is on, a refused certificate for a device of the person's own
+// (CertificateExceptions.kt), and clearing one site's data in one Profile. Each request gets its
+// id back, with whether it worked.
 const engine = browser.runtime.connectNative("okapi_engine");
-// Also lets a refused certificate through for a device of the person's own (CertificateExceptions.kt).
 engine.onMessage.addListener(async message => {
   if (!message) return;
   let ok = true;
@@ -34,6 +35,8 @@ engine.onMessage.addListener(async message => {
       await browser.okapiEngine.allowInsecure(message.url, message.contextId, message.private);
     } else if (message.type === "allowCertificate") {
       await browser.okapiEngine.allowCertificate(message.host, message.port, message.contextId, message.private, message.certificate);
+    } else if (message.type === "clearSiteData") {
+      await browser.okapiEngine.clearSiteData(message.host, message.contextId, message.private);
     } else if (message.type === "inspectCertificate") {
       result = await browser.okapiEngine.inspectCertificate(message.host, message.port, message.contextId, message.private);
     } else {

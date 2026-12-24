@@ -863,6 +863,19 @@ class Tab(
     /** -1 for Back, 1 for Forward, while [historyStep]. */
     private var historyStepDirection = 0
 
+    /**
+     * Clears the cookies and site data of the shown page's site in this Tab's store only, then
+     * loads the page again without them (SPEC, "Connection security"). [then] gets whether the
+     * engine cleared them.
+     */
+    fun clearSiteData(then: (Boolean) -> Unit = {}) {
+        val address = url?.takeIf(WebAddress::isWebAddress) ?: return then(false)
+        InsecureSites.clearSiteData(WebAddress.hostOf(address), profile) { cleared ->
+            if (cleared && url == address) reload()
+            then(cleared)
+        }
+    }
+
     fun reload() {
         val address = url
         if (crashed && address != null) {

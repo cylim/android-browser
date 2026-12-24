@@ -7,10 +7,10 @@ import java.math.BigInteger
 import java.util.Locale
 
 /**
- * Lets one site open over http while "Only secure connections" is on (SPEC, "Secure
- * connections"). GeckoView 162 has no call for that, so the built-in extension's background
- * script does it, with a privileged API of its own (`assets/okapi/engine`): it gives the site the
- * engine's own HTTPS-Only exception, for one Profile's store, until the app's process ends.
+ * Engine calls for one Profile's store that GeckoView 162 has none for, made by the built-in
+ * extension's background script with a privileged API of its own (`assets/okapi/engine`): an
+ * http site while "Only secure connections" is on (SPEC, "Secure connections"), a refused
+ * certificate ([CertificateExceptions]), and clearing one site's data (SPEC, "Connection security").
  *
  * Use it on the main thread, where GeckoView calls it too.
  */
@@ -74,6 +74,13 @@ object InsecureSites {
             put("host", host)
             put("port", port)
         }
+
+    /**
+     * Clears the cookies and storage of [host]'s site, its subdomains included, in [profile]'s
+     * store only. [then] gets true once they are gone, or false when the engine couldn't be told.
+     */
+    fun clearSiteData(host: String, profile: WebProfile, then: (Boolean) -> Unit) =
+        ask("clearSiteData", profile, { it?.optBoolean("ok") == true }, then) { put("host", host) }
 
     /** Sends the background script a request of [type] for [profile]'s store, and [then] what [read] makes of its reply. */
     private fun <T> ask(type: String, profile: WebProfile, read: (JSONObject?) -> T, then: (T) -> Unit, fill: JSONObject.() -> Unit) {

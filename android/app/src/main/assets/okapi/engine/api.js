@@ -7,9 +7,6 @@ this.okapiEngine = class extends ExtensionAPI {
     const { extension } = this;
     return {
       okapiEngine: {
-        // The same exception the engine's own "Continue to HTTP Site" gives
-        // (Document.reloadWithHttpsOnlyException): for the site's http origin, in one session
-        // context, until the process ends.
         // The Tab's zoom (SPEC, "Zoom"): the engine's full zoom, as Firefox's own per-site zoom
         // sets it, on the session that shows the content script's page. GeckoView 162 has no
         // call for it, and its tabs.setZoom is unsupported.
@@ -19,9 +16,6 @@ this.okapiEngine = class extends ExtensionAPI {
           // context's is, and its pages and frames follow it.
           extension.tabManager.get(tabId).browser.browsingContext.fullZoom = zoom;
         },
-        // A certificate the engine refused, let through for one host and port in one session
-        // context until the process ends, as Firefox's "Accept the risk" does with a temporary
-        // exception (SPEC, "Error pages"). Never for a host that asked for HTTPS only (HSTS).
         // The certificate the site at host and port shows, read the way Firefox's "Add
         // Exception" dialog reads it: a channel in the session context, without cookies, that
         // stops before any request is sent. Its error category says the engine may let it through.
@@ -58,6 +52,9 @@ this.okapiEngine = class extends ExtensionAPI {
             hsts,
           };
         },
+        // A certificate the engine refused, let through for one host and port in one session
+        // context until the process ends, as Firefox's "Accept the risk" does with a temporary
+        // exception (SPEC, "Error pages"). Never for a host that asked for HTTPS only (HSTS).
         async allowCertificate(host, port, contextId, privateMode, certificate) {
           const attributes = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
           const sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
@@ -66,6 +63,9 @@ this.okapiEngine = class extends ExtensionAPI {
           Cc["@mozilla.org/security/certoverride;1"].getService(Ci.nsICertOverrideService)
             .rememberValidityOverride(host, port, attributes, cert, true);
         },
+        // The same exception the engine's own "Continue to HTTP Site" gives
+        // (Document.reloadWithHttpsOnlyException): for the site's http origin, in one session
+        // context, until the process ends.
         async allowInsecure(url, contextId, privateMode) {
           const uri = Services.io.newURI(url).mutate().setScheme("http").finalize();
           const principal = Services.scriptSecurityManager.createContentPrincipal(uri, {
@@ -78,6 +78,25 @@ this.okapiEngine = class extends ExtensionAPI {
             Ci.nsIHttpsOnlyModePermission.LOAD_INSECURE_ALLOW_SESSION,
             Ci.nsIPermissionManager.EXPIRE_SESSION,
           );
+        },
+        // The cookies and storage (local storage, IndexedDB, caches, service workers) of the
+        // site of host, its subdomains included, in one session context only, as Firefox's
+        // "Clear cookies and site data" clears them (SPEC, "Connection security"). The cleaners
+        // that ignore the context, such as the network cache's and HSTS's, are left out, so
+        // other Profiles keep everything of theirs.
+        async clearSiteData(host, contextId, privateMode) {
+          const site = Services.eTLD.getSchemelessSiteFromHost(host);
+          const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
+          const service = Cc["@mozilla.org/clear-data-service;1"].getService(Ci.nsIClearDataService);
+          await new Promise((resolve, reject) => {
+            service.deleteDataFromSite(
+              site,
+              pattern,
+              true,
+              Ci.nsIClearDataService.CLEAR_COOKIES | Ci.nsIClearDataService.CLEAR_DOM_QUOTA,
+              { onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()) },
+            );
+          });
         },
       },
     };

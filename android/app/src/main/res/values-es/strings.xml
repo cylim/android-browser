@@ -805,4 +805,8 @@
     <string name="certificate_continue">Continuar a %1$s</string>
     <string name="not_secure">No seguro</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Borrar cookies y datos del sitio</string>
+    <string name="clear_site_data_title">¿Borrar las cookies y los datos del sitio de %1$s?</string>
+    <string name="clear_site_data_body">Se cerrará tu sesión en %1$s en este perfil y se borrará lo que guardó aquí. Los demás perfiles conservan sus datos.</string>
+    <string name="clear_site_data_body_private">Se cerrará tu sesión en %1$s en tus pestañas privadas y se borrará lo que guardó allí.</string>
 </resources>

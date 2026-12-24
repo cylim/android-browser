@@ -765,4 +765,8 @@
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Hapus cookie dan data situs</string>
+    <string name="clear_site_data_title">Hapus cookie dan data situs %1$s?</string>
+    <string name="clear_site_data_body">Anda akan keluar dari %1$s di profil ini, dan yang disimpannya di sini akan dihapus. Profil lain tetap menyimpan datanya.</string>
+    <string name="clear_site_data_body_private">Anda akan keluar dari %1$s di tab pribadi Anda, dan yang disimpannya di sana akan dihapus.</string>
 </resources>

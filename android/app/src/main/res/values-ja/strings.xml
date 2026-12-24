@@ -765,4 +765,8 @@
     <string name="certificate_continue">%1$s に進む</string>
     <string name="not_secure">安全ではありません</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Cookie とサイトデータを消去</string>
+    <string name="clear_site_data_title">%1$s の Cookie とサイトデータを消去しますか？</string>
+    <string name="clear_site_data_body">このプロファイルで %1$s からログアウトし、サイトがここに保存したデータは削除されます。ほかのプロファイルのデータはそのまま残ります。</string>
+    <string name="clear_site_data_body_private">プライベートタブで %1$s からログアウトし、サイトがそこに保存したデータは削除されます。</string>
 </resources>

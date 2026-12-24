@@ -785,4 +785,8 @@
     <string name="certificate_continue">Doorgaan naar %1$s</string>
     <string name="not_secure">Niet veilig</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Cookies en websitegegevens wissen</string>
+    <string name="clear_site_data_title">Cookies en websitegegevens van %1$s wissen?</string>
+    <string name="clear_site_data_body">Je wordt in dit profiel uitgelogd bij %1$s, en wat de website hier heeft opgeslagen, wordt gewist. Andere profielen houden hun gegevens.</string>
+    <string name="clear_site_data_body_private">Je wordt in je privétabbladen uitgelogd bij %1$s, en wat de website daar heeft opgeslagen, wordt gewist.</string>
 </resources>

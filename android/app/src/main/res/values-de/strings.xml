@@ -785,4 +785,8 @@
     <string name="certificate_continue">Weiter zu %1$s</string>
     <string name="not_secure">Nicht sicher</string>
     <string name="site_setting_javascript">JavaScript</string>
+    <string name="clear_site_data">Cookies und Website-Daten löschen</string>
+    <string name="clear_site_data_title">Cookies und Website-Daten von %1$s löschen?</string>
+    <string name="clear_site_data_body">Du wirst in diesem Profil von %1$s abgemeldet, und was die Website hier gespeichert hat, wird gelöscht. Andere Profile behalten ihre Daten.</string>
+    <string name="clear_site_data_body_private">Du wirst in deinen privaten Tabs von %1$s abgemeldet, und was die Website dort gespeichert hat, wird gelöscht.</string>
 </resources>

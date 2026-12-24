@@ -39,6 +39,17 @@
         ]
       },
       {
+        "name": "clearSiteData",
+        "type": "function",
+        "async": true,
+        "description": "Clears the cookies and storage of a host's site, in one session context only.",
+        "parameters": [
+          { "name": "host", "type": "string" },
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
         "name": "allowInsecure",
         "type": "function",
         "async": true,
