@@ -81,6 +81,33 @@ class FingerprintersTest {
     }
 
     @Test
+    fun clearingSitePermissionsBlocksThemAgainInThatProfileOnly() {
+        val run = System.nanoTime()
+        val store = WebProfile.of(ProfileId("test-fingerprinters-clear-$run"))
+        val cleared = onMain { Tab(context, store) }
+        val other = onMain { Tab(context, WebProfile.of(ProfileId("test-fingerprinters-kept-$run"))) }
+        try {
+            for (it in listOf(cleared, other)) {
+                assertEquals("blocked", loaded(it))
+                onMain { it.blockFingerprinters(false) }
+                await("loaded with the site's exception", timeoutMs = 20_000) { it.title == "ran" }
+            }
+
+            onMain { store.clearTrackingExceptions(context) }
+            val deadline = System.currentTimeMillis() + 20_000
+            while (loadedAfresh(cleared) != "blocked") assertTrue("The exception outlived the clear", System.currentTimeMillis() < deadline)
+            assertTrue(onMain { cleared.blocksFingerprinters })
+            assertEquals("ran", loadedAfresh(other))
+        } finally {
+            onMain {
+                other.blockFingerprinters(true)
+                cleared.destroy()
+                other.destroy()
+            }
+        }
+    }
+
+    @Test
     fun aPrivateTabsExceptionStaysInItsOwnStore() {
         val id = ProfileId("test-fingerprinters-private-${System.nanoTime()}")
         val private = onMain { Tab(context, WebProfile.privateOf(id, 1)) }
@@ -142,6 +169,13 @@ class FingerprintersTest {
         onMain { into.load(url) }
         await("page loaded", timeoutMs = 20_000) { into.title == "blocked" || into.title == "ran" }
         return onMain { into.title }
+    }
+
+    /** [loaded], from an empty page, so the title of the page [into] showed before can't answer. */
+    private fun loadedAfresh(into: Tab): String {
+        onMain { into.load("about:blank") }
+        await("empty page", timeoutMs = 20_000) { into.url == "about:blank" && !into.isLoading && into.title != "ran" && into.title != "blocked" }
+        return loaded(into)
     }
 
     private companion object {

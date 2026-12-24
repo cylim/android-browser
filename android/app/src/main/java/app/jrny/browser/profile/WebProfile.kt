@@ -20,6 +20,9 @@ class WebProfile private constructor(
      */
     fun clear(context: Context, handedOver: () -> Unit = {}) = Engine.clearContext(context, name, handedOver)
 
+    /** Ends every site's exception from the engine's fingerprinter and cryptominer lists here. */
+    fun clearTrackingExceptions(context: Context) = Engine.clearTrackingExceptions(context, name)
+
     override fun equals(other: Any?): Boolean = other is WebProfile && other.name == name && other.isPrivate == isPrivate
 
     override fun hashCode(): Int = name.hashCode()

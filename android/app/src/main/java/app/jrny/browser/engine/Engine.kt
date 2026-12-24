@@ -9,6 +9,7 @@ import org.mozilla.geckoview.ExperimentalGeckoViewApi
 import org.mozilla.geckoview.GeckoPreferenceController
 import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoRuntimeSettings
+import org.mozilla.geckoview.GeckoSession.PermissionDelegate
 import org.mozilla.geckoview.StorageController
 import org.mozilla.geckoview.WebExtension
 import java.io.File
@@ -237,6 +238,21 @@ object Engine {
         whenStarted {
             storage.clearDataForSessionContext(contextId)
             handedOver()
+        }
+    }
+
+    /**
+     * Blocks fingerprinters and cryptominers again on every site the store [contextId] let load
+     * them (SPEC, "Clear browsing data"), with the value "Block fingerprinters" sets.
+     */
+    fun clearTrackingExceptions(context: Context, contextId: String) {
+        val storage = runtime(context).storageController
+        whenStarted {
+            storage.getAllPermissions().accept { all ->
+                all.orEmpty()
+                    .filter { it.permission == PermissionDelegate.PERMISSION_TRACKING && it.contextId == contextId }
+                    .forEach { storage.setPermission(it, PermissionDelegate.ContentPermission.VALUE_DENY) }
+            }
         }
     }
 

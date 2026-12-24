@@ -1802,6 +1802,8 @@ class BrowserState(
         scope.launch {
             if (BrowsingData.History in choices) history.clear(profile.id)
             if (BrowsingData.SiteSettings in choices) {
+                // "Block fingerprinters" is on again too: the engine keeps those exceptions itself.
+                WebProfile.of(profile.id).clearTrackingExceptions(context)
                 siteSettingsRepository.resetAll(profile.id)
                 notificationsChanged(profile.id, null, null)
             }
