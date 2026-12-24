@@ -751,4 +751,6 @@
     <string name="recording_private">비공개 탭에서</string>
     <string name="recording_locked">잠긴 프로필에서</string>
     <string name="recording_stop">중지</string>
+    <string name="popup_blocked">%1$s의 팝업을 차단했습니다</string>
+    <string name="site_setting_popups">팝업</string>
 </resources>

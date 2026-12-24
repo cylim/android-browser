@@ -751,4 +751,6 @@
     <string name="recording_private">Di tab pribadi</string>
     <string name="recording_locked">Di profil yang terkunci</string>
     <string name="recording_stop">Hentikan</string>
+    <string name="popup_blocked">Pop-up dari %1$s diblokir</string>
+    <string name="site_setting_popups">Pop-up</string>
 </resources>

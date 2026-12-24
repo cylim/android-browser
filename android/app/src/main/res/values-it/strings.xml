@@ -791,4 +791,6 @@
     <string name="recording_private">In una scheda privata</string>
     <string name="recording_locked">In un profilo bloccato</string>
     <string name="recording_stop">Interrompi</string>
+    <string name="popup_blocked">Pop-up di %1$s bloccato</string>
+    <string name="site_setting_popups">Pop-up</string>
 </resources>

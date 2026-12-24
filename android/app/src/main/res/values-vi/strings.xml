@@ -751,4 +751,6 @@
     <string name="recording_private">Trong một thẻ riêng tư</string>
     <string name="recording_locked">Trong hồ sơ bị khóa</string>
     <string name="recording_stop">Dừng</string>
+    <string name="popup_blocked">Đã chặn cửa sổ bật lên từ %1$s</string>
+    <string name="site_setting_popups">Cửa sổ bật lên</string>
 </resources>

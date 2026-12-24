@@ -393,6 +393,9 @@ class BrowserState(
     /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
     private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** Every Profile's sites allowed to open pop-ups without a tap (SPEC, "New windows"). */
+    private var popupSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
 
@@ -490,6 +493,9 @@ class BrowserState(
         // before the Profile's desktop sites have been read.
         scope.launch {
             siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
+        }
+        scope.launch {
+            siteSettingsRepository.sitesOn(SiteSetting.Popups).collect { popupSites = it }
         }
         scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
@@ -620,6 +626,7 @@ class BrowserState(
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
@@ -659,6 +666,7 @@ class BrowserState(
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> origin in desktopSites[saved.profileId].orEmpty() },
             autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             darkPages = pagesDark(),
             onNewWindow = { _, uri -> openWindow(saved, uri) },
@@ -780,6 +788,25 @@ class BrowserState(
         scope.launch {
             val id = tabRepository.openBehind(from.profileId, url) ?: return@launch
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
+        }
+    }
+
+    /**
+     * "Always allow" on the notice of the pop-up [live]'s page opened without a tap (SPEC, "New
+     * windows"): [from]'s Profile lets the site open pop-ups from now on, in its Tabs and its
+     * Private Tabs, and this one opens. One with no address of its own can't, so the page loads
+     * again instead. A Private Tab has no "Always allow".
+     */
+    fun allowPopups(from: SavedTab, live: Tab) {
+        val blocked = live.blockedPopup ?: return
+        if (from.isPrivate) return
+        popupSites = popupSites + (from.profileId to popupSites[from.profileId].orEmpty() + blocked.site)
+        scope.launch { siteSettingsRepository.set(from.profileId, blocked.site, SiteSetting.Popups, true) }
+        if (blocked.target != null) {
+            live.showBlockedPopup()
+        } else {
+            live.dismissBlockedPopup()
+            live.reload()
         }
     }
 

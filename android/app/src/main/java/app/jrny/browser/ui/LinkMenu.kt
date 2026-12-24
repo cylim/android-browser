@@ -57,6 +57,8 @@ class LinksUi(
     val dismissPageFileSaved: () -> Unit = {},
     /** Desktop site on or off for the shown page's site, or null where it can't be set. */
     val setDesktopSite: ((Boolean) -> Unit)? = null,
+    /** "Always allow" on the shown Tab's blocked pop-up: the Profile lets the site open pop-ups (SPEC, "New windows"). */
+    val allowPopups: (() -> Unit)? = null,
     /** Zooms the shown page's site (SPEC, "Zoom"). */
     val setZoom: ((Int) -> Unit)? = null,
     /** Pins a shortcut to the shown page, in its Profile, or null where there can be none (a Private Tab). */

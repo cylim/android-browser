@@ -751,4 +751,6 @@
     <string name="recording_private">在私密分頁中</string>
     <string name="recording_locked">在已鎖定的設定檔中</string>
     <string name="recording_stop">停止</string>
+    <string name="popup_blocked">已封鎖來自 %1$s 的彈出式視窗</string>
+    <string name="site_setting_popups">彈出式視窗</string>
 </resources>

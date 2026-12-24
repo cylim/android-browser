@@ -23,7 +23,10 @@ enum class SiteSetting(val key: String) {
     DesktopSite("desktop"),
 
     /** The site's video and sound play by themselves; blocked until set (SPEC, "Site permissions and Site settings"). */
-    Autoplay("autoplay");
+    Autoplay("autoplay"),
+
+    /** The site opens pop-ups without a tap; blocked until set (SPEC, "New windows"). */
+    Popups("popups");
 
     /** True for what a site asks the person for: the camera, the microphone, location and notifications. */
     val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications

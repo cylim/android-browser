@@ -771,4 +771,6 @@
     <string name="recording_private">In een privétabblad</string>
     <string name="recording_locked">In een vergrendeld profiel</string>
     <string name="recording_stop">Stoppen</string>
+    <string name="popup_blocked">Pop-up van %1$s geblokkeerd</string>
+    <string name="site_setting_popups">Pop-ups</string>
 </resources>

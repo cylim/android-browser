@@ -89,6 +89,8 @@ class Tab(
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
     private val autoplayFor: (SiteOrigin) -> Boolean = { false },
+    /** Whether the Profile lets the site open pop-ups without a tap (SPEC, "New windows"). */
+    private val popupsFor: (SiteOrigin) -> Boolean = { false },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether pages are shown dark, darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
@@ -375,6 +377,29 @@ class Tab(
     /** True once for a site whose recording "Stop" ended: its next ask goes to the person. */
     fun takeAskAgain(origin: SiteOrigin): Boolean = askAgain.remove(origin)
 
+    /**
+     * The pop-up the shown page last opened without a tap, which stayed blocked, offered under the
+     * page until the person answers it or the page goes (SPEC, "New windows").
+     */
+    var blockedPopup: BlockedPopup? by mutableStateOf(null)
+        private set
+
+    /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
+    private var popupNoticeDismissed = false
+
+    /** The person dismissed [blockedPopup]: it stays blocked. */
+    fun dismissBlockedPopup() = answerBlockedPopup(open = false)
+
+    /** "Show" on [blockedPopup]: the engine opens it as the page asked, as a new window (SPEC, "New windows"). */
+    fun showBlockedPopup() = answerBlockedPopup(open = true)
+
+    private fun answerBlockedPopup(open: Boolean) {
+        val popup = blockedPopup ?: return
+        blockedPopup = null
+        popupNoticeDismissed = true
+        popup.answer(open)
+    }
+
     /** The page's media ended, or the page did: the notification goes. */
     private fun endMedia() {
         if (media == null) return
@@ -537,6 +562,7 @@ class Tab(
         exitFullscreen()
         handoff = null
         pressed = null
+        dismissBlockedPopup()
     }
 
     /**
@@ -1234,6 +1260,9 @@ class Tab(
             if (url != handoffPage && (handoffSite == null || siteOf(url) != handoffSite)) handoff = null
             // A print the page asked for belongs to it.
             if (url != loadedUrl) pagePrint?.let { pagePrint = null; it.finish(printed = false) }
+            // So does a blocked pop-up's notice, and its dismissal.
+            dismissBlockedPopup()
+            popupNoticeDismissed = false
             // A grant for once ends when the page leaves its site.
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()
@@ -1528,9 +1557,24 @@ class Tab(
 
         override fun onColorPrompt(session: GeckoSession, prompt: PromptDelegate.ColorPrompt) = show(session, prompt) { PagePrompt.Color(it) }
 
-        /** A popup the page opened without a tap stays blocked. */
-        override fun onPopupPrompt(session: GeckoSession, prompt: PromptDelegate.PopupPrompt): GeckoResult<PromptResponse> =
-            GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
+        /**
+         * A pop-up the page opened without a tap stays blocked, unless the Profile allows the site
+         * pop-ups. A shown page gets one notice, which a later pop-up doesn't replace or bring
+         * back once dismissed, so the page can't keep it under the person's finger.
+         */
+        override fun onPopupPrompt(session: GeckoSession, prompt: PromptDelegate.PopupPrompt): GeckoResult<PromptResponse> {
+            val site = SiteOrigin.of(loadedUrl)
+            if (site != null && popupsFor(site)) return GeckoResult.fromValue(prompt.confirm(AllowOrDeny.ALLOW))
+            if (!shows(session) || site == null || blockedPopup != null || popupNoticeDismissed) {
+                return GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
+            }
+            // The answer waits for the person: "Show" lets the engine open it as the page asked.
+            val answer = GeckoResult<PromptResponse>()
+            blockedPopup = BlockedPopup(site, prompt.targetUri?.takeIf { WebAddress.isWebAddress(it) }) { open ->
+                answer.complete(prompt.confirm(if (open) AllowOrDeny.ALLOW else AllowOrDeny.DENY))
+            }
+            return answer
+        }
 
         /** The page's own Share button, through Android's share sheet. */
         override fun onSharePrompt(session: GeckoSession, prompt: PromptDelegate.SharePrompt): GeckoResult<PromptResponse> {
@@ -1619,3 +1663,19 @@ private typealias Uri = android.net.Uri
 
 /** What the person is holding on the page: a link, an image, or an image that is a link. */
 data class PressedItem(val link: String?, val image: String?)
+
+/**
+ * A pop-up the page at [site] opened without a tap, blocked (SPEC, "New windows"). [target] is
+ * the web address it asked for, or null for one with none, such as an empty window the page
+ * would write into, which can't be opened again.
+ */
+class BlockedPopup(val site: SiteOrigin, val target: String?, private val reply: (open: Boolean) -> Unit) {
+    private var answered = false
+
+    /** Opens it, or keeps it blocked. Only the first answer counts. */
+    fun answer(open: Boolean) {
+        if (answered) return
+        answered = true
+        reply(open)
+    }
+}

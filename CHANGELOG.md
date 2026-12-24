@@ -389,6 +389,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Site controls, 2026-12-24
 
 - A Tab whose page uses the camera or microphone shows a mark in the Tab list and an ongoing notification that names the site and Profile, or only "In a Private Tab" or "In a locked Profile". Its "Stop" ends the recording, and the site asks again before it records.
+- A pop-up a page opens without a tap is still blocked, but a bar now says so, with "Show" and "Always allow" for the site in the Profile. Site settings list the choice, and backups carry it. A page gets one bar, which its later pop-ups can't bring back or move under your finger.
 
 ### Known limits
 

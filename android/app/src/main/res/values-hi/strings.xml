@@ -771,4 +771,6 @@
     <string name="recording_private">एक निजी टैब में</string>
     <string name="recording_locked">लॉक की गई प्रोफ़ाइल में</string>
     <string name="recording_stop">रोकें</string>
+    <string name="popup_blocked">%1$s का पॉप-अप ब्लॉक किया गया</string>
+    <string name="site_setting_popups">पॉप-अप</string>
 </resources>

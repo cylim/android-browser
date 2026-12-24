@@ -791,4 +791,6 @@
     <string name="recording_private">Dans un onglet privé</string>
     <string name="recording_locked">Dans un profil verrouillé</string>
     <string name="recording_stop">Arrêter</string>
+    <string name="popup_blocked">Fenêtre pop-up de %1$s bloquée</string>
+    <string name="site_setting_popups">Fenêtres pop-up</string>
 </resources>

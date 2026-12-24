@@ -791,4 +791,6 @@
     <string name="recording_private">En una pestaña privada</string>
     <string name="recording_locked">En un perfil bloqueado</string>
     <string name="recording_stop">Detener</string>
+    <string name="popup_blocked">Se bloqueó una ventana emergente de %1$s</string>
+    <string name="site_setting_popups">Ventanas emergentes</string>
 </resources>

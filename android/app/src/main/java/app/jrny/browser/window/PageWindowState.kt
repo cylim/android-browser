@@ -63,6 +63,7 @@ class PageWindowState(
 
     private var desktopSites: Set<SiteOrigin> = emptySet()
     private var autoplaySites: Set<SiteOrigin> = emptySet()
+    private var popupSites: Set<SiteOrigin> = emptySet()
     private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
 
     private fun deviceDark(): Boolean =
@@ -74,6 +75,7 @@ class PageWindowState(
         scope.launch { settings.drop(1).collect { applyEngineSettings() } }
         scope.launch { repositories.siteSettings.sitesOn(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
         scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it[profile.id].orEmpty() } }
+        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Popups).collect { popupSites = it[profile.id].orEmpty() } }
         scope.launch {
             repositories.siteSettings.zooms().collect {
                 zoomedSites = it[profile.id].orEmpty()
@@ -110,6 +112,7 @@ class PageWindowState(
             onHandoff = ::handOff,
             desktopFor = { it in desktopSites },
             autoplayFor = { it in autoplaySites },
+            popupsFor = { it in popupSites },
             zoomFor = { zoomedSites[it] },
             darkPages = settings.value.pagesDark(deviceDark()),
             onNewWindow = { _, uri -> openWindow(uri) },
@@ -145,7 +148,9 @@ class PageWindowState(
             ask.deny()
             return tab.closePermissionAsk()
         }
-        fun allowed(kept: Map<SiteSetting, Boolean?>) = ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
+        val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
+        fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
         scope.launch {
             val kept = ask.wanted.associateWith { repositories.siteSettings.get(profile.id, ask.origin, it) }
             when {

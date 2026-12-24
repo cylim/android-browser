@@ -258,6 +258,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismissEngineOld = browser::dismissEngineNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
+        allowPopups = { browser.allowPopups(current.selected, browser.tabFor(current.selected)) },
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
         } else {
@@ -622,6 +623,7 @@ fun BrowserWindow(
                     val failed = savedFile != null && !savedFile.second && savedFile.first == started
                     val behind = links.openedBehind
                     val handoff = tab.handoff
+                    val popup = tab.blockedPopup
                     val closed = links.justClosed
                     if (started != null && !failed) {
                         DownloadStartedPrompt(
@@ -664,6 +666,14 @@ fun BrowserWindow(
                                 }
                             },
                             onDismiss = tab::dismissHandoff,
+                        )
+                    } else if (popup != null) {
+                        BlockedPopupPrompt(
+                            popup,
+                            onShow = if (popup.target != null) tab::showBlockedPopup else null,
+                            // A Private Tab keeps nothing for a site (SPEC, "Private Tabs").
+                            onAlways = links.allowPopups?.takeIf { !private },
+                            onDismiss = tab::dismissBlockedPopup,
                         )
                     } else if (closed != null || links.justUnpinned != null) {
                         undoPrompt()

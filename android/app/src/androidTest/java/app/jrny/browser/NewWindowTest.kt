@@ -3,6 +3,10 @@ package app.jrny.browser
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertSame
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.tab.ErrorPages
 import app.jrny.browser.tab.SavedTab
@@ -171,6 +175,75 @@ class NewWindowTest {
         load(server.url("/opener"), "blocked")
         Thread.sleep(1_000)
         assertEquals(before, tabs().size)
+    }
+
+    /** A page that tries a pop-up at once and then 5 more times, 200 ms apart, as a page that spams them does. */
+    private val popupPage =
+        "<title>loading</title><script>onload=function(){document.title=window.open('/child')?'opened':'blocked';" +
+            "var n=0,t=setInterval(function(){window.open('/child');if(++n>=5)clearInterval(t)},200)}</script>"
+
+    @Test
+    fun aBlockedPopupGetsOneNoticeWhoseShowWaitsAMomentAndOpensItOnce() {
+        val server = serve(mapOf("/opener" to popupPage, "/child" to "<title>child</title>"))
+        val before = tabs().size
+        val openerTab = selected()
+        val opener = shownTab()
+        // The test's clock stands still, so the notice's first moments can be seen frame by frame.
+        compose.mainClock.autoAdvance = false
+        compose.runOnUiThread { opener.load(server.url("/opener")) }
+        compose.stopClockUntilShown("popup-show")
+        val notice = opener.blockedPopup!!
+        val site = app.jrny.browser.site.SiteOrigin.of(server.url("/"))!!
+        assertEquals(site, notice.site)
+        compose.onNodeWithText("Blocked a pop-up from ${site.host}").assertExists()
+        // "Show" takes no tap for a moment after it shows.
+        compose.onNodeWithTag("popup-show").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        // The page's next pop-ups keep the same notice: nothing new shows, or waits again, under a finger.
+        Thread.sleep(1_500)
+        assertSame(notice, opener.blockedPopup)
+        assertEquals(before, tabs().size)
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("popup-show").performClick()
+        compose.mainClock.autoAdvance = true
+        compose.waitUntil(10_000) { tabs().size == before + 1 }
+        val child = selected()
+        assertEquals(tabs().indexOfFirst { it.id == openerTab.id } + 1, tabs().indexOfFirst { it.id == child.id })
+        compose.waitUntil(15_000) { shownTab().title == "child" }
+        // Answered: the page's pop-ups stay blocked, without a notice, until its next page.
+        assertEquals(null, opener.blockedPopup)
+        assertEquals(before + 1, tabs().size)
+        compose.runOnUiThread { browser().closeTab(child.id) }
+    }
+
+    @Test
+    fun alwaysAllowLetsTheSiteOpenPopupsInTheProfile() {
+        val server = serve(mapOf("/opener" to popupPage, "/child" to "<title>child</title>"))
+        val profile = activeProfile()
+        val site = app.jrny.browser.site.SiteOrigin.of(server.url("/"))!!
+        val siteSettings = (compose.activity.application as JrnyApplication).repositories.siteSettings
+        try {
+            val opener = load(server.url("/opener"), "blocked")
+            val openerTab = selected()
+            compose.waitUntil(10_000) { opener.blockedPopup != null }
+            // The page's other tries are over.
+            Thread.sleep(1_500)
+            val before = tabs().size
+            compose.onNodeWithTag("popup-always").performClick()
+            compose.waitUntil(10_000) { runBlocking { siteSettings.get(profile.id, site, app.jrny.browser.site.SiteSetting.Popups) } == true }
+            // The blocked pop-up opens.
+            compose.waitUntil(10_000) { tabs().size == before + 1 }
+            compose.runOnUiThread { browser().closeTab(selected().id) }
+            compose.waitUntil(10_000) { selected().id == openerTab.id }
+            // The site's next pop-ups open by themselves, without a notice.
+            compose.runOnUiThread { opener.reload() }
+            compose.waitUntil(15_000) { tabs().size > before }
+            assertEquals(null, opener.blockedPopup)
+        } finally {
+            runBlocking { siteSettings.reset(profile.id, site, app.jrny.browser.site.SiteSetting.Popups) }
+            compose.runOnUiThread { tabs().filter { it.id != selected().id && it.url?.startsWith(server.url("/")) == true }.forEach { browser().closeTab(it.id) } }
+        }
     }
 
     @Test

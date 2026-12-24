@@ -813,4 +813,6 @@
     <string name="recording_private">In a Private Tab</string>
     <string name="recording_locked">In a locked Profile</string>
     <string name="recording_stop">Stop</string>
+    <string name="popup_blocked">Blocked a pop-up from %1$s</string>
+    <string name="site_setting_popups">Pop-ups</string>
 </resources>

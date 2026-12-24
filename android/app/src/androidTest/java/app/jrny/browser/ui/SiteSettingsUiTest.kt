@@ -84,7 +84,9 @@ class SiteSettingsUiTest {
         compose.onNodeWithText("Allowed").assertExists()
         compose.onAllNodesWithText("Ask").assertCountEquals(3)
         compose.onNodeWithText("Sound autoplay").assertExists()
-        compose.onNodeWithText("Blocked").assertExists()
+        compose.onNodeWithText("Pop-ups").assertExists()
+        // Sound autoplay and pop-ups are blocked until set.
+        compose.onAllNodesWithText("Blocked").assertCountEquals(2)
 
         compose.onNodeWithTag("site-setting-meet.example.com-autoplay").performClick()
         compose.onNodeWithTag("site-setting-allow").performClick()

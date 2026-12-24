@@ -308,7 +308,7 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        SiteSetting.DesktopSite, SiteSetting.Autoplay -> emptyList()
+        SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups -> emptyList()
     }
 }
 
@@ -322,7 +322,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
             SiteSetting.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
-            SiteSetting.DesktopSite, SiteSetting.Autoplay -> true
+            SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups -> true
         }
     }
 }

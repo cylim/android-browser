@@ -791,4 +791,6 @@
     <string name="recording_private">Em uma aba privada</string>
     <string name="recording_locked">Em um perfil bloqueado</string>
     <string name="recording_stop">Parar</string>
+    <string name="popup_blocked">Pop-up de %1$s bloqueado</string>
+    <string name="site_setting_popups">Pop-ups</string>
 </resources>

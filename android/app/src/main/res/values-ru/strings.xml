@@ -811,4 +811,6 @@
     <string name="recording_private">В приватной вкладке</string>
     <string name="recording_locked">В заблокированном профиле</string>
     <string name="recording_stop">Остановить</string>
+    <string name="popup_blocked">Всплывающее окно с %1$s заблокировано</string>
+    <string name="site_setting_popups">Всплывающие окна</string>
 </resources>
