@@ -23,9 +23,20 @@ internal fun LanguageRow() {
     Link(
         title = R.string.language,
         explanation = stringResource(R.string.language_explanation),
-        value = locale.getDisplayName(locale).replaceFirstChar { it.titlecase(locale) },
+        value = languageName(locale),
         tag = "setting-language",
     ) {
         context.startActivity(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri()))
     }
 }
+
+/**
+ * A language's own name, without its region where Okapi has one translation for it: "Deutsch", not
+ * "Deutsch (Deutschland)". Chinese and Portuguese keep theirs, as Okapi has two of one and one region of the other.
+ */
+internal fun languageName(locale: java.util.Locale): String {
+    val name = if (locale.language in REGIONAL) locale.getDisplayName(locale) else locale.getDisplayLanguage(locale)
+    return name.replaceFirstChar { it.titlecase(locale) }
+}
+
+private val REGIONAL = setOf("zh", "pt")

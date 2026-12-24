@@ -17,6 +17,7 @@ import androidx.core.net.toUri
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.ErrorPages
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -67,6 +68,12 @@ class LanguagesUiTest {
         compose.onNodeWithTag("setting-language").assertExists()
         val screen = Intent(Settings.ACTION_APP_LOCALE_SETTINGS, "package:${context.packageName}".toUri())
         assertNotNull("Android has no language screen for apps", screen.resolveActivity(context.packageManager))
+    }
+
+    @Test
+    fun theLanguageRowNamesTheLanguageWithoutItsRegion() {
+        assertEquals("Deutsch", languageName(Locale.GERMANY))
+        assertEquals("Português (Brasil)", languageName(Locale.forLanguageTag("pt-BR")))
     }
 
     @Test
