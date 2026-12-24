@@ -9,6 +9,9 @@ import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.push.UnifiedPush
 import app.jrny.browser.push.WebPush
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -75,7 +78,10 @@ class BrowserServices(
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)
 
-    /** How many files each Profile has coming from the engine now, such as downloads. */
+    /**
+     * How many files each Profile has coming from the engine now, such as downloads, and pushes
+     * whose service worker is awake: an extension kept out of the Profile waits for them.
+     */
     val openFiles = MutableStateFlow<Map<ProfileId, Int>>(emptyMap())
 
     /**
@@ -113,6 +119,32 @@ class BrowserServices(
     }
 
     /**
+     * Takes a push message from the distributor (SPEC, "Push"). One that passes [WebPush]'s
+     * checks wakes its site's service worker once no extension kept out of its Profile runs, and
+     * this returns when the worker's notification shows, or after [WAKE_MS]. Main thread only.
+     */
+    suspend fun receivePush(token: String, message: ByteArray?, id: String?, sender: String?) {
+        val shown = MutableStateFlow(emptySet<app.jrny.browser.notify.NotificationSource>())
+        kotlinx.coroutines.coroutineScope {
+            val watch = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                siteNotifications.posted.collect { from -> shown.update { it + from } }
+            }
+            var awake: ProfileId? = null
+            try {
+                val source = webPush.message(token, message, id, sender) { profile, go ->
+                    awake = profile
+                    openFiles.update { it + (profile to (it[profile] ?: 0) + 1) }
+                    extensionGate.beforeOpening(profile, go)
+                }
+                if (source != null) withTimeoutOrNull(WAKE_MS) { shown.first { source in it } }
+            } finally {
+                watch.cancel()
+                awake?.let { profile -> openFiles.update { files -> (files[profile] ?: 1).let { if (it <= 1) files - profile else files + (profile to it - 1) } } }
+            }
+        }
+    }
+
+    /**
      * Gives the engine these services' notifications and push. The app does it at its start, so
      * a page in any window, or a service worker a push wakes, reaches them. Main thread only.
      */
@@ -123,5 +155,10 @@ class BrowserServices(
             siteNotifications.cancelLeftOver()
         }
         runtime.webPushController.setDelegate(webPush)
+    }
+
+    private companion object {
+        /** How long a push keeps the process and its Profile's engine work, within Android's 10 seconds for a receiver. */
+        const val WAKE_MS = 8_000L
     }
 }

@@ -81,7 +81,7 @@ class SiteNotifications(
             // The same tag replaces the site's notification before it, as on the web.
             val key = shown.entries.firstOrNull { it.value.notification.tag == notification.tag && it.value.source == source }?.key
                 ?: UUID.randomUUID().toString()
-            shown[key] = Shown(notification, source, notification.source?.takeIf { SiteOrigin.of(it) == source.site })
+            shown[key] = Shown(notification, source, pageOf(notification.source, source.site))
             // No icon for a locked Profile's: it would say which site.
             val icon = if (profile.locked) null else SiteNotificationIcon.load(context, notification.imageUrl, source.site)
             if (shown[key]?.notification !== notification) return@launch
@@ -159,6 +159,17 @@ class SiteNotifications(
             }
         }
         return builder.build()
+    }
+
+    /**
+     * The page that sent a notification, from the engine's [sent], or null for none: one of
+     * another site, or a service worker's script, which the engine names in the page's place. A
+     * tap on a service worker's notification shows the site's Tab, or its first page.
+     */
+    private fun pageOf(sent: String?, site: SiteOrigin): String? {
+        if (sent == null || SiteOrigin.of(sent) != site) return null
+        val path = runCatching { java.net.URI(sent).path.orEmpty() }.getOrDefault("")
+        return sent.takeUnless { path.endsWith(".js", ignoreCase = true) || path.endsWith(".mjs", ignoreCase = true) }
     }
 
     /** Opens the app with [key], which only this process knows, and the button [action] tapped, if any. */

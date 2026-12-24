@@ -146,10 +146,17 @@ class WebPush(
     }
 
     /**
-     * A message for [token]. When it passes every check, the engine gets its text, and this
+     * A message for [token]. When it passes every check, [wake] gets its Profile and the step that
+     * hands the engine its text, to run once the Profile's service worker may wake, and this
      * returns the site and Profile it is for, so the caller can wait for its notification.
      */
-    suspend fun message(token: String, message: ByteArray?, id: String?, sender: String?): NotificationSource? = inbox.withLock {
+    suspend fun message(
+        token: String,
+        message: ByteArray?,
+        id: String?,
+        sender: String?,
+        wake: (ProfileId, () -> Unit) -> Unit = { _, go -> go() },
+    ): NotificationSource? = inbox.withLock {
         if (token.length > UnifiedPush.MAX_TOKEN || message == null || message.isEmpty() || message.size > PushCrypto.MAX_MESSAGE) return null
         // A token Okapi made first, the cheapest check, so a flood of others costs little.
         val row = dao.live(token) ?: return null
@@ -165,8 +172,9 @@ class WebPush(
         if (salt in seen) return null
         val text = PushCrypto.decrypt(message, PushKeys(row.publicKey, row.privateKey, row.authSecret)) ?: return null
         dao.setRecentSalts(token, (seen + salt).takeLast(KEPT_SALTS).joinToString(","))
-        controller().onPushEvent(row.scope, text)
-        NotificationSource.of(row.scope)
+        val source = NotificationSource.of(row.scope) ?: return null
+        wake(source.profile) { controller().onPushEvent(row.scope, text) }
+        source
     }
 
     /** Ends every subscription of [profile], or those of its [site] alone: push or notifications stopped there. */

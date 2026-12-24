@@ -231,6 +231,9 @@ class PushTest {
         val byTitle = { title: String -> shown().first { it.extras.getCharSequence(NotificationCompat.EXTRA_TITLE).toString() == title } }
         byTitle("Lunch is ready").actions[0].actionIntent.send()
         await("the button was heard") { server.requests.any { it.first == "/clicked?reply" } }
+        // It shows the site in a Tab of its Profile, not the service worker's script.
+        await("the site's Tab shows") { browser.active.value?.selected?.url?.let { app.jrny.browser.site.SiteOrigin.of(it) } == app.jrny.browser.site.SiteOrigin.of(address("/")) }
+        assertFalse(onMain { browser.active.value!!.selected!!.url!! }.contains("sw.js"))
         byTitle("Dinner is ready").deleteIntent.send()
         await("the swipe was heard") { server.requests.any { it.first == "/closed?Dinner%20is%20ready" } }
 
