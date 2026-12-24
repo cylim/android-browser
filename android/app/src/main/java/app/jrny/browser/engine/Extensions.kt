@@ -486,7 +486,14 @@ object Extensions : ExtensionSwitch {
         val on = shown.filter { it.metaData.enabled }.map { it.id }.toSet()
         actions.keys.retainAll(on)
         pageActions.keys.retainAll(on)
-        // Each open page hears from an extension added since it opened.
+        // A removed extension's buttons go, so one installed again is heard again; and each
+        // open page hears from an extension added since it opened.
+        val present = shown.map { it.id }.toSet()
+        tabButtons.values.forEach { buttons ->
+            buttons.heard.retainAll(present)
+            buttons.browser.keys.retainAll(present)
+            buttons.page.keys.retainAll(present)
+        }
         tabButtons.keys.filter { it.isOpen }.forEach(::hearButtons)
         pages.filter { page -> shown.none { it.id == page.extension.id && it.metaData.enabled } }.forEach { closePagesOf(it.extension.id) }
     }
