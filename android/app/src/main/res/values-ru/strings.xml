@@ -834,4 +834,8 @@
     <string name="custom_search_add">Добавить поисковую систему…</string>
     <string name="edit_search_engine">Изменить %1$s</string>
     <string name="search_keyword_hint">Введите ключевое слово поисковой системы и пробел, чтобы один раз искать в ней, например @bing cats.</string>
+    <string name="cookie_offer_title">Скрывать уведомления о куки?</string>
+    <string name="cookie_offer_text">uBlock Origin может скрывать уведомления о куки на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь. Чтобы скрыть их, нажмите «Подписаться» на открывшейся странице. Этот выбор остаётся в настройках, в разделе «Безопасность».</string>
+    <string name="cookie_offer_keep">Оставить</string>
+    <string name="cookie_offer_hide">Скрыть</string>
 </resources>

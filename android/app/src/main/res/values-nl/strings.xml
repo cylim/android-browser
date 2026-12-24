@@ -794,4 +794,8 @@
     <string name="custom_search_add">Zoekmachine toevoegen…</string>
     <string name="edit_search_engine">%1$s bewerken</string>
     <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
+    <string name="cookie_offer_title">Cookiemeldingen verbergen?</string>
+    <string name="cookie_offer_text">uBlock Origin kan cookiemeldingen verbergen op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in. Tik daarvoor op Abonneren op de pagina die opent. Instellingen houden deze keuze onder Veiligheid.</string>
+    <string name="cookie_offer_keep">Laten staan</string>
+    <string name="cookie_offer_hide">Verbergen</string>
 </resources>

@@ -774,4 +774,8 @@
     <string name="custom_search_add">添加搜索引擎…</string>
     <string name="edit_search_engine">编辑 %1$s</string>
     <string name="search_keyword_hint">输入搜索引擎的关键字和一个空格，即可用它搜索一次，例如 @bing cats。</string>
+    <string name="cookie_offer_title">隐藏 Cookie 提示？</string>
+    <string name="cookie_offer_text">uBlock Origin 可以在每个网站、每个个人资料中隐藏 Cookie 提示。隐藏提示并不是回应它，因此你不会同意任何内容。要隐藏它们，请在打开的页面上点按“订阅”。此选项保留在设置的“安全”中。</string>
+    <string name="cookie_offer_keep">保留</string>
+    <string name="cookie_offer_hide">隐藏</string>
 </resources>

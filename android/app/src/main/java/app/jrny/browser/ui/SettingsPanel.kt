@@ -74,6 +74,11 @@ class SettingsUi(
     val setPush: (String?, Set<app.jrny.browser.profile.ProfileId>) -> Unit = { _, _ -> },
     /** Sync through a folder the person picks (SPEC, "Sync"). */
     val sync: SyncUi = SyncUi(),
+    /**
+     * Answers the Start Page's one offer to hide cookie notices, true to hide them, or null while
+     * no offer is made: once answered, or while uBlock Origin is off.
+     */
+    val cookieOffer: ((Boolean) -> Unit)? = null,
 )
 
 /**

@@ -236,6 +236,14 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             setFolder = browser::setSyncFolder,
             stop = browser::stopSync,
         ),
+        cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
+            { hide ->
+                browser.answerCookieOffer()
+                if (hide) Extensions.openCookieNotices()
+            }
+        } else {
+            null
+        },
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -793,6 +801,7 @@ fun BrowserWindow(
                                 leaveStartPage()
                                 panel = Panel.History
                             },
+                            cookieOffer = settings.cookieOffer,
                             contentPadding = padding,
                             contentInsets = insets,
                         )

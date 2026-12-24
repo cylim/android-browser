@@ -814,4 +814,8 @@
     <string name="custom_search_add">Ajouter un moteur de recherche…</string>
     <string name="edit_search_engine">Modifier %1$s</string>
     <string name="search_keyword_hint">Saisissez le mot-clé d\'un moteur de recherche et un espace pour l\'utiliser une fois, comme @bing cats.</string>
+    <string name="cookie_offer_title">Masquer les bandeaux de cookies ?</string>
+    <string name="cookie_offer_text">uBlock Origin peut masquer les bandeaux de cookies sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien. Pour les masquer, touchez S\'abonner sur la page qui s\'ouvre. Les paramètres gardent ce choix sous Sécurité.</string>
+    <string name="cookie_offer_keep">Les garder</string>
+    <string name="cookie_offer_hide">Les masquer</string>
 </resources>

@@ -408,6 +408,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Several search engines of your own, each with a keyword and an optional suggestions address on its own site. A keyword and a space before a search, such as `@bing cats`, search that engine once, and while you type a search the other engines are a tap away.
 - Each suggestion has a button that puts it into the address field to type on, and a long press removes a page from the history.
 
+### Rescore, cookie notices, reading and settings, 2026-12-25
+
+- The Start Page asks once whether to hide cookie notices, with both answers side by side.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

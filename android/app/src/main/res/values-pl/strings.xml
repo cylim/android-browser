@@ -834,4 +834,8 @@
     <string name="custom_search_add">Dodaj wyszukiwarkę…</string>
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
+    <string name="cookie_offer_title">Ukrywać komunikaty o plikach cookie?</string>
+    <string name="cookie_offer_text">uBlock Origin może ukrywać komunikaty o plikach cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz. Aby je ukryć, kliknij Subskrybuj na stronie, która się otworzy. Ten wybór jest w Ustawieniach, w sekcji Bezpieczeństwo.</string>
+    <string name="cookie_offer_keep">Zostaw je</string>
+    <string name="cookie_offer_hide">Ukryj je</string>
 </resources>

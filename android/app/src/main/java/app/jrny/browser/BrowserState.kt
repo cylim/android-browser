@@ -362,6 +362,15 @@ class BrowserState(
         settingsRepository.engineNoticeDismissedAt = Instant.now()
     }
 
+    /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
+    var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered)
+        private set
+
+    fun answerCookieOffer() {
+        cookieOfferDue = false
+        settingsRepository.cookieOfferAnswered = true
+    }
+
     /**
      * The pages and Back and Forward pages of the Tabs unloaded in this run, to bring them back
      * when shown. Kept in memory only, never on disk (SPEC, "Tabs").

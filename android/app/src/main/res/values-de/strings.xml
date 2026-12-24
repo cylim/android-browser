@@ -794,4 +794,8 @@
     <string name="custom_search_add">Suchmaschine hinzufügen…</string>
     <string name="edit_search_engine">%1$s bearbeiten</string>
     <string name="search_keyword_hint">Tippe das Stichwort einer Suchmaschine und ein Leerzeichen, um einmal mit ihr zu suchen, etwa @bing cats.</string>
+    <string name="cookie_offer_title">Cookie-Hinweise ausblenden?</string>
+    <string name="cookie_offer_text">uBlock Origin kann Cookie-Hinweise auf jeder Website ausblenden, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu. Tippe dazu auf der Seite, die sich öffnet, auf Abonnieren. Die Einstellungen behalten diese Wahl unter Sicherheit.</string>
+    <string name="cookie_offer_keep">Behalten</string>
+    <string name="cookie_offer_hide">Ausblenden</string>
 </resources>

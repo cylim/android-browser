@@ -52,6 +52,15 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun theOfferToHideCookieNoticesIsAnsweredOnceForGood() {
+        assertEquals(false, SettingsRepository(preferences).cookieOfferAnswered)
+        SettingsRepository(preferences).cookieOfferAnswered = true
+        // As after the app restarts. It is no setting, so a backup's settings never bring it back.
+        assertEquals(true, SettingsRepository(preferences).cookieOfferAnswered)
+        assertEquals(Settings(), SettingsRepository(preferences).settings.value)
+    }
+
+    @Test
     fun aTextSizeChosenBeforeTextFollowedAndroidStays() {
         preferences.edit().putInt("text_zoom", 130).commit()
         assertEquals(false, SettingsRepository(preferences).settings.value.textFollowsDevice)

@@ -774,4 +774,8 @@
     <string name="custom_search_add">Tambahkan mesin pencari…</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Ketik kata kunci mesin pencari dan spasi untuk menelusuri dengannya sekali, seperti @bing cats.</string>
+    <string name="cookie_offer_title">Sembunyikan pemberitahuan cookie?</string>
+    <string name="cookie_offer_text">uBlock Origin dapat menyembunyikan pemberitahuan cookie di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun. Untuk menyembunyikannya, ketuk Berlangganan di halaman yang terbuka. Pengaturan menyimpan pilihan ini di bawah Keamanan.</string>
+    <string name="cookie_offer_keep">Biarkan</string>
+    <string name="cookie_offer_hide">Sembunyikan</string>
 </resources>

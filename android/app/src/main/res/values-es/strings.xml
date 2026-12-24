@@ -814,4 +814,8 @@
     <string name="custom_search_add">Añadir un buscador…</string>
     <string name="edit_search_engine">Editar %1$s</string>
     <string name="search_keyword_hint">Escribe la palabra clave de un buscador y un espacio para buscar una vez con él, como @bing cats.</string>
+    <string name="cookie_offer_title">¿Ocultar avisos de cookies?</string>
+    <string name="cookie_offer_text">uBlock Origin puede ocultar los avisos de cookies en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas nada. Para ocultarlos, toca Suscribirse en la página que se abre. Ajustes guarda esta opción en Seguridad.</string>
+    <string name="cookie_offer_keep">Mantenerlos</string>
+    <string name="cookie_offer_hide">Ocultarlos</string>
 </resources>

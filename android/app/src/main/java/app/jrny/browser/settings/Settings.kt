@@ -285,6 +285,14 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         get() = preferences.getLong(ENGINE_NOTICE_DISMISSED, 0).takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli)
         set(value) = preferences.edit { putLong(ENGINE_NOTICE_DISMISSED, value?.toEpochMilli() ?: 0) }
 
+    /**
+     * Whether the person answered the Start Page's offer to hide cookie notices, either way
+     * (SPEC, "uBlock Origin, installed by default"). Not a setting, so no backup carries it.
+     */
+    var cookieOfferAnswered: Boolean
+        get() = preferences.getBoolean(COOKIE_OFFER_ANSWERED, false)
+        set(value) = preferences.edit { putBoolean(COOKIE_OFFER_ANSWERED, value) }
+
     private fun read(): Settings {
         val defaults = Settings()
         val textZoom = preferences.getInt(TEXT_ZOOM, defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM)
@@ -328,6 +336,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
+        const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
         const val HTTPS_ONLY = "https_only"
         const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"
         const val DNS_PROVIDER = "dns_provider"

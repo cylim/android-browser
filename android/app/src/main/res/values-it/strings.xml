@@ -814,4 +814,8 @@
     <string name="custom_search_add">Aggiungi un motore di ricerca…</string>
     <string name="edit_search_engine">Modifica %1$s</string>
     <string name="search_keyword_hint">Scrivi la parola chiave di un motore di ricerca e uno spazio per cercare una volta con esso, come @bing cats.</string>
+    <string name="cookie_offer_title">Nascondere gli avvisi sui cookie?</string>
+    <string name="cookie_offer_text">uBlock Origin può nascondere gli avvisi sui cookie su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti nulla. Per nasconderli, tocca Iscriviti nella pagina che si apre. Le impostazioni tengono questa scelta in Sicurezza.</string>
+    <string name="cookie_offer_keep">Lasciali</string>
+    <string name="cookie_offer_hide">Nascondili</string>
 </resources>

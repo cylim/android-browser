@@ -836,4 +836,8 @@
     <string name="custom_search_add">Add a search engine…</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
+    <string name="cookie_offer_title">Hide cookie notices?</string>
+    <string name="cookie_offer_text">uBlock Origin can hide cookie notices on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing. To hide them, tap Subscribe on the page that opens. Settings keeps this choice under Safety.</string>
+    <string name="cookie_offer_keep">Keep them</string>
+    <string name="cookie_offer_hide">Hide them</string>
 </resources>

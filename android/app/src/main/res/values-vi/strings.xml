@@ -774,4 +774,8 @@
     <string name="custom_search_add">Thêm công cụ tìm kiếm…</string>
     <string name="edit_search_engine">Sửa %1$s</string>
     <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
+    <string name="cookie_offer_title">Ẩn thông báo cookie?</string>
+    <string name="cookie_offer_text">uBlock Origin có thể ẩn thông báo cookie trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì. Để ẩn chúng, nhấn Đăng ký trên trang mở ra. Lựa chọn này nằm trong Cài đặt, mục An toàn.</string>
+    <string name="cookie_offer_keep">Giữ lại</string>
+    <string name="cookie_offer_hide">Ẩn</string>
 </resources>

@@ -874,4 +874,8 @@
     <string name="custom_search_add">إضافة محرك بحث…</string>
     <string name="edit_search_engine">تعديل %1$s</string>
     <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل @bing cats.</string>
+    <string name="cookie_offer_title">إخفاء إشعارات ملفات تعريف الارتباط؟</string>
+    <string name="cookie_offer_text">يستطيع uBlock Origin إخفاء إشعارات ملفات تعريف الارتباط على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء. لإخفائها، انقر على اشتراك في الصفحة التي تفتح. يبقى هذا الخيار في الإعدادات تحت الأمان.</string>
+    <string name="cookie_offer_keep">إبقاؤها</string>
+    <string name="cookie_offer_hide">إخفاؤها</string>
 </resources>

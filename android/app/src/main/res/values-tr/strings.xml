@@ -794,4 +794,8 @@
     <string name="custom_search_add">Arama motoru ekle…</string>
     <string name="edit_search_engine">Düzenle: %1$s</string>
     <string name="search_keyword_hint">Bir arama motoruyla bir kez aramak için anahtar kelimesini ve bir boşluk yazın, örneğin @bing cats.</string>
+    <string name="cookie_offer_title">Çerez bildirimleri gizlensin mi?</string>
+    <string name="cookie_offer_text">uBlock Origin her sitede, her profilde çerez bildirimlerini gizleyebilir. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız. Gizlemek için açılan sayfada Abone ol\'a dokunun. Bu seçim Ayarlar\'da Güvenlik altında durur.</string>
+    <string name="cookie_offer_keep">Kalsın</string>
+    <string name="cookie_offer_hide">Gizle</string>
 </resources>
