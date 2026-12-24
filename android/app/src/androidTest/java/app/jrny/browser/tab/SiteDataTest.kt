@@ -34,6 +34,7 @@ class SiteDataTest {
                 document.title = had;
                 </script>
             """.trimIndent(),
+            "/other" to "<title>other</title>",
         ),
     )
 
@@ -68,16 +69,19 @@ class SiteDataTest {
     /**
      * The other stores' pages are closed while the site is cleared, so what they find afterwards
      * comes from their stores, not from a live page's copy: with the clear made for every store,
-     * this fails. A blank Tab keeps the private store open, as its other Tabs would.
+     * this fails. The engine drops every private store's data once its last private page closes,
+     * so another Private Tab stays open from the start, as the person's other Private Tabs would.
      */
     @Test
     fun clearingASiteInOneProfileLeavesOtherProfilesAndPrivateTabsTheirs() {
         val profile = ProfileId("test-site-data-a")
         val privateStore = WebProfile.privateOf(profile, 1)
+        val keeper = onMain { Tab(context, privateStore).also { tabs += it } }
+        onMain { keeper.load(server.url("/other")) }
+        awaitTitle(keeper, "other")
         val tab = opened(WebProfile.of(profile))
         val other = opened(WebProfile.of(ProfileId("test-site-data-b")))
         val privateTab = opened(privateStore)
-        onMain { Tab(context, privateStore).also { tabs += it }.load("about:blank") }
         onMain {
             listOf(other, privateTab).forEach { closed ->
                 closed.destroy()

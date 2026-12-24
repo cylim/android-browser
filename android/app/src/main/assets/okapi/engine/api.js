@@ -2,7 +2,41 @@
 /* global ExtensionAPI, Services, Ci, Cc, Cr, ChromeUtils */
 // Engine settings GeckoView 162 has no call for (InsecureSites.kt). This runs in the engine's
 // main process, so only Okapi's built-in extension, which the app installs, can use it.
+
+// The certificate exceptions given in this process, as "host:port" to the session contexts given
+// them. The engine lets an excepted certificate through for every context, so every request to
+// such a host from another context is cancelled here before it is sent (SPEC, "Error pages").
+// The channels that read a certificate for the details are let through: they send nothing.
+const certificateExceptions = new Map();
+const inspecting = new WeakSet();
+const contextKey = (contextId, privateMode) => `${contextId}|${privateMode ? 1 : 0}`;
+const refuseOtherContexts = {
+  observe(subject) {
+    const channel = subject.QueryInterface(Ci.nsIHttpChannel);
+    if (inspecting.has(channel) || !channel.URI.schemeIs("https")) return;
+    const allowed = certificateExceptions.get(`${channel.URI.asciiHost}:${channel.URI.port === -1 ? 443 : channel.URI.port}`);
+    if (!allowed) return;
+    const attributes = channel.loadInfo?.originAttributes;
+    if (!attributes) return channel.cancel(Cr.NS_ERROR_ABORT);
+    if (!allowed.has(contextKey(attributes.geckoViewSessionContextId, attributes.privateBrowsingId > 0))) {
+      channel.cancel(Cr.NS_ERROR_ABORT);
+    }
+  },
+};
+
 this.okapiEngine = class extends ExtensionAPI {
+  // An exception without the guard would reach every Profile: the engine forgets it with the guard.
+  onShutdown() {
+    if (!certificateExceptions.size) return;
+    Services.obs.removeObserver(refuseOtherContexts, "http-on-modify-request");
+    const overrides = Cc["@mozilla.org/security/certoverride;1"].getService(Ci.nsICertOverrideService);
+    for (const hostPort of certificateExceptions.keys()) {
+      const port = Number(hostPort.substring(hostPort.lastIndexOf(":") + 1));
+      overrides.clearValidityOverride(hostPort.substring(0, hostPort.lastIndexOf(":")), port, {});
+    }
+    certificateExceptions.clear();
+  }
+
   getAPI() {
     const { extension } = this;
     return {
@@ -32,6 +66,7 @@ this.okapiEngine = class extends ExtensionAPI {
             contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
           });
           channel.loadFlags |= Ci.nsIRequest.LOAD_BYPASS_CACHE | Ci.nsIRequest.INHIBIT_CACHING | Ci.nsIRequest.LOAD_ANONYMOUS;
+          inspecting.add(channel);
           await new Promise(resolve => {
             channel.asyncOpen({
               onStartRequest(request) {
@@ -62,6 +97,10 @@ this.okapiEngine = class extends ExtensionAPI {
           const cert = Cc["@mozilla.org/security/x509certdb;1"].getService(Ci.nsIX509CertDB).constructX509FromBase64(certificate);
           Cc["@mozilla.org/security/certoverride;1"].getService(Ci.nsICertOverrideService)
             .rememberValidityOverride(host, port, attributes, cert, true);
+          const hostPort = `${Services.io.newURI(`https://${host}:${port}/`).asciiHost}:${port}`;
+          if (!certificateExceptions.size) Services.obs.addObserver(refuseOtherContexts, "http-on-modify-request");
+          if (!certificateExceptions.has(hostPort)) certificateExceptions.set(hostPort, new Set());
+          certificateExceptions.get(hostPort).add(contextKey(contextId, privateMode));
         },
         // The same exception the engine's own "Continue to HTTP Site" gives
         // (Document.reloadWithHttpsOnlyException): for the site's http origin, in one session

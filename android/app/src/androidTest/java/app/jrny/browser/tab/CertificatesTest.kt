@@ -131,6 +131,38 @@ class CertificatesTest {
         await("private details") { privateTab.certificateAsk != null }
     }
 
+    /**
+     * A picture from the excepted device, on a page of the Profile that let it through, loads; on
+     * a page of another Profile or of a Private Tab, the request never goes out.
+     */
+    @Test
+    fun anotherProfilesPageCantLoadFromTheExceptedDevice() {
+        val profile = WebProfile.of(ProfileId("test-cert-pictures"))
+        val tab = newTab(profile)
+        val address = server.url("/")
+        assertRefused(tab, address)
+        onMain { tab.showCertificateDetails() }
+        await("details") { tab.certificateAsk != null }
+        onMain { tab.acceptCertificate() }
+        await("opened", timeoutMs = 30_000) { !tab.isLoading && tab.title == "router" }
+
+        fun picture(name: String) = "<title>$name</title><img src='${server.url("/$name.png")}' onload='document.title=\"loaded\"' onerror='document.title=\"failed\"'>"
+        TestServer(mapOf("/own" to picture("own"), "/other" to picture("other"), "/private" to picture("private"))).use { pages ->
+            fun show(store: WebProfile, name: String): String {
+                val page = newTab(store)
+                onMain { page.load(pages.url("/$name")) }
+                await("$name page done", timeoutMs = 30_000) { !page.isLoading && (page.title == "loaded" || page.title == "failed") }
+                return onMain { page.title }.orEmpty()
+            }
+            show(WebProfile.of(ProfileId("test-cert-pictures-other")), "other")
+            show(WebProfile.privateOf(ProfileId("test-cert-pictures"), 1), "private")
+            assertTrue("no request from elsewhere: ${server.requests}", server.requests.none { it.first == "/other.png" || it.first == "/private.png" })
+            // The Profile's own page asks for it. The server answers with no picture.
+            show(profile, "own")
+            await("own picture asked for") { server.requests.any { it.first == "/own.png" } }
+        }
+    }
+
     @Test
     fun aPageCantOpenTheDetailsItself() {
         TestServer(mapOf("/page" to "<title>page</title><script>setTimeout(function(){location.href='${ErrorPages.CERTIFICATE_DETAILS}'},0)</script>")).use { page ->

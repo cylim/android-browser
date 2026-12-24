@@ -407,6 +407,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: an error page was light in the dark theme unless "Darken pages" was on. It now takes the app's theme.
 - Fixed: with a panel's list scrolled under its header, TalkBack took the lower part of the close button for the list. The device tests now run Google's Accessibility Test Framework over the main screens, at normal and 200% text, in both layouts.
 - A fullscreen video in a Custom Tab or a web app floats in picture-in-picture when you leave, as in a Tab. Opening a locked Profile's floating window again asks for the unlock.
+- Fixed: after you let a device's certificate through in one Profile, a page of another Profile or a Private Tab could still load images and scripts from that device. Those requests are now cancelled before they are sent.
 
 ### Known limits
 
