@@ -64,7 +64,10 @@ class SiteNotifications(
 ) : WebNotificationDelegate {
 
     /** A notification on screen: the engine's, where it came from, and the page that sent it. */
-    class Shown internal constructor(internal val notification: WebNotification, val source: NotificationSource, val page: String?)
+    class Shown internal constructor(internal val notification: WebNotification, val source: NotificationSource, val page: String?) {
+        /** The site's icon as it showed, kept for when its Profile's lock is turned off. */
+        internal var icon: android.graphics.Bitmap? = null
+    }
 
     /** Notifications on screen by the key their tap carries. */
     private val shown = mutableMapOf<String, Shown>()
@@ -84,7 +87,8 @@ class SiteNotifications(
             shown[key] = Shown(notification, source, pageOf(notification.source, source.site))
             // No icon for a locked Profile's: it would say which site.
             val icon = if (profile.locked) null else SiteNotificationIcon.load(context, notification.imageUrl, source.site)
-            if (shown[key]?.notification !== notification) return@launch
+            val entry = shown[key]?.takeIf { it.notification === notification } ?: return@launch
+            entry.icon = icon
             manager().notify(key, ID, build(key, notification, source, profile, icon))
             posted.tryEmit(source)
         }
@@ -123,14 +127,14 @@ class SiteNotifications(
     }
 
     /**
-     * [profile]'s lock was just turned on: its notifications on screen now say only that a site
-     * has one, as its new ones do, and change quietly.
+     * [profile]'s lock was just turned on or off: its notifications on screen change quietly to
+     * what its new ones show, only that a site has one while the lock is on.
      */
-    fun hide(profile: Profile) {
+    fun relabel(profile: Profile) {
         // Only those still on screen: one the person cleared stays gone.
         val onScreen = manager().activeNotifications.filter { it.id == ID }.mapTo(mutableSetOf()) { it.tag }
         shown.filter { (key, it) -> it.source.profile == profile.id && key in onScreen }.forEach { (key, it) ->
-            manager().notify(key, ID, build(key, it.notification, it.source, profile, icon = null, quiet = true))
+            manager().notify(key, ID, build(key, it.notification, it.source, profile, it.icon.takeUnless { profile.locked }, quiet = true))
         }
     }
 

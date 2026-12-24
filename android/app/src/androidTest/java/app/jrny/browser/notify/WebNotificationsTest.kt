@@ -208,6 +208,6 @@ class WebNotificationsTest {
         await("refused", 1_000) { tab.title == "denied" }
         Thread.sleep(1_000)
         assertTrue(compose.onAllNodesWithTag("permission-dialog").fetchSemanticsNodes().isEmpty())
-        assertTrue(shown().isEmpty())
+        assertTrue(shown().map { text(it, NotificationCompat.EXTRA_TITLE) to text(it, NotificationCompat.EXTRA_SUB_TEXT) }.toString(), shown().isEmpty())
     }
 }
