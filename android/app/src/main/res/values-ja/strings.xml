@@ -645,8 +645,6 @@
     <string name="switch_to_tab">タブに切り替え</string>
     <string name="search_tabs">タブを検索</string>
     <string name="no_matching_tabs">一致するタブはありません</string>
-    <string name="custom_search">カスタム…</string>
-    <string name="custom_search_named">カスタム: %1$s</string>
     <string name="custom_search_title">カスタム検索エンジン</string>
     <string name="custom_search_address">検索アドレス</string>
     <string name="custom_search_explanation" formatted="false">検索語の位置に %s を入れた https のアドレス。例: https://kagi.com/search?q=%s</string>
@@ -765,4 +763,15 @@
     <string name="bookmark_address_invalid">example.com のようなウェブアドレスを入力してください。</string>
     <string name="bookmark_address_taken">このプロファイルにはこのアドレスのブックマークがすでにあります。</string>
     <string name="edit_folder">フォルダー %1$s を編集</string>
+    <string name="search_engine_for">%1$s で %2$s を検索</string>
+    <string name="fill_in">アドレス欄で %1$s を編集</string>
+    <string name="search_this_time_with">今回だけ別の検索エンジンで検索</string>
+    <string name="search_keyword">キーワード</string>
+    <string name="search_keyword_explanation">@ を付けない 1 語です。検索語の前にこれとスペースを入力すると、この検索エンジンで一度だけ検索します。</string>
+    <string name="search_keyword_taken">別の検索エンジンがこのキーワードを使っています。</string>
+    <string name="custom_suggest_address">候補のアドレス（省略可）</string>
+    <string name="custom_suggest_explanation" formatted="false">入力中に候補を問い合わせるアドレスで、%s が入力した文字に置き換わります。検索アドレスと同じサイトにある必要があります。</string>
+    <string name="custom_search_add">検索エンジンを追加…</string>
+    <string name="edit_search_engine">%1$s を編集</string>
+    <string name="search_keyword_hint">検索エンジンのキーワードとスペースを入力すると、その検索エンジンで一度だけ検索します（例: @bing cats）。</string>
 </resources>

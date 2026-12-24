@@ -664,8 +664,6 @@
     <string name="switch_to_tab">Sekmeye geç</string>
     <string name="search_tabs">Sekmelerde ara</string>
     <string name="no_matching_tabs">Eşleşen sekme yok</string>
-    <string name="custom_search">Özel…</string>
-    <string name="custom_search_named">Özel: %1$s</string>
     <string name="custom_search_title">Özel arama motoru</string>
     <string name="custom_search_address">Arama adresi</string>
     <string name="custom_search_explanation" formatted="false">Aramanın yerinde %s olan bir https adresi, örneğin https://kagi.com/search?q=%s</string>
@@ -785,4 +783,15 @@
     <string name="bookmark_address_invalid">example.com gibi bir web adresi girin.</string>
     <string name="bookmark_address_taken">Bu profilde bu adresin yer işareti zaten var.</string>
     <string name="edit_folder">Klasörü düzenle: %1$s</string>
+    <string name="search_engine_for">%1$s üzerinde ara: %2$s</string>
+    <string name="fill_in">%1$s öğesini adres alanında düzenle</string>
+    <string name="search_this_time_with">Bu kez şununla ara</string>
+    <string name="search_keyword">Anahtar kelime</string>
+    <string name="search_keyword_explanation">Tek kelime, @ olmadan. Bu arama motoruyla bir kez aramak için aramanın önüne bunu ve bir boşluk yazın.</string>
+    <string name="search_keyword_taken">Bu anahtar kelime başka bir arama motorunda var.</string>
+    <string name="custom_suggest_address">Öneri adresi (isteğe bağlı)</string>
+    <string name="custom_suggest_explanation" formatted="false">Siz yazarken öneri istenir, metin %s yerine gelir. Arama adresiyle aynı sitede olmalıdır.</string>
+    <string name="custom_search_add">Arama motoru ekle…</string>
+    <string name="edit_search_engine">Düzenle: %1$s</string>
+    <string name="search_keyword_hint">Bir arama motoruyla bir kez aramak için anahtar kelimesini ve bir boşluk yazın, örneğin @bing cats.</string>
 </resources>

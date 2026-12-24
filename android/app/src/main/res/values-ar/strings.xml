@@ -740,8 +740,6 @@
     <string name="switch_to_tab">التبديل إلى علامة التبويب</string>
     <string name="search_tabs">البحث في علامات التبويب</string>
     <string name="no_matching_tabs">لا تطابق أي علامة تبويب</string>
-    <string name="custom_search">محرك خاص بك…</string>
-    <string name="custom_search_named">محرك خاص بك: %1$s</string>
     <string name="custom_search_title">محرك البحث الخاص بك</string>
     <string name="custom_search_address">عنوان البحث</string>
     <string name="custom_search_explanation" formatted="false">عنوان https فيه %s حيث يوضع البحث، مثل https://kagi.com/search?q=%s</string>
@@ -865,4 +863,15 @@
     <string name="bookmark_address_invalid">أدخل عنوان ويب، مثل example.com.</string>
     <string name="bookmark_address_taken">لدى هذا الملف الشخصي إشارة مرجعية لهذا العنوان بالفعل.</string>
     <string name="edit_folder">تعديل المجلد %1$s</string>
+    <string name="search_engine_for">البحث في %1$s عن %2$s</string>
+    <string name="fill_in">تعديل %1$s في حقل العنوان</string>
+    <string name="search_this_time_with">البحث هذه المرة باستخدام</string>
+    <string name="search_keyword">الكلمة المفتاحية</string>
+    <string name="search_keyword_explanation">كلمة واحدة بدون @. اكتبها ثم مسافة قبل البحث لتبحث بمحرك البحث هذا مرة واحدة.</string>
+    <string name="search_keyword_taken">لدى محرك بحث آخر هذه الكلمة المفتاحية.</string>
+    <string name="custom_suggest_address">عنوان الاقتراحات (اختياري)</string>
+    <string name="custom_suggest_explanation" formatted="false">يُطلب منه تقديم اقتراحات أثناء الكتابة، مع %s مكان النص. يجب أن يكون على الموقع نفسه الذي عليه عنوان البحث.</string>
+    <string name="custom_search_add">إضافة محرك بحث…</string>
+    <string name="edit_search_engine">تعديل %1$s</string>
+    <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل @bing cats.</string>
 </resources>

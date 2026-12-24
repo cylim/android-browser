@@ -25,7 +25,7 @@ Layouts
 - A Sidebar of Tabs in wide windows, and a Bottom Bar with the address field in narrow ones.
 
 Settings
-- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or your own.
+- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or several of your own, each with a keyword.
 - Suggestions from the Profile's bookmarks and history, then from the search engine.
 - Safe Browsing, theme, text size, dark pages and compact rows.
 - Export an encrypted backup of your Profiles, bookmarks, history and open Tabs, and import it.

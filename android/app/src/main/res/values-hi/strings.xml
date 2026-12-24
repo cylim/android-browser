@@ -664,8 +664,6 @@
     <string name="switch_to_tab">टैब पर जाएं</string>
     <string name="search_tabs">टैब खोजें</string>
     <string name="no_matching_tabs">कोई टैब मेल नहीं खाता</string>
-    <string name="custom_search">कस्टम…</string>
-    <string name="custom_search_named">कस्टम: %1$s</string>
     <string name="custom_search_title">कस्टम सर्च इंजन</string>
     <string name="custom_search_address">खोज पता</string>
     <string name="custom_search_explanation" formatted="false">एक https पता जिसमें खोज की जगह %s हो, जैसे https://kagi.com/search?q=%s</string>
@@ -785,4 +783,15 @@
     <string name="bookmark_address_invalid">कोई वेब पता डालें, जैसे example.com.</string>
     <string name="bookmark_address_taken">इस प्रोफ़ाइल में इस पते का बुकमार्क पहले से है।</string>
     <string name="edit_folder">फ़ोल्डर %1$s बदलें</string>
+    <string name="search_engine_for">%1$s पर %2$s खोजें</string>
+    <string name="fill_in">पता फ़ील्ड में %1$s बदलें</string>
+    <string name="search_this_time_with">इस बार इससे खोजें</string>
+    <string name="search_keyword">कीवर्ड</string>
+    <string name="search_keyword_explanation">एक शब्द, @ के बिना। इस सर्च इंजन से एक बार खोजने के लिए खोज से पहले इसे और एक स्पेस लिखें।</string>
+    <string name="search_keyword_taken">किसी दूसरे सर्च इंजन का यही कीवर्ड है।</string>
+    <string name="custom_suggest_address">सुझावों का पता (वैकल्पिक)</string>
+    <string name="custom_suggest_explanation" formatted="false">लिखते समय इससे सुझाव मांगे जाते हैं, टेक्स्ट की जगह %s के साथ। यह खोज पते वाली साइट पर ही होना चाहिए।</string>
+    <string name="custom_search_add">सर्च इंजन जोड़ें…</string>
+    <string name="edit_search_engine">%1$s बदलें</string>
+    <string name="search_keyword_hint">किसी सर्च इंजन से एक बार खोजने के लिए उसका कीवर्ड और एक स्पेस लिखें, जैसे @bing cats.</string>
 </resources>

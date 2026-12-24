@@ -691,8 +691,6 @@
     <string name="switch_to_tab">Switch to Tab</string>
     <string name="search_tabs">Search Tabs</string>
     <string name="no_matching_tabs">No Tab matches</string>
-    <string name="custom_search">Your own…</string>
-    <string name="custom_search_named">Your own: %1$s</string>
     <string name="custom_search_title">Your own search engine</string>
     <string name="custom_search_address">Search address</string>
     <string name="custom_search_explanation" formatted="false">An https address with %s where the search goes, such as https://kagi.com/search?q=%s</string>
@@ -827,4 +825,15 @@
     <string name="bookmark_address_invalid">Enter a web address, such as example.com.</string>
     <string name="bookmark_address_taken">This Profile already has a bookmark of this address.</string>
     <string name="edit_folder">Edit the Folder %1$s</string>
+    <string name="search_engine_for">Search %1$s for %2$s</string>
+    <string name="fill_in">Edit %1$s in the address field</string>
+    <string name="search_this_time_with">Search this time with</string>
+    <string name="search_keyword">Keyword</string>
+    <string name="search_keyword_explanation">One word, without @. Type it and a space before a search to search with this engine once.</string>
+    <string name="search_keyword_taken">Another search engine has this keyword.</string>
+    <string name="custom_suggest_address">Suggestions address (optional)</string>
+    <string name="custom_suggest_explanation" formatted="false">Asked for suggestions as you type, with %s where the text goes. It must be on the same site as the search address.</string>
+    <string name="custom_search_add">Add a search engine…</string>
+    <string name="edit_search_engine">Edit %1$s</string>
+    <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
 </resources>

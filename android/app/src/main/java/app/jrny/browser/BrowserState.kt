@@ -59,6 +59,7 @@ import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.settings.Suggestion
+import app.jrny.browser.settings.searches
 import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.Unlocked
@@ -1593,12 +1594,25 @@ class BrowserState(
      * the search engine suggests.
      *
      * The text goes to the search engine only if the setting is on and it would be searched for
-     * anyway: an address, or text shaped like credentials, is never sent. A Private Tab offers
-     * nothing: what is typed there stays there, and it has no history to draw on.
+     * anyway: an address, or text shaped like credentials, is never sent. Text that starts with an
+     * engine's keyword offers only that engine's searches, and sends the rest to it, if it has a
+     * suggestions address (ADR 0015). A Private Tab offers nothing: what is typed there stays
+     * there, and it has no history to draw on.
      */
     suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
+        val current = settings.value
+        current.searches.keyworded(query)?.let { (engine, rest) ->
+            // Text shaped like credentials goes to no engine, so it isn't offered as a search.
+            if (current.searches.searchWith(engine, rest) == null) return emptyList()
+            val asked = if (current.suggestions && engine.suggestTemplate != null && AddressInput.isSearch(rest)) {
+                searchSuggestions.fetch(engine, rest)
+            } else {
+                emptyList()
+            }
+            return (listOf(rest) + asked).distinct().take(1 + MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search, engine = engine) }
+        }
         // The Profile's other open Tabs come first: a page already open is shown, not opened twice.
         val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
             .take(MAX_TAB_SUGGESTIONS)
@@ -1610,8 +1624,7 @@ class BrowserState(
             // One page can be on record under more than one address. It is offered once.
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
-        val current = settings.value
-        // A custom search engine is asked for none.
+        // An engine of the person's own is asked only when they gave its suggestions address.
         val searches = if (current.suggestions && current.searchEngine.suggestTemplate != null && AddressInput.isSearch(query)) {
             searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
         } else {
@@ -1779,7 +1792,13 @@ class BrowserState(
     /** Deletes every visit the Active Profile made to [visit]'s page. */
     fun deletePage(visit: Visit) {
         val profile = active.value?.profile?.id ?: return
-        scope.launch { history.deletePage(profile, visit) }
+        scope.launch { history.deletePage(profile, visit.url) }
+    }
+
+    /** Removes every visit [tab]'s Profile made to the page at [url], as a long press on a suggestion from its history does. Never from a Private Tab. */
+    fun forgetPage(tab: SavedTab, url: String) {
+        if (tab.isPrivate) return
+        scope.launch { history.deletePage(tab.profileId, url) }
     }
 
     /** Clears [profile]'s history over [range], and the icons of every site it no longer has a visit, bookmark or open Tab of. */

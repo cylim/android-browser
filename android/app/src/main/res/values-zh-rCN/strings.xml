@@ -645,8 +645,6 @@
     <string name="switch_to_tab">切换到标签页</string>
     <string name="search_tabs">搜索标签页</string>
     <string name="no_matching_tabs">没有匹配的标签页</string>
-    <string name="custom_search">自定义…</string>
-    <string name="custom_search_named">自定义：%1$s</string>
     <string name="custom_search_title">自定义搜索引擎</string>
     <string name="custom_search_address">搜索网址</string>
     <string name="custom_search_explanation" formatted="false">一个 https 网址，用 %s 代替搜索内容，例如 https://kagi.com/search?q=%s</string>
@@ -765,4 +763,15 @@
     <string name="bookmark_address_invalid">请输入网址，例如 example.com。</string>
     <string name="bookmark_address_taken">此个人资料已有此地址的书签。</string>
     <string name="edit_folder">编辑文件夹 %1$s</string>
+    <string name="search_engine_for">在 %1$s 中搜索 %2$s</string>
+    <string name="fill_in">在地址栏中编辑 %1$s</string>
+    <string name="search_this_time_with">这次改用以下搜索引擎</string>
+    <string name="search_keyword">关键字</string>
+    <string name="search_keyword_explanation">一个词，不带 @。在搜索内容前输入它和一个空格，即可用这个搜索引擎搜索一次。</string>
+    <string name="search_keyword_taken">另一个搜索引擎已使用这个关键字。</string>
+    <string name="custom_suggest_address">建议网址（可选）</string>
+    <string name="custom_suggest_explanation" formatted="false">输入时会向它请求建议，%s 处换成输入的文字。它必须与搜索网址在同一网站上。</string>
+    <string name="custom_search_add">添加搜索引擎…</string>
+    <string name="edit_search_engine">编辑 %1$s</string>
+    <string name="search_keyword_hint">输入搜索引擎的关键字和一个空格，即可用它搜索一次，例如 @bing cats。</string>
 </resources>

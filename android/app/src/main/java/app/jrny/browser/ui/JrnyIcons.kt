@@ -38,6 +38,9 @@ object JrnyIcons {
     /** An arrow down onto a tray: downloads. */
     val Download: ImageVector = icon("Download", "M19,9h-4V3H9v6H5l7,7 7,-7zM5,18v2h14v-2H5z")
 
+    /** Material's "North West": puts a suggestion into the address field. */
+    val FillIn: ImageVector = icon("FillIn", "M5,15h2V8.41L18.59,20 20,18.59 8.41,7H15V5H5V15z")
+
     /** Material's "Pause". */
     val Pause: ImageVector = icon("Pause", "M6,19h4V5H6v14zM14,5v14h4V5h-4z")
 

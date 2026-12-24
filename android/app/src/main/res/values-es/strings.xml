@@ -683,8 +683,6 @@
     <string name="switch_to_tab">Cambiar a la pestaña</string>
     <string name="search_tabs">Buscar pestañas</string>
     <string name="no_matching_tabs">Ninguna pestaña coincide</string>
-    <string name="custom_search">El tuyo…</string>
-    <string name="custom_search_named">El tuyo: %1$s</string>
     <string name="custom_search_title">Tu propio buscador</string>
     <string name="custom_search_address">Dirección de búsqueda</string>
     <string name="custom_search_explanation" formatted="false">Una dirección https con %s donde va la búsqueda, como https://kagi.com/search?q=%s</string>
@@ -805,4 +803,15 @@
     <string name="bookmark_address_invalid">Escribe una dirección web, como example.com.</string>
     <string name="bookmark_address_taken">Este perfil ya tiene un marcador de esta dirección.</string>
     <string name="edit_folder">Editar la carpeta %1$s</string>
+    <string name="search_engine_for">Buscar %2$s en %1$s</string>
+    <string name="fill_in">Editar %1$s en el campo de dirección</string>
+    <string name="search_this_time_with">Buscar esta vez con</string>
+    <string name="search_keyword">Palabra clave</string>
+    <string name="search_keyword_explanation">Una palabra, sin @. Escríbela con un espacio antes de una búsqueda para buscar una vez con este buscador.</string>
+    <string name="search_keyword_taken">Otro buscador tiene esta palabra clave.</string>
+    <string name="custom_suggest_address">Dirección de sugerencias (opcional)</string>
+    <string name="custom_suggest_explanation" formatted="false">Se le piden sugerencias mientras escribes, con %s donde va el texto. Debe estar en el mismo sitio que la dirección de búsqueda.</string>
+    <string name="custom_search_add">Añadir un buscador…</string>
+    <string name="edit_search_engine">Editar %1$s</string>
+    <string name="search_keyword_hint">Escribe la palabra clave de un buscador y un espacio para buscar una vez con él, como @bing cats.</string>
 </resources>

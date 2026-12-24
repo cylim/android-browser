@@ -405,6 +405,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - A download that fails because the device's storage is full says so.
 - A bookmark's address can be changed, from the Bookmarks panel or its Pinned Tab's menu, and a Folder can be renamed or deleted from the Bookmarks panel.
 - Fixed: cancelling a download whose connection had stalled left it running for up to 30 seconds. A file that ends before the size the site gave now always counts as failed.
+- Several search engines of your own, each with a keyword and an optional suggestions address on its own site. A keyword and a space before a search, such as `@bing cats`, search that engine once, and while you type a search the other engines are a tap away.
+- Each suggestion has a button that puts it into the address field to type on, and a long press removes a page from the history.
 
 ### Known limits
 

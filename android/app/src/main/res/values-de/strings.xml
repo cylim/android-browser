@@ -664,8 +664,6 @@
     <string name="switch_to_tab">Zum Tab wechseln</string>
     <string name="search_tabs">Tabs durchsuchen</string>
     <string name="no_matching_tabs">Kein Tab passt</string>
-    <string name="custom_search">Eigene…</string>
-    <string name="custom_search_named">Eigene: %1$s</string>
     <string name="custom_search_title">Deine eigene Suchmaschine</string>
     <string name="custom_search_address">Suchadresse</string>
     <string name="custom_search_explanation" formatted="false">Eine https-Adresse mit %s an der Stelle der Suche, etwa https://kagi.com/search?q=%s</string>
@@ -785,4 +783,15 @@
     <string name="bookmark_address_invalid">Gib eine Webadresse ein, etwa example.com.</string>
     <string name="bookmark_address_taken">Dieses Profil hat schon ein Lesezeichen für diese Adresse.</string>
     <string name="edit_folder">Ordner %1$s bearbeiten</string>
+    <string name="search_engine_for">%1$s nach %2$s durchsuchen</string>
+    <string name="fill_in">%1$s im Adressfeld bearbeiten</string>
+    <string name="search_this_time_with">Diesmal suchen mit</string>
+    <string name="search_keyword">Stichwort</string>
+    <string name="search_keyword_explanation">Ein Wort, ohne @. Tippe es und ein Leerzeichen vor eine Suche, um einmal mit dieser Suchmaschine zu suchen.</string>
+    <string name="search_keyword_taken">Eine andere Suchmaschine hat dieses Stichwort.</string>
+    <string name="custom_suggest_address">Adresse für Vorschläge (optional)</string>
+    <string name="custom_suggest_explanation" formatted="false">Wird beim Tippen nach Vorschlägen gefragt, mit %s an der Stelle des Texts. Sie muss auf derselben Website liegen wie die Suchadresse.</string>
+    <string name="custom_search_add">Suchmaschine hinzufügen…</string>
+    <string name="edit_search_engine">%1$s bearbeiten</string>
+    <string name="search_keyword_hint">Tippe das Stichwort einer Suchmaschine und ein Leerzeichen, um einmal mit ihr zu suchen, etwa @bing cats.</string>
 </resources>

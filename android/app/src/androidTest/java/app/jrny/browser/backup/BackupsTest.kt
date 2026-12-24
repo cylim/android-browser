@@ -167,6 +167,19 @@ class BackupsTest {
         val target = freshDevice()
         target.backups.restore(carried, ImportMode.Replace, allows = false)
         assertEquals(kagi, target.settings.settings.value.searchEngine)
+        assertEquals(listOf(kagi), target.settings.settings.value.customSearches)
+    }
+
+    @Test
+    fun everyEngineOfTheirOwnGoesWithTheBackupWithItsKeywordAndSuggestions() = runBlocking {
+        val searx = app.jrny.browser.settings.CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        val kagi = app.jrny.browser.settings.CustomSearch.of("https://kagi.com/search?q=%s", "k")!!
+        val source = filledDevice().apply { settings.update { it.copy(searchEngine = kagi, customSearches = listOf(searx, kagi)) } }.backups.snapshot()
+        val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
+        val target = freshDevice()
+        target.backups.restore(carried, ImportMode.Replace, allows = false)
+        assertEquals(listOf(searx, kagi), target.settings.settings.value.customSearches)
+        assertEquals(kagi, target.settings.settings.value.searchEngine)
     }
 
     @Test

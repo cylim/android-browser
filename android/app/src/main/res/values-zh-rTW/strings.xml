@@ -645,8 +645,6 @@
     <string name="switch_to_tab">切換到分頁</string>
     <string name="search_tabs">搜尋分頁</string>
     <string name="no_matching_tabs">沒有相符的分頁</string>
-    <string name="custom_search">自訂…</string>
-    <string name="custom_search_named">自訂：%1$s</string>
     <string name="custom_search_title">自訂搜尋引擎</string>
     <string name="custom_search_address">搜尋網址</string>
     <string name="custom_search_explanation" formatted="false">一個 https 網址，以 %s 代替搜尋內容，例如 https://kagi.com/search?q=%s</string>
@@ -765,4 +763,15 @@
     <string name="bookmark_address_invalid">請輸入網址，例如 example.com。</string>
     <string name="bookmark_address_taken">這個設定檔已有這個網址的書籤。</string>
     <string name="edit_folder">編輯資料夾 %1$s</string>
+    <string name="search_engine_for">在 %1$s 搜尋 %2$s</string>
+    <string name="fill_in">在網址列中編輯 %1$s</string>
+    <string name="search_this_time_with">這次改用以下搜尋引擎</string>
+    <string name="search_keyword">關鍵字</string>
+    <string name="search_keyword_explanation">一個詞，不含 @。在搜尋內容前輸入它和一個空格，即可用這個搜尋引擎搜尋一次。</string>
+    <string name="search_keyword_taken">另一個搜尋引擎已使用這個關鍵字。</string>
+    <string name="custom_suggest_address">建議網址（選填）</string>
+    <string name="custom_suggest_explanation" formatted="false">輸入時會向它要求建議，%s 處換成輸入的文字。它必須和搜尋網址在同一個網站上。</string>
+    <string name="custom_search_add">新增搜尋引擎…</string>
+    <string name="edit_search_engine">編輯 %1$s</string>
+    <string name="search_keyword_hint">輸入搜尋引擎的關鍵字和一個空格，即可用它搜尋一次，例如 @bing cats。</string>
 </resources>

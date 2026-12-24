@@ -106,8 +106,8 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
 
     suspend fun delete(visit: Visit) = dao.delete(visit.id)
 
-    /** Every visit to [visit]'s page, under any fragment, goes. */
-    suspend fun deletePage(profile: ProfileId, visit: Visit) = dao.deletePage(profile.toLong(), visit.url.substringBefore('#'))
+    /** Every visit to the page at [url], under any fragment, goes. */
+    suspend fun deletePage(profile: ProfileId, url: String) = dao.deletePage(profile.toLong(), url.substringBefore('#'))
 
     /** Deletes [profile]'s visits since [since], or all of them. */
     suspend fun clear(profile: ProfileId, since: Long = Long.MIN_VALUE) = dao.clear(profile.toLong(), since)

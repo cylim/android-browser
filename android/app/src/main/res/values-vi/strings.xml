@@ -645,8 +645,6 @@
     <string name="switch_to_tab">Chuyển đến thẻ</string>
     <string name="search_tabs">Tìm thẻ</string>
     <string name="no_matching_tabs">Không có thẻ nào khớp</string>
-    <string name="custom_search">Tùy chỉnh…</string>
-    <string name="custom_search_named">Tùy chỉnh: %1$s</string>
     <string name="custom_search_title">Công cụ tìm kiếm tùy chỉnh</string>
     <string name="custom_search_address">Địa chỉ tìm kiếm</string>
     <string name="custom_search_explanation" formatted="false">Một địa chỉ https có %s ở chỗ từ khóa tìm kiếm, ví dụ https://kagi.com/search?q=%s</string>
@@ -765,4 +763,15 @@
     <string name="bookmark_address_invalid">Nhập một địa chỉ web, chẳng hạn example.com.</string>
     <string name="bookmark_address_taken">Hồ sơ này đã có dấu trang của địa chỉ này.</string>
     <string name="edit_folder">Sửa thư mục %1$s</string>
+    <string name="search_engine_for">Tìm %2$s trên %1$s</string>
+    <string name="fill_in">Sửa %1$s trong ô địa chỉ</string>
+    <string name="search_this_time_with">Lần này tìm bằng</string>
+    <string name="search_keyword">Từ khóa</string>
+    <string name="search_keyword_explanation">Một từ, không có @. Gõ từ này và một dấu cách trước nội dung tìm để tìm một lần bằng công cụ tìm kiếm này.</string>
+    <string name="search_keyword_taken">Một công cụ tìm kiếm khác đã có từ khóa này.</string>
+    <string name="custom_suggest_address">Địa chỉ gợi ý (không bắt buộc)</string>
+    <string name="custom_suggest_explanation" formatted="false">Được hỏi để gợi ý khi bạn gõ, với %s ở chỗ của văn bản. Địa chỉ này phải cùng trang web với địa chỉ tìm kiếm.</string>
+    <string name="custom_search_add">Thêm công cụ tìm kiếm…</string>
+    <string name="edit_search_engine">Sửa %1$s</string>
+    <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
 </resources>

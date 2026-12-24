@@ -702,8 +702,6 @@
     <string name="switch_to_tab">Перейти на вкладку</string>
     <string name="search_tabs">Поиск вкладок</string>
     <string name="no_matching_tabs">Подходящих вкладок нет</string>
-    <string name="custom_search">Своя…</string>
-    <string name="custom_search_named">Своя: %1$s</string>
     <string name="custom_search_title">Своя поисковая система</string>
     <string name="custom_search_address">Адрес поиска</string>
     <string name="custom_search_explanation" formatted="false">Адрес https с %s на месте запроса, например https://kagi.com/search?q=%s</string>
@@ -825,4 +823,15 @@
     <string name="bookmark_address_invalid">Введите веб-адрес, например example.com.</string>
     <string name="bookmark_address_taken">В этом профиле уже есть закладка с этим адресом.</string>
     <string name="edit_folder">Изменить папку %1$s</string>
+    <string name="search_engine_for">Искать %2$s в %1$s</string>
+    <string name="fill_in">Изменить %1$s в адресной строке</string>
+    <string name="search_this_time_with">В этот раз искать в</string>
+    <string name="search_keyword">Ключевое слово</string>
+    <string name="search_keyword_explanation">Одно слово без @. Введите его и пробел перед запросом, чтобы один раз искать в этой поисковой системе.</string>
+    <string name="search_keyword_taken">Это ключевое слово уже есть у другой поисковой системы.</string>
+    <string name="custom_suggest_address">Адрес подсказок (необязательно)</string>
+    <string name="custom_suggest_explanation" formatted="false">У него запрашиваются подсказки при вводе, %s заменяется текстом. Он должен быть на том же сайте, что и адрес поиска.</string>
+    <string name="custom_search_add">Добавить поисковую систему…</string>
+    <string name="edit_search_engine">Изменить %1$s</string>
+    <string name="search_keyword_hint">Введите ключевое слово поисковой системы и пробел, чтобы один раз искать в ней, например @bing cats.</string>
 </resources>

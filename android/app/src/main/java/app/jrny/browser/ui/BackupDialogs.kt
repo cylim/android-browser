@@ -413,6 +413,10 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         }
         if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
         if (incoming.searchEngine != here.searchEngine) add(stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
+        // An engine of the person's own may be asked for suggestions as they type.
+        if (incoming.customSearches != here.customSearches) {
+            add(stringResource(R.string.setting_change, stringResource(R.string.custom_search_title), incoming.customSearches.joinToString { it.label }.ifEmpty { off }))
+        }
         if (incoming.suggestions != here.suggestions) add(stringResource(R.string.setting_change, stringResource(R.string.search_suggestions), incoming.suggestions.word()))
         if (incoming.theme != here.theme) {
             val theme = when (incoming.theme) {

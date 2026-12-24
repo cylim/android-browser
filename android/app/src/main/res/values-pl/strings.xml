@@ -702,8 +702,6 @@
     <string name="switch_to_tab">Przełącz na kartę</string>
     <string name="search_tabs">Szukaj kart</string>
     <string name="no_matching_tabs">Żadna karta nie pasuje</string>
-    <string name="custom_search">Własna…</string>
-    <string name="custom_search_named">Własna: %1$s</string>
     <string name="custom_search_title">Własna wyszukiwarka</string>
     <string name="custom_search_address">Adres wyszukiwania</string>
     <string name="custom_search_explanation" formatted="false">Adres https z %s w miejscu wyszukiwania, na przykład https://kagi.com/search?q=%s</string>
@@ -825,4 +823,15 @@
     <string name="bookmark_address_invalid">Wpisz adres internetowy, np. example.com.</string>
     <string name="bookmark_address_taken">Ten profil ma już zakładkę z tym adresem.</string>
     <string name="edit_folder">Edytuj folder %1$s</string>
+    <string name="search_engine_for">Szukaj %2$s w %1$s</string>
+    <string name="fill_in">Edytuj %1$s w polu adresu</string>
+    <string name="search_this_time_with">Tym razem szukaj w</string>
+    <string name="search_keyword">Słowo kluczowe</string>
+    <string name="search_keyword_explanation">Jedno słowo, bez @. Wpisz je ze spacją przed wyszukiwaniem, aby raz wyszukać w tej wyszukiwarce.</string>
+    <string name="search_keyword_taken">Inna wyszukiwarka ma to słowo kluczowe.</string>
+    <string name="custom_suggest_address">Adres podpowiedzi (opcjonalnie)</string>
+    <string name="custom_suggest_explanation" formatted="false">Pytany o podpowiedzi podczas pisania, z %s w miejscu tekstu. Musi być w tej samej witrynie co adres wyszukiwania.</string>
+    <string name="custom_search_add">Dodaj wyszukiwarkę…</string>
+    <string name="edit_search_engine">Edytuj %1$s</string>
+    <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
 </resources>

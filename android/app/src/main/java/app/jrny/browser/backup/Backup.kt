@@ -1,9 +1,9 @@
 package app.jrny.browser.backup
 
 import app.jrny.browser.settings.DnsProvider
-import app.jrny.browser.settings.SearchChoice
 import app.jrny.browser.settings.SecureDns
 import app.jrny.browser.settings.Settings
+import app.jrny.browser.settings.StoredSearch
 import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -51,6 +51,8 @@ data class Backup(
 data class BackupSettings(
     /** A built-in engine's name, or the address of the person's own search engine, with `%s`. */
     val searchEngine: String? = null,
+    /** The person's own search engines, absent from backups of versions that kept only one, in [searchEngine]. */
+    val customSearches: List<StoredSearch>? = null,
     val suggestions: Boolean? = null,
     val safeBrowsing: Boolean? = null,
     val theme: String? = null,
@@ -72,8 +74,7 @@ data class BackupSettings(
      */
     fun applyTo(here: Settings): Settings {
         val defaults = Settings()
-        return here.copy(
-            searchEngine = SearchChoice.fromKey(searchEngine) ?: defaults.searchEngine,
+        return StoredSearch.applyTo(here, searchEngine, customSearches.orEmpty()).copy(
             suggestions = suggestions ?: defaults.suggestions,
             safeBrowsing = safeBrowsing ?: defaults.safeBrowsing,
             theme = ThemeChoice.entries.firstOrNull { it.name == theme } ?: defaults.theme,

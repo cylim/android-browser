@@ -72,8 +72,26 @@ class SettingsRepositoryTest {
         val kagi = CustomSearch.parse("https://kagi.com/search?q=%s")!!
         SettingsRepository(preferences).update { it.copy(searchEngine = kagi) }
         assertEquals(kagi, SettingsRepository(preferences).settings.value.searchEngine)
+        assertEquals(listOf(kagi), SettingsRepository(preferences).settings.value.customSearches)
         preferences.edit().putString("search_engine", "http://kagi.com/search?q=%s").commit()
         assertEquals(SearchEngine.Google, SettingsRepository(preferences).settings.value.searchEngine)
+    }
+
+    @Test
+    fun severalEnginesOfTheirOwnAreKeptWithTheirKeywordsAndAnOldOneComesAlong() {
+        // A version with one engine of their own kept only its address, as the chosen engine.
+        preferences.edit().putString("search_engine", "https://kagi.com/search?q=%s").commit()
+        val kagi = CustomSearch.parse("https://kagi.com/search?q=%s")!!
+        assertEquals(listOf(kagi), SettingsRepository(preferences).settings.value.customSearches)
+        val searx = CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        SettingsRepository(preferences).update { it.copy(customSearches = it.customSearches + searx, searchEngine = searx) }
+        val read = SettingsRepository(preferences).settings.value
+        assertEquals(listOf(kagi, searx), read.customSearches)
+        assertEquals(searx, read.searchEngine)
+        assertEquals("https://searx.example.org/ac?q=%s", read.searchEngine.suggestTemplate)
+        // Stored text this version can't read leaves the chosen engine, and only it.
+        preferences.edit().putString("custom_searches", "not json").commit()
+        assertEquals(listOf(CustomSearch.parse("https://searx.example.org/search?q=%s")), SettingsRepository(preferences).settings.value.customSearches)
     }
 
     @Test

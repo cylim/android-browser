@@ -50,7 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.LocalAddressFocusRequests
 import app.jrny.browser.R
-import app.jrny.browser.address.AddressInput
+import app.jrny.browser.settings.Searches
 import app.jrny.browser.scan.ScanActivity
 import app.jrny.browser.scan.canScan
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -83,8 +83,8 @@ fun AddressField(
     shape: Shape,
     layout: BrowserLayout,
     private: Boolean = false,
-    /** The chosen search engine's address for a search, with `%s` for the query. */
-    searchTemplate: String = AddressInput.GOOGLE_SEARCH,
+    /** The search engines: the chosen one, and the others by their keywords. */
+    searches: Searches = Searches(),
     /** Opens the Profile's Site settings at the page's site, or null where there is no such way (a Private Tab). */
     onSiteSettings: (() -> Unit)? = null,
 ) {
@@ -101,7 +101,7 @@ fun AddressField(
     val pendingBlur = remember { arrayOfNulls<Job>(1) }
 
     fun submit(text: String = editing?.text.orEmpty()) {
-        val address = AddressInput.toAddress(text, searchTemplate) ?: return
+        val address = searches.toAddress(text) ?: return
         tab.load(address)
         editing = null
         // Hand focus to the page, as browsers do. Only clearing it isn't enough: when the

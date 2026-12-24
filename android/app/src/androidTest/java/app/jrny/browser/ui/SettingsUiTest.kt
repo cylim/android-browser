@@ -28,6 +28,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
@@ -71,6 +76,7 @@ class SettingsUiTest {
     private var settings by mutableStateOf(Settings())
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<String>()
+    private val forgotten = mutableListOf<String>()
     private var distributors = emptyList<app.jrny.browser.push.Distributor>()
     private val pushed = mutableListOf<Pair<String?, Set<ProfileId>>>()
     private var syncConfig by mutableStateOf<app.jrny.browser.sync.SyncConfig?>(null)
@@ -130,6 +136,7 @@ class SettingsUiTest {
                         asked += text
                         offered
                     },
+                    forgetPage = { forgotten += it },
                 )
             }
         }
@@ -292,24 +299,116 @@ class SettingsUiTest {
     }
 
     @Test
-    fun theirOwnSearchEngineIsGivenByAnHttpsAddressAndSearchesRunOnIt() {
+    fun theirOwnSearchEnginesAreAddedWithAKeywordAndSearchesRunOnTheChosenOne() {
         show(PHONE_PORTRAIT)
         openSettings()
-        compose.onNodeWithTag("engine-custom").performScrollTo().assert(hasText("Your own…")).performClick()
+        compose.onNodeWithTag("engine-add").performScrollTo().performClick()
         compose.onNodeWithTag("custom-search-address").performTextReplacement("http://kagi.com/search?q=%s")
         compose.onNodeWithTag("custom-search-use").assertIsNotEnabled()
         compose.onNodeWithTag("custom-search-address").performTextReplacement("https://kagi.com/search?q=%s")
+        // A keyword another engine has, or suggestions from another site, aren't taken.
+        compose.onNodeWithTag("custom-search-keyword").performTextReplacement("@bing")
+        compose.onNodeWithTag("custom-search-use").assertIsNotEnabled()
+        compose.onNodeWithTag("custom-search-keyword").performTextReplacement("kg")
+        compose.onNodeWithTag("custom-search-suggest").performTextReplacement("https://tracker.example/s?q=%s")
+        compose.onNodeWithTag("custom-search-use").assertIsNotEnabled()
+        compose.onNodeWithTag("custom-search-suggest").performTextReplacement("")
         compose.onNodeWithTag("custom-search-use").assertIsEnabled().performClick()
-        assertEquals(CustomSearch.parse("https://kagi.com/search?q=%s"), settings.searchEngine)
-        compose.onNodeWithTag("engine-custom").performScrollTo().assertIsSelected().assert(hasText("Your own: kagi.com"))
+        val kagi = CustomSearch.of("https://kagi.com/search?q=%s", "kg")!!
+        assertEquals(listOf(kagi), settings.customSearches)
+        // Adding one doesn't choose it.
+        assertEquals(SearchEngine.Google, settings.searchEngine)
+        compose.onNodeWithTag("engine-own-kg").performScrollTo().assert(hasText("kagi.com")).performClick()
+        assertEquals(kagi, settings.searchEngine)
+        compose.onNodeWithTag("engine-own-kg").assertIsSelected()
         // It is asked for no suggestions, and the setting says so.
         compose.onNodeWithText("kagi.com is not asked for suggestions", substring = true).assertExists()
+
+        // A second one, with suggestions from its own site.
+        compose.onNodeWithTag("engine-add").performScrollTo().performClick()
+        compose.onNodeWithTag("custom-search-address").performTextReplacement("https://searx.example.org/search?q=%s")
+        compose.onNodeWithTag("custom-search-keyword").performTextReplacement("kg")
+        compose.onNodeWithText("Another search engine has this keyword.").assertExists()
+        compose.onNodeWithTag("custom-search-keyword").performTextReplacement("")
+        compose.onNodeWithTag("custom-search-suggest").performTextReplacement("https://searx.example.org/autocompleter?q=%s")
+        compose.onNodeWithTag("custom-search-use").assertIsEnabled().performClick()
+        assertEquals(listOf("kg", "example"), settings.customSearches.map { it.keyword })
+        assertEquals("https://searx.example.org/autocompleter?q=%s", settings.customSearches.last().suggestTemplate)
 
         compose.onNodeWithTag("close-panel").performClick()
         compose.onNodeWithTag("address").performClick()
         compose.onNodeWithTag("address").performTextReplacement("kotlin")
         compose.onNodeWithTag("address").performImeAction()
         compose.waitUntil(15_000) { tab.url?.startsWith("https://kagi.com/search?q=kotlin") == true }
+
+        // Deleting the chosen engine chooses Google.
+        openSettings()
+        compose.onNodeWithTag("engine-own-kg-edit").performScrollTo().performClick()
+        compose.onNodeWithTag("custom-search-delete").performClick()
+        assertEquals(listOf("example"), settings.customSearches.map { it.keyword })
+        assertEquals(SearchEngine.Google, settings.searchEngine)
+        compose.onNodeWithTag("engine-Google").performScrollTo().assertIsSelected()
+    }
+
+    @Test
+    fun aSearchRunsOnAnotherEngineThisOnceOrByItsKeyword() {
+        val kagi = CustomSearch.of("https://kagi.com/search?q=%s", "k")!!
+        settings = settings.copy(searchEngine = SearchEngine.DuckDuckGo, customSearches = listOf(kagi))
+        offered = emptyList()
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("red pandas")
+        // Offered with no suggestion at all: every engine but the chosen one.
+        compose.onNodeWithTag("search-engines").assertExists()
+        compose.onNodeWithTag("search-with-@ddg").assertDoesNotExist()
+        compose.onNodeWithTag("search-engines").performScrollToNode(hasTestTag("search-with-k"))
+        compose.onNodeWithTag("search-with-k").performClick()
+        assertEquals("https://kagi.com/search?q=red+pandas", tab.url)
+        assertEquals(SearchEngine.DuckDuckGo, settings.searchEngine)
+
+        // An address isn't a search, and a keyword names its engine already.
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("example.com")
+        compose.onNodeWithTag("search-engines").assertDoesNotExist()
+        compose.onNodeWithTag("address").performTextReplacement("@bing cats")
+        compose.onNodeWithTag("search-engines").assertDoesNotExist()
+        compose.onNodeWithTag("address").performImeAction()
+        assertEquals("https://www.bing.com/search?q=cats", tab.url)
+    }
+
+    @Test
+    fun aSuggestionGoesIntoTheFieldToTypeOnAndAPageCanLeaveTheHistory() {
+        val kagi = CustomSearch.of("https://kagi.com/search?q=%s", "k")!!
+        offered = listOf(
+            Suggestion("Kotlin docs", "https://kotlinlang.org/docs/", Suggestion.Kind.History),
+            Suggestion("kotlin coroutines", null, Suggestion.Kind.Search),
+            Suggestion("kotlin flows", null, Suggestion.Kind.Search, engine = kagi),
+        )
+        show(PHONE_PORTRAIT)
+        val start = tab.url
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement("kotlin")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("suggestion").fetchSemanticsNodes().size == 3 }
+        // A search named by its engine's keyword keeps the keyword.
+        compose.onAllNodesWithTag("suggestion-fill-in")[2].performClick()
+        compose.onNodeWithTag("address").assert(hasEditableText("k kotlin flows "))
+        compose.onNodeWithTag("address").performTextReplacement("kotlin")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("suggestion").fetchSemanticsNodes().size == 3 }
+        compose.onAllNodesWithTag("suggestion-fill-in")[1].performClick()
+        compose.onNodeWithTag("address").assert(hasEditableText("kotlin coroutines "))
+        compose.onNodeWithTag("address").performTextReplacement("kotlin")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("suggestion").fetchSemanticsNodes().size == 3 }
+        compose.onNodeWithContentDescription("Edit https://kotlinlang.org/docs/ in the address field").performClick()
+        compose.onNodeWithTag("address").assert(hasEditableText("https://kotlinlang.org/docs/"))
+        // Nothing loaded.
+        assertEquals(start, tab.url)
+
+        compose.onNodeWithTag("address").performTextReplacement("kotlin")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("suggestion").fetchSemanticsNodes().size == 3 }
+        compose.onNodeWithText("Kotlin docs").performTouchInput { longClick() }
+        compose.onNodeWithTag("suggestion-forget").performClick()
+        assertEquals(listOf("https://kotlinlang.org/docs/"), forgotten)
+        compose.onAllNodesWithTag("suggestion").assertCountEquals(2)
     }
 
     @Test

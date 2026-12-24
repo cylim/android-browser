@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: superseded by [ADR 0015](0015-several-search-engines-with-keywords.md) for the person's own engines
 ---
 
 # More built-in search engines, and the person's own by its address

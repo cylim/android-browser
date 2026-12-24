@@ -645,8 +645,6 @@
     <string name="switch_to_tab">탭으로 전환</string>
     <string name="search_tabs">탭 검색</string>
     <string name="no_matching_tabs">일치하는 탭 없음</string>
-    <string name="custom_search">직접 지정…</string>
-    <string name="custom_search_named">직접 지정: %1$s</string>
     <string name="custom_search_title">직접 지정한 검색 엔진</string>
     <string name="custom_search_address">검색 주소</string>
     <string name="custom_search_explanation" formatted="false">검색어 자리에 %s가 있는 https 주소(예: https://kagi.com/search?q=%s)</string>
@@ -765,4 +763,15 @@
     <string name="bookmark_address_invalid">example.com 같은 웹 주소를 입력하세요.</string>
     <string name="bookmark_address_taken">이 프로필에 이미 이 주소의 북마크가 있습니다.</string>
     <string name="edit_folder">폴더 %1$s 수정</string>
+    <string name="search_engine_for">%1$s에서 %2$s 검색</string>
+    <string name="fill_in">주소창에서 %1$s 수정</string>
+    <string name="search_this_time_with">이번만 다른 검색 엔진으로 검색</string>
+    <string name="search_keyword">키워드</string>
+    <string name="search_keyword_explanation">@ 없이 한 단어입니다. 검색어 앞에 이 키워드와 공백을 입력하면 이 검색 엔진으로 한 번 검색합니다.</string>
+    <string name="search_keyword_taken">다른 검색 엔진이 이 키워드를 쓰고 있습니다.</string>
+    <string name="custom_suggest_address">추천 주소(선택)</string>
+    <string name="custom_suggest_explanation" formatted="false">입력하는 동안 추천을 요청하는 주소로, %s 자리에 입력한 텍스트가 들어갑니다. 검색 주소와 같은 사이트에 있어야 합니다.</string>
+    <string name="custom_search_add">검색 엔진 추가…</string>
+    <string name="edit_search_engine">%1$s 수정</string>
+    <string name="search_keyword_hint">검색 엔진의 키워드와 공백을 입력하면 그 검색 엔진으로 한 번 검색합니다. 예: @bing cats</string>
 </resources>

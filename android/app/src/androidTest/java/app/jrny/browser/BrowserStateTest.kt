@@ -1747,6 +1747,22 @@ class BrowserStateTest {
         onMain { browser.updateSettings { it.copy(searchEngine = app.jrny.browser.settings.CustomSearch.parse("https://kagi.com/search?q=%s")!!) } }
         assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "weather") })
         assertEquals(1, asked.size)
+
+        // A keyword asks only its engine, for the rest, and only one of their own that has a suggestions address.
+        val searx = app.jrny.browser.settings.CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        val kagi = app.jrny.browser.settings.CustomSearch.of("https://kagi.com/search?q=%s", "k")!!
+        onMain { browser.updateSettings { it.copy(searchEngine = SearchEngine.Google, customSearches = listOf(searx, kagi)) } }
+        val keyed = runBlocking { browser.suggest(tab, "sx  weather ") }
+        assertEquals(searx to "weather", asked.last())
+        assertEquals(Suggestion("weather", null, Suggestion.Kind.Search, engine = searx), keyed.first())
+        assertTrue(keyed.size > 1 && keyed.all { it.engine == searx && it.kind == Suggestion.Kind.Search })
+        assertEquals(listOf(Suggestion("weather", null, Suggestion.Kind.Search, engine = kagi)), runBlocking { browser.suggest(tab, "k weather") })
+        assertEquals(2, asked.size)
+        // Text shaped like credentials after a keyword goes nowhere, and isn't offered as a search.
+        assertEquals(emptyList<Suggestion>(), runBlocking { browser.suggest(tab, "sx user:secret@example.com") })
+        // Text an "@" could turn into credentials is offered as the search Go makes, and isn't sent.
+        assertEquals(listOf(Suggestion("admin:hunter2", null, Suggestion.Kind.Search, engine = searx)), runBlocking { browser.suggest(tab, "sx admin:hunter2") })
+        assertEquals(2, asked.size)
     }
 
     @Test

@@ -25,6 +25,7 @@ import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.SettingsRepository
+import app.jrny.browser.settings.StoredSearch
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.library.ReadingEntity
 import app.jrny.browser.site.SiteSetting
@@ -259,6 +260,7 @@ class Backups(
 
     private fun Settings.toBackup() = BackupSettings(
         searchEngine = searchEngine.key,
+        customSearches = customSearches.map(StoredSearch::of),
         suggestions = suggestions,
         safeBrowsing = safeBrowsing,
         theme = theme.name,

@@ -683,8 +683,6 @@
     <string name="switch_to_tab">Aller à l\'onglet</string>
     <string name="search_tabs">Rechercher dans les onglets</string>
     <string name="no_matching_tabs">Aucun onglet ne correspond</string>
-    <string name="custom_search">Le vôtre…</string>
-    <string name="custom_search_named">Le vôtre : %1$s</string>
     <string name="custom_search_title">Votre propre moteur de recherche</string>
     <string name="custom_search_address">Adresse de recherche</string>
     <string name="custom_search_explanation" formatted="false">Une adresse https avec %s là où va la recherche, comme https://kagi.com/search?q=%s</string>
@@ -805,4 +803,15 @@
     <string name="bookmark_address_invalid">Saisissez une adresse web, comme example.com.</string>
     <string name="bookmark_address_taken">Ce profil a déjà un marque-page de cette adresse.</string>
     <string name="edit_folder">Modifier le dossier %1$s</string>
+    <string name="search_engine_for">Rechercher %2$s sur %1$s</string>
+    <string name="fill_in">Modifier %1$s dans le champ d\'adresse</string>
+    <string name="search_this_time_with">Rechercher cette fois avec</string>
+    <string name="search_keyword">Mot-clé</string>
+    <string name="search_keyword_explanation">Un mot, sans @. Saisissez-le suivi d\'un espace avant une recherche pour utiliser ce moteur de recherche une fois.</string>
+    <string name="search_keyword_taken">Un autre moteur de recherche a ce mot-clé.</string>
+    <string name="custom_suggest_address">Adresse des suggestions (facultatif)</string>
+    <string name="custom_suggest_explanation" formatted="false">Sollicitée pour des suggestions pendant la saisie, avec %s à la place du texte. Elle doit être sur le même site que l\'adresse de recherche.</string>
+    <string name="custom_search_add">Ajouter un moteur de recherche…</string>
+    <string name="edit_search_engine">Modifier %1$s</string>
+    <string name="search_keyword_hint">Saisissez le mot-clé d\'un moteur de recherche et un espace pour l\'utiliser une fois, comme @bing cats.</string>
 </resources>

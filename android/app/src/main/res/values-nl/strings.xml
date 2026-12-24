@@ -664,8 +664,6 @@
     <string name="switch_to_tab">Naar tabblad gaan</string>
     <string name="search_tabs">Tabbladen doorzoeken</string>
     <string name="no_matching_tabs">Geen tabblad komt overeen</string>
-    <string name="custom_search">Je eigen…</string>
-    <string name="custom_search_named">Je eigen: %1$s</string>
     <string name="custom_search_title">Je eigen zoekmachine</string>
     <string name="custom_search_address">Zoekadres</string>
     <string name="custom_search_explanation" formatted="false">Een https-adres met %s waar de zoekopdracht komt, zoals https://kagi.com/search?q=%s</string>
@@ -785,4 +783,15 @@
     <string name="bookmark_address_invalid">Voer een webadres in, zoals example.com.</string>
     <string name="bookmark_address_taken">Dit profiel heeft al een bladwijzer van dit adres.</string>
     <string name="edit_folder">Map %1$s bewerken</string>
+    <string name="search_engine_for">%2$s zoeken op %1$s</string>
+    <string name="fill_in">%1$s bewerken in het adresveld</string>
+    <string name="search_this_time_with">Deze keer zoeken met</string>
+    <string name="search_keyword">Trefwoord</string>
+    <string name="search_keyword_explanation">Eén woord, zonder @. Typ het met een spatie voor een zoekopdracht om één keer met deze zoekmachine te zoeken.</string>
+    <string name="search_keyword_taken">Een andere zoekmachine heeft dit trefwoord.</string>
+    <string name="custom_suggest_address">Adres voor suggesties (optioneel)</string>
+    <string name="custom_suggest_explanation" formatted="false">Wordt tijdens het typen om suggesties gevraagd, met %s op de plek van de tekst. Het moet op dezelfde website staan als het zoekadres.</string>
+    <string name="custom_search_add">Zoekmachine toevoegen…</string>
+    <string name="edit_search_engine">%1$s bewerken</string>
+    <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
 </resources>
