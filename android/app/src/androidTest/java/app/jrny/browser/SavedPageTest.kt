@@ -74,7 +74,13 @@ class SavedPageTest {
                 "<meta http-equiv=refresh content='600;url=/elsewhere'></head><body><table><tr><td>8:15 Central</td></tr></table>" +
                 "<img src=/pic.svg alt=map><iframe src=/frame></iframe><script>document.body.dataset.ran = 'yes'</script>" +
                 "<a href=/next ping=/ping target=_blank>next</a><input type=password value=secret>" +
-                "<div style='background:url(/bg.svg)'>x</div></body></html>",
+                "<div style='background:url(/bg.svg)'>x</div><input type=tel id=card><input type=hidden id=token value=csrf-token>" +
+                "<textarea id=note></textarea><button type=submit value=Send>Send</button>" +
+                // A script keeps the fields' attributes in step with what was typed, as React does,
+                // and adds a rule whose text would close its style element.
+                "<script>card.setAttribute('value', '4111 1111 1111 1111'); note.textContent = 'a private note';" +
+                "document.head.append(Object.assign(document.createElement('style'), " +
+                "{ textContent: '.x::after { content: \"</style><meta http-equiv=refresh content=0;url=/escaped>\" }' }))</script></body></html>",
             "/style.css" to "type:text/css:td { color: rgb(1, 2, 3) }",
             "/pic.svg" to svg,
             "/bg.svg" to svg,
@@ -100,7 +106,9 @@ class SavedPageTest {
         assertTrue("the pictures are written in", html.contains("src=\"data:image/svg+xml"))
         assertTrue(html.contains("url(&quot;data:image/svg+xml") || html.contains("url(\"data:image/svg+xml"))
         assertTrue("a link keeps its full address", html.contains(server.url("/next")))
-        for (gone in listOf("<script", "<iframe", "/frame", "refresh", "ping", "target=", "secret", "/style.css", "/pic.svg\"")) {
+        assertTrue("the rule stays, escaped", html.contains("<\\/style><meta"))
+        assertTrue("a button keeps its words", html.contains("value=\"Send\""))
+        for (gone in listOf("<script", "<iframe", "/frame", "</style><meta", "600;url", "ping", "target=", "secret", "4111", "a private note", "csrf-token", "/style.css", "/pic.svg\"")) {
             assertFalse("$gone is left out", html.contains(gone))
         }
 

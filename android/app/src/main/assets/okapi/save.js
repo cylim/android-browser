@@ -79,6 +79,10 @@ var okapiSavePage = null;
       }
     }
 
+    // A style element's text is raw: "</style" in it would end the element when the copy is read
+    // again. "<\/" is the same text to CSS.
+    const rawText = (css) => css.replace(/<\//g, "<\\/");
+
     async function sheetText(node) {
       const sheet = node.sheet;
       if (!sheet) return "";
@@ -115,7 +119,7 @@ var okapiSavePage = null;
       if (tag === "link") {
         if (original.sheet && /stylesheet/i.test(original.rel) && !original.disabled) {
           const style = document.createElement("style");
-          style.textContent = await sheetText(original);
+          style.textContent = rawText(await sheetText(original));
           element.replaceWith(style);
         } else {
           doomed.push(element);
@@ -123,7 +127,7 @@ var okapiSavePage = null;
         continue;
       }
       if (tag === "style") {
-        element.textContent = await sheetText(original);
+        element.textContent = rawText(await sheetText(original));
         continue;
       }
       for (const attribute of Array.from(element.attributes)) {
@@ -171,8 +175,11 @@ var okapiSavePage = null;
         } catch (e) {
           // A tainted canvas stays empty.
         }
-      } else if (tag === "input" && /^password$/i.test(original.type)) {
+      } else if (tag === "input" && !/^(submit|button|reset)$/i.test(original.type)) {
+        // What was typed, even where a script wrote it into the field's markup, and hidden values.
         element.removeAttribute("value");
+      } else if (tag === "textarea") {
+        element.textContent = "";
       }
     }
     for (const element of doomed) element.remove();
