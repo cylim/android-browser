@@ -14,6 +14,7 @@ import app.jrny.browser.settings.HttpSearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.ui.clearPageFiles
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -61,7 +62,8 @@ class JrnyApplication : Application() {
         if (!Engine.isMainProcess(this)) return
         // Photos and videos made for pages' file fields, and images shared or copied, last until the
         // next start (SPEC, "File upload" and "Link and image menu").
-        clearPageFiles(this)
+        val startedAt = System.currentTimeMillis()
+        MainScope().launch(Dispatchers.IO) { clearPageFiles(cacheDir, startedAt) }
         Engine.runtime(this)
         // A site's notification or push may come before any window opens (SPEC, "Push").
         services.serveSites()
