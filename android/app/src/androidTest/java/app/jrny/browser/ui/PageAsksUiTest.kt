@@ -88,17 +88,22 @@ class PageAsksUiTest {
     /** The test's window, for the orientation fullscreen asks for. */
     private var activity: Activity? = null
 
+    /** How many times the window asked Android for notifications. */
+    private var notificationAsks = 0
+
     private fun show(private: Boolean = false) = compose.setContent {
         activity = LocalActivity.current
-        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
-            JrnyTheme {
-                val shown = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, tab.url, "", 0, selected = true, isPrivate = private)
-                BrowserWindow(
-                    tab,
-                    TestTabs.ui(all = listOf(shown)),
-                    TestProfiles.ui(),
-                    siteSettings = SiteSettingsUi(rememberPermission = { origin, settings, allowed -> remembered += Triple(origin, settings, allowed) }),
-                )
+        androidx.compose.runtime.CompositionLocalProvider(LocalNotificationAsk provides { notificationAsks++ }) {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    val shown = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, tab.url, "", 0, selected = true, isPrivate = private)
+                    BrowserWindow(
+                        tab,
+                        TestTabs.ui(all = listOf(shown)),
+                        TestProfiles.ui(),
+                        siteSettings = SiteSettingsUi(rememberPermission = { origin, settings, allowed -> remembered += Triple(origin, settings, allowed) }),
+                    )
+                }
             }
         }
     }
@@ -246,6 +251,31 @@ class PageAsksUiTest {
         assertEquals(emptyList<Any>(), remembered)
         val origin = SiteOrigin.of(tab.url)!!
         assertTrue(compose.runOnUiThread { tab.isAllowedOnce(origin, SiteSetting.Camera) })
+    }
+
+    /** Allowing the camera asks Android for the recording notification's permission once, not on each later grant. */
+    @Test
+    fun theCameraAsksForNotificationsOnce() {
+        val settings = (instrumentation.targetContext.applicationContext as app.jrny.browser.JrnyApplication).services.settings
+        settings.recordingNoticeAsked = false
+        val started = TestServer(mapOf("/a" to askForCamera, "/b" to askForCamera), loopback = true)
+        server = started
+        show()
+        load(started.url("/a"))
+        compose.waitUntil(15_000) { exists("permission-dialog") }
+        compose.onNodeWithTag("permission-allow-once").performClick()
+        awaitTitle("granted")
+        compose.waitForIdle()
+        assertEquals(1, notificationAsks)
+
+        // Another site asks, the person allows it too, and Android isn't asked again.
+        val other = started.url("/b").replace("127.0.0.1", "localhost")
+        load(other)
+        compose.waitUntil(15_000) { tab.url == other && exists("permission-dialog") }
+        compose.onNodeWithTag("permission-allow-once").performClick()
+        compose.waitUntil(15_000) { tab.url == other && tab.title == "granted" }
+        compose.waitForIdle()
+        assertEquals("Android was asked for notifications again", 1, notificationAsks)
     }
 
     @Test

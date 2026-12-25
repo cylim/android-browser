@@ -1,8 +1,11 @@
 package app.jrny.browser.ui
 
+import android.app.Activity
 import android.app.KeyguardManager
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
 import android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL
@@ -10,6 +13,8 @@ import android.hardware.biometrics.BiometricPrompt
 import android.os.Build
 import android.os.CancellationSignal
 import androidx.activity.compose.LocalActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -52,8 +57,14 @@ interface Authenticator {
     fun ask(title: String, onUnlocked: () -> Unit)
 }
 
-/** Android's own prompt: a fingerprint or face the device knows, or the screen lock's PIN, pattern or password. */
-private class PlatformAuthenticator(private val context: Context) : Authenticator {
+/**
+ * Android's own prompt: a fingerprint or face the device knows, or the screen lock's PIN, pattern or password.
+ * [confirm] shows the screen lock's own check and runs its callback when the person passes it.
+ */
+private class PlatformAuthenticator(
+    private val context: Context,
+    private val confirm: (Intent, () -> Unit) -> Unit,
+) : Authenticator {
     private val biometrics = context.getSystemService(BiometricManager::class.java)
 
     override val available: Boolean get() = if (Build.VERSION.SDK_INT >= 30) {
@@ -66,6 +77,9 @@ private class PlatformAuthenticator(private val context: Context) : Authenticato
         // With the screen lock gone there is nothing to check against, and removing it took the
         // screen lock itself, so whoever holds the device has proved it already.
         if (!available) return onUnlocked()
+        // Android 10's prompt can't fall back to the screen lock on a device without a fingerprint,
+        // face or iris sensor, and fails instead, so there the screen lock asks on its own.
+        if (Build.VERSION.SDK_INT < 30 && !hasBiometricSensor()) return askScreenLock(title, onUnlocked)
         BiometricPrompt.Builder(context)
             .setTitle(title)
             .apply {
@@ -78,13 +92,34 @@ private class PlatformAuthenticator(private val context: Context) : Authenticato
                 context.mainExecutor,
                 object : BiometricPrompt.AuthenticationCallback() {
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = onUnlocked()
+
+                    // On Android 10 a sensor that is missing or out of use ends the prompt; the screen lock asks instead.
+                    override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
+                        if (Build.VERSION.SDK_INT < 30 && errorCode in SENSOR_ERRORS) askScreenLock(title, onUnlocked)
+                    }
                 },
             )
+    }
+
+    private fun hasBiometricSensor(): Boolean = BIOMETRIC_FEATURES.any(context.packageManager::hasSystemFeature)
+
+    private fun askScreenLock(title: String, onUnlocked: () -> Unit) {
+        @Suppress("DEPRECATION")
+        val intent = context.getSystemService(KeyguardManager::class.java).createConfirmDeviceCredentialIntent(title, null) ?: return
+        confirm(intent, onUnlocked)
     }
 
     private companion object {
         @SuppressLint("InlinedApi") // Read on Android 11 and later only.
         const val ALLOWED = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
+
+        val BIOMETRIC_FEATURES = listOf(PackageManager.FEATURE_FINGERPRINT, PackageManager.FEATURE_FACE, PackageManager.FEATURE_IRIS)
+
+        val SENSOR_ERRORS = setOf(
+            BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE,
+            BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT,
+            BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS,
+        )
     }
 }
 
@@ -95,7 +130,18 @@ val LocalAuthenticator = staticCompositionLocalOf<Authenticator?> { null }
 fun rememberAuthenticator(): Authenticator {
     val context = LocalContext.current
     val given = LocalAuthenticator.current
-    return remember(context, given) { given ?: PlatformAuthenticator(context) }
+    val passed = remember { arrayOfNulls<() -> Unit>(1) }
+    val screenLock = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        val then = passed[0]
+        passed[0] = null
+        if (result.resultCode == Activity.RESULT_OK) then?.invoke()
+    }
+    return remember(context, given) {
+        given ?: PlatformAuthenticator(context) { intent, then ->
+            passed[0] = then
+            screenLock.launch(intent)
+        }
+    }
 }
 
 /**

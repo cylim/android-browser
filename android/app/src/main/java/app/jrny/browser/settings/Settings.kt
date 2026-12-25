@@ -343,6 +343,15 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         get() = preferences.getBoolean(COOKIE_OFFER_ANSWERED, false)
         set(value) = preferences.edit { putBoolean(COOKIE_OFFER_ANSWERED, value) }
 
+    /**
+     * Whether a camera or microphone ask asked Android for notifications already, for the
+     * recording notification (SPEC, "Camera and microphone"), so it asks once. Not a setting, so
+     * no backup carries it.
+     */
+    var recordingNoticeAsked: Boolean
+        get() = preferences.getBoolean(RECORDING_NOTICE_ASKED, false)
+        set(value) = preferences.edit { putBoolean(RECORDING_NOTICE_ASKED, value) }
+
     private fun read(): Settings {
         val defaults = Settings()
         val textZoom = preferences.getInt(TEXT_ZOOM, defaults.textZoom).coerceIn(Settings.MIN_TEXT_ZOOM, Settings.MAX_TEXT_ZOOM)
@@ -401,6 +410,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val ADDRESS_BAR_TOP = "address_bar_top"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
+        const val RECORDING_NOTICE_ASKED = "recording_notice_asked"
         const val HTTPS_ONLY = "https_only"
         const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"
         const val DNS_PROVIDER = "dns_provider"

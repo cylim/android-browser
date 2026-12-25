@@ -1044,6 +1044,28 @@ class BrowserStateTest {
         assertEquals(listOf("https://old.example/"), closed(personal))
     }
 
+    /** A Tab counts as shown until another Tab takes its place, not from when it was first shown. */
+    @Test
+    fun aTabShownForALongStretchCountsFromWhenItLeftTheScreen() {
+        settings.update { it.copy(closeOldTabs = true) }
+        val browser = newBrowser()
+        val profile = active(browser).profile
+        val first = active(browser).selected.id
+        val start = System.currentTimeMillis()
+        show(browser, first)
+        // The person kept this Tab on screen for 40 days: it was first shown then.
+        await("first shown") { runBlocking { tabs.tabs(profile.id).first() }.single { it.id == first }.shownAt >= start }
+        runBlocking { tabs.markShown(first, System.currentTimeMillis() - 40L * 24 * 60 * 60 * 1000) }
+        val next = runBlocking { tabs.open(profile.id, "https://next.example/") }
+        onMain { browser.selectTab(profile, next) }
+        show(browser, next)
+        onMain { browser.foreground() }
+        Thread.sleep(1_000)
+        val left = runBlocking { tabs.tabs(profile.id).first() }.singleOrNull { it.id == first }
+        assertTrue("the Tab closed as not shown for 30 days", left != null)
+        assertFalse("the Tab counts as Inactive", left!!.isInactive(System.currentTimeMillis()))
+    }
+
     @Test
     fun visitsGoIntoTheHistoryOfTheirOwnProfileButRestoredPagesAndReloadsDoNot() {
         // /hop sends the page on from a script, before it has a title: a redirect's stop on the way.

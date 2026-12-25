@@ -484,9 +484,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - Matching history for the address field no longer takes over a second on Android 10 at 5,000 visits: Okapi looks up a page's title only for the pages it offers.
 - "Send to device" in the page menu sends the page to another device that syncs. It travels in this device's encrypted sync file and opens there as a Tab of the same Profile at that device's next sync. Not from a Private Tab or a Profile with a lock.
 - Allowing a site notifications in a Profile push doesn't reach shows a note that they come only while one of its pages is open, with "Turn on push", which opens the Push dialog.
-- On Android 13 and later, allowing a site the camera or microphone also asks Android whether Okapi may post notifications, so the recording notification with Stop can show.
-- Fixed: a lock turned on while a web app or Custom Tab of the Profile was open never reached that window, so in split screen it kept showing its pages. The window now follows the Profile's lock, and closes when the Profile is deleted.
+- On Android 13 and later, allowing a site the camera or microphone also asks Android whether Okapi may post notifications, so the recording notification with Stop can show. It asks once, not on every later grant.
+- Fixed: a lock turned on while a web app or Custom Tab of the Profile was open never reached that window, so in split screen it kept showing its pages. The window now follows the Profile's lock, and closes when the Profile is deleted. A web app behind the browser closes with its task, so its old picture leaves Recents. A Custom Tab behind keeps the calling app's old picture in Recents until you open that app.
 - A site's service worker can open a page when you tap its notification (`clients.openWindow()`). It opens as a new Tab of the notification's Profile, never another's, and without your tap nothing opens. In a Profile with a lock it waits behind the lock.
+- Fixed: on an Android 10 device without a fingerprint, face or iris sensor, Unlock did nothing, so a locked Profile stayed locked. It now asks for the screen lock's PIN, pattern or password.
+- Fixed: a Tab sent from another device opened again 28 days later when that device's file still listed it. A sent Tab older than 14 days never opens.
+- Fixed: "Close Tabs after 30 days" and Inactive Tabs counted from when a Tab was first shown, so a Tab kept on screen for weeks could close days after you left it. They now count from when it left the screen.
 - Okapi's error pages take your Profile's color for their button and link, and the app's own background, light or dark.
 - Clearing one site's cookies and data from the site sheet also reloads the Profile's other open Tabs on that site, so none of them stays signed in.
 - Fixed: on a first join to a sync folder flooded with files, Okapi said "wrong passphrase" even for the right one. It now says the folder holds more files than it opens at once.

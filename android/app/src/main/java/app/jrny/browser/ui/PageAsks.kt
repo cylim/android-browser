@@ -158,16 +158,23 @@ private fun PermissionAskHost(
         if (owner.permissionAsk === ask) owner.closePermissionAsk()
     }
     // A page that records gets an ongoing notification with Stop (SPEC, "Camera and microphone"),
-    // which Android 13 and later shows only with this permission.
+    // which Android 13 and later shows only with this permission. Android is asked for it once.
     val notificationAsk = rememberNotificationAsk()
+    val settings = remember(context) { (context.applicationContext as app.jrny.browser.JrnyApplication).services.settings }
     val proceed: (PermissionAsk) -> Unit = { ask ->
+        val records = SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted
         if (hasAndroidPermission(context, ask.wanted)) {
             ask.grant()
             tab.closePermissionAsk()
-            if (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) notificationAsk()
+            if (records && !settings.recordingNoticeAsked) {
+                settings.recordingNoticeAsked = true
+                notificationAsk()
+            }
         } else {
             waiting = tab to ask
-            androidAsk.launch(androidPermissions(ask.wanted).distinct().toTypedArray())
+            val notice = records && !settings.recordingNoticeAsked
+            if (notice) settings.recordingNoticeAsked = true
+            androidAsk.launch(androidPermissions(ask.wanted, notice).distinct().toTypedArray())
         }
     }
     val ask = tab.permissionAsk
@@ -319,12 +326,16 @@ private fun AndroidRefusedDialog(what: Set<SiteSetting>, onDismiss: () -> Unit) 
     )
 }
 
-/** The Android permissions a site's ask needs. Location asks for both: Android's dialog lets the person choose approximate. */
-private fun androidPermissions(settings: Set<SiteSetting>): List<String> = settings.flatMap {
+/**
+ * The Android permissions a site's ask needs. Location asks for both: Android's dialog lets the
+ * person choose approximate. With [notice], a camera or microphone ask also asks for the
+ * recording notification's permission.
+ */
+private fun androidPermissions(settings: Set<SiteSetting>, notice: Boolean): List<String> = settings.flatMap {
     when (it) {
         // The recording notification needs notifications. The site gets the device without them.
-        SiteSetting.Camera -> listOf(Manifest.permission.CAMERA) + recordingNotice()
-        SiteSetting.Microphone -> listOf(Manifest.permission.RECORD_AUDIO) + recordingNotice()
+        SiteSetting.Camera -> listOf(Manifest.permission.CAMERA) + recordingNotice(notice)
+        SiteSetting.Microphone -> listOf(Manifest.permission.RECORD_AUDIO) + recordingNotice(notice)
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
@@ -332,7 +343,7 @@ private fun androidPermissions(settings: Set<SiteSetting>): List<String> = setti
     }
 }
 
-private fun recordingNotice(): List<String> = if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
+private fun recordingNotice(notice: Boolean): List<String> = if (notice && Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
 
 /** True when the app may pass [settings] on: approximate location is enough for location. */
 private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): Boolean {

@@ -348,6 +348,36 @@ class SyncTest {
         assertEquals(before + "https://shop.example/cart", tabs(tablet))
     }
 
+    /**
+     * The tablet forgets an opened Tab 28 days later. A sender's file that was never written
+     * again, or an old copy of it put back, still lists the Tab then, and it doesn't open again.
+     */
+    @Test
+    fun aSentTabStillListedAfterTheReceiverForgotItDoesntOpenAgain() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        assertEquals(SyncStart.Started, phone.start())
+        val tablet = Device("tablet")
+        tablet.profile("Work")
+        assertEquals(SyncStart.Started, tablet.start())
+        phone.sync.syncNow()
+        val tabletId = tablet.store.config!!.device
+        assertTrue(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart", "Cart", tabletId))
+        phone.sync.syncNow()
+
+        fun tabs() = runBlocking { tablet.database.tabs().observe(tablet.only("work").id).first().map { it.url } }
+        tablet.sync.syncNow()
+        val opened = tabs()
+        assertEquals(1, opened.count { it == "https://shop.example/cart" })
+
+        // The phone stays away, so its file keeps the Tab. The tablet syncs on, past 28 days.
+        clock += 29L * 24 * 60 * 60 * 1000
+        tablet.sync.syncNow()
+        assertTrue("the tablet still remembers the Tab", tablet.store.sends().opened.isEmpty())
+        tablet.sync.syncNow()
+        assertEquals("the Tab opened again", opened, tabs())
+    }
+
     @Test
     fun nothingIsSentFromAProfileWithALock() = runBlocking {
         val phone = Device("phone")

@@ -152,7 +152,10 @@ class WindowJoinsTest {
         }
     }
 
-    /** A lock turned on while the window is open, as in split screen, covers it from then on. */
+    /**
+     * A lock turned on while the web app is behind closes it with its task, which takes its old
+     * picture out of Recents. Opened again, it shows the lock and loads nothing before the unlock.
+     */
     @Test
     fun aLockTurnedOnLaterCoversAnOpenWindow() {
         TestServer(pages).use { server ->
@@ -164,14 +167,15 @@ class WindowJoinsTest {
 
             // The person turns the lock on in the browser while the window waits behind.
             runBlocking { profiles.update(personal.copy(locked = true)) }
-            await("the window unloads", 15_000) { shown.pages == null }
+            await("the window closes", 15_000) { shown.isDestroyed }
+            val tasks = context.getSystemService(android.app.ActivityManager::class.java).appTasks
+            assertTrue("the web app's task and its picture stayed in Recents", tasks.none { it.taskInfo?.baseActivity?.className == WebAppActivity::class.java.name })
             val asked = server.requests.size
 
             open(server, personal, clear = false)
             compose.waitUntil(15_000) { count("locked-screen") == 1 }
             Thread.sleep(1_000)
             assertEquals("the window loaded before the unlock", asked, server.requests.size)
-            assertEquals(null, onMain { shown.pages })
         }
     }
 

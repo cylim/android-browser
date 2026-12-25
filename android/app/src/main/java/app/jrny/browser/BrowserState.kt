@@ -1271,14 +1271,18 @@ class BrowserState(
         // Not kept.
     }
 
-    /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
+    /**
+     * [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. The
+     * Tab it replaces was on screen until now, which is when Inactive Tabs count from.
+     */
     fun shown(id: TabId) {
         val entry = live.remove(id) ?: return
         live[id] = entry
+        val left = shownId
         shownId = id
         // The extensions follow the Profile shown (SPEC, "Extensions").
         extensionGate.serve(entry.saved.profileId)
-        if (!id.isPrivate) scope.launch { tabRepository.markShown(id) }
+        scope.launch { listOfNotNull(left, id).distinct().filter { !it.isPrivate }.forEach { tabRepository.markShown(it) } }
         if (id == linkOffer?.tab) {
             linkOfferSeen = true
         } else if (linkOfferSeen) {
@@ -2342,8 +2346,13 @@ class BrowserState(
     /** The address [tab] shows, without making it live, so a Tab behind a lock stays unloaded. */
     fun currentUrl(tab: SavedTab): String? = live[tab.id]?.tab?.url ?: tab.url
 
-    /** Saves the live Tabs' scroll positions. GeckoView writes cookies to disk by itself. */
+    /**
+     * Saves the live Tabs' scroll positions, and that the Tab on screen was shown until now, in
+     * case Android ends the app before another Tab takes its place. GeckoView writes cookies to
+     * disk by itself.
+     */
     fun flush() {
+        shownId?.takeIf { !it.isPrivate }?.let { scope.launch { tabRepository.markShown(it) } }
         live.values.forEach(::saveScroll)
         live.values.forEach { backForward.keepNow(it.saved.id, it.tab.sessionState) }
     }

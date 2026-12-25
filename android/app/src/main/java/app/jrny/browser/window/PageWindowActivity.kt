@@ -111,7 +111,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
     /**
      * Follows the stored Profile, whose lock the person may turn on or off in the browser while
      * the window is open. A lock turned on while the window shows covers it once they leave, as
-     * the browser's does; while it is behind, its pages unload now. A deleted Profile closes it.
+     * the browser's does; while it is behind, [leaveBehind] runs. A deleted Profile closes it.
      */
     private suspend fun follow(id: ProfileId) {
         val repositories = (application as JrnyApplication).repositories
@@ -120,10 +120,20 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             val was = profile
             profile = now
             when {
-                now.locked && was?.locked == false -> if (visible) unlocked = true else unloadPages()
+                now.locked && was?.locked == false -> if (visible) unlocked = true else leaveBehind()
                 !now.locked && visible -> start(now)
             }
         }
+    }
+
+    /**
+     * A lock turned on while the window is behind. Android took the window's picture in Recents
+     * before the lock, and only a task that goes away loses it, so a window with a task of its own,
+     * as a web app has, closes with its task. Its shortcut opens it again behind the lock. A Custom
+     * Tab in the calling app's task unloads its pages and shows the lock when the person comes back.
+     */
+    private fun leaveBehind() {
+        if (isTaskRoot) finishAndRemoveTask() else unloadPages()
     }
 
     private fun start(profile: Profile) {

@@ -8,6 +8,7 @@ import app.jrny.browser.backup.OpenedBackup
 import app.jrny.browser.data.SyncDao
 import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.profile.ProfileId
+import kotlin.math.abs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -300,11 +301,15 @@ class Sync(
 
     /**
      * Opens each Tab [devices] sent to this one that it hasn't opened yet, in the Profile it came
-     * from. One for a Profile with a lock here, or none here, waits for a later sync.
+     * from. One for a Profile with a lock here, or none here, waits for a later sync. One sent
+     * [SyncSends.KEEP_MS] ago or more, which its sender has let go of, never opens: this device
+     * forgets what it opened after twice that, while a sender's file not written since, or an
+     * old copy of it, may still list it. So does one sent as far ahead by the sender's clock.
      */
     private suspend fun receive(sends: SyncSends, devices: List<OtherDevice>, me: String, here: Map<String, ProfileId>, aliases: Map<String, String>): SyncSends {
         val opened = sends.opened.toMutableMap()
-        devices.flatMap { it.sent }.filter { it.to == me && it.id !in opened }.distinctBy { it.id }.sortedBy { it.sentAt }.forEach { tab ->
+        val time = now()
+        devices.flatMap { it.sent }.filter { it.to == me && it.id !in opened && abs(time - it.sentAt) < SyncSends.KEEP_MS }.distinctBy { it.id }.sortedBy { it.sentAt }.forEach { tab ->
             val profile = here[aliases[tab.profile] ?: tab.profile] ?: return@forEach
             if (openTab(profile, tab.url)) opened[tab.id] = now()
         }
