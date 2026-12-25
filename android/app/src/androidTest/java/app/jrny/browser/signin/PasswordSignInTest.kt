@@ -117,6 +117,9 @@ class PasswordSignInTest {
 
         // Move to Cleo's Profile, which isn't signed in: the page reloads signed out, and Ana's Tab closes.
         driver.show(ana)
+        // Ana's Tab may have been unloaded and load again when shown. That load is hers, so it ends
+        // before the Move, or the server sees it after the moved Tab's.
+        assertEquals(COOKIES.associateWith { "ana" } + TOKENS.associateWith { "" } + ("basic" to ""), driver.readStatus(driver.tab()))
         val moving = driver.browser().active.value!!.selected
         compose.runOnUiThread { driver.browser().moveTab(moving, cleo.profile) }
         compose.waitUntil(10_000) { driver.browser().active.value?.profile?.id == cleo.profile.id }

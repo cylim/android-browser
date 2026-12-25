@@ -62,6 +62,8 @@ class WebNotificationsTest {
         // Before Android 13 notifications need no permission.
         if (Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.POST_NOTIFICATIONS)
         compose.activityRule.scenario.onActivity { browser = it.browser!! }
+        // The Active Profile loads from the database a moment after the window opens.
+        await("the Active Profile") { browser.activeProfile.value != null }
     }
 
     @After
