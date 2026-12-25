@@ -1634,7 +1634,8 @@ class Tab(
          */
         override fun onSlowScript(session: GeckoSession, scriptFileName: String): GeckoResult<SlowScriptResponse> {
             slowScript?.let { return it.result }
-            if (!shows(session)) return GeckoResult.fromValue(SlowScriptResponse.STOP)
+            // On screen means in a page view; a Tab in the background has none.
+            if (!shows(session) || app.jrny.browser.ui.SessionViews.viewOf(session) == null) return GeckoResult.fromValue(SlowScriptResponse.STOP)
             if (asking) return GeckoResult.fromValue(SlowScriptResponse.CONTINUE)
             val ask = SlowScriptAsk(displayHost(loadedUrl))
             slowScript = ask
