@@ -102,7 +102,7 @@ adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk
 ANDROID_SERIAL=<serial> ./gradlew connectedDebugAndroidTest
 ```
 
-`AccessibilityChecksTest` runs Google's open-source Accessibility Test Framework over the window, the page menu, Settings, History, Bookmarks and Downloads, at normal and 200% text. It checks touch target size, labels, contrast and the rest the framework knows, and names the view that fails. Run it on the phone for the Bottom Bar layout and on the tablet for the Sidebar layout. It runs on Android 14 and later, and is skipped on older versions. The framework is a test dependency only. It isn't in the app.
+`AccessibilityChecksTest` runs Google's open-source Accessibility Test Framework over every screen of the app, with a visit, a bookmark in a Folder, a running and a failed download, a Site Rule and uBlock Origin in it: the window, the page menu, the Tab Overview in list and grid, the Profile list and editor, each panel, each Settings dialog, Site Rules and Link Wrappers with their editors, and the backup's password and import dialogs. It walks them at normal and 200% text, in dark theme, and in Arabic at 200% text. It checks touch target size, labels, contrast and the rest the framework knows, and names the view that fails. Run it on the phone for the Bottom Bar layout and on the tablet for the Sidebar layout. It runs on Android 14 and later, and is skipped on older versions. The framework is a test dependency only. It isn't in the app.
 
 ### The sign-in test site
 

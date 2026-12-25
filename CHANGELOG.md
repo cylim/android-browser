@@ -501,6 +501,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Unlock on Android 10 with only a PIN, pattern or password now has a test that types into Android's own PIN screen: the right PIN opens the Profile or its web app, and a wrong one or Back leaves it locked.
 - A download that fills the device's storage has a test that really fills it: the row says "Not enough storage" and the notification says the storage is full.
+- The app starts a little sooner: the files a page left in the cache at the last start are removed off the main thread. CI times every cold start against a budget, and fails a release APK that grows more than 5%.
+- The handle on top of the Profile sheet, the site sheet and an extension's popup is 48dp wide, so it is as easy to tap as every other control. The accessibility checks now walk every screen with content in it, on the phone and the tablet, at 200% text, in dark theme and in Arabic.
 
 ### Known limits
 

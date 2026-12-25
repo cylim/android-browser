@@ -106,6 +106,7 @@ private fun SiteSecuritySheet(
         // The sheet is a window of its own: over a Private Tab it can't be captured either.
         properties = ModalBottomSheetProperties(securePolicy = if (private) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit),
         modifier = Modifier.testTag("site-security-sheet"),
+        dragHandle = { SheetHandle() },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             Text(
