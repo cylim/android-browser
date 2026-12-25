@@ -787,7 +787,8 @@ class Tab(
         val refused = certificateAsk ?: return
         certificateAsk = null
         CertificateExceptions.allow(profile, refused.host, refused.port, refused.certificate) { ok ->
-            if (ok && loadFailed && url == refused.url) load(refused.url)
+            // The page takes its error page's place, so Back doesn't lead to the error page again.
+            if (ok && loadFailed && url == refused.url) start(refused.url) { loadInto(session, refused.url, replace = true) }
         }
     }
 
@@ -970,8 +971,8 @@ class Tab(
             // and is no new visit.
             restore(address, title, restoreScrollY, sessionState)
         } else if (loadFailed && address != null && WebAddress.isWebAddress(address)) {
-            // The error page is what's loaded: the page itself is asked for again.
-            loadInto(session, address)
+            // The error page is what's loaded: the page itself is asked for again, in its place.
+            loadInto(session, address, replace = true)
         } else {
             reloading = true
             session.reload()
@@ -983,11 +984,13 @@ class Tab(
     /**
      * Loads [address], which the person or Okapi asked for. GeckoView refuses a `data:` page at
      * the top of a Tab unless the load says it may: only pages can't open one by themselves.
+     * With [replace], the page takes the place of the one shown in Back and Forward.
      */
-    private fun loadInto(target: GeckoSession, address: String) {
+    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false) {
         // A load still on its way, such as a restored page, must not arrive after this one.
         target.stop()
-        val flags = if (address.startsWith("data:", ignoreCase = true)) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE
+        var flags = if (address.startsWith("data:", ignoreCase = true)) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE
+        if (replace) flags = flags or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY
         target.load(GeckoSession.Loader().uri(address).flags(flags))
     }
 

@@ -621,9 +621,9 @@
     <string name="inactive_tabs_setting">Tab tidak aktif</string>
     <string name="inactive_tabs_explanation">Tab yang tidak Anda lihat selama 14 hari berkumpul di \"Tidak aktif\" di akhir daftar tab</string>
     <string name="close_old_tabs_setting">Tutup tab setelah 30 hari</string>
-    <string name="close_old_tabs_explanation">Tab yang tidak Anda lihat selama 30 hari ditutup saat Anda membuka Okapi dan masuk ke \"Baru ditutup\", yang menyimpan 10 terakhir tiap profil. Tab tersemat dan tab di folder tetap ada</string>
+    <string name="close_old_tabs_explanation">Tab yang tidak Anda lihat selama 30 hari ditutup saat Anda membuka Okapi dan masuk ke \"Baru ditutup\", yang menyimpan 10 terakhir tiap profil. Tab tersemat dan tab di folder tetap ada.</string>
     <string name="close_old_tabs_confirm_title">Tutup tab lama sekarang?</string>
-    <string name="close_old_tabs_confirm_body">Tab yang ditutup sekarang: %1$d. \"Baru ditutup\" hanya menyimpan 10 terakhir tiap profil, jadi yang lain tidak bisa dibuka lagi.</string>
+    <string name="close_old_tabs_confirm_body">Tab yang ditutup sekarang: %1$d. \"Baru ditutup\" hanya menyimpan 10 terakhir tiap profil, jadi yang lain tidak bisa dibuka lagi.</string>
     <string name="close_old_tabs_confirm">Tutup</string>
     <string name="get_newest_version">Dapatkan versi terbaru</string>
     <string name="engine_old">Mesin versi ini dibuat pada %1$s. Versi yang lebih baru dengan perbaikan keamanan mungkin sudah keluar.</string>
@@ -799,7 +799,7 @@
     <string name="fill_in">Edit %1$s di kolom alamat</string>
     <string name="search_this_time_with">Telusuri kali ini dengan</string>
     <string name="search_keyword">Kata kunci</string>
-    <string name="search_keyword_explanation">Satu kata, tanpa @. Ketik kata ini dan spasi sebelum penelusuran untuk menelusuri dengan mesin pencari ini sekali.</string>
+    <string name="search_keyword_explanation">Satu kata, tanpa @⁠. Ketik kata ini dan spasi sebelum penelusuran untuk menelusuri dengan mesin pencari ini sekali.</string>
     <string name="search_keyword_taken">Mesin pencari lain sudah memakai kata kunci ini.</string>
     <string name="custom_suggest_address">Alamat saran (opsional)</string>
     <string name="custom_suggest_explanation" formatted="false">Dimintai saran saat Anda mengetik, dengan %s di tempat teks. Alamat ini harus berada di situs yang sama dengan alamat penelusuran.</string>

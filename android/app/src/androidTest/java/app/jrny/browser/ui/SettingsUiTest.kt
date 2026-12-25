@@ -168,7 +168,8 @@ class SettingsUiTest {
         oldTabs = 12
         compose.onNodeWithTag("setting-close-old-tabs").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("close-old-tabs-dialog").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithText("Tabs that close now: 12", substring = true).assertExists()
+        // A no-break space keeps the count on the line of the words it ends, at any font size.
+        compose.onNodeWithText("Tabs that close now:\u00a012", substring = true).assertExists()
         compose.onNodeWithText("keeps only each Profile's latest 10", substring = true).assertExists()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithTag("close-old-tabs-dialog").assertDoesNotExist()

@@ -349,7 +349,8 @@ internal fun PanelRow(
                     second,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
+                    // Two lines, so large text still shows how far a download has got.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

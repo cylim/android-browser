@@ -640,9 +640,9 @@
     <string name="inactive_tabs_setting">Etkin olmayan sekmeler</string>
     <string name="inactive_tabs_explanation">14 gündür bakmadığınız sekmeler, sekme listesinin sonunda \"Etkin değil\" altında toplanır</string>
     <string name="close_old_tabs_setting">Sekmeleri 30 gün sonra kapat</string>
-    <string name="close_old_tabs_explanation">30 gündür bakmadığınız sekmeler Okapi\'yi açtığınızda kapanır ve her profilin son 10 sekmesini tutan \"Son kapatılanlar\" altına gider. Sabitlenmiş sekmeler ve klasörlerdeki sekmeler kalır</string>
+    <string name="close_old_tabs_explanation">30 gündür bakmadığınız sekmeler Okapi\'yi açtığınızda kapanır ve her profilin son 10 sekmesini tutan \"Son kapatılanlar\" altına gider. Sabitlenmiş sekmeler ve klasörlerdeki sekmeler kalır.</string>
     <string name="close_old_tabs_confirm_title">Eski sekmeler şimdi kapatılsın mı?</string>
-    <string name="close_old_tabs_confirm_body">Şimdi kapanacak sekmeler: %1$d. \"Son kapatılanlar\" her profilin yalnızca son 10 sekmesini tutar, bu yüzden diğerleri yeniden açılamaz.</string>
+    <string name="close_old_tabs_confirm_body">Şimdi kapanacak sekmeler: %1$d. \"Son kapatılanlar\" her profilin yalnızca son 10 sekmesini tutar, bu yüzden diğerleri yeniden açılamaz.</string>
     <string name="close_old_tabs_confirm">Kapat</string>
     <string name="get_newest_version">En yeni sürümü edinin</string>
     <string name="engine_old">Bu sürümün motoru %1$s tarihinde derlendi. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>

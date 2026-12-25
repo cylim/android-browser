@@ -659,9 +659,9 @@
     <string name="inactive_tabs_setting">Onglets inactifs</string>
     <string name="inactive_tabs_explanation">Les onglets que vous n\'avez pas regardés depuis 14 jours se regroupent sous « Inactifs » à la fin de la liste des onglets</string>
     <string name="close_old_tabs_setting">Fermer les onglets après 30 jours</string>
-    <string name="close_old_tabs_explanation">Les onglets que vous n\'avez pas regardés depuis 30 jours se ferment à l\'ouverture d\'Okapi et vont dans « Fermés récemment », qui garde les 10 derniers de chaque profil. Les onglets épinglés et les onglets dans des dossiers restent</string>
+    <string name="close_old_tabs_explanation">Les onglets que vous n\'avez pas regardés depuis 30 jours se ferment à l\'ouverture d\'Okapi et vont dans « Fermés récemment », qui garde les 10 derniers de chaque profil. Les onglets épinglés et les onglets dans des dossiers restent.</string>
     <string name="close_old_tabs_confirm_title">Fermer les anciens onglets maintenant ?</string>
-    <string name="close_old_tabs_confirm_body">Onglets qui se ferment maintenant : %1$d. « Fermés récemment » ne garde que les 10 derniers de chaque profil, les autres ne pourront pas être rouverts.</string>
+    <string name="close_old_tabs_confirm_body">Onglets qui se ferment maintenant : %1$d. « Fermés récemment » ne garde que les 10 derniers de chaque profil, les autres ne pourront pas être rouverts.</string>
     <string name="close_old_tabs_confirm">Les fermer</string>
     <string name="get_newest_version">Obtenir la dernière version</string>
     <string name="engine_old">Le moteur de cette version a été compilé le %1$s. Des versions plus récentes avec des correctifs de sécurité sont peut-être sorties.</string>
@@ -841,7 +841,7 @@
     <string name="fill_in">Modifier %1$s dans le champ d\'adresse</string>
     <string name="search_this_time_with">Rechercher cette fois avec</string>
     <string name="search_keyword">Mot-clé</string>
-    <string name="search_keyword_explanation">Un mot, sans @. Saisissez-le suivi d\'un espace avant une recherche pour utiliser ce moteur de recherche une fois.</string>
+    <string name="search_keyword_explanation">Un mot, sans @⁠. Saisissez-le suivi d\'un espace avant une recherche pour utiliser ce moteur de recherche une fois.</string>
     <string name="search_keyword_taken">Un autre moteur de recherche a ce mot-clé.</string>
     <string name="custom_suggest_address">Adresse des suggestions (facultatif)</string>
     <string name="custom_suggest_explanation" formatted="false">Sollicitée pour des suggestions pendant la saisie, avec %s à la place du texte. Elle doit être sur le même site que l\'adresse de recherche.</string>

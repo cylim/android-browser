@@ -621,9 +621,9 @@
     <string name="inactive_tabs_setting">閒置分頁</string>
     <string name="inactive_tabs_explanation">14 天內沒有查看的分頁會歸入分頁清單末尾的「閒置」</string>
     <string name="close_old_tabs_setting">30 天後關閉分頁</string>
-    <string name="close_old_tabs_explanation">30 天內沒有查看的分頁會在開啟 Okapi 時關閉，並歸入「最近關閉」，那裡保留每個設定檔最新的 10 個。固定分頁和資料夾中的分頁會保留</string>
+    <string name="close_old_tabs_explanation">30 天內沒有查看的分頁會在開啟 Okapi 時關閉，並歸入「最近關閉」，那裡保留每個設定檔最新的 10 個。固定分頁和資料夾中的分頁會保留。</string>
     <string name="close_old_tabs_confirm_title">現在關閉舊分頁？</string>
-    <string name="close_old_tabs_confirm_body">現在要關閉的分頁：%1$d 個。「最近關閉」只保留每個設定檔最新的 10 個，其餘的將無法再次開啟。</string>
+    <string name="close_old_tabs_confirm_body">現在要關閉的分頁：%1$d 個。「最近關閉」只保留每個設定檔最新的 10 個，其餘的將無法再次開啟。</string>
     <string name="close_old_tabs_confirm">關閉</string>
     <string name="get_newest_version">取得最新版本</string>
     <string name="engine_old">這個版本的引擎建置於 %1$s。可能已有包含安全性修正的新版本。</string>
@@ -799,7 +799,7 @@
     <string name="fill_in">在網址列中編輯 %1$s</string>
     <string name="search_this_time_with">這次改用以下搜尋引擎</string>
     <string name="search_keyword">關鍵字</string>
-    <string name="search_keyword_explanation">一個詞，不含 @。在搜尋內容前輸入它和一個空格，即可用這個搜尋引擎搜尋一次。</string>
+    <string name="search_keyword_explanation">一個詞，不含 @⁠。在搜尋內容前輸入它和一個空格，即可用這個搜尋引擎搜尋一次。</string>
     <string name="search_keyword_taken">另一個搜尋引擎已使用這個關鍵字。</string>
     <string name="custom_suggest_address">建議網址（選填）</string>
     <string name="custom_suggest_explanation" formatted="false">輸入時會向它要求建議，%s 處換成輸入的文字。它必須和搜尋網址在同一個網站上。</string>

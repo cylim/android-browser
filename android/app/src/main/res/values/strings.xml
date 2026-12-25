@@ -664,9 +664,9 @@
     <string name="inactive_tabs_setting">Inactive Tabs</string>
     <string name="inactive_tabs_explanation">Tabs you haven\'t looked at for 14 days gather under \"Inactive\" at the end of the Tab list</string>
     <string name="close_old_tabs_setting">Close Tabs after 30 days</string>
-    <string name="close_old_tabs_explanation">Tabs you haven\'t looked at for 30 days close when you open Okapi and go on \"Recently closed\", which keeps each Profile\'s latest 10. Pinned Tabs and Tabs in Folders stay</string>
+    <string name="close_old_tabs_explanation">Tabs you haven\'t looked at for 30 days close when you open Okapi and go on \"Recently closed\", which keeps each Profile\'s latest 10. Pinned Tabs and Tabs in Folders stay.</string>
     <string name="close_old_tabs_confirm_title">Close old Tabs now?</string>
-    <string name="close_old_tabs_confirm_body">Tabs that close now: %1$d. \"Recently closed\" keeps only each Profile\'s latest 10, so the others can\'t be opened again.</string>
+    <string name="close_old_tabs_confirm_body">Tabs that close now: %1$d. \"Recently closed\" keeps only each Profile\'s latest 10, so the others can\'t be opened again.</string>
     <string name="close_old_tabs_confirm">Close them</string>
     <!-- The engine's age (SPEC, "About") -->
     <string name="get_newest_version">Get the newest version</string>
@@ -862,7 +862,7 @@
     <string name="fill_in">Edit %1$s in the address field</string>
     <string name="search_this_time_with">Search this time with</string>
     <string name="search_keyword">Keyword</string>
-    <string name="search_keyword_explanation">One word, without @. Type it and a space before a search to search with this engine once.</string>
+    <string name="search_keyword_explanation">One word, without @⁠. Type it and a space before a search to search with this engine once.</string>
     <string name="search_keyword_taken">Another search engine has this keyword.</string>
     <string name="custom_suggest_address">Suggestions address (optional)</string>
     <string name="custom_suggest_explanation" formatted="false">Asked for suggestions as you type, with %s where the text goes. It must be on the same site as the search address.</string>

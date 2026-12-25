@@ -621,9 +621,9 @@
     <string name="inactive_tabs_setting">不活跃的标签页</string>
     <string name="inactive_tabs_explanation">14 天内没有查看的标签页会归入标签页列表末尾的“不活跃”</string>
     <string name="close_old_tabs_setting">30 天后关闭标签页</string>
-    <string name="close_old_tabs_explanation">30 天内没有查看的标签页会在打开 Okapi 时关闭，并归入“最近关闭”，那里保留每个个人资料最新的 10 个。固定标签页和文件夹中的标签页会保留</string>
+    <string name="close_old_tabs_explanation">30 天内没有查看的标签页会在打开 Okapi 时关闭，并归入“最近关闭”，那里保留每个个人资料最新的 10 个。固定标签页和文件夹中的标签页会保留。</string>
     <string name="close_old_tabs_confirm_title">现在关闭旧标签页？</string>
-    <string name="close_old_tabs_confirm_body">现在要关闭的标签页：%1$d 个。“最近关闭”只保留每个个人资料最新的 10 个，其余的将无法再次打开。</string>
+    <string name="close_old_tabs_confirm_body">现在要关闭的标签页：%1$d 个。“最近关闭”只保留每个个人资料最新的 10 个，其余的将无法再次打开。</string>
     <string name="close_old_tabs_confirm">关闭</string>
     <string name="get_newest_version">获取最新版本</string>
     <string name="engine_old">此版本的引擎构建于 %1$s。可能已有包含安全修复的新版本。</string>
@@ -799,7 +799,7 @@
     <string name="fill_in">在地址栏中编辑 %1$s</string>
     <string name="search_this_time_with">这次改用以下搜索引擎</string>
     <string name="search_keyword">关键字</string>
-    <string name="search_keyword_explanation">一个词，不带 @。在搜索内容前输入它和一个空格，即可用这个搜索引擎搜索一次。</string>
+    <string name="search_keyword_explanation">一个词，不带 @⁠。在搜索内容前输入它和一个空格，即可用这个搜索引擎搜索一次。</string>
     <string name="search_keyword_taken">另一个搜索引擎已使用这个关键字。</string>
     <string name="custom_suggest_address">建议网址（可选）</string>
     <string name="custom_suggest_explanation" formatted="false">输入时会向它请求建议，%s 处换成输入的文字。它必须与搜索网址在同一网站上。</string>

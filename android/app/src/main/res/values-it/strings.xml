@@ -659,9 +659,9 @@
     <string name="inactive_tabs_setting">Schede inattive</string>
     <string name="inactive_tabs_explanation">Le schede che non guardi da 14 giorni si raccolgono in \"Inattive\" alla fine dell\'elenco delle schede</string>
     <string name="close_old_tabs_setting">Chiudi le schede dopo 30 giorni</string>
-    <string name="close_old_tabs_explanation">Le schede che non guardi da 30 giorni si chiudono quando apri Okapi e vanno in \"Chiuse di recente\", che tiene le ultime 10 di ogni profilo. Le schede fissate e le schede nelle cartelle restano</string>
+    <string name="close_old_tabs_explanation">Le schede che non guardi da 30 giorni si chiudono quando apri Okapi e vanno in \"Chiuse di recente\", che tiene le ultime 10 di ogni profilo. Le schede fissate e le schede nelle cartelle restano.</string>
     <string name="close_old_tabs_confirm_title">Chiudere ora le schede vecchie?</string>
-    <string name="close_old_tabs_confirm_body">Schede che si chiudono ora: %1$d. \"Chiuse di recente\" tiene solo le ultime 10 di ogni profilo, quindi le altre non si potranno riaprire.</string>
+    <string name="close_old_tabs_confirm_body">Schede che si chiudono ora: %1$d. \"Chiuse di recente\" tiene solo le ultime 10 di ogni profilo, quindi le altre non si potranno riaprire.</string>
     <string name="close_old_tabs_confirm">Chiudile</string>
     <string name="get_newest_version">Scarica la versione più recente</string>
     <string name="engine_old">Il motore di questa versione è stato compilato il %1$s. Potrebbero essere uscite versioni più recenti con correzioni di sicurezza.</string>
@@ -841,7 +841,7 @@
     <string name="fill_in">Modifica %1$s nel campo dell\'indirizzo</string>
     <string name="search_this_time_with">Cerca questa volta con</string>
     <string name="search_keyword">Parola chiave</string>
-    <string name="search_keyword_explanation">Una parola, senza @. Scrivila con uno spazio prima di una ricerca per cercare una volta con questo motore di ricerca.</string>
+    <string name="search_keyword_explanation">Una parola, senza @⁠. Scrivila con uno spazio prima di una ricerca per cercare una volta con questo motore di ricerca.</string>
     <string name="search_keyword_taken">Un altro motore di ricerca ha questa parola chiave.</string>
     <string name="custom_suggest_address">Indirizzo dei suggerimenti (facoltativo)</string>
     <string name="custom_suggest_explanation" formatted="false">Gli vengono chiesti suggerimenti mentre scrivi, con %s al posto del testo. Deve essere sullo stesso sito dell\'indirizzo di ricerca.</string>

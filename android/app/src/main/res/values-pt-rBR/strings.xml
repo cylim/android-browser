@@ -659,9 +659,9 @@
     <string name="inactive_tabs_setting">Abas inativas</string>
     <string name="inactive_tabs_explanation">As abas que você não olha há 14 dias se juntam em \"Inativas\" no fim da lista de abas</string>
     <string name="close_old_tabs_setting">Fechar abas após 30 dias</string>
-    <string name="close_old_tabs_explanation">As abas que você não olha há 30 dias se fecham quando você abre o Okapi e vão para \"Fechadas recentemente\", que guarda as 10 últimas de cada perfil. Abas fixadas e abas em pastas ficam</string>
+    <string name="close_old_tabs_explanation">As abas que você não olha há 30 dias se fecham quando você abre o Okapi e vão para \"Fechadas recentemente\", que guarda as 10 últimas de cada perfil. Abas fixadas e abas em pastas ficam.</string>
     <string name="close_old_tabs_confirm_title">Fechar as abas antigas agora?</string>
-    <string name="close_old_tabs_confirm_body">Abas que se fecham agora: %1$d. \"Fechadas recentemente\" guarda só as 10 últimas de cada perfil, então as outras não poderão ser abertas de novo.</string>
+    <string name="close_old_tabs_confirm_body">Abas que se fecham agora: %1$d. \"Fechadas recentemente\" guarda só as 10 últimas de cada perfil, então as outras não poderão ser abertas de novo.</string>
     <string name="close_old_tabs_confirm">Fechar</string>
     <string name="get_newest_version">Obter a versão mais recente</string>
     <string name="engine_old">O mecanismo desta versão foi compilado em %1$s. Versões mais novas com correções de segurança podem ter saído.</string>
@@ -841,7 +841,7 @@
     <string name="fill_in">Editar %1$s no campo de endereço</string>
     <string name="search_this_time_with">Pesquisar desta vez com</string>
     <string name="search_keyword">Palavra-chave</string>
-    <string name="search_keyword_explanation">Uma palavra, sem @. Digite-a com um espaço antes de uma pesquisa para pesquisar uma vez com este mecanismo de pesquisa.</string>
+    <string name="search_keyword_explanation">Uma palavra, sem @⁠. Digite-a com um espaço antes de uma pesquisa para pesquisar uma vez com este mecanismo de pesquisa.</string>
     <string name="search_keyword_taken">Outro mecanismo de pesquisa tem esta palavra-chave.</string>
     <string name="custom_suggest_address">Endereço de sugestões (opcional)</string>
     <string name="custom_suggest_explanation" formatted="false">Consultado para sugestões enquanto você digita, com %s no lugar do texto. Deve estar no mesmo site que o endereço de pesquisa.</string>

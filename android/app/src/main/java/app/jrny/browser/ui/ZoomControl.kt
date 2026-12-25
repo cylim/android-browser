@@ -37,7 +37,7 @@ fun ZoomControl(percent: Int, onZoom: ((Int) -> Unit)?) {
         modifier = Modifier.heightIn(min = 48.dp).padding(start = 12.dp, end = 4.dp).testTag("menu-zoom"),
     ) {
         Icon(JrnyIcons.Zoom, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(stringResource(R.string.zoom), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp).weight(1f, fill = false))
+        Text(stringResource(R.string.zoom), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(start = 12.dp).weight(1f, fill = false))
         IconButton(onClick = { smaller?.let { onZoom?.invoke(it) } }, enabled = onZoom != null && smaller != null, modifier = Modifier.padding(start = 8.dp).testTag("menu-zoom-out")) {
             Icon(JrnyIcons.ZoomOut, stringResource(R.string.zoom_out))
         }

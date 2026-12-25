@@ -133,7 +133,8 @@ private fun EngineRow(label: String, keyword: String, selected: Boolean, tag: St
     ) {
         Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(keyword, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            // Isolated left to right, so right to left text shows "@google", not "google@".
+            Text("\u2066$keyword\u2069", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onEdit != null) {
             IconButton(onClick = onEdit, modifier = Modifier.testTag("$tag-edit")) {

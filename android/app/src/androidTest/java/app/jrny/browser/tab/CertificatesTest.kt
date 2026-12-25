@@ -102,6 +102,11 @@ class CertificatesTest {
         val tab = newTab(profile)
         val address = server.url("/")
         assertRefused(tab, address)
+        // Reload asks for the page again in place of its error page, so Back still has nowhere to go.
+        onMain { tab.reload() }
+        Thread.sleep(2_000)
+        await("refused again", timeoutMs = 30_000) { tab.loadError != null && !tab.isLoading }
+        assertFalse(onMain { tab.canGoBack })
 
         // The first step shows what is wrong; nothing goes through before the second.
         onMain { tab.showCertificateDetails() }
@@ -118,6 +123,8 @@ class CertificatesTest {
         await("marked") { tab.security != null }
         assertTrue(onMain { tab.security!!.exception })
         assertEquals(PageSecurity.Connection.NotSecure, onMain { connectionOf(tab.url, tab.security) })
+        // The page took the error page's place: Back doesn't lead to the error page again.
+        assertFalse(onMain { tab.canGoBack })
 
         // Another Profile, and the Profile's own Private Tabs, still get the error page, and
         // send the device nothing: the engine would let its certificate through everywhere.

@@ -678,9 +678,9 @@
     <string name="inactive_tabs_setting">Nieaktywne karty</string>
     <string name="inactive_tabs_explanation">Karty, których nie oglądasz od 14 dni, zbierają się w „Nieaktywne” na końcu listy kart</string>
     <string name="close_old_tabs_setting">Zamykaj karty po 30 dniach</string>
-    <string name="close_old_tabs_explanation">Karty, których nie oglądasz od 30 dni, zamykają się, gdy otwierasz Okapi, i trafiają do „Ostatnio zamknięte”, gdzie zostaje 10 ostatnich z każdego profilu. Przypięte karty i karty w folderach zostają</string>
+    <string name="close_old_tabs_explanation">Karty, których nie oglądasz od 30 dni, zamykają się, gdy otwierasz Okapi, i trafiają do „Ostatnio zamknięte”, gdzie zostaje 10 ostatnich z każdego profilu. Przypięte karty i karty w folderach zostają.</string>
     <string name="close_old_tabs_confirm_title">Zamknąć teraz stare karty?</string>
-    <string name="close_old_tabs_confirm_body">Karty, które zamkną się teraz: %1$d. „Ostatnio zamknięte” zachowuje tylko 10 ostatnich z każdego profilu, więc pozostałych nie da się ponownie otworzyć.</string>
+    <string name="close_old_tabs_confirm_body">Karty, które zamkną się teraz: %1$d. „Ostatnio zamknięte” zachowuje tylko 10 ostatnich z każdego profilu, więc pozostałych nie da się ponownie otworzyć.</string>
     <string name="close_old_tabs_confirm">Zamknij je</string>
     <string name="get_newest_version">Pobierz najnowszą wersję</string>
     <string name="engine_old">Silnik w tej wersji zbudowano %1$s. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
@@ -862,7 +862,7 @@
     <string name="fill_in">Edytuj %1$s w polu adresu</string>
     <string name="search_this_time_with">Tym razem szukaj w</string>
     <string name="search_keyword">Słowo kluczowe</string>
-    <string name="search_keyword_explanation">Jedno słowo, bez @. Wpisz je ze spacją przed wyszukiwaniem, aby raz wyszukać w tej wyszukiwarce.</string>
+    <string name="search_keyword_explanation">Jedno słowo, bez @⁠. Wpisz je ze spacją przed wyszukiwaniem, aby raz wyszukać w tej wyszukiwarce.</string>
     <string name="search_keyword_taken">Inna wyszukiwarka ma to słowo kluczowe.</string>
     <string name="custom_suggest_address">Adres podpowiedzi (opcjonalnie)</string>
     <string name="custom_suggest_explanation" formatted="false">Pytany o podpowiedzi podczas pisania, z %s w miejscu tekstu. Musi być w tej samej witrynie co adres wyszukiwania.</string>

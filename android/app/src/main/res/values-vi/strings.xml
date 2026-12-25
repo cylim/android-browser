@@ -621,9 +621,9 @@
     <string name="inactive_tabs_setting">Thẻ không hoạt động</string>
     <string name="inactive_tabs_explanation">Các thẻ bạn không xem trong 14 ngày được gom vào \"Không hoạt động\" ở cuối danh sách thẻ</string>
     <string name="close_old_tabs_setting">Đóng thẻ sau 30 ngày</string>
-    <string name="close_old_tabs_explanation">Các thẻ bạn không xem trong 30 ngày sẽ đóng khi bạn mở Okapi và chuyển vào \"Đóng gần đây\", nơi giữ 10 thẻ mới nhất của mỗi hồ sơ. Thẻ đã ghim và thẻ trong thư mục được giữ lại</string>
+    <string name="close_old_tabs_explanation">Các thẻ bạn không xem trong 30 ngày sẽ đóng khi bạn mở Okapi và chuyển vào \"Đóng gần đây\", nơi giữ 10 thẻ mới nhất của mỗi hồ sơ. Thẻ đã ghim và thẻ trong thư mục được giữ lại.</string>
     <string name="close_old_tabs_confirm_title">Đóng các thẻ cũ ngay bây giờ?</string>
-    <string name="close_old_tabs_confirm_body">Số thẻ đóng ngay bây giờ: %1$d. \"Đóng gần đây\" chỉ giữ 10 thẻ mới nhất của mỗi hồ sơ, nên các thẻ còn lại không thể mở lại.</string>
+    <string name="close_old_tabs_confirm_body">Số thẻ đóng ngay bây giờ: %1$d. \"Đóng gần đây\" chỉ giữ 10 thẻ mới nhất của mỗi hồ sơ, nên các thẻ còn lại không thể mở lại.</string>
     <string name="close_old_tabs_confirm">Đóng</string>
     <string name="get_newest_version">Tải phiên bản mới nhất</string>
     <string name="engine_old">Công cụ của phiên bản này được tạo ngày %1$s. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>
@@ -799,7 +799,7 @@
     <string name="fill_in">Sửa %1$s trong ô địa chỉ</string>
     <string name="search_this_time_with">Lần này tìm bằng</string>
     <string name="search_keyword">Từ khóa</string>
-    <string name="search_keyword_explanation">Một từ, không có @. Gõ từ này và một dấu cách trước nội dung tìm để tìm một lần bằng công cụ tìm kiếm này.</string>
+    <string name="search_keyword_explanation">Một từ, không có @⁠. Gõ từ này và một dấu cách trước nội dung tìm để tìm một lần bằng công cụ tìm kiếm này.</string>
     <string name="search_keyword_taken">Một công cụ tìm kiếm khác đã có từ khóa này.</string>
     <string name="custom_suggest_address">Địa chỉ gợi ý (không bắt buộc)</string>
     <string name="custom_suggest_explanation" formatted="false">Được hỏi để gợi ý khi bạn gõ, với %s ở chỗ của văn bản. Địa chỉ này phải cùng trang web với địa chỉ tìm kiếm.</string>

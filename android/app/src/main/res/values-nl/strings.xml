@@ -640,9 +640,9 @@
     <string name="inactive_tabs_setting">Inactieve tabbladen</string>
     <string name="inactive_tabs_explanation">Tabbladen die je 14 dagen niet hebt bekeken, komen samen onder \"Inactief\" aan het eind van de tabbladlijst</string>
     <string name="close_old_tabs_setting">Tabbladen na 30 dagen sluiten</string>
-    <string name="close_old_tabs_explanation">Tabbladen die je 30 dagen niet hebt bekeken, sluiten als je Okapi opent en komen onder \"Onlangs gesloten\", dat de laatste 10 van elk profiel bewaart. Vastgezette tabbladen en tabbladen in mappen blijven</string>
+    <string name="close_old_tabs_explanation">Tabbladen die je 30 dagen niet hebt bekeken, sluiten als je Okapi opent en komen onder \"Onlangs gesloten\", dat de laatste 10 van elk profiel bewaart. Vastgezette tabbladen en tabbladen in mappen blijven.</string>
     <string name="close_old_tabs_confirm_title">Oude tabbladen nu sluiten?</string>
-    <string name="close_old_tabs_confirm_body">Tabbladen die nu sluiten: %1$d. \"Onlangs gesloten\" bewaart alleen de laatste 10 van elk profiel, dus de andere kun je niet meer openen.</string>
+    <string name="close_old_tabs_confirm_body">Tabbladen die nu sluiten: %1$d. \"Onlangs gesloten\" bewaart alleen de laatste 10 van elk profiel, dus de andere kun je niet meer openen.</string>
     <string name="close_old_tabs_confirm">Sluiten</string>
     <string name="get_newest_version">De nieuwste versie halen</string>
     <string name="engine_old">De engine in deze versie is gebouwd op %1$s. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
@@ -820,7 +820,7 @@
     <string name="fill_in">%1$s bewerken in het adresveld</string>
     <string name="search_this_time_with">Deze keer zoeken met</string>
     <string name="search_keyword">Trefwoord</string>
-    <string name="search_keyword_explanation">Eén woord, zonder @. Typ het met een spatie voor een zoekopdracht om één keer met deze zoekmachine te zoeken.</string>
+    <string name="search_keyword_explanation">Eén woord, zonder @⁠. Typ het met een spatie voor een zoekopdracht om één keer met deze zoekmachine te zoeken.</string>
     <string name="search_keyword_taken">Een andere zoekmachine heeft dit trefwoord.</string>
     <string name="custom_suggest_address">Adres voor suggesties (optioneel)</string>
     <string name="custom_suggest_explanation" formatted="false">Wordt tijdens het typen om suggesties gevraagd, met %s op de plek van de tekst. Het moet op dezelfde website staan als het zoekadres.</string>
