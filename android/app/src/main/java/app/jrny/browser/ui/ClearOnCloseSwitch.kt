@@ -44,7 +44,7 @@ internal fun ClearOnCloseSwitch(on: Boolean, onChange: (Boolean) -> Unit) {
             .testTag("profile-clear-on-close"),
     ) {
         Column(Modifier.weight(1f).padding(end = 16.dp)) {
-            Text(stringResource(R.string.clear_on_close), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(R.string.clear_on_close), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(
                 stringResource(R.string.clear_on_close_explanation),
                 style = MaterialTheme.typography.bodySmall,

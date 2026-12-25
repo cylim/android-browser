@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -373,8 +374,8 @@ private fun PinnedTile(bookmark: Bookmark, cardColor: Color, onClick: () -> Unit
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
             val close = { menu = false }
-            HoldMenuItem(R.string.rename, "tile-rename", null, close) { onDialog(PinDialog.Rename(bookmark)) }
-            HoldMenuItem(R.string.edit_address, "tile-address", null, close) { onDialog(PinDialog.EditAddress(bookmark)) }
+            HoldMenuItem(R.string.rename, "tile-rename", Icons.Filled.Edit, close) { onDialog(PinDialog.Rename(bookmark)) }
+            HoldMenuItem(R.string.edit_address, "tile-address", JrnyIcons.Link, close) { onDialog(PinDialog.EditAddress(bookmark)) }
             HoldMenuItem(R.string.move_to_folder, "tile-move", JrnyIcons.Folder, close) { onDialog(PinDialog.Move(bookmark)) }
             HoldMenuItem(R.string.unpin, "tile-unpin", JrnyIcons.Pin, close) { pins.unpin(bookmark) }
         }

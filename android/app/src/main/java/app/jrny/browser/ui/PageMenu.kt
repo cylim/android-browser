@@ -222,7 +222,7 @@ fun PageMenu(
             Item(if (reading) R.string.reading_list_remove_page else R.string.reading_list_add, JrnyIcons.ReadingList, "menu-reading-list-add", enabled = url != null && !private) {
                 library.toggleReading(url!!, tab.pageTitle.orEmpty())
             }
-            Item(R.string.save_page, JrnyIcons.ReadingList, "menu-save-page", enabled = url != null && !private, onClick = library.savePage)
+            Item(R.string.save_page, JrnyIcons.DownloadForOffline, "menu-save-page", enabled = url != null && !private, onClick = library.savePage)
             // Whether the site gets its desktop version.
             SwitchItem(R.string.site_setting_desktop, JrnyIcons.Desktop, "menu-desktop-site", tab.desktopSite, enabled = url != null && onDesktopSite != null) {
                 onDesktopSite?.invoke(it)

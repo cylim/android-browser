@@ -337,7 +337,12 @@ fun ProfileEditorDialog(
                         .testTag("profile-lock"),
                 ) {
                     Column(Modifier.weight(1f).padding(end = 16.dp)) {
-                        Text(stringResource(R.string.lock_profile), style = MaterialTheme.typography.bodyLarge)
+                        // A dialog's text is grey: a row the person can use takes the full text color, one they can't the disabled one.
+                        Text(
+                            stringResource(R.string.lock_profile),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (canLock || locked) 1f else 0.38f),
+                        )
                         Text(
                             stringResource(if (canLock || locked) R.string.lock_profile_explanation else R.string.lock_needs_screen_lock),
                             style = MaterialTheme.typography.bodySmall,

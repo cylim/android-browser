@@ -1,5 +1,12 @@
 package app.jrny.browser.ui
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.clickable
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -106,9 +113,31 @@ fun TabSelectionBar(selection: TabSelection, tabs: TabsUi, others: List<Profile>
             TextButton(onClick = selection::end, modifier = Modifier.testTag("end-selection")) { Text(stringResource(R.string.done)) }
         }
         Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+            // Each action names itself under its icon, a quarter of the width each.
             @Composable
-            fun Action(icon: ImageVector, label: Int, tag: String, enabled: Boolean, onClick: () -> Unit) {
-                IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) { Icon(icon, stringResource(label)) }
+            fun RowScope.Action(icon: ImageVector, label: Int, tag: String, enabled: Boolean, onClick: () -> Unit) {
+                val color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f)
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+                        .padding(vertical = 4.dp)
+                        .testTag(tag),
+                ) {
+                    Icon(icon, contentDescription = null, tint = color)
+                    Text(
+                        stringResource(label),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = color,
+                        textAlign = TextAlign.Center,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                    )
+                }
             }
             Action(Icons.Filled.Close, R.string.close_tabs, "selection-close", picked.isNotEmpty()) {
                 tabs.closeInactive(picked.map { it.id })
@@ -120,6 +149,16 @@ fun TabSelectionBar(selection: TabSelection, tabs: TabsUi, others: List<Profile>
             }
             Action(JrnyIcons.Folder, R.string.move_tab_to_folder, "selection-folder", groupable.isNotEmpty()) { dialog = PinDialog.MoveTabs(groupable) }
             Action(Icons.AutoMirrored.Filled.ExitToApp, R.string.move_to_profile, "selection-move", movable.isNotEmpty() && others.isNotEmpty()) { moving = true }
+        }
+        // Why Move to Profile can't be used, as the page menu says.
+        if (others.isEmpty()) {
+            Text(
+                stringResource(R.string.menu_needs_second_profile),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.End,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = LIST_TEXT_INSET).testTag("selection-move-reason"),
+            )
         }
     }
     dialog?.let { open ->

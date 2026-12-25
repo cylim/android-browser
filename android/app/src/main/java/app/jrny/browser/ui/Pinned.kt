@@ -19,6 +19,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -285,10 +287,10 @@ fun PinnedRow(
             )
             // The Tab has moved on from the page that was pinned.
             if (openTab != null && openTab.url != bookmark.url) {
-                Item(R.string.back_to_pinned_page, "pinned-reset") { pins.reset(bookmark) }
+                Item(R.string.back_to_pinned_page, "pinned-reset", Icons.Filled.Refresh) { pins.reset(bookmark) }
             }
-            Item(R.string.rename, "pinned-rename") { onDialog(PinDialog.Rename(bookmark)) }
-            Item(R.string.edit_address, "pinned-address") { onDialog(PinDialog.EditAddress(bookmark)) }
+            Item(R.string.rename, "pinned-rename", Icons.Filled.Edit) { onDialog(PinDialog.Rename(bookmark)) }
+            Item(R.string.edit_address, "pinned-address", JrnyIcons.Link) { onDialog(PinDialog.EditAddress(bookmark)) }
             Item(R.string.move_to_folder, "pinned-move", JrnyIcons.Folder) { onDialog(PinDialog.Move(bookmark)) }
             if (onMoveUp != null) Item(R.string.move_up, "pinned-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
             if (onMoveDown != null) Item(R.string.move_down, "pinned-down", Icons.Filled.KeyboardArrowDown, onMoveDown)

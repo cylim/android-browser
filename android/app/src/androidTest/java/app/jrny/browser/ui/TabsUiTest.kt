@@ -642,6 +642,9 @@ class TabsUiTest {
         compose.onNodeWithTag("tabs-selected").assertTextEquals("2 Tabs selected")
         // A Tab that is empty can't be pinned, but the news page can.
         compose.onNodeWithTag("selection-pin").assertIsEnabled()
+        // Each action says what it does under its icon.
+        compose.onNodeWithTag("selection-pin").assertTextEquals("Pin Tabs")
+        compose.onNodeWithTag("selection-close").assertTextEquals("Close Tabs")
         compose.onNodeWithTag("selection-close").performClick()
         assertEquals(listOf(listOf(news.id, empty.id)), closedTogether)
         compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()

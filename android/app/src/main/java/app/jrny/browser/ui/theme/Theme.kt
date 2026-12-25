@@ -70,6 +70,7 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
  * allows it, so a long German or Dutch word at 200% font size breaks between syllables and
  * not after whatever letter reached the edge. Headlines, such as a dialog's title, break between
  * words: their few long lines would otherwise hyphenate a word that fits whole on the next line.
+ * So do labels, of menu items and buttons.
  */
 private val Wrapping: Typography = Typography().run {
     fun TextStyle.wraps() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
@@ -79,7 +80,8 @@ private val Wrapping: Typography = Typography().run {
         headlineLarge.heads(), headlineMedium.heads(), headlineSmall.heads(),
         titleLarge.wraps(), titleMedium.wraps(), titleSmall.wraps(),
         bodyLarge.wraps(), bodyMedium.wraps(), bodySmall.wraps(),
-        labelLarge.wraps(), labelMedium.wraps(), labelSmall.wraps(),
+        // Labels of menu items and buttons are a few words: a word that fits on the next line moves whole.
+        labelLarge.heads(), labelMedium.heads(), labelSmall.heads(),
     )
 }
 
