@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
@@ -93,6 +94,7 @@ class StartPageUiTest {
 
     private var windowSize by mutableStateOf(PHONE_PORTRAIT)
     private var shown by mutableStateOf(empty)
+    private var appDensity = 1f
 
     /**
      * Shows the window at [size] with [selected] as the shown Tab. An empty Tab puts the keyboard
@@ -104,6 +106,8 @@ class StartPageUiTest {
         shown = selected
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(windowSize)) {
+                // A forced size larger than the screen lowers the density, so sizes are checked in this one.
+                appDensity = LocalDensity.current.density
                 JrnyTheme {
                     BrowserWindow(
                         tab,
@@ -236,7 +240,9 @@ class StartPageUiTest {
             // Within a pixel, which the layout rounds one way or the other.
             assertEquals((hide.right - hide.left).value, (keep.right - keep.left).value, 1.5f)
             assertEquals((hide.bottom - hide.top).value, (keep.bottom - keep.top).value, 1.5f)
-            assertTrue("a 48dp target", hide.bottom - hide.top >= 48.dp)
+            // In whole pixels, which the layout rounds 48dp to at that density.
+            val height = compose.onNodeWithTag("cookie-offer-hide").fetchSemanticsNode().size.height
+            assertTrue("a 48dp target, not ${height / appDensity}dp", height >= 48f * appDensity - 1f)
         }
         compose.onNodeWithTag("cookie-offer-keep").performClick()
         compose.onNodeWithTag("start-page-cookie-offer").assertDoesNotExist()
