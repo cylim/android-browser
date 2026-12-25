@@ -38,6 +38,15 @@ class EngineAgeUiTest {
     private val built = EngineAge.builtAt!!
     private var tab: Tab? = null
 
+    /** Text left on the clipboard would offer "Paste and go" in the new Tab, in the bar's place. */
+    @org.junit.Before
+    fun emptyClipboard() {
+        compose.runOnUiThread {
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+                .getSystemService(android.content.ClipboardManager::class.java).clearPrimaryClip()
+        }
+    }
+
     @After
     fun destroyTab() {
         tab?.let { compose.runOnUiThread { it.destroy() } }

@@ -854,4 +854,8 @@
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 與網站資料嗎？</string>
     <string name="clear_site_data_body">你將在此設定檔中登出 %1$s，它在這裡儲存的資料會被刪除。其他設定檔保留各自的資料。</string>
     <string name="clear_site_data_body_private">你將在私密分頁中登出 %1$s，它在那裡儲存的資料會被刪除。</string>
+    <string name="send_to_device">傳送到裝置</string>
+    <string name="send_to_device_sent">已傳送。下次 Okapi 在 %1$s 上同步時，這個分頁會在那裡開啟。</string>
+    <string name="push_hint">只有在 %1$s 的某個頁面開啟時，它才能傳送通知給你。</string>
+    <string name="push_turn_on">開啟推播</string>
 </resources>

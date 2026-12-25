@@ -42,6 +42,12 @@ object JrnyIcons {
     val FillIn: ImageVector = icon("FillIn", "M5,15h2V8.41L18.59,20 20,18.59 8.41,7H15V5H5V15z")
 
     /** Material's "Pause". */
+    /** A computer and a phone: another device that syncs. */
+    val Devices: ImageVector = icon(
+        "Devices",
+        "M4,6h18V4H4c-1.1,0 -2,0.9 -2,2v11H0v3h14v-3H4V6zM23,8h-6c-0.55,0 -1,0.45 -1,1v10c0,0.55 0.45,1 1,1h6c0.55,0 1,-0.45 1,-1V9c0,-0.55 -0.45,-1 -1,-1zM22,17h-4v-7h4v7z",
+    )
+
     val Pause: ImageVector = icon("Pause", "M6,19h4V5H6v14zM14,5v14h4V5h-4z")
 
     /** A push pin: a Pinned Tab. */

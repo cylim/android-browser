@@ -917,4 +917,8 @@
     <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>
     <string name="clear_site_data_body">You\'ll be signed out of %1$s in this Profile, and what it saved here is deleted. Other Profiles keep theirs.</string>
     <string name="clear_site_data_body_private">You\'ll be signed out of %1$s in your Private Tabs, and what it saved there is deleted.</string>
+    <string name="send_to_device">Send to device</string>
+    <string name="send_to_device_sent">Sent. The Tab opens on %1$s the next time Okapi syncs there.</string>
+    <string name="push_hint">%1$s can notify you only while one of its pages is open.</string>
+    <string name="push_turn_on">Turn on push</string>
 </resources>

@@ -875,4 +875,8 @@
     <string name="clear_site_data_title">Cookies und Website-Daten von %1$s löschen?</string>
     <string name="clear_site_data_body">Du wirst in diesem Profil von %1$s abgemeldet, und was die Website hier gespeichert hat, wird gelöscht. Andere Profile behalten ihre Daten.</string>
     <string name="clear_site_data_body_private">Du wirst in deinen privaten Tabs von %1$s abgemeldet, und was die Website dort gespeichert hat, wird gelöscht.</string>
+    <string name="send_to_device">An Gerät senden</string>
+    <string name="send_to_device_sent">Gesendet. Der Tab öffnet sich auf %1$s, sobald Okapi dort das nächste Mal synchronisiert.</string>
+    <string name="push_hint">%1$s kann dich nur benachrichtigen, solange eine seiner Seiten geöffnet ist.</string>
+    <string name="push_turn_on">Push einschalten</string>
 </resources>

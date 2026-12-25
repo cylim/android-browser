@@ -875,4 +875,8 @@
     <string name="clear_site_data_title">%1$s की कुकी और साइट डेटा साफ़ करें?</string>
     <string name="clear_site_data_body">इस प्रोफ़ाइल में आप %1$s से साइन आउट हो जाएंगे, और उसने यहां जो सहेजा है वह मिट जाएगा। दूसरी प्रोफ़ाइल का डेटा बना रहेगा।</string>
     <string name="clear_site_data_body_private">आपके निजी टैब में आप %1$s से साइन आउट हो जाएंगे, और उसने वहां जो सहेजा है वह मिट जाएगा।</string>
+    <string name="send_to_device">डिवाइस पर भेजें</string>
+    <string name="send_to_device_sent">भेज दिया गया। अगली बार जब Okapi %1$s पर सिंक करेगा, तब वहाँ यह टैब खुलेगा।</string>
+    <string name="push_hint">%1$s आपको सूचनाएँ तभी भेज सकता है जब उसका कोई पेज खुला हो।</string>
+    <string name="push_turn_on">पुश चालू करें</string>
 </resources>

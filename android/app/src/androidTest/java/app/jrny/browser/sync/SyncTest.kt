@@ -67,7 +67,11 @@ class SyncTest {
                     override fun read(entry: SyncEntry): ByteArray? = local.read(entry).also { reads++ }
                 }
             }
-            return Sync(store, database.sync(), backups, folderOf = folder, scope, now = { clock += 1_000; clock }, iterations = iterations)
+            return Sync(
+                store, database.sync(), backups, folderOf = folder, scope,
+                openTab = { profile, url -> database.tabs().openBehind(profile.value.toLong(), url) != null },
+                now = { clock += 1_000; clock }, iterations = iterations,
+            )
         }
 
         init {
@@ -280,6 +284,56 @@ class SyncTest {
         tablet.start(history = true)
         val visits = tablet.database.history().observe(tablet.only("Work").id, 10).first()
         assertEquals(listOf("https://docs.example/"), visits.map { it.url })
+    }
+
+    @Test
+    fun aSentTabOpensOnceOnTheOtherDeviceAndWaitsThereWhileItsProfileIsLocked() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        assertEquals(SyncStart.Started, phone.start())
+        val tablet = Device("tablet")
+        tablet.profile("Work")
+        assertEquals(SyncStart.Started, tablet.start())
+        phone.sync.syncNow()
+        val tabletId = tablet.store.config!!.device
+        assertEquals(listOf(SyncDevice(tabletId, "tablet")), phone.sync.devices.value)
+
+        fun tabs(device: Device) = runBlocking { device.database.tabs().observe(device.only("work").id).first().map { it.url } }
+        val before = tabs(tablet)
+        assertTrue(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart", "Cart", tabletId))
+        phone.sync.syncNow()
+        // The address travels encrypted.
+        val file = shared.listFiles()!!.first { it.name == SyncFile.nameOf(phone.store.config!!.device) }.readText()
+        assertFalse(file.contains("shop.example"))
+
+        // While the tablet's Work has its lock on, the Tab waits.
+        val tabletWork = tablet.only("work")
+        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = true)
+        tablet.sync.syncNow()
+        assertEquals(before, tabs(tablet))
+        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = false)
+        tablet.sync.syncNow()
+        assertEquals(before + "https://shop.example/cart", tabs(tablet))
+
+        // It opens once, even after the app restarts, and the phone lets it go once the tablet says so.
+        tablet.restart()
+        tablet.sync.syncNow()
+        assertEquals(before + "https://shop.example/cart", tabs(tablet))
+        phone.sync.syncNow()
+        assertTrue(phone.store.sends().pending.isEmpty())
+        tablet.sync.syncNow()
+        assertEquals(before + "https://shop.example/cart", tabs(tablet))
+    }
+
+    @Test
+    fun nothingIsSentFromAProfileWithALock() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        assertEquals(SyncStart.Started, phone.start())
+        val row = phone.only("work")
+        phone.database.profiles().update(row.id, row.name, row.color, row.icon, row.tint, locked = true)
+        assertFalse(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart", "Cart", "another-device"))
+        assertTrue(phone.store.sends().pending.isEmpty())
     }
 
     private companion object {

@@ -134,7 +134,15 @@ class WebAppTest {
             assertEquals("true", TestPages.runInPage(window.tab, "matchMedia('(display-mode: fullscreen)').matches"))
             assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE, onMain { activity.requestedOrientation })
             // The test's clock draws the window's frames, so the wait runs on it.
-            fun barsShown() = onMain { androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars()) }
+            // Before Android 11 the window's flag says whether the bars show.
+            fun barsShown() = onMain {
+                if (android.os.Build.VERSION.SDK_INT < 30) {
+                    @Suppress("DEPRECATION")
+                    activity.window.decorView.systemUiVisibility and android.view.View.SYSTEM_UI_FLAG_FULLSCREEN == 0
+                } else {
+                    androidx.core.view.ViewCompat.getRootWindowInsets(activity.window.decorView)?.isVisible(androidx.core.view.WindowInsetsCompat.Type.statusBars())
+                }
+            }
             compose.waitUntil(10_000) { barsShown() == false }
             compose.waitForIdle()
             assertTrue(compose.onAllNodesWithTagCount("window-bar") == 0)

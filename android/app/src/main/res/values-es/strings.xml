@@ -896,4 +896,8 @@
     <string name="clear_site_data_title">¿Borrar las cookies y los datos del sitio de %1$s?</string>
     <string name="clear_site_data_body">Se cerrará tu sesión en %1$s en este perfil y se borrará lo que guardó aquí. Los demás perfiles conservan sus datos.</string>
     <string name="clear_site_data_body_private">Se cerrará tu sesión en %1$s en tus pestañas privadas y se borrará lo que guardó allí.</string>
+    <string name="send_to_device">Enviar a dispositivo</string>
+    <string name="send_to_device_sent">Enviada. La pestaña se abrirá en %1$s la próxima vez que Okapi sincronice allí.</string>
+    <string name="push_hint">%1$s solo puede enviarte notificaciones mientras una de sus páginas esté abierta.</string>
+    <string name="push_turn_on">Activar Push</string>
 </resources>

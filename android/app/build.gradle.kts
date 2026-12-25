@@ -111,7 +111,7 @@ android {
 
     defaultConfig {
         applicationId = "app.jrny.browser"
-        minSdk = 31
+        minSdk = 29
         targetSdk = 37
         versionCode = 1
         versionName = "0.1.0"

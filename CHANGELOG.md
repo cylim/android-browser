@@ -478,6 +478,13 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: after one Profile let a device's certificate through, "Details" on that device's error page in another Profile, or in a Private Tab, sent the device a request. The details now show the certificate let through, and send nothing.
 - Fixed: on a tablet, when more Tabs were open than stay loaded, Okapi could unload a Tab shown a moment ago, even a window a page opened, and keep one not shown for longer. The Sidebar's list of Tabs changed which counted as most recently shown. Now only showing a Tab does.
 
+### Android 10 and the last scores, 2026-12-25
+
+- Okapi runs on Android 10 (API 29) and later, as Chrome does, no longer only on Android 12 and later ([#44](https://github.com/cylim/android-browser/issues/44)). On Android 10 and 11 its colors are its own, cream and brown, since Android has no palette for apps there. A locked Profile's window is secure there, as on Android 12, and a link for another app goes to that app by name or to Android's chooser without the browsers.
+- Matching history for the address field no longer takes over a second on Android 10 at 5,000 visits: Okapi looks up a page's title only for the pages it offers.
+- "Send to device" in the page menu sends the page to another device that syncs. It travels in this device's encrypted sync file and opens there as a Tab of the same Profile at that device's next sync. Not from a Private Tab or a Profile with a lock.
+- Allowing a site notifications in a Profile push doesn't reach shows a note that they come only while one of its pages is open, with "Turn on push", which opens the Push dialog.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
@@ -488,6 +495,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
-- Translations are written by Claude and not yet checked by native speakers. On Android 12 there is no Language row: Okapi follows the device's language.
+- Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

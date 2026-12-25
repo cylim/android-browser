@@ -46,6 +46,7 @@ class AutofillTest {
         shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
         // It may still run from an earlier test and remember what it was handed then.
         shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name} reset")
+        shell("run-as app.jrny.browser.test rm -f files/described files/saved")
     }
 
     @After
@@ -104,7 +105,12 @@ class AutofillTest {
     }
 
     /** What the test's password manager says, in its own process: what it was asked and handed. */
-    private fun passwordManager(): String = shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
+    private fun passwordManager(): String =
+        shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
+            .plus("\nfields=" + kept("described") + "\nsaved=" + kept("saved"))
+
+    /** What the password manager wrote to its file [name], read even after Android ended its process. */
+    private fun kept(name: String): String = shell("run-as app.jrny.browser.test cat files/$name").takeUnless { "No such file" in it }.orEmpty()
 
     /** Opens a sign-in page and taps its username field until Android asks the password manager to fill it. */
     private fun tapUsername(): Tab {

@@ -4,7 +4,9 @@
     <color name="ic_launcher_background">#F5EFE4</color>
     <!-- Launcher shortcuts' marks and the search widget (SPEC, "Launcher shortcuts and search widget"). -->
     <color name="shortcut_icon">#3B2A1E</color>
-    <color name="search_widget_surface">@android:color/system_neutral1_50</color>
-    <color name="search_widget_text">@android:color/system_neutral1_900</color>
-    <color name="search_widget_hint">@android:color/system_neutral2_700</color>
+    <!-- Android 10 and 11 have no device palette: the brand cream and brown. values-v31 has the palette's. -->
+    <color name="search_widget_surface">#F5EFE4</color>
+    <color name="search_widget_text">#3B2A1E</color>
+    <color name="search_widget_hint">#5E4D40</color>
+    <dimen name="search_widget_radius">16dp</dimen>
 </resources>

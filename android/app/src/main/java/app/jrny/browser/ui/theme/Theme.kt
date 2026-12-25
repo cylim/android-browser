@@ -1,10 +1,13 @@
 package app.jrny.browser.ui.theme
 
+import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
@@ -79,10 +82,46 @@ private val Wrapping: Typography = Typography().run {
 /** The browser's accent for a Profile's [color]: as it is on a light surface, lightened on a dark one. */
 fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.White, 0.6f) else color
 
-/** The app's colors, from the device's own palette, light or dark as [theme] says. */
+/**
+ * The app's colors, from the device's own palette, light or dark as [theme] says. Android 10 and
+ * 11 have no palette for apps, so there they are Okapi's own, from the cream and brown of its mark.
+ */
 @Composable
 fun JrnyTheme(theme: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
     val context = LocalContext.current
-    val colors = if (theme.isDark()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val dark = theme.isDark()
+    val colors = when {
+        Build.VERSION.SDK_INT < 31 -> if (dark) OkapiDark else OkapiLight
+        dark -> dynamicDarkColorScheme(context)
+        else -> dynamicLightColorScheme(context)
+    }
     MaterialTheme(colorScheme = colors, typography = Wrapping, content = content)
 }
+
+private val OkapiLight = lightColorScheme(
+    primary = Color(0xFF6D4C35), onPrimary = Color.White,
+    primaryContainer = Color(0xFFF5DCC6), onPrimaryContainer = Color(0xFF3B2A1E),
+    secondary = Color(0xFF6F5B4B), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFF5EFE4), onSecondaryContainer = Color(0xFF3B2A1E),
+    background = Color(0xFFFFFBF8), onBackground = Color(0xFF1F1A16),
+    surface = Color(0xFFFFFBF8), onSurface = Color(0xFF1F1A16),
+    surfaceVariant = Color(0xFFF1E6DB), onSurfaceVariant = Color(0xFF50443B),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFFBF3EC),
+    surfaceContainer = Color(0xFFF5EDE5), surfaceContainerHigh = Color(0xFFEFE7DF),
+    surfaceContainerHighest = Color(0xFFE9E1D9),
+    outline = Color(0xFF82746A), outlineVariant = Color(0xFFD4C4B8),
+)
+
+private val OkapiDark = darkColorScheme(
+    primary = Color(0xFFE3BFA3), onPrimary = Color(0xFF3F2A1A),
+    primaryContainer = Color(0xFF57402D), onPrimaryContainer = Color(0xFFF5DCC6),
+    secondary = Color(0xFFDAC2B0), onSecondary = Color(0xFF3D2E22),
+    secondaryContainer = Color(0xFF54443A), onSecondaryContainer = Color(0xFFF5EFE4),
+    background = Color(0xFF18120E), onBackground = Color(0xFFEDE0D7),
+    surface = Color(0xFF18120E), onSurface = Color(0xFFEDE0D7),
+    surfaceVariant = Color(0xFF50443B), onSurfaceVariant = Color(0xFFD4C4B8),
+    surfaceContainerLowest = Color(0xFF120D0A), surfaceContainerLow = Color(0xFF201A16),
+    surfaceContainer = Color(0xFF251E19), surfaceContainerHigh = Color(0xFF302823),
+    surfaceContainerHighest = Color(0xFF3B332D),
+    outline = Color(0xFF9D8E83), outlineVariant = Color(0xFF50443B),
+)

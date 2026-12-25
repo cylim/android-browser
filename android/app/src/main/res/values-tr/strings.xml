@@ -875,4 +875,8 @@
     <string name="clear_site_data_title">%1$s için çerezler ve site verileri temizlensin mi?</string>
     <string name="clear_site_data_body">Bu profilde %1$s oturumunuz kapanır ve sitenin burada kaydettikleri silinir. Diğer profiller kendi verilerini korur.</string>
     <string name="clear_site_data_body_private">Gizli sekmelerinizde %1$s oturumunuz kapanır ve sitenin orada kaydettikleri silinir.</string>
+    <string name="send_to_device">Cihaza gönder</string>
+    <string name="send_to_device_sent">Gönderildi. Sekme, Okapi %1$s üzerinde bir sonraki eşitlemede orada açılır.</string>
+    <string name="push_hint">%1$s, yalnızca sayfalarından biri açıkken bildirim gönderebilir.</string>
+    <string name="push_turn_on">Push\'u aç</string>
 </resources>

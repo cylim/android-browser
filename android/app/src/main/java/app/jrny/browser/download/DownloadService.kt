@@ -1,6 +1,5 @@
 package app.jrny.browser.download
 
-import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -72,8 +71,8 @@ class DownloadService : Service() {
         fun start(context: Context) {
             try {
                 context.startForegroundService(Intent(context, DownloadService::class.java))
-            } catch (_: ForegroundServiceStartNotAllowedException) {
             } catch (_: IllegalStateException) {
+                // ForegroundServiceStartNotAllowedException on Android 12 and later.
             }
         }
     }

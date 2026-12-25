@@ -93,8 +93,15 @@ import java.io.File
  * Profile's Site settings.
  */
 @Composable
-fun PageAsks(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit) {
-    PermissionAskHost(tab, profileName, private, onRemember)
+fun PageAsks(
+    tab: Tab,
+    profileName: String,
+    private: Boolean,
+    onRemember: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit,
+    /** The person allowed the site at this origin notifications. */
+    onNotificationsAllowed: (SiteOrigin) -> Unit = {},
+) {
+    PermissionAskHost(tab, profileName, private, onRemember, onNotificationsAllowed)
     tab.storageAccess?.let { ask ->
         StorageAccessDialog(ask, onAnswer = { allow ->
             ask.answer(allow)
@@ -125,7 +132,13 @@ fun PageAsks(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteO
  * where to allow it.
  */
 @Composable
-private fun PermissionAskHost(tab: Tab, profileName: String, private: Boolean, onRemember: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit) {
+private fun PermissionAskHost(
+    tab: Tab,
+    profileName: String,
+    private: Boolean,
+    onRemember: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit,
+    onNotificationsAllowed: (SiteOrigin) -> Unit,
+) {
     val context = LocalContext.current
     // The ask waiting for Android's answer, with the Tab it came from: the person may show
     // another Tab while Android asks, and the answer still belongs to this one.
@@ -169,6 +182,7 @@ private fun PermissionAskHost(tab: Tab, profileName: String, private: Boolean, o
             onAlwaysAllow = {
                 onRemember(ask.origin, ask.wanted, true)
                 proceed(ask)
+                if (SiteSetting.Notifications in ask.wanted) onNotificationsAllowed(ask.origin)
             },
             onBlock = {
                 if (!private) onRemember(ask.origin, ask.wanted, false)

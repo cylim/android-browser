@@ -281,4 +281,8 @@ data class BackupSync(
     val name: String = "",
     val stamps: Map<String, app.jrny.browser.sync.Stamp> = emptyMap(),
     val deleted: Map<String, app.jrny.browser.sync.Stamp> = emptyMap(),
+    /** Tabs this device sent to another, until that device opens them. */
+    val sent: List<app.jrny.browser.sync.SentTab> = emptyList(),
+    /** The ids of Tabs other devices sent that this device opened, so their senders let them go. */
+    val opened: List<String> = emptyList(),
 )

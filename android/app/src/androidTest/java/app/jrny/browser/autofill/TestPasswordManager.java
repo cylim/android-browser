@@ -14,14 +14,19 @@ import android.util.Pair;
 import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import java.io.FileDescriptor;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.PrintWriter;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 /**
  * A password manager for tests that fills nothing. Android lists the requests it was sent
  * ({@link AutofillTest}). For a page with fields {@code id=u} and {@code id=p} it asks Android to
  * offer saving them. Its dump, which {@code dumpsys activity service} prints, says whether it was
- * handed those fields and gives the username the person agreed to save.
+ * handed those fields and gives the username the person agreed to save. Each is also written to
+ * a file of its own, {@code files/described} and {@code files/saved}: Android 10 ends the test
+ * app's process once a save is done, and {@code dumpsys} only reaches a service that runs.
  *
  * <p>It is Java: Android starts it in the test app's own process, which has no Kotlin library,
  * since that comes with the app under test.
@@ -35,7 +40,7 @@ public class TestPasswordManager extends AutofillService {
         AssistStructure structure = last(request.getFillContexts()).getStructure();
         AssistStructure.ViewNode username = find(structure, "u");
         AssistStructure.ViewNode password = find(structure, "p");
-        if (username != null && password != null) described = "u,p";
+        if (username != null && password != null) described = keep("described", "u,p");
         if (username == null || password == null) {
             callback.onSuccess(null);
             return;
@@ -51,7 +56,7 @@ public class TestPasswordManager extends AutofillService {
     public void onSaveRequest(SaveRequest request, SaveCallback callback) {
         AssistStructure.ViewNode username = find(last(request.getFillContexts()).getStructure(), "u");
         AutofillValue value = username == null ? null : username.getAutofillValue();
-        saved = value == null ? "" : value.getTextValue().toString();
+        saved = keep("saved", value == null ? "" : value.getTextValue().toString());
         callback.onSuccess();
     }
 
@@ -63,6 +68,15 @@ public class TestPasswordManager extends AutofillService {
         }
         writer.println("fields=" + described);
         writer.println("saved=" + saved);
+    }
+
+    private String keep(String name, String text) {
+        try (FileOutputStream out = openFileOutput(name, MODE_PRIVATE)) {
+            out.write(text.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+        return text;
     }
 
     private static FillContext last(List<FillContext> contexts) {

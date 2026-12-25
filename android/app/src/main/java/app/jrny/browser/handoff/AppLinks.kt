@@ -1,10 +1,12 @@
 package app.jrny.browser.handoff
 
 import android.content.ActivityNotFoundException
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import app.jrny.browser.address.WebAddress
 import java.net.URISyntaxException
 
@@ -99,12 +101,23 @@ class AppLink private constructor(
             val scheme = uri.scheme?.lowercase()?.takeIf(WebAddress::isWebScheme) ?: return null
             val packages = context.packageManager
             fun handlers(address: Uri) = packages.queryIntentActivities(browsable(Intent(Intent.ACTION_VIEW, address)), PackageManager.MATCH_DEFAULT_ONLY)
-            val browsers = handlers(Uri.parse("$scheme://$ANY_SITE/")).map { it.activityInfo.packageName }.toSet()
+            val browserActivities = handlers(Uri.parse("$scheme://$ANY_SITE/")).map { it.activityInfo }
+            val browsers = browserActivities.map { it.packageName }.toSet()
             val apps = handlers(uri).filter { it.activityInfo.packageName !in browsers && it.activityInfo.packageName != context.packageName }
             if (apps.isEmpty()) return null
-            val name = apps.map { it.activityInfo.packageName }.distinct().singleOrNull()
-                ?.let { apps.first().loadLabel(packages).toString().takeIf(String::isNotBlank) }
-            val intent = browsable(Intent(Intent.ACTION_VIEW, uri)).addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+            val only = apps.map { it.activityInfo.packageName }.distinct().singleOrNull()
+            val name = only?.let { apps.first().loadLabel(packages).toString().takeIf(String::isNotBlank) }
+            val view = browsable(Intent(Intent.ACTION_VIEW, uri))
+            val intent = when {
+                Build.VERSION.SDK_INT >= 30 -> view.addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+                // Android 10 has no such flag. The one app gets the link by name, or Android's
+                // chooser offers the apps without the browsers.
+                only != null -> view.setPackage(only)
+                else -> Intent.createChooser(view, null).putExtra(
+                    Intent.EXTRA_EXCLUDE_COMPONENTS,
+                    browserActivities.map { ComponentName(it.packageName, it.name) }.toTypedArray(),
+                )
+            }
             return AppLink(url, scheme, intent, fallback = null, webAddress = null, app = name)
         }
 

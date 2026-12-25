@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.app.PictureInPictureParams
+import android.os.Build
 import android.util.Rational
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
@@ -33,7 +34,7 @@ fun floatsWhilePlaying(tab: Tab, size: Pair<Int, Int>?): Boolean {
         val (width, height) = size ?: (16 to 9)
         // Android takes shapes from 1:2.39 to 2.39:1.
         val ratio = Rational(width, height).coerceIn(Rational(100, 239), Rational(239, 100))
-        PictureInPictureParams.Builder().setAutoEnterEnabled(playing).setAspectRatio(ratio).setSeamlessResizeEnabled(true).build()
+        floatParams(playing, ratio)
     }
     val current by rememberUpdatedState(params)
     // PictureInPictureParams.isAutoEnterEnabled reads it back only on Android 13 and later.
@@ -52,12 +53,21 @@ fun floatsWhilePlaying(tab: Tab, size: Pair<Int, Int>?): Boolean {
         onDispose {
             activity.removeOnPictureInPictureModeChangedListener(changed)
             activity.removeOnUserLeaveHintListener(leaving)
-            float(activity, PictureInPictureParams.Builder().setAutoEnterEnabled(false).build())
+            float(activity, floatParams(enters = false, ratio = null))
         }
     }
     LaunchedEffect(activity, params) { float(activity, params) }
     return floating
 }
+
+/**
+ * Android 12 and later float the window by themselves on a swipe home when [enters]. Android 10
+ * and 11 float it only on the leave hint, which Home, Recents and the swipe home all give.
+ */
+private fun floatParams(enters: Boolean, ratio: Rational?): PictureInPictureParams = PictureInPictureParams.Builder().apply {
+    if (ratio != null) setAspectRatio(ratio)
+    if (Build.VERSION.SDK_INT >= 31) setAutoEnterEnabled(enters).setSeamlessResizeEnabled(true)
+}.build()
 
 /** Only a window that may float takes these: not one in a test, or on a device without picture-in-picture. */
 private fun float(activity: ComponentActivity, params: PictureInPictureParams) {

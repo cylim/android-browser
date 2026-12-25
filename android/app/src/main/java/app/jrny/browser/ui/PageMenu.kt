@@ -102,6 +102,8 @@ fun PageMenu(
     onAddToHome: (() -> Unit)? = null,
     /** Saves the page as a PDF in Downloads. */
     onSavePdf: () -> Unit = {},
+    /** Send to device, or null where it isn't offered: no other device syncs, a Private Tab, or a Profile with a lock (SPEC, "Sync"). */
+    onSendToDevice: (() -> Unit)? = null,
     /** The extensions with a button for this page, in the order to list them, each with its button. */
     extensions: List<Pair<WebExtension, WebExtension.Action>> = emptyList(),
     /** Opens an extension's popup for the page. */
@@ -226,6 +228,7 @@ fun PageMenu(
                 Sharing.print(context, tab)
             }
             Item(R.string.save_as_pdf, JrnyIcons.PictureAsPdf, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
+            if (onSendToDevice != null) Item(R.string.send_to_device, JrnyIcons.Devices, "menu-send-to-device", enabled = url != null, onClick = onSendToDevice)
             if (onAddToHome != null) {
                 // A page whose manifest asks for a window of its own is installed as a web app (SPEC, "Web apps").
                 Item(if (tab.webApp != null) R.string.install_app else R.string.add_to_home_screen, Icons.Filled.Home, "menu-add-to-home", enabled = url != null, onClick = onAddToHome)

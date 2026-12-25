@@ -57,6 +57,9 @@ class LinksUiTest {
     fun destroy() {
         if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
         server?.close()
+        // What Copy link put there would offer "Paste and go" in the next class's empty Tab,
+        // in the place of its bar.
+        compose.runOnUiThread { instrumentation.targetContext.getSystemService(android.content.ClipboardManager::class.java).clearPrimaryClip() }
     }
 
     private fun show(private: Boolean = false) = compose.setContent {

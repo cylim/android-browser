@@ -2,7 +2,7 @@
 <!--
     The debug build's copy of main's config, for the device tests: their search engine is a server
     on 127.0.0.1 over http://. Android 17 lets http:// to the device itself through by itself;
-    Android 12 doesn't, so this build allows it there. The release build keeps main's config.
+    older versions don't, so this build allows it there. The release build keeps main's config.
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

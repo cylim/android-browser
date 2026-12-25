@@ -154,6 +154,8 @@ class PushTest {
     private fun subscription(tab: Tab): JSONObject {
         await("subscribed", 30_000) { tab.title == "subscribed" || tab.title.startsWith("error") }
         assertEquals("subscribed", onMain { tab.title })
+        // Push reaches the site, so allowing it raised no note about push.
+        compose.onNodeWithTag("push-hint-prompt").assertDoesNotExist()
         val sent = server.requests.map { it.first }.first { it.startsWith("/subscribed?") }
         return JSONObject(URLDecoder.decode(sent.substringAfter('?'), "UTF-8"))
     }

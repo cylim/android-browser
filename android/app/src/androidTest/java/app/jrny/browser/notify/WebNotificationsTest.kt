@@ -121,6 +121,18 @@ class WebNotificationsTest {
     }
 
     @Test
+    fun allowingASitePushDoesntReachLeadsToThePushDialogInOneTap() {
+        compose.runOnUiThread { browser.setPush(null, emptySet()) }
+        val tab = open(address("/"))
+        ask(tab, "permission-always")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("push-hint-prompt").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("$site can notify you only while one of its pages is open.").assertExists()
+        compose.onNodeWithTag("push-hint-action").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("push-dialog").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("push-hint-prompt").assertDoesNotExist()
+    }
+
+    @Test
     fun anAllowedSiteNotifiesWithItsProfileAndATapShowsItsTab() {
         val profile = browser.activeProfile.value!!
         val tab = open(address("/"))

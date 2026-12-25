@@ -591,16 +591,22 @@ abstract class HistoryDao {
      * The pages of [profileId]'s whole history whose address or a title contains [folded], text
      * folded by [SearchText], each once: how often and when last it was visited, and its latest
      * title. Those whose site starts with it come first, then the most visited, at most [limit].
+     *
+     * The title is looked up only for the pages kept. Android 10's SQLite would look it up for
+     * every page that matches before it sorts them, which took over a second at 5,000 visits. The
+     * outer LIMIT keeps SQLite from merging the two queries back into one.
      */
     @Query(
-        "SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
-            "COALESCE((SELECT named.title FROM history AS named WHERE named.profileId = :profileId AND named.url = history.url " +
+        "SELECT url, visits, lastVisited, " +
+            "COALESCE((SELECT named.title FROM history AS named WHERE named.profileId = :profileId AND named.url = page.url " +
             "AND named.title != '' ORDER BY named.visitedAt DESC LIMIT 1), '') AS title " +
+            "FROM (SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
+            "(instr(MAX(history.search), 'http://' || :folded) = 1 OR instr(MAX(history.search), 'https://' || :folded) = 1 " +
+            "OR instr(MAX(history.search), 'http://www.' || :folded) = 1 OR instr(MAX(history.search), 'https://www.' || :folded) = 1) AS siteFirst " +
             "FROM history WHERE profileId = :profileId GROUP BY url " +
             "HAVING SUM(instr(history.search, :folded) > 0) > 0 " +
-            "ORDER BY (instr(MAX(history.search), 'http://' || :folded) = 1 OR instr(MAX(history.search), 'https://' || :folded) = 1 " +
-            "OR instr(MAX(history.search), 'http://www.' || :folded) = 1 OR instr(MAX(history.search), 'https://www.' || :folded) = 1) DESC, " +
-            "visits DESC, lastVisited DESC LIMIT :limit",
+            "ORDER BY siteFirst DESC, visits DESC, lastVisited DESC LIMIT :limit) AS page " +
+            "ORDER BY siteFirst DESC, visits DESC, lastVisited DESC LIMIT :limit",
     )
     abstract suspend fun matching(profileId: Long, folded: String, limit: Int): List<VisitedPage>
 

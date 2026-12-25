@@ -896,4 +896,8 @@
     <string name="clear_site_data_title">Effacer les cookies et les données du site %1$s ?</string>
     <string name="clear_site_data_body">Vous serez déconnecté de %1$s dans ce profil, et ce que le site a enregistré ici sera effacé. Les autres profils gardent leurs données.</string>
     <string name="clear_site_data_body_private">Vous serez déconnecté de %1$s dans vos onglets privés, et ce que le site y a enregistré sera effacé.</string>
+    <string name="send_to_device">Envoyer vers un appareil</string>
+    <string name="send_to_device_sent">Envoyé. L\'onglet s\'ouvrira sur %1$s à la prochaine synchronisation d\'Okapi sur cet appareil.</string>
+    <string name="push_hint">%1$s ne peut vous envoyer de notifications que lorsqu\'une de ses pages est ouverte.</string>
+    <string name="push_turn_on">Activer Push</string>
 </resources>

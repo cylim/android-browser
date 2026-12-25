@@ -49,7 +49,7 @@ You need:
 
 - JDK 21.
 - The Android SDK with platform 37.2 (`platforms;android-37.2`), which GeckoView needs.
-- Two emulators or devices with Android 12 (API 31) or later: a **phone** and a **tablet**. Every UI change is checked on both, because the app has a different layout for each (the Bottom Bar and the Sidebar). For Android 17 images, create the emulators with Command-line Tools 22 or later. Older `avdmanager` writes `target=android-0` into the emulator's `.ini` file, and the emulator then crashes in a loop:
+- Two emulators or devices with Android 10 (API 29) or later: a **phone** and a **tablet**. Every UI change is checked on both, because the app has a different layout for each (the Bottom Bar and the Sidebar). For Android 17 images, create the emulators with Command-line Tools 22 or later. Older `avdmanager` writes `target=android-0` into the emulator's `.ini` file, and the emulator then crashes in a loop:
 
   ```sh
   sdkmanager --install "system-images;android-37.0;google_apis_playstore;x86_64" "emulator"

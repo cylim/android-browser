@@ -1159,6 +1159,16 @@ class BrowserState(
     /** Sync through a folder the person picks (SPEC, "Sync"). */
     val sync = services.sync
 
+    /**
+     * Sends [live]'s page to [device], where it opens as a Tab of the same Profile, and then runs
+     * [sent]. A Private Tab sends nothing (SPEC, "Sync").
+     */
+    fun sendToDevice(tab: SavedTab, live: Tab, device: app.jrny.browser.sync.SyncDevice, sent: () -> Unit) {
+        val url = live.url ?: return
+        if (tab.isPrivate) return
+        scope.launch { if (sync.send(tab.profileId, url, live.pageTitle.orEmpty(), device.id)) sent() }
+    }
+
     /** Turns sync on with [folder], which Okapi keeps the leave to use, and says what it found there. */
     fun startSync(folder: Uri, passphrase: CharArray, name: String, history: Boolean, done: (app.jrny.browser.sync.SyncStart) -> Unit) {
         keepFolder(folder)

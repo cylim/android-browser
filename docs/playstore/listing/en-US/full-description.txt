@@ -46,7 +46,7 @@ The privacy policy names every server.
 Okapi asks for the camera, the microphone or your location only when a site you allowed wants them, and for notifications of downloads, media and sites you allow.
 
 Requirements
-Android 12 or later.
+Android 10 or later.
 
 Open source
 Okapi is open source under the MIT license and built in public. Code, specification and issues are on GitHub:

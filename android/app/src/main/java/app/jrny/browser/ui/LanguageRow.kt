@@ -12,7 +12,7 @@ import app.jrny.browser.R
 
 /**
  * The Settings row that opens Android's language screen for Okapi (SPEC, "Languages"), with the
- * language the app shows now. Android 12 has no per-app language, so there the row is left out and
+ * language the app shows now. Android 10 to 12 have no per-app language, so there the row is left out and
  * Okapi follows the device's language.
  */
 @Composable

@@ -8,7 +8,15 @@ import app.jrny.browser.backup.BackupTab
 data class OtherTab(val url: String, val title: String)
 
 /** Another device's file, read: what it holds to merge, and its open Tabs by Profile id. */
-data class OtherDevice(val state: RemoteState, val name: String, val writtenAt: Long, val tabs: Map<String, List<OtherTab>>)
+data class OtherDevice(
+    val state: RemoteState,
+    val name: String,
+    val writtenAt: Long,
+    val tabs: Map<String, List<OtherTab>>,
+    /** The Tabs it sent to other devices, and the ids of those sent to it that it opened. */
+    val sent: List<SentTab> = emptyList(),
+    val opened: Set<String> = emptySet(),
+)
 
 /**
  * A device's sync file is a backup ([Backup], ADR 0007) with a [BackupSync] block (ADR 0014):
@@ -27,8 +35,16 @@ object SyncFile {
     /** Stamps from another device are kept far from the end of a Long, so a stamp one later always exists. */
     private const val LATEST = Long.MAX_VALUE / 4
 
-    /** The backup that holds [items] and [deleted], with each Profile's open [tabs]. */
-    fun write(device: String, name: String, items: Map<SyncKey, Pair<String, Stamp>>, deleted: Map<SyncKey, Stamp>, tabs: Map<String, List<BackupTab>>, now: Long): Backup {
+    /** The backup that holds [items] and [deleted], with each Profile's open [tabs] and the Tabs sent and opened ([sends]). */
+    fun write(
+        device: String,
+        name: String,
+        items: Map<SyncKey, Pair<String, Stamp>>,
+        deleted: Map<SyncKey, Stamp>,
+        tabs: Map<String, List<BackupTab>>,
+        now: Long,
+        sends: SyncSends = SyncSends(),
+    ): Backup {
         val profiles = items.entries.groupBy { it.key.profile }.mapNotNull { (id, things) ->
             SyncItems.profile(id, things.map { it.key.kind to it.value.first })?.copy(tabs = tabs[id].orEmpty())
         }
@@ -40,6 +56,8 @@ object SyncFile {
                 name = name,
                 stamps = items.entries.associate { it.key.toString() to it.value.second },
                 deleted = deleted.entries.associate { it.key.toString() to it.value },
+                sent = sends.pending,
+                opened = sends.opened.keys.toList(),
             ),
         )
     }
@@ -55,7 +73,8 @@ object SyncFile {
         val deleted = sync.deleted.mapNotNull { (text, stamp) -> SyncKey.parse(text)?.let { it to sane(stamp, sync.device) } }.toMap()
         val state = RemoteState(sync.device, items, deleted, profiles.associate { checkNotNull(it.id) to it.name })
         val tabs = profiles.associate { profile -> checkNotNull(profile.id) to profile.tabs.mapNotNull { tab -> tab.url?.let { OtherTab(it, tab.title) } } }
-        return OtherDevice(state, sync.name, backup.createdAt, tabs)
+        val sent = sync.sent.filter { it.id.isNotBlank() && it.to.isNotBlank() && app.jrny.browser.address.WebAddress.isWebAddress(it.url) }
+        return OtherDevice(state, sync.name, backup.createdAt, tabs, sent, sync.opened.toSet())
     }
 
     /** A stamp the file gives, or the oldest one for a thing it gives none: anything else wins over it. */

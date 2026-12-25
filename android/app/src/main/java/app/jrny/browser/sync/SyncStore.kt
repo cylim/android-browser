@@ -57,6 +57,7 @@ class SyncStore(private val prefs: SharedPreferences, private val folder: File, 
     fun clear() {
         prefs.edit().remove(FOLDER).remove(NAME).remove(HISTORY).remove(PASSPHRASE).commit()
         File(folder, LEDGER).delete()
+        File(folder, SENDS).delete()
         try {
             KeyStore.getInstance(KEYSTORE).apply { load(null) }.deleteEntry(keyAlias)
         } catch (_: GeneralSecurityException) {
@@ -118,6 +119,20 @@ class SyncStore(private val prefs: SharedPreferences, private val folder: File, 
         check(next.renameTo(File(folder, LEDGER))) { "The ledger wasn't saved" }
     }
 
+    /** The Tabs sent and opened, or none. */
+    fun sends(): SyncSends = try {
+        File(folder, SENDS).takeIf { it.exists() }?.readText()?.let { json.decodeFromString(SyncSends.serializer(), it) } ?: SyncSends()
+    } catch (_: IllegalArgumentException) {
+        SyncSends()
+    }
+
+    fun save(sends: SyncSends) {
+        folder.mkdirs()
+        val next = File(folder, "$SENDS.new")
+        next.writeText(json.encodeToString(SyncSends.serializer(), sends))
+        check(next.renameTo(File(folder, SENDS))) { "The sent Tabs weren't saved" }
+    }
+
     @Serializable
     private data class StoredLedger(
         val seen: Map<String, Seen> = emptyMap(),
@@ -140,6 +155,7 @@ class SyncStore(private val prefs: SharedPreferences, private val folder: File, 
         const val HISTORY = "history"
         const val PASSPHRASE = "passphrase"
         const val LEDGER = "ledger.json"
+        const val SENDS = "sends.json"
         const val KEYSTORE = "AndroidKeyStore"
         const val KEY_ALIAS = "okapi-sync-passphrase"
         const val CIPHER = "AES/GCM/NoPadding"

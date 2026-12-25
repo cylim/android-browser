@@ -287,6 +287,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
         savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
+        sendToDevice = browser.sync.devices.collectAsState().value.takeUnless { current.selected.isPrivate || profile.locked }.orEmpty(),
+        send = { device, sent -> browser.sendToDevice(current.selected, browser.tabFor(current.selected), device, sent) },
         justClosed = browser.justClosed.filter { it.profileId == profile.id },
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
@@ -445,6 +447,10 @@ fun BrowserWindow(
     var downloading by remember(tab) { mutableStateOf<String?>(null) }
     // Translate page's dialog is open for the shown Tab (SPEC, "Translate pages").
     var askTranslate by remember(tab) { mutableStateOf(false) }
+    var sendingToDevice by remember(tab) { mutableStateOf(false) }
+    // The site just allowed notifications that push doesn't reach, for the note that offers to turn it on.
+    var pushHint by remember(tab) { mutableStateOf<String?>(null) }
+    var choosingPush by remember { mutableStateOf(false) }
     // The engine's offer to translate the page, or what its translation is doing.
     val translation = tab.translation
     val translationStatus = translation.status
@@ -672,6 +678,7 @@ fun BrowserWindow(
                         onTranslate = { askTranslate = true },
                         onAddToHome = links.addToHomeScreen,
                         onSavePdf = links.savePdf,
+                        onSendToDevice = if (links.sendToDevice.isNotEmpty()) ({ sendingToDevice = true }) else null,
                         extensions = Extensions.installed.filter { it.metaData.enabled }
                             .mapNotNull { extension -> Extensions.buttonFor(extension, tab.session)?.let { extension to it } },
                         onExtension = { Extensions.openPopup(it, tab.session) },
@@ -692,7 +699,17 @@ fun BrowserWindow(
                     val handoff = tab.handoff
                     val popup = tab.blockedPopup
                     val closed = links.justClosed
-                    if (started != null && !failed) {
+                    val hinted = pushHint
+                    if (hinted != null) {
+                        PushHintPrompt(
+                            hinted,
+                            onTurnOn = {
+                                pushHint = null
+                                choosingPush = true
+                            },
+                            onDismiss = { pushHint = null },
+                        )
+                    } else if (started != null && !failed) {
                         DownloadStartedPrompt(
                             started,
                             onShow = {
@@ -982,13 +999,46 @@ fun BrowserWindow(
     }
 
     // What the page asks for: permissions, files and a sign-in.
-    PageAsks(tab, profiles.active.name, private, onRemember = siteSettings.rememberPermission)
+    PageAsks(
+        tab,
+        profiles.active.name,
+        private,
+        onRemember = siteSettings.rememberPermission,
+        onNotificationsAllowed = { origin ->
+            if (!pushReaches(profiles.active, settings.settings.pushDistributor, settings.pushDistributors())) pushHint = origin.host
+        },
+    )
+    if (choosingPush) {
+        PushDialog(
+            settings.settings.pushDistributor,
+            remember { settings.pushDistributors() },
+            settings.profiles,
+            onChoose = { distributor, pushing ->
+                settings.setPush(distributor, pushing)
+                choosingPush = false
+            },
+            onDismiss = { choosingPush = false },
+        )
+    }
     // What its scripts and form fields ask: alerts, questions, lists, dates and colors.
     PagePrompts(tab)
     ExtensionPopup(private, profiles.all)
     ExtensionAsks()
 
     // Translate page: the languages, and the models' size before anything downloads (SPEC, "Translate pages").
+    if (sendingToDevice && links.sendToDevice.isNotEmpty()) {
+        val resources = androidx.compose.ui.platform.LocalResources.current
+        SendToDeviceDialog(
+            links.sendToDevice,
+            onSend = { device ->
+                sendingToDevice = false
+                links.send(device) {
+                    android.widget.Toast.makeText(context, resources.getString(R.string.send_to_device_sent, device.name), android.widget.Toast.LENGTH_LONG).show()
+                }
+            },
+            onDismiss = { sendingToDevice = false },
+        )
+    }
     if (askTranslate) {
         val status = tab.translation.status
         TranslateDialog(

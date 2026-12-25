@@ -917,4 +917,8 @@
     <string name="clear_site_data_title">Wyczyścić pliki cookie i dane witryny %1$s?</string>
     <string name="clear_site_data_body">Zostaniesz wylogowany z %1$s w tym profilu, a to, co witryna tu zapisała, zostanie usunięte. Inne profile zachowają swoje dane.</string>
     <string name="clear_site_data_body_private">Zostaniesz wylogowany z %1$s w kartach prywatnych, a to, co witryna w nich zapisała, zostanie usunięte.</string>
+    <string name="send_to_device">Wyślij na urządzenie</string>
+    <string name="send_to_device_sent">Wysłano. Karta otworzy się na %1$s przy następnej synchronizacji Okapi na tym urządzeniu.</string>
+    <string name="push_hint">%1$s może wysyłać powiadomienia tylko wtedy, gdy jedna z jej stron jest otwarta.</string>
+    <string name="push_turn_on">Włącz Push</string>
 </resources>

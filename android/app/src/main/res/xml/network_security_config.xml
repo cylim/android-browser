@@ -5,7 +5,7 @@
     which loads http:// pages people ask for (a router, a NAS, an intranet site), uses Secure DNS
     and checks certificates against Mozilla's list (ADR 0006).
     Android 17 still lets http:// to the device itself through, which tests use; the debug build
-    allows it on Android 12 too (src/debug).
+    allows it on older versions too (src/debug).
 -->
 <network-security-config>
     <base-config cleartextTrafficPermitted="false">

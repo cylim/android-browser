@@ -854,4 +854,8 @@
     <string name="clear_site_data_title">Hapus cookie dan data situs %1$s?</string>
     <string name="clear_site_data_body">Anda akan keluar dari %1$s di profil ini, dan yang disimpannya di sini akan dihapus. Profil lain tetap menyimpan datanya.</string>
     <string name="clear_site_data_body_private">Anda akan keluar dari %1$s di tab pribadi Anda, dan yang disimpannya di sana akan dihapus.</string>
+    <string name="send_to_device">Kirim ke perangkat</string>
+    <string name="send_to_device_sent">Terkirim. Tab terbuka di %1$s saat Okapi berikutnya menyinkronkan di sana.</string>
+    <string name="push_hint">%1$s hanya dapat mengirim notifikasi saat salah satu halamannya terbuka.</string>
+    <string name="push_turn_on">Aktifkan Push</string>
 </resources>

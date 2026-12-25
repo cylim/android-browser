@@ -896,4 +896,8 @@
     <string name="clear_site_data_title">Cancellare cookie e dati del sito di %1$s?</string>
     <string name="clear_site_data_body">Uscirai da %1$s in questo profilo e ciò che il sito ha salvato qui verrà eliminato. Gli altri profili conservano i propri dati.</string>
     <string name="clear_site_data_body_private">Uscirai da %1$s nelle tue schede private e ciò che il sito ha salvato lì verrà eliminato.</string>
+    <string name="send_to_device">Invia a dispositivo</string>
+    <string name="send_to_device_sent">Inviata. La scheda si apre su %1$s alla prossima sincronizzazione di Okapi su quel dispositivo.</string>
+    <string name="push_hint">%1$s può inviarti notifiche solo mentre una delle sue pagine è aperta.</string>
+    <string name="push_turn_on">Attiva Push</string>
 </resources>

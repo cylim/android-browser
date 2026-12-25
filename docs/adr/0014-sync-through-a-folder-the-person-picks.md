@@ -22,6 +22,7 @@ SPEC, "Sync", says what the person sees. How it works:
 - **A file that is half written, damaged or opened with another passphrase is skipped.** AES-GCM refuses any changed or cut-off file. A file that is missing or skipped deletes nothing: only a tombstone deletes.
 - **Tombstones name no address.** A thing's id in the `sync` block is a SHA-256 hash of its address, or of its Folder's name, so a deleted page's address doesn't stay behind in the file. The device's own record of what it last synced keeps only these hashes.
 - **What stays on the device.** Private Tabs never reach the database, so never the file. A Profile with a lock takes no part: its device neither writes it nor changes it from the other files. Web data, Site settings, Site Rules, downloads and app settings stay on each device, as each device's own choice.
+- **Sending a Tab.** A Tab sent to another device goes in the sender's file, in the `sync` block's `sent` list, with the receiving device's id and the Profile's id. The receiver opens it once and lists its id in its own file's `opened` list, and the sender then drops it, or after 14 days. No new file and no message to a server: the same folder carries it, at each device's next sync.
 - **A Profile deleted on one device stays on the others.** Deleting a Profile wipes its web data and signs out its Accounts, which a change on another device shouldn't do. The device that deleted it stops syncing it.
 
 ## Considered options

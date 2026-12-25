@@ -5,7 +5,7 @@ import java.io.InputStream
 
 /**
  * Reads up to [limit] bytes, fewer when the stream ends first. `InputStream.readNBytes` does the
- * same from Android 13 on; Okapi runs on Android 12 too (SPEC, "Platform").
+ * same from Android 13 on; Okapi runs on Android 10 too (SPEC, "Platform").
  */
 fun InputStream.readAtMost(limit: Int): ByteArray {
     val out = ByteArrayOutputStream(minOf(limit, 8192))

@@ -141,7 +141,9 @@ jobs:
           ../.github/scripts/check-release-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools"
 
   # The device tests (android/app/src/androidTest) on a phone and a tablet emulator with Android 17,
-  # and on a phone with Android 12, the oldest version Okapi supports (SPEC, "Platform").
+  # and on a phone with Android 10, the oldest version Okapi supports (SPEC, "Platform"). Every
+  # path that depends on the version takes one branch on Android 10 and the other on Android 17,
+  # so Android 12 needs no run of its own.
   device-tests:
     name: Device tests (${{ matrix.device.name }})
     needs: changes
@@ -154,7 +156,7 @@ jobs:
         device:
           - { name: phone, profile: pixel_7, ram: 4096M, api: '37.0' }
           - { name: tablet, profile: pixel_tablet, ram: 3072M, api: '37.0' }
-          - { name: phone-android-12, profile: pixel_7, ram: 4096M, api: '31' }
+          - { name: phone-android-10, profile: pixel_7, ram: 4096M, api: '29' }
     env:
       # Command-line Tools 22 or later. Older avdmanager writes target=android-0 into the AVD,
       # and Android 17 images then crash in a loop (issuetracker.google.com/issues/557246813).

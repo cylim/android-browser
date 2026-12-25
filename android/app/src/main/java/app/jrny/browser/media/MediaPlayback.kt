@@ -1,6 +1,5 @@
 package app.jrny.browser.media
 
-import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -76,7 +75,8 @@ object MediaPlayback {
             media.playing -> try {
                 // Allowed while the window is on screen, where the person pressed play.
                 app.startForegroundService(Intent(app, MediaPlaybackService::class.java))
-            } catch (_: ForegroundServiceStartNotAllowedException) {
+            } catch (_: IllegalStateException) {
+                // ForegroundServiceStartNotAllowedException on Android 12 and later, a subclass.
                 // A page that starts playing by itself while the app is in the background gets
                 // the lock screen's controls only, until the person opens the app again.
             }

@@ -959,4 +959,8 @@
     <string name="clear_site_data_title">هل تريد مسح ملفات تعريف الارتباط وبيانات الموقع لـ %1$s؟</string>
     <string name="clear_site_data_body">سيتم تسجيل خروجك من %1$s في هذا الملف الشخصي، وسيُحذف ما حفظه هنا. تحتفظ الملفات الشخصية الأخرى ببياناتها.</string>
     <string name="clear_site_data_body_private">سيتم تسجيل خروجك من %1$s في علامات التبويب الخاصة، وسيُحذف ما حفظه فيها.</string>
+    <string name="send_to_device">إرسال إلى جهاز</string>
+    <string name="send_to_device_sent">تم الإرسال. تُفتح علامة التبويب على %1$s في المرة التالية التي يُزامن فيها Okapi هناك.</string>
+    <string name="push_hint">يمكن لـ %1$s إرسال إشعارات إليك فقط عندما تكون إحدى صفحاته مفتوحة.</string>
+    <string name="push_turn_on">تشغيل الدفع</string>
 </resources>

@@ -854,4 +854,8 @@
     <string name="clear_site_data_title">%1$s の Cookie とサイトデータを消去しますか？</string>
     <string name="clear_site_data_body">このプロファイルで %1$s からログアウトし、サイトがここに保存したデータは削除されます。ほかのプロファイルのデータはそのまま残ります。</string>
     <string name="clear_site_data_body_private">プライベートタブで %1$s からログアウトし、サイトがそこに保存したデータは削除されます。</string>
+    <string name="send_to_device">デバイスに送信</string>
+    <string name="send_to_device_sent">送信しました。次に %1$s で Okapi が同期したときに、そこでタブが開きます。</string>
+    <string name="push_hint">%1$s から通知が届くのは、そのページのいずれかが開いている間だけです。</string>
+    <string name="push_turn_on">プッシュをオンにする</string>
 </resources>

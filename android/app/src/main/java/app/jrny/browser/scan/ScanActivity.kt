@@ -9,6 +9,7 @@ import android.graphics.Matrix
 import android.graphics.RectF
 import android.graphics.SurfaceTexture
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.Surface
@@ -227,7 +228,8 @@ private fun CameraPreview(onCamera: (QrCamera?) -> Unit, onFound: (String) -> Un
     }
     if (choice == null) return
     // The frames come turned as the sensor is; across the screen, sideways from the display's turn.
-    val rotation = activity?.display?.rotation ?: Surface.ROTATION_0
+    val display = if (Build.VERSION.SDK_INT >= 30) activity?.display else @Suppress("DEPRECATION") activity?.windowManager?.defaultDisplay
+    val rotation = display?.rotation ?: Surface.ROTATION_0
     val displayDegrees = rotation * 90
     val sideways = (choice.sensorDegrees - displayDegrees + 360) % 180 != 0
     val ratio = if (sideways) choice.size.height.toFloat() / choice.size.width else choice.size.width.toFloat() / choice.size.height

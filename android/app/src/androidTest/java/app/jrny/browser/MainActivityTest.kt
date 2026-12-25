@@ -53,7 +53,8 @@ class MainActivityTest {
 
         val after = tab()
         assertTrue("a new Tab after recreation", after !== before)
-        assertEquals(one, after.url)
+        // The engine gives the restored Tab its address once it has read the saved state.
+        await("the address back") { after.url == one }
         await("reloaded") { !after.isLoading && after.title == "one navigate" }
         // A restored Tab has an address, so the field doesn't grab focus and open the keyboard.
         compose.onNodeWithTag("address").assertIsNotFocused()

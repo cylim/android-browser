@@ -854,4 +854,8 @@
     <string name="clear_site_data_title">Xóa cookie và dữ liệu trang của %1$s?</string>
     <string name="clear_site_data_body">Bạn sẽ bị đăng xuất khỏi %1$s trong hồ sơ này, và những gì trang đã lưu ở đây sẽ bị xóa. Các hồ sơ khác giữ nguyên dữ liệu của chúng.</string>
     <string name="clear_site_data_body_private">Bạn sẽ bị đăng xuất khỏi %1$s trong các thẻ riêng tư, và những gì trang đã lưu ở đó sẽ bị xóa.</string>
+    <string name="send_to_device">Gửi tới thiết bị</string>
+    <string name="send_to_device_sent">Đã gửi. Thẻ sẽ mở trên %1$s vào lần tới Okapi đồng bộ ở đó.</string>
+    <string name="push_hint">%1$s chỉ có thể gửi thông báo khi một trang của nó đang mở.</string>
+    <string name="push_turn_on">Bật Push</string>
 </resources>

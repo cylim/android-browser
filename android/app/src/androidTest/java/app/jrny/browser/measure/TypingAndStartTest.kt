@@ -143,7 +143,7 @@ class TypingAndStartTest {
 
     /** A step that reads every row of the history: a scan of the table, or of an index, unrestricted. */
     private fun readsTheWholeHistory(step: String): Boolean =
-        Regex("""^SCAN history\b""").containsMatchIn(step) || Regex("""^SCAN \w+ USING (COVERING )?INDEX index_history""").containsMatchIn(step)
+        Regex("""^SCAN (TABLE )?history\b""").containsMatchIn(step) || Regex("""^SCAN (TABLE )?\w+ USING (COVERING )?INDEX index_history""").containsMatchIn(step)
 
     /**
      * The window, from its start to showing the Active Profile's Tabs, in a process where the

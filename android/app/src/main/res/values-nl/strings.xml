@@ -875,4 +875,8 @@
     <string name="clear_site_data_title">Cookies en websitegegevens van %1$s wissen?</string>
     <string name="clear_site_data_body">Je wordt in dit profiel uitgelogd bij %1$s, en wat de website hier heeft opgeslagen, wordt gewist. Andere profielen houden hun gegevens.</string>
     <string name="clear_site_data_body_private">Je wordt in je privétabbladen uitgelogd bij %1$s, en wat de website daar heeft opgeslagen, wordt gewist.</string>
+    <string name="send_to_device">Naar apparaat sturen</string>
+    <string name="send_to_device_sent">Verstuurd. Het tabblad opent op %1$s zodra Okapi daar weer synchroniseert.</string>
+    <string name="push_hint">%1$s kan je alleen meldingen sturen terwijl een van zijn pagina\'s open is.</string>
+    <string name="push_turn_on">Push aanzetten</string>
 </resources>

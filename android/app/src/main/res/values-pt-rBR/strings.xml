@@ -896,4 +896,8 @@
     <string name="clear_site_data_title">Limpar os cookies e os dados do site %1$s?</string>
     <string name="clear_site_data_body">Você vai sair de %1$s neste perfil, e o que o site salvou aqui será apagado. Os outros perfis mantêm os dados deles.</string>
     <string name="clear_site_data_body_private">Você vai sair de %1$s nas suas abas privadas, e o que o site salvou nelas será apagado.</string>
+    <string name="send_to_device">Enviar para dispositivo</string>
+    <string name="send_to_device_sent">Enviada. A aba abre em %1$s na próxima vez que o Okapi sincronizar lá.</string>
+    <string name="push_hint">%1$s só pode enviar notificações enquanto uma das páginas dele estiver aberta.</string>
+    <string name="push_turn_on">Ativar Push</string>
 </resources>

@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import android.app.KeyguardManager
+import android.annotation.SuppressLint
 import android.content.Context
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -54,7 +56,11 @@ interface Authenticator {
 private class PlatformAuthenticator(private val context: Context) : Authenticator {
     private val biometrics = context.getSystemService(BiometricManager::class.java)
 
-    override val available: Boolean get() = biometrics.canAuthenticate(ALLOWED) != BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
+    override val available: Boolean get() = if (Build.VERSION.SDK_INT >= 30) {
+        biometrics.canAuthenticate(ALLOWED) != BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED
+    } else {
+        context.getSystemService(KeyguardManager::class.java).isDeviceSecure
+    }
 
     override fun ask(title: String, onUnlocked: () -> Unit) {
         // With the screen lock gone there is nothing to check against, and removing it took the
@@ -62,7 +68,10 @@ private class PlatformAuthenticator(private val context: Context) : Authenticato
         if (!available) return onUnlocked()
         BiometricPrompt.Builder(context)
             .setTitle(title)
-            .setAllowedAuthenticators(ALLOWED)
+            .apply {
+                // Android 10 takes the same choice, a fingerprint or face or else the screen lock, in this older form.
+                if (Build.VERSION.SDK_INT >= 30) setAllowedAuthenticators(ALLOWED) else @Suppress("DEPRECATION") setDeviceCredentialAllowed(true)
+            }
             .build()
             .authenticate(
                 CancellationSignal(),
@@ -74,6 +83,7 @@ private class PlatformAuthenticator(private val context: Context) : Authenticato
     }
 
     private companion object {
+        @SuppressLint("InlinedApi") // Read on Android 11 and later only.
         const val ALLOWED = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
     }
 }
@@ -131,7 +141,7 @@ fun LockedScreen(
 
 /**
  * Keeps the window out of the recent apps' previews while [hidden], as for a Profile with its
- * lock on: the preview is taken as the person leaves, before the lock closes. Android 12 can't
+ * lock on: the preview is taken as the person leaves, before the lock closes. Android 10 to 12 can't
  * leave out only the preview, so there the window is made secure, which also blocks screenshots
  * (SPEC, "Locks").
  */

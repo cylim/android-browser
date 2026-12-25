@@ -62,6 +62,8 @@ class Sync(
     private val backups: Backups,
     private val folderOf: (String) -> SyncFolder,
     private val scope: CoroutineScope,
+    /** Opens a Tab another device sent, at the end of the Profile's list. False when the Profile is gone. */
+    private val openTab: suspend (ProfileId, String) -> Boolean,
     private val now: () -> Long = System::currentTimeMillis,
     /** PBKDF2's work factor for this device's file; tests use less. */
     private val iterations: Int = BackupFile.ITERATIONS,
@@ -77,6 +79,31 @@ class Sync(
     val otherTabs: StateFlow<Map<ProfileId, List<DeviceTabs>>> = _otherTabs.asStateFlow()
 
     val config: SyncConfig? get() = store.config
+
+    private val _devices = MutableStateFlow<List<SyncDevice>>(emptyList())
+
+    /** The other devices whose files the last sync read, which "Send to device" offers. */
+    val devices: StateFlow<List<SyncDevice>> = _devices.asStateFlow()
+
+    /**
+     * Sends [url], open in [profile], to [device]: it opens there as a Tab of the same Profile at
+     * that device's next sync. Nothing is sent from a Profile with a lock, which takes no part.
+     */
+    suspend fun send(profile: ProfileId, url: String, title: String, device: String): Boolean {
+        val config = store.config ?: return false
+        if (!app.jrny.browser.address.WebAddress.isWebAddress(url) || device == config.device) return false
+        val sent = mutex.withLock {
+            withContext(Dispatchers.IO) {
+                val synced = dao.profiles().firstOrNull { it.id.toString() == profile.value && !it.locked } ?: return@withContext false
+                val sends = store.sends()
+                val tab = SentTab(java.util.UUID.randomUUID().toString(), device, synced.syncId, url, title.take(MAX_TITLE), now())
+                store.save(sends.copy(pending = sends.pending + tab))
+                true
+            }
+        }
+        if (sent) syncSoon()
+        return sent
+    }
 
     /** The other devices' files as last read, by name, so a file that hasn't changed isn't decrypted again. */
     private var read = mapOf<String, Pair<String, OtherDevice?>>()
@@ -155,6 +182,7 @@ class Sync(
         }
         read = emptyMap()
         _otherTabs.value = emptyMap()
+        _devices.value = emptyList()
         _status.value = SyncStatus()
     }
 
@@ -242,11 +270,15 @@ class Sync(
         dao.apply(merged.renames, changes, now(), HistoryRepository.MAX_VISITS)
         store.save(merged.ledger)
 
+        val here = dao.profiles().filter { !it.locked }.associate { it.syncId to ProfileId(it.id.toString()) }
+        val sends = receive(store.sends(), devices, config.device, here, merged.ledger.aliases).after(devices, now())
+        store.save(sends)
+
         val tabs = mine.associate { (merged.renames[it.id] ?: checkNotNull(it.id)) to it.tabs.filter { tab -> tab.url != null } }
-        val file = SyncFile.write(config.device, config.name, merged.items, merged.deleted, tabs, now())
+        val file = SyncFile.write(config.device, config.name, merged.items, merged.deleted, tabs, now(), sends)
         folder.write(own, BackupFile.write(file, passphrase, iterations))
 
-        val here = dao.profiles().filter { !it.locked }.associate { it.syncId to ProfileId(it.id.toString()) }
+        _devices.value = devices.sortedByDescending { it.writtenAt }.map { SyncDevice(it.state.device, it.name) }.distinctBy { it.id }
         _otherTabs.value = devices.flatMap { device ->
             device.tabs.mapNotNull { (id, tabs) ->
                 val profile = here[merged.ledger.aliases[id] ?: id] ?: return@mapNotNull null
@@ -257,7 +289,23 @@ class Sync(
         return null
     }
 
+    /**
+     * Opens each Tab [devices] sent to this one that it hasn't opened yet, in the Profile it came
+     * from. One for a Profile with a lock here, or none here, waits for a later sync.
+     */
+    private suspend fun receive(sends: SyncSends, devices: List<OtherDevice>, me: String, here: Map<String, ProfileId>, aliases: Map<String, String>): SyncSends {
+        val opened = sends.opened.toMutableMap()
+        devices.flatMap { it.sent }.filter { it.to == me && it.id !in opened }.distinctBy { it.id }.sortedBy { it.sentAt }.forEach { tab ->
+            val profile = here[aliases[tab.profile] ?: tab.profile] ?: return@forEach
+            if (openTab(profile, tab.url)) opened[tab.id] = now()
+        }
+        return sends.copy(opened = opened)
+    }
+
     companion object {
+        /** The longest title a sent Tab carries. */
+        private const val MAX_TITLE = 300
+
         /** The most other devices' files one sync opens. Each costs a key from the passphrase: PBKDF2 with [BackupFile.ITERATIONS] rounds. */
         const val MAX_FILES = 16
 

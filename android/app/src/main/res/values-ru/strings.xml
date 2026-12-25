@@ -917,4 +917,8 @@
     <string name="clear_site_data_title">Удалить куки и данные сайта %1$s?</string>
     <string name="clear_site_data_body">Вы выйдете из %1$s в этом профиле, а то, что сайт здесь сохранил, будет удалено. Другие профили сохранят свои данные.</string>
     <string name="clear_site_data_body_private">Вы выйдете из %1$s в приватных вкладках, а то, что сайт в них сохранил, будет удалено.</string>
+    <string name="send_to_device">Отправить на устройство</string>
+    <string name="send_to_device_sent">Отправлено. Вкладка откроется на %1$s при следующей синхронизации Okapi там.</string>
+    <string name="push_hint">%1$s может присылать уведомления, только пока открыта одна из его страниц.</string>
+    <string name="push_turn_on">Включить пуш</string>
 </resources>

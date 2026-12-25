@@ -65,6 +65,10 @@ class LinksUi(
     val addToHomeScreen: (() -> Unit)? = null,
     /** Saves the shown page as a PDF in Downloads (SPEC, "Share, Copy link and Print"). */
     val savePdf: () -> Unit = {},
+    /** The devices the shown page can be sent to as a Tab, none where it can't (SPEC, "Sync"). */
+    val sendToDevice: List<app.jrny.browser.sync.SyncDevice> = emptyList(),
+    /** Sends the shown page to that device; then runs the second with its name. */
+    val send: (app.jrny.browser.sync.SyncDevice, () -> Unit) -> Unit = { _, _ -> },
     /** The Tabs one action just closed, while "Undo" is offered, or none. */
     val justClosed: List<app.jrny.browser.tab.ClosedTab> = emptyList(),
     val undoClose: () -> Unit = {},
