@@ -69,6 +69,9 @@ class KeyboardShortcutsTest {
         val tab = shownTab()
         compose.runOnUiThread { tab.load(url) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == title }
+        // A Tab restored from an earlier test can show its saved title before its page view is
+        // made, and focusPage does nothing without the view.
+        compose.waitUntil(5_000) { SessionViews.viewOf(tab.session) != null }
         compose.runOnUiThread { focusPage(tab) }
         compose.waitUntil(5_000) { SessionViews.viewOf(tab.session)?.hasFocus() == true }
     }

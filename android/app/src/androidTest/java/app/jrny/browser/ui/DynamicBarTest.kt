@@ -167,25 +167,40 @@ class DynamicBarTest {
         return if (rows.isEmpty()) IntRange.EMPTY else rows.first()..rows.last()
     }
 
+    /**
+     * The fixed footer's rows once [placed] holds for them, or the last rows seen after 3 seconds.
+     * The engine draws the page at its new height a moment after the bar moves.
+     */
+    private fun footerRowsWhen(placed: (IntRange) -> Boolean): IntRange {
+        var rows = footerRows(capture())
+        val until = SystemClock.uptimeMillis() + 3_000
+        while (!placed(rows) && SystemClock.uptimeMillis() < until) {
+            Thread.sleep(200)
+            rows = footerRows(capture())
+        }
+        return rows
+    }
+
     @Test
     fun scrollingDownHidesTheBarAndScrollingUpBringsItBackWithTheFixedFooterAboveIt() {
         load("/long", "Long")
         assertTrue(barShows() == 1f)
         val barTop = barTopInView()
         // The footer stands right above the bar.
-        val shown = footerRows(capture())
+        val aboveBar = { rows: IntRange -> rows.last in (barTop - 16)..(barTop + 16) }
+        val shown = footerRowsWhen(aboveBar)
         assertTrue("footer at $shown, bar from $barTop", shown.last in (barTop - 16)..(barTop + 16))
 
         drag(0.7f, 0.3f)
         assertTrue("bar shows ${barShows()}", barShows() == 0f)
         // The footer has gone down to the screen's edge with the bar.
-        val hidden = footerRows(capture())
         val height = view().height
+        val hidden = footerRowsWhen { it.last >= height - 16 }
         assertTrue("footer at $hidden, page ends at $height", hidden.last >= height - 16 && height > barTop)
 
         drag(0.3f, 0.6f)
         assertTrue("bar shows ${barShows()}", barShows() == 1f)
-        val back = footerRows(capture())
+        val back = footerRowsWhen(aboveBar)
         assertTrue("footer at $back, bar from ${barTopInView()}", back.last in (barTop - 16)..(barTop + 16))
     }
 
@@ -197,9 +212,11 @@ class DynamicBarTest {
         assertTrue("bar shows ${barShows()}", barShows() == 1f)
         // The page's last part shows above the bar, not under it.
         val shot = capture()
-        // The blue end is 300 CSS pixels (787 here) tall and ends at the bar's top. Were the page
-        // to end under the bar, this point, 700 pixels above the bar, would be above the blue.
-        val y = barTopInView() - 700
+        // The blue end is 300 CSS pixels tall (787 pixels on a phone, 600 on a tablet) and ends at
+        // the bar's top. Were the page to end under the bar, this point, 90% of the blue's height
+        // above the bar, would be above the blue.
+        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val y = barTopInView() - (300 * density * 0.9f).toInt()
         val pixel = shot.getPixel(shot.width / 2, y)
         assertTrue("not the blue end at $y: ${Integer.toHexString(pixel)}", Color.blue(pixel) > 200 && Color.red(pixel) < 60)
     }
