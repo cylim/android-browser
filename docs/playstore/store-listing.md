@@ -118,10 +118,10 @@ Measured on 2026-12-25. Play counts Unicode characters, so `…` counts as one. 
 | --- | --- | --- |
 | `listing/en-US/title.txt` | 21 | 30 |
 | `listing/en-US/short-description.txt` | 78 | 80 |
-| `listing/en-US/full-description.txt` | 4,000 | 4,000 |
+| `listing/en-US/full-description.txt` | 3,997 | 4,000 |
 | `listing/en-US/release-notes/0.1.0.txt` | 465 | 500 |
 
-To measure again after an edit, run this from `docs/playstore/`:
+CI runs `.github/scripts/check-store-listing.py`, which fails when a text is over its limit. To measure again after an edit, run this from `docs/playstore/`:
 
 ```sh
 python3 -I -c '

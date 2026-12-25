@@ -1,10 +1,10 @@
-Okapi, a browser by JRNY, signs you in to the same site with two different accounts at once. It keeps separate Profiles, and each Profile has its own cookies, site data, Tabs, history, bookmarks and downloads. Use your work account in one Profile and your personal account in another, both signed in. Nothing in one Profile is visible from another.
+Okapi, a browser by JRNY, signs you in to the same site with two different accounts at once. It keeps separate Profiles, and each Profile has its own cookies, site data, Tabs, history, bookmarks and downloads. Use your work account in one Profile and your personal one in another, both signed in. Nothing in one Profile is visible from another.
 
 Profiles
 - Give each Profile a name, a color and an icon or an emoji. The browser takes the color of the Profile you are in.
 - Move a Tab to another Profile to open the same page under that Profile's accounts. Only the address goes along, and the page reloads there.
 - Open in Profile opens the page in another Profile and keeps the Tab.
-- Lock a Profile, or your Private Tabs, behind your fingerprint, face or screen lock once you leave the app.
+- Lock a Profile, or your Private Tabs, behind your fingerprint, face or screen lock when you leave.
 
 Links from other apps
 - Make Okapi your default browser, and a link from another app opens in the Profile you used last. "Move to Profile…" is one tap away.
@@ -13,19 +13,19 @@ Links from other apps
 Tabs
 - Tabs come back after Android closes the app, with their address and scroll position.
 - Drag Tabs into any order. Tabs you haven't looked at for two weeks fold away under "Inactive".
-- Pinned Tabs: a Profile's bookmarks sit atop its Tab list, in Folders and in your order.
+- Pinned Tabs: a Profile's bookmarks sit atop its Tab list, in Folders, in your order.
 - Private Tabs never write to history and block screenshots. When the last one in a Profile closes, its cookies and site data are cleared.
 - A new Tab opens on a Start Page with the Profile's Pinned Tabs and recent pages.
 
 Blocking and extensions
 - uBlock Origin comes installed and blocks ads, trackers and known malware sites. Turn it off for a site from its popup.
-- Add other extensions from addons.mozilla.org, and choose the Profiles each one works in.
+- Add other extensions from addons.mozilla.org, and choose the Profiles each works in.
 
 Layouts
 - A Sidebar of Tabs in wide windows, and a Bottom Bar with the address field in narrow ones.
 
 Settings
-- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or several of your own, each with a keyword.
+- Search engine: Google, Bing, DuckDuckGo, Brave Search, Startpage, Ecosia, Qwant or your own, each with a keyword.
 - Suggestions from the Profile's bookmarks and history, then from the search engine.
 - Safe Browsing, theme, text size, dark pages and compact rows.
 - Export an encrypted backup of your Profiles, bookmarks, history and open Tabs, and import it.
@@ -49,7 +49,7 @@ Requirements
 Android 12 or later.
 
 Open source
-Okapi is open source under the MIT license and built in public. Code, specification and bug reports are on GitHub:
+Okapi is open source under the MIT license and built in public. Code, specification and issues are on GitHub:
 https://github.com/cylim/android-browser
 
 Early development
