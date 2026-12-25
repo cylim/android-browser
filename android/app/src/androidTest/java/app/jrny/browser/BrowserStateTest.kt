@@ -280,6 +280,22 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aTabTheTabListReadsIsNotShownMoreRecentlyForIt() {
+        val browser = newBrowser(liveTabLimit = 3)
+        val personal = active(browser).profile.id
+        val opened = (1..3).map { show(browser, runBlocking { tabs.open(personal) }); active(browser).selected }
+        // The first Tab again: the second is now the least recently shown.
+        runBlocking { tabs.select(opened[0].id) }
+        show(browser, opened[0].id)
+        // A list of Tabs, as the Sidebar shows, reads each Tab's page in the list's order.
+        onMain { opened.forEach { browser.currentUrl(it); browser.tabFor(it) } }
+        show(browser, runBlocking { tabs.open(personal) })
+        assertFalse(onMain { browser.isLive(opened[1].id) })
+        assertTrue(onMain { browser.isLive(opened[0].id) })
+        assertTrue(onMain { browser.isLive(opened[2].id) })
+    }
+
+    @Test
     fun aDeviceWithLessMemoryKeepsFewerTabsLive() {
         val browser = newBrowser(liveTabLimit = 2)
         val personal = active(browser).profile.id

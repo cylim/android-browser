@@ -429,8 +429,11 @@ class BrowserState(
         if (id !in live) firstVisits += id
     }
 
-    /** Live Tabs, least recently shown first. */
-    private val live = LinkedHashMap<TabId, LiveTab>(LiveTabLimit.MOST + 1, 0.75f, true)
+    /**
+     * Live Tabs, least recently shown first. Only [shown] moves a Tab to the end: a lookup, as a
+     * list of Tabs makes for each row, leaves the order as it is.
+     */
+    private val live = LinkedHashMap<TabId, LiveTab>(LiveTabLimit.MOST + 1)
 
     /** How many Tabs may be live at once, across all Profiles: set from the device's memory. */
     val liveTabLimit = services.liveTabLimit
@@ -1206,7 +1209,8 @@ class BrowserState(
 
     /** [id] is on screen: it becomes the most recently shown, and Tabs past the limit unload. */
     fun shown(id: TabId) {
-        val entry = live[id] ?: return
+        val entry = live.remove(id) ?: return
+        live[id] = entry
         shownId = id
         // The extensions follow the Profile shown (SPEC, "Extensions").
         extensionGate.serve(entry.saved.profileId)
