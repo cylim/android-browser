@@ -441,14 +441,19 @@ class Tab(
 
     /**
      * A site asks for a certificate that identifies the person, until [closeClientCertificate].
-     * It waits for the Tab to be shown: only the window's Tab opens Android's chooser.
+     * It waits for the Tab to be shown, and for any other question to close: only then does
+     * Android's chooser open. The engine takes any answer, even one the person never gave, as the
+     * site's for the rest of the app's run, so an ask is never dismissed for them.
      */
     var clientCertificate: ClientCertificateAsk? by mutableStateOf(null)
         private set
 
-    /** The [clientCertificate] ask has been answered. */
+    /** Asks of other sites that came while [clientCertificate] was open, in order. */
+    private val laterCertificates = ArrayDeque<ClientCertificateAsk>()
+
+    /** The [clientCertificate] ask has been answered: the next site's ask, if any, comes. */
     fun closeClientCertificate() {
-        clientCertificate = null
+        clientCertificate = laterCertificates.removeFirstOrNull()
     }
 
     /** The page shows a video fullscreen, until [exitFullscreen] or the page ends it. */
@@ -676,8 +681,12 @@ class Tab(
      * dialogs"), so anything else the page asks meanwhile is refused.
      */
     private val asking: Boolean
+        get() = otherAsk || clientCertificate != null
+
+    /** True while a question other than [clientCertificate] shows: Android's chooser waits for it to close. */
+    val otherAsk: Boolean
         get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null ||
-            download != null || slowScript != null || clientCertificate != null
+            download != null || slowScript != null
 
     /** Refuses or drops whatever the page is waiting on, when the page or the Tab goes away. */
     private fun endAsks() {
@@ -691,6 +700,8 @@ class Tab(
         closeHttpAuth()
         slowScript?.stop()
         closeSlowScript()
+        laterCertificates.forEach { it.choose(null) }
+        laterCertificates.clear()
         clientCertificate?.choose(null)
         closeClientCertificate()
         prompt?.dismiss()
@@ -1937,13 +1948,16 @@ class Tab(
             val answer = PromptAnswer(request)
             val host = request.host
             val kept = ClientCertificates.chosen(profile.name, host)
-            val open = clientCertificate
+            val same = (listOfNotNull(clientCertificate) + laterCertificates).firstOrNull { it.host == host }
             when {
                 session != this@Tab.session -> answer.dismiss()
                 kept != null -> answer.confirm { it.confirm(kept) }
-                open != null && open.host == host -> open.alsoAnswers(answer)
-                asking -> answer.dismiss()
-                else -> clientCertificate = ClientCertificateAsk(host, request.issuers, profile.isPrivate, profile.name, answer)
+                same != null -> same.alsoAnswers(answer)
+                else -> {
+                    // Over another question too: the chooser waits for it (otherAsk).
+                    val ask = ClientCertificateAsk(host, request.issuers, profile.isPrivate, profile.name, answer)
+                    if (clientCertificate == null) clientCertificate = ask else laterCertificates += ask
+                }
             }
             return answer.result
         }

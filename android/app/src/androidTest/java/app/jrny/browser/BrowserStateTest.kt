@@ -296,6 +296,49 @@ class BrowserStateTest {
         assertTrue(onMain { browser.isLive(opened[2].id) })
     }
 
+    /** A site's ask for a client certificate, as the engine sends it. */
+    private class CertificateAsk(host: String) :
+        org.mozilla.geckoview.GeckoSession.PromptDelegate.CertificateRequest("certificate-ask", object : Observer {}, host, null)
+
+    /**
+     * The engine takes any answer to a site's ask for a client certificate as the site's until the
+     * app ends, so an ask over another question, or in a Tab past the limit, waits for the person
+     * (SPEC, "Client certificates").
+     */
+    @Test
+    fun aClientCertificateAskWaitsBehindAnotherQuestionAndKeepsItsTabLive() =
+        TestServer(mapOf("/alert" to "<title>alerting</title><script>setTimeout(() => alert('hello'), 0)</script>")).use { server ->
+            val browser = newBrowser(liveTabLimit = 2)
+            val personal = active(browser).profile.id
+            val first = active(browser).selected.id
+            val tab = show(browser, first)
+            loadUntil(tab, server.url("/alert")) { it == "alerting" }
+            await("the page's alert") { tab.prompt != null }
+
+            val answered = java.util.concurrent.atomic.AtomicInteger()
+            fun ask(host: String) = onMain {
+                tab.session.promptDelegate!!.onRequestCertificate(tab.session, CertificateAsk(host))!!.accept { answered.incrementAndGet() }
+            }
+            ask("corp.example")
+            ask("api.corp.example")
+            ask("corp.example")
+            Thread.sleep(500)
+            assertEquals(0, answered.get())
+            assertTrue(onMain { tab.otherAsk })
+            assertEquals("corp.example", onMain { tab.clientCertificate?.host })
+
+            // Other Tabs push it past the limit, and memory runs short: it stays live.
+            repeat(3) { show(browser, runBlocking { tabs.open(personal) }) }
+            onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
+            assertTrue(onMain { browser.isLive(first) })
+            assertEquals(0, answered.get())
+
+            // The person answers: both asks of that site, then the next site's ask comes.
+            onMain { tab.clientCertificate!!.choose(null); tab.closeClientCertificate() }
+            await("both asks of corp.example answered") { answered.get() == 2 }
+            assertEquals("api.corp.example", onMain { tab.clientCertificate?.host })
+        }
+
     @Test
     fun aDeviceWithLessMemoryKeepsFewerTabsLive() {
         val browser = newBrowser(liveTabLimit = 2)

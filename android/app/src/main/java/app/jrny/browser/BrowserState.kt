@@ -1453,13 +1453,16 @@ class BrowserState(
      * Unloads the least recently shown Tabs until at most [limit] are live, less the pages the
      * Custom Tab and web app windows keep live ([OpenWindows]). The shown Tab stays,
      * and so does a Tab whose page opened a window that is still live, so the window can still
-     * reach it, as a sign-in window does, and any Tab [stays] keeps. A Private Tab unloads as any
-     * other: [heldStores] keeps its store's sign-ins.
+     * reach it, as a sign-in window does, a Tab whose site waits for the person to choose a client
+     * certificate, since the engine would take the unload as a refusal until the app ends, and any
+     * Tab [stays] keeps. A Private Tab unloads as any other: [heldStores] keeps its store's sign-ins.
      */
     private fun unloadPast(limit: Int, stays: (LiveTab) -> Boolean = { false }) {
         while (live.size > maxOf(1, limit - OpenWindows.livePages)) {
             val openers = live.values.mapNotNullTo(mutableSetOf()) { it.opener }
-            val oldest = live.entries.firstOrNull { (id, entry) -> id != shownId && id !in openers && !stays(entry) }?.key ?: break
+            val oldest = live.entries.firstOrNull { (id, entry) ->
+                id != shownId && id !in openers && entry.tab.clientCertificate == null && !stays(entry)
+            }?.key ?: break
             unload(oldest)
         }
     }

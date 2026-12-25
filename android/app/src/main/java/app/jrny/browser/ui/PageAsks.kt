@@ -128,7 +128,7 @@ fun PageAsks(
             tab.closeSlowScript()
         })
     }
-    tab.clientCertificate?.let { ClientCertificateChooser(tab, it) }
+    tab.clientCertificate?.takeUnless { tab.otherAsk }?.let { ClientCertificateChooser(tab, it) }
 }
 
 /**
