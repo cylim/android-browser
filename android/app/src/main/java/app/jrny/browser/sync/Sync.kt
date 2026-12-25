@@ -269,11 +269,13 @@ class Sync(
         val profiles = backups.snapshot(history = config.history).profiles.filter { it.id != null }
         val locked = dao.profiles().filter { it.heldFromSync }.map { it.syncId }.toSet()
         val mine = profiles.filter { it.id !in locked }
+        val clearing = dao.profiles().filter { it.clearOnClose }.map { it.syncId }.toSet()
         val local = LocalState(
             items = mine.flatMap { SyncItems.of(it, config.history).entries }.associate { it.key to it.value },
             names = mine.associate { checkNotNull(it.id) to it.name },
             held = profiles.filter { it.id in locked }.associate { checkNotNull(it.id) to it.name },
-            clearing = dao.profiles().filter { it.clearOnClose }.map { it.syncId }.toSet(),
+            clearing = clearing,
+            kept = profiles.filter { it.id in clearing }.flatMap { SyncItems.of(it, config.history).keys }.filterTo(HashSet()) { it.kind == SyncMerge.VISIT },
         )
         val merged = SyncMerge.merge(local, store.ledger(), devices.map { it.state }, config.device, now(), config.history)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }

@@ -70,6 +70,8 @@ data class LocalState(
      * which is no delete, so at their return the other devices' visits come back and none goes.
      */
     val clearing: Set<String> = emptySet(),
+    /** The [clearing] Profiles' visits still on this device: not cleared yet, so not gone. */
+    val kept: Set<SyncKey> = emptySet(),
 )
 
 /** What another device's file holds: its things with their stamps, its tombstones, and its Profiles' names. */
@@ -125,9 +127,11 @@ object SyncMerge {
             key.profile !in local.held && key.profile !in left && key.profile !in postponed && (history || key.kind != VISIT)
         // A Profile that isn't synced now keeps what was seen of it, for when it is again; a deleted one keeps nothing.
         val seen = before.filterKeys { it.profile !in left && (history || it.kind != VISIT) }.toMutableMap()
-        // What this device saw of a clearing Profile's visits counts as older than every device's
-        // copy, so its own clear is no change, and the copies come back once it syncs again.
-        seen.replaceAll { key, was -> if (key.profile in local.clearing && key.kind == VISIT && was.hash != null) Seen(null, Stamp(0, device)) else was }
+        // What this device saw of a clearing Profile's visits, once cleared, counts as older than
+        // every device's copy, so its own clear is no change, and the copies come back once it
+        // syncs again. A visit not cleared yet keeps what was seen, so another device's delete wins.
+        val kept = local.kept.mapTo(HashSet()) { it.mapped(renames) }
+        seen.replaceAll { key, was -> if (key.profile in local.clearing && key.kind == VISIT && was.hash != null && key !in kept) Seen(null, Stamp(0, device)) else was }
 
         val read = others.map { remote ->
             RemoteState(

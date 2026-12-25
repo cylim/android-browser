@@ -35,7 +35,13 @@ class SyncMergeTest {
 
         fun sync(others: List<Device>, now: Long) {
             val outcome = SyncMerge.merge(
-                LocalState(items.filterKeys { it.profile !in held }, names().filterKeys { it !in held }, held, clearing),
+                LocalState(
+                    items.filterKeys { it.profile !in held },
+                    names().filterKeys { it !in held },
+                    held,
+                    clearing,
+                    items.keys.filterTo(HashSet()) { it.profile in clearing && it.kind == SyncMerge.VISIT },
+                ),
                 ledger,
                 others.mapNotNull { it.file },
                 id,
@@ -225,6 +231,26 @@ class SyncMergeTest {
         a.items -= visit
         all(a, b)
         assertNull(b.items[visit])
+    }
+
+    @Test
+    fun aVisitNotClearedYetGoesWithAnotherDevicesDeleteWhenTheSwitchGoesOff() {
+        val visit = SyncKey("p1", "v1")
+        val a = Device("a").apply { profile("p1", "Work"); items[visit] = "page" }
+        val b = Device("b")
+        all(a, b)
+        b.held["p1"] = "Work"
+        b.clearing += "p1"
+        all(a, b)
+        // a deletes the visit while b is held, and b turns the switch off before Okapi closes.
+        a.items -= visit
+        all(a, b)
+        b.held.clear()
+        b.clearing.clear()
+        all(a, b)
+        all(a, b)
+        assertNull(b.items[visit])
+        assertNull(a.items[visit])
     }
 
     @Test
