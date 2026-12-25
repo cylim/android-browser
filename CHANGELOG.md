@@ -496,5 +496,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
+- A tap on a site's notification shows its Tab. A page the site's service worker opens with `clients.openWindow()` on that tap opens nothing.
+- Okapi has one browser window, so two Profiles can't sit side by side in split screen.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.
