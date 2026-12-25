@@ -256,6 +256,8 @@ object Engine {
         val storage = runtime(context).storageController
         // The certificates the person chose for its sites go too (SPEC, "Client certificates").
         app.jrny.browser.tab.ClientCertificates.forget(contextId)
+        // And the engine's own memory of them, which its wipe of the context leaves.
+        InsecureSites.forgetClientCertificates(contextId)
         whenStarted {
             storage.clearDataForSessionContext(contextId)
             handedOver()

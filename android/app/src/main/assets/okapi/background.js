@@ -49,6 +49,8 @@ engine.onMessage.addListener(async message => {
       await browser.okapiEngine.allowCertificate(message.host, message.port, message.contextId, message.private, message.certificate);
     } else if (message.type === "clearSiteData") {
       await browser.okapiEngine.clearSiteData(message.host, message.contextId, message.private);
+    } else if (message.type === "forgetClientCertificates") {
+      await browser.okapiEngine.forgetClientCertificates(message.contextId);
     } else if (message.type === "inspectCertificate") {
       result = await browser.okapiEngine.inspectCertificate(message.host, message.port, message.contextId, message.private);
     } else {

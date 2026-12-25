@@ -13,6 +13,8 @@ const certificateExceptions = new Map();
 // as reading it again would send a request: the engine now lets the handshake through.
 const exceptedCertificates = new Map();
 const inspecting = new WeakSet();
+// The session context certificates are read from, which no page uses.
+const INSPECT_CONTEXT = "okapi-inspect";
 const contextKey = (contextId, privateMode) => `${contextId}|${privateMode ? 1 : 0}`;
 const refuseOtherContexts = {
   observe(subject) {
@@ -78,9 +80,18 @@ this.okapiEngine = class extends ExtensionAPI {
             return { certificate: exceptedCertificates.get(hostPort), overridable: true, hsts };
           }
           const { NetUtil } = ChromeUtils.importESModule("resource://gre/modules/NetUtil.sys.mjs");
+          // Read from a context of its own that sends no client certificate: a site that asks for
+          // one would otherwise wait for a chooser that a request without a page can't show.
+          const reading = { geckoViewSessionContextId: INSPECT_CONTEXT, privateBrowsingId: attributes.privateBrowsingId };
+          try {
+            Cc["@mozilla.org/security/clientAuthRememberService;1"].getService(Ci.nsIClientAuthRememberService)
+              .rememberDecisionScriptable(uri.asciiHost, reading, null, Ci.nsIClientAuthRememberService.Session);
+          } catch (e) {
+            // Read as before: a site that asks for none still shows its certificate.
+          }
           const channel = NetUtil.newChannel({
             uri,
-            loadingPrincipal: Services.scriptSecurityManager.createContentPrincipal(uri, attributes),
+            loadingPrincipal: Services.scriptSecurityManager.createContentPrincipal(uri, reading),
             securityFlags: Ci.nsILoadInfo.SEC_ALLOW_CROSS_ORIGIN_SEC_CONTEXT_IS_NULL,
             contentPolicyType: Ci.nsIContentPolicy.TYPE_OTHER,
           });
@@ -143,6 +154,23 @@ this.okapiEngine = class extends ExtensionAPI {
         // "Clear cookies and site data" clears them (SPEC, "Connection security"). The cleaners
         // that ignore the context, such as the network cache's and HSTS's, are left out, so
         // other Profiles keep everything of theirs.
+        // The engine remembers a client certificate choice, or a refusal, for each host and session
+        // context until the process ends, and its wipe of a context leaves them
+        // (ClientAuthRememberCleaner has no way to delete by origin attributes).
+        async forgetClientCertificates(contextId) {
+          const service = Cc["@mozilla.org/security/clientAuthRememberService;1"].getService(Ci.nsIClientAuthRememberService);
+          for (const { entryKey } of service.getDecisions()) {
+            const suffix = entryKey.split(",")[2];
+            if (!suffix) continue;
+            let attributes = null;
+            try {
+              attributes = ChromeUtils.CreateOriginAttributesFromOriginSuffix(decodeURIComponent(suffix));
+            } catch (e) {
+              continue;
+            }
+            if (attributes.geckoViewSessionContextId === contextId) service.forgetRememberedDecision(entryKey);
+          }
+        },
         async clearSiteData(host, contextId, privateMode) {
           const site = Services.eTLD.getSchemelessSiteFromHost(host);
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };

@@ -451,8 +451,16 @@ class Tab(
     /** Asks of other sites that came while [clientCertificate] was open, in order. */
     private val laterCertificates = ArrayDeque<ClientCertificateAsk>()
 
-    /** The [clientCertificate] ask has been answered: the next site's ask, if any, comes. */
+    /**
+     * The [clientCertificate] ask has been answered: the next site's ask, if any, comes. A refusal
+     * refuses the others waiting too, so a page that asks for many hosts opens the chooser no
+     * more than once after the person said no.
+     */
     fun closeClientCertificate() {
+        if (clientCertificate?.refused == true) {
+            laterCertificates.forEach { it.choose(null) }
+            laterCertificates.clear()
+        }
         clientCertificate = laterCertificates.removeFirstOrNull()
     }
 
@@ -700,9 +708,9 @@ class Tab(
         closeHttpAuth()
         slowScript?.stop()
         closeSlowScript()
-        laterCertificates.forEach { it.choose(null) }
+        laterCertificates.forEach { it.drop() }
         laterCertificates.clear()
-        clientCertificate?.choose(null)
+        clientCertificate?.drop()
         closeClientCertificate()
         prompt?.dismiss()
         prompt = null

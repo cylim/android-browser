@@ -41,13 +41,15 @@ import kotlin.concurrent.thread
  * can see which client reuses which connection in [ports].
  *
  * With [tls] it answers over https only, with a certificate it signs itself, which no authority
- * vouches for and which names no site ([TestCertificate]).
+ * vouches for and which names no site ([TestCertificate]). With [clientAuth] as well it asks the
+ * browser for a certificate that identifies the person, and takes the connection without one.
  */
 class TestServer(
     private val pages: Map<String, String>,
     loopback: Boolean = false,
     private val keepAlive: Boolean = false,
     private val tls: Boolean = false,
+    private val clientAuth: Boolean = false,
 ) : AutoCloseable {
 
     /** Every request so far: its path and the `Cookie` header it carried (empty when none). */
@@ -79,7 +81,11 @@ class TestServer(
     }
 
     private val socket: ServerSocket =
-        if (tls) TestCertificate.serverSockets().createServerSocket(0, 16, host) else ServerSocket(0, 16, host)
+        if (tls) {
+            (TestCertificate.serverSockets().createServerSocket(0, 16, host) as javax.net.ssl.SSLServerSocket).also { it.wantClientAuth = clientAuth }
+        } else {
+            ServerSocket(0, 16, host)
+        }
 
     /** The address of [path] on this server, for example `http://10.0.2.15:40949/popup`. */
     fun url(path: String): String = "${if (tls) "https" else "http"}://${host.hostAddress}:${socket.localPort}$path"

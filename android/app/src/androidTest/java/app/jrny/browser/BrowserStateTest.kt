@@ -42,6 +42,7 @@ import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.tab.ClientCertificates
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
@@ -322,6 +323,7 @@ class BrowserStateTest {
             ask("corp.example")
             ask("api.corp.example")
             ask("corp.example")
+            ask("files.corp.example")
             Thread.sleep(500)
             assertEquals(0, answered.get())
             assertTrue(onMain { tab.otherAsk })
@@ -333,10 +335,16 @@ class BrowserStateTest {
             assertTrue(onMain { browser.isLive(first) })
             assertEquals(0, answered.get())
 
-            // The person answers: both asks of that site, then the next site's ask comes.
-            onMain { tab.clientCertificate!!.choose(null); tab.closeClientCertificate() }
+            // The person picks one: both asks of that site get it, then the next site's ask comes.
+            onMain { tab.clientCertificate!!.choose("test-alias"); tab.closeClientCertificate() }
             await("both asks of corp.example answered") { answered.get() == 2 }
             assertEquals("api.corp.example", onMain { tab.clientCertificate?.host })
+
+            // The person refuses: the asks still waiting are refused with it, so no chooser follows.
+            onMain { tab.clientCertificate!!.choose(null); tab.closeClientCertificate() }
+            await("every ask answered") { answered.get() == 4 }
+            assertNull(onMain { tab.clientCertificate })
+            onMain { ClientCertificates.forget(tab.profile.name) }
         }
 
     @Test

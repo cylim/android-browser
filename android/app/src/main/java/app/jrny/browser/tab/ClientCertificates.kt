@@ -28,15 +28,39 @@ class ClientCertificateAsk internal constructor(
     var opened: Boolean = false
 
     internal fun alsoAnswers(request: PromptAnswer<PromptDelegate.CertificateRequest>) {
-        if (answered) request.dismiss() else waiting += request
+        when {
+            !answered -> waiting += request
+            refused -> request.confirm { it.confirm(null) }
+            else -> request.dismiss()
+        }
     }
 
-    /** The certificate the person chose, by its alias, or null for none. */
+    /** True once the person chose no certificate. */
+    var refused: Boolean = false
+        private set
+
+    /**
+     * The certificate the person chose, by its alias, or null for none. None is an answer too:
+     * the engine goes on without a certificate. A dismissed request never reaches the engine's
+     * callback, so the site's connection would wait forever.
+     */
     fun choose(alias: String?) {
         if (answered) return
         answered = true
+        refused = alias == null
         if (alias != null) ClientCertificates.remember(store, host, alias)
-        waiting.forEach { request -> if (alias == null) request.dismiss() else request.confirm { it.confirm(alias) } }
+        waiting.forEach { request -> request.confirm { it.confirm(alias) } }
+        waiting.clear()
+    }
+
+    /**
+     * The page or its Tab went before the person answered: the requests get no answer, so the
+     * engine keeps none for the site, and the connections end with the page.
+     */
+    fun drop() {
+        if (answered) return
+        answered = true
+        waiting.forEach { it.dismiss() }
         waiting.clear()
     }
 }

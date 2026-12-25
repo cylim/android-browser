@@ -67,6 +67,49 @@ class CertificatesTest {
         assertEquals("", onMain { tab.title })
     }
 
+    /**
+     * A device of your own that also asks for a certificate that identifies the person still
+     * shows its certificate's details, and once let through, the page loads when the person picks
+     * none, as on a device with no certificate installed, where Android's chooser closes at once.
+     */
+    @Test
+    fun aDeviceThatAsksForAClientCertificateShowsDetailsAndLoadsWithoutOne() {
+        TestServer(mapOf("/" to "<title>router</title>"), loopback = true, tls = true, clientAuth = true).use { asking ->
+            val tab = newTab(WebProfile.of(ProfileId("test-cert-client")))
+            onMain { tab.load(asking.url("/")) }
+            await("refused", timeoutMs = 30_000) { tab.loadError != null && !tab.isLoading }
+            onMain { tab.showCertificateDetails() }
+            await("details", timeoutMs = 20_000) { tab.certificateAsk != null }
+            onMain { tab.acceptCertificate() }
+            await("the site asks for a certificate", timeoutMs = 30_000) { tab.clientCertificate != null }
+            onMain {
+                tab.clientCertificate!!.choose(null)
+                tab.closeClientCertificate()
+            }
+            await("opened without one", timeoutMs = 30_000) { !tab.isLoading && tab.title == "router" }
+
+            // The engine keeps that answer for the site: a new connection asks the person nothing.
+            onMain { tab.load(asking.url("/again")) }
+            await("loaded again", timeoutMs = 30_000) { !tab.isLoading && tab.url == asking.url("/again") }
+            assertNull(onMain { tab.clientCertificate })
+
+            // Clearing the store forgets it, so the site's next ask goes to the person again.
+            val profile = WebProfile.of(ProfileId("test-cert-client"))
+            onMain { Engine.clearContext(context, profile.name) }
+            Thread.sleep(2_000)
+            val port = asking.url("/").substringAfterLast(':').trimEnd('/').toInt()
+            val allowed = AtomicReference<Boolean>()
+            onMain { CertificateExceptions.allow(profile, "127.0.0.1", port, TestCertificate.certificate) { allowed.set(it) } }
+            await("let through again") { allowed.get() != null }
+            onMain { tab.load(asking.url("/after-clear")) }
+            await("the site asks again", timeoutMs = 30_000) { tab.clientCertificate != null }
+            onMain {
+                tab.clientCertificate!!.choose(null)
+                tab.closeClientCertificate()
+            }
+        }
+    }
+
     @Test
     fun anUntrustedCertificateIsRefusedAndAuthoritiesOnTheDeviceArentTrusted() {
         assertFalse(onMain { Engine.runtime(context).settings.enterpriseRootsEnabled })

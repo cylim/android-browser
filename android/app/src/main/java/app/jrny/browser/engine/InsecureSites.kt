@@ -82,6 +82,17 @@ object InsecureSites {
     fun clearSiteData(host: String, profile: WebProfile, then: (Boolean) -> Unit) =
         ask("clearSiteData", profile, { it?.optBoolean("ok") == true }, then) { put("host", host) }
 
+    /**
+     * Forgets the engine's own memory of the client certificates the session context [contextId]
+     * chose for its sites, refusals included, which the engine's wipe of the context leaves
+     * (SPEC, "Client certificates"). Nothing happens before the built-in extension runs, and then
+     * the engine has remembered nothing yet.
+     */
+    fun forgetClientCertificates(contextId: String) {
+        val line = port ?: return
+        line.postMessage(JSONObject().put("type", "forgetClientCertificates").put("id", nextId++).put("contextId", engineContextId(contextId)))
+    }
+
     /** Sends the background script a request of [type] for [profile]'s store, and [then] what [read] makes of its reply. */
     private fun <T> ask(type: String, profile: WebProfile, read: (JSONObject?) -> T, then: (T) -> Unit, fill: JSONObject.() -> Unit) {
         val line = port ?: return then(read(null))

@@ -39,6 +39,15 @@
         ]
       },
       {
+        "name": "forgetClientCertificates",
+        "type": "function",
+        "async": true,
+        "description": "Forgets the engine's remembered client certificate choices, a refusal included, of one session context.",
+        "parameters": [
+          { "name": "contextId", "type": "string" }
+        ]
+      },
+      {
         "name": "clearSiteData",
         "type": "function",
         "async": true,
