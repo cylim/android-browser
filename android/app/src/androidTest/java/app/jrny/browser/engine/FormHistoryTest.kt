@@ -69,12 +69,21 @@ class FormHistoryTest {
             compose.runOnUiThread { geckoView(compose.activity.window.decorView)!!.requestFocus() }
             runInPage(page, "document.getElementById('q').focus()")
             compose.waitForIdle()
-            InstrumentationRegistry.getInstrumentation().sendStringSync(value)
-            val deadline = System.currentTimeMillis() + 15_000
-            while (runInPage(page, "document.getElementById('q').value") != "\"$value\"") {
-                check(System.currentTimeMillis() < deadline) { "The keys didn't reach the field" }
-                Thread.sleep(200)
+            // The engine drops keys sent while it opens its input connection to the field, so a
+            // try that loses some is emptied and typed again.
+            val field = "document.getElementById('q').value"
+            var typed = false
+            for (attempt in 1..4) {
+                runInPage(page, "$field = ''")
+                InstrumentationRegistry.getInstrumentation().sendStringSync(value)
+                val deadline = System.currentTimeMillis() + 5_000
+                while (!typed && System.currentTimeMillis() < deadline) {
+                    typed = runInPage(page, field) == "\"$value\""
+                    if (!typed) Thread.sleep(200)
+                }
+                if (typed) break
             }
+            check(typed) { "The keys didn't reach the field" }
             runInPage(page, "document.getElementById('form').requestSubmit()")
             await("sent") { !page.isLoading && page.title == "sent" }
         }

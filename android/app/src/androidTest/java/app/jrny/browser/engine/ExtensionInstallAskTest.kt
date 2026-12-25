@@ -43,6 +43,9 @@ class ExtensionInstallAskTest {
         val page = newTab()
         onMain { page.load(server.url("/typed.xpi")) }
         await("the engine fetched it again to install it", timeoutMs = 30_000) { server.fetches("/typed.xpi") >= 2 }
+        // The engine refuses the file a moment later. Its notice must come before this test dismisses it,
+        // or it shows in the next test's window and takes the focus.
+        await("the engine refused the file", timeoutMs = 30_000) { Extensions.notice is ExtensionNotice.Failed }
     }
 
     @Test
