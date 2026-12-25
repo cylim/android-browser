@@ -202,6 +202,8 @@ class LocksUiTest {
             onMain { browser.openIncomingLink(server.url("/page")) }
             await("link opened") { browser.active.value?.selected?.url == server.url("/page") }
             settle(compose, 2_000)
+            // The engine may hold a first load for seconds, so the Tab not being live is what shows that nothing loads.
+            assertFalse("the locked Profile's Tab was made live", onMain { browser.isLive(browser.active.value!!.selected.id) })
             assertTrue(server.requests.none { it.first == "/page" })
 
             compose.onNodeWithTag("unlock").performClick()
@@ -293,6 +295,7 @@ class LocksUiTest {
             compose.onNodeWithTag("locked-screen").assertExists()
             compose.onNodeWithText("linked", substring = true).assertDoesNotExist()
             settle(compose, 2_000)
+            assertFalse("the locked Profile's Tab was made live", onMain { browser.isLive(browser.active.value!!.selected.id) })
             assertTrue(server.requests.none { it.first == "/page" })
         }
     }
