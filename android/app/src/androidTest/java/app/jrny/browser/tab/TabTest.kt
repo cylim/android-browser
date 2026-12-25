@@ -453,15 +453,23 @@ class TabTest {
     @Test
     fun pagesTextFollowsAndroidsFontSize() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
-        val shell = InstrumentationRegistry.getInstrumentation().uiAutomation
+        // Each command ends before the next starts.
+        fun shell(command: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command),
+        ).use { it.readBytes() }
         try {
             onMain { Engine.applyPageSettings(context, PageSettings(textZoom = null, safeBrowsing = true, dark = false)) }
-            shell.executeShellCommand("settings put system font_scale 1.5").close()
+            shell("settings put system font_scale 1.5")
             await("engine follows font scale") { Engine.runtime(context).settings.fontSizeFactor == 1.5f }
         } finally {
-            shell.executeShellCommand("settings put system font_scale 1.0").close()
             // Android applies it a moment later. The next test's window must not open at 1.5.
-            await("Android's font size is back") { context.resources.configuration.fontScale == 1f }
+            // Android 10 at times drops a change that comes within a moment of the one before,
+            // and then kept 1.5 for every test after this one, so it is written again until it holds.
+            val back = (1..8).any {
+                shell("settings put system font_scale 1.0")
+                runCatching { await("Android's font size is back", 2_000) { context.resources.configuration.fontScale == 1f } }.isSuccess
+            }
+            assertTrue("Android's font size is back", back)
             onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
         }
         // A size of the person's own, again: Android's font size no longer reaches pages.

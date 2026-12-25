@@ -46,7 +46,9 @@ class LargeTextAsksTest {
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
-    private fun shell(command: String) = instrumentation.uiAutomation.executeShellCommand(command).close()
+    // Read to its end, so the command is done before the next one starts.
+    private fun shell(command: String) =
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
 
     @Before
     fun largeTextOnItsSide() {

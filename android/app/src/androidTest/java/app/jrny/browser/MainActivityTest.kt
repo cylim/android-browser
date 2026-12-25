@@ -251,7 +251,9 @@ class MainActivityTest {
         var before: MainActivity? = null
         compose.activityRule.scenario.onActivity { before = it }
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
-        fun shell(command: String) = automation.executeShellCommand(command).close()
+        // Read to its end, so the command is done before the next one starts.
+        fun shell(command: String) =
+            android.os.ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command)).use { it.readBytes() }
         try {
             shell("settings put system font_scale 1.3")
             await("text size changed") {
