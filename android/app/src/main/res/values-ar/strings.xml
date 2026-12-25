@@ -845,7 +845,7 @@
     <string name="push_explanation">يمكن للمواقع التي تسمح لها بعرض الإشعارات أن ترسلها وصفحاتها مغلقة، عبر تطبيق موزّع تثبّته.</string>
     <string name="push_dialog_body">يحافظ تطبيق موزّع لـ UnifiedPush، مثل ntfy، على اتصال واحد بخادم تختاره ويوقظ Okapi عندما يرسل موقع إشعارًا. يعرف ذلك الخادم أي المواقع ترسل إليك إشعارات ومتى، لكن لا يعرف ما تقوله: كل إشعار مشفّر لهذا الجهاز. عند الإيقاف، لا تُشعر المواقع إلا ما دامت إحدى صفحاتها مفتوحة.</string>
     <string name="push_off">متوقف</string>
-    <string name="push_no_distributor">لا يوجد تطبيق موزّع مثبّت. ثبّت واحدًا، مثل ntfy، لاستخدام الدفع.</string>
+    <string name="push_no_distributor">لا يوجد تطبيق موزّع مثبّت. ثبّت ntfy، الذي يستخدم خادم ntfy.sh ما لم تضبط خادمك، أو Sunup، الذي يستخدم خادم الدفع من Mozilla، ثم اختره هنا.</string>
     <string name="push_profiles">الملفات الشخصية التي يمكن لمواقعها الدفع</string>
     <string name="push_locked">لا يتلقى الملف الشخصي المقفل أي دفع. تُحذف الرسالة المرسلة إليه ولا تُحفظ لوقت لاحق، ولا تُظهر مواقعه إشعارات إلا أثناء فتح إحدى صفحاتها.</string>
     <string name="secure_dns">DNS الآمن</string>
@@ -978,4 +978,11 @@
     <string name="autoplay_block_audible">حظر الصوت فقط</string>
     <string name="autoplay_block_all">حظر الصوت والفيديو</string>
     <string name="site_setting_blocked_on_cellular">محظور على بيانات الجوّال</string>
+    <string name="push_get_app">احصل على %1$s</string>
+    <string name="save_page">حفظ الصفحة</string>
+    <string name="save_page_saved">حُفظت في قائمة القراءة كما تظهر، لقراءتها دون اتصال</string>
+    <string name="save_page_failed">لا يمكن حفظ هذه الصفحة: حجمها أكبر من 8 ميغابايت، أو لم يكتمل تحميلها.</string>
+    <string name="saved_page_note">لم يتم تحميل هذه الصفحة، لذا هذه هي النسخة التي حفظتها منها. قد تكون قديمة. أغلق وضع القراءة للمحاولة مرة أخرى.</string>
+    <string name="reading_list_saved_page">الصفحة محفوظة لقراءتها دون اتصال</string>
+    <string name="data_saved_pages">الصفحات المحفوظة في قائمة القراءة</string>
 </resources>

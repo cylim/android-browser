@@ -83,6 +83,7 @@
             <li>History, up to the latest 5,000 visits</li>
             <li>Bookmarks, which are its Pinned Tabs, and Folders</li>
             <li>Reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.</li>
+            <li>Pages you saved with "Save page" from a normal Tab: the page as it was shown, with its style and pictures written in, but without its scripts or what you typed into it, for the 25 pages saved last in each Profile. It goes when the page leaves the list, with its Profile, or with Clear browsing data's "Pages saved on the reading list". Backups and Sync never carry it.</li>
             <li>Its last 10 closed Tabs, with only their address and title, or more for the seconds after many close at once, so that Undo can bring them all back</li>
             <li>With push on, the push subscriptions of its sites, with the keys that decrypt them</li>
             <li>The list of downloads</li>
@@ -203,7 +204,7 @@
         </div>
         <div class="feature-body">
           <p>Sites you allow can show notifications while one of their pages is open. Okapi shows them as Android notifications, which name the site and the Profile and stay on your device; on the lock screen each says only that a site sent one. A Profile with its lock on gets notifications that name nothing, and Private Tabs get none. A notification's icon is fetched from the site, or from the https address the site gives, without cookies. To stop a site, block it in Settings &rarr; Site settings.</p>
-          <p>Push is off by default. It lets a site you allow notify you while its pages are closed. To use it, you install a UnifiedPush distributor app, such as ntfy, and choose it in Settings &rarr; Push, with the Profiles whose sites may push. Okapi contacts no push server itself. When a site subscribes, Okapi asks the distributor app for an address, and gives that address to the site with keys that Okapi makes and keeps on your device. The site's server sends each notification to that address, encrypted with those keys. The distributor app and the push server it uses learn which sites send you notifications and when, and your IP address, but not what the notifications say. They run under their own privacy policies. Okapi decrypts each one on your device. The keys never leave your device and are never in a backup. A Profile with its lock on and Private Tabs get no push. Turning push off, blocking a site, clearing a Profile's cookies or deleting a Profile ends its subscriptions at the distributor.</p>
+          <p>Push is off by default. It lets a site you allow notify you while its pages are closed. To use it, you install a UnifiedPush distributor app, such as ntfy, whose default server is ntfy.sh, or Sunup, which uses Mozilla's push server, and choose it in Settings &rarr; Push, with the Profiles whose sites may push. Okapi contacts no push server itself. When a site subscribes, Okapi asks the distributor app for an address, and gives that address to the site with keys that Okapi makes and keeps on your device. The site's server sends each notification to that address, encrypted with those keys. The distributor app and the push server it uses learn which sites send you notifications and when, and your IP address, but not what the notifications say. They run under their own privacy policies. Okapi decrypts each one on your device. The keys never leave your device and are never in a backup. A Profile with its lock on and Private Tabs get no push. Turning push off, blocking a site, clearing a Profile's cookies or deleting a Profile ends its subscriptions at the distributor.</p>
         </div>
       </article>
 
@@ -278,7 +279,7 @@
         </article>
         <article>
           <h3>Delete a Profile</h3>
-          <p>Its history, bookmarks, Folders, reading list, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.</p>
+          <p>Its history, bookmarks, Folders, reading list with its saved pages, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.</p>
         </article>
         <article>
           <h3>Uninstall the app</h3>

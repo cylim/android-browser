@@ -740,7 +740,7 @@
     <string name="push_explanation">Các trang bạn cho phép hiện thông báo có thể gửi thông báo khi trang của chúng đã đóng, qua một ứng dụng phân phối đã cài.</string>
     <string name="push_dialog_body">Ứng dụng phân phối UnifiedPush, như ntfy, giữ một kết nối đến máy chủ nó chọn và đánh thức Okapi khi một trang gửi thông báo. Máy chủ đó biết trang nào gửi thông báo cho bạn và khi nào, nhưng không biết nội dung: mỗi thông báo được mã hóa cho thiết bị này. Khi tắt, các trang chỉ thông báo khi một trang của chúng đang mở.</string>
     <string name="push_off">Tắt</string>
-    <string name="push_no_distributor">Chưa cài ứng dụng phân phối. Hãy cài một ứng dụng, như ntfy, để dùng push.</string>
+    <string name="push_no_distributor">Chưa cài ứng dụng phân phối. Hãy cài ntfy, dùng máy chủ ntfy.sh trừ khi bạn đặt máy chủ riêng, hoặc Sunup, dùng máy chủ push của Mozilla, rồi chọn nó ở đây.</string>
     <string name="push_profiles">Các hồ sơ có trang được gửi push</string>
     <string name="push_locked">Hồ sơ bị khóa không nhận push. Tin nhắn gửi cho hồ sơ đó bị bỏ, không giữ lại để dùng sau, và các trang của hồ sơ chỉ thông báo khi một trang của chúng đang mở.</string>
     <string name="secure_dns">DNS an toàn</string>
@@ -873,4 +873,11 @@
     <string name="autoplay_block_audible">Chỉ chặn âm thanh</string>
     <string name="autoplay_block_all">Chặn âm thanh và video</string>
     <string name="site_setting_blocked_on_cellular">Đã chặn khi dùng dữ liệu di động</string>
+    <string name="push_get_app">Tải %1$s</string>
+    <string name="save_page">Lưu trang</string>
+    <string name="save_page_saved">Đã lưu vào danh sách đọc như đang hiển thị, để đọc ngoại tuyến</string>
+    <string name="save_page_failed">Không thể lưu trang này: trang lớn hơn 8 MB, hoặc chưa tải xong.</string>
+    <string name="saved_page_note">Trang này không tải được, nên đây là bản bạn đã lưu. Có thể đã cũ. Đóng chế độ đọc để thử lại.</string>
+    <string name="reading_list_saved_page">Đã lưu trang để đọc ngoại tuyến</string>
+    <string name="data_saved_pages">Các trang đã lưu trong danh sách đọc</string>
 </resources>

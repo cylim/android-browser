@@ -145,6 +145,8 @@ class TestServer(
         val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
         val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
         val xpi = page?.removePrefix("xpi:")?.takeIf { page.startsWith("xpi:") }
+        // "type:text/css:..." answers the text after the type with that type.
+        val typed = page?.removePrefix("type:")?.takeIf { page.startsWith("type:") }?.split(':', limit = 2)
         val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
         val signedIn = auth != null &&
             authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
@@ -171,6 +173,7 @@ class TestServer(
             download != null -> download.substringAfter(':').substring(from ?: 0)
             script != null -> script
             xpi != null -> xpi
+            typed != null -> typed[1]
             else -> page.orEmpty()
         }
         val cut = page?.removePrefix("cut:")?.takeIf { page.startsWith("cut:") }?.split(':', limit = 3)
@@ -191,6 +194,7 @@ class TestServer(
                 download != null -> "application/octet-stream"
                 script != null -> "text/javascript"
                 xpi != null -> "application/x-xpinstall"
+                typed != null -> typed[0]
                 else -> "text/html; charset=utf-8"
             }}\r\n" +
                 "Content-Length: ${bytes.size}\r\nConnection: ${if (keepAlive) "keep-alive" else "close"}\r\n\r\n").toByteArray() + bytes,

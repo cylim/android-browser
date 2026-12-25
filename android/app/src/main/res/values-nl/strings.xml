@@ -761,7 +761,7 @@
     <string name="push_explanation">Sites die je meldingen laat tonen, kunnen ze sturen terwijl hun pagina\'s gesloten zijn, via een distributeur-app die je installeert.</string>
     <string name="push_dialog_body">Een UnifiedPush-distributeur-app, zoals ntfy, houdt één verbinding met een server die je kiest en wekt Okapi als een site een melding stuurt. Die server weet welke sites je meldingen sturen, en wanneer, maar niet wat ze zeggen: elke melding is versleuteld voor dit apparaat. Uit sturen sites alleen meldingen terwijl een van hun pagina\'s open is.</string>
     <string name="push_off">Uit</string>
-    <string name="push_no_distributor">Er is geen distributeur-app geïnstalleerd. Installeer er een, zoals ntfy, om push te gebruiken.</string>
+    <string name="push_no_distributor">Er is geen distributeur-app geïnstalleerd. Installeer ntfy, dat de server ntfy.sh gebruikt tenzij je een eigen server instelt, of Sunup, dat de pushserver van Mozilla gebruikt, en kies hem dan hier.</string>
     <string name="push_profiles">Profielen waarvan de sites push mogen sturen</string>
     <string name="push_locked">Een vergrendeld profiel krijgt geen push. Een bericht ervoor wordt weggegooid, niet bewaard voor later, en de sites ervan melden alleen iets terwijl een van hun pagina\'s open is.</string>
     <string name="secure_dns">Beveiligde DNS</string>
@@ -894,4 +894,11 @@
     <string name="autoplay_block_audible">Alleen audio blokkeren</string>
     <string name="autoplay_block_all">Audio en video blokkeren</string>
     <string name="site_setting_blocked_on_cellular">Geblokkeerd bij mobiele data</string>
+    <string name="push_get_app">%1$s downloaden</string>
+    <string name="save_page">Pagina opslaan</string>
+    <string name="save_page_saved">Opgeslagen in de leeslijst zoals hij wordt getoond, om offline te lezen</string>
+    <string name="save_page_failed">Deze pagina kan niet worden opgeslagen: hij is groter dan 8 MB of is nog niet klaar met laden.</string>
+    <string name="saved_page_note">Deze pagina is niet geladen, dus dit is de kopie die je ervan hebt opgeslagen. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>
+    <string name="reading_list_saved_page">Pagina opgeslagen om offline te lezen</string>
+    <string name="data_saved_pages">Pagina\'s opgeslagen in de leeslijst</string>
 </resources>

@@ -509,6 +509,9 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Autoplay, mouse links, push and saved pages, 2026-12-26
 
 - Settings → Pages → Autoplay has Firefox for Android's four choices: allow audio and video, block them on mobile data only, block audio only (the default) and block both. A site's own Sound autoplay choice comes first.
+- With no distributor app installed, Settings → Push says to install ntfy, which uses the ntfy.sh server, or Sunup, which uses Mozilla's push server, and opens the page of each in a Tab.
+- A middle click or a Ctrl+click on a page's link opens it in a new Tab behind, in the same Profile, and from a Private Tab in a Private Tab. Before, the engine did nothing with either.
+- "Save page" in the page menu keeps the page as it is shown, styles and pictures included, on the reading list, and shows it when the page can't load, in a copy that runs no scripts and loads nothing. Private Tabs can't save one, and Clear browsing data can remove them.
 
 ### Known limits
 

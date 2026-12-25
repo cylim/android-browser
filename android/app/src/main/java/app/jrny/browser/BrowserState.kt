@@ -74,6 +74,7 @@ import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperList
 import app.jrny.browser.rules.SiteRule
 import app.jrny.browser.site.Autoplay
+import app.jrny.browser.library.SavedPages
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsEntry
@@ -118,7 +119,7 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 
 /** What Clear browsing data can clear from a Profile (SPEC, "Clear browsing data"). */
-enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons }
+enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons, SavedPages }
 
 /** The Active Profile with its Tabs, read together so they always belong to each other. */
 data class ActiveProfileTabs(val profile: Profile, val tabs: List<SavedTab>) {
@@ -173,6 +174,7 @@ class BrowserState(
     private val history = repositories.history
     private val bookmarkRepository = repositories.bookmarks
     private val readingListRepository = repositories.readingList
+    private val savedPages = services.savedPages
     private val downloadRepository = repositories.downloads
     private val siteRuleRepository = repositories.siteRules
     private val linkWrapperRepository = services.linkWrappers
@@ -567,6 +569,8 @@ class BrowserState(
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
         services.serveSites()
+        // A saved page goes with its row on the reading list, however the row goes (SPEC, "Saved pages").
+        scope.launch { readingListRepository.observeIds().collect { savedPages.keepOnly(readingListRepository::allIds) } }
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -743,6 +747,7 @@ class BrowserState(
             onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
+            onOpenBehind = { _, address -> openInNewTab(saved, address) },
             window = window,
             onSessionState = { backForward.changed(saved.id, saved.profileId, it) },
         )
@@ -802,6 +807,7 @@ class BrowserState(
             onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
+            onOpenBehind = { _, address -> openInNewTab(saved, address) },
             window = window,
         )
         live[saved.id] = LiveTab(tab, saving = null, saved, opener)
@@ -1927,6 +1933,7 @@ class BrowserState(
     val readingList: StateFlow<List<ReadingItem>> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { readingListRepository.items(it.id) }
+        .combine(savedPages.saved) { items, saved -> items.map { it.copy(savedPage = it.id in saved) } }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
@@ -1942,6 +1949,28 @@ class BrowserState(
             readingListRepository.add(tab.profileId, url, title, live?.articleOf(url)?.toJson())
         }
     }
+
+    /**
+     * "Save page" (SPEC, "Saved pages"): keeps the page [tab] shows as it is shown, with its style
+     * and pictures, on its Profile's reading list, which it joins if it isn't there, with Reader
+     * view's copy as "Add to reading list" keeps it. [done] hears whether it was kept: a page too
+     * large, or gone meanwhile, isn't. Never from a Private Tab, whose pages stay off the disk.
+     */
+    fun savePage(tab: SavedTab, done: (Boolean) -> Unit) {
+        val live = live[tab.id]?.tab
+        if (tab.isPrivate || live == null || live.profile.isPrivate) return done(false)
+        scope.launch {
+            val (url, page) = live.savePage(SavedPages.MAX_CHARS) ?: return@launch done(false)
+            readingListRepository.add(tab.profileId, url, live.pageTitle.orEmpty(), live.articleOf(url)?.toJson())
+            val id = readingListRepository.idOf(tab.profileId, url) ?: return@launch done(false)
+            savedPages.write(id, page, readingListRepository::allIds, readingListRepository.idsOf(tab.profileId))
+            done(id in savedPages.saved.value)
+        }
+    }
+
+    /** The page saved of [url] in [profile], to show when it can't load, or null. */
+    suspend fun savedPage(profile: ProfileId, url: String): app.jrny.browser.library.SavedPage? =
+        readingListRepository.idOf(profile, url)?.let { savedPages.read(it) }
 
     /** The reading list's copy of the page at [url] in [profile], to show when it can't load. */
     suspend fun readingCopy(profile: ProfileId, url: String): Article? =
@@ -2162,6 +2191,8 @@ class BrowserState(
                 if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
+            // The reading list stays, without the pages saved on it.
+            if (BrowsingData.SavedPages in choices) savedPages.delete(readingListRepository.idsOf(profile.id))
         }
     }
 

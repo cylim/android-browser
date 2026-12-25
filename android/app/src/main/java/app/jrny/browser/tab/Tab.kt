@@ -115,6 +115,8 @@ class Tab(
     private val onNewWindow: (opener: Tab, uri: String) -> GeckoResult<GeckoSession>? = { _, _ -> null },
     /** The page asks to close its window (`window.close()`), which a page may only for a window it opened. */
     private val onCloseWindow: (Tab) -> Unit = {},
+    /** The person middle-clicked or Ctrl+clicked a link to the web page at the address, to open it in a new Tab behind this one. */
+    private val onOpenBehind: (Tab, address: String) -> Unit = { _, _ -> },
     /**
      * Non-null for a Tab made for a window another Tab's page opens at this address: the engine
      * opens its session and loads the page itself.
@@ -299,6 +301,34 @@ class Tab(
     fun showCopy(address: String, article: Article, look: ReaderLook, note: String) {
         if (!loadFailed || url != address || reader != null) return
         reader = ReaderView.open(runtime, profile, address, article, look, note) { link ->
+            main.post {
+                closeReader()
+                val clean = TrackingParameters.strip(link)
+                start(clean, shown = false) { loadInto(session, clean) }
+            }
+        }
+    }
+
+    /**
+     * The shown page as it is shown, for "Save page" (SPEC, "Saved pages"): its address and
+     * `save.js`'s copy, at most [maxChars] characters with its style and pictures. Null unless a
+     * web page has loaded and stays, and never in a Private Tab.
+     */
+    suspend fun savePage(maxChars: Int): Pair<String, String>? {
+        if (profile.isPrivate) return null
+        val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return null
+        val page = bridge
+        val copy = page.savePage(maxChars) ?: return null
+        return (address to copy).takeIf { page == bridge && loadedUrl == address && url == address && !pageStarting }
+    }
+
+    /**
+     * Shows [page], saved of [address], over the error page of [address], which didn't load, with
+     * [note] above it (SPEC, "Saved pages"). A link the person taps loads in the Tab.
+     */
+    fun showSavedPage(address: String, page: app.jrny.browser.library.SavedPage, look: ReaderLook, note: String) {
+        if (!loadFailed || url != address || reader != null || profile.isPrivate) return
+        reader = ReaderView.openSaved(runtime, profile, address, page, look, note) { link ->
             main.post {
                 closeReader()
                 val clean = TrackingParameters.strip(link)
@@ -1112,6 +1142,7 @@ class Tab(
             if (!loadFailed && page == loadedUrl) onIcon(page, icon)
         },
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
+        onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
     ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */

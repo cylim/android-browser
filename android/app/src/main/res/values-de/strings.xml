@@ -761,7 +761,7 @@
     <string name="push_explanation">Websites, denen du Benachrichtigungen erlaubst, können sie senden, während ihre Seiten geschlossen sind, über eine Verteiler-App, die du installierst.</string>
     <string name="push_dialog_body">Eine UnifiedPush-Verteiler-App wie ntfy hält eine Verbindung zu einem Server deiner Wahl und weckt Okapi, wenn eine Website eine Benachrichtigung sendet. Dieser Server erfährt, welche Websites dir Benachrichtigungen senden und wann, aber nicht, was sie sagen: Jede ist für dieses Gerät verschlüsselt. Ist es aus, benachrichtigen Websites nur, während eine ihrer Seiten offen ist.</string>
     <string name="push_off">Aus</string>
-    <string name="push_no_distributor">Keine Verteiler-App ist installiert. Installiere eine, etwa ntfy, um Push zu verwenden.</string>
+    <string name="push_no_distributor">Keine Verteiler-App ist installiert. Installiere ntfy, das den Server ntfy.sh nutzt, solange du keinen eigenen einstellst, oder Sunup, das den Push-Server von Mozilla nutzt, und wähle es dann hier.</string>
     <string name="push_profiles">Profile, deren Websites Push senden dürfen</string>
     <string name="push_locked">Ein gesperrtes Profil erhält kein Push. Eine Nachricht dafür wird verworfen, nicht für später aufbewahrt, und seine Websites benachrichtigen nur, während eine ihrer Seiten geöffnet ist.</string>
     <string name="secure_dns">Sicheres DNS</string>
@@ -894,4 +894,11 @@
     <string name="autoplay_block_audible">Nur Ton blockieren</string>
     <string name="autoplay_block_all">Ton und Video blockieren</string>
     <string name="site_setting_blocked_on_cellular">Bei mobilen Daten blockiert</string>
+    <string name="push_get_app">%1$s holen</string>
+    <string name="save_page">Seite speichern</string>
+    <string name="save_page_saved">Auf der Leseliste gespeichert, so wie sie angezeigt wird, zum Offline-Lesen</string>
+    <string name="save_page_failed">Diese Seite kann nicht gespeichert werden: Sie ist größer als 8 MB oder noch nicht fertig geladen.</string>
+    <string name="saved_page_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die du von ihr gespeichert hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>
+    <string name="reading_list_saved_page">Seite zum Offline-Lesen gespeichert</string>
+    <string name="data_saved_pages">Auf der Leseliste gespeicherte Seiten</string>
 </resources>

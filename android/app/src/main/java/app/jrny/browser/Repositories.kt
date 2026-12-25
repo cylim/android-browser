@@ -77,6 +77,9 @@ class BrowserServices(
     /** How many Tabs stay live at once: the app's comes from the device's memory (SPEC, "Tabs"). */
     val liveTabLimit: Int = LiveTabLimit.MOST,
 ) {
+    /** The pages saved by "Save page", in the app's own storage (SPEC, "Saved pages"). */
+    val savedPages = app.jrny.browser.library.SavedPages(java.io.File(context.noBackupFilesDir, "saved-pages"))
+
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
     val backups = Backups(
         repositories.backup,

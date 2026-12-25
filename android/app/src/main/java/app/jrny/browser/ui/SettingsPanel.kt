@@ -151,6 +151,10 @@ fun SettingsPanel(
                 choosingPush = false
             },
             onDismiss = { choosingPush = false },
+            onOpenWeb = { page ->
+                choosingPush = false
+                onOpenWeb(page)
+            },
         )
     }
     var syncing by remember { mutableStateOf(false) }
@@ -590,6 +594,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         BrowsingData.SiteSettings -> R.string.data_site_settings
                         BrowsingData.ClosedTabs -> R.string.data_closed_tabs
                         BrowsingData.SiteIcons -> R.string.data_site_icons
+                        BrowsingData.SavedPages -> R.string.data_saved_pages
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,

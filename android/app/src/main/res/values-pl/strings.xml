@@ -803,7 +803,7 @@
     <string name="push_explanation">Witryny, którym pozwolisz wyświetlać powiadomienia, mogą je wysyłać przy zamkniętych stronach, przez zainstalowaną aplikację dystrybutora.</string>
     <string name="push_dialog_body">Aplikacja dystrybutora UnifiedPush, na przykład ntfy, utrzymuje jedno połączenie z wybranym serwerem i budzi Okapi, gdy witryna wysyła powiadomienie. Ten serwer wie, które witryny wysyłają Ci powiadomienia i kiedy, ale nie wie, co w nich jest: każde jest zaszyfrowane dla tego urządzenia. Po wyłączeniu witryny powiadamiają tylko, gdy jedna z ich stron jest otwarta.</string>
     <string name="push_off">Wyłączone</string>
-    <string name="push_no_distributor">Nie zainstalowano aplikacji dystrybutora. Zainstaluj taką, na przykład ntfy, aby używać push.</string>
+    <string name="push_no_distributor">Nie zainstalowano aplikacji dystrybutora. Zainstaluj ntfy, który używa serwera ntfy.sh, chyba że ustawisz własny, albo Sunup, który używa serwera push Mozilli, a potem wybierz ją tutaj.</string>
     <string name="push_profiles">Profile, których witryny mogą wysyłać push</string>
     <string name="push_locked">Zablokowany profil nie otrzymuje push. Wiadomość dla niego jest odrzucana, a nie zachowywana na później, a jego witryny powiadamiają tylko wtedy, gdy jedna z ich stron jest otwarta.</string>
     <string name="secure_dns">Bezpieczny DNS</string>
@@ -936,4 +936,11 @@
     <string name="autoplay_block_audible">Blokuj tylko dźwięk</string>
     <string name="autoplay_block_all">Blokuj dźwięk i wideo</string>
     <string name="site_setting_blocked_on_cellular">Zablokowane w danych komórkowych</string>
+    <string name="push_get_app">Pobierz %1$s</string>
+    <string name="save_page">Zapisz stronę</string>
+    <string name="save_page_saved">Zapisano na liście do przeczytania tak, jak jest wyświetlana, do czytania offline</string>
+    <string name="save_page_failed">Nie można zapisać tej strony: ma ponad 8 MB albo jeszcze się nie wczytała.</string>
+    <string name="saved_page_note">Ta strona się nie wczytała, więc to jest kopia, którą zapisano. Może być nieaktualna. Zamknij widok czytania, aby spróbować ponownie.</string>
+    <string name="reading_list_saved_page">Strona zapisana do czytania offline</string>
+    <string name="data_saved_pages">Strony zapisane na liście do przeczytania</string>
 </resources>

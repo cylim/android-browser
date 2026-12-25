@@ -740,7 +740,7 @@
     <string name="push_explanation">通知を許可したサイトは、インストールしたディストリビューター アプリを通して、ページが閉じている間も通知を送れます。</string>
     <string name="push_dialog_body">ntfy などの UnifiedPush ディストリビューター アプリは、あなたが選んだサーバーへの接続を 1 つ保ち、サイトが通知を送ると Okapi を起こします。そのサーバーには、どのサイトがいつ通知を送ったかはわかりますが、内容はわかりません。各通知はこの端末向けに暗号化されています。オフの場合、サイトはそのページが開いている間だけ通知します。</string>
     <string name="push_off">オフ</string>
-    <string name="push_no_distributor">ディストリビューター アプリがインストールされていません。プッシュを使うには ntfy などをインストールしてください。</string>
+    <string name="push_no_distributor">ディストリビューター アプリがインストールされていません。ntfy (自分のサーバーを設定しない限り ntfy.sh サーバーを使用) か Sunup (Mozilla のプッシュサーバーを使用) をインストールして、ここで選んでください。</string>
     <string name="push_profiles">サイトがプッシュできるプロファイル</string>
     <string name="push_locked">ロックされたプロファイルはプッシュを受け取りません。そのプロファイル宛てのメッセージは後で使うために保存されず破棄され、そのサイトはページのどれかが開いている間だけ通知します。</string>
     <string name="secure_dns">セキュア DNS</string>
@@ -873,4 +873,11 @@
     <string name="autoplay_block_audible">音声のみブロック</string>
     <string name="autoplay_block_all">音声と動画をブロック</string>
     <string name="site_setting_blocked_on_cellular">モバイルデータ通信時はブロック</string>
+    <string name="push_get_app">%1$s を入手</string>
+    <string name="save_page">ページを保存</string>
+    <string name="save_page_saved">表示どおりにリーディングリストに保存しました。オフラインで読めます</string>
+    <string name="save_page_failed">このページは保存できません。8 MB を超えているか、まだ読み込みが終わっていません。</string>
+    <string name="saved_page_note">このページは読み込めなかったため、保存したコピーを表示しています。内容が古い場合があります。もう一度試すには、リーダー表示を閉じてください。</string>
+    <string name="reading_list_saved_page">オフラインで読めるようページを保存済み</string>
+    <string name="data_saved_pages">リーディングリストに保存したページ</string>
 </resources>

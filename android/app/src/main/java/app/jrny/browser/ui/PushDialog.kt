@@ -2,6 +2,8 @@ package app.jrny.browser.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -41,8 +43,10 @@ internal fun pushLabel(chosen: String?, distributors: List<Distributor>): String
 /**
  * Turns push on with a distributor app, or off, and chooses the Profiles whose sites may push
  * (SPEC, "Push"). Says what the distributor's server learns. With no distributor installed, it
- * says to install one; Okapi suggests none of its own.
+ * names two to install, with the server each uses, and opens the page of the one chosen in a
+ * Tab ([onOpenWeb]). Okapi has no distributor of its own.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun PushDialog(
     chosen: String?,
@@ -50,6 +54,7 @@ internal fun PushDialog(
     profiles: List<Profile>,
     onChoose: (String?, Set<ProfileId>) -> Unit,
     onDismiss: () -> Unit,
+    onOpenWeb: (String) -> Unit = {},
 ) {
     var distributor by remember { mutableStateOf(chosen?.takeIf { name -> distributors.any { it.packageName == name } }) }
     var pushing by remember { mutableStateOf(profiles.filter { it.push }.map { it.id }.toSet()) }
@@ -81,6 +86,14 @@ internal fun PushDialog(
                 }
                 if (distributors.isEmpty()) {
                     Text(stringResource(R.string.push_no_distributor), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("push-none"))
+                    // At a large font size the buttons go one under the other.
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DISTRIBUTOR_PAGES.forEach { (name, page) ->
+                            TextButton(onClick = { onOpenWeb(page) }, modifier = Modifier.heightIn(min = 48.dp).testTag("push-get-$name")) {
+                                Text(stringResource(R.string.push_get_app, name))
+                            }
+                        }
+                    }
                 }
                 if (distributor != null) {
                     Text(stringResource(R.string.push_profiles), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
@@ -111,3 +124,13 @@ internal fun PushDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }
+
+/**
+ * The distributors the dialog offers when none is installed, each with UnifiedPush's page for it,
+ * which links to F-Droid and its other sources. ntfy uses ntfy.sh unless the person sets another
+ * server; Sunup uses Mozilla's push server, push.services.mozilla.com.
+ */
+internal val DISTRIBUTOR_PAGES = listOf(
+    "ntfy" to "https://unifiedpush.org/users/distributors/ntfy/",
+    "Sunup" to "https://unifiedpush.org/users/distributors/sunup/",
+)

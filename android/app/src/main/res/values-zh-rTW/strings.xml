@@ -740,7 +740,7 @@
     <string name="push_explanation">你允許顯示通知的網站，即使頁面已關閉，也能透過已安裝的發布應用程式傳送通知。</string>
     <string name="push_dialog_body">UnifiedPush 發布應用程式（例如 ntfy）與它選擇的伺服器保持一個連線，並在網站傳送通知時喚醒 Okapi。該伺服器知道哪些網站在何時傳送通知給你，但不知道通知內容：每則通知都為這部裝置加密。關閉後，網站只會在其某個頁面開啟時通知你。</string>
     <string name="push_off">已關閉</string>
-    <string name="push_no_distributor">未安裝發布應用程式。請安裝一個，例如 ntfy，以使用推播。</string>
+    <string name="push_no_distributor">未安裝發布應用程式。請安裝 ntfy（除非你設定自己的伺服器，否則使用 ntfy.sh 伺服器）或 Sunup（使用 Mozilla 的推播伺服器），然後在此選擇它。</string>
     <string name="push_profiles">其網站可以推播的設定檔</string>
     <string name="push_locked">鎖定的設定檔不會收到推播。發給它的訊息會被丟棄，不會留到以後，它的網站只在其某個頁面開啟時傳送通知。</string>
     <string name="secure_dns">安全 DNS</string>
@@ -873,4 +873,11 @@
     <string name="autoplay_block_audible">僅封鎖音訊</string>
     <string name="autoplay_block_all">封鎖音訊和影片</string>
     <string name="site_setting_blocked_on_cellular">使用行動數據時已封鎖</string>
+    <string name="push_get_app">取得 %1$s</string>
+    <string name="save_page">儲存網頁</string>
+    <string name="save_page_saved">已依顯示的樣子儲存到閱讀清單，可離線閱讀</string>
+    <string name="save_page_failed">無法儲存此網頁：網頁大於 8 MB，或尚未載入完成。</string>
+    <string name="saved_page_note">此網頁未能載入，這是你儲存的副本，內容可能已過時。關閉閱讀檢視即可重試。</string>
+    <string name="reading_list_saved_page">已儲存網頁，可離線閱讀</string>
+    <string name="data_saved_pages">儲存在閱讀清單中的網頁</string>
 </resources>

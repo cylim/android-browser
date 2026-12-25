@@ -782,7 +782,7 @@
     <string name="push_explanation">Les sites que vous autorisez à afficher des notifications peuvent les envoyer pages fermées, grâce à une appli distributrice que vous installez.</string>
     <string name="push_dialog_body">Une appli distributrice UnifiedPush, comme ntfy, garde une connexion à un serveur de votre choix et réveille Okapi quand un site envoie une notification. Ce serveur apprend quels sites vous envoient des notifications, et quand, mais pas ce qu\'elles disent : chacune est chiffrée pour cet appareil. Désactivé, les sites ne notifient que tant qu\'une de leurs pages est ouverte.</string>
     <string name="push_off">Désactivé</string>
-    <string name="push_no_distributor">Aucune appli distributrice n\'est installée. Installez-en une, comme ntfy, pour utiliser push.</string>
+    <string name="push_no_distributor">Aucune appli distributrice n\'est installée. Installez ntfy, qui utilise le serveur ntfy.sh sauf si vous réglez le vôtre, ou Sunup, qui utilise le serveur push de Mozilla, puis choisissez-la ici.</string>
     <string name="push_profiles">Profils dont les sites peuvent envoyer du push</string>
     <string name="push_locked">Un profil verrouillé ne reçoit pas de push. Un message qui lui est destiné est supprimé, pas gardé pour plus tard, et ses sites n\'envoient de notifications que pendant qu\'une de leurs pages est ouverte.</string>
     <string name="secure_dns">DNS sécurisé</string>
@@ -915,4 +915,11 @@
     <string name="autoplay_block_audible">Bloquer l\'audio uniquement</string>
     <string name="autoplay_block_all">Bloquer l\'audio et la vidéo</string>
     <string name="site_setting_blocked_on_cellular">Bloqué sur données mobiles</string>
+    <string name="push_get_app">Obtenir %1$s</string>
+    <string name="save_page">Enregistrer la page</string>
+    <string name="save_page_saved">Enregistrée dans la liste de lecture telle qu\'elle s\'affiche, pour la lire hors ligne</string>
+    <string name="save_page_failed">Impossible d\'enregistrer cette page : elle dépasse 8 Mo ou n\'a pas fini de se charger.</string>
+    <string name="saved_page_note">Cette page ne s\'est pas chargée : voici la copie que vous en avez enregistrée. Elle n\'est peut-être plus à jour. Fermez le mode lecture pour réessayer.</string>
+    <string name="reading_list_saved_page">Page enregistrée pour une lecture hors ligne</string>
+    <string name="data_saved_pages">Pages enregistrées dans la liste de lecture</string>
 </resources>

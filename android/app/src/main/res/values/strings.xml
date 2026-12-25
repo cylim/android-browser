@@ -792,7 +792,7 @@
     <string name="push_explanation">Sites you allow to show notifications can send them while their pages are closed, through a distributor app you install.</string>
     <string name="push_dialog_body">A UnifiedPush distributor app, such as ntfy, keeps one connection to a server you choose and wakes Okapi when a site sends a notification. That server learns which sites send you notifications, and when, but not what they say: each one is encrypted for this device. Off, sites notify only while one of their pages is open.</string>
     <string name="push_off">Off</string>
-    <string name="push_no_distributor">No distributor app is installed. Install one, such as ntfy, to use push.</string>
+    <string name="push_no_distributor">No distributor app is installed. Install ntfy, which uses the ntfy.sh server unless you set your own, or Sunup, which uses Mozilla\'s push server, then choose it here.</string>
     <string name="push_profiles">Profiles whose sites can push</string>
     <string name="push_locked">A locked Profile gets no push. A message for it is dropped, not kept for later, and its sites notify only while one of their pages is open.</string>
     <string name="secure_dns">Secure DNS</string>
@@ -936,4 +936,11 @@
     <string name="autoplay_block_audible">Block audio only</string>
     <string name="autoplay_block_all">Block audio and video</string>
     <string name="site_setting_blocked_on_cellular">Blocked on mobile data</string>
+    <string name="push_get_app">Get %1$s</string>
+    <string name="save_page">Save page</string>
+    <string name="save_page_saved">Saved on the reading list, as it is shown, to read offline</string>
+    <string name="save_page_failed">This page can\'t be saved: it is larger than 8 MB, or hasn\'t finished loading.</string>
+    <string name="saved_page_note">This page didn\'t load, so this is the copy you saved of it. It may be out of date. Close Reader view to try again.</string>
+    <string name="reading_list_saved_page">Page saved to read offline</string>
+    <string name="data_saved_pages">Pages saved on the reading list</string>
 </resources>

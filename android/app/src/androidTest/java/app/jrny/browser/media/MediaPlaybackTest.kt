@@ -112,7 +112,10 @@ class MediaPlaybackTest {
     @Test
     fun mutedMediaPlaysByItselfUnlessAutoplayBlocksAudioAndVideo() {
         show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media"))) }, autoplay = true, muted = true)
-        TestPages.await("muted plays by itself") { TestPages.runInPage(tab, "document.getElementById('a').paused") == "false" }
+        // The page's script is asked from this thread: the engine answers on the main one.
+        val deadline = System.currentTimeMillis() + 10_000
+        while (TestPages.runInPage(tab, "document.getElementById('a').paused") != "false" && System.currentTimeMillis() < deadline) Thread.sleep(200)
+        assertEquals("false", TestPages.runInPage(tab, "document.getElementById('a').paused"))
         compose.runOnUiThread { tab.destroy() }
         server?.close()
 

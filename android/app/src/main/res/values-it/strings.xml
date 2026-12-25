@@ -782,7 +782,7 @@
     <string name="push_explanation">I siti a cui consenti di mostrare notifiche possono inviarle a pagine chiuse, tramite un\'app distributore che installi.</string>
     <string name="push_dialog_body">Un\'app distributore UnifiedPush, come ntfy, mantiene una connessione con un server che scegli e risveglia Okapi quando un sito invia una notifica. Quel server sa quali siti ti inviano notifiche, e quando, ma non cosa dicono: ognuna è crittografata per questo dispositivo. Se è disattivato, i siti avvisano solo mentre una delle loro pagine è aperta.</string>
     <string name="push_off">Disattivato</string>
-    <string name="push_no_distributor">Nessuna app distributore è installata. Installane una, come ntfy, per usare il push.</string>
+    <string name="push_no_distributor">Nessuna app distributore è installata. Installa ntfy, che usa il server ntfy.sh se non imposti il tuo, o Sunup, che usa il server push di Mozilla, poi sceglila qui.</string>
     <string name="push_profiles">Profili i cui siti possono inviare push</string>
     <string name="push_locked">Un profilo bloccato non riceve push. Un messaggio per lui viene scartato, non conservato per dopo, e i suoi siti inviano notifiche solo mentre una delle loro pagine è aperta.</string>
     <string name="secure_dns">DNS sicuro</string>
@@ -915,4 +915,11 @@
     <string name="autoplay_block_audible">Blocca solo l\'audio</string>
     <string name="autoplay_block_all">Blocca audio e video</string>
     <string name="site_setting_blocked_on_cellular">Bloccato con dati mobili</string>
+    <string name="push_get_app">Scarica %1$s</string>
+    <string name="save_page">Salva pagina</string>
+    <string name="save_page_saved">Salvata nell\'elenco di lettura così come appare, da leggere offline</string>
+    <string name="save_page_failed">Impossibile salvare questa pagina: supera 8 MB o non ha finito di caricarsi.</string>
+    <string name="saved_page_note">Questa pagina non si è caricata, quindi questa è la copia che ne hai salvato. Potrebbe non essere aggiornata. Chiudi la modalità lettura per riprovare.</string>
+    <string name="reading_list_saved_page">Pagina salvata da leggere offline</string>
+    <string name="data_saved_pages">Pagine salvate nell\'elenco di lettura</string>
 </resources>

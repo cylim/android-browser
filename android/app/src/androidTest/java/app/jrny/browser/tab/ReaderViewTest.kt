@@ -85,7 +85,7 @@ class ReaderViewTest {
         val tab = tab(WebProfile.of(ProfileId("test-reader-${System.nanoTime()}")))
         val asked = openReader(tab)
         assertEquals(listOf<String>(), asked.filter { it.startsWith("/hostile") })
-        val article = onMain { tab.reader!!.article }
+        val article = onMain { tab.reader!!.article!! }
         for (gone in listOf("<script", "onload", "onclick", "onerror", "javascript:", "<iframe", "<object", "<form", "<input", "<style", "style=", "<svg", "<math", "<video", "srcset")) {
             assertFalse("$gone is cleaned out", article.html.contains(gone, ignoreCase = true))
         }

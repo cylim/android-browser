@@ -782,7 +782,7 @@
     <string name="push_explanation">Los sitios a los que permites mostrar notificaciones pueden enviarlas con sus páginas cerradas, a través de una app distribuidora que instales.</string>
     <string name="push_dialog_body">Una app distribuidora de UnifiedPush, como ntfy, mantiene una conexión con un servidor que eliges y despierta a Okapi cuando un sitio envía una notificación. Ese servidor sabe qué sitios te envían notificaciones, y cuándo, pero no lo que dicen: cada una va cifrada para este dispositivo. Desactivado, los sitios solo notifican mientras una de sus páginas está abierta.</string>
     <string name="push_off">Desactivado</string>
-    <string name="push_no_distributor">No hay ninguna app distribuidora instalada. Instala una, como ntfy, para usar push.</string>
+    <string name="push_no_distributor">No hay ninguna app distribuidora instalada. Instala ntfy, que usa el servidor ntfy.sh salvo que configures el tuyo, o Sunup, que usa el servidor push de Mozilla, y elígela aquí.</string>
     <string name="push_profiles">Perfiles cuyos sitios pueden enviar push</string>
     <string name="push_locked">Un perfil bloqueado no recibe push. Un mensaje para él se descarta, no se guarda para después, y sus sitios solo notifican mientras una de sus páginas está abierta.</string>
     <string name="secure_dns">DNS seguro</string>
@@ -915,4 +915,11 @@
     <string name="autoplay_block_audible">Bloquear solo audio</string>
     <string name="autoplay_block_all">Bloquear audio y vídeo</string>
     <string name="site_setting_blocked_on_cellular">Bloqueado con datos móviles</string>
+    <string name="push_get_app">Obtener %1$s</string>
+    <string name="save_page">Guardar página</string>
+    <string name="save_page_saved">Guardada en la lista de lectura tal como se ve, para leerla sin conexión</string>
+    <string name="save_page_failed">No se puede guardar esta página: ocupa más de 8 MB o no ha terminado de cargarse.</string>
+    <string name="saved_page_note">Esta página no se ha cargado, así que esta es la copia que guardaste de ella. Puede estar desactualizada. Cierra la vista de lectura para volver a intentarlo.</string>
+    <string name="reading_list_saved_page">Página guardada para leer sin conexión</string>
+    <string name="data_saved_pages">Páginas guardadas en la lista de lectura</string>
 </resources>
