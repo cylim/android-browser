@@ -93,6 +93,7 @@
     <string name="more">More</string>
     <string name="move_to_profile">Move to Profile…</string>
     <string name="open_in_profile">Open in Profile…</string>
+    <string name="menu_needs_second_profile">Needs a second Profile</string>
     <string name="move_to_profile_title">Move to Profile</string>
     <string name="move_to_profile_body">This Tab closes here, and the page loads again in the Profile you choose. Unsaved form input will be lost.</string>
     <string name="open_in_profile_title">Open in Profile</string>
@@ -836,6 +837,8 @@
     <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
     <!-- Custom Tabs and web apps (SPEC, "Custom Tabs", "Web apps"). -->
     <string name="open_in_okapi">Open in Okapi</string>
+    <string name="custom_tab_full_height">Show the page full height</string>
+    <string name="custom_tab_back_to_sheet">Show the page smaller</string>
     <string name="window_download_started">Downloading %1$s</string>
     <string name="window_download_failed">Couldn\'t save %1$s</string>
     <string name="install_app">Install app</string>
@@ -963,4 +966,22 @@
     <string name="saved_page_note">This page didn\'t load, so this is the copy you saved of it. It may be out of date. Close Reader view to try again.</string>
     <string name="reading_list_saved_page">Page saved to read offline</string>
     <string name="data_saved_pages">Pages saved on the reading list</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="select_tabs">Select Tabs</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d Tab selected</item>
+        <item quantity="other">%1$d Tabs selected</item>
+    </plurals>
+    <string name="pin_tabs">Pin Tabs</string>
+    <string name="close_tabs">Close Tabs</string>
+    <string name="move_tabs_to_profile_body">These Tabs close here, and their pages load again in the Profile you choose. Unsaved form input will be lost.</string>
+    <string name="tab_moved">Moved to %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">Moved %1$d Tab to %2$s</item>
+        <item quantity="other">Moved %1$d Tabs to %2$s</item>
+    </plurals>
+    <string name="folder_color">Color…</string>
+    <string name="folder_color_title">Folder color</string>
+    <string name="folder_no_color">No color</string>
 </resources>

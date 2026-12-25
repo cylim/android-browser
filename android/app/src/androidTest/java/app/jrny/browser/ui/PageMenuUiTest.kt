@@ -7,6 +7,8 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -115,6 +117,20 @@ class PageMenuUiTest {
         compose.onNodeWithTag("pick-profile-${TestProfiles.work.id.value}").performClick()
         assertEquals(listOf(TestProfiles.work), openedIn)
         assertEquals(emptyList<Profile>(), moved)
+    }
+
+    @Test
+    fun withOneProfileTheGreyedProfileItemsSayWhatTheyNeed() {
+        loadPage()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(), TestProfiles.ui(all = listOf(TestProfiles.personal))) }
+            }
+        }
+        openMenu()
+        compose.onNodeWithTag("menu-move").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("menu-open-in").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag("menu-move").assert(hasText("Needs a second Profile", substring = true))
     }
 
     @Test

@@ -538,6 +538,28 @@ Everything below is new in 0.1.0, in the order it landed.
 - A middle click or a Ctrl+click on a page's link opens it in a new Tab behind, in the same Profile, and from a Private Tab in a Private Tab. Before, the engine did nothing with either.
 - "Save page" in the page menu keeps the page as it is shown, styles and pictures included, on the reading list, and shows it when the page can't load, in a copy that runs no scripts and loads nothing. Private Tabs can't save one, and Clear browsing data can remove them.
 
+### Tab Overview grid, Select Tabs, Folder colors and Undo for a Move, 2026-12-25
+
+- Select Tabs: pick several Tabs in the Tab Overview's list or grid, or in the Sidebar, from the overview's menu or a Tab's menu, then close them with one Undo, pin them, put them in a Folder or move them to another Profile. A screen reader hears each picked row as a checkbox, and Enter ticks it.
+- A card in the Tab Overview's grid swipes away to close, opens the same menu as a row when held, and moves by dragging or with "Move left" and "Move right", which follow the screen in a right-to-left language.
+- A Folder can have one of the Profile colors. Its icon, and the rows and grid cards of its Tabs and Pinned Tabs, show it. Backups and sync carry it.
+- After a Move, a bar offers Undo. It closes the moved Tab and opens the original again where it was, in the Profile it was in. The original goes on that Profile's Recently closed list as the Move happens.
+- On the Start Page, holding a tile offers Rename, Edit address, Move to Folder and Unpin, and holding a recent page removes it from the history.
+- Fixed: moving a Tab up or down, or dragging it, put the Tabs the list hid, such as Inactive Tabs, and a Tab that opened meanwhile, at the top of the list. Every Tab not moved now keeps its place.
+- A screen reader hears a Profile's colors, icons and emoji each as one group of choices, with each one's place in it.
+
+### Custom Tabs, cookie notices and the Downloads list, 2026-12-26
+
+- An app can open an ephemeral Custom Tab, as for a sign-in that must not stay. It gets a store of its own in memory, apart from the Profile and from every Private Tab, which no page uses again once it closes. As a Private Tab, it writes no history and can't be captured, and its menu offers "Open in Private Tab".
+- An app can open a Custom Tab at a height it chooses, as a sheet over itself, at least half the window high. Okapi's handle over the site's name makes it full height and back, and dragging the sheet down closes it.
+- The offer to hide cookie notices also shows once as a bar over a web page, after the third page in a run, for whoever never sees a Start Page.
+- Fixed: when Android rebuilt the window while the app ran, the "Undo" for a closed Tab went before its time. It now comes back.
+- With one Profile, the page menu's greyed "Move to Profile" and "Open in Profile" say they need a second Profile.
+- Fixed: History kept heading yesterday's visits "Today" when it stayed open past midnight.
+- Fixed: a page whose title or site name has a word that starts with what you type could be left out of the address field's suggestions among more often visited pages that only contain it.
+- Fixed: right after a Profile switch, the Tab list could show the other Profile's Pinned Tabs for a moment.
+- Fixed: an open Downloads list kept saying "Failed" while a download went on by itself once the device was online again. It now shows the download's progress.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

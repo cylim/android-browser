@@ -108,6 +108,7 @@
     <string name="more">المزيد</string>
     <string name="move_to_profile">نقل إلى ملف شخصي…</string>
     <string name="open_in_profile">فتح في ملف شخصي…</string>
+    <string name="menu_needs_second_profile">يحتاج إلى ملف شخصي ثانٍ</string>
     <string name="move_to_profile_title">نقل إلى ملف شخصي</string>
     <string name="move_to_profile_body">تُغلق علامة التبويب هذه هنا، وتُحمَّل الصفحة من جديد في الملف الشخصي الذي تختاره. ستضيع بيانات النماذج غير المحفوظة.</string>
     <string name="open_in_profile_title">فتح في ملف شخصي</string>
@@ -882,6 +883,8 @@
     <string name="print_private_name">صفحة Okapi</string>
     <string name="hide_cookie_notices_explanation">يفتح قائمة uBlock Origin لإشعارات ملفات تعريف الارتباط. انقر على اشتراك، فيخفيها على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء.</string>
     <string name="open_in_okapi">فتح في Okapi</string>
+    <string name="custom_tab_full_height">عرض الصفحة بكامل الارتفاع</string>
+    <string name="custom_tab_back_to_sheet">عرض الصفحة أصغر</string>
     <string name="window_download_started">جارٍ تنزيل %1$s</string>
     <string name="window_download_failed">تعذّر حفظ %1$s</string>
     <string name="install_app">تثبيت التطبيق</string>
@@ -1009,4 +1012,30 @@
     <string name="saved_page_note">لم يتم تحميل هذه الصفحة، لذا هذه هي النسخة التي حفظتها منها. قد تكون قديمة. أغلق وضع القراءة للمحاولة مرة أخرى.</string>
     <string name="reading_list_saved_page">الصفحة محفوظة لقراءتها دون اتصال</string>
     <string name="data_saved_pages">الصفحات المحفوظة في قائمة القراءة</string>
+    <string name="move_left">نقل لليسار</string>
+    <string name="move_right">نقل لليمين</string>
+    <string name="select_tabs">تحديد علامات التبويب</string>
+    <plurals name="tabs_selected">
+        <item quantity="zero">تم تحديد %1$d علامة تبويب</item>
+        <item quantity="one">تم تحديد علامة تبويب واحدة (%1$d)</item>
+        <item quantity="two">تم تحديد علامتي تبويب (%1$d)</item>
+        <item quantity="few">تم تحديد %1$d علامات تبويب</item>
+        <item quantity="many">تم تحديد %1$d علامة تبويب</item>
+        <item quantity="other">تم تحديد %1$d علامة تبويب</item>
+    </plurals>
+    <string name="pin_tabs">تثبيت علامات التبويب</string>
+    <string name="close_tabs">إغلاق علامات التبويب</string>
+    <string name="move_tabs_to_profile_body">تُغلق علامات التبويب هذه هنا، وتُحمَّل صفحاتها من جديد في الملف الشخصي الذي تختاره. ستضيع بيانات النماذج غير المحفوظة.</string>
+    <string name="tab_moved">نُقلت إلى %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="zero">نُقلت %1$d علامة تبويب إلى %2$s</item>
+        <item quantity="one">نُقلت علامة تبويب واحدة (%1$d) إلى %2$s</item>
+        <item quantity="two">نُقلت علامتا تبويب (%1$d) إلى %2$s</item>
+        <item quantity="few">نُقلت %1$d علامات تبويب إلى %2$s</item>
+        <item quantity="many">نُقلت %1$d علامة تبويب إلى %2$s</item>
+        <item quantity="other">نُقلت %1$d علامة تبويب إلى %2$s</item>
+    </plurals>
+    <string name="folder_color">اللون…</string>
+    <string name="folder_color_title">لون المجلد</string>
+    <string name="folder_no_color">بلا لون</string>
 </resources>

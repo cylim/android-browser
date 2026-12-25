@@ -99,6 +99,7 @@
     <string name="more">Más</string>
     <string name="move_to_profile">Mover a perfil…</string>
     <string name="open_in_profile">Abrir en perfil…</string>
+    <string name="menu_needs_second_profile">Necesita un segundo perfil</string>
     <string name="move_to_profile_title">Mover a perfil</string>
     <string name="move_to_profile_body">Esta pestaña se cierra aquí y la página se vuelve a cargar en el perfil que elijas. Se perderá lo escrito en formularios sin enviar.</string>
     <string name="open_in_profile_title">Abrir en perfil</string>
@@ -819,6 +820,8 @@
     <string name="print_private_name">Página de Okapi</string>
     <string name="hide_cookie_notices_explanation">Abre la lista de avisos de cookies de uBlock Origin. Toca Suscribirse, y los oculta en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas nada.</string>
     <string name="open_in_okapi">Abrir en Okapi</string>
+    <string name="custom_tab_full_height">Mostrar la página a toda altura</string>
+    <string name="custom_tab_back_to_sheet">Mostrar la página más pequeña</string>
     <string name="window_download_started">Descargando %1$s</string>
     <string name="window_download_failed">No se pudo guardar %1$s</string>
     <string name="install_app">Instalar app</string>
@@ -943,4 +946,24 @@
     <string name="saved_page_note">Esta página no se ha cargado, así que esta es la copia que guardaste de ella. Puede estar desactualizada. Cierra la vista de lectura para volver a intentarlo.</string>
     <string name="reading_list_saved_page">Página guardada para leer sin conexión</string>
     <string name="data_saved_pages">Páginas guardadas en la lista de lectura</string>
+    <string name="move_left">Mover a la izquierda</string>
+    <string name="move_right">Mover a la derecha</string>
+    <string name="select_tabs">Seleccionar pestañas</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d pestaña seleccionada</item>
+        <item quantity="many">%1$d de pestañas seleccionadas</item>
+        <item quantity="other">%1$d pestañas seleccionadas</item>
+    </plurals>
+    <string name="pin_tabs">Fijar pestañas</string>
+    <string name="close_tabs">Cerrar pestañas</string>
+    <string name="move_tabs_to_profile_body">Estas pestañas se cierran aquí y sus páginas se vuelven a cargar en el perfil que elijas. Se perderá lo escrito en formularios sin enviar.</string>
+    <string name="tab_moved">Movida a %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d pestaña movida a %2$s</item>
+        <item quantity="many">%1$d de pestañas movidas a %2$s</item>
+        <item quantity="other">%1$d pestañas movidas a %2$s</item>
+    </plurals>
+    <string name="folder_color">Color…</string>
+    <string name="folder_color_title">Color de la carpeta</string>
+    <string name="folder_no_color">Sin color</string>
 </resources>

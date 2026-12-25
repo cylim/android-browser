@@ -143,7 +143,7 @@ class PinnedUiTest {
                             reorder = { reorderedTop += it },
                             reorderIn = { reorderedInFolder += it },
                             moveTab = { tab, folder -> movedTabs += tab.id to folder },
-                            addFolderWithTab = { name, tab -> foldersWithTab += name to tab.id },
+                            addFolderWithTabs = { name, tabs -> foldersWithTab += name to tabs.single().id },
                         ),
                     ),
                     TestProfiles.ui(),

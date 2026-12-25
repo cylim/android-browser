@@ -99,6 +99,7 @@
     <string name="more">Altro</string>
     <string name="move_to_profile">Sposta in un profilo…</string>
     <string name="open_in_profile">Apri in un profilo…</string>
+    <string name="menu_needs_second_profile">Serve un secondo profilo</string>
     <string name="move_to_profile_title">Sposta in un profilo</string>
     <string name="move_to_profile_body">Questa scheda si chiude qui e la pagina si ricarica nel profilo che scegli. Quanto inserito nei moduli non inviati andrà perso.</string>
     <string name="open_in_profile_title">Apri in un profilo</string>
@@ -819,6 +820,8 @@
     <string name="print_private_name">Pagina di Okapi</string>
     <string name="hide_cookie_notices_explanation">Apre l\'elenco degli avvisi sui cookie di uBlock Origin. Tocca Iscriviti, e li nasconde su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti nulla.</string>
     <string name="open_in_okapi">Apri in Okapi</string>
+    <string name="custom_tab_full_height">Mostra la pagina a tutta altezza</string>
+    <string name="custom_tab_back_to_sheet">Mostra la pagina più piccola</string>
     <string name="window_download_started">Download di %1$s</string>
     <string name="window_download_failed">Impossibile salvare %1$s</string>
     <string name="install_app">Installa app</string>
@@ -943,4 +946,24 @@
     <string name="saved_page_note">Questa pagina non si è caricata, quindi questa è la copia che ne hai salvato. Potrebbe non essere aggiornata. Chiudi la modalità lettura per riprovare.</string>
     <string name="reading_list_saved_page">Pagina salvata da leggere offline</string>
     <string name="data_saved_pages">Pagine salvate nell\'elenco di lettura</string>
+    <string name="move_left">Sposta a sinistra</string>
+    <string name="move_right">Sposta a destra</string>
+    <string name="select_tabs">Seleziona schede</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d scheda selezionata</item>
+        <item quantity="many">%1$d di schede selezionate</item>
+        <item quantity="other">%1$d schede selezionate</item>
+    </plurals>
+    <string name="pin_tabs">Fissa schede</string>
+    <string name="close_tabs">Chiudi schede</string>
+    <string name="move_tabs_to_profile_body">Queste schede si chiudono qui e le loro pagine si ricaricano nel profilo che scegli. Quanto inserito nei moduli non inviati andrà perso.</string>
+    <string name="tab_moved">Spostata in %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d scheda spostata in %2$s</item>
+        <item quantity="many">%1$d di schede spostate in %2$s</item>
+        <item quantity="other">%1$d schede spostate in %2$s</item>
+    </plurals>
+    <string name="folder_color">Colore…</string>
+    <string name="folder_color_title">Colore della cartella</string>
+    <string name="folder_no_color">Nessun colore</string>
 </resources>

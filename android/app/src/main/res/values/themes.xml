@@ -2,4 +2,9 @@
 <resources>
     <!-- Window theme only. Compose draws everything else with Material 3 (ui/theme/Theme.kt). -->
     <style name="Theme.Jrny" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- A window over another app that stays on screen above it (PartialCustomTabActivity). -->
+    <style name="Theme.Jrny.Sheet">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+    </style>
 </resources>

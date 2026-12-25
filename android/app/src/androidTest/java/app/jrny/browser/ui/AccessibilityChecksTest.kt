@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.then
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.toSize
@@ -144,6 +145,9 @@ class AccessibilityChecksTest {
         await("uBlock Origin", 60_000) { Extensions.installed.any { it.id == Extensions.DEFAULTS.first().id } }
         // With a page, so the address field doesn't take focus and open the keyboard by itself.
         await("a Tab", 15_000) { browser.active.value != null }
+        // Ten Tabs, so the Tab Overview's list and grid have rows and cards to check.
+        repeat(9) { runBlocking { repositories.tabs.openBehind(profile.id, "https://site${it + 2}.example.com/") } }
+        await("ten Tabs", 15_000) { browser.active.value?.tabs?.size == 10 }
         val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
         onMain { tab.load(titled("start")) }
         await("the page", 15_000) { !tab.isLoading && tab.title == "start navigate" }
@@ -205,6 +209,8 @@ class AccessibilityChecksTest {
         }
     }
 
+    private fun secondTab() = onMain { browser.active.value!!.tabs.first { !it.selected }.id.value }
+
     private fun shows(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
 
     /** Scrolls to [tag] when it sits in a list, as on the phone, and taps it. */
@@ -246,11 +252,25 @@ class AccessibilityChecksTest {
             compose.onNodeWithTag("tab-count").performClick()
             compose.waitUntil(5_000) { shows("tab-overview") }
             check("the Tab Overview")
+            compose.onNodeWithTag("overview-menu").performClick()
+            check("the Tab Overview's menu")
+            tap("select-tabs")
+            check("the Tab Overview, selecting")
+            compose.onNodeWithTag("end-selection").performClick()
             compose.onNodeWithTag("tab-grid-toggle").performClick()
             compose.waitUntil(5_000) { shows("tab-grid") }
             check("the Tab Overview's grid")
+            compose.onNodeWithTag("tab-card-${secondTab()}").performTouchInput { longClick() }
+            check("a grid card's menu")
+            back()
             compose.onNodeWithTag("tab-grid-toggle").performClick()
             compose.onNodeWithTag("close-overview").performClick()
+        } else {
+            // The Sidebar's rows, selecting.
+            compose.onNodeWithTag("tab-row-${secondTab()}").performTouchInput { longClick() }
+            tap("tab-select")
+            check("the Sidebar, selecting")
+            compose.onNodeWithTag("end-selection").performClick()
         }
 
         // The Profile sheet, or the Sidebar's Profile list, and the editor of a new Profile.

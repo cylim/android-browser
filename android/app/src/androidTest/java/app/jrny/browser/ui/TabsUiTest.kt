@@ -56,6 +56,20 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.InputModeManager
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.test.assertContentDescriptionEquals
 
 /** The Sidebar's Tab list and the Bottom Bar's Tab count, swipe and Tab Overview. */
 @RunWith(AndroidJUnit4::class)
@@ -546,6 +560,174 @@ class TabsUiTest {
             compose.onNodeWithText("Secret plans").assertExists()
             compose.onAllNodesWithTag("tab-preview", useUnmergedTree = true).assertCountEquals(2)
         }
+    }
+
+    /** Shows the Bottom Bar with the Tab Overview's grid chosen, in [direction]. */
+    private fun showGrid(ui: TabsUi, direction: LayoutDirection = LayoutDirection.Ltr) = compose.setContent {
+        DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT) then DeviceConfigurationOverride.LayoutDirection(direction)) {
+            JrnyTheme { BrowserWindow(tab, ui, TestProfiles.ui()) }
+        }
+    }
+
+    private fun card(tab: SavedTab) = compose.onNodeWithTag("tab-card-${tab.id.value}")
+
+    @Test
+    fun aGridCardSwipesAwayOpensTheRowsMenuAndMovesByItsMenuOrByDragging() {
+        val pinned = mutableListOf<TabId>()
+        showGrid(TestTabs.ui(listOf(news, mail, empty), closed = closed, reordered = reordered, grid = true, pins = PinsUi(pin = { pinned += it.id })))
+        compose.onNodeWithTag("tab-count").performClick()
+        // Held, a card opens the menu a row has, with left and right for the grid.
+        card(mail).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-right").assertExists()
+        compose.onNodeWithTag("tab-select").assertExists()
+        compose.onNodeWithTag("tab-left").performClick()
+        assertEquals(listOf(mail.id, news.id, empty.id), reordered.last())
+        // A screen reader's long press opens it at once.
+        card(news).performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.onNodeWithTag("tab-left").assertDoesNotExist()
+        compose.onNodeWithTag("tab-pin").performClick()
+        assertEquals(listOf(news.id), pinned)
+
+        // Held and dragged onto the first card, the third takes its place, and no menu opens.
+        val from = card(empty).fetchSemanticsNode().boundsInRoot.center
+        val to = card(news).fetchSemanticsNode().boundsInRoot.center
+        card(empty).performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(20) { moveBy((to - from) / 20f) }
+            up()
+        }
+        assertEquals(listOf(empty.id, news.id, mail.id), reordered.last())
+        compose.onNodeWithTag("tab-select").assertDoesNotExist()
+
+        // Swiped sideways, a card closes.
+        card(mail).performTouchInput { swipeLeft() }
+        compose.waitUntil(5_000) { closed == listOf(mail.id) }
+    }
+
+    @Test
+    fun inARightToLeftLanguageAGridCardsMoveLeftGoesOnTowardTheEnd() {
+        showGrid(TestTabs.ui(listOf(news, mail, empty), reordered = reordered, grid = true), LayoutDirection.Rtl)
+        compose.onNodeWithTag("tab-count").performClick()
+        // The second card sits to the left of the first, so left is onward.
+        assertTrue(card(mail).fetchSemanticsNode().boundsInRoot.left < card(news).fetchSemanticsNode().boundsInRoot.left)
+        card(mail).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-left").performClick()
+        assertEquals(listOf(news.id, empty.id, mail.id), reordered.last())
+    }
+
+    @Test
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+    fun severalTabsPickedInTheOverviewCloseTogetherAndBackStopsSelecting() {
+        val closedTogether = mutableListOf<List<TabId>>()
+        lateinit var inputMode: InputModeManager
+        compose.setContent {
+            inputMode = LocalInputModeManager.current
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected, closedInactive = closedTogether), TestProfiles.ui()) }
+            }
+        }
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("overview-menu").performClick()
+        compose.onNodeWithTag("select-tabs").performClick()
+        // Each row is a checkbox now, which a tap or the keyboard's Enter ticks, and nothing is shown.
+        row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox)).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off))
+        row(news).performClick()
+        // A keyboard puts the window out of touch mode, where a row takes focus.
+        compose.runOnIdle { inputMode.requestInputMode(InputMode.Keyboard) }
+        row(empty).performSemanticsAction(SemanticsActions.RequestFocus)
+        row(empty).performKeyInput { pressKey(Key.Enter) }
+        row(empty).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+        assertEquals(emptyList<TabId>(), selected)
+        compose.onNodeWithTag("tabs-selected").assertTextEquals("2 Tabs selected")
+        // A Tab that is empty can't be pinned, but the news page can.
+        compose.onNodeWithTag("selection-pin").assertIsEnabled()
+        compose.onNodeWithTag("selection-close").performClick()
+        assertEquals(listOf(listOf(news.id, empty.id)), closedTogether)
+        compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()
+
+        // Back stops selecting and leaves the overview open.
+        compose.onNodeWithTag("overview-menu").performClick()
+        compose.onNodeWithTag("select-tabs").performClick()
+        Espresso.pressBack()
+        compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()
+        compose.onNodeWithTag("tab-overview").assertExists()
+        row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+    }
+
+    @Test
+    fun aSidebarRowsMenuStartsSelectingAndThePickedTabsMoveToAFolderOrAnotherProfile() {
+        val trip = app.jrny.browser.library.Folder(5, "Trip")
+        val grouped = mutableListOf<Pair<TabId, Long?>>()
+        val moved = mutableListOf<Pair<List<TabId>, app.jrny.browser.profile.Profile>>()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(
+                        tab,
+                        TestTabs.ui(
+                            listOf(news, mail, empty),
+                            movedTabs = moved,
+                            pins = PinsUi(items = listOf(app.jrny.browser.library.PinnedItem.Group(trip)), moveTab = { t, folder -> grouped += t.id to folder?.id }),
+                        ),
+                        TestProfiles.ui(),
+                    )
+                }
+            }
+        }
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-select").performClick()
+        row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On))
+        row(mail).performClick()
+        compose.onNodeWithTag("selection-folder").performClick()
+        compose.onNodeWithTag("move-to-folder-5").performClick()
+        assertEquals(listOf(news.id to 5L, mail.id to 5L), grouped)
+        compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()
+
+        row(mail).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-select").performClick()
+        row(news).performClick()
+        row(empty).performClick()
+        compose.onNodeWithTag("selection-move").performClick()
+        compose.onNodeWithText("These Tabs close here", substring = true).assertExists()
+        compose.onNodeWithTag("pick-profile-${TestProfiles.work.id.value}").performClick()
+        // An empty Tab has no address to carry, so only the two with a page go.
+        assertEquals(listOf(listOf(news.id, mail.id) to TestProfiles.work), moved)
+    }
+
+    @Test
+    fun aFoldersColorIsChosenFromItsMenuAndMarksTheRowsOfItsTabs() {
+        val trip = app.jrny.browser.library.Folder(5, "Trip", color = app.jrny.browser.profile.ProfileColor.Red)
+        val inTrip = TestTabs.tab(4, "Flights", "https://flights.example/").copy(folderId = 5)
+        val colored = mutableListOf<Pair<Long, app.jrny.browser.profile.ProfileColor?>>()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(
+                        tab,
+                        TestTabs.ui(
+                            listOf(news, mail, inTrip),
+                            pins = PinsUi(items = listOf(app.jrny.browser.library.PinnedItem.Group(trip)), setFolderColor = { folder, color -> colored += folder.id to color }),
+                        ),
+                        TestProfiles.ui(),
+                    )
+                }
+            }
+        }
+        // The Folder's Tab is marked along its start edge with the Folder's color.
+        val image = row(inTrip).captureToImage().asAndroidBitmap()
+        val edge = image.getPixel(1, image.height / 2)
+        assertTrue("not red: ${Integer.toHexString(edge)}", android.graphics.Color.red(edge) > 150 && android.graphics.Color.green(edge) < 80)
+        val other = row(news).captureToImage().asAndroidBitmap().let { it.getPixel(1, it.height / 2) }
+        assertNotEquals(edge, other)
+
+        compose.onNodeWithTag("folder-row-5").performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-color").performClick()
+        // The colors are one group of choices, the one it has now picked.
+        compose.onNodeWithTag("folder-color-Red").assertIsSelected()
+        compose.onNodeWithTag("folder-color-Teal").assertContentDescriptionEquals("Color: Teal").performClick()
+        assertEquals(listOf(5L to app.jrny.browser.profile.ProfileColor.Teal), colored)
+        compose.onNodeWithTag("folder-color-dialog").assertDoesNotExist()
     }
 
     @Test

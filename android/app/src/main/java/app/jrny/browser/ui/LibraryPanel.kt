@@ -109,6 +109,8 @@ class LibraryUi(
     val removeDownload: (Download) -> Unit = {},
     /** Tries a failed download again. */
     val retryDownload: (Download) -> Unit = {},
+    /** Changes each time a download is tried again, also when Okapi does so by itself, so the list asks again. */
+    val downloadsRetried: Int = 0,
     /** Pauses a running download, keeping what it got. */
     val pauseDownload: (Download) -> Unit = {},
     /** Deletes a finished download's file and its row. False when the file stays. */
@@ -385,7 +387,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     var cantDelete by remember { mutableStateOf(false) }
     // Counts the retries and pauses, so the list is asked again after one.
     var retries by remember { mutableIntStateOf(0) }
-    LaunchedEffect(library.downloads, retries) {
+    LaunchedEffect(library.downloads, retries, library.downloadsRetried) {
         while (true) {
             statuses = library.downloadStatuses(library.downloads)
             // Nothing changes any more once every download has ended.

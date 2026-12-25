@@ -951,6 +951,44 @@ class BrowserStateTest {
     }
 
     @Test
+    fun undoAfterAMoveOfSeveralTabsBringsThemBackWhereTheyWereAndShowsTheSourceProfile() {
+        // Web pages: a data: page is never remembered as closed, so a Move of one offers no Undo.
+        TestServer(mapOf("/a" to "<title>a</title>", "/b" to "<title>b</title>", "/keep" to "<title>keep</title>")).use { server ->
+            val (personalProfile, work) = personalAndWork()
+            val personal = personalProfile.id
+            val browser = newBrowser()
+            val a = runBlocking { tabs.open(personal, server.url("/a")) }
+            val b = runBlocking { tabs.open(personal, server.url("/b")) }
+            val keep = runBlocking { tabs.open(personal, server.url("/keep")) }
+            onMain { browser.selectTab(personalProfile, b) }
+            load(show(browser, b), server.url("/b"), "b")
+            awaitSaved(browser, b, server.url("/b"), "b")
+            val moving = active(browser).tabs.filter { it.id == a || it.id == b }
+
+            onMain { browser.moveTabs(moving, work) }
+
+            await("work active") { browser.active.value?.profile?.id == work.id }
+            await("undo offered") { browser.justMoved != null }
+            val moved = onMain { browser.justMoved!! }
+            assertEquals(2, moved.count)
+            assertEquals(work.id, moved.to.id)
+            await("both arrived") { browser.active.value!!.tabs.map { it.url }.containsAll(listOf(server.url("/a"), server.url("/b"))) }
+            assertEquals(listOf(keep), runBlocking { tabs.tabs(personal).first() }.map { it.id })
+
+            onMain { browser.undoMove() }
+
+            await("personal active again") { browser.active.value?.profile?.id == personal }
+            await("both back") { browser.active.value!!.tabs.size == 3 }
+            assertEquals(listOf(server.url("/a"), server.url("/b"), server.url("/keep")), active(browser).tabs.map { it.url })
+            // The one that was on screen shows again, and nothing of the Move is left in Work.
+            assertEquals(server.url("/b"), active(browser).selected.url)
+            assertTrue(runBlocking { tabs.tabs(work.id).first() }.none { it.url == server.url("/a") || it.url == server.url("/b") })
+            assertEquals(null, onMain { browser.justMoved })
+            await("off Recently closed") { browser.recentlyClosed.value?.let { it.first == personal && it.second.isEmpty() } == true }
+        }
+    }
+
+    @Test
     fun aMoveTakesTheLivePagesAddressToTheOtherProfile() {
         val (personalProfile, work) = personalAndWork()
         val personal = personalProfile.id
@@ -1155,7 +1193,7 @@ class BrowserStateTest {
             await("pinned") { browser.bookmarks.value.map { it.url to it.title } == listOf(server.url("/pin") to "Pinned page") }
             val bookmark = onMain { browser.bookmarks.value.single() }
             await("the Tab is its Pinned Tab") { browser.active.value?.tabs?.single { it.id == id }?.bookmarkId == bookmark.id }
-            await("listed under Pinned") { browser.pinned.value == listOf(PinnedItem.Page(bookmark)) }
+            await("listed under Pinned") { browser.pinned.value?.second.orEmpty() == listOf(PinnedItem.Page(bookmark)) }
 
             // Closing the Pinned Tab closes its Tab. The bookmark stays, closed.
             onMain { browser.closeTab(id) }
@@ -1261,12 +1299,12 @@ class BrowserStateTest {
 
         val kept = onMain { browser.bookmarks.value.single() }
         onMain { browser.addFolder(personal, "  Reading  ", first = kept) }
-        await("in its Folder") { (browser.pinned.value.singleOrNull() as? PinnedItem.Group)?.folder?.bookmarks?.map { it.id } == listOf(kept.id) }
-        assertEquals("Reading", (onMain { browser.pinned.value }.single() as PinnedItem.Group).folder.name)
+        await("in its Folder") { (browser.pinned.value?.second.orEmpty().singleOrNull() as? PinnedItem.Group)?.folder?.bookmarks?.map { it.id } == listOf(kept.id) }
+        assertEquals("Reading", (onMain { browser.pinned.value?.second.orEmpty() }.single() as PinnedItem.Group).folder.name)
 
         val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
         await("work active") { browser.active.value?.profile?.id == work.id }
-        await("work has nothing pinned") { browser.pinned.value.isEmpty() }
+        await("work has nothing pinned") { browser.pinned.value == (work.id to emptyList<PinnedItem>()) }
     }
 
     @Test
@@ -1274,9 +1312,9 @@ class BrowserStateTest {
         val browser = newBrowser()
         val personal = active(browser).profile
         val saved = active(browser).selected
-        onMain { browser.addFolderWithTab(personal, "Trip", saved) }
+        onMain { browser.addFolderWithTabs(personal, "Trip", listOf(saved)) }
         await("grouped") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId != null }
-        val trip = (onMain { browser.pinned.value }.single() as PinnedItem.Group).folder
+        val trip = (onMain { browser.pinned.value?.second.orEmpty() }.single() as PinnedItem.Group).folder
         assertEquals("Trip" to trip.id, trip.name to active(browser).tabs.single { it.id == saved.id }.folderId)
         val grouped = active(browser).tabs.single { it.id == saved.id }
         onMain { browser.moveTabToFolder(grouped, null) }
@@ -1285,14 +1323,14 @@ class BrowserStateTest {
         openPrivate(browser)
         val private = active(browser).selected
         onMain {
-            browser.addFolderWithTab(personal, "Secret", private)
+            browser.addFolderWithTabs(personal, "Secret", listOf(private))
             browser.moveTabToFolder(private, trip)
         }
         // Both are refused. A Folder made for them would show by the time this later change does.
         val out = active(browser).tabs.single { it.id == saved.id }
         onMain { browser.moveTabToFolder(out, trip) }
         await("grouped again") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId == trip.id }
-        assertEquals(listOf("Trip"), onMain { browser.pinned.value }.map { (it as PinnedItem.Group).folder.name })
+        assertEquals(listOf("Trip"), onMain { browser.pinned.value?.second.orEmpty() }.map { (it as PinnedItem.Group).folder.name })
         assertTrue(active(browser).tabs.filter { it.isPrivate }.all { it.folderId == null })
     }
 
@@ -2000,6 +2038,25 @@ class BrowserStateTest {
         }
     }
 
+    /** The cookie notice offer comes over a page once the person has reached a few, and goes for good once answered. */
+    @Test
+    fun theCookieOfferComesOverAPageAfterAFewPagesAndGoesOnceAnswered() {
+        TestServer((1..BrowserState.COOKIE_BAR_AFTER_PAGES).associate { "/$it" to "<title>page $it</title>" }).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            assertTrue(onMain { browser.cookieOfferDue })
+            for (page in 1..BrowserState.COOKIE_BAR_AFTER_PAGES) {
+                assertFalse(onMain { browser.cookieBarDue })
+                load(tab, server.url("/$page"), "page $page")
+            }
+            await("the bar is due") { browser.cookieBarDue }
+            onMain { browser.answerCookieOffer() }
+            assertFalse(onMain { browser.cookieBarDue })
+            // A new run asks no more.
+            assertFalse(newBrowser().cookieOfferDue)
+        }
+    }
+
     @Test
     fun aDownloadABrokenConnectionStoppedGoesOnOnceTheDeviceIsOnlineAgain() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789", "/paused.txt" to "ranged:paused.txt:0123456789")).use { server ->
@@ -2023,9 +2080,12 @@ class BrowserStateTest {
             downloader.partial[broken.fileUri!!] = 4
             downloader.status[paused.fileUri!!] = DownloadStatus.Failed(Failure.Paused)
 
+            val retriedBefore = onMain { browser.downloadsRetried }
             onMain { browser.networkReturned() }
             await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
             Thread.sleep(1_000)
+            // An open Downloads list learns of it, so it shows the file running again.
+            assertEquals(retriedBefore + 1, onMain { browser.downloadsRetried })
             // Only the one the connection stopped, from where it stopped. A paused one waits for the person.
             assertEquals(listOf(broken.fileUri to "456789"), downloader.resumed.map { it.first to String(it.third) })
 

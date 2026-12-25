@@ -48,6 +48,8 @@ object TestTabs {
         setGrid: (Boolean) -> Unit = {},
         preview: (SavedTab) -> androidx.compose.ui.graphics.ImageBitmap? = { null },
         keepPreview: (SavedTab, String, androidx.compose.ui.graphics.ImageBitmap) -> Unit = { _, _, _ -> },
+        movedTabs: MutableList<Pair<List<TabId>, Profile>> = mutableListOf(),
+        pinnedTabs: MutableList<List<TabId>> = mutableListOf(),
     ) = TabsUi(
         all,
         selected,
@@ -60,6 +62,8 @@ object TestTabs {
         open = { opened += Unit },
         move = { moved += it },
         openIn = { openedIn += it },
+        moveTabs = { tabs, profile -> movedTabs += tabs.map { it.id } to profile },
+        pinTabs = { tabs -> pinnedTabs += tabs.map { it.id } },
         linkOffer = if (incomingLink) LinkOffer.Opened(selected.id) else null,
         dismissIncomingLink = dismissIncomingLink,
         pins = pins,

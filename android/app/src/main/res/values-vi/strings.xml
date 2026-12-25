@@ -93,6 +93,7 @@
     <string name="more">Thêm</string>
     <string name="move_to_profile">Chuyển sang hồ sơ…</string>
     <string name="open_in_profile">Mở trong hồ sơ…</string>
+    <string name="menu_needs_second_profile">Cần hồ sơ thứ hai</string>
     <string name="move_to_profile_title">Chuyển sang hồ sơ</string>
     <string name="move_to_profile_body">Thẻ này đóng ở đây và trang tải lại trong hồ sơ bạn chọn. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
     <string name="open_in_profile_title">Mở trong hồ sơ</string>
@@ -777,6 +778,8 @@
     <string name="print_private_name">Trang Okapi</string>
     <string name="hide_cookie_notices_explanation">Mở danh sách thông báo cookie của uBlock Origin. Nhấn Đăng ký và danh sách sẽ ẩn chúng trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì.</string>
     <string name="open_in_okapi">Mở trong Okapi</string>
+    <string name="custom_tab_full_height">Hiện trang ở toàn bộ chiều cao</string>
+    <string name="custom_tab_back_to_sheet">Hiện trang nhỏ hơn</string>
     <string name="window_download_started">Đang tải xuống %1$s</string>
     <string name="window_download_failed">Không thể lưu %1$s</string>
     <string name="install_app">Cài ứng dụng</string>
@@ -899,4 +902,20 @@
     <string name="saved_page_note">Trang này không tải được, nên đây là bản bạn đã lưu. Có thể đã cũ. Đóng chế độ đọc để thử lại.</string>
     <string name="reading_list_saved_page">Đã lưu trang để đọc ngoại tuyến</string>
     <string name="data_saved_pages">Các trang đã lưu trong danh sách đọc</string>
+    <string name="move_left">Chuyển sang trái</string>
+    <string name="move_right">Chuyển sang phải</string>
+    <string name="select_tabs">Chọn thẻ</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">Đã chọn %1$d thẻ</item>
+    </plurals>
+    <string name="pin_tabs">Ghim các thẻ</string>
+    <string name="close_tabs">Đóng các thẻ</string>
+    <string name="move_tabs_to_profile_body">Các thẻ này đóng ở đây và các trang của chúng tải lại trong hồ sơ bạn chọn. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
+    <string name="tab_moved">Đã chuyển sang %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">Đã chuyển %1$d thẻ sang %2$s</item>
+    </plurals>
+    <string name="folder_color">Màu…</string>
+    <string name="folder_color_title">Màu thư mục</string>
+    <string name="folder_no_color">Không màu</string>
 </resources>

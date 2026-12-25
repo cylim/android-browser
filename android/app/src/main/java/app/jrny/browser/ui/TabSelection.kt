@@ -1,0 +1,144 @@
+package app.jrny.browser.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import app.jrny.browser.R
+import app.jrny.browser.address.WebAddress
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.tab.SavedTab
+import app.jrny.browser.tab.TabId
+
+/**
+ * The Tabs picked in the Tab list or the grid while it selects several at once (SPEC, "Select
+ * Tabs"). [ids] is null while it doesn't select. A screen reader hears each Tab's row as a checkbox.
+ */
+@Stable
+class TabSelection {
+    var ids: Set<TabId>? by mutableStateOf(null)
+        private set
+
+    val active: Boolean get() = ids != null
+
+    /** Starts selecting, with [first] picked. */
+    fun start(first: TabId? = null) {
+        ids = setOfNotNull(first)
+    }
+
+    fun toggle(id: TabId) {
+        ids = ids?.let { if (id in it) it - id else it + id }
+    }
+
+    fun end() {
+        ids = null
+    }
+
+    /** Whether [tab] is picked, or null while nothing is being selected. */
+    fun checked(tab: SavedTab): Boolean? = ids?.let { tab.id in it }
+}
+
+@Composable
+fun rememberTabSelection(): TabSelection = remember { TabSelection() }
+
+/** While selecting, a row's or a card's tap picks it or leaves it, and a screen reader hears a checkbox. */
+fun Modifier.selectionToggle(checked: Boolean, onToggle: () -> Unit): Modifier =
+    toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+
+/** The check of a row being selected, in the close button's 48dp slot. It is the row's state, not a control of its own. */
+@Composable
+fun SelectionMark(checked: Boolean, modifier: Modifier = Modifier) {
+    Box(modifier.padding(end = LIST_ICON_INSET).width(48.dp), contentAlignment = Alignment.Center) {
+        Checkbox(checked = checked, onCheckedChange = null, modifier = Modifier.testTag("tab-check"))
+    }
+}
+
+/**
+ * What can be done with the picked Tabs, in place of the Tab Overview's bar or above the Sidebar's
+ * list: close them with one "Undo", pin them, move them to a Folder or to another Profile of
+ * [others]. "Done" or Back stops selecting. An action that none of the picked Tabs allows is
+ * off: a Private Tab can only be closed, and a Pinned Tab is pinned already.
+ */
+@Composable
+fun TabSelectionBar(selection: TabSelection, tabs: TabsUi, others: List<Profile>, modifier: Modifier = Modifier) {
+    val picked = tabs.all.filter { selection.checked(it) == true }
+    var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    var moving by remember { mutableStateOf(false) }
+    BackHandler(onBack = selection::end)
+    val pinnable = picked.filter { !it.isPrivate && !it.isPinned && WebAddress.isWebAddress(it.url) }
+    val groupable = picked.filter { !it.isPrivate && !it.isPinned }
+    val movable = picked.filter { !it.isPrivate && it.url != null }
+    Column(modifier.fillMaxWidth().testTag("tab-selection-bar")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                pluralStringResource(R.plurals.tabs_selected, picked.size, picked.size),
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f).padding(start = LIST_TEXT_INSET).testTag("tabs-selected"),
+            )
+            TextButton(onClick = selection::end, modifier = Modifier.testTag("end-selection")) { Text(stringResource(R.string.done)) }
+        }
+        Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {
+            @Composable
+            fun Action(icon: ImageVector, label: Int, tag: String, enabled: Boolean, onClick: () -> Unit) {
+                IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.testTag(tag)) { Icon(icon, stringResource(label)) }
+            }
+            Action(Icons.Filled.Close, R.string.close_tabs, "selection-close", picked.isNotEmpty()) {
+                tabs.closeInactive(picked.map { it.id })
+                selection.end()
+            }
+            Action(JrnyIcons.Pin, R.string.pin_tabs, "selection-pin", pinnable.isNotEmpty()) {
+                tabs.pinTabs(pinnable)
+                selection.end()
+            }
+            Action(JrnyIcons.Folder, R.string.move_tab_to_folder, "selection-folder", groupable.isNotEmpty()) { dialog = PinDialog.MoveTabs(groupable) }
+            Action(Icons.AutoMirrored.Filled.ExitToApp, R.string.move_to_profile, "selection-move", movable.isNotEmpty() && others.isNotEmpty()) { moving = true }
+        }
+    }
+    dialog?.let { open ->
+        PinDialogs(open, tabs.pins, onDialog = { dialog = it }, onDone = {
+            dialog = null
+            selection.end()
+        })
+    }
+    if (moving) {
+        ProfilePickerDialog(
+            ProfilePick.Move,
+            others,
+            onChoose = { target ->
+                moving = false
+                tabs.moveTabs(movable, target)
+                selection.end()
+            },
+            onDismiss = { moving = false },
+            several = movable.size > 1,
+        )
+    }
+}

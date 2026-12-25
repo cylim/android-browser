@@ -93,6 +93,7 @@
     <string name="more">その他</string>
     <string name="move_to_profile">プロファイルに移動…</string>
     <string name="open_in_profile">プロファイルで開く…</string>
+    <string name="menu_needs_second_profile">2 つ目のプロファイルが必要です</string>
     <string name="move_to_profile_title">プロファイルに移動</string>
     <string name="move_to_profile_body">このタブはここで閉じられ、選んだプロファイルでページが再読み込みされます。送信していないフォームの入力は失われます。</string>
     <string name="open_in_profile_title">プロファイルで開く</string>
@@ -777,6 +778,8 @@
     <string name="print_private_name">Okapi のページ</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin の Cookie 通知リストを開きます。[購読] をタップすると、すべてのプロファイルのすべてのサイトで通知が隠されます。通知を隠しても何にも回答しないので、何にも同意しません。</string>
     <string name="open_in_okapi">Okapi で開く</string>
+    <string name="custom_tab_full_height">ページを全高で表示</string>
+    <string name="custom_tab_back_to_sheet">ページを小さく表示</string>
     <string name="window_download_started">%1$s をダウンロード中</string>
     <string name="window_download_failed">%1$s を保存できませんでした</string>
     <string name="install_app">アプリをインストール</string>
@@ -899,4 +902,20 @@
     <string name="saved_page_note">このページは読み込めなかったため、保存したコピーを表示しています。内容が古い場合があります。もう一度試すには、リーダー表示を閉じてください。</string>
     <string name="reading_list_saved_page">オフラインで読めるようページを保存済み</string>
     <string name="data_saved_pages">リーディングリストに保存したページ</string>
+    <string name="move_left">左へ移動</string>
+    <string name="move_right">右へ移動</string>
+    <string name="select_tabs">タブを選択</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">%1$d 個のタブを選択中</item>
+    </plurals>
+    <string name="pin_tabs">選択したタブを固定</string>
+    <string name="close_tabs">選択したタブを閉じる</string>
+    <string name="move_tabs_to_profile_body">これらのタブはここで閉じられ、選んだプロファイルでページが再読み込みされます。送信していないフォームの入力は失われます。</string>
+    <string name="tab_moved">%1$s に移動しました</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">%1$d 個のタブを %2$s に移動しました</item>
+    </plurals>
+    <string name="folder_color">色…</string>
+    <string name="folder_color_title">フォルダーの色</string>
+    <string name="folder_no_color">色なし</string>
 </resources>

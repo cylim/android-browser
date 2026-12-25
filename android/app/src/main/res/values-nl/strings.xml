@@ -96,6 +96,7 @@
     <string name="more">Meer</string>
     <string name="move_to_profile">Naar profiel verplaatsen…</string>
     <string name="open_in_profile">Openen in profiel…</string>
+    <string name="menu_needs_second_profile">Vereist een tweede profiel</string>
     <string name="move_to_profile_title">Naar profiel verplaatsen</string>
     <string name="move_to_profile_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in het profiel dat je kiest. Niet-verzonden formulierinvoer gaat verloren.</string>
     <string name="open_in_profile_title">Openen in profiel</string>
@@ -798,6 +799,8 @@
     <string name="print_private_name">Okapi-pagina</string>
     <string name="hide_cookie_notices_explanation">Opent de lijst met cookiemeldingen van uBlock Origin. Tik op Abonneren, en het verbergt ze op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in.</string>
     <string name="open_in_okapi">Openen in Okapi</string>
+    <string name="custom_tab_full_height">Pagina op volle hoogte tonen</string>
+    <string name="custom_tab_back_to_sheet">Pagina kleiner tonen</string>
     <string name="window_download_started">%1$s downloaden</string>
     <string name="window_download_failed">%1$s kon niet worden opgeslagen</string>
     <string name="install_app">App installeren</string>
@@ -921,4 +924,22 @@
     <string name="saved_page_note">Deze pagina is niet geladen, dus dit is de kopie die je ervan hebt opgeslagen. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>
     <string name="reading_list_saved_page">Pagina opgeslagen om offline te lezen</string>
     <string name="data_saved_pages">Pagina\'s opgeslagen in de leeslijst</string>
+    <string name="move_left">Naar links</string>
+    <string name="move_right">Naar rechts</string>
+    <string name="select_tabs">Tabbladen selecteren</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d tabblad geselecteerd</item>
+        <item quantity="other">%1$d tabbladen geselecteerd</item>
+    </plurals>
+    <string name="pin_tabs">Tabbladen vastzetten</string>
+    <string name="close_tabs">Tabbladen sluiten</string>
+    <string name="move_tabs_to_profile_body">Deze tabbladen sluiten hier, en hun pagina\'s laden opnieuw in het profiel dat je kiest. Niet-verzonden formulierinvoer gaat verloren.</string>
+    <string name="tab_moved">Verplaatst naar %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d tabblad verplaatst naar %2$s</item>
+        <item quantity="other">%1$d tabbladen verplaatst naar %2$s</item>
+    </plurals>
+    <string name="folder_color">Kleur…</string>
+    <string name="folder_color_title">Mapkleur</string>
+    <string name="folder_no_color">Geen kleur</string>
 </resources>

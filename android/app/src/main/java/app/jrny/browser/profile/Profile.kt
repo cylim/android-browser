@@ -51,6 +51,12 @@ enum class ProfileColor(val argb: Long) {
     Cyan(0xFF006F7A),
     Brown(0xFF6D4C41),
     Slate(0xFF455A64),
+    ;
+
+    companion object {
+        /** The color called [name], or null for none or a name this version doesn't know, as a backup or another device may give. */
+        fun named(name: String?): ProfileColor? = entries.firstOrNull { it.name == name }
+    }
 }
 
 /**

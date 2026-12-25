@@ -1,6 +1,7 @@
 package app.jrny.browser.tab
 
 import app.jrny.browser.data.ClosingTab
+import app.jrny.browser.data.MovingTab
 import app.jrny.browser.data.TabDao
 import app.jrny.browser.data.TabEntity
 import app.jrny.browser.profile.ProfileId
@@ -21,7 +22,7 @@ class TabRepository(private val dao: TabDao) {
 
     suspend fun select(id: TabId) = dao.select(id.value)
 
-    /** Puts [profile]'s Tabs [order] in that order, after any Tab of it not named. */
+    /** Puts [profile]'s Tabs [order] in that order, in the places they hold, around the Tabs not named. */
     suspend fun reorder(profile: ProfileId, order: List<TabId>) = dao.reorder(profile.toLong(), order.map { it.value })
 
     /** Closes [id]. The Profile's most recently used remaining Tab takes over; the last leaves an empty one. */
@@ -77,11 +78,27 @@ class TabRepository(private val dao: TabDao) {
     suspend fun openIn(profile: ProfileId, url: String): TabId? = dao.openAndActivate(profile.toLong(), url)?.let(::TabId)
 
     /**
-     * Move: closes [id] and opens [url], its current address, as a new Tab in [profile], which
-     * becomes the Active Profile. Only the address is carried (ADR 0003). Returns null, and does
-     * nothing, when the Tab or Profile is gone or the Tab is already in [profile].
+     * Move: closes each of [tabs] and opens its address as a new Tab in [profile], which becomes
+     * the Active Profile. Only the address is carried (ADR 0003). A Tab with a title to remember
+     * goes on its Profile's Recently closed list in the same step, for "Undo". A Tab that is gone
+     * or already in [profile] is passed over; nothing moves when [profile] is gone.
      */
-    suspend fun move(id: TabId, profile: ProfileId, url: String): TabId? = dao.move(id.value, profile.toLong(), url)?.let(::TabId)
+    suspend fun move(tabs: List<Moving>, profile: ProfileId, now: Long = System.currentTimeMillis()): List<Moved> =
+        dao.move(tabs.map { MovingTab(it.id.value, it.url, it.title) }, profile.toLong(), now).map { moved ->
+            Moved(TabId(moved.id), moved.closed?.let { ClosedTab(it.id, ProfileId(it.profileId.toString()), TabId(it.tabId), it.url, it.title) })
+        }
+
+    /** Moves one Tab, as [move] moves several, remembering it with [title]. Null when nothing moved. */
+    suspend fun move(id: TabId, profile: ProfileId, url: String, title: String? = null): Moved? = move(listOf(Moving(id, url, title)), profile).singleOrNull()
+
+    /**
+     * "Undo" for a Move: [from] becomes the Active Profile again, the Tabs [moved] opened close,
+     * and the originals open again in their places, [shown] selected. Returns the reopened Tabs.
+     */
+    suspend fun undoMove(from: ProfileId, moved: List<Moved>, shown: TabId?): List<TabId> {
+        val undone = moved.filter { it.closed != null }
+        return dao.undoMove(from.toLong(), undone.map { it.tab.value }, undone.map { it.closed!!.id }, undone.firstOrNull { it.closed!!.tabId == shown }?.closed?.id).map(::TabId)
+    }
 
     /**
      * Shows the bookmark [bookmarkId] as a Pinned Tab: its open Tab is selected, and a closed one

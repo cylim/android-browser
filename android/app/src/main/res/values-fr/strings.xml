@@ -99,6 +99,7 @@
     <string name="more">Plus</string>
     <string name="move_to_profile">Déplacer vers un profil…</string>
     <string name="open_in_profile">Ouvrir dans un profil…</string>
+    <string name="menu_needs_second_profile">Nécessite un deuxième profil</string>
     <string name="move_to_profile_title">Déplacer vers un profil</string>
     <string name="move_to_profile_body">Cet onglet se ferme ici, et la page se recharge dans le profil que vous choisissez. Ce qui a été saisi dans un formulaire non envoyé sera perdu.</string>
     <string name="open_in_profile_title">Ouvrir dans un profil</string>
@@ -819,6 +820,8 @@
     <string name="print_private_name">Page Okapi</string>
     <string name="hide_cookie_notices_explanation">Ouvre la liste des bandeaux de cookies d\'uBlock Origin. Touchez S\'abonner, et il les masque sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien.</string>
     <string name="open_in_okapi">Ouvrir dans Okapi</string>
+    <string name="custom_tab_full_height">Afficher la page en pleine hauteur</string>
+    <string name="custom_tab_back_to_sheet">Afficher la page en plus petit</string>
     <string name="window_download_started">Téléchargement de %1$s</string>
     <string name="window_download_failed">Impossible d\'enregistrer %1$s</string>
     <string name="install_app">Installer l\'appli</string>
@@ -943,4 +946,24 @@
     <string name="saved_page_note">Cette page ne s\'est pas chargée : voici la copie que vous en avez enregistrée. Elle n\'est peut-être plus à jour. Fermez le mode lecture pour réessayer.</string>
     <string name="reading_list_saved_page">Page enregistrée pour une lecture hors ligne</string>
     <string name="data_saved_pages">Pages enregistrées dans la liste de lecture</string>
+    <string name="move_left">Déplacer à gauche</string>
+    <string name="move_right">Déplacer à droite</string>
+    <string name="select_tabs">Sélectionner des onglets</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d onglet sélectionné</item>
+        <item quantity="many">%1$d d\'onglets sélectionnés</item>
+        <item quantity="other">%1$d onglets sélectionnés</item>
+    </plurals>
+    <string name="pin_tabs">Épingler les onglets</string>
+    <string name="close_tabs">Fermer les onglets</string>
+    <string name="move_tabs_to_profile_body">Ces onglets se ferment ici, et leurs pages se rechargent dans le profil que vous choisissez. Ce qui a été saisi dans un formulaire non envoyé sera perdu.</string>
+    <string name="tab_moved">Déplacé vers %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d onglet déplacé vers %2$s</item>
+        <item quantity="many">%1$d d\'onglets déplacés vers %2$s</item>
+        <item quantity="other">%1$d onglets déplacés vers %2$s</item>
+    </plurals>
+    <string name="folder_color">Couleur…</string>
+    <string name="folder_color_title">Couleur du dossier</string>
+    <string name="folder_no_color">Aucune couleur</string>
 </resources>

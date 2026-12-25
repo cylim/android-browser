@@ -93,6 +93,7 @@
     <string name="more">更多</string>
     <string name="move_to_profile">移至設定檔…</string>
     <string name="open_in_profile">在設定檔中開啟…</string>
+    <string name="menu_needs_second_profile">需要第二個設定檔</string>
     <string name="move_to_profile_title">移至設定檔</string>
     <string name="move_to_profile_body">這個分頁會在這裡關閉，頁面會在你選擇的設定檔中重新載入。尚未送出的表單內容會遺失。</string>
     <string name="open_in_profile_title">在設定檔中開啟</string>
@@ -777,6 +778,8 @@
     <string name="print_private_name">Okapi 頁面</string>
     <string name="hide_cookie_notices_explanation">開啟 uBlock Origin 的 Cookie 通知清單。輕觸「訂閱」，它就會在每個網站、每個設定檔中隱藏這些通知。隱藏通知並不是回應它，因此你不會同意任何事。</string>
     <string name="open_in_okapi">在 Okapi 中開啟</string>
+    <string name="custom_tab_full_height">以全高顯示頁面</string>
+    <string name="custom_tab_back_to_sheet">縮小顯示頁面</string>
     <string name="window_download_started">正在下載 %1$s</string>
     <string name="window_download_failed">無法儲存 %1$s</string>
     <string name="install_app">安裝應用程式</string>
@@ -899,4 +902,20 @@
     <string name="saved_page_note">此網頁未能載入，這是你儲存的副本，內容可能已過時。關閉閱讀檢視即可重試。</string>
     <string name="reading_list_saved_page">已儲存網頁，可離線閱讀</string>
     <string name="data_saved_pages">儲存在閱讀清單中的網頁</string>
+    <string name="move_left">左移</string>
+    <string name="move_right">右移</string>
+    <string name="select_tabs">選取分頁</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">已選取 %1$d 個分頁</item>
+    </plurals>
+    <string name="pin_tabs">固定所選分頁</string>
+    <string name="close_tabs">關閉所選分頁</string>
+    <string name="move_tabs_to_profile_body">這些分頁會在這裡關閉，頁面會在你選擇的設定檔中重新載入。尚未送出的表單內容會遺失。</string>
+    <string name="tab_moved">已移至 %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">已將 %1$d 個分頁移至 %2$s</item>
+    </plurals>
+    <string name="folder_color">顏色…</string>
+    <string name="folder_color_title">資料夾顏色</string>
+    <string name="folder_no_color">無顏色</string>
 </resources>

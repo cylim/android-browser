@@ -19,6 +19,7 @@ import java.util.ArrayList;
 public class TestCustomTabClient extends Activity {
     public static final String EXTRA_URL = "url";
     public static final String EXTRA_SESSION = "session";
+    public static final String EXTRA_MORE = "more";
     public static final String ACTION_RESULT = "app.jrny.browser.test.CUSTOM_TAB_RESULT";
     public static final String ACTION_ITEM = "app.jrny.browser.test.CUSTOM_TAB_ITEM";
     public static final String SESSION = "android.support.customtabs.extra.SESSION";
@@ -29,10 +30,16 @@ public class TestCustomTabClient extends Activity {
 
     /** Opens the client, in its own task, as a person opening another app. */
     public static void start(Context context, String url, boolean withSession) {
+        start(context, url, withSession, new Bundle());
+    }
+
+    /** As [start], with [more] Custom Tabs extras on the caller's intent. */
+    public static void start(Context context, String url, boolean withSession, Bundle more) {
         context.startActivity(
             new Intent().setClassName(OKAPI + ".test", TestCustomTabClient.class.getName())
                 .putExtra(EXTRA_URL, url)
                 .putExtra(EXTRA_SESSION, withSession)
+                .putExtra(EXTRA_MORE, more)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 
@@ -87,6 +94,8 @@ public class TestCustomTabClient extends Activity {
         Bundle button = item("Client action", 2);
         button.putParcelable("android.support.customtabs.customaction.ICON", Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888));
         extras.putBundle("android.support.customtabs.extra.ACTION_BUTTON_BUNDLE", button);
+        Bundle more = getIntent().getBundleExtra(EXTRA_MORE);
+        if (more != null) extras.putAll(more);
         Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(OKAPI).putExtras(extras);
         startActivityForResult(view, 1);
     }

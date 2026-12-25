@@ -93,6 +93,7 @@
     <string name="more">Lainnya</string>
     <string name="move_to_profile">Pindahkan ke profil…</string>
     <string name="open_in_profile">Buka di profil…</string>
+    <string name="menu_needs_second_profile">Perlu Profil kedua</string>
     <string name="move_to_profile_title">Pindahkan ke profil</string>
     <string name="move_to_profile_body">Tab ini ditutup di sini dan halaman dimuat ulang di profil yang Anda pilih. Isian formulir yang belum dikirim akan hilang.</string>
     <string name="open_in_profile_title">Buka di profil</string>
@@ -777,6 +778,8 @@
     <string name="print_private_name">Halaman Okapi</string>
     <string name="hide_cookie_notices_explanation">Membuka daftar pemberitahuan cookie uBlock Origin. Ketuk Berlangganan dan daftar itu menyembunyikannya di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun.</string>
     <string name="open_in_okapi">Buka di Okapi</string>
+    <string name="custom_tab_full_height">Tampilkan halaman setinggi penuh</string>
+    <string name="custom_tab_back_to_sheet">Tampilkan halaman lebih kecil</string>
     <string name="window_download_started">Mengunduh %1$s</string>
     <string name="window_download_failed">%1$s tidak dapat disimpan</string>
     <string name="install_app">Pasang aplikasi</string>
@@ -899,4 +902,20 @@
     <string name="saved_page_note">Halaman ini tidak dimuat, jadi ini salinan yang Anda simpan. Mungkin sudah tidak terbaru. Tutup tampilan baca untuk mencoba lagi.</string>
     <string name="reading_list_saved_page">Halaman disimpan untuk dibaca offline</string>
     <string name="data_saved_pages">Halaman yang disimpan di daftar bacaan</string>
+    <string name="move_left">Pindahkan ke kiri</string>
+    <string name="move_right">Pindahkan ke kanan</string>
+    <string name="select_tabs">Pilih tab</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">%1$d tab dipilih</item>
+    </plurals>
+    <string name="pin_tabs">Sematkan tab terpilih</string>
+    <string name="close_tabs">Tutup tab terpilih</string>
+    <string name="move_tabs_to_profile_body">Tab-tab ini ditutup di sini dan halamannya dimuat ulang di profil yang Anda pilih. Isian formulir yang belum dikirim akan hilang.</string>
+    <string name="tab_moved">Dipindahkan ke %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">%1$d tab dipindahkan ke %2$s</item>
+    </plurals>
+    <string name="folder_color">Warna…</string>
+    <string name="folder_color_title">Warna folder</string>
+    <string name="folder_no_color">Tanpa warna</string>
 </resources>

@@ -104,7 +104,7 @@ fun WindowBar(
                 IconButton(onClick = onClose, modifier = Modifier.testTag("window-close")) {
                     Icon(Icons.Filled.Close, stringResource(R.string.close))
                 }
-                SiteSecurityButton(tab.url, tab.security, private = false, onSiteSettings = null, onClearSiteData = { tab.clearSiteData() })
+                SiteSecurityButton(tab.url, tab.security, private = window.private, onSiteSettings = null, onClearSiteData = { tab.clearSiteData() })
                 Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                     val title = tab.pageTitle
                     if (showTitle && title != null) {
@@ -145,11 +145,11 @@ fun WindowBar(
                     DropdownMenuItem(
                         text = {
                             Column {
-                                Text(stringResource(R.string.open_in_okapi))
+                                Text(stringResource(if (window.private) R.string.open_in_private_tab else R.string.open_in_okapi))
                                 Text(window.profile.name, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         },
-                        leadingIcon = { Icon(JrnyIcons.OpenInNew, null) },
+                        leadingIcon = { Icon(if (window.private) JrnyIcons.Private else JrnyIcons.OpenInNew, null) },
                         onClick = pick {
                             window.openInOkapi()
                             if (closesForOkapi) onClose()

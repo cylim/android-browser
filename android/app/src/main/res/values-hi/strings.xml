@@ -96,6 +96,7 @@
     <string name="more">और</string>
     <string name="move_to_profile">प्रोफ़ाइल में ले जाएं…</string>
     <string name="open_in_profile">प्रोफ़ाइल में खोलें…</string>
+    <string name="menu_needs_second_profile">दूसरी प्रोफ़ाइल चाहिए</string>
     <string name="move_to_profile_title">प्रोफ़ाइल में ले जाएं</string>
     <string name="move_to_profile_body">यह टैब यहां बंद होता है और पेज आपकी चुनी प्रोफ़ाइल में फिर से लोड होता है। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
     <string name="open_in_profile_title">प्रोफ़ाइल में खोलें</string>
@@ -798,6 +799,8 @@
     <string name="print_private_name">Okapi पेज</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin की कुकी सूचना सूची खोलता है। सदस्यता लें पर टैप करें और यह उन्हें हर साइट पर, हर प्रोफ़ाइल में छिपाती है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते।</string>
     <string name="open_in_okapi">Okapi में खोलें</string>
+    <string name="custom_tab_full_height">पेज को पूरी ऊँचाई में दिखाएँ</string>
+    <string name="custom_tab_back_to_sheet">पेज को छोटा दिखाएँ</string>
     <string name="window_download_started">%1$s डाउनलोड हो रही है</string>
     <string name="window_download_failed">%1$s सेव नहीं की जा सकी</string>
     <string name="install_app">ऐप इंस्टॉल करें</string>
@@ -921,4 +924,22 @@
     <string name="saved_page_note">यह पेज लोड नहीं हुआ, इसलिए यह वह कॉपी है जो आपने इसकी सेव की थी। यह पुरानी हो सकती है। फिर से कोशिश करने के लिए रीडर व्यू बंद करें।</string>
     <string name="reading_list_saved_page">ऑफ़लाइन पढ़ने के लिए पेज सेव किया गया</string>
     <string name="data_saved_pages">पठन सूची में सेव किए गए पेज</string>
+    <string name="move_left">बाएं ले जाएं</string>
+    <string name="move_right">दाएं ले जाएं</string>
+    <string name="select_tabs">टैब चुनें</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d टैब चुना गया</item>
+        <item quantity="other">%1$d टैब चुने गए</item>
+    </plurals>
+    <string name="pin_tabs">चुने गए टैब पिन करें</string>
+    <string name="close_tabs">चुने गए टैब बंद करें</string>
+    <string name="move_tabs_to_profile_body">ये टैब यहां बंद होते हैं और उनके पेज आपकी चुनी प्रोफ़ाइल में फिर से लोड होते हैं। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
+    <string name="tab_moved">%1$s में ले जाया गया</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d टैब %2$s में ले जाया गया</item>
+        <item quantity="other">%1$d टैब %2$s में ले जाए गए</item>
+    </plurals>
+    <string name="folder_color">रंग…</string>
+    <string name="folder_color_title">फ़ोल्डर का रंग</string>
+    <string name="folder_no_color">कोई रंग नहीं</string>
 </resources>

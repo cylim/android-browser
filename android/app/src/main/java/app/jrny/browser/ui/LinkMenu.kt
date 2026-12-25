@@ -76,10 +76,16 @@ class LinksUi(
     /** What the bar at start says of a newer version or an old engine (SPEC, "About"). */
     val update: app.jrny.browser.engine.UpdateNotice = app.jrny.browser.engine.UpdateNotice.None,
     val dismissUpdate: () -> Unit = {},
+    /** While the cookie notice offer is due over a page: answers it, true to hide them (SPEC, "uBlock Origin"). */
+    val cookieOffer: ((Boolean) -> Unit)? = null,
     /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
     val justUnpinned: String? = null,
     val undoUnpin: () -> Unit = {},
     val dismissJustUnpinned: () -> Unit = {},
+    /** How many Tabs a Move just took to the shown Profile, and its name, while "Undo" is offered, or null. */
+    val justMoved: Pair<Int, String>? = null,
+    val undoMove: () -> Unit = {},
+    val dismissJustMoved: () -> Unit = {},
 )
 
 /**

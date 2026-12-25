@@ -7,6 +7,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -77,7 +78,13 @@ class CustomTabTest {
     @After
     fun tearDown() {
         context.unregisterReceiver(receiver)
-        onMain { customTab()?.finish() }
+        onMain {
+            customTab()?.finish()
+            // "Open in Okapi" leaves the browser window over the next test class's window.
+            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STARTED).forEach { stage ->
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage).filterIsInstance<MainActivity>().forEach(Activity::finish)
+            }
+        }
         runBlocking {
             work?.let { profiles.delete(it.id) }
             profiles.activate(personal.id)
@@ -308,6 +315,97 @@ class CustomTabTest {
                 runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/plain") && it.selected }
             }
             assertNull(onMain { customTab() })
+        }
+    }
+
+    /**
+     * An ephemeral Custom Tab (SPEC, "Custom Tabs") has a private store of its own: it meets none
+     * of the Profile's cookies, the next one meets none of its own, and it writes no history. Its
+     * window can't be captured, and "Open in Private Tab" takes its page to a Private Tab.
+     */
+    @Test
+    fun anEphemeralCustomTabSharesNoCookieWithTheProfileAndKeepsNothing() {
+        TestServer(
+            mapOf("/profile" to "set-cookie:profile=1", "/own" to "set-cookie:own=1", "/echo" to "echo-cookies"),
+        ).use { server ->
+            // The service says it can, as androidx.browser's CustomTabsClient.isEphemeralBrowsingSupported asks.
+            val service = Intent("android.support.customtabs.action.CustomTabsService").setPackage(context.packageName)
+            val filter = context.packageManager.queryIntentServices(service, android.content.pm.PackageManager.GET_RESOLVED_FILTER).single().filter
+            assertTrue(filter.hasCategory("androidx.browser.customtabs.category.EphemeralBrowsing"))
+
+            TestCustomTabClient.start(context, server.url("/profile"), false)
+            await("the Profile's cookie is set") { customTab()?.pages?.tab?.title == "cookie set" }
+            onMain { customTab()!!.finish() }
+            await("the Custom Tab closed") { customTab() == null }
+
+            val ephemeral = android.os.Bundle().apply { putBoolean(CustomTabRequest.EXTRA_ENABLE_EPHEMERAL_BROWSING, true) }
+            TestCustomTabClient.start(context, server.url("/echo"), false, ephemeral)
+            val window = shown(server.url("/echo"))
+            assertTrue(window.private)
+            assertTrue(window.store.isPrivate && window.store.name.startsWith("jrny-ephemeral-"))
+            await("the page heard its cookies") { window.tab.title?.startsWith("cookies:") == true }
+            assertFalse(onMain { window.tab.title }!!.contains("profile=1"))
+            // Set once the window's pages are drawn.
+            await("the window can't be captured") { customTab()!!.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
+            onMain { window.tab.load(server.url("/own")) }
+            await("its own cookie is set") { window.tab.title == "cookie set" }
+
+            val store = window.store
+            try {
+                compose.onNodeWithTag("window-menu").performClick()
+                compose.onNodeWithTag("window-open-in-okapi").performClick()
+                await("a Private Tab of Personal opens the page", 20_000) { app.privateTabs.current(personal.id)?.tabs?.any { it.url == server.url("/own") } == true }
+                await("the Custom Tab closed") { customTab() == null }
+
+                // The next ephemeral Custom Tab starts empty: its store is a new one, and the closed one's is never used again.
+                TestCustomTabClient.start(context, server.url("/echo"), false, ephemeral)
+                val next = shown(server.url("/echo"))
+                assertTrue(next.store.isPrivate && next.store != store)
+                await("the next one heard its cookies") { next.tab.title?.startsWith("cookies:") == true }
+                assertFalse(onMain { next.tab.title }!!.contains("own=1"))
+                assertFalse(onMain { next.tab.title }!!.contains("profile=1"))
+            } finally {
+                onMain { app.privateTabs.closeAll(personal.id) }
+            }
+            val visits = runBlocking { app.repositories.history.visits(personal.id).first() }.map { it.url }
+            assertFalse(server.url("/echo") in visits)
+            assertFalse(server.url("/own") in visits)
+        }
+    }
+
+    /**
+     * An app that asks for a height gets a sheet along the bottom edge, never under half the
+     * window, with Okapi's handle over the bar that names the site. The handle makes it full
+     * height and back. An app without a session of its own gets a full-height Custom Tab.
+     */
+    @Test
+    fun aCustomTabOpensAtTheHeightItsAppAsksAndThePersonMakesItFullHeight() {
+        TestServer(mapOf("/s" to "<title>Sheet</title>")).use { server ->
+            val low = android.os.Bundle().apply { putInt(CustomTabRequest.EXTRA_INITIAL_ACTIVITY_HEIGHT_PX, 10) }
+            TestCustomTabClient.start(context, server.url("/s"), true, low)
+            shown(server.url("/s"))
+            val sheet = onMain { customTab() as PartialCustomTabActivity }
+            val bounds = onMain {
+                if (android.os.Build.VERSION.SDK_INT >= 30) sheet.windowManager.maximumWindowMetrics.bounds
+                else sheet.resources.displayMetrics.let { android.graphics.Rect(0, 0, it.widthPixels, it.heightPixels) }
+            }
+            org.junit.Assume.assumeTrue("A window wider than tall opens full height", bounds.height() > bounds.width())
+            assertEquals(bounds.height() / 2, onMain { sheet.window.attributes.height })
+            assertTrue(onMain { sheet.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL != 0)
+            compose.onNodeWithTag("window-bar").assertIsDisplayed()
+            compose.onNodeWithTag("sheet-handle").assertIsDisplayed()
+
+            compose.onNodeWithTag("sheet-handle").performClick()
+            await("full height") { sheet.window.attributes.height == android.view.WindowManager.LayoutParams.MATCH_PARENT }
+            assertEquals(0, onMain { sheet.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL)
+            compose.onNodeWithTag("sheet-handle").performClick()
+            await("back to the sheet") { sheet.window.attributes.height == bounds.height() / 2 }
+            onMain { sheet.finish() }
+            await("the sheet closed") { customTab() == null }
+
+            TestCustomTabClient.start(context, server.url("/s"), false, low)
+            shown(server.url("/s"))
+            assertEquals(CustomTabActivity::class, onMain { customTab()!!::class })
         }
     }
 

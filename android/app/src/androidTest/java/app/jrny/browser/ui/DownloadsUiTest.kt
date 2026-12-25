@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -58,6 +59,7 @@ class DownloadsUiTest {
     private val deleted = mutableListOf<Download>()
     private var canOpen = true
     private var pageFileSaved by mutableStateOf<Pair<String, Boolean>?>(null)
+    private var retriedByItself by mutableStateOf(0)
 
     @Before
     fun createTab() {
@@ -91,6 +93,7 @@ class DownloadsUiTest {
                         },
                         removeDownload = { removed += it },
                         retryDownload = { retried += it },
+                        downloadsRetried = retriedByItself,
                         pauseDownload = { paused += it },
                         // The file stays, as when another app owns it.
                         deleteDownload = { deleted += it; false },
@@ -240,6 +243,24 @@ class DownloadsUiTest {
         compose.onNodeWithContentDescription("Retry the download of done.pdf").assertDoesNotExist()
         compose.onNodeWithContentDescription("Retry the download of failed.pdf").performClick()
         assertEquals(listOf(downloads[2]), retried)
+    }
+
+    @Test
+    fun aFileThatGoesOnByItselfShowsItsProgressInTheOpenList() {
+        val broken = download(1, "broken.iso").copy(fileUri = "content://test/broken.iso", webFile = true)
+        downloads = listOf(broken)
+        statuses = mapOf(1L to DownloadStatus.Failed(Failure.Network))
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Retry the download of broken.iso").assertExists()
+
+        // The device is online again and Okapi fetches the file again, with no tap and no new row.
+        statuses = mapOf(1L to DownloadStatus.Running(0.3f))
+        retriedByItself++
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Downloading · 30%", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithContentDescription("Retry the download of broken.iso").assertDoesNotExist()
+        assertEquals(emptyList<Download>(), retried)
     }
 
     @Test

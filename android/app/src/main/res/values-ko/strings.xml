@@ -93,6 +93,7 @@
     <string name="more">더보기</string>
     <string name="move_to_profile">프로필로 이동…</string>
     <string name="open_in_profile">프로필에서 열기…</string>
+    <string name="menu_needs_second_profile">두 번째 프로필이 필요합니다</string>
     <string name="move_to_profile_title">프로필로 이동</string>
     <string name="move_to_profile_body">이 탭은 여기서 닫히고 선택한 프로필에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>
     <string name="open_in_profile_title">프로필에서 열기</string>
@@ -777,6 +778,8 @@
     <string name="print_private_name">Okapi 페이지</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin의 쿠키 안내 목록을 엽니다. 구독을 탭하면 모든 사이트, 모든 프로필에서 쿠키 안내를 숨깁니다. 안내를 숨겨도 응답하는 것이 아니므로 아무것에도 동의하지 않습니다.</string>
     <string name="open_in_okapi">Okapi에서 열기</string>
+    <string name="custom_tab_full_height">페이지를 전체 높이로 보기</string>
+    <string name="custom_tab_back_to_sheet">페이지를 작게 보기</string>
     <string name="window_download_started">%1$s 다운로드 중</string>
     <string name="window_download_failed">%1$s을(를) 저장할 수 없습니다</string>
     <string name="install_app">앱 설치</string>
@@ -899,4 +902,20 @@
     <string name="saved_page_note">이 페이지를 로드하지 못해 저장해 둔 사본을 표시합니다. 최신 내용이 아닐 수 있습니다. 다시 시도하려면 리더 보기를 닫으세요.</string>
     <string name="reading_list_saved_page">오프라인으로 읽도록 페이지 저장됨</string>
     <string name="data_saved_pages">읽기 목록에 저장한 페이지</string>
+    <string name="move_left">왼쪽으로 이동</string>
+    <string name="move_right">오른쪽으로 이동</string>
+    <string name="select_tabs">탭 선택</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">탭 %1$d개 선택됨</item>
+    </plurals>
+    <string name="pin_tabs">선택한 탭 고정</string>
+    <string name="close_tabs">선택한 탭 닫기</string>
+    <string name="move_tabs_to_profile_body">이 탭들은 여기서 닫히고 선택한 프로필에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>
+    <string name="tab_moved">%1$s(으)로 이동함</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">탭 %1$d개를 %2$s(으)로 이동함</item>
+    </plurals>
+    <string name="folder_color">색상…</string>
+    <string name="folder_color_title">폴더 색상</string>
+    <string name="folder_no_color">색상 없음</string>
 </resources>

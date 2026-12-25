@@ -102,6 +102,7 @@
     <string name="more">Ещё</string>
     <string name="move_to_profile">Переместить в профиль…</string>
     <string name="open_in_profile">Открыть в профиле…</string>
+    <string name="menu_needs_second_profile">Нужен второй профиль</string>
     <string name="move_to_profile_title">Переместить в профиль</string>
     <string name="move_to_profile_body">Эта вкладка закроется здесь, а страница заново загрузится в выбранном профиле. Неотправленные данные форм будут потеряны.</string>
     <string name="open_in_profile_title">Открыть в профиле</string>
@@ -840,6 +841,8 @@
     <string name="print_private_name">Страница Okapi</string>
     <string name="hide_cookie_notices_explanation">Открывает список уведомлений о куки в uBlock Origin. Нажмите «Подписаться», и он будет скрывать их на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь.</string>
     <string name="open_in_okapi">Открыть в Okapi</string>
+    <string name="custom_tab_full_height">Показать страницу во всю высоту</string>
+    <string name="custom_tab_back_to_sheet">Показать страницу меньше</string>
     <string name="window_download_started">Скачивается %1$s</string>
     <string name="window_download_failed">Не удалось сохранить %1$s</string>
     <string name="install_app">Установить приложение</string>
@@ -965,4 +968,26 @@
     <string name="saved_page_note">Эта страница не загрузилась, поэтому это копия, которую вы сохранили. Она может быть устаревшей. Закройте режим чтения, чтобы попробовать снова.</string>
     <string name="reading_list_saved_page">Страница сохранена для чтения офлайн</string>
     <string name="data_saved_pages">Страницы, сохранённые в списке для чтения</string>
+    <string name="move_left">Переместить влево</string>
+    <string name="move_right">Переместить вправо</string>
+    <string name="select_tabs">Выбрать вкладки</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">Выбрана %1$d вкладка</item>
+        <item quantity="few">Выбраны %1$d вкладки</item>
+        <item quantity="many">Выбрано %1$d вкладок</item>
+        <item quantity="other">Выбрано %1$d вкладки</item>
+    </plurals>
+    <string name="pin_tabs">Закрепить вкладки</string>
+    <string name="close_tabs">Закрыть вкладки</string>
+    <string name="move_tabs_to_profile_body">Эти вкладки закроются здесь, а их страницы заново загрузятся в выбранном профиле. Неотправленные данные форм будут потеряны.</string>
+    <string name="tab_moved">Перемещено в профиль %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d вкладка перемещена в профиль %2$s</item>
+        <item quantity="few">%1$d вкладки перемещены в профиль %2$s</item>
+        <item quantity="many">%1$d вкладок перемещено в профиль %2$s</item>
+        <item quantity="other">%1$d вкладки перемещено в профиль %2$s</item>
+    </plurals>
+    <string name="folder_color">Цвет…</string>
+    <string name="folder_color_title">Цвет папки</string>
+    <string name="folder_no_color">Без цвета</string>
 </resources>

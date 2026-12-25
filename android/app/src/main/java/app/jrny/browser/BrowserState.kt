@@ -1,5 +1,7 @@
 package app.jrny.browser
 
+import android.os.Bundle
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import android.content.Context
 import android.content.Intent
@@ -17,7 +19,9 @@ import app.jrny.browser.backup.summary
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
@@ -62,6 +66,7 @@ import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.settings.searches
 import app.jrny.browser.profile.ProfileLook
@@ -82,6 +87,8 @@ import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsEntry
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.ClosedTab
+import app.jrny.browser.tab.Moving
+import app.jrny.browser.tab.MovedTabs
 import app.jrny.browser.shortcut.HomeShortcuts
 import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.tab.SavedTab
@@ -235,12 +242,14 @@ class BrowserState(
 
     /**
      * The Active Profile's bookmarks and Folders as the Sidebar lists them under "Pinned" (SPEC,
-     * "Pinned Tabs"): its top level in order, each Folder with its bookmarks.
+     * "Pinned Tabs"): its top level in order, each Folder with its bookmarks. Tagged with the
+     * Profile, so the list never shows one Profile's bookmarks over another's Tabs in the frames
+     * after a switch, before the new Profile's arrive. Null until the first is read.
      */
-    val pinned: StateFlow<List<PinnedItem>> = profileRepository.activeProfile
+    val pinned: StateFlow<Pair<ProfileId, List<PinnedItem>>?> = profileRepository.activeProfile
         .filterNotNull()
-        .flatMapLatest { bookmarkRepository.pinned(it.id) }
-        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+        .flatMapLatest { profile -> bookmarkRepository.pinned(profile.id).map { profile.id to it } }
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * The Active Profile's Pinned Tabs and history for the Start Page, tagged with the Profile
@@ -317,8 +326,46 @@ class BrowserState(
         justUnpinned = null
     }
 
+    /** The Tabs a Move just took to another Profile, while the window offers "Undo" for it (SPEC, "Tabs"). */
+    var justMoved: MovedTabs? by mutableStateOf(null)
+        private set
+
+    fun dismissJustMoved() = endJustMoved()
+
+    /** Ends the "Undo" offer for a Move: the source's Recently closed list keeps its latest 10 again. */
+    private fun endJustMoved() {
+        val ended = justMoved ?: return
+        justMoved = null
+        if (ended.undoable.size > 1) scope.launch { closedTabRepository.trim(ended.from) }
+    }
+
+    private fun offerUndo(moved: MovedTabs) {
+        justUnpinned = null
+        endJustClosed()
+        endJustMoved()
+        justMoved = moved
+        endUndoLater { if (justMoved === moved) endJustMoved() }
+    }
+
+    /**
+     * Undo for a Move: the Tabs it opened close, the originals open again in their places, the
+     * one that was on screen shows, and the Profile they were in is the Active Profile again.
+     */
+    fun undoMove() {
+        val moved = justMoved ?: return
+        justMoved = null
+        moved.undoable.forEach { retire(it.tab) }
+        val choice = ++tabChoices
+        scope.launch {
+            val back = tabRepository.undoMove(moved.from, moved.undoable, moved.shown)
+            if (back.isNotEmpty() && choice == tabChoices) privateTabs.select(moved.from, null)
+            closedTabRepository.trim(moved.from)
+        }
+    }
+
     private fun offerUndo(closed: List<ClosedTab>, shown: TabId?) {
         justUnpinned = null
+        endJustMoved()
         endJustClosed(closingIn = closed.first().profileId)
         justClosed = closed
         justClosedShown = shown
@@ -327,16 +374,53 @@ class BrowserState(
 
     private fun offerUndo(unpinned: RemovedBookmark) {
         endJustClosed()
+        endJustMoved()
         justUnpinned = unpinned
         endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
     }
 
-    private fun endUndoLater(end: () -> Unit) {
+    private fun endUndoLater(
+        after: Long = context.getSystemService(AccessibilityManager::class.java)
+            .getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong(),
+        end: () -> Unit,
+    ) {
         undoExpiry?.cancel()
+        undoUntil = SystemClock.elapsedRealtime() + after
         undoExpiry = scope.launch {
-            val accessibility = context.getSystemService(AccessibilityManager::class.java)
-            delay(accessibility.getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong())
+            delay(after)
             end()
+        }
+    }
+
+    /** When the "Undo" offer on screen ends, on Android's clock since boot. */
+    private var undoUntil = 0L
+
+    /**
+     * Keeps the "Undo" offer for closed Tabs in [out] when Android rebuilds the window while the
+     * app runs, as with "Don't keep activities": only the ids of the Recently closed rows, the
+     * Tab that was on screen and when the offer ends, never an address or a title.
+     */
+    fun saveUndo(out: Bundle) {
+        if (justClosed.isEmpty()) return
+        out.putLongArray(KEY_UNDO_CLOSED, justClosed.map { it.id }.toLongArray())
+        justClosedShown?.let { out.putLong(KEY_UNDO_SHOWN, it.value) }
+        out.putLong(KEY_UNDO_UNTIL, undoUntil)
+    }
+
+    /** Offers "Undo" again for what [saveUndo] kept in [saved], for the time it had left. */
+    fun restoreUndo(saved: Bundle) {
+        val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
+        val left = saved.getLong(KEY_UNDO_UNTIL) - SystemClock.elapsedRealtime()
+        val shown = saved.getLong(KEY_UNDO_SHOWN, 0L).takeIf { saved.containsKey(KEY_UNDO_SHOWN) }?.let(::TabId)
+        scope.launch {
+            val closed = closedTabRepository.find(ids)
+            val profile = closed.firstOrNull()?.profileId ?: return@launch
+            // Ran out while the window was rebuilt: the list keeps its latest 10 again, as the offer's end does.
+            if (left <= 0) return@launch closedTabRepository.trim(profile)
+            if (justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch
+            justClosed = closed
+            justClosedShown = shown
+            endUndoLater(left) { if (justClosed === closed) endJustClosed() }
         }
     }
 
@@ -435,6 +519,17 @@ class BrowserState(
     /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
     var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered)
         private set
+
+    /**
+     * The pages the person reached in Tabs in this run. After [COOKIE_BAR_AFTER_PAGES] of them the
+     * cookie notice offer shows over a page too, once, for whoever never sees a Start Page.
+     */
+    var pagesVisited by mutableIntStateOf(0)
+        private set
+
+    /** Whether the cookie notice offer shows over the page now, while it is still unanswered. */
+    // Derived, so the window doesn't recompose for every page reached, only when this changes.
+    val cookieBarDue: Boolean by derivedStateOf { cookieOfferDue && pagesVisited >= COOKIE_BAR_AFTER_PAGES }
 
     fun answerCookieOffer() {
         cookieOfferDue = false
@@ -759,7 +854,10 @@ class BrowserState(
             context,
             WebProfile.of(saved.profileId),
             onPageChanged = { page.value = it.url to it.title },
-            onVisited = visits::visited,
+            onVisited = {
+                visits.visited(it)
+                pagesVisited++
+            },
             onPageSeen = visits::seen,
             // Kept with the Profile the page was shown in. A Private Tab's are never kept.
             onIcon = { url, icon -> scope.launch { siteIcons.save(saved.profileId, url, icon) } },
@@ -1109,9 +1207,16 @@ class BrowserState(
         scope.launch { settings.forEach { siteSettingsRepository.set(tab.profileId, origin, it, allowed) } }
     }
 
-    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
-    fun openInProfile(profile: ProfileId, url: String) {
-        scope.launch { openLinkInProfileId(profile, url) }
+    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile; a Private Tab when [private]. */
+    fun openInProfile(profile: ProfileId, url: String, private: Boolean = false) {
+        scope.launch {
+            if (!private) return@launch openLinkInProfileId(profile, url)
+            // A Profile deleted meanwhile opens nothing.
+            if (profileRepository.profiles.first().none { it.id == profile }) return@launch
+            tabChoices++
+            privateTabs.open(profile, url)
+            profileRepository.activate(profile)
+        }
     }
 
     /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
@@ -1823,17 +1928,33 @@ class BrowserState(
      * the Active Profile. Only the address goes along (ADR 0003). Nothing happens for a Tab
      * without an address.
      */
-    fun moveTab(tab: SavedTab, profile: Profile) {
-        // A Private Tab stays private: it can't become a saved Tab of another Profile.
-        if (tab.isPrivate) return
-        val url = currentUrl(tab) ?: return
+    fun moveTab(tab: SavedTab, profile: Profile) = moveTabs(listOf(tab), profile)
+
+    /**
+     * Moves [tabs] together to [profile], as [moveTab] moves one, and offers one "Undo" for them
+     * all. Each goes on its Profile's Recently closed list as it goes, as a closed Tab would, so
+     * "Undo" can bring it back. A Private Tab stays private: it can't become a saved Tab of
+     * another Profile.
+     */
+    fun moveTabs(tabs: List<SavedTab>, profile: Profile) {
+        val moving = tabs.filter { !it.isPrivate }.mapNotNull { tab -> currentUrl(tab)?.let { url -> tab to Moving(tab.id, url, closedPage(tab)?.second) } }
+        val from = moving.firstOrNull()?.first?.profileId ?: return
+        val shown = shownId
         scope.launch {
-            val moved = tabRepository.move(tab.id, profile.id, url) ?: return@launch
-            val wasIncomingLink = incomingLinkTab == tab.id
-            if (linkOffer?.tab == tab.id) dismissIncomingLink()
-            retire(tab.id)
+            val moved = tabRepository.move(moving.map { it.second }, profile.id)
+            if (moved.isEmpty()) return@launch
+            val single = moving.singleOrNull()?.takeIf { moved.size == 1 }
+            val wasIncomingLink = single != null && incomingLinkTab == single.first.id
+            moving.forEach { (tab, _) ->
+                if (linkOffer?.tab == tab.id) dismissIncomingLink()
+                retire(tab.id)
+            }
             privateTabs.select(profile.id, null)
-            visitFirstPage(moved)
+            moved.forEach { visitFirstPage(it.tab) }
+            val undoable = moved.filter { it.closed != null }
+            if (undoable.isNotEmpty()) offerUndo(MovedTabs(from, profile, moved.size, undoable, shown))
+            if (single == null) return@launch
+            val url = single.second.url
             // Moving a link by hand is when a rule for it is wanted, unless one already sends it
             // to that Profile. The rule that decides for this link now is the one to change:
             // a new rule for the whole site would lose to a narrower one that names another
@@ -1847,7 +1968,7 @@ class BrowserState(
             val changing = deciding?.takeIf { it.pattern.matches(carried) }
             val pattern = changing?.pattern ?: SitePattern.forSiteOf(carried)
             if (wasIncomingLink && pattern != null && deciding?.profileId != profile.id) {
-                offer(LinkOffer.Always(moved, pattern, profile, changing))
+                offer(LinkOffer.Always(moved.single().tab, pattern, profile, changing))
             }
         }
     }
@@ -2116,13 +2237,23 @@ class BrowserState(
         scope.launch { tabRepository.setFolder(tab.id, folder?.id) }
     }
 
-    /** A new Folder named [name], with [tab] grouped in it. */
-    fun addFolderWithTab(profile: Profile, name: String, tab: SavedTab) {
-        if (tab.isPrivate) return
+    /** A new Folder named [name], with [tabs] grouped in it. A Private Tab never is, and with only Private Tabs no Folder is made. */
+    fun addFolderWithTabs(profile: Profile, name: String, tabs: List<SavedTab>) {
+        val grouped = tabs.filterNot { it.isPrivate }.ifEmpty { return }
         scope.launch {
             val id = bookmarkRepository.addFolder(profile.id, name) ?: return@launch
-            tabRepository.setFolder(tab.id, id)
+            grouped.forEach { tabRepository.setFolder(it.id, id) }
         }
+    }
+
+    /** Pins each of [tabs], in their order, as "Pin Tab" pins one (SPEC, "Pinned Tabs"). */
+    fun pinTabs(tabs: List<SavedTab>) {
+        val pages = tabs.filterNot { it.isPrivate || it.isPinned }.mapNotNull { tab ->
+            val live = live[tab.id]?.tab
+            val url = (live?.url ?: tab.url)?.takeIf(WebAddress::isWebAddress) ?: return@mapNotNull null
+            Triple(tab.id, url, live?.pageTitle ?: tab.pageTitle.orEmpty())
+        }
+        scope.launch { pages.forEach { (id, url, title) -> bookmarkRepository.pin(id, url, title) } }
     }
 
     fun renameFolder(folder: Folder, name: String) {
@@ -2131,6 +2262,11 @@ class BrowserState(
 
     fun setFolderCollapsed(folder: Folder, collapsed: Boolean) {
         scope.launch { bookmarkRepository.setCollapsed(folder, collapsed) }
+    }
+
+    /** Marks [folder]'s rows and cards with [color], one of the Profile colors, or with none. */
+    fun setFolderColor(folder: Folder, color: ProfileColor?) {
+        scope.launch { bookmarkRepository.setFolderColor(folder, color) }
     }
 
     /** Deletes [folder]. Its bookmarks stay, at the top level. */
@@ -2310,6 +2446,7 @@ class BrowserState(
     fun retryDownload(profile: Profile, download: Download) {
         // A second tap while the file is fetched again would write it twice.
         if (!retrying.add(download.id)) return
+        downloadsRetried++
         scope.launch {
             try {
                 retry(profile, download)
@@ -2318,6 +2455,10 @@ class BrowserState(
             }
         }
     }
+
+    /** Counts the calls of [retryDownload] that fetch again, the ones [networkReturned] makes too, so an open list asks where each download stands. */
+    var downloadsRetried by mutableIntStateOf(0)
+        private set
 
     /** The downloads being fetched again by [retryDownload], by list id; they count as running. */
     private val retrying = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
@@ -2519,10 +2660,14 @@ class BrowserState(
 
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000
+        private const val KEY_UNDO_CLOSED = "undo-closed"
+        private const val KEY_UNDO_SHOWN = "undo-shown"
+        private const val KEY_UNDO_UNTIL = "undo-until"
 
         /** How long a tap on a service worker's notification waits for the worker to open its own page before opening the site's. */
         private const val WORKER_WINDOW_WAIT_MS = 1_500L
         private const val MAX_PAGE_SUGGESTIONS = 3
+        const val COOKIE_BAR_AFTER_PAGES = 3
         private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
 

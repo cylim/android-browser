@@ -67,6 +67,7 @@ class MainActivity : ComponentActivity() {
         val app = application as JrnyApplication
         val browser = BrowserState(this, app.services, lifecycleScope)
         this.browser = browser
+        savedInstanceState?.let(browser::restoreUndo)
         // Not after a restore: the link's Tab is already saved, and would open a second time.
         if (savedInstanceState == null) {
             openIncomingLink(intent)
@@ -177,7 +178,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.action != OpenInOkapi.ACTION) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val page = intent.getStringExtra(OpenInOkapi.EXTRA_KEY)?.let(OpenInOkapi::take) ?: return
-        browser?.openInProfile(page.profile, page.url)
+        browser?.openInProfile(page.profile, page.url, page.private)
     }
 
     /**
@@ -333,6 +334,11 @@ class MainActivity : ComponentActivity() {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         if (!isInPictureInPictureMode && !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) browser?.lockAll()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        browser?.saveUndo(outState)
     }
 
     override fun onDestroy() {

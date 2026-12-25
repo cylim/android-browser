@@ -171,6 +171,15 @@
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize" />
 
+        <!-- A Custom Tab at the height its app asked for, over the app (PartialCustomTabActivity). Only LinkActivity opens it. -->
+        <activity
+            android:name=".window.PartialCustomTabActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="false"
+            android:supportsPictureInPicture="true"
+            android:theme="@style/Theme.Jrny.Sheet"
+            android:windowSoftInputMode="adjustResize" />
+
         <!--
             A web app (SPEC, "Web apps"): its Home Screen Shortcut opens it in a task of its own,
             the same one each time, named by the shortcut's id in the intent's data. Exported for
@@ -193,6 +202,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.support.customtabs.action.CustomTabsService" />
+                <!-- An ephemeral Custom Tab opens in a private store of its own (CustomTabRequest.ephemeral). -->
+                <category android:name="androidx.browser.customtabs.category.EphemeralBrowsing" />
             </intent-filter>
         </service>
 

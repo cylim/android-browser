@@ -93,6 +93,7 @@
     <string name="more">更多</string>
     <string name="move_to_profile">移到个人资料…</string>
     <string name="open_in_profile">在个人资料中打开…</string>
+    <string name="menu_needs_second_profile">需要第二个个人资料</string>
     <string name="move_to_profile_title">移到个人资料</string>
     <string name="move_to_profile_body">此标签页会在这里关闭，页面会在你选择的个人资料中重新加载。未提交的表单内容会丢失。</string>
     <string name="open_in_profile_title">在个人资料中打开</string>
@@ -777,6 +778,8 @@
     <string name="print_private_name">Okapi 页面</string>
     <string name="hide_cookie_notices_explanation">打开 uBlock Origin 的 Cookie 提示列表。点按“订阅”，它就会在每个网站、每个个人资料中隐藏这些提示。隐藏提示并不是回应它，因此你不会同意任何内容。</string>
     <string name="open_in_okapi">在 Okapi 中打开</string>
+    <string name="custom_tab_full_height">以全高显示页面</string>
+    <string name="custom_tab_back_to_sheet">缩小显示页面</string>
     <string name="window_download_started">正在下载 %1$s</string>
     <string name="window_download_failed">无法保存 %1$s</string>
     <string name="install_app">安装应用</string>
@@ -899,4 +902,20 @@
     <string name="saved_page_note">此页面未能加载，这是你保存的副本，内容可能已过时。关闭阅读视图即可重试。</string>
     <string name="reading_list_saved_page">已保存页面，可离线阅读</string>
     <string name="data_saved_pages">保存在阅读列表中的页面</string>
+    <string name="move_left">左移</string>
+    <string name="move_right">右移</string>
+    <string name="select_tabs">选择标签页</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">已选择 %1$d 个标签页</item>
+    </plurals>
+    <string name="pin_tabs">固定所选标签页</string>
+    <string name="close_tabs">关闭所选标签页</string>
+    <string name="move_tabs_to_profile_body">这些标签页会在这里关闭，其页面会在你选择的个人资料中重新加载。未提交的表单内容会丢失。</string>
+    <string name="tab_moved">已移至 %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">已将 %1$d 个标签页移至 %2$s</item>
+    </plurals>
+    <string name="folder_color">颜色…</string>
+    <string name="folder_color_title">文件夹颜色</string>
+    <string name="folder_no_color">无颜色</string>
 </resources>

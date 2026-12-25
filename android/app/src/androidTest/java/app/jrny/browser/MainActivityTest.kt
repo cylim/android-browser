@@ -219,6 +219,54 @@ class MainActivityTest {
         }
     }
 
+    /** Android rebuilds the window while the process lives ("Don't keep activities"): the "Undo" for a closed Tab is still offered. */
+    @Test
+    fun theUndoForAClosedTabOutlivesARebuiltWindow() = TestServer(mapOf("/closed" to "<title>closed</title>")).use { server ->
+        // A data: page is never remembered as closed, so the page comes from a server. Its path is
+        // its own: the next test's server may get the same port, and the Tab left here loads again.
+        val one = server.url("/closed")
+        val first = tab()
+        compose.runOnUiThread { first.load(one) }
+        await("loaded") { !first.isLoading && first.title == "closed" }
+        var closedId = 0L
+        compose.activityRule.scenario.onActivity { activity ->
+            val browser = activity.browser!!
+            val selected = browser.active.value!!.selected
+            browser.openTab(browser.active.value!!.profile)
+            browser.closeTab(selected.id)
+        }
+        compose.waitUntil(10_000) {
+            var closed = emptyList<app.jrny.browser.tab.ClosedTab>()
+            compose.activityRule.scenario.onActivity { closed = it.browser!!.justClosed }
+            closed.singleOrNull()?.url == one && run { closedId = closed.single().id; true }
+        }
+
+        compose.activityRule.scenario.recreate()
+
+        compose.waitUntil(10_000) {
+            var ids = emptyList<Long>()
+            compose.activityRule.scenario.onActivity { ids = it.browser!!.justClosed.map { closed -> closed.id } }
+            ids == listOf(closedId)
+        }
+        compose.onNodeWithTag("tab-closed-prompt").assertExists()
+        compose.activityRule.scenario.onActivity { it.browser!!.undoClose() }
+        compose.waitUntil(10_000) {
+            var url: String? = null
+            compose.activityRule.scenario.onActivity { activity -> url = activity.browser!!.active.value?.selected?.url }
+            url == one
+        }
+        // The next test finds one Tab, as before this one.
+        compose.activityRule.scenario.onActivity { activity ->
+            val browser = activity.browser!!
+            browser.active.value!!.tabs.filter { it.url.isNullOrEmpty() }.forEach { browser.closeTab(it.id, remember = false) }
+        }
+        compose.waitUntil(10_000) {
+            var tabs = 0
+            compose.activityRule.scenario.onActivity { tabs = it.browser!!.active.value?.tabs?.size ?: 0 }
+            tabs == 1
+        }
+    }
+
     @Test
     fun privateTabsOutliveARebuiltWindowAndEndWhenTheWindowIsClosed() {
         tab()

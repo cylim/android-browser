@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.first
  * doesn't change. The caller's colors and items show, but the caller hears nothing back: no
  * result, no callback, and its items get only the page's address, when the person taps one.
  */
-class CustomTabActivity : PageWindowActivity() {
+open class CustomTabActivity : PageWindowActivity() {
     private var request: CustomTabRequest? = null
 
     /**
@@ -29,6 +29,8 @@ class CustomTabActivity : PageWindowActivity() {
      * Android 10 to 12 could only block screenshots too, so there only a locked Profile's stays out.
      */
     override fun hiddenFromRecents(profile: Profile?) = Build.VERSION.SDK_INT >= 33 || super.hiddenFromRecents(profile)
+
+    override val private: Boolean get() = request?.ephemeral == true
 
     override suspend fun choose(): Pair<Profile, String>? {
         val request = CustomTabRequest.of(intent, CustomTabRequest.isDark(resources.configuration)) ?: return null

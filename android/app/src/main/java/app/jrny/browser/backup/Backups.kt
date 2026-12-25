@@ -165,7 +165,7 @@ class Backups(
             active = profile.id == active,
             push = profile.push,
             clearOnClose = profile.clearOnClose,
-            folders = folders.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt) },
+            folders = folders.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt, it.color) },
             bookmarks = bookmarks.map { BackupBookmark(it.url, it.title, it.createdAt, it.folderId?.let(folderIndex::get), it.position) },
             history = history.map { BackupVisit(it.url, it.title, it.visitedAt) },
             tabs = tabs.map {
@@ -207,6 +207,8 @@ class Backups(
                 position = folder.position,
                 collapsed = folder.collapsed,
                 createdAt = folder.createdAt,
+                // Only a color this version knows; another name is no color.
+                color = ProfileColor.named(folder.color)?.name,
             )
         }
         val bookmarks = bookmarks.filter { isWeb(it.url) }.distinctBy { it.url }.mapIndexed { index, bookmark ->

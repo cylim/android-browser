@@ -96,6 +96,7 @@
     <string name="more">Mehr</string>
     <string name="move_to_profile">In Profil verschieben…</string>
     <string name="open_in_profile">In Profil öffnen…</string>
+    <string name="menu_needs_second_profile">Braucht ein zweites Profil</string>
     <string name="move_to_profile_title">In Profil verschieben</string>
     <string name="move_to_profile_body">Dieser Tab wird hier geschlossen, und die Seite lädt im gewählten Profil neu. Nicht gesendete Formulareingaben gehen verloren.</string>
     <string name="open_in_profile_title">In Profil öffnen</string>
@@ -798,6 +799,8 @@
     <string name="print_private_name">Okapi-Seite</string>
     <string name="hide_cookie_notices_explanation">Öffnet die Liste der Cookie-Hinweise von uBlock Origin. Tippe auf Abonnieren, und es blendet sie auf jeder Website aus, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu.</string>
     <string name="open_in_okapi">In Okapi öffnen</string>
+    <string name="custom_tab_full_height">Seite in voller Höhe zeigen</string>
+    <string name="custom_tab_back_to_sheet">Seite kleiner zeigen</string>
     <string name="window_download_started">%1$s wird heruntergeladen</string>
     <string name="window_download_failed">%1$s konnte nicht gespeichert werden</string>
     <string name="install_app">App installieren</string>
@@ -921,4 +924,22 @@
     <string name="saved_page_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die du von ihr gespeichert hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>
     <string name="reading_list_saved_page">Seite zum Offline-Lesen gespeichert</string>
     <string name="data_saved_pages">Auf der Leseliste gespeicherte Seiten</string>
+    <string name="move_left">Nach links</string>
+    <string name="move_right">Nach rechts</string>
+    <string name="select_tabs">Tabs auswählen</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d Tab ausgewählt</item>
+        <item quantity="other">%1$d Tabs ausgewählt</item>
+    </plurals>
+    <string name="pin_tabs">Tabs anheften</string>
+    <string name="close_tabs">Tabs schließen</string>
+    <string name="move_tabs_to_profile_body">Diese Tabs werden hier geschlossen, und ihre Seiten laden im gewählten Profil neu. Nicht gesendete Formulareingaben gehen verloren.</string>
+    <string name="tab_moved">Verschoben nach %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d Tab nach %2$s verschoben</item>
+        <item quantity="other">%1$d Tabs nach %2$s verschoben</item>
+    </plurals>
+    <string name="folder_color">Farbe…</string>
+    <string name="folder_color_title">Ordnerfarbe</string>
+    <string name="folder_no_color">Keine Farbe</string>
 </resources>

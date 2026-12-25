@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import app.jrny.browser.library.Folder
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
@@ -81,6 +82,7 @@ import app.jrny.browser.LinkOffer
 import app.jrny.browser.R
 import app.jrny.browser.media.RecordingDevice
 import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabListOrder
@@ -108,6 +110,10 @@ class TabsUi(
     val move: (Profile) -> Unit = {},
     /** Open in Profile: the selected Tab's address opens there as a new Tab. */
     val openIn: (Profile) -> Unit = {},
+    /** Moves these Tabs together to that Profile, with one "Undo" (SPEC, "Select Tabs"). */
+    val moveTabs: (List<SavedTab>, Profile) -> Unit = { _, _ -> },
+    /** Pins each of these Tabs (SPEC, "Select Tabs"). */
+    val pinTabs: (List<SavedTab>) -> Unit = {},
     /** Opens an empty Private Tab and shows it. */
     val openPrivate: () -> Unit = {},
     /** What the window offers for the selected Tab, while it is one an Incoming Link just opened. */
@@ -174,6 +180,8 @@ fun TabList(
     tabsHeader: (@Composable () -> Unit)? = null,
     /** True in the Tab Overview: a Tab's row can be swiped away to close it. */
     swipeToClose: Boolean = false,
+    /** The Tabs picked while several are selected at once (SPEC, "Select Tabs"). */
+    selection: TabSelection = rememberTabSelection(),
 ) {
     val pins = tabs.pins
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
@@ -431,6 +439,10 @@ fun TabList(
             },
             onClose = { open?.let { tabs.close(it.id) } },
             onDialog = { dialog = it },
+            selecting = selection.active,
+            folderColor = inFolder?.color,
+            checked = open?.let(selection::checked),
+            onToggle = { open?.let { selection.toggle(it.id) } },
             indent = if (inFolder != null) FOLDER_INDENT else 0.dp,
             onMoveUp = onMoveUp,
             onMoveDown = onMoveDown,
@@ -471,8 +483,10 @@ fun TabList(
         drag: ((openMenu: () -> Unit) -> Modifier)? = null,
         lifted: Boolean = false,
         indent: Dp = 0.dp,
+        folderColor: ProfileColor? = null,
     ) {
-        SwipeToClose(swipeToClose, onClose = { tabs.close(tab.id) }) { TabRow(
+        val checked = selection.checked(tab)
+        SwipeToClose(swipeToClose && checked == null, onClose = { tabs.close(tab.id) }) { TabRow(
             tab,
             selected = tab.id == tabs.selected.id,
             named = !tab.isPrivate || tabs.selected.isPrivate,
@@ -488,12 +502,16 @@ fun TabList(
             // Only a saved Tab with a web page can be pinned.
             onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
             // An ordinary Tab can be grouped in a Folder; a Private Tab never is.
-            onFolder = if (!tab.isPrivate && !tab.isPinned) ({ dialog = PinDialog.MoveTab(tab) }) else null,
+            onFolder = if (!tab.isPrivate && !tab.isPinned) ({ dialog = PinDialog.MoveTabs(listOf(tab)) }) else null,
             onMoveUp = onMoveUp,
             onMoveDown = onMoveDown,
-            drag = drag,
+            drag = drag.takeIf { checked == null },
             lifted = lifted,
             indent = indent,
+            checked = checked,
+            onToggle = { selection.toggle(tab.id) },
+            onSelectTabs = { selection.start(tab.id) },
+            folderColor = folderColor,
         ) }
     }
 
@@ -557,6 +575,7 @@ fun TabList(
                         },
                         lifted = drag.key == key && drag.moved,
                         indent = FOLDER_INDENT,
+                        folderColor = folder.color,
                     )
                 }
                 if (!folder.collapsed && folder.bookmarks.isEmpty() && inIt.isEmpty()) item(key = "folder-empty-${folder.id}") { EmptyFolderHint() }
@@ -622,7 +641,7 @@ fun TabList(
  * out over the list's own color; its close button and long-press menu still close it too.
  */
 @Composable
-private fun SwipeToClose(enabled: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
+internal fun SwipeToClose(enabled: Boolean, onClose: () -> Unit, content: @Composable () -> Unit) {
     if (!enabled) return content()
     val state = rememberSwipeToDismissBoxState()
     SwipeToDismissBox(state, backgroundContent = {}, onDismiss = { onClose() }) { content() }
@@ -653,11 +672,18 @@ private fun TabRow(
     lifted: Boolean = false,
     /** How far it is set in: a Folder's Tab is, as its Pinned Tabs are. */
     indent: Dp = 0.dp,
+    /** While Tabs are being selected, whether this one is picked; a tap then picks it or leaves it. */
+    checked: Boolean? = null,
+    onToggle: () -> Unit = {},
+    /** "Select Tabs": starts selecting several Tabs, this one first (SPEC, "Select Tabs"). */
+    onSelectTabs: (() -> Unit)? = null,
+    /** The color of the Folder it is grouped in, which marks its start edge, or null. */
+    folderColor: ProfileColor? = null,
 ) {
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
     var menu by remember { mutableStateOf(false) }
     val compact = LocalCompactTabs.current
-    val hasMenu = onPin != null || onFolder != null || onMoveUp != null || onMoveDown != null
+    val hasMenu = onPin != null || onFolder != null || onMoveUp != null || onMoveDown != null || onSelectTabs != null
     val moreActions = stringResource(R.string.more_actions)
     Box(drag?.invoke { menu = true } ?: Modifier) {
         Surface(
@@ -669,28 +695,36 @@ private fun TabRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                .mouseActions(onMenu = if (hasMenu) ({ menu = true }) else null, onMiddle = onClose)
-                // A screen reader's "long press" opens the menu at once, as for a Pinned Tab.
+                .folderMark(folderColor)
                 .then(
-                    if (hasMenu) {
-                        Modifier.semantics {
-                            onLongClick(moreActions) {
-                                menu = true
-                                true
-                            }
-                        }
+                    if (checked != null) {
+                        Modifier.selectionToggle(checked, onToggle)
                     } else {
                         Modifier
+                            .mouseActions(onMenu = if (hasMenu) ({ menu = true }) else null, onMiddle = onClose)
+                            // A screen reader's "long press" opens the menu at once, as for a Pinned Tab.
+                            .then(
+                                if (hasMenu) {
+                                    Modifier.semantics {
+                                        onLongClick(moreActions) {
+                                            menu = true
+                                            true
+                                        }
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            )
+                            .combinedClickable(
+                                role = Role.Tab,
+                                onLongClickLabel = if (hasMenu) moreActions else null,
+                                // With dragging, the hold is the drag's to answer.
+                                onLongClick = if (hasMenu) ({ if (drag == null) menu = true }) else null,
+                                onClick = onSelect,
+                            )
+                            .semantics { this.selected = selected }
                     },
                 )
-                .combinedClickable(
-                    role = Role.Tab,
-                    onLongClickLabel = if (hasMenu) moreActions else null,
-                    // With dragging, the hold is the drag's to answer.
-                    onLongClick = if (hasMenu) ({ if (drag == null) menu = true }) else null,
-                    onClick = onSelect,
-                )
-                .semantics { this.selected = selected }
                 .testTag("tab-row-${tab.id.value}"),
         ) {
             ListRow(height = if (compact) COMPACT_ROW_HEIGHT else ROW_HEIGHT) {
@@ -723,7 +757,7 @@ private fun TabRow(
                     }
                 }
                 if (recording.isNotEmpty()) RecordingMark(recording)
-                CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
+                if (checked != null) SelectionMark(checked) else CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
             }
         }
         if (hasMenu) {
@@ -742,6 +776,7 @@ private fun TabRow(
                 if (onFolder != null) Item(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, onFolder)
                 if (onMoveUp != null) Item(R.string.move_up, "tab-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
                 if (onMoveDown != null) Item(R.string.move_down, "tab-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
+                if (onSelectTabs != null) Item(R.string.select_tabs, "tab-select", Icons.Filled.Check, onSelectTabs)
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.close_tab)) },
                     leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },

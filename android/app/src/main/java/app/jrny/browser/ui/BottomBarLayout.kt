@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.union
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import app.jrny.browser.profile.Profile
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
@@ -129,7 +131,7 @@ fun BottomBarLayout(
     // keyboard focus and be read by a screen reader.
     val panel = slots.panel
     if (overview) {
-        TabOverview(tabs, profileTint(profiles.active), slots.undoPrompt, onClose = { overview = false })
+        TabOverview(tabs, profileTint(profiles.active), slots.undoPrompt, others = profiles.all.filter { it.id != profiles.active.id }, onClose = { overview = false })
     } else if (panel != null) {
         // Full screen, like the Tab Overview: clear of side buttons, cutouts and what's at the top,
         // with the list running to the bottom edge under the gesture handle.
@@ -321,9 +323,11 @@ private fun BarAndPage(
  * from the screen's edges.
  */
 @Composable
-private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () -> Unit, onClose: () -> Unit) {
+private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () -> Unit, others: List<Profile>, onClose: () -> Unit) {
     // It follows a back swipe, and the page shows again behind it (SPEC, "Layout").
     val back = rememberPredictiveBack(enabled = true, onBack = onClose)
+    // Several Tabs picked at once (SPEC, "Select Tabs"). Back stops selecting first.
+    val selection = rememberTabSelection()
     Surface(color = tint, modifier = Modifier.fillMaxSize().backPreview(back).testTag("tab-overview")) {
         Column(
             Modifier
@@ -338,6 +342,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                     contentPadding = PaddingValues(top = OVERVIEW_GUTTER, bottom = OVERVIEW_GUTTER) + overviewTopSpace(),
                     onChosen = onClose,
                     modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
+                    selection = selection,
                 )
             } else {
                 TabList(
@@ -348,11 +353,19 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                     onChosen = onClose,
                     modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
                     swipeToClose = true,
+                    selection = selection,
                 )
             }
             // "Undo" for a Tab closed here, above the bar, as over the page.
             Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { undoPrompt() }
-            Row(
+            if (selection.active) {
+                TabSelectionBar(
+                    selection,
+                    tabs,
+                    others,
+                    Modifier.padding(start = OVERVIEW_GUTTER, end = OVERVIEW_GUTTER, top = BAR_GAP, bottom = bottomEdgeSpace(BAR_GAP)),
+                )
+            } else Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(
                     start = OVERVIEW_GUTTER + BAR_SIDE_PADDING,
@@ -379,7 +392,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                 IconToggleButton(checked = tabs.grid, onCheckedChange = tabs.setGrid, modifier = Modifier.testTag("tab-grid-toggle")) {
                     Icon(JrnyIcons.GridView, stringResource(R.string.tab_grid))
                 }
-                CloseAllTabsButton(tabs)
+                OverviewMenu(tabs, onSelectTabs = { selection.start() })
                 TextButton(onClick = onClose, modifier = Modifier.testTag("close-overview")) {
                     Text(stringResource(R.string.done))
                 }
@@ -388,9 +401,9 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
     }
 }
 
-/** The Tab Overview's menu, with "Close all Tabs", which asks first. */
+/** The Tab Overview's menu: "Select Tabs", and "Close all Tabs", which asks first. */
 @Composable
-private fun CloseAllTabsButton(tabs: TabsUi) {
+private fun OverviewMenu(tabs: TabsUi, onSelectTabs: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     var confirm by remember { mutableStateOf(false) }
     Box {
@@ -398,6 +411,7 @@ private fun CloseAllTabsButton(tabs: TabsUi) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.more))
         }
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+            HoldMenuItem(R.string.select_tabs, "select-tabs", Icons.Filled.Check, close = { menu = false }, onClick = onSelectTabs)
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.close_all_tabs)) },
                 leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },

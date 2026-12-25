@@ -126,9 +126,18 @@ fun PageMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(12.dp)) {
             @Composable
-            fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+            fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, hint: Int? = null, onClick: () -> Unit) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
+                    text = {
+                        if (hint == null) {
+                            Text(stringResource(label))
+                        } else {
+                            Column {
+                                Text(stringResource(label))
+                                Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     enabled = enabled,
                     onClick = {
@@ -257,10 +266,12 @@ fun PageMenu(
             Item(R.string.manage_extensions, JrnyIcons.Extension, "menu-extensions") { onPanel(Panel.Extensions) }
 
             Section(R.string.menu_profile)
-            Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile) {
+            // With one Profile, the greyed items say what they wait for.
+            val needsProfile = R.string.menu_needs_second_profile.takeIf { profiles.all.size < 2 }
+            Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.Move)
             }
-            Item(R.string.open_in_profile, Icons.Filled.AccountCircle, "menu-open-in", enabled = canUseOtherProfile) {
+            Item(R.string.open_in_profile, Icons.Filled.AccountCircle, "menu-open-in", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.OpenIn)
             }
 
@@ -289,7 +300,14 @@ fun PageMenu(
  * a 48dp slot, like the Profile list's.
  */
 @Composable
-fun ProfilePickerDialog(pick: ProfilePick, others: List<Profile>, onChoose: (Profile) -> Unit, onDismiss: () -> Unit) {
+fun ProfilePickerDialog(
+    pick: ProfilePick,
+    others: List<Profile>,
+    onChoose: (Profile) -> Unit,
+    onDismiss: () -> Unit,
+    /** Whether several Tabs move, which the text then says. */
+    several: Boolean = false,
+) {
     val move = pick == ProfilePick.Move
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -297,7 +315,7 @@ fun ProfilePickerDialog(pick: ProfilePick, others: List<Profile>, onChoose: (Pro
         title = { Text(stringResource(if (move) R.string.move_to_profile_title else R.string.open_in_profile_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(if (move) R.string.move_to_profile_body else R.string.open_in_profile_body))
+                Text(stringResource(if (move && several) R.string.move_tabs_to_profile_body else if (move) R.string.move_to_profile_body else R.string.open_in_profile_body))
                 // Rows reach 8dp past the text on both sides, so each avatar's 32dp circle, centered
                 // in its 48dp slot, starts on the same line as the title and the text above.
                 Column(Modifier.padding(top = 16.dp).bleed(AVATAR_INSET)) {
@@ -435,6 +453,19 @@ fun JustClosedPrompt(closed: List<app.jrny.browser.tab.ClosedTab>, onUndo: () ->
         onAction = onUndo,
         onDismiss = onDismiss,
         tag = "tab-closed",
+        modifier = modifier,
+    )
+}
+
+/** Shown once a Move took [count] Tabs to the Profile [profile], with "Undo" to bring them back (SPEC, "Tabs"). */
+@Composable
+fun MovedPrompt(count: Int, profile: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = if (count == 1) stringResource(R.string.tab_moved, profile) else pluralStringResource(R.plurals.tabs_moved, count, count, profile),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "tab-moved",
         modifier = modifier,
     )
 }
