@@ -249,6 +249,20 @@ fun AddressField(
     LaunchedEffect(layout) {
         if (tab.url == null || editing != null) focusRequester.requestFocus()
     }
+
+    // A page that comes into the empty Tab while the field waits, empty, for an address, as when
+    // a link starts Okapi, ends that edit: the field shows the page's site and its connection.
+    // The Start Page of an empty Tab is no page here.
+    val url = shownAddress(tab).ifEmpty { null }
+    var hadPage by remember(tab) { mutableStateOf(url != null) }
+    LaunchedEffect(url) {
+        if (url == null) return@LaunchedEffect
+        if (!hadPage && editing?.text?.isEmpty() == true) {
+            editing = null
+            focusManager.clearFocus(force = true)
+        }
+        hadPage = true
+    }
 }
 
 /**

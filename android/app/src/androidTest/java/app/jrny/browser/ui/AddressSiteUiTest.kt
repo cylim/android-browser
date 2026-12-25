@@ -17,6 +17,8 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -73,6 +75,32 @@ class AddressSiteUiTest {
      */
     private fun TextLayoutResult.isCutOnOneLine(): Boolean = lineCount == 1 &&
         (isLineEllipsized(0) || Build.VERSION.SDK_INT < 33 && multiParagraph.intrinsics.maxIntrinsicWidth > size.width)
+
+    /**
+     * A page that comes into the empty Tab while its field waits for an address, as when a link
+     * starts Okapi, ends the empty edit: the field shows the page's site, not "Search or address".
+     */
+    @Test
+    fun aPageThatComesIntoTheEmptyTabShowsItsSiteInTheField() {
+        newTab()
+        TestServer(mapOf("/page" to "<title>linked</title>")).use { server ->
+            compose.setContent {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                    JrnyTheme {
+                        val saved = app.jrny.browser.tab.SavedTab(app.jrny.browser.tab.TabId(1), TestProfiles.personal.id, null, "", 0, selected = true)
+                        BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
+                    }
+                }
+            }
+            val field = compose.onNodeWithTag("address")
+            compose.waitUntil(5_000) { runCatching { field.assertIsFocused() }.isSuccess }
+            compose.runOnUiThread { tab.load(server.url("/page")) }
+            compose.waitUntil(15_000) { tab.title == "linked" && !tab.isLoading }
+            compose.waitForIdle()
+            field.assertIsNotFocused()
+            field.assert(hasEditableText(server.url("/page")))
+        }
+    }
 
     @Test
     fun aLongSpoofingHostKeepsItsOwnerWholeAndCutsOnlyThePartBefore() {
