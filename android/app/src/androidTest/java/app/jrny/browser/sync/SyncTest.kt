@@ -315,6 +315,33 @@ class SyncTest {
     }
 
     @Test
+    fun visitsClearedWhenOkapiClosesStayOnTheOtherDeviceAndComeBackOnceTheSwitchIsOff() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.history().record(HistoryEntity(profileId = work, url = "https://docs.example/", title = "Docs", visitedAt = 4), keep = 100)
+        phone.start(history = true)
+        val tablet = Device("tablet")
+        tablet.start(history = true)
+        val tabletWork = tablet.only("Work")
+        suspend fun visits(device: Device, profile: Long) = device.database.history().observe(profile, 10).first().map { it.url }
+        assertEquals(listOf("https://docs.example/"), visits(tablet, tabletWork.id))
+
+        // The phone's Work clears when Okapi closes, and Okapi closes.
+        val phoneWork = phone.only("Work")
+        phone.database.profiles().update(phoneWork.id, phoneWork.name, phoneWork.color, phoneWork.icon, phoneWork.tint, false, true)
+        phone.sync.syncNow()
+        phone.database.history().clear(work, Long.MIN_VALUE)
+        phone.sync.syncNow()
+        // Turned off, it catches up and sends no delete.
+        phone.database.profiles().update(phoneWork.id, phoneWork.name, phoneWork.color, phoneWork.icon, phoneWork.tint, false, false)
+        phone.sync.syncNow()
+        tablet.sync.syncNow()
+        phone.sync.syncNow()
+        assertEquals(listOf("https://docs.example/"), visits(tablet, tabletWork.id))
+        assertEquals(listOf("https://docs.example/"), visits(phone, work))
+    }
+
+    @Test
     fun aSentTabOpensOnceOnTheOtherDeviceAndWaitsThereWhileItsProfileIsLocked() = runBlocking {
         val phone = Device("phone")
         val work = phone.profile("Work")

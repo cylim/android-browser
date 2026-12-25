@@ -273,6 +273,7 @@ class Sync(
             items = mine.flatMap { SyncItems.of(it, config.history).entries }.associate { it.key to it.value },
             names = mine.associate { checkNotNull(it.id) to it.name },
             held = profiles.filter { it.id in locked }.associate { checkNotNull(it.id) to it.name },
+            clearing = dao.profiles().filter { it.clearOnClose }.map { it.syncId }.toSet(),
         )
         val merged = SyncMerge.merge(local, store.ledger(), devices.map { it.state }, config.device, now(), config.history)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }

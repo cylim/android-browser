@@ -16,6 +16,7 @@ class SyncMergeTest {
     private inner class Device(val id: String, var skew: Long = 0) {
         val items = mutableMapOf<SyncKey, String>()
         val held = mutableMapOf<String, String>()
+        val clearing = mutableSetOf<String>()
         var ledger = Ledger()
         var file: RemoteState? = null
         var history = true
@@ -34,7 +35,7 @@ class SyncMergeTest {
 
         fun sync(others: List<Device>, now: Long) {
             val outcome = SyncMerge.merge(
-                LocalState(items.filterKeys { it.profile !in held }, names().filterKeys { it !in held }, held),
+                LocalState(items.filterKeys { it.profile !in held }, names().filterKeys { it !in held }, held, clearing),
                 ledger,
                 others.mapNotNull { it.file },
                 id,
@@ -199,6 +200,54 @@ class SyncMergeTest {
         b.held.clear()
         all(a, b)
         assertEquals("changed on a", b.items[bookmark])
+    }
+
+    @Test
+    fun visitsClearedWhenOkapiClosedComeBackAndAreNotDeletedElsewhere() {
+        val visit = SyncKey("p1", "v1")
+        val a = Device("a").apply { profile("p1", "Work"); items[bookmark] = "news"; items[visit] = "page" }
+        val b = Device("b")
+        all(a, b)
+        assertEquals("page", b.items[visit])
+        // "Clear when Okapi closes" on b: held from Sync, and its visits go each time Okapi closes.
+        b.held["p1"] = "Work"
+        b.clearing += "p1"
+        all(a, b)
+        b.items -= visit
+        all(a, b)
+        b.held.clear()
+        b.clearing.clear()
+        all(a, b)
+        assertEquals("page", a.items[visit])
+        assertEquals("page", b.items[visit])
+        assertEquals("news", b.items[bookmark])
+        // The tombstones that were not sent keep nothing back: a delete on a reaches b.
+        a.items -= visit
+        all(a, b)
+        assertNull(b.items[visit])
+    }
+
+    @Test
+    fun aProfileThatClearsWhenOkapiClosesIsHeldForMoreThanTheTombstonesLast() {
+        val visit = SyncKey("p1", "v1")
+        val gone = SyncKey("p1", "v2")
+        val a = Device("a").apply { profile("p1", "Work"); items[visit] = "page"; items[gone] = "old page" }
+        val b = Device("b")
+        all(a, b)
+        // A delete made after the visit was seen, whose tombstone would be forgotten while b is held.
+        a.items -= gone
+        all(a, b)
+        b.held["p1"] = "Work"
+        b.clearing += "p1"
+        all(a, b)
+        b.items -= visit
+        time += SyncMerge.TOMBSTONE_MS * 2
+        all(a, b)
+        b.held.clear()
+        b.clearing.clear()
+        all(a, b)
+        assertEquals("page", a.items[visit])
+        assertEquals("page", b.items[visit])
     }
 
     @Test

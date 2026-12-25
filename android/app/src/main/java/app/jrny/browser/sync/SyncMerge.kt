@@ -65,6 +65,11 @@ data class LocalState(
     val items: Map<SyncKey, String>,
     val names: Map<String, String>,
     val held: Map<String, String> = emptyMap(),
+    /**
+     * The held Profiles that "Clear when Okapi closes": their visits go each time Okapi closes,
+     * which is no delete, so at their return the other devices' visits come back and none goes.
+     */
+    val clearing: Set<String> = emptySet(),
 )
 
 /** What another device's file holds: its things with their stamps, its tombstones, and its Profiles' names. */
@@ -120,6 +125,9 @@ object SyncMerge {
             key.profile !in local.held && key.profile !in left && key.profile !in postponed && (history || key.kind != VISIT)
         // A Profile that isn't synced now keeps what was seen of it, for when it is again; a deleted one keeps nothing.
         val seen = before.filterKeys { it.profile !in left && (history || it.kind != VISIT) }.toMutableMap()
+        // What this device saw of a clearing Profile's visits counts as older than every device's
+        // copy, so its own clear is no change, and the copies come back once it syncs again.
+        seen.replaceAll { key, was -> if (key.profile in local.clearing && key.kind == VISIT && was.hash != null) Seen(null, Stamp(0, device)) else was }
 
         val read = others.map { remote ->
             RemoteState(
@@ -169,7 +177,8 @@ object SyncMerge {
         // delete: that device was away, and hears of the delete when it is back.
         var forgotten = ledger.forgotten
         seen.entries.removeAll { (key, it) ->
-            val old = it.hash == null && it.stamp.time < now - TOMBSTONE_MS && read.none { remote -> remote.items[key]?.second?.let { held -> held < it.stamp } == true }
+            // A held Profile's are kept: it hears of no delete while held, and acts on none.
+            val old = it.hash == null && key.profile !in local.held && it.stamp.time < now - TOMBSTONE_MS && read.none { remote -> remote.items[key]?.second?.let { held -> held < it.stamp } == true }
             if (old) forgotten = maxOf(forgotten, it.stamp.time)
             old
         }
