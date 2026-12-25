@@ -508,10 +508,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - "Clear when Okapi closes", in the Profile editor and off at first, closes a Profile's Tabs and clears its history, cookies and site data, recently closed Tabs and list of downloads each time Okapi closes: with "Close Okapi" in the page menu, or a swipe out of the recent apps. If Android ends Okapi first, or the device restarts, the next start clears it before any page of it loads. Bookmarks, the reading list and Site settings stay. Such a Profile takes no part in Sync.
 - On Android 13 and later, a Custom Tab stays out of the calling app's picture in Recents, so a lock turned on later, or a clear, leaves no page there.
 
-### News of new versions, 2026-12-25
+### News of new versions, fingerprinting, sync with the app closed, 2026-12-25
 
 - Settings → About → "Check for new versions", off at first, asks GitHub once a day while you use Okapi whether a newer version is out, with no cookies and nothing about you. About and a bar at start then name it, and say whether it has a newer engine with security fixes. Okapi never downloads it ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)).
 - Without the check, Okapi says its engine is old after 22 days instead of four weeks: Mozilla has built a newer engine within 21 days every time since 2022.
+- Ordinary Profiles get Firefox's fingerprinting protection for normal browsing: a canvas a page reads back differs by site and by Profile, a page sees no system bars, and touch points are rounded. Private Tabs keep the stronger protection.
+- While sync is on, Okapi also syncs about every 6 hours with the app closed, through Android's job scheduler. A Profile with a lock or with "Clear when Okapi closes" still takes no part.
 
 ### Known limits
 
@@ -522,7 +524,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
-- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
+- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has one browser window, so two Profiles can't sit side by side in split screen.
 - Not in v1: a built-in password manager.

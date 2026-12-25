@@ -79,11 +79,21 @@ object Engine {
         deleteFormHistory(app)
         val created = GeckoRuntime.create(app, settings)
         runtime = created
+        // Ordinary Profiles get the engine's baseline fingerprinting protection with the targets
+        // Firefox for Android turns on for normal browsing from 160: canvas readings that differ by
+        // site and by Profile, the screen without its bars, and the touch points rounded (SPEC,
+        // "Fingerprinters and cryptominers"). Firefox sends them through its experiments service,
+        // which GeckoView apps don't run. Private Tabs keep the stronger protection, the engine's default.
+        created.settings.setBaselineFingerprintingProtection(true)
+        created.settings.setBaselineFingerprintingProtectionOverrides(BASELINE_FINGERPRINTING)
         setPrefs()
         installBridge(created)
         Extensions.start(created, app)
         return created
     }
+
+    /** What the baseline fingerprinting protection adds in ordinary Profiles; the names are the engine's (RFPTargets.inc). */
+    const val BASELINE_FINGERPRINTING = "+EfficientCanvasRandomization,+ScreenAvailToResolution,+MaxTouchPointsCollapse"
 
     /** Whether the engine downloads Google's Safe Browsing lists, as last set in this process. */
     private var googleLists: Boolean? = null

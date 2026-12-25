@@ -68,6 +68,8 @@ class JrnyApplication : Application() {
         Engine.runtime(this)
         // A site's notification or push may come before any window opens (SPEC, "Push").
         services.serveSites()
+        // While sync is on, it runs every few hours with Okapi closed too (SPEC, "Sync").
+        app.jrny.browser.sync.SyncJob.follow(this, services.sync)
         MainScope().launch {
             repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name))
             // Icons of a Profile deleted just before Android ended the app (SPEC, "Site icons").

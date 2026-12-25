@@ -196,6 +196,12 @@
             </intent-filter>
         </service>
 
+        <!-- Syncs while Okapi is closed (SPEC, "Sync"). Only Android's job scheduler can start it. -->
+        <service
+            android:name=".sync.SyncJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <!-- Keeps the process running while downloads are written (DownloadService). -->
         <service
             android:name=".download.DownloadService"
