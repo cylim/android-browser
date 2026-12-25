@@ -286,13 +286,14 @@ class BrowserState(
 
     /**
      * Ends the "Undo" offer: the list of recently closed Tabs keeps its latest 10 again, unless
-     * a Tab closing [byClosing] takes the offer's place, which has trimmed the list itself.
+     * Tabs of the same Profile closing ([closingIn]) take the offer's place, which trimmed it.
      */
-    private fun endJustClosed(byClosing: Boolean = false) {
+    private fun endJustClosed(closingIn: ProfileId? = null) {
         val ended = justClosed
         justClosed = emptyList()
         justClosedShown = null
-        if (ended.size > 1 && !byClosing) scope.launch { closedTabRepository.trim(ended.first().profileId) }
+        val profile = ended.firstOrNull()?.profileId ?: return
+        if (ended.size > 1 && profile != closingIn) scope.launch { closedTabRepository.trim(profile) }
     }
 
     /**
@@ -311,7 +312,7 @@ class BrowserState(
 
     private fun offerUndo(closed: List<ClosedTab>, shown: TabId?) {
         justUnpinned = null
-        endJustClosed(byClosing = true)
+        endJustClosed(closingIn = closed.first().profileId)
         justClosed = closed
         justClosedShown = shown
         endUndoLater { if (justClosed === closed) endJustClosed() }
@@ -568,6 +569,9 @@ class BrowserState(
         scope.launch {
             settings.drop(1).collect { applyEngineSettings(it) }
         }
+        // Tabs closed together keep more than 10 on the list only while "Undo" shows, and it
+        // doesn't outlive the process.
+        scope.launch { profileRepository.profiles.first().forEach { closedTabRepository.trim(it.id) } }
         // Turned on, it closes the old Tabs at once (SPEC, "Inactive Tabs").
         scope.launch { settings.map { it.closeOldTabs }.distinctUntilChanged().drop(1).collect { closeOldTabs() } }
         scope.launch {

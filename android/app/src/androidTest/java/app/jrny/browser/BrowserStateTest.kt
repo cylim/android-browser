@@ -2218,6 +2218,10 @@ class BrowserStateTest {
         }
     }
 
+    /** How many closed Tabs of [profile] are kept on the disk. */
+    private fun closedRows(profile: app.jrny.browser.profile.ProfileId): Int =
+        database.query("SELECT COUNT(*) FROM closed_tabs WHERE profileId = ?", arrayOf<Any>(profile.value.toLong())).use { it.moveToFirst(); it.getInt(0) }
+
     @Test
     fun oneUndoBringsBackEveryTabThatOneActionClosedEvenPastTheListsTen() {
         val count = 12
@@ -2247,6 +2251,36 @@ class BrowserStateTest {
             await("offered again") { browser.justClosed.size == count }
             onMain { browser.dismissJustClosed() }
             await("trimmed to 10") { browser.recentlyClosed.value?.second.orEmpty().size == 10 }
+
+            // Closed together once more, and then a Tab of another Profile closes while "Undo"
+            // shows: this Profile's list keeps its latest 10 all the same.
+            val more = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            await("listed again") { browser.active.value?.tabs?.size == count + 1 }
+            onMain { browser.closeTabs(more) }
+            await("offered once more") { browser.justClosed.size == count }
+            awaitTrue("kept for the offer") { closedRows(profile.id) == count }
+            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
+            runBlocking { profiles.activate(work.id) }
+            await("in Work") { browser.active.value?.profile?.id == work.id }
+            val workTab = runBlocking { tabs.open(work.id, server.url("/p0")) }
+            await("Work's Tab listed") { browser.active.value?.tabs?.any { it.id == workTab } == true }
+            onMain { browser.closeTab(workTab) }
+            await("Work's offer") { browser.justClosed.singleOrNull()?.profileId == work.id }
+            awaitTrue("the first Profile's trimmed to 10") { closedRows(profile.id) == 10 }
+
+            // Android ends the app while "Undo" shows: the next start keeps the latest 10.
+            runBlocking { profiles.activate(profile.id) }
+            await("back in the first Profile") { browser.active.value?.profile?.id == profile.id }
+            val last = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            await("listed a last time") { browser.active.value?.tabs?.size == count + 1 }
+            onMain { browser.closeTabs(last) }
+            awaitTrue("kept for the last offer") { closedRows(profile.id) == count }
+            // The app's process ends: nothing of this BrowserState runs any more.
+            runBlocking { scopes.single().coroutineContext.job.cancelAndJoin() }
+            Thread.sleep(7_000)
+            assertEquals(count, closedRows(profile.id))
+            newBrowser()
+            awaitTrue("trimmed at the start") { closedRows(profile.id) == 10 }
         }
     }
 
