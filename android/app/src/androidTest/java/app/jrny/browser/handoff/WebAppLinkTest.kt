@@ -1,5 +1,6 @@
 package app.jrny.browser.handoff
 
+import app.jrny.browser.TestPages.settle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +79,7 @@ class WebAppLinkTest {
             val tab = TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-app-links"))).also { tabs += it; shown = it } }
             TestPages.onMain { tab.load(from.url("/redirect")) }
             TestPages.await("redirected") { tab.url == linkTo && !tab.isLoading }
-            Thread.sleep(500)
+            settle(compose, 500)
             assertNull("no offer for a typed address", TestPages.onMain { tab.handoff })
         }
     }

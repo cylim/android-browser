@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.TestPages.settle
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -295,7 +296,7 @@ class LinksUiTest {
         loadServed("<title>text</title><p style='font-size:40px'>Just some words to select on this page</p>")
         show()
         holdPage()
-        Thread.sleep(500)
+        settle(compose, 500)
         compose.onNodeWithTag("link-menu").assertDoesNotExist()
     }
 

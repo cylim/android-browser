@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.TestPages.settle
 import android.content.Context
 import android.os.Bundle
 import android.os.SystemClock
@@ -222,8 +223,7 @@ class ExtensionProfilesTest {
         try {
             onMain { browser.switchTo(work) }
             await("Work active") { browser.activeProfile.value?.id == work.id }
-            compose.waitForIdle()
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             assertNull("the extension started beside Personal's download", browser.extensionGate.serving.value)
             assertFalse(Extensions.installed.first { it.id == LIMITED_ID }.metaData.enabled)
             sender.write("the file".toByteArray())

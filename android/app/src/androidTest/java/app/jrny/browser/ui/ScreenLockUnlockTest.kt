@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.TestPages.settle
 import android.content.Intent
 import android.os.Build
 import android.os.ParcelFileDescriptor
@@ -113,7 +114,7 @@ class ScreenLockUnlockTest {
             compose.onNodeWithTag("unlock").performClick()
             awaitPinScreen()
             typePin("0000")
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             assertTrue("a wrong PIN left the PIN screen", onPinScreen())
             assertTrue("the window loaded behind a wrong PIN", server.requests.none { it.first.startsWith("/app/") })
 

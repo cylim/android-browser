@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import androidx.compose.ui.test.junit4.ComposeTestRule
 import android.net.Uri
 import android.os.SystemClock
 import android.view.InputDevice
@@ -43,6 +44,22 @@ object TestPages {
             if (System.currentTimeMillis() > deadline) throw AssertionError("Timed out waiting for: $what")
             Thread.sleep(50)
         }
+    }
+
+    /**
+     * Lets Compose run for [ms] of real time before a test says that something didn't happen.
+     * Thread.sleep alone lets no frame through: the test's clock moves only while the test waits
+     * for Compose, so a page that only the window would load is never loaded and the check passes
+     * without having looked. This waits for Compose every 100 ms, so the window reacts to each
+     * change as it comes.
+     */
+    fun settle(compose: ComposeTestRule, ms: Long) {
+        val end = System.currentTimeMillis() + ms
+        do {
+            compose.waitForIdle()
+            Thread.sleep(100)
+        } while (System.currentTimeMillis() < end)
+        compose.waitForIdle()
     }
 
     /**

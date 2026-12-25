@@ -1,5 +1,6 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.TestPages.settle
 import android.app.Activity
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -211,7 +212,7 @@ class CustomTabTest {
             try {
                 TestCustomTabClient.start(context, server.url("/locked"), false)
                 compose.waitUntil(15_000) { runCatching { compose.onNodeWithTag("locked-screen").assertExists() }.isSuccess }
-                Thread.sleep(1_000)
+                settle(compose, 1_000)
                 assertTrue("nothing loads behind the lock", server.requests.none { it.first == "/locked" })
                 assertNull(onMain { customTab()?.pages })
                 // The emulator has no screen lock, so Android's prompt lets the person through at once.
@@ -281,7 +282,7 @@ class CustomTabTest {
                     .putExtras(session).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
         }
-        Thread.sleep(3_000)
+        settle(compose, 3_000)
         assertNull(onMain { customTab() })
         assertEquals(before, runBlocking { app.repositories.tabs.tabs(personal.id).first() }.map { it.id })
     }
@@ -308,7 +309,7 @@ class CustomTabTest {
                 assertFalse(it.mayLaunchUrl(callback, server.url("/pre")))
                 assertFalse(it.requestPostMessageChannel(callback, server.url("/pre")))
             }
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             assertTrue(server.requests.isEmpty())
             assertEquals(emptyList<Int>(), callback.calls)
         }

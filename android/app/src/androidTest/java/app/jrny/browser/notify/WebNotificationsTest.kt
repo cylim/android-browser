@@ -1,5 +1,6 @@
 package app.jrny.browser.notify
 
+import app.jrny.browser.TestPages.settle
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
@@ -240,7 +241,7 @@ class WebNotificationsTest {
         val tab = open(address("/"), private = true)
         repeat(5) { if (onMain { tab.title } != "denied") { tap(tab); runCatching { await("refused", 3_000) { tab.title == "denied" } } } }
         await("refused", 1_000) { tab.title == "denied" }
-        Thread.sleep(1_000)
+        settle(compose, 1_000)
         assertTrue(compose.onAllNodesWithTag("permission-dialog").fetchSemanticsNodes().isEmpty())
         assertTrue(shown().map { text(it, NotificationCompat.EXTRA_TITLE) to text(it, NotificationCompat.EXTRA_SUB_TEXT) }.toString(), shown().isEmpty())
     }
@@ -257,7 +258,7 @@ class WebNotificationsTest {
         // Without a tap on its notification, the worker opens nothing.
         app.jrny.browser.TestPages.runInPage(page, "navigator.serviceWorker.ready.then(r => r.active.postMessage('open')); true")
         await("the worker tried") { server.requests.any { it.first.startsWith("/sneak?") } }
-        Thread.sleep(1_000)
+        settle(compose, 1_000)
         assertFalse(server.requests.toString(), server.requests.any { it.first == "/sneaky" })
 
         fun notify(title: String) {

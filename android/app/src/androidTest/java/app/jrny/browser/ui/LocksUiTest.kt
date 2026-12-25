@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.TestPages.settle
 import android.content.Context
 import android.net.Uri
 import androidx.compose.runtime.CompositionLocalProvider
@@ -200,7 +201,7 @@ class LocksUiTest {
             lockActiveAndLeave()
             onMain { browser.openIncomingLink(server.url("/page")) }
             await("link opened") { browser.active.value?.selected?.url == server.url("/page") }
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             assertTrue(server.requests.none { it.first == "/page" })
 
             compose.onNodeWithTag("unlock").performClick()
@@ -244,8 +245,7 @@ class LocksUiTest {
             browser.exportBackup(Uri.parse("content://test/backup"), password = null, history = true)
             browser.importBackup(ImportMode.Replace, allows = false)
         }
-        compose.waitForIdle()
-        Thread.sleep(500)
+        settle(compose, 500)
         assertEquals(listOf("Personal", "Work"), browser.profiles.value.map { it.name })
         assertTrue(browser.profiles.value.first().locked)
         assertNull(browser.backupStep)
@@ -292,7 +292,7 @@ class LocksUiTest {
             await("link opened in Personal") { browser.active.value?.let { it.profile.id == personal.id && it.selected.url == server.url("/page") } == true }
             compose.onNodeWithTag("locked-screen").assertExists()
             compose.onNodeWithText("linked", substring = true).assertDoesNotExist()
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             assertTrue(server.requests.none { it.first == "/page" })
         }
     }
