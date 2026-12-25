@@ -27,10 +27,6 @@ import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.ui.SessionViews
-import app.jrny.browser.engine.Engine
-import app.jrny.browser.tab.Tab
-import org.mozilla.geckoview.GeckoSession
-import org.mozilla.geckoview.GeckoSessionSettings
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -311,7 +307,7 @@ class CustomTabTest {
 
     /**
      * An ephemeral Custom Tab (SPEC, "Custom Tabs") has a private store of its own: it meets none
-     * of the Profile's cookies, its own are gone when it closes, and it writes no history. Its
+     * of the Profile's cookies, the next one meets none of its own, and it writes no history. Its
      * window can't be captured, and "Open in Private Tab" takes its page to a Private Tab.
      */
     @Test
@@ -336,38 +332,27 @@ class CustomTabTest {
             assertTrue(window.store.isPrivate && window.store.name.startsWith("jrny-ephemeral-"))
             await("the page heard its cookies") { window.tab.title?.startsWith("cookies:") == true }
             assertFalse(onMain { window.tab.title }!!.contains("profile=1"))
-            assertTrue(onMain { customTab()!!.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+            // Set once the window's pages are drawn.
+            await("the window can't be captured") { customTab()!!.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
             onMain { window.tab.load(server.url("/own")) }
             await("its own cookie is set") { window.tab.title == "cookie set" }
 
-            // Another private store stays open, so only Okapi's own wipe can empty this one.
             val store = window.store
-            val held = onMain {
-                GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(true).contextId("jrny-test-held").build()).also { it.open(Engine.runtime(context)) }
-            }
             try {
                 compose.onNodeWithTag("window-menu").performClick()
                 compose.onNodeWithTag("window-open-in-okapi").performClick()
                 await("a Private Tab of Personal opens the page", 20_000) { app.privateTabs.current(personal.id)?.tabs?.any { it.url == server.url("/own") } == true }
                 await("the Custom Tab closed") { customTab() == null }
 
-                val check = onMain { Tab(context, store).also { it.load(server.url("/echo")) } }
-                try {
-                    // The engine gives no word when a wipe is done, so the page is asked again until it is.
-                    val deadline = System.currentTimeMillis() + 20_000
-                    while (onMain { check.title }?.let { it.startsWith("cookies:") && !it.contains("own=1") } != true) {
-                        if (System.currentTimeMillis() > deadline) throw AssertionError("The closed window's store kept: ${onMain { check.title }}")
-                        Thread.sleep(1_000)
-                        onMain { check.reload() }
-                    }
-                } finally {
-                    onMain { check.destroy() }
-                }
+                // The next ephemeral Custom Tab starts empty: its store is a new one, and the closed one's is never used again.
+                TestCustomTabClient.start(context, server.url("/echo"), false, ephemeral)
+                val next = shown(server.url("/echo"))
+                assertTrue(next.store.isPrivate && next.store != store)
+                await("the next one heard its cookies") { next.tab.title?.startsWith("cookies:") == true }
+                assertFalse(onMain { next.tab.title }!!.contains("own=1"))
+                assertFalse(onMain { next.tab.title }!!.contains("profile=1"))
             } finally {
-                onMain {
-                    held.close()
-                    app.privateTabs.closeAll(personal.id)
-                }
+                onMain { app.privateTabs.closeAll(personal.id) }
             }
             val visits = runBlocking { app.repositories.history.visits(personal.id).first() }.map { it.url }
             assertFalse(server.url("/echo") in visits)

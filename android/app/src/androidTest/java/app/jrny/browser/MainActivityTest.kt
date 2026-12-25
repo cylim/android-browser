@@ -221,11 +221,12 @@ class MainActivityTest {
 
     /** Android rebuilds the window while the process lives ("Don't keep activities"): the "Undo" for a closed Tab is still offered. */
     @Test
-    fun theUndoForAClosedTabOutlivesARebuiltWindow() {
-        val one = titled("one")
+    fun theUndoForAClosedTabOutlivesARebuiltWindow() = TestServer(mapOf("/one" to "<title>one</title>")).use { server ->
+        // A data: page is never remembered as closed, so the page comes from a server.
+        val one = server.url("/one")
         val first = tab()
         compose.runOnUiThread { first.load(one) }
-        await("loaded") { !first.isLoading && first.title == "one navigate" }
+        await("loaded") { !first.isLoading && first.title == "one" }
         var closedId = 0L
         compose.activityRule.scenario.onActivity { activity ->
             val browser = activity.browser!!
@@ -253,6 +254,12 @@ class MainActivityTest {
             compose.activityRule.scenario.onActivity { activity -> url = activity.browser!!.active.value?.selected?.url }
             url == one
         }
+        // The next test finds one Tab, as before this one.
+        compose.activityRule.scenario.onActivity { activity ->
+            val browser = activity.browser!!
+            browser.active.value!!.tabs.filter { it.url.isNullOrEmpty() }.forEach { browser.closeTab(it.id, remember = false) }
+        }
+        Unit
     }
 
     @Test

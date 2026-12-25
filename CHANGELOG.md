@@ -509,7 +509,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Custom Tabs, cookie notices and the Downloads list, 2026-12-26
 
-- An app can open an ephemeral Custom Tab, as for a sign-in that must not stay. It gets a store of its own in memory, apart from the Profile and from every Private Tab, which is emptied when it closes. As a Private Tab, it writes no history and can't be captured, and its menu offers "Open in Private Tab".
+- An app can open an ephemeral Custom Tab, as for a sign-in that must not stay. It gets a store of its own in memory, apart from the Profile and from every Private Tab, which no page uses again once it closes. As a Private Tab, it writes no history and can't be captured, and its menu offers "Open in Private Tab".
 - An app can open a Custom Tab at a height it chooses, as a sheet over itself, at least half the window high. Okapi's handle over the site's name makes it full height and back, and dragging the sheet down closes it.
 - The offer to hide cookie notices also shows once as a bar over a web page, after the third page in a run, for whoever never sees a Start Page.
 - Fixed: when Android rebuilt the window while the app ran, the "Undo" for a closed Tab went before its time. It now comes back.

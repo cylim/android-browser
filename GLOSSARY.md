@@ -68,7 +68,7 @@ The folder the person picks for Sync, which an app they already use, such as a c
 _Avoid_: Sync server, cloud
 
 **Custom Tab**:
-A page another app opens over itself, outside the browser window, in the Profile a Site Rule names for it or else the Active Profile. "Open in Okapi" makes it a Tab. An ephemeral one, which the app asks for, keeps its web data apart in memory, as a Private Tab does, and drops it when it closes.
+A page another app opens over itself, outside the browser window, in the Profile a Site Rule names for it or else the Active Profile. "Open in Okapi" makes it a Tab. An ephemeral one, which the app asks for, keeps its web data apart in memory, as a Private Tab does, and no page uses it again once it closes.
 _Avoid_: In-app browser, CCT
 
 ### Links

@@ -52,7 +52,7 @@ class PageWindowState(
     private val displayMode: Int? = null,
     /**
      * The pages' web data store: the Profile's, or, for an ephemeral Custom Tab, a private one of
-     * the window's own, which the window's activity empties when it closes.
+     * the window's own, which the window's activity ends when it closes.
      */
     val store: WebProfile = WebProfile.of(profile.id),
 ) {

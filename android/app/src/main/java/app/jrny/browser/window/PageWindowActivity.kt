@@ -26,7 +26,6 @@ import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.ui.PrivateTextInput
-import app.jrny.browser.ui.SecureWindow
 import app.jrny.browser.ui.HiddenFromRecents
 import app.jrny.browser.ui.PageAutofillRoot
 import app.jrny.browser.ui.rememberAuthenticator
@@ -60,7 +59,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
      */
     protected open val private: Boolean = false
 
-    /** The window's private store, once its pages first open; the same after they unload and load again. */
+    /** The window's private store while its pages are open. Pages that load again after an unload get a new one. */
     private var privateStore: WebProfile? = null
 
     @Composable
@@ -113,11 +112,8 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
                             }
                         })
                     }
-                    window != null -> {
-                        // As a Private Tab: no screenshots or previews, and the keyboard learns nothing.
-                        SecureWindow(window.private)
-                        PrivateTextInput(window.private) { PageWindow(window) { Bar(window) } }
-                    }
+                    // As in a Private Tab, the keyboard learns nothing.
+                    window != null -> PrivateTextInput(window.private) { PageWindow(window) { Bar(window) } }
                     // Unloaded, until the page loads again.
                     else -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {}
                 }
@@ -158,6 +154,8 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         val url = address ?: return
         // The extensions follow the window in front.
         gate.serve(profile.id)
+        // As a Private Tab, for the window's whole life: no screenshots, recordings or previews, its dialogs' included.
+        if (private) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         val store = if (private) privateStore ?: WebProfile.ephemeralOf(profile.id, nextPrivateWindow.incrementAndGet()).also { privateStore = it } else WebProfile.of(profile.id)
         pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode, store = store).also { it.open(url) }
         OpenWindows.pagesLive()
@@ -218,8 +216,19 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         address = window.tab.url ?: address
         pages = null
         window.destroy()
-        // The engine keeps a private store while any private page is open, so it is emptied here.
-        if (window.private) window.store.clear(this)
+        if (window.private) endPrivateStore()
+    }
+
+    /**
+     * Ends the window's private store: no page uses its name again, and its site databases and
+     * files go now. The engine keeps a private store's cookies and cache in memory until no
+     * private page is open in the app, out of every page's reach.
+     */
+    private fun endPrivateStore() {
+        val store = privateStore ?: return
+        privateStore = null
+        store.clear(this)
+        UploadFiles.discard(this, store)
     }
 
     override val liveProfiles: Set<ProfileId> get() = pages?.let { setOf(it.profile.id) }.orEmpty()
@@ -241,10 +250,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         pages?.destroy()
         pages = null
         // An ephemeral Custom Tab's sign-ins, storage and files go with it.
-        privateStore?.let { store ->
-            store.clear(this)
-            UploadFiles.discard(this, store)
-        }
+        endPrivateStore()
         gate.close(this)
         OpenWindows.closed(this)
         super.onDestroy()
