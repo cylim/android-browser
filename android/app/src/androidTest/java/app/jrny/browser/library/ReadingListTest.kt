@@ -165,13 +165,13 @@ class ReadingListTest {
 
             // The site is gone now, as for a device that is offline.
             server.close()
-            compose.setContent { JrnyTheme { OfflineCopy(tab) { address -> list.copyOf(personal, address)?.let(Article::parse) } } }
+            compose.setContent { JrnyTheme { OfflineCopy(tab, copyOf = { address -> list.copyOf(personal, address)?.let(Article::parse) }) } }
             compose.runOnUiThread { tab.reload() }
             compose.waitUntil(20_000) { tab.reader != null }
             val reader = tab.reader!!
             assertEquals(url, reader.address)
             assertEquals(url, tab.url)
-            assertTrue(reader.article.html.contains("rainforest"))
+            assertTrue(reader.article!!.html.contains("rainforest"))
             // Closing Reader view shows the error page, with its Retry.
             compose.runOnUiThread { tab.closeReader() }
             assertEquals(ErrorPages.Kind.Refused, tab.loadError)

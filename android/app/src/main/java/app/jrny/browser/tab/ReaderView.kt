@@ -66,10 +66,12 @@ data class ReaderLook(
 class ReaderView private constructor(
     /** The address of the page the article is from, which the address field keeps showing. */
     val address: String,
-    val article: Article,
+    /** The article shown, or null for a saved page, which shows as it was (SPEC, "Saved pages"). */
+    val article: Article?,
     val session: GeckoSession,
     shownWith: ReaderLook,
-    private val note: String?,
+    /** The document shown with a look. A saved page has one look, its own. */
+    private val document: (ReaderLook) -> String,
 ) {
     /** How the article shows now. */
     var look = shownWith
@@ -78,13 +80,13 @@ class ReaderView private constructor(
     /** The `data:` address of the reader page now shown: the only page the session may load. */
     private var page = page(look)
 
-    private fun page(look: ReaderLook) = ReaderPage.dataUri(ReaderPage.html(article, address, look, note))
+    private fun page(look: ReaderLook) = ReaderPage.dataUri(document(look))
 
     private fun show() = session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
 
     /** Shows the article with [look], as the person changed it, from its top. */
     fun restyle(look: ReaderLook) {
-        if (look == this.look) return
+        if (look == this.look || article == null) return
         this.look = look
         page = page(look)
         show()
@@ -105,6 +107,31 @@ class ReaderView private constructor(
             look: ReaderLook,
             note: String? = null,
             onLink: (String) -> Unit,
+        ): ReaderView = open(runtime, profile, address, article, look, onLink) { shown -> ReaderPage.html(article, address, shown, note) }
+
+        /**
+         * Opens [page], the page saved of [address], in a new session of [profile]'s store, as
+         * an article is: no scripts, an opaque origin, its policy first, and nothing loaded but
+         * itself, with [note] above it (SPEC, "Saved pages").
+         */
+        fun openSaved(
+            runtime: GeckoRuntime,
+            profile: WebProfile,
+            address: String,
+            page: app.jrny.browser.library.SavedPage,
+            look: ReaderLook,
+            note: String,
+            onLink: (String) -> Unit,
+        ): ReaderView = open(runtime, profile, address, null, look, onLink) { page.html(note) }
+
+        private fun open(
+            runtime: GeckoRuntime,
+            profile: WebProfile,
+            address: String,
+            article: Article?,
+            look: ReaderLook,
+            onLink: (String) -> Unit,
+            document: (ReaderLook) -> String,
         ): ReaderView {
             val settings = GeckoSessionSettings.Builder()
                 .contextId(profile.name)
@@ -113,7 +140,7 @@ class ReaderView private constructor(
                 .allowJavascript(false)
                 .build()
             val session = GeckoSession(settings)
-            val reader = ReaderView(address, article, session, look, note)
+            val reader = ReaderView(address, article, session, look, document)
             session.navigationDelegate = object : NavigationDelegate {
                 override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
                     if (request.uri == reader.page) return GeckoResult.allow()

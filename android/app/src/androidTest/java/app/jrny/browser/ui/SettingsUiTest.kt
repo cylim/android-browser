@@ -212,6 +212,7 @@ class SettingsUiTest {
             "setting-darken-pages" to "Pages",
             "setting-pull-to-refresh" to "Pages",
             "setting-desktop-everywhere" to "Pages",
+            "setting-autoplay" to "Pages",
             "setting-translations" to "Pages",
             "setting-sync" to "Sync",
             "setting-export-backup" to "Backup",
@@ -244,6 +245,20 @@ class SettingsUiTest {
         compose.onNodeWithTag("dns-save").assertIsEnabled().performClick()
         assertEquals(SecureDns(DnsProvider.Custom, "https://dns.example/dns-query", strict = true), settings.secureDns)
         compose.onNodeWithTag("setting-secure-dns").assert(hasText("dns.example", substring = true))
+    }
+
+    @Test
+    fun autoplayBlocksAudioUntilAnotherOfFirefoxsChoicesIsPicked() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-autoplay").performScrollTo().assert(hasText("Block audio only", substring = true)).performClick()
+        compose.onNodeWithTag("autoplay-BlockAudible").assertIsSelected()
+        compose.onNodeWithTag("autoplay-BlockOnCellular").assertExists()
+        compose.onNodeWithTag("autoplay-AllowAll").assertExists()
+        compose.onNodeWithTag("autoplay-BlockAll").performClick()
+        compose.onNodeWithTag("autoplay-dialog").assertDoesNotExist()
+        assertEquals(app.jrny.browser.site.Autoplay.BlockAll, settings.autoplay)
+        compose.onNodeWithTag("setting-autoplay").assert(hasText("Block audio and video", substring = true))
     }
 
     @Test
@@ -282,8 +297,18 @@ class SettingsUiTest {
         // With no distributor app, it says to install one.
         compose.onNodeWithTag("setting-push").performScrollTo().assert(hasText("Off", substring = true)).performClick()
         compose.onNodeWithTag("push-off").assertIsSelected()
-        compose.onNodeWithTag("push-none").assertExists()
+        compose.onNodeWithTag("push-none").assert(hasText("Sunup, which uses Mozilla's push server", substring = true))
         compose.onNodeWithText("but not what they say", substring = true).assertExists()
+        // Each distributor it names opens its page in a Tab, and the dialog closes.
+        compose.onNodeWithTag("push-get-ntfy").performScrollTo().performClick()
+        compose.onNodeWithTag("push-dialog").assertDoesNotExist()
+        assertEquals("https://unifiedpush.org/users/distributors/ntfy/", opened.last())
+        openSettings()
+        compose.onNodeWithTag("setting-push").performScrollTo().performClick()
+        compose.onNodeWithTag("push-get-Sunup").performScrollTo().performClick()
+        assertEquals("https://unifiedpush.org/users/distributors/sunup/", opened.last())
+        openSettings()
+        compose.onNodeWithTag("setting-push").performScrollTo().performClick()
         compose.onNodeWithText("Cancel").performClick()
 
         distributors = listOf(app.jrny.browser.push.Distributor("org.example.ntfy", "ntfy"))

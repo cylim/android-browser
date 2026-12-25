@@ -807,7 +807,7 @@
     <string name="push_explanation">Witryny, którym pozwolisz wyświetlać powiadomienia, mogą je wysyłać przy zamkniętych stronach, przez zainstalowaną aplikację dystrybutora.</string>
     <string name="push_dialog_body">Aplikacja dystrybutora UnifiedPush, na przykład ntfy, utrzymuje jedno połączenie z wybranym serwerem i budzi Okapi, gdy witryna wysyła powiadomienie. Ten serwer wie, które witryny wysyłają Ci powiadomienia i kiedy, ale nie wie, co w nich jest: każde jest zaszyfrowane dla tego urządzenia. Po wyłączeniu witryny powiadamiają tylko, gdy jedna z ich stron jest otwarta.</string>
     <string name="push_off">Wyłączone</string>
-    <string name="push_no_distributor">Nie zainstalowano aplikacji dystrybutora. Zainstaluj taką, na przykład ntfy, aby używać push.</string>
+    <string name="push_no_distributor">Nie zainstalowano aplikacji dystrybutora. Zainstaluj ntfy, który używa serwera ntfy.sh, chyba że ustawisz własny, albo Sunup, który używa serwera push Mozilli, a potem wybierz ją tutaj.</string>
     <string name="push_profiles">Profile, których witryny mogą wysyłać push</string>
     <string name="push_locked">Zablokowany profil nie otrzymuje push. Wiadomość dla niego jest odrzucana, a nie zachowywana na później, a jego witryny powiadamiają tylko wtedy, gdy jedna z ich stron jest otwarta.</string>
     <string name="secure_dns">Bezpieczny DNS</string>
@@ -824,6 +824,13 @@
     <string name="media_channel">Odtwarzanie multimediów</string>
     <string name="media_private_tab">Karta prywatna odtwarza multimedia</string>
     <string name="media_unnamed">Strona odtwarza multimedia</string>
+    <string name="media_play">Odtwórz</string>
+    <string name="media_pause">Wstrzymaj</string>
+    <string name="slow_script_site">%1$s spowalnia Okapi</string>
+    <string name="slow_script_page">Ta strona spowalnia Okapi</string>
+    <string name="slow_script_text">Skrypt na stronie nadal działa, więc strona nie odpowiada. Zatrzymaj go lub poczekaj, aż się zakończy.</string>
+    <string name="slow_script_wait">Czekaj</string>
+    <string name="slow_script_stop">Zatrzymaj</string>
     <string name="site_setting_autoplay">Automatyczne odtwarzanie dźwięku</string>
     <string name="site_setting_ask">Pytaj</string>
     <string name="text_follows_device">Używaj rozmiaru czcionki Androida</string>
@@ -944,4 +951,18 @@
     <string name="clear_on_close_explanation">Za każdym razem, gdy zamykasz Okapi, opcją Zamknij Okapi w menu lub przesuwając je z ostatnich aplikacji, karty tego profilu się zamykają, a jego historia, pliki cookie i dane witryn, ostatnio zamknięte karty i lista pobranych plików są czyszczone. Jeśli Android zakończy Okapi wcześniej, są czyszczone przy następnym uruchomieniu, zanim wczyta się jakakolwiek strona. Zakładki, lista do przeczytania i ustawienia witryn zostają.</string>
     <string name="clear_on_close_warning">Za każdym razem zostaniesz wylogowany ze wszystkich witryn w tym profilu.</string>
     <string name="close_okapi">Zamknij Okapi</string>
+    <string name="autoplay">Autoodtwarzanie</string>
+    <string name="autoplay_explanation">Które filmy i dźwięki witryny mogą odtwarzać się same, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
+    <string name="autoplay_allow_all">Zezwalaj na dźwięk i wideo</string>
+    <string name="autoplay_block_on_cellular">Blokuj dźwięk i wideo tylko w danych komórkowych</string>
+    <string name="autoplay_block_audible">Blokuj tylko dźwięk</string>
+    <string name="autoplay_block_all">Blokuj dźwięk i wideo</string>
+    <string name="site_setting_blocked_on_cellular">Zablokowane w danych komórkowych</string>
+    <string name="push_get_app">Pobierz %1$s</string>
+    <string name="save_page">Zapisz stronę</string>
+    <string name="save_page_saved">Zapisano na liście do przeczytania tak, jak jest wyświetlana, do czytania offline</string>
+    <string name="save_page_failed">Nie można zapisać tej strony: ma ponad 8 MB albo jeszcze się nie wczytała.</string>
+    <string name="saved_page_note">Ta strona się nie wczytała, więc to jest kopia, którą zapisano. Może być nieaktualna. Zamknij widok czytania, aby spróbować ponownie.</string>
+    <string name="reading_list_saved_page">Strona zapisana do czytania offline</string>
+    <string name="data_saved_pages">Strony zapisane na liście do przeczytania</string>
 </resources>

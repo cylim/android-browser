@@ -786,7 +786,7 @@
     <string name="push_explanation">Los sitios a los que permites mostrar notificaciones pueden enviarlas con sus páginas cerradas, a través de una app distribuidora que instales.</string>
     <string name="push_dialog_body">Una app distribuidora de UnifiedPush, como ntfy, mantiene una conexión con un servidor que eliges y despierta a Okapi cuando un sitio envía una notificación. Ese servidor sabe qué sitios te envían notificaciones, y cuándo, pero no lo que dicen: cada una va cifrada para este dispositivo. Desactivado, los sitios solo notifican mientras una de sus páginas está abierta.</string>
     <string name="push_off">Desactivado</string>
-    <string name="push_no_distributor">No hay ninguna app distribuidora instalada. Instala una, como ntfy, para usar push.</string>
+    <string name="push_no_distributor">No hay ninguna app distribuidora instalada. Instala ntfy, que usa el servidor ntfy.sh salvo que configures el tuyo, o Sunup, que usa el servidor push de Mozilla, y elígela aquí.</string>
     <string name="push_profiles">Perfiles cuyos sitios pueden enviar push</string>
     <string name="push_locked">Un perfil bloqueado no recibe push. Un mensaje para él se descarta, no se guarda para después, y sus sitios solo notifican mientras una de sus páginas está abierta.</string>
     <string name="secure_dns">DNS seguro</string>
@@ -803,6 +803,13 @@
     <string name="media_channel">Reproducción multimedia</string>
     <string name="media_private_tab">Una pestaña privada está reproduciendo</string>
     <string name="media_unnamed">Una página está reproduciendo</string>
+    <string name="media_play">Reproducir</string>
+    <string name="media_pause">Pausar</string>
+    <string name="slow_script_site">%1$s está ralentizando Okapi</string>
+    <string name="slow_script_page">Esta página está ralentizando Okapi</string>
+    <string name="slow_script_text">Un script de la página sigue en ejecución, por eso la página no responde. Detenlo o espera a que termine.</string>
+    <string name="slow_script_wait">Esperar</string>
+    <string name="slow_script_stop">Detener</string>
     <string name="site_setting_autoplay">Reproducción automática de sonido</string>
     <string name="site_setting_ask">Preguntar</string>
     <string name="text_follows_device">Usar el tamaño de fuente de Android</string>
@@ -922,4 +929,18 @@
     <string name="clear_on_close_explanation">Cada vez que cierras Okapi, con Cerrar Okapi en el menú o deslizándolo fuera de tus apps recientes, las pestañas de este perfil se cierran y se borran su historial, sus cookies y datos de sitios, sus pestañas cerradas recientemente y su lista de descargas. Si Android cierra Okapi antes, se borran cuando vuelve a abrirse, antes de que cargue ninguna página. Los marcadores, la lista de lectura y los ajustes del sitio se quedan.</string>
     <string name="clear_on_close_warning">Cada vez cerrarás la sesión en todos los sitios de este perfil.</string>
     <string name="close_okapi">Cerrar Okapi</string>
+    <string name="autoplay">Reproducción automática</string>
+    <string name="autoplay_explanation">Qué vídeo y sonido de un sitio pueden reproducirse solos, en todos los perfiles. La elección propia de un sitio en Ajustes del sitio va primero.</string>
+    <string name="autoplay_allow_all">Permitir audio y vídeo</string>
+    <string name="autoplay_block_on_cellular">Bloquear audio y vídeo solo con datos móviles</string>
+    <string name="autoplay_block_audible">Bloquear solo audio</string>
+    <string name="autoplay_block_all">Bloquear audio y vídeo</string>
+    <string name="site_setting_blocked_on_cellular">Bloqueado con datos móviles</string>
+    <string name="push_get_app">Obtener %1$s</string>
+    <string name="save_page">Guardar página</string>
+    <string name="save_page_saved">Guardada en la lista de lectura tal como se ve, para leerla sin conexión</string>
+    <string name="save_page_failed">No se puede guardar esta página: ocupa más de 8 MB o no ha terminado de cargarse.</string>
+    <string name="saved_page_note">Esta página no se ha cargado, así que esta es la copia que guardaste de ella. Puede estar desactualizada. Cierra la vista de lectura para volver a intentarlo.</string>
+    <string name="reading_list_saved_page">Página guardada para leer sin conexión</string>
+    <string name="data_saved_pages">Páginas guardadas en la lista de lectura</string>
 </resources>

@@ -79,6 +79,9 @@ class BrowserServices(
     /** Where "Check for new versions" asks for the latest release: GitHub's list, or a test's server. */
     private val releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS,
 ) {
+    /** The pages saved by "Save page", in the app's own storage (SPEC, "Saved pages"). */
+    val savedPages = app.jrny.browser.library.SavedPages(java.io.File(context.noBackupFilesDir, "saved-pages"))
+
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
     val backups = Backups(
         repositories.backup,

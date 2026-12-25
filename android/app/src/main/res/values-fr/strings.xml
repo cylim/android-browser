@@ -786,7 +786,7 @@
     <string name="push_explanation">Les sites que vous autorisez à afficher des notifications peuvent les envoyer pages fermées, grâce à une appli distributrice que vous installez.</string>
     <string name="push_dialog_body">Une appli distributrice UnifiedPush, comme ntfy, garde une connexion à un serveur de votre choix et réveille Okapi quand un site envoie une notification. Ce serveur apprend quels sites vous envoient des notifications, et quand, mais pas ce qu\'elles disent : chacune est chiffrée pour cet appareil. Désactivé, les sites ne notifient que tant qu\'une de leurs pages est ouverte.</string>
     <string name="push_off">Désactivé</string>
-    <string name="push_no_distributor">Aucune appli distributrice n\'est installée. Installez-en une, comme ntfy, pour utiliser push.</string>
+    <string name="push_no_distributor">Aucune appli distributrice n\'est installée. Installez ntfy, qui utilise le serveur ntfy.sh sauf si vous réglez le vôtre, ou Sunup, qui utilise le serveur push de Mozilla, puis choisissez-la ici.</string>
     <string name="push_profiles">Profils dont les sites peuvent envoyer du push</string>
     <string name="push_locked">Un profil verrouillé ne reçoit pas de push. Un message qui lui est destiné est supprimé, pas gardé pour plus tard, et ses sites n\'envoient de notifications que pendant qu\'une de leurs pages est ouverte.</string>
     <string name="secure_dns">DNS sécurisé</string>
@@ -803,6 +803,13 @@
     <string name="media_channel">Lecture multimédia</string>
     <string name="media_private_tab">Un onglet privé lit un média</string>
     <string name="media_unnamed">Une page lit un média</string>
+    <string name="media_play">Lire</string>
+    <string name="media_pause">Pause</string>
+    <string name="slow_script_site">%1$s ralentit Okapi</string>
+    <string name="slow_script_page">Cette page ralentit Okapi</string>
+    <string name="slow_script_text">Un script de la page s\'exécute encore, la page ne répond donc pas. Arrêtez-le ou attendez qu\'il se termine.</string>
+    <string name="slow_script_wait">Attendre</string>
+    <string name="slow_script_stop">Arrêter</string>
     <string name="site_setting_autoplay">Lecture automatique du son</string>
     <string name="site_setting_ask">Demander</string>
     <string name="text_follows_device">Utiliser la taille de police d\'Android</string>
@@ -922,4 +929,18 @@
     <string name="clear_on_close_explanation">Chaque fois que vous fermez Okapi, avec Fermer Okapi dans le menu ou en le balayant hors de vos applis récentes, les onglets de ce profil se ferment, et son historique, ses cookies et données de sites, ses onglets fermés récemment et sa liste des téléchargements sont effacés. Si Android arrête Okapi avant, ils sont effacés à son prochain démarrage, avant le chargement de toute page. Les marque-pages, la liste de lecture et les paramètres du site restent.</string>
     <string name="clear_on_close_warning">À chaque fois, vous serez déconnecté de tous les sites dans ce profil.</string>
     <string name="close_okapi">Fermer Okapi</string>
+    <string name="autoplay">Lecture automatique</string>
+    <string name="autoplay_explanation">Les vidéos et les sons d\'un site qui peuvent se lancer seuls, dans chaque profil. Le choix propre d\'un site dans Paramètres du site passe en premier.</string>
+    <string name="autoplay_allow_all">Autoriser l\'audio et la vidéo</string>
+    <string name="autoplay_block_on_cellular">Bloquer l\'audio et la vidéo sur données mobiles uniquement</string>
+    <string name="autoplay_block_audible">Bloquer l\'audio uniquement</string>
+    <string name="autoplay_block_all">Bloquer l\'audio et la vidéo</string>
+    <string name="site_setting_blocked_on_cellular">Bloqué sur données mobiles</string>
+    <string name="push_get_app">Obtenir %1$s</string>
+    <string name="save_page">Enregistrer la page</string>
+    <string name="save_page_saved">Enregistrée dans la liste de lecture telle qu\'elle s\'affiche, pour la lire hors ligne</string>
+    <string name="save_page_failed">Impossible d\'enregistrer cette page : elle dépasse 8 Mo ou n\'a pas fini de se charger.</string>
+    <string name="saved_page_note">Cette page ne s\'est pas chargée : voici la copie que vous en avez enregistrée. Elle n\'est peut-être plus à jour. Fermez le mode lecture pour réessayer.</string>
+    <string name="reading_list_saved_page">Page enregistrée pour une lecture hors ligne</string>
+    <string name="data_saved_pages">Pages enregistrées dans la liste de lecture</string>
 </resources>

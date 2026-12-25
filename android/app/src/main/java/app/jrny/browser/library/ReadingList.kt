@@ -25,6 +25,8 @@ data class ReadingItem(
     val readAt: Long? = null,
     /** Whether Okapi keeps Reader view's copy of the page, to show when it can't load. */
     val savedCopy: Boolean = false,
+    /** Whether Okapi keeps the whole page as it was shown, from "Save page" (SPEC, "Saved pages"). */
+    val savedPage: Boolean = false,
 ) {
     val isRead: Boolean get() = readAt != null
 }
@@ -79,7 +81,17 @@ abstract class ReadingDao {
     abstract fun observe(profileId: Long): Flow<List<ReadingRow>>
 
     @Query("SELECT id FROM reading_list WHERE profileId = :profileId AND url = :url")
-    protected abstract suspend fun idOf(profileId: Long, url: String): Long?
+    abstract suspend fun idOf(profileId: Long, url: String): Long?
+
+    /** Every Profile's rows, as they change: saved pages go with theirs (SPEC, "Saved pages"). */
+    @Query("SELECT id FROM reading_list")
+    abstract fun observeIds(): Flow<List<Long>>
+
+    @Query("SELECT id FROM reading_list")
+    abstract suspend fun allIds(): List<Long>
+
+    @Query("SELECT id FROM reading_list WHERE profileId = :profileId")
+    abstract suspend fun idsOf(profileId: Long): List<Long>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     protected abstract suspend fun insertCopy(row: ReadingCopyEntity)
@@ -141,6 +153,18 @@ class ReadingListRepository(private val dao: ReadingDao, private val now: () -> 
         dao.add(ReadingEntity(profileId = profile.value.toLong(), url = url, title = title.take(MAX_TITLE), addedAt = at))
         if (copy != null && copy.length <= MAX_COPY && copy.toByteArray(Charsets.UTF_8).size <= MAX_COPY_BYTES) dao.keepCopy(profile.value.toLong(), url, copy, at, MAX_COPIES)
     }
+
+    /** The row of the page at [url] on [profile]'s list, or null. */
+    suspend fun idOf(profile: ProfileId, url: String): Long? = dao.idOf(profile.value.toLong(), url)
+
+    /** [profile]'s rows. */
+    suspend fun idsOf(profile: ProfileId): Set<Long> = dao.idsOf(profile.value.toLong()).toSet()
+
+    /** Every Profile's rows. */
+    suspend fun allIds(): Set<Long> = dao.allIds().toSet()
+
+    /** Every Profile's rows, each time the lists change. */
+    fun observeIds(): Flow<List<Long>> = dao.observeIds()
 
     /** The copy kept of the page at [url] on [profile]'s list, or null. */
     suspend fun copyOf(profile: ProfileId, url: String): String? = dao.copyOf(profile.value.toLong(), url)

@@ -27,6 +27,8 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - scroll a page that comes back to where it was ([scrollTo]);
  * - zoom the page as its site's choice says ([zoom]);
  * - tell whether the page has an article, and hand it over cleaned, for Reader view ([readerable], [article]);
+ * - copy the page as it is shown, for "Save page" ([savePage]);
+ * - hear a link the person middle-clicked or Ctrl+clicked with a mouse ([onOpenBehind]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -35,6 +37,8 @@ class PageBridge(
     private val onIcon: (page: String, icon: Bitmap) -> Unit = { _, _ -> },
     /** The zoom, in percent, for the page at an address, which each page gets as it starts (SPEC, "Zoom"). */
     private val zoomFor: (page: String) -> Int = { 100 },
+    /** The person middle-clicked or Ctrl+clicked a link to this address with a mouse, to open it behind. */
+    private val onOpenBehind: (address: String) -> Unit = {},
 ) {
     private var port: WebExtension.Port? = null
     private var nextId = 1
@@ -112,6 +116,22 @@ class PageBridge(
             if (piece == null || bytes.size() + piece.size > maxBytes) return@request finish(null)
             bytes.write(piece)
             if (reply.optBoolean("last")) finish(PageFile(bytes.toByteArray(), reply.optString("mime").substringBefore(';').trim().lowercase()))
+        }
+    }
+
+    /**
+     * The page as it is shown, from `save.js`, as JSON: its style and pictures written in, its
+     * scripts and frames left out, at most [maxChars] characters of it with all it took in. Null
+     * when the page is larger, isn't a web page, or is gone (SPEC, "Saved pages").
+     */
+    suspend fun savePage(maxChars: Int): String? {
+        val json = StringBuilder()
+        return request(JSONObject().put("type", "savePage").put("max", maxChars)) { reply, finish ->
+            if (reply.optString("type") != "saved" || !reply.optBoolean("ok")) return@request finish(null)
+            json.append(reply.optString("data"))
+            // The page's head and body, its title and its attributes: a little more than its limit.
+            if (json.length > maxChars + maxChars / 8) return@request finish(null)
+            if (reply.optBoolean("last")) finish(json.toString())
         }
     }
 
@@ -200,7 +220,8 @@ class PageBridge(
                 val icon = decodeDataImage(data) ?: return
                 onIcon(page, icon)
             }
-            "fetched", "answer" -> pending[message.optInt("id")]?.invoke(message)
+            "openBehind" -> onOpenBehind(message.optString("url"))
+            "fetched", "answer", "saved" -> pending[message.optInt("id")]?.invoke(message)
         }
     }
 

@@ -765,7 +765,7 @@
     <string name="push_explanation">Bildirim göstermesine izin verdiğiniz siteler, sayfaları kapalıyken bile yüklü bir dağıtıcı uygulaması aracılığıyla bildirim gönderebilir.</string>
     <string name="push_dialog_body">ntfy gibi bir UnifiedPush dağıtıcı uygulaması, seçtiği sunucuya tek bir bağlantı tutar ve bir site bildirim gönderdiğinde Okapi\'yi uyandırır. Bu sunucu hangi sitelerin size ne zaman bildirim gönderdiğini bilir ama içeriklerini bilmez: her biri bu cihaz için şifrelenir. Kapalıyken siteler yalnızca sayfalarından biri açıkken bildirim gönderir.</string>
     <string name="push_off">Kapalı</string>
-    <string name="push_no_distributor">Dağıtıcı uygulaması yüklü değil. Push kullanmak için ntfy gibi bir tane yükleyin.</string>
+    <string name="push_no_distributor">Dağıtıcı uygulaması yüklü değil. Kendi sunucunuzu ayarlamazsanız ntfy.sh sunucusunu kullanan ntfy\'yi ya da Mozilla\'nın push sunucusunu kullanan Sunup\'ı yükleyin, sonra burada seçin.</string>
     <string name="push_profiles">Siteleri push gönderebilen profiller</string>
     <string name="push_locked">Kilitli bir profil push almaz. Ona gelen bir mesaj sonrası için saklanmaz, atılır ve siteleri yalnızca sayfalarından biri açıkken bildirim gönderir.</string>
     <string name="secure_dns">Güvenli DNS</string>
@@ -782,6 +782,13 @@
     <string name="media_channel">Medya oynatma</string>
     <string name="media_private_tab">Bir gizli sekme medya oynatıyor</string>
     <string name="media_unnamed">Bir sayfa medya oynatıyor</string>
+    <string name="media_play">Oynat</string>
+    <string name="media_pause">Duraklat</string>
+    <string name="slow_script_site">%1$s Okapi\'yi yavaşlatıyor</string>
+    <string name="slow_script_page">Bu sayfa Okapi\'yi yavaşlatıyor</string>
+    <string name="slow_script_text">Sayfadaki bir betik hâlâ çalışıyor, bu yüzden sayfa yanıt vermiyor. Durdurun veya bitmesini bekleyin.</string>
+    <string name="slow_script_wait">Bekle</string>
+    <string name="slow_script_stop">Durdur</string>
     <string name="site_setting_autoplay">Sesli otomatik oynatma</string>
     <string name="site_setting_ask">Sor</string>
     <string name="text_follows_device">Android\'in yazı tipi boyutunu kullan</string>
@@ -900,4 +907,18 @@
     <string name="clear_on_close_explanation">Okapi\'yi her kapattığınızda, menüdeki Okapi\'yi kapat ile ya da son uygulamalardan kaydırarak, bu profilin sekmeleri kapanır; geçmişi, çerezleri ve site verileri, son kapatılan sekmeleri ve indirilenler listesi temizlenir. Android Okapi\'yi önce sonlandırırsa, bunlar Okapi yeniden açıldığında, hiçbir sayfa yüklenmeden temizlenir. Yer imleri, okuma listesi ve site ayarları kalır.</string>
     <string name="clear_on_close_warning">Her seferinde bu profildeki tüm sitelerden çıkış yaparsınız.</string>
     <string name="close_okapi">Okapi\'yi kapat</string>
+    <string name="autoplay">Otomatik oynatma</string>
+    <string name="autoplay_explanation">Bir sitenin hangi video ve seslerinin kendiliğinden oynayabileceği, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
+    <string name="autoplay_allow_all">Sese ve videoya izin ver</string>
+    <string name="autoplay_block_on_cellular">Sesi ve videoyu yalnızca mobil veride engelle</string>
+    <string name="autoplay_block_audible">Yalnızca sesi engelle</string>
+    <string name="autoplay_block_all">Sesi ve videoyu engelle</string>
+    <string name="site_setting_blocked_on_cellular">Mobil veride engellendi</string>
+    <string name="push_get_app">%1$s uygulamasını al</string>
+    <string name="save_page">Sayfayı kaydet</string>
+    <string name="save_page_saved">Göründüğü gibi okuma listesine kaydedildi, çevrimdışı okunabilir</string>
+    <string name="save_page_failed">Bu sayfa kaydedilemiyor: 8 MB\'tan büyük ya da yüklenmesi bitmedi.</string>
+    <string name="saved_page_note">Bu sayfa yüklenmedi, bu yüzden kaydettiğiniz kopyası gösteriliyor. Güncel olmayabilir. Yeniden denemek için okuma görünümünü kapatın.</string>
+    <string name="reading_list_saved_page">Sayfa çevrimdışı okumak için kaydedildi</string>
+    <string name="data_saved_pages">Okuma listesine kaydedilen sayfalar</string>
 </resources>

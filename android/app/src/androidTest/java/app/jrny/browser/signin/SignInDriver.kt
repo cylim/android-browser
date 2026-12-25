@@ -160,8 +160,8 @@ class SignInDriver(
     /** Answers the HTTP sign-in dialog with [account] and its password. */
     fun answerHttpSignIn(account: String) {
         compose.waitUntil(15_000) { compose.onAllNodesWithTag("http-auth-dialog").fetchSemanticsNodes().isNotEmpty() }
-        compose.onNodeWithTag("http-auth-username").performTextInput(account)
-        compose.onNodeWithTag("http-auth-password").performTextInput("$account-password")
+        app.jrny.browser.typeInSignIn("http-auth-username", account)
+        app.jrny.browser.typeInSignIn("http-auth-password", "$account-password")
         Thread.sleep(700)
         compose.onNodeWithTag("http-auth-sign-in").performClick()
     }

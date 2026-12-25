@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.tab.Zoom
+import app.jrny.browser.site.Autoplay
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsEntry
@@ -52,6 +53,8 @@ class SiteSettingsUi(
     val resetZoom: (SiteOrigin) -> Unit = {},
     /** Keeps the person's answer to a site's ask in the Profile of the Tab it came from. */
     val rememberPermission: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit = { _, _, _ -> },
+    /** Settings → Autoplay, which a site without its own Autoplay choice follows. */
+    val autoplay: Autoplay = Autoplay.BlockAudible,
 )
 
 /**
@@ -142,15 +145,15 @@ fun SiteSettingsPanel(
 
 /**
  * Every setting [origin] can have in the Active Profile, set or not, for a sheet about the shown
- * site: a permission it has no answer for says "Ask", sound autoplay and pop-ups are blocked,
- * JavaScript allowed and Desktop site off until set. Each row changes or resets it as in [SiteSettingsPanel].
+ * site: a permission it has no answer for says "Ask", sound autoplay follows Settings → Autoplay,
+ * pop-ups are blocked, JavaScript allowed and Desktop site off until set. Each row changes or resets it as in [SiteSettingsPanel].
  */
 @Composable
 fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
     val settings = ui.sites.firstOrNull { it.origin == origin }?.settings.orEmpty()
     Column(Modifier.testTag("site-settings-${origin.host}")) {
         SiteSetting.entries.forEach { setting ->
-            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) })
+            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) }, autoplay = ui.autoplay)
         }
         ZoomRow(origin, ui.sites.firstOrNull { it.origin == origin }?.zoom ?: Zoom.DEFAULT) { ui.resetZoom(origin) }
     }
@@ -181,7 +184,14 @@ private fun siteLabel(origin: SiteOrigin): String =
  * Desktop site), and reset.
  */
 @Composable
-private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolean?, onSet: (Boolean) -> Unit, onReset: () -> Unit) {
+private fun SettingRow(
+    origin: SiteOrigin,
+    setting: SiteSetting,
+    enabled: Boolean?,
+    onSet: (Boolean) -> Unit,
+    onReset: () -> Unit,
+    autoplay: Autoplay = Autoplay.BlockAudible,
+) {
     var open by remember { mutableStateOf(false) }
     val name = stringResource(settingName(setting))
     val onOff = setting == SiteSetting.DesktopSite
@@ -192,6 +202,9 @@ private fun SettingRow(origin: SiteOrigin, setting: SiteSetting, enabled: Boolea
             setting.isPermission -> R.string.site_setting_ask
             onOff -> R.string.site_setting_off
             setting.allowedUntilSet -> R.string.site_setting_allowed
+            // A site without its own choice plays sound as Settings → Autoplay says.
+            setting == SiteSetting.Autoplay && autoplay == Autoplay.AllowAll -> R.string.site_setting_allowed
+            setting == SiteSetting.Autoplay && autoplay == Autoplay.BlockOnCellular -> R.string.site_setting_blocked_on_cellular
             else -> R.string.site_setting_blocked
         }
     }

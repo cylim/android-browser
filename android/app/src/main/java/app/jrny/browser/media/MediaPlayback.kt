@@ -4,17 +4,23 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.graphics.drawable.Icon
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
+import androidx.core.content.ContextCompat
+import app.jrny.browser.MainActivity
 import app.jrny.browser.R
 import app.jrny.browser.tab.Tab
 import org.mozilla.geckoview.MediaSession.Feature
+import java.util.UUID
 
 /**
  * The media notification and the lock screen's controls, for the Tab whose page last started
@@ -25,12 +31,25 @@ import org.mozilla.geckoview.MediaSession.Feature
  * A Private Tab's page is never named: its notification says only that a Private Tab plays. A
  * locked Profile's page isn't either, as the lock screen shows the controls (SPEC, "Locks").
  *
+ * A tap on the notification shows [tab] in its Profile. Its intent carries a random key that only
+ * this process knows, as a recording notification's does ([Recording]), so another app can't show
+ * a Tab.
+ *
  * Use it on the main thread.
  */
 object MediaPlayback {
     /** The Tab the controls belong to, or null when no page plays. */
     var tab: Tab? = null
-        private set
+        private set(value) {
+            if (value !== field) key = UUID.randomUUID().toString()
+            field = value
+        }
+
+    /** The key of the notification's tap, new for each [tab]. */
+    private var key = UUID.randomUUID().toString()
+
+    /** [tab], when [key] is its notification's: null for a key this process didn't make, or one of a Tab before. */
+    fun tabFor(key: String): Tab? = tab?.takeIf { key == this.key }
 
     /** Android's media session for [tab], which the lock screen and other apps read. */
     internal var session: MediaSession? = null
@@ -58,6 +77,7 @@ object MediaPlayback {
             session = null
             focus?.let { app.getSystemService(AudioManager::class.java).abandonAudioFocusRequest(it) }
             focus = null
+            listenForNoisy(app, false)
             MediaPlaybackService.running?.end()
             return
         }
@@ -69,6 +89,7 @@ object MediaPlayback {
         shown.setPlaybackState(state(media))
         shown.isActive = true
         if (media.playing) holdFocus(app)
+        listenForNoisy(app, media.playing)
         val running = MediaPlaybackService.running
         when {
             running != null -> running.show()
@@ -90,16 +111,30 @@ object MediaPlayback {
         manager.createNotificationChannel(NotificationChannel(CHANNEL, app.getString(R.string.media_channel), NotificationManager.IMPORTANCE_LOW))
         val tab = tab ?: return null
         val token = session?.sessionToken ?: return null
-        val open = app.packageManager.getLaunchIntentForPackage(app.packageName)
+        val open = Intent(app, MainActivity::class.java).setAction(ACTION_SHOW).putExtra(Recording.EXTRA_KEY, key).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val title = title(app, tab)
+        val playing = tab.media?.playing == true
+        // Android 13 and later draw the buttons from the media session; earlier ones from these.
+        val press = PendingIntent.getBroadcast(
+            app,
+            0,
+            Intent(app, MediaButton::class.java).setAction(if (playing) ACTION_PAUSE else ACTION_PLAY),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val button = Notification.Action.Builder(
+            Icon.createWithResource(app, if (playing) android.R.drawable.ic_media_pause else android.R.drawable.ic_media_play),
+            app.getString(if (playing) R.string.media_pause else R.string.media_play),
+            press,
+        ).build()
         return Notification.Builder(app, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title.first)
             .setContentText(title.second)
-            .setContentIntent(open?.let { PendingIntent.getActivity(app, 0, it, PendingIntent.FLAG_IMMUTABLE) })
-            .setStyle(Notification.MediaStyle().setMediaSession(token))
+            .setContentIntent(PendingIntent.getActivity(app, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT))
+            .addAction(button)
+            .setStyle(Notification.MediaStyle().setMediaSession(token).setShowActionsInCompactView(0))
             .setVisibility(Notification.VISIBILITY_PUBLIC)
-            .setOngoing(tab.media?.playing == true)
+            .setOngoing(playing)
             .build()
     }
 
@@ -175,8 +210,41 @@ object MediaPlayback {
                 if (change == AudioManager.AUDIOFOCUS_LOSS) focus = null
             }
             .build()
-        app.getSystemService(AudioManager::class.java).requestAudioFocus(request)
+        // Refused during a call: the page waits, as after a call takes the sound.
+        if (app.getSystemService(AudioManager::class.java).requestAudioFocus(request) == AudioManager.AUDIOFOCUS_REQUEST_FAILED) {
+            tab?.media?.controls?.pause()
+            return
+        }
         focus = request
+    }
+
+    /**
+     * Headphones were unplugged or a Bluetooth headset went away: the page pauses, as in Chrome
+     * and Firefox, so its sound doesn't move to the speaker. Android sends this only to a receiver
+     * that is registered, and only while [tab] plays.
+     */
+    internal val noisy = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) tab?.media?.controls?.pause()
+        }
+    }
+
+    private var listening = false
+
+    private fun listenForNoisy(app: Context, playing: Boolean) {
+        if (playing == listening) return
+        listening = playing
+        if (playing) {
+            ContextCompat.registerReceiver(app, noisy, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY), ContextCompat.RECEIVER_NOT_EXPORTED)
+        } else {
+            app.unregisterReceiver(noisy)
+        }
+    }
+
+    /** Play or Pause on the notification, before Android 13. */
+    internal fun press(play: Boolean) {
+        val page = tab?.media?.controls ?: return
+        if (play) page.play() else page.pause()
     }
 
     /** The notification's, the lock screen's and a headset's buttons, passed to the page. */
@@ -218,4 +286,17 @@ object MediaPlayback {
 
     internal const val CHANNEL = "media"
     internal const val NOTIFICATION_ID = 1
+    const val ACTION_SHOW = "app.jrny.browser.action.SHOW_MEDIA"
+    internal const val ACTION_PLAY = "app.jrny.browser.action.MEDIA_PLAY"
+    internal const val ACTION_PAUSE = "app.jrny.browser.action.MEDIA_PAUSE"
+}
+
+/** Play or Pause on the media notification. Not exported; only the notification's own intent reaches it. */
+class MediaButton : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        when (intent.action) {
+            MediaPlayback.ACTION_PLAY -> MediaPlayback.press(play = true)
+            MediaPlayback.ACTION_PAUSE -> MediaPlayback.press(play = false)
+        }
+    }
 }

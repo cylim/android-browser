@@ -48,14 +48,14 @@ class MediaPlaybackTest {
         TestPages.await("no media notification") { notification() == null }
     }
 
-    /** Shows [tab] with [tonePage], played after a tap, or by itself with [autoplay]. */
-    private fun show(tab: Tab, autoplay: Boolean = false) {
+    /** Shows [tab] with [tonePage], played after a tap, or by itself with [autoplay], [muted] or not. */
+    private fun show(tab: Tab, autoplay: Boolean = false, muted: Boolean = false) {
         val first = shown == null
         this.tab = tab
         compose.runOnUiThread { shown = tab }
         // A test sets its content once; a later Tab takes the first one's place.
         if (first) compose.setContent { shown?.let { key(it) { SessionHost(it.session) } } }
-        val started = TestServer(mapOf("/page" to tonePage("<audio id=a loop${if (autoplay) " autoplay" else ""}></audio>", onTap = "a.play()")))
+        val started = TestServer(mapOf("/page" to tonePage("<audio id=a loop${if (autoplay) " autoplay" else ""}${if (muted) " muted" else ""}></audio>", onTap = "a.play()")))
         server = started
         compose.runOnUiThread { tab.load(started.url("/page")) }
         TestPages.await("page loaded") { tab.title == "song page" && !tab.isLoading }
@@ -104,9 +104,26 @@ class MediaPlaybackTest {
         server?.close()
 
         // Each page comes from a server of its own, on a port of its own: the site is the one the Tab shows.
-        val allowed = { site: SiteOrigin -> site == SiteOrigin.of(server!!.url("/")) }
+        val allowed = { site: SiteOrigin, _: Boolean -> site == SiteOrigin.of(server!!.url("/")) }
         show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media")), autoplayFor = allowed) }, autoplay = true)
         TestPages.await("plays by itself") { tab.media?.playing == true }
+    }
+
+    @Test
+    fun mutedMediaPlaysByItselfUnlessAutoplayBlocksAudioAndVideo() {
+        show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media"))) }, autoplay = true, muted = true)
+        // The page's script is asked from this thread: the engine answers on the main one.
+        val deadline = System.currentTimeMillis() + 10_000
+        while (TestPages.runInPage(tab, "document.getElementById('a').paused") != "false" && System.currentTimeMillis() < deadline) Thread.sleep(200)
+        assertEquals("false", TestPages.runInPage(tab, "document.getElementById('a').paused"))
+        compose.runOnUiThread { tab.destroy() }
+        server?.close()
+
+        // Settings → Autoplay, "Block audio and video", for a site without its own choice.
+        val blockAll = { _: SiteOrigin, audible: Boolean -> app.jrny.browser.site.Autoplay.BlockAll.allows(audible, site = null, cellular = false) }
+        show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media")), autoplayFor = blockAll) }, autoplay = true, muted = true)
+        Thread.sleep(3_000)
+        assertEquals("true", TestPages.runInPage(tab, "document.getElementById('a').paused"))
     }
 
     @Test

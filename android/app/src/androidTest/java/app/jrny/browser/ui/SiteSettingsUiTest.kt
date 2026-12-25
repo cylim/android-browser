@@ -70,6 +70,14 @@ class SiteSettingsUiTest {
     }
 
     @Test
+    fun anUnsetSoundAutoplaySaysWhatSettingsAutoplayGivesIt() {
+        compose.setContent {
+            JrnyTheme { SiteSettingsForSite(meet, SiteSettingsUi(autoplay = app.jrny.browser.site.Autoplay.AllowAll)) }
+        }
+        compose.onNodeWithTag("site-setting-meet.example.com-autoplay").assert(hasText("Allowed"))
+    }
+
+    @Test
     fun theShownSiteListsEverySettingAndAllowsSoundAutoplay() {
         compose.setContent {
             JrnyTheme {

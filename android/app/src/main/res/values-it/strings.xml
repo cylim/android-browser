@@ -786,7 +786,7 @@
     <string name="push_explanation">I siti a cui consenti di mostrare notifiche possono inviarle a pagine chiuse, tramite un\'app distributore che installi.</string>
     <string name="push_dialog_body">Un\'app distributore UnifiedPush, come ntfy, mantiene una connessione con un server che scegli e risveglia Okapi quando un sito invia una notifica. Quel server sa quali siti ti inviano notifiche, e quando, ma non cosa dicono: ognuna è crittografata per questo dispositivo. Se è disattivato, i siti avvisano solo mentre una delle loro pagine è aperta.</string>
     <string name="push_off">Disattivato</string>
-    <string name="push_no_distributor">Nessuna app distributore è installata. Installane una, come ntfy, per usare il push.</string>
+    <string name="push_no_distributor">Nessuna app distributore è installata. Installa ntfy, che usa il server ntfy.sh se non imposti il tuo, o Sunup, che usa il server push di Mozilla, poi sceglila qui.</string>
     <string name="push_profiles">Profili i cui siti possono inviare push</string>
     <string name="push_locked">Un profilo bloccato non riceve push. Un messaggio per lui viene scartato, non conservato per dopo, e i suoi siti inviano notifiche solo mentre una delle loro pagine è aperta.</string>
     <string name="secure_dns">DNS sicuro</string>
@@ -803,6 +803,13 @@
     <string name="media_channel">Riproduzione multimediale</string>
     <string name="media_private_tab">Una scheda privata sta riproducendo</string>
     <string name="media_unnamed">Una pagina sta riproducendo</string>
+    <string name="media_play">Riproduci</string>
+    <string name="media_pause">Pausa</string>
+    <string name="slow_script_site">%1$s sta rallentando Okapi</string>
+    <string name="slow_script_page">Questa pagina sta rallentando Okapi</string>
+    <string name="slow_script_text">Uno script della pagina è ancora in esecuzione, quindi la pagina non risponde. Interrompilo o attendi che finisca.</string>
+    <string name="slow_script_wait">Attendi</string>
+    <string name="slow_script_stop">Interrompi</string>
     <string name="site_setting_autoplay">Riproduzione automatica del suono</string>
     <string name="site_setting_ask">Chiedi</string>
     <string name="text_follows_device">Usa la dimensione del carattere di Android</string>
@@ -922,4 +929,18 @@
     <string name="clear_on_close_explanation">Ogni volta che chiudi Okapi, con Chiudi Okapi nel menu o scorrendolo via dalle app recenti, le schede di questo profilo si chiudono e vengono cancellati la cronologia, i cookie e i dati dei siti, le schede chiuse di recente e l\'elenco dei download. Se Android chiude Okapi prima, vengono cancellati al riavvio, prima che si carichi qualsiasi pagina. I segnalibri, l\'elenco di lettura e le impostazioni del sito restano.</string>
     <string name="clear_on_close_warning">Ogni volta uscirai da tutti i siti in questo profilo.</string>
     <string name="close_okapi">Chiudi Okapi</string>
+    <string name="autoplay">Riproduzione automatica</string>
+    <string name="autoplay_explanation">Quali video e suoni di un sito possono partire da soli, in ogni profilo. La scelta propria di un sito nelle Impostazioni del sito viene prima.</string>
+    <string name="autoplay_allow_all">Consenti audio e video</string>
+    <string name="autoplay_block_on_cellular">Blocca audio e video solo con dati mobili</string>
+    <string name="autoplay_block_audible">Blocca solo l\'audio</string>
+    <string name="autoplay_block_all">Blocca audio e video</string>
+    <string name="site_setting_blocked_on_cellular">Bloccato con dati mobili</string>
+    <string name="push_get_app">Scarica %1$s</string>
+    <string name="save_page">Salva pagina</string>
+    <string name="save_page_saved">Salvata nell\'elenco di lettura così come appare, da leggere offline</string>
+    <string name="save_page_failed">Impossibile salvare questa pagina: supera 8 MB o non ha finito di caricarsi.</string>
+    <string name="saved_page_note">Questa pagina non si è caricata, quindi questa è la copia che ne hai salvato. Potrebbe non essere aggiornata. Chiudi la modalità lettura per riprovare.</string>
+    <string name="reading_list_saved_page">Pagina salvata da leggere offline</string>
+    <string name="data_saved_pages">Pagine salvate nell\'elenco di lettura</string>
 </resources>

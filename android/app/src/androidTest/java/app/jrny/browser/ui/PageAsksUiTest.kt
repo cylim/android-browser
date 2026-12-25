@@ -339,13 +339,17 @@ class PageAsksUiTest {
         compose.onNodeWithTag("http-auth-failed").assertDoesNotExist()
 
         // A wrong password brings the dialog back, saying so.
-        compose.onNodeWithTag("http-auth-username").performTextInput("ana")
-        compose.onNodeWithTag("http-auth-password").performTextInput("wrong")
+        app.jrny.browser.typeInSignIn("http-auth-username", "ana")
+        app.jrny.browser.typeInSignIn("http-auth-password", "wrong")
+        // Sign in takes no tap for half a second after the dialog shows.
+        Thread.sleep(700)
         compose.onNodeWithTag("http-auth-sign-in").performClick()
         compose.waitUntil(15_000) { exists("http-auth-failed") }
         compose.waitForIdle()
-        compose.onNodeWithTag("http-auth-username").performTextInput("ana")
-        compose.onNodeWithTag("http-auth-password").performTextInput("s3cret")
+        app.jrny.browser.typeInSignIn("http-auth-username", "ana")
+        app.jrny.browser.typeInSignIn("http-auth-password", "s3cret")
+        // Sign in takes no tap for half a second after the dialog shows.
+        Thread.sleep(700)
         compose.onNodeWithTag("http-auth-sign-in").performClick()
         awaitTitle("secret page")
         assertNull(compose.runOnUiThread { tab.httpAuth })
@@ -363,6 +367,27 @@ class PageAsksUiTest {
             compose.onNodeWithText(outer, substring = true).assertExists()
             compose.onNodeWithText("Cancel").performClick()
         }
+    }
+
+    @Test
+    fun aSlowScriptAsksAndWaitLetsItRunAndStopEndsIt() {
+        show()
+        // Busy for a minute and a half, past the engine's 20 seconds: the page stops responding.
+        load(serve("<title>busy</title><script>setTimeout(function(){var t=Date.now();while(Date.now()-t<90000){}document.title='done'},500)</script>"))
+        compose.waitUntil(40_000) { exists("slow-script-dialog") }
+        val site = compose.runOnUiThread { tab.displayHost }
+        compose.onNodeWithText("$site is slowing down Okapi").assertExists()
+
+        // Wait lets it run: the engine asks again once it still runs 10 seconds later.
+        compose.onNodeWithTag("slow-script-wait").performClick()
+        compose.waitUntil(5_000) { !exists("slow-script-dialog") }
+        compose.waitUntil(30_000) { exists("slow-script-dialog") }
+
+        // Stop ends it: the page responds again, and the script never finished.
+        compose.onNodeWithTag("slow-script-stop").performClick()
+        compose.waitUntil(5_000) { !exists("slow-script-dialog") }
+        assertEquals("1", app.jrny.browser.TestPages.runInPage(tab, "1", timeoutMs = 10_000))
+        assertEquals("busy", compose.runOnUiThread { tab.title })
     }
 
     @Test

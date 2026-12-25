@@ -6,7 +6,10 @@
 //   - "fetch": a file the person chose to save or share, fetched as the page would;
 //   - "measureVideo": the size of the video the page shows fullscreen;
 //   - "scrollTo": scroll a page that comes back to where it was;
-//   - "zoom": zoom the page as the app chose for its site.
+//   - "zoom": zoom the page as the app chose for its site;
+//   - "savePage": the page as it is shown, as one document that loads nothing (save.js).
+// It also tells the app of a link the person middle-clicked or Ctrl+clicked with a mouse
+// ("openBehind"), which opens in a new Tab behind, as in Firefox.
 // The page itself can't reach the port, so nothing on the page can send the app anything.
 //
 // The questions the app may ask, by type. Each gets the message and gives its answer, or a
@@ -35,6 +38,8 @@ var okapiQuestions = {};
       browser.runtime.sendMessage({ type: "zoom", zoom: message.zoom }).catch(() => {});
     } else if (message.type === "fetch") {
       fetchFile(message);
+    } else if (message.type === "savePage") {
+      sendPage(message);
     } else if (Object.hasOwn(okapiQuestions, message.type)) {
       new Promise((resolve) => resolve(okapiQuestions[message.type](message)))
         .then((value) => answer(message, true, value), (error) => answer(message, false, String(error)));
@@ -190,6 +195,43 @@ var okapiQuestions = {};
       clearTimeout(timer);
     }
   }
+
+  // The saved page as JSON, in pieces of at most 1.5 million characters.
+  async function sendPage(message) {
+    let json = null;
+    try {
+      const page = okapiSavePage ? await okapiSavePage(message) : null;
+      json = page ? JSON.stringify(page) : null;
+    } catch (e) {
+      json = null;
+    }
+    if (json === null) return post({ type: "saved", id: message.id, ok: false });
+    const piece = 1536 * 1024;
+    let at = 0;
+    do {
+      post({ type: "saved", id: message.id, ok: true, data: json.substring(at, at + piece), last: at + piece >= json.length });
+      at += piece;
+    } while (at < json.length);
+  }
+
+  // --- Links opened behind ------------------------------------------------------------------
+  // The engine leaves a middle click or a Ctrl+click on a link to the browser, as Firefox's own
+  // window handles it, and GeckoView does nothing with it. Only the person's own click counts:
+  // a click the page sends itself isn't trusted, so a page can't open Tabs. A link the page's
+  // own script took the click for (preventDefault) stays the page's.
+  function openBehind(event) {
+    if (!event.isTrusted || event.defaultPrevented) return;
+    const link = event.target && event.target.closest ? event.target.closest("a[href], area[href]") : null;
+    if (!link || typeof link.href !== "string" || !/^https?:$/.test(link.protocol)) return;
+    event.preventDefault();
+    post({ type: "openBehind", url: link.href });
+  }
+  window.addEventListener("auxclick", (event) => {
+    if (event.button === 1) openBehind(event);
+  });
+  window.addEventListener("click", (event) => {
+    if (event.button === 0 && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) openBehind(event);
+  });
 
   connect();
   // A page coming back from the back-forward cache needs its port again.

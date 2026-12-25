@@ -254,6 +254,8 @@ object Engine {
      */
     fun clearContext(context: Context, contextId: String, handedOver: () -> Unit = {}) {
         val storage = runtime(context).storageController
+        // The certificates the person chose for its sites go too (SPEC, "Client certificates").
+        app.jrny.browser.tab.ClientCertificates.forget(contextId)
         whenStarted {
             storage.clearDataForSessionContext(contextId)
             handedOver()

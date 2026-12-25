@@ -54,6 +54,7 @@ import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.PanZoomController
 import org.mozilla.geckoview.ScreenLength
+import org.mozilla.geckoview.SlowScriptResponse
 import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 
@@ -92,8 +93,11 @@ class Tab(
     private val onHandoff: (Tab, AppLink, tapped: Boolean) -> Unit = { tab, link, _ -> tab.offerHandoff(link) },
     /** Whether the Tab's Profile asks [SiteOrigin] for its desktop version (SPEC, "Desktop site"). */
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
-    /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
-    private val autoplayFor: (SiteOrigin) -> Boolean = { false },
+    /**
+     * Whether the site's media plays by itself, with sound when `audible`, as the Profile's Site
+     * settings and Settings → Autoplay say (SPEC, "Site permissions and Site settings").
+     */
+    private val autoplayFor: (SiteOrigin, audible: Boolean) -> Boolean = { _, audible -> !audible },
     /** Whether the Profile lets the site open pop-ups without a tap (SPEC, "New windows"). */
     private val popupsFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile keeps the site's scripts from running (SPEC, "JavaScript"). */
@@ -113,6 +117,8 @@ class Tab(
     private val onNewWindow: (opener: Tab, uri: String) -> GeckoResult<GeckoSession>? = { _, _ -> null },
     /** The page asks to close its window (`window.close()`), which a page may only for a window it opened. */
     private val onCloseWindow: (Tab) -> Unit = {},
+    /** The person middle-clicked or Ctrl+clicked a link to the web page at the address, to open it in a new Tab behind this one. */
+    private val onOpenBehind: (Tab, address: String) -> Unit = { _, _ -> },
     /**
      * Non-null for a Tab made for a window another Tab's page opens at this address: the engine
      * opens its session and loads the page itself.
@@ -305,6 +311,34 @@ class Tab(
         }
     }
 
+    /**
+     * The shown page as it is shown, for "Save page" (SPEC, "Saved pages"): its address and
+     * `save.js`'s copy, at most [maxChars] characters with its style and pictures. Null unless a
+     * web page has loaded and stays, and never in a Private Tab.
+     */
+    suspend fun savePage(maxChars: Int): Pair<String, String>? {
+        if (profile.isPrivate) return null
+        val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return null
+        val page = bridge
+        val copy = page.savePage(maxChars) ?: return null
+        return (address to copy).takeIf { page == bridge && loadedUrl == address && url == address && !pageStarting }
+    }
+
+    /**
+     * Shows [page], saved of [address], over the error page of [address], which didn't load, with
+     * [note] above it (SPEC, "Saved pages"). A link the person taps loads in the Tab.
+     */
+    fun showSavedPage(address: String, page: app.jrny.browser.library.SavedPage, look: ReaderLook, note: String) {
+        if (!loadFailed || url != address || reader != null || profile.isPrivate) return
+        reader = ReaderView.openSaved(runtime, profile, address, page, look, note) { link ->
+            main.post {
+                closeReader()
+                val clean = TrackingParameters.strip(link)
+                start(clean, shown = false) { loadInto(session, clean) }
+            }
+        }
+    }
+
     /** Closes Reader view, which shows the page beneath as it was. */
     fun closeReader() {
         val shown = reader ?: return
@@ -395,6 +429,27 @@ class Tab(
     /** A site asks for a username and password before it sends the page, until [closeHttpAuth]. */
     var httpAuth: HttpAuthAsk? by mutableStateOf(null)
         private set
+
+    /** A script of the page runs so long that the page stopped responding, until [closeSlowScript]. */
+    var slowScript: SlowScriptAsk? by mutableStateOf(null)
+        private set
+
+    /** The [slowScript] ask has been answered. */
+    fun closeSlowScript() {
+        slowScript = null
+    }
+
+    /**
+     * A site asks for a certificate that identifies the person, until [closeClientCertificate].
+     * It waits for the Tab to be shown: only the window's Tab opens Android's chooser.
+     */
+    var clientCertificate: ClientCertificateAsk? by mutableStateOf(null)
+        private set
+
+    /** The [clientCertificate] ask has been answered. */
+    fun closeClientCertificate() {
+        clientCertificate = null
+    }
 
     /** The page shows a video fullscreen, until [exitFullscreen] or the page ends it. */
     var fullscreen: FullscreenVideo? by mutableStateOf(null)
@@ -621,7 +676,8 @@ class Tab(
      * dialogs"), so anything else the page asks meanwhile is refused.
      */
     private val asking: Boolean
-        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null || download != null
+        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null ||
+            download != null || slowScript != null || clientCertificate != null
 
     /** Refuses or drops whatever the page is waiting on, when the page or the Tab goes away. */
     private fun endAsks() {
@@ -633,6 +689,10 @@ class Tab(
         answerFileChooser(null)
         httpAuth?.cancel()
         closeHttpAuth()
+        slowScript?.stop()
+        closeSlowScript()
+        clientCertificate?.choose(null)
+        closeClientCertificate()
         prompt?.dismiss()
         prompt = null
         exitFullscreen()
@@ -1088,6 +1148,7 @@ class Tab(
             if (!loadFailed && page == loadedUrl) onIcon(page, icon)
         },
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
+        onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
     ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
@@ -1605,6 +1666,23 @@ class Tab(
             if (session == this@Tab.session) onCloseWindow(this@Tab)
         }
 
+        /**
+         * A script ran so long that the page stopped responding: the person chooses to wait or
+         * stop it (SPEC, "Page dialogs"). A page that isn't on screen has its script stopped, as
+         * the engine would, so it can't hold the device busy unseen. While another question is
+         * open the script goes on, and the engine asks again shortly.
+         */
+        override fun onSlowScript(session: GeckoSession, scriptFileName: String): GeckoResult<SlowScriptResponse> {
+            slowScript?.let { return it.result }
+            // On screen means in a page view; a Tab in the background has none.
+            if (!shows(session) || app.jrny.browser.ui.SessionViews.viewOf(session) == null) return GeckoResult.fromValue(SlowScriptResponse.STOP)
+            if (asking) return GeckoResult.fromValue(SlowScriptResponse.CONTINUE)
+            val ask = SlowScriptAsk(displayHost(loadedUrl))
+            slowScript = ask
+            ask.result.accept { if (slowScript === ask) slowScript = null }
+            return ask.result
+        }
+
         override fun onCrash(session: GeckoSession) = replaceDeadSession(session, crashed = true)
 
         override fun onKill(session: GeckoSession) = replaceDeadSession(session, crashed = false)
@@ -1691,10 +1769,11 @@ class Tab(
                         raise(PermissionAsk(site, setOf(SiteSetting.Notifications), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
                     }
                 }
-                // A video without sound plays; one with sound waits for a tap, unless the
-                // Profile lets the site play it.
-                PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE -> answer.complete(allow)
-                PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> answer.complete(if (SiteOrigin.of(perm.uri)?.let(autoplayFor) == true) allow else deny)
+                // Media that may not play by itself waits for a tap.
+                PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE, PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> {
+                    val audible = perm.permission == PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE
+                    answer.complete(if (SiteOrigin.of(perm.uri)?.let { autoplayFor(it, audible) } == true) allow else deny)
+                }
                 // Protected video (DRM), as on streaming sites.
                 PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
                 // A site embedded in the page asks for its own cookies there, under Total Cookie
@@ -1848,6 +1927,27 @@ class Tab(
             return answer.result
         }
 
+        /**
+         * A site asks for a certificate that identifies the person (SPEC, "Client certificates"):
+         * the one the Profile chose for the host before goes at once, and otherwise the person
+         * picks one in Android's chooser once the Tab shows. A request of an old session, or one
+         * while another question is open, gets none.
+         */
+        override fun onRequestCertificate(session: GeckoSession, request: PromptDelegate.CertificateRequest): GeckoResult<PromptResponse> {
+            val answer = PromptAnswer(request)
+            val host = request.host
+            val kept = ClientCertificates.chosen(profile.name, host)
+            val open = clientCertificate
+            when {
+                session != this@Tab.session -> answer.dismiss()
+                kept != null -> answer.confirm { it.confirm(kept) }
+                open != null && open.host == host -> open.alsoAnswers(answer)
+                asking -> answer.dismiss()
+                else -> clientCertificate = ClientCertificateAsk(host, request.issuers, profile.isPrivate, profile.name, answer)
+            }
+            return answer.result
+        }
+
         override fun onAuthPrompt(session: GeckoSession, prompt: PromptDelegate.AuthPrompt): GeckoResult<PromptResponse> {
             val answer = PromptAnswer(prompt)
             // Only from a page that is shown, and not over another question. A new sign-in
@@ -1870,6 +1970,7 @@ class Tab(
                 page = displayHost.takeIf { options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.CROSS_ORIGIN_SUB_RESOURCE != 0 && it != host },
                 unencrypted = options.level == PromptDelegate.AuthPrompt.AuthOptions.Level.NONE,
                 passwordOnly = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.ONLY_PASSWORD != 0,
+                private = profile.isPrivate,
             )
             return answer.result
         }

@@ -11,6 +11,7 @@ import android.service.autofill.SaveCallback;
 import android.service.autofill.SaveInfo;
 import android.service.autofill.SaveRequest;
 import android.util.Pair;
+import android.view.View;
 import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
 import java.io.FileDescriptor;
@@ -26,7 +27,9 @@ import java.util.List;
  * offer saving them. Its dump, which {@code dumpsys activity service} prints, says whether it was
  * handed those fields and gives the username the person agreed to save. Each is also written to
  * a file of its own, {@code files/described} and {@code files/saved}: Android 10 ends the test
- * app's process once a save is done, and {@code dumpsys} only reaches a service that runs.
+ * app's process once a save is done, and {@code dumpsys} only reaches a service that runs. For a
+ * field outside a page that Autofill knows as a username, it keeps the site the field names, in
+ * {@code files/signin}.
  *
  * <p>It is Java: Android starts it in the test app's own process, which has no Kotlin library,
  * since that comes with the app under test.
@@ -34,6 +37,7 @@ import java.util.List;
 public class TestPasswordManager extends AutofillService {
     private static volatile String described;
     private static volatile String saved;
+    private static volatile String signIn;
 
     @Override
     public void onFillRequest(FillRequest request, CancellationSignal cancellationSignal, FillCallback callback) {
@@ -41,6 +45,9 @@ public class TestPasswordManager extends AutofillService {
         AssistStructure.ViewNode username = find(structure, "u");
         AssistStructure.ViewNode password = find(structure, "p");
         if (username != null && password != null) described = keep("described", "u,p");
+        // A sign-in field outside a page, such as the HTTP sign-in dialog's, names its site.
+        AssistStructure.ViewNode hinted = findHint(structure, View.AUTOFILL_HINT_USERNAME);
+        if (hinted != null) signIn = keep("signin", String.valueOf(hinted.getWebDomain()));
         if (username == null || password == null) {
             callback.onSuccess(null);
             return;
@@ -65,9 +72,11 @@ public class TestPasswordManager extends AutofillService {
         if (args.length > 0 && "reset".equals(args[0])) {
             described = null;
             saved = null;
+            signIn = null;
         }
         writer.println("fields=" + described);
         writer.println("saved=" + saved);
+        writer.println("signin=" + signIn);
     }
 
     private String keep(String name, String text) {
@@ -87,6 +96,29 @@ public class TestPasswordManager extends AutofillService {
     private static AssistStructure.ViewNode find(AssistStructure structure, String id) {
         for (int i = 0; i < structure.getWindowNodeCount(); i++) {
             AssistStructure.ViewNode found = find(structure.getWindowNodeAt(i).getRootViewNode(), id);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /** The view whose Autofill hints include {@code hint}. */
+    private static AssistStructure.ViewNode findHint(AssistStructure structure, String hint) {
+        for (int i = 0; i < structure.getWindowNodeCount(); i++) {
+            AssistStructure.ViewNode found = findHint(structure.getWindowNodeAt(i).getRootViewNode(), hint);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    private static AssistStructure.ViewNode findHint(AssistStructure.ViewNode node, String hint) {
+        String[] hints = node.getAutofillHints();
+        if (hints != null) {
+            for (String each : hints) {
+                if (hint.equals(each)) return node;
+            }
+        }
+        for (int i = 0; i < node.getChildCount(); i++) {
+            AssistStructure.ViewNode found = findHint(node.getChildAt(i), hint);
             if (found != null) return found;
         }
         return null;

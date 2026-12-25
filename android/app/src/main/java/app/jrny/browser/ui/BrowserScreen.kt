@@ -106,6 +106,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val pending by browser.pendingDeletionCount.collectAsState()
     val current = active ?: return
     val profile = current.profile
+    val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     // Some(null) creates a Profile, Some(profile) changes one.
     var editing by remember { mutableStateOf<EditorTarget?>(null) }
     val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
@@ -193,6 +195,13 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         setRead = browser::setRead,
         deleteReading = browser::deleteReading,
         readingCopy = { url -> if (current.selected.isPrivate) null else browser.readingCopy(profile.id, url) },
+        savedPage = { url -> if (current.selected.isPrivate) null else browser.savedPage(profile.id, url) },
+        savePage = {
+            browser.savePage(current.selected) { saved ->
+                val said = resources.getString(if (saved) R.string.save_page_saved else R.string.save_page_failed)
+                android.widget.Toast.makeText(context, said, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
     )
 
     val appSettings by browser.settings.collectAsState()
@@ -310,6 +319,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         resetAll = { browser.resetAllSiteSettings(profile) },
         resetZoom = { origin -> browser.resetZoom(profile, origin) },
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
+        autoplay = appSettings.autoplay,
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
@@ -633,7 +643,7 @@ fun BrowserWindow(
     // Reader view takes a new style at once, as the person changes it (SPEC, "Reader view").
     val readerLook = readerLook()
     LaunchedEffect(tab.reader, readerLook) { tab.reader?.restyle(readerLook) }
-    OfflineCopy(tab, library.readingCopy)
+    OfflineCopy(tab, library.readingCopy, library.savedPage)
     Surface(Modifier.fillMaxSize()) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val layout = BrowserLayout.forWindowWidth(maxWidth.value)

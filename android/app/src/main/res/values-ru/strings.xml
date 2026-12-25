@@ -807,7 +807,7 @@
     <string name="push_explanation">Сайты, которым вы разрешили показывать уведомления, могут присылать их, даже когда их страницы закрыты, через установленное приложение-дистрибьютор.</string>
     <string name="push_dialog_body">Приложение-дистрибьютор UnifiedPush, например ntfy, держит одно подключение к выбранному им серверу и будит Okapi, когда сайт отправляет уведомление. Этот сервер знает, какие сайты и когда присылают вам уведомления, но не знает их содержимого: каждое зашифровано для этого устройства. Когда функция выключена, сайты уведомляют только тогда, когда открыта одна из их страниц.</string>
     <string name="push_off">Выкл.</string>
-    <string name="push_no_distributor">Приложение-дистрибьютор не установлено. Установите какое-нибудь, например ntfy, чтобы использовать пуш.</string>
+    <string name="push_no_distributor">Приложение-дистрибьютор не установлено. Установите ntfy, который использует сервер ntfy.sh, если вы не укажете свой, или Sunup, который использует пуш-сервер Mozilla, и выберите его здесь.</string>
     <string name="push_profiles">Профили, сайты которых могут присылать пуш</string>
     <string name="push_locked">Заблокированный профиль не получает пуш. Сообщение для него отбрасывается, а не сохраняется на потом, и его сайты присылают уведомления, только пока открыта одна из их страниц.</string>
     <string name="secure_dns">Безопасный DNS</string>
@@ -824,6 +824,13 @@
     <string name="media_channel">Воспроизведение медиа</string>
     <string name="media_private_tab">Приватная вкладка воспроизводит медиа</string>
     <string name="media_unnamed">Страница воспроизводит медиа</string>
+    <string name="media_play">Воспроизвести</string>
+    <string name="media_pause">Пауза</string>
+    <string name="slow_script_site">%1$s замедляет Okapi</string>
+    <string name="slow_script_page">Эта страница замедляет Okapi</string>
+    <string name="slow_script_text">Скрипт на странице всё ещё выполняется, поэтому страница не отвечает. Остановите его или подождите, пока он завершится.</string>
+    <string name="slow_script_wait">Подождать</string>
+    <string name="slow_script_stop">Остановить</string>
     <string name="site_setting_autoplay">Автовоспроизведение со звуком</string>
     <string name="site_setting_ask">Спрашивать</string>
     <string name="text_follows_device">Использовать размер шрифта Android</string>
@@ -944,4 +951,18 @@
     <string name="clear_on_close_explanation">Каждый раз, когда вы закрываете Okapi командой «Закрыть Okapi» в меню или смахиванием из недавних приложений, вкладки этого профиля закрываются, а его история, файлы cookie и данные сайтов, недавно закрытые вкладки и список загрузок очищаются. Если Android сначала завершит Okapi, они очистятся при следующем запуске, до загрузки любой страницы. Закладки, список для чтения и настройки сайтов остаются.</string>
     <string name="clear_on_close_warning">Каждый раз вы будете выходить из всех сайтов в этом профиле.</string>
     <string name="close_okapi">Закрыть Okapi</string>
+    <string name="autoplay">Автовоспроизведение</string>
+    <string name="autoplay_explanation">Какие видео и звуки сайта могут воспроизводиться сами, в каждом профиле. Собственный выбор для сайта в настройках сайтов важнее.</string>
+    <string name="autoplay_allow_all">Разрешать звук и видео</string>
+    <string name="autoplay_block_on_cellular">Блокировать звук и видео только в мобильной сети</string>
+    <string name="autoplay_block_audible">Блокировать только звук</string>
+    <string name="autoplay_block_all">Блокировать звук и видео</string>
+    <string name="site_setting_blocked_on_cellular">Заблокировано в мобильной сети</string>
+    <string name="push_get_app">Получить %1$s</string>
+    <string name="save_page">Сохранить страницу</string>
+    <string name="save_page_saved">Сохранено в списке для чтения в том виде, как показано, для чтения офлайн</string>
+    <string name="save_page_failed">Эту страницу нельзя сохранить: она больше 8 МБ или ещё не загрузилась.</string>
+    <string name="saved_page_note">Эта страница не загрузилась, поэтому это копия, которую вы сохранили. Она может быть устаревшей. Закройте режим чтения, чтобы попробовать снова.</string>
+    <string name="reading_list_saved_page">Страница сохранена для чтения офлайн</string>
+    <string name="data_saved_pages">Страницы, сохранённые в списке для чтения</string>
 </resources>

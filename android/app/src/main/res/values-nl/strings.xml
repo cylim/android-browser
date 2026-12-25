@@ -765,7 +765,7 @@
     <string name="push_explanation">Sites die je meldingen laat tonen, kunnen ze sturen terwijl hun pagina\'s gesloten zijn, via een distributeur-app die je installeert.</string>
     <string name="push_dialog_body">Een UnifiedPush-distributeur-app, zoals ntfy, houdt één verbinding met een server die je kiest en wekt Okapi als een site een melding stuurt. Die server weet welke sites je meldingen sturen, en wanneer, maar niet wat ze zeggen: elke melding is versleuteld voor dit apparaat. Uit sturen sites alleen meldingen terwijl een van hun pagina\'s open is.</string>
     <string name="push_off">Uit</string>
-    <string name="push_no_distributor">Er is geen distributeur-app geïnstalleerd. Installeer er een, zoals ntfy, om push te gebruiken.</string>
+    <string name="push_no_distributor">Er is geen distributeur-app geïnstalleerd. Installeer ntfy, dat de server ntfy.sh gebruikt tenzij je een eigen server instelt, of Sunup, dat de pushserver van Mozilla gebruikt, en kies hem dan hier.</string>
     <string name="push_profiles">Profielen waarvan de sites push mogen sturen</string>
     <string name="push_locked">Een vergrendeld profiel krijgt geen push. Een bericht ervoor wordt weggegooid, niet bewaard voor later, en de sites ervan melden alleen iets terwijl een van hun pagina\'s open is.</string>
     <string name="secure_dns">Beveiligde DNS</string>
@@ -782,6 +782,13 @@
     <string name="media_channel">Media wordt afgespeeld</string>
     <string name="media_private_tab">Een privétabblad speelt iets af</string>
     <string name="media_unnamed">Een pagina speelt iets af</string>
+    <string name="media_play">Afspelen</string>
+    <string name="media_pause">Pauzeren</string>
+    <string name="slow_script_site">%1$s vertraagt Okapi</string>
+    <string name="slow_script_page">Deze pagina vertraagt Okapi</string>
+    <string name="slow_script_text">Een script op de pagina draait nog, daarom reageert de pagina niet. Stop het, of wacht tot het klaar is.</string>
+    <string name="slow_script_wait">Wachten</string>
+    <string name="slow_script_stop">Stoppen</string>
     <string name="site_setting_autoplay">Automatisch geluid afspelen</string>
     <string name="site_setting_ask">Vragen</string>
     <string name="text_follows_device">Lettergrootte van Android gebruiken</string>
@@ -900,4 +907,18 @@
     <string name="clear_on_close_explanation">Elke keer dat je Okapi sluit, met Okapi sluiten in het menu of door het uit je recente apps te vegen, sluiten de tabbladen van dit profiel en worden de geschiedenis, cookies en sitegegevens, onlangs gesloten tabbladen en de lijst met downloads gewist. Als Android Okapi eerst beëindigt, worden ze gewist wanneer het weer start, voordat er een pagina laadt. Bladwijzers, de leeslijst en website-instellingen blijven.</string>
     <string name="clear_on_close_warning">Elke keer word je bij elke site in dit profiel afgemeld.</string>
     <string name="close_okapi">Okapi sluiten</string>
+    <string name="autoplay">Automatisch afspelen</string>
+    <string name="autoplay_explanation">Welke video en welk geluid van een website vanzelf mogen afspelen, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
+    <string name="autoplay_allow_all">Audio en video toestaan</string>
+    <string name="autoplay_block_on_cellular">Audio en video alleen bij mobiele data blokkeren</string>
+    <string name="autoplay_block_audible">Alleen audio blokkeren</string>
+    <string name="autoplay_block_all">Audio en video blokkeren</string>
+    <string name="site_setting_blocked_on_cellular">Geblokkeerd bij mobiele data</string>
+    <string name="push_get_app">%1$s downloaden</string>
+    <string name="save_page">Pagina opslaan</string>
+    <string name="save_page_saved">Opgeslagen in de leeslijst zoals hij wordt getoond, om offline te lezen</string>
+    <string name="save_page_failed">Deze pagina kan niet worden opgeslagen: hij is groter dan 8 MB of is nog niet klaar met laden.</string>
+    <string name="saved_page_note">Deze pagina is niet geladen, dus dit is de kopie die je ervan hebt opgeslagen. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>
+    <string name="reading_list_saved_page">Pagina opgeslagen om offline te lezen</string>
+    <string name="data_saved_pages">Pagina\'s opgeslagen in de leeslijst</string>
 </resources>

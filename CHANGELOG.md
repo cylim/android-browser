@@ -522,6 +522,22 @@ Everything below is new in 0.1.0, in the order it landed.
 - Okapi now names the engine's fingerprinting protection for ordinary Profiles, so an engine update can't drop it unseen: a canvas a page reads back differs by site and by Profile, a page sees no system bars, and touch points are rounded. A test checks that two Profiles read a canvas differently. Private Tabs keep the stronger protection.
 - While sync is on, Okapi also syncs about every 6 hours with the app closed, through Android's job scheduler. A Profile with a lock or with "Clear when Okapi closes" still takes no part.
 
+### Media, sign-ins and slow pages, 2026-12-25
+
+- Unplugging headphones, or a Bluetooth headset going away, pauses the page that plays, so its sound doesn't move to the speaker.
+- The media notification has Pause and Play on Android 10 to 12 too, and a tap on it shows the playing Tab in its Profile, behind the Profile's lock when it has one, not whatever Tab is on screen.
+- Fixed: a page started playing during a call even when Android refused it the sound. It now waits.
+- The HTTP sign-in dialog names its site to your password manager, so it offers the login saved for that site and saves a new one under it. In a Private Tab the dialog takes no part in Autofill.
+- A site that asks for a certificate that identifies you opens Android's own chooser of the certificates on the device. Okapi keeps the choice for that Profile and host until the app ends.
+- A page whose script runs so long that the page stops responding asks whether to wait or stop it. Before, the engine stopped it without a word.
+
+### Autoplay, mouse links, push and saved pages, 2026-12-26
+
+- Settings → Pages → Autoplay has Firefox for Android's four choices: allow audio and video, block them on mobile data only, block audio only (the default) and block both. A site's own Sound autoplay choice comes first.
+- With no distributor app installed, Settings → Push says to install ntfy, which uses the ntfy.sh server, or Sunup, which uses Mozilla's push server, and opens the page of each in a Tab.
+- A middle click or a Ctrl+click on a page's link opens it in a new Tab behind, in the same Profile, and from a Private Tab in a Private Tab. Before, the engine did nothing with either.
+- "Save page" in the page menu keeps the page as it is shown, styles and pictures included, on the reading list, and shows it when the page can't load, in a copy that runs no scripts and loads nothing. Private Tabs can't save one, and Clear browsing data can remove them.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

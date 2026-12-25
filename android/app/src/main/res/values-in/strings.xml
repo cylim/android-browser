@@ -744,7 +744,7 @@
     <string name="push_explanation">Situs yang Anda izinkan menampilkan notifikasi dapat mengirimnya saat halamannya ditutup, melalui aplikasi distributor yang terpasang.</string>
     <string name="push_dialog_body">Aplikasi distributor UnifiedPush, seperti ntfy, menjaga satu koneksi ke server yang dipilihnya dan membangunkan Okapi saat situs mengirim notifikasi. Server itu tahu situs mana yang mengirimi Anda notifikasi dan kapan, tetapi tidak tahu isinya: masing-masing dienkripsi untuk perangkat ini. Jika nonaktif, situs hanya memberi notifikasi saat salah satu halamannya terbuka.</string>
     <string name="push_off">Nonaktif</string>
-    <string name="push_no_distributor">Tidak ada aplikasi distributor yang terpasang. Pasang satu, seperti ntfy, untuk menggunakan push.</string>
+    <string name="push_no_distributor">Tidak ada aplikasi distributor yang terpasang. Pasang ntfy, yang memakai server ntfy.sh kecuali Anda mengatur server sendiri, atau Sunup, yang memakai server push Mozilla, lalu pilih di sini.</string>
     <string name="push_profiles">Profil yang situsnya dapat mengirim push</string>
     <string name="push_locked">Profil yang terkunci tidak menerima push. Pesan untuknya dibuang, tidak disimpan untuk nanti, dan situsnya hanya memberi notifikasi saat salah satu halamannya terbuka.</string>
     <string name="secure_dns">DNS aman</string>
@@ -761,6 +761,13 @@
     <string name="media_channel">Pemutaran media</string>
     <string name="media_private_tab">Tab pribadi sedang memutar media</string>
     <string name="media_unnamed">Sebuah halaman sedang memutar media</string>
+    <string name="media_play">Putar</string>
+    <string name="media_pause">Jeda</string>
+    <string name="slow_script_site">%1$s memperlambat Okapi</string>
+    <string name="slow_script_page">Halaman ini memperlambat Okapi</string>
+    <string name="slow_script_text">Skrip di halaman ini masih berjalan, sehingga halaman tidak merespons. Hentikan, atau tunggu hingga selesai.</string>
+    <string name="slow_script_wait">Tunggu</string>
+    <string name="slow_script_stop">Hentikan</string>
     <string name="site_setting_autoplay">Putar otomatis dengan suara</string>
     <string name="site_setting_ask">Tanya</string>
     <string name="text_follows_device">Gunakan ukuran font Android</string>
@@ -878,4 +885,18 @@
     <string name="clear_on_close_explanation">Setiap kali Anda menutup Okapi, dengan Tutup Okapi di menu atau dengan menggesernya keluar dari aplikasi terbaru, tab profil ini ditutup, dan riwayat, cookie dan data situs, tab yang baru ditutup, serta daftar unduhannya dihapus. Jika Android mengakhiri Okapi lebih dulu, semua itu dihapus saat Okapi dimulai lagi, sebelum halaman apa pun dimuat. Bookmark, daftar bacaan, dan setelan situs tetap ada.</string>
     <string name="clear_on_close_warning">Setiap kali, Anda akan keluar dari setiap situs di profil ini.</string>
     <string name="close_okapi">Tutup Okapi</string>
+    <string name="autoplay">Putar otomatis</string>
+    <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Setelan situs didahulukan.</string>
+    <string name="autoplay_allow_all">Izinkan audio dan video</string>
+    <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>
+    <string name="autoplay_block_audible">Blokir audio saja</string>
+    <string name="autoplay_block_all">Blokir audio dan video</string>
+    <string name="site_setting_blocked_on_cellular">Diblokir saat memakai data seluler</string>
+    <string name="push_get_app">Dapatkan %1$s</string>
+    <string name="save_page">Simpan halaman</string>
+    <string name="save_page_saved">Disimpan di daftar bacaan seperti yang ditampilkan, untuk dibaca offline</string>
+    <string name="save_page_failed">Halaman ini tidak dapat disimpan: ukurannya lebih dari 8 MB, atau belum selesai dimuat.</string>
+    <string name="saved_page_note">Halaman ini tidak dimuat, jadi ini salinan yang Anda simpan. Mungkin sudah tidak terbaru. Tutup tampilan baca untuk mencoba lagi.</string>
+    <string name="reading_list_saved_page">Halaman disimpan untuk dibaca offline</string>
+    <string name="data_saved_pages">Halaman yang disimpan di daftar bacaan</string>
 </resources>

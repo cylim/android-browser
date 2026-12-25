@@ -75,6 +75,8 @@ import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperList
 import app.jrny.browser.rules.SiteRule
+import app.jrny.browser.site.Autoplay
+import app.jrny.browser.library.SavedPages
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsEntry
@@ -119,7 +121,7 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 
 /** What Clear browsing data can clear from a Profile (SPEC, "Clear browsing data"). */
-enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons, Downloads }
+enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons, Downloads, SavedPages }
 
 /** The Active Profile with its Tabs, read together so they always belong to each other. */
 data class ActiveProfileTabs(val profile: Profile, val tabs: List<SavedTab>) {
@@ -175,6 +177,7 @@ class BrowserState(
     private val history = repositories.history
     private val bookmarkRepository = repositories.bookmarks
     private val readingListRepository = repositories.readingList
+    private val savedPages = services.savedPages
     private val downloadRepository = repositories.downloads
     private val siteRuleRepository = repositories.siteRules
     private val linkWrapperRepository = services.linkWrappers
@@ -494,8 +497,8 @@ class BrowserState(
     /** Every Profile's zoomed sites, in percent, so each page gets its site's zoom as it starts (SPEC, "Zoom"). */
     private var zoomedSites: Map<ProfileId, Map<SiteOrigin, Int>> = emptyMap()
 
-    /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
-    private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+    /** Every Profile's Autoplay choices, allowed or blocked, for the engine's ask as a page plays. */
+    private var autoplaySites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
 
     /** Every Profile's sites allowed to open pop-ups without a tap (SPEC, "New windows"). */
     private var popupSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
@@ -594,6 +597,8 @@ class BrowserState(
         services.serveSites()
         // Turned on, "Check for new versions" asks at once, unless it asked within the day.
         scope.launch { settings.map { it.checkForUpdates }.distinctUntilChanged().drop(1).collect { if (it) askForRelease() } }
+        // A saved page goes with its row on the reading list, however the row goes (SPEC, "Saved pages").
+        scope.launch { readingListRepository.observeIds().collect { savedPages.keepOnly(readingListRepository::allIds) } }
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -619,7 +624,7 @@ class BrowserState(
         // Every change reaches the open pages, the first one too: at start, a page can be restored
         // before the Profile's desktop sites have been read.
         scope.launch {
-            siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
+            siteSettingsRepository.choices(SiteSetting.Autoplay).collect { autoplaySites = it }
         }
         scope.launch {
             siteSettingsRepository.sitesOn(SiteSetting.Popups).collect { popupSites = it }
@@ -761,7 +766,7 @@ class BrowserState(
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
-            autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
@@ -770,6 +775,7 @@ class BrowserState(
             onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
+            onOpenBehind = { _, address -> openInNewTab(saved, address) },
             window = window,
             onSessionState = { backForward.changed(saved.id, saved.profileId, it) },
         )
@@ -820,7 +826,7 @@ class BrowserState(
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
-            autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
@@ -829,6 +835,7 @@ class BrowserState(
             onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
+            onOpenBehind = { _, address -> openInNewTab(saved, address) },
             window = window,
         )
         live[saved.id] = LiveTab(tab, saving = null, saved, opener)
@@ -1189,11 +1196,11 @@ class BrowserState(
     }
 
     /**
-     * A recording notification was tapped (SPEC, "Camera and microphone"): its Tab shows, in its
-     * Profile, behind the Profile's lock when it has one. Only a key this process made shows anything.
+     * A recording or media notification was tapped (SPEC, "Camera and microphone", "Media
+     * playback"): its Tab shows, in its Profile, behind the Profile's lock when it has one. A Tab
+     * of a Custom Tab or a web app isn't the window's, and shows nothing.
      */
-    fun showRecording(key: String) {
-        val tab = Recording.tabFor(key) ?: return
+    fun showTab(tab: Tab) {
         val saved = live.values.firstOrNull { it.tab === tab }?.saved ?: return
         tabChoices++
         scope.launch {
@@ -1959,6 +1966,7 @@ class BrowserState(
     val readingList: StateFlow<List<ReadingItem>> = profileRepository.activeProfile
         .filterNotNull()
         .flatMapLatest { readingListRepository.items(it.id) }
+        .combine(savedPages.saved) { items, saved -> items.map { it.copy(savedPage = it.id in saved) } }
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
@@ -1974,6 +1982,28 @@ class BrowserState(
             readingListRepository.add(tab.profileId, url, title, live?.articleOf(url)?.toJson())
         }
     }
+
+    /**
+     * "Save page" (SPEC, "Saved pages"): keeps the page [tab] shows as it is shown, with its style
+     * and pictures, on its Profile's reading list, which it joins if it isn't there, with Reader
+     * view's copy as "Add to reading list" keeps it. [done] hears whether it was kept: a page too
+     * large, or gone meanwhile, isn't. Never from a Private Tab, whose pages stay off the disk.
+     */
+    fun savePage(tab: SavedTab, done: (Boolean) -> Unit) {
+        val live = live[tab.id]?.tab
+        if (tab.isPrivate || live == null || live.profile.isPrivate) return done(false)
+        scope.launch {
+            val (url, page) = live.savePage(SavedPages.MAX_CHARS) ?: return@launch done(false)
+            readingListRepository.add(tab.profileId, url, live.pageTitle.orEmpty(), live.articleOf(url)?.toJson())
+            val id = readingListRepository.idOf(tab.profileId, url) ?: return@launch done(false)
+            savedPages.write(id, page, readingListRepository::allIds, readingListRepository.idsOf(tab.profileId))
+            done(id in savedPages.saved.value)
+        }
+    }
+
+    /** The page saved of [url] in [profile], to show when it can't load, or null. */
+    suspend fun savedPage(profile: ProfileId, url: String): app.jrny.browser.library.SavedPage? =
+        readingListRepository.idOf(profile, url)?.let { savedPages.read(it) }
 
     /** The reading list's copy of the page at [url] in [profile], to show when it can't load. */
     suspend fun readingCopy(profile: ProfileId, url: String): Article? =
@@ -2197,6 +2227,8 @@ class BrowserState(
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
             if (BrowsingData.Downloads in choices) unlistDownloads(downloadRepository, downloader, profile.id, since)
+            // The reading list stays, without the pages saved on it.
+            if (BrowsingData.SavedPages in choices) savedPages.delete(readingListRepository.idsOf(profile.id))
         }
     }
 

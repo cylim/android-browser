@@ -2,7 +2,11 @@ package app.jrny.browser.autofill
 
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.test.espresso.Espresso
+import androidx.test.espresso.action.ViewActions
+import androidx.test.espresso.matcher.RootMatchers
+import androidx.test.espresso.matcher.ViewMatchers
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.MainActivity
@@ -17,6 +21,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.hamcrest.Matchers
 
 /**
  * Password managers fill pages through Android Autofill (SPEC, "Browsing features"): in the real
@@ -46,7 +51,7 @@ class AutofillTest {
         shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
         // It may still run from an earlier test and remember what it was handed then.
         shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name} reset")
-        shell("run-as app.jrny.browser.test rm -f files/described files/saved")
+        shell("run-as app.jrny.browser.test rm -f files/described files/saved files/signin")
     }
 
     @After
@@ -107,7 +112,7 @@ class AutofillTest {
     /** What the test's password manager says, in its own process: what it was asked and handed. */
     private fun passwordManager(): String =
         shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
-            .plus("\nfields=" + kept("described") + "\nsaved=" + kept("saved"))
+            .plus("\nfields=" + kept("described") + "\nsaved=" + kept("saved") + "\nsignin=" + kept("signin"))
 
     /** What the password manager wrote to its file [name], read even after Android ended its process. */
     private fun kept(name: String): String = shell("run-as app.jrny.browser.test cat files/$name").takeUnless { "No such file" in it }.orEmpty()
@@ -216,5 +221,40 @@ class AutofillTest {
             Thread.sleep(200)
         }
         TestPages.await("the sign-in handed to the password manager") { "saved=alice" in passwordManager() }
+    }
+
+    /** Shows the HTTP sign-in dialog of a site that asks for a password, opened as [open] does, and returns the site. */
+    private fun signInDialog(open: (String) -> Unit): String {
+        val url = TestServer(mapOf("/auth" to "auth:ana:s3cret:<title>signed in</title>")).also { server = it }.url("/auth")
+        open(url)
+        compose.waitUntil(15_000) { compose.onAllNodesWithTag("http-auth-dialog").fetchSemanticsNodes().isNotEmpty() }
+        return android.net.Uri.parse(url).host!!
+    }
+
+    /** Taps the dialog's username field, which takes the focus, as before signing in. */
+    private fun tapSignInUsername() {
+        Espresso.onView(ViewMatchers.withTagValue(Matchers.`is`("http-auth-username"))).inRoot(RootMatchers.isDialog()).perform(ViewActions.click())
+    }
+
+    @Test
+    fun theSignInDialogNamesItsSiteToThePasswordManager() {
+        val site = signInDialog { url -> compose.activityRule.scenario.onActivity { it.browser!!.openIncomingLink(url) } }
+        repeat(3) {
+            if ("signin=$site" !in passwordManager()) {
+                tapSignInUsername()
+                runCatching { TestPages.await("asked to fill", 5_000) { "signin=$site" in passwordManager() } }
+            }
+        }
+        assertTrue("the password manager wasn't told the site: " + passwordManager(), "signin=$site" in passwordManager())
+    }
+
+    @Test
+    fun aPrivateTabsSignInDialogIsNotHandedToThePasswordManager() {
+        val site = signInDialog { url -> compose.activityRule.scenario.onActivity { it.browser!!.run { openInPrivateTab(active.value!!.profile, url) } } }
+        tapSignInUsername()
+        // Android would have asked by now, as it does within a second for a Tab's dialog.
+        Thread.sleep(3_000)
+        assertEquals("the field was handed to the password manager: " + passwordManager(), "", kept("signin"))
+        assertTrue("signin=$site" !in passwordManager())
     }
 }

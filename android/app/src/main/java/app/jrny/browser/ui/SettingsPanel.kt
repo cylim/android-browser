@@ -130,6 +130,17 @@ fun SettingsPanel(
             onDismiss = { choosingDns = false },
         )
     }
+    var choosingAutoplay by remember { mutableStateOf(false) }
+    if (choosingAutoplay) {
+        AutoplayDialog(
+            settings.autoplay,
+            onChoose = { choice ->
+                ui.update { it.copy(autoplay = choice) }
+                choosingAutoplay = false
+            },
+            onDismiss = { choosingAutoplay = false },
+        )
+    }
     var choosingPush by remember { mutableStateOf(false) }
     val distributors = remember(choosingPush, settings.pushDistributor) { ui.pushDistributors() }
     if (choosingPush) {
@@ -142,6 +153,10 @@ fun SettingsPanel(
                 choosingPush = false
             },
             onDismiss = { choosingPush = false },
+            onOpenWeb = { page ->
+                choosingPush = false
+                onOpenWeb(page)
+            },
         )
     }
     var syncing by remember { mutableStateOf(false) }
@@ -368,6 +383,14 @@ fun SettingsPanel(
                 tag = "setting-desktop-everywhere",
             ) { on -> ui.update { it.copy(desktopEverywhere = on) } }
             Link(
+                title = R.string.autoplay,
+                // The choices are too long for the row's end: the chosen one is its second line.
+                explanation = autoplayLabel(settings.autoplay),
+                value = "",
+                tag = "setting-autoplay",
+                onClick = { choosingAutoplay = true },
+            )
+            Link(
                 title = R.string.translations,
                 explanation = stringResource(R.string.translations_explanation),
                 value = "",
@@ -575,6 +598,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         BrowsingData.ClosedTabs -> R.string.data_closed_tabs
                         BrowsingData.SiteIcons -> R.string.data_site_icons
                         BrowsingData.Downloads -> R.string.data_downloads
+                        BrowsingData.SavedPages -> R.string.data_saved_pages
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
