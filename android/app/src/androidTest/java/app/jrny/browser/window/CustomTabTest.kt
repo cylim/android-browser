@@ -445,6 +445,19 @@ class CustomTabTest {
         }
     }
 
+    /** Okapi closing with a clear of the Profile closes its window too while the window's pages are unloaded. */
+    @Test
+    fun aWindowWhosePagesAreUnloadedClosesWithItsClearedProfile() {
+        TestServer(mapOf("/own" to "set-cookie:own=1", "/echo" to "echo-cookies")).use { server ->
+            val activity = ephemeralSignedIn(server)
+            leave(activity)
+            onMain { activity.unloadIfHidden() }
+            await("the pages unloaded") { activity.pages == null }
+            onMain { OpenWindows.close(setOf(personal.id)) }
+            await("the window closed") { activity.isFinishing || activity.isDestroyed }
+        }
+    }
+
     /** "Lock Private Tabs when you leave" covers an ephemeral Custom Tab too, as it covers a Private Tab. */
     @Test
     fun anEphemeralCustomTabIsCoveredOnceThePersonLeavesWhilePrivateTabsLock() {
@@ -460,6 +473,52 @@ class CustomTabTest {
                 compose.waitUntil(15_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("locked-screen")).fetchSemanticsNodes().size == 1 }
                 settle(compose, 1_000)
                 assertNull("the page loaded behind the lock", onMain { activity.pages })
+            } finally {
+                app.services.settings.update { it.copy(lockPrivateTabs = false) }
+            }
+        }
+    }
+
+    /**
+     * The trip to Android's file picker that the page's own file field starts keeps the page
+     * loaded behind a lock that closes as the person leaves, so the page gets the picker's answer.
+     */
+    @Test
+    fun aFilePickerTheWindowOpensKeepsItsPageBehindTheLock() {
+        val field = "<title>upload</title><input id=f type=file accept='text/plain' style='position:fixed;inset:0;width:100%;height:100%'>" +
+            "<script>f.oncancel = () => { document.title = 'none' }; f.onchange = () => { document.title = 'got' }</script>"
+        TestServer(mapOf("/file" to field)).use { server ->
+            app.services.settings.update { it.copy(lockPrivateTabs = true) }
+            try {
+                val ephemeral = android.os.Bundle().apply { putBoolean(CustomTabRequest.EXTRA_ENABLE_EPHEMERAL_BROWSING, true) }
+                TestCustomTabClient.start(context, server.url("/file"), false, ephemeral)
+                val window = shown(server.url("/file"))
+                await("loaded") { window.tab.title == "upload" && !window.tab.isLoading }
+                val activity = onMain { customTab()!! }
+                val events = CopyOnWriteArrayList<androidx.lifecycle.Lifecycle.Event>()
+                onMain { activity.lifecycle.addObserver(androidx.lifecycle.LifecycleEventObserver { _, event -> events += event }) }
+                compose.waitUntil(15_000) { onMain { SessionViews.viewOf(window.tab.session) != null } }
+                repeat(5) {
+                    if (onMain { window.tab.fileChooser == null && activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) }) {
+                        TestPages.tapPage(window.tab)
+                        runCatching { await("the field asks", 3_000) { window.tab.fileChooser != null } }
+                    }
+                }
+                await("the field asks") { window.tab.fileChooser != null }
+                assertTrue(onMain { window.waitsForAnotherApp })
+                // Android's picker shows over the window. The test's clock runs the window's frames,
+                // so the wait goes through compose, which advances it.
+                compose.waitUntil(45_000) { androidx.lifecycle.Lifecycle.Event.ON_PAUSE in events }
+                // The person leaves from there, or the picker covers the window whole: the window stops.
+                leave(activity)
+                Thread.sleep(1_000)
+                assertTrue("the page unloaded while the picker was open", onMain { activity.pages === window })
+                comeBack(activity)
+                compose.waitUntil(15_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("locked-screen")).fetchSemanticsNodes().size == 1 }
+                assertTrue(onMain { activity.pages === window })
+                // The picker's answer still reaches the page behind the lock.
+                onMain { window.tab.answerFileChooser(null) }
+                await("the page heard the answer") { window.tab.title == "none" }
             } finally {
                 app.services.settings.update { it.copy(lockPrivateTabs = false) }
             }

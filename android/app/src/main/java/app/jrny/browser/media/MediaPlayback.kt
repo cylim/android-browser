@@ -69,6 +69,14 @@ object MediaPlayback {
         publish(context.applicationContext)
     }
 
+    /**
+     * Shows again what [tab] plays, after a lock went on or off: the notification and the lock
+     * screen name the page only while its Profile has no lock, even while it plays on.
+     */
+    fun relabel(context: Context) {
+        if (tab != null) publish(context.applicationContext)
+    }
+
     private fun publish(app: Context) {
         val tab = tab
         val media = tab?.media

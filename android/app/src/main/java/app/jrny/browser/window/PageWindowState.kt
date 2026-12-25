@@ -143,7 +143,7 @@ class PageWindowState(
             displayMode = displayMode,
         )
         // The lock screen's media controls never name a locked Profile's page.
-        if (profile.locked) MediaPlayback.hidden += tab
+        if (locked) MediaPlayback.hidden += tab
         tabs += tab
         return tab
     }
@@ -230,6 +230,20 @@ class PageWindowState(
     fun openInOkapi() {
         val url = tab.url ?: return
         OpenInOkapi.open(context, profile.id, url, private)
+    }
+
+    /** Whether a page waits for another app the window opened for it: Android's file picker, the camera or the certificate chooser. */
+    val waitsForAnotherApp: Boolean get() = tabs.any { it.fileChooser != null || it.clientCertificate != null }
+
+    /** Whether the Profile's lock is on, which [lockChanged] follows after the window opened. */
+    private var locked = profile.locked
+
+    /** The Profile's lock went on or off while the window is open: the media controls follow it. */
+    fun lockChanged(on: Boolean) {
+        if (on == locked) return
+        locked = on
+        tabs.forEach { if (on) MediaPlayback.hidden += it else MediaPlayback.hidden -= it }
+        MediaPlayback.relabel(context)
     }
 
     fun destroy() {

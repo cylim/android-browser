@@ -399,6 +399,34 @@ class PageAsksUiTest {
         awaitTitle("unauthorized")
     }
 
+    /** A field for other files opens Android's picker at once, and the page hears its answer. */
+    @Test
+    fun aFileFieldForTextOpensThePickerAtOnce() {
+        val picker = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().addMonitor(
+            android.content.IntentFilter(android.content.Intent.ACTION_GET_CONTENT).apply {
+                addCategory(android.content.Intent.CATEGORY_OPENABLE)
+                addDataType("*/*")
+            },
+            android.app.Instrumentation.ActivityResult(android.app.Activity.RESULT_CANCELED, null),
+            true,
+        )
+        try {
+            show()
+            load(
+                serve(
+                    "<title>upload</title><input id=f type=file accept='text/plain' style='position:fixed;inset:0;width:100%;height:100%'>" +
+                        "<script>f.oncancel = () => { document.title = 'cancelled' }</script>",
+                ),
+            )
+            awaitTitle("upload")
+            tapPage()
+            compose.waitUntil(15_000) { picker.hits == 1 }
+            awaitTitle("cancelled")
+        } finally {
+            androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().removeMonitor(picker)
+        }
+    }
+
     @Test
     fun aFileFieldForImagesOffersThePickerAndTheCameraButNoVideo() {
         show()

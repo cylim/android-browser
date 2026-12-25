@@ -143,6 +143,24 @@ class MediaPlaybackTest {
     }
 
     @Test
+    fun aLockTurnedOnWhileAPagePlaysTakesItsNameOff() {
+        playIn(WebProfile.of(ProfileId("test-media")))
+        assertEquals("song page", notification()!!.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString())
+        try {
+            // The page plays on behind the lock: no play, pause or title change comes after it.
+            TestPages.onMain {
+                MediaPlayback.locked = { true }
+                MediaPlayback.relabel(context)
+            }
+            TestPages.await("unnamed") { notification()?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString() == "A page is playing" }
+            assertEquals("A page is playing", lockScreen().metadata!!.getString(MediaMetadata.METADATA_KEY_TITLE))
+            assertEquals(null, lockScreen().metadata!!.getString(MediaMetadata.METADATA_KEY_ARTIST))
+        } finally {
+            TestPages.onMain { MediaPlayback.locked = { false } }
+        }
+    }
+
+    @Test
     fun aPrivateTabsPageIsNeverNamed() {
         playIn(WebProfile.privateOf(ProfileId("test-media"), session = 1))
 

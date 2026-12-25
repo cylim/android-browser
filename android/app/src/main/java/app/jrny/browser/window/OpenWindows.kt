@@ -45,7 +45,7 @@ object OpenWindows {
 
     /** Closes the windows of [profiles]: Okapi is closing, and they are cleared. */
     fun close(profiles: Set<app.jrny.browser.profile.ProfileId>) =
-        open.filter { it.pages?.profile?.id in profiles }.forEach(PageWindowActivity::finish)
+        open.filter { it.profileId in profiles }.forEach(PageWindowActivity::finish)
 
     /** How many are open, for tests. */
     val count: Int get() = open.size

@@ -95,6 +95,9 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
     protected abstract fun Bar(window: PageWindowState)
 
     private var profile by mutableStateOf<Profile?>(null)
+
+    /** The window's Profile, once chosen: kept while its pages are unloaded. */
+    internal val profileId: ProfileId? get() = profile?.id
     private var address: String? = null
     private var unlocked by mutableStateOf(false)
 
@@ -168,6 +171,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             val now = stored.firstOrNull { it.id == id } ?: return@collect finish()
             val was = profile
             profile = now
+            pages?.lockChanged(now.locked)
             when {
                 now.locked && was?.locked == false -> if (visible) unlocked = true else leaveBehind()
                 !now.locked && visible -> start(now)
@@ -212,7 +216,10 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         super.onStop()
         visible = false
         unlocked = false
-        if (profile?.let(::covered) == true) unloadPages()
+        // A trip the page started itself, to Android's file picker, the camera or the certificate
+        // chooser, keeps the page loaded behind the lock, as the browser keeps its Tab on screen,
+        // so the page gets the answer.
+        if (profile?.let(::covered) == true && pages?.waitsForAnotherApp != true) unloadPages()
         gate.pagesChanged()
     }
 
