@@ -252,7 +252,12 @@ class SyncTest {
     }
 
     @Test
-    fun aProfileWithALockIsNeitherWrittenNorChanged() = runBlocking {
+    fun aProfileWithALockIsNeitherWrittenNorChanged() = aHeldProfileIsNeitherWrittenNorChanged(locked = true, clearOnClose = false)
+
+    @Test
+    fun aProfileClearedWhenOkapiClosesIsNeitherWrittenNorChanged() = aHeldProfileIsNeitherWrittenNorChanged(locked = false, clearOnClose = true)
+
+    private fun aHeldProfileIsNeitherWrittenNorChanged(locked: Boolean, clearOnClose: Boolean) = runBlocking {
         val phone = Device("phone")
         val work = phone.profile("Work")
         phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
@@ -260,7 +265,7 @@ class SyncTest {
         val tablet = Device("tablet")
         tablet.start()
         val tabletWork = tablet.only("Work")
-        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = true)
+        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked, clearOnClose)
         tablet.database.tabs().open(tabletWork.id, "https://secret.example/")
         tablet.database.bookmarks().add(BookmarkEntity(profileId = tabletWork.id, url = "https://private.example/", title = "Private", createdAt = 2))
         phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://later.example/", title = "Later", createdAt = 3))
@@ -331,10 +336,10 @@ class SyncTest {
 
         // While the tablet's Work has its lock on, the Tab waits.
         val tabletWork = tablet.only("work")
-        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = true)
+        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = true, clearOnClose = false)
         tablet.sync.syncNow()
         assertEquals(before, tabs(tablet))
-        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = false)
+        tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked = false, clearOnClose = false)
         tablet.sync.syncNow()
         assertEquals(before + "https://shop.example/cart", tabs(tablet))
 
@@ -384,7 +389,7 @@ class SyncTest {
         val work = phone.profile("Work")
         assertEquals(SyncStart.Started, phone.start())
         val row = phone.only("work")
-        phone.database.profiles().update(row.id, row.name, row.color, row.icon, row.tint, locked = true)
+        phone.database.profiles().update(row.id, row.name, row.color, row.icon, row.tint, locked = true, clearOnClose = false)
         assertFalse(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart", "Cart", "another-device"))
         assertTrue(phone.store.sends().pending.isEmpty())
     }

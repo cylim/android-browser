@@ -627,7 +627,11 @@
     <string name="close_old_tabs_confirm">關閉</string>
     <string name="get_newest_version">取得最新版本</string>
     <string name="engine_old">這個版本的引擎建置於 %1$s。可能已有包含安全性修正的新版本。</string>
-    <string name="engine_old_prompt">Okapi 的引擎已超過四週。可能已有包含安全性修正的新版本。</string>
+    <string name="engine_old_prompt">Okapi 的引擎已超過三週。可能已有包含安全性修正的新版本。</string>
+    <string name="check_for_new_versions">檢查新版本</string>
+    <string name="check_for_new_versions_explanation">Okapi 開啟時，每天一次向 GitHub 查詢它的最新版本。請求不帶 Cookie，也不含關於你或你的頁面的任何資訊。Okapi 從不下載它。</string>
+    <string name="newer_version">Okapi %1$s 已發布。</string>
+    <string name="newer_version_engine">Okapi %1$s 已發布，帶有較新的引擎及其安全性修正。</string>
     <string name="perm_cookies">讀取每個設定檔的 Cookie，包括登入資訊</string>
     <string name="extension_update_waiting">更新已就緒。它會在 Okapi 下次啟動時生效。</string>
     <string name="extension_cookies_note">它無法刪除或設定設定檔的 Cookie，因此 Cookie 清理工具對它們無效。</string>
@@ -777,7 +781,7 @@
     <string name="history_range_hour">過去 1 小時</string>
     <string name="history_range_days">今天和昨天</string>
     <string name="history_range_all">全部</string>
-    <string name="clear_range_note">時間範圍只適用於歷史紀錄和最近關閉的分頁。其餘內容由引擎按全部時間清除。</string>
+    <string name="clear_range_note">時間範圍只適用於歷史紀錄、最近關閉的分頁和下載清單。其餘內容由引擎按全部時間清除。</string>
     <string name="remove_visit">刪除這次造訪</string>
     <string name="remove_page_visits">刪除這個頁面的所有造訪</string>
     <string name="download_paused">已暫停</string>
@@ -859,4 +863,19 @@
     <string name="send_to_device_sent">已傳送。下次 Okapi 在 %1$s 上同步時，這個分頁會在那裡開啟。</string>
     <string name="push_hint">只有在 %1$s 的某個頁面開啟時，它才能傳送通知給你。</string>
     <string name="push_turn_on">開啟推播</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">已鎖定設定檔的 %d 條規則已隱藏，解鎖後顯示。</item>
+    </plurals>
+    <string name="check_link_rule_locked">在已鎖定的 %1$s 中開啟。解鎖後可查看其規則。</string>
+    <string name="rule_replaces_locked">將取代已鎖定的 %1$s 中的一條規則。儲存前需要先解鎖。</string>
+    <string name="perm_browser_settings">讀取和變更瀏覽器設定</string>
+    <string name="perm_devtools">擴充開發者工具以存取已開啟分頁中的資料</string>
+    <string name="perm_pkcs11">提供加密登入服務</string>
+    <string name="perm_trial_ml">在你的裝置上下載並執行 AI 模型</string>
+    <string name="perm_user_scripts">執行他人提供的未經驗證指令碼，這些指令碼可以存取你的資料。只允許你信任的擴充功能這樣做。</string>
+    <string name="data_downloads">下載清單。檔案仍保留在裝置上。</string>
+    <string name="clear_on_close">Okapi 關閉時清除</string>
+    <string name="clear_on_close_explanation">每次你關閉 Okapi（透過選單中的「關閉 Okapi」，或在最近使用的應用程式中將其滑走）時，此設定檔的分頁會關閉，其歷史紀錄、Cookie 和網站資料、最近關閉的分頁和下載清單都會被清除。如果 Android 先結束了 Okapi，這些內容會在它再次啟動時、任何網頁載入之前清除。書籤、閱讀清單和網站設定會保留。</string>
+    <string name="clear_on_close_warning">每次都會登出此設定檔中的所有網站。</string>
+    <string name="close_okapi">關閉 Okapi</string>
 </resources>

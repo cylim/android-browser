@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">Sluiten</string>
     <string name="get_newest_version">De nieuwste versie halen</string>
     <string name="engine_old">De engine in deze versie is gebouwd op %1$s. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
-    <string name="engine_old_prompt">De engine van Okapi is meer dan vier weken oud. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
+    <string name="engine_old_prompt">De engine van Okapi is meer dan drie weken oud. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
+    <string name="check_for_new_versions">Naar nieuwe versies zoeken</string>
+    <string name="check_for_new_versions_explanation">Vraagt GitHub één keer per dag, terwijl Okapi open is, naar de nieuwste release. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Okapi downloadt die nooit.</string>
+    <string name="newer_version">Okapi %1$s is uit.</string>
+    <string name="newer_version_engine">Okapi %1$s is uit, met een nieuwere engine en de beveiligingsoplossingen daarvan.</string>
     <string name="perm_cookies">De cookies van elk profiel lezen, aanmeldingen inbegrepen</string>
     <string name="extension_update_waiting">Update klaar. Die geldt als Okapi de volgende keer start.</string>
     <string name="extension_cookies_note">Ze kan de cookies van een profiel niet verwijderen of instellen, dus een cookiewisser heeft er geen effect op.</string>
@@ -798,7 +802,7 @@
     <string name="history_range_hour">Afgelopen uur</string>
     <string name="history_range_days">Vandaag en gisteren</string>
     <string name="history_range_all">Alles</string>
-    <string name="clear_range_note">De periode geldt alleen voor de geschiedenis en onlangs gesloten tabbladen. De engine wist de rest van alle tijd.</string>
+    <string name="clear_range_note">De periode geldt alleen voor de geschiedenis, onlangs gesloten tabbladen en de lijst met downloads. De engine wist de rest van alle tijd.</string>
     <string name="remove_visit">Dit bezoek verwijderen</string>
     <string name="remove_page_visits">Elk bezoek aan deze pagina verwijderen</string>
     <string name="download_paused">Gepauzeerd</string>
@@ -880,4 +884,20 @@
     <string name="send_to_device_sent">Verstuurd. Het tabblad opent op %1$s zodra Okapi daar weer synchroniseert.</string>
     <string name="push_hint">%1$s kan je alleen meldingen sturen terwijl een van zijn pagina\'s open is.</string>
     <string name="push_turn_on">Push aanzetten</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d regel van een vergrendeld profiel is verborgen tot je ontgrendelt.</item>
+        <item quantity="other">%d regels van vergrendelde profielen zijn verborgen tot je ontgrendelt.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Opent in %1$s, dat vergrendeld is. Ontgrendel om de regel te zien.</string>
+    <string name="rule_replaces_locked">Vervangt een regel van %1$s, dat vergrendeld is. Bij opslaan moet je eerst ontgrendelen.</string>
+    <string name="perm_browser_settings">Browserinstellingen lezen en wijzigen</string>
+    <string name="perm_devtools">Ontwikkelaarstools uitbreiden om bij je gegevens in open tabbladen te komen</string>
+    <string name="perm_pkcs11">Cryptografische aanmelddiensten leveren</string>
+    <string name="perm_trial_ml">AI-modellen downloaden en uitvoeren op je apparaat</string>
+    <string name="perm_user_scripts">Niet-geverifieerde scripts van anderen uitvoeren die bij je gegevens kunnen. Sta dit alleen toe voor een extensie die je vertrouwt.</string>
+    <string name="data_downloads">Lijst met downloads. De bestanden blijven op het apparaat.</string>
+    <string name="clear_on_close">Wissen wanneer Okapi sluit</string>
+    <string name="clear_on_close_explanation">Elke keer dat je Okapi sluit, met Okapi sluiten in het menu of door het uit je recente apps te vegen, sluiten de tabbladen van dit profiel en worden de geschiedenis, cookies en sitegegevens, onlangs gesloten tabbladen en de lijst met downloads gewist. Als Android Okapi eerst beëindigt, worden ze gewist wanneer het weer start, voordat er een pagina laadt. Bladwijzers, de leeslijst en website-instellingen blijven.</string>
+    <string name="clear_on_close_warning">Elke keer word je bij elke site in dit profiel afgemeld.</string>
+    <string name="close_okapi">Okapi sluiten</string>
 </resources>

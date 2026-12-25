@@ -627,7 +627,11 @@
     <string name="close_old_tabs_confirm">Tutup</string>
     <string name="get_newest_version">Dapatkan versi terbaru</string>
     <string name="engine_old">Mesin versi ini dibuat pada %1$s. Versi yang lebih baru dengan perbaikan keamanan mungkin sudah keluar.</string>
-    <string name="engine_old_prompt">Mesin Okapi berusia lebih dari empat minggu. Versi yang lebih baru dengan perbaikan keamanan mungkin sudah keluar.</string>
+    <string name="engine_old_prompt">Mesin Okapi berusia lebih dari tiga minggu. Versi yang lebih baru dengan perbaikan keamanan mungkin sudah keluar.</string>
+    <string name="check_for_new_versions">Periksa versi baru</string>
+    <string name="check_for_new_versions_explanation">Sekali sehari selama Okapi terbuka, menanyakan rilis terbarunya ke GitHub. Permintaan ini tidak membawa cookie dan tidak berisi apa pun tentang Anda atau halaman Anda. Okapi tidak pernah mengunduhnya.</string>
+    <string name="newer_version">Okapi %1$s sudah keluar.</string>
+    <string name="newer_version_engine">Okapi %1$s sudah keluar, dengan mesin yang lebih baru dan perbaikan keamanannya.</string>
     <string name="perm_cookies">Membaca cookie setiap profil, termasuk info masuk</string>
     <string name="extension_update_waiting">Pembaruan siap. Pembaruan berlaku saat Okapi dibuka berikutnya.</string>
     <string name="extension_cookies_note">Ekstensi ini tidak dapat menghapus atau menyetel cookie profil, jadi pembersih cookie tidak berfungsi padanya.</string>
@@ -777,7 +781,7 @@
     <string name="history_range_hour">Satu jam terakhir</string>
     <string name="history_range_days">Hari ini dan kemarin</string>
     <string name="history_range_all">Semuanya</string>
-    <string name="clear_range_note">Rentang waktu hanya berlaku untuk riwayat dan tab yang baru ditutup. Mesin menghapus sisanya dari semua waktu.</string>
+    <string name="clear_range_note">Rentang waktu hanya berlaku untuk riwayat, tab yang baru ditutup, dan daftar unduhan. Mesin menghapus sisanya dari semua waktu.</string>
     <string name="remove_visit">Hapus kunjungan ini</string>
     <string name="remove_page_visits">Hapus setiap kunjungan ke halaman ini</string>
     <string name="download_paused">Dijeda</string>
@@ -859,4 +863,19 @@
     <string name="send_to_device_sent">Terkirim. Tab terbuka di %1$s saat Okapi berikutnya menyinkronkan di sana.</string>
     <string name="push_hint">%1$s hanya dapat mengirim notifikasi saat salah satu halamannya terbuka.</string>
     <string name="push_turn_on">Aktifkan Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">%d aturan dari profil terkunci disembunyikan sampai Anda membuka kunci.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Dibuka di %1$s, yang terkunci. Buka kunci untuk melihat aturannya.</string>
+    <string name="rule_replaces_locked">Menggantikan aturan %1$s, yang terkunci. Menyimpan meminta Anda membuka kunci dulu.</string>
+    <string name="perm_browser_settings">Membaca dan mengubah setelan browser</string>
+    <string name="perm_devtools">Memperluas alat developer untuk menjangkau data Anda di tab yang terbuka</string>
+    <string name="perm_pkcs11">Menyediakan layanan masuk kriptografis</string>
+    <string name="perm_trial_ml">Mengunduh dan menjalankan model AI di perangkat Anda</string>
+    <string name="perm_user_scripts">Menjalankan skrip pihak lain yang belum diverifikasi dan dapat menjangkau data Anda. Izinkan hanya untuk ekstensi yang Anda percaya.</string>
+    <string name="data_downloads">Daftar unduhan. File tetap ada di perangkat.</string>
+    <string name="clear_on_close">Hapus saat Okapi ditutup</string>
+    <string name="clear_on_close_explanation">Setiap kali Anda menutup Okapi, dengan Tutup Okapi di menu atau dengan menggesernya keluar dari aplikasi terbaru, tab profil ini ditutup, dan riwayat, cookie dan data situs, tab yang baru ditutup, serta daftar unduhannya dihapus. Jika Android mengakhiri Okapi lebih dulu, semua itu dihapus saat Okapi dimulai lagi, sebelum halaman apa pun dimuat. Bookmark, daftar bacaan, dan setelan situs tetap ada.</string>
+    <string name="clear_on_close_warning">Setiap kali, Anda akan keluar dari setiap situs di profil ini.</string>
+    <string name="close_okapi">Tutup Okapi</string>
 </resources>

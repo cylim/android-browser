@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 24 December 2026
+Effective date: 25 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -121,6 +121,10 @@ Push is off by default. It lets a site you allow notify you while its pages are 
 Okapi translates pages on your device, with the engine's own translator and Mozilla's language models. The page's text never leaves your device. A language's models download only when you ask for a translation, after Okapi has shown their size, when you tap Download in Settings → Translations, or the first time a page in a language you chose to always translate loads. The engine downloads them, and the translator itself, from Mozilla's `firefox-settings-attachments.cdn.mozilla.net`, which it also uses for its security lists. Mozilla signs them, and the engine checks the signature. That server receives your IP address and the files asked for, so it can tell which languages you translate. It receives no cookies of any Profile and nothing about the pages you open.
 
 The models stay on your device for all Profiles together, until you delete them in Settings → Translations. The engine also keeps the last three languages you translated to and the languages you chose to always translate, never a page or a site. To find a page's language, the engine reads the list of languages it can translate from Mozilla's Remote Settings, described under "The engine's own updates", which carries nothing about the page.
+
+### Check for new versions
+
+Settings → About → "Check for new versions" is off until you turn it on. Then, once a day at most and only while you use Okapi, the app asks GitHub, which hosts Okapi's releases, for the latest one, at `api.github.com`. The request goes over HTTPS through the engine, carries no cookies, and names only "Okapi" as its user agent and English as its language, the same for everyone. It says nothing about you, your Profiles or your pages. GitHub receives your IP address and the time, under its own privacy statement. Okapi keeps only the newest version's number and whether it has a newer engine, and shows it in About. It never downloads or installs anything. Off, Okapi asks no server about new versions.
 
 ### The engine's own updates
 

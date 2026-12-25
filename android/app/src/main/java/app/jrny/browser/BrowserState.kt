@@ -26,12 +26,14 @@ import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.unlistDownloads
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.UpdateNotice
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.engine.ExtensionLimits
@@ -117,7 +119,7 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 
 /** What Clear browsing data can clear from a Profile (SPEC, "Clear browsing data"). */
-enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons }
+enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons, Downloads }
 
 /** The Active Profile with its Tabs, read together so they always belong to each other. */
 data class ActiveProfileTabs(val profile: Profile, val tabs: List<SavedTab>) {
@@ -164,6 +166,7 @@ class BrowserState(
 ) {
     private val repositories = services.repositories
     private val downloader = services.downloader
+    private val clearOnClose = services.clearOnClose
     private val privateTabs = services.privateTabs
     private val settingsRepository = services.settings
     private val searchSuggestions = services.searchSuggestions
@@ -394,13 +397,36 @@ class BrowserState(
 
     fun updateSettings(change: (Settings) -> Settings) = settingsRepository.update(change)
 
-    /** True while the bar that says the engine is old shows, at most once a week (SPEC, "About"). */
-    var engineNoticeDue by mutableStateOf(EngineAge.noticeDue(EngineAge.builtAt, Instant.now(), settingsRepository.engineNoticeDismissedAt))
-        private set
+    private val releases = services.releases
 
-    fun dismissEngineNotice() {
-        engineNoticeDue = false
-        settingsRepository.engineNoticeDismissedAt = Instant.now()
+    private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?) =
+        UpdateNotice.of(settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now())
+
+    /** What About says of a newer version or an old engine (SPEC, "About"). */
+    val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, ::updateNotice)
+        .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value))
+
+    private val updateBarDismissals = MutableStateFlow(0)
+
+    private fun updateBar(notice: UpdateNotice) =
+        UpdateNotice.bar(notice, settingsRepository.releaseBarDismissed, settingsRepository.engineNoticeDismissedAt, Instant.now())
+
+    /** What the bar at start says of [updateNotice]: an old engine at most once a week, a newer version until dismissed. */
+    val updateBar: StateFlow<UpdateNotice> = combine(updateNotice, updateBarDismissals) { notice, _ -> updateBar(notice) }
+        .stateIn(scope, SharingStarted.Eagerly, updateBar(updateNotice.value))
+
+    fun dismissUpdateBar() {
+        when (val shown = updateBar.value) {
+            is UpdateNotice.Newer -> settingsRepository.releaseBarDismissed = shown.version
+            UpdateNotice.EngineOld -> settingsRepository.engineNoticeDismissedAt = Instant.now()
+            UpdateNotice.None -> return
+        }
+        updateBarDismissals.value++
+    }
+
+    /** Asks for the latest release when "Check for new versions" is on and a day has passed (ADR 0016). */
+    private fun askForRelease() {
+        scope.launch { releases.askIfDue() }
     }
 
     /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
@@ -566,6 +592,8 @@ class BrowserState(
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
         services.serveSites()
+        // Turned on, "Check for new versions" asks at once, unless it asked within the day.
+        scope.launch { settings.map { it.checkForUpdates }.distinctUntilChanged().drop(1).collect { if (it) askForRelease() } }
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -1205,6 +1233,7 @@ class BrowserState(
     fun foreground() {
         // Each start of the app reads what the other devices changed (SPEC, "Sync").
         sync.syncSoon()
+        askForRelease()
         closeOldTabs()
         val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
         extensionGate.serve(profile)
@@ -1376,9 +1405,9 @@ class BrowserState(
         scope.launch { tabRepository.reorder(profile.id, order) }
     }
 
-    fun create(name: String, look: ProfileLook, locked: Boolean = false) {
+    fun create(name: String, look: ProfileLook, locked: Boolean = false, clearOnClose: Boolean = false) {
         scope.launch {
-            val created = profileRepository.create(name, look.color, look.icon, look.emoji, look.tint, locked)
+            val created = profileRepository.create(name, look.color, look.icon, look.emoji, look.tint, locked, clearOnClose)
             // The person who just made it is the one looking at it.
             if (locked) unlock(setOf(Lock.Profile(created.id)))
         }
@@ -1424,6 +1453,10 @@ class BrowserState(
 
     /** Whether [profile], as stored, has its lock on: a caller's copy may be stale. */
     private fun isLocked(profile: ProfileId): Boolean = profiles.value.firstOrNull { it.id == profile }?.locked == true
+
+    /** The locks still closed of [profiles]: what must be unlocked before their rules show (SPEC, "Locks"). */
+    fun locksBefore(profiles: List<Profile>): Set<Lock.Profile> =
+        unlocked.before(profiles.map { it.id }.filter(::isLocked)).filterIsInstance<Lock.Profile>().toSet()
 
     /** What must be unlocked before [profile] is deleted, or its lock turned off. */
     fun locksBefore(profile: Profile): Set<Lock> = unlocked.before(listOf(profile.id).filter(::isLocked))
@@ -2139,7 +2172,9 @@ class BrowserState(
         if (BrowsingData.Cookies in choices) {
             // Its service workers go with its site data, and their subscriptions with them.
             webPush.stop(profile.id)
-            WebProfile.of(profile.id).clear(context)
+            // An open page keeps its sign-in and a tracker its id in memory, and would write them
+            // back: the Profile's open pages load again once the engine has the wipe.
+            WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
@@ -2161,7 +2196,16 @@ class BrowserState(
                 if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
+            if (BrowsingData.Downloads in choices) unlistDownloads(downloadRepository, downloader, profile.id, since)
         }
+    }
+
+    /** Loads the live normal Tabs and windows of [profile] again, as after a site's data is cleared. */
+    private fun reloadOpenPages(profile: ProfileId) {
+        live.values
+            .filter { it.saved.profileId == profile && !it.saved.isPrivate && it.tab.url?.let(WebAddress::isWebAddress) == true }
+            .forEach { it.tab.reload() }
+        OpenWindows.reloadPages(profile)
     }
 
     /**
@@ -2365,6 +2409,20 @@ class BrowserState(
         live.keys.toList().forEach(::destroy)
         heldStores.values.forEach(GeckoSession::close)
         heldStores.clear()
+    }
+
+    /**
+     * The window closed (SPEC, "Clear when Okapi closes"): the Tabs and windows of each Profile
+     * with it on end now, and the Profile is cleared.
+     */
+    fun clearProfilesOnClose() {
+        val ids = profiles.value.filter { it.clearOnClose }.map { it.id }.toSet()
+        if (ids.isEmpty()) return
+        live.values.filter { it.saved.profileId in ids && !it.saved.isPrivate }.map { it.saved.id }.forEach(::destroy)
+        unloadedStates.entries.removeAll { (id, state) -> state.first in ids && !id.isPrivate }
+        ids.forEach(previews::removeProfile)
+        OpenWindows.close(ids)
+        clearOnClose.clearSoon(ids)
     }
 
     /**

@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">Kapat</string>
     <string name="get_newest_version">En yeni sürümü edinin</string>
     <string name="engine_old">Bu sürümün motoru %1$s tarihinde derlendi. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>
-    <string name="engine_old_prompt">Okapi\'nin motoru dört haftadan eski. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>
+    <string name="engine_old_prompt">Okapi\'nin motoru üç haftadan eski. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>
+    <string name="check_for_new_versions">Yeni sürümleri denetle</string>
+    <string name="check_for_new_versions_explanation">Okapi açıkken günde bir kez GitHub\'a en son sürümünü sorar. İstek çerez taşımaz, sizin veya sayfalarınız hakkında hiçbir şey içermez. Okapi onu asla indirmez.</string>
+    <string name="newer_version">Okapi %1$s çıktı.</string>
+    <string name="newer_version_engine">Okapi %1$s çıktı; daha yeni bir motor ve onun güvenlik düzeltmeleriyle.</string>
     <string name="perm_cookies">Oturumlar dahil her profilin çerezlerini okuma</string>
     <string name="extension_update_waiting">Bir güncelleme hazır. Okapi bir sonraki açılışında etkinleşir.</string>
     <string name="extension_cookies_note">Bir profilin çerezlerini silemez veya ayarlayamaz, bu yüzden bir çerez temizleyici onlar üzerinde çalışmaz.</string>
@@ -798,7 +802,7 @@
     <string name="history_range_hour">Son bir saat</string>
     <string name="history_range_days">Bugün ve dün</string>
     <string name="history_range_all">Tümü</string>
-    <string name="clear_range_note">Süre yalnızca geçmişe ve son kapatılan sekmelere uygulanır. Motor gerisini tüm zamanlar için siler.</string>
+    <string name="clear_range_note">Süre yalnızca geçmişe, son kapatılan sekmelere ve indirilenler listesine uygulanır. Motor gerisini tüm zamanlar için siler.</string>
     <string name="remove_visit">Bu ziyareti kaldır</string>
     <string name="remove_page_visits">Bu sayfaya yapılan her ziyareti kaldır</string>
     <string name="download_paused">Duraklatıldı</string>
@@ -880,4 +884,20 @@
     <string name="send_to_device_sent">Gönderildi. Sekme, Okapi %1$s üzerinde bir sonraki eşitlemede orada açılır.</string>
     <string name="push_hint">%1$s, yalnızca sayfalarından biri açıkken bildirim gönderebilir.</string>
     <string name="push_turn_on">Push\'u aç</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">Kilitli bir profilin %d kuralı, kilidi açana kadar gizli.</item>
+        <item quantity="other">Kilitli profillerin %d kuralı, kilidi açana kadar gizli.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Kilitli olan %1$s profilinde açılır. Kuralını görmek için kilidi açın.</string>
+    <string name="rule_replaces_locked">Kilitli olan %1$s profilinin bir kuralının yerini alır. Kaydetmeden önce kilidi açmanız istenir.</string>
+    <string name="perm_browser_settings">Tarayıcı ayarlarını okuma ve değiştirme</string>
+    <string name="perm_devtools">Açık sekmelerdeki verilerinize erişmek için geliştirici araçlarını genişletme</string>
+    <string name="perm_pkcs11">Kriptografik oturum açma hizmetleri sağlama</string>
+    <string name="perm_trial_ml">Cihazınızda yapay zekâ modelleri indirme ve çalıştırma</string>
+    <string name="perm_user_scripts">Verilerinize erişebilen, doğrulanmamış başkalarına ait betikleri çalıştırma. Buna yalnızca güvendiğiniz bir uzantı için izin verin.</string>
+    <string name="data_downloads">İndirilenler listesi. Dosyalar cihazda kalır.</string>
+    <string name="clear_on_close">Okapi kapanınca temizle</string>
+    <string name="clear_on_close_explanation">Okapi\'yi her kapattığınızda, menüdeki Okapi\'yi kapat ile ya da son uygulamalardan kaydırarak, bu profilin sekmeleri kapanır; geçmişi, çerezleri ve site verileri, son kapatılan sekmeleri ve indirilenler listesi temizlenir. Android Okapi\'yi önce sonlandırırsa, bunlar Okapi yeniden açıldığında, hiçbir sayfa yüklenmeden temizlenir. Yer imleri, okuma listesi ve site ayarları kalır.</string>
+    <string name="clear_on_close_warning">Her seferinde bu profildeki tüm sitelerden çıkış yaparsınız.</string>
+    <string name="close_okapi">Okapi\'yi kapat</string>
 </resources>

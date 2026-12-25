@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">बंद करें</string>
     <string name="get_newest_version">नया वर्शन पाएं</string>
     <string name="engine_old">इस वर्शन का इंजन %1$s को बना था। सुरक्षा सुधारों वाले नए वर्शन आ चुके हो सकते हैं।</string>
-    <string name="engine_old_prompt">Okapi का इंजन चार हफ़्ते से ज़्यादा पुराना है। सुरक्षा सुधारों वाले नए वर्शन आ चुके हो सकते हैं।</string>
+    <string name="engine_old_prompt">Okapi का इंजन तीन हफ़्ते से ज़्यादा पुराना है। सुरक्षा सुधारों वाले नए वर्शन आ चुके हो सकते हैं।</string>
+    <string name="check_for_new_versions">नए वर्शन देखें</string>
+    <string name="check_for_new_versions_explanation">Okapi खुला रहने पर दिन में एक बार GitHub से उसका सबसे नया रिलीज़ पूछता है। अनुरोध में कोई कुकी नहीं जाती, और न ही आपके या आपके पेजों के बारे में कुछ। Okapi इसे कभी डाउनलोड नहीं करता।</string>
+    <string name="newer_version">Okapi %1$s आ गया है।</string>
+    <string name="newer_version_engine">Okapi %1$s आ गया है, नए इंजन और उसके सुरक्षा सुधारों के साथ।</string>
     <string name="perm_cookies">हर प्रोफ़ाइल की कुकी पढ़ना, साइन-इन सहित</string>
     <string name="extension_update_waiting">एक अपडेट तैयार है। यह Okapi के अगली बार शुरू होने पर लागू होगा।</string>
     <string name="extension_cookies_note">यह किसी प्रोफ़ाइल की कुकी मिटा या सेट नहीं कर सकता, इसलिए कुकी क्लीनर उन पर काम नहीं करता।</string>
@@ -798,7 +802,7 @@
     <string name="history_range_hour">पिछला एक घंटा</string>
     <string name="history_range_days">आज और कल</string>
     <string name="history_range_all">सब कुछ</string>
-    <string name="clear_range_note">यह समय सिर्फ़ इतिहास और हाल में बंद किए गए टैब पर लागू होता है। इंजन बाकी सब शुरू से अब तक का मिटाता है।</string>
+    <string name="clear_range_note">यह समय सिर्फ़ इतिहास, हाल में बंद किए गए टैब और डाउनलोड की सूची पर लागू होता है। इंजन बाकी सब शुरू से अब तक का मिटाता है।</string>
     <string name="remove_visit">यह विज़िट हटाएँ</string>
     <string name="remove_page_visits">इस पेज की हर विज़िट हटाएँ</string>
     <string name="download_paused">रुका हुआ</string>
@@ -880,4 +884,20 @@
     <string name="send_to_device_sent">भेज दिया गया। अगली बार जब Okapi %1$s पर सिंक करेगा, तब वहाँ यह टैब खुलेगा।</string>
     <string name="push_hint">%1$s आपको सूचनाएँ तभी भेज सकता है जब उसका कोई पेज खुला हो।</string>
     <string name="push_turn_on">पुश चालू करें</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">लॉक प्रोफ़ाइल का %d नियम अनलॉक करने तक छिपा है।</item>
+        <item quantity="other">लॉक प्रोफ़ाइल के %d नियम अनलॉक करने तक छिपे हैं।</item>
+    </plurals>
+    <string name="check_link_rule_locked">%1$s में खुलता है, जो लॉक है। इसका नियम देखने के लिए अनलॉक करें।</string>
+    <string name="rule_replaces_locked">%1$s का एक नियम बदलता है, जो लॉक है। सेव करने से पहले अनलॉक करना होगा।</string>
+    <string name="perm_browser_settings">ब्राउज़र सेटिंग पढ़ना और बदलना</string>
+    <string name="perm_devtools">खुले टैब में आपके डेटा तक पहुँचने के लिए डेवलपर टूल बढ़ाना</string>
+    <string name="perm_pkcs11">क्रिप्टोग्राफ़िक साइन-इन सेवाएँ देना</string>
+    <string name="perm_trial_ml">आपके डिवाइस पर AI मॉडल डाउनलोड करना और चलाना</string>
+    <string name="perm_user_scripts">दूसरों की बिना जाँची स्क्रिप्ट चलाना, जो आपके डेटा तक पहुँच सकती हैं। सिर्फ़ भरोसेमंद एक्सटेंशन को इसकी अनुमति दें।</string>
+    <string name="data_downloads">डाउनलोड की सूची। फ़ाइलें डिवाइस पर रहती हैं।</string>
+    <string name="clear_on_close">Okapi बंद होने पर मिटाएँ</string>
+    <string name="clear_on_close_explanation">हर बार जब आप Okapi बंद करते हैं, मेन्यू में Okapi बंद करें से या हाल के ऐप से उसे स्वाइप करके, तो इस प्रोफ़ाइल के टैब बंद हो जाते हैं, और इसका इतिहास, कुकी और साइट डेटा, हाल में बंद किए गए टैब और डाउनलोड की सूची मिटा दी जाती है। अगर Android पहले Okapi को बंद कर देता है, तो ये अगली बार शुरू होने पर, कोई पेज लोड होने से पहले मिटा दिए जाते हैं। बुकमार्क, पठन सूची और साइट सेटिंग रहती हैं।</string>
+    <string name="clear_on_close_warning">हर बार, आप इस प्रोफ़ाइल की हर साइट से साइन आउट हो जाएँगे।</string>
+    <string name="close_okapi">Okapi बंद करें</string>
 </resources>

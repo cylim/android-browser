@@ -19,6 +19,8 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertContentDescriptionEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -228,6 +230,22 @@ class ProfilesUiTest {
         compose.onNodeWithTag("save-profile").assertIsEnabled()
         clickWhenStill("save-profile")
         assertEquals("School" to ProfileLook(ProfileColor.Amber, ProfileIcon.Star), saved)
+    }
+
+    @Test
+    fun clearWhenOkapiClosesIsOffAtFirstAndWarnsOfTheSignOutOnceOn() {
+        var saved: ProfileSwitches? = null
+        compose.setContent {
+            JrnyTheme {
+                ProfileEditorDialog(TestProfiles.work, canDelete = true, onSave = { _, _, switches -> saved = switches }, onDelete = {}, onDismiss = {})
+            }
+        }
+        compose.onNodeWithTag("profile-clear-on-close").performScrollTo().assertIsOff()
+        compose.onNodeWithTag("profile-clear-on-close-warning", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("profile-clear-on-close").performClick().assertIsOn()
+        compose.onNodeWithText("Each time, you'll be signed out of every site in this Profile.", useUnmergedTree = true).assertExists()
+        clickWhenStill("save-profile")
+        assertEquals(ProfileSwitches(locked = false, clearOnClose = true), saved)
     }
 
     @Test

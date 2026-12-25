@@ -45,7 +45,7 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="pp-title">
       <div class="hero-text">
-        <p class="eyebrow">Effective date: <time datetime="2026-12-24">24 December 2026</time></p>
+        <p class="eyebrow">Effective date: <time datetime="2026-12-25">25 December 2026</time></p>
         <h1 id="pp-title">Privacy policy</h1>
         <p class="lede">This policy covers Okapi by JRNY, the Android app with the application ID <code>app.jrny.browser</code>. It says what the app keeps on your device, what it sends off your device and who receives it, and how you delete it.</p>
         <p class="lede">In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names, and, only if you turn on push, to the push server of the distributor app you choose, which learns which sites notify you but not what they say.</p>
@@ -233,6 +233,15 @@
         <div class="feature-body">
           <p>Some streaming sites protect their videos against copying (DRM). The engine plays them through Android's own DRM system (Widevine on most devices), without asking first. To play such a video, your device's DRM system asks the site's licence server for a key. The request carries information about your device's DRM system, which the site and its DRM provider can use to tell devices apart.</p>
           <p>The first time a video needs it, Android may also ask Google to set up the DRM system on your device. Pages without protected video send none of this.</p>
+        </div>
+      </article>
+
+      <article class="feature" aria-labelledby="l-versions">
+        <div class="feature-name">
+          <h3 id="l-versions">Check for new versions</h3>
+        </div>
+        <div class="feature-body">
+          <p>Settings &rarr; About &rarr; &quot;Check for new versions&quot; is off until you turn it on. Then, once a day at most and only while you use Okapi, the app asks GitHub, which hosts Okapi's releases, for the latest one, at <code>api.github.com</code>. The request goes over HTTPS through the engine, carries no cookies, and names only &quot;Okapi&quot; as its user agent and English as its language, the same for everyone. It says nothing about you, your Profiles or your pages. GitHub receives your IP address and the time, under its own privacy statement. Okapi keeps only the newest version's number and whether it has a newer engine, and shows it in About. It never downloads or installs anything. Off, Okapi asks no server about new versions.</p>
         </div>
       </article>
 

@@ -34,19 +34,23 @@ class ProfileRepository(private val dao: ProfileDao) {
         emoji: String? = null,
         tint: ProfileTint = ProfileTint.Medium,
         locked: Boolean = false,
+        clearOnClose: Boolean = false,
     ): Profile {
         val clean = requireNotNull(ProfileName.clean(name)) { "Not a Profile name" }
         val shown = emoji?.let(ProfileEmoji::clean)
-        val id = dao.insertActive(ProfileEntity(name = clean, color = color.name, icon = stored(icon, shown), tint = tint.name, locked = locked))
+        val id = dao.insertActive(ProfileEntity(name = clean, color = color.name, icon = stored(icon, shown), tint = tint.name, locked = locked, clearOnClose = clearOnClose))
         // An emoji takes the icon's place for good: only one of the two is kept.
-        return Profile(ProfileId(id.toString()), clean, color, if (shown != null) ProfileIcon.Person else icon, shown, tint, locked)
+        return Profile(ProfileId(id.toString()), clean, color, if (shown != null) ProfileIcon.Person else icon, shown, tint, locked, clearOnClose = clearOnClose)
     }
 
-    /** Renames [profile], changes its look, or turns its lock on or off. */
+    /** Renames [profile], changes its look, or turns its lock or "Clear when Okapi closes" on or off. */
     suspend fun update(profile: Profile) {
         val clean = requireNotNull(ProfileName.clean(profile.name)) { "Not a Profile name" }
-        dao.update(profile.id.toLong(), clean, profile.color.name, stored(profile.icon, profile.emoji?.let(ProfileEmoji::clean)), profile.tint.name, profile.locked)
+        dao.update(profile.id.toLong(), clean, profile.color.name, stored(profile.icon, profile.emoji?.let(ProfileEmoji::clean)), profile.tint.name, profile.locked, profile.clearOnClose)
     }
+
+    /** The Profiles with "Clear when Okapi closes" on. */
+    suspend fun clearOnCloseIds(): List<ProfileId> = dao.clearOnCloseIds().map { ProfileId(it.toString()) }
 
     /** Lets [id]'s sites push, or stops them (SPEC, "Push"). */
     suspend fun setPush(id: ProfileId, push: Boolean) = dao.setPush(id.toLong(), push)
@@ -80,6 +84,7 @@ class ProfileRepository(private val dao: ProfileDao) {
         tint = enumValueOrNull<ProfileTint>(row.tint) ?: ProfileTint.Medium,
         locked = row.locked,
         push = row.push,
+        clearOnClose = row.clearOnClose,
     )
 
     /** The icon column holds an icon's name, or an emoji behind [EMOJI]. */

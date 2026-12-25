@@ -627,7 +627,11 @@
     <string name="close_old_tabs_confirm">닫기</string>
     <string name="get_newest_version">최신 버전 받기</string>
     <string name="engine_old">이 버전의 엔진은 %1$s에 빌드되었습니다. 보안 수정이 담긴 새 버전이 나왔을 수 있습니다.</string>
-    <string name="engine_old_prompt">Okapi의 엔진이 4주 넘게 지났습니다. 보안 수정이 담긴 새 버전이 나왔을 수 있습니다.</string>
+    <string name="engine_old_prompt">Okapi의 엔진이 3주 넘게 지났습니다. 보안 수정이 담긴 새 버전이 나왔을 수 있습니다.</string>
+    <string name="check_for_new_versions">새 버전 확인</string>
+    <string name="check_for_new_versions_explanation">Okapi가 열려 있는 동안 하루에 한 번 GitHub에 최신 릴리스를 묻습니다. 요청에는 쿠키도, 사용자나 페이지에 관한 정보도 담기지 않습니다. Okapi는 이를 절대 다운로드하지 않습니다.</string>
+    <string name="newer_version">Okapi %1$s이(가) 나왔습니다.</string>
+    <string name="newer_version_engine">Okapi %1$s이(가) 나왔습니다. 새 엔진과 그 보안 수정이 담겨 있습니다.</string>
     <string name="perm_cookies">로그인 정보를 포함한 모든 프로필의 쿠키 읽기</string>
     <string name="extension_update_waiting">업데이트가 준비되었습니다. 다음에 Okapi를 시작할 때 적용됩니다.</string>
     <string name="extension_cookies_note">프로필의 쿠키를 삭제하거나 설정할 수 없으므로 쿠키 정리 도구는 작동하지 않습니다.</string>
@@ -777,7 +781,7 @@
     <string name="history_range_hour">지난 1시간</string>
     <string name="history_range_days">오늘과 어제</string>
     <string name="history_range_all">전체</string>
-    <string name="clear_range_note">기간은 방문 기록과 최근 닫은 탭에만 적용됩니다. 나머지는 엔진이 전체 기간을 삭제합니다.</string>
+    <string name="clear_range_note">기간은 방문 기록, 최근 닫은 탭, 다운로드 목록에만 적용됩니다. 나머지는 엔진이 전체 기간을 삭제합니다.</string>
     <string name="remove_visit">이 방문 삭제</string>
     <string name="remove_page_visits">이 페이지의 모든 방문 삭제</string>
     <string name="download_paused">일시중지됨</string>
@@ -859,4 +863,19 @@
     <string name="send_to_device_sent">보냈습니다. 다음에 %1$s에서 Okapi가 동기화하면 그곳에서 탭이 열립니다.</string>
     <string name="push_hint">%1$s은(는) 페이지 중 하나가 열려 있는 동안에만 알림을 보낼 수 있습니다.</string>
     <string name="push_turn_on">푸시 켜기</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">잠긴 프로필의 규칙 %d개는 잠금을 해제할 때까지 숨겨집니다.</item>
+    </plurals>
+    <string name="check_link_rule_locked">잠겨 있는 %1$s에서 열립니다. 규칙을 보려면 잠금을 해제하세요.</string>
+    <string name="rule_replaces_locked">잠겨 있는 %1$s의 규칙을 대체합니다. 저장하려면 먼저 잠금을 해제해야 합니다.</string>
+    <string name="perm_browser_settings">브라우저 설정 읽기 및 변경</string>
+    <string name="perm_devtools">열린 탭의 데이터에 접근하도록 개발자 도구 확장</string>
+    <string name="perm_pkcs11">암호화 로그인 서비스 제공</string>
+    <string name="perm_trial_ml">기기에서 AI 모델 다운로드 및 실행</string>
+    <string name="perm_user_scripts">데이터에 접근할 수 있는, 검증되지 않은 다른 사람의 스크립트 실행. 신뢰하는 확장 프로그램에만 허용하세요.</string>
+    <string name="data_downloads">다운로드 목록. 파일은 기기에 남습니다.</string>
+    <string name="clear_on_close">Okapi를 닫을 때 삭제</string>
+    <string name="clear_on_close_explanation">메뉴의 Okapi 닫기나 최근 앱에서 밀어서 Okapi를 닫을 때마다 이 프로필의 탭이 닫히고, 방문 기록, 쿠키 및 사이트 데이터, 최근 닫은 탭, 다운로드 목록이 삭제됩니다. Android가 먼저 Okapi를 종료하면 다시 시작할 때 페이지가 로드되기 전에 삭제됩니다. 북마크, 읽기 목록, 사이트 설정은 남습니다.</string>
+    <string name="clear_on_close_warning">그때마다 이 프로필의 모든 사이트에서 로그아웃됩니다.</string>
+    <string name="close_okapi">Okapi 닫기</string>
 </resources>

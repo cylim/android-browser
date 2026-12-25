@@ -23,6 +23,13 @@ import kotlinx.coroutines.flow.first
 class CustomTabActivity : PageWindowActivity() {
     private var request: CustomTabRequest? = null
 
+    /**
+     * Android 13 and later: always, as the window lives in the caller's task, whose card Okapi can't
+     * change once the person leaves. A lock or a clear that comes later would leave the page there.
+     * Android 10 to 12 could only block screenshots too, so there only a locked Profile's stays out.
+     */
+    override fun hiddenFromRecents(profile: Profile?) = Build.VERSION.SDK_INT >= 33 || super.hiddenFromRecents(profile)
+
     override suspend fun choose(): Pair<Profile, String>? {
         val request = CustomTabRequest.of(intent, CustomTabRequest.isDark(resources.configuration)) ?: return null
         this.request = request

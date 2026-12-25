@@ -28,6 +28,7 @@ import kotlin.concurrent.thread
  *   (realm "Test realm") otherwise;
  * - `no-content` answers 204 No Content, a response with no page;
  * - `slow:millis:html` answers with `html` after waiting `millis` milliseconds.
+ * - `status:code:seconds:body` answers with that HTTP status code, `Retry-After: seconds` and `body`;
  * - `cut:name:length:content` answers with `content` as a file to save under `name`, saying it is
  *   `length` bytes long, and then hangs up, as a connection cut short;
  * - `stall:name:content` does the same, then sends nothing more and keeps the connection open
@@ -57,6 +58,9 @@ class TestServer(
 
     /** Every request so far: its path and the `Authorization` header it carried (empty when none). */
     val authorizations: MutableList<Pair<String, String>> = java.util.concurrent.CopyOnWriteArrayList()
+
+    /** Every request so far: its path and every header line it carried, in order. */
+    val headers: MutableList<Pair<String, List<String>>> = java.util.concurrent.CopyOnWriteArrayList()
 
     /** Every request so far: its path and the client's port, which names the connection it came on. */
     val ports: MutableList<Pair<String, Int>> = java.util.concurrent.CopyOnWriteArrayList()
@@ -117,9 +121,11 @@ class TestServer(
         var referrer = ""
         var range = ""
         var ifRange = ""
+        val lines = mutableListOf<String>()
         while (true) {
             val header = reader.readLine()
             if (header.isNullOrEmpty()) break
+            lines += header
             if (header.startsWith("Cookie:", ignoreCase = true)) cookies = header.substringAfter(':').trim()
             if (header.startsWith("Authorization:", ignoreCase = true)) authorization = header.substringAfter(':').trim()
             if (header.startsWith("User-Agent:", ignoreCase = true)) agent = header.substringAfter(':').trim()
@@ -128,6 +134,7 @@ class TestServer(
             if (header.startsWith("If-Range:", ignoreCase = true)) ifRange = header.substringAfter(':').trim()
         }
         requests += path to cookies
+        headers += path to lines.toList()
         referrers += path to referrer
         authorizations += path to authorization
         ports += path to client.port
@@ -145,10 +152,12 @@ class TestServer(
         val from = range.removePrefix("bytes=").removeSuffix("-").toIntOrNull()?.takeIf { ranged != null && ifRange == "\"v1\"" }
         val script = page?.removePrefix("script:")?.takeIf { page.startsWith("script:") }
         val xpi = page?.removePrefix("xpi:")?.takeIf { page.startsWith("xpi:") }
+        val coded = page?.removePrefix("status:")?.takeIf { page.startsWith("status:") }?.split(':', limit = 3)
         val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
         val signedIn = auth != null &&
             authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
         val status = when {
+            coded != null -> "${coded[0]} Answer\r\nRetry-After: ${coded[1]}"
             auth != null && !signedIn -> "401 Unauthorized\r\nWWW-Authenticate: Basic realm=\"Test realm\""
             bounce != null -> "302 Found\r\nSet-Cookie: ${bounce[0]}; Path=/; Max-Age=600\r\nLocation: $redirect"
             redirect != null -> "302 Found\r\nLocation: $redirect"
@@ -168,6 +177,7 @@ class TestServer(
             page == "echo-agent" -> "<title>agent: $agent</title>"
             page == "no-content" -> ""
             auth != null -> if (signedIn) auth[2] else "<title>unauthorized</title>"
+            coded != null -> coded[2]
             download != null -> download.substringAfter(':').substring(from ?: 0)
             script != null -> script
             xpi != null -> xpi

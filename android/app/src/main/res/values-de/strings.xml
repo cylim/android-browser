@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">Schließen</string>
     <string name="get_newest_version">Neueste Version holen</string>
     <string name="engine_old">Die Engine in dieser Version wurde am %1$s gebaut. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
-    <string name="engine_old_prompt">Okapis Engine ist über vier Wochen alt. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
+    <string name="engine_old_prompt">Okapis Engine ist über drei Wochen alt. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
+    <string name="check_for_new_versions">Nach neuen Versionen suchen</string>
+    <string name="check_for_new_versions_explanation">Fragt einmal am Tag, während Okapi offen ist, GitHub nach der neuesten Version. Die Anfrage enthält keine Cookies und nichts über dich oder deine Seiten. Okapi lädt sie nie herunter.</string>
+    <string name="newer_version">Okapi %1$s ist erschienen.</string>
+    <string name="newer_version_engine">Okapi %1$s ist erschienen, mit einer neueren Engine und ihren Sicherheitskorrekturen.</string>
     <string name="perm_cookies">Die Cookies jedes Profils lesen, Anmeldungen eingeschlossen</string>
     <string name="extension_update_waiting">Update bereit. Es gilt beim nächsten Start von Okapi.</string>
     <string name="extension_cookies_note">Sie kann die Cookies eines Profils weder löschen noch setzen, daher wirkt ein Cookie-Löscher auf sie nicht.</string>
@@ -798,7 +802,7 @@
     <string name="history_range_hour">Letzte Stunde</string>
     <string name="history_range_days">Heute und gestern</string>
     <string name="history_range_all">Alles</string>
-    <string name="clear_range_note">Der Zeitraum gilt nur für den Verlauf und zuletzt geschlossene Tabs. Den Rest löscht die Engine für den gesamten Zeitraum.</string>
+    <string name="clear_range_note">Der Zeitraum gilt nur für den Verlauf, zuletzt geschlossene Tabs und die Liste der Downloads. Den Rest löscht die Engine für den gesamten Zeitraum.</string>
     <string name="remove_visit">Diesen Besuch entfernen</string>
     <string name="remove_page_visits">Jeden Besuch dieser Seite entfernen</string>
     <string name="download_paused">Pausiert</string>
@@ -880,4 +884,20 @@
     <string name="send_to_device_sent">Gesendet. Der Tab öffnet sich auf %1$s, sobald Okapi dort das nächste Mal synchronisiert.</string>
     <string name="push_hint">%1$s kann dich nur benachrichtigen, solange eine seiner Seiten geöffnet ist.</string>
     <string name="push_turn_on">Push einschalten</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d Regel eines gesperrten Profils ist bis zum Entsperren ausgeblendet.</item>
+        <item quantity="other">%d Regeln gesperrter Profile sind bis zum Entsperren ausgeblendet.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Öffnet sich in %1$s, das gesperrt ist. Entsperre, um die Regel zu sehen.</string>
+    <string name="rule_replaces_locked">Ersetzt eine Regel von %1$s, das gesperrt ist. Zum Speichern musst du zuerst entsperren.</string>
+    <string name="perm_browser_settings">Browsereinstellungen lesen und ändern</string>
+    <string name="perm_devtools">Entwicklerwerkzeuge erweitern, um auf deine Daten in offenen Tabs zuzugreifen</string>
+    <string name="perm_pkcs11">Kryptografische Anmeldedienste bereitstellen</string>
+    <string name="perm_trial_ml">KI-Modelle auf dein Gerät laden und ausführen</string>
+    <string name="perm_user_scripts">Ungeprüfte Skripte anderer ausführen, die auf deine Daten zugreifen können. Erlaube das nur einer Erweiterung, der du vertraust.</string>
+    <string name="data_downloads">Liste der Downloads. Die Dateien bleiben auf dem Gerät.</string>
+    <string name="clear_on_close">Beim Schließen von Okapi löschen</string>
+    <string name="clear_on_close_explanation">Jedes Mal, wenn du Okapi schließt, mit „Okapi schließen“ im Menü oder indem du es aus den letzten Apps wischst, schließen sich die Tabs dieses Profils, und sein Verlauf, Cookies und Websitedaten, zuletzt geschlossene Tabs und die Liste der Downloads werden gelöscht. Beendet Android Okapi vorher, werden sie beim nächsten Start gelöscht, bevor eine Seite lädt. Lesezeichen, die Leseliste und Website-Einstellungen bleiben.</string>
+    <string name="clear_on_close_warning">Jedes Mal wirst du bei jeder Website in diesem Profil abgemeldet.</string>
+    <string name="close_okapi">Okapi schließen</string>
 </resources>

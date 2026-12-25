@@ -73,9 +73,9 @@ class LinksUi(
     val justClosed: List<app.jrny.browser.tab.ClosedTab> = emptyList(),
     val undoClose: () -> Unit = {},
     val dismissJustClosed: () -> Unit = {},
-    /** True while the bar that says the engine is old shows (SPEC, "About"). */
-    val engineOld: Boolean = false,
-    val dismissEngineOld: () -> Unit = {},
+    /** What the bar at start says of a newer version or an old engine (SPEC, "About"). */
+    val update: app.jrny.browser.engine.UpdateNotice = app.jrny.browser.engine.UpdateNotice.None,
+    val dismissUpdate: () -> Unit = {},
     /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
     val justUnpinned: String? = null,
     val undoUnpin: () -> Unit = {},

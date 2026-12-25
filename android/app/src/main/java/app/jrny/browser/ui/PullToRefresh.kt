@@ -6,6 +6,7 @@ import android.view.MotionEvent
 import android.view.ViewGroup
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 import org.mozilla.geckoview.PanZoomController
 import org.mozilla.geckoview.PanZoomController.InputResultDetail
@@ -25,6 +26,16 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
 
     /** The engine's answer still to come about the touch that started the latest gesture. */
     private var latest: GeckoResult<InputResultDetail>? = null
+
+    override fun setSession(session: GeckoSession) {
+        PageSelection.attach(context, session)
+        super.setSession(session)
+    }
+
+    override fun releaseSession(): GeckoSession? {
+        session?.let(PageSelection::detach)
+        return super.releaseSession()
+    }
 
     /** The Bottom Bar that slides as the person scrolls this page, or null where none does. */
     var bar: DynamicBar? = null

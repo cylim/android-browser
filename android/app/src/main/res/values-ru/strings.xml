@@ -684,7 +684,11 @@
     <string name="close_old_tabs_confirm">Закрыть</string>
     <string name="get_newest_version">Получить новую версию</string>
     <string name="engine_old">Движок этой версии собран %1$s. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
-    <string name="engine_old_prompt">Движку Okapi больше четырёх недель. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
+    <string name="engine_old_prompt">Движку Okapi больше трёх недель. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
+    <string name="check_for_new_versions">Проверять новые версии</string>
+    <string name="check_for_new_versions_explanation">Раз в день, пока Okapi открыт, спрашивает у GitHub свой последний выпуск. В запросе нет cookie и ничего о вас или ваших страницах. Okapi никогда его не скачивает.</string>
+    <string name="newer_version">Вышел Okapi %1$s.</string>
+    <string name="newer_version_engine">Вышел Okapi %1$s, с более новым движком и его исправлениями безопасности.</string>
     <string name="perm_cookies">Чтение куки всех профилей, включая входы в аккаунты</string>
     <string name="extension_update_waiting">Обновление готово. Оно вступит в силу при следующем запуске Okapi.</string>
     <string name="extension_cookies_note">Оно не может удалять или задавать куки профиля, поэтому очиститель куки на них не действует.</string>
@@ -840,7 +844,7 @@
     <string name="history_range_hour">Последний час</string>
     <string name="history_range_days">Сегодня и вчера</string>
     <string name="history_range_all">Всё</string>
-    <string name="clear_range_note">Период относится только к истории и недавно закрытым вкладкам. Остальное движок удаляет за всё время.</string>
+    <string name="clear_range_note">Период относится только к истории, недавно закрытым вкладкам и списку загрузок. Остальное движок удаляет за всё время.</string>
     <string name="remove_visit">Удалить это посещение</string>
     <string name="remove_page_visits">Удалить все посещения этой страницы</string>
     <string name="download_paused">Приостановлено</string>
@@ -922,4 +926,22 @@
     <string name="send_to_device_sent">Отправлено. Вкладка откроется на %1$s при следующей синхронизации Okapi там.</string>
     <string name="push_hint">%1$s может присылать уведомления, только пока открыта одна из его страниц.</string>
     <string name="push_turn_on">Включить пуш</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d правило заблокированного профиля скрыто до разблокировки.</item>
+        <item quantity="few">%d правила заблокированных профилей скрыты до разблокировки.</item>
+        <item quantity="many">%d правил заблокированных профилей скрыто до разблокировки.</item>
+        <item quantity="other">%d правила заблокированных профилей скрыты до разблокировки.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Открывается в %1$s, который заблокирован. Разблокируйте, чтобы увидеть правило.</string>
+    <string name="rule_replaces_locked">Заменяет правило профиля %1$s, который заблокирован. Перед сохранением нужно разблокировать.</string>
+    <string name="perm_browser_settings">Чтение и изменение настроек браузера</string>
+    <string name="perm_devtools">Расширение инструментов разработчика для доступа к данным в открытых вкладках</string>
+    <string name="perm_pkcs11">Предоставление криптографических служб входа</string>
+    <string name="perm_trial_ml">Загрузка и запуск моделей ИИ на устройстве</string>
+    <string name="perm_user_scripts">Запуск непроверенных чужих скриптов с доступом к вашим данным. Разрешайте это только расширению, которому доверяете.</string>
+    <string name="data_downloads">Список загрузок. Файлы остаются на устройстве.</string>
+    <string name="clear_on_close">Очищать при закрытии Okapi</string>
+    <string name="clear_on_close_explanation">Каждый раз, когда вы закрываете Okapi командой «Закрыть Okapi» в меню или смахиванием из недавних приложений, вкладки этого профиля закрываются, а его история, файлы cookie и данные сайтов, недавно закрытые вкладки и список загрузок очищаются. Если Android сначала завершит Okapi, они очистятся при следующем запуске, до загрузки любой страницы. Закладки, список для чтения и настройки сайтов остаются.</string>
+    <string name="clear_on_close_warning">Каждый раз вы будете выходить из всех сайтов в этом профиле.</string>
+    <string name="close_okapi">Закрыть Okapi</string>
 </resources>

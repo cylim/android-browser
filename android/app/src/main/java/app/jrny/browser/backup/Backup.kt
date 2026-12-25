@@ -79,6 +79,8 @@ data class BackupSettings(
     val readerFont: String? = null,
     val readerSize: Int? = null,
     val readerBackground: String? = null,
+    /** "Check for new versions", absent from backups of versions without it. */
+    val checkForUpdates: Boolean? = null,
 ) {
     /**
      * [here] with the settings a Replace takes. A value this version doesn't know is the default,
@@ -111,6 +113,7 @@ data class BackupSettings(
                 size = (readerSize ?: defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
                 background = ReaderBackground.entries.firstOrNull { it.name == readerBackground } ?: defaults.reader.background,
             ),
+            checkForUpdates = checkForUpdates ?: defaults.checkForUpdates,
         )
     }
 }
@@ -130,6 +133,8 @@ data class BackupProfile(
     val active: Boolean = false,
     /** Whether its sites may push notifications (SPEC, "Push"). Its subscriptions stay on the device. */
     val push: Boolean = false,
+    /** Whether "Clear when Okapi closes" is on (SPEC, "Clear when Okapi closes"). */
+    val clearOnClose: Boolean = false,
     val folders: List<BackupFolder> = emptyList(),
     val bookmarks: List<BackupBookmark> = emptyList(),
     /** Oldest first. */

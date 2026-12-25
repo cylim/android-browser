@@ -417,6 +417,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         if (incoming.customSearches != here.customSearches) {
             add(stringResource(R.string.setting_change, stringResource(R.string.custom_search_title), incoming.customSearches.joinToString { it.label }.ifEmpty { off }))
         }
+        if (incoming.checkForUpdates != here.checkForUpdates) add(stringResource(R.string.setting_change, stringResource(R.string.check_for_new_versions), incoming.checkForUpdates.word()))
         if (incoming.suggestions != here.suggestions) add(stringResource(R.string.setting_change, stringResource(R.string.search_suggestions), incoming.suggestions.word()))
         if (incoming.theme != here.theme) {
             val theme = when (incoming.theme) {

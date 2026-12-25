@@ -6,6 +6,7 @@ import androidx.compose.runtime.SideEffect
 import app.jrny.browser.engine.Extensions
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.UpdateNotice
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -244,6 +245,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             stop = browser::stopSync,
         ),
         countOldTabs = browser::oldTabCount,
+        updateNotice = browser.updateNotice.collectAsState().value,
         cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
             { hide ->
                 browser.answerCookieOffer()
@@ -264,6 +266,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         browser::saveLinkWrapper,
         browser::deleteLinkWrapper,
         browser::useDefaultLinkWrappers,
+        locked = browser.locksBefore(all).map { it.id }.toSet(),
+        unlock = { then -> guarded(browser.locksBefore(all), then) },
     )
 
     val links = LinksUi(
@@ -276,8 +280,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         // Only in the Tab the file came from.
         pageFileSaved = browser.pageFileSaved?.takeIf { it.tab == current.selected.id }?.let { it.fileName to it.saved },
         dismissPageFileSaved = browser::dismissPageFileSaved,
-        engineOld = browser.engineNoticeDue,
-        dismissEngineOld = browser::dismissEngineNotice,
+        update = browser.updateBar.collectAsState().value,
+        dismissUpdate = browser::dismissUpdateBar,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
         allowPopups = { browser.allowPopups(current.selected, browser.tabFor(current.selected)) },
@@ -287,7 +291,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
         savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
-        sendToDevice = browser.sync.devices.collectAsState().value.takeUnless { current.selected.isPrivate || profile.locked }.orEmpty(),
+        sendToDevice = browser.sync.devices.collectAsState().value.takeUnless { current.selected.isPrivate || profile.locked || profile.clearOnClose }.orEmpty(),
         send = { device, sent -> browser.sendToDevice(current.selected, browser.tabFor(current.selected), device, sent) },
         justClosed = browser.justClosed.filter { it.profileId == profile.id },
         undoClose = browser::undoClose,
@@ -317,11 +321,13 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         ProfileEditorDialog(
             profile = existing,
             canDelete = all.size > 1,
-            onSave = { name, look, locked ->
+            onSave = { name, look, switches ->
                 if (existing == null) {
-                    browser.create(name, look, locked)
+                    browser.create(name, look, switches.locked, switches.clearOnClose)
                 } else {
-                    browser.update(existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = locked))
+                    browser.update(
+                        existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = switches.locked, clearOnClose = switches.clearOnClose),
+                    )
                 }
                 editing = null
             },
@@ -801,13 +807,14 @@ fun BrowserWindow(
                         )
                         null -> if (translationPrompt != null) {
                             translationPrompt()
-                        } else if (links.engineOld) {
-                            EngineOldPrompt(
+                        } else if (links.update != UpdateNotice.None) {
+                            UpdatePrompt(
+                                links.update,
                                 onGet = {
-                                    links.dismissEngineOld()
+                                    links.dismissUpdate()
                                     links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
                                 },
-                                onDismiss = links.dismissEngineOld,
+                                onDismiss = links.dismissUpdate,
                             )
                         }
                     }

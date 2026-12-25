@@ -10,7 +10,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Engine and build, 2026-12-23
 
-- GeckoView 162 and uBlock Origin 1.78.0. A daily check opens an issue while Okapi ships an older one, and Dependabot now sees GeckoView.
+- GeckoView 162 and uBlock Origin 1.78.2. A daily check opens an issue while Okapi ships an older one, and Dependabot now sees GeckoView.
 - The APK is about 100 MB to download, down from 208 MB: its native libraries are compressed.
 - Okapi no longer asks the device's font provider for an emoji font at start.
 - Gradle checks every dependency against its SHA-256 hash. CI builds the release APK and checks that no debug log call is left in it.
@@ -205,7 +205,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Opening a large file that isn't a backup says so instead of running out of memory.
 - Safe Browsing off now stops the engine's downloads of Google's lists too, which went on before. Mozilla's block of harmful extensions stays on.
 - Adding an extension says that it can read and change the pages of every Profile, not only see them, and one with the cookies permission says it reads every Profile's cookies. Its page says it can't delete them.
-- Once its engine is four weeks old, Okapi says that newer versions with security fixes may be out, in Settings → About and in a bar at start once a week, with "Get the newest version". It asks no server. The website and SECURITY.md say how to hear of each new version.
+- Once its engine is old, Okapi says that newer versions with security fixes may be out, in Settings → About and in a bar at start once a week, with "Get the newest version". It asks no server. The website and SECURITY.md say how to hear of each new version.
 - An extension update that waits for the next start, as uBlock Origin's do, says so on the extension's row.
 - The website no longer says that nothing in one Profile is visible from another, since extensions work in all of them. Each of its protective sentences names the test that proves it, and the site's build fails when that test is gone.
 - Clearing a Profile's cookies, and deleting a Profile, say that the engine still keeps the names of sites that asked for HTTPS only, until Okapi's storage is cleared in Android's settings. GeckoView can't clear them for one Profile.
@@ -504,6 +504,24 @@ Everything below is new in 0.1.0, in the order it landed.
 - The app starts a little sooner: the files a page left in the cache at the last start are removed off the main thread. CI times every cold start against a budget, and fails a release APK that grows more than 5%.
 - The handle on top of the Profile sheet, the site sheet and an extension's popup is 48dp wide, so it is as easy to tap as every other control. The accessibility checks now walk every screen with content in it, on the phone and the tablet, at 200% text, in dark theme and in Arabic.
 
+### Ways out of a Private Tab or a locked Profile, 2026-12-25
+
+- Fixed: a page's `intent:` link for a web page that named Okapi, or another browser, went out to Android and came back as an Incoming Link: out of a Private Tab, or into the Profile a Site Rule names. It now loads in the same Tab.
+- Share and a page's own Share button leave Okapi out of Android's share sheet, and a Private Tab's menu of selected text has no "Search in Okapi". Both would have opened the text in a normal Tab.
+- Settings → Site Rules no longer shows the rules of a Profile whose lock is closed. One line says how many there are, with Unlock. "Check a link" names only the Profile such a link opens in, and a new rule for one of their sites waits for the unlock.
+- The add dialog for an extension names every permission Firefox warns about, `declarativeNetRequestFeedback` ("Read browsing history") and `userScripts` among them. A test reads the engine's own list and fails on a permission Okapi has no words for.
+- Clearing cookies and site data loads the Profile's open pages again, so a page left running can't put back the sign-in or the id it held.
+- Clear browsing data can clear the list of downloads. The files stay on the device.
+- "Clear when Okapi closes", in the Profile editor and off at first, closes a Profile's Tabs and clears its history, cookies and site data, recently closed Tabs and list of downloads each time Okapi closes: with "Close Okapi" in the page menu, or a swipe out of the recent apps. If Android ends Okapi first, or the device restarts, the next start clears it before any page of it loads. Bookmarks, the reading list and Site settings stay. Such a Profile takes no part in Sync.
+- On Android 13 and later, a Custom Tab stays out of the calling app's picture in Recents, so a lock turned on later, or a clear, leaves no page there.
+
+### News of new versions, fingerprinting, sync with the app closed, 2026-12-25
+
+- Settings → About → "Check for new versions", off at first, asks GitHub once a day while you use Okapi whether a newer version is out, with no cookies and nothing about you. About and a bar at start then name it, and say whether it has a newer engine with security fixes. Okapi never downloads it ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)).
+- Without the check, Okapi says its engine is old after 22 days instead of four weeks: Mozilla has built a newer engine within 21 days every time since 2022.
+- Okapi now names the engine's fingerprinting protection for ordinary Profiles, so an engine update can't drop it unseen: a canvas a page reads back differs by site and by Profile, a page sees no system bars, and touch points are rounded. A test checks that two Profiles read a canvas differently. Private Tabs keep the stronger protection.
+- While sync is on, Okapi also syncs about every 6 hours with the app closed, through Android's job scheduler. A Profile with a lock or with "Clear when Okapi closes" still takes no part.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
@@ -513,7 +531,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
-- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
+- Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has one browser window, so two Profiles can't sit side by side in split screen.
 - Not in v1: a built-in password manager.

@@ -28,7 +28,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 import app.jrny.browser.engine.EngineAge
-import java.time.Instant
+import app.jrny.browser.engine.UpdateNotice
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -47,14 +47,27 @@ data class OpenSourceComponent(val name: String, val by: String, val license: St
 const val PRIVACY_POLICY = "https://cy.my/android-browser/privacy.html"
 const val SOURCE_CODE = "https://github.com/cylim/android-browser"
 
+/** What a newer version is said with, or null for any other [notice]. */
+@Composable
+fun updateText(notice: UpdateNotice): String? = (notice as? UpdateNotice.Newer)?.let {
+    stringResource(if (it.newerEngine) R.string.newer_version_engine else R.string.newer_version, it.version)
+}
+
 /**
  * The end of the settings (SPEC, "Browsing features"): Okapi's version and its engine's, the
  * privacy policy and the source code, which open in a new Tab ([onOpenWeb]), and the open-source
- * licenses, which open in a dialog. While the engine is old at [now], it says so, with a way to the
- * newest version.
+ * licenses, which open in a dialog. Under the versions, "Check for new versions" ([checking],
+ * changed with [onChecking]). While a newer version is out or the engine is old ([notice]), it
+ * says so, with a way to the newest version.
  */
 @Composable
-fun AboutSection(version: String, onOpenWeb: (String) -> Unit, now: Instant = Instant.now()) {
+fun AboutSection(
+    version: String,
+    onOpenWeb: (String) -> Unit,
+    notice: UpdateNotice = UpdateNotice.None,
+    checking: Boolean = false,
+    onChecking: (Boolean) -> Unit = {},
+) {
     var licenses by remember { mutableStateOf(false) }
     if (licenses) LicensesDialog(onOpenWeb, onDismiss = { licenses = false })
     Section(R.string.about)
@@ -67,11 +80,16 @@ fun AboutSection(version: String, onOpenWeb: (String) -> Unit, now: Instant = In
         )
     }
     val built = EngineAge.builtAt
-    if (built != null && EngineAge.isOld(built, now)) {
-        // Okapi doesn't update itself, and asks no server: the date is in the app (SPEC, "About").
-        val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }
-        Link(R.string.get_newest_version, stringResource(R.string.engine_old, date), "", "about-engine-old") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+    when (notice) {
+        is UpdateNotice.Newer -> Link(R.string.get_newest_version, updateText(notice).orEmpty(), "", "about-newer-version") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+        UpdateNotice.EngineOld -> if (built != null) {
+            // Okapi doesn't update itself. Without the check it asks no server: the date is in the app (SPEC, "About").
+            val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }
+            Link(R.string.get_newest_version, stringResource(R.string.engine_old, date), "", "about-engine-old") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+        }
+        UpdateNotice.None -> Unit
     }
+    Toggle(R.string.check_for_new_versions, stringResource(R.string.check_for_new_versions_explanation), checking, "setting-check-for-updates", onChange = onChecking)
     Link(R.string.privacy_policy, stringResource(R.string.privacy_policy_explanation), "", "about-privacy") { onOpenWeb(PRIVACY_POLICY) }
     Link(R.string.source_code, stringResource(R.string.source_code_explanation), "", "about-source") { onOpenWeb(SOURCE_CODE) }
     Link(R.string.open_source_licenses, stringResource(R.string.open_source_licenses_explanation), "", "about-licenses") { licenses = true }

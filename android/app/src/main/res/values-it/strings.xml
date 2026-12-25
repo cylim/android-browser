@@ -665,7 +665,11 @@
     <string name="close_old_tabs_confirm">Chiudile</string>
     <string name="get_newest_version">Scarica la versione più recente</string>
     <string name="engine_old">Il motore di questa versione è stato compilato il %1$s. Potrebbero essere uscite versioni più recenti con correzioni di sicurezza.</string>
-    <string name="engine_old_prompt">Il motore di Okapi ha più di quattro settimane. Potrebbero essere uscite versioni più recenti con correzioni di sicurezza.</string>
+    <string name="engine_old_prompt">Il motore di Okapi ha più di tre settimane. Potrebbero essere uscite versioni più recenti con correzioni di sicurezza.</string>
+    <string name="check_for_new_versions">Cerca nuove versioni</string>
+    <string name="check_for_new_versions_explanation">Una volta al giorno, mentre Okapi è aperto, chiede a GitHub la sua ultima versione. La richiesta non porta cookie né nulla su di te o sulle tue pagine. Okapi non la scarica mai.</string>
+    <string name="newer_version">È uscito Okapi %1$s.</string>
+    <string name="newer_version_engine">È uscito Okapi %1$s, con un motore più recente e le sue correzioni di sicurezza.</string>
     <string name="perm_cookies">Leggere i cookie di ogni profilo, accessi compresi</string>
     <string name="extension_update_waiting">Aggiornamento pronto. Si applica al prossimo avvio di Okapi.</string>
     <string name="extension_cookies_note">Non può eliminare né impostare i cookie di un profilo, quindi un pulitore di cookie non ha effetto su di essi.</string>
@@ -819,7 +823,7 @@
     <string name="history_range_hour">Ultima ora</string>
     <string name="history_range_days">Oggi e ieri</string>
     <string name="history_range_all">Tutto</string>
-    <string name="clear_range_note">Il periodo vale solo per la cronologia e le schede chiuse di recente. Il motore cancella il resto da sempre.</string>
+    <string name="clear_range_note">Il periodo vale solo per la cronologia, le schede chiuse di recente e l\'elenco dei download. Il motore cancella il resto da sempre.</string>
     <string name="remove_visit">Rimuovi questa visita</string>
     <string name="remove_page_visits">Rimuovi ogni visita a questa pagina</string>
     <string name="download_paused">In pausa</string>
@@ -901,4 +905,21 @@
     <string name="send_to_device_sent">Inviata. La scheda si apre su %1$s alla prossima sincronizzazione di Okapi su quel dispositivo.</string>
     <string name="push_hint">%1$s può inviarti notifiche solo mentre una delle sue pagine è aperta.</string>
     <string name="push_turn_on">Attiva Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d regola di un profilo bloccato è nascosta finché non sblocchi.</item>
+        <item quantity="many">%d regole di profili bloccati sono nascoste finché non sblocchi.</item>
+        <item quantity="other">%d regole di profili bloccati sono nascoste finché non sblocchi.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Si apre in %1$s, che è bloccato. Sblocca per vedere la regola.</string>
+    <string name="rule_replaces_locked">Sostituisce una regola di %1$s, che è bloccato. Per salvare devi prima sbloccare.</string>
+    <string name="perm_browser_settings">Leggere e modificare le impostazioni del browser</string>
+    <string name="perm_devtools">Estendere gli strumenti per sviluppatori per accedere ai tuoi dati nelle schede aperte</string>
+    <string name="perm_pkcs11">Fornire servizi di accesso crittografici</string>
+    <string name="perm_trial_ml">Scaricare ed eseguire modelli di IA sul tuo dispositivo</string>
+    <string name="perm_user_scripts">Eseguire script non verificati di altri che possono accedere ai tuoi dati. Consentilo solo a un\'estensione di cui ti fidi.</string>
+    <string name="data_downloads">Elenco dei download. I file restano sul dispositivo.</string>
+    <string name="clear_on_close">Cancella alla chiusura di Okapi</string>
+    <string name="clear_on_close_explanation">Ogni volta che chiudi Okapi, con Chiudi Okapi nel menu o scorrendolo via dalle app recenti, le schede di questo profilo si chiudono e vengono cancellati la cronologia, i cookie e i dati dei siti, le schede chiuse di recente e l\'elenco dei download. Se Android chiude Okapi prima, vengono cancellati al riavvio, prima che si carichi qualsiasi pagina. I segnalibri, l\'elenco di lettura e le impostazioni del sito restano.</string>
+    <string name="clear_on_close_warning">Ogni volta uscirai da tutti i siti in questo profilo.</string>
+    <string name="close_okapi">Chiudi Okapi</string>
 </resources>

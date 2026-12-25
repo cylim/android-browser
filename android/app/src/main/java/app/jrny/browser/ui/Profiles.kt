@@ -198,7 +198,7 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
 fun ProfileEditorDialog(
     profile: Profile?,
     canDelete: Boolean,
-    onSave: (name: String, look: ProfileLook, locked: Boolean) -> Unit,
+    onSave: (name: String, look: ProfileLook, switches: ProfileSwitches) -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
     canLock: Boolean = true,
@@ -207,6 +207,7 @@ fun ProfileEditorDialog(
     var name by remember { mutableStateOf(profile?.name.orEmpty()) }
     var look by remember { mutableStateOf(profile?.look ?: ProfileLook()) }
     var locked by remember { mutableStateOf(profile?.locked == true) }
+    var clearOnClose by remember { mutableStateOf(profile?.clearOnClose == true) }
     // What is typed for an emoji of one's own. The avatar takes its first emoji.
     var typedEmoji by remember { mutableStateOf(profile?.emoji?.takeIf { it !in ProfileEmoji.suggested }.orEmpty()) }
     var confirmDelete by remember { mutableStateOf(false) }
@@ -344,6 +345,7 @@ fun ProfileEditorDialog(
                     }
                     Switch(checked = locked, onCheckedChange = null, enabled = canLock || locked)
                 }
+                ClearOnCloseSwitch(clearOnClose) { clearOnClose = it }
                 if (profile != null) {
                     Spacer(Modifier.height(16.dp))
                     TextButton(
@@ -366,7 +368,7 @@ fun ProfileEditorDialog(
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(cleanName!!, look, locked) },
+                onClick = { onSave(cleanName!!, look, ProfileSwitches(locked, clearOnClose)) },
                 enabled = cleanName != null,
                 modifier = Modifier.testTag("save-profile"),
             ) { Text(stringResource(if (profile == null) R.string.create else R.string.save)) }

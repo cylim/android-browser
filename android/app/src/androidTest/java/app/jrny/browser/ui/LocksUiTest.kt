@@ -7,7 +7,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextClearance
+import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.ShortcutRequests
@@ -298,6 +304,50 @@ class LocksUiTest {
             assertFalse("the locked Profile's Tab was made live", onMain { browser.isLive(browser.active.value!!.selected.id) })
             assertTrue(server.requests.none { it.first == "/page" })
         }
+    }
+
+    @Test
+    fun siteRulesHideALockedProfilesRulesAndReplacingOneNeedsTheUnlock() {
+        val personal = lockActiveAndLeave()
+        onMain { browser.create("Work", ProfileLook()) }
+        await("Work active") { browser.activeProfile.value?.name == "Work" }
+        val work = active()
+        assertTrue(work.id != personal.id)
+        onMain {
+            browser.saveSiteRule(null, SitePattern.parse("myclinic.example")!!, personal)
+            browser.saveSiteRule(null, SitePattern.parse("news.example")!!, work)
+        }
+        await("rules saved") { browser.siteRules.value.size == 2 }
+        authenticator.grants = false
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
+        compose.onNodeWithTag("setting-site-rules").performScrollTo().performClick()
+        compose.onNodeWithText("news.example").assertExists()
+        compose.onNodeWithText("myclinic.example", substring = true).assertDoesNotExist()
+        compose.onNodeWithTag("site-rules-locked").assertExists()
+
+        // Check a link names the Profile it would wait in, as the lock would, but not the rule.
+        compose.onNodeWithTag("check-link").performTextInput("https://myclinic.example/visit")
+        compose.onNodeWithTag("check-link-answer", useUnmergedTree = true).assertTextContains("Personal", substring = true)
+        compose.onNodeWithTag("check-link-answer", useUnmergedTree = true).assert(hasText("myclinic", substring = true).not())
+        compose.onNodeWithTag("check-link").performTextClearance()
+
+        // A rule that would take the locked Profile's site elsewhere waits for the unlock.
+        compose.onNodeWithTag("add-site-rule").performClick()
+        compose.onNodeWithTag("rule-site-field").performTextInput("myclinic.example")
+        compose.onNodeWithTag("rule-site-explanation", useUnmergedTree = true).assertTextContains("Personal", substring = true)
+        compose.onNodeWithTag("save-site-rule").performClick()
+        compose.waitForIdle()
+        assertEquals(1, authenticator.asked)
+        assertEquals(personal.id, browser.siteRules.value.single { it.pattern.text == "myclinic.example" }.profileId)
+        compose.onNodeWithTag("site-rule-editor").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+
+        // After the unlock the rule shows like any other.
+        authenticator.grants = true
+        compose.onNodeWithTag("site-rules-unlock").performClick()
+        compose.onNodeWithText("myclinic.example").assertExists()
+        compose.onNodeWithTag("site-rules-locked").assertDoesNotExist()
     }
 
     @Test

@@ -9,14 +9,27 @@ import java.time.format.DateTimeFormatter
 /**
  * How old the engine in this version of Okapi is, from the build ID GeckoView carries. Okapi
  * doesn't update itself, so once its engine is old it says that newer versions with security fixes
- * may be out (SPEC, "About"). It asks no server: the date is in the app.
+ * may be out (SPEC, "About"). It asks no server: the date is in the app. The person's own check
+ * for new versions ([ReleaseCheck]) can say more, and [UpdateNotice] chooses between the two.
  */
 object EngineAge {
-    /** Mozilla has shipped a GeckoView build at most 19 days after the one before; 28 leaves a margin. */
-    private val OLD_AFTER: Duration = Duration.ofDays(28)
+    /**
+     * When the engine counts as old. Mozilla's Maven list of GeckoView release builds, read on
+     * 2026-12-25, has 239 builds from 2022 on. The longest gap between two of them is 21.01 days:
+     * 133.0.20241209150345 to 134.0.20241230151726. So 22 days after its build, a newer engine has
+     * always been built: 22 > 21.01. Before 2022 the gaps ran to 28 days and more, under an older
+     * schedule.
+     *
+     * Mozilla publishes a build some days after its build ID (162.0.20261204170453 came out 4 days
+     * later), and over the new year longer: 134.0 above came out on 2025-01-07, 29.06 days after
+     * 133.0 was built. So the notice says
+     * newer versions "may" be out. With "Check for new versions" on, the list says so within a day
+     * (ADR 0016).
+     */
+    private val OLD_AFTER: Duration = Duration.ofDays(22)
 
     /** While the engine is old, the bar at start shows at most this often. */
-    private val NOTICE_EVERY: Duration = Duration.ofDays(7)
+    val NOTICE_EVERY: Duration = Duration.ofDays(7)
 
     /** Where the newest version of Okapi is. */
     const val LATEST_RELEASE = "https://github.com/cylim/android-browser/releases/latest"
@@ -31,8 +44,48 @@ object EngineAge {
 
     /** True when an engine built at [builtAt] is old at [now]. An unknown build date never is. */
     fun isOld(builtAt: Instant?, now: Instant): Boolean = builtAt != null && Duration.between(builtAt, now) > OLD_AFTER
+}
 
-    /** True when the bar at start should show: the engine is old, and the bar wasn't dismissed in the last week. */
-    fun noticeDue(builtAt: Instant?, now: Instant, dismissedAt: Instant?): Boolean =
-        isOld(builtAt, now) && (dismissedAt == null || Duration.between(dismissedAt, now) >= NOTICE_EVERY)
+/** What Settings → About and the bar at start say of a newer version (SPEC, "About"). */
+sealed interface UpdateNotice {
+    /** Nothing to say. */
+    data object None : UpdateNotice
+
+    /** The engine is old, and no fresh answer from the release list says this is the latest. */
+    data object EngineOld : UpdateNotice
+
+    /** The release list named [version], newer than this app, with a [newerEngine] or not. */
+    data class Newer(val version: String, val newerEngine: Boolean) : UpdateNotice
+
+    companion object {
+        /**
+         * An answer that named no newer version stands in for the engine's age while it is this
+         * fresh: with the check on, the person hears of a new one within a day of it, or within
+         * three days while the device is offline.
+         */
+        val FRESH: Duration = Duration.ofDays(3)
+
+        /**
+         * What About says at [now], for an app of version [own] whose engine was built at
+         * [builtAt], while the person's check is on ([checking]) with the last answer [known].
+         */
+        fun of(checking: Boolean, known: KnownRelease?, own: AppVersion?, builtAt: Instant?, now: Instant): UpdateNotice {
+            if (checking && known != null) {
+                val named = known.version?.let(AppVersion::parse)
+                if (named != null && own != null && named > own) return Newer(named.toString(), known.newerEngine)
+                if (Duration.between(Instant.ofEpochMilli(known.answeredAt), now) <= FRESH) return None
+            }
+            return if (EngineAge.isOld(builtAt, now)) EngineOld else None
+        }
+
+        /**
+         * What the bar at start says: [notice], unless the person dismissed the bar for that
+         * version ([dismissedVersion]), or, for an old engine, in the last week ([dismissedAt]).
+         */
+        fun bar(notice: UpdateNotice, dismissedVersion: String?, dismissedAt: Instant?, now: Instant): UpdateNotice = when (notice) {
+            is Newer -> if (notice.version == dismissedVersion) None else notice
+            EngineOld -> if (dismissedAt == null || Duration.between(dismissedAt, now) >= EngineAge.NOTICE_EVERY) EngineOld else None
+            None -> None
+        }
+    }
 }

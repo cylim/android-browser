@@ -6,6 +6,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -35,6 +36,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -202,6 +204,16 @@ class CustomTabTest {
             } finally {
                 runBlocking { profiles.update(personal.copy(locked = false)) }
             }
+        }
+    }
+
+    @Test
+    fun aCustomTabOfAProfileWithoutALockStaysOutOfTheCallersRecentsPicture() {
+        assumeTrue("Android 10 to 12 could only block screenshots too", Build.VERSION.SDK_INT >= 33)
+        TestServer(mapOf("/open" to "<title>Open</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/open"), false)
+            assertFalse(shown(server.url("/open")).profile.locked)
+            assertFalse("a lock turned on later can't reach the caller's card", onMain { customTab()!!.recentsPreview })
         }
     }
 

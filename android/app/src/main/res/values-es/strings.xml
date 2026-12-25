@@ -665,7 +665,11 @@
     <string name="close_old_tabs_confirm">Cerrarlas</string>
     <string name="get_newest_version">Obtener la versión más reciente</string>
     <string name="engine_old">El motor de esta versión se compiló el %1$s. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
-    <string name="engine_old_prompt">El motor de Okapi tiene más de cuatro semanas. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
+    <string name="engine_old_prompt">El motor de Okapi tiene más de tres semanas. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
+    <string name="check_for_new_versions">Buscar versiones nuevas</string>
+    <string name="check_for_new_versions_explanation">Una vez al día, mientras Okapi está abierto, pregunta a GitHub por su última versión. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Okapi nunca la descarga.</string>
+    <string name="newer_version">Ya salió Okapi %1$s.</string>
+    <string name="newer_version_engine">Ya salió Okapi %1$s, con un motor más nuevo y sus correcciones de seguridad.</string>
     <string name="perm_cookies">Leer las cookies de todos los perfiles, incluidos los inicios de sesión</string>
     <string name="extension_update_waiting">Actualización lista. Se aplica la próxima vez que se inicie Okapi.</string>
     <string name="extension_cookies_note">No puede eliminar ni crear las cookies de un perfil, así que un limpiador de cookies no tiene efecto sobre ellas.</string>
@@ -819,7 +823,7 @@
     <string name="history_range_hour">Última hora</string>
     <string name="history_range_days">Hoy y ayer</string>
     <string name="history_range_all">Todo</string>
-    <string name="clear_range_note">El periodo solo se aplica al historial y a las pestañas cerradas recientemente. El motor borra lo demás desde siempre.</string>
+    <string name="clear_range_note">El periodo solo se aplica al historial, a las pestañas cerradas recientemente y a la lista de descargas. El motor borra lo demás desde siempre.</string>
     <string name="remove_visit">Quitar esta visita</string>
     <string name="remove_page_visits">Quitar todas las visitas a esta página</string>
     <string name="download_paused">En pausa</string>
@@ -901,4 +905,21 @@
     <string name="send_to_device_sent">Enviada. La pestaña se abrirá en %1$s la próxima vez que Okapi sincronice allí.</string>
     <string name="push_hint">%1$s solo puede enviarte notificaciones mientras una de sus páginas esté abierta.</string>
     <string name="push_turn_on">Activar Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d regla de un perfil bloqueado está oculta hasta que desbloquees.</item>
+        <item quantity="many">%d reglas de perfiles bloqueados están ocultas hasta que desbloquees.</item>
+        <item quantity="other">%d reglas de perfiles bloqueados están ocultas hasta que desbloquees.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Se abre en %1$s, que está bloqueado. Desbloquea para ver su regla.</string>
+    <string name="rule_replaces_locked">Sustituye una regla de %1$s, que está bloqueado. Para guardar, primero tienes que desbloquear.</string>
+    <string name="perm_browser_settings">Leer y cambiar los ajustes del navegador</string>
+    <string name="perm_devtools">Ampliar las herramientas para desarrolladores para acceder a tus datos en las pestañas abiertas</string>
+    <string name="perm_pkcs11">Proporcionar servicios de inicio de sesión criptográficos</string>
+    <string name="perm_trial_ml">Descargar y ejecutar modelos de IA en tu dispositivo</string>
+    <string name="perm_user_scripts">Ejecutar scripts no verificados de otros que pueden acceder a tus datos. Permítelo solo a una extensión de confianza.</string>
+    <string name="data_downloads">Lista de descargas. Los archivos se quedan en el dispositivo.</string>
+    <string name="clear_on_close">Borrar al cerrar Okapi</string>
+    <string name="clear_on_close_explanation">Cada vez que cierras Okapi, con Cerrar Okapi en el menú o deslizándolo fuera de tus apps recientes, las pestañas de este perfil se cierran y se borran su historial, sus cookies y datos de sitios, sus pestañas cerradas recientemente y su lista de descargas. Si Android cierra Okapi antes, se borran cuando vuelve a abrirse, antes de que cargue ninguna página. Los marcadores, la lista de lectura y los ajustes del sitio se quedan.</string>
+    <string name="clear_on_close_warning">Cada vez cerrarás la sesión en todos los sitios de este perfil.</string>
+    <string name="close_okapi">Cerrar Okapi</string>
 </resources>

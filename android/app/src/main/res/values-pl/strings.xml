@@ -684,7 +684,11 @@
     <string name="close_old_tabs_confirm">Zamknij je</string>
     <string name="get_newest_version">Pobierz najnowszą wersję</string>
     <string name="engine_old">Silnik w tej wersji zbudowano %1$s. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
-    <string name="engine_old_prompt">Silnik Okapi ma ponad cztery tygodnie. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
+    <string name="engine_old_prompt">Silnik Okapi ma ponad trzy tygodnie. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
+    <string name="check_for_new_versions">Sprawdzaj nowe wersje</string>
+    <string name="check_for_new_versions_explanation">Raz dziennie, gdy Okapi jest otwarte, pyta GitHub o swoje najnowsze wydanie. Zapytanie nie zawiera plików cookie ani niczego o Tobie lub Twoich stronach. Okapi nigdy go nie pobiera.</string>
+    <string name="newer_version">Wyszło Okapi %1$s.</string>
+    <string name="newer_version_engine">Wyszło Okapi %1$s, z nowszym silnikiem i jego poprawkami bezpieczeństwa.</string>
     <string name="perm_cookies">Odczytywanie plików cookie każdego profilu, łącznie z logowaniami</string>
     <string name="extension_update_waiting">Aktualizacja gotowa. Zadziała przy następnym uruchomieniu Okapi.</string>
     <string name="extension_cookies_note">Nie może usuwać ani ustawiać plików cookie profilu, więc czyściciel plików cookie nie działa na nie.</string>
@@ -840,7 +844,7 @@
     <string name="history_range_hour">Ostatnia godzina</string>
     <string name="history_range_days">Dziś i wczoraj</string>
     <string name="history_range_all">Wszystko</string>
-    <string name="clear_range_note">Okres dotyczy tylko historii i ostatnio zamkniętych kart. Resztę silnik czyści z całego okresu.</string>
+    <string name="clear_range_note">Okres dotyczy tylko historii, ostatnio zamkniętych kart i listy pobranych plików. Resztę silnik czyści z całego okresu.</string>
     <string name="remove_visit">Usuń tę wizytę</string>
     <string name="remove_page_visits">Usuń każdą wizytę na tej stronie</string>
     <string name="download_paused">Wstrzymane</string>
@@ -922,4 +926,22 @@
     <string name="send_to_device_sent">Wysłano. Karta otworzy się na %1$s przy następnej synchronizacji Okapi na tym urządzeniu.</string>
     <string name="push_hint">%1$s może wysyłać powiadomienia tylko wtedy, gdy jedna z jej stron jest otwarta.</string>
     <string name="push_turn_on">Włącz Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d reguła zablokowanego profilu jest ukryta do odblokowania.</item>
+        <item quantity="few">%d reguły zablokowanych profili są ukryte do odblokowania.</item>
+        <item quantity="many">%d reguł zablokowanych profili jest ukrytych do odblokowania.</item>
+        <item quantity="other">%d reguły zablokowanych profili są ukryte do odblokowania.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Otwiera się w %1$s, który jest zablokowany. Odblokuj, aby zobaczyć regułę.</string>
+    <string name="rule_replaces_locked">Zastępuje regułę profilu %1$s, który jest zablokowany. Zapisanie najpierw wymaga odblokowania.</string>
+    <string name="perm_browser_settings">Odczytywanie i zmienianie ustawień przeglądarki</string>
+    <string name="perm_devtools">Rozszerzanie narzędzi dla programistów o dostęp do danych w otwartych kartach</string>
+    <string name="perm_pkcs11">Udostępnianie usług logowania kryptograficznego</string>
+    <string name="perm_trial_ml">Pobieranie i uruchamianie modeli AI na urządzeniu</string>
+    <string name="perm_user_scripts">Uruchamianie niezweryfikowanych skryptów innych osób, które mają dostęp do Twoich danych. Zezwalaj na to tylko zaufanemu rozszerzeniu.</string>
+    <string name="data_downloads">Lista pobranych plików. Pliki zostają na urządzeniu.</string>
+    <string name="clear_on_close">Czyść po zamknięciu Okapi</string>
+    <string name="clear_on_close_explanation">Za każdym razem, gdy zamykasz Okapi, opcją Zamknij Okapi w menu lub przesuwając je z ostatnich aplikacji, karty tego profilu się zamykają, a jego historia, pliki cookie i dane witryn, ostatnio zamknięte karty i lista pobranych plików są czyszczone. Jeśli Android zakończy Okapi wcześniej, są czyszczone przy następnym uruchomieniu, zanim wczyta się jakakolwiek strona. Zakładki, lista do przeczytania i ustawienia witryn zostają.</string>
+    <string name="clear_on_close_warning">Za każdym razem zostaniesz wylogowany ze wszystkich witryn w tym profilu.</string>
+    <string name="close_okapi">Zamknij Okapi</string>
 </resources>

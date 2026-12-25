@@ -76,6 +76,8 @@ class BrowserServices(
     val siteIcons: SiteIconStore,
     /** How many Tabs stay live at once: the app's comes from the device's memory (SPEC, "Tabs"). */
     val liveTabLimit: Int = LiveTabLimit.MOST,
+    /** Where "Check for new versions" asks for the latest release: GitHub's list, or a test's server. */
+    private val releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS,
 ) {
     /** Makes and restores backups of what [repositories], [settings] and [linkWrappers] keep. */
     val backups = Backups(
@@ -90,6 +92,11 @@ class BrowserServices(
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()
 
+    /** "Clear when Okapi closes" (SPEC). */
+    val clearOnClose: app.jrny.browser.profile.ClearOnClose by lazy {
+        app.jrny.browser.profile.ClearOnClose(context, repositories, downloader, siteIcons, { webPush }, scope)
+    }
+
     /** Sync through the folder the person picked (SPEC, "Sync"). Its settings and ledger stay out of Android's backup. */
     val sync: app.jrny.browser.sync.Sync by lazy {
         app.jrny.browser.sync.Sync(
@@ -99,6 +106,16 @@ class BrowserServices(
             folderOf = { app.jrny.browser.sync.DocumentFolder(context.contentResolver, android.net.Uri.parse(it)) },
             scope,
             openTab = { profile, url -> repositories.tabs.openBehind(profile, url) != null },
+        )
+    }
+
+    /** "Check for new versions" (SPEC, "About"; ADR 0016). */
+    val releases: app.jrny.browser.engine.ReleaseCheck by lazy {
+        app.jrny.browser.engine.ReleaseCheck(
+            settings,
+            ask = app.jrny.browser.engine.HttpReleaseList(context, releaseList)::ask,
+            online = { app.jrny.browser.engine.HttpReleaseList.online(context) },
+            own = app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME),
         )
     }
 

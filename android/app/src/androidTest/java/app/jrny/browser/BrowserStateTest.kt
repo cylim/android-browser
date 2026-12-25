@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import app.jrny.browser.engine.UpdateNotice
 import android.content.ComponentCallbacks2
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -109,10 +110,10 @@ class BrowserStateTest {
     }
 
     /** A BrowserState, as the activity makes one, on the shared database. */
-    private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST): BrowserState {
+    private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST, releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS): BrowserState {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scopes += scope
-        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit)
+        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit, releaseList)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
     }
 
@@ -1337,6 +1338,132 @@ class BrowserStateTest {
     }
 
     @Test
+    fun closingTheWindowClearsAProfileThatClearsWhenOkapiClosesAndNoOther() {
+        TestServer(mapOf("/a" to "set-cookie:a=1", "/echo" to "echo-cookies")).use { server ->
+            val (personal, work) = personalAndWork()
+            runBlocking {
+                profiles.update(personal.copy(clearOnClose = true))
+                repositories.history.record(personal.id, server.url("/a"))
+                repositories.history.record(work.id, server.url("/a"))
+            }
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            load(mine, server.url("/a"), "cookie set")
+            val theirs = onMain { Tab(context, WebProfile.of(work.id)) }
+            val again = onMain { Tab(context, WebProfile.of(personal.id)) }
+            try {
+                load(theirs, server.url("/a"), "cookie set")
+                await("clear on close known") { browser.profiles.value.any { it.id == personal.id && it.clearOnClose } }
+
+                // As MainActivity does when its window is closed.
+                onMain { browser.clearProfilesOnClose() }
+                awaitTrue("Tabs closed") { runBlocking { repositories.tabs.tabs(personal.id).first() }.single().url == null }
+                awaitTrue("history cleared") { runBlocking { repositories.history.visits(personal.id).first() }.isEmpty() }
+                load(again, server.url("/echo"), "cookies:")
+                load(theirs, server.url("/echo"), "cookies: a=1")
+                assertEquals(1, runBlocking { repositories.history.visits(work.id).first() }.size)
+            } finally {
+                onMain {
+                    theirs.destroy()
+                    again.destroy()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun checkForNewVersionsAsksOnlyOnceTurnedOnAndTellsOfTheNewerVersion() {
+        TestServer(mapOf("/latest" to """{"tag_name":"v99.0.0","body":"GeckoView 999.0.29991231235959"}"""), loopback = true).use { github ->
+            val browser = newBrowser(releaseList = github.url("/latest"))
+            active(browser)
+            // Off at first: the app's start asks nothing.
+            onMain { browser.foreground() }
+            Thread.sleep(1_000)
+            assertEquals(emptyList<Pair<String, String>>(), github.requests.toList())
+            assertEquals(UpdateNotice.None, browser.updateNotice.value)
+
+            onMain { browser.updateSettings { it.copy(checkForUpdates = true) } }
+            awaitTrue("newer version told") { browser.updateNotice.value is UpdateNotice.Newer }
+            assertEquals(UpdateNotice.Newer("99.0.0", newerEngine = true), browser.updateNotice.value)
+            awaitTrue("bar shown") { browser.updateBar.value == UpdateNotice.Newer("99.0.0", newerEngine = true) }
+
+            // Dismissed, the bar stays away for that version; About still says it.
+            onMain { browser.dismissUpdateBar() }
+            awaitTrue("bar dismissed") { browser.updateBar.value == UpdateNotice.None }
+            assertEquals(UpdateNotice.Newer("99.0.0", newerEngine = true), browser.updateNotice.value)
+
+            // Another start the same day asks nothing more.
+            onMain { browser.foreground() }
+            Thread.sleep(1_000)
+            assertEquals(1, github.requests.size)
+            // Turned off, About no longer names it.
+            onMain { browser.updateSettings { it.copy(checkForUpdates = false) } }
+            awaitTrue("notice gone") { browser.updateNotice.value !is UpdateNotice.Newer }
+        }
+    }
+
+    @Test
+    fun atTheStartAPageOfAProfileToClearWaitsUntilItIsCleared() {
+        TestServer(mapOf("/a" to "set-cookie:a=1", "/echo" to "echo-cookies")).use { server ->
+            val (personal, _) = personalAndWork()
+            runBlocking { profiles.update(personal.copy(clearOnClose = true)) }
+            val first = onMain { Tab(context, WebProfile.of(personal.id)) }
+            val next = onMain { Tab(context, WebProfile.of(personal.id)) }
+            try {
+                load(first, server.url("/a"), "cookie set")
+                val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+                // As the app does at its start, then a page loads at once: it must not see the cookie.
+                onMain {
+                    services.clearOnClose.atStart()
+                    next.load(server.url("/echo"))
+                }
+                await("echo loaded") { !next.isLoading && next.title.startsWith("cookies:") }
+                assertEquals("cookies:", onMain { next.title.trim() })
+            } finally {
+                onMain {
+                    first.destroy()
+                    next.destroy()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun clearingDownloadsEmptiesTheListButKeepsTheFilesAndARunningOne() {
+        val browser = newBrowser()
+        val shown = active(browser).selected
+        val tab = show(browser, shown.id)
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/a.zip", "a.zip")) }
+        await("a listed") { browser.downloads.value.size == 1 }
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/b.zip", "b.zip")) }
+        await("b listed") { browser.downloads.value.size == 2 }
+        val (b, a) = onMain { browser.downloads.value }
+        downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
+
+        val profile = active(browser).profile
+        onMain { browser.clearBrowsingData(profile, setOf(BrowsingData.Downloads)) }
+        await("a unlisted") { browser.downloads.value.map { it.fileName } == listOf("b.zip") }
+        // The finished file stays on the device, and the running one goes on.
+        assertTrue(downloader.deleted.isEmpty())
+        assertTrue(downloader.cancelled.isEmpty())
+        assertTrue(downloader.received.any { it.address == a.fileUri })
+    }
+
+    @Test
+    fun clearingCookiesLoadsTheProfilesOpenPagesAgainSignedOut() {
+        TestServer(mapOf("/a" to "set-cookie:a=1", "/echo" to "echo-cookies")).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            load(mine, server.url("/a"), "cookie set")
+            load(mine, server.url("/echo"), "cookies: a=1")
+            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+            // Nothing loads it but the clear: a page left running would keep what it knew.
+            await("reloaded signed out") { mine.title.trim() == "cookies:" }
+        }
+    }
+
+    @Test
     fun removingADownloadStopsItIfItIsStillRunningWhateverTheListLastShowed() {
         val browser = newBrowser()
         val shown = active(browser).selected
@@ -2152,6 +2279,23 @@ class BrowserStateTest {
             onMain { tab.load(start) }
             await("target loaded") { tab.title == "target" }
             assertEquals(null, onMain { tab.handoff })
+        }
+    }
+
+    @Test
+    fun anIntentLinkThatNamesOkapiLoadsInThePrivateTab() {
+        TestServer(mapOf("/target" to "<title>target</title>")).use { server ->
+            val browser = newBrowser()
+            val (id, tab) = openPrivate(browser)
+            val count = active(browser).tabs.size
+            val hostAndPath = server.url("/target").removePrefix("http://")
+            val okapi = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+            val start = TestPages.page("<title>start</title><script>setTimeout(function(){location.href='intent://$hostAndPath#Intent;scheme=http;package=$okapi;end'},0)</script>")
+            onMain { tab.load(start) }
+            await("target loaded") { tab.title == "target" }
+            assertEquals(null, onMain { tab.handoff })
+            assertEquals(count, active(browser).tabs.size)
+            assertTrue(active(browser).tabs.single { it.id == id }.isPrivate)
         }
     }
 

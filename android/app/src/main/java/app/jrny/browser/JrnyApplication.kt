@@ -60,6 +60,9 @@ class JrnyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         if (!Engine.isMainProcess(this)) return
+        // Android ended the app, or the device restarted: what "Clear when Okapi closes" clears
+        // goes before any page loads (SPEC, "Clear when Okapi closes").
+        services.clearOnClose.atStart()
         // Photos and videos made for pages' file fields, and images shared or copied, last until the
         // next start (SPEC, "File upload" and "Link and image menu").
         val startedAt = System.currentTimeMillis()
@@ -67,6 +70,8 @@ class JrnyApplication : Application() {
         Engine.runtime(this)
         // A site's notification or push may come before any window opens (SPEC, "Push").
         services.serveSites()
+        // While sync is on, it runs every few hours with Okapi closed too (SPEC, "Sync").
+        app.jrny.browser.sync.SyncJob.follow(this, services.sync)
         MainScope().launch {
             repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name))
             // Icons of a Profile deleted just before Android ended the app (SPEC, "Site icons").
