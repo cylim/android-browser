@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import app.jrny.browser.BrowsingData
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.MainActivity
 import app.jrny.browser.TestPages
@@ -75,6 +76,35 @@ class WebAppTest {
         val shortcut = runBlocking { app.repositories.shortcuts.add(personal.id, server.url("/app/"), "Inbox", webApp) }!!
         context.startActivity(HomeShortcuts.intent(context, shortcut).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
         return shortcut
+    }
+
+    /**
+     * Clearing the Profile's cookies loads the web app's page again, signed out: a page left
+     * running would keep what it knew and could write it back (SPEC, "Clear browsing data").
+     */
+    @Test
+    fun clearingTheProfilesCookiesLoadsTheWebAppAgainSignedOut() {
+        TestServer(pages + mapOf("/app/set" to "set-cookie:mail=1", "/app/echo" to "echo-cookies")).use { server ->
+            install(server)
+            await("the web app shows its start", 20_000) { webApp()?.pages?.tab?.url == server.url("/app/") }
+            val activity = onMain { webApp()!! }
+            val window = onMain { activity.pages!! }
+            try {
+                onMain { window.tab.load(server.url("/app/set")) }
+                await("signed in") { window.tab.title == "cookie set" }
+                onMain { window.tab.load(server.url("/app/echo")) }
+                await("the page heard its cookie") { window.tab.title == "cookies: mail=1" }
+                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                    var browser: app.jrny.browser.BrowserState? = null
+                    await("the browser") { scenario.onActivity { browser = it.browser }; browser?.active?.value != null }
+                    onMain { browser!!.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+                    // Nothing loads it but the clear.
+                    await("the web app loaded again, signed out") { window.tab.title?.trim() == "cookies:" }
+                }
+            } finally {
+                onMain { activity.finish() }
+            }
+        }
     }
 
     @Test

@@ -45,6 +45,27 @@ class TabTest {
         assertFalse(onMain { tab.session.settings.usePrivateMode })
     }
 
+    /**
+     * A page that isn't on screen has a script that runs too long stopped, without a question,
+     * so it can't keep the device busy unseen (SPEC, "Page dialogs"). This Tab has no page view.
+     */
+    @Test
+    fun aSlowScriptInATabNotOnScreenIsStoppedWithoutAsking() {
+        // Busy for two minutes, past the engine's 20 seconds, from just after the load. A message
+        // starts it, as a timer in a Tab not on screen can wait far longer than asked.
+        val busy = "<title>busy</title><script>onmessage=function(){var t=Date.now();while(Date.now()-t<120000){}document.title='done'};" +
+            "onload=function(){postMessage('go','*')}</script>"
+        TestServer(mapOf("/busy" to busy)).use { server ->
+            val tab = newTab("test-slow-script")
+            onMain { tab.load(server.url("/busy")) }
+            awaitPage(tab, server.url("/busy"), "busy")
+            // Stopped, the page answers again long before the script's two minutes are up.
+            assertEquals("1", runInPage(tab, "1", timeoutMs = 60_000))
+            assertEquals("busy", onMain { tab.title })
+            assertNull(onMain { tab.slowScript })
+        }
+    }
+
     @Test
     fun profilesDontSeeEachOthersCookies() {
         TestServer(mapOf("/set" to "set-cookie:jrny_test=a", "/echo" to "echo-cookies")).use { server ->

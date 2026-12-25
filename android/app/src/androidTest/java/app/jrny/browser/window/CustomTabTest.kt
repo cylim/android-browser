@@ -12,10 +12,12 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import app.jrny.browser.BrowsingData
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.MainActivity
 import app.jrny.browser.MemoryPressure
@@ -323,6 +325,33 @@ class CustomTabTest {
      * of the Profile's cookies, the next one meets none of its own, and it writes no history. Its
      * window can't be captured, and "Open in Private Tab" takes its page to a Private Tab.
      */
+    /**
+     * Clearing the Profile's cookies loads the Custom Tab's page again, signed out: a page left
+     * running would keep what it knew and could write it back (SPEC, "Clear browsing data").
+     */
+    @Test
+    fun clearingTheProfilesCookiesLoadsTheCustomTabAgainSignedOut() {
+        TestServer(mapOf("/set" to "set-cookie:shop=1", "/echo" to "echo-cookies")).use { server ->
+            TestCustomTabClient.start(context, server.url("/set"), false)
+            val window = shown(server.url("/set"))
+            val activity = onMain { customTab()!! }
+            await("signed in") { window.tab.title == "cookie set" }
+            onMain { window.tab.load(server.url("/echo")) }
+            await("the page heard its cookie") { window.tab.title == "cookies: shop=1" }
+            try {
+                ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                    var browser: app.jrny.browser.BrowserState? = null
+                    await("the browser") { scenario.onActivity { browser = it.browser }; browser?.active?.value != null }
+                    onMain { browser!!.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+                    // Nothing loads it but the clear.
+                    await("the Custom Tab loaded again, signed out") { window.tab.title?.trim() == "cookies:" }
+                }
+            } finally {
+                onMain { activity.finish() }
+            }
+        }
+    }
+
     @Test
     fun anEphemeralCustomTabSharesNoCookieWithTheProfileAndKeepsNothing() {
         TestServer(
