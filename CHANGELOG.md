@@ -506,6 +506,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - A site that asks for a certificate that identifies you opens Android's own chooser of the certificates on the device. Okapi keeps the choice for that Profile and host until the app ends.
 - A page whose script runs so long that the page stops responding asks whether to wait or stop it. Before, the engine stopped it without a word.
 
+### Autoplay, mouse links, push and saved pages, 2026-12-26
+
+- Settings → Pages → Autoplay has Firefox for Android's four choices: allow audio and video, block them on mobile data only, block audio only (the default) and block both. A site's own Sound autoplay choice comes first.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

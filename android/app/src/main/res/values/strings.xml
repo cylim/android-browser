@@ -929,4 +929,11 @@
     <string name="send_to_device_sent">Sent. The Tab opens on %1$s the next time Okapi syncs there.</string>
     <string name="push_hint">%1$s can notify you only while one of its pages is open.</string>
     <string name="push_turn_on">Turn on push</string>
+    <string name="autoplay">Autoplay</string>
+    <string name="autoplay_explanation">What a site\'s video and sound may play by themselves, in every Profile. A site\'s own choice in Site settings comes first.</string>
+    <string name="autoplay_allow_all">Allow audio and video</string>
+    <string name="autoplay_block_on_cellular">Block audio and video on mobile data only</string>
+    <string name="autoplay_block_audible">Block audio only</string>
+    <string name="autoplay_block_all">Block audio and video</string>
+    <string name="site_setting_blocked_on_cellular">Blocked on mobile data</string>
 </resources>

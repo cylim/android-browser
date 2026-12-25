@@ -929,4 +929,11 @@
     <string name="send_to_device_sent">Отправлено. Вкладка откроется на %1$s при следующей синхронизации Okapi там.</string>
     <string name="push_hint">%1$s может присылать уведомления, только пока открыта одна из его страниц.</string>
     <string name="push_turn_on">Включить пуш</string>
+    <string name="autoplay">Автовоспроизведение</string>
+    <string name="autoplay_explanation">Какие видео и звуки сайта могут воспроизводиться сами, в каждом профиле. Собственный выбор для сайта в настройках сайтов важнее.</string>
+    <string name="autoplay_allow_all">Разрешать звук и видео</string>
+    <string name="autoplay_block_on_cellular">Блокировать звук и видео только в мобильной сети</string>
+    <string name="autoplay_block_audible">Блокировать только звук</string>
+    <string name="autoplay_block_all">Блокировать звук и видео</string>
+    <string name="site_setting_blocked_on_cellular">Заблокировано в мобильной сети</string>
 </resources>

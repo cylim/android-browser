@@ -908,4 +908,11 @@
     <string name="send_to_device_sent">Inviata. La scheda si apre su %1$s alla prossima sincronizzazione di Okapi su quel dispositivo.</string>
     <string name="push_hint">%1$s può inviarti notifiche solo mentre una delle sue pagine è aperta.</string>
     <string name="push_turn_on">Attiva Push</string>
+    <string name="autoplay">Riproduzione automatica</string>
+    <string name="autoplay_explanation">Quali video e suoni di un sito possono partire da soli, in ogni profilo. La scelta propria di un sito nelle Impostazioni del sito viene prima.</string>
+    <string name="autoplay_allow_all">Consenti audio e video</string>
+    <string name="autoplay_block_on_cellular">Blocca audio e video solo con dati mobili</string>
+    <string name="autoplay_block_audible">Blocca solo l\'audio</string>
+    <string name="autoplay_block_all">Blocca audio e video</string>
+    <string name="site_setting_blocked_on_cellular">Bloccato con dati mobili</string>
 </resources>

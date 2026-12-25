@@ -91,8 +91,11 @@ class Tab(
     private val onHandoff: (Tab, AppLink, tapped: Boolean) -> Unit = { tab, link, _ -> tab.offerHandoff(link) },
     /** Whether the Tab's Profile asks [SiteOrigin] for its desktop version (SPEC, "Desktop site"). */
     private val desktopFor: (SiteOrigin) -> Boolean = { false },
-    /** Whether the Profile lets the site play sound by itself (SPEC, "Site permissions and Site settings"). */
-    private val autoplayFor: (SiteOrigin) -> Boolean = { false },
+    /**
+     * Whether the site's media plays by itself, with sound when `audible`, as the Profile's Site
+     * settings and Settings → Autoplay say (SPEC, "Site permissions and Site settings").
+     */
+    private val autoplayFor: (SiteOrigin, audible: Boolean) -> Boolean = { _, audible -> !audible },
     /** Whether the Profile lets the site open pop-ups without a tap (SPEC, "New windows"). */
     private val popupsFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile keeps the site's scripts from running (SPEC, "JavaScript"). */
@@ -1729,10 +1732,11 @@ class Tab(
                         raise(PermissionAsk(site, setOf(SiteSetting.Notifications), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
                     }
                 }
-                // A video without sound plays; one with sound waits for a tap, unless the
-                // Profile lets the site play it.
-                PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE -> answer.complete(allow)
-                PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> answer.complete(if (SiteOrigin.of(perm.uri)?.let(autoplayFor) == true) allow else deny)
+                // Media that may not play by itself waits for a tap.
+                PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE, PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> {
+                    val audible = perm.permission == PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE
+                    answer.complete(if (SiteOrigin.of(perm.uri)?.let { autoplayFor(it, audible) } == true) allow else deny)
+                }
                 // Protected video (DRM), as on streaming sites.
                 PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
                 // A site embedded in the page asks for its own cookies there, under Total Cookie

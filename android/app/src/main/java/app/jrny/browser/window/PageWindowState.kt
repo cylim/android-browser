@@ -18,6 +18,7 @@ import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.site.Autoplay
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.PermissionAsk
@@ -62,7 +63,7 @@ class PageWindowState(
     val tab: Tab get() = tabs.last()
 
     private var desktopSites: Map<SiteOrigin, Boolean> = emptyMap()
-    private var autoplaySites: Set<SiteOrigin> = emptySet()
+    private var autoplaySites: Map<SiteOrigin, Boolean> = emptyMap()
     private var popupSites: Set<SiteOrigin> = emptySet()
     private var scriptBlockedSites: Set<SiteOrigin> = emptySet()
     private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
@@ -75,7 +76,7 @@ class PageWindowState(
         applyEngineSettings()
         scope.launch { settings.drop(1).collect { applyEngineSettings() } }
         scope.launch { repositories.siteSettings.choices(SiteSetting.DesktopSite).collect { desktopSites = it[profile.id].orEmpty() } }
-        scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it[profile.id].orEmpty() } }
+        scope.launch { repositories.siteSettings.choices(SiteSetting.Autoplay).collect { autoplaySites = it[profile.id].orEmpty() } }
         scope.launch { repositories.siteSettings.sitesOn(SiteSetting.Popups).collect { popupSites = it[profile.id].orEmpty() } }
         scope.launch {
             repositories.siteSettings.sitesOff(SiteSetting.JavaScript).collect {
@@ -118,7 +119,7 @@ class PageWindowState(
             onPermissionAsk = ::answerPermissionAsk,
             onHandoff = ::handOff,
             desktopFor = { desktopSites[it] ?: settings.value.desktopEverywhere },
-            autoplayFor = { it in autoplaySites },
+            autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[origin], Autoplay.onCellular(context)) },
             popupsFor = { it in popupSites },
             scriptsBlockedFor = { it in scriptBlockedSites },
             zoomFor = { zoomedSites[it] },

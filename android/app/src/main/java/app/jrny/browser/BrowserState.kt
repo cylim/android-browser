@@ -73,6 +73,7 @@ import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.rules.LinkWrapper
 import app.jrny.browser.rules.LinkWrapperList
 import app.jrny.browser.rules.SiteRule
+import app.jrny.browser.site.Autoplay
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.site.SiteSettingsEntry
@@ -468,8 +469,8 @@ class BrowserState(
     /** Every Profile's zoomed sites, in percent, so each page gets its site's zoom as it starts (SPEC, "Zoom"). */
     private var zoomedSites: Map<ProfileId, Map<SiteOrigin, Int>> = emptyMap()
 
-    /** Every Profile's sites allowed to play sound by themselves, for the engine's ask as a page plays. */
-    private var autoplaySites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+    /** Every Profile's Autoplay choices, allowed or blocked, for the engine's ask as a page plays. */
+    private var autoplaySites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
 
     /** Every Profile's sites allowed to open pop-ups without a tap (SPEC, "New windows"). */
     private var popupSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
@@ -591,7 +592,7 @@ class BrowserState(
         // Every change reaches the open pages, the first one too: at start, a page can be restored
         // before the Profile's desktop sites have been read.
         scope.launch {
-            siteSettingsRepository.sitesOn(SiteSetting.Autoplay).collect { autoplaySites = it }
+            siteSettingsRepository.choices(SiteSetting.Autoplay).collect { autoplaySites = it }
         }
         scope.launch {
             siteSettingsRepository.sitesOn(SiteSetting.Popups).collect { popupSites = it }
@@ -733,7 +734,7 @@ class BrowserState(
             onPermissionAsk = { tab, ask -> answerPermissionAsk(saved, tab, ask) },
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
-            autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
@@ -792,7 +793,7 @@ class BrowserState(
             onHandoff = { tab, link, tapped -> handOff(saved, tab, link, tapped) },
             // A Private Tab starts with its Profile's desktop sites, and keeps its own choices to itself.
             desktopFor = { origin -> desktopSites[saved.profileId]?.get(origin) ?: settings.value.desktopEverywhere },
-            autoplayFor = { origin -> origin in autoplaySites[saved.profileId].orEmpty() },
+            autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },

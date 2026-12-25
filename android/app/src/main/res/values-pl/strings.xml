@@ -929,4 +929,11 @@
     <string name="send_to_device_sent">Wysłano. Karta otworzy się na %1$s przy następnej synchronizacji Okapi na tym urządzeniu.</string>
     <string name="push_hint">%1$s może wysyłać powiadomienia tylko wtedy, gdy jedna z jej stron jest otwarta.</string>
     <string name="push_turn_on">Włącz Push</string>
+    <string name="autoplay">Autoodtwarzanie</string>
+    <string name="autoplay_explanation">Które filmy i dźwięki witryny mogą odtwarzać się same, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
+    <string name="autoplay_allow_all">Zezwalaj na dźwięk i wideo</string>
+    <string name="autoplay_block_on_cellular">Blokuj dźwięk i wideo tylko w danych komórkowych</string>
+    <string name="autoplay_block_audible">Blokuj tylko dźwięk</string>
+    <string name="autoplay_block_all">Blokuj dźwięk i wideo</string>
+    <string name="site_setting_blocked_on_cellular">Zablokowane w danych komórkowych</string>
 </resources>

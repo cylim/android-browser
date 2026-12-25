@@ -34,7 +34,7 @@ class SettingsRepositoryTest {
         val repository = SettingsRepository(preferences)
         repository.update { it.copy(searchEngine = SearchEngine.DuckDuckGo, suggestions = false) }
         repository.update { it.copy(safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true) }
-        repository.update { it.copy(textFollowsDevice = false, textZoom = 130, darkenPages = true, pullToRefresh = false, desktopEverywhere = true, tabGrid = true, addressBarTop = true) }
+        repository.update { it.copy(textFollowsDevice = false, textZoom = 130, darkenPages = true, pullToRefresh = false, desktopEverywhere = true, tabGrid = true, addressBarTop = true, autoplay = app.jrny.browser.site.Autoplay.AllowAll) }
         val changed = Settings(
             SearchEngine.DuckDuckGo,
             suggestions = false,
@@ -48,6 +48,7 @@ class SettingsRepositoryTest {
             desktopEverywhere = true,
             tabGrid = true,
             addressBarTop = true,
+            autoplay = app.jrny.browser.site.Autoplay.AllowAll,
         )
         assertEquals(changed, repository.settings.value)
         // As after the app restarts: read again from the same file.

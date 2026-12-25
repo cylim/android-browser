@@ -971,4 +971,11 @@
     <string name="send_to_device_sent">تم الإرسال. تُفتح علامة التبويب على %1$s في المرة التالية التي يُزامن فيها Okapi هناك.</string>
     <string name="push_hint">يمكن لـ %1$s إرسال إشعارات إليك فقط عندما تكون إحدى صفحاته مفتوحة.</string>
     <string name="push_turn_on">تشغيل الدفع</string>
+    <string name="autoplay">التشغيل التلقائي</string>
+    <string name="autoplay_explanation">ما يمكن تشغيله تلقائيًا من فيديو وصوت المواقع، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
+    <string name="autoplay_allow_all">السماح بالصوت والفيديو</string>
+    <string name="autoplay_block_on_cellular">حظر الصوت والفيديو على بيانات الجوّال فقط</string>
+    <string name="autoplay_block_audible">حظر الصوت فقط</string>
+    <string name="autoplay_block_all">حظر الصوت والفيديو</string>
+    <string name="site_setting_blocked_on_cellular">محظور على بيانات الجوّال</string>
 </resources>

@@ -210,6 +210,7 @@ class SettingsUiTest {
             "setting-darken-pages" to "Pages",
             "setting-pull-to-refresh" to "Pages",
             "setting-desktop-everywhere" to "Pages",
+            "setting-autoplay" to "Pages",
             "setting-translations" to "Pages",
             "setting-sync" to "Sync",
             "setting-export-backup" to "Backup",
@@ -242,6 +243,20 @@ class SettingsUiTest {
         compose.onNodeWithTag("dns-save").assertIsEnabled().performClick()
         assertEquals(SecureDns(DnsProvider.Custom, "https://dns.example/dns-query", strict = true), settings.secureDns)
         compose.onNodeWithTag("setting-secure-dns").assert(hasText("dns.example", substring = true))
+    }
+
+    @Test
+    fun autoplayBlocksAudioUntilAnotherOfFirefoxsChoicesIsPicked() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-autoplay").performScrollTo().assert(hasText("Block audio only", substring = true)).performClick()
+        compose.onNodeWithTag("autoplay-BlockAudible").assertIsSelected()
+        compose.onNodeWithTag("autoplay-BlockOnCellular").assertExists()
+        compose.onNodeWithTag("autoplay-AllowAll").assertExists()
+        compose.onNodeWithTag("autoplay-BlockAll").performClick()
+        compose.onNodeWithTag("autoplay-dialog").assertDoesNotExist()
+        assertEquals(app.jrny.browser.site.Autoplay.BlockAll, settings.autoplay)
+        compose.onNodeWithTag("setting-autoplay").assert(hasText("Block audio and video", substring = true))
     }
 
     @Test

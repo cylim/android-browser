@@ -908,4 +908,11 @@
     <string name="send_to_device_sent">Envoyé. L\'onglet s\'ouvrira sur %1$s à la prochaine synchronisation d\'Okapi sur cet appareil.</string>
     <string name="push_hint">%1$s ne peut vous envoyer de notifications que lorsqu\'une de ses pages est ouverte.</string>
     <string name="push_turn_on">Activer Push</string>
+    <string name="autoplay">Lecture automatique</string>
+    <string name="autoplay_explanation">Les vidéos et les sons d\'un site qui peuvent se lancer seuls, dans chaque profil. Le choix propre d\'un site dans Paramètres du site passe en premier.</string>
+    <string name="autoplay_allow_all">Autoriser l\'audio et la vidéo</string>
+    <string name="autoplay_block_on_cellular">Bloquer l\'audio et la vidéo sur données mobiles uniquement</string>
+    <string name="autoplay_block_audible">Bloquer l\'audio uniquement</string>
+    <string name="autoplay_block_all">Bloquer l\'audio et la vidéo</string>
+    <string name="site_setting_blocked_on_cellular">Bloqué sur données mobiles</string>
 </resources>

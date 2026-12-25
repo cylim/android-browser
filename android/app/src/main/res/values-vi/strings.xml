@@ -866,4 +866,11 @@
     <string name="send_to_device_sent">Đã gửi. Thẻ sẽ mở trên %1$s vào lần tới Okapi đồng bộ ở đó.</string>
     <string name="push_hint">%1$s chỉ có thể gửi thông báo khi một trang của nó đang mở.</string>
     <string name="push_turn_on">Bật Push</string>
+    <string name="autoplay">Tự động phát</string>
+    <string name="autoplay_explanation">Video và âm thanh nào của trang được tự phát, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
+    <string name="autoplay_allow_all">Cho phép âm thanh và video</string>
+    <string name="autoplay_block_on_cellular">Chỉ chặn âm thanh và video khi dùng dữ liệu di động</string>
+    <string name="autoplay_block_audible">Chỉ chặn âm thanh</string>
+    <string name="autoplay_block_all">Chặn âm thanh và video</string>
+    <string name="site_setting_blocked_on_cellular">Đã chặn khi dùng dữ liệu di động</string>
 </resources>

@@ -887,4 +887,11 @@
     <string name="send_to_device_sent">भेज दिया गया। अगली बार जब Okapi %1$s पर सिंक करेगा, तब वहाँ यह टैब खुलेगा।</string>
     <string name="push_hint">%1$s आपको सूचनाएँ तभी भेज सकता है जब उसका कोई पेज खुला हो।</string>
     <string name="push_turn_on">पुश चालू करें</string>
+    <string name="autoplay">ऑटोप्ले</string>
+    <string name="autoplay_explanation">किसी साइट के कौन से वीडियो और आवाज़ अपने आप चल सकते हैं, हर प्रोफ़ाइल में. साइट सेटिंग में साइट की अपनी पसंद पहले आती है.</string>
+    <string name="autoplay_allow_all">ऑडियो और वीडियो की अनुमति दें</string>
+    <string name="autoplay_block_on_cellular">सिर्फ़ मोबाइल डेटा पर ऑडियो और वीडियो ब्लॉक करें</string>
+    <string name="autoplay_block_audible">सिर्फ़ ऑडियो ब्लॉक करें</string>
+    <string name="autoplay_block_all">ऑडियो और वीडियो ब्लॉक करें</string>
+    <string name="site_setting_blocked_on_cellular">मोबाइल डेटा पर ब्लॉक है</string>
 </resources>

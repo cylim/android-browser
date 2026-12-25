@@ -866,4 +866,11 @@
     <string name="send_to_device_sent">Terkirim. Tab terbuka di %1$s saat Okapi berikutnya menyinkronkan di sana.</string>
     <string name="push_hint">%1$s hanya dapat mengirim notifikasi saat salah satu halamannya terbuka.</string>
     <string name="push_turn_on">Aktifkan Push</string>
+    <string name="autoplay">Putar otomatis</string>
+    <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Setelan situs didahulukan.</string>
+    <string name="autoplay_allow_all">Izinkan audio dan video</string>
+    <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>
+    <string name="autoplay_block_audible">Blokir audio saja</string>
+    <string name="autoplay_block_all">Blokir audio dan video</string>
+    <string name="site_setting_blocked_on_cellular">Diblokir saat memakai data seluler</string>
 </resources>

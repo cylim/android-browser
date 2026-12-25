@@ -887,4 +887,11 @@
     <string name="send_to_device_sent">Verstuurd. Het tabblad opent op %1$s zodra Okapi daar weer synchroniseert.</string>
     <string name="push_hint">%1$s kan je alleen meldingen sturen terwijl een van zijn pagina\'s open is.</string>
     <string name="push_turn_on">Push aanzetten</string>
+    <string name="autoplay">Automatisch afspelen</string>
+    <string name="autoplay_explanation">Welke video en welk geluid van een website vanzelf mogen afspelen, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
+    <string name="autoplay_allow_all">Audio en video toestaan</string>
+    <string name="autoplay_block_on_cellular">Audio en video alleen bij mobiele data blokkeren</string>
+    <string name="autoplay_block_audible">Alleen audio blokkeren</string>
+    <string name="autoplay_block_all">Audio en video blokkeren</string>
+    <string name="site_setting_blocked_on_cellular">Geblokkeerd bij mobiele data</string>
 </resources>

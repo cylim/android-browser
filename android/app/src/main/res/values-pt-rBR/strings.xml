@@ -908,4 +908,11 @@
     <string name="send_to_device_sent">Enviada. A aba abre em %1$s na próxima vez que o Okapi sincronizar lá.</string>
     <string name="push_hint">%1$s só pode enviar notificações enquanto uma das páginas dele estiver aberta.</string>
     <string name="push_turn_on">Ativar Push</string>
+    <string name="autoplay">Reprodução automática</string>
+    <string name="autoplay_explanation">Quais vídeos e sons de um site podem tocar sozinhos, em todos os perfis. A escolha do próprio site em Configurações do site vem primeiro.</string>
+    <string name="autoplay_allow_all">Permitir áudio e vídeo</string>
+    <string name="autoplay_block_on_cellular">Bloquear áudio e vídeo só em dados móveis</string>
+    <string name="autoplay_block_audible">Bloquear só áudio</string>
+    <string name="autoplay_block_all">Bloquear áudio e vídeo</string>
+    <string name="site_setting_blocked_on_cellular">Bloqueado em dados móveis</string>
 </resources>

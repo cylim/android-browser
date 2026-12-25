@@ -3,6 +3,7 @@ package app.jrny.browser.settings
 import android.content.SharedPreferences
 import androidx.core.content.edit
 import app.jrny.browser.address.WebAddress
+import app.jrny.browser.site.Autoplay
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -237,6 +238,8 @@ data class Settings(
     val pullToRefresh: Boolean = true,
     /** Whether every site is asked for its desktop version, but those the Profile set otherwise (SPEC, "Desktop site"). */
     val desktopEverywhere: Boolean = false,
+    /** What plays by itself on a site that has no Autoplay choice of its own (SPEC, "Site permissions and Site settings"). */
+    val autoplay: Autoplay = Autoplay.BlockAudible,
     /** Whether Private Tabs need the person's fingerprint, face or screen lock after they leave the app (SPEC, "Locks"). */
     val lockPrivateTabs: Boolean = false,
     /** Whether Tabs not shown for 14 days gather under "Inactive" in the Tab list (SPEC, "Inactive Tabs"). */
@@ -309,6 +312,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(DARKEN_PAGES, changed.darkenPages)
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
             putBoolean(DESKTOP_EVERYWHERE, changed.desktopEverywhere)
+            putString(AUTOPLAY, changed.autoplay.name)
             putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
             putBoolean(INACTIVE_TABS, changed.inactiveTabs)
             putBoolean(CLOSE_OLD_TABS, changed.closeOldTabs)
@@ -369,6 +373,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             darkenPages = preferences.getBoolean(DARKEN_PAGES, defaults.darkenPages),
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
             desktopEverywhere = preferences.getBoolean(DESKTOP_EVERYWHERE, defaults.desktopEverywhere),
+            autoplay = Autoplay.entries.firstOrNull { it.name == preferences.getString(AUTOPLAY, null) } ?: defaults.autoplay,
             lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
             inactiveTabs = preferences.getBoolean(INACTIVE_TABS, defaults.inactiveTabs),
             closeOldTabs = preferences.getBoolean(CLOSE_OLD_TABS, defaults.closeOldTabs),
@@ -403,6 +408,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val DARKEN_PAGES = "darken_pages"
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val DESKTOP_EVERYWHERE = "desktop_everywhere"
+        const val AUTOPLAY = "autoplay"
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
         const val CLOSE_OLD_TABS = "close_old_tabs"

@@ -866,4 +866,11 @@
     <string name="send_to_device_sent">送信しました。次に %1$s で Okapi が同期したときに、そこでタブが開きます。</string>
     <string name="push_hint">%1$s から通知が届くのは、そのページのいずれかが開いている間だけです。</string>
     <string name="push_turn_on">プッシュをオンにする</string>
+    <string name="autoplay">自動再生</string>
+    <string name="autoplay_explanation">サイトの動画と音声のうち、自動で再生してよいもの。すべてのプロファイルに適用されます。サイト設定でそのサイトに決めた選択が優先されます。</string>
+    <string name="autoplay_allow_all">音声と動画を許可</string>
+    <string name="autoplay_block_on_cellular">モバイルデータ通信時のみ音声と動画をブロック</string>
+    <string name="autoplay_block_audible">音声のみブロック</string>
+    <string name="autoplay_block_all">音声と動画をブロック</string>
+    <string name="site_setting_blocked_on_cellular">モバイルデータ通信時はブロック</string>
 </resources>

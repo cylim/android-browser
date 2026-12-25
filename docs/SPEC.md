@@ -306,9 +306,10 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - Android is asked for its own runtime permission when a site the person allowed needs it and the app doesn't have it, never before. If the person refuses there, the site gets a refusal, and the prompt says how to allow it in Android's settings.
 - For location, Okapi asks Android for precise location, and Android's dialog lets the person choose approximate instead.
 - A site can only ask from a page the person is looking at. A site in a background Tab or an unloaded Tab gets a refusal.
-- A video or sound with audio waits for a tap before it plays; one without sound plays by itself. "Sound autoplay" set to Allow for a site in a Profile lets that site's media play with sound by itself, in that Profile's Tabs and its Private Tabs.
+- Settings → Pages → "Autoplay" says what plays by itself on a site without its own choice, in every Profile, with Firefox for Android's four choices: "Allow audio and video", "Block audio and video on mobile data only", "Block audio only" (the default: a video or sound with audio waits for a tap, one without sound plays by itself) and "Block audio and video". Backups carry it.
+- A site's own "Sound autoplay" comes first. Set to Allow for a site in a Profile, it lets that site's media play by itself, with sound, in that Profile's Tabs and its Private Tabs, whatever Settings say. Set to Block, the site's media with sound waits for a tap, and its muted media follows Settings.
 - Settings → Site settings lists the Active Profile's sites that have a permission (camera, microphone, location, notifications), a sound autoplay, a pop-ups choice, a JavaScript choice, a Desktop site choice or a zoom. Each permission can be changed to Allow or Block, or reset, which makes the site ask again. "Reset all" resets every site of the Profile.
-- The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay and pop-ups say "Blocked", JavaScript "Allowed" and Desktop site "Off" until they are set.
+- The shown site's own settings, every one of them, set or not, can be shown on their own (`SiteSettingsForSite`): a permission without an answer says "Ask", sound autoplay says what Settings → Autoplay gives it, pop-ups say "Blocked", JavaScript "Allowed" and Desktop site "Off" until they are set.
 - Deleting a Profile deletes its Site settings.
 
 ### Web notifications

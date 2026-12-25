@@ -276,6 +276,7 @@ class Backups(
         darkenPages = darkenPages,
         pullToRefresh = pullToRefresh,
         desktopEverywhere = desktopEverywhere,
+        autoplay = autoplay.name,
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
         dnsProvider = secureDns.provider.name,

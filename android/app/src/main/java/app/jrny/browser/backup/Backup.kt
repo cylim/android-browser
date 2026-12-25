@@ -67,6 +67,8 @@ data class BackupSettings(
     val darkenPages: Boolean? = null,
     val pullToRefresh: Boolean? = null,
     val desktopEverywhere: Boolean? = null,
+    /** An `Autoplay` name, absent from backups of versions without the setting. */
+    val autoplay: String? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
     /** A `DnsProvider` name. */
@@ -98,6 +100,7 @@ data class BackupSettings(
             darkenPages = darkenPages ?: defaults.darkenPages,
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
             desktopEverywhere = desktopEverywhere ?: defaults.desktopEverywhere,
+            autoplay = app.jrny.browser.site.Autoplay.entries.firstOrNull { it.name == autoplay } ?: defaults.autoplay,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
             secureDns = SecureDns(

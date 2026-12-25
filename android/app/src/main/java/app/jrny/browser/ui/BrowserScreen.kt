@@ -306,6 +306,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         resetAll = { browser.resetAllSiteSettings(profile) },
         resetZoom = { origin -> browser.resetZoom(profile, origin) },
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
+        autoplay = appSettings.autoplay,
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.

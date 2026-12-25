@@ -866,4 +866,11 @@
     <string name="send_to_device_sent">已发送。下次 Okapi 在 %1$s 上同步时，该标签页会在那里打开。</string>
     <string name="push_hint">仅在 %1$s 的某个页面打开时，它才能向你发送通知。</string>
     <string name="push_turn_on">开启推送</string>
+    <string name="autoplay">自动播放</string>
+    <string name="autoplay_explanation">网站的哪些视频和声音可以自动播放，适用于每个个人资料。网站设置中对该网站的选择优先。</string>
+    <string name="autoplay_allow_all">允许音频和视频</string>
+    <string name="autoplay_block_on_cellular">仅在使用移动数据时阻止音频和视频</string>
+    <string name="autoplay_block_audible">仅阻止音频</string>
+    <string name="autoplay_block_all">阻止音频和视频</string>
+    <string name="site_setting_blocked_on_cellular">使用移动数据时已阻止</string>
 </resources>
