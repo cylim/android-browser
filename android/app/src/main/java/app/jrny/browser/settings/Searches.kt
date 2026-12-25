@@ -15,14 +15,16 @@ data class Searches(val chosen: SearchChoice = SearchEngine.Google, val own: Lis
 
     /**
      * The engine whose keyword [typed] starts with, a space after it, and the rest, trimmed: `k cats`
-     * is Kagi's "cats" when `k` is Kagi's keyword. Null when [typed] starts with no keyword.
+     * is Kagi's "cats" when `k` is Kagi's keyword. Null when [typed] starts with no keyword. The
+     * keyword of the [chosen] engine, when it is one of the person's own, is a word of the search:
+     * one from before keywords was given its site's name, and `kagi pricing` searched for both words.
      */
     fun keyworded(typed: String): Keyworded? {
         val text = typed.trimStart()
         val space = text.indexOfFirst(Char::isWhitespace)
         if (space <= 0) return null
         val word = text.substring(0, space)
-        val engine = all.firstOrNull { it.keyword.equals(word, ignoreCase = true) } ?: return null
+        val engine = all.firstOrNull { it.keyword.equals(word, ignoreCase = true) }?.takeUnless { it is CustomSearch && it == chosen } ?: return null
         return Keyworded(engine, text.substring(space).trim())
     }
 

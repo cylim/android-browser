@@ -24,6 +24,22 @@ class SearchesTest {
     }
 
     @Test
+    fun theChosenEnginesOwnKeywordIsAWordOfTheSearch() {
+        // An engine of the person's own from before keywords got its site's name as one: with it
+        // chosen, "kagi pricing" searches it for both words, as before.
+        val own = CustomSearch.parse("https://kagi.com/search?q=%s")!!
+        val chosen = Searches(own, listOf(own))
+        assertEquals("https://kagi.com/search?q=kagi+pricing", chosen.toAddress("kagi pricing"))
+        assertNull(chosen.keyworded("kagi pricing"))
+        // Another engine's keyword still searches that engine once.
+        assertEquals("https://www.bing.com/search?q=cats", chosen.toAddress("@bing cats"))
+        // While another engine is chosen, the keyword searches it once.
+        assertEquals("https://kagi.com/search?q=pricing", Searches(SearchEngine.Google, listOf(own)).toAddress("kagi pricing"))
+        // A built-in engine's keyword, which starts with @ and is no word of a search, always counts.
+        assertEquals("https://www.bing.com/search?q=cats", Searches(SearchEngine.Bing).toAddress("@bing cats"))
+    }
+
+    @Test
     fun textShapedLikeCredentialsGoesToNoEngine() {
         assertNull(searches.toAddress("k user:secret@example.com"))
         assertNull(searches.toAddress("@bing https://user:secret@example.com"))
