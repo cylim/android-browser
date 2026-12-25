@@ -99,7 +99,8 @@ internal fun TabGrid(
     var dragged by remember { mutableStateOf<List<SavedTab>?>(null) }
     LaunchedEffect(ordinary.map { it.id }) { dragged = null }
     val latest by rememberUpdatedState(ordinary)
-    val shownOrdinary = dragged ?: ordinary
+    // A Tab that comes or goes during a drag keeps the grid whole until the drag's order is dropped.
+    val shownOrdinary = dragged?.let { order -> arrangedLike(order, ordinary) } ?: ordinary
     // The grid in the order a drag gives it so far: the ordinary Tabs take each other's places.
     val ordinaryIds = ordinary.map { it.id }.toSet()
     val arranged = shownOrdinary.iterator().let { next -> order.map { if (it.id in ordinaryIds) next.next() else it } }
@@ -357,3 +358,14 @@ private const val PREVIEW_WIDTH_PX = 256
 
 /** The longest the Tab Overview waits for the shown Tab's picture before it opens. */
 private const val PREVIEW_WAIT_MS = 300L
+
+/**
+ * [now] in the order of [dragged] so far: the Tabs still there in that order, then those that
+ * came during the drag, each as it is now.
+ */
+internal fun arrangedLike(dragged: List<SavedTab>, now: List<SavedTab>): List<SavedTab> {
+    val byId = now.associateBy { it.id }
+    val kept = dragged.mapNotNull { byId[it.id] }
+    val keptIds = kept.mapTo(HashSet()) { it.id }
+    return kept + now.filter { it.id !in keptIds }
+}
