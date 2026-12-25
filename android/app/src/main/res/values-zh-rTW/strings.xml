@@ -627,7 +627,11 @@
     <string name="close_old_tabs_confirm">關閉</string>
     <string name="get_newest_version">取得最新版本</string>
     <string name="engine_old">這個版本的引擎建置於 %1$s。可能已有包含安全性修正的新版本。</string>
-    <string name="engine_old_prompt">Okapi 的引擎已超過四週。可能已有包含安全性修正的新版本。</string>
+    <string name="engine_old_prompt">Okapi 的引擎已超過三週。可能已有包含安全性修正的新版本。</string>
+    <string name="check_for_new_versions">檢查新版本</string>
+    <string name="check_for_new_versions_explanation">Okapi 開啟時，每天一次向 GitHub 查詢它的最新版本。請求不帶 Cookie，也不含關於你或你的頁面的任何資訊。Okapi 從不下載它。</string>
+    <string name="newer_version">Okapi %1$s 已發布。</string>
+    <string name="newer_version_engine">Okapi %1$s 已發布，帶有較新的引擎及其安全性修正。</string>
     <string name="perm_cookies">讀取每個設定檔的 Cookie，包括登入資訊</string>
     <string name="extension_update_waiting">更新已就緒。它會在 Okapi 下次啟動時生效。</string>
     <string name="extension_cookies_note">它無法刪除或設定設定檔的 Cookie，因此 Cookie 清理工具對它們無效。</string>

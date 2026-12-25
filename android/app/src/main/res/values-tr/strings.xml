@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">Kapat</string>
     <string name="get_newest_version">En yeni sürümü edinin</string>
     <string name="engine_old">Bu sürümün motoru %1$s tarihinde derlendi. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>
-    <string name="engine_old_prompt">Okapi\'nin motoru dört haftadan eski. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>
+    <string name="engine_old_prompt">Okapi\'nin motoru üç haftadan eski. Güvenlik düzeltmeleri içeren daha yeni sürümler çıkmış olabilir.</string>
+    <string name="check_for_new_versions">Yeni sürümleri denetle</string>
+    <string name="check_for_new_versions_explanation">Okapi açıkken günde bir kez GitHub\'a en son sürümünü sorar. İstek çerez taşımaz, sizin veya sayfalarınız hakkında hiçbir şey içermez. Okapi onu asla indirmez.</string>
+    <string name="newer_version">Okapi %1$s çıktı.</string>
+    <string name="newer_version_engine">Okapi %1$s çıktı; daha yeni bir motor ve onun güvenlik düzeltmeleriyle.</string>
     <string name="perm_cookies">Oturumlar dahil her profilin çerezlerini okuma</string>
     <string name="extension_update_waiting">Bir güncelleme hazır. Okapi bir sonraki açılışında etkinleşir.</string>
     <string name="extension_cookies_note">Bir profilin çerezlerini silemez veya ayarlayamaz, bu yüzden bir çerez temizleyici onlar üzerinde çalışmaz.</string>

@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">Schließen</string>
     <string name="get_newest_version">Neueste Version holen</string>
     <string name="engine_old">Die Engine in dieser Version wurde am %1$s gebaut. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
-    <string name="engine_old_prompt">Okapis Engine ist über vier Wochen alt. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
+    <string name="engine_old_prompt">Okapis Engine ist über drei Wochen alt. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
+    <string name="check_for_new_versions">Nach neuen Versionen suchen</string>
+    <string name="check_for_new_versions_explanation">Fragt einmal am Tag, während Okapi offen ist, GitHub nach der neuesten Version. Die Anfrage enthält keine Cookies und nichts über dich oder deine Seiten. Okapi lädt sie nie herunter.</string>
+    <string name="newer_version">Okapi %1$s ist erschienen.</string>
+    <string name="newer_version_engine">Okapi %1$s ist erschienen, mit einer neueren Engine und ihren Sicherheitskorrekturen.</string>
     <string name="perm_cookies">Die Cookies jedes Profils lesen, Anmeldungen eingeschlossen</string>
     <string name="extension_update_waiting">Update bereit. Es gilt beim nächsten Start von Okapi.</string>
     <string name="extension_cookies_note">Sie kann die Cookies eines Profils weder löschen noch setzen, daher wirkt ein Cookie-Löscher auf sie nicht.</string>

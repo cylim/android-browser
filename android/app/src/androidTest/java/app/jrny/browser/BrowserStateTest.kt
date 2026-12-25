@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import app.jrny.browser.engine.UpdateNotice
 import android.content.ComponentCallbacks2
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -109,10 +110,10 @@ class BrowserStateTest {
     }
 
     /** A BrowserState, as the activity makes one, on the shared database. */
-    private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST): BrowserState {
+    private fun newBrowser(liveTabLimit: Int = LiveTabLimit.MOST, releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS): BrowserState {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         scopes += scope
-        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit)
+        val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons, liveTabLimit, releaseList)
         return onMain { BrowserState(context, services, scope) }.also { browsers += it }
     }
 
@@ -1367,6 +1368,37 @@ class BrowserStateTest {
                     again.destroy()
                 }
             }
+        }
+    }
+
+    @Test
+    fun checkForNewVersionsAsksOnlyOnceTurnedOnAndTellsOfTheNewerVersion() {
+        TestServer(mapOf("/latest" to """{"tag_name":"v99.0.0","body":"GeckoView 999.0.29991231235959"}"""), loopback = true).use { github ->
+            val browser = newBrowser(releaseList = github.url("/latest"))
+            active(browser)
+            // Off at first: the app's start asks nothing.
+            onMain { browser.foreground() }
+            Thread.sleep(1_000)
+            assertEquals(emptyList<Pair<String, String>>(), github.requests.toList())
+            assertEquals(UpdateNotice.None, browser.updateNotice.value)
+
+            onMain { browser.updateSettings { it.copy(checkForUpdates = true) } }
+            awaitTrue("newer version told") { browser.updateNotice.value is UpdateNotice.Newer }
+            assertEquals(UpdateNotice.Newer("99.0.0", newerEngine = true), browser.updateNotice.value)
+            awaitTrue("bar shown") { browser.updateBar.value == UpdateNotice.Newer("99.0.0", newerEngine = true) }
+
+            // Dismissed, the bar stays away for that version; About still says it.
+            onMain { browser.dismissUpdateBar() }
+            awaitTrue("bar dismissed") { browser.updateBar.value == UpdateNotice.None }
+            assertEquals(UpdateNotice.Newer("99.0.0", newerEngine = true), browser.updateNotice.value)
+
+            // Another start the same day asks nothing more.
+            onMain { browser.foreground() }
+            Thread.sleep(1_000)
+            assertEquals(1, github.requests.size)
+            // Turned off, About no longer names it.
+            onMain { browser.updateSettings { it.copy(checkForUpdates = false) } }
+            awaitTrue("notice gone") { browser.updateNotice.value !is UpdateNotice.Newer }
         }
     }
 

@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">बंद करें</string>
     <string name="get_newest_version">नया वर्शन पाएं</string>
     <string name="engine_old">इस वर्शन का इंजन %1$s को बना था। सुरक्षा सुधारों वाले नए वर्शन आ चुके हो सकते हैं।</string>
-    <string name="engine_old_prompt">Okapi का इंजन चार हफ़्ते से ज़्यादा पुराना है। सुरक्षा सुधारों वाले नए वर्शन आ चुके हो सकते हैं।</string>
+    <string name="engine_old_prompt">Okapi का इंजन तीन हफ़्ते से ज़्यादा पुराना है। सुरक्षा सुधारों वाले नए वर्शन आ चुके हो सकते हैं।</string>
+    <string name="check_for_new_versions">नए वर्शन देखें</string>
+    <string name="check_for_new_versions_explanation">Okapi खुला रहने पर दिन में एक बार GitHub से उसका सबसे नया रिलीज़ पूछता है। अनुरोध में कोई कुकी नहीं जाती, और न ही आपके या आपके पेजों के बारे में कुछ। Okapi इसे कभी डाउनलोड नहीं करता।</string>
+    <string name="newer_version">Okapi %1$s आ गया है।</string>
+    <string name="newer_version_engine">Okapi %1$s आ गया है, नए इंजन और उसके सुरक्षा सुधारों के साथ।</string>
     <string name="perm_cookies">हर प्रोफ़ाइल की कुकी पढ़ना, साइन-इन सहित</string>
     <string name="extension_update_waiting">एक अपडेट तैयार है। यह Okapi के अगली बार शुरू होने पर लागू होगा।</string>
     <string name="extension_cookies_note">यह किसी प्रोफ़ाइल की कुकी मिटा या सेट नहीं कर सकता, इसलिए कुकी क्लीनर उन पर काम नहीं करता।</string>

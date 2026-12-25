@@ -82,6 +82,8 @@ class SettingsUi(
     val cookieOffer: ((Boolean) -> Unit)? = null,
     /** How many Tabs "Close Tabs after 30 days" would close now, in every Profile. */
     val countOldTabs: suspend () -> Int = { 0 },
+    /** What About says of a newer version or an old engine (SPEC, "About"). */
+    val updateNotice: app.jrny.browser.engine.UpdateNotice = app.jrny.browser.engine.UpdateNotice.None,
 )
 
 /**
@@ -436,7 +438,7 @@ fun SettingsPanel(
                 Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
             }
 
-            AboutSection(ui.version, onOpenWeb)
+            AboutSection(ui.version, onOpenWeb, ui.updateNotice, settings.checkForUpdates) { on -> ui.update { it.copy(checkForUpdates = on) } }
         }
     }
 }

@@ -627,7 +627,11 @@
     <string name="close_old_tabs_confirm">閉じる</string>
     <string name="get_newest_version">最新バージョンを入手</string>
     <string name="engine_old">このバージョンのエンジンは %1$s にビルドされました。セキュリティ修正を含む新しいバージョンが出ている可能性があります。</string>
-    <string name="engine_old_prompt">Okapi のエンジンは 4 週間以上前のものです。セキュリティ修正を含む新しいバージョンが出ている可能性があります。</string>
+    <string name="engine_old_prompt">Okapi のエンジンは 3 週間以上前のものです。セキュリティ修正を含む新しいバージョンが出ている可能性があります。</string>
+    <string name="check_for_new_versions">新しいバージョンを確認</string>
+    <string name="check_for_new_versions_explanation">Okapi を開いている間、1 日 1 回 GitHub に最新リリースを問い合わせます。リクエストには Cookie も、あなたやページに関する情報も含まれません。Okapi がダウンロードすることはありません。</string>
+    <string name="newer_version">Okapi %1$s が公開されました。</string>
+    <string name="newer_version_engine">Okapi %1$s が公開されました。新しいエンジンとそのセキュリティ修正を含みます。</string>
     <string name="perm_cookies">ログインを含む、すべてのプロファイルの Cookie の読み取り</string>
     <string name="extension_update_waiting">更新の準備ができました。次回 Okapi を起動したときに適用されます。</string>
     <string name="extension_cookies_note">プロファイルの Cookie を削除も設定もできないため、Cookie クリーナーは効果がありません。</string>

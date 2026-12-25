@@ -722,7 +722,11 @@
     <string name="close_old_tabs_confirm">إغلاقها</string>
     <string name="get_newest_version">الحصول على أحدث إصدار</string>
     <string name="engine_old">بُني المحرك في هذا الإصدار في %1$s. قد تكون صدرت إصدارات أحدث فيها إصلاحات أمنية.</string>
-    <string name="engine_old_prompt">عمر محرك Okapi أكثر من أربعة أسابيع. قد تكون صدرت إصدارات أحدث فيها إصلاحات أمنية.</string>
+    <string name="engine_old_prompt">عمر محرك Okapi أكثر من ثلاثة أسابيع. قد تكون صدرت إصدارات أحدث فيها إصلاحات أمنية.</string>
+    <string name="check_for_new_versions">البحث عن إصدارات جديدة</string>
+    <string name="check_for_new_versions_explanation">مرة في اليوم أثناء فتح Okapi، يسأل GitHub عن أحدث إصدار له. لا يحمل الطلب ملفات تعريف ارتباط ولا أي شيء عنك أو عن صفحاتك. لا ينزّله Okapi أبدًا.</string>
+    <string name="newer_version">صدر Okapi %1$s.</string>
+    <string name="newer_version_engine">صدر Okapi %1$s، بمحرك أحدث وإصلاحاته الأمنية.</string>
     <string name="perm_cookies">قراءة ملفات تعريف الارتباط لكل ملف شخصي، بما فيها تسجيلات الدخول</string>
     <string name="extension_update_waiting">التحديث جاهز. يسري عند بدء Okapi في المرة القادمة.</string>
     <string name="extension_cookies_note">لا يمكنها حذف ملفات تعريف الارتباط لملف شخصي ولا تعيينها، لذا لا أثر لمنظّف ملفات تعريف الارتباط عليها.</string>

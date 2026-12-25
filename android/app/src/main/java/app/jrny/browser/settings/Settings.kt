@@ -265,6 +265,8 @@ data class Settings(
     val alwaysTranslate: Set<String> = emptySet(),
     /** How Reader view shows articles. */
     val reader: ReaderStyle = ReaderStyle(),
+    /** Whether Okapi asks GitHub once a day for its latest release, off until the person turns it on (SPEC, "About"; ADR 0016). */
+    val checkForUpdates: Boolean = false,
 ) {
     companion object {
         /** A language tag for [alwaysTranslate]: letters and digits in parts, as `zh-Hant`. */
@@ -324,6 +326,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putString(READER_FONT, changed.reader.font.name)
             putInt(READER_SIZE, changed.reader.size)
             putString(READER_BACKGROUND, changed.reader.background.name)
+            putBoolean(CHECK_FOR_UPDATES, changed.checkForUpdates)
         }
     }
 
@@ -334,6 +337,21 @@ class SettingsRepository(private val preferences: SharedPreferences) {
     var engineNoticeDismissedAt: java.time.Instant?
         get() = preferences.getLong(ENGINE_NOTICE_DISMISSED, 0).takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli)
         set(value) = preferences.edit { putLong(ENGINE_NOTICE_DISMISSED, value?.toEpochMilli() ?: 0) }
+
+    /** What the release list last answered (ADR 0016), or null. Not a setting, so no backup carries it. */
+    var knownRelease: app.jrny.browser.engine.KnownRelease?
+        get() = preferences.getString(KNOWN_RELEASE, null)?.let { runCatching { Json.decodeFromString(app.jrny.browser.engine.KnownRelease.serializer(), it) }.getOrNull() }
+        set(value) = preferences.edit { putString(KNOWN_RELEASE, value?.let { Json.encodeToString(app.jrny.browser.engine.KnownRelease.serializer(), it) }) }
+
+    /** The release list is asked no sooner than this, or at once when null. Not a setting. */
+    var nextReleaseAsk: java.time.Instant?
+        get() = preferences.getLong(NEXT_RELEASE_ASK, 0).takeIf { it > 0 }?.let(java.time.Instant::ofEpochMilli)
+        set(value) = preferences.edit { putLong(NEXT_RELEASE_ASK, value?.toEpochMilli() ?: 0) }
+
+    /** The newer version whose bar at start the person dismissed, or null. Not a setting. */
+    var releaseBarDismissed: String?
+        get() = preferences.getString(RELEASE_BAR_DISMISSED, null)
+        set(value) = preferences.edit { putString(RELEASE_BAR_DISMISSED, value) }
 
     /**
      * Whether the person answered the Start Page's offer to hide cookie notices, either way
@@ -388,6 +406,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
                 size = preferences.getInt(READER_SIZE, defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
                 background = ReaderBackground.entries.firstOrNull { it.name == preferences.getString(READER_BACKGROUND, null) } ?: defaults.reader.background,
             ),
+            checkForUpdates = preferences.getBoolean(CHECK_FOR_UPDATES, defaults.checkForUpdates),
         )
     }
 
@@ -421,5 +440,9 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val READER_FONT = "reader_font"
         const val READER_SIZE = "reader_size"
         const val READER_BACKGROUND = "reader_background"
+        const val CHECK_FOR_UPDATES = "check_for_updates"
+        const val KNOWN_RELEASE = "known_release"
+        const val NEXT_RELEASE_ASK = "next_release_ask"
+        const val RELEASE_BAR_DISMISSED = "release_bar_dismissed"
     }
 }

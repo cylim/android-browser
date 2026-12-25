@@ -10,12 +10,14 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.UpdateNotice
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.Tab
@@ -25,7 +27,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.Duration
 
 /** What About and the bar at start say about an old engine (SPEC, "About"). */
 @RunWith(AndroidJUnit4::class)
@@ -35,7 +36,6 @@ class EngineAgeUiTest {
     val compose = createComposeRule()
 
     private val opened = mutableListOf<String>()
-    private val built = EngineAge.builtAt!!
     private var tab: Tab? = null
 
     /** Text left on the clipboard would offer "Paste and go" in the new Tab, in the bar's place. */
@@ -52,21 +52,42 @@ class EngineAgeUiTest {
         tab?.let { compose.runOnUiThread { it.destroy() } }
     }
 
-    private fun showAbout(daysAfterBuild: Long) = compose.setContent {
-        JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, now = built + Duration.ofDays(daysAfterBuild)) } }
+    private val checking = mutableListOf<Boolean>()
+
+    private fun showAbout(notice: UpdateNotice) = compose.setContent {
+        JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, notice, checking = false) { checking += it } } }
     }
 
     @Test
     fun anOldEngineIsToldWithAWayToTheNewestVersion() {
-        showAbout(daysAfterBuild = 40)
+        showAbout(UpdateNotice.EngineOld)
         compose.onNodeWithTag("about-engine-old").assertIsDisplayed().performClick()
         assertEquals(listOf(EngineAge.LATEST_RELEASE), opened)
     }
 
     @Test
     fun aRecentEngineIsNotMentioned() {
-        showAbout(daysAfterBuild = 1)
+        showAbout(UpdateNotice.None)
         compose.onNodeWithTag("about-engine-old").assertDoesNotExist()
+        compose.onNodeWithTag("about-newer-version").assertDoesNotExist()
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    @Test
+    fun aNewerVersionIsNamedWithWhetherItHasANewerEngine() {
+        val text = InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.newer_version_engine, "0.2.0")
+        showAbout(UpdateNotice.Newer("0.2.0", newerEngine = true))
+        compose.onNodeWithTag("about-engine-old").assertDoesNotExist()
+        compose.onNodeWithText(text).assertIsDisplayed()
+        compose.onNodeWithTag("about-newer-version").performClick()
+        assertEquals(listOf(EngineAge.LATEST_RELEASE), opened)
+    }
+
+    @Test
+    fun theCheckIsOfferedInOneTapBesideTheEngine() {
+        showAbout(UpdateNotice.EngineOld)
+        compose.onNodeWithTag("setting-check-for-updates").assertIsDisplayed().performClick()
+        assertEquals(listOf(true), checking)
         assertEquals(emptyList<String>(), opened)
     }
 
@@ -74,7 +95,7 @@ class EngineAgeUiTest {
     fun theBarAtStartOpensTheNewestVersionInTheActiveProfile() {
         val page = compose.runOnUiThread { Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-engine-age"))).also { tab = it } }
         var size by mutableStateOf(PHONE_PORTRAIT)
-        var due by mutableStateOf(true)
+        var due by mutableStateOf<UpdateNotice>(UpdateNotice.EngineOld)
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
                 JrnyTheme {
@@ -84,8 +105,8 @@ class EngineAgeUiTest {
                         TestProfiles.ui(),
                         links = LinksUi(
                             openInProfile = { profile, url -> opened += "${profile.id.value} $url" },
-                            engineOld = due,
-                            dismissEngineOld = { due = false },
+                            update = due,
+                            dismissUpdate = { due = UpdateNotice.None },
                         ),
                     )
                 }
@@ -94,13 +115,15 @@ class EngineAgeUiTest {
         // The Bottom Bar layout on a phone, the Sidebar layout on a tablet: CI runs this suite on both.
         // A phone smaller than PHONE_PORTRAIT still checks the phone's layout.
         for (layout in listOf(PHONE_PORTRAIT, TABLET_LANDSCAPE).filter(::fitsTheScreen).ifEmpty { listOf(PHONE_PORTRAIT) }) {
-            size = layout
-            due = true
-            opened.clear()
-            compose.onNodeWithTag("engine-old-prompt").assertIsDisplayed()
-            compose.onNodeWithTag("engine-old-action").performClick()
-            compose.waitUntil(5_000) { compose.onAllNodesWithTag("engine-old-prompt").fetchSemanticsNodes().isEmpty() }
-            assertEquals(listOf("${TestProfiles.personal.id.value} ${EngineAge.LATEST_RELEASE}"), opened)
+            for ((notice, tag) in listOf(UpdateNotice.EngineOld to "engine-old", UpdateNotice.Newer("0.2.0", newerEngine = false) to "newer-version")) {
+                size = layout
+                due = notice
+                opened.clear()
+                compose.onNodeWithTag("$tag-prompt").assertIsDisplayed()
+                compose.onNodeWithTag("$tag-action").performClick()
+                compose.waitUntil(5_000) { compose.onAllNodesWithTag("$tag-prompt").fetchSemanticsNodes().isEmpty() }
+                assertEquals(listOf("${TestProfiles.personal.id.value} ${EngineAge.LATEST_RELEASE}"), opened)
+            }
         }
     }
 

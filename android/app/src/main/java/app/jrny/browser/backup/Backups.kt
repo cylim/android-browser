@@ -287,6 +287,7 @@ class Backups(
         readerFont = reader.font.name,
         readerSize = reader.size,
         readerBackground = reader.background.name,
+        checkForUpdates = checkForUpdates,
     )
 
     private companion object {

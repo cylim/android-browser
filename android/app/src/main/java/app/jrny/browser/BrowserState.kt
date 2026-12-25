@@ -33,6 +33,7 @@ import app.jrny.browser.download.saveFromPage
 import app.jrny.browser.download.FetchedImage
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.EngineAge
+import app.jrny.browser.engine.UpdateNotice
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.GatedPages
 import app.jrny.browser.engine.ExtensionLimits
@@ -396,13 +397,36 @@ class BrowserState(
 
     fun updateSettings(change: (Settings) -> Settings) = settingsRepository.update(change)
 
-    /** True while the bar that says the engine is old shows, at most once a week (SPEC, "About"). */
-    var engineNoticeDue by mutableStateOf(EngineAge.noticeDue(EngineAge.builtAt, Instant.now(), settingsRepository.engineNoticeDismissedAt))
-        private set
+    private val releases = services.releases
 
-    fun dismissEngineNotice() {
-        engineNoticeDue = false
-        settingsRepository.engineNoticeDismissedAt = Instant.now()
+    private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?) =
+        UpdateNotice.of(settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now())
+
+    /** What About says of a newer version or an old engine (SPEC, "About"). */
+    val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, ::updateNotice)
+        .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value))
+
+    private val updateBarDismissals = MutableStateFlow(0)
+
+    private fun updateBar(notice: UpdateNotice) =
+        UpdateNotice.bar(notice, settingsRepository.releaseBarDismissed, settingsRepository.engineNoticeDismissedAt, Instant.now())
+
+    /** What the bar at start says of [updateNotice]: an old engine at most once a week, a newer version until dismissed. */
+    val updateBar: StateFlow<UpdateNotice> = combine(updateNotice, updateBarDismissals) { notice, _ -> updateBar(notice) }
+        .stateIn(scope, SharingStarted.Eagerly, updateBar(updateNotice.value))
+
+    fun dismissUpdateBar() {
+        when (val shown = updateBar.value) {
+            is UpdateNotice.Newer -> settingsRepository.releaseBarDismissed = shown.version
+            UpdateNotice.EngineOld -> settingsRepository.engineNoticeDismissedAt = Instant.now()
+            UpdateNotice.None -> return
+        }
+        updateBarDismissals.value++
+    }
+
+    /** Asks for the latest release when "Check for new versions" is on and a day has passed (ADR 0016). */
+    private fun askForRelease() {
+        scope.launch { releases.askIfDue() }
     }
 
     /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
@@ -568,6 +592,8 @@ class BrowserState(
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
         services.serveSites()
+        // Turned on, "Check for new versions" asks at once, unless it asked within the day.
+        scope.launch { settings.map { it.checkForUpdates }.distinctUntilChanged().drop(1).collect { if (it) askForRelease() } }
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
@@ -1207,6 +1233,7 @@ class BrowserState(
     fun foreground() {
         // Each start of the app reads what the other devices changed (SPEC, "Sync").
         sync.syncSoon()
+        askForRelease()
         closeOldTabs()
         val profile = live[shownId]?.saved?.profileId ?: activeProfile.value?.id ?: return
         extensionGate.serve(profile)

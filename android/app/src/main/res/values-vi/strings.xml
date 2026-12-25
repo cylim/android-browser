@@ -627,7 +627,11 @@
     <string name="close_old_tabs_confirm">Đóng</string>
     <string name="get_newest_version">Tải phiên bản mới nhất</string>
     <string name="engine_old">Công cụ của phiên bản này được tạo ngày %1$s. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>
-    <string name="engine_old_prompt">Công cụ của Okapi đã cũ hơn bốn tuần. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>
+    <string name="engine_old_prompt">Công cụ của Okapi đã cũ hơn ba tuần. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>
+    <string name="check_for_new_versions">Kiểm tra phiên bản mới</string>
+    <string name="check_for_new_versions_explanation">Mỗi ngày một lần khi Okapi đang mở, hỏi GitHub bản phát hành mới nhất của nó. Yêu cầu không mang cookie và không có gì về bạn hay các trang của bạn. Okapi không bao giờ tải nó xuống.</string>
+    <string name="newer_version">Đã có Okapi %1$s.</string>
+    <string name="newer_version_engine">Đã có Okapi %1$s, với công cụ mới hơn và các bản sửa lỗi bảo mật của nó.</string>
     <string name="perm_cookies">Đọc cookie của mọi hồ sơ, gồm cả thông tin đăng nhập</string>
     <string name="extension_update_waiting">Có bản cập nhật sẵn sàng. Bản cập nhật có hiệu lực vào lần tới Okapi khởi động.</string>
     <string name="extension_cookies_note">Tiện ích không thể xóa hoặc đặt cookie của hồ sơ, nên trình dọn cookie không hoạt động với chúng.</string>

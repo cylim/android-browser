@@ -646,7 +646,11 @@
     <string name="close_old_tabs_confirm">Sluiten</string>
     <string name="get_newest_version">De nieuwste versie halen</string>
     <string name="engine_old">De engine in deze versie is gebouwd op %1$s. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
-    <string name="engine_old_prompt">De engine van Okapi is meer dan vier weken oud. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
+    <string name="engine_old_prompt">De engine van Okapi is meer dan drie weken oud. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
+    <string name="check_for_new_versions">Naar nieuwe versies zoeken</string>
+    <string name="check_for_new_versions_explanation">Vraagt GitHub één keer per dag, terwijl Okapi open is, naar de nieuwste release. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Okapi downloadt die nooit.</string>
+    <string name="newer_version">Okapi %1$s is uit.</string>
+    <string name="newer_version_engine">Okapi %1$s is uit, met een nieuwere engine en de beveiligingsoplossingen daarvan.</string>
     <string name="perm_cookies">De cookies van elk profiel lezen, aanmeldingen inbegrepen</string>
     <string name="extension_update_waiting">Update klaar. Die geldt als Okapi de volgende keer start.</string>
     <string name="extension_cookies_note">Ze kan de cookies van een profiel niet verwijderen of instellen, dus een cookiewisser heeft er geen effect op.</string>

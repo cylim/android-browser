@@ -460,15 +460,18 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
     )
 }
 
-/** Shown at start while the engine is old, at most once a week, with a way to the newest version (SPEC, "About"). */
+/**
+ * Shown at start while the engine is old, at most once a week, or once a newer version is out, until
+ * dismissed, with a way to the newest version (SPEC, "About").
+ */
 @Composable
-fun EngineOldPrompt(onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     PagePrompt(
-        text = stringResource(R.string.engine_old_prompt),
+        text = updateText(notice) ?: stringResource(R.string.engine_old_prompt),
         action = stringResource(R.string.get_newest_version),
         onAction = onGet,
         onDismiss = onDismiss,
-        tag = "engine-old",
+        tag = if (notice is app.jrny.browser.engine.UpdateNotice.Newer) "newer-version" else "engine-old",
         modifier = modifier,
     )
 }

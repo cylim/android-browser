@@ -79,6 +79,8 @@ data class BackupSettings(
     val readerFont: String? = null,
     val readerSize: Int? = null,
     val readerBackground: String? = null,
+    /** "Check for new versions", absent from backups of versions without it. */
+    val checkForUpdates: Boolean? = null,
 ) {
     /**
      * [here] with the settings a Replace takes. A value this version doesn't know is the default,
@@ -111,6 +113,7 @@ data class BackupSettings(
                 size = (readerSize ?: defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
                 background = ReaderBackground.entries.firstOrNull { it.name == readerBackground } ?: defaults.reader.background,
             ),
+            checkForUpdates = checkForUpdates ?: defaults.checkForUpdates,
         )
     }
 }

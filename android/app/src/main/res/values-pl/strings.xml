@@ -684,7 +684,11 @@
     <string name="close_old_tabs_confirm">Zamknij je</string>
     <string name="get_newest_version">Pobierz najnowszą wersję</string>
     <string name="engine_old">Silnik w tej wersji zbudowano %1$s. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
-    <string name="engine_old_prompt">Silnik Okapi ma ponad cztery tygodnie. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
+    <string name="engine_old_prompt">Silnik Okapi ma ponad trzy tygodnie. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
+    <string name="check_for_new_versions">Sprawdzaj nowe wersje</string>
+    <string name="check_for_new_versions_explanation">Raz dziennie, gdy Okapi jest otwarte, pyta GitHub o swoje najnowsze wydanie. Zapytanie nie zawiera plików cookie ani niczego o Tobie lub Twoich stronach. Okapi nigdy go nie pobiera.</string>
+    <string name="newer_version">Wyszło Okapi %1$s.</string>
+    <string name="newer_version_engine">Wyszło Okapi %1$s, z nowszym silnikiem i jego poprawkami bezpieczeństwa.</string>
     <string name="perm_cookies">Odczytywanie plików cookie każdego profilu, łącznie z logowaniami</string>
     <string name="extension_update_waiting">Aktualizacja gotowa. Zadziała przy następnym uruchomieniu Okapi.</string>
     <string name="extension_cookies_note">Nie może usuwać ani ustawiać plików cookie profilu, więc czyściciel plików cookie nie działa na nie.</string>

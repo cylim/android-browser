@@ -205,7 +205,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Opening a large file that isn't a backup says so instead of running out of memory.
 - Safe Browsing off now stops the engine's downloads of Google's lists too, which went on before. Mozilla's block of harmful extensions stays on.
 - Adding an extension says that it can read and change the pages of every Profile, not only see them, and one with the cookies permission says it reads every Profile's cookies. Its page says it can't delete them.
-- Once its engine is four weeks old, Okapi says that newer versions with security fixes may be out, in Settings → About and in a bar at start once a week, with "Get the newest version". It asks no server. The website and SECURITY.md say how to hear of each new version.
+- Once its engine is old, Okapi says that newer versions with security fixes may be out, in Settings → About and in a bar at start once a week, with "Get the newest version". It asks no server. The website and SECURITY.md say how to hear of each new version.
 - An extension update that waits for the next start, as uBlock Origin's do, says so on the extension's row.
 - The website no longer says that nothing in one Profile is visible from another, since extensions work in all of them. Each of its protective sentences names the test that proves it, and the site's build fails when that test is gone.
 - Clearing a Profile's cookies, and deleting a Profile, say that the engine still keeps the names of sites that asked for HTTPS only, until Okapi's storage is cleared in Android's settings. GeckoView can't clear them for one Profile.
@@ -507,6 +507,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - Clear browsing data can clear the list of downloads. The files stay on the device.
 - "Clear when Okapi closes", in the Profile editor and off at first, closes a Profile's Tabs and clears its history, cookies and site data, recently closed Tabs and list of downloads each time Okapi closes: with "Close Okapi" in the page menu, or a swipe out of the recent apps. If Android ends Okapi first, or the device restarts, the next start clears it before any page of it loads. Bookmarks, the reading list and Site settings stay. Such a Profile takes no part in Sync.
 - On Android 13 and later, a Custom Tab stays out of the calling app's picture in Recents, so a lock turned on later, or a clear, leaves no page there.
+
+### News of new versions, 2026-12-25
+
+- Settings → About → "Check for new versions", off at first, asks GitHub once a day while you use Okapi whether a newer version is out, with no cookies and nothing about you. About and a bar at start then name it, and say whether it has a newer engine with security fixes. Okapi never downloads it ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)).
+- Without the check, Okapi says its engine is old after 22 days instead of four weeks: Mozilla has built a newer engine within 21 days every time since 2022.
 
 ### Known limits
 

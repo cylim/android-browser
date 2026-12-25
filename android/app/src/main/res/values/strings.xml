@@ -671,7 +671,11 @@
     <!-- The engine's age (SPEC, "About") -->
     <string name="get_newest_version">Get the newest version</string>
     <string name="engine_old">The engine in this version was built on %1$s. Newer versions with security fixes may be out.</string>
-    <string name="engine_old_prompt">Okapi\'s engine is over four weeks old. Newer versions with security fixes may be out.</string>
+    <string name="engine_old_prompt">Okapi\'s engine is over three weeks old. Newer versions with security fixes may be out.</string>
+    <string name="check_for_new_versions">Check for new versions</string>
+    <string name="check_for_new_versions_explanation">Once a day while Okapi is open, asks GitHub for its latest release. The request carries no cookies and nothing about you or your pages. Okapi never downloads it.</string>
+    <string name="newer_version">Okapi %1$s is out.</string>
+    <string name="newer_version_engine">Okapi %1$s is out, with a newer engine and its security fixes.</string>
     <!-- Extensions and cookies (SPEC, "Extensions") -->
     <string name="perm_cookies">Read the cookies of every Profile, sign-ins included</string>
     <string name="extension_update_waiting">Update ready. It applies the next time Okapi starts.</string>

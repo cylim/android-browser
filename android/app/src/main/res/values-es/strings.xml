@@ -665,7 +665,11 @@
     <string name="close_old_tabs_confirm">Cerrarlas</string>
     <string name="get_newest_version">Obtener la versión más reciente</string>
     <string name="engine_old">El motor de esta versión se compiló el %1$s. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
-    <string name="engine_old_prompt">El motor de Okapi tiene más de cuatro semanas. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
+    <string name="engine_old_prompt">El motor de Okapi tiene más de tres semanas. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
+    <string name="check_for_new_versions">Buscar versiones nuevas</string>
+    <string name="check_for_new_versions_explanation">Una vez al día, mientras Okapi está abierto, pregunta a GitHub por su última versión. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Okapi nunca la descarga.</string>
+    <string name="newer_version">Ya salió Okapi %1$s.</string>
+    <string name="newer_version_engine">Ya salió Okapi %1$s, con un motor más nuevo y sus correcciones de seguridad.</string>
     <string name="perm_cookies">Leer las cookies de todos los perfiles, incluidos los inicios de sesión</string>
     <string name="extension_update_waiting">Actualización lista. Se aplica la próxima vez que se inicie Okapi.</string>
     <string name="extension_cookies_note">No puede eliminar ni crear las cookies de un perfil, así que un limpiador de cookies no tiene efecto sobre ellas.</string>

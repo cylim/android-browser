@@ -684,7 +684,11 @@
     <string name="close_old_tabs_confirm">Закрыть</string>
     <string name="get_newest_version">Получить новую версию</string>
     <string name="engine_old">Движок этой версии собран %1$s. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
-    <string name="engine_old_prompt">Движку Okapi больше четырёх недель. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
+    <string name="engine_old_prompt">Движку Okapi больше трёх недель. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
+    <string name="check_for_new_versions">Проверять новые версии</string>
+    <string name="check_for_new_versions_explanation">Раз в день, пока Okapi открыт, спрашивает у GitHub свой последний выпуск. В запросе нет cookie и ничего о вас или ваших страницах. Okapi никогда его не скачивает.</string>
+    <string name="newer_version">Вышел Okapi %1$s.</string>
+    <string name="newer_version_engine">Вышел Okapi %1$s, с более новым движком и его исправлениями безопасности.</string>
     <string name="perm_cookies">Чтение куки всех профилей, включая входы в аккаунты</string>
     <string name="extension_update_waiting">Обновление готово. Оно вступит в силу при следующем запуске Okapi.</string>
     <string name="extension_cookies_note">Оно не может удалять или задавать куки профиля, поэтому очиститель куки на них не действует.</string>
