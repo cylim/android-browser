@@ -1,6 +1,8 @@
 package app.jrny.browser.ui
 
 import android.graphics.Color
+import android.os.Build
+import android.view.ViewTreeObserver
 import android.view.Window
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
@@ -39,16 +41,27 @@ fun HideStatusBar(fullscreen: Boolean = false) {
     val topCutout = WindowInsets.displayCutout.getTop(LocalDensity.current) > 0
     DisposableEffect(window, topCutout, fullscreen) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        when {
-            fullscreen -> controller.hide(WindowInsetsCompat.Type.systemBars())
-            topCutout -> controller.show(WindowInsetsCompat.Type.systemBars())
-            else -> {
-                controller.show(WindowInsetsCompat.Type.navigationBars())
-                controller.hide(WindowInsetsCompat.Type.statusBars())
+        fun apply() {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            when {
+                fullscreen -> controller.hide(WindowInsetsCompat.Type.systemBars())
+                topCutout -> controller.show(WindowInsetsCompat.Type.systemBars())
+                else -> {
+                    controller.show(WindowInsetsCompat.Type.navigationBars())
+                    controller.hide(WindowInsetsCompat.Type.statusBars())
+                }
             }
         }
-        onDispose { controller.show(WindowInsetsCompat.Type.systemBars()) }
+        apply()
+        // Before Android 11 the bars hide by a flag on the window's view, which a menu or dialog
+        // that takes the focus clears, so the window hides them again when it gets the focus back.
+        val refocused = ViewTreeObserver.OnWindowFocusChangeListener { focused -> if (focused) apply() }
+        val observer = window.decorView.viewTreeObserver
+        if (Build.VERSION.SDK_INT < 30) observer.addOnWindowFocusChangeListener(refocused)
+        onDispose {
+            if (Build.VERSION.SDK_INT < 30 && observer.isAlive) observer.removeOnWindowFocusChangeListener(refocused)
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 }
 

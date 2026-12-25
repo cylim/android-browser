@@ -718,6 +718,7 @@
     <string name="sync_passphrase_explanation">請在每部裝置上輸入相同的通關密語。忘記的通關密語無法找回。</string>
     <string name="sync_choose_folder">選擇資料夾</string>
     <string name="sync_wrong_passphrase">這組通關密語無法開啟這個資料夾中已有的檔案。請輸入你其他裝置使用的通關密語。</string>
+    <string name="sync_folder_crowded">此資料夾中最新的檔案都無法用這組通關密語開啟，而且資料夾中的檔案比 Okapi 一次開啟的還多。請輸入你其他裝置使用的通關密語，或從資料夾中移除你不認得的檔案。</string>
     <string name="sync_folder_gone">Okapi 無法存取該資料夾。它可能已被刪除。請重新選擇。</string>
     <string name="sync_too_large">這部裝置的檔案會過大。請關閉歷史紀錄。</string>
     <string name="sync_failed">同步在完成前停止了。Okapi 會在你下次開啟應用程式時重試，你也可以輕觸「立即同步」。</string>

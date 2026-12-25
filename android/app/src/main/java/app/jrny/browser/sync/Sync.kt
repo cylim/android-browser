@@ -48,7 +48,11 @@ data class SyncStatus(
 data class DeviceTabs(val device: String, val writtenAt: Long, val tabs: List<OtherTab>)
 
 /** What turning sync on found in the folder. */
-enum class SyncStart { Started, WrongPassphrase, FolderGone }
+/**
+ * How turning sync on went. [FolderCrowded]: the folder holds more files than one sync opens and
+ * none of those it opened is a device's, so whether the passphrase is wrong can't be told.
+ */
+enum class SyncStart { Started, WrongPassphrase, FolderCrowded, FolderGone }
 
 /**
  * Sync through the folder the person picked (SPEC, "Sync"; ADR 0014). Each sync reads the other
@@ -131,13 +135,18 @@ class Sync(
     suspend fun start(folder: String, passphrase: CharArray, name: String, history: Boolean): SyncStart = mutex.withLock {
         val outcome = withContext(Dispatchers.IO) {
             val device = store.deviceId()
-            val opened = try {
+            val (opened, unread) = try {
                 val place = folderOf(folder)
-                within(place.files().filter { it.name != SyncFile.nameOf(device) }, known = emptySet()).map { open(place, it, passphrase) }
+                val others = place.files().filter { it.name != SyncFile.nameOf(device) }
+                val chosen = within(others, known = emptySet())
+                chosen.map { open(place, it, passphrase) } to (others.size > chosen.size)
             } catch (_: SyncFolderGone) {
                 return@withContext SyncStart.FolderGone
             }
-            if (opened.isNotEmpty() && opened.none { it is Opened.Device } && opened.any { it is Opened.WrongPassphrase }) return@withContext SyncStart.WrongPassphrase
+            // Files someone else put there may hide the devices' files: then the passphrase may be right.
+            if (opened.isNotEmpty() && opened.none { it is Opened.Device } && opened.any { it is Opened.WrongPassphrase }) {
+                return@withContext if (unread) SyncStart.FolderCrowded else SyncStart.WrongPassphrase
+            }
             store.save(SyncConfig(folder, device, name, history), passphrase)
             read = emptyMap()
             SyncStart.Started

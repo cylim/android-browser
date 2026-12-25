@@ -197,6 +197,29 @@ class SyncTest {
     }
 
     @Test
+    fun aFolderFloodedBeforeTheFirstJoinCantPassForAWrongPassphrase() = runBlocking {
+        val phone = Device("phone")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = phone.profile("Work"), url = "https://news.example/", title = "News", createdAt = 1))
+        phone.start()
+        // Someone else who can write to the folder fills it with newer files, under another passphrase.
+        val stranger = BackupFile.write(Backup(createdAt = 0, profiles = emptyList()), "another passphrase".toCharArray(), iterations = 1_000)
+        val strangers = (0 until Sync.MAX_FILES).map { n ->
+            File(shared, SyncFile.nameOf("stranger-$n")).apply { writeBytes(stranger) }.also { it.setLastModified(System.currentTimeMillis() + 60_000) }
+        }
+        // The right passphrase isn't called wrong: the phone's file is there, unread.
+        val tablet = Device("tablet")
+        assertEquals(SyncStart.FolderCrowded, tablet.start())
+        assertNull(tablet.store.config)
+        // A wrong one isn't let through either.
+        assertEquals(SyncStart.FolderCrowded, tablet.start(passphrase = "a third passphrase"))
+        assertNull(tablet.store.config)
+        // Once the files the person doesn't know are gone, the right passphrase joins.
+        strangers.forEach { it.delete() }
+        assertEquals(SyncStart.Started, tablet.start())
+        assertEquals(1, tablet.bookmarks(tablet.only("Work").id).size)
+    }
+
+    @Test
     fun aFolderFullOfStrangeFilesCostsOneSyncLittleAndHidesNoDevice() = runBlocking {
         val phone = Device("phone")
         val work = phone.profile("Work")

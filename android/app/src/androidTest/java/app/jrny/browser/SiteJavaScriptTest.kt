@@ -31,7 +31,11 @@ class SiteJavaScriptTest {
     /** A scripted page the back-forward cache can't keep, so Back loads it again. */
     private val keptOut = "<title>static</title><script>document.title='scripted';addEventListener('unload',()=>{})</script>"
 
-    private val blocked = TestServer(mapOf("/" to scripted))
+    /** A scripted page that tells the server each time its scripts run, on a load and when the back-forward cache shows it again. */
+    private val watched = "<title>static</title><script>document.title='scripted';fetch('/ran?load');" +
+        "addEventListener('pageshow',e=>{if(e.persisted)fetch('/ran?shown')})</script>"
+
+    private val blocked = TestServer(mapOf("/" to scripted, "/watched" to watched))
     private val other = TestServer(mapOf("/" to scripted, "/kept" to keptOut, "/go" to "<title>going</title><script>location.href='${blocked.url("/")}'</script>"))
     private val privateTabs = mutableListOf<Tab>()
 
@@ -105,6 +109,49 @@ class SiteJavaScriptTest {
         awaitTitle(tab, "static")
         onMain { tab.goBack() }
         compose.waitUntil(15_000) { !tab.isLoading && tab.url == other.url("/kept") && tab.title == "scripted" }
+    }
+
+    @Test
+    fun backAndForwardToABlockedSiteRunNoneOfItsScripts() {
+        val site = SiteOrigin.of(blocked.url("/"))!!
+        val tab = onMain {
+            Tab(compose.activity, WebProfile.of(ProfileId("test-js-back-${System.nanoTime()}")), scriptsBlockedFor = { it == site }).also { privateTabs += it }
+        }
+        fun ran() = blocked.requests.count { it.first.startsWith("/ran") }
+        fun awaitBlockedPage() {
+            compose.waitUntil(15_000) { !tab.isLoading && tab.url == blocked.url("/watched") }
+            Thread.sleep(1_500)
+            assertEquals("static", onMain { tab.title })
+            assertEquals(false, onMain { tab.session.settings.allowJavascript })
+        }
+        onMain { tab.load(other.url("/")) }
+        awaitTitle(tab, "scripted")
+        // Back to the blocked site, from a site whose scripts run and from a page the cache can't keep.
+        for (from in listOf("/", "/kept")) {
+            onMain { tab.load(blocked.url("/watched")) }
+            awaitBlockedPage()
+            onMain { tab.load(other.url(from)) }
+            awaitTitle(tab, "scripted")
+            onMain { tab.goBack() }
+            awaitBlockedPage()
+            // A reload of the page Back brought runs none of its scripts either.
+            val loads = blocked.requests.count { it.first == "/watched" }
+            onMain { tab.reload() }
+            compose.waitUntil(15_000) { blocked.requests.count { it.first == "/watched" } > loads }
+            awaitBlockedPage()
+            // Forward to the other site runs its scripts again.
+            onMain { tab.goForward() }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.url == other.url(from) && tab.title == "scripted" }
+            assertEquals(true, onMain { tab.session.settings.allowJavascript })
+            onMain { tab.goBack() }
+            awaitBlockedPage()
+            // From the page before it, Forward to the blocked site.
+            onMain { tab.goBack() }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.url != blocked.url("/watched") }
+            onMain { tab.goForward() }
+            awaitBlockedPage()
+        }
+        assertEquals("the blocked site's scripts ran: ${blocked.requests.map { it.first }}", 0, ran())
     }
 
     @Test

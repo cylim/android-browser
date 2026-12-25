@@ -758,6 +758,7 @@
     <string name="sync_passphrase_explanation">Saisissez la même phrase secrète sur chacun de vos appareils. Une phrase oubliée ne peut pas être retrouvée.</string>
     <string name="sync_choose_folder">Choisir un dossier</string>
     <string name="sync_wrong_passphrase">Cette phrase secrète n\'ouvre pas les fichiers déjà présents dans ce dossier. Saisissez celle qu\'utilisent vos autres appareils.</string>
+    <string name="sync_folder_crowded">Aucun des fichiers les plus récents de ce dossier ne s\'ouvre avec cette phrase secrète, et le dossier contient plus de fichiers qu\'Okapi n\'en ouvre à la fois. Saisissez la phrase secrète de vos autres appareils, ou retirez du dossier les fichiers que vous ne connaissez pas.</string>
     <string name="sync_folder_gone">Okapi n\'a pas accès au dossier. Il a peut-être été retiré. Choisissez-le à nouveau.</string>
     <string name="sync_too_large">Le fichier de cet appareil serait trop volumineux. Désactivez l\'historique.</string>
     <string name="sync_failed">La synchronisation s\'est arrêtée avant la fin. Okapi réessaie la prochaine fois que vous ouvrez l\'appli, ou touchez Synchroniser maintenant.</string>

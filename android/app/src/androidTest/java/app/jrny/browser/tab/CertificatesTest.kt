@@ -141,6 +141,51 @@ class CertificatesTest {
     }
 
     /**
+     * The exceptions given end when the built-in extension stops, a Private Tab's too, which the
+     * engine keeps apart: the guard that keeps them to their Profile stops with it.
+     */
+    @Test
+    fun theExceptionsEndWhenTheBuiltInExtensionStops() {
+        val run = System.nanoTime()
+        val address = server.url("/")
+        val tab = newTab(WebProfile.of(ProfileId("test-cert-stop-$run")))
+        val privateTab = newTab(WebProfile.privateOf(ProfileId("test-cert-stop-$run"), 1))
+        for (it in listOf(tab, privateTab)) {
+            assertRefused(it, address)
+            onMain { it.showCertificateDetails() }
+            await("details") { it.certificateAsk != null }
+            onMain { it.acceptCertificate() }
+            await("opened", timeoutMs = 30_000) { !it.isLoading && it.title == "router" }
+        }
+        val controller = onMain { Engine.runtime(context).webExtensionController }
+        val bridge = java.util.concurrent.LinkedBlockingQueue<org.mozilla.geckoview.WebExtension>()
+        onMain { controller.list().accept({ all -> all.orEmpty().firstOrNull { it.id == app.jrny.browser.engine.PageBridge.ID }?.let(bridge::add) }, {}) }
+        val extension = bridge.poll(10, java.util.concurrent.TimeUnit.SECONDS)!!
+        val stopped = java.util.concurrent.LinkedBlockingQueue<org.mozilla.geckoview.WebExtension>()
+        onMain { controller.disable(extension, org.mozilla.geckoview.WebExtensionController.EnableSource.APP).accept({ stopped.add(it!!) }, {}) }
+        val disabled = stopped.poll(15, java.util.concurrent.TimeUnit.SECONDS)!!
+        try {
+            // Neither exception holds any more. With no guard watching, a picture from the device
+            // on a normal page and on a Private Tab's page of another Profile meets the engine's
+            // refusal, so the device sees neither request.
+            fun picture(name: String) = "<title>$name</title><img src='${server.url("/$name.png")}' onload='document.title=\"loaded\"' onerror='document.title=\"failed\"'>"
+            TestServer(mapOf("/stop-other" to picture("stop-other"), "/stop-private" to picture("stop-private"))).use { pages ->
+                for ((store, name) in listOf(WebProfile.of(ProfileId("test-cert-stop-other-$run")) to "stop-other", WebProfile.privateOf(ProfileId("test-cert-stop-other-$run"), 1) to "stop-private")) {
+                    val page = newTab(store)
+                    onMain { page.load(pages.url("/$name")) }
+                    await("$name page done", timeoutMs = 30_000) { !page.isLoading && (page.title == "loaded" || page.title == "failed") }
+                }
+                Thread.sleep(1_000)
+                assertTrue("a request reached the device: ${server.requests}", server.requests.none { it.first == "/stop-other.png" || it.first == "/stop-private.png" })
+            }
+        } finally {
+            val started = java.util.concurrent.LinkedBlockingQueue<Any>()
+            onMain { controller.enable(disabled, org.mozilla.geckoview.WebExtensionController.EnableSource.APP).accept({ started.add(Unit) }, { started.add(Unit) }) }
+            started.poll(15, java.util.concurrent.TimeUnit.SECONDS)
+        }
+    }
+
+    /**
      * A picture from the excepted device, on a page of the Profile that let it through, loads; on
      * a page of another Profile or of a Private Tab, the request never goes out.
      */

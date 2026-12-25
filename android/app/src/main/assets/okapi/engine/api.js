@@ -34,9 +34,18 @@ this.okapiEngine = class extends ExtensionAPI {
     if (!certificateExceptions.size) return;
     Services.obs.removeObserver(refuseOtherContexts, "http-on-modify-request");
     const overrides = Cc["@mozilla.org/security/certoverride;1"].getService(Ci.nsICertOverrideService);
-    for (const hostPort of certificateExceptions.keys()) {
+    // The engine keeps a Private Tab's exception apart from the others (privateBrowsingId), so
+    // each is cleared with the attributes it was given, and the plain ones besides.
+    for (const [hostPort, contexts] of certificateExceptions) {
+      const host = hostPort.substring(0, hostPort.lastIndexOf(":"));
       const port = Number(hostPort.substring(hostPort.lastIndexOf(":") + 1));
-      overrides.clearValidityOverride(hostPort.substring(0, hostPort.lastIndexOf(":")), port, {});
+      const given = [...contexts].map(key => ({
+        geckoViewSessionContextId: key.substring(0, key.lastIndexOf("|")),
+        privateBrowsingId: Number(key.substring(key.lastIndexOf("|") + 1)),
+      }));
+      for (const attributes of [{}, { privateBrowsingId: 1 }, ...given]) {
+        overrides.clearValidityOverride(host, port, attributes);
+      }
     }
     certificateExceptions.clear();
     exceptedCertificates.clear();

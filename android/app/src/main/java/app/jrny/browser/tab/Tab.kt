@@ -102,6 +102,8 @@ class Tab(
     dark: Darkness = Darkness(),
     /** The color of the Tab's Profile now, for the accents of Okapi's error pages (SPEC, "Error pages"). */
     private val colorOf: () -> app.jrny.browser.profile.ProfileColor? = { null },
+    /** The shown page's site lost its cookies and site data in this Tab's store, by [clearSiteData]: the host it named. */
+    private val onSiteDataCleared: (host: String) -> Unit = {},
     /**
      * The page opens a new window at [uri] (`target=_blank`, `window.open`). The owner makes it a
      * Tab of the same Profile with [window], and gives its session, or null to open none.
@@ -952,8 +954,10 @@ class Tab(
      */
     fun clearSiteData(then: (Boolean) -> Unit = {}) {
         val address = url?.takeIf(WebAddress::isWebAddress) ?: return then(false)
-        InsecureSites.clearSiteData(WebAddress.hostOf(address), profile) { cleared ->
+        val host = WebAddress.hostOf(address)
+        InsecureSites.clearSiteData(host, profile) { cleared ->
             if (cleared && url == address) reload()
+            if (cleared) onSiteDataCleared(host)
             then(cleared)
         }
     }
@@ -1367,6 +1371,9 @@ class Tab(
             // Okapi's error page shows in the failed page's place: the address stays the page's.
             if (ErrorPages.isErrorPage(url) || (loadFailed && url == "about:blank")) return
             if (ownBlank) return
+            // A page Back or Forward brings from the back-forward cache asks no load first, so the
+            // Tab follows the shown site's script choice here, for what the page loads next and a reload.
+            applyScripts(session, url)
             if (loadFailed) {
                 // GeckoView names the failed page itself while the error page shows. No visit.
                 this@Tab.url = url

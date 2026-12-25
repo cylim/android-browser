@@ -738,6 +738,7 @@
     <string name="sync_passphrase_explanation">Gib auf jedem deiner Geräte dieselbe Passphrase ein. Eine vergessene Passphrase kann nicht wiederhergestellt werden.</string>
     <string name="sync_choose_folder">Ordner wählen</string>
     <string name="sync_wrong_passphrase">Diese Passphrase öffnet die Dateien, die schon in diesem Ordner sind, nicht. Gib die ein, die deine anderen Geräte verwenden.</string>
+    <string name="sync_folder_crowded">Keine der neuesten Dateien in diesem Ordner lässt sich mit dieser Passphrase öffnen, und der Ordner enthält mehr Dateien, als Okapi auf einmal öffnet. Gib die Passphrase ein, die deine anderen Geräte verwenden, oder entferne die Dateien, die du nicht kennst, aus dem Ordner.</string>
     <string name="sync_folder_gone">Okapi erreicht den Ordner nicht. Vielleicht wurde er entfernt. Wähle ihn erneut.</string>
     <string name="sync_too_large">Die Datei dieses Geräts wäre zu groß. Schalte den Verlauf aus.</string>
     <string name="sync_failed">Sync wurde vor dem Ende beendet. Okapi versucht es erneut, wenn du die App das nächste Mal öffnest, oder tippe auf Jetzt synchronisieren.</string>

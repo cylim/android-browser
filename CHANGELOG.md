@@ -488,6 +488,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: a lock turned on while a web app or Custom Tab of the Profile was open never reached that window, so in split screen it kept showing its pages. The window now follows the Profile's lock, and closes when the Profile is deleted.
 - A site's service worker can open a page when you tap its notification (`clients.openWindow()`). It opens as a new Tab of the notification's Profile, never another's, and without your tap nothing opens. In a Profile with a lock it waits behind the lock.
 - Okapi's error pages take your Profile's color for their button and link, and the app's own background, light or dark.
+- Clearing one site's cookies and data from the site sheet also reloads the Profile's other open Tabs on that site, so none of them stays signed in.
+- Fixed: on a first join to a sync folder flooded with files, Okapi said "wrong passphrase" even for the right one. It now says the folder holds more files than it opens at once.
+- Fixed: when the built-in extension stopped, it kept the certificate exceptions of Private Tabs. They now end with it.
+- Fixed: Back to a site whose JavaScript is off, from the back-forward cache, left scripts on for the Tab, so a reload there ran them. The Tab now switches when the page shows.
+- Fixed: on Android 10 and 11 the status bar came back after a menu or dialog closed, over Settings for one. It hides again.
 
 ### Known limits
 

@@ -150,6 +150,51 @@ class LocksUiTest {
     }
 
     @Test
+    fun aTapOnALockedProfilesRecordingNoticeMeetsTheLock() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        instrumentation.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.CAMERA)
+        if (android.os.Build.VERSION.SDK_INT >= 33) instrumentation.uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.POST_NOTIFICATIONS)
+        TestServer(mapOf("/cam" to app.jrny.browser.media.RecordingTest.CAMERA_PAGE), loopback = true).use { server ->
+            val personal = active()
+            runBlocking { repositories.siteSettings.set(personal.id, app.jrny.browser.site.SiteOrigin.of(server.url("/"))!!, app.jrny.browser.site.SiteSetting.Camera, true) }
+            await("Tab shown") { browser.active.value != null }
+            val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
+            onMain { tab.load(server.url("/cam")) }
+            compose.waitUntil(20_000) { tab.permissionAsk != null || tab.title == "recording" }
+            onMain {
+                tab.permissionAsk?.grant()
+                tab.closePermissionAsk()
+            }
+            compose.waitUntil(20_000) { tab.title == "recording" }
+            val manager = context.getSystemService(android.app.NotificationManager::class.java)
+            await("its notice") { manager.activeNotifications.any { it.id == app.jrny.browser.media.Recording.ID } }
+            try {
+                // The lock closes once the person leaves. The page on screen keeps recording, and its notice stays.
+                lockActiveAndLeave()
+                authenticator.grants = false
+                assertEquals(setOf(app.jrny.browser.media.RecordingDevice.Camera), onMain { tab.recording })
+
+                // The notice's tap shows the recording Tab's Profile behind its lock, not its page.
+                val key = manager.activeNotifications.single { it.id == app.jrny.browser.media.Recording.ID }.tag
+                onMain { browser.showRecording(key) }
+                await("Personal shows") { browser.activeProfile.value?.id == personal.id }
+                compose.waitForIdle()
+                compose.onNodeWithTag("locked-screen").assertExists()
+                compose.onNodeWithText("Personal is locked").assertExists()
+                compose.onNodeWithTag("address").assertDoesNotExist()
+                compose.onNodeWithTag("tab-list").assertDoesNotExist()
+
+                // Once another Profile shows, the locked Profile's Tab unloads: nothing records behind the lock.
+                onMain { browser.create("Work", ProfileLook()) }
+                await("Work active") { browser.activeProfile.value?.name == "Work" }
+                compose.waitUntil(20_000) { manager.activeNotifications.none { it.id == app.jrny.browser.media.Recording.ID } }
+            } finally {
+                onMain { runCatching { tab.stopRecording() } }
+            }
+        }
+    }
+
+    @Test
     fun anIncomingLinkToALockedProfileWaitsForTheUnlock() {
         TestServer(mapOf("/page" to "<title>linked</title>")).use { server ->
             lockActiveAndLeave()

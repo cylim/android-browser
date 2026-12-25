@@ -119,6 +119,7 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                     SwitchRow(R.string.backup_include_history, history, "sync-history") { history = it }
                     when (found) {
                         SyncStart.WrongPassphrase -> Problem(R.string.sync_wrong_passphrase)
+                        SyncStart.FolderCrowded -> Problem(R.string.sync_folder_crowded)
                         SyncStart.FolderGone -> Problem(R.string.sync_folder_gone)
                         else -> Unit
                     }

@@ -718,6 +718,7 @@
     <string name="sync_passphrase_explanation">すべての端末で同じパスフレーズを入力してください。忘れたパスフレーズは復元できません。</string>
     <string name="sync_choose_folder">フォルダーを選択</string>
     <string name="sync_wrong_passphrase">このパスフレーズでは、このフォルダーにすでにあるファイルを開けません。ほかの端末で使っているものを入力してください。</string>
+    <string name="sync_folder_crowded">このフォルダーの最新のファイルはどれもこのパスフレーズで開けません。また、フォルダーには Okapi が一度に開ける数より多くのファイルがあります。ほかの端末で使っているパスフレーズを入力するか、心当たりのないファイルをフォルダーから削除してください。</string>
     <string name="sync_folder_gone">Okapi はフォルダーにアクセスできません。削除された可能性があります。もう一度選んでください。</string>
     <string name="sync_too_large">この端末のファイルが大きくなりすぎます。履歴をオフにしてください。</string>
     <string name="sync_failed">同期は完了する前に止まりました。Okapi は次にアプリを開いたときにもう一度試します。[今すぐ同期] をタップすることもできます。</string>

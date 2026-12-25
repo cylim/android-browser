@@ -738,6 +738,7 @@
     <string name="sync_passphrase_explanation">Her cihazda aynı parola ifadesini girin. Unutulan bir parola ifadesi kurtarılamaz.</string>
     <string name="sync_choose_folder">Klasör seç</string>
     <string name="sync_wrong_passphrase">Bu parola ifadesi, bu klasörde zaten bulunan dosyaları açmıyor. Diğer cihazlarınızın kullandığını girin.</string>
+    <string name="sync_folder_crowded">Bu klasördeki en yeni dosyaların hiçbiri bu parola ifadesiyle açılmıyor ve klasörde Okapi\'nin bir kerede açtığından fazla dosya var. Diğer cihazlarınızın kullandığı parola ifadesini yazın ya da tanımadığınız dosyaları klasörden kaldırın.</string>
     <string name="sync_folder_gone">Okapi klasöre ulaşamıyor. Silinmiş olabilir. Yeniden seçin.</string>
     <string name="sync_too_large">Bu cihazın dosyası çok büyük olurdu. Geçmişi kapatın.</string>
     <string name="sync_failed">Eşitleme bitmeden durdu. Okapi, uygulamayı bir sonraki açışınızda yeniden deneyecek veya Şimdi eşitle\'ye dokunun.</string>

@@ -718,6 +718,7 @@
     <string name="sync_passphrase_explanation">请在每台设备上输入相同的密码短语。忘记的密码短语无法找回。</string>
     <string name="sync_choose_folder">选择文件夹</string>
     <string name="sync_wrong_passphrase">此密码短语无法打开此文件夹中已有的文件。请输入你其他设备使用的密码短语。</string>
+    <string name="sync_folder_crowded">此文件夹中最新的文件都无法用此密码短语打开，而且文件夹中的文件比 Okapi 一次打开的更多。请输入你其他设备使用的密码短语，或从文件夹中删除你不认识的文件。</string>
     <string name="sync_folder_gone">Okapi 无法访问该文件夹。它可能已被删除。请重新选择。</string>
     <string name="sync_too_large">此设备的文件会过大。请关闭历史记录。</string>
     <string name="sync_failed">同步在完成前停止了。Okapi 会在你下次打开应用时重试，你也可以点按“立即同步”。</string>

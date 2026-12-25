@@ -758,6 +758,7 @@
     <string name="sync_passphrase_explanation">Digite a mesma frase secreta em cada um dos seus dispositivos. Uma frase esquecida não pode ser recuperada.</string>
     <string name="sync_choose_folder">Escolher pasta</string>
     <string name="sync_wrong_passphrase">Esta frase secreta não abre os arquivos que já estão nesta pasta. Digite a que seus outros dispositivos usam.</string>
+    <string name="sync_folder_crowded">Nenhum dos arquivos mais recentes desta pasta abre com esta frase secreta, e a pasta tem mais arquivos do que o Okapi abre de uma vez. Digite a frase secreta que seus outros dispositivos usam ou remova da pasta os arquivos que você não conhece.</string>
     <string name="sync_folder_gone">O Okapi não consegue acessar a pasta. Ela pode ter sido removida. Escolha-a de novo.</string>
     <string name="sync_too_large">O arquivo deste dispositivo seria grande demais. Desative o histórico.</string>
     <string name="sync_failed">A sincronização parou antes de terminar. O Okapi tenta de novo na próxima vez que você abrir o app, ou toque em Sincronizar agora.</string>

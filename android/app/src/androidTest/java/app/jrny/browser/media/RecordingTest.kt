@@ -183,7 +183,7 @@ class RecordingTest {
         assertFalse(shownText().contains("127.0.0.1"))
     }
 
-    private companion object {
+    companion object {
         /** A page on 127.0.0.1, a secure origin, that keeps the camera once it has it. */
         const val CAMERA_PAGE = "<title>asking</title><script>navigator.mediaDevices.getUserMedia({video:true})" +
             ".then(function(s){window.kept=s;document.title='recording'},function(e){document.title='denied'})</script>"

@@ -738,6 +738,7 @@
     <string name="sync_passphrase_explanation">Typ dezelfde wachtzin op elk van je apparaten. Een vergeten wachtzin kan niet worden hersteld.</string>
     <string name="sync_choose_folder">Map kiezen</string>
     <string name="sync_wrong_passphrase">Deze wachtzin opent de bestanden die al in deze map staan niet. Typ de wachtzin die je andere apparaten gebruiken.</string>
+    <string name="sync_folder_crowded">Geen van de nieuwste bestanden in deze map gaat open met deze wachtzin, en de map bevat meer bestanden dan Okapi in één keer opent. Typ de wachtzin die je andere apparaten gebruiken, of haal de bestanden die je niet kent uit de map.</string>
     <string name="sync_folder_gone">Okapi kan de map niet bereiken. Misschien is hij verwijderd. Kies hem opnieuw.</string>
     <string name="sync_too_large">Het bestand van dit apparaat zou te groot worden. Zet de geschiedenis uit.</string>
     <string name="sync_failed">Synchronisatie stopte voordat ze klaar was. Okapi probeert het opnieuw als je de app de volgende keer opent, of tik op Nu synchroniseren.</string>

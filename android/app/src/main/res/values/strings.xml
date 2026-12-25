@@ -769,6 +769,7 @@
     <string name="sync_passphrase_explanation">Type the same passphrase on each of your devices. A forgotten passphrase can\'t be recovered.</string>
     <string name="sync_choose_folder">Choose folder</string>
     <string name="sync_wrong_passphrase">This passphrase doesn\'t open the files already in this folder. Type the one your other devices use.</string>
+    <string name="sync_folder_crowded">None of the newest files in this folder opens with this passphrase, and the folder holds more files than Okapi opens at once. Type the passphrase your other devices use, or remove the files you don\'t know from the folder.</string>
     <string name="sync_folder_gone">Okapi can\'t reach the folder. It may have been removed. Choose it again.</string>
     <string name="sync_too_large">This device\'s file would be too large. Turn history off.</string>
     <string name="sync_failed">Sync stopped before it finished. Okapi tries again the next time you open the app, or tap Sync now.</string>

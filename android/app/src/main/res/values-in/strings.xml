@@ -718,6 +718,7 @@
     <string name="sync_passphrase_explanation">Masukkan frasa sandi yang sama di setiap perangkat. Frasa sandi yang terlupa tidak dapat dipulihkan.</string>
     <string name="sync_choose_folder">Pilih folder</string>
     <string name="sync_wrong_passphrase">Frasa sandi ini tidak membuka file yang sudah ada di folder ini. Masukkan yang dipakai perangkat Anda yang lain.</string>
+    <string name="sync_folder_crowded">Tidak satu pun file terbaru di folder ini terbuka dengan frasa sandi ini, dan folder ini berisi lebih banyak file daripada yang dibuka Okapi sekaligus. Ketik frasa sandi yang dipakai perangkat Anda yang lain, atau hapus file yang tidak Anda kenal dari folder.</string>
     <string name="sync_folder_gone">Okapi tidak dapat menjangkau folder. Folder mungkin sudah dihapus. Pilih lagi.</string>
     <string name="sync_too_large">File perangkat ini akan terlalu besar. Nonaktifkan riwayat.</string>
     <string name="sync_failed">Sinkronisasi berhenti sebelum selesai. Okapi mencoba lagi saat Anda membuka aplikasi berikutnya, atau ketuk Sinkronkan sekarang.</string>

@@ -739,6 +739,7 @@ class BrowserState(
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
             colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
+            onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -797,6 +798,7 @@ class BrowserState(
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
             colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
+            onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -810,6 +812,19 @@ class BrowserState(
             }
         }
         return tab
+    }
+
+    /**
+     * [cleared]'s page cleared its site's cookies and site data (SPEC, "Connection security"): the
+     * other live Tabs of the same store that show the site load again, so none keeps its page,
+     * signed in, from before.
+     */
+    private fun siteDataCleared(cleared: SavedTab, host: String) {
+        val site = WebAddress.splitAtRegistrableDomain(host).second
+        live.values.filter { it.saved.id != cleared.id && it.saved.profileId == cleared.profileId && it.saved.isPrivate == cleared.isPrivate }.forEach { other ->
+            val url = other.tab.url?.takeIf(WebAddress::isWebAddress) ?: return@forEach
+            if (WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(url)).second == site) other.tab.reload()
+        }
     }
 
     /**

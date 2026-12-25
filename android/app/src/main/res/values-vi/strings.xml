@@ -718,6 +718,7 @@
     <string name="sync_passphrase_explanation">Nhập cùng một cụm mật khẩu trên mọi thiết bị. Cụm mật khẩu bị quên không thể khôi phục.</string>
     <string name="sync_choose_folder">Chọn thư mục</string>
     <string name="sync_wrong_passphrase">Cụm mật khẩu này không mở được các tệp đã có trong thư mục này. Hãy nhập cụm mà các thiết bị khác của bạn dùng.</string>
+    <string name="sync_folder_crowded">Không tệp nào trong số các tệp mới nhất của thư mục này mở được bằng cụm mật khẩu này, và thư mục có nhiều tệp hơn số tệp Okapi mở cùng lúc. Hãy nhập cụm mật khẩu mà các thiết bị khác của bạn dùng, hoặc xoá khỏi thư mục những tệp bạn không biết.</string>
     <string name="sync_folder_gone">Okapi không truy cập được thư mục. Thư mục có thể đã bị xóa. Hãy chọn lại.</string>
     <string name="sync_too_large">Tệp của thiết bị này sẽ quá lớn. Hãy tắt lịch sử.</string>
     <string name="sync_failed">Đồng bộ dừng trước khi xong. Okapi thử lại vào lần tới bạn mở ứng dụng, hoặc nhấn Đồng bộ ngay.</string>
