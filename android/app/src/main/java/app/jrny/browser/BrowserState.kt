@@ -2360,6 +2360,7 @@ class BrowserState(
             if (BrowsingData.ClosedTabs in choices || BrowsingData.History in choices) {
                 closedTabRepository.clear(profile.id, since)
                 if (justClosed.any { it.profileId == profile.id }) endJustClosed()
+                if (justMoved?.from == profile.id) endJustMoved()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
             if (BrowsingData.Downloads in choices) unlistDownloads(downloadRepository, downloader, profile.id, since)

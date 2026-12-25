@@ -229,6 +229,22 @@ class TabRepositoryTest {
     }
 
     @Test
+    fun undoAfterAMoveWhoseOriginalsWereClearedKeepsTheMovedTabs() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        profiles.activate(personal)
+        val a = tabs.open(personal, "https://a.example/")
+        val b = tabs.open(personal, "https://b.example/")
+        tabs.open(personal, "https://c.example/")
+        val moved = tabs.move(listOf(Moving(a, "https://a.example/", "A"), Moving(b, "https://b.example/", "B")), work)
+        // Clear browsing data takes the originals off Recently closed while "Undo" still shows.
+        ClosedTabRepository(database.closedTabs()).clear(personal)
+
+        assertEquals(emptyList<TabId>(), tabs.undoMove(personal, moved, shown = b))
+        assertEquals(listOf("https://a.example/", "https://b.example/"), tabsOf(work).map { it.url })
+        assertEquals(listOf("https://c.example/"), tabsOf(personal).map { it.url })
+    }
+
+    @Test
     fun movingAProfilesLastTabLeavesItAnEmptyOne() = runBlocking {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         val only = tabs.open(personal, "https://example.com/")

@@ -547,14 +547,17 @@ abstract class TabDao {
     /**
      * "Undo" for a Move, in one step: [profileId], where the Tabs were, becomes the Active Profile
      * again, the Tabs the Move opened, [movedIds], close, and the originals, [closedIds], open
-     * again in their places. Only [shownClosed], the one that was on screen, is selected. Returns
-     * the reopened Tabs' ids, none when the Profile is gone.
+     * again in their places. Only [shownClosed], the one that was on screen, is selected. The two
+     * lists go in pairs: a moved Tab whose original is no longer on the list, as after Clear
+     * browsing data, stays open where it went. Returns the reopened Tabs' ids, none when the
+     * Profile is gone.
      */
     @Transaction
     open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?): List<Long> {
         if (activateProfile(profileId) == 0) return emptyList()
-        movedIds.forEach { close(it) }
-        return closedIds.mapNotNull { reopen(it, atEnd = false, select = it == shownClosed) }
+        return movedIds.zip(closedIds).mapNotNull { (moved, closed) ->
+            reopen(closed, atEnd = false, select = closed == shownClosed)?.also { close(moved) }
+        }
     }
 
     /**
