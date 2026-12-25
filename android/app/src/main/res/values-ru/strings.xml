@@ -102,6 +102,7 @@
     <string name="more">Ещё</string>
     <string name="move_to_profile">Переместить в профиль…</string>
     <string name="open_in_profile">Открыть в профиле…</string>
+    <string name="menu_needs_second_profile">Нужен второй профиль</string>
     <string name="move_to_profile_title">Переместить в профиль</string>
     <string name="move_to_profile_body">Эта вкладка закроется здесь, а страница заново загрузится в выбранном профиле. Неотправленные данные форм будут потеряны.</string>
     <string name="open_in_profile_title">Открыть в профиле</string>

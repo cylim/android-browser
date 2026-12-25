@@ -133,7 +133,7 @@ fun BrowserState.run(shortcut: Shortcut, requests: ShortcutRequests): Boolean {
     val current = active.value ?: return true
     if (covering(current).isNotEmpty()) return true
     val selected = current.selected
-    val order = { TabListOrder.of(current.tabs, pinned.value, selected.id, settings.value.inactiveTabs, System.currentTimeMillis()) }
+    val order = { TabListOrder.of(current.tabs, pinned.value?.takeIf { it.first == current.profile.id }?.second.orEmpty(), selected.id, settings.value.inactiveTabs, System.currentTimeMillis()) }
     // Round the list, in the order the Tab list shows it, past either end.
     fun neighbour(step: Int): SavedTab = order().let { it[(it.indexOfFirst { tab -> tab.id == selected.id } + step).mod(it.size)] }
     val web = currentUrl(selected)?.takeIf(WebAddress::isWebAddress)

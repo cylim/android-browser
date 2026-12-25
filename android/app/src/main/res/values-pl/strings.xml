@@ -102,6 +102,7 @@
     <string name="more">Więcej</string>
     <string name="move_to_profile">Przenieś do profilu…</string>
     <string name="open_in_profile">Otwórz w profilu…</string>
+    <string name="menu_needs_second_profile">Wymaga drugiego profilu</string>
     <string name="move_to_profile_title">Przenieś do profilu</string>
     <string name="move_to_profile_body">Ta karta zamknie się tutaj, a strona wczyta się ponownie w wybranym profilu. Niewysłane dane z formularzy zostaną utracone.</string>
     <string name="open_in_profile_title">Otwórz w profilu</string>

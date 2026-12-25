@@ -95,6 +95,17 @@ class LibraryRepositoryTest {
         assertEquals("https://sub.example.de/", history.matching(personal, "SUB").first().url)
     }
 
+    /** A page whose title or site has a word that starts with the text isn't lost among more visited pages that only contain it. */
+    @Test
+    fun aWordMatchIsKeptAmongMoreVisitedPagesThatOnlyContainTheText() = runBlocking {
+        repeat(HistoryRepository.MAX_MATCHES + 10) { i ->
+            repeat(2) { history.record(personal, "https://search.example/?q=thehacker$i") }
+        }
+        history.record(personal, "https://news.ycombinator.com/")
+        history.setTitle(personal, "https://news.ycombinator.com/", "Hacker News")
+        assertTrue(history.matching(personal, "hacker").any { it.url == "https://news.ycombinator.com/" })
+    }
+
     @Test
     fun searchingFiveThousandVisitsTakesLittleTime() = runBlocking {
         val dao = database.history()

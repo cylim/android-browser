@@ -93,6 +93,7 @@
     <string name="more">更多</string>
     <string name="move_to_profile">移到个人资料…</string>
     <string name="open_in_profile">在个人资料中打开…</string>
+    <string name="menu_needs_second_profile">需要第二个个人资料</string>
     <string name="move_to_profile_title">移到个人资料</string>
     <string name="move_to_profile_body">此标签页会在这里关闭，页面会在你选择的个人资料中重新加载。未提交的表单内容会丢失。</string>
     <string name="open_in_profile_title">在个人资料中打开</string>

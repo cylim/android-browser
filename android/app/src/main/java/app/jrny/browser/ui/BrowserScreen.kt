@@ -108,7 +108,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     // Some(null) creates a Profile, Some(profile) changes one.
     var editing by remember { mutableStateOf<EditorTarget?>(null) }
     val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
-    val pinned by browser.pinned.collectAsState()
+    // Only the Active Profile's own bookmarks; none while they are still being read.
+    val pinned = browser.pinned.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty()
     val startPagePages by browser.startPagePages.collectAsState()
     val tabs = TabsUi(
         all = current.tabs,

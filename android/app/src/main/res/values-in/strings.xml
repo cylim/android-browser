@@ -93,6 +93,7 @@
     <string name="more">Lainnya</string>
     <string name="move_to_profile">Pindahkan ke profil…</string>
     <string name="open_in_profile">Buka di profil…</string>
+    <string name="menu_needs_second_profile">Perlu Profil kedua</string>
     <string name="move_to_profile_title">Pindahkan ke profil</string>
     <string name="move_to_profile_body">Tab ini ditutup di sini dan halaman dimuat ulang di profil yang Anda pilih. Isian formulir yang belum dikirim akan hilang.</string>
     <string name="open_in_profile_title">Buka di profil</string>

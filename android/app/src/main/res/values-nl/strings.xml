@@ -96,6 +96,7 @@
     <string name="more">Meer</string>
     <string name="move_to_profile">Naar profiel verplaatsen…</string>
     <string name="open_in_profile">Openen in profiel…</string>
+    <string name="menu_needs_second_profile">Vereist een tweede profiel</string>
     <string name="move_to_profile_title">Naar profiel verplaatsen</string>
     <string name="move_to_profile_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in het profiel dat je kiest. Niet-verzonden formulierinvoer gaat verloren.</string>
     <string name="open_in_profile_title">Openen in profiel</string>

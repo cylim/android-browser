@@ -235,12 +235,14 @@ class BrowserState(
 
     /**
      * The Active Profile's bookmarks and Folders as the Sidebar lists them under "Pinned" (SPEC,
-     * "Pinned Tabs"): its top level in order, each Folder with its bookmarks.
+     * "Pinned Tabs"): its top level in order, each Folder with its bookmarks. Tagged with the
+     * Profile, so the list never shows one Profile's bookmarks over another's Tabs in the frames
+     * after a switch, before the new Profile's arrive. Null until the first is read.
      */
-    val pinned: StateFlow<List<PinnedItem>> = profileRepository.activeProfile
+    val pinned: StateFlow<Pair<ProfileId, List<PinnedItem>>?> = profileRepository.activeProfile
         .filterNotNull()
-        .flatMapLatest { bookmarkRepository.pinned(it.id) }
-        .stateIn(scope, SharingStarted.Eagerly, emptyList())
+        .flatMapLatest { profile -> bookmarkRepository.pinned(profile.id).map { profile.id to it } }
+        .stateIn(scope, SharingStarted.Eagerly, null)
 
     /**
      * The Active Profile's Pinned Tabs and history for the Start Page, tagged with the Profile

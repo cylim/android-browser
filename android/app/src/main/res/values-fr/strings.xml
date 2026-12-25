@@ -99,6 +99,7 @@
     <string name="more">Plus</string>
     <string name="move_to_profile">Déplacer vers un profil…</string>
     <string name="open_in_profile">Ouvrir dans un profil…</string>
+    <string name="menu_needs_second_profile">Nécessite un deuxième profil</string>
     <string name="move_to_profile_title">Déplacer vers un profil</string>
     <string name="move_to_profile_body">Cet onglet se ferme ici, et la page se recharge dans le profil que vous choisissez. Ce qui a été saisi dans un formulaire non envoyé sera perdu.</string>
     <string name="open_in_profile_title">Ouvrir dans un profil</string>

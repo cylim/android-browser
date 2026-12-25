@@ -124,9 +124,18 @@ fun PageMenu(
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(12.dp)) {
             @Composable
-            fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+            fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, hint: Int? = null, onClick: () -> Unit) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(label)) },
+                    text = {
+                        if (hint == null) {
+                            Text(stringResource(label))
+                        } else {
+                            Column {
+                                Text(stringResource(label))
+                                Text(stringResource(hint), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     enabled = enabled,
                     onClick = {
@@ -252,10 +261,12 @@ fun PageMenu(
             Item(R.string.manage_extensions, JrnyIcons.Extension, "menu-extensions") { onPanel(Panel.Extensions) }
 
             Section(R.string.menu_profile)
-            Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile) {
+            // With one Profile, the greyed items say what they wait for.
+            val needsProfile = R.string.menu_needs_second_profile.takeIf { profiles.all.size < 2 }
+            Item(R.string.move_to_profile, Icons.AutoMirrored.Filled.ExitToApp, "menu-move", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.Move)
             }
-            Item(R.string.open_in_profile, Icons.Filled.AccountCircle, "menu-open-in", enabled = canUseOtherProfile) {
+            Item(R.string.open_in_profile, Icons.Filled.AccountCircle, "menu-open-in", enabled = canUseOtherProfile, hint = needsProfile) {
                 onPick(ProfilePick.OpenIn)
             }
 

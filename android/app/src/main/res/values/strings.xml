@@ -93,6 +93,7 @@
     <string name="more">More</string>
     <string name="move_to_profile">Move to Profile…</string>
     <string name="open_in_profile">Open in Profile…</string>
+    <string name="menu_needs_second_profile">Needs a second Profile</string>
     <string name="move_to_profile_title">Move to Profile</string>
     <string name="move_to_profile_body">This Tab closes here, and the page loads again in the Profile you choose. Unsaved form input will be lost.</string>
     <string name="open_in_profile_title">Open in Profile</string>

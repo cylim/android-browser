@@ -79,7 +79,13 @@ class CustomTabTest {
     @After
     fun tearDown() {
         context.unregisterReceiver(receiver)
-        onMain { customTab()?.finish() }
+        onMain {
+            customTab()?.finish()
+            // "Open in Okapi" leaves the browser window over the next test class's window.
+            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STARTED).forEach { stage ->
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage).filterIsInstance<MainActivity>().forEach(Activity::finish)
+            }
+        }
         runBlocking {
             work?.let { profiles.delete(it.id) }
             profiles.activate(personal.id)

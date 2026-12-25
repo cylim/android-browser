@@ -93,6 +93,7 @@
     <string name="more">Thêm</string>
     <string name="move_to_profile">Chuyển sang hồ sơ…</string>
     <string name="open_in_profile">Mở trong hồ sơ…</string>
+    <string name="menu_needs_second_profile">Cần hồ sơ thứ hai</string>
     <string name="move_to_profile_title">Chuyển sang hồ sơ</string>
     <string name="move_to_profile_body">Thẻ này đóng ở đây và trang tải lại trong hồ sơ bạn chọn. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
     <string name="open_in_profile_title">Mở trong hồ sơ</string>

@@ -643,11 +643,13 @@ abstract class HistoryDao {
             "AND named.title != '' ORDER BY named.visitedAt DESC LIMIT 1), '') AS title " +
             "FROM (SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
             "(instr(MAX(history.search), 'http://' || :folded) = 1 OR instr(MAX(history.search), 'https://' || :folded) = 1 " +
-            "OR instr(MAX(history.search), 'http://www.' || :folded) = 1 OR instr(MAX(history.search), 'https://www.' || :folded) = 1) AS siteFirst " +
+            "OR instr(MAX(history.search), 'http://www.' || :folded) = 1 OR instr(MAX(history.search), 'https://www.' || :folded) = 1) AS siteFirst, " +
+            "(instr(MAX(history.search), '.' || :folded) > 0 OR instr(MAX(history.search), char(10) || :folded) > 0 " +
+            "OR instr(MAX(history.search), ' ' || :folded) > 0) AS wordFirst " +
             "FROM history WHERE profileId = :profileId GROUP BY url " +
             "HAVING SUM(instr(history.search, :folded) > 0) > 0 " +
-            "ORDER BY siteFirst DESC, visits DESC, lastVisited DESC LIMIT :limit) AS page " +
-            "ORDER BY siteFirst DESC, visits DESC, lastVisited DESC LIMIT :limit",
+            "ORDER BY siteFirst DESC, wordFirst DESC, visits DESC, lastVisited DESC LIMIT :limit) AS page " +
+            "ORDER BY siteFirst DESC, wordFirst DESC, visits DESC, lastVisited DESC LIMIT :limit",
     )
     abstract suspend fun matching(profileId: Long, folded: String, limit: Int): List<VisitedPage>
 

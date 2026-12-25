@@ -103,7 +103,8 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     /**
      * The pages of [profile]'s whole history that contain [query] in their address or title, at
      * most [MAX_MATCHES], for [PageRanking] to order. The sites that start with it come first, so
-     * a rarely visited one isn't left out among the often visited pages that only contain it.
+     * a rarely visited one isn't left out among the often visited pages that only contain it, and
+     * then the pages where it starts a word of the title or a part of the site's name.
      */
     suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
         val folded = SearchText.fold(query.trim())

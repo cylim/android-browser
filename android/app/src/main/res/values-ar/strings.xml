@@ -108,6 +108,7 @@
     <string name="more">المزيد</string>
     <string name="move_to_profile">نقل إلى ملف شخصي…</string>
     <string name="open_in_profile">فتح في ملف شخصي…</string>
+    <string name="menu_needs_second_profile">يحتاج إلى ملف شخصي ثانٍ</string>
     <string name="move_to_profile_title">نقل إلى ملف شخصي</string>
     <string name="move_to_profile_body">تُغلق علامة التبويب هذه هنا، وتُحمَّل الصفحة من جديد في الملف الشخصي الذي تختاره. ستضيع بيانات النماذج غير المحفوظة.</string>
     <string name="open_in_profile_title">فتح في ملف شخصي</string>

@@ -93,6 +93,7 @@
     <string name="more">その他</string>
     <string name="move_to_profile">プロファイルに移動…</string>
     <string name="open_in_profile">プロファイルで開く…</string>
+    <string name="menu_needs_second_profile">2 つ目のプロファイルが必要です</string>
     <string name="move_to_profile_title">プロファイルに移動</string>
     <string name="move_to_profile_body">このタブはここで閉じられ、選んだプロファイルでページが再読み込みされます。送信していないフォームの入力は失われます。</string>
     <string name="open_in_profile_title">プロファイルで開く</string>

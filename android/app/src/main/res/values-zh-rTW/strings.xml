@@ -93,6 +93,7 @@
     <string name="more">更多</string>
     <string name="move_to_profile">移至設定檔…</string>
     <string name="open_in_profile">在設定檔中開啟…</string>
+    <string name="menu_needs_second_profile">需要第二個設定檔</string>
     <string name="move_to_profile_title">移至設定檔</string>
     <string name="move_to_profile_body">這個分頁會在這裡關閉，頁面會在你選擇的設定檔中重新載入。尚未送出的表單內容會遺失。</string>
     <string name="open_in_profile_title">在設定檔中開啟</string>

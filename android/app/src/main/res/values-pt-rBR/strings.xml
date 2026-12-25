@@ -99,6 +99,7 @@
     <string name="more">Mais</string>
     <string name="move_to_profile">Mover para perfil…</string>
     <string name="open_in_profile">Abrir em perfil…</string>
+    <string name="menu_needs_second_profile">Precisa de um segundo perfil</string>
     <string name="move_to_profile_title">Mover para perfil</string>
     <string name="move_to_profile_body">Esta aba fecha aqui, e a página carrega de novo no perfil que você escolher. O que foi digitado em formulários e não enviado será perdido.</string>
     <string name="open_in_profile_title">Abrir em perfil</string>

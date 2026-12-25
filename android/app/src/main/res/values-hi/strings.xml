@@ -96,6 +96,7 @@
     <string name="more">और</string>
     <string name="move_to_profile">प्रोफ़ाइल में ले जाएं…</string>
     <string name="open_in_profile">प्रोफ़ाइल में खोलें…</string>
+    <string name="menu_needs_second_profile">दूसरी प्रोफ़ाइल चाहिए</string>
     <string name="move_to_profile_title">प्रोफ़ाइल में ले जाएं</string>
     <string name="move_to_profile_body">यह टैब यहां बंद होता है और पेज आपकी चुनी प्रोफ़ाइल में फिर से लोड होता है। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
     <string name="open_in_profile_title">प्रोफ़ाइल में खोलें</string>

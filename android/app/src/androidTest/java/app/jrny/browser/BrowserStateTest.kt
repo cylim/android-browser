@@ -1192,7 +1192,7 @@ class BrowserStateTest {
             await("pinned") { browser.bookmarks.value.map { it.url to it.title } == listOf(server.url("/pin") to "Pinned page") }
             val bookmark = onMain { browser.bookmarks.value.single() }
             await("the Tab is its Pinned Tab") { browser.active.value?.tabs?.single { it.id == id }?.bookmarkId == bookmark.id }
-            await("listed under Pinned") { browser.pinned.value == listOf(PinnedItem.Page(bookmark)) }
+            await("listed under Pinned") { browser.pinned.value?.second.orEmpty() == listOf(PinnedItem.Page(bookmark)) }
 
             // Closing the Pinned Tab closes its Tab. The bookmark stays, closed.
             onMain { browser.closeTab(id) }
@@ -1298,12 +1298,12 @@ class BrowserStateTest {
 
         val kept = onMain { browser.bookmarks.value.single() }
         onMain { browser.addFolder(personal, "  Reading  ", first = kept) }
-        await("in its Folder") { (browser.pinned.value.singleOrNull() as? PinnedItem.Group)?.folder?.bookmarks?.map { it.id } == listOf(kept.id) }
-        assertEquals("Reading", (onMain { browser.pinned.value }.single() as PinnedItem.Group).folder.name)
+        await("in its Folder") { (browser.pinned.value?.second.orEmpty().singleOrNull() as? PinnedItem.Group)?.folder?.bookmarks?.map { it.id } == listOf(kept.id) }
+        assertEquals("Reading", (onMain { browser.pinned.value?.second.orEmpty() }.single() as PinnedItem.Group).folder.name)
 
         val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
         await("work active") { browser.active.value?.profile?.id == work.id }
-        await("work has nothing pinned") { browser.pinned.value.isEmpty() }
+        await("work has nothing pinned") { browser.pinned.value == (work.id to emptyList<PinnedItem>()) }
     }
 
     @Test
@@ -1313,7 +1313,7 @@ class BrowserStateTest {
         val saved = active(browser).selected
         onMain { browser.addFolderWithTabs(personal, "Trip", listOf(saved)) }
         await("grouped") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId != null }
-        val trip = (onMain { browser.pinned.value }.single() as PinnedItem.Group).folder
+        val trip = (onMain { browser.pinned.value?.second.orEmpty() }.single() as PinnedItem.Group).folder
         assertEquals("Trip" to trip.id, trip.name to active(browser).tabs.single { it.id == saved.id }.folderId)
         val grouped = active(browser).tabs.single { it.id == saved.id }
         onMain { browser.moveTabToFolder(grouped, null) }
@@ -1329,7 +1329,7 @@ class BrowserStateTest {
         val out = active(browser).tabs.single { it.id == saved.id }
         onMain { browser.moveTabToFolder(out, trip) }
         await("grouped again") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId == trip.id }
-        assertEquals(listOf("Trip"), onMain { browser.pinned.value }.map { (it as PinnedItem.Group).folder.name })
+        assertEquals(listOf("Trip"), onMain { browser.pinned.value?.second.orEmpty() }.map { (it as PinnedItem.Group).folder.name })
         assertTrue(active(browser).tabs.filter { it.isPrivate }.all { it.folderId == null })
     }
 

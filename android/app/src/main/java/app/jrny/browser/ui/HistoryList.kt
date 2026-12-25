@@ -22,6 +22,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -40,6 +41,7 @@ import app.jrny.browser.tab.ClosedTab
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.DropdownMenuItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flatMapLatest
 import java.time.Instant
 import java.time.LocalDate
@@ -54,6 +56,12 @@ sealed interface HistoryRow {
 }
 
 /** [visits], newest first, with a [HistoryRow.Day] before the first visit of each day in [zone]. */
+/** How long from [now] until the next day starts in [zone], at least a second. */
+fun millisToNextDay(now: Instant, zone: ZoneId): Long {
+    val next = now.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
+    return maxOf(1_000L, next.toEpochMilli() - now.toEpochMilli())
+}
+
 fun historyRows(visits: List<Visit>, zone: ZoneId): List<HistoryRow> {
     var day: LocalDate? = null
     return buildList {
@@ -118,6 +126,13 @@ fun HistoryList(
     val closed = recentlyClosed.takeIf { state.query.isEmpty() }.orEmpty()
     val others = otherTabs.takeIf { state.query.isEmpty() }.orEmpty()
     val days = remember(visits, zone) { historyRows(visits, zone) }
+    // "Today" and "Yesterday" move on at midnight, while the list stays open.
+    val today by produceState(LocalDate.now(zone), zone) {
+        while (true) {
+            delay(millisToNextDay(Instant.now(), zone))
+            value = LocalDate.now(zone)
+        }
+    }
     val list = rememberLazyListState()
     // Near the end of what was read, and the database may hold more: read the next page.
     LaunchedEffect(list, visits.size) {
@@ -177,7 +192,7 @@ fun HistoryList(
             },
         ) { row ->
             when (row) {
-                is HistoryRow.Day -> PanelHeading(dayName(row.date, zone))
+                is HistoryRow.Day -> PanelHeading(dayName(row.date, today, zone))
                 is HistoryRow.Page -> PanelRow(
                     title = row.visit.title,
                     url = row.visit.url,
@@ -205,8 +220,7 @@ fun HistoryList(
 
 /** "Today", "Yesterday", or the date with its weekday, and its year when it isn't this year. */
 @Composable
-private fun dayName(date: LocalDate, zone: ZoneId): String {
-    val today = LocalDate.now(zone)
+private fun dayName(date: LocalDate, today: LocalDate, zone: ZoneId): String {
     return when (date) {
         today -> stringResource(R.string.history_today)
         today.minusDays(1) -> stringResource(R.string.history_yesterday)

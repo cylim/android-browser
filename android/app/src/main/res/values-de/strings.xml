@@ -96,6 +96,7 @@
     <string name="more">Mehr</string>
     <string name="move_to_profile">In Profil verschieben…</string>
     <string name="open_in_profile">In Profil öffnen…</string>
+    <string name="menu_needs_second_profile">Braucht ein zweites Profil</string>
     <string name="move_to_profile_title">In Profil verschieben</string>
     <string name="move_to_profile_body">Dieser Tab wird hier geschlossen, und die Seite lädt im gewählten Profil neu. Nicht gesendete Formulareingaben gehen verloren.</string>
     <string name="open_in_profile_title">In Profil öffnen</string>

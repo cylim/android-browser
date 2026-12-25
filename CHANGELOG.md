@@ -513,6 +513,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - An app can open a Custom Tab at a height it chooses, as a sheet over itself, at least half the window high. Okapi's handle over the site's name makes it full height and back, and dragging the sheet down closes it.
 - The offer to hide cookie notices also shows once as a bar over a web page, after the third page in a run, for whoever never sees a Start Page.
 - Fixed: when Android rebuilt the window while the app ran, the "Undo" for a closed Tab went before its time. It now comes back.
+- With one Profile, the page menu's greyed "Move to Profile" and "Open in Profile" say they need a second Profile.
+- Fixed: History kept heading yesterday's visits "Today" when it stayed open past midnight.
+- Fixed: a page whose title or site name has a word that starts with what you type could be left out of the address field's suggestions among more often visited pages that only contain it.
+- Fixed: right after a Profile switch, the Tab list could show the other Profile's Pinned Tabs for a moment.
 - Fixed: an open Downloads list kept saying "Failed" while a download went on by itself once the device was online again. It now shows the download's progress.
 
 ### Known limits
