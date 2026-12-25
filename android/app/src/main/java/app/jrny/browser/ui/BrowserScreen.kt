@@ -106,6 +106,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val current = active ?: return
     val profile = current.profile
     val context = LocalContext.current
+    val resources = androidx.compose.ui.platform.LocalResources.current
     // Some(null) creates a Profile, Some(profile) changes one.
     var editing by remember { mutableStateOf<EditorTarget?>(null) }
     val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
@@ -196,7 +197,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         savedPage = { url -> if (current.selected.isPrivate) null else browser.savedPage(profile.id, url) },
         savePage = {
             browser.savePage(current.selected) { saved ->
-                val said = context.getString(if (saved) R.string.save_page_saved else R.string.save_page_failed)
+                val said = resources.getString(if (saved) R.string.save_page_saved else R.string.save_page_failed)
                 android.widget.Toast.makeText(context, said, android.widget.Toast.LENGTH_SHORT).show()
             }
         },
