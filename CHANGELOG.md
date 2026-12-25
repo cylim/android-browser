@@ -122,7 +122,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A site can ask for the camera, the microphone or your location. Okapi names the site and offers "Allow once", "Always allow" or "Block". Each Profile keeps its own answers, so allowing a site in one Profile doesn't allow it in another. A Private Tab only offers "Allow" and "Block", and forgets them.
 - Android is asked for its own permission only when a site you allowed needs it and Okapi doesn't have it yet, never before. If Android refuses, Okapi says so and opens Android's settings for it.
-- Settings → Site settings lists the Active Profile's sites with what each may use, where you can allow, block or reset each one, or reset them all.
+- Settings → Site settings lists the Active Profile's sites with what each may use, where you can allow, block or reset each one, or reset them all. "Site settings" in the connection sheet opens it with the shown site first and all its settings, so you can block a site's JavaScript before it has any setting.
 - File fields work: Android's file picker opens with the kinds of file the page accepts, and a field that takes photos or videos also offers "Take photo" or "Record video".
 - A video's fullscreen button fills the screen, hides the system bars and turns the screen to match the video. Back leaves fullscreen.
 - A site that asks for a username and password before its page (HTTP sign-in) gets a dialog that a password manager can fill. Okapi keeps nothing typed there.
@@ -428,7 +428,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A Tab whose page uses the camera or microphone shows a mark in the Tab list and an ongoing notification that names the site and Profile, or only "In a Private Tab" or "In a locked Profile". Its "Stop" ends the recording, and the site asks again before it records.
 - A pop-up a page opens without a tap is still blocked, but a bar now says so, with "Show" and "Always allow" for the site in the Profile. Site settings list the choice, and backups carry it. A page gets one bar, which its later pop-ups can't bring back or move under your finger.
-- The error page of a device on your own network with a certificate Okapi doesn't trust, such as a router or NAS, has "Details". They say what is wrong, and "Continue" opens the device in that Profile until Okapi ends. The address field then says "Not secure". Public sites and sites with HSTS still have no way past.
+- The error page of a device on your own network with a certificate Okapi doesn't trust, such as a router or NAS, has "Details". They say what is wrong, and "Continue" opens the device in that Profile until Okapi ends. The address field then marks it with a red crossed-out lock, and says "Not secure" where the whole host fits beside it. Public sites and sites with HSTS still have no way past.
 - The connection sheet has "Clear cookies and site data" for the shown site. It asks first, then clears the site in that Profile only, and other Profiles keep theirs.
 - Site settings can turn JavaScript off for a site in a Profile. Its pages then load without their scripts, in the Profile's Tabs, Private Tabs and Custom Tabs, and backups carry the choice.
 - Holding a link offers "Download link" and "Copy link text". Holding a video or an audio player offers to open it in a new Tab, save it, or copy its address.

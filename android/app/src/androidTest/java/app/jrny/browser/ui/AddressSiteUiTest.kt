@@ -4,6 +4,9 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -119,6 +122,25 @@ class AddressSiteUiTest {
             assertEquals(1, lineCount)
             assertTrue(isCutOnOneLine())
         }
+    }
+
+    /**
+     * A certificate let through says "Not secure" before the site only while the whole host fits
+     * beside it. On a phone's Bottom Bar it doesn't, and the host stays whole rather than "….1".
+     */
+    @Test
+    fun notSecureGivesWayToTheWholeHost() {
+        var width by mutableStateOf(110.dp)
+        compose.setContent { JrnyTheme { Box(Modifier.width(width)) { SiteWithWarning("127.0.0.1", notSecure = true) } } }
+        compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().run {
+            assertEquals(1, lineCount)
+            assertEquals("127.0.0.1".length, getLineEnd(0))
+            assertFalse(isCutOnOneLine())
+        }
+        width = 320.dp
+        compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertIsDisplayed()
+        assertFalse(compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().isCutOnOneLine())
     }
 
     @Test

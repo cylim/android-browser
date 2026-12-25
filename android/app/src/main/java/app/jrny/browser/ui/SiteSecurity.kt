@@ -17,6 +17,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
@@ -74,7 +75,13 @@ fun SiteSecurityButton(
     val connection = connectionOf(url, security) ?: return
     var open by rememberSaveable { mutableStateOf(false) }
     IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
-        Icon(iconOf(connection), stringResource(titleOf(connection)))
+        // A certificate the person let through is marked apart from plain http, also when the
+        // field has no room for "Not secure" (SPEC, "Error pages").
+        Icon(
+            iconOf(connection),
+            stringResource(titleOf(connection)),
+            tint = if (security?.exception == true) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        )
     }
     if (open) {
         SiteSecuritySheet(

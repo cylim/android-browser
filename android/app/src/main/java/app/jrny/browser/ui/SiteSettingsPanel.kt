@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -69,7 +68,7 @@ fun SiteSettingsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
-    /** The site to show first, as when it is opened from the page's connection sheet. */
+    /** The site to show first, with every setting, as when it is opened from the page's connection sheet. */
     at: SiteOrigin? = null,
 ) {
     var confirmReset by remember { mutableStateOf(false) }
@@ -86,7 +85,7 @@ fun SiteSettingsPanel(
             }
         },
     ) {
-        if (ui.sites.isEmpty()) {
+        if (ui.sites.isEmpty() && at == null) {
             Text(
                 stringResource(R.string.site_settings_empty, profileName),
                 style = MaterialTheme.typography.bodyMedium,
@@ -94,19 +93,17 @@ fun SiteSettingsPanel(
                 modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("site-settings-empty"),
             )
         } else {
-            val first = ui.sites.indexOfFirst { it.origin == at }.coerceAtLeast(0)
-            LazyColumn(contentPadding = contentPadding, state = rememberLazyListState(initialFirstVisibleItemIndex = first)) {
-                items(ui.sites, key = { it.origin.text }) { site ->
-                    Text(
-                        siteLabel(site.origin),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier
-                            .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
-                            .semantics { heading() },
-                    )
+            LazyColumn(contentPadding = contentPadding) {
+                // The site the person came from, first and with every setting, set or not, so a
+                // site with none yet can get one (SPEC, "Connection security").
+                if (at != null) {
+                    item(key = "at:${at.text}") {
+                        SiteHeading(at)
+                        SiteSettingsForSite(at, ui)
+                    }
+                }
+                items(ui.sites.filter { it.origin != at }, key = { it.origin.text }) { site ->
+                    SiteHeading(site.origin)
                     SiteSetting.entries.forEach { setting ->
                         site.settings[setting]?.let { enabled ->
                             SettingRow(
@@ -157,6 +154,21 @@ fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
         }
         ZoomRow(origin, ui.sites.firstOrNull { it.origin == origin }?.zoom ?: Zoom.DEFAULT) { ui.resetZoom(origin) }
     }
+}
+
+/** A site's name over its settings. */
+@Composable
+private fun SiteHeading(origin: SiteOrigin) {
+    Text(
+        siteLabel(origin),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.primary,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier
+            .padding(start = PANEL_TEXT_INSET, end = PANEL_TEXT_INSET, top = 24.dp, bottom = 8.dp)
+            .semantics { heading() },
+    )
 }
 
 /** The site's host, with its scheme only when it isn't the usual https, so an http site stands out. */

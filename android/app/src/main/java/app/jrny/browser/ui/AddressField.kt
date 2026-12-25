@@ -155,21 +155,7 @@ fun AddressField(
         // (SPEC, "Bottom Bar"). The address itself stays the field's text, for a screen reader,
         // and takes no room.
         // A site whose untrusted certificate the person let through says so before its name (SPEC, "Error pages").
-        prefix = site?.let {
-            {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    if (tab.security?.exception == true) {
-                        Text(
-                            stringResource(R.string.not_secure),
-                            color = MaterialTheme.colorScheme.error,
-                            maxLines = 1,
-                            modifier = Modifier.padding(end = 8.dp).testTag("not-secure-label"),
-                        )
-                    }
-                    SiteName(it)
-                }
-            }
-        },
+        prefix = site?.let { { SiteWithWarning(it, notSecure = tab.security?.exception == true) } },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
         // While typing, the QR code scanner where there is a camera, and voice search where the
@@ -259,6 +245,35 @@ fun AddressField(
     // other layout, an unfinished edit takes focus back.
     LaunchedEffect(layout) {
         if (tab.url == null || editing != null) focusRequester.requestFocus()
+    }
+}
+
+/**
+ * [host] as [SiteName] shows it, after "Not secure" in the error color when [notSecure]. The label
+ * shows only when the whole host fits beside it: the site's name comes first, and the crossed
+ * lock before the field still marks the page (SPEC, "Error pages").
+ */
+@Composable
+internal fun SiteWithWarning(host: String, notSecure: Boolean) {
+    if (!notSecure) return SiteName(host)
+    val label = stringResource(R.string.not_secure)
+    val style = LocalTextStyle.current
+    val measurer = rememberTextMeasurer()
+    val gap = 8.dp
+    BoxWithConstraints {
+        val width = { text: String -> measurer.measure(text, style, maxLines = 1, softWrap = false).size.width }
+        val fits = width(label) + with(LocalDensity.current) { gap.roundToPx() } + width(host) <= constraints.maxWidth
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (fits) {
+                Text(
+                    label,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 1,
+                    modifier = Modifier.padding(end = gap).testTag("not-secure-label"),
+                )
+            }
+            SiteName(host)
+        }
     }
 }
 

@@ -29,7 +29,7 @@ class SiteSettingsUiTest {
     private val changes = mutableListOf<Triple<SiteOrigin, SiteSetting, Boolean?>>()
     private var resetAll = 0
 
-    private fun show(sites: List<SiteSettingsEntry>) = compose.setContent {
+    private fun show(sites: List<SiteSettingsEntry>, at: SiteOrigin? = null) = compose.setContent {
         JrnyTheme {
             SiteSettingsPanel(
                 SiteSettingsUi(
@@ -41,6 +41,7 @@ class SiteSettingsUiTest {
                 profileName = "Work",
                 onBack = {},
                 onClose = {},
+                at = at,
             )
         }
     }
@@ -95,6 +96,22 @@ class SiteSettingsUiTest {
         compose.onNodeWithTag("site-setting-meet.example.com-autoplay").performClick()
         compose.onNodeWithTag("site-setting-allow").performClick()
         assertEquals(listOf(Triple(meet, SiteSetting.Autoplay, true)), changes)
+    }
+
+    /**
+     * Opened from the connection sheet, the shown site comes first with every setting, set or not,
+     * so a site with none yet can have its JavaScript blocked (SPEC, "Connection security").
+     */
+    @Test
+    fun openedAtASiteWithNoSettingItListsEverySettingOfThatSiteFirst() {
+        val other = SiteOrigin.of("http://127.0.0.1:8731")!!
+        show(listOf(SiteSettingsEntry(other, mapOf(SiteSetting.Popups to true))), at = meet)
+        compose.onNodeWithText("meet.example.com").assertExists()
+        compose.onNodeWithTag("site-setting-meet.example.com-javascript").assert(hasText("Allowed")).performClick()
+        compose.onNodeWithTag("site-setting-block").performClick()
+        assertEquals(listOf(Triple(meet, SiteSetting.JavaScript, false)), changes)
+        // The other sites still follow.
+        compose.onNodeWithTag("site-setting-127.0.0.1-popups").assertExists()
     }
 
     @Test

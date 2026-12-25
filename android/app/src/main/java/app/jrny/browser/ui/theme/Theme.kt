@@ -68,13 +68,15 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
 /**
  * Material's type scale, with words that do not fit on a line hyphenated where the language
  * allows it, so a long German or Dutch word at 200% font size breaks between syllables and
- * not after whatever letter reached the edge.
+ * not after whatever letter reached the edge. Headlines, such as a dialog's title, break between
+ * words: their few long lines would otherwise hyphenate a word that fits whole on the next line.
  */
 private val Wrapping: Typography = Typography().run {
     fun TextStyle.wraps() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
+    fun TextStyle.heads() = copy(hyphens = Hyphens.None, lineBreak = LineBreak.Heading)
     Typography(
-        displayLarge.wraps(), displayMedium.wraps(), displaySmall.wraps(),
-        headlineLarge.wraps(), headlineMedium.wraps(), headlineSmall.wraps(),
+        displayLarge.heads(), displayMedium.heads(), displaySmall.heads(),
+        headlineLarge.heads(), headlineMedium.heads(), headlineSmall.heads(),
         titleLarge.wraps(), titleMedium.wraps(), titleSmall.wraps(),
         bodyLarge.wraps(), bodyMedium.wraps(), bodySmall.wraps(),
         labelLarge.wraps(), labelMedium.wraps(), labelSmall.wraps(),
