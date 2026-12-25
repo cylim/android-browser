@@ -11,6 +11,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -61,7 +63,11 @@ class CookieOfferBarUiTest {
         }
         // The Start Page asks in its own card, so no bar shows over it.
         compose.onNodeWithTag("cookie-offer-prompt").assertDoesNotExist()
-        compose.runOnUiThread { page.load(server.url("/page")) }
+        // The empty Tab opened with the keyboard up, in the address field, as it does for a
+        // person, so the page loads from there.
+        compose.onNodeWithTag("address").performClick()
+        compose.onNodeWithTag("address").performTextReplacement(server.url("/page"))
+        compose.onNodeWithTag("address").performImeAction()
         compose.waitUntil(15_000) { page.title == "page" }
 
         compose.onNodeWithTag("cookie-offer-prompt").assertIsDisplayed()
