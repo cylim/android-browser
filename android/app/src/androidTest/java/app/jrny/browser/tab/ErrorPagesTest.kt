@@ -1,6 +1,9 @@
 package app.jrny.browser.tab
 
 import android.util.Base64
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertEquals
@@ -8,6 +11,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import app.jrny.browser.profile.ProfileColor
+import app.jrny.browser.ui.theme.accentOn
+import app.jrny.browser.ui.theme.appColors
 import org.mozilla.geckoview.WebRequestError
 
 /** The page Okapi shows when a page can't be loaded (SPEC, "Error pages"). */
@@ -69,5 +75,41 @@ class ErrorPagesTest {
         assertFalse(ErrorPages.isErrorPage(lookalike))
         assertFalse(ErrorPages.isErrorPage("data:text/html;charset=utf-8;okapi-error=guess;base64,PHA+"))
         assertFalse(ErrorPages.isErrorPage(null))
+    }
+
+    private fun contrast(a: Color, b: Color): Float {
+        val (dark, light) = listOf(a.luminance(), b.luminance()).sorted()
+        return (light + 0.05f) / (dark + 0.05f)
+    }
+
+    /** The CSS color the page's style gives [property] in the rule for [selector]. */
+    private fun cssColor(page: String, selector: String, property: String): Color {
+        val rule = Regex("(?m)^" + Regex.escape(selector) + "\\{([^}]*)\\}").find(page)?.groupValues?.get(1) ?: error("no $selector in $page")
+        val hex = Regex("(?:^|;)" + property + ":#([0-9a-f]{6})").find(rule)?.groupValues?.get(1) ?: error("no $property in $rule")
+        return Color(0xFF000000 or hex.toLong(16))
+    }
+
+    @Test
+    fun theButtonAndLinkTakeTheProfilesAccentAndEveryColorReadsOnTheAppsBackground() {
+        for (dark in listOf(false, true)) {
+            val app = appColors(context, dark)
+            for (color in ProfileColor.entries.map { it as ProfileColor? } + null) {
+                val page = html(ErrorPages.page(context, "http://plain.example/", ErrorPages.Kind.HttpOnly, dark, color))
+                val background = cssColor(page, "html,body", "background")
+                val button = cssColor(page, ".button", "background")
+                val link = cssColor(page, ".other", "color")
+                val accent = color?.let { accentOn(Color(it.argb), dark) } ?: app.primary
+                // The app's own background, and the accent the browser gives this Profile.
+                assertEquals("$color dark=$dark", app.surface.toArgb(), background.toArgb())
+                assertEquals("$color dark=$dark", accent.toArgb(), button.toArgb())
+                assertEquals("$color dark=$dark", accent.toArgb(), link.toArgb())
+                // The button's words are the background's color, on the accent.
+                assertEquals(background.toArgb(), cssColor(page, ".button", "color").toArgb())
+                for ((what, ink) in listOf("text" to cssColor(page, "html,body", "color"), "words" to cssColor(page, "p", "color"), "accent" to accent)) {
+                    val ratio = contrast(ink, background)
+                    assertTrue("$what of $color dark=$dark: $ratio", ratio >= 4.5f)
+                }
+            }
+        }
     }
 }

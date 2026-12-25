@@ -3,7 +3,12 @@ package app.jrny.browser.tab
 import android.content.Context
 import android.util.Base64
 import androidx.core.net.toUri
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.R
+import app.jrny.browser.profile.ProfileColor
+import app.jrny.browser.ui.theme.accentOn
+import app.jrny.browser.ui.theme.appColors
 import org.mozilla.geckoview.WebRequestError
 
 /**
@@ -27,8 +32,12 @@ object ErrorPages {
         else -> Kind.Other
     }
 
-    /** The error page for [failed], an address that couldn't be loaded, as a `data:` address. */
-    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, certificateDetails: Boolean = false): String {
+    /**
+     * The error page for [failed], an address that couldn't be loaded, as a `data:` address. It has
+     * the app's own background and text, and its button and link take the accent of the Tab's
+     * Profile [color], as the browser's do (SPEC, "Styling"), or the app's own without one.
+     */
+    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, color: ProfileColor? = null, certificateDetails: Boolean = false): String {
         val (title, body) = when (kind) {
             Kind.Offline -> R.string.error_offline_title to R.string.error_offline_body
             Kind.NotFound -> R.string.error_not_found_title to R.string.error_not_found_body
@@ -50,11 +59,8 @@ object ErrorPages {
         } else {
             """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>"""
         }
-        val (background, text, muted, accent) = if (dark) {
-            listOf("#141218", "#e6e0e9", "#cac4d0", "#d0bcff")
-        } else {
-            listOf("#fef7ff", "#1d1b20", "#49454f", "#6750a4")
-        }
+        val look = colors(context, dark, color)
+        val (background, text, muted, accent) = listOf(look.background, look.text, look.muted, look.accent).map(::css)
         // The page is in the app's language, and right to left where that language is (SPEC, "Languages").
         val locale = context.resources.configuration.locales[0]
         val dir = if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL) "rtl" else "ltr"
@@ -75,6 +81,17 @@ $action
 </main></body></html>"""
         return PREFIX + Base64.encodeToString(html.toByteArray(), Base64.NO_WRAP)
     }
+
+    /** The colors of an error page: the app's background and text, and the accent of its button and link, the button's text being the background. */
+    private data class Look(val background: Color, val text: Color, val muted: Color, val accent: Color)
+
+    private fun colors(context: Context, dark: Boolean, color: ProfileColor?): Look {
+        val app = appColors(context, dark)
+        val accent = color?.let { accentOn(Color(it.argb), dark) } ?: app.primary
+        return Look(app.surface, app.onSurface, app.onSurfaceVariant, accent)
+    }
+
+    private fun css(color: Color): String = String.format(java.util.Locale.ROOT, "#%06x", color.toArgb() and 0xFFFFFF)
 
     /**
      * True for an address [page] made. Its media type carries a token made at each start of the

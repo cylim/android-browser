@@ -123,6 +123,7 @@ class PageWindowState(
             scriptsBlockedFor = { it in scriptBlockedSites },
             zoomFor = { zoomedSites[it] },
             dark = settings.value.darkness(deviceDark()),
+            colorOf = { profile.color },
             onNewWindow = { _, uri -> openWindow(uri) },
             onCloseWindow = ::closeWindow,
             window = window,

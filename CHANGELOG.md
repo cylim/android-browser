@@ -486,6 +486,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Allowing a site notifications in a Profile push doesn't reach shows a note that they come only while one of its pages is open, with "Turn on push", which opens the Push dialog.
 - On Android 13 and later, allowing a site the camera or microphone also asks Android whether Okapi may post notifications, so the recording notification with Stop can show.
 - Fixed: a lock turned on while a web app or Custom Tab of the Profile was open never reached that window, so in split screen it kept showing its pages. The window now follows the Profile's lock, and closes when the Profile is deleted.
+- A site's service worker can open a page when you tap its notification (`clients.openWindow()`). It opens as a new Tab of the notification's Profile, never another's, and without your tap nothing opens. In a Profile with a lock it waits behind the lock.
+- Okapi's error pages take your Profile's color for their button and link, and the app's own background, light or dark.
 
 ### Known limits
 
@@ -498,7 +500,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
-- A tap on a site's notification shows its Tab. A page the site's service worker opens with `clients.openWindow()` on that tap opens nothing.
 - Okapi has one browser window, so two Profiles can't sit side by side in split screen.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

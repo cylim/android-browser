@@ -1,9 +1,11 @@
 package app.jrny.browser.ui.theme
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -88,14 +90,14 @@ fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.W
  */
 @Composable
 fun JrnyTheme(theme: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
-    val context = LocalContext.current
-    val dark = theme.isDark()
-    val colors = when {
-        Build.VERSION.SDK_INT < 31 -> if (dark) OkapiDark else OkapiLight
-        dark -> dynamicDarkColorScheme(context)
-        else -> dynamicLightColorScheme(context)
-    }
-    MaterialTheme(colorScheme = colors, typography = Wrapping, content = content)
+    MaterialTheme(colorScheme = appColors(LocalContext.current, theme.isDark()), typography = Wrapping, content = content)
+}
+
+/** The colors [JrnyTheme] gives the app, for what is drawn outside Compose too, such as Okapi's error pages. */
+fun appColors(context: Context, dark: Boolean): ColorScheme = when {
+    Build.VERSION.SDK_INT < 31 -> if (dark) OkapiDark else OkapiLight
+    dark -> dynamicDarkColorScheme(context)
+    else -> dynamicLightColorScheme(context)
 }
 
 private val OkapiLight = lightColorScheme(

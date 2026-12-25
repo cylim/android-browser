@@ -112,6 +112,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoResult
+import org.mozilla.geckoview.GeckoRuntime
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 
@@ -737,6 +738,7 @@ class BrowserState(
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
+            colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -794,6 +796,7 @@ class BrowserState(
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
+            colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
             onCloseWindow = { closeWindow(saved.id) },
             window = window,
@@ -1089,9 +1092,12 @@ class BrowserState(
      * notifications"). A key this process didn't make opens nothing.
      */
     fun openWebNotification(key: String, action: String? = null) {
+        Engine.runtime(context).serviceWorkerDelegate = workerWindows
         val tapped = siteNotifications.tap(key, action) ?: return
         val profile = tapped.source.profile
-        scope.launch {
+        tapShowing = scope.launch {
+            // A service worker may open its own page on the click: then that shows, and no other Tab.
+            if (tapped.page == null) delay(WORKER_WINDOW_WAIT_MS)
             // The Tab at the page that sent it, else another of the site's.
             val tabs = tabRepository.tabs(profile).first()
             val tab = tabs.firstOrNull { tapped.page != null && currentUrl(it) == tapped.page }
@@ -1104,6 +1110,39 @@ class BrowserState(
                 openLinkInProfileId(profile, tapped.page ?: tapped.source.site.text)
             }
         }
+    }
+
+    /** What the last tap on a notification shows, until a window its service worker opens takes its place. */
+    private var tapShowing: kotlinx.coroutines.Job? = null
+
+    /**
+     * A service worker's `clients.openWindow()` on a tap on its notification (SPEC, "Push"): a new
+     * Tab of the tapped notification's Profile, shown, never another Profile's and never a Private
+     * Tab. A Profile with its lock on gets an ordinary Tab, which waits behind the lock, and the
+     * worker gets no window. Without such a tap nothing opens.
+     */
+    private val workerWindows = GeckoRuntime.ServiceWorkerDelegate { url ->
+        val source = siteNotifications.windowFor(url)
+        val address = url.takeIf { WebAddress.isWebAddress(it) }
+        if (source == null || address == null || profiles.value.none { it.id == source.profile }) return@ServiceWorkerDelegate GeckoResult.fromValue<GeckoSession>(null)
+        tabChoices++
+        // The tap's own Tab doesn't show, or shows before the window, never over it.
+        val tap = tapShowing?.apply { cancel() }
+        if (isLocked(source.profile)) {
+            scope.launch {
+                tap?.join()
+                openLinkInProfileId(source.profile, address)
+            }
+            return@ServiceWorkerDelegate GeckoResult.fromValue<GeckoSession>(null)
+        }
+        val session = GeckoResult<GeckoSession>()
+        scope.launch {
+            tap?.join()
+            val id = tabRepository.openIn(source.profile, address) ?: return@launch session.complete(null)
+            privateTabs.select(source.profile, null)
+            session.complete(liveTab(SavedTab(id, source.profile, address, "", 0, selected = true), window = url).session)
+        }
+        session
     }
 
     /**
@@ -2365,6 +2404,9 @@ class BrowserState(
 
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000
+
+        /** How long a tap on a service worker's notification waits for the worker to open its own page before opening the site's. */
+        private const val WORKER_WINDOW_WAIT_MS = 1_500L
         private const val MAX_PAGE_SUGGESTIONS = 3
         private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5

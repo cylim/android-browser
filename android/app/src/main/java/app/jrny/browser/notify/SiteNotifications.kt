@@ -107,9 +107,36 @@ class SiteNotifications(
     fun tap(key: String, action: String? = null): Shown? {
         val tapped = shown.remove(key) ?: return null
         manager().cancel(key, ID)
+        // Before the page hears it: its worker may open a window while it handles the click.
+        taps.removeAll { it.at < android.os.SystemClock.elapsedRealtime() - TAP_OPENS_MS }
+        taps += Tap(tapped.source, android.os.SystemClock.elapsedRealtime())
         val button = action?.takeIf { name -> tapped.notification.actions.orEmpty().take(MAX_ACTIONS).any { it.name == name } }
         if (button != null) tapped.notification.click(button) else tapped.notification.click()
         return tapped
+    }
+
+    /** A tap on a notification, and when it came, for [windowFor]. */
+    private class Tap(val source: NotificationSource, val at: Long)
+
+    /** The taps of the last [TAP_OPENS_MS], oldest first. Main thread only. */
+    private val taps = ArrayDeque<Tap>()
+
+    /**
+     * The Profile whose service worker asks for a window at [url] (`clients.openWindow()`), or
+     * null to open none. The engine names only the address, not the worker or its Profile, and
+     * lets a worker open one only while it handles a click on its notification. So the window is
+     * the tapped notification's: one tapped in the last [TAP_OPENS_MS], of the address's own
+     * site. If notifications of that site in two Profiles were tapped then, which one asks can't
+     * be told, so none opens. Each tap opens one window at most.
+     */
+    fun windowFor(url: String): NotificationSource? {
+        val site = SiteOrigin.of(url) ?: return null
+        val now = android.os.SystemClock.elapsedRealtime()
+        taps.removeAll { it.at < now - TAP_OPENS_MS }
+        val ofSite = taps.filter { it.source.site == site }
+        if (ofSite.isEmpty() || ofSite.map { it.source.profile }.distinct().size > 1) return null
+        taps.remove(ofSite.last())
+        return ofSite.last().source
     }
 
     /** The person swiped the notification [key] away: the page hears it was closed. */
@@ -226,6 +253,9 @@ class SiteNotifications(
         /** The engine gives a page at most two buttons, as Firefox does. */
         private const val MAX_ACTIONS = 2
         private const val MAX_ACTION_TITLE = 40
+
+        /** How long after a tap its service worker may open a window. The engine itself allows it only while the worker handles the click. */
+        private const val TAP_OPENS_MS = 10_000L
     }
 }
 

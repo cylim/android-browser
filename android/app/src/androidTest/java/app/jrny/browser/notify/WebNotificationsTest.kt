@@ -52,7 +52,25 @@ class WebNotificationsTest {
     private val page = "<title>-</title><script>document.title = Notification.permission</script>" +
         "<div style='height:100vh' onclick=\"Notification.requestPermission().then(p => { document.title = p; " +
         "if (p === 'granted') new Notification('Lunch is ready', {body: 'Soup in the kitchen', tag: 'lunch'}).onclick = () => { document.title = 'clicked' } })\">tap</div>"
-    private val server = TestServer(mapOf("/" to page, "/other" to "<title>other</title>"), loopback = true)
+    /**
+     * A service worker that opens the page its notification names when the person taps it, and
+     * tries to open one when a page messages it, without a tap. Each says how it went.
+     */
+    private val worker = "script:" +
+        "function opened(c){return '' + (c ? 'window' : 'none')}" +
+        "self.addEventListener('notificationclick', e => { e.waitUntil(clients.openWindow(e.notification.data)" +
+        ".then(c => fetch('/client?' + opened(c)), () => fetch('/client?refused'))) });" +
+        "self.addEventListener('message', e => { e.waitUntil(clients.openWindow('/sneaky')" +
+        ".then(c => fetch('/sneak?' + opened(c)), () => fetch('/sneak?refused'))) });"
+    private val workerPage = "<title>-</title><script>navigator.serviceWorker.register('/sw.js')" +
+        ".then(() => navigator.serviceWorker.ready).then(() => { document.title = 'ready' })</script>"
+    private val server = TestServer(
+        mapOf(
+            "/" to page, "/other" to "<title>other</title>", "/worker" to workerPage, "/sw.js" to worker,
+            "/opened" to "<title>opened</title>", "/sneaky" to "<title>sneaky</title>",
+        ),
+        loopback = true,
+    )
     private val site = "notify${System.nanoTime()}.localhost"
     private fun address(path: String) = server.url(path).replace("127.0.0.1", site)
     private lateinit var browser: BrowserState
@@ -225,5 +243,64 @@ class WebNotificationsTest {
         Thread.sleep(1_000)
         assertTrue(compose.onAllNodesWithTag("permission-dialog").fetchSemanticsNodes().isEmpty())
         assertTrue(shown().map { text(it, NotificationCompat.EXTRA_TITLE) to text(it, NotificationCompat.EXTRA_SUB_TEXT) }.toString(), shown().isEmpty())
+    }
+
+    @Test
+    fun aServiceWorkerOpensItsPageOnATapInItsOwnProfileAndNeverWithoutOne() {
+        val first = browser.activeProfile.value!!
+        ask(open(address("/")), "permission-always")
+        compose.waitUntil(10_000) { shown().isNotEmpty() }
+        manager().cancelAll()
+        val page = open(address("/worker"))
+        await("the worker runs") { page.title == "ready" }
+
+        // Without a tap on its notification, the worker opens nothing.
+        app.jrny.browser.TestPages.runInPage(page, "navigator.serviceWorker.ready.then(r => r.active.postMessage('open')); true")
+        await("the worker tried") { server.requests.any { it.first.startsWith("/sneak?") } }
+        Thread.sleep(1_000)
+        assertFalse(server.requests.toString(), server.requests.any { it.first == "/sneaky" })
+
+        fun notify(title: String) {
+            app.jrny.browser.TestPages.runInPage(page, "navigator.serviceWorker.ready.then(r => r.showNotification('$title', {tag: '$title', data: '/opened'})); true")
+            compose.waitUntil(10_000) { shown().any { text(it, NotificationCompat.EXTRA_TITLE) == title } }
+        }
+        notify("Open me")
+        // Another Profile in front: the tap opens the page in the worker's Profile, shown, and the worker gets its window.
+        val other = "Other ${System.nanoTime()}"
+        compose.runOnUiThread { browser.create(other, app.jrny.browser.profile.ProfileLook()) }
+        await("the other Profile shows") { browser.active.value?.profile?.name == other }
+        try {
+            shown().single { text(it, NotificationCompat.EXTRA_TITLE) == "Open me" }.contentIntent.send()
+            try {
+                await("the page opens in the worker's Profile") {
+                    browser.active.value?.profile?.id == first.id && browser.active.value?.selected?.url == address("/opened")
+                }
+            } catch (e: AssertionError) {
+                throw AssertionError("${e.message}: the server saw ${server.requests.map { it.first }}, the window shows ${browser.active.value?.profile?.name} at ${browser.active.value?.selected?.url} of ${browser.active.value?.tabs?.map { it.url }}", e)
+            }
+            await("the worker got its window") { server.requests.any { it.first == "/client?window" } }
+            val opened = onMain { browser.tabFor(browser.active.value!!.selected!!) }
+            await("its page loaded") { opened.title == "opened" && !opened.isLoading }
+            assertEquals(1, server.requests.count { it.first == "/opened" })
+            assertFalse(browser.profiles.value.single { it.name == other }.id == browser.active.value?.profile?.id)
+
+            // A Profile with its lock on gets an ordinary Tab, which its lock covers when closed, and the worker no window.
+            compose.runOnUiThread { browser.update(first.copy(locked = true)) }
+            await("lock saved") { browser.activeProfile.value?.locked == true }
+            // The page the worker opened is under its scope, and the worker's page may have unloaded meanwhile.
+            manager().cancelAll()
+            app.jrny.browser.TestPages.runInPage(opened, "navigator.serviceWorker.ready.then(r => r.showNotification('Open me again', {data: '/opened'})); true")
+            // It says only that a site in a locked Profile has one.
+            compose.waitUntil(10_000) { shown().isNotEmpty() }
+            shown().single().contentIntent.send()
+            await("the worker got none") { server.requests.any { it.first == "/client?none" || it.first == "/client?refused" } }
+            await("a Tab of the worker's Profile shows the page") {
+                browser.active.value?.profile?.id == first.id && browser.active.value?.selected?.url == address("/opened") &&
+                    browser.active.value!!.tabs.count { it.url == address("/opened") } == 2
+            }
+        } finally {
+            compose.runOnUiThread { browser.update(first.copy(locked = false)) }
+            browser.profiles.value.firstOrNull { it.name == other }?.let { made -> compose.runOnUiThread { browser.delete(made) } }
+        }
     }
 }

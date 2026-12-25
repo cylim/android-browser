@@ -100,6 +100,8 @@ class Tab(
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     dark: Darkness = Darkness(),
+    /** The color of the Tab's Profile now, for the accents of Okapi's error pages (SPEC, "Error pages"). */
+    private val colorOf: () -> app.jrny.browser.profile.ProfileColor? = { null },
     /**
      * The page opens a new window at [uri] (`target=_blank`, `window.open`). The owner makes it a
      * Tab of the same Profile with [window], and gives its session, or null to open none.
@@ -771,7 +773,7 @@ class Tab(
         url = refused.url
         security = null
         onPageChanged(this)
-        val page = ErrorPages.page(context, refused.url, ErrorPages.Kind.Insecure, dark.theme, certificateDetails = true)
+        val page = ErrorPages.page(context, refused.url, ErrorPages.Kind.Insecure, dark.theme, colorOf(), certificateDetails = true)
         session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
     }
 
@@ -1420,7 +1422,7 @@ class Tab(
             url = uri
             security = null
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, dark.theme, certificateDetails = refusedCertificate != null))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, dark.theme, colorOf(), certificateDetails = refusedCertificate != null))
         }
     }
 
