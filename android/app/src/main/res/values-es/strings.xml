@@ -199,7 +199,7 @@
     <string name="address_bar_top">Barra de direcciones arriba</string>
     <string name="address_bar_top_explanation">En un teléfono y en otras ventanas estrechas. Arriba, la barra se queda fija mientras te desplazas.</string>
     <string name="tab_grid">Mostrar pestañas en cuadrícula</string>
-    <string name="compact_tabs_explanation">Cada pestaña ocupa una línea, sin su sitio debajo, para que quepan más. Sus botones son tan bajos como las filas, 32 dp, así que cuesta más pulsarlos. El color, el emoji y la intensidad del color de un perfil se eligen al editar el perfil.</string>
+    <string name="compact_tabs_explanation">Cada pestaña ocupa una línea, sin su sitio debajo, para que quepan más. Sus botones son tan bajos como las filas, así que cuesta más pulsarlos. El color, el emoji y la intensidad del color de un perfil se eligen al editar el perfil.</string>
     <string name="version">Versión %1$s</string>
     <string name="search_for">Buscar %1$s</string>
     <string name="downloads">Descargas</string>
@@ -757,6 +757,7 @@
     <string name="sync_body">Okapi escribe un archivo cifrado para este dispositivo en una carpeta que eliges, y lee los archivos que tus otros dispositivos escriben allí. Una app que ya usas, como una unidad en la nube o Syncthing, lleva la carpeta entre los dispositivos. Okapi no contacta con ningún servidor.</string>
     <string name="sync_what">Cada perfil sin bloqueo sincroniza su nombre y aspecto, marcadores, carpetas y lista de lectura, y muestra sus pestañas abiertas en tus otros dispositivos. Las pestañas privadas, las cookies, los inicios de sesión y los ajustes del sitio se quedan en cada dispositivo.</string>
     <string name="sync_device_name">Nombre de este dispositivo</string>
+    <string name="sync_folder_shown">Dónde están los archivos</string>
     <string name="sync_passphrase">Frase de contraseña</string>
     <string name="sync_passphrase_again">Repite la frase de contraseña</string>
     <string name="sync_passphrases_differ">Las frases de contraseña no coinciden</string>
@@ -903,11 +904,12 @@
     <string name="certificate_problem_no_site">Su certificado no indica esta dirección.</string>
     <string name="certificate_problem_self_signed">El dispositivo firmó su propio certificado, así que ninguna autoridad lo avala.</string>
     <string name="certificate_problem_unknown_issuer">Una autoridad en la que Okapi no confía emitió su certificado.</string>
-    <string name="certificate_continue_warning">Continúa solo si es un dispositivo tuyo en tu red, como tu router o NAS: otra persona podría hacerse pasar por él. Okapi aceptará entonces este certificado para %1$s solo en este perfil, hasta que cierres la app, y el campo de dirección dirá «No seguro».</string>
+    <string name="certificate_continue_warning">Continúa solo si es un dispositivo tuyo en tu red, como tu router o NAS: otra persona podría hacerse pasar por él. Okapi aceptará entonces este certificado para %1$s solo en este perfil, hasta que cierres la app, y un candado rojo tachado en el campo de dirección marcará el sitio como «No seguro».</string>
     <string name="certificate_continue">Continuar a %1$s</string>
     <string name="not_secure">No seguro</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Borrar cookies y datos del sitio</string>
+    <string name="site_data_cleared">Cookies y datos del sitio borrados</string>
     <string name="clear_site_data_title">¿Borrar las cookies y los datos del sitio de %1$s?</string>
     <string name="clear_site_data_body">Se cerrará tu sesión en %1$s en este perfil y se borrará lo que guardó aquí. Los demás perfiles conservan sus datos.</string>
     <string name="clear_site_data_body_private">Se cerrará tu sesión en %1$s en tus pestañas privadas y se borrará lo que guardó allí.</string>

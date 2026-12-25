@@ -189,7 +189,7 @@
     <string name="address_bar_top">地址栏在顶部</string>
     <string name="address_bar_top_explanation">适用于手机和其他窄窗口。在顶部时，滚动页面时地址栏保持不动。</string>
     <string name="tab_grid">以网格显示标签页</string>
-    <string name="compact_tabs_explanation">每个标签页只占一行，下方不显示网站，因此能放下更多。它的按钮和行一样矮，32 dp，所以更难点按。个人资料的颜色、表情符号和颜色深浅在编辑个人资料时设置。</string>
+    <string name="compact_tabs_explanation">每个标签页只占一行，下方不显示网站，因此能放下更多。它的按钮和行一样矮，所以更难点按。个人资料的颜色、表情符号和颜色深浅在编辑个人资料时设置。</string>
     <string name="version">版本 %1$s</string>
     <string name="search_for">搜索 %1$s</string>
     <string name="downloads">下载</string>
@@ -717,6 +717,7 @@
     <string name="sync_body">Okapi 将此设备的加密文件写入你选择的文件夹，并读取你其他设备写入那里的文件。由你已在使用的应用，例如云盘或 Syncthing，在设备之间传送该文件夹。Okapi 不会连接任何服务器。</string>
     <string name="sync_what">每个未锁定的个人资料都会同步其名称和外观、书签、文件夹和阅读列表，并在你的其他设备上显示其已打开的标签页。隐私标签页、Cookie、登录信息和网站设置留在各自的设备上。</string>
     <string name="sync_device_name">此设备的名称</string>
+    <string name="sync_folder_shown">文件所在位置</string>
     <string name="sync_passphrase">密码短语</string>
     <string name="sync_passphrase_again">再次输入密码短语</string>
     <string name="sync_passphrases_differ">两次输入的密码短语不同</string>
@@ -861,11 +862,12 @@
     <string name="certificate_problem_no_site">它的证书中没有此地址。</string>
     <string name="certificate_problem_self_signed">该设备自己签署了证书，因此没有任何机构为其担保。</string>
     <string name="certificate_problem_unknown_issuer">它的证书由 Okapi 不信任的机构颁发。</string>
-    <string name="certificate_continue_warning">仅当这是你网络中你自己的设备（例如路由器或 NAS）时才继续：其他人可能在冒充它。之后 Okapi 会仅在此个人资料中为 %1$s 放行此证书，直到你关闭应用，地址栏会显示“不安全”。</string>
+    <string name="certificate_continue_warning">仅当这是你网络中你自己的设备（例如路由器或 NAS）时才继续：其他人可能在冒充它。之后 Okapi 会仅在此个人资料中为 %1$s 放行此证书，直到你关闭应用，地址栏会用红色划线的锁把网站标为“不安全”。</string>
     <string name="certificate_continue">继续前往 %1$s</string>
     <string name="not_secure">不安全</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 和网站数据</string>
+    <string name="site_data_cleared">已清除 Cookie 和网站数据</string>
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 和网站数据吗？</string>
     <string name="clear_site_data_body">你将在此个人资料中退出 %1$s，它在这里保存的数据会被删除。其他个人资料保留各自的数据。</string>
     <string name="clear_site_data_body_private">你将在隐私标签页中退出 %1$s，它在那里保存的数据会被删除。</string>

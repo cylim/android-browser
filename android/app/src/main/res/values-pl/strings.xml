@@ -204,7 +204,7 @@
     <string name="address_bar_top">Pasek adresu na górze</string>
     <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach. Na górze pasek nie przesuwa się podczas przewijania.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
-    <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, 32 dp, więc trudniej w nie trafić. Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
+    <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić. Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
     <string name="version">Wersja %1$s</string>
     <string name="search_for">Szukaj: %1$s</string>
     <string name="downloads">Pobrane</string>
@@ -777,6 +777,7 @@
     <string name="sync_body">Okapi zapisuje zaszyfrowany plik tego urządzenia w wybranym folderze i odczytuje pliki, które zapisują tam Twoje inne urządzenia. Aplikacja, której już używasz, na przykład dysk w chmurze lub Syncthing, przenosi folder między urządzeniami. Okapi nie łączy się z żadnym serwerem.</string>
     <string name="sync_what">Każdy profil bez blokady synchronizuje swoją nazwę i wygląd, zakładki, foldery i listę do przeczytania oraz pokazuje swoje otwarte karty na Twoich innych urządzeniach. Karty prywatne, pliki cookie, logowania i ustawienia witryn zostają na każdym urządzeniu.</string>
     <string name="sync_device_name">Nazwa tego urządzenia</string>
+    <string name="sync_folder_shown">Gdzie są pliki</string>
     <string name="sync_passphrase">Fraza hasła</string>
     <string name="sync_passphrase_again">Powtórz frazę hasła</string>
     <string name="sync_passphrases_differ">Frazy hasła się różnią</string>
@@ -924,11 +925,12 @@
     <string name="certificate_problem_no_site">Jego certyfikat nie wymienia tego adresu.</string>
     <string name="certificate_problem_self_signed">Urządzenie samo podpisało swój certyfikat, więc żaden urząd za niego nie ręczy.</string>
     <string name="certificate_problem_unknown_issuer">Jego certyfikat wydał urząd, któremu Okapi nie ufa.</string>
-    <string name="certificate_continue_warning">Kontynuuj tylko, jeśli to Twoje własne urządzenie w Twojej sieci, takie jak router lub NAS: ktoś inny może się pod nie podszywać. Okapi przepuści wtedy ten certyfikat dla %1$s tylko w tym profilu, dopóki nie zamkniesz aplikacji, a pole adresu pokaże Niezabezpieczone.</string>
+    <string name="certificate_continue_warning">Kontynuuj tylko, jeśli to Twoje własne urządzenie w Twojej sieci, takie jak router lub NAS: ktoś inny może się pod nie podszywać. Okapi przepuści wtedy ten certyfikat dla %1$s tylko w tym profilu, dopóki nie zamkniesz aplikacji, a czerwona przekreślona kłódka w polu adresu oznaczy witrynę jako Niezabezpieczone.</string>
     <string name="certificate_continue">Przejdź do %1$s</string>
     <string name="not_secure">Niezabezpieczone</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Wyczyść pliki cookie i dane witryny</string>
+    <string name="site_data_cleared">Wyczyszczono pliki cookie i dane witryny</string>
     <string name="clear_site_data_title">Wyczyścić pliki cookie i dane witryny %1$s?</string>
     <string name="clear_site_data_body">Zostaniesz wylogowany z %1$s w tym profilu, a to, co witryna tu zapisała, zostanie usunięte. Inne profile zachowają swoje dane.</string>
     <string name="clear_site_data_body_private">Zostaniesz wylogowany z %1$s w kartach prywatnych, a to, co witryna w nich zapisała, zostanie usunięte.</string>

@@ -138,12 +138,15 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
                     (shown.locked || (private && theme.lockPrivateTabs)) && !unlocked -> {
                         val authenticator = rememberAuthenticator()
                         val title = stringResource(R.string.unlock_title)
-                        WindowLockedScreen(shown.name, onUnlock = {
-                            authenticator.ask(title) {
-                                unlocked = true
-                                start(shown)
-                            }
-                        })
+                        // In the Profile's color, as the browser's cover is, not the web app's.
+                        app.jrny.browser.ui.theme.ProfileTheme(androidx.compose.ui.graphics.Color(shown.color.argb)) {
+                            WindowLockedScreen(shown.name, onUnlock = {
+                                authenticator.ask(title) {
+                                    unlocked = true
+                                    start(shown)
+                                }
+                            })
+                        }
                     }
                     // As in a Private Tab, the keyboard learns nothing.
                     window != null -> PrivateTextInput(window.private) { PageWindow(window) { Bar(window) } }

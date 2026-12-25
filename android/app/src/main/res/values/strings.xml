@@ -193,7 +193,7 @@
     <string name="address_bar_top">Address bar at the top</string>
     <string name="address_bar_top_explanation">On a phone and in other narrow windows. At the top, the bar stays in place while you scroll.</string>
     <string name="tab_grid">Show Tabs as a grid</string>
-    <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, 32dp, so they are harder to hit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
+    <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, so they are harder to hit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
     <string name="downloads">Downloads</string>
@@ -768,6 +768,7 @@
     <string name="sync_body">Okapi writes an encrypted file for this device to a folder you choose, and reads the files your other devices write there. An app you already use, such as a cloud drive or Syncthing, carries the folder between devices. Okapi contacts no server.</string>
     <string name="sync_what">Each Profile without a lock syncs its name and look, bookmarks, Folders and reading list, and shows its open Tabs on your other devices. Private Tabs, cookies, sign-ins and Site settings stay on each device.</string>
     <string name="sync_device_name">This device\'s name</string>
+    <string name="sync_folder_shown">Where the files are</string>
     <string name="sync_passphrase">Passphrase</string>
     <string name="sync_passphrase_again">Passphrase again</string>
     <string name="sync_passphrases_differ">The passphrases are different</string>
@@ -924,11 +925,12 @@
     <string name="certificate_problem_no_site">Its certificate doesn\'t name this address.</string>
     <string name="certificate_problem_self_signed">The device signed its certificate itself, so no authority vouches for it.</string>
     <string name="certificate_problem_unknown_issuer">An authority that Okapi doesn\'t trust issued its certificate.</string>
-    <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and the address field says Not secure.</string>
+    <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and a red crossed-out lock in the address field marks the site Not secure.</string>
     <string name="certificate_continue">Continue to %1$s</string>
     <string name="not_secure">Not secure</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Clear cookies and site data</string>
+    <string name="site_data_cleared">Cookies and site data cleared</string>
     <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>
     <string name="clear_site_data_body">You\'ll be signed out of %1$s in this Profile, and what it saved here is deleted. Other Profiles keep theirs.</string>
     <string name="clear_site_data_body_private">You\'ll be signed out of %1$s in your Private Tabs, and what it saved there is deleted.</string>

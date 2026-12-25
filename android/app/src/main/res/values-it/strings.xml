@@ -199,7 +199,7 @@
     <string name="address_bar_top">Barra degli indirizzi in alto</string>
     <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette. In alto, la barra resta ferma mentre scorri.</string>
     <string name="tab_grid">Mostra le schede in griglia</string>
-    <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, 32 dp, quindi più difficili da toccare. Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
+    <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, quindi più difficili da toccare. Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
     <string name="version">Versione %1$s</string>
     <string name="search_for">Cerca %1$s</string>
     <string name="downloads">Download</string>
@@ -757,6 +757,7 @@
     <string name="sync_body">Okapi scrive un file crittografato per questo dispositivo in una cartella che scegli, e legge i file che gli altri tuoi dispositivi vi scrivono. Un\'app che già usi, come un archivio cloud o Syncthing, porta la cartella tra i dispositivi. Okapi non contatta alcun server.</string>
     <string name="sync_what">Ogni profilo senza blocco sincronizza nome e aspetto, segnalibri, cartelle ed elenco di lettura, e mostra le sue schede aperte sugli altri tuoi dispositivi. Schede private, cookie, accessi e impostazioni del sito restano su ciascun dispositivo.</string>
     <string name="sync_device_name">Nome di questo dispositivo</string>
+    <string name="sync_folder_shown">Dove sono i file</string>
     <string name="sync_passphrase">Passphrase</string>
     <string name="sync_passphrase_again">Ripeti la passphrase</string>
     <string name="sync_passphrases_differ">Le passphrase sono diverse</string>
@@ -903,11 +904,12 @@
     <string name="certificate_problem_no_site">Il suo certificato non indica questo indirizzo.</string>
     <string name="certificate_problem_self_signed">Il dispositivo ha firmato da sé il suo certificato, quindi nessuna autorità lo garantisce.</string>
     <string name="certificate_problem_unknown_issuer">Il suo certificato è stato emesso da un\'autorità di cui Okapi non si fida.</string>
-    <string name="certificate_continue_warning">Continua solo se è un tuo dispositivo nella tua rete, come il router o il NAS: qualcun altro potrebbe spacciarsi per lui. Okapi accetterà allora questo certificato per %1$s solo in questo profilo, finché non chiudi l\'app, e il campo dell\'indirizzo indicherà Non sicuro.</string>
+    <string name="certificate_continue_warning">Continua solo se è un tuo dispositivo nella tua rete, come il router o il NAS: qualcun altro potrebbe spacciarsi per lui. Okapi accetterà allora questo certificato per %1$s solo in questo profilo, finché non chiudi l\'app, e un lucchetto rosso barrato nel campo dell\'indirizzo segnalerà il sito come Non sicuro.</string>
     <string name="certificate_continue">Continua su %1$s</string>
     <string name="not_secure">Non sicuro</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cancella cookie e dati del sito</string>
+    <string name="site_data_cleared">Cookie e dati del sito cancellati</string>
     <string name="clear_site_data_title">Cancellare cookie e dati del sito di %1$s?</string>
     <string name="clear_site_data_body">Uscirai da %1$s in questo profilo e ciò che il sito ha salvato qui verrà eliminato. Gli altri profili conservano i propri dati.</string>
     <string name="clear_site_data_body_private">Uscirai da %1$s nelle tue schede private e ciò che il sito ha salvato lì verrà eliminato.</string>

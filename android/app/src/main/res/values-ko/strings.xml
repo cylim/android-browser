@@ -189,7 +189,7 @@
     <string name="address_bar_top">주소 표시줄을 위에 표시</string>
     <string name="address_bar_top_explanation">휴대전화와 그 밖의 좁은 창에 적용됩니다. 위에 있으면 스크롤해도 표시줄이 그대로 있습니다.</string>
     <string name="tab_grid">탭을 격자로 보기</string>
-    <string name="compact_tabs_explanation">각 탭이 사이트 이름 없이 한 행만 차지하므로 더 많이 표시됩니다. 버튼이 행 높이인 32dp로 낮아서 누르기 더 어렵습니다. 프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>
+    <string name="compact_tabs_explanation">각 탭이 사이트 이름 없이 한 행만 차지하므로 더 많이 표시됩니다. 버튼이 행 높이만큼 낮아서 누르기 더 어렵습니다. 프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>
     <string name="version">버전 %1$s</string>
     <string name="search_for">%1$s 검색</string>
     <string name="downloads">다운로드</string>
@@ -717,6 +717,7 @@
     <string name="sync_body">Okapi는 선택한 폴더에 이 기기의 암호화된 파일을 쓰고, 다른 기기가 그곳에 쓴 파일을 읽습니다. 클라우드 드라이브나 Syncthing처럼 이미 사용하는 앱이 기기 간에 폴더를 옮깁니다. Okapi는 어떤 서버에도 연결하지 않습니다.</string>
     <string name="sync_what">잠기지 않은 각 프로필은 이름과 모양, 북마크, 폴더, 읽기 목록을 동기화하고 열린 탭을 다른 기기에 표시합니다. 비공개 탭, 쿠키, 로그인 정보, 사이트 설정은 각 기기에 남습니다.</string>
     <string name="sync_device_name">이 기기 이름</string>
+    <string name="sync_folder_shown">파일 위치</string>
     <string name="sync_passphrase">암호 문구</string>
     <string name="sync_passphrase_again">암호 문구 다시 입력</string>
     <string name="sync_passphrases_differ">암호 문구가 다릅니다</string>
@@ -861,11 +862,12 @@
     <string name="certificate_problem_no_site">인증서에 이 주소가 없습니다.</string>
     <string name="certificate_problem_self_signed">기기가 인증서에 직접 서명했기 때문에 이를 보증하는 기관이 없습니다.</string>
     <string name="certificate_problem_unknown_issuer">Okapi가 신뢰하지 않는 기관이 인증서를 발급했습니다.</string>
-    <string name="certificate_continue_warning">공유기나 NAS처럼 내 네트워크에 있는 내 기기인 경우에만 계속하세요. 다른 사람이 이 기기로 위장하고 있을 수 있습니다. 계속하면 Okapi는 앱을 닫을 때까지 이 프로필에서만 %1$s의 이 인증서를 허용하며, 주소 입력란에 안전하지 않음이라고 표시됩니다.</string>
+    <string name="certificate_continue_warning">공유기나 NAS처럼 내 네트워크에 있는 내 기기인 경우에만 계속하세요. 다른 사람이 이 기기로 위장하고 있을 수 있습니다. 계속하면 Okapi는 앱을 닫을 때까지 이 프로필에서만 %1$s의 이 인증서를 허용하며, 주소 입력란의 빨간색 사선 자물쇠가 사이트를 안전하지 않음으로 표시합니다.</string>
     <string name="certificate_continue">%1$s(으)로 계속</string>
     <string name="not_secure">안전하지 않음</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">쿠키 및 사이트 데이터 삭제</string>
+    <string name="site_data_cleared">쿠키 및 사이트 데이터를 삭제했습니다</string>
     <string name="clear_site_data_title">%1$s의 쿠키 및 사이트 데이터를 삭제할까요?</string>
     <string name="clear_site_data_body">이 프로필에서 %1$s 로그아웃되며, 사이트가 여기에 저장한 데이터가 삭제됩니다. 다른 프로필의 데이터는 그대로 유지됩니다.</string>
     <string name="clear_site_data_body_private">비공개 탭에서 %1$s 로그아웃되며, 사이트가 그곳에 저장한 데이터가 삭제됩니다.</string>

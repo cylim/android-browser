@@ -189,7 +189,7 @@
     <string name="address_bar_top">Thanh địa chỉ ở trên cùng</string>
     <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác. Ở trên cùng, thanh giữ nguyên khi bạn cuộn.</string>
     <string name="tab_grid">Hiện thẻ dạng lưới</string>
-    <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, 32 dp, nên khó chạm hơn. Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
+    <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn. Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
     <string name="version">Phiên bản %1$s</string>
     <string name="search_for">Tìm %1$s</string>
     <string name="downloads">Tệp tải xuống</string>
@@ -717,6 +717,7 @@
     <string name="sync_body">Okapi ghi tệp đã mã hóa của thiết bị này vào thư mục bạn chọn và đọc các tệp mà các thiết bị khác của bạn ghi vào đó. Một ứng dụng bạn đang dùng, như ổ đĩa đám mây hoặc Syncthing, chuyển thư mục giữa các thiết bị. Okapi không kết nối với máy chủ nào.</string>
     <string name="sync_what">Mỗi hồ sơ không bị khóa đồng bộ tên và giao diện, dấu trang, thư mục và danh sách đọc của hồ sơ, và hiện các thẻ đang mở của hồ sơ trên các thiết bị khác của bạn. Thẻ riêng tư, cookie, thông tin đăng nhập và cài đặt trang ở lại trên từng thiết bị.</string>
     <string name="sync_device_name">Tên thiết bị này</string>
+    <string name="sync_folder_shown">Nơi lưu tệp</string>
     <string name="sync_passphrase">Cụm mật khẩu</string>
     <string name="sync_passphrase_again">Nhập lại cụm mật khẩu</string>
     <string name="sync_passphrases_differ">Cụm mật khẩu không khớp</string>
@@ -861,11 +862,12 @@
     <string name="certificate_problem_no_site">Chứng chỉ của nó không ghi địa chỉ này.</string>
     <string name="certificate_problem_self_signed">Thiết bị tự ký chứng chỉ của nó, nên không có tổ chức nào bảo đảm cho nó.</string>
     <string name="certificate_problem_unknown_issuer">Một tổ chức mà Okapi không tin cậy đã cấp chứng chỉ của nó.</string>
-    <string name="certificate_continue_warning">Chỉ tiếp tục nếu đây là thiết bị của chính bạn trong mạng của bạn, như bộ định tuyến hoặc NAS: người khác có thể đang giả mạo nó. Sau đó Okapi chấp nhận chứng chỉ này cho %1$s chỉ trong hồ sơ này, cho đến khi bạn đóng ứng dụng, và ô địa chỉ ghi Không an toàn.</string>
+    <string name="certificate_continue_warning">Chỉ tiếp tục nếu đây là thiết bị của chính bạn trong mạng của bạn, như bộ định tuyến hoặc NAS: người khác có thể đang giả mạo nó. Sau đó Okapi chấp nhận chứng chỉ này cho %1$s chỉ trong hồ sơ này, cho đến khi bạn đóng ứng dụng, và ổ khóa đỏ bị gạch chéo trong ô địa chỉ đánh dấu trang là Không an toàn.</string>
     <string name="certificate_continue">Tiếp tục đến %1$s</string>
     <string name="not_secure">Không an toàn</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Xóa cookie và dữ liệu trang</string>
+    <string name="site_data_cleared">Đã xóa cookie và dữ liệu trang</string>
     <string name="clear_site_data_title">Xóa cookie và dữ liệu trang của %1$s?</string>
     <string name="clear_site_data_body">Bạn sẽ bị đăng xuất khỏi %1$s trong hồ sơ này, và những gì trang đã lưu ở đây sẽ bị xóa. Các hồ sơ khác giữ nguyên dữ liệu của chúng.</string>
     <string name="clear_site_data_body_private">Bạn sẽ bị đăng xuất khỏi %1$s trong các thẻ riêng tư, và những gì trang đã lưu ở đó sẽ bị xóa.</string>

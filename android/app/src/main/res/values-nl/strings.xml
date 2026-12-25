@@ -194,7 +194,7 @@
     <string name="address_bar_top">Adresbalk bovenaan</string>
     <string name="address_bar_top_explanation">Op een telefoon en in andere smalle vensters. Bovenaan blijft de balk staan terwijl je scrolt.</string>
     <string name="tab_grid">Tabbladen als raster tonen</string>
-    <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, 32 dp, dus moeilijker te raken. De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
+    <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, dus moeilijker te raken. De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
     <string name="version">Versie %1$s</string>
     <string name="search_for">Zoeken naar %1$s</string>
     <string name="downloads">Downloads</string>
@@ -737,6 +737,7 @@
     <string name="sync_body">Okapi schrijft een versleuteld bestand voor dit apparaat naar een map die je kiest, en leest de bestanden die je andere apparaten daar schrijven. Een app die je al gebruikt, zoals een clouddrive of Syncthing, neemt de map mee tussen apparaten. Okapi neemt contact op met geen enkele server.</string>
     <string name="sync_what">Elk profiel zonder vergrendeling synchroniseert zijn naam en uiterlijk, bladwijzers, mappen en leeslijst, en toont zijn open tabbladen op je andere apparaten. Privétabbladen, cookies, aanmeldingen en website-instellingen blijven op elk apparaat.</string>
     <string name="sync_device_name">Naam van dit apparaat</string>
+    <string name="sync_folder_shown">Waar de bestanden staan</string>
     <string name="sync_passphrase">Wachtzin</string>
     <string name="sync_passphrase_again">Wachtzin herhalen</string>
     <string name="sync_passphrases_differ">De wachtzinnen zijn verschillend</string>
@@ -882,11 +883,12 @@
     <string name="certificate_problem_no_site">Het certificaat noemt dit adres niet.</string>
     <string name="certificate_problem_self_signed">Het apparaat heeft het certificaat zelf ondertekend, dus geen instantie staat ervoor in.</string>
     <string name="certificate_problem_unknown_issuer">Een instantie die Okapi niet vertrouwt heeft het certificaat uitgegeven.</string>
-    <string name="certificate_continue_warning">Ga alleen verder als dit een eigen apparaat in je netwerk is, zoals je router of NAS: iemand anders kan zich ervoor uitgeven. Okapi laat dit certificaat dan voor %1$s alleen in dit profiel door, tot je de app sluit, en het adresveld zegt Niet veilig.</string>
+    <string name="certificate_continue_warning">Ga alleen verder als dit een eigen apparaat in je netwerk is, zoals je router of NAS: iemand anders kan zich ervoor uitgeven. Okapi laat dit certificaat dan voor %1$s alleen in dit profiel door, tot je de app sluit, en een rood doorgestreept slot in het adresveld markeert de site als Niet veilig.</string>
     <string name="certificate_continue">Doorgaan naar %1$s</string>
     <string name="not_secure">Niet veilig</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies en websitegegevens wissen</string>
+    <string name="site_data_cleared">Cookies en websitegegevens gewist</string>
     <string name="clear_site_data_title">Cookies en websitegegevens van %1$s wissen?</string>
     <string name="clear_site_data_body">Je wordt in dit profiel uitgelogd bij %1$s, en wat de website hier heeft opgeslagen, wordt gewist. Andere profielen houden hun gegevens.</string>
     <string name="clear_site_data_body_private">Je wordt in je privétabbladen uitgelogd bij %1$s, en wat de website daar heeft opgeslagen, wordt gewist.</string>

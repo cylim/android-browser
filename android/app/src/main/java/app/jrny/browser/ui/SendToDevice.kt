@@ -42,7 +42,8 @@ fun SendToDeviceDialog(devices: List<SyncDevice>, onSend: (SyncDevice) -> Unit, 
                             .testTag("send-to-${device.id}"),
                     ) {
                         Icon(JrnyIcons.Devices, contentDescription = null, modifier = Modifier.padding(end = 16.dp))
-                        Text(device.name, style = MaterialTheme.typography.bodyLarge)
+                        // In the text color, not the dialog's grey for body text, so it reads as a choice to tap.
+                        Text(device.name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                     }
                 }
             }

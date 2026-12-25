@@ -5,6 +5,7 @@ import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -76,10 +77,10 @@ fun SiteSecurityButton(
     var open by rememberSaveable { mutableStateOf(false) }
     IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
         // A certificate the person let through is marked apart from plain http, also when the
-        // field has no room for "Not secure" (SPEC, "Error pages").
+        // field has no room for "Not secure", and a screen reader reads it as that (SPEC, "Error pages").
         Icon(
             iconOf(connection),
-            stringResource(titleOf(connection)),
+            stringResource(if (security?.exception == true) R.string.not_secure else titleOf(connection)),
             tint = if (security?.exception == true) MaterialTheme.colorScheme.error else LocalContentColor.current,
         )
     }
@@ -115,7 +116,8 @@ private fun SiteSecuritySheet(
         modifier = Modifier.testTag("site-security-sheet"),
         dragHandle = { SheetHandle() },
     ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
+        // Above Android's navigation bar or gesture handle, so the last button isn't under it.
+        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             Text(
                 host,
                 style = MaterialTheme.typography.titleMedium,

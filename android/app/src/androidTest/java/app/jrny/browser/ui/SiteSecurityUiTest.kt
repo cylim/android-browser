@@ -84,6 +84,14 @@ class SiteSecurityUiTest {
         compose.onNodeWithTag("panel-SiteSettings").assertExists()
     }
 
+    /** A certificate the person let through is read out as "Not secure", as the certificate dialog says (SPEC, "Error pages"). */
+    @Test
+    fun aCertificateLetThroughIsReadOutAsNotSecure() {
+        val security = app.jrny.browser.tab.PageSecurity("192.168.1.1", Connection.NotSecure, null, exception = true)
+        compose.setContent { JrnyTheme { SiteSecurityButton("https://192.168.1.1/", security, private = false, onSiteSettings = null) } }
+        compose.onNodeWithTag("site-security").assertContentDescriptionEquals("Not secure")
+    }
+
     @Test
     fun aPrivateTabsMarkIsNotALockAndItsConnectionShowsBesideIt() {
         loadHttpPage(private = true)

@@ -570,6 +570,15 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: an ephemeral Custom Tab lost its sign-in when Android unloaded its page for memory, wasn't covered by "Lock Private Tabs when you leave", and on Android 10 to 12 could be captured again after its Profile's lock was turned off.
 - The texts no longer say a Private Tab's cookies are discarded when the Profile's last Private Tab closes: no page can reach them, and the engine drops them once no private page is open in the app.
 
+### Second pass after the merge, 2026-12-26
+
+- The certificate dialog no longer says the address field shows "Not secure", which a phone's field has no room for: it says a red crossed-out lock marks the site, and a screen reader now reads that lock as "Not secure".
+- The connection sheet keeps "Clear cookies and site data" above Android's navigation bar, and a short note says when the data is gone.
+- The Sync dialog names this device and the folder once sync is on. In "Send to device" the device names are in the text color, not grey.
+- The Unlock button over a locked web app or Custom Tab window is in the Profile's color, not the app's. "Delete Profile" lines up with the editor's other text. The compact rows' explanation no longer names a size in dp.
+- New proofs: each of these protections was taken out and its test failed: the locks of web app and Custom Tab windows, the relabel of a locked Profile's notifications, the extension gate's wait for a download, a Private Tab's link menu, the stop of a slow script in a Tab not on screen, and the reload of a Profile's Custom Tab and web app windows after its cookies are cleared. "Clear when Okapi closes" is now checked around a real process kill.
+- A test now shows that a new Private Tab never sees the cookies the engine keeps in memory from the Profile's last one.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

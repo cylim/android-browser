@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
@@ -134,6 +135,9 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                         style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(top = 8.dp).testTag("sync-status"),
                     )
+                    // Which device this is to the others, and where its files go.
+                    Labeled(R.string.sync_device_name, config.name, "sync-shown-name")
+                    Labeled(R.string.sync_folder_shown, folderName(config.folder), "sync-shown-folder")
                     when (status.problem) {
                         SyncProblem.FolderGone -> Problem(R.string.sync_folder_gone)
                         SyncProblem.TooLarge -> Problem(R.string.sync_too_large)
@@ -174,6 +178,30 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(if (config == null) R.string.cancel else R.string.close)) } },
     )
+}
+
+@Composable
+private fun Labeled(label: Int, value: String, tag: String) {
+    // Read out as one: the label, then what it names.
+    Column(Modifier.padding(top = 8.dp).semantics(mergeDescendants = true) {}.testTag(tag)) {
+        Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(value, style = MaterialTheme.typography.bodyMedium)
+    }
+}
+
+/** The name the folder's app gives the folder [tree], or the address's last part when it gives none. */
+@Composable
+private fun folderName(tree: String): String {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(tree) {
+        runCatching {
+            val uri = Uri.parse(tree)
+            val document = android.provider.DocumentsContract.buildDocumentUriUsingTree(uri, android.provider.DocumentsContract.getTreeDocumentId(uri))
+            context.contentResolver.query(document, arrayOf(android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME), null, null, null)?.use {
+                if (it.moveToFirst()) it.getString(0) else null
+            }
+        }.getOrNull() ?: Uri.parse(tree).lastPathSegment.orEmpty().substringAfterLast(':').substringAfterLast('/')
+    }
 }
 
 @Composable

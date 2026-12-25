@@ -277,10 +277,13 @@ class SettingsUiTest {
         compose.onNodeWithText("Cancel").performClick()
 
         // On, and the folder can't be reached: it says so, and offers to choose it again.
-        syncConfig = app.jrny.browser.sync.SyncConfig("content://folder", "device", "Phone", history = false)
+        syncConfig = app.jrny.browser.sync.SyncConfig("content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FOkapi", "device", "Phone", history = false)
         syncStatus = app.jrny.browser.sync.SyncStatus(on = true, problem = app.jrny.browser.sync.SyncProblem.FolderGone, unreadable = 2)
         compose.onNodeWithTag("setting-sync").performScrollTo().assert(hasText("Needs you", substring = true)).performClick()
         compose.onNodeWithTag("sync-problem").assertExists()
+        // It names this device and the folder its files are in.
+        compose.onNodeWithTag("sync-shown-name").assert(hasText("Phone", substring = true))
+        compose.onNodeWithTag("sync-shown-folder").assert(hasText("Okapi", substring = true))
         compose.onNodeWithTag("sync-unreadable").assert(hasText("2 devices", substring = true))
         compose.onNodeWithTag("sync-choose-folder").assertIsEnabled()
         syncStatus = app.jrny.browser.sync.SyncStatus(on = true, lastSynced = System.currentTimeMillis())

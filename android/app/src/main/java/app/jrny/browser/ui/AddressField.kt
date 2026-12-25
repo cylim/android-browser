@@ -145,7 +145,10 @@ fun AddressField(
                             modifier = Modifier.padding(start = 12.dp, end = if (showsConnection) 0.dp else 12.dp).testTag("private-mark"),
                         )
                     }
-                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, onClearSiteData = { tab.clearSiteData() })
+                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, onClearSiteData = {
+                        // The page loads again either way; this says the data went.
+                        tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
+                    })
                 }
             }
         } else {

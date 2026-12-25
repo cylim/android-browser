@@ -189,7 +189,7 @@
     <string name="address_bar_top">網址列在頂端</string>
     <string name="address_bar_top_explanation">適用於手機和其他窄視窗。在頂端時，捲動時網址列會固定不動。</string>
     <string name="tab_grid">以格狀顯示分頁</string>
-    <string name="compact_tabs_explanation">每個分頁只佔一列，下方不顯示網站，因此可以放下更多。它的按鈕和列一樣矮，32 dp，所以比較難輕觸。設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
+    <string name="compact_tabs_explanation">每個分頁只佔一列，下方不顯示網站，因此可以放下更多。它的按鈕和列一樣矮，所以比較難輕觸。設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
     <string name="version">版本 %1$s</string>
     <string name="search_for">搜尋 %1$s</string>
     <string name="downloads">下載</string>
@@ -717,6 +717,7 @@
     <string name="sync_body">Okapi 將這部裝置的加密檔案寫入你選擇的資料夾，並讀取你其他裝置寫入那裡的檔案。由你已在使用的應用程式，例如雲端硬碟或 Syncthing，在裝置之間傳送該資料夾。Okapi 不會連線至任何伺服器。</string>
     <string name="sync_what">每個未鎖定的設定檔都會同步其名稱和外觀、書籤、資料夾和閱讀清單，並在你的其他裝置上顯示其已開啟的分頁。私密分頁、Cookie、登入資訊和網站設定留在各自的裝置上。</string>
     <string name="sync_device_name">這部裝置的名稱</string>
+    <string name="sync_folder_shown">檔案所在位置</string>
     <string name="sync_passphrase">通關密語</string>
     <string name="sync_passphrase_again">再次輸入通關密語</string>
     <string name="sync_passphrases_differ">兩次輸入的通關密語不同</string>
@@ -861,11 +862,12 @@
     <string name="certificate_problem_no_site">它的憑證中沒有此位址。</string>
     <string name="certificate_problem_self_signed">該裝置自己簽署了憑證，因此沒有任何機構為其擔保。</string>
     <string name="certificate_problem_unknown_issuer">它的憑證由 Okapi 不信任的機構核發。</string>
-    <string name="certificate_continue_warning">僅當這是你網路中你自己的裝置（例如路由器或 NAS）時才繼續：其他人可能在冒充它。之後 Okapi 會僅在此設定檔中為 %1$s 放行此憑證，直到你關閉應用程式，網址列會顯示「不安全」。</string>
+    <string name="certificate_continue_warning">僅當這是你網路中你自己的裝置（例如路由器或 NAS）時才繼續：其他人可能在冒充它。之後 Okapi 會僅在此設定檔中為 %1$s 放行此憑證，直到你關閉應用程式，網址列會用紅色劃線的鎖把網站標示為「不安全」。</string>
     <string name="certificate_continue">繼續前往 %1$s</string>
     <string name="not_secure">不安全</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 與網站資料</string>
+    <string name="site_data_cleared">已清除 Cookie 與網站資料</string>
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 與網站資料嗎？</string>
     <string name="clear_site_data_body">你將在此設定檔中登出 %1$s，它在這裡儲存的資料會被刪除。其他設定檔保留各自的資料。</string>
     <string name="clear_site_data_body_private">你將在私密分頁中登出 %1$s，它在那裡儲存的資料會被刪除。</string>

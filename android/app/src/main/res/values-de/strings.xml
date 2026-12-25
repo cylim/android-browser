@@ -194,7 +194,7 @@
     <string name="address_bar_top">Adressleiste oben</string>
     <string name="address_bar_top_explanation">Auf einem Smartphone und in anderen schmalen Fenstern. Oben bleibt die Leiste beim Scrollen stehen.</string>
     <string name="tab_grid">Tabs als Raster zeigen</string>
-    <string name="compact_tabs_explanation">Jeder Tab braucht eine Zeile, ohne seine Website darunter, sodass mehr Tabs passen. Ihre Schaltflächen sind so niedrig wie die Zeilen, 32 dp, und daher schwerer zu treffen. Farbe, Emoji und Farbstärke eines Profils legst du beim Bearbeiten des Profils fest.</string>
+    <string name="compact_tabs_explanation">Jeder Tab braucht eine Zeile, ohne seine Website darunter, sodass mehr Tabs passen. Ihre Schaltflächen sind so niedrig wie die Zeilen, und daher schwerer zu treffen. Farbe, Emoji und Farbstärke eines Profils legst du beim Bearbeiten des Profils fest.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Nach %1$s suchen</string>
     <string name="downloads">Downloads</string>
@@ -737,6 +737,7 @@
     <string name="sync_body">Okapi schreibt eine verschlüsselte Datei für dieses Gerät in einen Ordner, den du wählst, und liest die Dateien, die deine anderen Geräte dort schreiben. Eine App, die du schon nutzt, etwa ein Cloud-Speicher oder Syncthing, überträgt den Ordner zwischen den Geräten. Okapi kontaktiert keinen Server.</string>
     <string name="sync_what">Jedes Profil ohne Sperre synchronisiert seinen Namen und sein Aussehen, Lesezeichen, Ordner und Leseliste und zeigt seine offenen Tabs auf deinen anderen Geräten. Private Tabs, Cookies, Anmeldungen und Website-Einstellungen bleiben auf jedem Gerät.</string>
     <string name="sync_device_name">Name dieses Geräts</string>
+    <string name="sync_folder_shown">Ort der Dateien</string>
     <string name="sync_passphrase">Passphrase</string>
     <string name="sync_passphrase_again">Passphrase wiederholen</string>
     <string name="sync_passphrases_differ">Die Passphrasen sind verschieden</string>
@@ -882,11 +883,12 @@
     <string name="certificate_problem_no_site">Sein Zertifikat nennt diese Adresse nicht.</string>
     <string name="certificate_problem_self_signed">Das Gerät hat sein Zertifikat selbst signiert, also bürgt keine Zertifizierungsstelle dafür.</string>
     <string name="certificate_problem_unknown_issuer">Eine Zertifizierungsstelle, der Okapi nicht vertraut, hat sein Zertifikat ausgestellt.</string>
-    <string name="certificate_continue_warning">Fahre nur fort, wenn das ein eigenes Gerät in deinem Netzwerk ist, etwa dein Router oder NAS: Jemand anderes könnte sich als es ausgeben. Okapi lässt dieses Zertifikat dann für %1$s nur in diesem Profil zu, bis du die App schließt, und das Adressfeld zeigt „Nicht sicher“.</string>
+    <string name="certificate_continue_warning">Fahre nur fort, wenn das ein eigenes Gerät in deinem Netzwerk ist, etwa dein Router oder NAS: Jemand anderes könnte sich als es ausgeben. Okapi lässt dieses Zertifikat dann für %1$s nur in diesem Profil zu, bis du die App schließt, und ein rotes, durchgestrichenes Schloss im Adressfeld kennzeichnet die Website als „Nicht sicher“.</string>
     <string name="certificate_continue">Weiter zu %1$s</string>
     <string name="not_secure">Nicht sicher</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies und Website-Daten löschen</string>
+    <string name="site_data_cleared">Cookies und Website-Daten gelöscht</string>
     <string name="clear_site_data_title">Cookies und Website-Daten von %1$s löschen?</string>
     <string name="clear_site_data_body">Du wirst in diesem Profil von %1$s abgemeldet, und was die Website hier gespeichert hat, wird gelöscht. Andere Profile behalten ihre Daten.</string>
     <string name="clear_site_data_body_private">Du wirst in deinen privaten Tabs von %1$s abgemeldet, und was die Website dort gespeichert hat, wird gelöscht.</string>

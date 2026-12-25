@@ -189,7 +189,7 @@
     <string name="address_bar_top">Bilah alamat di atas</string>
     <string name="address_bar_top_explanation">Di ponsel dan jendela sempit lainnya. Di atas, bilah tetap di tempatnya saat Anda menggulir.</string>
     <string name="tab_grid">Tampilkan tab sebagai kisi</string>
-    <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, 32 dp, sehingga lebih sulit diketuk. Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
+    <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, sehingga lebih sulit diketuk. Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
     <string name="version">Versi %1$s</string>
     <string name="search_for">Cari %1$s</string>
     <string name="downloads">Unduhan</string>
@@ -717,6 +717,7 @@
     <string name="sync_body">Okapi menulis file terenkripsi perangkat ini ke folder yang Anda pilih dan membaca file yang ditulis perangkat lain Anda di sana. Aplikasi yang sudah Anda gunakan, seperti penyimpanan cloud atau Syncthing, memindahkan folder antarperangkat. Okapi tidak terhubung ke server mana pun.</string>
     <string name="sync_what">Setiap profil tanpa kunci menyinkronkan nama dan tampilannya, bookmark, folder, dan daftar bacaannya, serta menampilkan tab terbukanya di perangkat Anda yang lain. Tab pribadi, cookie, info masuk, dan pengaturan situs tetap di setiap perangkat.</string>
     <string name="sync_device_name">Nama perangkat ini</string>
+    <string name="sync_folder_shown">Lokasi file</string>
     <string name="sync_passphrase">Frasa sandi</string>
     <string name="sync_passphrase_again">Ulangi frasa sandi</string>
     <string name="sync_passphrases_differ">Frasa sandi tidak sama</string>
@@ -861,11 +862,12 @@
     <string name="certificate_problem_no_site">Sertifikatnya tidak menyebut alamat ini.</string>
     <string name="certificate_problem_self_signed">Perangkat menandatangani sertifikatnya sendiri, jadi tidak ada otoritas yang menjaminnya.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikatnya diterbitkan oleh otoritas yang tidak dipercaya Okapi.</string>
-    <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan kolom alamat menampilkan Tidak aman.</string>
+    <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan gembok merah yang dicoret di kolom alamat menandai situs ini Tidak aman.</string>
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Hapus cookie dan data situs</string>
+    <string name="site_data_cleared">Cookie dan data situs dihapus</string>
     <string name="clear_site_data_title">Hapus cookie dan data situs %1$s?</string>
     <string name="clear_site_data_body">Anda akan keluar dari %1$s di profil ini, dan yang disimpannya di sini akan dihapus. Profil lain tetap menyimpan datanya.</string>
     <string name="clear_site_data_body_private">Anda akan keluar dari %1$s di tab pribadi Anda, dan yang disimpannya di sana akan dihapus.</string>

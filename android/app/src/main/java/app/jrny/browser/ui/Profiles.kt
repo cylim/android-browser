@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Switch
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -351,7 +352,8 @@ fun ProfileEditorDialog(
                     TextButton(
                         onClick = { confirmDelete = true },
                         enabled = canDelete,
-                        modifier = Modifier.testTag("delete-profile"),
+                        // Its text lines up with the text above: the button's own padding reaches past it.
+                        modifier = Modifier.offset(x = (-12).dp).testTag("delete-profile"),
                     ) {
                         Text(stringResource(R.string.delete_profile), color = if (canDelete) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -360,7 +362,6 @@ fun ProfileEditorDialog(
                             stringResource(R.string.last_profile_cannot_be_deleted),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 12.dp),
                         )
                     }
                 }
