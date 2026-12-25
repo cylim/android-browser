@@ -19,6 +19,7 @@ import app.jrny.browser.backup.summary
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -498,7 +499,8 @@ class BrowserState(
         private set
 
     /** Whether the cookie notice offer shows over the page now, while it is still unanswered. */
-    val cookieBarDue: Boolean get() = cookieOfferDue && pagesVisited >= COOKIE_BAR_AFTER_PAGES
+    // Derived, so the window doesn't recompose for every page reached, only when this changes.
+    val cookieBarDue: Boolean by derivedStateOf { cookieOfferDue && pagesVisited >= COOKIE_BAR_AFTER_PAGES }
 
     fun answerCookieOffer() {
         cookieOfferDue = false
