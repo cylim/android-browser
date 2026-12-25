@@ -54,6 +54,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -329,74 +332,85 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
     // Several Tabs picked at once (SPEC, "Select Tabs"). Back stops selecting first.
     val selection = rememberTabSelection()
     Surface(color = tint, modifier = Modifier.fillMaxSize().backPreview(back).testTag("tab-overview")) {
-        Column(
-            Modifier
-                .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
-                .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
-        ) {
-            // The grid or the list, whichever the person picked last.
-            if (tabs.grid) {
-                TabGrid(
-                    tabs,
-                    selectedColor = MaterialTheme.colorScheme.surface,
-                    contentPadding = PaddingValues(top = OVERVIEW_GUTTER, bottom = OVERVIEW_GUTTER) + overviewTopSpace(),
-                    onChosen = onClose,
-                    modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
-                    selection = selection,
-                )
-            } else {
-                TabList(
-                    tabs,
-                    shape = OVERVIEW_ROW_SHAPE,
-                    selectedColor = MaterialTheme.colorScheme.surface,
-                    contentPadding = PaddingValues(top = OVERVIEW_GUTTER) + overviewTopSpace(),
-                    onChosen = onClose,
-                    modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
-                    swipeToClose = true,
-                    selection = selection,
-                )
-            }
-            // "Undo" for a Tab closed here, above the bar, as over the page.
-            Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { undoPrompt() }
-            if (selection.active) {
-                TabSelectionBar(
-                    selection,
-                    tabs,
-                    others,
-                    Modifier.padding(start = OVERVIEW_GUTTER, end = OVERVIEW_GUTTER, top = BAR_GAP, bottom = bottomEdgeSpace(BAR_GAP)),
-                )
-            } else Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(
-                    start = OVERVIEW_GUTTER + BAR_SIDE_PADDING,
-                    end = OVERVIEW_GUTTER + BAR_SIDE_PADDING,
-                    top = BAR_GAP,
-                    bottom = bottomEdgeSpace(BAR_GAP),
-                ),
+        Box(Modifier.fillMaxSize()) {
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
+                    .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
             ) {
-                IconButton(
-                    onClick = {
-                        tabs.open()
-                        onClose()
-                    },
-                    modifier = Modifier.testTag("new-tab"),
+                // The grid or the list, whichever the person picked last.
+                if (tabs.grid) {
+                    TabGrid(
+                        tabs,
+                        selectedColor = MaterialTheme.colorScheme.surface,
+                        contentPadding = PaddingValues(top = OVERVIEW_GUTTER, bottom = OVERVIEW_GUTTER) + overviewTopSpace(),
+                        onChosen = onClose,
+                        modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
+                        selection = selection,
+                    )
+                } else {
+                    TabList(
+                        tabs,
+                        shape = OVERVIEW_ROW_SHAPE,
+                        selectedColor = MaterialTheme.colorScheme.surface,
+                        contentPadding = PaddingValues(top = OVERVIEW_GUTTER) + overviewTopSpace(),
+                        onChosen = onClose,
+                        modifier = Modifier.weight(1f).padding(horizontal = OVERVIEW_GUTTER),
+                        swipeToClose = true,
+                        selection = selection,
+                    )
+                }
+                // "Undo" for a Tab closed here, above the bar, as over the page.
+                Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { undoPrompt() }
+                if (selection.active) {
+                    TabSelectionBar(
+                        selection,
+                        tabs,
+                        others,
+                        Modifier.padding(start = OVERVIEW_GUTTER, end = OVERVIEW_GUTTER, top = BAR_GAP, bottom = bottomEdgeSpace(BAR_GAP)),
+                    )
+                } else Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(
+                        start = OVERVIEW_GUTTER + BAR_SIDE_PADDING,
+                        end = OVERVIEW_GUTTER + BAR_SIDE_PADDING,
+                        top = BAR_GAP,
+                        bottom = bottomEdgeSpace(BAR_GAP),
+                    ),
                 ) {
-                    Icon(Icons.Filled.Add, stringResource(R.string.open_new_tab))
-                }
-                Text(
-                    pluralStringResource(R.plurals.tab_count, tabs.all.size, tabs.all.size),
-                    style = MaterialTheme.typography.titleSmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1f),
-                )
-                IconToggleButton(checked = tabs.grid, onCheckedChange = tabs.setGrid, modifier = Modifier.testTag("tab-grid-toggle")) {
-                    Icon(JrnyIcons.GridView, stringResource(R.string.tab_grid))
-                }
-                OverviewMenu(tabs, onSelectTabs = { selection.start() })
-                TextButton(onClick = onClose, modifier = Modifier.testTag("close-overview")) {
-                    Text(stringResource(R.string.done))
+                    IconButton(
+                        onClick = {
+                            tabs.open()
+                            onClose()
+                        },
+                        modifier = Modifier.testTag("new-tab"),
+                    ) {
+                        Icon(Icons.Filled.Add, stringResource(R.string.open_new_tab))
+                    }
+                    Text(
+                        pluralStringResource(R.plurals.tab_count, tabs.all.size, tabs.all.size),
+                        style = MaterialTheme.typography.titleSmall,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f),
+                    )
+                    IconToggleButton(checked = tabs.grid, onCheckedChange = tabs.setGrid, modifier = Modifier.testTag("tab-grid-toggle")) {
+                        Icon(JrnyIcons.GridView, stringResource(R.string.tab_grid))
+                    }
+                    OverviewMenu(tabs, onSelectTabs = { selection.start() })
+                    TextButton(onClick = onClose, modifier = Modifier.testTag("close-overview")) {
+                        Text(stringResource(R.string.done))
+                    }
                 }
             }
+            // Rows that scroll up pass under the status bar, which the cutout keeps on screen: the
+            // overview's color stays behind the clock and the icons.
+            Spacer(
+                Modifier.fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.captionBar.union(WindowInsets.statusBars).union(WindowInsets.displayCutout))
+                    .background(tint)
+                    .testTag("overview-status-scrim"),
+            )
         }
     }
 }
