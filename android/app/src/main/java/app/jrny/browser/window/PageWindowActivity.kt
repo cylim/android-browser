@@ -3,6 +3,7 @@ package app.jrny.browser.window
 import android.content.res.Configuration
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.annotation.VisibleForTesting
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +51,19 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
     /** How its pages see the window (`display-mode`), or null for a browser's. */
     protected open val displayMode: Int? = null
 
+    /** Whether the window stays out of the recent apps' previews while [profile] shows. */
+    protected open fun hiddenFromRecents(profile: Profile?): Boolean = profile?.locked == true
+
+    /** Whether the recent apps may show a preview of this window. Visible to tests. */
+    @VisibleForTesting
+    internal var recentsPreview = true
+        private set
+
+    override fun setRecentsScreenshotEnabled(enabled: Boolean) {
+        recentsPreview = enabled
+        super.setRecentsScreenshotEnabled(enabled)
+    }
+
     @Composable
     protected abstract fun Bar(window: PageWindowState)
 
@@ -86,7 +100,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             val theme by settings.collectAsState()
             JrnyTheme(theme.theme) {
                 val shown = profile
-                HiddenFromRecents(shown?.locked == true)
+                HiddenFromRecents(hiddenFromRecents(shown))
                 val window = pages
                 when {
                     shown == null -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {}

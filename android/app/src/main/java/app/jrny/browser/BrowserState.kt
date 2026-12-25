@@ -2384,11 +2384,6 @@ class BrowserState(
     }
 
     /**
-     * Closes every Profile's Private Tabs and discards their stores, when the person closes the
-     * app's window. Android may keep the process for a while, and nothing private may be there
-     * when the app opens again.
-     */
-    /**
      * The window closed (SPEC, "Clear when Okapi closes"): the Tabs and windows of each Profile
      * with it on end now, and the Profile is cleared.
      */
@@ -2402,6 +2397,11 @@ class BrowserState(
         clearOnClose.clearSoon(ids)
     }
 
+    /**
+     * Closes every Profile's Private Tabs and discards their stores, when the person closes the
+     * app's window. Android may keep the process for a while, and nothing private may be there
+     * when the app opens again.
+     */
     fun closeAllPrivateTabs() {
         previews.removePrivate()
         privateTabs.closeAll().forEach { session ->

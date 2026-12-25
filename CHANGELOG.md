@@ -10,7 +10,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Engine and build, 2026-12-23
 
-- GeckoView 162 and uBlock Origin 1.78.0. A daily check opens an issue while Okapi ships an older one, and Dependabot now sees GeckoView.
+- GeckoView 162 and uBlock Origin 1.78.2. A daily check opens an issue while Okapi ships an older one, and Dependabot now sees GeckoView.
 - The APK is about 100 MB to download, down from 208 MB: its native libraries are compressed.
 - Okapi no longer asks the device's font provider for an emoji font at start.
 - Gradle checks every dependency against its SHA-256 hash. CI builds the release APK and checks that no debug log call is left in it.
@@ -506,6 +506,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Clearing cookies and site data loads the Profile's open pages again, so a page left running can't put back the sign-in or the id it held.
 - Clear browsing data can clear the list of downloads. The files stay on the device.
 - "Clear when Okapi closes", in the Profile editor and off at first, closes a Profile's Tabs and clears its history, cookies and site data, recently closed Tabs and list of downloads each time Okapi closes: with "Close Okapi" in the page menu, or a swipe out of the recent apps. If Android ends Okapi first, or the device restarts, the next start clears it before any page of it loads. Bookmarks, the reading list and Site settings stay. Such a Profile takes no part in Sync.
+- On Android 13 and later, a Custom Tab stays out of the calling app's picture in Recents, so a lock turned on later, or a clear, leaves no page there.
 
 ### Known limits
 

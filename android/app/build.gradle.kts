@@ -20,8 +20,8 @@ val geckoview = when (geckoAbi) {
 // uBlock Origin, built in as the content blocker (ADR 0008): the signed Firefox build from its
 // GitHub release, checked against this SHA-256 and put into the APK's assets unchanged. To update,
 // change both lines: `sha256sum uBlock0_<version>.firefox.signed.xpi`.
-val ublockVersion = "1.78.0"
-val ublockSha256 = "47351e2b1a14e7843153a2b8a7dc16d58b9152348abbf81562b631c818d06c2d"
+val ublockVersion = "1.78.2"
+val ublockSha256 = "8e2ab7a53250b3543318fe5bf98c5017333296b5d24d6070add67142818d10fe"
 
 /** Downloads uBlock Origin's release and refuses it unless its hash matches. */
 abstract class FetchUblock : DefaultTask() {
