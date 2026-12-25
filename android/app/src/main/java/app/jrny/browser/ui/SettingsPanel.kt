@@ -84,6 +84,8 @@ class SettingsUi(
     val countOldTabs: suspend () -> Int = { 0 },
     /** What About says of a newer version or an old engine (SPEC, "About"). */
     val updateNotice: app.jrny.browser.engine.UpdateNotice = app.jrny.browser.engine.UpdateNotice.None,
+    /** When the check for new versions last had GitHub's answer, in milliseconds since 1970, or null. */
+    val releaseCheckedAt: Long? = null,
 )
 
 /**
@@ -461,7 +463,7 @@ fun SettingsPanel(
                 Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
             }
 
-            AboutSection(ui.version, onOpenWeb, ui.updateNotice, settings.checkForUpdates) { on -> ui.update { it.copy(checkForUpdates = on) } }
+            AboutSection(ui.version, onOpenWeb, ui.updateNotice, settings.checkForUpdates, ui.releaseCheckedAt) { on -> ui.update { it.copy(checkForUpdates = on) } }
         }
     }
 }

@@ -66,6 +66,8 @@ fun AboutSection(
     onOpenWeb: (String) -> Unit,
     notice: UpdateNotice = UpdateNotice.None,
     checking: Boolean = false,
+    /** When the check last had an answer, in milliseconds since 1970, or null. */
+    checkedAt: Long? = null,
     onChecking: (Boolean) -> Unit = {},
 ) {
     var licenses by remember { mutableStateOf(false) }
@@ -89,7 +91,13 @@ fun AboutSection(
         }
         UpdateNotice.None -> Unit
     }
-    Toggle(R.string.check_for_new_versions, stringResource(R.string.check_for_new_versions_explanation), checking, "setting-check-for-updates", onChange = onChecking)
+    // Turned on, it says that it ran and what it found, so the person knows it works.
+    val explanation = stringResource(R.string.check_for_new_versions_explanation)
+    val checked = checkedAt?.takeIf { checking && notice !is UpdateNotice.Newer }?.let { at ->
+        val date = remember(at) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) }
+        stringResource(R.string.checked_no_newer_version, date)
+    }
+    Toggle(R.string.check_for_new_versions, if (checked != null) "$explanation\n$checked" else explanation, checking, "setting-check-for-updates", onChange = onChecking)
     Link(R.string.privacy_policy, stringResource(R.string.privacy_policy_explanation), "", "about-privacy") { onOpenWeb(PRIVACY_POLICY) }
     Link(R.string.source_code, stringResource(R.string.source_code_explanation), "", "about-source") { onOpenWeb(SOURCE_CODE) }
     Link(R.string.open_source_licenses, stringResource(R.string.open_source_licenses_explanation), "", "about-licenses") { licenses = true }

@@ -669,6 +669,7 @@
     <string name="engine_old_prompt">O mecanismo do Okapi tem mais de três semanas. Versões mais novas com correções de segurança podem ter saído.</string>
     <string name="check_for_new_versions">Verificar novas versões</string>
     <string name="check_for_new_versions_explanation">Uma vez por dia, enquanto o Okapi está aberto, pergunta ao GitHub pela sua versão mais recente. A solicitação não leva cookies nem nada sobre você ou suas páginas. O Okapi nunca a baixa.</string>
+    <string name="checked_no_newer_version">Última verificação em %1$s: você tem a versão mais recente.</string>
     <string name="newer_version">O Okapi %1$s saiu.</string>
     <string name="newer_version_engine">O Okapi %1$s saiu, com um mecanismo mais novo e suas correções de segurança.</string>
     <string name="perm_cookies">Ler os cookies de todos os perfis, incluindo logins</string>
@@ -945,6 +946,7 @@
     <string name="save_page">Salvar página</string>
     <string name="save_page_saved">Salva na lista de leitura como aparece, para ler offline</string>
     <string name="save_page_failed">Não é possível salvar esta página: ela tem mais de 8 MB ou ainda não terminou de carregar.</string>
+    <string name="bookmarked_and_pinned">Adicionada aos favoritos e aba fixada</string>
     <string name="saved_page_note">Esta página não carregou, então esta é a cópia que você salvou dela. Ela pode estar desatualizada. Feche o modo leitura para tentar de novo.</string>
     <string name="reading_list_saved_page">Página salva para ler offline</string>
     <string name="data_saved_pages">Páginas salvas na lista de leitura</string>

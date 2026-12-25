@@ -631,6 +631,7 @@
     <string name="engine_old_prompt">Okapi 的引擎已超過三週。可能已有包含安全性修正的新版本。</string>
     <string name="check_for_new_versions">檢查新版本</string>
     <string name="check_for_new_versions_explanation">Okapi 開啟時，每天一次向 GitHub 查詢它的最新版本。請求不帶 Cookie，也不含關於你或你的頁面的任何資訊。Okapi 從不下載它。</string>
+    <string name="checked_no_newer_version">上次檢查於 %1$s：你已在使用最新版本。</string>
     <string name="newer_version">Okapi %1$s 已發布。</string>
     <string name="newer_version_engine">Okapi %1$s 已發布，帶有較新的引擎及其安全性修正。</string>
     <string name="perm_cookies">讀取每個設定檔的 Cookie，包括登入資訊</string>
@@ -901,6 +902,7 @@
     <string name="save_page">儲存網頁</string>
     <string name="save_page_saved">已依顯示的樣子儲存到閱讀清單，可離線閱讀</string>
     <string name="save_page_failed">無法儲存此網頁：網頁大於 8 MB，或尚未載入完成。</string>
+    <string name="bookmarked_and_pinned">已加入書籤並固定分頁</string>
     <string name="saved_page_note">此網頁未能載入，這是你儲存的副本，內容可能已過時。關閉閱讀檢視即可重試。</string>
     <string name="reading_list_saved_page">已儲存網頁，可離線閱讀</string>
     <string name="data_saved_pages">儲存在閱讀清單中的網頁</string>

@@ -166,6 +166,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     )
 
     val askNotifications = rememberNotificationAsk()
+    // What an action of the page menu just did, told over the page.
+    var note by remember { mutableStateOf<PageNote?>(null) }
     val visits by browser.visits.collectAsState()
     val bookmarks by browser.bookmarks.collectAsState()
     val downloads by browser.downloads.collectAsState()
@@ -173,7 +175,12 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         visits = visits,
         history = browser::history,
         bookmarks = bookmarks,
-        toggleBookmark = { url, title -> browser.toggleBookmark(current.selected, url, title) },
+        toggleBookmark = { url, title ->
+            val adding = bookmarks.none { it.url == url }
+            browser.toggleBookmark(current.selected, url, title)
+            // A Private Tab's page is bookmarked without its Tab pinned.
+            note = if (adding && !current.selected.isPrivate) PageNote.Bookmarked(url, title) else null
+        },
         deleteBookmark = browser::deleteBookmark,
         deleteVisit = browser::deleteVisit,
         deletePage = browser::deletePage,
@@ -203,8 +210,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         savedPage = { url -> if (current.selected.isPrivate) null else browser.savedPage(profile.id, url) },
         savePage = {
             browser.savePage(current.selected) { saved ->
-                val said = resources.getString(if (saved) R.string.save_page_saved else R.string.save_page_failed)
-                android.widget.Toast.makeText(context, said, android.widget.Toast.LENGTH_SHORT).show()
+                note = if (saved) PageNote.PageSaved else PageNote.PageNotSaved
             }
         },
     )
@@ -260,6 +266,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         ),
         countOldTabs = browser::oldTabCount,
         updateNotice = browser.updateNotice.collectAsState().value,
+        releaseCheckedAt = browser.releaseCheckedAt.collectAsState().value,
         cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
             { hide ->
                 browser.answerCookieOffer()
@@ -324,6 +331,9 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         justMoved = browser.justMoved?.takeIf { it.to.id == profile.id }?.let { it.count to it.to.name },
         undoMove = browser::undoMove,
         dismissJustMoved = browser::dismissJustMoved,
+        note = note,
+        dismissNote = { note = null },
+        undoBookmark = { browser.toggleBookmark(current.selected, it.url, it.title) },
     )
 
     val sitesOfProfile by browser.siteSettings.collectAsState()
@@ -796,6 +806,8 @@ fun BrowserWindow(
                         )
                     } else if (closed.isNotEmpty() || links.justUnpinned != null || links.justMoved != null) {
                         undoPrompt()
+                    } else if (links.note != null) {
+                        PageNotePrompt(links.note, onReadingList = { panel = Panel.ReadingList }, onUndoBookmark = links.undoBookmark, onDismiss = links.dismissNote)
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.
                         val accessibility = LocalAccessibilityManager.current

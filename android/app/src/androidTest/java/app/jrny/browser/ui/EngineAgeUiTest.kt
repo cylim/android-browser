@@ -83,6 +83,16 @@ class EngineAgeUiTest {
         assertEquals(listOf(EngineAge.LATEST_RELEASE), opened)
     }
 
+    /** Once the check ran and found nothing newer, About says so under the switch, with the day. */
+    @Test
+    fun aCheckThatFoundNothingNewerSaysSo() {
+        val at = java.time.Instant.parse("2026-12-20T10:00:00Z").toEpochMilli()
+        compose.setContent { JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, UpdateNotice.None, checking = true, checkedAt = at) {} } } }
+        val day = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()))
+        val said = InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.checked_no_newer_version, day)
+        compose.onNodeWithText(said, substring = true).assertIsDisplayed()
+    }
+
     @Test
     fun theCheckIsOfferedInOneTapBesideTheEngine() {
         showAbout(UpdateNotice.EngineOld)

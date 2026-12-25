@@ -650,6 +650,7 @@
     <string name="engine_old_prompt">Okapis Engine ist über drei Wochen alt. Neuere Versionen mit Sicherheitskorrekturen sind vielleicht erschienen.</string>
     <string name="check_for_new_versions">Nach neuen Versionen suchen</string>
     <string name="check_for_new_versions_explanation">Fragt einmal am Tag, während Okapi offen ist, GitHub nach der neuesten Version. Die Anfrage enthält keine Cookies und nichts über dich oder deine Seiten. Okapi lädt sie nie herunter.</string>
+    <string name="checked_no_newer_version">Zuletzt geprüft am %1$s: Du hast die neueste Version.</string>
     <string name="newer_version">Okapi %1$s ist erschienen.</string>
     <string name="newer_version_engine">Okapi %1$s ist erschienen, mit einer neueren Engine und ihren Sicherheitskorrekturen.</string>
     <string name="perm_cookies">Die Cookies jedes Profils lesen, Anmeldungen eingeschlossen</string>
@@ -923,6 +924,7 @@
     <string name="save_page">Seite speichern</string>
     <string name="save_page_saved">Auf der Leseliste gespeichert, so wie sie angezeigt wird, zum Offline-Lesen</string>
     <string name="save_page_failed">Diese Seite kann nicht gespeichert werden: Sie ist größer als 8 MB oder noch nicht fertig geladen.</string>
+    <string name="bookmarked_and_pinned">Lesezeichen gesetzt und Tab angeheftet</string>
     <string name="saved_page_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die du von ihr gespeichert hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>
     <string name="reading_list_saved_page">Seite zum Offline-Lesen gespeichert</string>
     <string name="data_saved_pages">Auf der Leseliste gespeicherte Seiten</string>

@@ -650,6 +650,7 @@
     <string name="engine_old_prompt">De engine van Okapi is meer dan drie weken oud. Er zijn misschien nieuwere versies met beveiligingsoplossingen.</string>
     <string name="check_for_new_versions">Naar nieuwe versies zoeken</string>
     <string name="check_for_new_versions_explanation">Vraagt GitHub één keer per dag, terwijl Okapi open is, naar de nieuwste release. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Okapi downloadt die nooit.</string>
+    <string name="checked_no_newer_version">Laatst gecontroleerd op %1$s: je hebt de nieuwste versie.</string>
     <string name="newer_version">Okapi %1$s is uit.</string>
     <string name="newer_version_engine">Okapi %1$s is uit, met een nieuwere engine en de beveiligingsoplossingen daarvan.</string>
     <string name="perm_cookies">De cookies van elk profiel lezen, aanmeldingen inbegrepen</string>
@@ -923,6 +924,7 @@
     <string name="save_page">Pagina opslaan</string>
     <string name="save_page_saved">Opgeslagen in de leeslijst zoals hij wordt getoond, om offline te lezen</string>
     <string name="save_page_failed">Deze pagina kan niet worden opgeslagen: hij is groter dan 8 MB of is nog niet klaar met laden.</string>
+    <string name="bookmarked_and_pinned">Bladwijzer gemaakt en tabblad vastgezet</string>
     <string name="saved_page_note">Deze pagina is niet geladen, dus dit is de kopie die je ervan hebt opgeslagen. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>
     <string name="reading_list_saved_page">Pagina opgeslagen om offline te lezen</string>
     <string name="data_saved_pages">Pagina\'s opgeslagen in de leeslijst</string>

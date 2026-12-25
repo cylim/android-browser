@@ -726,6 +726,7 @@
     <string name="engine_old_prompt">عمر محرك Okapi أكثر من ثلاثة أسابيع. قد تكون صدرت إصدارات أحدث فيها إصلاحات أمنية.</string>
     <string name="check_for_new_versions">البحث عن إصدارات جديدة</string>
     <string name="check_for_new_versions_explanation">مرة في اليوم أثناء فتح Okapi، يسأل GitHub عن أحدث إصدار له. لا يحمل الطلب ملفات تعريف ارتباط ولا أي شيء عنك أو عن صفحاتك. لا ينزّله Okapi أبدًا.</string>
+    <string name="checked_no_newer_version">آخر فحص %1$s: لديك أحدث إصدار.</string>
     <string name="newer_version">صدر Okapi %1$s.</string>
     <string name="newer_version_engine">صدر Okapi %1$s، بمحرك أحدث وإصلاحاته الأمنية.</string>
     <string name="perm_cookies">قراءة ملفات تعريف الارتباط لكل ملف شخصي، بما فيها تسجيلات الدخول</string>
@@ -1011,6 +1012,7 @@
     <string name="save_page">حفظ الصفحة</string>
     <string name="save_page_saved">حُفظت في قائمة القراءة كما تظهر، لقراءتها دون اتصال</string>
     <string name="save_page_failed">لا يمكن حفظ هذه الصفحة: حجمها أكبر من 8 ميغابايت، أو لم يكتمل تحميلها.</string>
+    <string name="bookmarked_and_pinned">تمت إضافة إشارة مرجعية وتثبيت علامة التبويب</string>
     <string name="saved_page_note">لم يتم تحميل هذه الصفحة، لذا هذه هي النسخة التي حفظتها منها. قد تكون قديمة. أغلق وضع القراءة للمحاولة مرة أخرى.</string>
     <string name="reading_list_saved_page">الصفحة محفوظة لقراءتها دون اتصال</string>
     <string name="data_saved_pages">الصفحات المحفوظة في قائمة القراءة</string>

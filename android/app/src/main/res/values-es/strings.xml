@@ -669,6 +669,7 @@
     <string name="engine_old_prompt">El motor de Okapi tiene más de tres semanas. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
     <string name="check_for_new_versions">Buscar versiones nuevas</string>
     <string name="check_for_new_versions_explanation">Una vez al día, mientras Okapi está abierto, pregunta a GitHub por su última versión. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Okapi nunca la descarga.</string>
+    <string name="checked_no_newer_version">Última comprobación: %1$s. Tienes la versión más reciente.</string>
     <string name="newer_version">Ya salió Okapi %1$s.</string>
     <string name="newer_version_engine">Ya salió Okapi %1$s, con un motor más nuevo y sus correcciones de seguridad.</string>
     <string name="perm_cookies">Leer las cookies de todos los perfiles, incluidos los inicios de sesión</string>
@@ -945,6 +946,7 @@
     <string name="save_page">Guardar página</string>
     <string name="save_page_saved">Guardada en la lista de lectura tal como se ve, para leerla sin conexión</string>
     <string name="save_page_failed">No se puede guardar esta página: ocupa más de 8 MB o no ha terminado de cargarse.</string>
+    <string name="bookmarked_and_pinned">Añadida a marcadores y pestaña fijada</string>
     <string name="saved_page_note">Esta página no se ha cargado, así que esta es la copia que guardaste de ella. Puede estar desactualizada. Cierra la vista de lectura para volver a intentarlo.</string>
     <string name="reading_list_saved_page">Página guardada para leer sin conexión</string>
     <string name="data_saved_pages">Páginas guardadas en la lista de lectura</string>

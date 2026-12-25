@@ -688,6 +688,7 @@
     <string name="engine_old_prompt">Движку Okapi больше трёх недель. Возможно, уже вышли новые версии с исправлениями безопасности.</string>
     <string name="check_for_new_versions">Проверять новые версии</string>
     <string name="check_for_new_versions_explanation">Раз в день, пока Okapi открыт, спрашивает у GitHub свой последний выпуск. В запросе нет cookie и ничего о вас или ваших страницах. Okapi никогда его не скачивает.</string>
+    <string name="checked_no_newer_version">Последняя проверка %1$s: у вас самая новая версия.</string>
     <string name="newer_version">Вышел Okapi %1$s.</string>
     <string name="newer_version_engine">Вышел Okapi %1$s, с более новым движком и его исправлениями безопасности.</string>
     <string name="perm_cookies">Чтение куки всех профилей, включая входы в аккаунты</string>
@@ -967,6 +968,7 @@
     <string name="save_page">Сохранить страницу</string>
     <string name="save_page_saved">Сохранено в списке для чтения в том виде, как показано, для чтения офлайн</string>
     <string name="save_page_failed">Эту страницу нельзя сохранить: она больше 8 МБ или ещё не загрузилась.</string>
+    <string name="bookmarked_and_pinned">Добавлено в закладки, вкладка закреплена</string>
     <string name="saved_page_note">Эта страница не загрузилась, поэтому это копия, которую вы сохранили. Она может быть устаревшей. Закройте режим чтения, чтобы попробовать снова.</string>
     <string name="reading_list_saved_page">Страница сохранена для чтения офлайн</string>
     <string name="data_saved_pages">Страницы, сохранённые в списке для чтения</string>

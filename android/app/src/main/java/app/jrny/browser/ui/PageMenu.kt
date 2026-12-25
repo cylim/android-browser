@@ -532,6 +532,9 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
  */
 @Composable
 internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
+    // With large text the action gets a line of its own, under the message, so neither is cut
+    // inside a word.
+    val stacked = action != null && androidx.compose.ui.platform.LocalDensity.current.fontScale >= STACKED_PROMPT_FONT_SCALE
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
@@ -539,16 +542,9 @@ internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onD
         // Read out when it appears, as a snackbar is, without taking the screen reader's focus.
         modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-prompt"),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
-            Text(
-                text,
-                style = MaterialTheme.typography.bodyMedium,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
-            )
+        val actionButton: @Composable () -> Unit = {
             if (action != null) {
-                val label: @Composable RowScope.() -> Unit = { Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = 1) }
+                val label: @Composable RowScope.() -> Unit = { Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = if (stacked) Int.MAX_VALUE else 1) }
                 val actionModifier = Modifier.padding(start = 8.dp).testTag("$tag-action")
                 if (question != null) {
                     ArmedButton(question, onClick = onAction, modifier = actionModifier, content = label)
@@ -556,8 +552,31 @@ internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onD
                     TextButton(onClick = onAction, modifier = actionModifier, content = label)
                 }
             }
+        }
+        val close: @Composable () -> Unit = {
             IconButton(onClick = onDismiss) {
                 Icon(Icons.Filled.Close, stringResource(R.string.dismiss))
+            }
+        }
+        if (stacked) {
+            Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp)) {
+                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.End)) {
+                    actionButton()
+                    close()
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
+                Text(
+                    text,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
+                )
+                actionButton()
+                close()
             }
         }
     }
@@ -626,3 +645,6 @@ private fun ExtensionBadge(text: String, button: WebExtension.Action, id: String
         Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
     }
 }
+
+/** From this text scale on, a prompt's action goes under its message. */
+private const val STACKED_PROMPT_FONT_SCALE = 1.5f

@@ -631,6 +631,7 @@
     <string name="engine_old_prompt">Mesin Okapi berusia lebih dari tiga minggu. Versi yang lebih baru dengan perbaikan keamanan mungkin sudah keluar.</string>
     <string name="check_for_new_versions">Periksa versi baru</string>
     <string name="check_for_new_versions_explanation">Sekali sehari selama Okapi terbuka, menanyakan rilis terbarunya ke GitHub. Permintaan ini tidak membawa cookie dan tidak berisi apa pun tentang Anda atau halaman Anda. Okapi tidak pernah mengunduhnya.</string>
+    <string name="checked_no_newer_version">Terakhir diperiksa %1$s: Anda memiliki versi terbaru.</string>
     <string name="newer_version">Okapi %1$s sudah keluar.</string>
     <string name="newer_version_engine">Okapi %1$s sudah keluar, dengan mesin yang lebih baru dan perbaikan keamanannya.</string>
     <string name="perm_cookies">Membaca cookie setiap profil, termasuk info masuk</string>
@@ -901,6 +902,7 @@
     <string name="save_page">Simpan halaman</string>
     <string name="save_page_saved">Disimpan di daftar bacaan seperti yang ditampilkan, untuk dibaca offline</string>
     <string name="save_page_failed">Halaman ini tidak dapat disimpan: ukurannya lebih dari 8 MB, atau belum selesai dimuat.</string>
+    <string name="bookmarked_and_pinned">Di-bookmark, dan tab disematkan</string>
     <string name="saved_page_note">Halaman ini tidak dimuat, jadi ini salinan yang Anda simpan. Mungkin sudah tidak terbaru. Tutup tampilan baca untuk mencoba lagi.</string>
     <string name="reading_list_saved_page">Halaman disimpan untuk dibaca offline</string>
     <string name="data_saved_pages">Halaman yang disimpan di daftar bacaan</string>

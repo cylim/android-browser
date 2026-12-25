@@ -675,6 +675,7 @@
     <string name="engine_old_prompt">Okapi\'s engine is over three weeks old. Newer versions with security fixes may be out.</string>
     <string name="check_for_new_versions">Check for new versions</string>
     <string name="check_for_new_versions_explanation">Once a day while Okapi is open, asks GitHub for its latest release. The request carries no cookies and nothing about you or your pages. Okapi never downloads it.</string>
+    <string name="checked_no_newer_version">Last checked %1$s: you have the newest version.</string>
     <string name="newer_version">Okapi %1$s is out.</string>
     <string name="newer_version_engine">Okapi %1$s is out, with a newer engine and its security fixes.</string>
     <!-- Extensions and cookies (SPEC, "Extensions") -->
@@ -965,6 +966,7 @@
     <string name="save_page">Save page</string>
     <string name="save_page_saved">Saved on the reading list, as it is shown, to read offline</string>
     <string name="save_page_failed">This page can\'t be saved: it is larger than 8 MB, or hasn\'t finished loading.</string>
+    <string name="bookmarked_and_pinned">Bookmarked, and the Tab is pinned</string>
     <string name="saved_page_note">This page didn\'t load, so this is the copy you saved of it. It may be out of date. Close Reader view to try again.</string>
     <string name="reading_list_saved_page">Page saved to read offline</string>
     <string name="data_saved_pages">Pages saved on the reading list</string>

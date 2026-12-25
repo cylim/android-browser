@@ -86,6 +86,10 @@ class LinksUi(
     val justMoved: Pair<Int, String>? = null,
     val undoMove: () -> Unit = {},
     val dismissJustMoved: () -> Unit = {},
+    /** What an action of the page menu just did, while it is told over the page, or null. */
+    val note: PageNote? = null,
+    val dismissNote: () -> Unit = {},
+    val undoBookmark: (PageNote.Bookmarked) -> Unit = {},
 )
 
 /**

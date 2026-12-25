@@ -688,6 +688,7 @@
     <string name="engine_old_prompt">Silnik Okapi ma ponad trzy tygodnie. Mogły wyjść nowsze wersje z poprawkami bezpieczeństwa.</string>
     <string name="check_for_new_versions">Sprawdzaj nowe wersje</string>
     <string name="check_for_new_versions_explanation">Raz dziennie, gdy Okapi jest otwarte, pyta GitHub o swoje najnowsze wydanie. Zapytanie nie zawiera plików cookie ani niczego o Tobie lub Twoich stronach. Okapi nigdy go nie pobiera.</string>
+    <string name="checked_no_newer_version">Ostatnie sprawdzenie %1$s: masz najnowszą wersję.</string>
     <string name="newer_version">Wyszło Okapi %1$s.</string>
     <string name="newer_version_engine">Wyszło Okapi %1$s, z nowszym silnikiem i jego poprawkami bezpieczeństwa.</string>
     <string name="perm_cookies">Odczytywanie plików cookie każdego profilu, łącznie z logowaniami</string>
@@ -967,6 +968,7 @@
     <string name="save_page">Zapisz stronę</string>
     <string name="save_page_saved">Zapisano na liście do przeczytania tak, jak jest wyświetlana, do czytania offline</string>
     <string name="save_page_failed">Nie można zapisać tej strony: ma ponad 8 MB albo jeszcze się nie wczytała.</string>
+    <string name="bookmarked_and_pinned">Dodano zakładkę i przypięto kartę</string>
     <string name="saved_page_note">Ta strona się nie wczytała, więc to jest kopia, którą zapisano. Może być nieaktualna. Zamknij widok czytania, aby spróbować ponownie.</string>
     <string name="reading_list_saved_page">Strona zapisana do czytania offline</string>
     <string name="data_saved_pages">Strony zapisane na liście do przeczytania</string>

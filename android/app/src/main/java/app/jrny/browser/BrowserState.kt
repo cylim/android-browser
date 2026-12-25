@@ -493,6 +493,9 @@ class BrowserState(
     val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, ::updateNotice)
         .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value))
 
+    /** When the check for new versions last had an answer, for About to say it ran (SPEC, "About"). */
+    val releaseCheckedAt: StateFlow<Long?> = releases.known.map { it?.answeredAt }.stateIn(scope, SharingStarted.Eagerly, releases.known.value?.answeredAt)
+
     private val updateBarDismissals = MutableStateFlow(0)
 
     private fun updateBar(notice: UpdateNotice) =

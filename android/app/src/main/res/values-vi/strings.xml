@@ -631,6 +631,7 @@
     <string name="engine_old_prompt">Công cụ của Okapi đã cũ hơn ba tuần. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>
     <string name="check_for_new_versions">Kiểm tra phiên bản mới</string>
     <string name="check_for_new_versions_explanation">Mỗi ngày một lần khi Okapi đang mở, hỏi GitHub bản phát hành mới nhất của nó. Yêu cầu không mang cookie và không có gì về bạn hay các trang của bạn. Okapi không bao giờ tải nó xuống.</string>
+    <string name="checked_no_newer_version">Kiểm tra lần cuối %1$s: bạn đang có phiên bản mới nhất.</string>
     <string name="newer_version">Đã có Okapi %1$s.</string>
     <string name="newer_version_engine">Đã có Okapi %1$s, với công cụ mới hơn và các bản sửa lỗi bảo mật của nó.</string>
     <string name="perm_cookies">Đọc cookie của mọi hồ sơ, gồm cả thông tin đăng nhập</string>
@@ -901,6 +902,7 @@
     <string name="save_page">Lưu trang</string>
     <string name="save_page_saved">Đã lưu vào danh sách đọc như đang hiển thị, để đọc ngoại tuyến</string>
     <string name="save_page_failed">Không thể lưu trang này: trang lớn hơn 8 MB, hoặc chưa tải xong.</string>
+    <string name="bookmarked_and_pinned">Đã đánh dấu và ghim thẻ</string>
     <string name="saved_page_note">Trang này không tải được, nên đây là bản bạn đã lưu. Có thể đã cũ. Đóng chế độ đọc để thử lại.</string>
     <string name="reading_list_saved_page">Đã lưu trang để đọc ngoại tuyến</string>
     <string name="data_saved_pages">Các trang đã lưu trong danh sách đọc</string>

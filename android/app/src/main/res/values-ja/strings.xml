@@ -631,6 +631,7 @@
     <string name="engine_old_prompt">Okapi のエンジンは 3 週間以上前のものです。セキュリティ修正を含む新しいバージョンが出ている可能性があります。</string>
     <string name="check_for_new_versions">新しいバージョンを確認</string>
     <string name="check_for_new_versions_explanation">Okapi を開いている間、1 日 1 回 GitHub に最新リリースを問い合わせます。リクエストには Cookie も、あなたやページに関する情報も含まれません。Okapi がダウンロードすることはありません。</string>
+    <string name="checked_no_newer_version">最終確認 %1$s：最新バージョンです。</string>
     <string name="newer_version">Okapi %1$s が公開されました。</string>
     <string name="newer_version_engine">Okapi %1$s が公開されました。新しいエンジンとそのセキュリティ修正を含みます。</string>
     <string name="perm_cookies">ログインを含む、すべてのプロファイルの Cookie の読み取り</string>
@@ -901,6 +902,7 @@
     <string name="save_page">ページを保存</string>
     <string name="save_page_saved">表示どおりにリーディングリストに保存しました。オフラインで読めます</string>
     <string name="save_page_failed">このページは保存できません。8 MB を超えているか、まだ読み込みが終わっていません。</string>
+    <string name="bookmarked_and_pinned">ブックマークし、タブを固定しました</string>
     <string name="saved_page_note">このページは読み込めなかったため、保存したコピーを表示しています。内容が古い場合があります。もう一度試すには、リーダー表示を閉じてください。</string>
     <string name="reading_list_saved_page">オフラインで読めるようページを保存済み</string>
     <string name="data_saved_pages">リーディングリストに保存したページ</string>
