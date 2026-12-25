@@ -69,7 +69,11 @@ class LargeTextAsksTest {
         shell("settings put system font_scale 1.0")
         compose.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
         // Android applies it a moment later. The next test's window must not open at 2.0.
-        await("Android's font size is back") { android.content.res.Resources.getSystem().configuration.fontScale == 1f }
+        await("Android's font size is back") {
+            var back = false
+            compose.activityRule.scenario.onActivity { back = it.resources.configuration.fontScale == 1f }
+            back
+        }
     }
 
     private fun tab(): Tab {

@@ -457,7 +457,7 @@ class TabTest {
         } finally {
             shell.executeShellCommand("settings put system font_scale 1.0").close()
             // Android applies it a moment later. The next test's window must not open at 1.5.
-            await("Android's font size is back") { android.content.res.Resources.getSystem().configuration.fontScale == 1f }
+            await("Android's font size is back") { context.resources.configuration.fontScale == 1f }
             onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
         }
         // A size of the person's own, again: Android's font size no longer reaches pages.
