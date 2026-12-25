@@ -90,6 +90,11 @@ class BrowserServices(
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()
 
+    /** "Clear when Okapi closes" (SPEC). */
+    val clearOnClose: app.jrny.browser.profile.ClearOnClose by lazy {
+        app.jrny.browser.profile.ClearOnClose(context, repositories, downloader, siteIcons, { webPush }, scope)
+    }
+
     /** Sync through the folder the person picked (SPEC, "Sync"). Its settings and ledger stay out of Android's backup. */
     val sync: app.jrny.browser.sync.Sync by lazy {
         app.jrny.browser.sync.Sync(

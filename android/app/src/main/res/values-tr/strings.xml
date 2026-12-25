@@ -892,4 +892,8 @@
     <string name="perm_trial_ml">Cihazınızda yapay zekâ modelleri indirme ve çalıştırma</string>
     <string name="perm_user_scripts">Verilerinize erişebilen, doğrulanmamış başkalarına ait betikleri çalıştırma. Buna yalnızca güvendiğiniz bir uzantı için izin verin.</string>
     <string name="data_downloads">İndirilenler listesi. Dosyalar cihazda kalır.</string>
+    <string name="clear_on_close">Okapi kapanınca temizle</string>
+    <string name="clear_on_close_explanation">Okapi\'yi her kapattığınızda, menüdeki Okapi\'yi kapat ile ya da son uygulamalardan kaydırarak, bu profilin sekmeleri kapanır; geçmişi, çerezleri ve site verileri, son kapatılan sekmeleri ve indirilenler listesi temizlenir. Android Okapi\'yi önce sonlandırırsa, bunlar Okapi yeniden açıldığında, hiçbir sayfa yüklenmeden temizlenir. Yer imleri, okuma listesi ve site ayarları kalır.</string>
+    <string name="clear_on_close_warning">Her seferinde bu profildeki tüm sitelerden çıkış yaparsınız.</string>
+    <string name="close_okapi">Okapi\'yi kapat</string>
 </resources>

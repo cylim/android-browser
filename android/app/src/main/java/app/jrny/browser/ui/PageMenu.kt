@@ -270,6 +270,10 @@ fun PageMenu(
             if (onSetDefaultBrowser != null) {
                 Item(R.string.set_default_browser, Icons.Filled.CheckCircle, "menu-default-browser", onClick = onSetDefaultBrowser)
             }
+            // Closing the window is when "Clear when Okapi closes" clears (SPEC): a way to do it on purpose.
+            if (profiles.all.any { it.clearOnClose }) {
+                Item(R.string.close_okapi, Icons.Filled.Close, "menu-close-okapi") { context.findActivity()?.finishAndRemoveTask() }
+            }
         }
     }
 }

@@ -482,6 +482,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version26LeavesEveryProfileKeepingItsDataWhenOkapiCloses() {
+        helper.createDatabase(DB, 25).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 1, 0, 'abc')")
+        }
+        helper.runMigrationsAndValidate(DB, 26, true).use { db ->
+            db.query("SELECT name, locked, clearOnClose FROM profiles").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Personal", rows.getString(0))
+                assertEquals(1, rows.getInt(1))
+                assertEquals(0, rows.getInt(2))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

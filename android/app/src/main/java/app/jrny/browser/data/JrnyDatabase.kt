@@ -45,6 +45,8 @@ data class ProfileEntity(
     @ColumnInfo(defaultValue = "0") val locked: Boolean = false,
     /** Whether its sites may push notifications while none of their pages is open (SPEC, "Push"). */
     @ColumnInfo(defaultValue = "0") val push: Boolean = false,
+    /** Whether its Tabs close and its web data and history go each time Okapi closes (SPEC, "Clear when Okapi closes"). */
+    @ColumnInfo(defaultValue = "0") val clearOnClose: Boolean = false,
     /**
      * Its stable id, random and the same on every device that syncs it (ADR 0014). Backups carry
      * it; it names no web data, which [id] does.
@@ -91,8 +93,11 @@ abstract class ProfileDao {
     @Insert
     protected abstract suspend fun insertRow(profile: ProfileEntity): Long
 
-    @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint, locked = :locked WHERE id = :id AND pendingDeletion = 0")
-    abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String, locked: Boolean)
+    @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint, locked = :locked, clearOnClose = :clearOnClose WHERE id = :id AND pendingDeletion = 0")
+    abstract suspend fun update(id: Long, name: String, color: String, icon: String, tint: String, locked: Boolean, clearOnClose: Boolean)
+
+    @Query("SELECT id FROM profiles WHERE pendingDeletion = 0 AND clearOnClose = 1")
+    abstract suspend fun clearOnCloseIds(): List<Long>
 
     @Query("UPDATE profiles SET push = :push WHERE id = :id AND pendingDeletion = 0")
     abstract suspend fun setPush(id: Long, push: Boolean)
@@ -520,6 +525,16 @@ abstract class TabDao {
         val row = get(id) ?: return
         deleteRow(id)
         ensureOne(row.profileId)
+    }
+
+    @Query("DELETE FROM tabs WHERE profileId = :profileId")
+    protected abstract suspend fun deleteAllRows(profileId: Long)
+
+    /** Closes every Tab of [profileId], remembering none, and leaves one empty Tab. */
+    @Transaction
+    open suspend fun closeAll(profileId: Long) {
+        deleteAllRows(profileId)
+        ensureOne(profileId)
     }
 }
 
@@ -1197,7 +1212,7 @@ abstract class ShortcutDao {
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
     ],
-    version = 25,
+    version = 26,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1224,6 +1239,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 22, to = 23),
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25),
+        AutoMigration(from = 25, to = 26),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

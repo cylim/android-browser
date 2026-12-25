@@ -914,4 +914,8 @@
     <string name="perm_trial_ml">Scaricare ed eseguire modelli di IA sul tuo dispositivo</string>
     <string name="perm_user_scripts">Eseguire script non verificati di altri che possono accedere ai tuoi dati. Consentilo solo a un\'estensione di cui ti fidi.</string>
     <string name="data_downloads">Elenco dei download. I file restano sul dispositivo.</string>
+    <string name="clear_on_close">Cancella alla chiusura di Okapi</string>
+    <string name="clear_on_close_explanation">Ogni volta che chiudi Okapi, con Chiudi Okapi nel menu o scorrendolo via dalle app recenti, le schede di questo profilo si chiudono e vengono cancellati la cronologia, i cookie e i dati dei siti, le schede chiuse di recente e l\'elenco dei download. Se Android chiude Okapi prima, vengono cancellati al riavvio, prima che si carichi qualsiasi pagina. I segnalibri, l\'elenco di lettura e le impostazioni del sito restano.</string>
+    <string name="clear_on_close_warning">Ogni volta uscirai da tutti i siti in questo profilo.</string>
+    <string name="close_okapi">Chiudi Okapi</string>
 </resources>

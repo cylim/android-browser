@@ -99,7 +99,7 @@ class Sync(
         if (!app.jrny.browser.address.WebAddress.isWebAddress(url) || device == config.device) return false
         val sent = mutex.withLock {
             withContext(Dispatchers.IO) {
-                val synced = dao.profiles().firstOrNull { it.id.toString() == profile.value && !it.locked } ?: return@withContext false
+                val synced = dao.profiles().firstOrNull { it.id.toString() == profile.value && !it.heldFromSync } ?: return@withContext false
                 val sends = store.sends()
                 val tab = SentTab(java.util.UUID.randomUUID().toString(), device, synced.syncId, url, title.take(MAX_TITLE), now())
                 store.save(sends.copy(pending = sends.pending + tab))
@@ -267,7 +267,7 @@ class Sync(
         val devices = read.values.mapNotNull { it.second }.filter { it.state.device != config.device }
 
         val profiles = backups.snapshot(history = config.history).profiles.filter { it.id != null }
-        val locked = dao.profiles().filter { it.locked }.map { it.syncId }.toSet()
+        val locked = dao.profiles().filter { it.heldFromSync }.map { it.syncId }.toSet()
         val mine = profiles.filter { it.id !in locked }
         val local = LocalState(
             items = mine.flatMap { SyncItems.of(it, config.history).entries }.associate { it.key to it.value },
@@ -280,7 +280,7 @@ class Sync(
         dao.apply(merged.renames, changes, now(), HistoryRepository.MAX_VISITS)
         store.save(merged.ledger)
 
-        val here = dao.profiles().filter { !it.locked }.associate { it.syncId to ProfileId(it.id.toString()) }
+        val here = dao.profiles().filter { !it.heldFromSync }.associate { it.syncId to ProfileId(it.id.toString()) }
         val sends = receive(store.sends(), devices, config.device, here, merged.ledger.aliases).after(devices, now())
         store.save(sends)
 
@@ -327,3 +327,9 @@ class Sync(
         const val MAX_READ_BYTES = 4L * BackupFile.MAX_BYTES
     }
 }
+
+/**
+ * A Profile that takes no part in sync: one with a lock, and one cleared each time Okapi closes,
+ * whose clear would otherwise reach the other devices as deletes (SPEC, "Sync").
+ */
+private val app.jrny.browser.data.SyncedProfile.heldFromSync: Boolean get() = locked || clearOnClose

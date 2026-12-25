@@ -32,6 +32,7 @@ import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.PageMedia
 import app.jrny.browser.media.Recording
 import app.jrny.browser.media.RecordingDevice
+import app.jrny.browser.profile.PageHold
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -825,7 +826,8 @@ class Tab(
             security = null
         }
         onPageChanged(this)
-        go()
+        // A Profile being cleared as Okapi closed loads nothing until the wipe is in the engine.
+        PageHold.after(profile) { if (scope.isActive) go() }
     }
 
     /**

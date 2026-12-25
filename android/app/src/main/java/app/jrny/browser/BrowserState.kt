@@ -26,6 +26,7 @@ import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.unlistDownloads
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.saveFromPage
@@ -164,6 +165,7 @@ class BrowserState(
 ) {
     private val repositories = services.repositories
     private val downloader = services.downloader
+    private val clearOnClose = services.clearOnClose
     private val privateTabs = services.privateTabs
     private val settingsRepository = services.settings
     private val searchSuggestions = services.searchSuggestions
@@ -1376,9 +1378,9 @@ class BrowserState(
         scope.launch { tabRepository.reorder(profile.id, order) }
     }
 
-    fun create(name: String, look: ProfileLook, locked: Boolean = false) {
+    fun create(name: String, look: ProfileLook, locked: Boolean = false, clearOnClose: Boolean = false) {
         scope.launch {
-            val created = profileRepository.create(name, look.color, look.icon, look.emoji, look.tint, locked)
+            val created = profileRepository.create(name, look.color, look.icon, look.emoji, look.tint, locked, clearOnClose)
             // The person who just made it is the one looking at it.
             if (locked) unlock(setOf(Lock.Profile(created.id)))
         }
@@ -2167,7 +2169,7 @@ class BrowserState(
                 if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
-            if (BrowsingData.Downloads in choices) unlistDownloads(profile.id, since)
+            if (BrowsingData.Downloads in choices) unlistDownloads(downloadRepository, downloader, profile.id, since)
         }
     }
 
@@ -2177,22 +2179,6 @@ class BrowserState(
             .filter { it.saved.profileId == profile && !it.saved.isPrivate && it.tab.url?.let(WebAddress::isWebAddress) == true }
             .forEach { it.tab.reload() }
         OpenWindows.reloadPages(profile)
-    }
-
-    /**
-     * Takes [profile]'s downloads started since [since] off its list. The files stay, and so does
-     * a download still running, which the person can stop from the list.
-     */
-    private suspend fun unlistDownloads(profile: ProfileId, since: Long) {
-        val listed = downloadRepository.downloads(profile).first().filter { it.startedAt >= since }
-        val done = withContext(Dispatchers.IO) { listed.filter { !running(it) } }
-        done.forEach { downloadRepository.remove(it) }
-    }
-
-    private fun running(download: Download): Boolean {
-        val saved = download.fileUri
-        val status = if (saved == null) downloader.statuses(listOf(download.downloadId))[download.downloadId] else downloader.savedStatus(saved)
-        return status is DownloadStatus.Running
     }
 
     /**
@@ -2402,6 +2388,20 @@ class BrowserState(
      * app's window. Android may keep the process for a while, and nothing private may be there
      * when the app opens again.
      */
+    /**
+     * The window closed (SPEC, "Clear when Okapi closes"): the Tabs and windows of each Profile
+     * with it on end now, and the Profile is cleared.
+     */
+    fun clearProfilesOnClose() {
+        val ids = profiles.value.filter { it.clearOnClose }.map { it.id }.toSet()
+        if (ids.isEmpty()) return
+        live.values.filter { it.saved.profileId in ids && !it.saved.isPrivate }.map { it.saved.id }.forEach(::destroy)
+        unloadedStates.entries.removeAll { (id, state) -> state.first in ids && !id.isPrivate }
+        ids.forEach(previews::removeProfile)
+        OpenWindows.close(ids)
+        clearOnClose.clearSoon(ids)
+    }
+
     fun closeAllPrivateTabs() {
         previews.removePrivate()
         privateTabs.closeAll().forEach { session ->

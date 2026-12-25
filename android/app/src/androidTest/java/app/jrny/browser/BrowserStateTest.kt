@@ -1337,6 +1337,66 @@ class BrowserStateTest {
     }
 
     @Test
+    fun closingTheWindowClearsAProfileThatClearsWhenOkapiClosesAndNoOther() {
+        TestServer(mapOf("/a" to "set-cookie:a=1", "/echo" to "echo-cookies")).use { server ->
+            val (personal, work) = personalAndWork()
+            runBlocking {
+                profiles.update(personal.copy(clearOnClose = true))
+                repositories.history.record(personal.id, server.url("/a"))
+                repositories.history.record(work.id, server.url("/a"))
+            }
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            load(mine, server.url("/a"), "cookie set")
+            val theirs = onMain { Tab(context, WebProfile.of(work.id)) }
+            val again = onMain { Tab(context, WebProfile.of(personal.id)) }
+            try {
+                load(theirs, server.url("/a"), "cookie set")
+                await("clear on close known") { browser.profiles.value.any { it.id == personal.id && it.clearOnClose } }
+
+                // As MainActivity does when its window is closed.
+                onMain { browser.clearProfilesOnClose() }
+                awaitTrue("Tabs closed") { runBlocking { repositories.tabs.tabs(personal.id).first() }.single().url == null }
+                awaitTrue("history cleared") { runBlocking { repositories.history.visits(personal.id).first() }.isEmpty() }
+                load(again, server.url("/echo"), "cookies:")
+                load(theirs, server.url("/echo"), "cookies: a=1")
+                assertEquals(1, runBlocking { repositories.history.visits(work.id).first() }.size)
+            } finally {
+                onMain {
+                    theirs.destroy()
+                    again.destroy()
+                }
+            }
+        }
+    }
+
+    @Test
+    fun atTheStartAPageOfAProfileToClearWaitsUntilItIsCleared() {
+        TestServer(mapOf("/a" to "set-cookie:a=1", "/echo" to "echo-cookies")).use { server ->
+            val (personal, _) = personalAndWork()
+            runBlocking { profiles.update(personal.copy(clearOnClose = true)) }
+            val first = onMain { Tab(context, WebProfile.of(personal.id)) }
+            val next = onMain { Tab(context, WebProfile.of(personal.id)) }
+            try {
+                load(first, server.url("/a"), "cookie set")
+                val services = BrowserServices(context, repositories, downloader, privateTabs, settings, linkWrappers, suggestions, siteIcons)
+                // As the app does at its start, then a page loads at once: it must not see the cookie.
+                onMain {
+                    services.clearOnClose.atStart()
+                    next.load(server.url("/echo"))
+                }
+                await("echo loaded") { !next.isLoading && next.title.startsWith("cookies:") }
+                assertEquals("cookies:", onMain { next.title.trim() })
+            } finally {
+                onMain {
+                    first.destroy()
+                    next.destroy()
+                }
+            }
+        }
+    }
+
+    @Test
     fun clearingDownloadsEmptiesTheListButKeepsTheFilesAndARunningOne() {
         val browser = newBrowser()
         val shown = active(browser).selected
@@ -1348,7 +1408,8 @@ class BrowserStateTest {
         val (b, a) = onMain { browser.downloads.value }
         downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
 
-        onMain { browser.clearBrowsingData(active(browser).profile, setOf(BrowsingData.Downloads)) }
+        val profile = active(browser).profile
+        onMain { browser.clearBrowsingData(profile, setOf(BrowsingData.Downloads)) }
         await("a unlisted") { browser.downloads.value.map { it.fileName } == listOf("b.zip") }
         // The finished file stays on the device, and the running one goes on.
         assertTrue(downloader.deleted.isEmpty())
@@ -1366,7 +1427,7 @@ class BrowserStateTest {
             load(mine, server.url("/echo"), "cookies: a=1")
             onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
             // Nothing loads it but the clear: a page left running would keep what it knew.
-            await("reloaded signed out") { onMain { mine.title.trim() } == "cookies:" }
+            await("reloaded signed out") { mine.title.trim() == "cookies:" }
         }
     }
 

@@ -870,4 +870,8 @@
     <string name="perm_trial_ml">기기에서 AI 모델 다운로드 및 실행</string>
     <string name="perm_user_scripts">데이터에 접근할 수 있는, 검증되지 않은 다른 사람의 스크립트 실행. 신뢰하는 확장 프로그램에만 허용하세요.</string>
     <string name="data_downloads">다운로드 목록. 파일은 기기에 남습니다.</string>
+    <string name="clear_on_close">Okapi를 닫을 때 삭제</string>
+    <string name="clear_on_close_explanation">메뉴의 Okapi 닫기나 최근 앱에서 밀어서 Okapi를 닫을 때마다 이 프로필의 탭이 닫히고, 방문 기록, 쿠키 및 사이트 데이터, 최근 닫은 탭, 다운로드 목록이 삭제됩니다. Android가 먼저 Okapi를 종료하면 다시 시작할 때 페이지가 로드되기 전에 삭제됩니다. 북마크, 읽기 목록, 사이트 설정은 남습니다.</string>
+    <string name="clear_on_close_warning">그때마다 이 프로필의 모든 사이트에서 로그아웃됩니다.</string>
+    <string name="close_okapi">Okapi 닫기</string>
 </resources>

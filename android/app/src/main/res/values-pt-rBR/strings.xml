@@ -914,4 +914,8 @@
     <string name="perm_trial_ml">Baixar e executar modelos de IA no seu dispositivo</string>
     <string name="perm_user_scripts">Executar scripts não verificados de outras pessoas que podem acessar seus dados. Permita isso só para uma extensão em que você confia.</string>
     <string name="data_downloads">Lista de downloads. Os arquivos ficam no dispositivo.</string>
+    <string name="clear_on_close">Limpar quando o Okapi fechar</string>
+    <string name="clear_on_close_explanation">Sempre que você fecha o Okapi, com Fechar o Okapi no menu ou deslizando-o para fora dos apps recentes, as abas deste perfil fecham, e o histórico, os cookies e dados de sites, as abas fechadas recentemente e a lista de downloads são limpos. Se o Android encerrar o Okapi antes, eles são limpos quando ele abrir de novo, antes de qualquer página carregar. Os favoritos, a lista de leitura e as configurações do site ficam.</string>
+    <string name="clear_on_close_warning">A cada vez, você sairá de todos os sites neste perfil.</string>
+    <string name="close_okapi">Fechar o Okapi</string>
 </resources>

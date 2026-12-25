@@ -870,4 +870,8 @@
     <string name="perm_trial_ml">Tải xuống và chạy mô hình AI trên thiết bị của bạn</string>
     <string name="perm_user_scripts">Chạy tập lệnh chưa được xác minh của người khác, có thể truy cập dữ liệu của bạn. Chỉ cho phép với tiện ích bạn tin cậy.</string>
     <string name="data_downloads">Danh sách tải xuống. Các tệp vẫn ở trên thiết bị.</string>
+    <string name="clear_on_close">Xóa khi đóng Okapi</string>
+    <string name="clear_on_close_explanation">Mỗi lần bạn đóng Okapi, bằng Đóng Okapi trong menu hoặc vuốt nó khỏi ứng dụng gần đây, các thẻ của hồ sơ này sẽ đóng, và lịch sử, cookie và dữ liệu trang, thẻ đóng gần đây và danh sách tải xuống của nó sẽ bị xóa. Nếu Android tắt Okapi trước, chúng sẽ bị xóa khi Okapi mở lại, trước khi bất kỳ trang nào tải. Dấu trang, danh sách đọc và cài đặt trang vẫn được giữ.</string>
+    <string name="clear_on_close_warning">Mỗi lần, bạn sẽ bị đăng xuất khỏi mọi trang trong hồ sơ này.</string>
+    <string name="close_okapi">Đóng Okapi</string>
 </resources>

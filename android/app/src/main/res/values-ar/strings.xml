@@ -980,4 +980,8 @@
     <string name="perm_trial_ml">تنزيل نماذج الذكاء الاصطناعي وتشغيلها على جهازك</string>
     <string name="perm_user_scripts">تشغيل نصوص برمجية غير موثّقة من آخرين يمكنها الوصول إلى بياناتك. اسمح بذلك لإضافة تثق بها فقط.</string>
     <string name="data_downloads">قائمة التنزيلات. تبقى الملفات على الجهاز.</string>
+    <string name="clear_on_close">المسح عند إغلاق Okapi</string>
+    <string name="clear_on_close_explanation">في كل مرة تغلق فيها Okapi، من «إغلاق Okapi» في القائمة أو بسحبه من التطبيقات الحديثة، تُغلق علامات التبويب في هذا الملف الشخصي، ويُمسح سجله وملفات تعريف الارتباط وبيانات المواقع وعلامات التبويب المغلقة مؤخرًا وقائمة التنزيلات. إذا أنهى Android تطبيق Okapi أولًا، تُمسح عند تشغيله مرة أخرى، قبل تحميل أي صفحة. تبقى الإشارات المرجعية وقائمة القراءة وإعدادات الموقع.</string>
+    <string name="clear_on_close_warning">في كل مرة، سيُسجَّل خروجك من كل موقع في هذا الملف الشخصي.</string>
+    <string name="close_okapi">إغلاق Okapi</string>
 </resources>

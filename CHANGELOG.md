@@ -505,6 +505,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - The add dialog for an extension names every permission Firefox warns about, `declarativeNetRequestFeedback` ("Read browsing history") and `userScripts` among them. A test reads the engine's own list and fails on a permission Okapi has no words for.
 - Clearing cookies and site data loads the Profile's open pages again, so a page left running can't put back the sign-in or the id it held.
 - Clear browsing data can clear the list of downloads. The files stay on the device.
+- "Clear when Okapi closes", in the Profile editor and off at first, closes a Profile's Tabs and clears its history, cookies and site data, recently closed Tabs and list of downloads each time Okapi closes: with "Close Okapi" in the page menu, or a swipe out of the recent apps. If Android ends Okapi first, or the device restarts, the next start clears it before any page of it loads. Bookmarks, the reading list and Site settings stay. Such a Profile takes no part in Sync.
 
 ### Known limits
 

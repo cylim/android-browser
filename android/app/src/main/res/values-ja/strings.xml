@@ -870,4 +870,8 @@
     <string name="perm_trial_ml">デバイスでの AI モデルのダウンロードと実行</string>
     <string name="perm_user_scripts">あなたのデータにアクセスできる、検証されていない他者のスクリプトの実行。信頼できる拡張機能にだけ許可してください。</string>
     <string name="data_downloads">ダウンロードのリスト。ファイルはデバイスに残ります。</string>
+    <string name="clear_on_close">Okapi を閉じたときに消去</string>
+    <string name="clear_on_close_explanation">メニューの「Okapi を閉じる」や最近使ったアプリからのスワイプで Okapi を閉じるたびに、このプロファイルのタブが閉じ、履歴、Cookie とサイトデータ、最近閉じたタブ、ダウンロードのリストが消去されます。Android が先に Okapi を終了した場合は、次に起動したとき、どのページも読み込まれる前に消去されます。ブックマーク、リーディングリスト、サイト設定は残ります。</string>
+    <string name="clear_on_close_warning">そのたびに、このプロファイルのすべてのサイトからログアウトされます。</string>
+    <string name="close_okapi">Okapi を閉じる</string>
 </resources>

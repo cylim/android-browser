@@ -325,14 +325,14 @@ class LocksUiTest {
 
         // Check a link names the Profile it would wait in, as the lock would, but not the rule.
         compose.onNodeWithTag("check-link").performTextInput("https://myclinic.example/visit")
-        compose.onNodeWithTag("check-link-answer").assertTextContains("Personal", substring = true)
-        compose.onNodeWithTag("check-link-answer").assert(hasText("myclinic", substring = true).not())
+        compose.onNodeWithTag("check-link-answer", useUnmergedTree = true).assertTextContains("Personal", substring = true)
+        compose.onNodeWithTag("check-link-answer", useUnmergedTree = true).assert(hasText("myclinic", substring = true).not())
         compose.onNodeWithTag("check-link").performTextClearance()
 
         // A rule that would take the locked Profile's site elsewhere waits for the unlock.
         compose.onNodeWithTag("add-site-rule").performClick()
         compose.onNodeWithTag("rule-site-field").performTextInput("myclinic.example")
-        compose.onNodeWithTag("rule-site-explanation").assertTextContains("Personal", substring = true)
+        compose.onNodeWithTag("rule-site-explanation", useUnmergedTree = true).assertTextContains("Personal", substring = true)
         compose.onNodeWithTag("save-site-rule").performClick()
         compose.waitForIdle()
         assertEquals(1, authenticator.asked)

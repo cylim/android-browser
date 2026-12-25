@@ -870,4 +870,8 @@
     <string name="perm_trial_ml">在你的裝置上下載並執行 AI 模型</string>
     <string name="perm_user_scripts">執行他人提供的未經驗證指令碼，這些指令碼可以存取你的資料。只允許你信任的擴充功能這樣做。</string>
     <string name="data_downloads">下載清單。檔案仍保留在裝置上。</string>
+    <string name="clear_on_close">Okapi 關閉時清除</string>
+    <string name="clear_on_close_explanation">每次你關閉 Okapi（透過選單中的「關閉 Okapi」，或在最近使用的應用程式中將其滑走）時，此設定檔的分頁會關閉，其歷史紀錄、Cookie 和網站資料、最近關閉的分頁和下載清單都會被清除。如果 Android 先結束了 Okapi，這些內容會在它再次啟動時、任何網頁載入之前清除。書籤、閱讀清單和網站設定會保留。</string>
+    <string name="clear_on_close_warning">每次都會登出此設定檔中的所有網站。</string>
+    <string name="close_okapi">關閉 Okapi</string>
 </resources>

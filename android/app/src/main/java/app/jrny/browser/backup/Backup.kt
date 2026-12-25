@@ -130,6 +130,8 @@ data class BackupProfile(
     val active: Boolean = false,
     /** Whether its sites may push notifications (SPEC, "Push"). Its subscriptions stay on the device. */
     val push: Boolean = false,
+    /** Whether "Clear when Okapi closes" is on (SPEC, "Clear when Okapi closes"). */
+    val clearOnClose: Boolean = false,
     val folders: List<BackupFolder> = emptyList(),
     val bookmarks: List<BackupBookmark> = emptyList(),
     /** Oldest first. */

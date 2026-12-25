@@ -936,4 +936,8 @@
     <string name="perm_trial_ml">Pobieranie i uruchamianie modeli AI na urządzeniu</string>
     <string name="perm_user_scripts">Uruchamianie niezweryfikowanych skryptów innych osób, które mają dostęp do Twoich danych. Zezwalaj na to tylko zaufanemu rozszerzeniu.</string>
     <string name="data_downloads">Lista pobranych plików. Pliki zostają na urządzeniu.</string>
+    <string name="clear_on_close">Czyść po zamknięciu Okapi</string>
+    <string name="clear_on_close_explanation">Za każdym razem, gdy zamykasz Okapi, opcją Zamknij Okapi w menu lub przesuwając je z ostatnich aplikacji, karty tego profilu się zamykają, a jego historia, pliki cookie i dane witryn, ostatnio zamknięte karty i lista pobranych plików są czyszczone. Jeśli Android zakończy Okapi wcześniej, są czyszczone przy następnym uruchomieniu, zanim wczyta się jakakolwiek strona. Zakładki, lista do przeczytania i ustawienia witryn zostają.</string>
+    <string name="clear_on_close_warning">Za każdym razem zostaniesz wylogowany ze wszystkich witryn w tym profilu.</string>
+    <string name="close_okapi">Zamknij Okapi</string>
 </resources>

@@ -892,4 +892,8 @@
     <string name="perm_trial_ml">AI-modellen downloaden en uitvoeren op je apparaat</string>
     <string name="perm_user_scripts">Niet-geverifieerde scripts van anderen uitvoeren die bij je gegevens kunnen. Sta dit alleen toe voor een extensie die je vertrouwt.</string>
     <string name="data_downloads">Lijst met downloads. De bestanden blijven op het apparaat.</string>
+    <string name="clear_on_close">Wissen wanneer Okapi sluit</string>
+    <string name="clear_on_close_explanation">Elke keer dat je Okapi sluit, met Okapi sluiten in het menu of door het uit je recente apps te vegen, sluiten de tabbladen van dit profiel en worden de geschiedenis, cookies en sitegegevens, onlangs gesloten tabbladen en de lijst met downloads gewist. Als Android Okapi eerst beëindigt, worden ze gewist wanneer het weer start, voordat er een pagina laadt. Bladwijzers, de leeslijst en website-instellingen blijven.</string>
+    <string name="clear_on_close_warning">Elke keer word je bij elke site in dit profiel afgemeld.</string>
+    <string name="close_okapi">Okapi sluiten</string>
 </resources>

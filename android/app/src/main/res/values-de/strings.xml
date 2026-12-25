@@ -892,4 +892,8 @@
     <string name="perm_trial_ml">KI-Modelle auf dein Gerät laden und ausführen</string>
     <string name="perm_user_scripts">Ungeprüfte Skripte anderer ausführen, die auf deine Daten zugreifen können. Erlaube das nur einer Erweiterung, der du vertraust.</string>
     <string name="data_downloads">Liste der Downloads. Die Dateien bleiben auf dem Gerät.</string>
+    <string name="clear_on_close">Beim Schließen von Okapi löschen</string>
+    <string name="clear_on_close_explanation">Jedes Mal, wenn du Okapi schließt, mit „Okapi schließen“ im Menü oder indem du es aus den letzten Apps wischst, schließen sich die Tabs dieses Profils, und sein Verlauf, Cookies und Websitedaten, zuletzt geschlossene Tabs und die Liste der Downloads werden gelöscht. Beendet Android Okapi vorher, werden sie beim nächsten Start gelöscht, bevor eine Seite lädt. Lesezeichen, die Leseliste und Website-Einstellungen bleiben.</string>
+    <string name="clear_on_close_warning">Jedes Mal wirst du bei jeder Website in diesem Profil abgemeldet.</string>
+    <string name="close_okapi">Okapi schließen</string>
 </resources>

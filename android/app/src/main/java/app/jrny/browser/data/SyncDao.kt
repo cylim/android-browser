@@ -38,7 +38,7 @@ sealed interface SyncChange {
 }
 
 /** A live Profile's database id, its stable id, and whether it has a lock. */
-data class SyncedProfile(val id: Long, val syncId: String, val locked: Boolean)
+data class SyncedProfile(val id: Long, val syncId: String, val locked: Boolean, val clearOnClose: Boolean = false)
 
 /** Writes what a sync brings from other devices, in one transaction (ADR 0014). */
 @Dao
@@ -46,7 +46,7 @@ abstract class SyncDao(private val database: RoomDatabase) {
 
     private val jrny: JrnyDatabase get() = database as JrnyDatabase
 
-    @Query("SELECT id, syncId, locked FROM profiles WHERE pendingDeletion = 0 ORDER BY position, id")
+    @Query("SELECT id, syncId, locked, clearOnClose FROM profiles WHERE pendingDeletion = 0 ORDER BY position, id")
     abstract suspend fun profiles(): List<SyncedProfile>
 
     @Query("UPDATE profiles SET syncId = :to WHERE syncId = :from AND pendingDeletion = 0")

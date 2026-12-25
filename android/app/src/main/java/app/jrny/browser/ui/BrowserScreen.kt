@@ -289,7 +289,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
         },
         savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
-        sendToDevice = browser.sync.devices.collectAsState().value.takeUnless { current.selected.isPrivate || profile.locked }.orEmpty(),
+        sendToDevice = browser.sync.devices.collectAsState().value.takeUnless { current.selected.isPrivate || profile.locked || profile.clearOnClose }.orEmpty(),
         send = { device, sent -> browser.sendToDevice(current.selected, browser.tabFor(current.selected), device, sent) },
         justClosed = browser.justClosed.filter { it.profileId == profile.id },
         undoClose = browser::undoClose,
@@ -319,11 +319,13 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         ProfileEditorDialog(
             profile = existing,
             canDelete = all.size > 1,
-            onSave = { name, look, locked ->
+            onSave = { name, look, switches ->
                 if (existing == null) {
-                    browser.create(name, look, locked)
+                    browser.create(name, look, switches.locked, switches.clearOnClose)
                 } else {
-                    browser.update(existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = locked))
+                    browser.update(
+                        existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = switches.locked, clearOnClose = switches.clearOnClose),
+                    )
                 }
                 editing = null
             },

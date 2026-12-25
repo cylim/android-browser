@@ -43,6 +43,10 @@ object OpenWindows {
     fun reloadPages(profile: app.jrny.browser.profile.ProfileId) =
         open.forEach { window -> window.pages?.takeIf { it.profile.id == profile }?.tabs?.forEach { it.reload() } }
 
+    /** Closes the windows of [profiles]: Okapi is closing, and they are cleared. */
+    fun close(profiles: Set<app.jrny.browser.profile.ProfileId>) =
+        open.filter { it.pages?.profile?.id in profiles }.forEach(PageWindowActivity::finish)
+
     /** How many are open, for tests. */
     val count: Int get() = open.size
 }

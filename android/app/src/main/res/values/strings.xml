@@ -934,4 +934,8 @@
     <string name="perm_trial_ml">Download and run AI models on your device</string>
     <string name="perm_user_scripts">Run unverified scripts from others that can reach your data. Allow only an extension you trust.</string>
     <string name="data_downloads">List of downloads. The files stay on the device.</string>
+    <string name="clear_on_close">Clear when Okapi closes</string>
+    <string name="clear_on_close_explanation">Each time you close Okapi, with Close Okapi in the menu or by swiping it out of your recent apps, this Profile\'s Tabs close, and its history, cookies and site data, recently closed Tabs and list of downloads are cleared. If Android ends Okapi first, they are cleared when it starts again, before any page loads. Bookmarks, the reading list and Site settings stay.</string>
+    <string name="clear_on_close_warning">Each time, you\'ll be signed out of every site in this Profile.</string>
+    <string name="close_okapi">Close Okapi</string>
 </resources>

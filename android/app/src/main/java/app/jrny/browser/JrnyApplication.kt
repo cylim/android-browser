@@ -59,6 +59,9 @@ class JrnyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         if (!Engine.isMainProcess(this)) return
+        // Android ended the app, or the device restarted: what "Clear when Okapi closes" clears
+        // goes before any page loads (SPEC, "Clear when Okapi closes").
+        services.clearOnClose.atStart()
         // Photos and videos made for pages' file fields, and images shared or copied, last until the
         // next start (SPEC, "File upload" and "Link and image menu").
         clearPageFiles(this)

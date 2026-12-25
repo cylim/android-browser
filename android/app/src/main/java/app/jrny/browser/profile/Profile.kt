@@ -17,6 +17,8 @@ data class Profile(
     val locked: Boolean = false,
     /** Whether its sites may push notifications while none of their pages is open (SPEC, "Push"). */
     val push: Boolean = false,
+    /** Whether its Tabs close and its web data and history go each time Okapi closes (SPEC, "Clear when Okapi closes"). */
+    val clearOnClose: Boolean = false,
 ) {
     val look: ProfileLook get() = ProfileLook(color, icon, emoji, tint)
 }

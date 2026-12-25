@@ -870,4 +870,8 @@
     <string name="perm_trial_ml">Mengunduh dan menjalankan model AI di perangkat Anda</string>
     <string name="perm_user_scripts">Menjalankan skrip pihak lain yang belum diverifikasi dan dapat menjangkau data Anda. Izinkan hanya untuk ekstensi yang Anda percaya.</string>
     <string name="data_downloads">Daftar unduhan. File tetap ada di perangkat.</string>
+    <string name="clear_on_close">Hapus saat Okapi ditutup</string>
+    <string name="clear_on_close_explanation">Setiap kali Anda menutup Okapi, dengan Tutup Okapi di menu atau dengan menggesernya keluar dari aplikasi terbaru, tab profil ini ditutup, dan riwayat, cookie dan data situs, tab yang baru ditutup, serta daftar unduhannya dihapus. Jika Android mengakhiri Okapi lebih dulu, semua itu dihapus saat Okapi dimulai lagi, sebelum halaman apa pun dimuat. Bookmark, daftar bacaan, dan setelan situs tetap ada.</string>
+    <string name="clear_on_close_warning">Setiap kali, Anda akan keluar dari setiap situs di profil ini.</string>
+    <string name="close_okapi">Tutup Okapi</string>
 </resources>
