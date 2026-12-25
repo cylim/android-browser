@@ -572,6 +572,9 @@ class CustomTabTest {
             compose.onNodeWithTag("sheet-handle").performClick()
             await("full height") { sheet.window.attributes.height == android.view.WindowManager.LayoutParams.MATCH_PARENT }
             assertEquals(0, onMain { sheet.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL)
+            // The status bar now sits over the handle's light strip: its icons are dark.
+            compose.waitForIdle()
+            assertTrue(onMain { androidx.core.view.WindowCompat.getInsetsController(sheet.window, sheet.window.decorView).isAppearanceLightStatusBars })
             compose.onNodeWithTag("sheet-handle").performClick()
             await("back to the sheet") { sheet.window.attributes.height == bounds.height() / 2 }
             onMain { sheet.finish() }

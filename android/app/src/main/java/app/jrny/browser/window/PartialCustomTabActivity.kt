@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -104,8 +105,18 @@ class PartialCustomTabActivity : CustomTabActivity() {
         val threshold = with(LocalDensity.current) { 48.dp.toPx() }
         var dragged by remember { mutableFloatStateOf(0f) }
         val label = stringResource(if (asSheet) R.string.custom_tab_full_height else R.string.custom_tab_back_to_sheet)
+        val strip = MaterialTheme.colorScheme.surfaceContainer
+        // Made full height, the status bar sits over the handle's strip: its icons take the
+        // strip's contrast, dark on a light strip and light on a dark one.
+        if (full) {
+            val lightStrip = strip.luminance() > 0.5f
+            val activityWindow = this.window
+            androidx.compose.runtime.SideEffect {
+                androidx.core.view.WindowCompat.getInsetsController(activityWindow, activityWindow.decorView).isAppearanceLightStatusBars = lightStrip
+            }
+        }
         // The status bar's room, at full height, goes above the handle, so the bar under it doesn't keep it twice.
-        Column(Modifier.background(MaterialTheme.colorScheme.surfaceContainer).windowInsetsPadding(WindowInsets.statusBars)) {
+        Column(Modifier.background(strip).windowInsetsPadding(WindowInsets.statusBars)) {
             // Only while the window is a sheet, or one the person made full height.
             if (asSheet || full) Box(
                 contentAlignment = Alignment.Center,
