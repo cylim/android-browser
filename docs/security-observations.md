@@ -18,6 +18,14 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Result.** Unlock opened Settings' `ConfirmLockPassword` screen. A wrong PIN kept that screen up. Back took two presses, the first putting the keyboard away, and left the Profile covered and locked. The right PIN closed the screen and showed the Profile's window. A web app of the locked Profile, opened from its Home Screen Shortcut, showed its own cover, loaded nothing behind a wrong PIN, and showed its page after the right one. `OK (2 tests)`.
 - **Route.** `UnlockRouteTest` holds which check asks: the screen lock on Android 10 without a sensor or after a sensor error, Android's prompt otherwise, and nothing after the person backs out.
 
+## A download that fills the storage says so
+
+- **Claim.** When the device's storage fills during a download, its row says "Not enough storage" and its notification says the storage is full, not only "Download failed" (SPEC, "Downloads").
+- **Seen.** 2026-12-26, emulator-5560 (`okapi-score-api29`, Android 10, x86_64), debug build of `score/proof4` on GeckoView 162.
+- **Method.** `SystemDownloaderTest#aDownloadThatFillsTheStorageSaysSo` fills the storage with a file of its own (`posix_fallocate` in the app's files folder, on the same partition as the shared Downloads folder) until 16 MB are left, then downloads an endless body into MediaStore through the real `SystemDownloader`. It deletes both files at the end, so the storage is free again.
+- **Result.** The write failed with an `ErrnoException(ENOSPC)` in its cause chain, the file's status was `Failed(NoSpace)`, and its notification read "… didn't download: the device's storage is full". `OK` in a run of 38 tests.
+- **Limit.** On Android 11 and later MediaStore writes through FUSE. The same test runs there in every device test run, but this entry records only Android 10.
+
 ## Removal checks
 
 A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.

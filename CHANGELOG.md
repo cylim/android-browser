@@ -500,6 +500,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Proofs, accessibility and limits, 2026-12-25
 
 - Unlock on Android 10 with only a PIN, pattern or password now has a test that types into Android's own PIN screen: the right PIN opens the Profile or its web app, and a wrong one or Back leaves it locked.
+- A download that fills the device's storage has a test that really fills it: the row says "Not enough storage" and the notification says the storage is full.
 
 ### Known limits
 

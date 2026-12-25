@@ -183,6 +183,40 @@ class SystemDownloaderTest {
         assertEquals(Failure.Unknown, SystemDownloader.failureOf(IllegalStateException()))
     }
 
+    /**
+     * The device's storage fills while a file downloads: the file is told apart from a broken
+     * connection in its row and its notification. The test fills the storage itself, all but a
+     * few megabytes, with a file of its own, and frees it again at the end.
+     */
+    @Test
+    fun aDownloadThatFillsTheStorageSaysSo() {
+        val filler = java.io.File(context.filesDir, "jrny-test-filler")
+        val volume = android.os.StatFs(android.os.Environment.getExternalStorageDirectory().path)
+        val endless = object : InputStream() {
+            override fun read(): Int = 'x'.code
+            override fun read(b: ByteArray, off: Int, len: Int): Int = len.also { b.fill('x'.code.toByte(), off, off + len) }
+        }
+        var file: String? = null
+        try {
+            java.io.FileOutputStream(filler).use { android.system.Os.posix_fallocate(it.fd, 0, volume.availableBytes - LEFT_FREE) }
+            assertTrue("the storage didn't fill: ${volume.availableBytes} bytes free", android.os.StatFs(filler.path).availableBytes < 2 * LEFT_FREE)
+            file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", -1, endless, notice = FileNotice.NAMED)!!
+            val deadline = System.currentTimeMillis() + 60_000
+            var status = downloader.savedStatus(file)
+            while (status !is DownloadStatus.Failed && System.currentTimeMillis() < deadline) {
+                Thread.sleep(100)
+                status = downloader.savedStatus(file)
+            }
+            assertEquals(DownloadStatus.Failed(Failure.NoSpace), status)
+            val manager = context.getSystemService(android.app.NotificationManager::class.java)
+            val said = manager.activeNotifications.mapNotNull { it.notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString() }
+            assertTrue(said.toString(), said.any { it.endsWith("didn't download: the device's storage is full") })
+        } finally {
+            filler.delete()
+            file?.let { runCatching { context.contentResolver.delete(it.toUri(), null, null) } }
+        }
+    }
+
     @Test
     fun aFinishedFileCanBeDeleted() {
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", 2, "hi".byteInputStream(), notice = FileNotice.NAMED)!!
@@ -195,5 +229,10 @@ class SystemDownloaderTest {
     fun anUnknownDownloadIsGone() {
         assertEquals(mapOf(987_654_321L to DownloadStatus.Gone), downloader.statuses(listOf(987_654_321L)))
         assertEquals(emptyMap<Long, DownloadStatus>(), downloader.statuses(emptyList()))
+    }
+
+    private companion object {
+        /** What the full-storage test leaves free of the storage. */
+        const val LEFT_FREE = 16L * 1024 * 1024
     }
 }
