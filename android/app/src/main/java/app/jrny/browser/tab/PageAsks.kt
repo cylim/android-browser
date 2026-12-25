@@ -151,6 +151,8 @@ class HttpAuthAsk internal constructor(
     val page: String? = null,
     val unencrypted: Boolean = false,
     val passwordOnly: Boolean = false,
+    /** A Private Tab asks: its fields take no part in Autofill. */
+    val private: Boolean = false,
 ) {
     fun signIn(username: String, password: String) = prompt.confirm { if (passwordOnly) it.confirm(password) else it.confirm(username, password) }
 

@@ -52,6 +52,7 @@ import org.mozilla.geckoview.GeckoSessionSettings
 import org.mozilla.geckoview.MediaSession
 import org.mozilla.geckoview.PanZoomController
 import org.mozilla.geckoview.ScreenLength
+import org.mozilla.geckoview.SlowScriptResponse
 import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
 
@@ -394,6 +395,27 @@ class Tab(
     var httpAuth: HttpAuthAsk? by mutableStateOf(null)
         private set
 
+    /** A script of the page runs so long that the page stopped responding, until [closeSlowScript]. */
+    var slowScript: SlowScriptAsk? by mutableStateOf(null)
+        private set
+
+    /** The [slowScript] ask has been answered. */
+    fun closeSlowScript() {
+        slowScript = null
+    }
+
+    /**
+     * A site asks for a certificate that identifies the person, until [closeClientCertificate].
+     * It waits for the Tab to be shown: only the window's Tab opens Android's chooser.
+     */
+    var clientCertificate: ClientCertificateAsk? by mutableStateOf(null)
+        private set
+
+    /** The [clientCertificate] ask has been answered. */
+    fun closeClientCertificate() {
+        clientCertificate = null
+    }
+
     /** The page shows a video fullscreen, until [exitFullscreen] or the page ends it. */
     var fullscreen: FullscreenVideo? by mutableStateOf(null)
         private set
@@ -619,7 +641,8 @@ class Tab(
      * dialogs"), so anything else the page asks meanwhile is refused.
      */
     private val asking: Boolean
-        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null || download != null
+        get() = prompt != null || permissionAsk != null || pendingAsk?.open == true || storageAccess != null || fileChooser != null || httpAuth != null ||
+            download != null || slowScript != null || clientCertificate != null
 
     /** Refuses or drops whatever the page is waiting on, when the page or the Tab goes away. */
     private fun endAsks() {
@@ -631,6 +654,10 @@ class Tab(
         answerFileChooser(null)
         httpAuth?.cancel()
         closeHttpAuth()
+        slowScript?.stop()
+        closeSlowScript()
+        clientCertificate?.choose(null)
+        closeClientCertificate()
         prompt?.dismiss()
         prompt = null
         exitFullscreen()
@@ -1599,6 +1626,22 @@ class Tab(
             if (session == this@Tab.session) onCloseWindow(this@Tab)
         }
 
+        /**
+         * A script ran so long that the page stopped responding: the person chooses to wait or
+         * stop it (SPEC, "Page dialogs"). A page that isn't on screen has its script stopped, as
+         * the engine would, so it can't hold the device busy unseen. While another question is
+         * open the script goes on, and the engine asks again shortly.
+         */
+        override fun onSlowScript(session: GeckoSession, scriptFileName: String): GeckoResult<SlowScriptResponse> {
+            slowScript?.let { return it.result }
+            if (!shows(session)) return GeckoResult.fromValue(SlowScriptResponse.STOP)
+            if (asking) return GeckoResult.fromValue(SlowScriptResponse.CONTINUE)
+            val ask = SlowScriptAsk(displayHost(loadedUrl))
+            slowScript = ask
+            ask.result.accept { if (slowScript === ask) slowScript = null }
+            return ask.result
+        }
+
         override fun onCrash(session: GeckoSession) = replaceDeadSession(session, crashed = true)
 
         override fun onKill(session: GeckoSession) = replaceDeadSession(session, crashed = false)
@@ -1842,6 +1885,27 @@ class Tab(
             return answer.result
         }
 
+        /**
+         * A site asks for a certificate that identifies the person (SPEC, "Client certificates"):
+         * the one the Profile chose for the host before goes at once, and otherwise the person
+         * picks one in Android's chooser once the Tab shows. A request of an old session, or one
+         * while another question is open, gets none.
+         */
+        override fun onRequestCertificate(session: GeckoSession, request: PromptDelegate.CertificateRequest): GeckoResult<PromptResponse> {
+            val answer = PromptAnswer(request)
+            val host = request.host
+            val kept = ClientCertificates.chosen(profile.name, host)
+            val open = clientCertificate
+            when {
+                session != this@Tab.session -> answer.dismiss()
+                kept != null -> answer.confirm { it.confirm(kept) }
+                open != null && open.host == host -> open.alsoAnswers(answer)
+                asking -> answer.dismiss()
+                else -> clientCertificate = ClientCertificateAsk(host, request.issuers, profile.isPrivate, profile.name, answer)
+            }
+            return answer.result
+        }
+
         override fun onAuthPrompt(session: GeckoSession, prompt: PromptDelegate.AuthPrompt): GeckoResult<PromptResponse> {
             val answer = PromptAnswer(prompt)
             // Only from a page that is shown, and not over another question. A new sign-in
@@ -1864,6 +1928,7 @@ class Tab(
                 page = displayHost.takeIf { options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.CROSS_ORIGIN_SUB_RESOURCE != 0 && it != host },
                 unencrypted = options.level == PromptDelegate.AuthPrompt.AuthOptions.Level.NONE,
                 passwordOnly = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.ONLY_PASSWORD != 0,
+                private = profile.isPrivate,
             )
             return answer.result
         }

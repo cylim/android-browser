@@ -778,6 +778,13 @@
     <string name="media_channel">Media wordt afgespeeld</string>
     <string name="media_private_tab">Een privétabblad speelt iets af</string>
     <string name="media_unnamed">Een pagina speelt iets af</string>
+    <string name="media_play">Afspelen</string>
+    <string name="media_pause">Pauzeren</string>
+    <string name="slow_script_site">%1$s vertraagt Okapi</string>
+    <string name="slow_script_page">Deze pagina vertraagt Okapi</string>
+    <string name="slow_script_text">Een script op de pagina draait nog, daarom reageert de pagina niet. Stop het, of wacht tot het klaar is.</string>
+    <string name="slow_script_wait">Wachten</string>
+    <string name="slow_script_stop">Stoppen</string>
     <string name="site_setting_autoplay">Automatisch geluid afspelen</string>
     <string name="site_setting_ask">Vragen</string>
     <string name="text_follows_device">Lettergrootte van Android gebruiken</string>

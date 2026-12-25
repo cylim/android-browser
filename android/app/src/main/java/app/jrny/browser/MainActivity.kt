@@ -154,11 +154,19 @@ class MainActivity : ComponentActivity() {
         browser?.openWebNotification(key, intent.getStringExtra(SiteNotifications.EXTRA_ACTION))
     }
 
-    /** A recording notification was tapped (SPEC, "Camera and microphone"): only a key this process made shows a Tab. */
+    /**
+     * A recording notification (SPEC, "Camera and microphone") or the media notification (SPEC,
+     * "Media playback") was tapped: only a key this process made shows a Tab.
+     */
     private fun openRecording(intent: Intent?) {
-        if (intent?.action != app.jrny.browser.media.Recording.ACTION_SHOW) return
-        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        intent.getStringExtra(app.jrny.browser.media.Recording.EXTRA_KEY)?.let { browser?.showRecording(it) }
+        if (intent == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val key = intent.getStringExtra(app.jrny.browser.media.Recording.EXTRA_KEY) ?: return
+        val tab = when (intent.action) {
+            app.jrny.browser.media.Recording.ACTION_SHOW -> app.jrny.browser.media.Recording.tabFor(key)
+            app.jrny.browser.media.MediaPlayback.ACTION_SHOW -> app.jrny.browser.media.MediaPlayback.tabFor(key)
+            else -> null
+        }
+        tab?.let { browser?.showTab(it) }
     }
 
     /**

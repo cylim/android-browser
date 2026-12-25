@@ -176,7 +176,7 @@ class LocksUiTest {
 
                 // The notice's tap shows the recording Tab's Profile behind its lock, not its page.
                 val key = manager.activeNotifications.single { it.id == app.jrny.browser.media.Recording.ID }.tag
-                onMain { browser.showRecording(key) }
+                onMain { browser.showTab(app.jrny.browser.media.Recording.tabFor(key)!!) }
                 await("Personal shows") { browser.activeProfile.value?.id == personal.id }
                 compose.waitForIdle()
                 compose.onNodeWithTag("locked-screen").assertExists()

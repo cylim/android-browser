@@ -757,6 +757,13 @@
     <string name="media_channel">媒體播放</string>
     <string name="media_private_tab">有私密分頁正在播放媒體</string>
     <string name="media_unnamed">有頁面正在播放媒體</string>
+    <string name="media_play">播放</string>
+    <string name="media_pause">暫停</string>
+    <string name="slow_script_site">%1$s 正在拖慢 Okapi</string>
+    <string name="slow_script_page">此頁面正在拖慢 Okapi</string>
+    <string name="slow_script_text">此頁面上的指令碼仍在執行，因此頁面沒有回應。請停止它，或等待它完成。</string>
+    <string name="slow_script_wait">等待</string>
+    <string name="slow_script_stop">停止</string>
     <string name="site_setting_autoplay">有聲自動播放</string>
     <string name="site_setting_ask">詢問</string>
     <string name="text_follows_device">使用 Android 的字型大小</string>

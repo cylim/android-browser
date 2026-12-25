@@ -1161,11 +1161,11 @@ class BrowserState(
     }
 
     /**
-     * A recording notification was tapped (SPEC, "Camera and microphone"): its Tab shows, in its
-     * Profile, behind the Profile's lock when it has one. Only a key this process made shows anything.
+     * A recording or media notification was tapped (SPEC, "Camera and microphone", "Media
+     * playback"): its Tab shows, in its Profile, behind the Profile's lock when it has one. A Tab
+     * of a Custom Tab or a web app isn't the window's, and shows nothing.
      */
-    fun showRecording(key: String) {
-        val tab = Recording.tabFor(key) ?: return
+    fun showTab(tab: Tab) {
         val saved = live.values.firstOrNull { it.tab === tab }?.saved ?: return
         tabChoices++
         scope.launch {

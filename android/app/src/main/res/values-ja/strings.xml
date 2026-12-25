@@ -757,6 +757,13 @@
     <string name="media_channel">メディアの再生</string>
     <string name="media_private_tab">プライベートタブで再生中</string>
     <string name="media_unnamed">ページで再生中</string>
+    <string name="media_play">再生</string>
+    <string name="media_pause">一時停止</string>
+    <string name="slow_script_site">%1$s が Okapi の動作を遅くしています</string>
+    <string name="slow_script_page">このページが Okapi の動作を遅くしています</string>
+    <string name="slow_script_text">ページのスクリプトがまだ実行中のため、ページが応答しません。停止するか、終わるまで待ってください。</string>
+    <string name="slow_script_wait">待つ</string>
+    <string name="slow_script_stop">停止</string>
     <string name="site_setting_autoplay">音声の自動再生</string>
     <string name="site_setting_ask">確認する</string>
     <string name="text_follows_device">Android のフォントサイズを使う</string>

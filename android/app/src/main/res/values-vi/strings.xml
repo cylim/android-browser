@@ -757,6 +757,13 @@
     <string name="media_channel">Phát nội dung đa phương tiện</string>
     <string name="media_private_tab">Một thẻ riêng tư đang phát nội dung</string>
     <string name="media_unnamed">Một trang đang phát nội dung</string>
+    <string name="media_play">Phát</string>
+    <string name="media_pause">Tạm dừng</string>
+    <string name="slow_script_site">%1$s đang làm Okapi chậm lại</string>
+    <string name="slow_script_page">Trang này đang làm Okapi chậm lại</string>
+    <string name="slow_script_text">Một tập lệnh trên trang vẫn đang chạy nên trang không phản hồi. Hãy dừng nó, hoặc chờ nó chạy xong.</string>
+    <string name="slow_script_wait">Chờ</string>
+    <string name="slow_script_stop">Dừng</string>
     <string name="site_setting_autoplay">Tự động phát có âm thanh</string>
     <string name="site_setting_ask">Hỏi</string>
     <string name="text_follows_device">Dùng cỡ chữ của Android</string>

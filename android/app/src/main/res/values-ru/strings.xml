@@ -820,6 +820,13 @@
     <string name="media_channel">Воспроизведение медиа</string>
     <string name="media_private_tab">Приватная вкладка воспроизводит медиа</string>
     <string name="media_unnamed">Страница воспроизводит медиа</string>
+    <string name="media_play">Воспроизвести</string>
+    <string name="media_pause">Пауза</string>
+    <string name="slow_script_site">%1$s замедляет Okapi</string>
+    <string name="slow_script_page">Эта страница замедляет Okapi</string>
+    <string name="slow_script_text">Скрипт на странице всё ещё выполняется, поэтому страница не отвечает. Остановите его или подождите, пока он завершится.</string>
+    <string name="slow_script_wait">Подождать</string>
+    <string name="slow_script_stop">Остановить</string>
     <string name="site_setting_autoplay">Автовоспроизведение со звуком</string>
     <string name="site_setting_ask">Спрашивать</string>
     <string name="text_follows_device">Использовать размер шрифта Android</string>

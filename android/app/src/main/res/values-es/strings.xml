@@ -799,6 +799,13 @@
     <string name="media_channel">Reproducción multimedia</string>
     <string name="media_private_tab">Una pestaña privada está reproduciendo</string>
     <string name="media_unnamed">Una página está reproduciendo</string>
+    <string name="media_play">Reproducir</string>
+    <string name="media_pause">Pausar</string>
+    <string name="slow_script_site">%1$s está ralentizando Okapi</string>
+    <string name="slow_script_page">Esta página está ralentizando Okapi</string>
+    <string name="slow_script_text">Un script de la página sigue en ejecución, por eso la página no responde. Detenlo o espera a que termine.</string>
+    <string name="slow_script_wait">Esperar</string>
+    <string name="slow_script_stop">Detener</string>
     <string name="site_setting_autoplay">Reproducción automática de sonido</string>
     <string name="site_setting_ask">Preguntar</string>
     <string name="text_follows_device">Usar el tamaño de fuente de Android</string>

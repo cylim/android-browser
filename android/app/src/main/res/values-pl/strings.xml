@@ -820,6 +820,13 @@
     <string name="media_channel">Odtwarzanie multimediów</string>
     <string name="media_private_tab">Karta prywatna odtwarza multimedia</string>
     <string name="media_unnamed">Strona odtwarza multimedia</string>
+    <string name="media_play">Odtwórz</string>
+    <string name="media_pause">Wstrzymaj</string>
+    <string name="slow_script_site">%1$s spowalnia Okapi</string>
+    <string name="slow_script_page">Ta strona spowalnia Okapi</string>
+    <string name="slow_script_text">Skrypt na stronie nadal działa, więc strona nie odpowiada. Zatrzymaj go lub poczekaj, aż się zakończy.</string>
+    <string name="slow_script_wait">Czekaj</string>
+    <string name="slow_script_stop">Zatrzymaj</string>
     <string name="site_setting_autoplay">Automatyczne odtwarzanie dźwięku</string>
     <string name="site_setting_ask">Pytaj</string>
     <string name="text_follows_device">Używaj rozmiaru czcionki Androida</string>

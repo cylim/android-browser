@@ -778,6 +778,13 @@
     <string name="media_channel">Medya oynatma</string>
     <string name="media_private_tab">Bir gizli sekme medya oynatıyor</string>
     <string name="media_unnamed">Bir sayfa medya oynatıyor</string>
+    <string name="media_play">Oynat</string>
+    <string name="media_pause">Duraklat</string>
+    <string name="slow_script_site">%1$s Okapi\'yi yavaşlatıyor</string>
+    <string name="slow_script_page">Bu sayfa Okapi\'yi yavaşlatıyor</string>
+    <string name="slow_script_text">Sayfadaki bir betik hâlâ çalışıyor, bu yüzden sayfa yanıt vermiyor. Durdurun veya bitmesini bekleyin.</string>
+    <string name="slow_script_wait">Bekle</string>
+    <string name="slow_script_stop">Durdur</string>
     <string name="site_setting_autoplay">Sesli otomatik oynatma</string>
     <string name="site_setting_ask">Sor</string>
     <string name="text_follows_device">Android\'in yazı tipi boyutunu kullan</string>

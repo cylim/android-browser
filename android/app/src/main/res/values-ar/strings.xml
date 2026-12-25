@@ -862,6 +862,13 @@
     <string name="media_channel">تشغيل الوسائط</string>
     <string name="media_private_tab">علامة تبويب خاصة تشغّل وسائط</string>
     <string name="media_unnamed">صفحة تشغّل وسائط</string>
+    <string name="media_play">تشغيل</string>
+    <string name="media_pause">إيقاف مؤقت</string>
+    <string name="slow_script_site">‏%1$s يبطئ Okapi</string>
+    <string name="slow_script_page">هذه الصفحة تبطئ Okapi</string>
+    <string name="slow_script_text">لا يزال نص برمجي في الصفحة يعمل، لذلك لا تستجيب الصفحة. أوقفه، أو انتظر حتى ينتهي.</string>
+    <string name="slow_script_wait">انتظار</string>
+    <string name="slow_script_stop">إيقاف</string>
     <string name="site_setting_autoplay">التشغيل التلقائي للصوت</string>
     <string name="site_setting_ask">السؤال</string>
     <string name="text_follows_device">استخدام حجم خط Android</string>

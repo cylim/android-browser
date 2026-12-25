@@ -778,6 +778,13 @@
     <string name="media_channel">मीडिया प्लेबैक</string>
     <string name="media_private_tab">एक निजी टैब मीडिया चला रहा है</string>
     <string name="media_unnamed">एक पेज मीडिया चला रहा है</string>
+    <string name="media_play">चलाएँ</string>
+    <string name="media_pause">रोकें</string>
+    <string name="slow_script_site">%1$s Okapi को धीमा कर रहा है</string>
+    <string name="slow_script_page">यह पेज Okapi को धीमा कर रहा है</string>
+    <string name="slow_script_text">पेज की एक स्क्रिप्ट अभी भी चल रही है, इसलिए पेज जवाब नहीं दे रहा। उसे रोकें, या उसके पूरा होने तक प्रतीक्षा करें।</string>
+    <string name="slow_script_wait">प्रतीक्षा करें</string>
+    <string name="slow_script_stop">रोकें</string>
     <string name="site_setting_autoplay">आवाज़ के साथ ऑटोप्ले</string>
     <string name="site_setting_ask">पूछें</string>
     <string name="text_follows_device">Android का फ़ॉन्ट आकार इस्तेमाल करें</string>

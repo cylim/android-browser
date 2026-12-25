@@ -778,6 +778,13 @@
     <string name="media_channel">Medienwiedergabe</string>
     <string name="media_private_tab">Ein privater Tab spielt etwas ab</string>
     <string name="media_unnamed">Eine Seite spielt etwas ab</string>
+    <string name="media_play">Abspielen</string>
+    <string name="media_pause">Pausieren</string>
+    <string name="slow_script_site">%1$s verlangsamt Okapi</string>
+    <string name="slow_script_page">Diese Seite verlangsamt Okapi</string>
+    <string name="slow_script_text">Ein Skript der Seite läuft noch, deshalb reagiert die Seite nicht. Halte es an oder warte, bis es fertig ist.</string>
+    <string name="slow_script_wait">Warten</string>
+    <string name="slow_script_stop">Anhalten</string>
     <string name="site_setting_autoplay">Automatische Tonwiedergabe</string>
     <string name="site_setting_ask">Fragen</string>
     <string name="text_follows_device">Androids Schriftgröße verwenden</string>

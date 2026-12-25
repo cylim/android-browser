@@ -757,6 +757,13 @@
     <string name="media_channel">미디어 재생</string>
     <string name="media_private_tab">비공개 탭에서 미디어 재생 중</string>
     <string name="media_unnamed">페이지에서 미디어 재생 중</string>
+    <string name="media_play">재생</string>
+    <string name="media_pause">일시중지</string>
+    <string name="slow_script_site">%1$s 때문에 Okapi가 느려지고 있습니다</string>
+    <string name="slow_script_page">이 페이지 때문에 Okapi가 느려지고 있습니다</string>
+    <string name="slow_script_text">페이지의 스크립트가 아직 실행 중이라 페이지가 응답하지 않습니다. 중지하거나 끝날 때까지 기다리세요.</string>
+    <string name="slow_script_wait">기다리기</string>
+    <string name="slow_script_stop">중지</string>
     <string name="site_setting_autoplay">소리 있는 자동 재생</string>
     <string name="site_setting_ask">묻기</string>
     <string name="text_follows_device">Android 글꼴 크기 사용</string>

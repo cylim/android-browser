@@ -811,6 +811,13 @@
     <string name="media_channel">Media playing</string>
     <string name="media_private_tab">A Private Tab is playing</string>
     <string name="media_unnamed">A page is playing</string>
+    <string name="media_play">Play</string>
+    <string name="media_pause">Pause</string>
+    <string name="slow_script_site">%1$s is slowing down Okapi</string>
+    <string name="slow_script_page">This page is slowing down Okapi</string>
+    <string name="slow_script_text">A script on the page is still running, so the page doesn\'t respond. Stop it, or wait for it to finish.</string>
+    <string name="slow_script_wait">Wait</string>
+    <string name="slow_script_stop">Stop</string>
     <!-- Sound autoplay, a site's settings (SPEC, "Site permissions and Site settings"). -->
     <string name="site_setting_autoplay">Sound autoplay</string>
     <string name="site_setting_ask">Ask</string>

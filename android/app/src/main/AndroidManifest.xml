@@ -274,6 +274,10 @@
         <receiver
             android:name=".media.RecordingStop"
             android:exported="false" />
+        <!-- Play and Pause on the media notification; only its own intents reach it. -->
+        <receiver
+            android:name=".media.MediaButton"
+            android:exported="false" />
         <!-- The media notification, while a page plays (SPEC, "Media playback"). -->
         <service
             android:name=".media.MediaPlaybackService"

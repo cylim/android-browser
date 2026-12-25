@@ -757,6 +757,13 @@
     <string name="media_channel">Pemutaran media</string>
     <string name="media_private_tab">Tab pribadi sedang memutar media</string>
     <string name="media_unnamed">Sebuah halaman sedang memutar media</string>
+    <string name="media_play">Putar</string>
+    <string name="media_pause">Jeda</string>
+    <string name="slow_script_site">%1$s memperlambat Okapi</string>
+    <string name="slow_script_page">Halaman ini memperlambat Okapi</string>
+    <string name="slow_script_text">Skrip di halaman ini masih berjalan, sehingga halaman tidak merespons. Hentikan, atau tunggu hingga selesai.</string>
+    <string name="slow_script_wait">Tunggu</string>
+    <string name="slow_script_stop">Hentikan</string>
     <string name="site_setting_autoplay">Putar otomatis dengan suara</string>
     <string name="site_setting_ask">Tanya</string>
     <string name="text_follows_device">Gunakan ukuran font Android</string>

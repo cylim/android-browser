@@ -497,6 +497,15 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: Back to a site whose JavaScript is off, from the back-forward cache, left scripts on for the Tab, so a reload there ran them. The Tab now switches when the page shows.
 - Fixed: on Android 10 and 11 the status bar came back after a menu or dialog closed, over Settings for one. It hides again.
 
+### Media, sign-ins and slow pages, 2026-12-25
+
+- Unplugging headphones, or a Bluetooth headset going away, pauses the page that plays, so its sound doesn't move to the speaker.
+- The media notification has Pause and Play on Android 10 to 12 too, and a tap on it shows the playing Tab in its Profile, behind the Profile's lock when it has one, not whatever Tab is on screen.
+- Fixed: a page started playing during a call even when Android refused it the sound. It now waits.
+- The HTTP sign-in dialog names its site to your password manager, so it offers the login saved for that site and saves a new one under it. In a Private Tab the dialog takes no part in Autofill.
+- A site that asks for a certificate that identifies you opens Android's own chooser of the certificates on the device. Okapi keeps the choice for that Profile and host until the app ends.
+- A page whose script runs so long that the page stops responding asks whether to wait or stop it. Before, the engine stopped it without a word.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

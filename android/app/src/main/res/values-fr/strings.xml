@@ -799,6 +799,13 @@
     <string name="media_channel">Lecture multimédia</string>
     <string name="media_private_tab">Un onglet privé lit un média</string>
     <string name="media_unnamed">Une page lit un média</string>
+    <string name="media_play">Lire</string>
+    <string name="media_pause">Pause</string>
+    <string name="slow_script_site">%1$s ralentit Okapi</string>
+    <string name="slow_script_page">Cette page ralentit Okapi</string>
+    <string name="slow_script_text">Un script de la page s\'exécute encore, la page ne répond donc pas. Arrêtez-le ou attendez qu\'il se termine.</string>
+    <string name="slow_script_wait">Attendre</string>
+    <string name="slow_script_stop">Arrêter</string>
     <string name="site_setting_autoplay">Lecture automatique du son</string>
     <string name="site_setting_ask">Demander</string>
     <string name="text_follows_device">Utiliser la taille de police d\'Android</string>

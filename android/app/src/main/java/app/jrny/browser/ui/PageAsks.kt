@@ -11,7 +11,9 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
+import android.security.KeyChain
 import android.webkit.MimeTypeMap
+import android.widget.EditText
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -33,12 +35,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,7 +50,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -60,12 +58,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.key
 import androidx.core.app.NotificationManagerCompat
@@ -75,11 +69,13 @@ import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.tab.ClientCertificateAsk
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.FileTypes
 import app.jrny.browser.tab.FullscreenVideo
 import app.jrny.browser.tab.HttpAuthAsk
 import app.jrny.browser.tab.PermissionAsk
+import app.jrny.browser.tab.SlowScriptAsk
 import app.jrny.browser.tab.StorageAccessAsk
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.UploadFiles
@@ -123,6 +119,16 @@ fun PageAsks(
         )
     }
     tab.certificateAsk?.let { CertificateDialog(it, onContinue = tab::acceptCertificate, onDismiss = tab::closeCertificateAsk) }
+    tab.slowScript?.let { ask ->
+        SlowScriptDialog(ask, onWait = {
+            ask.keepWaiting()
+            tab.closeSlowScript()
+        }, onStop = {
+            ask.stop()
+            tab.closeSlowScript()
+        })
+    }
+    tab.clientCertificate?.let { ClientCertificateChooser(tab, it) }
 }
 
 /**
@@ -527,13 +533,15 @@ fun clearPageFiles(context: Context) {
 
 /**
  * Asks for the username and password a site wants before it sends the page (SPEC, "HTTP
- * sign-in"). The fields say what they are, so a password manager can fill them. What the site
- * says about itself (its realm) is shown in quotes, as the site's words, not the browser's.
+ * sign-in"). The fields name the site to Autofill, so a password manager can fill them with the
+ * login it keeps for that site ([SiteField]), except in a Private Tab. What the site says about
+ * itself (its realm) is shown in quotes, as the site's words, not the browser's.
  */
 @Composable
 private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit, onCancel: () -> Unit) {
-    var username by remember(ask) { mutableStateOf("") }
-    var password by remember(ask) { mutableStateOf("") }
+    // The username's and the password's views, made once for each ask.
+    val fields = remember(ask) { arrayOfNulls<EditText>(2) }
+    val signIn = { onSignIn(fields[0]?.text?.toString().orEmpty(), fields[1]?.text?.toString().orEmpty()) }
     AlertDialog(
         onDismissRequest = onCancel,
         modifier = Modifier.testTag("http-auth-dialog"),
@@ -560,26 +568,22 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
                 if (ask.realm.isNotBlank()) {
                     Text(stringResource(R.string.http_auth_realm, ask.realm.take(MAX_REALM_LENGTH)), modifier = Modifier.padding(bottom = 8.dp))
                 }
-                if (!ask.passwordOnly) {
-                    OutlinedTextField(
-                        value = username,
-                        onValueChange = { username = it },
-                        label = { Text(stringResource(R.string.username)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                        modifier = Modifier.fillMaxWidth().semantics { contentType = ContentType.Username }.testTag("http-auth-username"),
+                // A new ask, such as after a wrong password, starts with empty fields.
+                key(ask) {
+                    if (!ask.passwordOnly) {
+                        SiteField(ask.host, password = false, ask.private, stringResource(R.string.username), "http-auth-username", onCreated = { fields[0] = it })
+                    }
+                    SiteField(
+                        ask.host,
+                        password = true,
+                        ask.private,
+                        stringResource(R.string.password),
+                        "http-auth-password",
+                        onCreated = { fields[1] = it },
+                        onGo = signIn,
+                        modifier = Modifier.padding(top = 8.dp),
                     )
                 }
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text(stringResource(R.string.password)) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { onSignIn(username, password) }),
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).semantics { contentType = ContentType.Password }.testTag("http-auth-password"),
-                )
                 Text(
                     stringResource(R.string.http_auth_not_kept),
                     style = MaterialTheme.typography.bodySmall,
@@ -589,10 +593,51 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
             }
         },
         confirmButton = {
-            ArmedButton(ask, onClick = { onSignIn(username, password) }, modifier = Modifier.testTag("http-auth-sign-in")) { Text(stringResource(R.string.sign_in)) }
+            ArmedButton(ask, onClick = signIn, modifier = Modifier.testTag("http-auth-sign-in")) { Text(stringResource(R.string.sign_in)) }
         },
         dismissButton = { TextButton(onClick = onCancel) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/**
+ * A script of the page has run so long that the page stopped responding: the person waits or
+ * stops it (SPEC, "Page dialogs"). Dismissing the dialog stops it, as Back would in Firefox.
+ */
+@Composable
+private fun SlowScriptDialog(ask: SlowScriptAsk, onWait: () -> Unit, onStop: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onStop,
+        modifier = Modifier.testTag("slow-script-dialog"),
+        title = {
+            Text(if (ask.site.isEmpty()) stringResource(R.string.slow_script_page) else stringResource(R.string.slow_script_site, ask.site))
+        },
+        text = { Text(stringResource(R.string.slow_script_text)) },
+        confirmButton = { TextButton(onClick = onStop, modifier = Modifier.testTag("slow-script-stop")) { Text(stringResource(R.string.slow_script_stop)) } },
+        dismissButton = { TextButton(onClick = onWait, modifier = Modifier.testTag("slow-script-wait")) { Text(stringResource(R.string.slow_script_wait)) } },
+    )
+}
+
+/**
+ * Opens Android's own chooser of the certificates installed on the device, for a site that asks
+ * for one (SPEC, "Client certificates"), once the Tab shows. The chooser names the site, except a
+ * Private Tab's: nothing about a Private Tab goes to another app.
+ */
+@Composable
+private fun ClientCertificateChooser(tab: Tab, ask: ClientCertificateAsk) {
+    val activity = LocalActivity.current
+    LaunchedEffect(ask) {
+        if (ask.opened) return@LaunchedEffect
+        ask.opened = true
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        val answer = { alias: String? ->
+            ask.choose(alias)
+            if (tab.clientCertificate === ask) tab.closeClientCertificate()
+        }
+        val opened = activity != null && runCatching {
+            KeyChain.choosePrivateKeyAlias(activity, { alias -> main.post { answer(alias) } }, null, ask.issuers, ask.host.takeUnless { ask.private }, -1, null)
+        }.isSuccess
+        if (!opened) answer(null)
+    }
 }
 
 /** A realm is the site's own text. A long one is cut, so it can't push the fields off the dialog. */
