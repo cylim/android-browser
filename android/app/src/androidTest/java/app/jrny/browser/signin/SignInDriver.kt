@@ -200,7 +200,9 @@ class SignInDriver(
         val seen = site.store.seen.toList()
         val start = seen.indexOfFirst { it.probe == probe }
         if (start < 0 || seen.count { it.probe == probe } != 1) throw AssertionError("The server didn't see $probe once. It saw: ${seen.takeLast(8)}")
-        return rows to seen.drop(start).flatMap { it.accounts }.toSet()
+        // The page and its scripts ask only their own host. Another Tab that loads again when shown,
+        // such as one of APP while FORUM is checked, isn't this load.
+        return rows to seen.drop(start).filter { it.host == host }.flatMap { it.accounts }.toSet()
     }
 
     /**
