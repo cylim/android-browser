@@ -512,20 +512,6 @@ private fun captureFile(context: Context, kind: Capture): File {
 }
 
 /**
- * Removes the files made for pages and other apps before this start: photos and videos the camera
- * app took for file fields, copies of files handed to file fields, images handed to other apps
- * by Copy image and Share image, and pages' files a save or a print left behind.
- */
-fun clearPageFiles(context: Context) {
-    File(context.cacheDir, UploadFiles.CAPTURE_FOLDER).deleteRecursively()
-    File(context.cacheDir, UploadFiles.COPY_FOLDER).deleteRecursively()
-    File(context.cacheDir, Sharing.SHARED_FOLDER).deleteRecursively()
-    // Left by a process that ended mid-way: a page's file being saved, and a page being printed.
-    context.cacheDir.listFiles { file -> file.name.startsWith("page-file") || (file.name.startsWith("temp") && file.name.endsWith(".pdf")) }
-        ?.forEach { it.delete() }
-}
-
-/**
  * Asks for the username and password a site wants before it sends the page (SPEC, "HTTP
  * sign-in"). The fields say what they are, so a password manager can fill them. What the site
  * says about itself (its realm) is shown in quotes, as the site's words, not the browser's.

@@ -1,5 +1,6 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.TestPages.settle
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -219,7 +220,7 @@ class WebAppTest {
             runBlocking { profiles.update(personal.copy(locked = true)) }
             install(server)
             compose.waitUntil(15_000) { compose.onAllNodesWithTagCount("locked-screen") == 1 }
-            Thread.sleep(1_000)
+            settle(compose, 1_000)
             assertTrue(server.requests.none { it.first.startsWith("/app/") })
             assertNull(onMain { webApp()?.pages })
             // The emulator has no screen lock, so Android's prompt lets the person through at once.
@@ -234,7 +235,7 @@ class WebAppTest {
             android.content.Intent(context, WebAppActivity::class.java).setAction(HomeShortcuts.ACTION_OPEN)
                 .putExtra(HomeShortcuts.EXTRA_ID, "okapi-not-a-shortcut").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
         )
-        Thread.sleep(3_000)
+        settle(compose, 3_000)
         assertNull(onMain { webApp()?.pages })
     }
 

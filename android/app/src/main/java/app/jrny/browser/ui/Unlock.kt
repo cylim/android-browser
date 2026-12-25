@@ -77,9 +77,7 @@ private class PlatformAuthenticator(
         // With the screen lock gone there is nothing to check against, and removing it took the
         // screen lock itself, so whoever holds the device has proved it already.
         if (!available) return onUnlocked()
-        // Android 10's prompt can't fall back to the screen lock on a device without a fingerprint,
-        // face or iris sensor, and fails instead, so there the screen lock asks on its own.
-        if (Build.VERSION.SDK_INT < 30 && !hasBiometricSensor()) return askScreenLock(title, onUnlocked)
+        if (unlockRoute(Build.VERSION.SDK_INT, BiometricSensor.present(context)) == UnlockRoute.ScreenLock) return askScreenLock(title, onUnlocked)
         BiometricPrompt.Builder(context)
             .setTitle(title)
             .apply {
@@ -95,13 +93,11 @@ private class PlatformAuthenticator(
 
                     // On Android 10 a sensor that is missing or out of use ends the prompt; the screen lock asks instead.
                     override fun onAuthenticationError(errorCode: Int, errString: CharSequence?) {
-                        if (Build.VERSION.SDK_INT < 30 && errorCode in SENSOR_ERRORS) askScreenLock(title, onUnlocked)
+                        if (unlockRouteAfter(Build.VERSION.SDK_INT, errorCode) == UnlockRoute.ScreenLock) askScreenLock(title, onUnlocked)
                     }
                 },
             )
     }
-
-    private fun hasBiometricSensor(): Boolean = BIOMETRIC_FEATURES.any(context.packageManager::hasSystemFeature)
 
     private fun askScreenLock(title: String, onUnlocked: () -> Unit) {
         @Suppress("DEPRECATION")
@@ -112,15 +108,48 @@ private class PlatformAuthenticator(
     private companion object {
         @SuppressLint("InlinedApi") // Read on Android 11 and later only.
         const val ALLOWED = BIOMETRIC_WEAK or DEVICE_CREDENTIAL
-
-        val BIOMETRIC_FEATURES = listOf(PackageManager.FEATURE_FINGERPRINT, PackageManager.FEATURE_FACE, PackageManager.FEATURE_IRIS)
-
-        val SENSOR_ERRORS = setOf(
-            BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE,
-            BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT,
-            BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS,
-        )
     }
+}
+
+/** Which of Android's checks [PlatformAuthenticator] shows. */
+internal enum class UnlockRoute {
+    /** Android's prompt: a fingerprint, face or iris the device knows, or else the screen lock. */
+    Prompt,
+
+    /** The screen lock's own PIN, pattern or password check. */
+    ScreenLock,
+}
+
+/**
+ * Android 10's prompt can't fall back to the screen lock on a device without a fingerprint, face
+ * or iris sensor, and fails instead, so there the screen lock asks on its own.
+ */
+internal fun unlockRoute(sdk: Int, hasBiometricSensor: Boolean): UnlockRoute =
+    if (sdk < 30 && !hasBiometricSensor) UnlockRoute.ScreenLock else UnlockRoute.Prompt
+
+/**
+ * What follows the prompt's [errorCode]. On Android 10 a sensor that is missing or out of use
+ * ends the prompt, and the screen lock asks instead. Any other error, such as the person backing
+ * out, leaves the lock closed.
+ */
+internal fun unlockRouteAfter(sdk: Int, errorCode: Int): UnlockRoute? =
+    if (sdk < 30 && errorCode in SENSOR_ERRORS) UnlockRoute.ScreenLock else null
+
+private val SENSOR_ERRORS = setOf(
+    BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE,
+    BiometricPrompt.BIOMETRIC_ERROR_HW_NOT_PRESENT,
+    BiometricPrompt.BIOMETRIC_ERROR_NO_BIOMETRICS,
+)
+
+/**
+ * Whether the device has a fingerprint, face or iris sensor. Every emulator has a fingerprint
+ * sensor, so a device test sets [present] to see an Android 10 phone with only a PIN.
+ */
+internal object BiometricSensor {
+    private val features = listOf(PackageManager.FEATURE_FINGERPRINT, PackageManager.FEATURE_FACE, PackageManager.FEATURE_IRIS)
+
+    @Volatile
+    var present: (Context) -> Boolean = { context -> features.any(context.packageManager::hasSystemFeature) }
 }
 
 /** The [Authenticator] to use; tests provide one that needs no finger. */

@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.IdleReport
 import android.view.View
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -127,9 +128,18 @@ class StartPageUiTest {
         putKeyboardAway()
     }
 
+    /**
+     * Puts the keyboard away and waits for Compose. On Android 10 this wait sometimes never ends
+     * after other classes ran, so a timeout reports what the window, the
+     * keyboard and Compose were doing ([IdleReport]).
+     */
     private fun putKeyboardAway() {
-        Espresso.closeSoftKeyboard()
-        compose.waitForIdle()
+        try {
+            Espresso.closeSoftKeyboard()
+            compose.waitForIdle()
+        } catch (e: androidx.test.espresso.IdlingResourceTimeoutException) {
+            throw AssertionError(IdleReport.now(), e)
+        }
     }
 
     private fun visit(id: Long, url: String, title: String) = Visit(id, url, title, visitedAt = 1_000 - id)

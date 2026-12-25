@@ -1,5 +1,6 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.TestPages.settle
 import android.content.Intent
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -145,7 +146,7 @@ class WindowJoinsTest {
             // Back, it is covered, and loads nothing until the unlock, then the page it showed.
             open(server, personal.copy(locked = true), clear = false)
             compose.waitUntil(15_000) { count("locked-screen") == 1 }
-            Thread.sleep(1_000)
+            settle(compose, 1_000)
             assertEquals("the window loaded before the unlock", asked, server.requests.size)
             compose.onNodeWithTag("unlock").performClick()
             await("the page it showed", 30_000) { shown.pages?.tab?.let { !it.isLoading && it.title == "Second" } == true }
@@ -174,7 +175,7 @@ class WindowJoinsTest {
 
             open(server, personal, clear = false)
             compose.waitUntil(15_000) { count("locked-screen") == 1 }
-            Thread.sleep(1_000)
+            settle(compose, 1_000)
             assertEquals("the window loaded before the unlock", asked, server.requests.size)
         }
     }

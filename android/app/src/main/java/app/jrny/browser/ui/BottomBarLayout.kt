@@ -461,7 +461,7 @@ internal operator fun PaddingValues.plus(other: PaddingValues): PaddingValues {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ProfileSheet(profiles: ProfilesUi, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, modifier = Modifier.testTag("profile-sheet")) {
+    ModalBottomSheet(onDismissRequest = onDismiss, dragHandle = { SheetHandle() }, modifier = Modifier.testTag("profile-sheet")) {
         // Many Profiles can outgrow the sheet, so the list scrolls.
         ProfileList(
             profiles,

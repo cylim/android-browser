@@ -10,6 +10,21 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Result.** The file held three HSTS entries, for `github.com`, `api.github.com` and `collector.github.com`. Each key ended in `^geckoViewUserContextId=gvctx6a726e792d70726f66696c652d687374732d61&partitionKey=%28https%2Cgithub.com%29`, which is Profile `hsts-a`'s session context. No entry lacked a context. The engine looks an entry up by the whole key, so a Profile with another context, such as `hsts-b` (`gvctx…2d62`), finds none of them.
 - **Why no test.** GeckoView has no call that reads HSTS state. The tests that keep connections and HTTP sign-ins apart are `ProfileNetworkTest` ([SPEC](SPEC.md), "Profiles").
 
+## Android 10 unlocks with the screen lock's own check
+
+- **Claim.** On Android 10 without a fingerprint, face or iris sensor, Unlock asks for the screen lock's PIN, pattern or password. Only the right one opens a locked Profile or a locked web app window, and a wrong one or Back leaves it locked (SPEC, "Locks").
+- **Seen.** 2026-12-25, emulator-5560 (`okapi-score-api29`, Android 10, x86_64), debug build of `score/proof4` on GeckoView 162.
+- **Method.** Every emulator image has a fingerprint sensor, and the emulator has no switch to take it out, so `ScreenLockUnlockTest` tells the app it has none (`BiometricSensor.present`), the one place the code asks. Everything after that is Android's own: the test sets a PIN with `locksettings set-pin`, taps Unlock, and types into the PIN screen with `input text` and Enter. It clears the PIN again with `locksettings clear` and checks that `KeyguardManager.isDeviceSecure` is false, so no PIN stays behind.
+- **Result.** Unlock opened Settings' `ConfirmLockPassword` screen. A wrong PIN kept that screen up. Back took two presses, the first putting the keyboard away, and left the Profile covered and locked. The right PIN closed the screen and showed the Profile's window. A web app of the locked Profile, opened from its Home Screen Shortcut, showed its own cover, loaded nothing behind a wrong PIN, and showed its page after the right one. `OK (2 tests)`.
+- **Route.** `UnlockRouteTest` holds which check asks: the screen lock on Android 10 without a sensor or after a sensor error, Android's prompt otherwise, and nothing after the person backs out.
+
+## A download that fills the storage says so
+
+- **Claim.** When the device's storage fills during a download, its row says "Not enough storage" and its notification says the storage is full, not only "Download failed" (SPEC, "Downloads").
+- **Seen.** 2026-12-26, emulator-5560 with Android 10 (`okapi-score-api29`) and with Android 17 (`JRNY_Pixel_7_API_37`), both x86_64, debug build of `score/proof4` on GeckoView 162.
+- **Method.** `SystemDownloaderTest#aDownloadThatFillsTheStorageSaysSo` fills the storage with a file of its own (`posix_fallocate` in the app's files folder, on the same partition as the shared Downloads folder) until 16 MB are left, then downloads an endless body into MediaStore through the real `SystemDownloader`. It deletes both files at the end, so the storage is free again.
+- **Result.** The write failed with an `ErrnoException(ENOSPC)` in its cause chain, the file's status was `Failed(NoSpace)`, and its notification read "… didn't download: the device's storage is full". The same on both versions: on Android 17 MediaStore writes through FUSE, and the errno still came through. `SystemDownloaderTest` passed whole on each.
+
 ## Removal checks
 
 A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.
@@ -24,6 +39,7 @@ A test proves a protection only if it fails without it. Each row names the prote
 | A push sender's key must be a point on P-256 (`PushCrypto.publicKey`) | The curve check, made false | `PushCryptoTest#aSenderKeyOffTheCurveIsNoKey`: a point off the curve was taken as a key | 2026-12-24 |
 | A site's notification on screen stops naming its site once its Profile's lock is turned on (`SiteNotifications.relabel`) | The call in `BrowserState.update` | `WebNotificationsTest#aNotificationOnScreenSaysNothingOfItsSiteOnceTheLockIsOn`: the notification still read "Lunch is ready" after 5 seconds | 2026-12-24 |
 | A web app starts only on the origin of the page that named its manifest (`WebApp.of`) | The origin check on `start_url` | `WebAppTest#aStartOrScopeOnAnotherSiteIsNotTaken` and `#aManifestCantStartElsewhereOrHideAnotherSitesAddress`: a start on another site, on http and on another port was taken | 2026-12-24 |
+| A locked Profile's Tab isn't made live behind its cover (`BrowserScreen`, `covering`) | The cover, by making its condition false | `LocksUiTest#anIncomingLinkToALockedProfileWaitsForTheUnlock`: "the locked Profile's Tab was made live". Before, the test only checked that no request reached the test server after a 2 second sleep, and that check still passed with the cover gone, since the engine may hold a first load for longer. The test failed later, at the Unlock button | 2026-12-26 |
 
 ## A Private Tab's site permissions never reach disk
 

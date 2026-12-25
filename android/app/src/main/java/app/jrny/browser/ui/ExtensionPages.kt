@@ -79,6 +79,7 @@ fun ExtensionPopup(private: Boolean, profiles: List<Profile>) {
         // The sheet is a window of its own: over a Private Tab it can't be captured either.
         properties = ModalBottomSheetProperties(securePolicy = if (private) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit),
         modifier = Modifier.testTag("extension-popup"),
+        dragHandle = { SheetHandle() },
     ) {
         Column(Modifier.padding(horizontal = 16.dp)) {
             Text(nameOf(popup.extension), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })

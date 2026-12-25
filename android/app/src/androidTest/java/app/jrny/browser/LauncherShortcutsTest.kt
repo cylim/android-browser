@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import app.jrny.browser.TestPages.settle
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.content.pm.ShortcutManager
@@ -133,7 +134,7 @@ class LauncherShortcutsTest {
             // The search widget sends the same New Tab.
             send(LauncherShortcuts.ACTION_NEW_TAB)
             compose.waitUntil(10_000) { tabs().size == before.size + 1 }
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             compose.onNodeWithTag("locked-screen").assertExists()
             assertTrue(server.requests.none { it.first == "/page" })
         } finally {
@@ -166,7 +167,7 @@ class LauncherShortcutsTest {
             )
             await("shortcut opened") { browser.active.value?.selected?.url == server.url("/page") }
             context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            Thread.sleep(2_000)
+            settle(compose, 2_000)
             compose.onNodeWithTag("locked-screen").assertExists()
             compose.onNodeWithText("linked", substring = true).assertDoesNotExist()
             assertTrue(server.requests.none { it.first == "/page" })

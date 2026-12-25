@@ -1,35 +1,63 @@
 package app.jrny.browser.ui
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.test.DeviceConfigurationOverride
+import android.content.Context
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.FontScale
-import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.then
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.toSize
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.BrowserServices
+import app.jrny.browser.BrowserState
+import app.jrny.browser.FakeDownloader
+import app.jrny.browser.Repositories
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.TestPages.titled
-import app.jrny.browser.profile.ProfileId
-import app.jrny.browser.profile.WebProfile
-import app.jrny.browser.settings.Settings
-import app.jrny.browser.tab.Tab
+import app.jrny.browser.backup.BackupStep
+import app.jrny.browser.data.JrnyDatabase
+import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.DownloadStatus
+import app.jrny.browser.download.Failure
+import app.jrny.browser.engine.Extensions
+import app.jrny.browser.icons.SiteIconStore
+import app.jrny.browser.library.Folder
+import app.jrny.browser.rules.LinkWrapperRepository
+import app.jrny.browser.rules.SitePattern
+import app.jrny.browser.settings.SearchSuggestions
+import app.jrny.browser.settings.SettingsRepository
+import app.jrny.browser.settings.ThemeChoice
+import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.ui.theme.JrnyTheme
 import com.google.android.apps.common.testing.accessibility.framework.AccessibilityViewCheckResult
 import com.google.android.apps.common.testing.accessibility.framework.checks.TouchTargetSizeCheck
 import com.google.android.apps.common.testing.accessibility.framework.integrations.espresso.AccessibilityValidator
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import org.hamcrest.Description
 import org.hamcrest.TypeSafeMatcher
 import org.junit.After
@@ -39,10 +67,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Google's Accessibility Test Framework checks the browser's screens at normal and 200% text:
- * touch targets, labels, contrast and the rest it knows. Each screen is checked as it shows: the
- * window with a page, the page menu, Settings, History, Bookmarks and Downloads. A failure names
- * the view and what is wrong with it.
+ * Google's Accessibility Test Framework checks every screen of the browser with content in it:
+ * touch targets, labels, contrast and the rest it knows. The window is the real one over a
+ * BrowserState whose Profile has a visit, a bookmark in a Folder, a running and a failed
+ * download, a Site Rule and uBlock Origin. The walk opens the page menu, the Tab Overview in list
+ * and grid, the Profile sheet and editor, every panel, each Settings dialog and the backup
+ * dialogs, and scrolls each through. It runs at normal and 200% text, in dark theme and in
+ * Arabic. A failure names the screen and the view.
  *
  * The window takes the device's own size, since the checks measure the screen's real pixels: a
  * forced size would scale them. Run it on the phone for the Bottom Bar layout and on the tablet
@@ -55,8 +86,16 @@ class AccessibilityChecksTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private lateinit var tab: Tab
-    private var settings by mutableStateOf(Settings())
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val database = JrnyDatabase.inMemory(context)
+    private val repositories = Repositories(database)
+    private val settingsFile = "test-accessibility-${System.nanoTime()}"
+    private val settings = SettingsRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
+    private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
+    private val iconFolder = java.io.File(context.cacheDir, "test-accessibility-icons-${System.nanoTime()}")
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val downloader = FakeDownloader()
+    private lateinit var browser: BrowserState
 
     /**
      * The whole touch areas of the controls that show only in part, cut by the edge of what
@@ -80,30 +119,49 @@ class AccessibilityChecksTest {
     }
 
     @Before
-    fun createTab() {
+    fun start() {
         compose.enableAccessibilityChecks(AccessibilityValidator().setRunChecksFromRootView(true).setSuppressingResultMatcher(cutByScrolling))
-        compose.runOnUiThread {
-            tab = Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-accessibility")))
-            // With a page, so the address field doesn't take focus and open the keyboard by itself.
-            tab.load(titled("start"))
+        runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
+        val services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
+        browser = onMain { BrowserState(context, services, scope) }
+        await("the first Profile", 15_000) { browser.activeProfile.value != null }
+        val profile = onMain { browser.activeProfile.value!! }
+        runBlocking {
+            repositories.history.record(profile.id, "https://news.example.com/today")
+            repositories.bookmarks.add(profile.id, "https://docs.example.com/", "Docs")
+            val folder = repositories.bookmarks.addFolder(profile.id, "Work")!!
+            val docs = repositories.bookmarks.bookmarks(profile.id).first().first { it.url == "https://docs.example.com/" }
+            repositories.bookmarks.move(docs, Folder(folder, "Work"))
+            for ((name, status) in listOf("report.pdf" to DownloadStatus.Running(0.4f), "photos.zip" to DownloadStatus.Failed(Failure.NoSpace))) {
+                val address = "content://test/accessibility/$name"
+                downloader.status[address] = status
+                repositories.downloads.addSaved(profile.id, address, DownloadRequest("https://files.example.com/$name", name, "application/octet-stream", 2_000_000))
+            }
         }
-        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "start navigate" }
+        onMain { browser.saveSiteRule(null, SitePattern.forSiteOf("https://mail.example.com/")!!, profile) }
+        await("the Site Rule", 15_000) { browser.siteRules.value.isNotEmpty() }
+        // uBlock Origin, which the engine installs at its first start.
+        await("uBlock Origin", 60_000) { Extensions.installed.any { it.id == Extensions.DEFAULTS.first().id } }
+        // With a page, so the address field doesn't take focus and open the keyboard by itself.
+        await("a Tab", 15_000) { browser.active.value != null }
+        val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
+        onMain { tab.load(titled("start")) }
+        await("the page", 15_000) { !tab.isLoading && tab.title == "start navigate" }
     }
 
     @After
-    fun destroyTab() {
-        if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
+    fun close() {
+        onMain { browser.destroy() }
+        runBlocking { scope.coroutineContext.job.cancelAndJoin() }
+        database.close()
+        context.deleteSharedPreferences(settingsFile)
+        iconFolder.deleteRecursively()
     }
 
-    private fun show(fontScale: Float) = compose.setContent {
-        DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale)) {
-            JrnyTheme(settings.theme) {
-                BrowserWindow(
-                    tab,
-                    TestTabs.ui(),
-                    TestProfiles.ui(),
-                    settings = SettingsUi(settings, update = { change -> settings = change(settings) }, version = "1.2.3"),
-                )
+    private fun show(fontScale: Float, theme: ThemeChoice, language: String) = compose.setContent {
+        DeviceConfigurationOverride(DeviceConfigurationOverride.FontScale(fontScale) then DeviceConfigurationOverride.Locales(LocaleList(language))) {
+            CompositionLocalProvider(LocalAuthenticator provides Unasked) {
+                JrnyTheme(theme) { BrowserScreen(browser) }
             }
         }
     }
@@ -112,7 +170,7 @@ class AccessibilityChecksTest {
     private fun check(screen: String) {
         compose.waitForIdle()
         // The test's window fills the screen, so its coordinates are the screen's.
-        val density = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics.density
+        val density = context.resources.displayMetrics.density
         cut = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes()
             .filter { it.size.height > it.boundsInWindow.height + 1 || it.size.width > it.boundsInWindow.width + 1 }
             .map {
@@ -122,28 +180,154 @@ class AccessibilityChecksTest {
         try {
             compose.onRoot().tryPerformAccessibilityChecks()
         } catch (e: Throwable) {
-            throw AssertionError("On $screen: ${e.message}", e)
+            // The framework names no view for a missing label, so the nodes that can be tapped with no words are listed.
+            val unlabeled = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes().filter {
+                it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() && it.config.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() &&
+                    it.children.none { child -> !child.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() }
+            }.joinToString { "${it.config.getOrNull(SemanticsProperties.TestTag)} at ${it.boundsInWindow}" }
+            throw AssertionError("On $screen: ${e.message}\nTappable with no words: $unlabeled", e)
         }
     }
 
-    /** Checks the window, then the page menu and each panel it leads to. */
-    private fun walk(fontScale: Float) {
-        show(fontScale)
-        check("the window")
-        for ((item, panel) in listOf("menu-settings" to "Settings", "menu-history" to "History", "menu-bookmarks" to "Bookmarks", "menu-downloads" to "Downloads")) {
-            compose.onNodeWithTag("page-menu").performClick()
-            check("the page menu")
-            compose.onNodeWithTag(item).performScrollTo().performClick()
-            compose.onNodeWithTag("panel-$panel").assertExists()
-            check(panel)
-            // The checks see only what is on screen, so the panel scrolls through, a screen at a time.
-            repeat(SCROLLS) { step ->
-                compose.onNodeWithTag("panel-$panel").performTouchInput { swipeUp() }
-                check("$panel, scrolled ${step + 1} times")
-            }
-            Espresso.pressBack()
+    /** What shows of the nodes that scroll, to see when a swipe moves nothing more. */
+    private fun shownText(): List<String> = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.Text), useUnmergedTree = true)
+        .fetchSemanticsNodes().map { "${it.config.getOrNull(SemanticsProperties.Text)}@${it.positionInWindow.y.toInt()}" }
+
+    /** Checks [screen], then swipes [scrolling] up a screen at a time to its end, checking each. */
+    private fun checkThrough(screen: String, scrolling: String) {
+        check(screen)
+        repeat(MAX_SCROLLS) { step ->
+            val before = shownText()
+            compose.onNodeWithTag(scrolling).performTouchInput { swipeUp() }
             compose.waitForIdle()
+            if (shownText() == before) return
+            check("$screen, scrolled ${step + 1} times")
         }
+    }
+
+    private fun shows(tag: String) = compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
+
+    /** Scrolls to [tag] when it sits in a list, as on the phone, and taps it. */
+    private fun tap(tag: String) {
+        val node = compose.onNodeWithTag(tag)
+        runCatching { node.performScrollTo() }
+        node.performClick()
+    }
+
+    private fun back() {
+        Espresso.pressBack()
+        compose.waitForIdle()
+    }
+
+    private fun openPanel(item: String, panel: String) {
+        compose.onNodeWithTag("page-menu").performClick()
+        tap(item)
+        compose.waitUntil(5_000) { shows("panel-$panel") }
+    }
+
+    /** Opens [row] in Settings, checks what it opens, scrolling [scrolling] when given, and goes back. */
+    private fun fromSettings(row: String, opens: String, scrolling: String? = null) {
+        tap(row)
+        compose.waitUntil(5_000) { shows(opens) }
+        if (scrolling != null) checkThrough(row, scrolling) else check(row)
+        back()
+        compose.waitUntil(5_000) { shows("panel-Settings") }
+    }
+
+    private fun walk(fontScale: Float, theme: ThemeChoice = ThemeChoice.Light, language: String = "en") {
+        show(fontScale, theme, language)
+        check("the window")
+        compose.onNodeWithTag("page-menu").performClick()
+        check("the page menu")
+        back()
+
+        // The Tab Overview of the Bottom Bar layout, in a list and in a grid.
+        if (shows("tab-count")) {
+            compose.onNodeWithTag("tab-count").performClick()
+            compose.waitUntil(5_000) { shows("tab-overview") }
+            check("the Tab Overview")
+            compose.onNodeWithTag("tab-grid-toggle").performClick()
+            compose.waitUntil(5_000) { shows("tab-grid") }
+            check("the Tab Overview's grid")
+            compose.onNodeWithTag("tab-grid-toggle").performClick()
+            compose.onNodeWithTag("close-overview").performClick()
+        }
+
+        // The Profile sheet, or the Sidebar's Profile list, and the editor of a new Profile.
+        compose.onNodeWithTag(if (shows("profile-switcher")) "profile-switcher" else "profile-avatar").performClick()
+        compose.waitUntil(5_000) { shows("new-profile") }
+        check("the Profile list")
+        tap("new-profile")
+        compose.waitUntil(5_000) { shows("profile-editor") }
+        checkThrough("the Profile editor", "profile-editor")
+        back()
+        if (shows("profile-editor")) back()
+        if (shows("new-profile")) back()
+
+        for ((item, panel) in listOf(
+            "menu-history" to "History",
+            "menu-bookmarks" to "Bookmarks",
+            "menu-reading-list" to "ReadingList",
+            "menu-downloads" to "Downloads",
+            "menu-extensions" to "Extensions",
+        )) {
+            openPanel(item, panel)
+            checkThrough(panel, "panel-$panel")
+            back()
+        }
+
+        // An extension's own page.
+        openPanel("menu-extensions", "Extensions")
+        tap("extension-${Extensions.DEFAULTS.first().id}")
+        compose.waitUntil(5_000) { shows("extension-permissions") }
+        checkThrough("uBlock Origin's page", "panel-Extension")
+        back()
+        back()
+
+        openPanel("menu-settings", "Settings")
+        checkThrough("Settings", "panel-Settings")
+        for ((row, opens) in listOf(
+            "setting-secure-dns" to "secure-dns-dialog",
+            "setting-push" to "push-dialog",
+            "setting-sync" to "sync-dialog",
+            "setting-export-backup" to "export-backup-dialog",
+            "setting-clear-data" to "clear-data-dialog",
+        )) fromSettings(row, opens)
+        fromSettings("setting-translations", "panel-Translations", "panel-Translations")
+        fromSettings("setting-site-settings", "panel-SiteSettings", "panel-SiteSettings")
+
+        tap("setting-site-rules")
+        compose.waitUntil(5_000) { shows("site-rules-list") }
+        check("Site Rules")
+        tap("add-site-rule")
+        compose.waitUntil(5_000) { shows("site-rule-editor") }
+        check("the Site Rule editor")
+        back()
+        tap("site-rules-link-wrappers")
+        compose.waitUntil(5_000) { shows("link-wrappers-list") }
+        checkThrough("Link Wrappers", "link-wrappers-list")
+        tap("add-link-wrapper")
+        compose.waitUntil(5_000) { shows("link-wrapper-editor") }
+        check("the Link Wrapper editor")
+        back()
+        back()
+        back()
+
+        // A backup file the person opened: first its password, then what it holds.
+        val file = android.net.Uri.fromFile(java.io.File(context.cacheDir, "$settingsFile.okapibackup"))
+        onMain { browser.exportBackup(file, "a long backup password".toCharArray(), history = true) }
+        await("the backup", 15_000) { browser.backupStep == BackupStep.Exported }
+        compose.waitUntil(5_000) { shows("backup-ok") }
+        check("the backup's done")
+        tap("backup-ok")
+        onMain { browser.openBackup(file) }
+        compose.waitUntil(15_000) { shows("backup-password-dialog") }
+        check("the backup's password")
+        onMain { browser.unlockBackup("a long backup password".toCharArray()) }
+        compose.waitUntil(15_000) { shows("import-backup-dialog") }
+        checkThrough("the backup's import", "import-backup-dialog")
+        back()
+        java.io.File(context.cacheDir, "$settingsFile.okapibackup").delete()
     }
 
     @Test
@@ -152,8 +336,20 @@ class AccessibilityChecksTest {
     @Test
     fun theScreensPassTheChecksAt200PercentText() = walk(2f)
 
+    @Test
+    fun theScreensPassTheChecksInDarkTheme() = walk(1f, ThemeChoice.Dark)
+
+    @Test
+    fun theScreensPassTheChecksInArabicAt200PercentText() = walk(2f, language = "ar")
+
+    /** The walk never unlocks anything. */
+    private object Unasked : Authenticator {
+        override val available = false
+        override fun ask(title: String, onUnlocked: () -> Unit) {}
+    }
+
     private companion object {
         /** Enough to reach the end of Settings at 200% text on a phone. */
-        const val SCROLLS = 12
+        const val MAX_SCROLLS = 16
     }
 }
