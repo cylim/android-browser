@@ -112,7 +112,9 @@ var okapiSavePage = null;
       const original = originals[i];
       const element = copies[i];
       const tag = element.localName;
-      if (/^(script|noscript|iframe|frame|frameset|object|embed|applet|base|meta|portal|template)$/.test(tag)) {
+      // The raw-text elements xmp, noembed, noframes and plaintext go too: a page could write
+      // markup into their text that the copy would read as markup.
+      if (/^(script|noscript|iframe|frame|frameset|object|embed|applet|base|meta|portal|template|xmp|noembed|noframes|plaintext)$/.test(tag)) {
         doomed.push(element);
         continue;
       }
@@ -181,6 +183,8 @@ var okapiSavePage = null;
       } else if (tag === "textarea") {
         element.textContent = "";
       }
+      // A box the person types in, as a message box of webmail or chat is: what is in it stays out.
+      if (original.isContentEditable && !original.parentElement?.isContentEditable) element.replaceChildren();
     }
     for (const element of doomed) element.remove();
 
