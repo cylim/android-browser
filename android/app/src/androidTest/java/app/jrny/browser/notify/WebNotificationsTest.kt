@@ -130,6 +130,8 @@ class WebNotificationsTest {
         compose.onNodeWithTag("push-hint-action").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("push-dialog").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("push-hint-prompt").assertDoesNotExist()
+        // The open page still notifies, and its notification is up before the next test starts.
+        compose.waitUntil(10_000) { shown().isNotEmpty() }
     }
 
     @Test
