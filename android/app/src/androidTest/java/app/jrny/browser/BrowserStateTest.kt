@@ -2661,7 +2661,10 @@ class BrowserStateTest {
         val page = "<title>cache</title><script>" +
             "function count(){caches.keys().then(function(k){document.title='caches '+k.length})}" +
             "caches.open('okapi-test').then(function(c){return c.put('/x',new Response('a'))}).then(count)</script>"
-        TestServer(mapOf("/cache" to page), loopback = true).use { server ->
+        // A page of the same site that only counts: the clear loads the Profile's open pages again,
+        // and the first page would make its cache again.
+        val counting = "<title>counting</title><script>caches.keys().then(function(k){document.title='left '+k.length})</script>"
+        TestServer(mapOf("/cache" to page, "/count" to counting), loopback = true).use { server ->
             val (personal, work) = personalAndWork()
             val browser = newBrowser()
             val mine = show(browser, active(browser).selected.id)
@@ -2670,6 +2673,7 @@ class BrowserStateTest {
             try {
                 load(mine, server.url("/cache"), "caches 1")
                 load(theirs, server.url("/cache"), "caches 1")
+                load(mine, server.url("/count"), "left 1")
 
                 onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
                 // The clear runs in the background: each look asks the page again.
