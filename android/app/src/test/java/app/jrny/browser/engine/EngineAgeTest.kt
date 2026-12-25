@@ -75,11 +75,11 @@ class EngineAgeTest {
     }
 
     @Test
-    fun aFreshAnswerOfNoNewerVersionKeepsTheAgeNoticeAwayForThreeDays() {
+    fun anAnswerOfNoNewerVersionNeverHidesAnOldEngine() {
         val old = Instant.parse("2027-02-01T00:00:00Z")
-        val answered = old - Duration.ofDays(3)
-        assertEquals(UpdateNotice.None, UpdateNotice.of(true, KnownRelease(answered.toEpochMilli()), own, built, old))
-        assertEquals(UpdateNotice.EngineOld, UpdateNotice.of(true, KnownRelease((answered - Duration.ofSeconds(1)).toEpochMilli()), own, built, old))
+        // No release yet, or the latest is this version, answered today.
+        assertEquals(UpdateNotice.EngineOld, UpdateNotice.of(true, KnownRelease(old.toEpochMilli()), own, built, old))
+        assertEquals(UpdateNotice.EngineOld, UpdateNotice.of(true, KnownRelease(old.toEpochMilli(), "0.1.0", true), own, built, old))
         // Before the first answer, the age speaks.
         assertEquals(UpdateNotice.EngineOld, UpdateNotice.of(true, null, own, built, old))
     }

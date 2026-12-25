@@ -51,20 +51,13 @@ sealed interface UpdateNotice {
     /** Nothing to say. */
     data object None : UpdateNotice
 
-    /** The engine is old, and no fresh answer from the release list says this is the latest. */
+    /** The engine is old, and the release list names no newer version. */
     data object EngineOld : UpdateNotice
 
     /** The release list named [version], newer than this app, with a [newerEngine] or not. */
     data class Newer(val version: String, val newerEngine: Boolean) : UpdateNotice
 
     companion object {
-        /**
-         * An answer that named no newer version stands in for the engine's age while it is this
-         * fresh: with the check on, the person hears of a new one within a day of it, or within
-         * three days while the device is offline.
-         */
-        val FRESH: Duration = Duration.ofDays(3)
-
         /**
          * What About says at [now], for an app of version [own] whose engine was built at
          * [builtAt], while the person's check is on ([checking]) with the last answer [known].
@@ -73,8 +66,8 @@ sealed interface UpdateNotice {
             if (checking && known != null) {
                 val named = known.version?.let(AppVersion::parse)
                 if (named != null && own != null && named > own) return Newer(named.toString(), known.newerEngine)
-                if (Duration.between(Instant.ofEpochMilli(known.answeredAt), now) <= FRESH) return None
             }
+            // An answer of no newer version never hides an old engine: it is unpatched all the same.
             return if (EngineAge.isOld(builtAt, now)) EngineOld else None
         }
 

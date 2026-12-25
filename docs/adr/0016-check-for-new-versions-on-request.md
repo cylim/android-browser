@@ -22,7 +22,7 @@ While it is on, and only while the browser window is in use, Okapi asks GitHub's
 
 When a newer version is out, About says "Okapi 0.2.0 is out, with a newer engine and its security fixes." or "Okapi 0.2.0 is out.", and a bar at start says the same until the person dismisses it for that version. Okapi never downloads or installs anything.
 
-An answer from the last three days that names no newer version keeps the engine-age notice away. Without the check, or while its answers are older, the engine-age notice stays, at 22 days now: Mozilla's longest gap between two release builds since 2022 is 21.01 days (`EngineAge.kt` gives the arithmetic).
+An answer that names no newer version doesn't hide the engine-age notice: someone who opens Okapi daily would otherwise get a fresh answer each day and never hear that the engine is old. With the check or without it, the engine-age notice comes at 22 days now: Mozilla's longest gap between two release builds since 2022 is 21.01 days (`EngineAge.kt` gives the arithmetic).
 
 ## Consequences
 
