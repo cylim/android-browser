@@ -502,11 +502,26 @@ class BrowserStateTest {
         await("Back works after the kill") { fresh.canGoBack }
         onMain { fresh.goBack() }
         await("page one") { !fresh.isLoading && fresh.url == server.url("/one") && fresh.title == "one" }
+        onMain { fresh.goForward() }
+        await("page two again") { !fresh.isLoading && fresh.url == server.url("/two") }
+        // The engine's JSON writes each "/" in an address as "\/".
+        fun stateHas(path: String) = fresh.sessionState.toString().replace("\\/", "/").contains(server.url(path))
+        await("the engine describes both") { stateHas("/one") && stateHas("/two") }
 
-        // Clearing the history takes them, from the disk and from the open Tab.
+        // Clearing the history takes them, from the disk and from the open Tab. The Tab forgets
+        // its own description of them at once: the engine sends the next one on a timer of up
+        // to 10 seconds, and leaving the app or unloading the Tab before must not keep the old.
+        val stateKeptThePurge = onMain { stateHas("/one").also { fresh.purgeHistory() } && stateHas("/one") }
+        assertFalse(stateKeptThePurge)
         onMain { restarted.clearHistory(personal) }
-        awaitTrue("pages forgotten") { runBlocking { repositories.tabPages.pages(first.value) }?.contains(server.url("/one")) != true }
         await("Back gone") { !fresh.canGoBack }
+        onMain { restarted.flush() }
+        // The page on screen stays.
+        assertEquals(server.url("/two"), onMain { fresh.url })
+        awaitTrue("pages forgotten") { runBlocking { repositories.tabPages.pages(first.value) }?.contains(server.url("/one")) != true }
+        Thread.sleep(1_500)
+        val afterClear = runBlocking { repositories.tabPages.pages(first.value) }
+        assertFalse(afterClear.orEmpty(), afterClear.orEmpty().contains(server.url("/one")))
         // Closing the Tab takes its row with it.
         onMain { restarted.closeTab(first) }
         await("tab closed") { restarted.active.value?.tabs?.none { it.id == first } == true }

@@ -848,14 +848,21 @@ class Tab(
         if (!started) this.title = title
     }
 
-    /** Forgets the Back and Forward pages, as clearing the history does. The page stays. */
+    /**
+     * Forgets the Back and Forward pages, as clearing the history does. The page stays. The
+     * engine describes the Tab anew only on a timer, so the old [sessionState] goes now: unloading
+     * the Tab or leaving the app before must not keep the pages the clear took.
+     */
     fun purgeHistory() {
         session.purgeHistory()
+        sessionState = null
     }
 
     /**
      * The Tab's page and its Back and Forward pages, as the engine last described them, to bring
-     * them back with [restore]. Kept in memory only, never on disk (SPEC, "Tabs").
+     * them back with [restore]. For a normal Tab, [BackForwardPages] also writes it to disk,
+     * trimmed by [KeptHistory] to addresses and titles. A Private Tab's stays in memory only
+     * (SPEC, "Tabs").
      */
     var sessionState: GeckoSession.SessionState? = null
         private set
