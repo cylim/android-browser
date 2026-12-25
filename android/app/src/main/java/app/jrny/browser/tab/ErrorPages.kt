@@ -21,16 +21,17 @@ object ErrorPages {
     enum class Kind { Offline, NotFound, Insecure, HttpOnly, Dangerous, Refused, Other }
 
     /**
-     * Why [error] stopped a page. Without a network the engine can't look the site's name up, and
-     * says so as an unknown host, which is told as no connection, not as a typo, when the device
-     * isn't [online].
+     * Why [error] stopped a page. Without a network the engine reports an unknown host, or a
+     * refused connection for a name it still remembers, so while the device isn't [online] a
+     * network error is told as no connection, not as a typo or a site that is down.
      */
     fun kindOf(error: WebRequestError, online: Boolean = true): Kind = when {
         error.category == WebRequestError.ERROR_CATEGORY_SAFEBROWSING -> Kind.Dangerous
         error.code == WebRequestError.ERROR_HTTPS_ONLY -> Kind.HttpOnly
         error.category == WebRequestError.ERROR_CATEGORY_SECURITY -> Kind.Insecure
         error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
-        error.code == WebRequestError.ERROR_UNKNOWN_HOST -> if (online) Kind.NotFound else Kind.Offline
+        !online -> Kind.Offline
+        error.code == WebRequestError.ERROR_UNKNOWN_HOST -> Kind.NotFound
         error.code == WebRequestError.ERROR_OFFLINE || error.code == WebRequestError.ERROR_NET_TIMEOUT ||
             error.code == WebRequestError.ERROR_NET_INTERRUPT || error.code == WebRequestError.ERROR_NET_RESET -> Kind.Offline
         error.code == WebRequestError.ERROR_CONNECTION_REFUSED || error.code == WebRequestError.ERROR_PORT_BLOCKED -> Kind.Refused
