@@ -121,14 +121,23 @@ class CertificatesTest {
 
         // Another Profile, and the Profile's own Private Tabs, still get the error page, and
         // send the device nothing: the engine would let its certificate through everywhere.
-        val served = server.requests.size
-        assertRefused(newTab(WebProfile.of(ProfileId("test-cert-other"))), address)
+        // Requests for the device's page: its icon may still come in for the Tab that opened it.
+        fun served() = server.requests.count { it.first == "/" }
+        val served = served()
+        val otherTab = newTab(WebProfile.of(ProfileId("test-cert-other")))
+        assertRefused(otherTab, address)
         val privateTab = newTab(WebProfile.privateOf(ProfileId("test-cert-own"), 1))
         assertRefused(privateTab, address)
-        assertEquals(served, server.requests.size)
-        // Each gets its own way past, in two steps.
+        assertEquals(served, served())
+        // Each gets its own way past, in two steps, and reading the certificate for the details
+        // sends the device nothing either, though the engine would now let the handshake through.
         onMain { privateTab.showCertificateDetails() }
         await("private details") { privateTab.certificateAsk != null }
+        onMain { otherTab.showCertificateDetails() }
+        await("other Profile's details") { otherTab.certificateAsk != null }
+        assertEquals(TestCertificate.certificate, onMain { otherTab.certificateAsk!!.certificate })
+        Thread.sleep(500)
+        assertEquals("requests: ${server.requests}", served, served())
     }
 
     /**

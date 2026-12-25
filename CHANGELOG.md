@@ -475,6 +475,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Turning on "Close Tabs after 30 days" asks first when it would close Tabs at once, and says how many. Its text now says that "Recently closed" keeps only each Profile's latest 10.
 - Fixed: a reading list page with a long copy in Japanese, Chinese or another language of three bytes a character could crash Okapi when it showed the copy offline. Such a copy is no longer kept.
 - Fixed: with an engine of your own chosen from before keywords, a search that began with its site's name, such as `kagi pricing`, lost that word. The chosen engine's own keyword now counts as a word of the search.
+- Fixed: after one Profile let a device's certificate through, "Details" on that device's error page in another Profile, or in a Private Tab, sent the device a request. The details now show the certificate let through, and send nothing.
 
 ### Known limits
 

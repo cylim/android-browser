@@ -6,8 +6,12 @@
 // The certificate exceptions given in this process, as "host:port" to the session contexts given
 // them. The engine lets an excepted certificate through for every context, so every request to
 // such a host from another context is cancelled here before it is sent (SPEC, "Error pages").
-// The channels that read a certificate for the details are let through: they send nothing.
+// The channels that read a certificate for the details are let through: no exception holds for
+// their host yet, so their handshake fails and they send nothing.
 const certificateExceptions = new Map();
+// The certificate each "host:port" was let through with. Another context's details show it,
+// as reading it again would send a request: the engine now lets the handshake through.
+const exceptedCertificates = new Map();
 const inspecting = new WeakSet();
 const contextKey = (contextId, privateMode) => `${contextId}|${privateMode ? 1 : 0}`;
 const refuseOtherContexts = {
@@ -35,6 +39,7 @@ this.okapiEngine = class extends ExtensionAPI {
       overrides.clearValidityOverride(hostPort.substring(0, hostPort.lastIndexOf(":")), port, {});
     }
     certificateExceptions.clear();
+    exceptedCertificates.clear();
   }
 
   getAPI() {
@@ -58,6 +63,11 @@ this.okapiEngine = class extends ExtensionAPI {
           const uri = Services.io.newURI(`https://${host}:${port}/`);
           const sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
           const hsts = sss.isSecureURI(uri, attributes);
+          const hostPort = `${uri.asciiHost}:${port}`;
+          const allowed = certificateExceptions.get(hostPort);
+          if (allowed && !allowed.has(contextKey(contextId, privateMode))) {
+            return { certificate: exceptedCertificates.get(hostPort), overridable: true, hsts };
+          }
           const { NetUtil } = ChromeUtils.importESModule("resource://gre/modules/NetUtil.sys.mjs");
           const channel = NetUtil.newChannel({
             uri,
@@ -101,6 +111,7 @@ this.okapiEngine = class extends ExtensionAPI {
           if (!certificateExceptions.size) Services.obs.addObserver(refuseOtherContexts, "http-on-modify-request");
           if (!certificateExceptions.has(hostPort)) certificateExceptions.set(hostPort, new Set());
           certificateExceptions.get(hostPort).add(contextKey(contextId, privateMode));
+          exceptedCertificates.set(hostPort, certificate);
         },
         // The same exception the engine's own "Continue to HTTP Site" gives
         // (Document.reloadWithHttpsOnlyException): for the site's http origin, in one session
