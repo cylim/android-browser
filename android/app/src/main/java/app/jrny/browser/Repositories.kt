@@ -184,6 +184,7 @@ class BrowserServices(
         // A recording notification names the site and Profile only while the Profile has no lock (SPEC, "Camera and microphone").
         if (!recordingServed) {
             recordingServed = true
+            app.jrny.browser.media.Recording.cancelLeftOver(context)
             val profiles = repositories.profiles.profiles.stateIn(scope, SharingStarted.Eagerly, emptyList())
             app.jrny.browser.media.Recording.profileOf = { id -> profiles.value.firstOrNull { it.id == id } }
             scope.launch { profiles.collect { app.jrny.browser.media.Recording.relabel(context) } }

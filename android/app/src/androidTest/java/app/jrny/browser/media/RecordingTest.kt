@@ -2,6 +2,7 @@ package app.jrny.browser.media
 
 import android.Manifest
 import android.app.Notification
+import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
@@ -109,6 +110,27 @@ class RecordingTest {
 
     private fun shownText(): String = notification()!!.extras.let {
         "${it.getCharSequence(Notification.EXTRA_TITLE)} | ${it.getCharSequence(Notification.EXTRA_TEXT)}"
+    }
+
+    @Test
+    fun aNotificationAnEndedProcessLeftGoesWhenTheAppStarts() {
+        // As a process that Android ended while a page recorded leaves it, naming the site and Profile.
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.createNotificationChannel(NotificationChannel(Recording.CHANNEL, "recording", NotificationManager.IMPORTANCE_LOW))
+        val leftOver = Notification.Builder(context, Recording.CHANNEL).setSmallIcon(app.jrny.browser.R.drawable.ic_notification)
+            .setContentTitle("Using your camera").setContentText("meet.example in Work").setOngoing(true).build()
+        manager.notify("left-over", Recording.ID, leftOver)
+        await("left over shown") { manager.activeNotifications.any { it.tag == "left-over" } }
+
+        val browser = newBrowser()
+        await("left over gone") { manager.activeNotifications.none { it.tag == "left-over" } }
+
+        // A page that records now still gets its own.
+        val (_, tab) = shownTab(browser)
+        val profile = onMain { browser.active.value!!.profile }
+        runBlocking { repositories.siteSettings.set(profile.id, SiteOrigin.of(server.url("/"))!!, SiteSetting.Camera, true) }
+        record(tab)
+        assertEquals("Using your camera | 127.0.0.1 in Personal", shownText())
     }
 
     @Test

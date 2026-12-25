@@ -59,6 +59,16 @@ object Recording {
     /** What may be named has changed, as a lock was turned on or off or a Profile renamed: every notification says it again. */
     fun relabel(context: Context) = keys.keys.toList().forEach { changed(context, it) }
 
+    /**
+     * Takes back the notifications a process before this one left, as it ended without closing
+     * its Tabs: no page records any more, and they could still name a site and a Profile that has
+     * a lock since.
+     */
+    fun cancelLeftOver(context: Context) {
+        val manager = manager(context.applicationContext)
+        manager.activeNotifications.filter { it.id == ID && it.tag !in keys.values }.forEach { manager.cancel(it.tag, ID) }
+    }
+
     /** "Stop" on [key]'s notification. */
     fun stop(key: String) = tabFor(key)?.stopRecording()
 
@@ -112,7 +122,7 @@ object Recording {
     const val ACTION_SHOW = "app.jrny.browser.action.SHOW_RECORDING"
     const val EXTRA_KEY = "key"
     internal const val ID = 3
-    private const val CHANNEL = "recording"
+    internal const val CHANNEL = "recording"
 }
 
 /** "Stop" on a recording notification. Not exported; only the notification's own intent reaches it. */
