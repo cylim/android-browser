@@ -49,6 +49,7 @@ import app.jrny.browser.library.HistoryRange
 import kotlin.math.roundToInt
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
+import kotlinx.coroutines.launch
 
 /** The app's settings and how to change them. */
 class SettingsUi(
@@ -79,6 +80,8 @@ class SettingsUi(
      * no offer is made: once answered, or while uBlock Origin is off.
      */
     val cookieOffer: ((Boolean) -> Unit)? = null,
+    /** How many Tabs "Close Tabs after 30 days" would close now, in every Profile. */
+    val countOldTabs: suspend () -> Int = { 0 },
 )
 
 /**
@@ -141,6 +144,19 @@ fun SettingsPanel(
     }
     var syncing by remember { mutableStateOf(false) }
     if (syncing) SyncDialog(ui.sync) { syncing = false }
+    // Turning "Close Tabs after 30 days" on asks first when it would close Tabs at once.
+    var closingOld by remember { mutableStateOf<Int?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    closingOld?.let { count ->
+        CloseOldTabsDialog(
+            count,
+            onClose = {
+                ui.update { it.copy(closeOldTabs = true) }
+                closingOld = null
+            },
+            onDismiss = { closingOld = null },
+        )
+    }
     if (clearing) {
         ClearBrowsingDataDialog(
             profileName,
@@ -310,7 +326,16 @@ fun SettingsPanel(
                 explanation = stringResource(R.string.close_old_tabs_explanation),
                 checked = settings.closeOldTabs,
                 tag = "setting-close-old-tabs",
-            ) { on -> ui.update { it.copy(closeOldTabs = on) } }
+            ) { on ->
+                if (!on) {
+                    ui.update { it.copy(closeOldTabs = false) }
+                } else {
+                    scope.launch {
+                        val count = ui.countOldTabs()
+                        if (count == 0) ui.update { it.copy(closeOldTabs = true) } else closingOld = count
+                    }
+                }
+            }
             LanguageRow()
             DefaultBrowserRow()
 

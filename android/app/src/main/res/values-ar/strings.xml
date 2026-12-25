@@ -716,7 +716,10 @@
     <string name="inactive_tabs_setting">علامات التبويب غير النشطة</string>
     <string name="inactive_tabs_explanation">تتجمع علامات التبويب التي لم تنظر إليها منذ 14 يومًا تحت \"غير نشطة\" في نهاية قائمة علامات التبويب</string>
     <string name="close_old_tabs_setting">إغلاق علامات التبويب بعد 30 يومًا</string>
-    <string name="close_old_tabs_explanation">تُغلق علامات التبويب التي لم تنظر إليها منذ 30 يومًا عند فتح Okapi وتنتقل إلى \"المغلقة مؤخرًا\". تبقى علامات التبويب المثبّتة وعلامات التبويب في المجلدات</string>
+    <string name="close_old_tabs_explanation">تُغلق علامات التبويب التي لم تنظر إليها منذ 30 يومًا عند فتح Okapi وتنتقل إلى \"المغلقة مؤخرًا\"، التي تحتفظ بآخر 10 لكل ملف شخصي. تبقى علامات التبويب المثبّتة وعلامات التبويب في المجلدات</string>
+    <string name="close_old_tabs_confirm_title">هل تريد إغلاق علامات التبويب القديمة الآن؟</string>
+    <string name="close_old_tabs_confirm_body">علامات التبويب التي ستُغلق الآن: %1$d. لا تحتفظ \"المغلقة مؤخرًا\" إلا بآخر 10 لكل ملف شخصي، لذا لا يمكن فتح الباقي مرة أخرى.</string>
+    <string name="close_old_tabs_confirm">إغلاقها</string>
     <string name="get_newest_version">الحصول على أحدث إصدار</string>
     <string name="engine_old">بُني المحرك في هذا الإصدار في %1$s. قد تكون صدرت إصدارات أحدث فيها إصلاحات أمنية.</string>
     <string name="engine_old_prompt">عمر محرك Okapi أكثر من أربعة أسابيع. قد تكون صدرت إصدارات أحدث فيها إصلاحات أمنية.</string>

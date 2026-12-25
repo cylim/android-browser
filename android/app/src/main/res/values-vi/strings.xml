@@ -621,7 +621,10 @@
     <string name="inactive_tabs_setting">Thẻ không hoạt động</string>
     <string name="inactive_tabs_explanation">Các thẻ bạn không xem trong 14 ngày được gom vào \"Không hoạt động\" ở cuối danh sách thẻ</string>
     <string name="close_old_tabs_setting">Đóng thẻ sau 30 ngày</string>
-    <string name="close_old_tabs_explanation">Các thẻ bạn không xem trong 30 ngày sẽ đóng khi bạn mở Okapi và chuyển vào \"Đóng gần đây\". Thẻ đã ghim và thẻ trong thư mục được giữ lại</string>
+    <string name="close_old_tabs_explanation">Các thẻ bạn không xem trong 30 ngày sẽ đóng khi bạn mở Okapi và chuyển vào \"Đóng gần đây\", nơi giữ 10 thẻ mới nhất của mỗi hồ sơ. Thẻ đã ghim và thẻ trong thư mục được giữ lại</string>
+    <string name="close_old_tabs_confirm_title">Đóng các thẻ cũ ngay bây giờ?</string>
+    <string name="close_old_tabs_confirm_body">Số thẻ đóng ngay bây giờ: %1$d. \"Đóng gần đây\" chỉ giữ 10 thẻ mới nhất của mỗi hồ sơ, nên các thẻ còn lại không thể mở lại.</string>
+    <string name="close_old_tabs_confirm">Đóng</string>
     <string name="get_newest_version">Tải phiên bản mới nhất</string>
     <string name="engine_old">Công cụ của phiên bản này được tạo ngày %1$s. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>
     <string name="engine_old_prompt">Công cụ của Okapi đã cũ hơn bốn tuần. Có thể đã có phiên bản mới hơn với các bản sửa lỗi bảo mật.</string>

@@ -56,7 +56,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - "Close all" on the label closes every Inactive Tab. They go on "Recently closed" like any closed Tab.
 - Showing a Tab, or opening one, makes it active again. Tabs from before this version count as shown when the app updated.
 - Settings → Theme → "Inactive Tabs", on at first, turns it off, and every Tab is listed as before. A backup carries neither the setting nor when a Tab was shown.
-- Settings → Theme → "Close Tabs after 30 days", off at first, closes each Profile's ordinary Tabs not shown for 30 days, outside any Folder, when it is turned on and each time Okapi comes to the front. They go on that Profile's "Recently closed". The shown Tab, Pinned Tabs, Tabs in Folders and Private Tabs never close so. A backup doesn't carry the setting. `BrowserStateTest#closeTabsAfter30DaysClosesEveryProfilesOldTabsOntoItsRecentlyClosedList` checks it.
+- Settings → Theme → "Close Tabs after 30 days", off at first, closes each Profile's ordinary Tabs not shown for 30 days, outside any Folder, when it is turned on and each time Okapi comes to the front. They go on that Profile's "Recently closed", which keeps only its latest 10, so the setting's text says so, and turning it on while Tabs would close at once first asks, naming how many. The shown Tab, Pinned Tabs, Tabs in Folders and Private Tabs never close so. A backup doesn't carry the setting. `BrowserStateTest#closeTabsAfter30DaysClosesEveryProfilesOldTabsOntoItsRecentlyClosedList` checks it, and `SettingsUiTest#closeTabsAfter30DaysAsksFirstWhenItWouldCloseTabsAtOnce` the question.
 
 ### Tab search
 

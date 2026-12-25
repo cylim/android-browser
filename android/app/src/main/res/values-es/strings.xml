@@ -659,7 +659,10 @@
     <string name="inactive_tabs_setting">Pestañas inactivas</string>
     <string name="inactive_tabs_explanation">Las pestañas que no has mirado en 14 días se agrupan en \"Inactivas\" al final de la lista de pestañas</string>
     <string name="close_old_tabs_setting">Cerrar pestañas tras 30 días</string>
-    <string name="close_old_tabs_explanation">Las pestañas que no has mirado en 30 días se cierran al abrir Okapi y pasan a \"Cerradas recientemente\". Las pestañas fijadas y las pestañas en carpetas se quedan</string>
+    <string name="close_old_tabs_explanation">Las pestañas que no has mirado en 30 días se cierran al abrir Okapi y pasan a \"Cerradas recientemente\", que guarda las 10 últimas de cada perfil. Las pestañas fijadas y las pestañas en carpetas se quedan</string>
+    <string name="close_old_tabs_confirm_title">¿Cerrar ahora las pestañas antiguas?</string>
+    <string name="close_old_tabs_confirm_body">Pestañas que se cierran ahora: %1$d. \"Cerradas recientemente\" solo guarda las 10 últimas de cada perfil, así que las demás no se podrán volver a abrir.</string>
+    <string name="close_old_tabs_confirm">Cerrarlas</string>
     <string name="get_newest_version">Obtener la versión más reciente</string>
     <string name="engine_old">El motor de esta versión se compiló el %1$s. Puede que haya versiones más nuevas con correcciones de seguridad.</string>
     <string name="engine_old_prompt">El motor de Okapi tiene más de cuatro semanas. Puede que haya versiones más nuevas con correcciones de seguridad.</string>

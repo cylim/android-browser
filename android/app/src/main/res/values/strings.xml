@@ -664,7 +664,10 @@
     <string name="inactive_tabs_setting">Inactive Tabs</string>
     <string name="inactive_tabs_explanation">Tabs you haven\'t looked at for 14 days gather under \"Inactive\" at the end of the Tab list</string>
     <string name="close_old_tabs_setting">Close Tabs after 30 days</string>
-    <string name="close_old_tabs_explanation">Tabs you haven\'t looked at for 30 days close when you open Okapi and go on \"Recently closed\". Pinned Tabs and Tabs in Folders stay</string>
+    <string name="close_old_tabs_explanation">Tabs you haven\'t looked at for 30 days close when you open Okapi and go on \"Recently closed\", which keeps each Profile\'s latest 10. Pinned Tabs and Tabs in Folders stay</string>
+    <string name="close_old_tabs_confirm_title">Close old Tabs now?</string>
+    <string name="close_old_tabs_confirm_body">Tabs that close now: %1$d. \"Recently closed\" keeps only each Profile\'s latest 10, so the others can\'t be opened again.</string>
+    <string name="close_old_tabs_confirm">Close them</string>
     <!-- The engine's age (SPEC, "About") -->
     <string name="get_newest_version">Get the newest version</string>
     <string name="engine_old">The engine in this version was built on %1$s. Newer versions with security fixes may be out.</string>

@@ -58,6 +58,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasText
 import app.jrny.browser.settings.CustomSearch
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -74,6 +75,7 @@ class SettingsUiTest {
 
     private lateinit var tab: Tab
     private var settings by mutableStateOf(Settings())
+    private var oldTabs = 0
     private val asked = mutableListOf<String>()
     private val opened = mutableListOf<String>()
     private val forgotten = mutableListOf<String>()
@@ -115,6 +117,7 @@ class SettingsUiTest {
                         pendingDeletions,
                         version = "1.2.3",
                         pushDistributors = { distributors },
+                        countOldTabs = { oldTabs },
                         profiles = listOf(TestProfiles.personal, TestProfiles.work),
                         setPush = { distributor, profiles ->
                             pushed += distributor to profiles
@@ -147,6 +150,32 @@ class SettingsUiTest {
         // With the keyboard up the menu is short, and Settings is further down it.
         compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
         compose.onNodeWithTag("panel-Settings").assertExists()
+    }
+
+    @Test
+    fun closeTabsAfter30DaysAsksFirstWhenItWouldCloseTabsAtOnce() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        // Nothing to close: it turns on at once.
+        compose.onNodeWithTag("setting-close-old-tabs").performScrollTo().performClick()
+        compose.waitUntil(5_000) { settings.closeOldTabs }
+        compose.onNodeWithTag("close-old-tabs-dialog").assertDoesNotExist()
+        compose.onNodeWithTag("setting-close-old-tabs").performClick()
+        compose.waitUntil(5_000) { !settings.closeOldTabs }
+
+        // 12 would close: it names them and says that only the latest 10 stay. Cancel keeps it off.
+        oldTabs = 12
+        compose.onNodeWithTag("setting-close-old-tabs").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("close-old-tabs-dialog").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithText("Tabs that close now: 12", substring = true).assertExists()
+        compose.onNodeWithText("keeps only each Profile's latest 10", substring = true).assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithTag("close-old-tabs-dialog").assertDoesNotExist()
+        assertFalse(settings.closeOldTabs)
+        compose.onNodeWithTag("setting-close-old-tabs").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("close-old-tabs-confirm").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("close-old-tabs-confirm").performClick()
+        compose.waitUntil(5_000) { settings.closeOldTabs }
     }
 
     @Test

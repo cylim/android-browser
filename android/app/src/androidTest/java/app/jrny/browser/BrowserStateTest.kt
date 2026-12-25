@@ -1012,6 +1012,8 @@ class BrowserStateTest {
         Thread.sleep(1_000)
         assertEquals(before, urls(personal) to urls(work))
 
+        // Settings asks first, naming how many would close: one in each Profile.
+        assertEquals(2, runBlocking { browser.oldTabCount() })
         // Turned on, it closes the old Tabs of every Profile at once.
         settings.update { it.copy(closeOldTabs = true) }
         await("old Tabs closed") { "https://old.example/" !in urls(personal) && "https://work-old.example/" !in urls(work) }

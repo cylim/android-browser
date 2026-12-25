@@ -621,7 +621,10 @@
     <string name="inactive_tabs_setting">不活跃的标签页</string>
     <string name="inactive_tabs_explanation">14 天内没有查看的标签页会归入标签页列表末尾的“不活跃”</string>
     <string name="close_old_tabs_setting">30 天后关闭标签页</string>
-    <string name="close_old_tabs_explanation">30 天内没有查看的标签页会在打开 Okapi 时关闭，并归入“最近关闭”。固定标签页和文件夹中的标签页会保留</string>
+    <string name="close_old_tabs_explanation">30 天内没有查看的标签页会在打开 Okapi 时关闭，并归入“最近关闭”，那里保留每个个人资料最新的 10 个。固定标签页和文件夹中的标签页会保留</string>
+    <string name="close_old_tabs_confirm_title">现在关闭旧标签页？</string>
+    <string name="close_old_tabs_confirm_body">现在要关闭的标签页：%1$d 个。“最近关闭”只保留每个个人资料最新的 10 个，其余的将无法再次打开。</string>
+    <string name="close_old_tabs_confirm">关闭</string>
     <string name="get_newest_version">获取最新版本</string>
     <string name="engine_old">此版本的引擎构建于 %1$s。可能已有包含安全修复的新版本。</string>
     <string name="engine_old_prompt">Okapi 的引擎已超过四周。可能已有包含安全修复的新版本。</string>

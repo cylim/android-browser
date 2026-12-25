@@ -1277,6 +1277,10 @@ class BrowserState(
         }
     }
 
+    /** How many Tabs "Close Tabs after 30 days" would close at [now], in every Profile. */
+    suspend fun oldTabCount(now: Long = System.currentTimeMillis()): Int =
+        profileRepository.profiles.first().sumOf { profile -> tabRepository.tabs(profile.id).first().count { it.isOld(now) } }
+
     /**
      * Closes the Tabs [ids] together, as one action: the Inactive Tabs' "Close all" (SPEC,
      * "Inactive Tabs") or a Folder's "Close its Tabs" (SPEC, "Tabs in Folders"). One "Undo"

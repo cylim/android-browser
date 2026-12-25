@@ -659,7 +659,10 @@
     <string name="inactive_tabs_setting">Abas inativas</string>
     <string name="inactive_tabs_explanation">As abas que você não olha há 14 dias se juntam em \"Inativas\" no fim da lista de abas</string>
     <string name="close_old_tabs_setting">Fechar abas após 30 dias</string>
-    <string name="close_old_tabs_explanation">As abas que você não olha há 30 dias se fecham quando você abre o Okapi e vão para \"Fechadas recentemente\". Abas fixadas e abas em pastas ficam</string>
+    <string name="close_old_tabs_explanation">As abas que você não olha há 30 dias se fecham quando você abre o Okapi e vão para \"Fechadas recentemente\", que guarda as 10 últimas de cada perfil. Abas fixadas e abas em pastas ficam</string>
+    <string name="close_old_tabs_confirm_title">Fechar as abas antigas agora?</string>
+    <string name="close_old_tabs_confirm_body">Abas que se fecham agora: %1$d. \"Fechadas recentemente\" guarda só as 10 últimas de cada perfil, então as outras não poderão ser abertas de novo.</string>
+    <string name="close_old_tabs_confirm">Fechar</string>
     <string name="get_newest_version">Obter a versão mais recente</string>
     <string name="engine_old">O mecanismo desta versão foi compilado em %1$s. Versões mais novas com correções de segurança podem ter saído.</string>
     <string name="engine_old_prompt">O mecanismo do Okapi tem mais de quatro semanas. Versões mais novas com correções de segurança podem ter saído.</string>

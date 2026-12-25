@@ -621,7 +621,10 @@
     <string name="inactive_tabs_setting">非アクティブなタブ</string>
     <string name="inactive_tabs_explanation">14 日間見ていないタブは、タブリストの最後の「非アクティブ」にまとめられます</string>
     <string name="close_old_tabs_setting">30 日後にタブを閉じる</string>
-    <string name="close_old_tabs_explanation">30 日間見ていないタブは、Okapi を開いたときに閉じて「最近閉じたタブ」に入ります。固定タブとフォルダー内のタブは残ります</string>
+    <string name="close_old_tabs_explanation">30 日間見ていないタブは、Okapi を開いたときに閉じて「最近閉じたタブ」に入ります。そこにはプロファイルごとに最新の 10 個が残ります。固定タブとフォルダー内のタブは残ります</string>
+    <string name="close_old_tabs_confirm_title">古いタブを今すぐ閉じますか？</string>
+    <string name="close_old_tabs_confirm_body">今閉じるタブ: %1$d 個。「最近閉じたタブ」にはプロファイルごとに最新の 10 個しか残らないため、それ以外は再び開けません。</string>
+    <string name="close_old_tabs_confirm">閉じる</string>
     <string name="get_newest_version">最新バージョンを入手</string>
     <string name="engine_old">このバージョンのエンジンは %1$s にビルドされました。セキュリティ修正を含む新しいバージョンが出ている可能性があります。</string>
     <string name="engine_old_prompt">Okapi のエンジンは 4 週間以上前のものです。セキュリティ修正を含む新しいバージョンが出ている可能性があります。</string>

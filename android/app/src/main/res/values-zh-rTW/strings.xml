@@ -621,7 +621,10 @@
     <string name="inactive_tabs_setting">閒置分頁</string>
     <string name="inactive_tabs_explanation">14 天內沒有查看的分頁會歸入分頁清單末尾的「閒置」</string>
     <string name="close_old_tabs_setting">30 天後關閉分頁</string>
-    <string name="close_old_tabs_explanation">30 天內沒有查看的分頁會在開啟 Okapi 時關閉，並歸入「最近關閉」。固定分頁和資料夾中的分頁會保留</string>
+    <string name="close_old_tabs_explanation">30 天內沒有查看的分頁會在開啟 Okapi 時關閉，並歸入「最近關閉」，那裡保留每個設定檔最新的 10 個。固定分頁和資料夾中的分頁會保留</string>
+    <string name="close_old_tabs_confirm_title">現在關閉舊分頁？</string>
+    <string name="close_old_tabs_confirm_body">現在要關閉的分頁：%1$d 個。「最近關閉」只保留每個設定檔最新的 10 個，其餘的將無法再次開啟。</string>
+    <string name="close_old_tabs_confirm">關閉</string>
     <string name="get_newest_version">取得最新版本</string>
     <string name="engine_old">這個版本的引擎建置於 %1$s。可能已有包含安全性修正的新版本。</string>
     <string name="engine_old_prompt">Okapi 的引擎已超過四週。可能已有包含安全性修正的新版本。</string>

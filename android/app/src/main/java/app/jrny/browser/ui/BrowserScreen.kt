@@ -243,6 +243,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             setFolder = browser::setSyncFolder,
             stop = browser::stopSync,
         ),
+        countOldTabs = browser::oldTabCount,
         cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
             { hide ->
                 browser.answerCookieOffer()

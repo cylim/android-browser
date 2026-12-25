@@ -472,6 +472,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: when Android ended the app while a page used the camera or microphone, its notification stayed, with the site and Profile in it. It now goes when the app starts again.
 - Fixed: leaving the app, or a Tab unloading, within seconds of clearing the history could write the cleared Back pages to disk again, and an unloaded Tab could bring them back.
 - Fixed: after many Tabs closed at once, a close in another Profile, or Android ending the app while "Undo" showed, kept more than 10 of them on "Recently closed" until the next close in their Profile.
+- Turning on "Close Tabs after 30 days" asks first when it would close Tabs at once, and says how many. Its text now says that "Recently closed" keeps only each Profile's latest 10.
 
 ### Known limits
 
