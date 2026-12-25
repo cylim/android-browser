@@ -392,10 +392,11 @@ fun ProfileEditorDialog(
 /**
  * The choices in rows of [columns], each in a cell of the same width, so the colors, icons and
  * emoji form one grid whatever the dialog's width. A last row with fewer keeps the cells' places.
+ * A screen reader hears them as one group of choices, with each one's place in it.
  */
 @Composable
-private fun <T> ChoiceGrid(options: List<T>, columns: Int = 6, choice: @Composable (T) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+internal fun <T> ChoiceGrid(options: List<T>, columns: Int = 6, choice: @Composable (T) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.selectableGroup()) {
         options.chunked(columns).forEach { row ->
             Row(Modifier.fillMaxWidth()) {
                 row.forEach { option -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { choice(option) } }
@@ -409,7 +410,7 @@ private fun <T> ChoiceGrid(options: List<T>, columns: Int = 6, choice: @Composab
 private val CHOICE_BADGE = 36.dp
 
 /** A color's name, as a screen reader says it, in the person's language. */
-private fun nameOf(color: ProfileColor): Int = when (color) {
+internal fun nameOf(color: ProfileColor): Int = when (color) {
     ProfileColor.Blue -> R.string.color_blue
     ProfileColor.Indigo -> R.string.color_indigo
     ProfileColor.Purple -> R.string.color_purple
@@ -438,7 +439,7 @@ private fun nameOf(icon: ProfileIcon): Int = when (icon) {
 
 /** A 44dp choice with a ring when selected, in a 48dp touch target. */
 @Composable
-private fun Choice(
+internal fun Choice(
     selected: Boolean,
     label: String,
     onClick: () -> Unit,
@@ -450,11 +451,8 @@ private fun Choice(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(48.dp)
-            .semantics {
-                this.selected = selected
-                contentDescription = label
-            }
-            .clickable(role = Role.RadioButton, interactionSource = null, indication = ripple(bounded = false, radius = 22.dp), onClick = onClick),
+            .semantics { contentDescription = label }
+            .selectable(selected, interactionSource = null, indication = ripple(bounded = false, radius = 22.dp), role = Role.RadioButton, onClick = onClick),
     ) {
         Box(
             contentAlignment = Alignment.Center,

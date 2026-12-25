@@ -901,4 +901,24 @@
     <string name="send_to_device_sent">Inviata. La scheda si apre su %1$s alla prossima sincronizzazione di Okapi su quel dispositivo.</string>
     <string name="push_hint">%1$s può inviarti notifiche solo mentre una delle sue pagine è aperta.</string>
     <string name="push_turn_on">Attiva Push</string>
+    <string name="move_left">Sposta a sinistra</string>
+    <string name="move_right">Sposta a destra</string>
+    <string name="select_tabs">Seleziona schede</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d scheda selezionata</item>
+        <item quantity="many">%1$d di schede selezionate</item>
+        <item quantity="other">%1$d schede selezionate</item>
+    </plurals>
+    <string name="pin_tabs">Fissa schede</string>
+    <string name="close_tabs">Chiudi schede</string>
+    <string name="move_tabs_to_profile_body">Queste schede si chiudono qui e le loro pagine si ricaricano nel profilo che scegli. Quanto inserito nei moduli non inviati andrà perso.</string>
+    <string name="tab_moved">Spostata in %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d scheda spostata in %2$s</item>
+        <item quantity="many">%1$d di schede spostate in %2$s</item>
+        <item quantity="other">%1$d schede spostate in %2$s</item>
+    </plurals>
+    <string name="folder_color">Colore…</string>
+    <string name="folder_color_title">Colore della cartella</string>
+    <string name="folder_no_color">Nessun colore</string>
 </resources>

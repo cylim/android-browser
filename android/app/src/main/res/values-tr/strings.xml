@@ -880,4 +880,22 @@
     <string name="send_to_device_sent">Gönderildi. Sekme, Okapi %1$s üzerinde bir sonraki eşitlemede orada açılır.</string>
     <string name="push_hint">%1$s, yalnızca sayfalarından biri açıkken bildirim gönderebilir.</string>
     <string name="push_turn_on">Push\'u aç</string>
+    <string name="move_left">Sola taşı</string>
+    <string name="move_right">Sağa taşı</string>
+    <string name="select_tabs">Sekmeleri seç</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d sekme seçildi</item>
+        <item quantity="other">%1$d sekme seçildi</item>
+    </plurals>
+    <string name="pin_tabs">Sekmeleri sabitle</string>
+    <string name="close_tabs">Sekmeleri kapat</string>
+    <string name="move_tabs_to_profile_body">Bu sekmeler burada kapanır ve sayfaları seçtiğiniz profilde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>
+    <string name="tab_moved">%1$s profiline taşındı</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d sekme %2$s profiline taşındı</item>
+        <item quantity="other">%1$d sekme %2$s profiline taşındı</item>
+    </plurals>
+    <string name="folder_color">Renk…</string>
+    <string name="folder_color_title">Klasör rengi</string>
+    <string name="folder_no_color">Renk yok</string>
 </resources>

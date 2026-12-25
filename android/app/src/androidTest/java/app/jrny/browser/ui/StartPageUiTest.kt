@@ -21,6 +21,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.espresso.Espresso
@@ -79,6 +84,9 @@ class StartPageUiTest {
     private var cookieOffer by mutableStateOf<((Boolean) -> Unit)?>(null)
     private val cookieAnswers = mutableListOf<Boolean>()
     private val opened = mutableListOf<Bookmark>()
+    private val unpinned = mutableListOf<Bookmark>()
+    private val renamed = mutableListOf<Pair<Bookmark, String>>()
+    private val removed = mutableListOf<Visit>()
 
     @Before
     fun createTab() {
@@ -114,10 +122,16 @@ class StartPageUiTest {
                         TestTabs.ui(
                             all = listOf(shown),
                             selected = shown,
-                            pins = PinsUi(items = pinned, open = { opened += it }, openHere = { openedHere += it }),
+                            pins = PinsUi(
+                                items = pinned,
+                                open = { opened += it },
+                                openHere = { openedHere += it },
+                                unpin = { unpinned += it },
+                                rename = { bookmark, name -> renamed += bookmark to name },
+                            ),
                         ),
                         TestProfiles.ui(),
-                        library = LibraryUi(visits = visits),
+                        library = LibraryUi(visits = visits, deletePage = { removed += it }),
                         settings = SettingsUi(cookieOffer = cookieOffer),
                         startPagePages = pages(),
                     )
@@ -209,6 +223,33 @@ class StartPageUiTest {
         compose.waitUntil(15_000) { tab.url == page }
         compose.onNodeWithTag("start-page").assertDoesNotExist()
         compose.onNodeWithTag("page").assertExists()
+    }
+
+    @Test
+    fun aHeldTileOffersItsPinnedTabsActionsAndAHeldRecentPageCanBeRemoved() {
+        pinned = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail))
+        val news = visit(7, "https://news.example.com/", "News")
+        visits = listOf(news)
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("start-tile-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("tile-unpin").performClick()
+        assertEquals(listOf(docs), unpinned)
+        // A hold opens the menu, not the bookmark.
+        assertEquals(emptyList<Bookmark>(), openedHere)
+
+        // A screen reader's long press opens it at once, named as more actions.
+        compose.onNodeWithTag("start-tile-2").assert(SemanticsMatcher("names its menu") { it.config.getOrElseNullable(SemanticsActions.OnLongClick) { null }?.label == "More actions" })
+        compose.onNodeWithTag("start-tile-2").performSemanticsAction(SemanticsActions.OnLongClick)
+        compose.onNodeWithTag("tile-rename").performClick()
+        compose.onNodeWithTag("name-field").performTextReplacement("Post")
+        compose.onNodeWithTag("confirm-name").performClick()
+        assertEquals(listOf(mail to "Post"), renamed)
+
+        compose.onNodeWithTag("start-recent-7").performScrollTo().performTouchInput { longClick() }
+        compose.onNodeWithTag("recent-remove").performClick()
+        assertEquals(listOf(news), removed)
+        // Held, the page wasn't loaded.
+        compose.onNodeWithTag("start-page").assertIsDisplayed()
     }
 
     @Test

@@ -80,6 +80,10 @@ class LinksUi(
     val justUnpinned: String? = null,
     val undoUnpin: () -> Unit = {},
     val dismissJustUnpinned: () -> Unit = {},
+    /** How many Tabs a Move just took to the shown Profile, and its name, while "Undo" is offered, or null. */
+    val justMoved: Pair<Int, String>? = null,
+    val undoMove: () -> Unit = {},
+    val dismissJustMoved: () -> Unit = {},
 )
 
 /**

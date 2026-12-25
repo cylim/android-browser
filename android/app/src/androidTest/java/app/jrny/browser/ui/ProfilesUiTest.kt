@@ -53,6 +53,10 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.onParent
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.semantics.SemanticsProperties
 import org.junit.runner.RunWith
 
 /** Switching, creating and editing Profiles in both layouts, without a database. */
@@ -221,6 +225,10 @@ class ProfilesUiTest {
         compose.onNodeWithTag("icon-Favorite").assertContentDescriptionEquals("Icon: Heart").assertWidthIsAtLeast(48.dp).assertHeightIsAtLeast(48.dp)
         compose.onNodeWithTag("icon-ShoppingCart").assertContentDescriptionEquals("Icon: Shopping cart")
         compose.onNodeWithTag("color-Slate").assertContentDescriptionEquals("Color: Slate")
+        // A screen reader hears the colors, the icons and the emoji each as one group, with each choice's place in it.
+        listOf("color-Slate", "icon-Star").forEach { tag ->
+            compose.onNodeWithTag(tag).onParent().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.SelectableGroup))
+        }
         // The look first: typing opens the keyboard, and the dialog moves to make room for it.
         compose.onNodeWithTag("color-Amber").performScrollTo().performClick()
         compose.onNodeWithTag("icon-Star").performScrollTo().performClick()

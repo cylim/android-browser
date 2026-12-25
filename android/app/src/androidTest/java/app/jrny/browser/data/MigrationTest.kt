@@ -482,6 +482,21 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version26KeepsEveryFolderWithNoColor() {
+        helper.createDatabase(DB, 25).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO folders (id, profileId, name, position, collapsed, createdAt) VALUES (2, 1, 'Trip', 3, 1, 9)")
+        }
+        helper.runMigrationsAndValidate(DB, 26, true).use { db ->
+            db.query("SELECT name, position, collapsed, color FROM folders WHERE id = 2").use { rows ->
+                rows.moveToFirst()
+                assertEquals(listOf("Trip", "3", "1"), listOf(rows.getString(0), rows.getLong(1).toString(), rows.getInt(2).toString()))
+                assertTrue(rows.isNull(3))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

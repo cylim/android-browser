@@ -280,7 +280,14 @@ fun PageMenu(
  * a 48dp slot, like the Profile list's.
  */
 @Composable
-fun ProfilePickerDialog(pick: ProfilePick, others: List<Profile>, onChoose: (Profile) -> Unit, onDismiss: () -> Unit) {
+fun ProfilePickerDialog(
+    pick: ProfilePick,
+    others: List<Profile>,
+    onChoose: (Profile) -> Unit,
+    onDismiss: () -> Unit,
+    /** Whether several Tabs move, which the text then says. */
+    several: Boolean = false,
+) {
     val move = pick == ProfilePick.Move
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -288,7 +295,7 @@ fun ProfilePickerDialog(pick: ProfilePick, others: List<Profile>, onChoose: (Pro
         title = { Text(stringResource(if (move) R.string.move_to_profile_title else R.string.open_in_profile_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(stringResource(if (move) R.string.move_to_profile_body else R.string.open_in_profile_body))
+                Text(stringResource(if (move && several) R.string.move_tabs_to_profile_body else if (move) R.string.move_to_profile_body else R.string.open_in_profile_body))
                 // Rows reach 8dp past the text on both sides, so each avatar's 32dp circle, centered
                 // in its 48dp slot, starts on the same line as the title and the text above.
                 Column(Modifier.padding(top = 16.dp).bleed(AVATAR_INSET)) {
@@ -426,6 +433,19 @@ fun JustClosedPrompt(closed: List<app.jrny.browser.tab.ClosedTab>, onUndo: () ->
         onAction = onUndo,
         onDismiss = onDismiss,
         tag = "tab-closed",
+        modifier = modifier,
+    )
+}
+
+/** Shown once a Move took [count] Tabs to the Profile [profile], with "Undo" to bring them back (SPEC, "Tabs"). */
+@Composable
+fun MovedPrompt(count: Int, profile: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+    PagePrompt(
+        text = if (count == 1) stringResource(R.string.tab_moved, profile) else pluralStringResource(R.plurals.tabs_moved, count, count, profile),
+        action = stringResource(R.string.undo),
+        onAction = onUndo,
+        onDismiss = onDismiss,
+        tag = "tab-moved",
         modifier = modifier,
     )
 }

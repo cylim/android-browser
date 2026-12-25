@@ -859,4 +859,20 @@
     <string name="send_to_device_sent">Đã gửi. Thẻ sẽ mở trên %1$s vào lần tới Okapi đồng bộ ở đó.</string>
     <string name="push_hint">%1$s chỉ có thể gửi thông báo khi một trang của nó đang mở.</string>
     <string name="push_turn_on">Bật Push</string>
+    <string name="move_left">Chuyển sang trái</string>
+    <string name="move_right">Chuyển sang phải</string>
+    <string name="select_tabs">Chọn thẻ</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">Đã chọn %1$d thẻ</item>
+    </plurals>
+    <string name="pin_tabs">Ghim các thẻ</string>
+    <string name="close_tabs">Đóng các thẻ</string>
+    <string name="move_tabs_to_profile_body">Các thẻ này đóng ở đây và các trang của chúng tải lại trong hồ sơ bạn chọn. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
+    <string name="tab_moved">Đã chuyển sang %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">Đã chuyển %1$d thẻ sang %2$s</item>
+    </plurals>
+    <string name="folder_color">Màu…</string>
+    <string name="folder_color_title">Màu thư mục</string>
+    <string name="folder_no_color">Không màu</string>
 </resources>

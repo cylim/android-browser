@@ -922,4 +922,22 @@
     <string name="send_to_device_sent">Sent. The Tab opens on %1$s the next time Okapi syncs there.</string>
     <string name="push_hint">%1$s can notify you only while one of its pages is open.</string>
     <string name="push_turn_on">Turn on push</string>
+    <string name="move_left">Move left</string>
+    <string name="move_right">Move right</string>
+    <string name="select_tabs">Select Tabs</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d Tab selected</item>
+        <item quantity="other">%1$d Tabs selected</item>
+    </plurals>
+    <string name="pin_tabs">Pin Tabs</string>
+    <string name="close_tabs">Close Tabs</string>
+    <string name="move_tabs_to_profile_body">These Tabs close here, and their pages load again in the Profile you choose. Unsaved form input will be lost.</string>
+    <string name="tab_moved">Moved to %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">Moved %1$d Tab to %2$s</item>
+        <item quantity="other">Moved %1$d Tabs to %2$s</item>
+    </plurals>
+    <string name="folder_color">Color…</string>
+    <string name="folder_color_title">Folder color</string>
+    <string name="folder_no_color">No color</string>
 </resources>

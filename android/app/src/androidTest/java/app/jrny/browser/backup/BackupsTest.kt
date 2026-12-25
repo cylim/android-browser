@@ -68,6 +68,7 @@ class BackupsTest {
         val manual = db.bookmarks().add(BookmarkEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", createdAt = 3))!!
         db.bookmarks().move(manual, docs)
         db.bookmarks().setCollapsed(docs, true)
+        db.bookmarks().setFolderColor(docs, "Teal")
         db.tabs().open(personal, null)
         val pinned = db.tabs().openPinned(manual)!!
         db.tabs().saveScroll(pinned, 640)
@@ -119,7 +120,7 @@ class BackupsTest {
         assertEquals(true, work.active)
         assertEquals("Strong", work.tint)
         assertEquals(listOf(false, true), backup.profiles.map { it.push })
-        assertEquals(listOf(BackupFolder("Docs", position = 2, collapsed = true, createdAt = 2)), personal.folders)
+        assertEquals(listOf(BackupFolder("Docs", position = 2, collapsed = true, createdAt = 2, color = "Teal")), personal.folders)
         assertEquals(listOf("https://news.example/" to null, "https://docs.example/manual" to 0), personal.bookmarks.map { it.url to it.folder })
         assertEquals(listOf(null, "https://docs.example/manual", "https://shop.example/cart"), personal.tabs.map { it.url })
         assertEquals("https://docs.example/manual", personal.tabs[1].pinned)
@@ -296,6 +297,19 @@ class BackupsTest {
         val once = target.backups.snapshot()
         target.backups.restore(source, ImportMode.Merge, allows = true)
         assertEquals(once, target.backups.snapshot())
+    }
+
+    @Test
+    fun aFoldersColorComesBackAndOneThisVersionDoesNotKnowIsNone() = runBlocking {
+        val crafted = Backup(
+            createdAt = 0,
+            profiles = listOf(
+                BackupProfile(name = "Personal", color = "Blue", icon = "Person", folders = listOf(BackupFolder("Trip", color = "Teal"), BackupFolder("Odd", color = "Ultraviolet"))),
+            ),
+        )
+        val target = freshDevice()
+        target.backups.restore(crafted, ImportMode.Replace, allows = true)
+        assertEquals(listOf("Trip" to "Teal", "Odd" to null), target.backups.snapshot().profiles.single().folders.map { it.name to it.color })
     }
 
     @Test

@@ -859,4 +859,20 @@
     <string name="send_to_device_sent">Terkirim. Tab terbuka di %1$s saat Okapi berikutnya menyinkronkan di sana.</string>
     <string name="push_hint">%1$s hanya dapat mengirim notifikasi saat salah satu halamannya terbuka.</string>
     <string name="push_turn_on">Aktifkan Push</string>
+    <string name="move_left">Pindahkan ke kiri</string>
+    <string name="move_right">Pindahkan ke kanan</string>
+    <string name="select_tabs">Pilih tab</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">%1$d tab dipilih</item>
+    </plurals>
+    <string name="pin_tabs">Sematkan tab terpilih</string>
+    <string name="close_tabs">Tutup tab terpilih</string>
+    <string name="move_tabs_to_profile_body">Tab-tab ini ditutup di sini dan halamannya dimuat ulang di profil yang Anda pilih. Isian formulir yang belum dikirim akan hilang.</string>
+    <string name="tab_moved">Dipindahkan ke %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">%1$d tab dipindahkan ke %2$s</item>
+    </plurals>
+    <string name="folder_color">Warna…</string>
+    <string name="folder_color_title">Warna folder</string>
+    <string name="folder_no_color">Tanpa warna</string>
 </resources>

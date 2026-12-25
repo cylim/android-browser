@@ -880,4 +880,22 @@
     <string name="send_to_device_sent">Verstuurd. Het tabblad opent op %1$s zodra Okapi daar weer synchroniseert.</string>
     <string name="push_hint">%1$s kan je alleen meldingen sturen terwijl een van zijn pagina\'s open is.</string>
     <string name="push_turn_on">Push aanzetten</string>
+    <string name="move_left">Naar links</string>
+    <string name="move_right">Naar rechts</string>
+    <string name="select_tabs">Tabbladen selecteren</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d tabblad geselecteerd</item>
+        <item quantity="other">%1$d tabbladen geselecteerd</item>
+    </plurals>
+    <string name="pin_tabs">Tabbladen vastzetten</string>
+    <string name="close_tabs">Tabbladen sluiten</string>
+    <string name="move_tabs_to_profile_body">Deze tabbladen sluiten hier, en hun pagina\'s laden opnieuw in het profiel dat je kiest. Niet-verzonden formulierinvoer gaat verloren.</string>
+    <string name="tab_moved">Verplaatst naar %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d tabblad verplaatst naar %2$s</item>
+        <item quantity="other">%1$d tabbladen verplaatst naar %2$s</item>
+    </plurals>
+    <string name="folder_color">Kleur…</string>
+    <string name="folder_color_title">Mapkleur</string>
+    <string name="folder_no_color">Geen kleur</string>
 </resources>

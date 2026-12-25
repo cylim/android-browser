@@ -859,4 +859,20 @@
     <string name="send_to_device_sent">送信しました。次に %1$s で Okapi が同期したときに、そこでタブが開きます。</string>
     <string name="push_hint">%1$s から通知が届くのは、そのページのいずれかが開いている間だけです。</string>
     <string name="push_turn_on">プッシュをオンにする</string>
+    <string name="move_left">左へ移動</string>
+    <string name="move_right">右へ移動</string>
+    <string name="select_tabs">タブを選択</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">%1$d 個のタブを選択中</item>
+    </plurals>
+    <string name="pin_tabs">選択したタブを固定</string>
+    <string name="close_tabs">選択したタブを閉じる</string>
+    <string name="move_tabs_to_profile_body">これらのタブはここで閉じられ、選んだプロファイルでページが再読み込みされます。送信していないフォームの入力は失われます。</string>
+    <string name="tab_moved">%1$s に移動しました</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">%1$d 個のタブを %2$s に移動しました</item>
+    </plurals>
+    <string name="folder_color">色…</string>
+    <string name="folder_color_title">フォルダーの色</string>
+    <string name="folder_no_color">色なし</string>
 </resources>

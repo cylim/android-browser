@@ -127,6 +127,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         open = { browser.openTab(profile) },
         openPrivate = { browser.openPrivateTab(profile) },
         move = { browser.moveTab(current.selected, it) },
+        moveTabs = browser::moveTabs,
+        pinTabs = browser::pinTabs,
         openIn = { browser.openInProfile(current.selected, it) },
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
         dismissIncomingLink = browser::dismissIncomingLink,
@@ -149,12 +151,13 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             addFolder = { name, first -> browser.addFolder(profile, name, first) },
             renameFolder = browser::renameFolder,
             setCollapsed = browser::setFolderCollapsed,
+            setFolderColor = browser::setFolderColor,
             deleteFolder = browser::deleteFolder,
             reorder = { browser.reorderPinned(profile, it) },
             reorderIn = { browser.reorderFolder(profile, it) },
             openHere = { browser.openPinnedHere(profile, current.selected, it) },
             moveTab = browser::moveTabToFolder,
-            addFolderWithTab = { name, tab -> browser.addFolderWithTab(profile, name, tab) },
+            addFolderWithTabs = { name, tabs -> browser.addFolderWithTabs(profile, name, tabs) },
         ),
     )
 
@@ -295,6 +298,9 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         justUnpinned = browser.justUnpinned?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.let { it.title.ifBlank { displayHost(it.url) } },
         undoUnpin = browser::undoUnpin,
         dismissJustUnpinned = browser::dismissJustUnpinned,
+        justMoved = browser.justMoved?.takeIf { it.to.id == profile.id }?.let { it.count to it.to.name },
+        undoMove = browser::undoMove,
+        dismissJustMoved = browser::dismissJustMoved,
     )
 
     val sitesOfProfile by browser.siteSettings.collectAsState()
@@ -643,7 +649,10 @@ fun BrowserWindow(
             // It goes by itself after a while (BrowserState).
             val undoPrompt: @Composable () -> Unit = {
                 val unpinned = links.justUnpinned
-                if (unpinned != null) {
+                val moved = links.justMoved
+                if (moved != null) {
+                    MovedPrompt(moved.first, moved.second, onUndo = links.undoMove, onDismiss = links.dismissJustMoved)
+                } else if (unpinned != null) {
                     UnpinnedPrompt(unpinned, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
                 } else {
                     links.justClosed.takeIf { it.isNotEmpty() }?.let { JustClosedPrompt(it, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
@@ -759,7 +768,7 @@ fun BrowserWindow(
                             onAlways = links.allowPopups?.takeIf { !private },
                             onDismiss = tab::dismissBlockedPopup,
                         )
-                    } else if (closed.isNotEmpty() || links.justUnpinned != null) {
+                    } else if (closed.isNotEmpty() || links.justUnpinned != null || links.justMoved != null) {
                         undoPrompt()
                     } else if (behind != null) {
                         // A note, not a question: it goes by itself.
@@ -853,6 +862,8 @@ fun BrowserWindow(
                                 leaveStartPage()
                                 panel = Panel.History
                             },
+                            pins = tabs.pins,
+                            onRemovePage = library.deletePage,
                             cookieOffer = settings.cookieOffer,
                             contentPadding = padding,
                             contentInsets = insets,

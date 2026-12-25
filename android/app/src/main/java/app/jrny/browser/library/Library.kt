@@ -9,6 +9,7 @@ import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.flow.Flow
@@ -22,7 +23,14 @@ data class Visit(val id: Long, val url: String, val title: String, val visitedAt
 data class Bookmark(val id: Long, val url: String, val title: String, val folderId: Long? = null)
 
 /** A named group of a Profile's bookmarks, in their order. The Sidebar hides them while it is [collapsed]. */
-data class Folder(val id: Long, val name: String, val collapsed: Boolean = false, val bookmarks: List<Bookmark> = emptyList())
+data class Folder(
+    val id: Long,
+    val name: String,
+    val collapsed: Boolean = false,
+    val bookmarks: List<Bookmark> = emptyList(),
+    /** The color its rows and cards are marked with, one of the Profile colors, or null. */
+    val color: ProfileColor? = null,
+)
 
 /** An entry of a Profile's top level of bookmarks: a bookmark, or a Folder with its bookmarks. */
 sealed interface PinnedItem {
@@ -143,7 +151,7 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
             val inFolders = bookmarks.filter { it.folderId in known }.groupBy { it.folderId }
             val pages = bookmarks.filter { it.folderId !in known }.map { it.position to PinnedItem.Page(toBookmark(it).copy(folderId = null)) }
             val groups = folders.map { folder ->
-                folder.position to PinnedItem.Group(Folder(folder.id, folder.name, folder.collapsed, inFolders[folder.id].orEmpty().map(::toBookmark)))
+                folder.position to PinnedItem.Group(Folder(folder.id, folder.name, folder.collapsed, inFolders[folder.id].orEmpty().map(::toBookmark), ProfileColor.named(folder.color)))
             }
             // Both lists are in order already, and a stable sort keeps that among equal places.
             (pages + groups).sortedBy { it.first }.map { it.second }
@@ -219,6 +227,9 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     }
 
     suspend fun setCollapsed(folder: Folder, collapsed: Boolean) = dao.setCollapsed(folder.id, collapsed)
+
+    /** Marks [folder]'s rows and cards with [color], or with none. */
+    suspend fun setFolderColor(folder: Folder, color: ProfileColor?) = dao.setFolderColor(folder.id, color?.name)
 
     /** Deletes [folder]. Its bookmarks stay, at the top level. */
     suspend fun deleteFolder(folder: Folder) = dao.deleteFolder(folder.id)

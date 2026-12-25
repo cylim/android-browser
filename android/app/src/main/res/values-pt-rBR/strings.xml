@@ -901,4 +901,24 @@
     <string name="send_to_device_sent">Enviada. A aba abre em %1$s na próxima vez que o Okapi sincronizar lá.</string>
     <string name="push_hint">%1$s só pode enviar notificações enquanto uma das páginas dele estiver aberta.</string>
     <string name="push_turn_on">Ativar Push</string>
+    <string name="move_left">Mover para a esquerda</string>
+    <string name="move_right">Mover para a direita</string>
+    <string name="select_tabs">Selecionar abas</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d aba selecionada</item>
+        <item quantity="many">%1$d de abas selecionadas</item>
+        <item quantity="other">%1$d abas selecionadas</item>
+    </plurals>
+    <string name="pin_tabs">Fixar abas</string>
+    <string name="close_tabs">Fechar abas</string>
+    <string name="move_tabs_to_profile_body">Estas abas fecham aqui, e as páginas delas carregam de novo no perfil que você escolher. O que foi digitado em formulários e não enviado será perdido.</string>
+    <string name="tab_moved">Movida para %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d aba movida para %2$s</item>
+        <item quantity="many">%1$d de abas movidas para %2$s</item>
+        <item quantity="other">%1$d abas movidas para %2$s</item>
+    </plurals>
+    <string name="folder_color">Cor…</string>
+    <string name="folder_color_title">Cor da pasta</string>
+    <string name="folder_no_color">Sem cor</string>
 </resources>

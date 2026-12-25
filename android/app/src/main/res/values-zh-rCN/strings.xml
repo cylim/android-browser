@@ -859,4 +859,20 @@
     <string name="send_to_device_sent">已发送。下次 Okapi 在 %1$s 上同步时，该标签页会在那里打开。</string>
     <string name="push_hint">仅在 %1$s 的某个页面打开时，它才能向你发送通知。</string>
     <string name="push_turn_on">开启推送</string>
+    <string name="move_left">左移</string>
+    <string name="move_right">右移</string>
+    <string name="select_tabs">选择标签页</string>
+    <plurals name="tabs_selected">
+        <item quantity="other">已选择 %1$d 个标签页</item>
+    </plurals>
+    <string name="pin_tabs">固定所选标签页</string>
+    <string name="close_tabs">关闭所选标签页</string>
+    <string name="move_tabs_to_profile_body">这些标签页会在这里关闭，其页面会在你选择的个人资料中重新加载。未提交的表单内容会丢失。</string>
+    <string name="tab_moved">已移至 %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="other">已将 %1$d 个标签页移至 %2$s</item>
+    </plurals>
+    <string name="folder_color">颜色…</string>
+    <string name="folder_color_title">文件夹颜色</string>
+    <string name="folder_no_color">无颜色</string>
 </resources>

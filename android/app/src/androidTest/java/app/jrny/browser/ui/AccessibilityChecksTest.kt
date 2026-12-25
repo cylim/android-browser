@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -57,6 +58,10 @@ class AccessibilityChecksTest {
 
     private lateinit var tab: Tab
     private var settings by mutableStateOf(Settings())
+    private var grid by mutableStateOf(false)
+
+    /** Ten Tabs, so the Tab Overview's list and grid have rows and cards to check. */
+    private val tenTabs = (1L..10L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.com/", selected = it == 1L) }
 
     /**
      * The whole touch areas of the controls that show only in part, cut by the edge of what
@@ -100,7 +105,7 @@ class AccessibilityChecksTest {
             JrnyTheme(settings.theme) {
                 BrowserWindow(
                     tab,
-                    TestTabs.ui(),
+                    TestTabs.ui(tenTabs, grid = grid, setGrid = { grid = it }),
                     TestProfiles.ui(),
                     settings = SettingsUi(settings, update = { change -> settings = change(settings) }, version = "1.2.3"),
                 )
@@ -126,10 +131,32 @@ class AccessibilityChecksTest {
         }
     }
 
-    /** Checks the window, then the page menu and each panel it leads to. */
+    /** Checks the window, the Tab Overview's list, grid and selection where the layout has one, then the page menu and each panel it leads to. */
     private fun walk(fontScale: Float) {
         show(fontScale)
         check("the window")
+        if (compose.onAllNodes(androidx.compose.ui.test.hasTestTag("tab-count")).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("tab-count").performClick()
+            check("the Tab Overview")
+            compose.onNodeWithTag("overview-menu").performClick()
+            check("the Tab Overview's menu")
+            compose.onNodeWithTag("select-tabs").performClick()
+            check("the Tab Overview, selecting")
+            compose.onNodeWithTag("end-selection").performClick()
+            compose.onNodeWithTag("tab-grid-toggle").performClick()
+            check("the Tab Overview's grid")
+            compose.onNodeWithTag("tab-card-2").performTouchInput { longClick() }
+            check("a grid card's menu")
+            Espresso.pressBack()
+            compose.onNodeWithTag("tab-grid-toggle").performClick()
+            compose.onNodeWithTag("close-overview").performClick()
+            compose.waitForIdle()
+        } else {
+            compose.onNodeWithTag("tab-row-2").performTouchInput { longClick() }
+            compose.onNodeWithTag("tab-select").performClick()
+            check("the Sidebar, selecting")
+            compose.onNodeWithTag("end-selection").performClick()
+        }
         for ((item, panel) in listOf("menu-settings" to "Settings", "menu-history" to "History", "menu-bookmarks" to "Bookmarks", "menu-downloads" to "Downloads")) {
             compose.onNodeWithTag("page-menu").performClick()
             check("the page menu")

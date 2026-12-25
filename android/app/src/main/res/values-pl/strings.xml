@@ -922,4 +922,26 @@
     <string name="send_to_device_sent">Wysłano. Karta otworzy się na %1$s przy następnej synchronizacji Okapi na tym urządzeniu.</string>
     <string name="push_hint">%1$s może wysyłać powiadomienia tylko wtedy, gdy jedna z jej stron jest otwarta.</string>
     <string name="push_turn_on">Włącz Push</string>
+    <string name="move_left">Przenieś w lewo</string>
+    <string name="move_right">Przenieś w prawo</string>
+    <string name="select_tabs">Zaznacz karty</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">Zaznaczono %1$d kartę</item>
+        <item quantity="few">Zaznaczono %1$d karty</item>
+        <item quantity="many">Zaznaczono %1$d kart</item>
+        <item quantity="other">Zaznaczono %1$d karty</item>
+    </plurals>
+    <string name="pin_tabs">Przypnij karty</string>
+    <string name="close_tabs">Zamknij karty</string>
+    <string name="move_tabs_to_profile_body">Te karty zamkną się tutaj, a ich strony wczytają się ponownie w wybranym profilu. Niewysłane dane z formularzy zostaną utracone.</string>
+    <string name="tab_moved">Przeniesiono do: %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">Przeniesiono %1$d kartę do: %2$s</item>
+        <item quantity="few">Przeniesiono %1$d karty do: %2$s</item>
+        <item quantity="many">Przeniesiono %1$d kart do: %2$s</item>
+        <item quantity="other">Przeniesiono %1$d karty do: %2$s</item>
+    </plurals>
+    <string name="folder_color">Kolor…</string>
+    <string name="folder_color_title">Kolor folderu</string>
+    <string name="folder_no_color">Bez koloru</string>
 </resources>

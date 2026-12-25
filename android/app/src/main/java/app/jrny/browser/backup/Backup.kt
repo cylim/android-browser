@@ -150,7 +150,14 @@ data class BackupProfile(
  * bookmarks share one counter, as in the database.
  */
 @Serializable
-data class BackupFolder(val name: String, val position: Long = 0, val collapsed: Boolean = false, val createdAt: Long = 0)
+data class BackupFolder(
+    val name: String,
+    val position: Long = 0,
+    val collapsed: Boolean = false,
+    val createdAt: Long = 0,
+    /** The name of the Profile color it is marked with, absent for none and from backups of versions without it. */
+    val color: String? = null,
+)
 
 /** A bookmark, at the top level, or in the Folder at index [folder] of its Profile's folders. */
 @Serializable

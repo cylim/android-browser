@@ -497,6 +497,16 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: Back to a site whose JavaScript is off, from the back-forward cache, left scripts on for the Tab, so a reload there ran them. The Tab now switches when the page shows.
 - Fixed: on Android 10 and 11 the status bar came back after a menu or dialog closed, over Settings for one. It hides again.
 
+### Tab Overview grid, Select Tabs, Folder colors and Undo for a Move, 2026-12-25
+
+- Select Tabs: pick several Tabs in the Tab Overview's list or grid, or in the Sidebar, from the overview's menu or a Tab's menu, then close them with one Undo, pin them, put them in a Folder or move them to another Profile. A screen reader hears each picked row as a checkbox, and Enter ticks it.
+- A card in the Tab Overview's grid swipes away to close, opens the same menu as a row when held, and moves by dragging or with "Move left" and "Move right", which follow the screen in a right-to-left language.
+- A Folder can have one of the Profile colors. Its icon, and the rows and grid cards of its Tabs and Pinned Tabs, show it. Backups and sync carry it.
+- After a Move, a bar offers Undo. It closes the moved Tab and opens the original again where it was, in the Profile it was in. The original goes on that Profile's Recently closed list as the Move happens.
+- On the Start Page, holding a tile offers Rename, Edit address, Move to Folder and Unpin, and holding a recent page removes it from the history.
+- Fixed: moving a Tab up or down, or dragging it, put the Tabs the list hid, such as Inactive Tabs, and a Tab that opened meanwhile, at the top of the list. Every Tab not moved now keeps its place.
+- A screen reader hears a Profile's colors, icons and emoji each as one group of choices, with each one's place in it.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

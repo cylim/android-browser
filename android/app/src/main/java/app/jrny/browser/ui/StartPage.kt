@@ -1,7 +1,12 @@
 package app.jrny.browser.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -36,7 +41,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -196,6 +200,10 @@ fun StartPage(
     /** Shows the whole history. */
     onShowHistory: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What a held tile offers: rename it, edit its address, move it to a Folder, unpin it. */
+    pins: PinsUi = PinsUi(),
+    /** Removes every visit to a held recent page from the history. */
+    onRemovePage: (Visit) -> Unit = {},
     /** Answers the offer to hide cookie notices, true to hide them, or null while none is made. */
     cookieOffer: ((Boolean) -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
@@ -207,6 +215,7 @@ fun StartPage(
     // tiles and cards tinted with the Profile's color, as strongly as the Profile says.
     val cardColor = profileTint(profile)
     val padding = contentInsets.asPaddingValues() + contentPadding
+    var dialog by remember { mutableStateOf<PinDialog?>(null) }
     Surface(modifier.fillMaxSize().testTag("start-page")) {
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val direction = LocalLayoutDirection.current
@@ -227,9 +236,9 @@ fun StartPage(
                     StartPageContent.Private -> item(key = "note") { PrivateNote(profile, cardColor, column) }
                     StartPageContent.FirstRun -> item(key = "note") { FirstRunNote(profile, cardColor, column) }
                     is StartPageContent.Sections -> {
-                        if (content.pinned.isNotEmpty()) pinnedSection(content.pinned, columns, cardColor, column, onOpenPinned)
+                        if (content.pinned.isNotEmpty()) pinnedSection(content.pinned, columns, cardColor, column, onOpenPinned, pins, onDialog = { dialog = it })
                         if (content.recent.isNotEmpty()) {
-                            item(key = "recent") { RecentSection(content.recent, cardColor, onOpenPage, onShowHistory, column) }
+                            item(key = "recent") { RecentSection(content.recent, cardColor, onOpenPage, onShowHistory, onRemovePage, column) }
                         }
                     }
                     // The Profile's pages are still loading.
@@ -238,6 +247,7 @@ fun StartPage(
             }
         }
     }
+    dialog?.let { open -> PinDialogs(open, pins, onDialog = { dialog = it }, onDone = { dialog = null }) }
 }
 
 /** The Profile's avatar and name, on the text line. A screen reader reads it as one heading. */
@@ -286,7 +296,15 @@ private fun StartSectionLabel(text: String, modifier: Modifier = Modifier, actio
  * "Pinned": each group of bookmarks as rows of [columns] tiles, [StartPage.TILE_GAP] apart, a
  * Folder's under its name. Each row is an item of its own.
  */
-private fun LazyListScope.pinnedSection(groups: List<PinnedGroup>, columns: Int, cardColor: Color, column: Modifier, onOpen: (Bookmark) -> Unit) {
+private fun LazyListScope.pinnedSection(
+    groups: List<PinnedGroup>,
+    columns: Int,
+    cardColor: Color,
+    column: Modifier,
+    onOpen: (Bookmark) -> Unit,
+    pins: PinsUi,
+    onDialog: (PinDialog) -> Unit,
+) {
     item(key = "pinned") { StartSectionLabel(stringResource(R.string.pinned), column.testTag("start-page-pinned")) }
     groups.forEachIndexed { index, group ->
         val folder = group.folder
@@ -312,7 +330,7 @@ private fun LazyListScope.pinnedSection(groups: List<PinnedGroup>, columns: Int,
                     horizontalArrangement = Arrangement.spacedBy(StartPage.TILE_GAP),
                     modifier = column.padding(top = if (gap) StartPage.TILE_GAP else 0.dp),
                 ) {
-                    row.forEach { bookmark -> PinnedTile(bookmark, cardColor, onClick = { onOpen(bookmark) }, modifier = Modifier.weight(1f)) }
+                    row.forEach { bookmark -> PinnedTile(bookmark, cardColor, onClick = { onOpen(bookmark) }, pins, onDialog, modifier = Modifier.weight(1f)) }
                     // The last row keeps the others' widths.
                     repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
@@ -321,38 +339,51 @@ private fun LazyListScope.pinnedSection(groups: List<PinnedGroup>, columns: Int,
     }
 }
 
-/** A bookmark's tile: its site's mark, and its name under it in up to two lines. */
+/**
+ * A bookmark's tile: its site's mark, and its name under it in up to two lines. Held, it offers
+ * what its Pinned Tab's menu in the Tab list does, but moving it up or down.
+ */
 @Composable
-private fun PinnedTile(bookmark: Bookmark, cardColor: Color, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(
-        color = cardColor,
-        shape = CARD_SHAPE,
-        modifier = modifier
-            .clip(CARD_SHAPE)
-            .clickable(role = Role.Button, onClick = onClick)
-            .testTag("start-tile-${bookmark.id}"),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+private fun PinnedTile(bookmark: Bookmark, cardColor: Color, onClick: () -> Unit, pins: PinsUi, onDialog: (PinDialog) -> Unit, modifier: Modifier = Modifier) {
+    var menu by remember { mutableStateOf(false) }
+    Box(modifier) {
+        Surface(
+            color = cardColor,
+            shape = CARD_SHAPE,
+            modifier = Modifier
+                .clip(CARD_SHAPE)
+                .holdForMenu(onMenu = { menu = true }, onClick = onClick)
+                .testTag("start-tile-${bookmark.id}"),
         ) {
-            SiteIcon(bookmark.url, size = TILE_ICON_SIZE)
-            Text(
-                bookmarkLabel(bookmark),
-                style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center,
-                minLines = 2,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-            )
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
+            ) {
+                SiteIcon(bookmark.url, size = TILE_ICON_SIZE)
+                Text(
+                    bookmarkLabel(bookmark),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                    minLines = 2,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                )
+            }
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+            val close = { menu = false }
+            HoldMenuItem(R.string.rename, "tile-rename", null, close) { onDialog(PinDialog.Rename(bookmark)) }
+            HoldMenuItem(R.string.edit_address, "tile-address", null, close) { onDialog(PinDialog.EditAddress(bookmark)) }
+            HoldMenuItem(R.string.move_to_folder, "tile-move", JrnyIcons.Folder, close) { onDialog(PinDialog.Move(bookmark)) }
+            HoldMenuItem(R.string.unpin, "tile-unpin", JrnyIcons.Pin, close) { pins.unpin(bookmark) }
         }
     }
 }
 
 /** "Recent": the latest pages, each with its site's mark, and "Show all" for the history. */
 @Composable
-private fun RecentSection(visits: List<Visit>, cardColor: Color, onOpen: (String) -> Unit, onShowHistory: () -> Unit, modifier: Modifier) {
+private fun RecentSection(visits: List<Visit>, cardColor: Color, onOpen: (String) -> Unit, onShowHistory: () -> Unit, onRemove: (Visit) -> Unit, modifier: Modifier) {
     Column(modifier.testTag("start-page-recent")) {
         StartSectionLabel(stringResource(R.string.start_page_recent)) {
             TextButton(onClick = onShowHistory, modifier = Modifier.testTag("start-page-show-history")) {
@@ -361,38 +392,47 @@ private fun RecentSection(visits: List<Visit>, cardColor: Color, onOpen: (String
         }
         Surface(color = cardColor, shape = CARD_SHAPE) {
             Column(Modifier.padding(vertical = 4.dp)) {
-                visits.forEach { visit -> RecentRow(visit, onClick = { onOpen(visit.url) }) }
+                visits.forEach { visit -> RecentRow(visit, onClick = { onOpen(visit.url) }, onRemove = { onRemove(visit) }) }
             }
         }
     }
 }
 
-/** A recent page: its site's mark, its title, and its site under the title. */
+/**
+ * A recent page: its site's mark, its title, and its site under the title. Held, it offers to
+ * remove every visit to the page from the history, as a held suggestion does.
+ */
 @Composable
-private fun RecentRow(visit: Visit, onClick: () -> Unit) {
+private fun RecentRow(visit: Visit, onClick: () -> Unit, onRemove: () -> Unit) {
     val host = displayHost(visit.url)
     val name = visit.title.ifBlank { host.ifEmpty { visit.url } }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = START_PAGE_TEXT_INSET, vertical = 8.dp)
-            .testTag("start-recent-${visit.id}"),
-    ) {
-        SiteIcon(visit.url)
-        Column(Modifier.weight(1f).padding(start = LIST_ICON_GAP)) {
-            Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (host.isNotEmpty() && host != name) {
-                Text(
-                    host,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+    var menu by remember { mutableStateOf(false) }
+    Box {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .holdForMenu(onMenu = { menu = true }, onClick = onClick)
+                .padding(horizontal = START_PAGE_TEXT_INSET, vertical = 8.dp)
+                .testTag("start-recent-${visit.id}"),
+        ) {
+            SiteIcon(visit.url)
+            Column(Modifier.weight(1f).padding(start = LIST_ICON_GAP)) {
+                Text(name, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (host.isNotEmpty() && host != name) {
+                    Text(
+                        host,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+            HoldMenuItem(R.string.remove_page_visits, "recent-remove", null, close = { menu = false }, onClick = onRemove)
         }
     }
 }

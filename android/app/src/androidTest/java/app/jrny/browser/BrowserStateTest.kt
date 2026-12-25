@@ -950,6 +950,44 @@ class BrowserStateTest {
     }
 
     @Test
+    fun undoAfterAMoveOfSeveralTabsBringsThemBackWhereTheyWereAndShowsTheSourceProfile() {
+        // Web pages: a data: page is never remembered as closed, so a Move of one offers no Undo.
+        TestServer(mapOf("/a" to "<title>a</title>", "/b" to "<title>b</title>", "/keep" to "<title>keep</title>")).use { server ->
+            val (personalProfile, work) = personalAndWork()
+            val personal = personalProfile.id
+            val browser = newBrowser()
+            val a = runBlocking { tabs.open(personal, server.url("/a")) }
+            val b = runBlocking { tabs.open(personal, server.url("/b")) }
+            val keep = runBlocking { tabs.open(personal, server.url("/keep")) }
+            onMain { browser.selectTab(personalProfile, b) }
+            load(show(browser, b), server.url("/b"), "b")
+            awaitSaved(browser, b, server.url("/b"), "b")
+            val moving = active(browser).tabs.filter { it.id == a || it.id == b }
+
+            onMain { browser.moveTabs(moving, work) }
+
+            await("work active") { browser.active.value?.profile?.id == work.id }
+            await("undo offered") { browser.justMoved != null }
+            val moved = onMain { browser.justMoved!! }
+            assertEquals(2, moved.count)
+            assertEquals(work.id, moved.to.id)
+            await("both arrived") { browser.active.value!!.tabs.map { it.url }.containsAll(listOf(server.url("/a"), server.url("/b"))) }
+            assertEquals(listOf(keep), runBlocking { tabs.tabs(personal).first() }.map { it.id })
+
+            onMain { browser.undoMove() }
+
+            await("personal active again") { browser.active.value?.profile?.id == personal }
+            await("both back") { browser.active.value!!.tabs.size == 3 }
+            assertEquals(listOf(server.url("/a"), server.url("/b"), server.url("/keep")), active(browser).tabs.map { it.url })
+            // The one that was on screen shows again, and nothing of the Move is left in Work.
+            assertEquals(server.url("/b"), active(browser).selected.url)
+            assertTrue(runBlocking { tabs.tabs(work.id).first() }.none { it.url == server.url("/a") || it.url == server.url("/b") })
+            assertEquals(null, onMain { browser.justMoved })
+            await("off Recently closed") { browser.recentlyClosed.value?.let { it.first == personal && it.second.isEmpty() } == true }
+        }
+    }
+
+    @Test
     fun aMoveTakesTheLivePagesAddressToTheOtherProfile() {
         val (personalProfile, work) = personalAndWork()
         val personal = personalProfile.id
@@ -1273,7 +1311,7 @@ class BrowserStateTest {
         val browser = newBrowser()
         val personal = active(browser).profile
         val saved = active(browser).selected
-        onMain { browser.addFolderWithTab(personal, "Trip", saved) }
+        onMain { browser.addFolderWithTabs(personal, "Trip", listOf(saved)) }
         await("grouped") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId != null }
         val trip = (onMain { browser.pinned.value }.single() as PinnedItem.Group).folder
         assertEquals("Trip" to trip.id, trip.name to active(browser).tabs.single { it.id == saved.id }.folderId)
@@ -1284,7 +1322,7 @@ class BrowserStateTest {
         openPrivate(browser)
         val private = active(browser).selected
         onMain {
-            browser.addFolderWithTab(personal, "Secret", private)
+            browser.addFolderWithTabs(personal, "Secret", listOf(private))
             browser.moveTabToFolder(private, trip)
         }
         // Both are refused. A Folder made for them would show by the time this later change does.

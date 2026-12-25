@@ -964,4 +964,30 @@
     <string name="send_to_device_sent">تم الإرسال. تُفتح علامة التبويب على %1$s في المرة التالية التي يُزامن فيها Okapi هناك.</string>
     <string name="push_hint">يمكن لـ %1$s إرسال إشعارات إليك فقط عندما تكون إحدى صفحاته مفتوحة.</string>
     <string name="push_turn_on">تشغيل الدفع</string>
+    <string name="move_left">نقل لليسار</string>
+    <string name="move_right">نقل لليمين</string>
+    <string name="select_tabs">تحديد علامات التبويب</string>
+    <plurals name="tabs_selected">
+        <item quantity="zero">تم تحديد %1$d علامة تبويب</item>
+        <item quantity="one">تم تحديد علامة تبويب واحدة (%1$d)</item>
+        <item quantity="two">تم تحديد علامتي تبويب (%1$d)</item>
+        <item quantity="few">تم تحديد %1$d علامات تبويب</item>
+        <item quantity="many">تم تحديد %1$d علامة تبويب</item>
+        <item quantity="other">تم تحديد %1$d علامة تبويب</item>
+    </plurals>
+    <string name="pin_tabs">تثبيت علامات التبويب</string>
+    <string name="close_tabs">إغلاق علامات التبويب</string>
+    <string name="move_tabs_to_profile_body">تُغلق علامات التبويب هذه هنا، وتُحمَّل صفحاتها من جديد في الملف الشخصي الذي تختاره. ستضيع بيانات النماذج غير المحفوظة.</string>
+    <string name="tab_moved">نُقلت إلى %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="zero">نُقلت %1$d علامة تبويب إلى %2$s</item>
+        <item quantity="one">نُقلت علامة تبويب واحدة (%1$d) إلى %2$s</item>
+        <item quantity="two">نُقلت علامتا تبويب (%1$d) إلى %2$s</item>
+        <item quantity="few">نُقلت %1$d علامات تبويب إلى %2$s</item>
+        <item quantity="many">نُقلت %1$d علامة تبويب إلى %2$s</item>
+        <item quantity="other">نُقلت %1$d علامة تبويب إلى %2$s</item>
+    </plurals>
+    <string name="folder_color">اللون…</string>
+    <string name="folder_color_title">لون المجلد</string>
+    <string name="folder_no_color">بلا لون</string>
 </resources>

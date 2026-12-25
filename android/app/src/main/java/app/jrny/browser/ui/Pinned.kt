@@ -69,6 +69,7 @@ import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.FolderName
 import app.jrny.browser.library.PinnedItem
+import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.displayHost
 
@@ -96,6 +97,8 @@ class PinsUi(
     val addFolder: (name: String, first: Bookmark?) -> Unit = { _, _ -> },
     val renameFolder: (Folder, String) -> Unit = { _, _ -> },
     val setCollapsed: (Folder, Boolean) -> Unit = { _, _ -> },
+    /** Marks the Folder's rows and cards with a Profile color, or with none. */
+    val setFolderColor: (Folder, ProfileColor?) -> Unit = { _, _ -> },
     /** Deletes the Folder. Its bookmarks stay, at the top level. */
     val deleteFolder: (Folder) -> Unit = {},
     /** Puts the top level in this order. */
@@ -109,8 +112,8 @@ class PinsUi(
     val openHere: (Bookmark) -> Unit = open,
     /** Groups an ordinary Tab in a Folder, or takes it out with null (SPEC, "Tabs in Folders"). */
     val moveTab: (SavedTab, Folder?) -> Unit = { _, _ -> },
-    /** A new Folder with that name, the Tab grouped in it. */
-    val addFolderWithTab: (name: String, SavedTab) -> Unit = { _, _ -> },
+    /** A new Folder with that name, the Tabs grouped in it. */
+    val addFolderWithTabs: (name: String, List<SavedTab>) -> Unit = { _, _ -> },
 ) {
     val folders: List<Folder> get() = items.filterIsInstance<PinnedItem.Group>().map { it.folder }
 
@@ -137,11 +140,14 @@ sealed interface PinDialog {
     data class NewFolder(val first: Bookmark?) : PinDialog
     data class RenameFolder(val folder: Folder) : PinDialog
 
-    /** An ordinary Tab to group in a Folder, or to take out of one (SPEC, "Tabs in Folders"). */
-    data class MoveTab(val tab: SavedTab) : PinDialog
+    /** The color the Folder's rows and cards are marked with. */
+    data class FolderColor(val folder: Folder) : PinDialog
 
-    /** A new Folder, which [tab] is grouped in right away. */
-    data class NewFolderForTab(val tab: SavedTab) : PinDialog
+    /** Ordinary Tabs to group in a Folder, or to take out of one (SPEC, "Tabs in Folders"). */
+    data class MoveTabs(val tabs: List<SavedTab>) : PinDialog
+
+    /** A new Folder, which [tabs] are grouped in right away. */
+    data class NewFolderForTabs(val tabs: List<SavedTab>) : PinDialog
 }
 
 /**
@@ -195,12 +201,21 @@ fun PinnedRow(
     drag: ((openMenu: () -> Unit) -> Modifier)? = null,
     /** True while the row is held and follows the finger: it is drawn as a card above the others. */
     lifted: Boolean = false,
+    /**
+     * True while Tabs are being selected (SPEC, "Select Tabs"). Then an open Pinned Tab's tap
+     * picks its Tab or leaves it, as [checked] says, and a closed one, with no Tab, does nothing.
+     */
+    selecting: Boolean = false,
+    checked: Boolean? = null,
+    onToggle: () -> Unit = {},
+    /** The color of the Folder it is in, which marks its start edge, or null. */
+    folderColor: ProfileColor? = null,
 ) {
     val label = bookmarkLabel(bookmark)
     var menu by remember { mutableStateOf(false) }
     val state = stringResource(if (openTab != null) R.string.pinned_open else R.string.pinned_closed)
     val moreActions = stringResource(R.string.more_actions)
-    Box(drag?.invoke { menu = true } ?: Modifier) {
+    Box(drag?.takeIf { !selecting }?.invoke { menu = true } ?: Modifier) {
         Surface(
             color = if (selected || lifted) selectedColor else Color.Transparent,
             contentColor = if (selected || lifted) MaterialTheme.colorScheme.onSurface else LocalContentColor.current,
@@ -210,27 +225,34 @@ fun PinnedRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(shape)
-                // The middle button closes an open Pinned Tab, and keeps its bookmark.
-                .mouseActions(onMenu = { menu = true }, onMiddle = if (openTab != null) onClose else null)
-                // A screen reader's "long press" asks for the menu itself, with no finger to wait
-                // for. Set before the click handling, so this is the action it finds.
-                .semantics {
-                    onLongClick(moreActions) {
-                        menu = true
-                        true
-                    }
-                }
-                .combinedClickable(
-                    role = Role.Tab,
-                    onLongClickLabel = moreActions,
-                    // With dragging, the hold is the drag's to answer: the menu waits for the finger to lift.
-                    onLongClick = { if (drag == null) menu = true },
-                    onClick = onOpen,
+                .folderMark(folderColor)
+                .then(
+                    when {
+                        checked != null -> Modifier.selectionToggle(checked, onToggle)
+                        selecting -> Modifier
+                        else -> Modifier
+                            // The middle button closes an open Pinned Tab, and keeps its bookmark.
+                            .mouseActions(onMenu = { menu = true }, onMiddle = if (openTab != null) onClose else null)
+                            // A screen reader's "long press" asks for the menu itself, with no finger to wait
+                            // for. Set before the click handling, so this is the action it finds.
+                            .semantics {
+                                onLongClick(moreActions) {
+                                    menu = true
+                                    true
+                                }
+                            }
+                            .combinedClickable(
+                                role = Role.Tab,
+                                onLongClickLabel = moreActions,
+                                // With dragging, the hold is the drag's to answer: the menu waits for the finger to lift.
+                                onLongClick = { if (drag == null) menu = true },
+                                onClick = onOpen,
+                            )
+                            .semantics { this.selected = selected }
+                    },
                 )
-                .semantics {
-                    this.selected = selected
-                    stateDescription = state
-                }
+                // While selecting, a checkbox's own state is what a screen reader says.
+                .semantics { if (checked == null) stateDescription = state }
                 .testTag("pinned-row-${bookmark.id}"),
         ) {
             ListRow(height = if (LocalCompactTabs.current) COMPACT_ROW_HEIGHT else PINNED_ROW_HEIGHT) {
@@ -243,7 +265,9 @@ fun PinnedRow(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = listIconGap(), end = if (openTab == null) LIST_TEXT_INSET else 0.dp),
                 )
-                if (openTab != null) {
+                if (checked != null) {
+                    SelectionMark(checked)
+                } else if (openTab != null && !selecting) {
                     CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-pinned"))
                 }
             }
@@ -331,7 +355,7 @@ fun FolderRow(
             Icon(
                 if (folder.collapsed) JrnyIcons.Folder else JrnyIcons.FolderOpen,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                tint = folder.color?.let { folderMarkColor(it) } ?: MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = LIST_TEXT_INSET).size(listIconSize()),
             )
             Text(
@@ -361,6 +385,14 @@ fun FolderRow(
                     onDialog(PinDialog.RenameFolder(folder))
                 },
                 modifier = Modifier.testTag("folder-rename"),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.folder_color)) },
+                onClick = {
+                    menu = false
+                    onDialog(PinDialog.FolderColor(folder))
+                },
+                modifier = Modifier.testTag("folder-color"),
             )
             if (onMoveUp != null) {
                 DropdownMenuItem(
@@ -443,26 +475,27 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             },
             onDismiss = onDone,
         )
-        is PinDialog.NewFolderForTab -> NameDialog(
+        is PinDialog.NewFolderForTabs -> NameDialog(
             title = R.string.new_folder,
             label = R.string.folder_name,
             initial = "",
             confirm = R.string.create,
             maxLength = FolderName.MAX_LENGTH,
             onConfirm = {
-                pins.addFolderWithTab(it, dialog.tab)
+                pins.addFolderWithTabs(it, dialog.tabs)
                 onDone()
             },
             onDismiss = onDone,
         )
-        is PinDialog.MoveTab -> MoveToFolderDialog(
-            current = dialog.tab.folderId,
+        is PinDialog.MoveTabs -> MoveToFolderDialog(
+            current = dialog.tabs.map { it.folderId }.distinct().singleOrNull(),
             folders = pins.folders,
-            onMove = {
-                pins.moveTab(dialog.tab, it)
+            onMove = { folder ->
+                dialog.tabs.forEach { pins.moveTab(it, folder) }
                 onDone()
             },
-            onNewFolder = { onDialog(PinDialog.NewFolderForTab(dialog.tab)) },
+            onNewFolder = { onDialog(PinDialog.NewFolderForTabs(dialog.tabs)) },
+            offerOut = dialog.tabs.any { it.folderId != null },
             onDismiss = onDone,
         )
         is PinDialog.RenameFolder -> NameDialog(
@@ -478,6 +511,14 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
             onDismiss = onDone,
         )
         is PinDialog.EditAddress -> BookmarkAddressDialog(dialog.bookmark, pins.setAddress, onDone)
+        is PinDialog.FolderColor -> FolderColorDialog(
+            dialog.folder.color,
+            onChoose = {
+                pins.setFolderColor(dialog.folder, it)
+                onDone()
+            },
+            onDismiss = onDone,
+        )
         is PinDialog.Move -> MoveToFolderDialog(
             current = dialog.bookmark.folderId,
             folders = pins.folders,
@@ -531,7 +572,15 @@ private fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, ma
  * new Folder. Rows are 56dp, with the icon on the dialog's text line.
  */
 @Composable
-private fun MoveToFolderDialog(current: Long?, folders: List<Folder>, onMove: (Folder?) -> Unit, onNewFolder: () -> Unit, onDismiss: () -> Unit) {
+private fun MoveToFolderDialog(
+    current: Long?,
+    folders: List<Folder>,
+    onMove: (Folder?) -> Unit,
+    onNewFolder: () -> Unit,
+    onDismiss: () -> Unit,
+    /** Whether "Out of Folder" is offered: for what is in a Folder. */
+    offerOut: Boolean = current != null,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("move-to-folder"),
@@ -560,7 +609,7 @@ private fun MoveToFolderDialog(current: Long?, folders: List<Folder>, onMove: (F
                         )
                     }
                 }
-                if (current != null) {
+                if (offerOut) {
                     Destination(JrnyIcons.Pin, stringResource(R.string.out_of_folder), "move-to-top") { onMove(null) }
                 }
                 folders.filter { it.id != current }.forEach { folder ->

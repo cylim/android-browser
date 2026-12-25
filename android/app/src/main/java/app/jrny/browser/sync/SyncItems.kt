@@ -5,6 +5,7 @@ import app.jrny.browser.backup.BackupFolder
 import app.jrny.browser.backup.BackupProfile
 import app.jrny.browser.backup.BackupReading
 import app.jrny.browser.backup.BackupVisit
+import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.data.SyncChange
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -32,9 +33,12 @@ object SyncItems {
     @Serializable
     data class Look(val name: String, val color: String, val icon: String, val emoji: String? = null, val tint: String = "Medium")
 
-    /** A Folder; a bookmark names its Folder by its name in lower case. Whether it is collapsed stays on each device. */
+    /**
+     * A Folder, with the name of its color, or null for none; a bookmark names its Folder by its
+     * name in lower case. Whether it is collapsed stays on each device.
+     */
     @Serializable
-    private data class FolderValue(val name: String, val position: Long = 0)
+    private data class FolderValue(val name: String, val position: Long = 0, val color: String? = null)
 
     @Serializable
     private data class BookmarkValue(val url: String, val title: String = "", val createdAt: Long = 0, val folder: String? = null, val position: Long = 0)
@@ -51,7 +55,7 @@ object SyncItems {
         val items = mutableMapOf<SyncKey, String>()
         items[SyncKey(id, SyncKey.LOOK)] = json.encodeToString(Look.serializer(), Look(profile.name, profile.color, profile.icon, profile.emoji, profile.tint))
         profile.folders.forEach { folder ->
-            items[key(id, FOLDER, folder.name.lowercase())] = json.encodeToString(FolderValue.serializer(), FolderValue(folder.name, folder.position))
+            items[key(id, FOLDER, folder.name.lowercase())] = json.encodeToString(FolderValue.serializer(), FolderValue(folder.name, folder.position, folder.color))
         }
         profile.bookmarks.forEach { bookmark ->
             val folder = bookmark.folder?.let(profile.folders::getOrNull)?.name?.lowercase()
@@ -82,7 +86,7 @@ object SyncItems {
             icon = look.icon,
             emoji = look.emoji,
             tint = look.tint,
-            folders = folders.map { BackupFolder(it.name, it.position) },
+            folders = folders.map { BackupFolder(it.name, it.position, color = it.color) },
             bookmarks = values.filter { it.first == BOOKMARK }.mapNotNull { decode(BookmarkValue.serializer(), it.second) }.sortedBy { it.position }
                 .map { BackupBookmark(it.url, it.title, it.createdAt, it.folder?.let(folderIndex::get), it.position) },
             history = values.filter { it.first == SyncMerge.VISIT }.mapNotNull { decode(BackupVisit.serializer(), it.second) }.sortedBy { it.visitedAt },
@@ -106,7 +110,7 @@ object SyncItems {
                 }
             }
             FOLDER -> decode(FolderValue.serializer(), text)?.let {
-                if (value == null) SyncChange.FolderGone(profile, it.name) else SyncChange.Folder(profile, it.name, it.position)
+                if (value == null) SyncChange.FolderGone(profile, it.name) else SyncChange.Folder(profile, it.name, it.position, ProfileColor.named(it.color)?.name)
             }
             BOOKMARK -> decode(BookmarkValue.serializer(), text)?.let {
                 if (value == null) SyncChange.BookmarkGone(profile, it.url) else SyncChange.Bookmark(profile, it.url, it.title, it.createdAt, it.folder, it.position)

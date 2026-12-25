@@ -217,6 +217,12 @@ data class TabEntity(
 /** A Tab closed together with others ([TabDao.closeAllRemembering]): the page it is remembered by, or a null [url] for none. */
 data class ClosingTab(val id: Long, val url: String?, val title: String)
 
+/** A Tab a Move takes to another Profile ([TabDao.move]): its address, and with a [title] it is remembered as closed. */
+data class MovingTab(val id: Long, val url: String, val title: String?)
+
+/** What a Move did with one Tab: the Tab it opened, and the original as Recently closed remembers it, or null. */
+data class MovedTab(val id: Long, val closed: ClosedTabEntity?)
+
 @Dao
 abstract class TabDao {
     /** A Profile's Tabs in the order the Tab list shows them in, which the person can change. */
@@ -252,11 +258,21 @@ abstract class TabDao {
     @Query("UPDATE tabs SET position = :position WHERE id = :id AND profileId = :profileId")
     protected abstract suspend fun setPosition(profileId: Long, id: Long, position: Long)
 
-    /** Gives [profileId]'s Tabs [ids] new places, in the order given. */
+    /**
+     * Puts [profileId]'s Tabs [ids] in the order given, in the places they hold now: every Tab not
+     * named keeps its place among them, such as an Inactive Tab the list hides or a Tab opened
+     * meanwhile. The whole order is read and written in one step, so nothing written meanwhile is
+     * lost, and Tabs that share a place are told apart as the list tells them.
+     */
     @Transaction
     open suspend fun reorder(profileId: Long, ids: List<Long>) {
-        var position = nextPosition(profileId)
-        ids.forEach { setPosition(profileId, it, position++) }
+        val order = orderedIds(profileId)
+        val named = ids.distinct().filter { it in order }
+        val namedSet = named.toSet()
+        val slots = order.indices.filter { order[it] in namedSet }
+        val placed = order.toMutableList()
+        slots.zip(named).forEach { (slot, id) -> placed[slot] = id }
+        placed.forEachIndexed { index, id -> setPosition(profileId, id, index + 1L) }
     }
 
     @Insert
@@ -497,18 +513,43 @@ abstract class TabDao {
     }
 
     /**
-     * Moves [id] to [profileId], carrying only [url]: the original Tab closes, and a new Tab in
-     * the target Profile, which becomes the Active Profile, loads the address afresh (ADR 0003).
-     * Title, scroll position and history stay behind. Returns the new Tab's id, or null, and
-     * nothing changes, when the Tab or the Profile is gone or the Tab is already there.
+     * Moves [tabs] to [profileId], each carrying only its address: each original Tab closes, and
+     * a new Tab in the target Profile, which becomes the Active Profile, loads the address afresh
+     * (ADR 0003). Title, scroll position and history stay behind. A Tab with a [MovingTab.title]
+     * goes on its Profile's Recently closed list in the same step, so "Undo" can bring it back and
+     * a kill leaves it either open or on the list. A Tab that is gone or already there is passed
+     * over, and nothing moves when the Profile is gone. Returns what moved, in the order of [tabs].
      */
     @Transaction
-    open suspend fun move(id: Long, profileId: Long, url: String): Long? {
-        val row = get(id) ?: return null
-        if (row.profileId == profileId) return null
-        val moved = openAndActivate(profileId, url) ?: return null
-        close(id)
+    open suspend fun move(tabs: List<MovingTab>, profileId: Long, closedAt: Long): List<MovedTab> {
+        val moved = tabs.mapNotNull { tab ->
+            val row = get(tab.id) ?: return@mapNotNull null
+            if (row.profileId == profileId) return@mapNotNull null
+            val to = openAndActivate(profileId, tab.url) ?: return@mapNotNull null
+            val closed = if (tab.title != null) {
+                remember(tab.id, tab.url, tab.title, closedAt)
+            } else {
+                close(tab.id)
+                null
+            }
+            MovedTab(to, closed)
+        }
+        // Moved together, they stay on the list together until "Undo" is no longer offered.
+        moved.mapNotNull { it.closed }.groupingBy { it.profileId }.eachCount().forEach { (profile, count) -> trimClosed(profile, maxOf(ClosedTabDao.KEEP, count)) }
         return moved
+    }
+
+    /**
+     * "Undo" for a Move, in one step: [profileId], where the Tabs were, becomes the Active Profile
+     * again, the Tabs the Move opened, [movedIds], close, and the originals, [closedIds], open
+     * again in their places. Only [shownClosed], the one that was on screen, is selected. Returns
+     * the reopened Tabs' ids, none when the Profile is gone.
+     */
+    @Transaction
+    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?): List<Long> {
+        if (activateProfile(profileId) == 0) return emptyList()
+        movedIds.forEach { close(it) }
+        return closedIds.mapNotNull { reopen(it, atEnd = false, select = it == shownClosed) }
     }
 
     /**
@@ -704,6 +745,8 @@ data class FolderEntity(
     /** Whether the Sidebar hides its bookmarks. */
     val collapsed: Boolean = false,
     val createdAt: Long,
+    /** The `ProfileColor` its rows and cards are marked with, or null for none. */
+    val color: String? = null,
 )
 
 /** A bookmark as it was when it was removed, with the Tab that showed it as its Pinned Tab: what "Undo" puts back. */
@@ -772,6 +815,9 @@ abstract class BookmarkDao {
 
     @Query("UPDATE folders SET collapsed = :collapsed WHERE id = :id")
     abstract suspend fun setCollapsed(id: Long, collapsed: Boolean)
+
+    @Query("UPDATE folders SET color = :color WHERE id = :id")
+    abstract suspend fun setFolderColor(id: Long, color: String?)
 
     @Query("UPDATE bookmarks SET position = :position WHERE id = :id AND profileId = :profileId")
     protected abstract suspend fun setPosition(profileId: Long, id: Long, position: Long)
@@ -1197,7 +1243,7 @@ abstract class ShortcutDao {
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
     ],
-    version = 25,
+    version = 26,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1224,6 +1270,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 22, to = 23),
         AutoMigration(from = 23, to = 24),
         AutoMigration(from = 24, to = 25),
+        AutoMigration(from = 25, to = 26),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

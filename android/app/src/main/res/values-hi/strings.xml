@@ -880,4 +880,22 @@
     <string name="send_to_device_sent">भेज दिया गया। अगली बार जब Okapi %1$s पर सिंक करेगा, तब वहाँ यह टैब खुलेगा।</string>
     <string name="push_hint">%1$s आपको सूचनाएँ तभी भेज सकता है जब उसका कोई पेज खुला हो।</string>
     <string name="push_turn_on">पुश चालू करें</string>
+    <string name="move_left">बाएं ले जाएं</string>
+    <string name="move_right">दाएं ले जाएं</string>
+    <string name="select_tabs">टैब चुनें</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">%1$d टैब चुना गया</item>
+        <item quantity="other">%1$d टैब चुने गए</item>
+    </plurals>
+    <string name="pin_tabs">चुने गए टैब पिन करें</string>
+    <string name="close_tabs">चुने गए टैब बंद करें</string>
+    <string name="move_tabs_to_profile_body">ये टैब यहां बंद होते हैं और उनके पेज आपकी चुनी प्रोफ़ाइल में फिर से लोड होते हैं। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
+    <string name="tab_moved">%1$s में ले जाया गया</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d टैब %2$s में ले जाया गया</item>
+        <item quantity="other">%1$d टैब %2$s में ले जाए गए</item>
+    </plurals>
+    <string name="folder_color">रंग…</string>
+    <string name="folder_color_title">फ़ोल्डर का रंग</string>
+    <string name="folder_no_color">कोई रंग नहीं</string>
 </resources>

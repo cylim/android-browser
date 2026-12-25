@@ -19,7 +19,8 @@ sealed interface SyncChange {
 
     data class Look(override val profile: String, val name: String, val color: String, val icon: String, val tint: String) : SyncChange
 
-    data class Folder(override val profile: String, val name: String, val position: Long) : SyncChange
+    /** [color] is the name of a Profile color, or null for none. */
+    data class Folder(override val profile: String, val name: String, val position: Long, val color: String? = null) : SyncChange
 
     data class FolderGone(override val profile: String, val name: String) : SyncChange
 
@@ -70,8 +71,8 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Insert
     protected abstract suspend fun insertFolder(folder: FolderEntity): Long
 
-    @Query("UPDATE folders SET name = :name, position = :position WHERE id = :id")
-    protected abstract suspend fun setFolder(id: Long, name: String, position: Long)
+    @Query("UPDATE folders SET name = :name, position = :position, color = :color WHERE id = :id")
+    protected abstract suspend fun setFolder(id: Long, name: String, position: Long, color: String?)
 
     @Query("UPDATE bookmarks SET folderId = NULL WHERE folderId = :folderId")
     protected abstract suspend fun emptyFolder(folderId: Long)
@@ -155,8 +156,8 @@ abstract class SyncDao(private val database: RoomDatabase) {
             val id = profile(change.profile) ?: return@forEach
             when (change) {
                 is SyncChange.Look -> Unit
-                is SyncChange.Folder -> folderOf(id, change.name)?.let { setFolder(it, change.name, change.position) }
-                    ?: insertFolder(FolderEntity(profileId = id, name = change.name, position = change.position, createdAt = now))
+                is SyncChange.Folder -> folderOf(id, change.name)?.let { setFolder(it, change.name, change.position, change.color) }
+                    ?: insertFolder(FolderEntity(profileId = id, name = change.name, position = change.position, createdAt = now, color = change.color))
                 is SyncChange.FolderGone -> folderOf(id, change.name)?.let { folder ->
                     emptyFolder(folder)
                     ungroupTabs(folder)

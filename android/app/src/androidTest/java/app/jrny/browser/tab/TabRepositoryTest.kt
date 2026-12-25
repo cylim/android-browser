@@ -77,6 +77,23 @@ class TabRepositoryTest {
     }
 
     @Test
+    fun reorderingSomeTabsLeavesEveryTabNotNamedInItsPlace() = runBlocking {
+        // An Inactive Tab the list hides sits first, and one opened during a drag sits last.
+        val hidden = tabs.open(personal, "https://hidden.example/")
+        val a = tabs.open(personal, "https://a.example/")
+        val between = tabs.open(personal, "https://between.example/")
+        val b = tabs.open(personal, "https://b.example/")
+        val late = tabs.open(personal, "https://late.example/")
+        tabs.reorder(personal, listOf(b, a))
+        assertEquals(listOf(hidden, b, between, a, late), tabsOf().map { it.id })
+        // A Tab closed meanwhile is passed over.
+        tabs.close(late)
+        tabs.reorder(personal, listOf(a, late, b))
+        assertEquals(listOf(hidden, a, between, b), tabsOf().map { it.id })
+        assertEquals(listOf(hidden, a, between, b, tabs.open(personal)), tabsOf().map { it.id })
+    }
+
+    @Test
     fun aTabIsShownWhenOpenedAndWhenShownAgain() = runBlocking {
         val before = System.currentTimeMillis()
         val a = tabs.open(personal, "https://a.example/")
@@ -174,7 +191,7 @@ class TabRepositoryTest {
         tabs.savePage(original, "https://example.com/inbox", "Inbox (3) for the Personal Account")
         tabs.saveScroll(original, 900)
 
-        val moved = tabs.move(original, work, "https://example.com/inbox")!!
+        val moved = tabs.move(original, work, "https://example.com/inbox")!!.tab
 
         assertEquals(listOf(keep), tabsOf(personal).map { it.id })
         val arrived = tabsOf(work).single { it.id == moved }
@@ -184,6 +201,31 @@ class TabRepositoryTest {
         assertEquals(0, arrived.scrollY)
         assertEquals(moved, selected(work))
         assertEquals(work, profiles.activeProfile.first()!!.id)
+    }
+
+    @Test
+    fun undoAfterAMoveClosesTheMovedTabsAndPutsTheOriginalsBackInTheSourceProfile() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        profiles.activate(personal)
+        val a = tabs.open(personal, "https://a.example/")
+        val b = tabs.open(personal, "https://b.example/")
+        val c = tabs.open(personal, "https://c.example/")
+        tabs.select(b)
+        val moved = tabs.move(listOf(Moving(a, "https://a.example/", "A"), Moving(b, "https://b.example/", "B")), work)
+        assertEquals(listOf(c), tabsOf(personal).map { it.id })
+        assertEquals(listOf("https://a.example/", "https://b.example/"), tabsOf(work).map { it.url })
+        // Remembered where they were, in the same step.
+        assertEquals(listOf(a, b), moved.map { it.closed!!.tabId })
+        assertEquals(work, profiles.activeProfile.first()!!.id)
+
+        val back = tabs.undoMove(personal, moved, shown = b)
+        assertEquals(listOf(a, b, c), tabsOf(personal).map { it.id })
+        assertEquals(listOf(a, b), back)
+        assertEquals(b, selected(personal))
+        assertEquals(personal, profiles.activeProfile.first()!!.id)
+        assertTrue(tabsOf(work).none { it.url == "https://a.example/" || it.url == "https://b.example/" })
+        // Taken off Recently closed again.
+        assertEquals(0, database.closedTabs().observe(personal.value.toLong()).first().size)
     }
 
     @Test

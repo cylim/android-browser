@@ -5,7 +5,21 @@ import android.graphics.Matrix
 import android.os.Handler
 import android.os.Looper
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -45,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
@@ -57,14 +72,60 @@ import app.jrny.browser.tab.TabSearch
  * looked like when last shown. A Tab without a preview shows its site's mark in the picture's
  * place, and so does a Private Tab while a normal Tab shows, as its page is named only while a
  * Private Tab shows ([TabList]).
+ *
+ * As a row of the list does, a card swipes away to close, and holding it opens its menu. A card of
+ * a Tab outside "Pinned" and the Folders can be dragged to another place among those Tabs, or
+ * moved there from its menu. While Tabs are being selected, a tap picks a card or leaves it.
  */
 @Composable
-internal fun TabGrid(tabs: TabsUi, selectedColor: Color, contentPadding: PaddingValues, onChosen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TabGrid(
+    tabs: TabsUi,
+    selectedColor: Color,
+    contentPadding: PaddingValues,
+    onChosen: () -> Unit,
+    modifier: Modifier = Modifier,
+    selection: TabSelection = rememberTabSelection(),
+) {
     val order = TabListOrder.of(tabs.all, tabs.pins.items, tabs.selected.id, inactiveTabs = false, now = 0, hiding = false)
+    // The Tabs the person can put in another order, as in the list: neither pinned, nor in a Folder, nor private.
+    val bookmarks = tabs.pins.bookmarks.map { it.id }.toSet()
+    val folders = tabs.pins.folders.map { it.id }.toSet()
+    val ordinary = order.filter { !it.isPrivate && it.bookmarkId !in bookmarks && it.folderId !in folders }
+    // A card of a Folder's Tab or Pinned Tab wears the Folder's color, as its row does.
+    val folderColors = tabs.pins.folders.filter { it.color != null }.flatMap { folder -> (listOf("f${folder.id}") + folder.bookmarks.map { "b${it.id}" }).map { it to folder.color } }.toMap()
+    fun folderColorOf(tab: SavedTab) = folderColors[tab.bookmarkId?.let { "b$it" }] ?: folderColors[tab.folderId?.let { "f$it" }]
+    val state = rememberLazyGridState(initialFirstVisibleItemIndex = order.indexOfFirst { it.id == tabs.selected.id }.coerceAtLeast(0))
+    val drag = remember(state) { GridDragState(state) }
+    var dragged by remember { mutableStateOf<List<SavedTab>?>(null) }
+    LaunchedEffect(ordinary.map { it.id }) { dragged = null }
+    val latest by rememberUpdatedState(ordinary)
+    val shownOrdinary = dragged ?: ordinary
+    // The grid in the order a drag gives it so far: the ordinary Tabs take each other's places.
+    val ordinaryIds = ordinary.map { it.id }.toSet()
+    val arranged = shownOrdinary.iterator().let { next -> order.map { if (it.id in ordinaryIds) next.next() else it } }
     val searchable = tabs.all.size >= TabSearch.LIST_SEARCH_MIN_TABS
     var search by rememberSaveable { mutableStateOf("") }
-    val shown = if (searchable && search.isNotBlank()) TabSearch.filter(search, order.filter { !it.isPrivate || tabs.selected.isPrivate }) else order
-    val state = rememberLazyGridState(initialFirstVisibleItemIndex = order.indexOfFirst { it.id == tabs.selected.id }.coerceAtLeast(0))
+    val searching = searchable && search.isNotBlank()
+    val shown = if (searching) TabSearch.filter(search, order.filter { !it.isPrivate || tabs.selected.isPrivate }) else arranged
+    var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    val slop = LocalViewConfiguration.current.touchSlop
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    fun cardKey(tab: SavedTab) = "tab-${tab.id.value}"
+
+    /** The held card is over another ordinary Tab's card: it takes that place. */
+    fun dragCard(key: String) {
+        val center = drag.center() ?: return
+        val now = dragged ?: latest
+        val from = now.indexOfFirst { cardKey(it) == key }
+        val to = drag.keyAt(center)?.let { over -> now.indexOfFirst { cardKey(it) == over } } ?: -1
+        if (from >= 0 && to >= 0 && to != from) dragged = now.toMutableList().apply { add(to, removeAt(from)) }
+    }
+
+    fun dropCard() {
+        val now = dragged
+        if (now != null && now.map { it.id } != latest.map { it.id }) tabs.reorder(now.map { it.id }) else dragged = null
+    }
+
     LazyVerticalGrid(
         columns = GridCells.Adaptive(GRID_CARD_MIN_WIDTH),
         state = state,
@@ -74,21 +135,47 @@ internal fun TabGrid(tabs: TabsUi, selectedColor: Color, contentPadding: Padding
         modifier = modifier.testTag("tab-grid"),
     ) {
         if (searchable) item(key = "tab-search", span = { GridItemSpan(maxLineSpan) }) { TabSearchField(search, onChange = { search = it }) }
-        items(shown, key = { "tab-${it.id.value}" }) { tab ->
+        items(shown, key = ::cardKey) { tab ->
             val named = !tab.isPrivate || tabs.selected.isPrivate
-            TabCard(
-                tab,
-                selected = tab.id == tabs.selected.id,
-                named = named,
-                preview = if (named) tabs.preview(tab) else null,
-                selectedColor = selectedColor,
-                onSelect = {
-                    tabs.select(tab.id)
-                    search = ""
-                    onChosen()
-                },
-                onClose = { tabs.close(tab.id) },
-            )
+            val key = cardKey(tab)
+            val place = ordinary.indexOfFirst { it.id == tab.id }.takeIf { it >= 0 && !searching }
+            // Toward the screen's left or right, which is the other way round in a right-to-left language.
+            fun mover(toLeft: Boolean): (() -> Unit)? {
+                val by = if (toLeft != rtl) -1 else 1
+                val at = place ?: return null
+                if (at + by !in ordinary.indices) return null
+                return { tabs.reorder(ordinary.toMutableList().apply { add(at + by, removeAt(at)) }.map { it.id }) }
+            }
+            val checked = selection.checked(tab)
+            SwipeToClose(checked == null, onClose = { tabs.close(tab.id) }) {
+                TabCard(
+                    tab,
+                    selected = tab.id == tabs.selected.id,
+                    named = named,
+                    preview = if (named) tabs.preview(tab) else null,
+                    selectedColor = selectedColor,
+                    onSelect = {
+                        tabs.select(tab.id)
+                        search = ""
+                        onChosen()
+                    },
+                    onClose = { tabs.close(tab.id) },
+                    onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ tabs.pins.pin(tab) }) else null,
+                    onFolder = if (!tab.isPrivate && !tab.isPinned) ({ dialog = PinDialog.MoveTabs(listOf(tab)) }) else null,
+                    onMoveLeft = mover(toLeft = true),
+                    onMoveRight = mover(toLeft = false),
+                    onSelectTabs = { selection.start(tab.id) },
+                    checked = checked,
+                    onToggle = { selection.toggle(tab.id) },
+                    drag = if (place != null && checked == null) {
+                        { openMenu -> Modifier.gridDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragCard(key) }, onDrop = ::dropCard) }
+                    } else {
+                        null
+                    },
+                    lifted = drag.key == key && drag.moved,
+                    folderColor = folderColorOf(tab),
+                )
+            }
         }
         if (searchable && shown.isEmpty()) {
             item(key = "no-match", span = { GridItemSpan(maxLineSpan) }) {
@@ -100,9 +187,17 @@ internal fun TabGrid(tabs: TabsUi, selectedColor: Color, contentPadding: Padding
             }
         }
     }
+    dialog?.let { open -> PinDialogs(open, tabs.pins, onDialog = { dialog = it }, onDone = { dialog = null }) }
 }
 
-/** A Tab's card in the grid: its site mark, title and close button over its page's preview. */
+/**
+ * A Tab's card in the grid: its site mark, title and close button over its page's preview. Held,
+ * or with the mouse's right button or a screen reader's long press, it opens the menu a Tab's row
+ * has, with "Move left" and "Move right" for the grid. With [drag], holding it lifts it to be
+ * dragged instead, and the menu opens when it is let go unmoved. While [checked] isn't null,
+ * Tabs are being selected, and a tap picks it or leaves it.
+ */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun TabCard(
     tab: SavedTab,
@@ -112,54 +207,103 @@ private fun TabCard(
     selectedColor: Color,
     onSelect: () -> Unit,
     onClose: () -> Unit,
+    onPin: (() -> Unit)?,
+    onFolder: (() -> Unit)?,
+    onMoveLeft: (() -> Unit)?,
+    onMoveRight: (() -> Unit)?,
+    onSelectTabs: () -> Unit,
+    checked: Boolean?,
+    onToggle: () -> Unit,
+    drag: ((openMenu: () -> Unit) -> Modifier)?,
+    lifted: Boolean,
+    folderColor: ProfileColor?,
 ) {
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
-    Surface(
-        color = if (selected) selectedColor else MaterialTheme.colorScheme.surfaceContainerLow,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-        shape = CARD_SHAPE,
-        border = if (selected) selectedBorder() else null,
-        modifier = Modifier
-            .clip(CARD_SHAPE)
-            .mouseActions(onMenu = null, onMiddle = onClose)
-            .clickable(role = Role.Tab, onClick = onSelect)
-            .semantics { this.selected = selected }
-            .testTag("tab-card-${tab.id.value}"),
-    ) {
-        Column {
-            ListRow(height = 48.dp) {
-                Box(Modifier.padding(start = 12.dp).size(listIconSize()), contentAlignment = Alignment.Center) {
-                    if (tab.isPrivate) {
-                        Icon(JrnyIcons.Private, contentDescription = if (named) stringResource(R.string.private_tab) else null, modifier = Modifier.size(16.dp))
+    var menu by remember { mutableStateOf(false) }
+    val moreActions = stringResource(R.string.more_actions)
+    Box(drag?.invoke { menu = true } ?: Modifier) {
+        Surface(
+            color = if (selected || lifted) selectedColor else MaterialTheme.colorScheme.surfaceContainerLow,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shape = CARD_SHAPE,
+            border = if (selected) selectedBorder() else null,
+            shadowElevation = if (lifted) 6.dp else 0.dp,
+            modifier = Modifier
+                .clip(CARD_SHAPE)
+                .folderMark(folderColor)
+                .then(
+                    if (checked != null) {
+                        Modifier.selectionToggle(checked, onToggle)
                     } else {
-                        SiteIcon(tab.url, size = listIconSize())
-                    }
-                }
-                Text(
-                    label,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        Modifier
+                            .mouseActions(onMenu = { menu = true }, onMiddle = onClose)
+                            // A screen reader's long press opens the menu at once.
+                            .semantics {
+                                onLongClick(moreActions) {
+                                    menu = true
+                                    true
+                                }
+                            }
+                            .combinedClickable(
+                                role = Role.Tab,
+                                onLongClickLabel = moreActions,
+                                // With dragging, the hold is the drag's to answer.
+                                onLongClick = { if (drag == null) menu = true },
+                                onClick = onSelect,
+                            )
+                            .semantics { this.selected = selected }
+                    },
                 )
-                CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
-            }
-            Box(
-                Modifier.fillMaxWidth().aspectRatio(PREVIEW_ASPECT).padding(start = 4.dp, end = 4.dp, bottom = 4.dp).clip(PREVIEW_SHAPE),
-                contentAlignment = Alignment.Center,
-            ) {
-                if (preview != null) {
-                    // Decorative: the card's title names the page.
-                    Image(preview, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize().testTag("tab-preview"))
-                } else {
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.matchParentSize()) {}
-                    if (tab.isPrivate) {
-                        Icon(JrnyIcons.Private, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
+                .testTag("tab-card-${tab.id.value}"),
+        ) {
+            Column {
+                ListRow(height = 48.dp) {
+                    Box(Modifier.padding(start = 12.dp).size(listIconSize()), contentAlignment = Alignment.Center) {
+                        if (tab.isPrivate) {
+                            Icon(JrnyIcons.Private, contentDescription = if (named) stringResource(R.string.private_tab) else null, modifier = Modifier.size(16.dp))
+                        } else {
+                            SiteIcon(tab.url, size = listIconSize())
+                        }
+                    }
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                    )
+                    if (checked != null) SelectionMark(checked) else CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
+                }
+                Box(
+                    Modifier.fillMaxWidth().aspectRatio(PREVIEW_ASPECT).padding(start = 4.dp, end = 4.dp, bottom = 4.dp).clip(PREVIEW_SHAPE),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    if (preview != null) {
+                        // Decorative: the card's title names the page.
+                        Image(preview, contentDescription = null, contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.matchParentSize().testTag("tab-preview"))
                     } else {
-                        SiteIcon(tab.url, size = 32.dp)
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, modifier = Modifier.matchParentSize()) {}
+                        if (tab.isPrivate) {
+                            Icon(JrnyIcons.Private, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(32.dp))
+                        } else {
+                            SiteIcon(tab.url, size = 32.dp)
+                        }
                     }
                 }
             }
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+            val close = { menu = false }
+            onPin?.let { HoldMenuItem(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, close, it) }
+            onFolder?.let { HoldMenuItem(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, close, it) }
+            // The arrows point where the card goes on screen, in either direction of writing.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val left = if (rtl) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft
+            val right = if (rtl) Icons.AutoMirrored.Filled.KeyboardArrowLeft else Icons.AutoMirrored.Filled.KeyboardArrowRight
+            onMoveLeft?.let { HoldMenuItem(R.string.move_left, "tab-left", left, close, it) }
+            onMoveRight?.let { HoldMenuItem(R.string.move_right, "tab-right", right, close, it) }
+            HoldMenuItem(R.string.select_tabs, "tab-select", Icons.Filled.Check, close, onSelectTabs)
+            HoldMenuItem(R.string.close_tab, "tab-close", Icons.Filled.Close, close, onClose)
         }
     }
 }

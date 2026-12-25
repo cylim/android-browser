@@ -922,4 +922,26 @@
     <string name="send_to_device_sent">Отправлено. Вкладка откроется на %1$s при следующей синхронизации Okapi там.</string>
     <string name="push_hint">%1$s может присылать уведомления, только пока открыта одна из его страниц.</string>
     <string name="push_turn_on">Включить пуш</string>
+    <string name="move_left">Переместить влево</string>
+    <string name="move_right">Переместить вправо</string>
+    <string name="select_tabs">Выбрать вкладки</string>
+    <plurals name="tabs_selected">
+        <item quantity="one">Выбрана %1$d вкладка</item>
+        <item quantity="few">Выбраны %1$d вкладки</item>
+        <item quantity="many">Выбрано %1$d вкладок</item>
+        <item quantity="other">Выбрано %1$d вкладки</item>
+    </plurals>
+    <string name="pin_tabs">Закрепить вкладки</string>
+    <string name="close_tabs">Закрыть вкладки</string>
+    <string name="move_tabs_to_profile_body">Эти вкладки закроются здесь, а их страницы заново загрузятся в выбранном профиле. Неотправленные данные форм будут потеряны.</string>
+    <string name="tab_moved">Перемещено в профиль %1$s</string>
+    <plurals name="tabs_moved">
+        <item quantity="one">%1$d вкладка перемещена в профиль %2$s</item>
+        <item quantity="few">%1$d вкладки перемещены в профиль %2$s</item>
+        <item quantity="many">%1$d вкладок перемещено в профиль %2$s</item>
+        <item quantity="other">%1$d вкладки перемещено в профиль %2$s</item>
+    </plurals>
+    <string name="folder_color">Цвет…</string>
+    <string name="folder_color_title">Цвет папки</string>
+    <string name="folder_no_color">Без цвета</string>
 </resources>
