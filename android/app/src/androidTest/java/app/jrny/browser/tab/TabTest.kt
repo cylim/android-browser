@@ -2,6 +2,7 @@ package app.jrny.browser.tab
 
 import android.util.Log
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.graphics.toArgb
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
@@ -316,16 +317,19 @@ class TabTest {
             return Regex("html,body\\{[^}]*background:(#[0-9a-f]+)").find(html)!!.groupValues[1]
         }
 
+        // The app's own background, light or dark, as Android 12 and later color it.
+        fun surface(dark: Boolean) = String.format(java.util.Locale.ROOT, "#%06x", app.jrny.browser.ui.theme.appColors(InstrumentationRegistry.getInstrumentation().targetContext, dark).surface.toArgb() and 0xFFFFFF)
+
         // Dark theme, pages not darkened: the error page is dark, as the app around it.
         onMain { tab.dark = Darkness(theme = true) }
         onMain { tab.load("http://127.0.0.1:9/dark") }
         await("dark error page") { shown.size == 1 }
-        assertEquals("#141218", background())
+        assertEquals(surface(dark = true), background())
 
         onMain { tab.dark = Darkness() }
         onMain { tab.load("http://127.0.0.1:9/light") }
         await("light error page") { shown.size == 2 }
-        assertEquals("#fef7ff", background())
+        assertEquals(surface(dark = false), background())
     }
 
     @Test

@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -92,8 +93,10 @@ class SystemBarsTest {
             check("over the Start Page, dark=$dark", dark)
 
             compose.onNodeWithTag("page-menu").performClick()
+            compose.waitUntil(10_000) { compose.onAllNodesWithTag("menu-settings").fetchSemanticsNodes().isNotEmpty() }
             compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
-            compose.onNodeWithTag("panel-Settings").assertExists()
+            runCatching { compose.waitUntil(10_000) { compose.onAllNodesWithTag("panel-Settings").fetchSemanticsNodes().isNotEmpty() } }
+                .onFailure { throw AssertionError("Settings didn't open, dark=$dark", it) }
             check("over Settings, dark=$dark", dark)
             compose.onNodeWithTag("close-panel").performClick()
         }
