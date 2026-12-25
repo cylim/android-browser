@@ -152,6 +152,29 @@ class WindowJoinsTest {
         }
     }
 
+    /** A lock turned on while the window is open, as in split screen, covers it from then on. */
+    @Test
+    fun aLockTurnedOnLaterCoversAnOpenWindow() {
+        TestServer(pages).use { server ->
+            open(server, personal)
+            await("the web app shows its start", 30_000) { window()?.pages?.tab?.title == "Inbox" }
+            val shown = onMain { window()!! }
+            onMain { shown.moveTaskToBack(true) }
+            await("the window is behind") { !shown.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) }
+
+            // The person turns the lock on in the browser while the window waits behind.
+            runBlocking { profiles.update(personal.copy(locked = true)) }
+            await("the window unloads", 15_000) { shown.pages == null }
+            val asked = server.requests.size
+
+            open(server, personal, clear = false)
+            compose.waitUntil(15_000) { count("locked-screen") == 1 }
+            Thread.sleep(1_000)
+            assertEquals("the window loaded before the unlock", asked, server.requests.size)
+            assertEquals(null, onMain { shown.pages })
+        }
+    }
+
     private fun windows(): List<WebAppActivity> =
         Stage.values().flatMap { ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(it) }.filterIsInstance<WebAppActivity>().distinct()
 

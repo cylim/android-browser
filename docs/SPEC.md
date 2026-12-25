@@ -590,6 +590,7 @@ Holding a link, an image, a video or an audio player opens a menu:
 - The menu has Share, Find in page and "Open in Okapi", which opens the page on screen as a new Tab of the Profile and keeps the web app open.
 - Everything a page can ask works as in a Custom Tab, and is refused where a Custom Tab refuses it (see "Custom Tabs"). Its pages go into the Profile's history.
 - A locked Profile's web app shows only the Profile's name and "Unlock", and loads nothing before the unlock. Leaving it locks it again and unloads its pages; after the next unlock it loads the page it showed (see "Locks").
+- A lock the person turns on while a web app or Custom Tab is open, as in split screen beside the browser, reaches that window too: once they leave it, or at once if it is already behind, its pages unload and it shows the lock. A deleted Profile closes its windows. `WindowJoinsTest` checks a window behind.
 - The shortcut carries only its random id. A shortcut the app doesn't know, or one whose Profile was deleted, opens nothing and says "This Profile was deleted".
 
 ## Browsing features

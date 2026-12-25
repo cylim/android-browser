@@ -76,6 +76,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             address = url
             profile = chosen
             if (!chosen.locked) start(chosen)
+            follow(chosen.id)
         }
         val settings = (application as JrnyApplication).services.settings.settings
         // Android Autofill sees the page's fields through the root (PageAutofillRoot).
@@ -103,6 +104,24 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
                     // Unloaded, until the page loads again.
                     else -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {}
                 }
+            }
+        }
+    }
+
+    /**
+     * Follows the stored Profile, whose lock the person may turn on or off in the browser while
+     * the window is open. A lock turned on while the window shows covers it once they leave, as
+     * the browser's does; while it is behind, its pages unload now. A deleted Profile closes it.
+     */
+    private suspend fun follow(id: ProfileId) {
+        val repositories = (application as JrnyApplication).repositories
+        repositories.profiles.profiles.collect { stored ->
+            val now = stored.firstOrNull { it.id == id } ?: return@collect finish()
+            val was = profile
+            profile = now
+            when {
+                now.locked && was?.locked == false -> if (visible) unlocked = true else unloadPages()
+                !now.locked && visible -> start(now)
             }
         }
     }
