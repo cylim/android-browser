@@ -40,7 +40,7 @@
     <string name="delete_folder">Eliminar carpeta</string>
     <string name="move_tab_to_folder">Mover a carpeta…</string>
     <string name="close_folder_tabs">Cerrar sus pestañas</string>
-    <string name="folder_empty">Aún no hay nada. Mantén pulsada una pestaña fijada y elige \"Mover a carpeta…\".</string>
+    <string name="folder_empty">Aún no hay nada. Mantén pulsada una pestaña y elige \"Mover a carpeta…\".</string>
     <string name="folder_expanded">Se muestran sus pestañas</string>
     <string name="folder_collapsed">Sus pestañas están ocultas</string>
     <plurals name="show_tabs">

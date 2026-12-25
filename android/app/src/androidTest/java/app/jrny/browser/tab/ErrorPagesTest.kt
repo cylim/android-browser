@@ -30,6 +30,8 @@ class ErrorPagesTest {
         assertEquals(ErrorPages.Kind.Insecure, kind(WebRequestError.ERROR_SECURITY_BAD_CERT, WebRequestError.ERROR_CATEGORY_SECURITY))
         assertEquals(ErrorPages.Kind.HttpOnly, kind(WebRequestError.ERROR_HTTPS_ONLY, WebRequestError.ERROR_CATEGORY_SECURITY))
         assertEquals(ErrorPages.Kind.NotFound, kind(WebRequestError.ERROR_UNKNOWN_HOST, WebRequestError.ERROR_CATEGORY_URI))
+        // Offline, no name can be looked up: that is no connection, not a typo.
+        assertEquals(ErrorPages.Kind.Offline, ErrorPages.kindOf(WebRequestError(WebRequestError.ERROR_UNKNOWN_HOST, WebRequestError.ERROR_CATEGORY_URI), online = false))
         assertEquals(ErrorPages.Kind.Offline, kind(WebRequestError.ERROR_OFFLINE))
         assertEquals(ErrorPages.Kind.Refused, kind(WebRequestError.ERROR_CONNECTION_REFUSED))
         assertEquals(ErrorPages.Kind.Other, kind(WebRequestError.ERROR_REDIRECT_LOOP))

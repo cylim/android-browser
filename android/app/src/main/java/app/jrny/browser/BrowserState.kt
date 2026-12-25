@@ -2217,7 +2217,8 @@ class BrowserState(
         downloads.associate { download ->
             val saved = download.fileUri
             download.id to when {
-                download.id in retrying -> DownloadStatus.Running(null)
+                // Once the file is written again, its own progress; until then it runs from the tap.
+                download.id in retrying -> saved?.let { downloader.savedStatus(it) as? DownloadStatus.Running } ?: DownloadStatus.Running(null)
                 saved != null -> downloader.savedStatus(saved)
                 else -> byDownloadId[download.downloadId] ?: DownloadStatus.Gone
             }

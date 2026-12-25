@@ -40,7 +40,7 @@
     <string name="delete_folder">Xóa thư mục</string>
     <string name="move_tab_to_folder">Chuyển vào thư mục…</string>
     <string name="close_folder_tabs">Đóng các thẻ trong đó</string>
-    <string name="folder_empty">Chưa có gì ở đây. Nhấn giữ một thẻ đã ghim và chọn \"Chuyển vào thư mục…\".</string>
+    <string name="folder_empty">Chưa có gì ở đây. Nhấn giữ một thẻ và chọn \"Chuyển vào thư mục…\".</string>
     <string name="folder_expanded">Các thẻ của thư mục đang hiện</string>
     <string name="folder_collapsed">Các thẻ của thư mục đang ẩn</string>
     <plurals name="show_tabs">

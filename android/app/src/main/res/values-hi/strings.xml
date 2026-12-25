@@ -40,7 +40,7 @@
     <string name="delete_folder">फ़ोल्डर मिटाएं</string>
     <string name="move_tab_to_folder">फ़ोल्डर में ले जाएं…</string>
     <string name="close_folder_tabs">इसके टैब बंद करें</string>
-    <string name="folder_empty">यहां अभी कुछ नहीं है। किसी पिन किए गए टैब को दबाकर रखें और \"फ़ोल्डर में ले जाएं…\" चुनें।</string>
+    <string name="folder_empty">यहां अभी कुछ नहीं है। किसी टैब को दबाकर रखें और \"फ़ोल्डर में ले जाएं…\" चुनें।</string>
     <string name="folder_expanded">इसके टैब दिख रहे हैं</string>
     <string name="folder_collapsed">इसके टैब छिपे हैं</string>
     <plurals name="show_tabs">

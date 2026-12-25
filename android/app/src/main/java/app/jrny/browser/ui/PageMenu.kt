@@ -110,6 +110,8 @@ fun PageMenu(
     onExtension: (WebExtension) -> Unit = {},
 ) {
     var open by remember { mutableStateOf(false) }
+    var readerOptions by remember { mutableStateOf(false) }
+    if (readerOptions) ReaderOptionsDialog(LocalReaderStyle.current, LocalSetReaderStyle.current, onDismiss = { readerOptions = false })
     val context = LocalContext.current
     val private = tabs.selected.isPrivate
     // Move and Open in Profile need an address to carry and another Profile to carry it to. A
@@ -204,6 +206,8 @@ fun PageMenu(
                 Sharing.copyAddress(context, linkLabel, url!!, private)
             }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
+            // Here, as in Firefox, so the address field keeps its room for the site (SPEC, "Reader view").
+            if (tab.reader != null) Item(R.string.reader_options, JrnyIcons.TextFormat, "menu-reader-options") { readerOptions = true }
             // Never for a Private Tab, whose pages stay off the disk (SPEC, "Reading list").
             val reading = library.isOnReadingList(url)
             Item(if (reading) R.string.reading_list_remove_page else R.string.reading_list_add, JrnyIcons.ReadingList, "menu-reading-list-add", enabled = url != null && !private) {

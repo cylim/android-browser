@@ -40,7 +40,7 @@
     <string name="delete_folder">폴더 삭제</string>
     <string name="move_tab_to_folder">폴더로 이동…</string>
     <string name="close_folder_tabs">폴더의 탭 닫기</string>
-    <string name="folder_empty">아직 아무것도 없습니다. 고정 탭을 길게 누르고 \"폴더로 이동…\"을 선택하세요.</string>
+    <string name="folder_empty">아직 아무것도 없습니다. 탭을 길게 누르고 \"폴더로 이동…\"을 선택하세요.</string>
     <string name="folder_expanded">탭이 표시됨</string>
     <string name="folder_collapsed">탭이 숨겨짐</string>
     <plurals name="show_tabs">

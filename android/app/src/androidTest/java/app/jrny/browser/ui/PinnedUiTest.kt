@@ -452,7 +452,8 @@ class PinnedUiTest {
     fun anOpenFolderWithNothingInItSaysHowToFillIt() {
         items = listOf(PinnedItem.Group(Folder(8, "Empty one")))
         show(TABLET_LANDSCAPE, all = listOf(news))
-        compose.onNodeWithText("Nothing here yet.", substring = true).assertExists()
+        // Any Tab goes into a Folder, not only a Pinned Tab, so the hint names any Tab.
+        compose.onNodeWithText("Nothing here yet. Hold a Tab and choose \"Move to Folder…\".").assertExists()
     }
 
     @Test

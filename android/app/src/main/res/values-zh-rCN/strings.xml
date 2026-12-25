@@ -40,7 +40,7 @@
     <string name="delete_folder">删除文件夹</string>
     <string name="move_tab_to_folder">移到文件夹…</string>
     <string name="close_folder_tabs">关闭其中的标签页</string>
-    <string name="folder_empty">这里还没有内容。长按一个固定标签页，然后选择“移到文件夹…”。</string>
+    <string name="folder_empty">这里还没有内容。长按一个标签页，然后选择“移到文件夹…”。</string>
     <string name="folder_expanded">其标签页已显示</string>
     <string name="folder_collapsed">其标签页已隐藏</string>
     <plurals name="show_tabs">

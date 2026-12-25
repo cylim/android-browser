@@ -115,30 +115,31 @@ private fun Settings.withOwnSearch(replaced: CustomSearch?, engine: CustomSearch
     return copy(customSearches = own, searchEngine = if (replaced != null && searchEngine.key == replaced.key) engine else searchEngine)
 }
 
-/** One engine to choose, its keyword under its name, and for the person's own an edit button after the radio button. */
+/**
+ * One engine to choose, its keyword under its name, and for the person's own an edit button before
+ * the radio button, so every radio button stays in one column.
+ */
 @Composable
 private fun EngineRow(label: String, keyword: String, selected: Boolean, tag: String, onEdit: (() -> Unit)? = null, onChoose: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .selectable(selected = selected, role = Role.RadioButton, onClick = onChoose)
-                .padding(start = PANEL_TEXT_INSET, end = if (onEdit == null) PANEL_TEXT_INSET else 0.dp)
-                .testTag(tag),
-        ) {
-            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
-                Text(label, style = MaterialTheme.typography.bodyLarge)
-                Text(keyword, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            RadioButton(selected = selected, onClick = null)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onChoose)
+            .padding(horizontal = PANEL_TEXT_INSET)
+            .testTag(tag),
+    ) {
+        Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge)
+            Text(keyword, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (onEdit != null) {
-            IconButton(onClick = onEdit, modifier = Modifier.padding(end = 4.dp).testTag("$tag-edit")) {
+            IconButton(onClick = onEdit, modifier = Modifier.testTag("$tag-edit")) {
                 Icon(Icons.Filled.Edit, stringResource(R.string.edit_search_engine, label))
             }
         }
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.testTag("$tag-radio"))
     }
 }

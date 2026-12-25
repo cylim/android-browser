@@ -40,7 +40,7 @@
     <string name="delete_folder">Удалить папку</string>
     <string name="move_tab_to_folder">Переместить в папку…</string>
     <string name="close_folder_tabs">Закрыть её вкладки</string>
-    <string name="folder_empty">Здесь пока ничего нет. Нажмите и удерживайте закреплённую вкладку и выберите «Переместить в папку…».</string>
+    <string name="folder_empty">Здесь пока ничего нет. Нажмите и удерживайте вкладку и выберите «Переместить в папку…».</string>
     <string name="folder_expanded">Её вкладки показаны</string>
     <string name="folder_collapsed">Её вкладки скрыты</string>
     <plurals name="show_tabs">

@@ -40,7 +40,7 @@
     <string name="delete_folder">Klasörü sil</string>
     <string name="move_tab_to_folder">Klasöre taşı…</string>
     <string name="close_folder_tabs">Sekmelerini kapat</string>
-    <string name="folder_empty">Henüz burada bir şey yok. Sabitlenmiş bir sekmeye basılı tutun ve \"Klasöre taşı…\" seçeneğini seçin.</string>
+    <string name="folder_empty">Henüz burada bir şey yok. Bir sekmeye basılı tutun ve \"Klasöre taşı…\" seçeneğini seçin.</string>
     <string name="folder_expanded">Sekmeleri gösteriliyor</string>
     <string name="folder_collapsed">Sekmeleri gizli</string>
     <plurals name="show_tabs">

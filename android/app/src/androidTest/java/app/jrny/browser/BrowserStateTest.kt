@@ -1848,13 +1848,19 @@ class BrowserStateTest {
             downloader.status[file] = DownloadStatus.Failed()
             downloader.partial[file] = 4
             val profile = active(browser).profile
+            // The file written again still runs, so the retry waits on it.
+            downloader.resumedStatus = DownloadStatus.Running(0.4f)
             // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
             onMain {
                 browser.retryDownload(profile, listed)
                 browser.retryDownload(profile, listed)
             }
             assertEquals(DownloadStatus.Running(null), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            // Once the file is written again, the row shows how far it got.
             await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            assertEquals(DownloadStatus.Running(0.4f), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            downloader.resumedStatus = null
+            downloader.status[file] = DownloadStatus.Done(10)
             Thread.sleep(1_000)
             val (resumed, append, bytes) = downloader.resumed.single()
             assertEquals(file, resumed)

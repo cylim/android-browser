@@ -37,9 +37,13 @@ class FakeDownloader : Downloader {
     /** How many bytes each file holds, when a test wants a file part-written. */
     val partial = java.util.concurrent.ConcurrentHashMap<String, Long>()
 
+    /** What a file written again reports at once, when a test wants it still running; null for done. */
+    var resumedStatus: DownloadStatus? = null
+
     override fun resume(fileUri: String, fileName: String, mimeType: String, size: Long, body: java.io.InputStream, append: Boolean, notice: FileNotice) {
-        resumed += Triple(fileUri, append, body.use { it.readBytes() })
-        status.remove(fileUri)
+        val bytes = body.use { it.readBytes() }
+        resumedStatus?.let { status[fileUri] = it } ?: status.remove(fileUri)
+        resumed += Triple(fileUri, append, bytes)
     }
 
     override fun written(fileUri: String): Long = partial[fileUri] ?: 0

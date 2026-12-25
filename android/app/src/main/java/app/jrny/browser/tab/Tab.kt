@@ -1421,7 +1421,7 @@ class Tab(
             if (session != this@Tab.session || uri == null) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
-            loadError = ErrorPages.kindOf(error)
+            loadError = ErrorPages.kindOf(error, ErrorPages.online(context))
             refusedCertificate = RefusedPage.of(uri, error)
             certificateAsk = null
             title = restoringTitle.orEmpty()

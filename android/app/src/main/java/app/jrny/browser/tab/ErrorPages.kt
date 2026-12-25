@@ -20,17 +20,28 @@ object ErrorPages {
     /** Why a page didn't load, as the error page says it. */
     enum class Kind { Offline, NotFound, Insecure, HttpOnly, Dangerous, Refused, Other }
 
-    fun kindOf(error: WebRequestError): Kind = when {
+    /**
+     * Why [error] stopped a page. Without a network the engine can't look the site's name up, and
+     * says so as an unknown host, which is told as no connection, not as a typo, when the device
+     * isn't [online].
+     */
+    fun kindOf(error: WebRequestError, online: Boolean = true): Kind = when {
         error.category == WebRequestError.ERROR_CATEGORY_SAFEBROWSING -> Kind.Dangerous
         error.code == WebRequestError.ERROR_HTTPS_ONLY -> Kind.HttpOnly
         error.category == WebRequestError.ERROR_CATEGORY_SECURITY -> Kind.Insecure
         error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
-        error.code == WebRequestError.ERROR_UNKNOWN_HOST -> Kind.NotFound
+        error.code == WebRequestError.ERROR_UNKNOWN_HOST -> if (online) Kind.NotFound else Kind.Offline
         error.code == WebRequestError.ERROR_OFFLINE || error.code == WebRequestError.ERROR_NET_TIMEOUT ||
             error.code == WebRequestError.ERROR_NET_INTERRUPT || error.code == WebRequestError.ERROR_NET_RESET -> Kind.Offline
         error.code == WebRequestError.ERROR_CONNECTION_REFUSED || error.code == WebRequestError.ERROR_PORT_BLOCKED -> Kind.Refused
         else -> Kind.Other
     }
+
+    /** Whether Android has a default network that reaches the internet. */
+    fun online(context: Context): Boolean = runCatching {
+        val connectivity = context.getSystemService(android.net.ConnectivityManager::class.java)
+        connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }.getOrDefault(true)
 
     /**
      * The error page for [failed], an address that couldn't be loaded, as a `data:` address. It has

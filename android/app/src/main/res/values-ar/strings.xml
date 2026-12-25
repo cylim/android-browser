@@ -40,7 +40,7 @@
     <string name="delete_folder">حذف المجلد</string>
     <string name="move_tab_to_folder">نقل إلى مجلد…</string>
     <string name="close_folder_tabs">إغلاق علامات التبويب فيه</string>
-    <string name="folder_empty">لا شيء هنا بعد. المس علامة تبويب مثبّتة مع الاستمرار واختر \"نقل إلى مجلد…\".</string>
+    <string name="folder_empty">لا شيء هنا بعد. المس علامة تبويب مع الاستمرار واختر \"نقل إلى مجلد…\".</string>
     <string name="folder_expanded">علامات التبويب فيه ظاهرة</string>
     <string name="folder_collapsed">علامات التبويب فيه مخفية</string>
     <plurals name="show_tabs">

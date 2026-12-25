@@ -40,7 +40,7 @@
     <string name="delete_folder">Excluir pasta</string>
     <string name="move_tab_to_folder">Mover para pasta…</string>
     <string name="close_folder_tabs">Fechar as abas dela</string>
-    <string name="folder_empty">Nada aqui ainda. Toque e segure uma aba fixada e escolha \"Mover para pasta…\".</string>
+    <string name="folder_empty">Nada aqui ainda. Toque e segure uma aba e escolha \"Mover para pasta…\".</string>
     <string name="folder_expanded">Mostrando as abas dela</string>
     <string name="folder_collapsed">Ocultando as abas dela</string>
     <plurals name="show_tabs">

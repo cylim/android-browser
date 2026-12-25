@@ -40,7 +40,7 @@
     <string name="delete_folder">Elimina cartella</string>
     <string name="move_tab_to_folder">Sposta in una cartella…</string>
     <string name="close_folder_tabs">Chiudi le sue schede</string>
-    <string name="folder_empty">Ancora niente qui. Tieni premuta una scheda fissata e scegli \"Sposta in una cartella…\".</string>
+    <string name="folder_empty">Ancora niente qui. Tieni premuta una scheda e scegli \"Sposta in una cartella…\".</string>
     <string name="folder_expanded">Le sue schede sono visibili</string>
     <string name="folder_collapsed">Le sue schede sono nascoste</string>
     <plurals name="show_tabs">

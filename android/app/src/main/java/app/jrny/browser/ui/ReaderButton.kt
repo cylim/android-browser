@@ -20,8 +20,8 @@ import app.jrny.browser.tab.Tab
 
 /**
  * Reader view's button in the address field, shown while the page has an article or Reader view
- * shows (SPEC, "Reader view"). It opens Reader view as the person set it up, or closes it. While
- * Reader view shows, a button before it opens its options.
+ * shows (SPEC, "Reader view"). It opens Reader view as the person set it up, or closes it. Its
+ * options are in the page menu, so the field keeps room for the site.
  */
 @Composable
 fun ReaderButton(tab: Tab) {
@@ -29,7 +29,6 @@ fun ReaderButton(tab: Tab) {
     val context = LocalContext.current
     val look = readerLook()
     val open = tab.reader != null
-    if (open) ReaderOptionsButton()
     IconButton(
         onClick = {
             if (open) {

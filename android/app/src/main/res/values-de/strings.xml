@@ -40,7 +40,7 @@
     <string name="delete_folder">Ordner löschen</string>
     <string name="move_tab_to_folder">In Ordner verschieben…</string>
     <string name="close_folder_tabs">Seine Tabs schließen</string>
-    <string name="folder_empty">Noch nichts hier. Halte einen angehefteten Tab gedrückt und wähle \"In Ordner verschieben…\".</string>
+    <string name="folder_empty">Noch nichts hier. Halte einen Tab gedrückt und wähle \"In Ordner verschieben…\".</string>
     <string name="folder_expanded">Seine Tabs werden gezeigt</string>
     <string name="folder_collapsed">Seine Tabs sind ausgeblendet</string>
     <plurals name="show_tabs">

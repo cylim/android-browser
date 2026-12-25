@@ -40,7 +40,7 @@
     <string name="delete_folder">Hapus folder</string>
     <string name="move_tab_to_folder">Pindahkan ke folder…</string>
     <string name="close_folder_tabs">Tutup tab-tabnya</string>
-    <string name="folder_empty">Belum ada apa-apa di sini. Tekan lama tab tersemat dan pilih \"Pindahkan ke folder…\".</string>
+    <string name="folder_empty">Belum ada apa-apa di sini. Tekan lama tab dan pilih \"Pindahkan ke folder…\".</string>
     <string name="folder_expanded">Tab-tabnya ditampilkan</string>
     <string name="folder_collapsed">Tab-tabnya disembunyikan</string>
     <plurals name="show_tabs">

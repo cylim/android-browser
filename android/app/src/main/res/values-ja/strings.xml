@@ -40,7 +40,7 @@
     <string name="delete_folder">フォルダーを削除</string>
     <string name="move_tab_to_folder">フォルダーに移動…</string>
     <string name="close_folder_tabs">中のタブを閉じる</string>
-    <string name="folder_empty">まだ何もありません。固定タブを長押しして「フォルダーに移動…」を選んでください。</string>
+    <string name="folder_empty">まだ何もありません。タブを長押しして「フォルダーに移動…」を選んでください。</string>
     <string name="folder_expanded">タブを表示中</string>
     <string name="folder_collapsed">タブを非表示中</string>
     <plurals name="show_tabs">

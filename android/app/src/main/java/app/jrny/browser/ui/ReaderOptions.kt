@@ -18,10 +18,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,16 +38,6 @@ val LocalReaderStyle = staticCompositionLocalOf { ReaderStyle() }
 
 /** Changes Reader view's style, as Settings keep it; nothing where there are no Settings to keep it. */
 val LocalSetReaderStyle = staticCompositionLocalOf<(ReaderStyle) -> Unit> { {} }
-
-/** "Reader view options", shown beside Reader view's button while Reader view shows. */
-@Composable
-fun ReaderOptionsButton() {
-    var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }, modifier = Modifier.testTag("reader-options")) {
-        Icon(JrnyIcons.TextFormat, stringResource(R.string.reader_options))
-    }
-    if (open) ReaderOptionsDialog(LocalReaderStyle.current, LocalSetReaderStyle.current, onDismiss = { open = false })
-}
 
 /**
  * Reader view's font, text size and background. Each choice shows at once in the article behind

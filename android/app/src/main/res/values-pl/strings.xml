@@ -40,7 +40,7 @@
     <string name="delete_folder">Usuń folder</string>
     <string name="move_tab_to_folder">Przenieś do folderu…</string>
     <string name="close_folder_tabs">Zamknij jego karty</string>
-    <string name="folder_empty">Na razie nic tu nie ma. Przytrzymaj przypiętą kartę i wybierz „Przenieś do folderu…”.</string>
+    <string name="folder_empty">Na razie nic tu nie ma. Przytrzymaj kartę i wybierz „Przenieś do folderu…”.</string>
     <string name="folder_expanded">Jego karty są widoczne</string>
     <string name="folder_collapsed">Jego karty są ukryte</string>
     <plurals name="show_tabs">

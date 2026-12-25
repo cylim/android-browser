@@ -65,7 +65,10 @@ class ReaderOptionsUiTest {
         compose.waitUntil(10_000) { tab.reader != null }
         val first = tab.reader!!.look
 
-        compose.onNodeWithTag("reader-options").performClick()
+        // The options are in the page menu, so the address field keeps its room for the site.
+        compose.onNodeWithTag("reader-options").assertDoesNotExist()
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-reader-options").performClick()
         compose.onNodeWithTag("reader-font-Serif").assertIsSelected()
         compose.onNodeWithTag("reader-font-Sans").performClick()
         compose.onNodeWithTag("reader-larger").performClick()

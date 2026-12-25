@@ -29,6 +29,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
@@ -352,6 +353,9 @@ class SettingsUiTest {
         compose.onNodeWithTag("engine-own-kg").performScrollTo().assert(hasText("kagi.com")).performClick()
         assertEquals(kagi, settings.searchEngine)
         compose.onNodeWithTag("engine-own-kg").assertIsSelected()
+        // Its edit button doesn't push its radio button out of the column the others form.
+        fun radioEnd(tag: String) = compose.onNodeWithTag("$tag-radio", useUnmergedTree = true).getBoundsInRoot().right
+        assertEquals(radioEnd("engine-Google"), radioEnd("engine-own-kg"))
         // It is asked for no suggestions, and the setting says so.
         compose.onNodeWithText("kagi.com is not asked for suggestions", substring = true).assertExists()
 

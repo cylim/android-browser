@@ -40,7 +40,7 @@
     <string name="delete_folder">Map verwijderen</string>
     <string name="move_tab_to_folder">Naar map verplaatsen…</string>
     <string name="close_folder_tabs">De tabbladen erin sluiten</string>
-    <string name="folder_empty">Hier staat nog niets. Houd een vastgezet tabblad ingedrukt en kies \"Naar map verplaatsen…\".</string>
+    <string name="folder_empty">Hier staat nog niets. Houd een tabblad ingedrukt en kies \"Naar map verplaatsen…\".</string>
     <string name="folder_expanded">Tabbladen erin worden getoond</string>
     <string name="folder_collapsed">Tabbladen erin zijn verborgen</string>
     <plurals name="show_tabs">
