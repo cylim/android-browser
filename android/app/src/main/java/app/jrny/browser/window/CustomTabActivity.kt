@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.first
 class CustomTabActivity : PageWindowActivity() {
     private var request: CustomTabRequest? = null
 
+    override val private: Boolean get() = request?.ephemeral == true
+
     override suspend fun choose(): Pair<Profile, String>? {
         val request = CustomTabRequest.of(intent, CustomTabRequest.isDark(resources.configuration)) ?: return null
         this.request = request

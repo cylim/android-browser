@@ -507,6 +507,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: moving a Tab up or down, or dragging it, put the Tabs the list hid, such as Inactive Tabs, and a Tab that opened meanwhile, at the top of the list. Every Tab not moved now keeps its place.
 - A screen reader hears a Profile's colors, icons and emoji each as one group of choices, with each one's place in it.
 
+### Custom Tabs, cookie notices and the Downloads list, 2026-12-26
+
+- An app can open an ephemeral Custom Tab, as for a sign-in that must not stay. It gets a store of its own in memory, apart from the Profile and from every Private Tab, which is emptied when it closes. As a Private Tab, it writes no history and can't be captured, and its menu offers "Open in Private Tab".
+- Fixed: an open Downloads list kept saying "Failed" while a download went on by itself once the device was online again. It now shows the download's progress.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

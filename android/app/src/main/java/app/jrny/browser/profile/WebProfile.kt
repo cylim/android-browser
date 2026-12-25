@@ -45,6 +45,13 @@ class WebProfile private constructor(
          */
         fun privateOf(id: ProfileId, session: Int): WebProfile = WebProfile("jrny-private-${id.value}-$session", isPrivate = true)
 
+        /**
+         * The temporary store of one ephemeral Custom Tab of the Profile [id] (SPEC, "Custom
+         * Tabs"), kept as a private session's is, apart from every Private Tab's. [window] counts
+         * those windows since the app started, so each gets a store of its own.
+         */
+        fun ephemeralOf(id: ProfileId, window: Int): WebProfile = WebProfile("jrny-ephemeral-${id.value}-$window", isPrivate = true)
+
         /** The Profile whose own store [store] is, or null for a private store or any other. */
         fun idOf(store: WebProfile): ProfileId? =
             store.name.takeIf { !store.isPrivate && it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.let(::ProfileId)

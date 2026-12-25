@@ -193,6 +193,8 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.support.customtabs.action.CustomTabsService" />
+                <!-- An ephemeral Custom Tab opens in a private store of its own (CustomTabRequest.ephemeral). -->
+                <category android:name="androidx.browser.customtabs.category.EphemeralBrowsing" />
             </intent-filter>
         </service>
 

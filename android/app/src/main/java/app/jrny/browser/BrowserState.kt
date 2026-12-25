@@ -18,6 +18,7 @@ import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
@@ -1116,9 +1117,16 @@ class BrowserState(
         scope.launch { settings.forEach { siteSettingsRepository.set(tab.profileId, origin, it, allowed) } }
     }
 
-    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
-    fun openInProfile(profile: ProfileId, url: String) {
-        scope.launch { openLinkInProfileId(profile, url) }
+    /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile; a Private Tab when [private]. */
+    fun openInProfile(profile: ProfileId, url: String, private: Boolean = false) {
+        scope.launch {
+            if (!private) return@launch openLinkInProfileId(profile, url)
+            // A Profile deleted meanwhile opens nothing.
+            if (profileRepository.profiles.first().none { it.id == profile }) return@launch
+            tabChoices++
+            privateTabs.open(profile, url)
+            profileRepository.activate(profile)
+        }
     }
 
     /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
@@ -2306,6 +2314,7 @@ class BrowserState(
     fun retryDownload(profile: Profile, download: Download) {
         // A second tap while the file is fetched again would write it twice.
         if (!retrying.add(download.id)) return
+        downloadsRetried++
         scope.launch {
             try {
                 retry(profile, download)
@@ -2314,6 +2323,10 @@ class BrowserState(
             }
         }
     }
+
+    /** Counts the calls of [retryDownload] that fetch again, the ones [networkReturned] makes too, so an open list asks where each download stands. */
+    var downloadsRetried by mutableIntStateOf(0)
+        private set
 
     /** The downloads being fetched again by [retryDownload], by list id; they count as running. */
     private val retrying = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()

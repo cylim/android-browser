@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
         if (intent?.action != OpenInOkapi.ACTION) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
         val page = intent.getStringExtra(OpenInOkapi.EXTRA_KEY)?.let(OpenInOkapi::take) ?: return
-        browser?.openInProfile(page.profile, page.url)
+        browser?.openInProfile(page.profile, page.url, page.private)
     }
 
     /**

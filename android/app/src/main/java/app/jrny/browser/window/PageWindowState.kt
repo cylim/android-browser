@@ -34,8 +34,8 @@ import org.mozilla.geckoview.GeckoSession
  * The pages of one Custom Tab or web app window, all in [profile] (SPEC, "Custom Tabs", "Web
  * apps"). Its first page is [tabs]' first; a page it opens as a new window (`target=_blank`, a
  * sign-in window) goes on top, and closes back to the page under it. Its pages go into the
- * Profile's history, and its answers into the Profile's Site settings, as a Tab's do; the window
- * itself is never saved and is never a Private Tab.
+ * Profile's history, and its answers into the Profile's Site settings, as a Tab's do, unless the
+ * window is [private]. The window itself is never saved.
  *
  * At most [MAX_PAGES] pages are live in one window, and [OpenWindows] keeps at most
  * [OpenWindows.MAX] windows open, so they add a few sessions to the browser's own.
@@ -50,7 +50,19 @@ class PageWindowState(
     /** Runs when the window's first page closes itself (`window.close()`). */
     private val onClosed: () -> Unit,
     private val displayMode: Int? = null,
+    /**
+     * The pages' web data store: the Profile's, or, for an ephemeral Custom Tab, a private one of
+     * the window's own, which the window's activity empties when it closes.
+     */
+    val store: WebProfile = WebProfile.of(profile.id),
 ) {
+    /**
+     * An ephemeral Custom Tab's window: as a Private Tab, it writes nothing to the Profile's
+     * history, Site settings, site icons or list of downloads, and its address and dialogs stay
+     * out of screenshots and the keyboard's learning (SPEC, "Custom Tabs").
+     */
+    val private: Boolean get() = store.isPrivate
+
     private val app = context.applicationContext as JrnyApplication
     private val repositories = app.repositories
     private val settings = app.services.settings.settings
@@ -108,13 +120,13 @@ class PageWindowState(
     }
 
     private fun newTab(window: String?): Tab {
-        val visits = VisitRecorder(repositories.history, scope, profile.id)
+        val visits = if (private) null else VisitRecorder(repositories.history, scope, profile.id)
         val tab = Tab(
             context,
-            WebProfile.of(profile.id),
-            onVisited = visits::visited,
-            onPageSeen = visits::seen,
-            onIcon = { url, icon -> scope.launch { app.services.siteIcons.save(profile.id, url, icon) } },
+            store,
+            onVisited = { visits?.visited(it) },
+            onPageSeen = { url, title -> visits?.seen(url, title) },
+            onIcon = { url, icon -> if (!private) scope.launch { app.services.siteIcons.save(profile.id, url, icon) } },
             onPermissionAsk = ::answerPermissionAsk,
             onHandoff = ::handOff,
             desktopFor = { desktopSites[it] ?: settings.value.desktopEverywhere },
@@ -160,6 +172,8 @@ class PageWindowState(
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
         fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // A private window never reads or keeps an answer: each grant lasts while the page stays on its site, as in a Private Tab.
+        if (private) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
         scope.launch {
             val kept = ask.wanted.associateWith { repositories.siteSettings.get(profile.id, ask.origin, it) }
             when {
@@ -175,6 +189,7 @@ class PageWindowState(
 
     /** Keeps the person's "Always allow" or "Block" in the Profile's Site settings. */
     fun rememberPermission(origin: SiteOrigin, wanted: Set<SiteSetting>, allowed: Boolean) {
+        if (private) return
         scope.launch { wanted.forEach { repositories.siteSettings.set(profile.id, origin, it, allowed) } }
     }
 
@@ -184,7 +199,7 @@ class PageWindowState(
             android.os.Handler(android.os.Looper.getMainLooper()).post { tab.load(address) }
             return
         }
-        if (tab === this.tab && HandoffRules.goesAtOnce(link.scheme, tapped, private = false) && link.open(context)) return
+        if (tab === this.tab && HandoffRules.goesAtOnce(link.scheme, tapped, private) && link.open(context)) return
         tab.offerHandoff(link)
     }
 
@@ -194,7 +209,7 @@ class PageWindowState(
      * says when it is saved, or that it couldn't be.
      */
     fun saveDownload(tab: Tab, request: DownloadRequest) {
-        val notice = FileNotice(private = false, locked = profile.locked)
+        val notice = FileNotice(private = private, locked = profile.locked)
         scope.launch {
             val saved = when (val source = request.source) {
                 is DownloadSource.Response -> {
@@ -204,16 +219,16 @@ class PageWindowState(
                 }
                 DownloadSource.FromPage -> saveFromPage(context, app.downloader, tab, request)
             }
-            if (saved != null) repositories.downloads.addSaved(profile.id, saved.first, request.copy(mimeType = saved.second))
+            if (saved != null && !private) repositories.downloads.addSaved(profile.id, saved.first, request.copy(mimeType = saved.second))
             val message = if (saved != null) R.string.window_download_started else R.string.window_download_failed
             Toast.makeText(context, context.getString(message, request.fileName), Toast.LENGTH_SHORT).show()
         }
     }
 
-    /** "Open in Okapi": the page on screen as a full Tab of the Profile, in the browser window. */
+    /** "Open in Okapi": the page on screen as a full Tab of the Profile, in the browser window; a Private Tab from a private window. */
     fun openInOkapi() {
         val url = tab.url ?: return
-        OpenInOkapi.open(context, profile.id, url)
+        OpenInOkapi.open(context, profile.id, url, private)
     }
 
     fun destroy() {

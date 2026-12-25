@@ -97,7 +97,7 @@ fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
         }
     }
     FullscreenVideoHost(tab)
-    PageAsks(tab, window.profile.name, private = false, onRemember = window::rememberPermission)
+    PageAsks(tab, window.profile.name, private = window.private, onRemember = window::rememberPermission)
     PagePrompts(tab)
     tab.download?.let { request ->
         DownloadDialog(
@@ -112,11 +112,11 @@ fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
     tab.pressed?.let { item ->
         LinkMenu(
             item,
-            private = false,
+            private = window.private,
             canUseOtherProfile = false,
-            // A link opens as a full Tab of the Profile, in the browser window.
+            // A link opens as a full Tab of the Profile, in the browser window: a Private Tab from a private window.
             links = LinksUi(
-                openInNewTab = { OpenInOkapi.open(context, window.profile.id, it) },
+                openInNewTab = { OpenInOkapi.open(context, window.profile.id, it, window.private) },
                 openInPrivateTab = null,
                 fetchImage = { url -> app.jrny.browser.download.FetchedImage.fromPage(tab, url) },
             ),

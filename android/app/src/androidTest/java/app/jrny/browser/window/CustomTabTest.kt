@@ -26,6 +26,10 @@ import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.ui.SessionViews
+import app.jrny.browser.engine.Engine
+import app.jrny.browser.tab.Tab
+import org.mozilla.geckoview.GeckoSession
+import org.mozilla.geckoview.GeckoSessionSettings
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -295,6 +299,72 @@ class CustomTabTest {
                 runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/plain") && it.selected }
             }
             assertNull(onMain { customTab() })
+        }
+    }
+
+    /**
+     * An ephemeral Custom Tab (SPEC, "Custom Tabs") has a private store of its own: it meets none
+     * of the Profile's cookies, its own are gone when it closes, and it writes no history. Its
+     * window can't be captured, and "Open in Private Tab" takes its page to a Private Tab.
+     */
+    @Test
+    fun anEphemeralCustomTabSharesNoCookieWithTheProfileAndKeepsNothing() {
+        TestServer(
+            mapOf("/profile" to "set-cookie:profile=1", "/own" to "set-cookie:own=1", "/echo" to "echo-cookies"),
+        ).use { server ->
+            // The service says it can, as androidx.browser's CustomTabsClient.isEphemeralBrowsingSupported asks.
+            val service = Intent("android.support.customtabs.action.CustomTabsService").setPackage(context.packageName)
+            val filter = context.packageManager.queryIntentServices(service, android.content.pm.PackageManager.GET_RESOLVED_FILTER).single().filter
+            assertTrue(filter.hasCategory("androidx.browser.customtabs.category.EphemeralBrowsing"))
+
+            TestCustomTabClient.start(context, server.url("/profile"), false)
+            await("the Profile's cookie is set") { customTab()?.pages?.tab?.title == "cookie set" }
+            onMain { customTab()!!.finish() }
+            await("the Custom Tab closed") { customTab() == null }
+
+            val ephemeral = android.os.Bundle().apply { putBoolean(CustomTabRequest.EXTRA_ENABLE_EPHEMERAL_BROWSING, true) }
+            TestCustomTabClient.start(context, server.url("/echo"), false, ephemeral)
+            val window = shown(server.url("/echo"))
+            assertTrue(window.private)
+            assertTrue(window.store.isPrivate && window.store.name.startsWith("jrny-ephemeral-"))
+            await("the page heard its cookies") { window.tab.title?.startsWith("cookies:") == true }
+            assertFalse(onMain { window.tab.title }!!.contains("profile=1"))
+            assertTrue(onMain { customTab()!!.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0)
+            onMain { window.tab.load(server.url("/own")) }
+            await("its own cookie is set") { window.tab.title == "cookie set" }
+
+            // Another private store stays open, so only Okapi's own wipe can empty this one.
+            val store = window.store
+            val held = onMain {
+                GeckoSession(GeckoSessionSettings.Builder().usePrivateMode(true).contextId("jrny-test-held").build()).also { it.open(Engine.runtime(context)) }
+            }
+            try {
+                compose.onNodeWithTag("window-menu").performClick()
+                compose.onNodeWithTag("window-open-in-okapi").performClick()
+                await("a Private Tab of Personal opens the page", 20_000) { app.privateTabs.current(personal.id)?.tabs?.any { it.url == server.url("/own") } == true }
+                await("the Custom Tab closed") { customTab() == null }
+
+                val check = onMain { Tab(context, store).also { it.load(server.url("/echo")) } }
+                try {
+                    // The engine gives no word when a wipe is done, so the page is asked again until it is.
+                    val deadline = System.currentTimeMillis() + 20_000
+                    while (onMain { check.title }?.let { it.startsWith("cookies:") && !it.contains("own=1") } != true) {
+                        if (System.currentTimeMillis() > deadline) throw AssertionError("The closed window's store kept: ${onMain { check.title }}")
+                        Thread.sleep(1_000)
+                        onMain { check.reload() }
+                    }
+                } finally {
+                    onMain { check.destroy() }
+                }
+            } finally {
+                onMain {
+                    held.close()
+                    app.privateTabs.closeAll(personal.id)
+                }
+            }
+            val visits = runBlocking { app.repositories.history.visits(personal.id).first() }.map { it.url }
+            assertFalse(server.url("/echo") in visits)
+            assertFalse(server.url("/own") in visits)
         }
     }
 

@@ -17,14 +17,14 @@ object OpenInOkapi {
     const val EXTRA_KEY = "key"
 
     /** A page waiting for the browser window to open it. */
-    data class Page(val profile: ProfileId, val url: String)
+    data class Page(val profile: ProfileId, val url: String, val private: Boolean = false)
 
     private val waiting = mutableMapOf<String, Page>()
 
-    /** Opens the browser window at [url] in [profile]. */
-    fun open(context: Context, profile: ProfileId, url: String) {
+    /** Opens the browser window at [url] in [profile], in a Private Tab when [private]. */
+    fun open(context: Context, profile: ProfileId, url: String, private: Boolean = false) {
         val key = UUID.randomUUID().toString()
-        synchronized(waiting) { waiting[key] = Page(profile, url) }
+        synchronized(waiting) { waiting[key] = Page(profile, url, private) }
         context.startActivity(
             Intent(context, MainActivity::class.java)
                 .setAction(ACTION)

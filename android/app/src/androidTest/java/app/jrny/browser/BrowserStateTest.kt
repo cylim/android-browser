@@ -1928,9 +1928,12 @@ class BrowserStateTest {
             downloader.partial[broken.fileUri!!] = 4
             downloader.status[paused.fileUri!!] = DownloadStatus.Failed(Failure.Paused)
 
+            val retriedBefore = onMain { browser.downloadsRetried }
             onMain { browser.networkReturned() }
             await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
             Thread.sleep(1_000)
+            // An open Downloads list learns of it, so it shows the file running again.
+            assertEquals(retriedBefore + 1, onMain { browser.downloadsRetried })
             // Only the one the connection stopped, from where it stopped. A paused one waits for the person.
             assertEquals(listOf(broken.fileUri to "456789"), downloader.resumed.map { it.first to String(it.third) })
 
