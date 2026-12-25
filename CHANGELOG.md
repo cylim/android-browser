@@ -560,6 +560,16 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: right after a Profile switch, the Tab list could show the other Profile's Pinned Tabs for a moment.
 - Fixed: an open Downloads list kept saying "Failed" while a download went on by itself once the device was online again. It now shows the download's progress.
 
+### Review findings after the merge of four lanes, 2026-12-26
+
+- Fixed: "Undo" after a Move deleted the moved pages when Clear browsing data had taken the originals off Recently closed in the meantime. The moved Tabs now stay, and clearing ends the offer.
+- Fixed: once "Clear when Okapi closes" was turned off, the next sync deleted that Profile's cleared visits on every other device. They now come back from the other devices, and none is deleted.
+- Fixed: with "Check for new versions" on, the daily answer of no newer version hid the notice that the engine is old. The notice now comes at 22 days either way.
+- Fixed: a site's request for a client certificate that came while another question was open, or in a Tab that unloaded, got no certificate until Okapi restarted. It now waits for the person, and its Tab stays loaded.
+- Fixed: a saved page kept what was typed into a field when the site wrote it into the field's markup, and style text with `</style` in it could end its element. Neither happens now.
+- Fixed: an ephemeral Custom Tab lost its sign-in when Android unloaded its page for memory, wasn't covered by "Lock Private Tabs when you leave", and on Android 10 to 12 could be captured again after its Profile's lock was turned off.
+- The texts no longer say a Private Tab's cookies are discarded when the Profile's last Private Tab closes: no page can reach them, and the engine drops them once no private page is open in the app.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
