@@ -484,6 +484,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Matching history for the address field no longer takes over a second on Android 10 at 5,000 visits: Okapi looks up a page's title only for the pages it offers.
 - "Send to device" in the page menu sends the page to another device that syncs. It travels in this device's encrypted sync file and opens there as a Tab of the same Profile at that device's next sync. Not from a Private Tab or a Profile with a lock.
 - Allowing a site notifications in a Profile push doesn't reach shows a note that they come only while one of its pages is open, with "Turn on push", which opens the Push dialog.
+- On Android 13 and later, allowing a site the camera or microphone also asks Android whether Okapi may post notifications, so the recording notification with Stop can show.
 
 ### Known limits
 
