@@ -73,8 +73,23 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
      */
     protected open val private: Boolean = false
 
-    /** The window's private store while its pages are open. Pages that load again after an unload get a new one. */
+    /** The window's private store, from its first page until the window closes. */
     private var privateStore: WebProfile? = null
+
+    /**
+     * From the private window's first page until it closes, a session without a page keeps its
+     * store's sign-ins through an unload: the engine empties every private store once no private
+     * session is open. Opened only at an unload, it comes too late, as Private Tabs' does.
+     */
+    private var heldStore: org.mozilla.geckoview.GeckoSession? = null
+
+    private val settings get() = (application as JrnyApplication).services.settings.settings
+
+    /**
+     * Whether leaving the window closes a lock over it: its Profile's, or for a private window
+     * "Lock Private Tabs when you leave", as over a Private Tab (SPEC, "Locks").
+     */
+    private fun covered(profile: Profile) = profile.locked || (private && settings.value.lockPrivateTabs)
 
     @Composable
     protected abstract fun Bar(window: PageWindowState)
@@ -101,7 +116,11 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
             val (chosen, url) = choose() ?: return@launch finish()
             address = url
             profile = chosen
-            if (!chosen.locked) start(chosen)
+            if (!chosen.locked) {
+                // Just opened by the person: a lock of Private Tabs closes once they leave.
+                unlocked = true
+                start(chosen)
+            }
             follow(chosen.id)
         }
         val settings = (application as JrnyApplication).services.settings.settings
@@ -116,7 +135,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
                 val window = pages
                 when {
                     shown == null -> Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {}
-                    shown.locked && !unlocked -> {
+                    (shown.locked || (private && theme.lockPrivateTabs)) && !unlocked -> {
                         val authenticator = rememberAuthenticator()
                         val title = stringResource(R.string.unlock_title)
                         WindowLockedScreen(shown.name, onUnlock = {
@@ -169,8 +188,9 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         // The extensions follow the window in front.
         gate.serve(profile.id)
         // As a Private Tab, for the window's whole life: no screenshots, recordings or previews, its dialogs' included.
-        if (private) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        val store = if (private) privateStore ?: WebProfile.ephemeralOf(profile.id, nextPrivateWindow.incrementAndGet()).also { privateStore = it } else WebProfile.of(profile.id)
+        // Counted with the other asks, so a lock's own ask that ends doesn't clear it (SecureWindow).
+        if (private && privateStore == null) app.jrny.browser.ui.keepSecure(window)
+        val store = if (private) privateStore ?: WebProfile.ephemeralOf(profile.id, nextPrivateWindow.incrementAndGet()).also(::holdStore) else WebProfile.of(profile.id)
         pages = PageWindowState(this, profile, lifecycleScope, onClosed = ::finish, displayMode = displayMode, store = store).also { it.open(url) }
         OpenWindows.pagesLive()
     }
@@ -181,7 +201,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         visible = true
         val shown = profile ?: return
         gate.serve(shown.id)
-        if (!shown.locked || unlocked) start(shown)
+        if (!covered(shown) || unlocked) start(shown)
     }
 
     /** Leaving the window closes the lock again, and unloads a locked Profile's pages (SPEC, "Locks"). */
@@ -189,7 +209,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         super.onStop()
         visible = false
         unlocked = false
-        if (profile?.locked == true) unloadPages()
+        if (profile?.let(::covered) == true) unloadPages()
         gate.pagesChanged()
     }
 
@@ -201,7 +221,7 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         if (isInPictureInPictureMode || isFinishing || !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) return
-        if (profile?.locked == true) {
+        if (profile?.let(::covered) == true) {
             unlocked = false
             unloadPages()
         }
@@ -224,13 +244,22 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
         if (LiveTabLimit.afterWarning(level, LiveTabLimit.MOST) != null) unloadIfHidden()
     }
 
-    /** Closes the pages and keeps only the address on screen, to load again. */
+    /**
+     * Closes the pages and keeps only the address on screen, to load again. A private window keeps
+     * its store, still signed in, until it closes, as Private Tabs do.
+     */
     private fun unloadPages() {
         val window = pages ?: return
         address = window.tab.url ?: address
         pages = null
         window.destroy()
-        if (window.private) endPrivateStore()
+    }
+
+    private fun holdStore(store: WebProfile) {
+        privateStore = store
+        heldStore = org.mozilla.geckoview.GeckoSession(
+            org.mozilla.geckoview.GeckoSessionSettings.Builder().contextId(store.name).usePrivateMode(true).build(),
+        ).apply { open(Engine.runtime(this@PageWindowActivity)) }
     }
 
     /**
@@ -263,6 +292,8 @@ abstract class PageWindowActivity : ComponentActivity(), GatedPages {
     override fun onDestroy() {
         pages?.destroy()
         pages = null
+        heldStore?.close()
+        heldStore = null
         // An ephemeral Custom Tab's sign-ins, storage and files go with it.
         endPrivateStore()
         gate.close(this)

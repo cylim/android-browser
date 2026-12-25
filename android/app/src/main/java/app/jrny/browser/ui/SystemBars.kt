@@ -90,6 +90,12 @@ fun SecureWindow(secure: Boolean) {
     }
 }
 
+/** Makes [window] secure for the rest of its life, counted with the [SecureWindow] asks. Main thread only. */
+fun keepSecure(window: Window) {
+    secureAsks[window] = (secureAsks[window] ?: 0) + 1
+    window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+}
+
 /** How many [SecureWindow] calls ask each window to be secure now. Main thread only. */
 private val secureAsks = WeakHashMap<Window, Int>()
 

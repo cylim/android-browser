@@ -373,6 +373,92 @@ class CustomTabTest {
         }
     }
 
+    /** Opens an ephemeral Custom Tab that holds the cookie own=1, on /echo, and gives the window. */
+    private fun ephemeralSignedIn(server: TestServer): CustomTabActivity {
+        val ephemeral = android.os.Bundle().apply { putBoolean(CustomTabRequest.EXTRA_ENABLE_EPHEMERAL_BROWSING, true) }
+        TestCustomTabClient.start(context, server.url("/own"), false, ephemeral)
+        val window = shown(server.url("/own"))
+        await("its own cookie is set") { window.tab.title == "cookie set" }
+        onMain { window.tab.load(server.url("/echo")) }
+        await("the page heard its cookie") { window.tab.title == "cookies: own=1" }
+        return onMain { customTab()!! }
+    }
+
+    /** Leaves [activity], as the person does for another app, and waits until it is stopped. */
+    private fun leave(activity: CustomTabActivity) {
+        onMain { activity.moveTaskToBack(true) }
+        await("the window is behind") { !activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) }
+    }
+
+    private fun comeBack(activity: CustomTabActivity) {
+        onMain { activity.startActivity(Intent(activity, activity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)) }
+        await("the window is back", 15_000) { activity.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) }
+    }
+
+    /**
+     * A sign-in in an ephemeral Custom Tab survives the unload Android's memory warning brings
+     * while the person reads a code in another app: the window keeps its store until it closes,
+     * and with no Private Tab open in the browser, a session without a page keeps its cookies.
+     */
+    @Test
+    fun anEphemeralCustomTabUnloadedForMemoryStaysSignedIn() {
+        TestServer(mapOf("/own" to "set-cookie:own=1", "/echo" to "echo-cookies")).use { server ->
+            assertNull(onMain { app.privateTabs.current(personal.id) })
+            val activity = ephemeralSignedIn(server)
+            val store = onMain { activity.pages!!.store }
+            leave(activity)
+            onMain { activity.unloadIfHidden() }
+            await("the pages unloaded") { activity.pages == null }
+            comeBack(activity)
+            await("the page loaded again", 20_000) { activity.pages?.tab?.let { !it.isLoading && it.title?.startsWith("cookies:") == true } == true }
+            assertEquals(store, onMain { activity.pages!!.store })
+            assertEquals("cookies: own=1", onMain { activity.pages!!.tab.title })
+        }
+    }
+
+    /** "Lock Private Tabs when you leave" covers an ephemeral Custom Tab too, as it covers a Private Tab. */
+    @Test
+    fun anEphemeralCustomTabIsCoveredOnceThePersonLeavesWhilePrivateTabsLock() {
+        TestServer(mapOf("/own" to "set-cookie:own=1", "/echo" to "echo-cookies")).use { server ->
+            app.services.settings.update { it.copy(lockPrivateTabs = true) }
+            try {
+                val activity = ephemeralSignedIn(server)
+                // Opened by the person just now, it shows until they leave.
+                assertEquals(0, compose.onAllNodes(androidx.compose.ui.test.hasTestTag("locked-screen")).fetchSemanticsNodes().size)
+                leave(activity)
+                await("the pages unloaded") { activity.pages == null }
+                comeBack(activity)
+                compose.waitUntil(15_000) { compose.onAllNodes(androidx.compose.ui.test.hasTestTag("locked-screen")).fetchSemanticsNodes().size == 1 }
+                settle(compose, 1_000)
+                assertNull("the page loaded behind the lock", onMain { activity.pages })
+            } finally {
+                app.services.settings.update { it.copy(lockPrivateTabs = false) }
+            }
+        }
+    }
+
+    /**
+     * A lock of the Profile that ends while an ephemeral Custom Tab is open leaves the window
+     * secure: before Android 13 the lock's own ask for a secure window ends then.
+     */
+    @Test
+    fun anEphemeralCustomTabStaysSecureAfterItsProfilesLockGoes() {
+        TestServer(mapOf("/own" to "set-cookie:own=1", "/echo" to "echo-cookies")).use { server ->
+            val activity = ephemeralSignedIn(server)
+            val secure = { activity.window.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
+            await("the window can't be captured") { secure() }
+            try {
+                runBlocking { profiles.update(personal.copy(locked = true)) }
+                settle(compose, 1_000)
+                runBlocking { profiles.update(personal.copy(locked = false)) }
+                settle(compose, 1_000)
+                assertTrue("the window can be captured again", onMain { secure() })
+            } finally {
+                runBlocking { profiles.update(personal.copy(locked = false)) }
+            }
+        }
+    }
+
     /**
      * An app that asks for a height gets a sheet along the bottom edge, never under half the
      * window, with Okapi's handle over the bar that names the site. The handle makes it full
