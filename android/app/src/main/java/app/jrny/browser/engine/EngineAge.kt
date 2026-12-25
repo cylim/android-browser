@@ -20,8 +20,9 @@ object EngineAge {
      * always been built: 22 > 21.01. Before 2022 the gaps ran to 28 days and more, under an older
      * schedule.
      *
-     * Mozilla publishes a build up to 4 days after its build ID, and over the new year longer:
-     * 134.0 above came out on 2025-01-07, 29.06 days after 133.0 was built. So the notice says
+     * Mozilla publishes a build some days after its build ID (162.0.20261204170453 came out 4 days
+     * later), and over the new year longer: 134.0 above came out on 2025-01-07, 29.06 days after
+     * 133.0 was built. So the notice says
      * newer versions "may" be out. With "Check for new versions" on, the list says so within a day
      * (ADR 0016).
      */

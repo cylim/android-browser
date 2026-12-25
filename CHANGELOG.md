@@ -512,7 +512,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Settings → About → "Check for new versions", off at first, asks GitHub once a day while you use Okapi whether a newer version is out, with no cookies and nothing about you. About and a bar at start then name it, and say whether it has a newer engine with security fixes. Okapi never downloads it ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)).
 - Without the check, Okapi says its engine is old after 22 days instead of four weeks: Mozilla has built a newer engine within 21 days every time since 2022.
-- Ordinary Profiles get Firefox's fingerprinting protection for normal browsing: a canvas a page reads back differs by site and by Profile, a page sees no system bars, and touch points are rounded. Private Tabs keep the stronger protection.
+- Okapi now names the engine's fingerprinting protection for ordinary Profiles, so an engine update can't drop it unseen: a canvas a page reads back differs by site and by Profile, a page sees no system bars, and touch points are rounded. A test checks that two Profiles read a canvas differently. Private Tabs keep the stronger protection.
 - While sync is on, Okapi also syncs about every 6 hours with the app closed, through Android's job scheduler. A Profile with a lock or with "Clear when Okapi closes" still takes no part.
 
 ### Known limits

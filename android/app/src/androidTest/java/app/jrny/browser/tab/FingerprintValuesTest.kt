@@ -1,6 +1,5 @@
 package app.jrny.browser.tab
 
-import android.util.Log
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
@@ -51,38 +50,35 @@ class FingerprintValuesTest {
     private fun read(profile: WebProfile, url: String): JSONObject {
         val tab = onMain { Tab(context, profile).also { tabs += it; it.load(url) } }
         await("probed $url") { tab.title.startsWith("{") }
-        return JSONObject(onMain { tab.title }).also { Log.i("FingerprintValues", "${profile.name} $it") }
+        return JSONObject(onMain { tab.title })
     }
 
     @Test
     fun eachProfileReadsItsOwnCanvasAndOneProfileTheSameForASite() {
         TestServer(mapOf("/" to probe), loopback = true).use { site ->
             val settings = onMain { Engine.runtime(context).settings }
-            Log.i(
-                "FingerprintValues",
-                "baseline=${onMain { settings.baselineFingerprintingProtection }} overrides=${onMain { settings.baselineFingerprintingProtectionOverrides }} " +
-                    "fpp=${onMain { settings.fingerprintingProtection }} private=${onMain { settings.fingerprintingProtectionPrivateBrowsing }}",
-            )
+            assertEquals(true, onMain { settings.baselineFingerprintingProtection })
+            assertEquals(Engine.BASELINE_FINGERPRINTING, onMain { settings.baselineFingerprintingProtectionOverrides })
             val personal = WebProfile.of(ProfileId("test-fp-personal"))
-            val work = WebProfile.of(ProfileId("test-fp-work"))
-            // Without Okapi's targets, the engine's own baseline: recorded, to compare.
-            onMain { settings.setBaselineFingerprintingProtectionOverrides("") }
-            try {
-                val plain = read(personal, site.url("/"))
-                val plainOther = read(WebProfile.of(ProfileId("test-fp-plain-work")), site.url("/"))
-                Log.i("FingerprintValues", "without the targets the Profiles read alike: ${plain.getInt("canvas") == plainOther.getInt("canvas")}")
-            } finally {
-                onMain { settings.setBaselineFingerprintingProtectionOverrides(Engine.BASELINE_FINGERPRINTING) }
-            }
             val first = read(personal, site.url("/"))
             val again = read(personal, site.url("/"))
-            val other = read(work, site.url("/"))
+            val other = read(WebProfile.of(ProfileId("test-fp-work")), site.url("/"))
             assertEquals("one Profile reads one site's canvas the same", first.getInt("canvas"), again.getInt("canvas"))
             assertNotEquals("another Profile reads another canvas", first.getInt("canvas"), other.getInt("canvas"))
             // The page sees no more of the screen than the whole of it, as Firefox's baseline gives.
             val screen = first.getJSONArray("screen")
             assertEquals(screen.getInt(0), screen.getInt(2))
             assertEquals(screen.getInt(1), screen.getInt(3))
+
+            // Without canvas randomization the two Profiles read alike: what the test above sees is the protection.
+            onMain { settings.setBaselineFingerprintingProtectionOverrides("-EfficientCanvasRandomization,-CanvasRandomization") }
+            try {
+                val plain = read(WebProfile.of(ProfileId("test-fp-plain-a")), site.url("/"))
+                val plainOther = read(WebProfile.of(ProfileId("test-fp-plain-b")), site.url("/"))
+                assertEquals("without the protection, Profiles read alike", plain.getInt("canvas"), plainOther.getInt("canvas"))
+            } finally {
+                onMain { settings.setBaselineFingerprintingProtectionOverrides(Engine.BASELINE_FINGERPRINTING) }
+            }
         }
     }
 }
