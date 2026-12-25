@@ -1708,6 +1708,51 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * GeckoView's clear of one store leaves a private store's cookies in memory while another
+     * private page is open in the app (SPEC, "Private Tabs"). A new Private Tab of the Profile still
+     * never sees them, because it gets a store of its own.
+     */
+    @Test
+    fun aNewPrivateTabNeverSeesTheCookiesTheEngineKeepsFromTheLastOne() {
+        val cookie = "jrny_private=${System.nanoTime()}"
+        TestServer(mapOf("/set" to "set-cookie:$cookie", "/echo" to "echo-cookies")).use { server ->
+            val browser = newBrowser()
+            val normal = active(browser).selected.id
+            show(browser, normal)
+            val profile = active(browser).profile
+            // A private page that stays open, as an ephemeral Custom Tab or another Profile's
+            // Private Tab does, so the engine keeps every private store's cookies.
+            val other = onMain { Tab(context, WebProfile.ephemeralOf(profile.id, 9_999)) }
+            var ended: Tab? = null
+            try {
+                loadUntil(other, server.url("/echo")) { it.startsWith("cookies:") }
+                val (first, firstTab) = openPrivate(browser)
+                val session = privateTabs.current(profile.id)!!.session
+                loadUntil(firstTab, server.url("/set")) { it == "cookie set" }
+                onMain { browser.closeTab(first) }
+                await("back on the normal tab") { browser.active.value?.selected?.id == normal }
+                show(browser, normal)
+                await("the session ended") { privateTabs.current(profile.id) == null }
+
+                val (_, freshTab) = openPrivate(browser)
+                loadUntil(freshTab, server.url("/echo")) { it.startsWith("cookies:") }
+                assertFalse(onMain { freshTab.title }, onMain { freshTab.title }.contains(cookie))
+
+                // The engine still has the cookie, under the ended store's name, which no page of
+                // Okapi's uses again. Without that, the check above would pass for any store name.
+                val old = onMain { Tab(context, WebProfile.privateOf(profile.id, session)) }.also { ended = it }
+                loadUntil(old, server.url("/echo")) { it.startsWith("cookies:") }
+                assertTrue(onMain { old.title }, onMain { old.title }.contains(cookie))
+            } finally {
+                onMain {
+                    other.destroy()
+                    ended?.destroy()
+                }
+            }
+        }
+    }
+
     @Test
     fun aPrivateTabIsListedAfterTheSavedTabsAndLeavesNoHistory() {
         TestServer(mapOf("/secret" to "<title>Secret</title>")).use { server ->
