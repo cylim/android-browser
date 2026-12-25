@@ -145,9 +145,11 @@ class AccessibilityChecksTest {
         await("uBlock Origin", 60_000) { Extensions.installed.any { it.id == Extensions.DEFAULTS.first().id } }
         // With a page, so the address field doesn't take focus and open the keyboard by itself.
         await("a Tab", 15_000) { browser.active.value != null }
-        // Ten Tabs, so the Tab Overview's list and grid have rows and cards to check.
-        repeat(9) { runBlocking { repositories.tabs.openBehind(profile.id, "https://site${it + 2}.example.com/") } }
-        await("ten Tabs", 15_000) { browser.active.value?.tabs?.size == 10 }
+        // On the phone ten Tabs, so the Tab Overview's list and grid have rows and cards to check. The
+        // Sidebar needs two for selecting.
+        val count = if (context.resources.configuration.smallestScreenWidthDp >= 600) 2 else 10
+        repeat(count - 1) { runBlocking { repositories.tabs.openBehind(profile.id, "https://site${it + 2}.example.com/") } }
+        await("$count Tabs", 15_000) { browser.active.value?.tabs?.size == count }
         val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
         onMain { tab.load(titled("start")) }
         await("the page", 15_000) { !tab.isLoading && tab.title == "start navigate" }
