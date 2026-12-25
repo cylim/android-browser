@@ -497,6 +497,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: Back to a site whose JavaScript is off, from the back-forward cache, left scripts on for the Tab, so a reload there ran them. The Tab now switches when the page shows.
 - Fixed: on Android 10 and 11 the status bar came back after a menu or dialog closed, over Settings for one. It hides again.
 
+### Proofs, accessibility and limits, 2026-12-25
+
+- Unlock on Android 10 with only a PIN, pattern or password now has a test that types into Android's own PIN screen: the right PIN opens the Profile or its web app, and a wrong one or Back leaves it locked.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

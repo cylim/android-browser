@@ -10,6 +10,14 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Result.** The file held three HSTS entries, for `github.com`, `api.github.com` and `collector.github.com`. Each key ended in `^geckoViewUserContextId=gvctx6a726e792d70726f66696c652d687374732d61&partitionKey=%28https%2Cgithub.com%29`, which is Profile `hsts-a`'s session context. No entry lacked a context. The engine looks an entry up by the whole key, so a Profile with another context, such as `hsts-b` (`gvctx…2d62`), finds none of them.
 - **Why no test.** GeckoView has no call that reads HSTS state. The tests that keep connections and HTTP sign-ins apart are `ProfileNetworkTest` ([SPEC](SPEC.md), "Profiles").
 
+## Android 10 unlocks with the screen lock's own check
+
+- **Claim.** On Android 10 without a fingerprint, face or iris sensor, Unlock asks for the screen lock's PIN, pattern or password. Only the right one opens a locked Profile or a locked web app window, and a wrong one or Back leaves it locked (SPEC, "Locks").
+- **Seen.** 2026-12-25, emulator-5560 (`okapi-score-api29`, Android 10, x86_64), debug build of `score/proof4` on GeckoView 162.
+- **Method.** Every emulator image has a fingerprint sensor, and the emulator has no switch to take it out, so `ScreenLockUnlockTest` tells the app it has none (`BiometricSensor.present`), the one place the code asks. Everything after that is Android's own: the test sets a PIN with `locksettings set-pin`, taps Unlock, and types into the PIN screen with `input text` and Enter. It clears the PIN again with `locksettings clear` and checks that `KeyguardManager.isDeviceSecure` is false, so no PIN stays behind.
+- **Result.** Unlock opened Settings' `ConfirmLockPassword` screen. A wrong PIN kept that screen up. Back took two presses, the first putting the keyboard away, and left the Profile covered and locked. The right PIN closed the screen and showed the Profile's window. A web app of the locked Profile, opened from its Home Screen Shortcut, showed its own cover, loaded nothing behind a wrong PIN, and showed its page after the right one. `OK (2 tests)`.
+- **Route.** `UnlockRouteTest` holds which check asks: the screen lock on Android 10 without a sensor or after a sensor error, Android's prompt otherwise, and nothing after the person backs out.
+
 ## Removal checks
 
 A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.
