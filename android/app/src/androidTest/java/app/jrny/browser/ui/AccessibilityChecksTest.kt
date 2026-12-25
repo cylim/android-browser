@@ -10,6 +10,7 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.accessibility.disableAccessibilityChecks
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -106,6 +107,16 @@ class AccessibilityChecksTest {
      */
     private var cut: List<androidx.compose.ui.geometry.Rect> = emptyList()
 
+    /**
+     * The whole touch areas, at least 48dp, of the controls just above a list whose first row is
+     * cut by the list's edge, as in the Sidebar once ten Tabs scroll it to the selected one. Compose
+     * takes the cut row's whole area for what covers the control, and tells Android only the part
+     * above it, so the checks see the address field 32dp tall and the selection bar's buttons 24dp.
+     * Only a control whose own area is 48dp or more is let through so: its size is its node's, not
+     * what Android was told.
+     */
+    private var coveredByCutRows: List<androidx.compose.ui.geometry.Rect> = emptyList()
+
     private val cutByScrolling = object : TypeSafeMatcher<AccessibilityViewCheckResult>() {
         override fun describeTo(description: Description) {
             description.appendText("a touch target cut by the edge of what scrolls")
@@ -113,7 +124,7 @@ class AccessibilityChecksTest {
 
         override fun matchesSafely(result: AccessibilityViewCheckResult): Boolean {
             val bounds = result.element?.boundsInScreen ?: return false
-            return result.sourceCheckClass == TouchTargetSizeCheck::class.java && cut.any {
+            return result.sourceCheckClass == TouchTargetSizeCheck::class.java && (cut + coveredByCutRows).any {
                 it.left - 2 <= bounds.left && it.top - 2 <= bounds.top && bounds.right <= it.right + 2 && bounds.bottom <= it.bottom + 2
             }
         }
@@ -121,7 +132,6 @@ class AccessibilityChecksTest {
 
     @Before
     fun start() {
-        compose.enableAccessibilityChecks(AccessibilityValidator().setRunChecksFromRootView(true).setSuppressingResultMatcher(cutByScrolling))
         runBlocking { repositories.profiles.ensureFirstProfile("Personal") }
         val services = BrowserServices(context, repositories, downloader, PrivateTabs(), settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder))
         browser = onMain { BrowserState(context, services, scope) }
@@ -145,9 +155,9 @@ class AccessibilityChecksTest {
         await("uBlock Origin", 60_000) { Extensions.installed.any { it.id == Extensions.DEFAULTS.first().id } }
         // With a page, so the address field doesn't take focus and open the keyboard by itself.
         await("a Tab", 15_000) { browser.active.value != null }
-        // On the phone ten Tabs, so the Tab Overview's list and grid have rows and cards to check. The
-        // Sidebar needs two for selecting.
-        val count = if (context.resources.configuration.smallestScreenWidthDp >= 600) 2 else 10
+        // Ten Tabs, so the Tab Overview's list and grid have rows and cards to check, and the
+        // Sidebar's list scrolls.
+        val count = 10
         repeat(count - 1) { runBlocking { repositories.tabs.openBehind(profile.id, "https://site${it + 2}.example.com/") } }
         await("$count Tabs", 15_000) { browser.active.value?.tabs?.size == count }
         val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
@@ -177,21 +187,31 @@ class AccessibilityChecksTest {
         compose.waitForIdle()
         // The test's window fills the screen, so its coordinates are the screen's.
         val density = context.resources.displayMetrics.density
-        cut = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes()
-            .filter { it.size.height > it.boundsInWindow.height + 1 || it.size.width > it.boundsInWindow.width + 1 }
-            .map {
-                val whole = androidx.compose.ui.geometry.Rect(it.positionInWindow, it.size.toSize())
-                if (whole.minDimension < 40 * density) whole else whole.inflate(maxOf(0f, (48 * density - whole.minDimension) / 2))
-            }
+        fun area(node: androidx.compose.ui.semantics.SemanticsNode): androidx.compose.ui.geometry.Rect {
+            val whole = androidx.compose.ui.geometry.Rect(node.positionInWindow, node.size.toSize())
+            return if (whole.minDimension < 40 * density) whole else whole.inflate(maxOf(0f, (48 * density - whole.minDimension) / 2))
+        }
+        val tappable = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes()
+        val cutNodes = tappable.filter { it.size.height > it.boundsInWindow.height + 1 || it.size.width > it.boundsInWindow.width + 1 }
+        cut = cutNodes.map(::area)
+        coveredByCutRows = (tappable - cutNodes.toSet()).map(::area)
+            .filter { whole -> whole.minDimension >= 48 * density - 1 && cut.any { it.overlaps(whole) } }
         try {
-            compose.onRoot().tryPerformAccessibilityChecks()
+            // Only here, where the cut areas were just measured, never on a tap: the tap that
+            // changes the screen would be checked against the areas of the screen before.
+            compose.enableAccessibilityChecks(AccessibilityValidator().setRunChecksFromRootView(true).setSuppressingResultMatcher(cutByScrolling))
+            try {
+                compose.onRoot().tryPerformAccessibilityChecks()
+            } finally {
+                compose.disableAccessibilityChecks()
+            }
         } catch (e: Throwable) {
             // The framework names no view for a missing label, so the nodes that can be tapped with no words are listed.
             val unlabeled = compose.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).fetchSemanticsNodes().filter {
                 it.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() && it.config.getOrNull(SemanticsProperties.ContentDescription).isNullOrEmpty() &&
                     it.children.none { child -> !child.config.getOrNull(SemanticsProperties.Text).isNullOrEmpty() }
             }.joinToString { "${it.config.getOrNull(SemanticsProperties.TestTag)} at ${it.boundsInWindow}" }
-            throw AssertionError("On $screen: ${e.message}\nTappable with no words: $unlabeled", e)
+            throw AssertionError("On $screen: ${e.message}\nTappable with no words: $unlabeled\nCut by scrolling: $cut\nCovered by cut rows: $coveredByCutRows", e)
         }
     }
 
