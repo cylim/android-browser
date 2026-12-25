@@ -547,8 +547,9 @@ private fun TextSize(zoom: Int, onChange: (Int) -> Unit) {
 
 /**
  * Asks what to clear from the Active Profile (SPEC, "Clear browsing data"): how far back, then a
- * checkbox each, history and cached files checked at first. The time applies to history and
- * recently closed Tabs only, and the dialog says so once something else is checked. Checking
+ * checkbox each, history and cached files checked at first. The time applies to history,
+ * recently closed Tabs and the list of downloads only, and the dialog says so once something
+ * else is checked. Checking
  * cookies says that every Account in the Profile will be signed out.
  */
 @Composable
@@ -571,6 +572,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                         BrowsingData.SiteSettings -> R.string.data_site_settings
                         BrowsingData.ClosedTabs -> R.string.data_closed_tabs
                         BrowsingData.SiteIcons -> R.string.data_site_icons
+                        BrowsingData.Downloads -> R.string.data_downloads
                     }
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -586,7 +588,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
                     }
                 }
                 // The engine clears cookies, its cache, permissions and icons only from all time.
-                if (range != HistoryRange.Everything && (chosen - BrowsingData.History - BrowsingData.ClosedTabs).isNotEmpty()) {
+                if (range != HistoryRange.Everything && (chosen - BrowsingData.History - BrowsingData.ClosedTabs - BrowsingData.Downloads).isNotEmpty()) {
                     Text(
                         stringResource(R.string.clear_range_note),
                         style = MaterialTheme.typography.bodyMedium,

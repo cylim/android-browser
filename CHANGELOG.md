@@ -497,6 +497,15 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: Back to a site whose JavaScript is off, from the back-forward cache, left scripts on for the Tab, so a reload there ran them. The Tab now switches when the page shows.
 - Fixed: on Android 10 and 11 the status bar came back after a menu or dialog closed, over Settings for one. It hides again.
 
+### Ways out of a Private Tab or a locked Profile, 2026-12-25
+
+- Fixed: a page's `intent:` link for a web page that named Okapi, or another browser, went out to Android and came back as an Incoming Link: out of a Private Tab, or into the Profile a Site Rule names. It now loads in the same Tab.
+- Share and a page's own Share button leave Okapi out of Android's share sheet, and a Private Tab's menu of selected text has no "Search in Okapi". Both would have opened the text in a normal Tab.
+- Settings → Site Rules no longer shows the rules of a Profile whose lock is closed. One line says how many there are, with Unlock. "Check a link" names only the Profile such a link opens in, and a new rule for one of their sites waits for the unlock.
+- The add dialog for an extension names every permission Firefox warns about, `declarativeNetRequestFeedback` ("Read browsing history") and `userScripts` among them. A test reads the engine's own list and fails on a permission Okapi has no words for.
+- Clearing cookies and site data loads the Profile's open pages again, so a page left running can't put back the sign-in or the id it held.
+- Clear browsing data can clear the list of downloads. The files stay on the device.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

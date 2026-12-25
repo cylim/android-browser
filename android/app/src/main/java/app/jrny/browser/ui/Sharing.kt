@@ -15,6 +15,7 @@ import androidx.core.content.FileProvider
 import app.jrny.browser.R
 import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.download.FetchedImage
+import app.jrny.browser.handoff.shareSheet
 import org.mozilla.geckoview.GeckoViewPrintDocumentAdapter
 import java.io.File
 import java.io.InputStream
@@ -34,7 +35,7 @@ object Sharing {
             .setType("text/plain")
             .putExtra(Intent.EXTRA_TEXT, TrackingParameters.strip(address))
             .apply { if (!title.isNullOrBlank()) putExtra(Intent.EXTRA_TITLE, title) }
-        start(context, Intent.createChooser(send, null))
+        start(context, shareSheet(context, send))
     }
 
     /**
@@ -59,7 +60,7 @@ object Sharing {
             .setType(image.mimeType)
             .putExtra(Intent.EXTRA_STREAM, file)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        start(context, Intent.createChooser(send, null))
+        start(context, shareSheet(context, send))
     }
 
     /** Puts [image] on the clipboard. */

@@ -117,7 +117,7 @@ import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
 
 /** What Clear browsing data can clear from a Profile (SPEC, "Clear browsing data"). */
-enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons }
+enum class BrowsingData { History, Cookies, Cache, SiteSettings, ClosedTabs, SiteIcons, Downloads }
 
 /** The Active Profile with its Tabs, read together so they always belong to each other. */
 data class ActiveProfileTabs(val profile: Profile, val tabs: List<SavedTab>) {
@@ -1425,6 +1425,10 @@ class BrowserState(
     /** Whether [profile], as stored, has its lock on: a caller's copy may be stale. */
     private fun isLocked(profile: ProfileId): Boolean = profiles.value.firstOrNull { it.id == profile }?.locked == true
 
+    /** The locks still closed of [profiles]: what must be unlocked before their rules show (SPEC, "Locks"). */
+    fun locksBefore(profiles: List<Profile>): Set<Lock.Profile> =
+        unlocked.before(profiles.map { it.id }.filter(::isLocked)).filterIsInstance<Lock.Profile>().toSet()
+
     /** What must be unlocked before [profile] is deleted, or its lock turned off. */
     fun locksBefore(profile: Profile): Set<Lock> = unlocked.before(listOf(profile.id).filter(::isLocked))
 
@@ -2139,7 +2143,9 @@ class BrowserState(
         if (BrowsingData.Cookies in choices) {
             // Its service workers go with its site data, and their subscriptions with them.
             webPush.stop(profile.id)
-            WebProfile.of(profile.id).clear(context)
+            // An open page keeps its sign-in and a tracker its id in memory, and would write them
+            // back: the Profile's open pages load again once the engine has the wipe.
+            WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
@@ -2161,7 +2167,32 @@ class BrowserState(
                 if (justClosed.any { it.profileId == profile.id }) endJustClosed()
             }
             if (BrowsingData.SiteIcons in choices || BrowsingData.History in choices) keepIcons(profile, visited = BrowsingData.SiteIcons !in choices)
+            if (BrowsingData.Downloads in choices) unlistDownloads(profile.id, since)
         }
+    }
+
+    /** Loads the live normal Tabs and windows of [profile] again, as after a site's data is cleared. */
+    private fun reloadOpenPages(profile: ProfileId) {
+        live.values
+            .filter { it.saved.profileId == profile && !it.saved.isPrivate && it.tab.url?.let(WebAddress::isWebAddress) == true }
+            .forEach { it.tab.reload() }
+        OpenWindows.reloadPages(profile)
+    }
+
+    /**
+     * Takes [profile]'s downloads started since [since] off its list. The files stay, and so does
+     * a download still running, which the person can stop from the list.
+     */
+    private suspend fun unlistDownloads(profile: ProfileId, since: Long) {
+        val listed = downloadRepository.downloads(profile).first().filter { it.startedAt >= since }
+        val done = withContext(Dispatchers.IO) { listed.filter { !running(it) } }
+        done.forEach { downloadRepository.remove(it) }
+    }
+
+    private fun running(download: Download): Boolean {
+        val saved = download.fileUri
+        val status = if (saved == null) downloader.statuses(listOf(download.downloadId))[download.downloadId] else downloader.savedStatus(saved)
+        return status is DownloadStatus.Running
     }
 
     /**

@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -72,8 +73,9 @@ class TabsAndDataUiTest {
         // From all time at first. With a shorter time, it says what the time leaves out.
         compose.onNodeWithTag("clear-range-note").assertDoesNotExist()
         compose.onNodeWithText("Last hour").performClick()
-        compose.onNodeWithText("The time applies only to history and recently closed Tabs. The engine clears the rest from all time.").performScrollTo().assertExists()
+        compose.onNodeWithText("The time applies only to history, recently closed Tabs and the list of downloads. The engine clears the rest from all time.").performScrollTo().assertExists()
+        compose.onNodeWithTag("clear-Downloads").performScrollTo().assertTextContains("stay on the device", substring = true).performClick()
         compose.onNodeWithTag("confirm-clear-data").performClick()
-        assertEquals(listOf(setOf(BrowsingData.History, BrowsingData.Cache, BrowsingData.Cookies) to HistoryRange.LastHour), cleared)
+        assertEquals(listOf(setOf(BrowsingData.History, BrowsingData.Cache, BrowsingData.Cookies, BrowsingData.Downloads) to HistoryRange.LastHour), cleared)
     }
 }

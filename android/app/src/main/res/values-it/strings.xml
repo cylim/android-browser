@@ -819,7 +819,7 @@
     <string name="history_range_hour">Ultima ora</string>
     <string name="history_range_days">Oggi e ieri</string>
     <string name="history_range_all">Tutto</string>
-    <string name="clear_range_note">Il periodo vale solo per la cronologia e le schede chiuse di recente. Il motore cancella il resto da sempre.</string>
+    <string name="clear_range_note">Il periodo vale solo per la cronologia, le schede chiuse di recente e l\'elenco dei download. Il motore cancella il resto da sempre.</string>
     <string name="remove_visit">Rimuovi questa visita</string>
     <string name="remove_page_visits">Rimuovi ogni visita a questa pagina</string>
     <string name="download_paused">In pausa</string>
@@ -901,4 +901,17 @@
     <string name="send_to_device_sent">Inviata. La scheda si apre su %1$s alla prossima sincronizzazione di Okapi su quel dispositivo.</string>
     <string name="push_hint">%1$s può inviarti notifiche solo mentre una delle sue pagine è aperta.</string>
     <string name="push_turn_on">Attiva Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d regola di un profilo bloccato è nascosta finché non sblocchi.</item>
+        <item quantity="many">%d regole di profili bloccati sono nascoste finché non sblocchi.</item>
+        <item quantity="other">%d regole di profili bloccati sono nascoste finché non sblocchi.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Si apre in %1$s, che è bloccato. Sblocca per vedere la regola.</string>
+    <string name="rule_replaces_locked">Sostituisce una regola di %1$s, che è bloccato. Per salvare devi prima sbloccare.</string>
+    <string name="perm_browser_settings">Leggere e modificare le impostazioni del browser</string>
+    <string name="perm_devtools">Estendere gli strumenti per sviluppatori per accedere ai tuoi dati nelle schede aperte</string>
+    <string name="perm_pkcs11">Fornire servizi di accesso crittografici</string>
+    <string name="perm_trial_ml">Scaricare ed eseguire modelli di IA sul tuo dispositivo</string>
+    <string name="perm_user_scripts">Eseguire script non verificati di altri che possono accedere ai tuoi dati. Consentilo solo a un\'estensione di cui ti fidi.</string>
+    <string name="data_downloads">Elenco dei download. I file restano sul dispositivo.</string>
 </resources>

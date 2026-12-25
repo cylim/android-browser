@@ -59,7 +59,7 @@ class AppLink private constructor(
 
     companion object {
         /** The link at [url] as a handoff, or null when it is no link to another app. */
-        fun of(url: String): AppLink? {
+        fun of(context: Context, url: String): AppLink? {
             val uri = Uri.parse(url)
             val scheme = uri.scheme?.lowercase() ?: return null
             if (!HandoffRules.isForAnotherApp(scheme)) return null
@@ -79,8 +79,12 @@ class AppLink private constructor(
             if (parsed.data?.scheme?.lowercase() in setOf("file", "content")) {
                 return AppLink(url, scheme, null, fallback = null, webAddress = null)
             }
-            // An intent for a web page that names no app is just a web link.
-            val web = parsed.dataString?.takeIf { WebAddress.isWebAddress(it) && parsed.`package` == null }
+            // An intent for a web page that names no app is just a web link, and so is one that
+            // names a browser: Okapi itself would open it as an Incoming Link, out of a Private Tab
+            // or into another Profile, and another browser is never handed a web page (forWeb).
+            val web = parsed.dataString?.takeIf { address ->
+                WebAddress.isWebAddress(address) && parsed.`package`.let { it == null || it in browsers(context, Uri.parse(address).scheme!!) }
+            }
             val safe = Intent(parsed.action ?: Intent.ACTION_VIEW).apply {
                 parsed.data?.let { data -> if (parsed.type != null) setDataAndType(data, parsed.type) else setData(data) }
                 if (parsed.data == null && parsed.type != null) type = parsed.type
@@ -101,7 +105,7 @@ class AppLink private constructor(
             val scheme = uri.scheme?.lowercase()?.takeIf(WebAddress::isWebScheme) ?: return null
             val packages = context.packageManager
             fun handlers(address: Uri) = packages.queryIntentActivities(browsable(Intent(Intent.ACTION_VIEW, address)), PackageManager.MATCH_DEFAULT_ONLY)
-            val browserActivities = handlers(Uri.parse("$scheme://$ANY_SITE/")).map { it.activityInfo }
+            val browserActivities = browserActivities(context, scheme)
             val browsers = browserActivities.map { it.packageName }.toSet()
             val apps = handlers(uri).filter { it.activityInfo.packageName !in browsers && it.activityInfo.packageName != context.packageName }
             if (apps.isEmpty()) return null
@@ -120,6 +124,14 @@ class AppLink private constructor(
             }
             return AppLink(url, scheme, intent, fallback = null, webAddress = null, app = name)
         }
+
+        /** The activities that open any [scheme] web address: the browsers', Okapi's own among them. */
+        private fun browserActivities(context: Context, scheme: String) = context.packageManager
+            .queryIntentActivities(browsable(Intent(Intent.ACTION_VIEW, Uri.parse("$scheme://$ANY_SITE/"))), PackageManager.MATCH_DEFAULT_ONLY)
+            .map { it.activityInfo }
+
+        private fun browsers(context: Context, scheme: String): Set<String> =
+            browserActivities(context, scheme.lowercase()).map { it.packageName }.toSet() + context.packageName
 
         /** A site no app claims: what opens it is a browser. `.invalid` never names a real site. */
         private const val ANY_SITE = "okapi.invalid"

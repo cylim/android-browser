@@ -777,7 +777,7 @@
     <string name="history_range_hour">過去 1 時間</string>
     <string name="history_range_days">今日と昨日</string>
     <string name="history_range_all">すべて</string>
-    <string name="clear_range_note">期間は履歴と最近閉じたタブにだけ適用されます。それ以外はエンジンが全期間を削除します。</string>
+    <string name="clear_range_note">期間は履歴、最近閉じたタブ、ダウンロードのリストにだけ適用されます。それ以外はエンジンが全期間を削除します。</string>
     <string name="remove_visit">この訪問を削除</string>
     <string name="remove_page_visits">このページへのすべての訪問を削除</string>
     <string name="download_paused">一時停止中</string>
@@ -859,4 +859,15 @@
     <string name="send_to_device_sent">送信しました。次に %1$s で Okapi が同期したときに、そこでタブが開きます。</string>
     <string name="push_hint">%1$s から通知が届くのは、そのページのいずれかが開いている間だけです。</string>
     <string name="push_turn_on">プッシュをオンにする</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">ロックされたプロファイルのルール %d 個は、ロックを解除するまで表示されません。</item>
+    </plurals>
+    <string name="check_link_rule_locked">ロックされている %1$s で開きます。ルールを見るにはロックを解除してください。</string>
+    <string name="rule_replaces_locked">ロックされている %1$s のルールを置き換えます。保存する前にロックの解除を求めます。</string>
+    <string name="perm_browser_settings">ブラウザーの設定の読み取りと変更</string>
+    <string name="perm_devtools">開いているタブのデータにアクセスする開発ツールの拡張</string>
+    <string name="perm_pkcs11">暗号によるサインインサービスの提供</string>
+    <string name="perm_trial_ml">デバイスでの AI モデルのダウンロードと実行</string>
+    <string name="perm_user_scripts">あなたのデータにアクセスできる、検証されていない他者のスクリプトの実行。信頼できる拡張機能にだけ許可してください。</string>
+    <string name="data_downloads">ダウンロードのリスト。ファイルはデバイスに残ります。</string>
 </resources>

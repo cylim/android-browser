@@ -840,7 +840,7 @@
     <string name="history_range_hour">Последний час</string>
     <string name="history_range_days">Сегодня и вчера</string>
     <string name="history_range_all">Всё</string>
-    <string name="clear_range_note">Период относится только к истории и недавно закрытым вкладкам. Остальное движок удаляет за всё время.</string>
+    <string name="clear_range_note">Период относится только к истории, недавно закрытым вкладкам и списку загрузок. Остальное движок удаляет за всё время.</string>
     <string name="remove_visit">Удалить это посещение</string>
     <string name="remove_page_visits">Удалить все посещения этой страницы</string>
     <string name="download_paused">Приостановлено</string>
@@ -922,4 +922,18 @@
     <string name="send_to_device_sent">Отправлено. Вкладка откроется на %1$s при следующей синхронизации Okapi там.</string>
     <string name="push_hint">%1$s может присылать уведомления, только пока открыта одна из его страниц.</string>
     <string name="push_turn_on">Включить пуш</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d правило заблокированного профиля скрыто до разблокировки.</item>
+        <item quantity="few">%d правила заблокированных профилей скрыты до разблокировки.</item>
+        <item quantity="many">%d правил заблокированных профилей скрыто до разблокировки.</item>
+        <item quantity="other">%d правила заблокированных профилей скрыты до разблокировки.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Открывается в %1$s, который заблокирован. Разблокируйте, чтобы увидеть правило.</string>
+    <string name="rule_replaces_locked">Заменяет правило профиля %1$s, который заблокирован. Перед сохранением нужно разблокировать.</string>
+    <string name="perm_browser_settings">Чтение и изменение настроек браузера</string>
+    <string name="perm_devtools">Расширение инструментов разработчика для доступа к данным в открытых вкладках</string>
+    <string name="perm_pkcs11">Предоставление криптографических служб входа</string>
+    <string name="perm_trial_ml">Загрузка и запуск моделей ИИ на устройстве</string>
+    <string name="perm_user_scripts">Запуск непроверенных чужих скриптов с доступом к вашим данным. Разрешайте это только расширению, которому доверяете.</string>
+    <string name="data_downloads">Список загрузок. Файлы остаются на устройстве.</string>
 </resources>

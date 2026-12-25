@@ -798,7 +798,7 @@
     <string name="history_range_hour">Letzte Stunde</string>
     <string name="history_range_days">Heute und gestern</string>
     <string name="history_range_all">Alles</string>
-    <string name="clear_range_note">Der Zeitraum gilt nur für den Verlauf und zuletzt geschlossene Tabs. Den Rest löscht die Engine für den gesamten Zeitraum.</string>
+    <string name="clear_range_note">Der Zeitraum gilt nur für den Verlauf, zuletzt geschlossene Tabs und die Liste der Downloads. Den Rest löscht die Engine für den gesamten Zeitraum.</string>
     <string name="remove_visit">Diesen Besuch entfernen</string>
     <string name="remove_page_visits">Jeden Besuch dieser Seite entfernen</string>
     <string name="download_paused">Pausiert</string>
@@ -880,4 +880,16 @@
     <string name="send_to_device_sent">Gesendet. Der Tab öffnet sich auf %1$s, sobald Okapi dort das nächste Mal synchronisiert.</string>
     <string name="push_hint">%1$s kann dich nur benachrichtigen, solange eine seiner Seiten geöffnet ist.</string>
     <string name="push_turn_on">Push einschalten</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d Regel eines gesperrten Profils ist bis zum Entsperren ausgeblendet.</item>
+        <item quantity="other">%d Regeln gesperrter Profile sind bis zum Entsperren ausgeblendet.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Öffnet sich in %1$s, das gesperrt ist. Entsperre, um die Regel zu sehen.</string>
+    <string name="rule_replaces_locked">Ersetzt eine Regel von %1$s, das gesperrt ist. Zum Speichern musst du zuerst entsperren.</string>
+    <string name="perm_browser_settings">Browsereinstellungen lesen und ändern</string>
+    <string name="perm_devtools">Entwicklerwerkzeuge erweitern, um auf deine Daten in offenen Tabs zuzugreifen</string>
+    <string name="perm_pkcs11">Kryptografische Anmeldedienste bereitstellen</string>
+    <string name="perm_trial_ml">KI-Modelle auf dein Gerät laden und ausführen</string>
+    <string name="perm_user_scripts">Ungeprüfte Skripte anderer ausführen, die auf deine Daten zugreifen können. Erlaube das nur einer Erweiterung, der du vertraust.</string>
+    <string name="data_downloads">Liste der Downloads. Die Dateien bleiben auf dem Gerät.</string>
 </resources>

@@ -840,7 +840,7 @@
     <string name="history_range_hour">Ostatnia godzina</string>
     <string name="history_range_days">Dziś i wczoraj</string>
     <string name="history_range_all">Wszystko</string>
-    <string name="clear_range_note">Okres dotyczy tylko historii i ostatnio zamkniętych kart. Resztę silnik czyści z całego okresu.</string>
+    <string name="clear_range_note">Okres dotyczy tylko historii, ostatnio zamkniętych kart i listy pobranych plików. Resztę silnik czyści z całego okresu.</string>
     <string name="remove_visit">Usuń tę wizytę</string>
     <string name="remove_page_visits">Usuń każdą wizytę na tej stronie</string>
     <string name="download_paused">Wstrzymane</string>
@@ -922,4 +922,18 @@
     <string name="send_to_device_sent">Wysłano. Karta otworzy się na %1$s przy następnej synchronizacji Okapi na tym urządzeniu.</string>
     <string name="push_hint">%1$s może wysyłać powiadomienia tylko wtedy, gdy jedna z jej stron jest otwarta.</string>
     <string name="push_turn_on">Włącz Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d reguła zablokowanego profilu jest ukryta do odblokowania.</item>
+        <item quantity="few">%d reguły zablokowanych profili są ukryte do odblokowania.</item>
+        <item quantity="many">%d reguł zablokowanych profili jest ukrytych do odblokowania.</item>
+        <item quantity="other">%d reguły zablokowanych profili są ukryte do odblokowania.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Otwiera się w %1$s, który jest zablokowany. Odblokuj, aby zobaczyć regułę.</string>
+    <string name="rule_replaces_locked">Zastępuje regułę profilu %1$s, który jest zablokowany. Zapisanie najpierw wymaga odblokowania.</string>
+    <string name="perm_browser_settings">Odczytywanie i zmienianie ustawień przeglądarki</string>
+    <string name="perm_devtools">Rozszerzanie narzędzi dla programistów o dostęp do danych w otwartych kartach</string>
+    <string name="perm_pkcs11">Udostępnianie usług logowania kryptograficznego</string>
+    <string name="perm_trial_ml">Pobieranie i uruchamianie modeli AI na urządzeniu</string>
+    <string name="perm_user_scripts">Uruchamianie niezweryfikowanych skryptów innych osób, które mają dostęp do Twoich danych. Zezwalaj na to tylko zaufanemu rozszerzeniu.</string>
+    <string name="data_downloads">Lista pobranych plików. Pliki zostają na urządzeniu.</string>
 </resources>

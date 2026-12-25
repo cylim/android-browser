@@ -777,7 +777,7 @@
     <string name="history_range_hour">過去 1 小時</string>
     <string name="history_range_days">今天和昨天</string>
     <string name="history_range_all">全部</string>
-    <string name="clear_range_note">時間範圍只適用於歷史紀錄和最近關閉的分頁。其餘內容由引擎按全部時間清除。</string>
+    <string name="clear_range_note">時間範圍只適用於歷史紀錄、最近關閉的分頁和下載清單。其餘內容由引擎按全部時間清除。</string>
     <string name="remove_visit">刪除這次造訪</string>
     <string name="remove_page_visits">刪除這個頁面的所有造訪</string>
     <string name="download_paused">已暫停</string>
@@ -859,4 +859,15 @@
     <string name="send_to_device_sent">已傳送。下次 Okapi 在 %1$s 上同步時，這個分頁會在那裡開啟。</string>
     <string name="push_hint">只有在 %1$s 的某個頁面開啟時，它才能傳送通知給你。</string>
     <string name="push_turn_on">開啟推播</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">已鎖定設定檔的 %d 條規則已隱藏，解鎖後顯示。</item>
+    </plurals>
+    <string name="check_link_rule_locked">在已鎖定的 %1$s 中開啟。解鎖後可查看其規則。</string>
+    <string name="rule_replaces_locked">將取代已鎖定的 %1$s 中的一條規則。儲存前需要先解鎖。</string>
+    <string name="perm_browser_settings">讀取和變更瀏覽器設定</string>
+    <string name="perm_devtools">擴充開發者工具以存取已開啟分頁中的資料</string>
+    <string name="perm_pkcs11">提供加密登入服務</string>
+    <string name="perm_trial_ml">在你的裝置上下載並執行 AI 模型</string>
+    <string name="perm_user_scripts">執行他人提供的未經驗證指令碼，這些指令碼可以存取你的資料。只允許你信任的擴充功能這樣做。</string>
+    <string name="data_downloads">下載清單。檔案仍保留在裝置上。</string>
 </resources>

@@ -819,7 +819,7 @@
     <string name="history_range_hour">Dernière heure</string>
     <string name="history_range_days">Aujourd\'hui et hier</string>
     <string name="history_range_all">Tout</string>
-    <string name="clear_range_note">La période ne s\'applique qu\'à l\'historique et aux onglets fermés récemment. Le moteur efface le reste depuis toujours.</string>
+    <string name="clear_range_note">La période ne s\'applique qu\'à l\'historique, aux onglets fermés récemment et à la liste des téléchargements. Le moteur efface le reste depuis toujours.</string>
     <string name="remove_visit">Retirer cette visite</string>
     <string name="remove_page_visits">Retirer toutes les visites de cette page</string>
     <string name="download_paused">En pause</string>
@@ -901,4 +901,17 @@
     <string name="send_to_device_sent">Envoyé. L\'onglet s\'ouvrira sur %1$s à la prochaine synchronisation d\'Okapi sur cet appareil.</string>
     <string name="push_hint">%1$s ne peut vous envoyer de notifications que lorsqu\'une de ses pages est ouverte.</string>
     <string name="push_turn_on">Activer Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="one">%d règle d\'un profil verrouillé est masquée jusqu\'au déverrouillage.</item>
+        <item quantity="many">%d règles de profils verrouillés sont masquées jusqu\'au déverrouillage.</item>
+        <item quantity="other">%d règles de profils verrouillés sont masquées jusqu\'au déverrouillage.</item>
+    </plurals>
+    <string name="check_link_rule_locked">S\'ouvre dans %1$s, qui est verrouillé. Déverrouillez pour voir sa règle.</string>
+    <string name="rule_replaces_locked">Remplace une règle de %1$s, qui est verrouillé. L\'enregistrement demande d\'abord le déverrouillage.</string>
+    <string name="perm_browser_settings">Lire et modifier les paramètres du navigateur</string>
+    <string name="perm_devtools">Étendre les outils de développement pour accéder à vos données dans les onglets ouverts</string>
+    <string name="perm_pkcs11">Fournir des services de connexion cryptographique</string>
+    <string name="perm_trial_ml">Télécharger et exécuter des modèles d\'IA sur votre appareil</string>
+    <string name="perm_user_scripts">Exécuter des scripts non vérifiés d\'autres personnes, qui peuvent accéder à vos données. N\'autorisez cela que pour une extension de confiance.</string>
+    <string name="data_downloads">Liste des téléchargements. Les fichiers restent sur l\'appareil.</string>
 </resources>

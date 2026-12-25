@@ -882,7 +882,7 @@
     <string name="history_range_hour">آخر ساعة</string>
     <string name="history_range_days">اليوم وأمس</string>
     <string name="history_range_all">كل شيء</string>
-    <string name="clear_range_note">تنطبق المدة على السجل وعلامات التبويب المغلقة مؤخرًا فقط. يمسح المحرك الباقي منذ البداية.</string>
+    <string name="clear_range_note">تنطبق المدة على السجل وعلامات التبويب المغلقة مؤخرًا وقائمة التنزيلات فقط. يمسح المحرك الباقي منذ البداية.</string>
     <string name="remove_visit">إزالة هذه الزيارة</string>
     <string name="remove_page_visits">إزالة كل زيارة لهذه الصفحة</string>
     <string name="download_paused">متوقف مؤقتًا</string>
@@ -964,4 +964,20 @@
     <string name="send_to_device_sent">تم الإرسال. تُفتح علامة التبويب على %1$s في المرة التالية التي يُزامن فيها Okapi هناك.</string>
     <string name="push_hint">يمكن لـ %1$s إرسال إشعارات إليك فقط عندما تكون إحدى صفحاته مفتوحة.</string>
     <string name="push_turn_on">تشغيل الدفع</string>
+    <plurals name="site_rules_locked">
+        <item quantity="zero">لا توجد قواعد مخفية لملفات شخصية مقفلة (%d).</item>
+        <item quantity="one">قاعدة واحدة (%d) لملف شخصي مقفل مخفية حتى تلغي القفل.</item>
+        <item quantity="two">قاعدتان (%d) لملفات شخصية مقفلة مخفيتان حتى تلغي القفل.</item>
+        <item quantity="few">%d قواعد لملفات شخصية مقفلة مخفية حتى تلغي القفل.</item>
+        <item quantity="many">%d قاعدة لملفات شخصية مقفلة مخفية حتى تلغي القفل.</item>
+        <item quantity="other">%d قاعدة لملفات شخصية مقفلة مخفية حتى تلغي القفل.</item>
+    </plurals>
+    <string name="check_link_rule_locked">يُفتح في %1$s، وهو مقفل. ألغِ القفل لترى قاعدته.</string>
+    <string name="rule_replaces_locked">تحل محل قاعدة في %1$s، وهو مقفل. يطلب الحفظ منك إلغاء القفل أولًا.</string>
+    <string name="perm_browser_settings">قراءة إعدادات المتصفح وتغييرها</string>
+    <string name="perm_devtools">توسيع أدوات المطوّرين للوصول إلى بياناتك في علامات التبويب المفتوحة</string>
+    <string name="perm_pkcs11">تقديم خدمات تسجيل دخول مشفّرة</string>
+    <string name="perm_trial_ml">تنزيل نماذج الذكاء الاصطناعي وتشغيلها على جهازك</string>
+    <string name="perm_user_scripts">تشغيل نصوص برمجية غير موثّقة من آخرين يمكنها الوصول إلى بياناتك. اسمح بذلك لإضافة تثق بها فقط.</string>
+    <string name="data_downloads">قائمة التنزيلات. تبقى الملفات على الجهاز.</string>
 </resources>

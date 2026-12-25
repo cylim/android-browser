@@ -530,22 +530,32 @@ private fun WorksIn(extension: WebExtension, profiles: List<Profile>, onChange: 
 /** The name an extension gives itself, else its id. */
 fun nameOf(extension: WebExtension): String = extension.metaData.name?.takeIf { it.isNotBlank() } ?: extension.id
 
-/** Permissions Firefox warns about, in the person's words. The others aren't listed, as in Firefox. */
-private val PERMISSION_TEXT = mapOf(
+/**
+ * Permissions Firefox warns about, in the person's words: every one in the engine's own list
+ * (PERMISSIONS_WITH_MESSAGE in ExtensionPermissionMessages.sys.mjs), which ExtensionPermissionTextTest
+ * reads from the engine to check, and `cookies`. The others aren't listed, as in Firefox:
+ * `declarativeNetRequestWithHostAccess` blocks only on the sites listed above it.
+ */
+internal val PERMISSION_TEXT = mapOf(
     "tabs" to R.string.perm_tabs,
     // The engine's cookie queries without an address read every Profile's jar, but its changes
     // reach only the jar that belongs to no Profile (SPEC, "Extensions").
     "cookies" to R.string.perm_cookies,
     "history" to R.string.perm_history,
     "topSites" to R.string.perm_history,
+    // It reports which requests its rules matched: the pages the person visits.
+    "declarativeNetRequestFeedback" to R.string.perm_history,
     "bookmarks" to R.string.perm_bookmarks,
+    "browserSettings" to R.string.perm_browser_settings,
     "downloads" to R.string.perm_downloads,
     "downloads.open" to R.string.perm_downloads_open,
     "clipboardRead" to R.string.perm_clipboard_read,
     "clipboardWrite" to R.string.perm_clipboard_write,
+    "devtools" to R.string.perm_devtools,
     "geolocation" to R.string.perm_geolocation,
     "notifications" to R.string.perm_notifications,
     "nativeMessaging" to R.string.perm_native_messaging,
+    "pkcs11" to R.string.perm_pkcs11,
     "privacy" to R.string.perm_privacy,
     "proxy" to R.string.perm_proxy,
     "browsingData" to R.string.perm_browsing_data,
@@ -553,9 +563,10 @@ private val PERMISSION_TEXT = mapOf(
     "sessions" to R.string.perm_sessions,
     "webNavigation" to R.string.perm_web_navigation,
     "declarativeNetRequest" to R.string.perm_declarative_net_request,
-    "declarativeNetRequestWithHostAccess" to R.string.perm_declarative_net_request,
     "find" to R.string.perm_find,
     "tabHide" to R.string.perm_tab_hide,
+    "trialML" to R.string.perm_trial_ml,
+    "userScripts" to R.string.perm_user_scripts,
 )
 
 /** What an extension may say it sends its developer, by Firefox's names. */

@@ -777,7 +777,7 @@
     <string name="history_range_hour">过去 1 小时</string>
     <string name="history_range_days">今天和昨天</string>
     <string name="history_range_all">全部</string>
-    <string name="clear_range_note">时间范围只适用于历史记录和最近关闭的标签页。其余内容由引擎按全部时间清除。</string>
+    <string name="clear_range_note">时间范围只适用于历史记录、最近关闭的标签页和下载列表。其余内容由引擎按全部时间清除。</string>
     <string name="remove_visit">删除这次访问</string>
     <string name="remove_page_visits">删除对此页面的所有访问</string>
     <string name="download_paused">已暂停</string>
@@ -859,4 +859,15 @@
     <string name="send_to_device_sent">已发送。下次 Okapi 在 %1$s 上同步时，该标签页会在那里打开。</string>
     <string name="push_hint">仅在 %1$s 的某个页面打开时，它才能向你发送通知。</string>
     <string name="push_turn_on">开启推送</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">已锁定个人资料的 %d 条规则已隐藏，解锁后显示。</item>
+    </plurals>
+    <string name="check_link_rule_locked">在已锁定的 %1$s 中打开。解锁后可查看其规则。</string>
+    <string name="rule_replaces_locked">将替换已锁定的 %1$s 中的一条规则。保存前需要先解锁。</string>
+    <string name="perm_browser_settings">读取和更改浏览器设置</string>
+    <string name="perm_devtools">扩展开发者工具以访问已打开标签页中的数据</string>
+    <string name="perm_pkcs11">提供加密登录服务</string>
+    <string name="perm_trial_ml">在你的设备上下载并运行 AI 模型</string>
+    <string name="perm_user_scripts">运行他人提供的未经验证的脚本，这些脚本可以访问你的数据。只允许你信任的扩展程序这样做。</string>
+    <string name="data_downloads">下载列表。文件仍保留在设备上。</string>
 </resources>

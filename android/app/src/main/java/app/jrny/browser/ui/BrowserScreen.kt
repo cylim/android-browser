@@ -264,6 +264,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         browser::saveLinkWrapper,
         browser::deleteLinkWrapper,
         browser::useDefaultLinkWrappers,
+        locked = browser.locksBefore(all).map { it.id }.toSet(),
+        unlock = { then -> guarded(browser.locksBefore(all), then) },
     )
 
     val links = LinksUi(

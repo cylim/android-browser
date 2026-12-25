@@ -1337,6 +1337,40 @@ class BrowserStateTest {
     }
 
     @Test
+    fun clearingDownloadsEmptiesTheListButKeepsTheFilesAndARunningOne() {
+        val browser = newBrowser()
+        val shown = active(browser).selected
+        val tab = show(browser, shown.id)
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/a.zip", "a.zip")) }
+        await("a listed") { browser.downloads.value.size == 1 }
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/b.zip", "b.zip")) }
+        await("b listed") { browser.downloads.value.size == 2 }
+        val (b, a) = onMain { browser.downloads.value }
+        downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
+
+        onMain { browser.clearBrowsingData(active(browser).profile, setOf(BrowsingData.Downloads)) }
+        await("a unlisted") { browser.downloads.value.map { it.fileName } == listOf("b.zip") }
+        // The finished file stays on the device, and the running one goes on.
+        assertTrue(downloader.deleted.isEmpty())
+        assertTrue(downloader.cancelled.isEmpty())
+        assertTrue(downloader.received.any { it.address == a.fileUri })
+    }
+
+    @Test
+    fun clearingCookiesLoadsTheProfilesOpenPagesAgainSignedOut() {
+        TestServer(mapOf("/a" to "set-cookie:a=1", "/echo" to "echo-cookies")).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            load(mine, server.url("/a"), "cookie set")
+            load(mine, server.url("/echo"), "cookies: a=1")
+            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+            // Nothing loads it but the clear: a page left running would keep what it knew.
+            await("reloaded signed out") { onMain { mine.title.trim() } == "cookies:" }
+        }
+    }
+
+    @Test
     fun removingADownloadStopsItIfItIsStillRunningWhateverTheListLastShowed() {
         val browser = newBrowser()
         val shown = active(browser).selected
@@ -2146,6 +2180,23 @@ class BrowserStateTest {
             onMain { tab.load(start) }
             await("target loaded") { tab.title == "target" }
             assertEquals(null, onMain { tab.handoff })
+        }
+    }
+
+    @Test
+    fun anIntentLinkThatNamesOkapiLoadsInThePrivateTab() {
+        TestServer(mapOf("/target" to "<title>target</title>")).use { server ->
+            val browser = newBrowser()
+            val (id, tab) = openPrivate(browser)
+            val count = active(browser).tabs.size
+            val hostAndPath = server.url("/target").removePrefix("http://")
+            val okapi = InstrumentationRegistry.getInstrumentation().targetContext.packageName
+            val start = TestPages.page("<title>start</title><script>setTimeout(function(){location.href='intent://$hostAndPath#Intent;scheme=http;package=$okapi;end'},0)</script>")
+            onMain { tab.load(start) }
+            await("target loaded") { tab.title == "target" }
+            assertEquals(null, onMain { tab.handoff })
+            assertEquals(count, active(browser).tabs.size)
+            assertTrue(active(browser).tabs.single { it.id == id }.isPrivate)
         }
     }
 

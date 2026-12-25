@@ -27,6 +27,7 @@ import app.jrny.browser.engine.PageBridge
 import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
+import app.jrny.browser.handoff.shareSheet
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.PageMedia
 import app.jrny.browser.media.Recording
@@ -1342,7 +1343,7 @@ class Tab(
         }
         val scheme = schemeOf(request.uri)
         if (HandoffRules.isForAnotherApp(scheme)) {
-            AppLink.of(request.uri)?.let {
+            AppLink.of(context, request.uri)?.let {
                 handoffPage = loadedUrl
                 handoffSite = null
                 onHandoff(this, it, request.hasUserGesture)
@@ -1824,7 +1825,7 @@ class Tab(
                 .putExtra(Intent.EXTRA_TEXT, text)
                 .apply { prompt.title?.takeIf { it.isNotBlank() }?.let { putExtra(Intent.EXTRA_TITLE, it) } }
             return try {
-                context.startActivity(Intent.createChooser(send, null))
+                context.startActivity(shareSheet(context, send))
                 GeckoResult.fromValue(prompt.confirm(PromptDelegate.SharePrompt.Result.SUCCESS))
             } catch (_: ActivityNotFoundException) {
                 GeckoResult.fromValue(prompt.confirm(PromptDelegate.SharePrompt.Result.FAILURE))

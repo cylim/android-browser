@@ -777,7 +777,7 @@
     <string name="history_range_hour">Một giờ qua</string>
     <string name="history_range_days">Hôm nay và hôm qua</string>
     <string name="history_range_all">Tất cả</string>
-    <string name="clear_range_note">Khoảng thời gian chỉ áp dụng cho lịch sử và thẻ đóng gần đây. Công cụ xóa phần còn lại từ trước đến nay.</string>
+    <string name="clear_range_note">Khoảng thời gian chỉ áp dụng cho lịch sử, thẻ đóng gần đây và danh sách tải xuống. Công cụ xóa phần còn lại từ trước đến nay.</string>
     <string name="remove_visit">Xóa lượt truy cập này</string>
     <string name="remove_page_visits">Xóa mọi lượt truy cập trang này</string>
     <string name="download_paused">Đã tạm dừng</string>
@@ -859,4 +859,15 @@
     <string name="send_to_device_sent">Đã gửi. Thẻ sẽ mở trên %1$s vào lần tới Okapi đồng bộ ở đó.</string>
     <string name="push_hint">%1$s chỉ có thể gửi thông báo khi một trang của nó đang mở.</string>
     <string name="push_turn_on">Bật Push</string>
+    <plurals name="site_rules_locked">
+        <item quantity="other">%d quy tắc của hồ sơ đã khóa bị ẩn cho đến khi bạn mở khóa.</item>
+    </plurals>
+    <string name="check_link_rule_locked">Mở trong %1$s, hồ sơ đang bị khóa. Mở khóa để xem quy tắc.</string>
+    <string name="rule_replaces_locked">Thay thế một quy tắc của %1$s, hồ sơ đang bị khóa. Khi lưu, bạn cần mở khóa trước.</string>
+    <string name="perm_browser_settings">Đọc và thay đổi cài đặt trình duyệt</string>
+    <string name="perm_devtools">Mở rộng công cụ nhà phát triển để truy cập dữ liệu của bạn trong các thẻ đang mở</string>
+    <string name="perm_pkcs11">Cung cấp dịch vụ đăng nhập bằng mật mã</string>
+    <string name="perm_trial_ml">Tải xuống và chạy mô hình AI trên thiết bị của bạn</string>
+    <string name="perm_user_scripts">Chạy tập lệnh chưa được xác minh của người khác, có thể truy cập dữ liệu của bạn. Chỉ cho phép với tiện ích bạn tin cậy.</string>
+    <string name="data_downloads">Danh sách tải xuống. Các tệp vẫn ở trên thiết bị.</string>
 </resources>
