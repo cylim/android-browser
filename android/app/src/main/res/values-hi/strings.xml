@@ -787,6 +787,8 @@
     <string name="print_private_name">Okapi पेज</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin की कुकी सूचना सूची खोलता है। सदस्यता लें पर टैप करें और यह उन्हें हर साइट पर, हर प्रोफ़ाइल में छिपाती है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते।</string>
     <string name="open_in_okapi">Okapi में खोलें</string>
+    <string name="custom_tab_full_height">पेज को पूरी ऊँचाई में दिखाएँ</string>
+    <string name="custom_tab_back_to_sheet">पेज को छोटा दिखाएँ</string>
     <string name="window_download_started">%1$s डाउनलोड हो रही है</string>
     <string name="window_download_failed">%1$s सेव नहीं की जा सकी</string>
     <string name="install_app">ऐप इंस्टॉल करें</string>

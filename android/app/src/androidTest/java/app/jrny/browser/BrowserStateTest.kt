@@ -1905,6 +1905,25 @@ class BrowserStateTest {
         }
     }
 
+    /** The cookie notice offer comes over a page once the person has reached a few, and goes for good once answered. */
+    @Test
+    fun theCookieOfferComesOverAPageAfterAFewPagesAndGoesOnceAnswered() {
+        TestServer((1..BrowserState.COOKIE_BAR_AFTER_PAGES).associate { "/$it" to "<title>page $it</title>" }).use { server ->
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            assertTrue(onMain { browser.cookieOfferDue })
+            for (page in 1..BrowserState.COOKIE_BAR_AFTER_PAGES) {
+                assertFalse(onMain { browser.cookieBarDue })
+                load(tab, server.url("/$page"), "page $page")
+            }
+            await("the bar is due") { browser.cookieBarDue }
+            onMain { browser.answerCookieOffer() }
+            assertFalse(onMain { browser.cookieBarDue })
+            // A new run asks no more.
+            assertFalse(newBrowser().cookieOfferDue)
+        }
+    }
+
     @Test
     fun aDownloadABrokenConnectionStoppedGoesOnOnceTheDeviceIsOnlineAgain() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789", "/paused.txt" to "ranged:paused.txt:0123456789")).use { server ->

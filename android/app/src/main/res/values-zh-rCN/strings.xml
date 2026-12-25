@@ -766,6 +766,8 @@
     <string name="print_private_name">Okapi 页面</string>
     <string name="hide_cookie_notices_explanation">打开 uBlock Origin 的 Cookie 提示列表。点按“订阅”，它就会在每个网站、每个个人资料中隐藏这些提示。隐藏提示并不是回应它，因此你不会同意任何内容。</string>
     <string name="open_in_okapi">在 Okapi 中打开</string>
+    <string name="custom_tab_full_height">以全高显示页面</string>
+    <string name="custom_tab_back_to_sheet">缩小显示页面</string>
     <string name="window_download_started">正在下载 %1$s</string>
     <string name="window_download_failed">无法保存 %1$s</string>
     <string name="install_app">安装应用</string>

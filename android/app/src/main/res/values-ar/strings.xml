@@ -871,6 +871,8 @@
     <string name="print_private_name">صفحة Okapi</string>
     <string name="hide_cookie_notices_explanation">يفتح قائمة uBlock Origin لإشعارات ملفات تعريف الارتباط. انقر على اشتراك، فيخفيها على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء.</string>
     <string name="open_in_okapi">فتح في Okapi</string>
+    <string name="custom_tab_full_height">عرض الصفحة بكامل الارتفاع</string>
+    <string name="custom_tab_back_to_sheet">عرض الصفحة أصغر</string>
     <string name="window_download_started">جارٍ تنزيل %1$s</string>
     <string name="window_download_failed">تعذّر حفظ %1$s</string>
     <string name="install_app">تثبيت التطبيق</string>

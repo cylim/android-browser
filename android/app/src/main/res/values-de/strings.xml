@@ -787,6 +787,8 @@
     <string name="print_private_name">Okapi-Seite</string>
     <string name="hide_cookie_notices_explanation">Öffnet die Liste der Cookie-Hinweise von uBlock Origin. Tippe auf Abonnieren, und es blendet sie auf jeder Website aus, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu.</string>
     <string name="open_in_okapi">In Okapi öffnen</string>
+    <string name="custom_tab_full_height">Seite in voller Höhe zeigen</string>
+    <string name="custom_tab_back_to_sheet">Seite kleiner zeigen</string>
     <string name="window_download_started">%1$s wird heruntergeladen</string>
     <string name="window_download_failed">%1$s konnte nicht gespeichert werden</string>
     <string name="install_app">App installieren</string>

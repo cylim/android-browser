@@ -829,6 +829,8 @@
     <string name="print_private_name">Strona Okapi</string>
     <string name="hide_cookie_notices_explanation">Otwiera listę komunikatów o plikach cookie w uBlock Origin. Kliknij Subskrybuj, a ukryje je w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz.</string>
     <string name="open_in_okapi">Otwórz w Okapi</string>
+    <string name="custom_tab_full_height">Pokaż stronę na pełnej wysokości</string>
+    <string name="custom_tab_back_to_sheet">Pokaż stronę mniejszą</string>
     <string name="window_download_started">Pobieranie %1$s</string>
     <string name="window_download_failed">Nie udało się zapisać %1$s</string>
     <string name="install_app">Zainstaluj aplikację</string>

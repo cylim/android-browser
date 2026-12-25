@@ -787,6 +787,8 @@
     <string name="print_private_name">Okapi sayfası</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin\'in çerez bildirimleri listesini açar. Abone ol\'a dokunun; her sitede, her profilde onları gizler. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız.</string>
     <string name="open_in_okapi">Okapi\'de aç</string>
+    <string name="custom_tab_full_height">Sayfayı tam yükseklikte göster</string>
+    <string name="custom_tab_back_to_sheet">Sayfayı daha küçük göster</string>
     <string name="window_download_started">İndiriliyor: %1$s</string>
     <string name="window_download_failed">%1$s kaydedilemedi</string>
     <string name="install_app">Uygulamayı yükle</string>

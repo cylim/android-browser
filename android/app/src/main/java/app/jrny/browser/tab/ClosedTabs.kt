@@ -19,6 +19,12 @@ class ClosedTabRepository(private val dao: ClosedTabDao) {
     /** Forgets the Tabs [profile] closed since [since], or all of them. */
     suspend fun clear(profile: ProfileId, since: Long = Long.MIN_VALUE) = dao.clear(profile.value.toLong(), since)
 
+    /** The recently closed Tabs with [ids] that are still on the list, in the order of [ids]. */
+    suspend fun find(ids: List<Long>): List<ClosedTab> {
+        val found = dao.find(ids).associateBy { it.id }
+        return ids.mapNotNull { found[it]?.let(::toClosed) }
+    }
+
     /** Keeps only [profile]'s latest ten again, after Tabs closed together kept more for "Undo". */
     suspend fun trim(profile: ProfileId) = dao.trim(profile.value.toLong(), ClosedTabDao.KEEP)
 

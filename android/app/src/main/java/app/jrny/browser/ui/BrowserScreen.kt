@@ -282,6 +282,14 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismissPageFileSaved = browser::dismissPageFileSaved,
         engineOld = browser.engineNoticeDue,
         dismissEngineOld = browser::dismissEngineNotice,
+        cookieOffer = if (browser.cookieBarDue && Extensions.cookieNoticeBlocker != null) {
+            { hide ->
+                browser.answerCookieOffer()
+                if (hide) Extensions.openCookieNotices()
+            }
+        } else {
+            null
+        },
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
         allowPopups = { browser.allowPopups(current.selected, browser.tabFor(current.selected)) },
@@ -819,6 +827,9 @@ fun BrowserWindow(
                                 },
                                 onDismiss = links.dismissEngineOld,
                             )
+                        } else if (!private && !StartPage.shows(tab.url)) {
+                            // The Start Page asks in its own card.
+                            links.cookieOffer?.let { CookieOfferPrompt(it) }
                         }
                     }
                 },

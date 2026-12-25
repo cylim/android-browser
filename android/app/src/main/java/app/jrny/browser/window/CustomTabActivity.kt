@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.first
  * doesn't change. The caller's colors and items show, but the caller hears nothing back: no
  * result, no callback, and its items get only the page's address, when the person taps one.
  */
-class CustomTabActivity : PageWindowActivity() {
+open class CustomTabActivity : PageWindowActivity() {
     private var request: CustomTabRequest? = null
 
     override val private: Boolean get() = request?.ephemeral == true

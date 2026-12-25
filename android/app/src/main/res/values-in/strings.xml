@@ -766,6 +766,8 @@
     <string name="print_private_name">Halaman Okapi</string>
     <string name="hide_cookie_notices_explanation">Membuka daftar pemberitahuan cookie uBlock Origin. Ketuk Berlangganan dan daftar itu menyembunyikannya di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun.</string>
     <string name="open_in_okapi">Buka di Okapi</string>
+    <string name="custom_tab_full_height">Tampilkan halaman setinggi penuh</string>
+    <string name="custom_tab_back_to_sheet">Tampilkan halaman lebih kecil</string>
     <string name="window_download_started">Mengunduh %1$s</string>
     <string name="window_download_failed">%1$s tidak dapat disimpan</string>
     <string name="install_app">Pasang aplikasi</string>

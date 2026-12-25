@@ -766,6 +766,8 @@
     <string name="print_private_name">Okapi のページ</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin の Cookie 通知リストを開きます。[購読] をタップすると、すべてのプロファイルのすべてのサイトで通知が隠されます。通知を隠しても何にも回答しないので、何にも同意しません。</string>
     <string name="open_in_okapi">Okapi で開く</string>
+    <string name="custom_tab_full_height">ページを全高で表示</string>
+    <string name="custom_tab_back_to_sheet">ページを小さく表示</string>
     <string name="window_download_started">%1$s をダウンロード中</string>
     <string name="window_download_failed">%1$s を保存できませんでした</string>
     <string name="install_app">アプリをインストール</string>

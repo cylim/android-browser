@@ -1161,6 +1161,9 @@ abstract class ClosedTabDao {
     @Query("DELETE FROM closed_tabs WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
+    @Query("SELECT * FROM closed_tabs WHERE id IN (:ids)")
+    abstract suspend fun find(ids: List<Long>): List<ClosedTabEntity>
+
     /** Forgets the Tabs [profileId] closed since [since], in milliseconds since the epoch. */
     @Query("DELETE FROM closed_tabs WHERE profileId = :profileId AND closedAt >= :since")
     abstract suspend fun clear(profileId: Long, since: Long)

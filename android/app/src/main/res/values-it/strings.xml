@@ -808,6 +808,8 @@
     <string name="print_private_name">Pagina di Okapi</string>
     <string name="hide_cookie_notices_explanation">Apre l\'elenco degli avvisi sui cookie di uBlock Origin. Tocca Iscriviti, e li nasconde su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti nulla.</string>
     <string name="open_in_okapi">Apri in Okapi</string>
+    <string name="custom_tab_full_height">Mostra la pagina a tutta altezza</string>
+    <string name="custom_tab_back_to_sheet">Mostra la pagina più piccola</string>
     <string name="window_download_started">Download di %1$s</string>
     <string name="window_download_failed">Impossibile salvare %1$s</string>
     <string name="install_app">Installa app</string>

@@ -76,6 +76,8 @@ class LinksUi(
     /** True while the bar that says the engine is old shows (SPEC, "About"). */
     val engineOld: Boolean = false,
     val dismissEngineOld: () -> Unit = {},
+    /** While the cookie notice offer is due over a page: answers it, true to hide them (SPEC, "uBlock Origin"). */
+    val cookieOffer: ((Boolean) -> Unit)? = null,
     /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
     val justUnpinned: String? = null,
     val undoUnpin: () -> Unit = {},

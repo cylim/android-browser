@@ -825,6 +825,8 @@
     <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
     <!-- Custom Tabs and web apps (SPEC, "Custom Tabs", "Web apps"). -->
     <string name="open_in_okapi">Open in Okapi</string>
+    <string name="custom_tab_full_height">Show the page full height</string>
+    <string name="custom_tab_back_to_sheet">Show the page smaller</string>
     <string name="window_download_started">Downloading %1$s</string>
     <string name="window_download_failed">Couldn\'t save %1$s</string>
     <string name="install_app">Install app</string>

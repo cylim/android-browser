@@ -766,6 +766,8 @@
     <string name="print_private_name">Okapi 페이지</string>
     <string name="hide_cookie_notices_explanation">uBlock Origin의 쿠키 안내 목록을 엽니다. 구독을 탭하면 모든 사이트, 모든 프로필에서 쿠키 안내를 숨깁니다. 안내를 숨겨도 응답하는 것이 아니므로 아무것에도 동의하지 않습니다.</string>
     <string name="open_in_okapi">Okapi에서 열기</string>
+    <string name="custom_tab_full_height">페이지를 전체 높이로 보기</string>
+    <string name="custom_tab_back_to_sheet">페이지를 작게 보기</string>
     <string name="window_download_started">%1$s 다운로드 중</string>
     <string name="window_download_failed">%1$s을(를) 저장할 수 없습니다</string>
     <string name="install_app">앱 설치</string>

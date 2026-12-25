@@ -808,6 +808,8 @@
     <string name="print_private_name">Page Okapi</string>
     <string name="hide_cookie_notices_explanation">Ouvre la liste des bandeaux de cookies d\'uBlock Origin. Touchez S\'abonner, et il les masque sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien.</string>
     <string name="open_in_okapi">Ouvrir dans Okapi</string>
+    <string name="custom_tab_full_height">Afficher la page en pleine hauteur</string>
+    <string name="custom_tab_back_to_sheet">Afficher la page en plus petit</string>
     <string name="window_download_started">Téléchargement de %1$s</string>
     <string name="window_download_failed">Impossible d\'enregistrer %1$s</string>
     <string name="install_app">Installer l\'appli</string>

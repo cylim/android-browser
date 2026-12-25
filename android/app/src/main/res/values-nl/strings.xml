@@ -787,6 +787,8 @@
     <string name="print_private_name">Okapi-pagina</string>
     <string name="hide_cookie_notices_explanation">Opent de lijst met cookiemeldingen van uBlock Origin. Tik op Abonneren, en het verbergt ze op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in.</string>
     <string name="open_in_okapi">Openen in Okapi</string>
+    <string name="custom_tab_full_height">Pagina op volle hoogte tonen</string>
+    <string name="custom_tab_back_to_sheet">Pagina kleiner tonen</string>
     <string name="window_download_started">%1$s downloaden</string>
     <string name="window_download_failed">%1$s kon niet worden opgeslagen</string>
     <string name="install_app">App installeren</string>

@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -365,6 +366,42 @@ class CustomTabTest {
             val visits = runBlocking { app.repositories.history.visits(personal.id).first() }.map { it.url }
             assertFalse(server.url("/echo") in visits)
             assertFalse(server.url("/own") in visits)
+        }
+    }
+
+    /**
+     * An app that asks for a height gets a sheet along the bottom edge, never under half the
+     * window, with Okapi's handle over the bar that names the site. The handle makes it full
+     * height and back. An app without a session of its own gets a full-height Custom Tab.
+     */
+    @Test
+    fun aCustomTabOpensAtTheHeightItsAppAsksAndThePersonMakesItFullHeight() {
+        TestServer(mapOf("/s" to "<title>Sheet</title>")).use { server ->
+            val low = android.os.Bundle().apply { putInt(CustomTabRequest.EXTRA_INITIAL_ACTIVITY_HEIGHT_PX, 10) }
+            TestCustomTabClient.start(context, server.url("/s"), true, low)
+            shown(server.url("/s"))
+            val sheet = onMain { customTab() as PartialCustomTabActivity }
+            val bounds = onMain {
+                if (android.os.Build.VERSION.SDK_INT >= 30) sheet.windowManager.maximumWindowMetrics.bounds
+                else sheet.resources.displayMetrics.let { android.graphics.Rect(0, 0, it.widthPixels, it.heightPixels) }
+            }
+            org.junit.Assume.assumeTrue("A window wider than tall opens full height", bounds.height() > bounds.width())
+            assertEquals(bounds.height() / 2, onMain { sheet.window.attributes.height })
+            assertTrue(onMain { sheet.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL != 0)
+            compose.onNodeWithTag("window-bar").assertIsDisplayed()
+            compose.onNodeWithTag("sheet-handle").assertIsDisplayed()
+
+            compose.onNodeWithTag("sheet-handle").performClick()
+            await("full height") { sheet.window.attributes.height == android.view.WindowManager.LayoutParams.MATCH_PARENT }
+            assertEquals(0, onMain { sheet.window.attributes.flags } and android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL)
+            compose.onNodeWithTag("sheet-handle").performClick()
+            await("back to the sheet") { sheet.window.attributes.height == bounds.height() / 2 }
+            onMain { sheet.finish() }
+            await("the sheet closed") { customTab() == null }
+
+            TestCustomTabClient.start(context, server.url("/s"), false, low)
+            shown(server.url("/s"))
+            assertEquals(CustomTabActivity::class, onMain { customTab()!!::class })
         }
     }
 

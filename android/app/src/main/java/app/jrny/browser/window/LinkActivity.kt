@@ -19,9 +19,13 @@ class LinkActivity : Activity() {
         if (link?.action == Intent.ACTION_VIEW && address != null && WebAddress.isWebScheme(address.scheme)) {
             if (CustomTabRequest.isCustomTab(link)) {
                 // The extras are the caller's request; Okapi reads them itself, typed. No flag of
-                // the caller's passes on access to its files.
+                // the caller's passes on access to its files. Only an app with a session of its
+                // own gets a window at the height it asks for, as in Chrome.
+                val request = CustomTabRequest.of(link, dark = false)
+                val sheet = request?.initialHeightPx != null && CustomTabSessions.uidOf(request.session) != null
                 startActivity(
-                    Intent(link).setComponent(null).setPackage(null).apply { selector = null }.setClass(this, CustomTabActivity::class.java)
+                    Intent(link).setComponent(null).setPackage(null).apply { selector = null }
+                        .setClass(this, if (sheet) PartialCustomTabActivity::class.java else CustomTabActivity::class.java)
                         .setFlags(0),
                 )
             } else {

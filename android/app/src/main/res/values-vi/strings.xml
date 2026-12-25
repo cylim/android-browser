@@ -766,6 +766,8 @@
     <string name="print_private_name">Trang Okapi</string>
     <string name="hide_cookie_notices_explanation">Mở danh sách thông báo cookie của uBlock Origin. Nhấn Đăng ký và danh sách sẽ ẩn chúng trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì.</string>
     <string name="open_in_okapi">Mở trong Okapi</string>
+    <string name="custom_tab_full_height">Hiện trang ở toàn bộ chiều cao</string>
+    <string name="custom_tab_back_to_sheet">Hiện trang nhỏ hơn</string>
     <string name="window_download_started">Đang tải xuống %1$s</string>
     <string name="window_download_failed">Không thể lưu %1$s</string>
     <string name="install_app">Cài ứng dụng</string>

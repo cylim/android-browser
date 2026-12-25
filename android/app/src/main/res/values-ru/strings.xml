@@ -829,6 +829,8 @@
     <string name="print_private_name">Страница Okapi</string>
     <string name="hide_cookie_notices_explanation">Открывает список уведомлений о куки в uBlock Origin. Нажмите «Подписаться», и он будет скрывать их на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь.</string>
     <string name="open_in_okapi">Открыть в Okapi</string>
+    <string name="custom_tab_full_height">Показать страницу во всю высоту</string>
+    <string name="custom_tab_back_to_sheet">Показать страницу меньше</string>
     <string name="window_download_started">Скачивается %1$s</string>
     <string name="window_download_failed">Не удалось сохранить %1$s</string>
     <string name="install_app">Установить приложение</string>

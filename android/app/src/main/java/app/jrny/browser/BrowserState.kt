@@ -1,5 +1,7 @@
 package app.jrny.browser
 
+import android.os.Bundle
+import android.os.SystemClock
 import android.view.accessibility.AccessibilityManager
 import android.content.Context
 import android.content.Intent
@@ -368,12 +370,48 @@ class BrowserState(
         endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
     }
 
-    private fun endUndoLater(end: () -> Unit) {
+    private fun endUndoLater(
+        after: Long = context.getSystemService(AccessibilityManager::class.java)
+            .getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong(),
+        end: () -> Unit,
+    ) {
         undoExpiry?.cancel()
+        undoUntil = SystemClock.elapsedRealtime() + after
         undoExpiry = scope.launch {
-            val accessibility = context.getSystemService(AccessibilityManager::class.java)
-            delay(accessibility.getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong())
+            delay(after)
             end()
+        }
+    }
+
+    /** When the "Undo" offer on screen ends, on Android's clock since boot. */
+    private var undoUntil = 0L
+
+    /**
+     * Keeps the "Undo" offer for closed Tabs in [out] when Android rebuilds the window while the
+     * app runs, as with "Don't keep activities": only the ids of the Recently closed rows, the
+     * Tab that was on screen and when the offer ends, never an address or a title.
+     */
+    fun saveUndo(out: Bundle) {
+        if (justClosed.isEmpty()) return
+        out.putLongArray(KEY_UNDO_CLOSED, justClosed.map { it.id }.toLongArray())
+        justClosedShown?.let { out.putLong(KEY_UNDO_SHOWN, it.value) }
+        out.putLong(KEY_UNDO_UNTIL, undoUntil)
+    }
+
+    /** Offers "Undo" again for what [saveUndo] kept in [saved], for the time it had left. */
+    fun restoreUndo(saved: Bundle) {
+        val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
+        val left = saved.getLong(KEY_UNDO_UNTIL) - SystemClock.elapsedRealtime()
+        val shown = saved.getLong(KEY_UNDO_SHOWN, 0L).takeIf { saved.containsKey(KEY_UNDO_SHOWN) }?.let(::TabId)
+        scope.launch {
+            val closed = closedTabRepository.find(ids)
+            val profile = closed.firstOrNull()?.profileId ?: return@launch
+            // Ran out while the window was rebuilt: the list keeps its latest 10 again, as the offer's end does.
+            if (left <= 0) return@launch closedTabRepository.trim(profile)
+            if (justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch
+            justClosed = closed
+            justClosedShown = shown
+            endUndoLater(left) { if (justClosed === closed) endJustClosed() }
         }
     }
 
@@ -449,6 +487,16 @@ class BrowserState(
     /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
     var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered)
         private set
+
+    /**
+     * The pages the person reached in Tabs in this run. After [COOKIE_BAR_AFTER_PAGES] of them the
+     * cookie notice offer shows over a page too, once, for whoever never sees a Start Page.
+     */
+    var pagesVisited by mutableIntStateOf(0)
+        private set
+
+    /** Whether the cookie notice offer shows over the page now, while it is still unanswered. */
+    val cookieBarDue: Boolean get() = cookieOfferDue && pagesVisited >= COOKIE_BAR_AFTER_PAGES
 
     fun answerCookieOffer() {
         cookieOfferDue = false
@@ -769,7 +817,10 @@ class BrowserState(
             context,
             WebProfile.of(saved.profileId),
             onPageChanged = { page.value = it.url to it.title },
-            onVisited = visits::visited,
+            onVisited = {
+                visits.visited(it)
+                pagesVisited++
+            },
             onPageSeen = visits::seen,
             // Kept with the Profile the page was shown in. A Private Tab's are never kept.
             onIcon = { url, icon -> scope.launch { siteIcons.save(saved.profileId, url, icon) } },
@@ -2514,10 +2565,14 @@ class BrowserState(
 
         /** How long "Undo" for a closed Tab is offered. */
         private const val UNDO_MS = 6_000
+        private const val KEY_UNDO_CLOSED = "undo-closed"
+        private const val KEY_UNDO_SHOWN = "undo-shown"
+        private const val KEY_UNDO_UNTIL = "undo-until"
 
         /** How long a tap on a service worker's notification waits for the worker to open its own page before opening the site's. */
         private const val WORKER_WINDOW_WAIT_MS = 1_500L
         private const val MAX_PAGE_SUGGESTIONS = 3
+        const val COOKIE_BAR_AFTER_PAGES = 3
         private const val MAX_TAB_SUGGESTIONS = 2
         private const val MAX_SEARCH_SUGGESTIONS = 5
 

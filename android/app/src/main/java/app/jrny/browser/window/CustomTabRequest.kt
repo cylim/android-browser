@@ -31,6 +31,8 @@ class CustomTabRequest(
     val session: android.os.IBinder?,
     /** The caller asks for an ephemeral Custom Tab: a private store of its own, gone when it closes. */
     val ephemeral: Boolean = false,
+    /** The height the caller asked the window to open at, in pixels, or null for full height ([PartialCustomTabActivity]). */
+    val initialHeightPx: Int? = null,
 ) {
     /** A caller's menu item or button: what it shows, and its intent to send back on a tap. */
     class CallerAction(val label: String, val icon: Bitmap?, val intent: PendingIntent)
@@ -43,6 +45,7 @@ class CustomTabRequest(
         private const val EXTRA_ACTION_BUTTON = "android.support.customtabs.extra.ACTION_BUTTON_BUNDLE"
         private const val EXTRA_COLOR_SCHEME_PARAMS = "androidx.browser.customtabs.extra.COLOR_SCHEME_PARAMS"
         const val EXTRA_ENABLE_EPHEMERAL_BROWSING = "androidx.browser.customtabs.extra.ENABLE_EPHEMERAL_BROWSING"
+        const val EXTRA_INITIAL_ACTIVITY_HEIGHT_PX = "androidx.browser.customtabs.extra.INITIAL_ACTIVITY_HEIGHT_PX"
         private const val KEY_MENU_ITEM_TITLE = "android.support.customtabs.customaction.MENU_ITEM_TITLE"
         private const val KEY_PENDING_INTENT = "android.support.customtabs.customaction.PENDING_INTENT"
         private const val KEY_ICON = "android.support.customtabs.customaction.ICON"
@@ -100,6 +103,7 @@ class CustomTabRequest(
                 actionButton = button,
                 session = read { extras.getBinder(EXTRA_SESSION) },
                 ephemeral = read { extras.getBoolean(EXTRA_ENABLE_EPHEMERAL_BROWSING, false) } == true,
+                initialHeightPx = read { extras.getInt(EXTRA_INITIAL_ACTIVITY_HEIGHT_PX, 0) }?.takeIf { it > 0 },
             )
         }
 
