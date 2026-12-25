@@ -122,6 +122,15 @@ class ReadingListTest {
         // Too long to keep: the page is saved without one.
         list.add(personal, "https://long.example/", "Long", copy = "x".repeat(ReadingListRepository.MAX_COPY + 1))
         assertEquals(null, list.copyOf(personal, "https://long.example/"))
+        // Within the characters, but three bytes each, as a long Japanese novel's text is: a row
+        // that size can't be read back through Android's 2 MB cursor window, so it isn't kept.
+        list.add(personal, "https://novel.example/", "Novel", copy = "{\"html\":\"" + "語".repeat(900_000) + "\"}")
+        assertEquals(null, list.copyOf(personal, "https://novel.example/"))
+        // The longest copy kept reads back whole.
+        val longest = "{\"html\":\"" + "語".repeat(ReadingListRepository.MAX_COPY_BYTES / 3 - 20) + "\"}"
+        list.add(personal, "https://longest.example/", "Longest", copy = longest)
+        assertEquals(longest, list.copyOf(personal, "https://longest.example/"))
+        list.delete(items().first { it.url == "https://longest.example/" })
 
         // Removing the page removes its copy.
         list.delete(items().first { it.url == "https://a.example/" })

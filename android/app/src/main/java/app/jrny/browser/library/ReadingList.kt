@@ -134,12 +134,12 @@ class ReadingListRepository(private val dao: ReadingDao, private val now: () -> 
     /**
      * Saves [url] for later in [profile], unread, at the top of the list, with [copy], Reader
      * view's article as JSON, to show when the page can't load. A copy over [MAX_COPY] characters
-     * isn't kept, and the Profile keeps the newest [MAX_COPIES] only.
+     * or [MAX_COPY_BYTES] bytes isn't kept, and the Profile keeps the newest [MAX_COPIES] only.
      */
     suspend fun add(profile: ProfileId, url: String, title: String, copy: String? = null) {
         val at = now()
         dao.add(ReadingEntity(profileId = profile.value.toLong(), url = url, title = title.take(MAX_TITLE), addedAt = at))
-        if (copy != null && copy.length <= MAX_COPY) dao.keepCopy(profile.value.toLong(), url, copy, at, MAX_COPIES)
+        if (copy != null && copy.length <= MAX_COPY && copy.toByteArray(Charsets.UTF_8).size <= MAX_COPY_BYTES) dao.keepCopy(profile.value.toLong(), url, copy, at, MAX_COPIES)
     }
 
     /** The copy kept of the page at [url] on [profile]'s list, or null. */
@@ -155,6 +155,13 @@ class ReadingListRepository(private val dao: ReadingDao, private val now: () -> 
 
         /** The longest copy kept, in characters: a long article's text is a few hundred thousand. */
         const val MAX_COPY = 1_000_000
+
+        /**
+         * The longest copy kept, in bytes as SQLite holds it, in UTF-8: Android reads a row back
+         * through a 2 MB cursor window, and a longer one throws. Text of three bytes a character,
+         * as Japanese or Chinese is, reaches it at half a million characters.
+         */
+        const val MAX_COPY_BYTES = 1_500_000
 
         /** How many copies a Profile keeps: those of the pages added last. */
         const val MAX_COPIES = 100
