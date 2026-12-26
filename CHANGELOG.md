@@ -603,6 +603,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: text typed in the Tab search stayed in the field after switching to another Profile, and filtered that Profile's Tabs.
 
+### Android 12 test suite after the fourth walk, 2026-12-26
+
+- Fixed: a video could leave fullscreen by itself a moment after it filled the screen, when the page had the focus, as it does after a tap. The page view the video left gave up the focus while it still held the page, and the engine ends fullscreen when its page loses the focus.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

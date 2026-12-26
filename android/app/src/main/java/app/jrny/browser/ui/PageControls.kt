@@ -70,15 +70,18 @@ fun PageView(
     // behind it until the page's first frame.
     Box(modifier.testTag("page").background(MaterialTheme.colorScheme.surface)) {
         // A new session replaces a dead one (Tab.replaceDeadSession), so key the view on it.
-        // While the page shows a video fullscreen, it is shown over the whole window instead. A
-        // new window's session can be shown only once the engine has opened it.
-        if (tab.fullscreen == null && !tab.opening) key(tab.session) {
+        // While the page shows a video fullscreen, it is shown over the whole window instead, and
+        // this view stays without it: removed, the view would take the page's focus with it, and
+        // the engine would end fullscreen. A new window's session can be shown only once the
+        // engine has opened it.
+        val fullscreen = tab.fullscreen != null
+        if (!tab.opening) key(tab.session) {
             // A link dropped on the page opens in this Tab (SPEC, "Drag and drop").
-            SessionHost(tab.session, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, onLinkDropped = { tab.load(it) })
+            SessionHost(tab.session, shows = !fullscreen, covered = covered, onPull = if (LocalPullToRefresh.current) tab::reload else null, onLinkDropped = { tab.load(it) })
         }
         // Reader view over the page, which stays loaded beneath it (SPEC, "Reader view").
         val reader = tab.reader
-        if (reader != null && tab.fullscreen == null) key(reader.session) {
+        if (reader != null && !fullscreen) key(reader.session) {
             SessionHost(reader.session, Modifier.testTag("reader-page"), covered = covered)
         }
         // Floats over the page.
@@ -125,8 +128,9 @@ fun focusPage(tab: Tab) {
 }
 
 /**
- * Shows [session] in a GeckoView. With [onPull], it sits in a pull-to-refresh layout, which takes
- * a pull only when the page can't scroll up and doesn't take the touch itself ([PageGeckoView]).
+ * Shows [session] in a GeckoView, unless [shows] is false: another view shows it then. With
+ * [onPull], it sits in a pull-to-refresh layout, which takes a pull only when the page can't
+ * scroll up and doesn't take the touch itself ([PageGeckoView]).
  *
  * The view draws into a TextureView, so it is clipped to the page's rounded corners and lies
  * under whatever floats over the page, like any other view.
@@ -135,6 +139,7 @@ fun focusPage(tab: Tab) {
 internal fun SessionHost(
     session: GeckoSession,
     modifier: Modifier = Modifier,
+    shows: Boolean = true,
     covered: Boolean = false,
     onPull: (() -> Unit)? = null,
     onLinkDropped: ((String) -> Unit)? = null,
@@ -156,7 +161,7 @@ internal fun SessionHost(
         // another layout or be shown again later.
         update = { layout ->
             val view = layout.page
-            SessionViews.show(view, session)
+            if (shows) SessionViews.show(view, session)
             pageAutofill(view, session.settings.usePrivateMode)
             // Read here, so the engine hears each change of the bar's height and place.
             view.bar = bar

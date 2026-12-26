@@ -10,6 +10,7 @@ import app.jrny.browser.TestServer
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionViews
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -65,6 +66,9 @@ class PictureInPictureTest {
             }
         }
         TestPages.await("fullscreen and playing") { tab.fullscreen != null && tab.media?.playing == true }
+        // The page view the video left had the focus. Giving it up must not end fullscreen.
+        TestPages.settle(compose, 1_000)
+        assertTrue("the video left fullscreen by itself", TestPages.onMain { tab.fullscreen != null })
 
         // The window learns that it may float at its next frame, which the test's clock draws here.
         compose.waitForIdle()

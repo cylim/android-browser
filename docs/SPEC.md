@@ -375,7 +375,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 - A video's fullscreen button fills the whole screen with it and hides Android's status and navigation bars.
 - On a phone the screen turns to match the video: a wide video shows in landscape, and a tall one in portrait, even with auto-rotate off. The orientation goes back to normal afterwards.
 - On a large screen (600dp and wider, such as a tablet or an unfolded foldable) Android 17 ignores an app's orientation, so the video fills the screen the way the screen is held.
-- Back, or the video's own button, leaves fullscreen.
+- Back, or the video's own button, leaves fullscreen. The page keeps the focus while its video moves to fill the screen, because the engine ends fullscreen when the page loses the focus.
 - Leaving the app while a fullscreen video plays shrinks it to a floating window (picture-in-picture), shaped like the video. Closing the floating window pauses the video; opening it again brings the window back, and since the person had left the app, the locks that are on close (see "Locks").
 - A page can make any of its elements fullscreen, itself included, and could draw a copy of the browser in it. So for 4 seconds a note over the top names the registrable domain of the page on screen ("example.com is full screen") and says that going back leaves full screen.
 
