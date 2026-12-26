@@ -625,6 +625,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Folder color dialog names the chosen color. A Tab showing the saved copy of a page that didn't load gets that page's title and picture.
 - Screen readers: "Pinned", "Tabs" and "Inactive Tabs" in the Tab list are headings, and a grid card reads its title, site and place, such as "3 of 12".
 
+### Everyday use in the fifth walk, 2026-12-26
+
+- Fixed: history, bookmarks, open Tabs and the inline completion waited for the search engine's suggestions, up to 3 seconds on a slow network, so Go could search for "git" instead of opening github.com. They show at once, and the engine's searches join at the far end when they come. Over a Bottom Bar at the bottom the list now starts at the bar, as in Firefox, and "Search this time with" sits next to the field, so no row moves under the finger.
+- Fixed: the page menu's filled star and Ctrl+D removed a bookmark with no word and no "Undo", losing its name and Folder. The bar "Unpinned ..." offers "Undo", which brings it back with its name, Folder and place.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

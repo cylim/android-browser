@@ -340,7 +340,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         undoShown = browser::undoShown,
         note = note,
         dismissNote = { note = null },
-        undoBookmark = { browser.toggleBookmark(current.selected, it.url, it.title) },
+        undoBookmark = { browser.undoBookmarked(current.selected, it.url) },
     )
 
     val sitesOfProfile by browser.siteSettings.collectAsState()
@@ -423,7 +423,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             library,
             onSetDefaultBrowser,
             settings,
-            suggest = { browser.suggest(current.selected, it) },
+            suggest = { text, shown -> browser.suggest(current.selected, text, shown) },
             forgetPage = { browser.forgetPage(current.selected, it) },
             siteRules = siteRules,
             startPagePages = startPagePages,
@@ -454,8 +454,11 @@ fun BrowserWindow(
     library: LibraryUi = LibraryUi(),
     onSetDefaultBrowser: (() -> Unit)? = null,
     settings: SettingsUi = SettingsUi(),
-    /** What to offer for the text typed in the address field so far. */
-    suggest: suspend (String) -> List<Suggestion> = { emptyList() },
+    /**
+     * What to offer for the text typed in the address field so far. What is known without the
+     * search engine goes to the second argument first.
+     */
+    suggest: suspend (String, (List<Suggestion>) -> Unit) -> List<Suggestion> = { _, _ -> emptyList() },
     /** Removes every visit to a page from the Profile's history. */
     forgetPage: (String) -> Unit = {},
     siteRules: SiteRulesUi = SiteRulesUi(),
@@ -595,12 +598,21 @@ fun BrowserWindow(
             suggestions = emptyList()
         } else {
             delay(SUGGESTION_DELAY_MS)
-            suggestions = suggest(text)
-            // The best page's site completes the text, while the field still holds what was asked
-            // about. Never in a Private Tab, which draws on no history.
-            draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
-                draft.value = InlineCompletion.complete(current, grew, suggestions.mapNotNull { it.url })
+            // The pages show, and complete the text, before the search engine answers. Its
+            // searches join them after the pages, so no row moves.
+            var completed = false
+            val show: (List<Suggestion>) -> Unit = { offered ->
+                suggestions = offered
+                // The best page's site completes the text, while the field still holds what was
+                // asked about. Never in a Private Tab, which draws on no history.
+                if (!completed) {
+                    completed = true
+                    draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
+                        draft.value = InlineCompletion.complete(current, grew, offered.mapNotNull { it.url })
+                    }
+                }
             }
+            show(suggest(text, show))
         }
     }
     // "Paste and go" while nothing is typed yet, never in a Private Tab (SPEC, "Browsing features").
@@ -902,6 +914,7 @@ fun BrowserWindow(
                             onForget = forget,
                             engines = otherEngines,
                             onSearchWith = { engine -> searchedFor?.let { load(searches.searchWith(engine, it)) } },
+                            fromBottom = layout == BrowserLayout.BottomBar && !settings.settings.addressBarTop,
                         )
                     }
                 } else {

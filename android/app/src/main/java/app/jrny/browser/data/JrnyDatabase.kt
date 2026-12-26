@@ -901,22 +901,21 @@ abstract class BookmarkDao {
         return true
     }
 
+    /** Removes the Profile's bookmark of [url], and returns what [restore] needs, or null when it had none. */
     @Transaction
-    open suspend fun remove(profileId: Long, url: String) {
-        find(profileId, url)?.let { delete(it.id) }
-    }
+    open suspend fun remove(profileId: Long, url: String): RemovedBookmark? = find(profileId, url)?.let { delete(it.id) }
 
     /**
      * Removes the Profile's bookmark of that address if it has one, and adds it otherwise, decided
      * by what is in the table now. A newly added bookmark takes the Tab [pinTabId], if that is a
      * Tab of the same Profile, as its Pinned Tab, in the same step: two quick toggles can't leave
-     * the second one's removal undone by the first one's pinning. Returns whether the address is
-     * bookmarked afterwards.
+     * the second one's removal undone by the first one's pinning. A removal hands [onRemoved]
+     * what [restore] needs. Returns whether the address is bookmarked afterwards.
      */
     @Transaction
-    open suspend fun toggle(bookmark: BookmarkEntity, pinTabId: Long? = null): Boolean {
+    open suspend fun toggle(bookmark: BookmarkEntity, pinTabId: Long? = null, onRemoved: (RemovedBookmark) -> Unit = {}): Boolean {
         if (has(bookmark.profileId, bookmark.url)) {
-            remove(bookmark.profileId, bookmark.url)
+            remove(bookmark.profileId, bookmark.url)?.let(onRemoved)
             return false
         }
         val id = add(bookmark) ?: return false

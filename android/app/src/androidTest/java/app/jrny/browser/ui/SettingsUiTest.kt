@@ -136,7 +136,7 @@ class SettingsUiTest {
                         ),
                     ),
                     links = LinksUi(openInProfile = { _, url -> opened += url }),
-                    suggest = { text ->
+                    suggest = { text, _ ->
                         asked += text
                         offered
                     },

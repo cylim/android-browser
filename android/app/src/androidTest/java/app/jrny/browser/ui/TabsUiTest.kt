@@ -269,7 +269,7 @@ class TabsUiTest {
         val offered = Suggestion("News of the day", news.url, Suggestion.Kind.OpenTab, news.id)
         compose.setContent {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
-                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected), TestProfiles.ui(), suggest = { listOf(offered) }) }
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), selectedIds = selected), TestProfiles.ui(), suggest = { _, _ -> listOf(offered) }) }
             }
         }
         compose.onNodeWithTag("address").performClick()

@@ -50,6 +50,7 @@ import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -85,8 +86,11 @@ class BrowserStateTest {
 
     /** Suggests "<query> one" and "<query> two", and records what it was asked. */
     private val asked = java.util.Collections.synchronizedList(mutableListOf<Pair<SearchChoice, String>>())
+    /** When set, the engine answers only once the test completes it. */
+    @Volatile private var engineAnswers: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     private val suggestions = SearchSuggestions { engine, query ->
         asked += engine to query
+        engineAnswers?.await()
         listOf("$query one", "$query two")
     }
     private val iconFolder = java.io.File(context.cacheDir, "test-site-icons-${System.nanoTime()}")
@@ -2270,6 +2274,40 @@ class BrowserStateTest {
             offered,
         )
         assertEquals(listOf(SearchEngine.DuckDuckGo to "kotlin"), asked.toList())
+    }
+
+    @Test
+    fun pagesAreShownBeforeTheSearchEngineAnswers() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        runBlocking { repositories.history.record(personal.id, "https://example.com/kotlin-news") }
+        await("loaded") { browser.visits.value.size == 1 }
+        val tab = active(browser).selected
+        val answer = kotlinx.coroutines.CompletableDeferred<Unit>()
+        engineAnswers = answer
+        val shown = java.util.concurrent.LinkedBlockingQueue<List<Suggestion>>()
+        val background = CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it }
+        val history = Suggestion("https://example.com/kotlin-news", "https://example.com/kotlin-news", Suggestion.Kind.History)
+
+        val offered = background.async { browser.suggest(tab, "kotlin") { shown += it } }
+        assertEquals(listOf(history), shown.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse(offered.isCompleted)
+        answer.complete(Unit)
+        assertEquals(
+            listOf(history, Suggestion("kotlin one", null, Suggestion.Kind.Search), Suggestion("kotlin two", null, Suggestion.Kind.Search)),
+            runBlocking { offered.await() },
+        )
+
+        // A keyword's own search is shown before its engine answers too.
+        val searx = app.jrny.browser.settings.CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        onMain { browser.updateSettings { it.copy(customSearches = listOf(searx)) } }
+        val again = kotlinx.coroutines.CompletableDeferred<Unit>()
+        engineAnswers = again
+        val keyed = background.async { browser.suggest(tab, "sx weather") { shown += it } }
+        assertEquals(listOf(Suggestion("weather", null, Suggestion.Kind.Search, engine = searx)), shown.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse(keyed.isCompleted)
+        again.complete(Unit)
+        assertEquals(3, runBlocking { keyed.await() }.size)
     }
 
     @Test

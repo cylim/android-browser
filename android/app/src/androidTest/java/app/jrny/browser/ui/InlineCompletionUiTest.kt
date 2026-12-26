@@ -5,6 +5,9 @@ import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -41,6 +44,9 @@ class InlineCompletionUiTest {
     private lateinit var tab: Tab
     private val asked = mutableListOf<String>()
 
+    /** When set, the search engine answers only once the test completes it. */
+    private var engine: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
     @After
     fun destroyTab() {
         if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
@@ -58,9 +64,17 @@ class InlineCompletionUiTest {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
                 JrnyTheme {
                     val saved = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, tab.url, "one", 0, selected = true, isPrivate = private)
-                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui(), suggest = { text ->
+                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui(), suggest = { text, shown ->
                         asked += text
-                        listOf(Suggestion("Okapi", "https://github.com/okapi/browser", Suggestion.Kind.History))
+                        val pages = listOf(Suggestion("Okapi", "https://github.com/okapi/browser", Suggestion.Kind.History))
+                        val slow = engine
+                        if (slow == null) {
+                            pages
+                        } else {
+                            shown(pages)
+                            slow.await()
+                            pages + Suggestion("$text one", null, Suggestion.Kind.Search)
+                        }
                     })
                 }
             }
@@ -88,6 +102,25 @@ class InlineCompletionUiTest {
 
         compose.onNodeWithTag("address").performImeAction()
         compose.waitUntil(15_000) { tab.url?.startsWith("https://github.com") == true }
+    }
+
+    @Test
+    fun pagesAndTheCompletionDoNotWaitForTheSearchEngine() {
+        val answer = kotlinx.coroutines.CompletableDeferred<Unit>()
+        engine = answer
+        show(private = false)
+        compose.onNodeWithTag("address").performClick()
+        type("git")
+        // The engine hasn't answered: the page is offered and completes the text already.
+        field("github.com", TextRange(3, 10))
+        compose.onNode(hasTestTag("suggestion") and hasText("git one")).assertDoesNotExist()
+        val page = compose.onNode(hasTestTag("suggestion") and hasText("Okapi")).getBoundsInRoot()
+
+        answer.complete(Unit)
+        compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("suggestion") and hasText("git one")).fetchSemanticsNodes().isNotEmpty() }
+        // The engine's search joins at the far end, and the page's row stays where it was.
+        assertEquals(page, compose.onNode(hasTestTag("suggestion") and hasText("Okapi")).getBoundsInRoot())
+        field("github.com", TextRange(3, 10))
     }
 
     @Test

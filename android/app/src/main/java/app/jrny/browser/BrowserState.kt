@@ -2079,20 +2079,24 @@ class BrowserState(
      * engine's keyword offers only that engine's searches, and sends the rest to it, if it has a
      * suggestions address (ADR 0015). A Private Tab offers nothing: what is typed there stays
      * there, and it has no history to draw on.
+     *
+     * The engine can take seconds to answer. Before it is asked, [shown] gets what is known
+     * without it: the pages, or the keyword's own search, so they show and complete the text at
+     * once. The engine's searches come after them in the list that is returned.
      */
-    suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
+    suspend fun suggest(tab: SavedTab, text: String, shown: (List<Suggestion>) -> Unit = {}): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
         val current = settings.value
         current.searches.keyworded(query)?.let { (engine, rest) ->
             // Text shaped like credentials goes to no engine, so it isn't offered as a search.
             if (current.searches.searchWith(engine, rest) == null) return emptyList()
-            val asked = if (current.suggestions && engine.suggestTemplate != null && AddressInput.isSearch(rest)) {
-                searchSuggestions.fetch(engine, rest)
-            } else {
-                emptyList()
+            val keyworded = { searches: List<String> ->
+                (listOf(rest) + searches).distinct().take(1 + MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search, engine = engine) }
             }
-            return (listOf(rest) + asked).distinct().take(1 + MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search, engine = engine) }
+            if (!current.suggestions || engine.suggestTemplate == null || !AddressInput.isSearch(rest)) return keyworded(emptyList())
+            shown(keyworded(emptyList()))
+            return keyworded(searchSuggestions.fetch(engine, rest))
         }
         // The Profile's other open Tabs come first: a page already open is shown, not opened twice.
         val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
@@ -2106,12 +2110,9 @@ class BrowserState(
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         // An engine of the person's own is asked only when they gave its suggestions address.
-        val searches = if (current.suggestions && current.searchEngine.suggestTemplate != null && AddressInput.isSearch(query)) {
-            searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
-        } else {
-            emptyList()
-        }
-        return pages + searches
+        if (!current.suggestions || current.searchEngine.suggestTemplate == null || !AddressInput.isSearch(query)) return pages
+        shown(pages)
+        return pages + searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
     }
 
     /** The Active Profile's reading list (SPEC, "Reading list"). */
@@ -2177,10 +2178,16 @@ class BrowserState(
     /**
      * Bookmarks the page [tab] shows, [url], in its Profile, or removes the bookmark if that
      * Profile has one. A newly bookmarked page's Tab becomes its Pinned Tab. A Private Tab stays
-     * what it is: its page is only bookmarked.
+     * what it is: its page is only bookmarked. A removal offers "Undo", which brings the bookmark
+     * back with its name, Folder and place, as [deleteBookmark] does.
      */
     fun toggleBookmark(tab: SavedTab, url: String, title: String) {
-        scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) }
+        scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) { offerUndo(it) } }
+    }
+
+    /** "Undo" for a page just bookmarked: the bookmark goes again, with nothing to undo in turn. */
+    fun undoBookmarked(tab: SavedTab, url: String) {
+        scope.launch { bookmarkRepository.remove(tab.profileId, url) }
     }
 
     /**
