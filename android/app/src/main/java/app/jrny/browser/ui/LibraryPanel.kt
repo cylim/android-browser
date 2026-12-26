@@ -49,7 +49,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -136,6 +138,8 @@ class LibraryUi(
     val savedPage: suspend (url: String) -> app.jrny.browser.library.SavedPage? = { null },
     /** "Save page": keeps the shown page as it is shown on the reading list; never for a Private Tab. */
     val savePage: () -> Unit = {},
+    /** How a held row's page opens in a new Tab or a Private Tab. */
+    val pageActions: PageActions = PageActions(),
 ) {
     fun isBookmarked(url: String?): Boolean = url != null && bookmarks.any { it.url == url }
 
@@ -207,8 +211,10 @@ fun LibraryPanel(
                             onClose()
                         },
                         contentPadding = contentPadding,
+                        actions = library.pageActions,
+                        onShown = onClose,
                     )
-                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding)
+                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding, library.pageActions, onShown = onClose)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
                     Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension, Panel.ReadingList, Panel.Translations -> Unit
@@ -351,18 +357,35 @@ internal fun PanelRow(
     extra: (@Composable () -> Unit)? = null,
     /** What the remove button offers, in a menu, instead of removing the row at once. It closes the menu with the function it gets. */
     deleteMenu: (@Composable (close: () -> Unit) -> Unit)? = null,
+    /** What holding the row, its right click or a screen reader's actions offer, in a menu. */
+    actions: List<RowAction> = emptyList(),
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
+    var held by remember { mutableStateOf(false) }
+    val labels = actions.map { stringResource(it.label) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
+            .then(
+                if (actions.isEmpty() || !enabled) {
+                    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
+                } else {
+                    Modifier
+                        .holdForMenu(onMenu = { held = true }, onClick = onOpen)
+                        .semantics { customActions = actions.mapIndexed { at, action -> CustomAccessibilityAction(labels[at]) { action.run(); true } } }
+                },
+            )
             .testTag("panel-row"),
     ) {
+        if (actions.isNotEmpty()) {
+            DropdownMenu(expanded = held, onDismissRequest = { held = false }) {
+                actions.forEach { action -> HoldMenuItem(action.label, action.tag, action.icon, close = { held = false }, onClick = action.run) }
+            }
+        }
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f).padding(start = PANEL_TEXT_INSET, top = 8.dp, bottom = 8.dp),

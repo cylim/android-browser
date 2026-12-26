@@ -132,6 +132,10 @@ fun HistoryList(
     onDeletePage: (Visit) -> Unit,
     onReopen: (ClosedTab) -> Unit,
     contentPadding: PaddingValues,
+    /** What a held visit or other device's Tab offers. */
+    actions: PageActions = PageActions(),
+    /** A page shows in a Private Tab: the panel closes. */
+    onShown: () -> Unit = {},
 ) {
     val visits = state.visits ?: return
     val zone = ZoneId.systemDefault()
@@ -171,6 +175,7 @@ fun HistoryList(
                     deleteIcon = Icons.AutoMirrored.Filled.ArrowForward,
                     onOpen = { onOpen(tab.url) },
                     onDelete = { onOpen(tab.url) },
+                    actions = pageRowActions(tab.url, tab.title, actions, onShown),
                 )
             }
         }
@@ -206,6 +211,7 @@ fun HistoryList(
                     deleteLabel = R.string.delete_from_history,
                     onOpen = { onOpen(row.item.url) },
                     onDelete = { onDeleteVisit(row.item) },
+                    actions = pageRowActions(row.item.url, row.item.title, actions, onShown),
                     deleteMenu = { close ->
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.remove_visit)) },

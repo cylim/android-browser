@@ -1452,7 +1452,8 @@ class BrowserStateTest {
         onMain { browser.addFolder(personal, "Work", first = bookmark) }
         await("pinned in Work") { browser.active.value!!.tabs.single { it.id == train.id }.isPinned && browser.bookmarks.value.single { it.id == bookmark.id }.folderId != null }
         val work = browser.bookmarks.value.single { it.id == bookmark.id }.folderId
-        onMain { browser.openInNewTab(active(browser).tabs.single { it.id == train.id }, "https://example.com/ticket") }
+        val pinned = active(browser).tabs.single { it.id == train.id }
+        onMain { browser.openInNewTab(pinned, "https://example.com/ticket") }
         await("opened from the Pinned Tab") { browser.active.value!!.tabs.any { it.url == "https://example.com/ticket" } }
         assertEquals(work, active(browser).tabs.single { it.url == "https://example.com/ticket" }.folderId)
     }
