@@ -337,7 +337,8 @@ class CustomTabTest {
             val activity = onMain { customTab()!! }
             await("signed in") { window.tab.title == "cookie set" }
             onMain { window.tab.load(server.url("/echo")) }
-            await("the page heard its cookie") { window.tab.title == "cookies: shop=1" }
+            // Another test can leave a cookie of its own for this host in the Profile.
+            await("the page heard its cookie") { window.tab.title?.removePrefix("cookies:")?.split(';')?.map(String::trim)?.contains("shop=1") == true }
             try {
                 ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                     var browser: app.jrny.browser.BrowserState? = null
