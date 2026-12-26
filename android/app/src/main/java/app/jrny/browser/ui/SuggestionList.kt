@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -59,7 +60,8 @@ import app.jrny.browser.tab.displayHost
  *
  * The list starts at the field: below it, or over a bar at the bottom, upward from the bar. What
  * is known at once comes first, and the search engine's rows, which can take seconds, join at the
- * far end, so no row moves under the finger.
+ * far end, so no row moves under the finger. Held to less room than it needs, it ends on a whole
+ * row ([endsOnWholeRow]).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -77,7 +79,8 @@ fun SuggestionList(
     /** The list sits on a bar at the bottom, and starts there. */
     fromBottom: Boolean = false,
 ) {
-    LazyColumn(modifier.testTag("suggestions"), reverseLayout = fromBottom) {
+    val state = rememberLazyListState()
+    LazyColumn(modifier.endsOnWholeRow(state).testTag("suggestions"), state = state, reverseLayout = fromBottom) {
         // Next to the field, as they are known as soon as the text is.
         if (engines.isNotEmpty()) {
             val heading: @Composable () -> Unit = {

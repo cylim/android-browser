@@ -334,6 +334,9 @@ fun SettingsPanel(
                     }
                 }
             }
+
+            Section(R.string.tabs)
+            // How the Tabs and the bar that lists them are laid out, then what becomes of old Tabs.
             Toggle(
                 title = R.string.compact_tabs,
                 explanation = stringResource(R.string.compact_tabs_explanation),
@@ -346,8 +349,6 @@ fun SettingsPanel(
                 checked = settings.addressBarTop,
                 tag = "setting-address-bar-top",
             ) { on -> ui.update { it.copy(addressBarTop = on) } }
-
-            Section(R.string.tabs)
             Toggle(
                 title = R.string.inactive_tabs_setting,
                 explanation = stringResource(R.string.inactive_tabs_explanation),

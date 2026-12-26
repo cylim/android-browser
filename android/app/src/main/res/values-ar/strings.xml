@@ -695,6 +695,10 @@
     <string name="notification_download_failed">لم يُنزَّل %1$s</string>
     <string name="notification_download_done_public">اكتمل التنزيل</string>
     <string name="notification_download_failed_public">فشل التنزيل</string>
+    <string name="notification_download_paused">%1$s متوقف مؤقتًا</string>
+    <string name="notification_download_paused_public">التنزيل متوقف مؤقتًا</string>
+    <string name="notification_resume">استئناف</string>
+    <string name="download_so_far">%1$s حتى الآن</string>
     <string name="perm_site_and_subdomains">%1$s ونطاقاته الفرعية</string>
     <string name="extension_from_addons">من addons.mozilla.org</string>
     <string name="extension_from_site">يعرضها %1$s، وليس addons.mozilla.org. أضفها فقط إذا كنت تثق بذلك الموقع.</string>
@@ -793,6 +797,8 @@
     <string name="shortcut_last_tab">الانتقال إلى آخر علامة تبويب</string>
     <string name="shortcut_address">الانتقال إلى حقل العنوان</string>
     <string name="unpinned">أُلغي تثبيت %1$s</string>
+    <string name="bookmark_removed">أُزيلت الإشارة المرجعية %1$s</string>
+    <string name="listen_articles_only">فقط لصفحة فيها مقال يستطيع وضع القراءة عرضه</string>
     <string name="switch_to_tab">التبديل إلى علامة التبويب</string>
     <string name="search_tabs">البحث في علامات التبويب</string>
     <string name="no_matching_tabs">لا تطابق أي علامة تبويب</string>
@@ -992,7 +998,7 @@
     <string name="certificate_problem_not_yet_valid">شهادته ليست صالحة حتى %1$s.</string>
     <string name="certificate_problem_wrong_site">شهادته مخصّصة لـ %1$s، وليس لهذا العنوان.</string>
     <string name="certificate_problem_no_site">شهادته لا تذكر هذا العنوان.</string>
-    <string name="certificate_problem_self_signed">وقّع الجهاز شهادته بنفسه، لذا لا تضمنها أي جهة.</string>
+    <string name="certificate_problem_self_signed">وقّع الموقع شهادته بنفسه، لذا لا تضمنها أي جهة.</string>
     <string name="certificate_problem_unknown_issuer">أصدرت شهادته جهة لا يثق بها Okapi.</string>
     <string name="certificate_error_code">رمز الخطأ: %1$s</string>
     <string name="certificate_no_way_past">لا يفتح Okapi موقعًا على الإنترنت لا يمكنه الوثوق بشهادته، فقد ينتحل أحد على الشبكة صفته. إذا كان الموقع لك، فجدّد شهادته أو أصلحها.</string>

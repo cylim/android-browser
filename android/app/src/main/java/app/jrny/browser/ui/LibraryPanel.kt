@@ -64,6 +64,7 @@ import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.Failure
+import app.jrny.browser.download.failure
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.HistoryRange
@@ -440,7 +441,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     PanelList(items = library.downloads, key = { it.id }, dayOf = Download::startedAt, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
         val status = statuses[download.id]
         val running = status is DownloadStatus.Running
-        val paused = status == DownloadStatus.Failed(Failure.Paused)
+        val paused = status.failure == Failure.Paused
         val state = when (status) {
             is DownloadStatus.Running ->
                 status.fraction?.let { stringResource(R.string.download_running_percent, (it * 100).toInt()) } ?: stringResource(R.string.download_running)
@@ -456,10 +457,12 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             DownloadStatus.Gone -> stringResource(R.string.download_gone)
             null -> null
         }
+        // A stopped file says how much of it is kept, which Resume or Retry goes on from.
+        val got = (status as? DownloadStatus.Failed)?.written?.takeIf { it > 0 }?.let { stringResource(R.string.download_so_far, Formatter.formatShortFileSize(context, it)) }
         PanelRow(
             title = download.fileName,
             url = download.url,
-            detail = details(state, DateUtils.formatDateTime(context, download.startedAt, DateUtils.FORMAT_SHOW_TIME)),
+            detail = details(state, got, DateUtils.formatDateTime(context, download.startedAt, DateUtils.FORMAT_SHOW_TIME)),
             deleteLabel = if (running) R.string.cancel_download else R.string.remove_download,
             deleteIcon = if (running) Icons.Filled.Close else Icons.Filled.Delete,
             enabled = status is DownloadStatus.Done,

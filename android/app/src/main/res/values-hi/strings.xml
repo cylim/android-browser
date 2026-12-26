@@ -623,6 +623,10 @@
     <string name="notification_download_failed">%1$s डाउनलोड नहीं हुई</string>
     <string name="notification_download_done_public">डाउनलोड पूरा हुआ</string>
     <string name="notification_download_failed_public">डाउनलोड विफल हुआ</string>
+    <string name="notification_download_paused">%1$s रुकी हुई है</string>
+    <string name="notification_download_paused_public">डाउनलोड रुका हुआ है</string>
+    <string name="notification_resume">जारी रखें</string>
+    <string name="download_so_far">अब तक %1$s</string>
     <string name="perm_site_and_subdomains">%1$s और उसके सबडोमेन</string>
     <string name="extension_from_addons">addons.mozilla.org से</string>
     <string name="extension_from_site">%1$s ने पेश किया है, addons.mozilla.org ने नहीं। इसे तभी जोड़ें जब आपको इस साइट पर भरोसा हो।</string>
@@ -713,6 +717,8 @@
     <string name="shortcut_last_tab">आखिरी टैब पर जाएं</string>
     <string name="shortcut_address">पता फ़ील्ड पर जाएं</string>
     <string name="unpinned">%1$s का पिन हटाया गया</string>
+    <string name="bookmark_removed">बुकमार्क %1$s हटाया गया</string>
+    <string name="listen_articles_only">सिर्फ़ ऐसे पेज के लिए जिसमें रीडर व्यू में दिखने लायक लेख हो</string>
     <string name="switch_to_tab">टैब पर जाएं</string>
     <string name="search_tabs">टैब खोजें</string>
     <string name="no_matching_tabs">कोई टैब मेल नहीं खाता</string>
@@ -908,7 +914,7 @@
     <string name="certificate_problem_not_yet_valid">इसका प्रमाणपत्र %1$s तक मान्य नहीं है।</string>
     <string name="certificate_problem_wrong_site">इसका प्रमाणपत्र %1$s के लिए है, इस पते के लिए नहीं।</string>
     <string name="certificate_problem_no_site">इसके प्रमाणपत्र में यह पता नहीं है।</string>
-    <string name="certificate_problem_self_signed">डिवाइस ने अपना प्रमाणपत्र खुद साइन किया है, इसलिए कोई प्राधिकरण इसकी पुष्टि नहीं करता।</string>
+    <string name="certificate_problem_self_signed">साइट ने अपना प्रमाणपत्र खुद साइन किया है, इसलिए कोई प्राधिकरण इसकी पुष्टि नहीं करता।</string>
     <string name="certificate_problem_unknown_issuer">इसका प्रमाणपत्र ऐसे प्राधिकरण ने जारी किया है जिस पर Okapi भरोसा नहीं करता।</string>
     <string name="certificate_error_code">त्रुटि कोड: %1$s</string>
     <string name="certificate_no_way_past">Okapi इंटरनेट की ऐसी साइट नहीं खोलता जिसके प्रमाणपत्र पर वह भरोसा नहीं कर सकता, क्योंकि नेटवर्क पर कोई उसका रूप धर सकता है। अगर साइट आपकी है, तो उसका प्रमाणपत्र नवीनीकृत करें या ठीक करें।</string>

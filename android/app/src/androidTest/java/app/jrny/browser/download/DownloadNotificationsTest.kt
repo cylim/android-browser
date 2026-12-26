@@ -141,17 +141,28 @@ class DownloadNotificationsTest {
             }
         }
         val downloader = SystemDownloader(context)
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, FileNotice(private = false, locked = false, resumable = true))!!
+        val fileName = "jrny-test-${System.nanoTime()}.bin"
+        val file = downloader.receive(fileName, "application/octet-stream", 1L shl 40, endless, FileNotice(private = false, locked = false, resumable = true))!!
         try {
             val actions = DownloadNotifications.progress(context).actions.map { it.title.toString() to it.actionIntent }
             assertEquals(listOf("Pause", "Cancel"), actions.map { it.first })
             actions.first().second.send()
             val deadline = System.currentTimeMillis() + 10_000
-            while (downloader.savedStatus(file) != DownloadStatus.Failed(Failure.Paused)) {
+            while (downloader.savedStatus(file).failure != Failure.Paused) {
                 check(System.currentTimeMillis() < deadline) { "still ${downloader.savedStatus(file)}" }
                 Thread.sleep(50)
             }
+            // The shade still says the file is there, paused, and offers Resume.
+            var paused: android.app.Notification? = null
+            while (paused == null) {
+                paused = manager.activeNotifications.singleOrNull { it.tag == file }?.notification
+                check(paused != null || System.currentTimeMillis() < deadline) { "no paused notification" }
+                Thread.sleep(50)
+            }
+            assertTrue(title(paused), title(paused).startsWith(fileName) && title(paused).endsWith("is paused"))
+            assertEquals(listOf("Resume"), paused.actions.orEmpty().map { it.title.toString() })
         } finally {
+            DownloadNotifications.cancel(context, file)
             context.contentResolver.delete(android.net.Uri.parse(file), null, null)
         }
     }

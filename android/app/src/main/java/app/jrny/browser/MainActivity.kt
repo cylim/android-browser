@@ -42,6 +42,7 @@ import app.jrny.browser.ui.PageAutofillRoot
 import app.jrny.browser.ui.Sharing
 import app.jrny.browser.ui.StartPage
 import app.jrny.browser.ui.SystemBarsFollowTheme
+import app.jrny.browser.ui.WindowFollowsTheme
 import app.jrny.browser.ui.theme.JrnyTheme
 import app.jrny.browser.ui.theme.isDark
 
@@ -108,6 +109,7 @@ open class MainActivity : ComponentActivity() {
             // The theme is a setting: the device's, or always light or dark.
             val settings by browser.settings.collectAsState()
             SystemBarsFollowTheme(settings.theme.isDark())
+            WindowFollowsTheme(settings.theme.isDark())
             JrnyTheme(settings.theme) {
                 CompositionLocalProvider(LocalShortcutRequests provides shortcutRequests) {
                     BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)

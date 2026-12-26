@@ -141,28 +141,40 @@ object DownloadNotifications {
 
     /**
      * Says that the file at [address] is whole ([ended] is [DownloadStatus.Done]), which opens it,
-     * or that it failed, and why when the storage was full, which opens the app. A locked file's
-     * opens the app either way.
+     * or that it failed, and why when the storage was full, or that the person paused it, which
+     * opens the app. A locked file's opens the app either way.
      */
     fun ended(context: Context, address: String, file: SystemDownloader.Writing, ended: DownloadStatus) {
         val done = ended is DownloadStatus.Done
+        val paused = ended.failure == Failure.Paused
         val name = if (file.notice.named) file.fileName else context.getString(R.string.notification_private_file)
         val title = context.getString(
             when {
                 done -> R.string.notification_download_done
-                ended == DownloadStatus.Failed(Failure.NoSpace) -> R.string.notification_download_no_space
+                paused -> R.string.notification_download_paused
+                ended.failure == Failure.NoSpace -> R.string.notification_download_no_space
                 else -> R.string.notification_download_failed
             },
             name,
         )
-        val publicTitle = context.getString(if (done) R.string.notification_download_done_public else R.string.notification_download_failed_public)
+        val publicTitle = context.getString(
+            when {
+                done -> R.string.notification_download_done_public
+                paused -> R.string.notification_download_paused_public
+                else -> R.string.notification_download_failed_public
+            },
+        )
         val open = if (done && !file.notice.locked) openFile(context, address, file.mimeType) else openApp(context)
         val notification = builder(context, ENDED, title)
             .setPublicVersion(builder(context, ENDED, publicTitle).build())
             .setContentIntent(open)
             .setAutoCancel(true)
-            // A listed file from the web is tried again from here, as from its row.
-            .apply { if (!done && file.notice.named && file.notice.resumable) addAction(0, context.getString(R.string.notification_retry), retry(context, address)) }
+            // A listed file from the web is tried again, or resumed, from here, as from its row.
+            .apply {
+                if (!done && file.notice.named && file.notice.resumable) {
+                    addAction(0, context.getString(if (paused) R.string.notification_resume else R.string.notification_retry), retry(context, address))
+                }
+            }
             .build()
         manager(context).notify(address, 0, notification)
     }

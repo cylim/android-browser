@@ -36,7 +36,7 @@ class CertificateDialogUiTest {
         compose.mainClock.advanceTimeByFrame()
         assertEquals(0, continued)
         compose.onNodeWithText("192.168.1.1 has a certificate Okapi doesn't trust").assertExists()
-        compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertExists()
+        compose.onNodeWithText("The site signed its certificate itself, so no authority vouches for it.").assertExists()
         compose.onNodeWithText("Its certificate doesn't name this address.").assertExists()
         compose.onNodeWithText("Continue to 192.168.1.1").assertExists()
         compose.mainClock.advanceTimeBy(600)
@@ -54,7 +54,7 @@ class CertificateDialogUiTest {
         compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { throw AssertionError("continued") }, onDismiss = {}) } }
         compose.onNodeWithText("shop.example.com has a certificate Okapi doesn't trust").assertExists()
         compose.onNodeWithText("Its certificate doesn't name this address.").assertExists()
-        compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertDoesNotExist()
+        compose.onNodeWithText("The site signed its certificate itself, so no authority vouches for it.").assertDoesNotExist()
         compose.onNodeWithTag("certificate-continue").assertDoesNotExist()
     }
 
@@ -66,7 +66,7 @@ class CertificateDialogUiTest {
             category = app.jrny.browser.engine.CertificateExceptions.ERROR_TRUST, code = "MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT", canContinue = false,
         )
         compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { throw AssertionError("continued") }, onDismiss = {}) } }
-        compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertExists()
+        compose.onNodeWithText("The site signed its certificate itself, so no authority vouches for it.").assertExists()
         compose.onNodeWithText("Error code: MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT").assertExists()
         compose.onNodeWithTag("certificate-no-way-past").assertExists()
         compose.onNodeWithTag("certificate-continue").assertDoesNotExist()

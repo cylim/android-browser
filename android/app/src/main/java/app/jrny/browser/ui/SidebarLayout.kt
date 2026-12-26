@@ -154,8 +154,8 @@ fun SidebarLayout(
                         slots.findBar?.let { findBar ->
                             findBar(Modifier.fillMaxWidth().padding(bottom = GUTTER), FIND_BAR_SHAPE)
                         }
-                        // The Rail has no address field: whose page takes what is typed shows here.
-                        if (collapsed && tab.typing) RailSiteLine(tab, Modifier.padding(bottom = GUTTER))
+                        // The Rail has no address field: whose page this is shows here, always.
+                        if (collapsed) RailSiteLine(tab, Modifier.padding(bottom = GUTTER))
                         PageView(tab, Modifier.fillMaxWidth().weight(1f), covered = startPage != null, overlay = if (startPage == null) prompt else ({}))
                     }
                     if (startPage != null) {

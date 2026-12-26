@@ -623,6 +623,10 @@
     <string name="notification_download_failed">%1$s is niet gedownload</string>
     <string name="notification_download_done_public">Download voltooid</string>
     <string name="notification_download_failed_public">Download mislukt</string>
+    <string name="notification_download_paused">%1$s is gepauzeerd</string>
+    <string name="notification_download_paused_public">Download gepauzeerd</string>
+    <string name="notification_resume">Hervatten</string>
+    <string name="download_so_far">%1$s tot nu toe</string>
     <string name="perm_site_and_subdomains">%1$s en de subdomeinen ervan</string>
     <string name="extension_from_addons">Van addons.mozilla.org</string>
     <string name="extension_from_site">Aangeboden door %1$s, niet door addons.mozilla.org. Voeg haar alleen toe als je die site vertrouwt.</string>
@@ -713,6 +717,8 @@
     <string name="shortcut_last_tab">Naar het laatste tabblad</string>
     <string name="shortcut_address">Naar het adresveld</string>
     <string name="unpinned">%1$s losgemaakt</string>
+    <string name="bookmark_removed">Bladwijzer %1$s verwijderd</string>
+    <string name="listen_articles_only">Alleen voor een pagina met een artikel dat leesweergave kan tonen</string>
     <string name="switch_to_tab">Naar tabblad gaan</string>
     <string name="search_tabs">Tabbladen doorzoeken</string>
     <string name="no_matching_tabs">Geen tabblad komt overeen</string>
@@ -908,7 +914,7 @@
     <string name="certificate_problem_not_yet_valid">Het certificaat is pas geldig vanaf %1$s.</string>
     <string name="certificate_problem_wrong_site">Het certificaat is voor %1$s, niet voor dit adres.</string>
     <string name="certificate_problem_no_site">Het certificaat noemt dit adres niet.</string>
-    <string name="certificate_problem_self_signed">Het apparaat heeft het certificaat zelf ondertekend, dus geen instantie staat ervoor in.</string>
+    <string name="certificate_problem_self_signed">De website heeft het certificaat zelf ondertekend, dus geen instantie staat ervoor in.</string>
     <string name="certificate_problem_unknown_issuer">Een instantie die Okapi niet vertrouwt heeft het certificaat uitgegeven.</string>
     <string name="certificate_error_code">Foutcode: %1$s</string>
     <string name="certificate_no_way_past">Okapi opent geen website op internet waarvan het certificaat niet te vertrouwen is, want iemand op het netwerk kan zich als die website voordoen. Is de website van jou, vernieuw of herstel dan het certificaat.</string>

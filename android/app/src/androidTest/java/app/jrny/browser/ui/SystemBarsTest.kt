@@ -101,4 +101,30 @@ class SystemBarsTest {
             compose.onNodeWithTag("close-panel").performClick()
         }
     }
+
+    /**
+     * The window's own color, which shows behind the status bar of a window in split screen,
+     * follows Okapi's theme, whatever Android's dark mode was when the window was made.
+     */
+    @Test
+    fun theWindowsOwnColorFollowsTheTheme() {
+        for (dark in listOf(true, false, true)) {
+            compose.runOnUiThread { browser.updateSettings { it.copy(theme = if (dark) ThemeChoice.Dark else ThemeChoice.Light) } }
+            compose.waitForIdle()
+            var seen = ""
+            try {
+                await("the window's color, dark=$dark") {
+                    var color = 0
+                    compose.activityRule.scenario.onActivity {
+                        val background = it.window.decorView.background
+                        seen = "$background " + Integer.toHexString((background as? android.graphics.drawable.ColorDrawable)?.color ?: 0)
+                        color = (background as? android.graphics.drawable.ColorDrawable)?.color ?: 0
+                    }
+                    color != 0 && (androidx.core.graphics.ColorUtils.calculateLuminance(color) < 0.5) == dark
+                }
+            } catch (e: AssertionError) {
+                throw AssertionError("dark=$dark, the window's background: $seen", e)
+            }
+        }
+    }
 }

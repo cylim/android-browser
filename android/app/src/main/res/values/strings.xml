@@ -645,6 +645,10 @@
     <string name="notification_download_failed">%1$s didn\'t download</string>
     <string name="notification_download_done_public">Download finished</string>
     <string name="notification_download_failed_public">Download failed</string>
+    <string name="notification_download_paused">%1$s is paused</string>
+    <string name="notification_download_paused_public">Download paused</string>
+    <string name="notification_resume">Resume</string>
+    <string name="download_so_far">%1$s so far</string>
     <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
     <string name="extension_from_addons">From addons.mozilla.org</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>
@@ -740,6 +744,8 @@
     <string name="shortcut_last_tab">Go to the last Tab</string>
     <string name="shortcut_address">Go to the address field</string>
     <string name="unpinned">Unpinned %1$s</string>
+    <string name="bookmark_removed">Removed bookmark %1$s</string>
+    <string name="listen_articles_only">Only for a page with an article, which Reader view can show</string>
     <string name="switch_to_tab">Switch to Tab</string>
     <string name="search_tabs">Search Tabs</string>
     <string name="no_matching_tabs">No Tab matches</string>
@@ -950,7 +956,7 @@
     <string name="certificate_problem_not_yet_valid">Its certificate isn\'t valid until %1$s.</string>
     <string name="certificate_problem_wrong_site">Its certificate is for %1$s, not for this address.</string>
     <string name="certificate_problem_no_site">Its certificate doesn\'t name this address.</string>
-    <string name="certificate_problem_self_signed">The device signed its certificate itself, so no authority vouches for it.</string>
+    <string name="certificate_problem_self_signed">The site signed its certificate itself, so no authority vouches for it.</string>
     <string name="certificate_problem_unknown_issuer">An authority that Okapi doesn\'t trust issued its certificate.</string>
     <string name="certificate_error_code">Error code: %1$s</string>
     <string name="certificate_no_way_past">Okapi doesn\'t open a site on the internet whose certificate it can\'t trust, as someone on the network could be posing as it. If the site is yours, renew or fix its certificate.</string>

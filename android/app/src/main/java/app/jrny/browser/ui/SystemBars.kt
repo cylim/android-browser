@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.ViewTreeObserver
 import android.view.Window
@@ -17,7 +18,10 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.tappableElement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import app.jrny.browser.ui.theme.appColors
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
@@ -109,6 +113,22 @@ fun SystemBarsFollowTheme(dark: Boolean = isSystemInDarkTheme()) {
     DisposableEffect(activity, dark) {
         val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
         activity.enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+        onDispose {}
+    }
+}
+
+/**
+ * The window's own color, which shows where nothing of Okapi's is drawn, such as the strip
+ * behind the status bar of a window in split screen: the theme's surface. The window's theme
+ * picked a light or dark one when it was made, by Android's dark mode then, and neither Okapi's
+ * own theme setting nor a later change of dark mode rebuilds the window.
+ */
+@Composable
+fun WindowFollowsTheme(dark: Boolean) {
+    val window = LocalActivity.current?.window ?: return
+    val surface = appColors(LocalContext.current, dark).surface.toArgb()
+    DisposableEffect(window, surface) {
+        window.setBackgroundDrawable(ColorDrawable(surface))
         onDispose {}
     }
 }

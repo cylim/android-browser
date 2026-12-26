@@ -676,7 +676,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Two browser windows, 2026-12-27
 
-- New: a second browser window beside the first, each with a Profile of its own. Hold a Profile in the Profile sheet and choose "Open in new window", or press Ctrl+N. On a phone the item shows once Okapi is in split screen, and the window opens beside it; on a tablet the two open side by side. It needs room for 3 live Tabs or more, so a device with little memory doesn't offer it (ADR 0018).
+- New: a second browser window beside the first, each with a Profile of its own. Hold a Profile in the Profile sheet and choose "Open in new window", or press Ctrl+N. On a phone the item shows once Okapi is in split screen, or in full screen from Android 17, and the window opens beside it; on a tablet the two open side by side. It needs room for 3 live Tabs or more, so a device with little memory doesn't offer it (ADR 0018).
 - The other window's Profile says "In the other window" in the Profile sheet, and choosing it brings that window to the front. A Profile shows in one window only.
 - Both windows share the live-Tab limit, the locks and the Private Tabs' stores. The locks close once neither window is on screen, and stay open while you move between them. A link from another app opens in the window that shows its Profile, or in the window used last. "Clear when Okapi closes" and the end of Private Tabs wait for the last window.
 - An extension kept to some Profiles runs only while no page of another Profile is live in either window. Its row says when it is paused for the other window.
@@ -692,6 +692,17 @@ Everything below is new in 0.1.0, in the order it landed.
 - Listen clears its paragraph mark when it stops. The Play Store privacy policy now describes Listen.
 - Find in page says "No matches", the page menu opens at its top, and the "Downloading" note goes by itself.
 - Sync reads each known device's own file before copies under its name, so copies can't push a device out of a sync.
+
+### The fifth walk, last fixes, 2026-12-27
+
+- With the Sidebar collapsed, the site's name and its connection stay across the top of the page, so a look-alike site can't hide behind the Rail.
+- A paused download keeps a notification that says so, with Resume. Its row says how much it holds. Two files of one name are saved, listed and named in notifications as "name.ext" and "name (1).ext".
+- A page opened in a Tab behind the shown one is now a visit in History once its Tab first shows it, and a page visited again that way moves to the top.
+- A page waiting for the site's first byte shows a bar running across the page's edge at once.
+- Removing a bookmark with the star or in Bookmarks says "Removed bookmark", and "Unpin" still says "Unpinned". A greyed-out Listen says it needs a page with an article. The suggestion list ends on a whole row.
+- The certificate details say the site signed its certificate itself, not the device. Compact rows and Address bar at the top moved from Theme to Tabs in Settings.
+- On a phone with Android 17, "Open in new window" shows in full screen too, and Android opens split screen for it.
+- A dark window in split screen no longer shows a light strip behind the status bar.
 
 ### Known limits
 

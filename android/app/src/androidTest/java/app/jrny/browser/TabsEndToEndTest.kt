@@ -219,7 +219,7 @@ class TabsEndToEndTest {
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-bookmark").performScrollTo().performClick()
         compose.waitUntil(10_000) { !selected().isPinned && browser().bookmarks.value.none { it.url == url } }
-        compose.onNode(hasText("Unpinned Payroll") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
+        compose.onNode(hasText("Removed bookmark Payroll") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
 
         compose.onNodeWithTag("unpinned-action").performClick()
         compose.waitUntil(10_000) { selected().isPinned }

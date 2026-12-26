@@ -27,11 +27,13 @@ import app.jrny.browser.tab.PageSecurity.Connection
 import app.jrny.browser.tab.Tab
 
 /**
- * The site of the page on screen and its connection, across the top of the page while the Rail
- * shows and a field of the page has the keyboard (SPEC, "Sidebar"). The Rail has no address
- * field, so this is where a person about to type a password sees whose page it is. A page that
- * isn't secure says "Not secure" in the error color before the site. It pushes the page down, as
- * Find in page does, so it covers none of it, and a screen reader hears it as it comes.
+ * The site of the page on screen and its connection, across the top of the page whenever the
+ * Rail shows a web page (SPEC, "Sidebar"). The Rail has no address field, and its column is too
+ * narrow for a site's name, so this is where a person sees whose page it is before they type or
+ * tap anything: the owner's domain in full, as the address field shows it, so a look-alike site
+ * can't hide. A page that isn't secure says "Not secure" in the error color before the site. It
+ * pushes the page down, as Find in page does, so it covers none of it, and a screen reader hears
+ * the new site as a page of another site comes.
  */
 @Composable
 fun RailSiteLine(tab: Tab, modifier: Modifier = Modifier) {

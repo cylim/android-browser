@@ -605,6 +605,10 @@
     <string name="notification_download_failed">%1$s 다운로드 실패</string>
     <string name="notification_download_done_public">다운로드 완료</string>
     <string name="notification_download_failed_public">다운로드 실패</string>
+    <string name="notification_download_paused">%1$s 일시중지됨</string>
+    <string name="notification_download_paused_public">다운로드 일시중지됨</string>
+    <string name="notification_resume">재개</string>
+    <string name="download_so_far">지금까지 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s 및 하위 도메인</string>
     <string name="extension_from_addons">addons.mozilla.org에서 제공</string>
     <string name="extension_from_site">addons.mozilla.org가 아닌 %1$s에서 제공합니다. 이 사이트를 신뢰할 때만 추가하세요.</string>
@@ -693,6 +697,8 @@
     <string name="shortcut_last_tab">마지막 탭으로 이동</string>
     <string name="shortcut_address">주소창으로 이동</string>
     <string name="unpinned">%1$s 고정 해제됨</string>
+    <string name="bookmark_removed">북마크 %1$s 삭제됨</string>
+    <string name="listen_articles_only">읽기 모드로 볼 수 있는 기사가 있는 페이지에서만 사용할 수 있습니다</string>
     <string name="switch_to_tab">탭으로 전환</string>
     <string name="search_tabs">탭 검색</string>
     <string name="no_matching_tabs">일치하는 탭 없음</string>
@@ -887,7 +893,7 @@
     <string name="certificate_problem_not_yet_valid">인증서는 %1$s부터 유효합니다.</string>
     <string name="certificate_problem_wrong_site">인증서는 이 주소가 아닌 %1$s용입니다.</string>
     <string name="certificate_problem_no_site">인증서에 이 주소가 없습니다.</string>
-    <string name="certificate_problem_self_signed">기기가 인증서에 직접 서명했기 때문에 이를 보증하는 기관이 없습니다.</string>
+    <string name="certificate_problem_self_signed">사이트가 인증서에 직접 서명했기 때문에 이를 보증하는 기관이 없습니다.</string>
     <string name="certificate_problem_unknown_issuer">Okapi가 신뢰하지 않는 기관이 인증서를 발급했습니다.</string>
     <string name="certificate_error_code">오류 코드: %1$s</string>
     <string name="certificate_no_way_past">Okapi는 인증서를 신뢰할 수 없는 인터넷 사이트를 열지 않습니다. 네트워크의 누군가가 그 사이트를 사칭하고 있을 수 있기 때문입니다. 내 사이트라면 인증서를 갱신하거나 고치세요.</string>

@@ -74,9 +74,9 @@ class SystemDownloaderTest {
         val rest = "second half".toByteArray()
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", (start.size + rest.size).toLong(), dropsAfter(start), notice = FileNotice.NAMED)!!
         try {
-            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file) { it is DownloadStatus.Failed })
+            assertEquals(Failure.Network, (awaitStatus(file) { it is DownloadStatus.Failed }).failure)
             // As after Android ended the app: a new downloader knows only what is on disk.
-            assertEquals(DownloadStatus.Failed(Failure.Network), SystemDownloader(context).savedStatus(file))
+            assertEquals(Failure.Network, (SystemDownloader(context).savedStatus(file)).failure)
             assertEquals(start.size.toLong(), downloader.written(file))
 
             downloader.resume(file, "x.txt", "text/plain", (start.size + rest.size).toLong(), rest.inputStream(), append = true, notice = FileNotice.NAMED)
@@ -102,7 +102,7 @@ class SystemDownloaderTest {
     fun aRetryThatGetsTheWholeFileAgainWritesItInPlaceOfWhatWasThere() {
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, dropsAfter("old part".toByteArray()), notice = FileNotice.NAMED)!!
         try {
-            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file) { it is DownloadStatus.Failed })
+            assertEquals(Failure.Network, (awaitStatus(file) { it is DownloadStatus.Failed }).failure)
             downloader.resume(file, "x.txt", "text/plain", -1, "whole".byteInputStream(), append = false, notice = FileNotice.NAMED)
             awaitStatus(file) { it is DownloadStatus.Done }
             assertEquals("whole", context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }.decodeToString())
@@ -151,7 +151,8 @@ class SystemDownloaderTest {
         try {
             awaitWritten(file, 4)
             downloader.pauseSaved(file)
-            assertEquals(DownloadStatus.Failed(Failure.Paused), awaitStatus(file) { it is DownloadStatus.Failed })
+            // The status says how much it holds, which its row shows.
+            assertEquals(DownloadStatus.Failed(Failure.Paused, written = 4), awaitStatus(file) { it is DownloadStatus.Failed })
             assertEquals(4L, downloader.written(file))
             downloader.resume(file, "x.txt", "text/plain", 9, " rest".byteInputStream(), append = true, notice = FileNotice.NAMED)
             assertEquals(DownloadStatus.Done(9), awaitStatus(file) { it is DownloadStatus.Done })
@@ -165,7 +166,7 @@ class SystemDownloaderTest {
     fun aBodyThatEndsBeforeItsSizeIsAFailureNotAFinishedFile() {
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", 10, "short".byteInputStream(), notice = FileNotice.NAMED)!!
         try {
-            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file) { it !is DownloadStatus.Running })
+            assertEquals(Failure.Network, (awaitStatus(file) { it !is DownloadStatus.Running }).failure)
             // Its size unknown, the same body is the whole file.
             val whole = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", -1, "short".byteInputStream(), notice = FileNotice.NAMED)!!
             assertEquals(DownloadStatus.Done(5), awaitStatus(whole) { it !is DownloadStatus.Running })
@@ -207,7 +208,7 @@ class SystemDownloaderTest {
                 Thread.sleep(100)
                 status = downloader.savedStatus(file)
             }
-            assertEquals(DownloadStatus.Failed(Failure.NoSpace), status)
+            assertEquals(Failure.NoSpace, (status).failure)
             val manager = context.getSystemService(android.app.NotificationManager::class.java)
             val said = manager.activeNotifications.mapNotNull { it.notification.extras.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString() }
             assertTrue(said.toString(), said.any { it.endsWith("didn't download: the device's storage is full") })
@@ -223,6 +224,26 @@ class SystemDownloaderTest {
         awaitStatus(file) { it is DownloadStatus.Done }
         assertTrue(downloader.deleteSaved(file))
         assertEquals(DownloadStatus.Gone, downloader.savedStatus(file))
+    }
+
+    /**
+     * Two files of one name written at once get two names, as Android gives a finished file
+     * whose name is taken, so their rows and notifications tell them apart (SPEC, "Downloads").
+     */
+    @Test
+    fun twoFilesOfOneNameBeingWrittenGetTwoNames() {
+        val name = "jrny-test-${System.nanoTime()}.bin"
+        val first = downloader.receive(name, "application/octet-stream", 1_000, Stalls("a".toByteArray()), notice = FileNotice.NAMED)!!
+        val second = downloader.receive(name, "application/octet-stream", 1_000, Stalls("b".toByteArray()), notice = FileNotice.NAMED)!!
+        try {
+            assertEquals(name, downloader.savedName(first))
+            assertEquals(name.replace(".bin", " (1).bin"), downloader.savedName(second))
+            // What the notification names is the file's own name.
+            assertEquals(name.replace(".bin", " (1).bin"), SystemDownloader.writing[second]?.fileName)
+        } finally {
+            downloader.cancelSaved(first)
+            downloader.cancelSaved(second)
+        }
     }
 
     @Test

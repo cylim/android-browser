@@ -605,6 +605,10 @@
     <string name="notification_download_failed">未能下载 %1$s</string>
     <string name="notification_download_done_public">下载完成</string>
     <string name="notification_download_failed_public">下载失败</string>
+    <string name="notification_download_paused">%1$s 已暂停</string>
+    <string name="notification_download_paused_public">下载已暂停</string>
+    <string name="notification_resume">继续</string>
+    <string name="download_so_far">已下载 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s 及其子域名</string>
     <string name="extension_from_addons">来自 addons.mozilla.org</string>
     <string name="extension_from_site">由 %1$s 提供，而非 addons.mozilla.org。只有在你信任此网站时才添加。</string>
@@ -693,6 +697,8 @@
     <string name="shortcut_last_tab">转到最后一个标签页</string>
     <string name="shortcut_address">转到地址栏</string>
     <string name="unpinned">已取消固定 %1$s</string>
+    <string name="bookmark_removed">已删除书签 %1$s</string>
+    <string name="listen_articles_only">仅适用于有可在阅读视图中显示的文章的页面</string>
     <string name="switch_to_tab">切换到标签页</string>
     <string name="search_tabs">搜索标签页</string>
     <string name="no_matching_tabs">没有匹配的标签页</string>
@@ -887,7 +893,7 @@
     <string name="certificate_problem_not_yet_valid">它的证书在 %1$s 之前无效。</string>
     <string name="certificate_problem_wrong_site">它的证书是颁发给 %1$s 的，不是此地址。</string>
     <string name="certificate_problem_no_site">它的证书中没有此地址。</string>
-    <string name="certificate_problem_self_signed">该设备自己签署了证书，因此没有任何机构为其担保。</string>
+    <string name="certificate_problem_self_signed">该网站自己签署了证书，因此没有任何机构为其担保。</string>
     <string name="certificate_problem_unknown_issuer">它的证书由 Okapi 不信任的机构颁发。</string>
     <string name="certificate_error_code">错误代码：%1$s</string>
     <string name="certificate_no_way_past">Okapi 不会打开它无法信任其证书的互联网网站，因为网络上可能有人在冒充该网站。如果该网站是你的，请续订或修复它的证书。</string>

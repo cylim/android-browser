@@ -121,8 +121,12 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val editing = editingId?.let { id -> if (id == NEW_PROFILE_DRAFT) EditorTarget(null) else all.firstOrNull { it.id.value == id }?.let(::EditorTarget) }
     val elsewhere = browser.otherWindowProfile
     val view = androidx.compose.ui.platform.LocalView.current
-    // A window of its own for another Profile: beside this one on a tablet or in split screen (SPEC, "Two browser windows").
-    val roomForTwo = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600 || (context as? android.app.Activity)?.isInMultiWindowMode == true
+    // A window of its own for another Profile, where Android puts it beside this one (SPEC, "Two browser windows").
+    val roomForTwo = app.jrny.browser.window.roomForSecondWindow(
+        androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp,
+        (context as? android.app.Activity)?.isInMultiWindowMode == true,
+        android.os.Build.VERSION.SDK_INT,
+    )
     val openInWindow: ((Profile) -> Unit)? = if (all.size > 1 && browser.liveTabLimit >= 3 && (roomForTwo || elsewhere != null)) {
         { other ->
             browser.openInNewWindow(other)
@@ -166,7 +170,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             items = pinned,
             open = { browser.openPinned(profile, it) },
             pin = browser::pinTab,
-            unpin = browser::deleteBookmark,
+            unpin = { browser.deleteBookmark(it, asPin = true) },
             reset = { bookmark ->
                 current.tabs.firstOrNull { it.bookmarkId == bookmark.id }?.let { open ->
                     browser.tabFor(open).load(bookmark.url)
@@ -364,6 +368,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         undoClose = browser::undoClose,
         dismissJustClosed = browser::dismissJustClosed,
         justUnpinned = browser.justUnpinned?.row?.takeIf { ProfileId(it.profileId.toString()) == profile.id }?.let { it.title.ifBlank { displayHost(it.url) } },
+        unpinnedAsPin = browser.justUnpinnedAsPin,
         undoUnpin = browser::undoUnpin,
         dismissJustUnpinned = browser::dismissJustUnpinned,
         justMoved = browser.justMoved?.takeIf { it.to.id == profile.id }?.let { it.count to it.to.name },
@@ -772,7 +777,7 @@ fun BrowserWindow(
                 if (moved != null) {
                     MovedPrompt(moved.first, moved.second, onUndo = links.undoMove, onDismiss = links.dismissJustMoved)
                 } else if (unpinned != null) {
-                    UnpinnedPrompt(unpinned, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
+                    UnpinnedPrompt(unpinned, links.unpinnedAsPin, onUndo = links.undoUnpin, onDismiss = links.dismissJustUnpinned)
                 } else {
                     links.justClosed.takeIf { it.isNotEmpty() }?.let { JustClosedPrompt(it, onUndo = links.undoClose, onDismiss = links.dismissJustClosed) }
                 }

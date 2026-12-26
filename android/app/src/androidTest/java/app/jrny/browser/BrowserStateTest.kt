@@ -1237,6 +1237,38 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * A page opened behind from a link loads only once its Tab is selected, and that first load
+     * is a visit, as in Chrome and Firefox: opening the page again that way moves its visit to now.
+     */
+    @Test
+    fun aPageOpenedBehindIsAVisitWhenItsTabFirstShowsIt() {
+        TestServer(mapOf("/index" to "<title>Index</title>", "/long" to "<title>Long read</title>")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val first = active(browser).selected
+            load(show(browser, first.id), server.url("/index"), "Index")
+            await("index visited") { browser.visits.value.map { it.url } == listOf(server.url("/index")) }
+
+            onMain { browser.openInNewTab(first, server.url("/long")) }
+            await("opened behind") { browser.active.value?.tabs?.size == 2 }
+            val behind = active(browser).tabs.single { it.id != first.id }
+            onMain { browser.selectTab(profile, behind.id) }
+            val long = show(browser, behind.id)
+            await("long loaded") { !long.isLoading && long.title == "Long read" }
+            await("long visited") { browser.visits.value.map { it.url } == listOf(server.url("/long"), server.url("/index")) }
+
+            // The index again, from a link opened behind: its visit is now the latest.
+            val longTab = active(browser).selected
+            onMain { browser.openInNewTab(longTab, server.url("/index")) }
+            await("opened behind again") { browser.active.value?.tabs?.size == 3 }
+            val again = active(browser).tabs.single { it.id != first.id && it.id != behind.id }
+            onMain { browser.selectTab(profile, again.id) }
+            show(browser, again.id)
+            await("index visited again") { browser.visits.value.firstOrNull()?.url == server.url("/index") }
+        }
+    }
+
     @Test
     fun aBookmarkIsToggledInTheActiveProfileOnly() {
         val browser = newBrowser()
@@ -1619,6 +1651,18 @@ class BrowserStateTest {
         assertTrue(downloader.deleted.isEmpty())
         assertTrue(downloader.cancelled.isEmpty())
         assertTrue(downloader.received.any { it.address == a.fileUri })
+    }
+
+    /** Two files of one name are listed under the names they have in Downloads (SPEC, "Downloads"). */
+    @Test
+    fun aFileIsListedUnderTheNameItWasSavedUnder() {
+        val browser = newBrowser()
+        val shown = active(browser).selected
+        val tab = show(browser, shown.id)
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/a.zip", "report.zip")) }
+        await("first listed") { browser.downloads.value.size == 1 }
+        onMain { browser.saveDownload(shown, tab, offered("https://example.com/b.zip", "report.zip")) }
+        await("both listed") { browser.downloads.value.map { it.fileName } == listOf("report (1).zip", "report.zip") }
     }
 
     @Test

@@ -623,6 +623,10 @@
     <string name="notification_download_failed">%1$s wurde nicht heruntergeladen</string>
     <string name="notification_download_done_public">Download abgeschlossen</string>
     <string name="notification_download_failed_public">Download fehlgeschlagen</string>
+    <string name="notification_download_paused">%1$s ist pausiert</string>
+    <string name="notification_download_paused_public">Download pausiert</string>
+    <string name="notification_resume">Fortsetzen</string>
+    <string name="download_so_far">%1$s bisher</string>
     <string name="perm_site_and_subdomains">%1$s und seine Subdomains</string>
     <string name="extension_from_addons">Von addons.mozilla.org</string>
     <string name="extension_from_site">Angeboten von %1$s, nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du dieser Website vertraust.</string>
@@ -713,6 +717,8 @@
     <string name="shortcut_last_tab">Zum letzten Tab</string>
     <string name="shortcut_address">Zum Adressfeld</string>
     <string name="unpinned">%1$s losgelöst</string>
+    <string name="bookmark_removed">Lesezeichen %1$s entfernt</string>
+    <string name="listen_articles_only">Nur für eine Seite mit einem Artikel, den die Leseansicht zeigen kann</string>
     <string name="switch_to_tab">Zum Tab wechseln</string>
     <string name="search_tabs">Tabs durchsuchen</string>
     <string name="no_matching_tabs">Kein Tab passt</string>
@@ -908,7 +914,7 @@
     <string name="certificate_problem_not_yet_valid">Sein Zertifikat gilt erst ab dem %1$s.</string>
     <string name="certificate_problem_wrong_site">Sein Zertifikat gilt für %1$s, nicht für diese Adresse.</string>
     <string name="certificate_problem_no_site">Sein Zertifikat nennt diese Adresse nicht.</string>
-    <string name="certificate_problem_self_signed">Das Gerät hat sein Zertifikat selbst signiert, also bürgt keine Zertifizierungsstelle dafür.</string>
+    <string name="certificate_problem_self_signed">Die Website hat ihr Zertifikat selbst signiert, also bürgt keine Zertifizierungsstelle dafür.</string>
     <string name="certificate_problem_unknown_issuer">Eine Zertifizierungsstelle, der Okapi nicht vertraut, hat sein Zertifikat ausgestellt.</string>
     <string name="certificate_error_code">Fehlercode: %1$s</string>
     <string name="certificate_no_way_past">Okapi öffnet keine Website im Internet, deren Zertifikat es nicht vertrauen kann, denn jemand im Netzwerk könnte sich als sie ausgeben. Wenn die Website dir gehört, erneuere oder korrigiere ihr Zertifikat.</string>

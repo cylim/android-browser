@@ -641,6 +641,10 @@
     <string name="notification_download_failed">%1$s n\'a pas été téléchargé</string>
     <string name="notification_download_done_public">Téléchargement terminé</string>
     <string name="notification_download_failed_public">Échec du téléchargement</string>
+    <string name="notification_download_paused">%1$s est en pause</string>
+    <string name="notification_download_paused_public">Téléchargement en pause</string>
+    <string name="notification_resume">Reprendre</string>
+    <string name="download_so_far">%1$s pour l\'instant</string>
     <string name="perm_site_and_subdomains">%1$s et ses sous-domaines</string>
     <string name="extension_from_addons">De addons.mozilla.org</string>
     <string name="extension_from_site">Proposée par %1$s, pas par addons.mozilla.org. Ajoutez-la seulement si vous faites confiance à ce site.</string>
@@ -733,6 +737,8 @@
     <string name="shortcut_last_tab">Aller au dernier onglet</string>
     <string name="shortcut_address">Aller au champ d\'adresse</string>
     <string name="unpinned">%1$s désépinglé</string>
+    <string name="bookmark_removed">Marque-page %1$s retiré</string>
+    <string name="listen_articles_only">Seulement pour une page avec un article que le mode lecture peut afficher</string>
     <string name="switch_to_tab">Aller à l\'onglet</string>
     <string name="search_tabs">Rechercher dans les onglets</string>
     <string name="no_matching_tabs">Aucun onglet ne correspond</string>
@@ -929,7 +935,7 @@
     <string name="certificate_problem_not_yet_valid">Son certificat n\'est pas valide avant le %1$s.</string>
     <string name="certificate_problem_wrong_site">Son certificat est pour %1$s, pas pour cette adresse.</string>
     <string name="certificate_problem_no_site">Son certificat ne mentionne pas cette adresse.</string>
-    <string name="certificate_problem_self_signed">L\'appareil a signé lui-même son certificat, donc aucune autorité ne s\'en porte garante.</string>
+    <string name="certificate_problem_self_signed">Le site a signé lui-même son certificat, donc aucune autorité ne s\'en porte garante.</string>
     <string name="certificate_problem_unknown_issuer">Une autorité à laquelle Okapi ne fait pas confiance a émis son certificat.</string>
     <string name="certificate_error_code">Code d\'erreur : %1$s</string>
     <string name="certificate_no_way_past">Okapi n\'ouvre pas un site sur internet s\'il ne peut pas se fier à son certificat, car quelqu\'un sur le réseau pourrait se faire passer pour lui. Si le site est le vôtre, renouvelez ou corrigez son certificat.</string>

@@ -203,14 +203,27 @@ private fun CrashedPage(tab: Tab) {
 
 /** A thin bar showing load progress, shown only while the page loads. */
 @Composable
-fun LoadProgress(tab: Tab, modifier: Modifier = Modifier) {
-    if (tab.isLoading) {
-        LinearProgressIndicator(
-            progress = { tab.progress / 100f },
-            modifier = modifier.fillMaxWidth().height(2.dp),
-        )
+fun LoadProgress(tab: Tab, modifier: Modifier = Modifier) = LoadProgress(tab.isLoading, tab.progress, modifier)
+
+/**
+ * The load's [progress] while [loading]. Until the site answers, the engine reports 15% at most
+ * and then nothing, so a server that is slow to send its first byte would leave a sliver that
+ * doesn't move: the bar runs across the whole width instead, as Chrome's does, so the person
+ * sees at once that the page is on its way.
+ */
+@Composable
+internal fun LoadProgress(loading: Boolean, progress: Int, modifier: Modifier = Modifier) {
+    if (!loading) return
+    val bar = modifier.fillMaxWidth().height(2.dp).testTag("load-progress")
+    if (progress < ANSWERED_PROGRESS) {
+        LinearProgressIndicator(modifier = bar)
+    } else {
+        LinearProgressIndicator(progress = { progress / 100f }, modifier = bar)
     }
 }
+
+/** What GeckoView reports once the site's answer arrives and the page's address changes (GeckoViewProgress). */
+private const val ANSWERED_PROGRESS = 30
 
 @Composable
 fun BackButton(tab: Tab) {

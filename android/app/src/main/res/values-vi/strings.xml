@@ -605,6 +605,10 @@
     <string name="notification_download_failed">Chưa tải xuống được %1$s</string>
     <string name="notification_download_done_public">Tải xuống hoàn tất</string>
     <string name="notification_download_failed_public">Tải xuống thất bại</string>
+    <string name="notification_download_paused">Đã tạm dừng %1$s</string>
+    <string name="notification_download_paused_public">Đã tạm dừng tải xuống</string>
+    <string name="notification_resume">Tiếp tục</string>
+    <string name="download_so_far">Đã tải %1$s</string>
     <string name="perm_site_and_subdomains">%1$s và các tên miền con</string>
     <string name="extension_from_addons">Từ addons.mozilla.org</string>
     <string name="extension_from_site">Do %1$s cung cấp, không phải addons.mozilla.org. Chỉ thêm nếu bạn tin trang này.</string>
@@ -693,6 +697,8 @@
     <string name="shortcut_last_tab">Đến thẻ cuối cùng</string>
     <string name="shortcut_address">Đến ô địa chỉ</string>
     <string name="unpinned">Đã bỏ ghim %1$s</string>
+    <string name="bookmark_removed">Đã xóa dấu trang %1$s</string>
+    <string name="listen_articles_only">Chỉ dùng cho trang có bài viết mà chế độ đọc hiện được</string>
     <string name="switch_to_tab">Chuyển đến thẻ</string>
     <string name="search_tabs">Tìm thẻ</string>
     <string name="no_matching_tabs">Không có thẻ nào khớp</string>
@@ -887,7 +893,7 @@
     <string name="certificate_problem_not_yet_valid">Chứng chỉ của nó chưa có hiệu lực cho đến %1$s.</string>
     <string name="certificate_problem_wrong_site">Chứng chỉ của nó dành cho %1$s, không phải địa chỉ này.</string>
     <string name="certificate_problem_no_site">Chứng chỉ của nó không ghi địa chỉ này.</string>
-    <string name="certificate_problem_self_signed">Thiết bị tự ký chứng chỉ của nó, nên không có tổ chức nào bảo đảm cho nó.</string>
+    <string name="certificate_problem_self_signed">Trang tự ký chứng chỉ của nó, nên không có tổ chức nào bảo đảm cho nó.</string>
     <string name="certificate_problem_unknown_issuer">Một tổ chức mà Okapi không tin cậy đã cấp chứng chỉ của nó.</string>
     <string name="certificate_error_code">Mã lỗi: %1$s</string>
     <string name="certificate_no_way_past">Okapi không mở trang trên internet có chứng chỉ mà Okapi không thể tin cậy, vì ai đó trên mạng có thể đang giả mạo trang đó. Nếu trang là của bạn, hãy gia hạn hoặc sửa chứng chỉ của trang.</string>

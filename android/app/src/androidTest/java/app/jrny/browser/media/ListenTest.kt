@@ -22,6 +22,9 @@ import app.jrny.browser.TestPages
 import app.jrny.browser.TestServer
 import app.jrny.browser.tab.ReaderLook
 import app.jrny.browser.tab.Tab
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onNodeWithText
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -55,7 +58,7 @@ class ListenTest {
         "<audio id=a loop></audio><article><h1>Okapis</h1>" + (1..5).joinToString("") { "<p>Part $it. ${sentences.repeat(2)}</p>" } + "</article>",
         onTap = "a.play()",
     )
-    private val server = TestServer(mapOf("/en" to article("en"), "/fr" to article("fr"), "/sound" to sounding))
+    private val server = TestServer(mapOf("/en" to article("en"), "/fr" to article("fr"), "/sound" to sounding, "/plain" to "<title>Plain</title><p>One short line.</p>"))
     private lateinit var browser: BrowserState
     private var tab: Tab? = null
 
@@ -85,7 +88,7 @@ class ListenTest {
             shown = onMain { browser.active.value?.selected?.takeIf { it.url == url && it.isPrivate == private }?.let(browser::tabFor) }
             shown != null
         }
-        if (path != "/sound") await("the page has an article", 20_000) { shown!!.readerable }
+        if (path != "/sound" && path != "/plain") await("the page has an article", 20_000) { shown!!.readerable }
         return shown!!.also { tab = it }
     }
 
@@ -253,6 +256,17 @@ class ListenTest {
             compose.runOnUiThread { browser.update(profile.copy(locked = false)) }
             await("lock off") { browser.activeProfile.value?.locked == false }
         }
+    }
+
+    /** On a page with no article, Listen is greyed out and says why. */
+    @Test
+    fun aPageWithoutAnArticleSaysWhyListenIsGreyedOut() {
+        val shown = open("/plain")
+        await("loaded") { !shown.isLoading && shown.title == "Plain" }
+        compose.waitForIdle()
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-listen").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("Only for a page with an article, which Reader view can show").assertIsDisplayed()
     }
 
     @Test

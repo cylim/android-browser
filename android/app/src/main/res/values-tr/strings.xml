@@ -623,6 +623,10 @@
     <string name="notification_download_failed">%1$s indirilemedi</string>
     <string name="notification_download_done_public">İndirme tamamlandı</string>
     <string name="notification_download_failed_public">İndirme başarısız</string>
+    <string name="notification_download_paused">%1$s duraklatıldı</string>
+    <string name="notification_download_paused_public">İndirme duraklatıldı</string>
+    <string name="notification_resume">Devam et</string>
+    <string name="download_so_far">Şimdiye kadar %1$s</string>
     <string name="perm_site_and_subdomains">%1$s ve alt alan adları</string>
     <string name="extension_from_addons">addons.mozilla.org\'dan</string>
     <string name="extension_from_site">addons.mozilla.org değil, %1$s tarafından sunuluyor. Yalnızca bu siteye güveniyorsanız ekleyin.</string>
@@ -713,6 +717,8 @@
     <string name="shortcut_last_tab">Son sekmeye git</string>
     <string name="shortcut_address">Adres alanına git</string>
     <string name="unpinned">%1$s artık sabitlenmiş değil</string>
+    <string name="bookmark_removed">%1$s yer imi kaldırıldı</string>
+    <string name="listen_articles_only">Yalnızca okuyucu görünümünün gösterebileceği bir makalesi olan sayfalar için</string>
     <string name="switch_to_tab">Sekmeye geç</string>
     <string name="search_tabs">Sekmelerde ara</string>
     <string name="no_matching_tabs">Eşleşen sekme yok</string>
@@ -908,7 +914,7 @@
     <string name="certificate_problem_not_yet_valid">Sertifikası %1$s tarihine kadar geçerli değil.</string>
     <string name="certificate_problem_wrong_site">Sertifikası bu adres için değil, %1$s için.</string>
     <string name="certificate_problem_no_site">Sertifikası bu adresi içermiyor.</string>
-    <string name="certificate_problem_self_signed">Cihaz sertifikasını kendisi imzalamış, bu yüzden hiçbir yetkili kuruluş ona kefil değil.</string>
+    <string name="certificate_problem_self_signed">Site sertifikasını kendisi imzalamış, bu yüzden hiçbir yetkili kuruluş ona kefil değil.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikasını Okapi\'nin güvenmediği bir kuruluş verdi.</string>
     <string name="certificate_error_code">Hata kodu: %1$s</string>
     <string name="certificate_no_way_past">Okapi, sertifikasına güvenemediği bir internet sitesini açmaz, çünkü ağdaki biri o siteymiş gibi davranıyor olabilir. Site sizinse sertifikasını yenileyin veya düzeltin.</string>

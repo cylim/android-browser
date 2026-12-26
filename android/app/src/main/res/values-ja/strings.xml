@@ -605,6 +605,10 @@
     <string name="notification_download_failed">%1$s をダウンロードできませんでした</string>
     <string name="notification_download_done_public">ダウンロードが完了しました</string>
     <string name="notification_download_failed_public">ダウンロードに失敗しました</string>
+    <string name="notification_download_paused">%1$s は一時停止中です</string>
+    <string name="notification_download_paused_public">ダウンロードを一時停止中</string>
+    <string name="notification_resume">再開</string>
+    <string name="download_so_far">%1$s まで完了</string>
     <string name="perm_site_and_subdomains">%1$s とそのサブドメイン</string>
     <string name="extension_from_addons">addons.mozilla.org から</string>
     <string name="extension_from_site">addons.mozilla.org ではなく %1$s が提供しています。そのサイトを信頼できる場合にだけ追加してください。</string>
@@ -693,6 +697,8 @@
     <string name="shortcut_last_tab">最後のタブへ移動</string>
     <string name="shortcut_address">アドレス欄へ移動</string>
     <string name="unpinned">%1$s の固定を解除しました</string>
+    <string name="bookmark_removed">ブックマーク %1$s を削除しました</string>
+    <string name="listen_articles_only">リーダー表示で見られる記事があるページでのみ使えます</string>
     <string name="switch_to_tab">タブに切り替え</string>
     <string name="search_tabs">タブを検索</string>
     <string name="no_matching_tabs">一致するタブはありません</string>
@@ -887,7 +893,7 @@
     <string name="certificate_problem_not_yet_valid">証明書は %1$s まで有効になりません。</string>
     <string name="certificate_problem_wrong_site">証明書は %1$s 用で、このアドレス用ではありません。</string>
     <string name="certificate_problem_no_site">証明書にこのアドレスが記載されていません。</string>
-    <string name="certificate_problem_self_signed">デバイスが証明書に自分で署名しているため、保証する認証局がありません。</string>
+    <string name="certificate_problem_self_signed">サイトが証明書に自分で署名しているため、保証する認証局がありません。</string>
     <string name="certificate_problem_unknown_issuer">証明書は Okapi が信頼していない認証局が発行しました。</string>
     <string name="certificate_error_code">エラーコード: %1$s</string>
     <string name="certificate_no_way_past">Okapi は、証明書を信頼できないインターネット上のサイトを開きません。ネットワーク上の誰かがそのサイトになりすましている可能性があるためです。自分のサイトであれば、証明書を更新するか修正してください。</string>

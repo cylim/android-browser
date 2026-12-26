@@ -1048,6 +1048,9 @@ abstract class DownloadDao {
     @Query("DELETE FROM downloads WHERE id = :id")
     abstract suspend fun delete(id: Long)
 
+    @Query("UPDATE downloads SET fileName = :fileName WHERE fileUri = :fileUri")
+    abstract suspend fun rename(fileUri: String, fileName: String)
+
     /** Lists the download in its Profile. Returns false, and lists nothing, when the Profile is gone. */
     @Transaction
     open suspend fun add(download: DownloadEntity): Boolean {

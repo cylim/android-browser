@@ -48,6 +48,14 @@ class FakeDownloader : Downloader {
 
     override fun written(fileUri: String): Long = partial[fileUri] ?: 0
 
+    /** The name a received file has, numbered as Android numbers a second file of one name. */
+    override fun savedName(fileUri: String): String? = synchronized(received) {
+        val at = received.indexOfFirst { it.address == fileUri }.takeIf { it >= 0 } ?: return null
+        val name = received[at].fileName
+        val earlier = received.take(at).count { it.fileName == name }
+        if (earlier == 0) name else name.substringBeforeLast('.') + " ($earlier)." + name.substringAfterLast('.')
+    }
+
     /** Downloads of Android's download service: none here. */
     override fun statuses(ids: List<Long>): Map<Long, DownloadStatus> = ids.associateWith { DownloadStatus.Gone }
 

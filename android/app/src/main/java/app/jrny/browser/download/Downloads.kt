@@ -171,12 +171,18 @@ sealed interface DownloadStatus {
     data class Running(val fraction: Float?) : DownloadStatus
     data class Done(val bytes: Long) : DownloadStatus
 
-    /** Stopped before the end, keeping what it got for a retry, for [why] when that is known. */
-    data class Failed(val why: Failure = Failure.Unknown) : DownloadStatus
+    /**
+     * Stopped before the end, keeping what it got for a retry, for [why] when that is known.
+     * [written] is how many bytes it holds, which its row shows.
+     */
+    data class Failed(val why: Failure = Failure.Unknown, val written: Long = 0) : DownloadStatus
 
     /** The download service no longer knows it: the file was removed outside the app. */
     data object Gone : DownloadStatus
 }
+
+/** Why a download stopped, or null for one that didn't. */
+val DownloadStatus?.failure: Failure? get() = (this as? DownloadStatus.Failed)?.why
 
 /**
  * Why a download stopped before the end. Only the process that wrote it knows: after a restart
@@ -234,6 +240,12 @@ interface Downloader {
 
     /** How many bytes of the file at [fileUri] are written. */
     fun written(fileUri: String): Long
+
+    /**
+     * The name the file at [fileUri] has in the Downloads folder, which can differ from the one
+     * asked for when another file had it, or null when that isn't known.
+     */
+    fun savedName(fileUri: String): String? = null
 
     /** Where each of [ids], downloads of Android's download service, stands. */
     fun statuses(ids: List<Long>): Map<Long, DownloadStatus>
@@ -295,6 +307,9 @@ class DownloadRepository(private val dao: DownloadDao, private val now: () -> Lo
             validator = request.validator,
         ),
     )
+
+    /** Lists the file at [fileUri] under [fileName], the name it was saved under. */
+    suspend fun rename(fileUri: String, fileName: String) = dao.rename(fileUri, fileName)
 
     /** Takes a download off its Profile's list. The file stays where it is. */
     suspend fun remove(download: Download) = dao.delete(download.id)

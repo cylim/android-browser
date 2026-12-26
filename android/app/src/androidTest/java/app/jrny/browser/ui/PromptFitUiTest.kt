@@ -62,7 +62,7 @@ class PromptFitUiTest {
                         SiteRuleSavedPrompt("docs.example.com", "Work", onShow = {}, onDismiss = {})
                         MovedPrompt(1, "Work", onUndo = {}, onDismiss = {})
                         MovedPrompt(3, "Work", onUndo = {}, onDismiss = {})
-                        UnpinnedPrompt("Example", onUndo = {}, onDismiss = {})
+                        UnpinnedPrompt("Example", asPin = false, onUndo = {}, onDismiss = {})
                         DownloadStartedPrompt("report.pdf", onShow = {}, onDismiss = {})
                         OpenedBehindPrompt(onShow = {}, onDismiss = {})
                         HandoffPrompt(link = "maps", appName = "Maps", canOpen = true, onOpen = {}, onDismiss = {})

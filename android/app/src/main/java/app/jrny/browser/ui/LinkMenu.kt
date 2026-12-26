@@ -87,6 +87,8 @@ class LinksUi(
     val dismissSignInNotice: () -> Unit = {},
     /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
     val justUnpinned: String? = null,
+    /** True when [justUnpinned] went by "Unpin", false when the person removed its bookmark. */
+    val unpinnedAsPin: Boolean = false,
     val undoUnpin: () -> Unit = {},
     val dismissJustUnpinned: () -> Unit = {},
     /** How many Tabs a Move just took to the shown Profile, and its name, while "Undo" is offered, or null. */

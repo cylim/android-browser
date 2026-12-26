@@ -605,6 +605,10 @@
     <string name="notification_download_failed">%1$s tidak diunduh</string>
     <string name="notification_download_done_public">Unduhan selesai</string>
     <string name="notification_download_failed_public">Unduhan gagal</string>
+    <string name="notification_download_paused">%1$s dijeda</string>
+    <string name="notification_download_paused_public">Unduhan dijeda</string>
+    <string name="notification_resume">Lanjutkan</string>
+    <string name="download_so_far">%1$s sejauh ini</string>
     <string name="perm_site_and_subdomains">%1$s dan subdomainnya</string>
     <string name="extension_from_addons">Dari addons.mozilla.org</string>
     <string name="extension_from_site">Ditawarkan oleh %1$s, bukan addons.mozilla.org. Tambahkan hanya jika Anda memercayai situs ini.</string>
@@ -693,6 +697,8 @@
     <string name="shortcut_last_tab">Ke tab terakhir</string>
     <string name="shortcut_address">Ke kolom alamat</string>
     <string name="unpinned">Sematan %1$s dilepas</string>
+    <string name="bookmark_removed">Bookmark %1$s dihapus</string>
+    <string name="listen_articles_only">Hanya untuk halaman dengan artikel yang bisa ditampilkan tampilan baca</string>
     <string name="switch_to_tab">Beralih ke tab</string>
     <string name="search_tabs">Cari tab</string>
     <string name="no_matching_tabs">Tidak ada tab yang cocok</string>
@@ -887,7 +893,7 @@
     <string name="certificate_problem_not_yet_valid">Sertifikatnya belum berlaku hingga %1$s.</string>
     <string name="certificate_problem_wrong_site">Sertifikatnya untuk %1$s, bukan untuk alamat ini.</string>
     <string name="certificate_problem_no_site">Sertifikatnya tidak menyebut alamat ini.</string>
-    <string name="certificate_problem_self_signed">Perangkat menandatangani sertifikatnya sendiri, jadi tidak ada otoritas yang menjaminnya.</string>
+    <string name="certificate_problem_self_signed">Situs menandatangani sertifikatnya sendiri, jadi tidak ada otoritas yang menjaminnya.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikatnya diterbitkan oleh otoritas yang tidak dipercaya Okapi.</string>
     <string name="certificate_error_code">Kode galat: %1$s</string>
     <string name="certificate_no_way_past">Okapi tidak membuka situs di internet yang sertifikatnya tidak dapat dipercaya, karena seseorang di jaringan bisa saja menyamar sebagai situs itu. Jika situs itu milik Anda, perbarui atau perbaiki sertifikatnya.</string>

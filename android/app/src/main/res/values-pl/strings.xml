@@ -659,6 +659,10 @@
     <string name="notification_download_failed">Nie pobrano %1$s</string>
     <string name="notification_download_done_public">Pobieranie zakończone</string>
     <string name="notification_download_failed_public">Pobieranie nie powiodło się</string>
+    <string name="notification_download_paused">Wstrzymano %1$s</string>
+    <string name="notification_download_paused_public">Pobieranie wstrzymane</string>
+    <string name="notification_resume">Wznów</string>
+    <string name="download_so_far">%1$s do tej pory</string>
     <string name="perm_site_and_subdomains">%1$s i jej subdomeny</string>
     <string name="extension_from_addons">Z addons.mozilla.org</string>
     <string name="extension_from_site">Oferowane przez %1$s, nie przez addons.mozilla.org. Dodaj je tylko, jeśli ufasz tej witrynie.</string>
@@ -753,6 +757,8 @@
     <string name="shortcut_last_tab">Przejdź do ostatniej karty</string>
     <string name="shortcut_address">Przejdź do pola adresu</string>
     <string name="unpinned">Odpięto %1$s</string>
+    <string name="bookmark_removed">Usunięto zakładkę %1$s</string>
+    <string name="listen_articles_only">Tylko dla strony z artykułem, który może pokazać widok do czytania</string>
     <string name="switch_to_tab">Przełącz na kartę</string>
     <string name="search_tabs">Szukaj kart</string>
     <string name="no_matching_tabs">Żadna karta nie pasuje</string>
@@ -950,7 +956,7 @@
     <string name="certificate_problem_not_yet_valid">Jego certyfikat jest ważny dopiero od %1$s.</string>
     <string name="certificate_problem_wrong_site">Jego certyfikat jest dla %1$s, a nie dla tego adresu.</string>
     <string name="certificate_problem_no_site">Jego certyfikat nie wymienia tego adresu.</string>
-    <string name="certificate_problem_self_signed">Urządzenie samo podpisało swój certyfikat, więc żaden urząd za niego nie ręczy.</string>
+    <string name="certificate_problem_self_signed">Witryna sama podpisała swój certyfikat, więc żaden urząd za niego nie ręczy.</string>
     <string name="certificate_problem_unknown_issuer">Jego certyfikat wydał urząd, któremu Okapi nie ufa.</string>
     <string name="certificate_error_code">Kod błędu: %1$s</string>
     <string name="certificate_no_way_past">Okapi nie otwiera witryny w internecie, której certyfikatowi nie może zaufać, bo ktoś w sieci może się pod nią podszywać. Jeśli to Twoja witryna, odnów lub popraw jej certyfikat.</string>

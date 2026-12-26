@@ -228,7 +228,13 @@ fun PageMenu(
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
             if (onListen != null) {
                 val article = tab.readerable || tab.reader?.article?.say?.isNotEmpty() == true
-                Item(R.string.listen, JrnyIcons.Headphones, "menu-listen", enabled = url != null && article && tab.listen == null, onClick = onListen)
+                // Greyed out on a page with no article, which says why.
+                Item(
+                    R.string.listen, JrnyIcons.Headphones, "menu-listen",
+                    enabled = url != null && article && tab.listen == null,
+                    hint = R.string.listen_articles_only.takeIf { url != null && !article },
+                    onClick = onListen,
+                )
             }
             // Here, as in Firefox, so the address field keeps its room for the site (SPEC, "Reader view").
             if (tab.reader != null) Item(R.string.reader_options, JrnyIcons.TextFormat, "menu-reader-options") { readerOptions = true }
@@ -501,9 +507,10 @@ fun MovedPrompt(count: Int, profile: String, onUndo: () -> Unit, onDismiss: () -
 
 /** Shown once a Pinned Tab was unpinned, with "Undo" to pin it again in its place (SPEC, "Pinned Tabs"). */
 @Composable
-fun UnpinnedPrompt(name: String, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun UnpinnedPrompt(name: String, asPin: Boolean, onUndo: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
     PagePrompt(
-        text = stringResource(R.string.unpinned, name),
+        // In the words of what the person tapped: "Unpin", or the star's "Remove bookmark".
+        text = stringResource(if (asPin) R.string.unpinned else R.string.bookmark_removed, name),
         action = stringResource(R.string.undo),
         onAction = onUndo,
         onDismiss = onDismiss,

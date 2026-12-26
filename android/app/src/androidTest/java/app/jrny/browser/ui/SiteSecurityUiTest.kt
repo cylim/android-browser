@@ -104,8 +104,10 @@ class SiteSecurityUiTest {
         val host = server.url("/").substringAfter("://").substringBefore(':')
         compose.onNodeWithContentDescription("Hide sidebar").performClick()
         compose.onNodeWithTag("sidebar-rail").assertExists()
-        // Nothing is typed into the page, so no line covers its top.
-        compose.onNodeWithTag("rail-site").assertDoesNotExist()
+        // The site is in sight with nothing typed or tapped: its whole owner domain, after "Not secure".
+        compose.onNodeWithTag("rail-site").assertIsDisplayed().assertContentDescriptionEquals("$host, Not secure")
+        compose.onNode(hasTestTag("address-site-owner"), useUnmergedTree = true).assertIsDisplayed().assertTextEquals(host)
+        compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertIsDisplayed()
         compose.onNode(hasTestTag("site-security") and hasAnyAncestor(hasTestTag("sidebar-rail")))
             .assertContentDescriptionEquals("$host, Connection is not secure")
             .performClick()
@@ -124,10 +126,9 @@ class SiteSecurityUiTest {
     }
 
     /**
-     * In the Rail, a field of the page that takes the keyboard brings the site and "Not secure"
-     * across the page's top, and it goes when the field lets go (SPEC, "Sidebar"). Only where a
-     * tablet-sized window is the real size: on a phone the keyboard squeezes a forced tablet-sized
-     * window's page to nothing.
+     * In the Rail, the site stays across the page's top while a field of the page has the
+     * keyboard and after it lets go (SPEC, "Sidebar"). Only where a tablet-sized window is the
+     * real size: on a phone the keyboard squeezes a forced tablet-sized window's page to nothing.
      */
     @Test
     fun inTheRailTypingIntoThePageShowsWhoseItIs() {
@@ -136,7 +137,6 @@ class SiteSecurityUiTest {
         show(TABLET_LANDSCAPE, private = false)
         val host = server.url("/").substringAfter("://").substringBefore(':')
         compose.onNodeWithContentDescription("Hide sidebar").performClick()
-        compose.onNodeWithTag("rail-site").assertDoesNotExist()
 
         TestPages.runInPage(tab, "document.querySelector('input').focus()")
         compose.waitUntil(10_000) { tab.typing }
@@ -145,6 +145,9 @@ class SiteSecurityUiTest {
 
         TestPages.runInPage(tab, "document.querySelector('input').blur()")
         compose.waitUntil(10_000) { !tab.typing }
+        compose.onNodeWithTag("rail-site").assertIsDisplayed()
+        // Expanded, the address field names the site, and the line goes.
+        compose.onNodeWithContentDescription("Show sidebar").performClick()
         compose.onNodeWithTag("rail-site").assertDoesNotExist()
     }
 

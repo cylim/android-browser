@@ -2,10 +2,13 @@ package app.jrny.browser.download
 
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
 import android.os.Environment
 import android.provider.MediaStore
 import android.system.ErrnoException
@@ -40,7 +43,7 @@ class SystemDownloader(private val context: Context) : Downloader {
             runCatching { body.close() }
             return null
         }
-        write(file, Writing(fileName, mimeType, size, notice, body = body), append = false)
+        write(file, Writing(savedName(file.toString()) ?: fileName, mimeType, size, notice, body = body), append = false)
         return file.toString()
     }
 
@@ -59,6 +62,8 @@ class SystemDownloader(private val context: Context) : Downloader {
     private fun write(file: Uri, progress: Writing, append: Boolean) {
         val address = file.toString()
         failures.remove(address)
+        // What was said of it when it failed or paused no longer holds.
+        DownloadNotifications.cancel(context, address)
         writing[address] = progress
         DownloadService.start(context)
         writer.execute {
@@ -85,7 +90,11 @@ class SystemDownloader(private val context: Context) : Downloader {
                     when {
                         progress.stop != null -> DownloadStatus.Failed(Failure.Paused)
                         progress.size > 0 && progress.written < progress.size -> DownloadStatus.Failed(Failure.Network)
-                        runCatching { finish(file) }.isSuccess -> DownloadStatus.Done(progress.written)
+                        runCatching { finish(file) }.isSuccess -> {
+                            // A finished file takes a number when another app's file has its name.
+                            savedName(address)?.let { progress.fileName = it }
+                            DownloadStatus.Done(progress.written)
+                        }
                         else -> DownloadStatus.Failed()
                     }
                 } catch (e: Exception) {
@@ -101,7 +110,9 @@ class SystemDownloader(private val context: Context) : Downloader {
                 }
             } finally {
                 writing.remove(address)
-                if (progress.stop == null) DownloadNotifications.ended(context, address, progress, ended)
+                // A paused file's notification says so and offers Resume, when its row could.
+                val told = progress.stop == null || (progress.stop == Stop.Paused && progress.notice.named && progress.notice.resumable)
+                if (told) DownloadNotifications.ended(context, address, progress, ended)
             }
         }
     }
@@ -168,15 +179,60 @@ class SystemDownloader(private val context: Context) : Downloader {
         }
     }
 
-    /** A new file in Downloads, marked pending so no other app sees it until [finish], or null. */
-    private fun newPendingFile(fileName: String, mimeType: String): Uri? {
+    override fun savedName(fileUri: String): String? = runCatching {
+        context.contentResolver.query(fileUri.toUri(), arrayOf(MediaStore.Downloads.DISPLAY_NAME), null, null, null)?.use { rows ->
+            if (rows.moveToFirst()) rows.getString(0) else null
+        }
+    }.getOrNull()
+
+    /**
+     * A new file in Downloads, marked pending so no other app sees it until [finish], or null.
+     * It gets a name none of Okapi's other files there has, finished or not ([freeName]).
+     */
+    private fun newPendingFile(fileName: String, mimeType: String): Uri? = synchronized(naming) {
         val details = ContentValues().apply {
-            put(MediaStore.Downloads.DISPLAY_NAME, fileName)
+            put(MediaStore.Downloads.DISPLAY_NAME, freeName(fileName))
             if (mimeType.isNotBlank()) put(MediaStore.Downloads.MIME_TYPE, mimeType)
             put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
-        return runCatching { context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, details) }.getOrNull()
+        runCatching { context.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, details) }.getOrNull()
+    }
+
+    /**
+     * [fileName], or the first of "name (1).ext", "name (2).ext" and so on that none of Okapi's
+     * files in Downloads has, as Android numbers a clash. MediaStore numbers one only when a file
+     * is finished, so two files being written would share a name in the list and the shade.
+     * Other apps' files aren't visible here: [finish] may still number a file, and [savedName]
+     * tells.
+     */
+    private fun freeName(fileName: String): String {
+        val taken = ownNames()
+        if (fileName.lowercase() !in taken) return fileName
+        val dot = fileName.lastIndexOf('.').takeIf { it > 0 } ?: fileName.length
+        val (stem, extension) = fileName.substring(0, dot) to fileName.substring(dot)
+        return generateSequence(1) { it + 1 }.map { "$stem ($it)$extension" }.first { it.lowercase() !in taken }
+    }
+
+    /** The names, in lower case, of Okapi's own files in Downloads, those being written included. */
+    private fun ownNames(): Set<String> {
+        val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} = ?"
+        val where = arrayOf(Environment.DIRECTORY_DOWNLOADS + "/")
+        val columns = arrayOf(MediaStore.Downloads.DISPLAY_NAME)
+        val rows = runCatching {
+            if (Build.VERSION.SDK_INT >= 30) {
+                val args = Bundle().apply {
+                    putString(ContentResolver.QUERY_ARG_SQL_SELECTION, selection)
+                    putStringArray(ContentResolver.QUERY_ARG_SQL_SELECTION_ARGS, where)
+                    putInt(MediaStore.QUERY_ARG_MATCH_PENDING, MediaStore.MATCH_INCLUDE)
+                }
+                context.contentResolver.query(MediaStore.Downloads.EXTERNAL_CONTENT_URI, columns, args, null)
+            } else {
+                @Suppress("DEPRECATION")
+                context.contentResolver.query(MediaStore.setIncludePending(MediaStore.Downloads.EXTERNAL_CONTENT_URI), columns, selection, where, null)
+            }
+        }.getOrNull()
+        return rows?.use { generateSequence { if (it.moveToNext()) it.getString(0)?.lowercase() else null }.toSet() }.orEmpty()
     }
 
     /** Shows [file], now written in full, to other apps. */
@@ -194,7 +250,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 when {
                     !rows.moveToFirst() -> null
                     // It failed, or the app's process ended while it was written, which no one knows the reason of.
-                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failures[fileUri] ?: Failure.Unknown)
+                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failures[fileUri] ?: Failure.Unknown, written(fileUri))
                     else -> DownloadStatus.Done(rows.getLong(0))
                 }
             }
@@ -224,7 +280,7 @@ class SystemDownloader(private val context: Context) : Downloader {
      * what it is written from, which [stopWith] closes.
      */
     class Writing(
-        val fileName: String,
+        fileName: String,
         val mimeType: String,
         val size: Long,
         val notice: FileNotice,
@@ -232,6 +288,9 @@ class SystemDownloader(private val context: Context) : Downloader {
         val body: InputStream = ByteArray(0).inputStream(),
     ) {
         @Volatile var written = written
+
+        /** The name the file has in Downloads, which finishing it can number. */
+        @Volatile var fileName = fileName
 
         /** Why the person stopped it, or null while it goes on. */
         @Volatile var stop: Stop? = null
@@ -273,5 +332,8 @@ class SystemDownloader(private val context: Context) : Downloader {
         }
 
         private val writer = Executors.newCachedThreadPool()
+
+        /** Held while a new file's name is chosen and the file made, so two files can't take one name. */
+        private val naming = Any()
     }
 }

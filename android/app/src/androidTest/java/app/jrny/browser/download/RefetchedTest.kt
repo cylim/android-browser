@@ -111,7 +111,7 @@ class RefetchedTest {
         assertEquals(1000L, fetched.size)
         val file = downloader.receive("jrny-test-${System.nanoTime()}.txt", "text/plain", fetched.size, fetched.response.body!!, FileNotice.NAMED)!!
         try {
-            assertEquals(DownloadStatus.Failed(Failure.Network), awaitStatus(file, 20_000) { it !is DownloadStatus.Running })
+            assertEquals(Failure.Network, (awaitStatus(file, 20_000) { it !is DownloadStatus.Running }).failure)
         } finally {
             runBlocking(Dispatchers.Main) { fetched.close() }
             context.contentResolver.delete(file.toUri(), null, null)

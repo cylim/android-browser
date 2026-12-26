@@ -28,6 +28,7 @@ import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.Failure
+import app.jrny.browser.download.failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.unlistDownloads
@@ -336,6 +337,10 @@ class BrowserState(
     var justUnpinned: RemovedBookmark? by mutableStateOf(null)
         private set
 
+    /** True when [justUnpinned] went by "Unpin", so its bar says "Unpinned", not "Removed bookmark". */
+    var justUnpinnedAsPin by mutableStateOf(false)
+        private set
+
     fun dismissJustUnpinned() {
         justUnpinned = null
     }
@@ -386,9 +391,10 @@ class BrowserState(
         endUndoLater { if (justClosed === closed) endJustClosed() }
     }
 
-    private fun offerUndo(unpinned: RemovedBookmark) {
+    private fun offerUndo(unpinned: RemovedBookmark, asPin: Boolean = false) {
         endJustClosed()
         endJustMoved()
+        justUnpinnedAsPin = asPin
         justUnpinned = unpinned
         endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
     }
@@ -1178,6 +1184,8 @@ class BrowserState(
         }
         scope.launch {
             val id = tabRepository.openBehind(from.profileId, url, opener = from.id.takeIf { opened }) ?: return@launch
+            // Its page loads once the Tab shows, and that load is a visit, not a restored page.
+            visitFirstPage(id)
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
         }
     }
@@ -1293,15 +1301,20 @@ class BrowserState(
                         pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
                         return@launch
                     }
+                    // Listed under the name it has in Downloads, which tells two files of one name apart.
+                    val savedAs = withContext(Dispatchers.IO) { downloader.savedName(file) } ?: request.fileName
                     scope.launch {
                         try {
                             while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
                         } finally {
                             release()
                         }
+                        // Finishing it can still number it, when another app's file has its name.
+                        val finalName = withContext(Dispatchers.IO) { downloader.savedName(file) }
+                        if (!tab.isPrivate && finalName != null && finalName != savedAs) downloadRepository.rename(file, finalName)
                     }
                     // The Profile was deleted meanwhile: nothing of it is fetched or listed any more.
-                    if (!tab.isPrivate && !downloadRepository.addSaved(tab.profileId, file, request)) {
+                    if (!tab.isPrivate && !downloadRepository.addSaved(tab.profileId, file, request.copy(fileName = savedAs))) {
                         release()
                         withContext(Dispatchers.IO) { downloader.cancelSaved(file) }
                         return@launch
@@ -2455,10 +2468,11 @@ class BrowserState(
 
     /**
      * Removes [bookmark]: unpins it. A Tab that showed it stays open as an ordinary Tab. "Undo" is
-     * offered for a while (SPEC, "Pinned Tabs").
+     * offered for a while, named [asPin] as the person asked: "Unpin" or a bookmark's removal
+     * (SPEC, "Pinned Tabs").
      */
-    fun deleteBookmark(bookmark: Bookmark) {
-        scope.launch { bookmarkRepository.delete(bookmark)?.let { offerUndo(it) } }
+    fun deleteBookmark(bookmark: Bookmark, asPin: Boolean = false) {
+        scope.launch { bookmarkRepository.delete(bookmark)?.let { offerUndo(it, asPin) } }
     }
 
     /** Undo: puts the bookmark just unpinned back in its place, with its Pinned Tab. */
@@ -2814,7 +2828,7 @@ class BrowserState(
             val broken = withContext(Dispatchers.IO) {
                 listed.filter { download ->
                     download.webFile && download.id !in retrying &&
-                        download.fileUri?.let(downloader::savedStatus) == DownloadStatus.Failed(Failure.Network)
+                        download.fileUri?.let(downloader::savedStatus).failure == Failure.Network
                 }
             }
             broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
