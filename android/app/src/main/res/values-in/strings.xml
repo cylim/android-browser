@@ -694,6 +694,9 @@
     <string name="voice_search">Penelusuran suara</string>
     <string name="search_in_okapi">Cari di Okapi</string>
     <string name="scan_qr_code">Pindai kode QR</string>
+    <string name="qr_code">Kode QR</string>
+    <string name="qr_code_of">Kode QR untuk %1$s</string>
+    <string name="qr_code_too_long">Alamat ini terlalu panjang untuk kode QR. Bagikan atau Salin tautan mengirimkannya utuh.</string>
     <string name="scan_hint">Arahkan kamera ke kode QR</string>
     <string name="scan_needs_camera">Okapi memerlukan kamera untuk memindai kode QR. Okapi hanya menggunakannya saat layar ini terbuka dan tidak menyimpan gambar apa pun.</string>
     <string name="scan_allow_camera">Izinkan kamera</string>
@@ -767,6 +770,12 @@
     <string name="media_unnamed">Sebuah halaman sedang memutar media</string>
     <string name="media_play">Putar</string>
     <string name="media_pause">Jeda</string>
+    <string name="listen">Dengarkan</string>
+    <string name="listen_no_voice">Tidak ada suara di perangkat ini yang membaca bahasa ini (%1$s) tanpa internet. Tambahkan di setelan teks ke ucapan Android.</string>
+    <string name="listen_previous">Paragraf sebelumnya</string>
+    <string name="listen_next">Paragraf berikutnya</string>
+    <string name="listen_speed">Kecepatan membaca %1$s</string>
+    <string name="listen_stop">Berhenti mendengarkan</string>
     <string name="slow_script_site">%1$s memperlambat Okapi</string>
     <string name="slow_script_page">Halaman ini memperlambat Okapi</string>
     <string name="slow_script_text">Skrip di halaman ini masih berjalan, sehingga halaman tidak merespons. Hentikan, atau tunggu hingga selesai.</string>
@@ -889,12 +898,12 @@
     <string name="perm_user_scripts">Menjalankan skrip pihak lain yang belum diverifikasi dan dapat menjangkau data Anda. Izinkan hanya untuk ekstensi yang Anda percaya.</string>
     <string name="data_downloads">Daftar unduhan. File tetap ada di perangkat.</string>
     <string name="clear_on_close">Hapus saat Okapi ditutup</string>
-    <string name="clear_on_close_explanation">Setiap kali Anda menutup Okapi, dengan Tutup Okapi di menu atau dengan menggesernya keluar dari aplikasi terbaru, tab profil ini ditutup, dan riwayat, cookie dan data situs, tab yang baru ditutup, serta daftar unduhannya dihapus. Jika Android mengakhiri Okapi lebih dulu, semua itu dihapus saat Okapi dimulai lagi, sebelum halaman apa pun dimuat. Bookmark, daftar bacaan, dan setelan situs tetap ada.</string>
+    <string name="clear_on_close_explanation">Setiap kali Anda menutup Okapi, dengan Tutup Okapi di menu atau dengan menggesernya keluar dari aplikasi terbaru, tab profil ini ditutup, dan riwayat, cookie dan data situs, tab yang baru ditutup, serta daftar unduhannya dihapus. Jika Android mengakhiri Okapi lebih dulu, semua itu dihapus saat Okapi dimulai lagi, sebelum halaman apa pun dimuat. Bookmark, daftar bacaan, dan pengaturan situs tetap ada.</string>
     <string name="clear_on_close_warning">Setiap kali, Anda akan keluar dari setiap situs di profil ini.</string>
     <string name="close_okapi">Tutup Okapi</string>
     <string name="autoplay">Putar otomatis</string>
     <string name="autoplay_blocked">Putar otomatis diblokir di halaman ini</string>
-    <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Setelan situs didahulukan.</string>
+    <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Pengaturan situs didahulukan.</string>
     <string name="autoplay_allow_all">Izinkan audio dan video</string>
     <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>
     <string name="autoplay_block_audible">Blokir audio saja</string>

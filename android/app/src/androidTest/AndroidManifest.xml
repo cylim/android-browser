@@ -24,6 +24,16 @@
                 <action android:name="org.unifiedpush.android.distributor.MESSAGE_ACK" />
             </intent-filter>
         </receiver>
+        <!-- Stands in for the device's text-to-speech app, with its own user id (ListenTest). -->
+        <service
+            android:name="app.jrny.browser.media.TestSpeechEngine"
+            android:exported="true"
+            android:label="Test speech engine">
+            <intent-filter>
+                <action android:name="android.intent.action.TTS_SERVICE" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
         <!-- Stands in for a password manager: Android lists what it asks it to fill (AutofillTest). -->
         <service
             android:name="app.jrny.browser.autofill.TestPasswordManager"

@@ -40,6 +40,10 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="market" />
         </intent>
+        <!-- The device's text-to-speech app, for Listen (SPEC, "Listen"). -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
         <!-- The device's speech recognizer, for voice search (SPEC, "Browsing features"). -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />

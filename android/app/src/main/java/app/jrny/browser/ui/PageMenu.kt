@@ -104,6 +104,8 @@ fun PageMenu(
     onAddToHome: (() -> Unit)? = null,
     /** Saves the page as a PDF in Downloads. */
     onSavePdf: () -> Unit = {},
+    /** Listen, or null where it isn't offered: a Private Tab or a Profile with a lock, whose text stays in Okapi (SPEC, "Listen"). */
+    onListen: (() -> Unit)? = null,
     /** Send to device, or null where it isn't offered: no other device syncs, a Private Tab, or a Profile with a lock (SPEC, "Sync"). */
     onSendToDevice: (() -> Unit)? = null,
     /** The extensions with a button for this page, in the order to list them, each with its button. */
@@ -114,6 +116,8 @@ fun PageMenu(
     var open by remember { mutableStateOf(false) }
     var readerOptions by remember { mutableStateOf(false) }
     if (readerOptions) ReaderOptionsDialog(LocalReaderStyle.current, LocalSetReaderStyle.current, onDismiss = { readerOptions = false })
+    var qrCodeOf by remember { mutableStateOf<String?>(null) }
+    qrCodeOf?.let { QrCodeDialog(it, onDismiss = { qrCodeOf = null }) }
     val context = LocalContext.current
     val private = tabs.selected.isPrivate
     // Move and Open in Profile need an address to carry and another Profile to carry it to. A
@@ -216,7 +220,12 @@ fun PageMenu(
             Item(R.string.copy_link, JrnyIcons.ContentCopy, "menu-copy-link", enabled = url != null) {
                 Sharing.copyAddress(context, linkLabel, url!!, private)
             }
+            Item(R.string.qr_code, JrnyIcons.QrCode, "menu-qr-code", enabled = url != null) { qrCodeOf = url }
             Item(R.string.find_in_page, Icons.Filled.Search, "menu-find", enabled = url != null, onClick = onFind)
+            if (onListen != null) {
+                val article = tab.readerable || tab.reader?.article?.say?.isNotEmpty() == true
+                Item(R.string.listen, JrnyIcons.Headphones, "menu-listen", enabled = url != null && article && tab.listen == null, onClick = onListen)
+            }
             // Here, as in Firefox, so the address field keeps its room for the site (SPEC, "Reader view").
             if (tab.reader != null) Item(R.string.reader_options, JrnyIcons.TextFormat, "menu-reader-options") { readerOptions = true }
             // Never for a Private Tab, whose pages stay off the disk (SPEC, "Reading list").

@@ -694,6 +694,9 @@
     <string name="voice_search">음성 검색</string>
     <string name="search_in_okapi">Okapi에서 검색</string>
     <string name="scan_qr_code">QR 코드 스캔</string>
+    <string name="qr_code">QR 코드</string>
+    <string name="qr_code_of">%1$s의 QR 코드</string>
+    <string name="qr_code_too_long">이 주소는 QR 코드로 만들기에 너무 깁니다. 공유나 링크 복사로는 전체를 보낼 수 있습니다.</string>
     <string name="scan_hint">카메라를 QR 코드에 맞추세요</string>
     <string name="scan_needs_camera">QR 코드를 스캔하려면 Okapi에 카메라가 필요합니다. 이 화면이 열려 있을 때만 사용하며 이미지를 보관하지 않습니다.</string>
     <string name="scan_allow_camera">카메라 허용</string>
@@ -767,6 +770,12 @@
     <string name="media_unnamed">페이지에서 미디어 재생 중</string>
     <string name="media_play">재생</string>
     <string name="media_pause">일시중지</string>
+    <string name="listen">듣기</string>
+    <string name="listen_no_voice">이 기기에는 인터넷 없이 이 언어(%1$s)를 읽는 음성이 없습니다. Android의 텍스트 음성 변환 설정에서 추가하세요.</string>
+    <string name="listen_previous">이전 단락</string>
+    <string name="listen_next">다음 단락</string>
+    <string name="listen_speed">읽기 속도 %1$s</string>
+    <string name="listen_stop">듣기 중지</string>
     <string name="slow_script_site">%1$s 때문에 Okapi가 느려지고 있습니다</string>
     <string name="slow_script_page">이 페이지 때문에 Okapi가 느려지고 있습니다</string>
     <string name="slow_script_text">페이지의 스크립트가 아직 실행 중이라 페이지가 응답하지 않습니다. 중지하거나 끝날 때까지 기다리세요.</string>

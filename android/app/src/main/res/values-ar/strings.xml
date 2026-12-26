@@ -794,6 +794,9 @@
     <string name="voice_search">البحث الصوتي</string>
     <string name="search_in_okapi">البحث في Okapi</string>
     <string name="scan_qr_code">مسح رمز QR</string>
+    <string name="qr_code">رمز QR</string>
+    <string name="qr_code_of">رمز QR للعنوان %1$s</string>
+    <string name="qr_code_too_long">هذا العنوان أطول من أن يُوضع في رمز QR. تُرسله «مشاركة» أو «نسخ الرابط» كاملًا.</string>
     <string name="scan_hint">وجّه الكاميرا نحو رمز QR</string>
     <string name="scan_needs_camera">يحتاج Okapi إلى الكاميرا لمسح رمز QR. يستخدم الكاميرا فقط ما دامت هذه الشاشة مفتوحة، ولا يحتفظ بأي صورة.</string>
     <string name="scan_allow_camera">السماح بالكاميرا</string>
@@ -872,6 +875,12 @@
     <string name="media_unnamed">صفحة تشغّل وسائط</string>
     <string name="media_play">تشغيل</string>
     <string name="media_pause">إيقاف مؤقت</string>
+    <string name="listen">استماع</string>
+    <string name="listen_no_voice">لا يوجد على هذا الجهاز صوت يقرأ هذه اللغة (%1$s) بلا إنترنت. أضِف صوتًا في إعدادات تحويل النص إلى كلام في Android.</string>
+    <string name="listen_previous">الفقرة السابقة</string>
+    <string name="listen_next">الفقرة التالية</string>
+    <string name="listen_speed">سرعة القراءة %1$s</string>
+    <string name="listen_stop">إيقاف الاستماع</string>
     <string name="slow_script_site">‏%1$s يبطئ Okapi</string>
     <string name="slow_script_page">هذه الصفحة تبطئ Okapi</string>
     <string name="slow_script_text">لا يزال نص برمجي في الصفحة يعمل، لذلك لا تستجيب الصفحة. أوقفه، أو انتظر حتى ينتهي.</string>

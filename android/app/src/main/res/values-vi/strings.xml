@@ -694,6 +694,9 @@
     <string name="voice_search">Tìm kiếm bằng giọng nói</string>
     <string name="search_in_okapi">Tìm trong Okapi</string>
     <string name="scan_qr_code">Quét mã QR</string>
+    <string name="qr_code">Mã QR</string>
+    <string name="qr_code_of">Mã QR của %1$s</string>
+    <string name="qr_code_too_long">Địa chỉ này quá dài cho mã QR. Chia sẻ hoặc Sao chép liên kết sẽ gửi đầy đủ.</string>
     <string name="scan_hint">Hướng camera vào mã QR</string>
     <string name="scan_needs_camera">Okapi cần camera để quét mã QR. Okapi chỉ dùng camera khi màn hình này mở và không giữ lại hình ảnh nào.</string>
     <string name="scan_allow_camera">Cho phép camera</string>
@@ -767,6 +770,12 @@
     <string name="media_unnamed">Một trang đang phát nội dung</string>
     <string name="media_play">Phát</string>
     <string name="media_pause">Tạm dừng</string>
+    <string name="listen">Nghe</string>
+    <string name="listen_no_voice">Không có giọng nào trên thiết bị này đọc được ngôn ngữ này (%1$s) khi không có Internet. Hãy thêm một giọng trong cài đặt chuyển văn bản thành giọng nói của Android.</string>
+    <string name="listen_previous">Đoạn trước</string>
+    <string name="listen_next">Đoạn tiếp theo</string>
+    <string name="listen_speed">Tốc độ đọc %1$s</string>
+    <string name="listen_stop">Dừng nghe</string>
     <string name="slow_script_site">%1$s đang làm Okapi chậm lại</string>
     <string name="slow_script_page">Trang này đang làm Okapi chậm lại</string>
     <string name="slow_script_text">Một tập lệnh trên trang vẫn đang chạy nên trang không phản hồi. Hãy dừng nó, hoặc chờ nó chạy xong.</string>

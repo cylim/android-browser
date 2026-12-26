@@ -291,6 +291,7 @@ class Backups(
         readerSize = reader.size,
         readerBackground = reader.background.name,
         checkForUpdates = checkForUpdates,
+        listenRate = listenRate,
     )
 
     private companion object {

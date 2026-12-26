@@ -625,6 +625,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Folder color dialog names the chosen color. A Tab showing the saved copy of a page that didn't load gets that page's title and picture.
 - Screen readers: "Pinned", "Tabs" and "Inactive Tabs" in the Tab list are headings, and a grid card reads its title, site and place, such as "3 of 12".
 
+### Listening, video and small extras, 2026-12-26
+
+- New: Listen, in the page menu, reads an article aloud from Reader view, paragraph by paragraph, marking and scrolling to the one being said. It has a bar with the paragraph before and after, Play and Pause, and a speed from 0.75× to 2×, and plays through the media notification, the lock screen and a headset like a page's sound. It reads only with a voice on the device that needs no internet, and says so when the language has none. Private Tabs and Profiles with a lock don't offer it, since the text goes to the device's speech app.
+- Checked: a page that pauses its sound when it is hidden, as YouTube's mobile site does, plays on when you leave Okapi, because the engine doesn't tell a playing page it is hidden. A device test now keeps it so.
+- New: QR code, in the page menu, shows the page's address as a QR code for another device's camera, drawn on the device. A Private Tab offers it too, and its dialog can't be captured.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

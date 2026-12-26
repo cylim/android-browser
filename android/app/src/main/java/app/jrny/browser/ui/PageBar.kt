@@ -25,6 +25,12 @@ enum class PageBar(val undo: Boolean = false) {
     IncomingLink,
     RuleOffer,
     RuleSaved,
+
+    /**
+     * Listen's controls, while it reads. A passing bar above shows over them for its time. The
+     * offers below wait for an answer, and the person asked for Listen, so its bar comes first.
+     */
+    Listen,
     Translation,
     Update,
     CookieOffer,

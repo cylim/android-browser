@@ -270,6 +270,8 @@ data class Settings(
     val reader: ReaderStyle = ReaderStyle(),
     /** Whether Okapi asks GitHub once a day for its latest release, off until the person turns it on (SPEC, "About"; ADR 0016). */
     val checkForUpdates: Boolean = false,
+    /** How fast Listen reads, in percent of the voice's usual speed, one of [LISTEN_RATES] (SPEC, "Listen"). */
+    val listenRate: Int = 100,
 ) {
     companion object {
         /** A language tag for [alwaysTranslate]: letters and digits in parts, as `zh-Hant`. */
@@ -279,6 +281,9 @@ data class Settings(
         const val MAX_ALWAYS_TRANSLATE = 64
 
         private val LANGUAGE = Regex("[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")
+
+        /** Listen's speeds, in percent, in the order a tap goes through them. */
+        val LISTEN_RATES = listOf(75, 100, 125, 150, 175, 200)
 
         const val MIN_TEXT_ZOOM = 50
         const val MAX_TEXT_ZOOM = 200
@@ -331,6 +336,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putInt(READER_SIZE, changed.reader.size)
             putString(READER_BACKGROUND, changed.reader.background.name)
             putBoolean(CHECK_FOR_UPDATES, changed.checkForUpdates)
+            putInt(LISTEN_RATE, changed.listenRate)
         }
     }
 
@@ -412,6 +418,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
                 background = ReaderBackground.entries.firstOrNull { it.name == preferences.getString(READER_BACKGROUND, null) } ?: defaults.reader.background,
             ),
             checkForUpdates = preferences.getBoolean(CHECK_FOR_UPDATES, defaults.checkForUpdates),
+            listenRate = preferences.getInt(LISTEN_RATE, defaults.listenRate).takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
         )
     }
 
@@ -447,6 +454,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val READER_SIZE = "reader_size"
         const val READER_BACKGROUND = "reader_background"
         const val CHECK_FOR_UPDATES = "check_for_updates"
+        const val LISTEN_RATE = "listen_rate"
         const val KNOWN_RELEASE = "known_release"
         const val NEXT_RELEASE_ASK = "next_release_ask"
         const val RELEASE_BAR_DISMISSED = "release_bar_dismissed"

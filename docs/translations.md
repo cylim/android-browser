@@ -37,7 +37,7 @@ More terms, kept the same way:
 | French | Marque-page | Liste de lecture | Page d'accueil | Sauvegarde | Extension | Paramètres du site |
 | German | Lesezeichen | Leseliste | Startseite | Sicherung | Erweiterung | Website-Einstellungen |
 | Hindi | बुकमार्क | पठन सूची | प्रारंभ पृष्ठ | बैकअप | एक्सटेंशन | साइट सेटिंग |
-| Indonesian | Bookmark | Daftar bacaan | Halaman awal | Cadangan | Ekstensi | Setelan situs |
+| Indonesian | Bookmark | Daftar bacaan | Halaman awal | Cadangan | Ekstensi | Pengaturan situs |
 | Italian | Segnalibro | Elenco di lettura | Pagina iniziale | Backup | Estensione | Impostazioni del sito |
 | Japanese | ブックマーク | リーディングリスト | スタートページ | バックアップ | 拡張機能 | サイト設定 |
 | Korean | 북마크 | 읽기 목록 | 시작 페이지 | 백업 | 확장 프로그램 | 사이트 설정 |
@@ -53,3 +53,20 @@ Okapi, JRNY, GeckoView, uBlock Origin, UnifiedPush, ntfy, Syncthing, Safe Browsi
 ## Security and privacy text
 
 A string that says what Okapi keeps, sends, erases or protects says exactly what the English says, in every language: the same data, the same receivers, the same conditions and the same limits. Such a string is never shortened to fit. When a translation can't say it in the room it has, the layout gives it more room.
+
+## Reviewing a language in a pull request
+
+A native speaker can review a whole language, or only the strings a pull request changes. Either way, read the language as a person using the app would, not string by string.
+
+1. Find what changed. On the pull request's "Files changed" tab, open `android/app/src/main/res/values-<language>/strings.xml`. Each changed line has its English under the same `name` in `values/strings.xml`. For a whole language, read the folder's file from the top: the strings of one screen sit together.
+2. List the strings to look at twice. From the repository's root, run `python3 .github/scripts/translation-review.py values-<language>`. It prints three kinds of hint. `term` is a string whose English names a glossary term but has no form of this language's word from the tables above. `same` is a string left as the English. `long` is a short label that grew over twice as long, so it may not fit its button. Each is a hint only: most `term` lines are a plural or a case ending, and many `same` lines are words the language uses as they are, such as "Link".
+3. Read for these, which a test can't see:
+   - the glossary words above, the same in every string, in the form the grammar asks for;
+   - the plural forms in each `<plurals>` (Android picks the form by the count, so each one must read right with its number);
+   - the same form of address all through: the language's file uses one, such as "du" in German or "vous" in French, and so does each new string;
+   - a button or menu item short enough to read at a glance, without cutting a word;
+   - a string about what Okapi keeps, sends or erases saying exactly what the English says (see "Security and privacy text").
+4. Comment on the line in the pull request with the better text, using GitHub's "Suggest changes" button, so the author can apply it in one click. Say what was wrong when it isn't plain, such as "wrong case after this preposition".
+5. When the whole language is read, say so in a comment on the pull request: "I read every string of German", with your GitHub name. The maintainer then adds the language and the date to the list of reviewed languages in SPEC, "Languages", and the website stops calling that language unchecked.
+
+`LanguagesTest` and lint check the rest: every string is there, with the same placeholders and the plural forms the language needs.

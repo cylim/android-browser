@@ -736,6 +736,14 @@ fun BrowserWindow(
                         onAddToHome = links.addToHomeScreen,
                         onSavePdf = links.savePdf,
                         onSendToDevice = if (links.sendToDevice.isNotEmpty()) ({ sendingToDevice = true }) else null,
+                        onListen = if (private || profiles.active.locked) {
+                            null
+                        } else {
+                            {
+                                draft.value = null
+                                tab.listen(readerLook, settings.settings.listenRate) { android.widget.Toast.makeText(context, R.string.reader_view_none, android.widget.Toast.LENGTH_LONG).show() }
+                            }
+                        },
                         extensions = Extensions.installed.filter { it.metaData.enabled }
                             .mapNotNull { extension -> Extensions.buttonFor(extension, tab.session)?.let { extension to it } },
                         onExtension = { Extensions.openPopup(it, tab.session) },
@@ -779,6 +787,7 @@ fun BrowserWindow(
                             // The Start Page asks in its own card.
                             if (offer == null && !private && !StartPage.shows(tab.url) && links.cookieOffer != null) add(PageBar.CookieOffer)
                         }
+                        if (tab.listen != null) add(PageBar.Listen)
                     }
                     when (PageBar.shown(present)) {
                         PageBar.Undo -> undoPrompt()
@@ -889,6 +898,16 @@ fun BrowserWindow(
                             onDismiss = links.dismissUpdate,
                         )
                         PageBar.CookieOffer -> links.cookieOffer?.let { CookieOfferPrompt(it) }
+                        PageBar.Listen -> tab.listen?.let { listen ->
+                            ListenBar(
+                                listen,
+                                onRate = { rate ->
+                                    settings.update { it.copy(listenRate = rate) }
+                                    listen.changeRate(rate)
+                                },
+                                onClose = tab::stopListening,
+                            )
+                        }
                         null -> Unit
                     }
                 },

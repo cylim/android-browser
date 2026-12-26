@@ -266,6 +266,19 @@ object JrnyIcons {
         autoMirror = true,
     )
 
+    /** Headphones (Material's "Headphones"): Listen, which reads the article aloud. */
+    val Headphones: ImageVector = icon(
+        "Headphones",
+        "M12,1c-4.97,0 -9,4.03 -9,9v7c0,1.66 1.34,3 3,3h3v-8H5v-2c0,-3.87 3.13,-7 7,-7s7,3.13 7,7v2h-4v8h3c1.66,0 3,-1.34 3,-3v-7" +
+            "c0,-4.97 -4.03,-9 -9,-9z",
+    )
+
+    /** A bar and a triangle pointing back (Material's "Skip Previous"): the paragraph before. */
+    val SkipPrevious: ImageVector = icon("SkipPrevious", "M6,6h2v12H6zM9.5,12l8.5,6V6z", autoMirror = true)
+
+    /** A triangle and a bar pointing on (Material's "Skip Next"): the next paragraph. */
+    val SkipNext: ImageVector = icon("SkipNext", "M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z", autoMirror = true)
+
     private fun icon(name: String, path: String, fillType: PathFillType = PathFillType.NonZero, autoMirror: Boolean = false): ImageVector =
         ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = autoMirror)
             .addPath(pathData = addPathNodes(path), fill = SolidColor(Color.Black), pathFillType = fillType)

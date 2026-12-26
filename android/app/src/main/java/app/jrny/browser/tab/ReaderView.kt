@@ -27,6 +27,8 @@ data class Article(
     val lang: String = "",
     val dir: String = "ltr",
     val html: String = "",
+    /** Each paragraph's text, by its element's id in [html], for Listen to read aloud (SPEC, "Listen"). */
+    val say: List<Said> = emptyList(),
 ) {
     companion object {
         private val json = Json { ignoreUnknownKeys = true }
@@ -34,10 +36,29 @@ data class Article(
         /** The article in [answer], the page's JSON, or null when it holds none. */
         fun parse(answer: String): Article? =
             runCatching { json.decodeFromString<Article>(answer) }.getOrNull()?.takeIf { it.html.isNotBlank() }
+                ?.let { article -> article.copy(say = article.say.filter(Said::valid).take(MAX_SAY)) }
+
+        /** The most paragraphs Listen reads of one article. */
+        const val MAX_SAY = 5_000
     }
+
+    /** What Listen says, in order: the title, then the paragraphs. Empty when the article has none to say. */
+    fun spoken(): List<Said> =
+        if (say.isEmpty()) emptyList() else listOfNotNull(Said(ReaderPage.TITLE_ID, title).takeIf { title.isNotBlank() }) + say
 
     /** As JSON, which [parse] reads back: how the reading list keeps a copy. */
     fun toJson(): String = json.encodeToString(serializer(), this)
+}
+
+/** A paragraph of an article: the [id] of its element on the reader page, and its [text]. */
+@Serializable
+data class Said(val id: String, val text: String) {
+    /** An id the reader page can point at (the extension keeps no other) and some text to say. */
+    fun valid(): Boolean = ID.matches(id) && text.isNotBlank()
+
+    private companion object {
+        val ID = Regex("[\\w.:-]{1,64}")
+    }
 }
 
 /**
@@ -82,7 +103,21 @@ class ReaderView private constructor(
 
     private fun page(look: ReaderLook) = ReaderPage.dataUri(document(look))
 
-    private fun show() = session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
+    /** The id of the paragraph Listen says, which the page marks and scrolls to (SPEC, "Listen"), or null. */
+    var marked: String? = null
+        private set
+
+    private fun show() = session.load(GeckoSession.Loader().uri(page + marked?.let { "#$it" }.orEmpty()).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
+
+    /**
+     * Marks the element [id] and scrolls to it: the page's address goes to `#id` in the same
+     * document, which its style marks as the `:target`, with no script.
+     */
+    fun mark(id: String) {
+        if (article == null || id == marked) return
+        marked = id
+        show()
+    }
 
     /** Shows the article with [look], as the person changed it, from its top. */
     fun restyle(look: ReaderLook) {
@@ -143,7 +178,9 @@ class ReaderView private constructor(
             val reader = ReaderView(address, article, session, look, document)
             session.navigationDelegate = object : NavigationDelegate {
                 override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
-                    if (request.uri == reader.page) return GeckoResult.allow()
+                    // The page itself, or a place in it: Listen's paragraph or a footnote. A data:
+                    // address holds no '#', so what comes before one is the page's.
+                    if (request.uri.substringBefore('#') == reader.page) return GeckoResult.allow()
                     // Only the person's tap leaves the article, and only for a web page, which
                     // loads in the Tab. A page can't navigate here by itself: it runs no scripts.
                     if (request.hasUserGesture && !request.isRedirect && WebAddress.isWebAddress(request.uri)) onLink(request.uri)
@@ -188,7 +225,7 @@ object ReaderPage {
             append("<style>").append(style(look)).append("</style></head><body><main>")
             if (note != null) append("<p class=\"note\" id=\"okapi-note\">").append(escape(note)).append("</p>")
             append("<p class=\"site\">").append(escape(site)).append("</p>")
-            if (article.title.isNotBlank()) append("<h1 class=\"title\">").append(escape(article.title)).append("</h1>")
+            if (article.title.isNotBlank()) append("<h1 class=\"title\" id=\"$TITLE_ID\">").append(escape(article.title)).append("</h1>")
             if (article.byline.isNotBlank()) append("<p class=\"byline\">").append(escape(article.byline)).append("</p>")
             append("<article>").append(article.html).append("</article></main></body></html>")
         }
@@ -209,6 +246,9 @@ object ReaderPage {
             else -> append(c)
         }
     }
+
+    /** The id of the article's title on the reader page, which Listen says first. */
+    const val TITLE_ID = "okapi-title"
 
     private val LANG = Regex("[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*")
     private val COLOR = Regex("#[0-9a-fA-F]{6}")
@@ -235,6 +275,7 @@ object ReaderPage {
             blockquote { margin: 16px 0; padding-inline-start: 16px; border-inline-start: 3px solid ${c(look.secondary)}; }
             table { border-collapse: collapse; display: block; overflow-x: auto; }
             td, th { border: 1px solid ${c(look.secondary)}; padding: 4px 8px; }
+            :target { background: color-mix(in srgb, ${c(look.link)} 18%, transparent); border-radius: 4px; scroll-margin-block: 30vh; }
         """.trimIndent()
     }
 }

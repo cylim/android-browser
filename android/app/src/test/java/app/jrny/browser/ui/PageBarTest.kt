@@ -20,6 +20,14 @@ class PageBarTest {
     }
 
     @Test
+    fun listensControlsShowOverAnOfferThatWaitsForAnAnswer() {
+        for (offer in listOf(PageBar.Translation, PageBar.Update, PageBar.CookieOffer)) {
+            assertEquals("Listen with $offer", PageBar.Listen, PageBar.shown(setOf(offer, PageBar.Listen)))
+        }
+        assertEquals(PageBar.FileSaved, PageBar.shown(setOf(PageBar.FileSaved, PageBar.Listen)))
+    }
+
+    @Test
     fun withNoBarNoneShows() {
         assertEquals(null, PageBar.shown(emptySet()))
     }
