@@ -38,7 +38,8 @@ internal fun passwordManagers(context: Context): Intent {
     return Intent(action, Uri.parse("package:${context.packageName}"))
 }
 
-private fun choosePasswordManager(context: Context) {
+/** Opens Android's list of password managers, or Android's settings where it has none. */
+internal fun choosePasswordManager(context: Context) {
     try {
         context.startActivity(passwordManagers(context))
     } catch (_: ActivityNotFoundException) {

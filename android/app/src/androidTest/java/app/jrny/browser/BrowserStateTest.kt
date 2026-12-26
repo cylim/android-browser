@@ -2227,6 +2227,45 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * The offer to turn on "Check for new versions" waits for a run after the cookie notice offer
+     * was answered, or comes at once when there is no cookie offer, and goes for good once answered.
+     */
+    @Test
+    fun theOfferToCheckForNewVersionsComesOnceAfterTheCookieOffer() {
+        val first = newBrowser()
+        assertFalse("asked in the same run as the cookie offer", onMain { first.updateOfferDue(cookieOfferMade = true) })
+        assertTrue("without a cookie offer it comes at once", onMain { first.updateOfferDue(cookieOfferMade = false) })
+        onMain { first.answerCookieOffer() }
+        assertFalse("still the same run", onMain { first.updateOfferDue(cookieOfferMade = true) })
+
+        val next = newBrowser()
+        assertTrue(onMain { next.updateOfferDue(cookieOfferMade = true) })
+        assertFalse("over a page only after a few pages", onMain { next.updateBarDue(cookieOfferMade = true) })
+        onMain { next.answerUpdateOffer(check = true) }
+        assertTrue(onMain { next.settings.value.checkForUpdates })
+        assertFalse(onMain { next.updateOfferDue(cookieOfferMade = true) })
+        assertFalse("a new run asks no more", newBrowser().updateOfferDue(cookieOfferMade = false))
+    }
+
+    /** The bar that says nothing saves a sign-in shows once ever, and keeps no site. */
+    @Test
+    fun theSignInNoticeShowsOnceEver() {
+        val browser = newBrowser()
+        assertFalse(onMain { browser.signInNotice })
+        onMain { browser.signedInWithoutManager() }
+        assertTrue(onMain { browser.signInNotice })
+        onMain { browser.dismissSignInNotice() }
+        onMain { browser.signedInWithoutManager() }
+        assertFalse("shown twice", onMain { browser.signInNotice })
+        val again = newBrowser()
+        onMain { again.signedInWithoutManager() }
+        assertFalse("shown again in a new run", onMain { again.signInNotice })
+        // What it keeps is one flag, no site.
+        val kept = context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE).all.filterKeys { "sign_in" in it }
+        assertEquals(mapOf("sign_in_notice_shown" to true), kept)
+    }
+
     @Test
     fun aDownloadABrokenConnectionStoppedGoesOnOnceTheDeviceIsOnlineAgain() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789", "/paused.txt" to "ranged:paused.txt:0123456789")).use { server ->

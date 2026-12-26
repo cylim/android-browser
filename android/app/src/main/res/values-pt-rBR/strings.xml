@@ -982,4 +982,18 @@
     <string name="folder_color">Cor…</string>
     <string name="folder_color_title">Cor da pasta</string>
     <string name="folder_no_color">Sem cor</string>
+    <string name="sync_carrier">Um app de transporte mantém uma pasta igual em cada um dos seus dispositivos, já que o Okapi não alcança sozinho seus outros dispositivos. O Syncthing-Fork do F-Droid foi testado com o Okapi e funciona, e o app de um drive na nuvem pode funcionar quando o seletor de pastas do Android mostra as pastas dele.</string>
+    <string name="sync_newest_file">O arquivo mais recente veio de %1$s, gravado %2$s.</string>
+    <string name="sync_no_other_file">O arquivo de nenhum outro dispositivo chegou a esta pasta ainda. Ative a sincronização lá com a mesma frase secreta e confira se o app de transporte leva esta pasta.</string>
+    <string name="sync_other_devices">Outros dispositivos</string>
+    <string name="sync_remove_device">Remover %1$s</string>
+    <string name="sync_remove_explanation">Remova um dispositivo que não sincroniza mais, como um do qual o Okapi foi removido. O que ele trouxe fica aqui. Um dispositivo que ainda sincroniza volta na próxima sincronização.</string>
+    <string name="sync_other_tabs_when">Abas em %1$s, sincronizado %2$s</string>
+    <string name="update_offer_title">Saber das novas versões?</string>
+    <string name="update_offer_text">O Okapi não se atualiza sozinho. Com \"Verificar novas versões\" ativado, ele pergunta ao GitHub uma vez por dia pela versão mais recente e avisa quando sai uma mais nova. A solicitação não leva cookies nem nada sobre você ou suas páginas. Sobre guarda esta escolha.</string>
+    <string name="update_offer_no">Não verificar</string>
+    <string name="update_offer_yes">Verificar</string>
+    <string name="push_on_reload">O push está ativado pelo %1$s. Recarregue uma página de %2$s para que o site possa se inscrever.</string>
+    <string name="sign_in_not_saved">Nada salva este login. O Android não tem um gerenciador de senhas definido, e o Okapi não guarda senhas.</string>
+    <string name="sign_in_choose_manager">Escolher um</string>
 </resources>

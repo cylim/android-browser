@@ -457,12 +457,12 @@ abstract class TabDao {
 
     /**
      * Opens [url] as a new Tab at the end of [profileId]'s list without selecting it: the shown
-     * Tab stays (SPEC, "Link and image menu"). It counts as the least recently used. Returns its
+     * Tab stays (SPEC, "Link and image menu"). It shows [title] until its page loads. It counts as the least recently used. Returns its
      * id, or null when the Profile is gone.
      */
     @Transaction
-    open suspend fun openBehind(profileId: Long, url: String): Long? =
-        if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId))) else null
+    open suspend fun openBehind(profileId: Long, url: String, title: String = ""): Long? =
+        if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, title = title, lastUsed = 0, position = nextPosition(profileId))) else null
 
     /** [profileId]'s Tab ids in the order the Tab list shows them in. */
     @Query("SELECT id FROM tabs WHERE profileId = :profileId ORDER BY position, id")

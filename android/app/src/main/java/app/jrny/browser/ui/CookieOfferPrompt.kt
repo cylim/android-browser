@@ -24,28 +24,37 @@ import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
 
 /**
- * The Start Page's offer to hide cookie notices (SPEC, "uBlock Origin, installed by default"),
- * as a bar over a page, for a person who never sees a Start Page. As there, "Keep them" and "Hide
- * them" are buttons of the same kind and size, and either answer ends the offer for good.
+ * A question Okapi asks once, on the Start Page, or over a page for a person who never sees one,
+ * and never in a Private Tab. Its two answers are of the same kind and size, so neither is the
+ * one the page leans to, and either ends the offer for good. [prefix] names its test tags.
  */
+enum class OneTimeOffer(val title: Int, val text: Int, val no: Int, val yes: Int, val prefix: String, val noTag: String, val yesTag: String) {
+    /** To hide cookie notices (SPEC, "uBlock Origin, installed by default"). "Hide them" opens uBlock Origin's page. */
+    CookieNotices(R.string.cookie_offer_title, R.string.cookie_offer_text, R.string.cookie_offer_keep, R.string.cookie_offer_hide, "cookie", "keep", "hide"),
+
+    /** To turn on "Check for new versions" (SPEC, "About"). */
+    Updates(R.string.update_offer_title, R.string.update_offer_text, R.string.update_offer_no, R.string.update_offer_yes, "update", "no", "yes"),
+}
+
+/** [offer] as a bar over a page. True answers yes. */
 @Composable
-fun CookieOfferPrompt(answer: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+fun OfferPrompt(offer: OneTimeOffer, answer: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 6.dp,
         // Read out when it appears, as the other bars over a page are.
-        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("cookie-offer-prompt"),
+        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("${offer.prefix}-offer-prompt"),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(R.string.cookie_offer_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.cookie_offer_text), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(offer.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+            Text(stringResource(offer.text), style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
-                    Triple(R.string.cookie_offer_keep, "cookie-bar-keep", false),
-                    Triple(R.string.cookie_offer_hide, "cookie-bar-hide", true),
-                ).forEach { (label, tag, hide) ->
-                    TextButton(onClick = { answer(hide) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) {
+                    Triple(offer.no, "${offer.prefix}-bar-${offer.noTag}", false),
+                    Triple(offer.yes, "${offer.prefix}-bar-${offer.yesTag}", true),
+                ).forEach { (label, tag, yes) ->
+                    TextButton(onClick = { answer(yes) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) {
                         Text(stringResource(label), color = MaterialTheme.colorScheme.inversePrimary, textAlign = TextAlign.Center)
                     }
                 }

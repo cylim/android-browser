@@ -19,6 +19,9 @@ enum class PageBar(val undo: Boolean = false) {
     Handoff,
     BlockedPopup,
 
+    /** Nothing saves the sign-in the page sent: Android has no password manager. */
+    SignInNotice,
+
     /** A page saved for the reading list, or not. */
     Note,
     OpenedBehind,
@@ -28,6 +31,7 @@ enum class PageBar(val undo: Boolean = false) {
     Translation,
     Update,
     CookieOffer,
+    UpdateOffer,
     ;
 
     companion object {

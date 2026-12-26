@@ -934,4 +934,18 @@
     <string name="folder_color">Màu…</string>
     <string name="folder_color_title">Màu thư mục</string>
     <string name="folder_no_color">Không màu</string>
+    <string name="sync_carrier">Ứng dụng vận chuyển giữ một thư mục giống nhau trên mọi thiết bị của bạn, vì Okapi không tự kết nối tới các thiết bị khác của bạn. Syncthing-Fork từ F-Droid đã được thử với Okapi và hoạt động, còn ứng dụng của ổ đĩa đám mây có thể hoạt động khi bộ chọn thư mục của Android hiện các thư mục của nó.</string>
+    <string name="sync_newest_file">Tệp mới nhất đến từ %1$s, được ghi %2$s.</string>
+    <string name="sync_no_other_file">Chưa có tệp của thiết bị nào khác tới thư mục này. Hãy bật đồng bộ ở đó với cùng cụm mật khẩu, và kiểm tra rằng ứng dụng vận chuyển có chuyển thư mục này.</string>
+    <string name="sync_other_devices">Thiết bị khác</string>
+    <string name="sync_remove_device">Xóa %1$s</string>
+    <string name="sync_remove_explanation">Xóa một thiết bị không còn đồng bộ, như thiết bị đã gỡ Okapi. Những gì nó mang tới vẫn ở đây. Thiết bị vẫn đồng bộ sẽ trở lại ở lần đồng bộ tiếp theo.</string>
+    <string name="sync_other_tabs_when">Thẻ trên %1$s, đồng bộ %2$s</string>
+    <string name="update_offer_title">Nhận tin về phiên bản mới?</string>
+    <string name="update_offer_text">Okapi không tự cập nhật. Khi bật \"Kiểm tra phiên bản mới\", Okapi hỏi GitHub mỗi ngày một lần về bản phát hành mới nhất và báo khi có bản mới hơn. Yêu cầu không mang cookie nào và không có gì về bạn hay các trang của bạn. Lựa chọn này nằm trong Giới thiệu.</string>
+    <string name="update_offer_no">Không kiểm tra</string>
+    <string name="update_offer_yes">Kiểm tra</string>
+    <string name="push_on_reload">Push đã bật qua %1$s. Hãy tải lại một trang của %2$s để trang web có thể đăng ký.</string>
+    <string name="sign_in_not_saved">Không có gì lưu thông tin đăng nhập này. Android chưa đặt trình quản lý mật khẩu nào, và Okapi không lưu mật khẩu nào.</string>
+    <string name="sign_in_choose_manager">Chọn một trình</string>
 </resources>

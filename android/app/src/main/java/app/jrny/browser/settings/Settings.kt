@@ -371,6 +371,16 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         get() = preferences.getBoolean(COOKIE_OFFER_ANSWERED, false)
         set(value) = preferences.edit { putBoolean(COOKIE_OFFER_ANSWERED, value) }
 
+    /** Whether the bar said that nothing saves sign-ins, as Android had no password manager (SPEC, "Browsing features"). It names no site. Not a setting. */
+    var signInNoticeShown: Boolean
+        get() = preferences.getBoolean(SIGN_IN_NOTICE_SHOWN, false)
+        set(value) = preferences.edit { putBoolean(SIGN_IN_NOTICE_SHOWN, value) }
+
+    /** Whether the person answered the offer to turn on "Check for new versions", either way (SPEC, "About"). Not a setting, so no backup carries it. */
+    var updateOfferAnswered: Boolean
+        get() = preferences.getBoolean(UPDATE_OFFER_ANSWERED, false)
+        set(value) = preferences.edit { putBoolean(UPDATE_OFFER_ANSWERED, value) }
+
     /**
      * Whether a camera or microphone ask asked Android for notifications already, for the
      * recording notification (SPEC, "Camera and microphone"), so it asks once. Not a setting, so
@@ -442,6 +452,8 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val ADDRESS_BAR_TOP = "address_bar_top"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
+        const val UPDATE_OFFER_ANSWERED = "update_offer_answered"
+        const val SIGN_IN_NOTICE_SHOWN = "sign_in_notice_shown"
         const val RECORDING_NOTICE_ASKED = "recording_notice_asked"
         const val HTTPS_ONLY = "https_only"
         const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"

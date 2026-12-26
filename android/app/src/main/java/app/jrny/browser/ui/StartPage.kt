@@ -207,6 +207,8 @@ fun StartPage(
     onRemovePage: (Visit) -> Unit = {},
     /** Answers the offer to hide cookie notices, true to hide them, or null while none is made. */
     cookieOffer: ((Boolean) -> Unit)? = null,
+    /** Answers the offer to turn on "Check for new versions", or null while none is made. It waits while the cookie offer is made. */
+    updateOffer: ((Boolean) -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
     /** What the system takes at the edges: the content stays clear of it, and the color runs under it. */
     contentInsets: WindowInsets = WindowInsets(0),
@@ -230,8 +232,9 @@ fun StartPage(
             ) {
                 val column = Modifier.widthIn(max = START_PAGE_MAX_WIDTH).fillMaxWidth().padding(horizontal = START_PAGE_GUTTER)
                 item(key = "profile") { ProfileHeader(profile, column) }
-                if (cookieOffer != null && content != null && content != StartPageContent.Private) {
-                    item(key = "cookie-offer") { CookieOffer(cardColor, cookieOffer, column) }
+                val offer = cookieOffer?.let { OneTimeOffer.CookieNotices to it } ?: updateOffer?.let { OneTimeOffer.Updates to it }
+                if (offer != null && content != null && content != StartPageContent.Private) {
+                    item(key = "offer-${offer.first}") { Offer(offer.first, cardColor, offer.second, column) }
                 }
                 when (content) {
                     StartPageContent.Private -> item(key = "note") { PrivateNote(profile, cardColor, column) }
@@ -492,23 +495,19 @@ private fun PrivateNote(profile: Profile, cardColor: Color, modifier: Modifier) 
     )
 }
 
-/**
- * The one offer to hide cookie notices (SPEC, "uBlock Origin, installed by default"): two answers
- * of the same kind and size, side by side, so neither is the one the page leans to. "Hide them"
- * opens uBlock Origin's page, where Subscribe turns its list on.
- */
+/** A [OneTimeOffer] in a card: two answers of the same kind and size, side by side. */
 @Composable
-private fun CookieOffer(cardColor: Color, answer: (Boolean) -> Unit, modifier: Modifier) {
-    Surface(color = cardColor, shape = CARD_SHAPE, modifier = modifier.padding(top = START_PAGE_GUTTER).testTag("start-page-cookie-offer")) {
+private fun Offer(offer: OneTimeOffer, cardColor: Color, answer: (Boolean) -> Unit, modifier: Modifier) {
+    Surface(color = cardColor, shape = CARD_SHAPE, modifier = modifier.padding(top = START_PAGE_GUTTER).testTag("start-page-${offer.prefix}-offer")) {
         Column(Modifier.padding(START_PAGE_TEXT_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.cookie_offer_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-            Text(stringResource(R.string.cookie_offer_text), style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(offer.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+            Text(stringResource(offer.text), style = MaterialTheme.typography.bodyMedium)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 listOf(
-                    Triple(R.string.cookie_offer_keep, "cookie-offer-keep", false),
-                    Triple(R.string.cookie_offer_hide, "cookie-offer-hide", true),
-                ).forEach { (label, tag, hide) ->
-                    OutlinedButton(onClick = { answer(hide) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) {
+                    Triple(offer.no, "${offer.prefix}-offer-${offer.noTag}", false),
+                    Triple(offer.yes, "${offer.prefix}-offer-${offer.yesTag}", true),
+                ).forEach { (label, tag, yes) ->
+                    OutlinedButton(onClick = { answer(yes) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) {
                         Text(stringResource(label), textAlign = TextAlign.Center)
                     }
                 }

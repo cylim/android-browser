@@ -528,6 +528,17 @@ class Tab(
     var autoplayBlocked by mutableStateOf(false)
         private set
 
+    /**
+     * True once the shown page sent a sign-in form, as the engine saw it, until the window reads
+     * it ([takeSignIn]). Okapi keeps no passwords, so the window may say that nothing saves it.
+     * Nothing of the sign-in or its site is kept. Never in a Private Tab.
+     */
+    var signedIn by mutableStateOf(false)
+        private set
+
+    /** Whether the page sent a sign-in form since the last call, and forgets it. */
+    fun takeSignIn(): Boolean = signedIn.also { signedIn = false }
+
     /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
     private var popupNoticeDismissed = false
 
@@ -2007,6 +2018,19 @@ class Tab(
                 answer.complete(prompt.confirm(if (open) AllowOrDeny.ALLOW else AllowOrDeny.DENY))
             }
             return answer
+        }
+
+        /**
+         * The engine saw the page send a sign-in form and asks to save it. Okapi keeps no
+         * passwords: it declines, and the password manager, if there is one, offers through
+         * Android Autofill. The login it was given is let go of here.
+         */
+        override fun onLoginSave(
+            session: GeckoSession,
+            request: PromptDelegate.AutocompleteRequest<org.mozilla.geckoview.Autocomplete.LoginSaveOption>,
+        ): GeckoResult<PromptResponse> {
+            if (!profile.isPrivate && shows(session)) signedIn = true
+            return GeckoResult.fromValue(request.dismiss())
         }
 
         /** The page's own Share button, through Android's share sheet. */

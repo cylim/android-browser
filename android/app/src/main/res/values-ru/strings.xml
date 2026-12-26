@@ -1006,4 +1006,18 @@
     <string name="folder_color">Цвет…</string>
     <string name="folder_color_title">Цвет папки</string>
     <string name="folder_no_color">Без цвета</string>
+    <string name="sync_carrier">Приложение-переносчик поддерживает одну папку одинаковой на всех ваших устройствах, потому что Okapi сам не связывается с другими вашими устройствами. Syncthing-Fork из F-Droid проверен с Okapi и работает, а приложение облачного диска может работать, если выбор папки в Android показывает его папки.</string>
+    <string name="sync_newest_file">Самый новый файл пришёл с устройства %1$s, записан %2$s.</string>
+    <string name="sync_no_other_file">Файл другого устройства пока не появился в этой папке. Включите там синхронизацию с той же парольной фразой и проверьте, что приложение-переносчик переносит эту папку.</string>
+    <string name="sync_other_devices">Другие устройства</string>
+    <string name="sync_remove_device">Удалить %1$s</string>
+    <string name="sync_remove_explanation">Удалите устройство, которое больше не синхронизируется, например то, с которого удалили Okapi. То, что оно принесло, остаётся здесь. Устройство, которое ещё синхронизируется, вернётся при следующей синхронизации.</string>
+    <string name="sync_other_tabs_when">Вкладки на устройстве %1$s, синхронизация %2$s</string>
+    <string name="update_offer_title">Узнавать о новых версиях?</string>
+    <string name="update_offer_text">Okapi не обновляется сам. Если включить \"Проверять новые версии\", он раз в день спрашивает GitHub о своём последнем выпуске и сообщает, когда выходит более новый. Запрос не содержит файлов cookie и ничего о вас или ваших страницах. Этот выбор хранится в разделе \"О приложении\".</string>
+    <string name="update_offer_no">Не проверять</string>
+    <string name="update_offer_yes">Проверять</string>
+    <string name="push_on_reload">Пуш включён через %1$s. Обновите страницу %2$s, чтобы сайт мог подписаться.</string>
+    <string name="sign_in_not_saved">Эти данные для входа ничто не сохраняет. В Android не выбран менеджер паролей, а Okapi не хранит пароли.</string>
+    <string name="sign_in_choose_manager">Выбрать</string>
 </resources>

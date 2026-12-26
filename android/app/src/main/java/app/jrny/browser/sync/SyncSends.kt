@@ -9,8 +9,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class SentTab(val id: String, val to: String, val profile: String, val url: String, val title: String = "", val sentAt: Long = 0)
 
-/** Another device that syncs through the folder, as its file names it. */
-data class SyncDevice(val id: String, val name: String)
+/** Another device that syncs through the folder, as its file names it, and when it last wrote its file. */
+data class SyncDevice(val id: String, val name: String, val lastSynced: Long = 0)
 
 /**
  * What this device keeps of sent Tabs: those it sent that the other device hasn't opened yet, and

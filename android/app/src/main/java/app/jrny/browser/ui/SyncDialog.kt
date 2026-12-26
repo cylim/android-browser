@@ -5,6 +5,14 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.heading
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -47,6 +55,10 @@ class SyncUi(
     /** Uses another folder, after the last one couldn't be reached. */
     val setFolder: (Uri) -> Unit = {},
     val stop: () -> Unit = {},
+    /** The other devices whose files the last sync read, newest first. */
+    val devices: List<app.jrny.browser.sync.SyncDevice> = emptyList(),
+    /** Removes a device's file from the folder, for one that no longer syncs. */
+    val remove: (app.jrny.browser.sync.SyncDevice) -> Unit = {},
 )
 
 /** What the Settings row says: Off, or when sync last finished, or what went wrong. */
@@ -93,6 +105,7 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(stringResource(R.string.sync_body), style = MaterialTheme.typography.bodyMedium)
                 if (config == null) {
+                    Text(stringResource(R.string.sync_carrier), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp).testTag("sync-carrier"))
                     Text(stringResource(R.string.sync_what), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                     OutlinedTextField(
                         value = name,
@@ -158,6 +171,7 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                             modifier = Modifier.padding(top = 8.dp).testTag("sync-unreadable"),
                         )
                     }
+                    OtherDevices(sync.devices, sync.remove)
                     SwitchRow(R.string.backup_include_history, config.history, "sync-history") { sync.setHistory(it) }
                     TextButton(onClick = sync.stop, modifier = Modifier.testTag("sync-stop")) { Text(stringResource(R.string.sync_turn_off)) }
                 }
@@ -178,6 +192,40 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(if (config == null) R.string.cancel else R.string.close)) } },
     )
+}
+
+/**
+ * Where the other devices' files stand: which came in last, and when, or that none has yet, so a
+ * carrier app that carries nothing shows. Then each device, with when it last synced and a way to
+ * remove one that no longer does.
+ */
+@Composable
+private fun OtherDevices(devices: List<app.jrny.browser.sync.SyncDevice>, remove: (app.jrny.browser.sync.SyncDevice) -> Unit) {
+    val newest = devices.maxByOrNull { it.lastSynced }
+    Text(
+        if (newest == null) stringResource(R.string.sync_no_other_file) else stringResource(R.string.sync_newest_file, newest.name.ifBlank { stringResource(R.string.sync_another_device) }, ago(newest.lastSynced)),
+        style = MaterialTheme.typography.bodyMedium,
+        modifier = Modifier.padding(top = 8.dp).testTag("sync-newest"),
+    )
+    if (devices.isEmpty()) return
+    Text(
+        stringResource(R.string.sync_other_devices),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+    )
+    devices.forEach { device ->
+        val name = device.name.ifBlank { stringResource(R.string.sync_another_device) }
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("sync-device-${device.id}")) {
+            Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
+                Text(name, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                Text(syncedAgo(device.lastSynced), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = { remove(device) }, modifier = Modifier.testTag("sync-remove-${device.id}")) {
+                Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.sync_remove_device, name))
+            }
+        }
+    }
+    Text(stringResource(R.string.sync_remove_explanation), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
 }
 
 @Composable
@@ -216,8 +264,11 @@ private fun Problem(text: Int) {
 
 /** When a sync finished: "Last synced just now" within a minute, else "Last synced 5 minutes ago" and the like. */
 @Composable
-private fun syncedAgo(time: Long): String =
+internal fun syncedAgo(time: Long): String =
     if (System.currentTimeMillis() - time < DateUtils.MINUTE_IN_MILLIS) stringResource(R.string.sync_last_just_now) else stringResource(R.string.sync_last, DateUtils.getRelativeTimeSpanString(time).toString())
+
+/** "5 minutes ago" and the like, in the device's language. */
+internal fun ago(time: Long): String = DateUtils.getRelativeTimeSpanString(time).toString()
 
 /** Longer than any device's name. */
 private const val MAX_NAME = 60

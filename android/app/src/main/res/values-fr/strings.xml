@@ -982,4 +982,18 @@
     <string name="folder_color">Couleur…</string>
     <string name="folder_color_title">Couleur du dossier</string>
     <string name="folder_no_color">Aucune couleur</string>
+    <string name="sync_carrier">Une appli de transport garde un même dossier identique sur chacun de vos appareils, car Okapi n\'atteint pas lui-même vos autres appareils. Syncthing-Fork, de F-Droid, a été essayé avec Okapi et fonctionne, et l\'appli d\'un stockage en ligne peut fonctionner quand le sélecteur de dossiers d\'Android montre ses dossiers.</string>
+    <string name="sync_newest_file">Le fichier le plus récent vient de %1$s, écrit %2$s.</string>
+    <string name="sync_no_other_file">Aucun fichier d\'un autre appareil n\'est encore arrivé dans ce dossier. Activez la synchronisation là-bas avec la même phrase secrète, et vérifiez que l\'appli de transport transporte ce dossier.</string>
+    <string name="sync_other_devices">Autres appareils</string>
+    <string name="sync_remove_device">Retirer %1$s</string>
+    <string name="sync_remove_explanation">Retirez un appareil qui ne se synchronise plus, par exemple un appareil dont Okapi a été désinstallé. Ce qu\'il a apporté reste ici. Un appareil qui se synchronise encore revient à sa prochaine synchronisation.</string>
+    <string name="sync_other_tabs_when">Onglets sur %1$s, synchronisé %2$s</string>
+    <string name="update_offer_title">Être informé des nouvelles versions ?</string>
+    <string name="update_offer_text">Okapi ne se met pas à jour tout seul. Avec \"Rechercher les nouvelles versions\" activé, il demande une fois par jour à GitHub sa dernière version et vous prévient quand une plus récente est sortie. La requête ne contient aucun cookie et rien sur vous ni sur vos pages. À propos garde ce choix.</string>
+    <string name="update_offer_no">Ne pas rechercher</string>
+    <string name="update_offer_yes">Rechercher</string>
+    <string name="push_on_reload">Push est activé via %1$s. Actualisez une page de %2$s pour que le site puisse s\'abonner.</string>
+    <string name="sign_in_not_saved">Rien n\'enregistre cet identifiant. Aucun gestionnaire de mots de passe n\'est choisi dans Android, et Okapi ne garde aucun mot de passe.</string>
+    <string name="sign_in_choose_manager">En choisir un</string>
 </resources>

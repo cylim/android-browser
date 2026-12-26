@@ -934,4 +934,18 @@
     <string name="folder_color">颜色…</string>
     <string name="folder_color_title">文件夹颜色</string>
     <string name="folder_no_color">无颜色</string>
+    <string name="sync_carrier">传送应用会让一个文件夹在你的每台设备上保持相同，因为 Okapi 自己不会连接你的其他设备。F-Droid 上的 Syncthing-Fork 已和 Okapi 一起试过，可以使用；云盘应用在 Android 的文件夹选择器显示其文件夹时也可能可以使用。</string>
+    <string name="sync_newest_file">最新的文件来自 %1$s，写入于%2$s。</string>
+    <string name="sync_no_other_file">还没有其他设备的文件到达这个文件夹。请在那台设备上用相同的密码短语开启同步，并检查传送应用是否在传送这个文件夹。</string>
+    <string name="sync_other_devices">其他设备</string>
+    <string name="sync_remove_device">移除 %1$s</string>
+    <string name="sync_remove_explanation">移除不再同步的设备，例如已卸载 Okapi 的设备。它带来的内容会留在这里。仍在同步的设备会在下次同步时重新出现。</string>
+    <string name="sync_other_tabs_when">%1$s 上的标签页，同步于%2$s</string>
+    <string name="update_offer_title">要获知新版本吗？</string>
+    <string name="update_offer_text">Okapi 不会自行更新。开启“检查新版本”后，它每天向 GitHub 询问一次最新版本，并在有更新的版本时告诉你。请求不带任何 Cookie，也不带任何关于你或你的页面的信息。这个选择保存在“关于”中。</string>
+    <string name="update_offer_no">不检查</string>
+    <string name="update_offer_yes">检查</string>
+    <string name="push_on_reload">已通过 %1$s 开启推送。请重新加载 %2$s 的一个页面，以便该网站订阅。</string>
+    <string name="sign_in_not_saved">没有任何东西会保存这次登录。Android 未设置密码管理器，而 Okapi 不保存任何密码。</string>
+    <string name="sign_in_choose_manager">选择一个</string>
 </resources>

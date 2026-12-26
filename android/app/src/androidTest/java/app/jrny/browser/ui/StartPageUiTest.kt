@@ -84,6 +84,9 @@ class StartPageUiTest {
     /** How the person answered the offer to hide cookie notices, while it is made. */
     private var cookieOffer by mutableStateOf<((Boolean) -> Unit)?>(null)
     private val cookieAnswers = mutableListOf<Boolean>()
+    /** How the person answered the offer to turn on "Check for new versions", while it is made. */
+    private var updateOffer by mutableStateOf<((Boolean) -> Unit)?>(null)
+    private val updateAnswers = mutableListOf<Boolean>()
     private val opened = mutableListOf<Bookmark>()
     private val unpinned = mutableListOf<Bookmark>()
     private val renamed = mutableListOf<Pair<Bookmark, String>>()
@@ -133,7 +136,7 @@ class StartPageUiTest {
                         ),
                         TestProfiles.ui(),
                         library = LibraryUi(visits = visits, deletePage = { removed += it }),
-                        settings = SettingsUi(cookieOffer = cookieOffer),
+                        settings = SettingsUi(cookieOffer = cookieOffer, updateOffer = updateOffer),
                         startPagePages = pages(),
                     )
                 }
@@ -302,6 +305,37 @@ class StartPageUiTest {
         cookieOffer = { cookieAnswers += it; cookieOffer = null }
         compose.onNodeWithTag("cookie-offer-hide").performClick()
         assertEquals(listOf(false, true), cookieAnswers)
+    }
+
+    @Test
+    fun theOfferToCheckForNewVersionsWaitsForTheCookieOfferAndGivesBothAnswersTheSameWeight() {
+        cookieOffer = { cookieAnswers += it; cookieOffer = null }
+        updateOffer = { updateAnswers += it; updateOffer = null }
+        show(PHONE_PORTRAIT)
+        // One question at a time: the cookie offer first.
+        compose.onNodeWithTag("start-page-cookie-offer").assertIsDisplayed()
+        compose.onNodeWithTag("start-page-update-offer").assertDoesNotExist()
+        compose.onNodeWithTag("cookie-offer-keep").performClick()
+        compose.onNodeWithTag("start-page-update-offer").assertIsDisplayed()
+        compose.onNodeWithText("Hear of new versions?").assertIsDisplayed()
+        compose.onNodeWithText("nothing about you or your pages", substring = true).assertIsDisplayed()
+        val no = compose.onNodeWithTag("update-offer-no").assertIsDisplayed().getUnclippedBoundsInRoot()
+        val yes = compose.onNodeWithTag("update-offer-yes").assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertEquals((no.right - no.left).value, (yes.right - yes.left).value, 1.5f)
+        assertEquals((no.bottom - no.top).value, (yes.bottom - yes.top).value, 1.5f)
+        val height = compose.onNodeWithTag("update-offer-yes").fetchSemanticsNode().size.height
+        assertTrue("a 48dp target, not ${height / appDensity}dp", height >= 48f * appDensity - 1f)
+        compose.onNodeWithTag("update-offer-yes").performClick()
+        compose.onNodeWithTag("start-page-update-offer").assertDoesNotExist()
+        assertEquals(listOf(true), updateAnswers)
+    }
+
+    @Test
+    fun aPrivateTabMakesNoOfferToCheckForNewVersions() {
+        updateOffer = { updateAnswers += it }
+        show(PHONE_PORTRAIT, selected = private)
+        compose.onNodeWithTag("start-page-private").assertIsDisplayed()
+        compose.onNodeWithTag("start-page-update-offer").assertDoesNotExist()
     }
 
     @Test

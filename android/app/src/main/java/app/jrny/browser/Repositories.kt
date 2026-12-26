@@ -108,7 +108,11 @@ class BrowserServices(
             backups,
             folderOf = { app.jrny.browser.sync.DocumentFolder(context.contentResolver, android.net.Uri.parse(it)) },
             scope,
-            openTab = { profile, url -> repositories.tabs.openBehind(profile, url) != null },
+            openTab = { profile, url, title -> repositories.tabs.openBehind(profile, url, title) != null },
+            machine = app.jrny.browser.sync.SyncFile.machineOf(
+                android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID),
+                context.packageName,
+            ),
         )
     }
 

@@ -934,4 +934,18 @@
     <string name="folder_color">Warna…</string>
     <string name="folder_color_title">Warna folder</string>
     <string name="folder_no_color">Tanpa warna</string>
+    <string name="sync_carrier">Aplikasi pembawa menjaga satu folder tetap sama di setiap perangkat Anda, karena Okapi tidak menjangkau perangkat lain Anda sendiri. Syncthing-Fork dari F-Droid sudah dicoba dengan Okapi dan berfungsi, dan aplikasi penyimpanan cloud mungkin berfungsi jika pemilih folder Android menampilkan foldernya.</string>
+    <string name="sync_newest_file">File terbaru datang dari %1$s, ditulis %2$s.</string>
+    <string name="sync_no_other_file">Belum ada file perangkat lain yang sampai di folder ini. Aktifkan sinkronisasi di sana dengan frasa sandi yang sama, dan pastikan aplikasi pembawa membawa folder ini.</string>
+    <string name="sync_other_devices">Perangkat lain</string>
+    <string name="sync_remove_device">Hapus %1$s</string>
+    <string name="sync_remove_explanation">Hapus perangkat yang tidak lagi menyinkronkan, misalnya yang Okapi-nya dihapus. Yang dibawanya tetap di sini. Perangkat yang masih menyinkronkan kembali pada sinkronisasi berikutnya.</string>
+    <string name="sync_other_tabs_when">Tab di %1$s, disinkronkan %2$s</string>
+    <string name="update_offer_title">Ingin tahu versi baru?</string>
+    <string name="update_offer_text">Okapi tidak memperbarui dirinya sendiri. Dengan \"Periksa versi baru\" aktif, Okapi menanyakan rilis terbarunya ke GitHub sekali sehari dan memberi tahu saat ada versi yang lebih baru. Permintaan itu tidak membawa cookie dan tidak membawa apa pun tentang Anda atau halaman Anda. Tentang menyimpan pilihan ini.</string>
+    <string name="update_offer_no">Jangan periksa</string>
+    <string name="update_offer_yes">Periksa</string>
+    <string name="push_on_reload">Push aktif melalui %1$s. Muat ulang halaman %2$s agar situs bisa berlangganan.</string>
+    <string name="sign_in_not_saved">Tidak ada yang menyimpan info masuk ini. Android belum memiliki pengelola sandi, dan Okapi tidak menyimpan sandi.</string>
+    <string name="sign_in_choose_manager">Pilih satu</string>
 </resources>

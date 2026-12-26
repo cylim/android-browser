@@ -934,4 +934,18 @@
     <string name="folder_color">색상…</string>
     <string name="folder_color_title">폴더 색상</string>
     <string name="folder_no_color">색상 없음</string>
+    <string name="sync_carrier">전송 앱은 모든 기기에서 하나의 폴더를 똑같이 유지합니다. Okapi가 다른 기기에 직접 연결하지 않기 때문입니다. F-Droid의 Syncthing-Fork는 Okapi와 함께 시험해 보았고 작동하며, 클라우드 드라이브 앱도 Android 폴더 선택기에 그 폴더가 보이면 작동할 수 있습니다.</string>
+    <string name="sync_newest_file">가장 최근 파일은 %1$s에서 왔으며 %2$s에 작성되었습니다.</string>
+    <string name="sync_no_other_file">아직 다른 기기의 파일이 이 폴더에 도착하지 않았습니다. 그 기기에서도 같은 암호 문구로 동기화를 켜고, 전송 앱이 이 폴더를 옮기는지 확인하세요.</string>
+    <string name="sync_other_devices">다른 기기</string>
+    <string name="sync_remove_device">%1$s 삭제</string>
+    <string name="sync_remove_explanation">Okapi를 삭제한 기기처럼 더 이상 동기화하지 않는 기기를 삭제합니다. 그 기기가 가져온 것은 여기에 남습니다. 아직 동기화하는 기기는 다음 동기화 때 다시 나타납니다.</string>
+    <string name="sync_other_tabs_when">%1$s의 탭, 동기화 %2$s</string>
+    <string name="update_offer_title">새 버전 소식을 받을까요?</string>
+    <string name="update_offer_text">Okapi는 스스로 업데이트하지 않습니다. \"새 버전 확인\"을 켜면 하루에 한 번 GitHub에 최신 릴리스를 묻고, 더 새로운 버전이 나오면 알려 줍니다. 이 요청에는 쿠키도, 사용자나 페이지에 관한 정보도 담기지 않습니다. 이 선택은 정보에서 바꿀 수 있습니다.</string>
+    <string name="update_offer_no">확인 안 함</string>
+    <string name="update_offer_yes">확인</string>
+    <string name="push_on_reload">%1$s을(를) 통해 푸시가 켜졌습니다. 사이트가 구독할 수 있도록 %2$s의 페이지를 새로고침하세요.</string>
+    <string name="sign_in_not_saved">이 로그인 정보를 저장하는 곳이 없습니다. Android에 비밀번호 관리자가 설정되어 있지 않고, Okapi는 비밀번호를 보관하지 않습니다.</string>
+    <string name="sign_in_choose_manager">선택하기</string>
 </resources>

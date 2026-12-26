@@ -78,6 +78,13 @@ class LinksUi(
     val dismissUpdate: () -> Unit = {},
     /** While the cookie notice offer is due over a page: answers it, true to hide them (SPEC, "uBlock Origin"). */
     val cookieOffer: ((Boolean) -> Unit)? = null,
+    /** While the offer to turn on "Check for new versions" is due over a page: answers it, true to turn it on (SPEC, "About"). */
+    val updateOffer: ((Boolean) -> Unit)? = null,
+    /** Whether the bar that says nothing saves a sign-in shows, once ever (SPEC, "Browsing features"). */
+    val signInNotice: Boolean = false,
+    /** A normal Tab's page sent a sign-in form while Android has no password manager. */
+    val signedInWithoutManager: () -> Unit = {},
+    val dismissSignInNotice: () -> Unit = {},
     /** The name of the Pinned Tab just unpinned, while "Undo" is offered, or null. */
     val justUnpinned: String? = null,
     val undoUnpin: () -> Unit = {},

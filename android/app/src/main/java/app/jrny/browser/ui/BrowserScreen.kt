@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalAccessibilityManager
@@ -271,6 +272,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             setPassphrase = browser::setSyncPassphrase,
             setFolder = browser::setSyncFolder,
             stop = browser::stopSync,
+            devices = browser.sync.devices.collectAsState().value,
+            remove = browser::removeSyncDevice,
         ),
         countOldTabs = browser::oldTabCount,
         updateNotice = browser.updateNotice.collectAsState().value,
@@ -283,6 +286,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         } else {
             null
         },
+        updateOffer = if (browser.updateOfferDue(Extensions.cookieNoticeBlocker != null) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -319,6 +323,10 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         } else {
             null
         },
+        updateOffer = if (browser.updateBarDue(Extensions.cookieNoticeBlocker != null) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
+        signInNotice = browser.signInNotice,
+        signedInWithoutManager = browser::signedInWithoutManager,
+        dismissSignInNotice = browser::dismissSignInNotice,
         setDesktopSite = { on -> browser.setDesktopSite(current.selected, browser.tabFor(current.selected), on) },
         setZoom = { percent -> browser.setZoom(current.selected, browser.tabFor(current.selected), percent) },
         allowPopups = { browser.allowPopups(current.selected, browser.tabFor(current.selected)) },
@@ -502,6 +510,17 @@ fun BrowserWindow(
     // The site just allowed notifications that push doesn't reach, for the note that offers to turn it on.
     var pushHint by remember(tab) { mutableStateOf<String?>(null) }
     var choosingPush by remember { mutableStateOf(false) }
+    // The site the person turned push on for from the note, kept in memory while they get a
+    // distributor app, so the Push dialog opens again with it once they come back.
+    var pushFor by remember { mutableStateOf<String?>(null) }
+    var awaitingDistributor by remember { mutableStateOf(false) }
+    LifecycleResumeEffect(awaitingDistributor) {
+        if (awaitingDistributor && settings.settings.pushDistributor == null && settings.pushDistributors().isNotEmpty()) {
+            awaitingDistributor = false
+            choosingPush = true
+        }
+        onPauseOrDispose {}
+    }
     // The engine's offer to translate the page, or what its translation is doing.
     val translation = tab.translation
     val translationStatus = translation.status
@@ -566,6 +585,11 @@ fun BrowserWindow(
     // half-typed address survives a resize across 840dp.
     val draft = remember(tab) { AddressDraft() }
     val private = tabs.selected.isPrivate
+    // A sign-in the page sent, which nothing saves when Android has no password manager: said once (SPEC, "Browsing features").
+    val signedIn = tab.signedIn
+    LaunchedEffect(tab, signedIn) {
+        if (signedIn && tab.takeSignIn() && !private && passwordManager(context) == null) links.signedInWithoutManager()
+    }
     val searches = settings.settings.searches
     // Read when the Tab first shows: a Tab opened at a link is no empty Tab, even while its page waits to start.
     val linked = tabs.selected.url != null
@@ -783,6 +807,7 @@ fun BrowserWindow(
                         if (savedFile != null) add(PageBar.FileSaved)
                         if (handoff != null) add(PageBar.Handoff)
                         if (popup != null) add(PageBar.BlockedPopup)
+                        if (links.signInNotice && !private) add(PageBar.SignInNotice)
                         if (behind != null) add(PageBar.OpenedBehind)
                         // With one Profile there's nowhere to move the page to, so nothing to offer.
                         if (offer is LinkOffer.Opened && profiles.all.size > 1) add(PageBar.IncomingLink)
@@ -794,6 +819,7 @@ fun BrowserWindow(
                             if (offer == null && links.update != UpdateNotice.None) add(PageBar.Update)
                             // The Start Page asks in its own card.
                             if (offer == null && !private && !StartPage.shows(tab.url) && links.cookieOffer != null) add(PageBar.CookieOffer)
+                            if (offer == null && !private && !StartPage.shows(tab.url) && links.updateOffer != null) add(PageBar.UpdateOffer)
                         }
                     }
                     when (PageBar.shown(present)) {
@@ -805,6 +831,7 @@ fun BrowserWindow(
                             hinted!!,
                             onTurnOn = {
                                 pushHint = null
+                                pushFor = hinted
                                 choosingPush = true
                             },
                             onDismiss = { pushHint = null },
@@ -851,6 +878,16 @@ fun BrowserWindow(
                                 tab.dismissHandoff()
                             },
                             onDismiss = tab::dismissHandoff,
+                        )
+                        PageBar.SignInNotice -> PagePrompt(
+                            text = stringResource(R.string.sign_in_not_saved),
+                            action = stringResource(R.string.sign_in_choose_manager),
+                            onAction = {
+                                links.dismissSignInNotice()
+                                choosePasswordManager(context)
+                            },
+                            onDismiss = links.dismissSignInNotice,
+                            tag = "sign-in-notice",
                         )
                         PageBar.BlockedPopup -> BlockedPopupPrompt(
                             popup!!,
@@ -904,7 +941,8 @@ fun BrowserWindow(
                             },
                             onDismiss = links.dismissUpdate,
                         )
-                        PageBar.CookieOffer -> links.cookieOffer?.let { CookieOfferPrompt(it) }
+                        PageBar.CookieOffer -> links.cookieOffer?.let { OfferPrompt(OneTimeOffer.CookieNotices, it) }
+                        PageBar.UpdateOffer -> links.updateOffer?.let { OfferPrompt(OneTimeOffer.Updates, it) }
                         null -> Unit
                     }
                 },
@@ -952,6 +990,7 @@ fun BrowserWindow(
                             pins = tabs.pins,
                             onRemovePage = library.deletePage,
                             cookieOffer = settings.cookieOffer,
+                            updateOffer = settings.updateOffer,
                             contentPadding = padding,
                             contentInsets = insets,
                         )
@@ -1107,15 +1146,34 @@ fun BrowserWindow(
         },
     )
     if (choosingPush) {
+        val distributors = remember { settings.pushDistributors() }
+        val resources = androidx.compose.ui.platform.LocalResources.current
         PushDialog(
             settings.settings.pushDistributor,
-            remember { settings.pushDistributors() },
+            distributors,
             settings.profiles,
             onChoose = { distributor, pushing ->
                 settings.setPush(distributor, pushing)
                 choosingPush = false
+                // Says that it works, and what the site needs: to subscribe again, which it does as its page loads.
+                val name = distributors.firstOrNull { it.packageName == distributor }?.label
+                val site = pushFor
+                if (name != null && site != null) {
+                    android.widget.Toast.makeText(context, resources.getString(R.string.push_on_reload, name, site), android.widget.Toast.LENGTH_LONG).show()
+                }
+                pushFor = null
             },
-            onDismiss = { choosingPush = false },
+            onDismiss = {
+                choosingPush = false
+                pushFor = null
+            },
+            onOpenWeb = { page ->
+                choosingPush = false
+                awaitingDistributor = true
+                links.openInProfile(profiles.active, page)
+            },
+            // Asked from the note, so the only distributor installed is the one meant.
+            suggest = true,
         )
     }
     // What its scripts and form fields ask: alerts, questions, lists, dates and colors.

@@ -80,6 +80,8 @@ class SettingsUi(
      * no offer is made: once answered, or while uBlock Origin is off.
      */
     val cookieOffer: ((Boolean) -> Unit)? = null,
+    /** Answers the Start Page's one offer to turn on "Check for new versions", true to turn it on, or null while none is made. */
+    val updateOffer: ((Boolean) -> Unit)? = null,
     /** How many Tabs "Close Tabs after 30 days" would close now, in every Profile. */
     val countOldTabs: suspend () -> Int = { 0 },
     /** What About says of a newer version or an old engine (SPEC, "About"). */

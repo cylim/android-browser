@@ -1054,4 +1054,18 @@
     <string name="folder_color">اللون…</string>
     <string name="folder_color_title">لون المجلد</string>
     <string name="folder_no_color">بلا لون</string>
+    <string name="sync_carrier">تطبيق النقل يُبقي مجلدًا واحدًا كما هو على كل أجهزتك، لأن Okapi لا يصل إلى أجهزتك الأخرى بنفسه. جُرّب Syncthing-Fork من F-Droid مع Okapi ويعمل، وقد يعمل تطبيق تخزين سحابي عندما يعرض منتقي المجلدات في Android مجلداته.</string>
+    <string name="sync_newest_file">أحدث ملف جاء من %1$s، وكُتب %2$s.</string>
+    <string name="sync_no_other_file">لم يصل ملف أي جهاز آخر إلى هذا المجلد بعد. شغّل المزامنة هناك بعبارة المرور نفسها، وتحقق من أن تطبيق النقل ينقل هذا المجلد.</string>
+    <string name="sync_other_devices">الأجهزة الأخرى</string>
+    <string name="sync_remove_device">إزالة %1$s</string>
+    <string name="sync_remove_explanation">أزل جهازًا لم يعد يزامن، مثل جهاز أُزيل منه Okapi. ما جلبه يبقى هنا. الجهاز الذي ما زال يزامن يعود في مزامنته التالية.</string>
+    <string name="sync_other_tabs_when">علامات التبويب على %1$s، آخر مزامنة %2$s</string>
+    <string name="update_offer_title">هل تريد معرفة الإصدارات الجديدة؟</string>
+    <string name="update_offer_text">لا يحدّث Okapi نفسه. عند تشغيل \"البحث عن إصدارات جديدة\"، يسأل GitHub مرة في اليوم عن أحدث إصدار له ويخبرك عند صدور إصدار أحدث. لا يحمل الطلب أي ملفات تعريف ارتباط ولا شيئًا عنك أو عن صفحاتك. يحتفظ قسم \"حول\" بهذا الاختيار.</string>
+    <string name="update_offer_no">لا تبحث</string>
+    <string name="update_offer_yes">ابحث</string>
+    <string name="push_on_reload">الإشعارات الفورية تعمل الآن عبر %1$s. أعد تحميل صفحة من %2$s حتى يتمكن الموقع من الاشتراك.</string>
+    <string name="sign_in_not_saved">لا شيء يحفظ تسجيل الدخول هذا. لم يتم تعيين مدير كلمات مرور في Android، ولا يحتفظ Okapi بأي كلمات مرور.</string>
+    <string name="sign_in_choose_manager">اختيار مدير</string>
 </resources>

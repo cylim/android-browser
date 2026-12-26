@@ -958,4 +958,18 @@
     <string name="folder_color">Kleur…</string>
     <string name="folder_color_title">Mapkleur</string>
     <string name="folder_no_color">Geen kleur</string>
+    <string name="sync_carrier">Een transport-app houdt één map op al je apparaten gelijk, want Okapi bereikt je andere apparaten niet zelf. Syncthing-Fork uit F-Droid is met Okapi geprobeerd en werkt, en de app van een clouddrive kan werken als de mappenkiezer van Android zijn mappen toont.</string>
+    <string name="sync_newest_file">Het nieuwste bestand kwam van %1$s, geschreven %2$s.</string>
+    <string name="sync_no_other_file">Er is nog geen bestand van een ander apparaat in deze map aangekomen. Zet synchronisatie daar aan met dezelfde wachtzin, en controleer of de transport-app deze map meeneemt.</string>
+    <string name="sync_other_devices">Andere apparaten</string>
+    <string name="sync_remove_device">%1$s verwijderen</string>
+    <string name="sync_remove_explanation">Verwijder een apparaat dat niet meer synchroniseert, zoals een waarvan Okapi is verwijderd. Wat het meebracht, blijft hier. Een apparaat dat nog synchroniseert, komt terug bij zijn volgende synchronisatie.</string>
+    <string name="sync_other_tabs_when">Tabbladen op %1$s, gesynchroniseerd %2$s</string>
+    <string name="update_offer_title">Horen van nieuwe versies?</string>
+    <string name="update_offer_text">Okapi werkt zichzelf niet bij. Met \"Naar nieuwe versies zoeken\" aan vraagt het GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Over bewaart deze keuze.</string>
+    <string name="update_offer_no">Niet zoeken</string>
+    <string name="update_offer_yes">Zoeken</string>
+    <string name="push_on_reload">Push staat aan via %1$s. Laad een pagina van %2$s opnieuw zodat de site zich kan abonneren.</string>
+    <string name="sign_in_not_saved">Niets bewaart deze inlog. Android heeft geen wachtwoordbeheerder ingesteld, en Okapi bewaart geen wachtwoorden.</string>
+    <string name="sign_in_choose_manager">Kies er een</string>
 </resources>

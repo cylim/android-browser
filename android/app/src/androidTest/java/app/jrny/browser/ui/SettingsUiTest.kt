@@ -31,6 +31,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTouchInput
@@ -85,6 +86,7 @@ class SettingsUiTest {
     private var syncConfig by mutableStateOf<app.jrny.browser.sync.SyncConfig?>(null)
     private var syncStatus by mutableStateOf(app.jrny.browser.sync.SyncStatus())
     private val syncAsked = mutableListOf<String>()
+    private var syncDevices by mutableStateOf<List<app.jrny.browser.sync.SyncDevice>>(emptyList())
     private var offered = listOf(
         Suggestion("Kotlin docs", "https://kotlinlang.org/docs/", Suggestion.Kind.Bookmark),
         Suggestion("kotlin coroutines", null, Suggestion.Kind.Search),
@@ -128,6 +130,11 @@ class SettingsUiTest {
                             syncStatus,
                             syncConfig,
                             syncNow = { syncAsked += "now" },
+                            devices = syncDevices,
+                            remove = { device ->
+                                syncAsked += "remove ${device.id}"
+                                syncDevices = syncDevices - device
+                            },
                             stop = {
                                 syncAsked += "stop"
                                 syncConfig = null
@@ -267,6 +274,9 @@ class SettingsUiTest {
         openSettings()
         compose.onNodeWithTag("setting-sync").performScrollTo().assert(hasText("Off", substring = true)).performClick()
         compose.onNodeWithText("Okapi contacts no server", substring = true).assertExists()
+        // What a carrier app is, with the one tried first.
+        compose.onNodeWithTag("sync-carrier").assert(hasText("A carrier app keeps one folder the same", substring = true))
+            .assert(hasText("Syncthing-Fork from F-Droid was tried with Okapi and works", substring = true))
         compose.onNodeWithTag("sync-choose-folder").assertIsNotEnabled()
         compose.onNodeWithTag("sync-passphrase").performScrollTo().performTextReplacement("correct horse")
         compose.onNodeWithTag("sync-passphrase-again").performScrollTo().performTextReplacement("correct hors")
@@ -288,9 +298,23 @@ class SettingsUiTest {
         compose.onNodeWithTag("sync-choose-folder").assertIsEnabled()
         syncStatus = app.jrny.browser.sync.SyncStatus(on = true, lastSynced = System.currentTimeMillis())
         compose.onNodeWithTag("sync-problem").assertDoesNotExist()
+        // No other device's file yet: it says so, which a carrier that carries nothing shows.
+        compose.onNodeWithTag("sync-newest").performScrollTo().assert(hasText("No other device's file has reached this folder yet", substring = true))
+        // Then which came in last, and each device with when it last synced, and a way to remove one.
+        val hour = 60L * 60 * 1000
+        syncDevices = listOf(
+            app.jrny.browser.sync.SyncDevice("tablet-id", "Tablet", System.currentTimeMillis() - hour),
+            app.jrny.browser.sync.SyncDevice("old-id", "Tablet", System.currentTimeMillis() - 30 * 24 * hour),
+        )
+        compose.onNodeWithTag("sync-newest").performScrollTo().assert(hasText("The newest file came from Tablet, written 1 hour ago", substring = true))
+        compose.onNodeWithTag("sync-device-old-id").performScrollTo().assert(hasText("Last synced", substring = true))
+        compose.onAllNodesWithContentDescription("Remove Tablet", useUnmergedTree = true).assertCountEquals(2)
+        compose.onNodeWithTag("sync-remove-old-id").performScrollTo().performClick()
+        compose.onNodeWithTag("sync-device-old-id").assertDoesNotExist()
+        compose.onNodeWithTag("sync-device-tablet-id").assertExists()
         compose.onNodeWithTag("sync-now").performClick()
         compose.onNodeWithTag("sync-stop").performScrollTo().performClick()
-        assertEquals(listOf("now", "stop"), syncAsked)
+        assertEquals(listOf("remove old-id", "now", "stop"), syncAsked)
     }
 
     @Test
@@ -317,6 +341,8 @@ class SettingsUiTest {
         distributors = listOf(app.jrny.browser.push.Distributor("org.example.ntfy", "ntfy"))
         compose.onNodeWithTag("setting-push").performScrollTo().performClick()
         compose.onNodeWithTag("push-none").assertDoesNotExist()
+        // Opened from Settings, nothing is chosen for the person, even with one distributor.
+        compose.onNodeWithTag("push-off").assertIsSelected()
         compose.onNodeWithTag("push-profile-test-1").assertDoesNotExist()
         compose.onNodeWithTag("push-org.example.ntfy").performClick()
         // Chosen, it starts in every Profile, and each can be left out.

@@ -1000,4 +1000,18 @@
     <string name="folder_color">Color…</string>
     <string name="folder_color_title">Folder color</string>
     <string name="folder_no_color">No color</string>
+    <string name="sync_carrier">A carrier app keeps one folder the same on each of your devices, since Okapi doesn\'t reach your other devices itself. Syncthing-Fork from F-Droid was tried with Okapi and works, and a cloud drive\'s app may work when Android\'s folder picker shows its folders.</string>
+    <string name="sync_newest_file">The newest file came from %1$s, written %2$s.</string>
+    <string name="sync_no_other_file">No other device\'s file has reached this folder yet. Turn sync on there with the same passphrase, and check that the carrier app carries this folder.</string>
+    <string name="sync_other_devices">Other devices</string>
+    <string name="sync_remove_device">Remove %1$s</string>
+    <string name="sync_remove_explanation">Remove a device that no longer syncs, such as one whose Okapi was removed. What it brought stays here. A device that still syncs comes back at its next sync.</string>
+    <string name="sync_other_tabs_when">Tabs on %1$s, synced %2$s</string>
+    <string name="update_offer_title">Hear of new versions?</string>
+    <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_no">Don\'t check</string>
+    <string name="update_offer_yes">Check</string>
+    <string name="push_on_reload">Push is on through %1$s. Reload a page of %2$s so the site can subscribe.</string>
+    <string name="sign_in_not_saved">Nothing saves this sign-in. Android has no password manager set, and Okapi keeps no passwords.</string>
+    <string name="sign_in_choose_manager">Choose one</string>
 </resources>

@@ -958,4 +958,18 @@
     <string name="folder_color">Farbe…</string>
     <string name="folder_color_title">Ordnerfarbe</string>
     <string name="folder_no_color">Keine Farbe</string>
+    <string name="sync_carrier">Eine Transport-App hält einen Ordner auf allen deinen Geräten gleich, denn Okapi erreicht deine anderen Geräte nicht selbst. Syncthing-Fork aus F-Droid wurde mit Okapi ausprobiert und funktioniert, und die App eines Cloud-Speichers kann funktionieren, wenn die Ordnerauswahl von Android ihre Ordner zeigt.</string>
+    <string name="sync_newest_file">Die neueste Datei kam von %1$s, geschrieben %2$s.</string>
+    <string name="sync_no_other_file">Noch hat keine Datei eines anderen Geräts diesen Ordner erreicht. Schalte Sync dort mit derselben Passphrase ein und prüfe, ob die Transport-App diesen Ordner überträgt.</string>
+    <string name="sync_other_devices">Andere Geräte</string>
+    <string name="sync_remove_device">%1$s entfernen</string>
+    <string name="sync_remove_explanation">Entferne ein Gerät, das nicht mehr synchronisiert, etwa eines, auf dem Okapi entfernt wurde. Was es gebracht hat, bleibt hier. Ein Gerät, das noch synchronisiert, kommt bei seiner nächsten Synchronisierung zurück.</string>
+    <string name="sync_other_tabs_when">Tabs auf %1$s, synchronisiert %2$s</string>
+    <string name="update_offer_title">Von neuen Versionen erfahren?</string>
+    <string name="update_offer_text">Okapi aktualisiert sich nicht selbst. Mit \"Nach neuen Versionen suchen\" fragt es GitHub einmal am Tag nach seiner neuesten Version und sagt dir, wenn eine neuere da ist. Die Anfrage enthält keine Cookies und nichts über dich oder deine Seiten. \"Über\" behält diese Wahl.</string>
+    <string name="update_offer_no">Nicht suchen</string>
+    <string name="update_offer_yes">Suchen</string>
+    <string name="push_on_reload">Push ist über %1$s an. Lade eine Seite von %2$s neu, damit die Website sich anmelden kann.</string>
+    <string name="sign_in_not_saved">Nichts speichert diese Anmeldung. In Android ist kein Passwortmanager eingestellt, und Okapi speichert keine Passwörter.</string>
+    <string name="sign_in_choose_manager">Einen auswählen</string>
 </resources>

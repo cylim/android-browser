@@ -5,6 +5,7 @@ import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.os.Build
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -151,8 +152,14 @@ class WebNotificationsTest {
         compose.onNodeWithTag("push-hint-action").performClick()
         compose.waitUntil(5_000) { compose.onAllNodesWithTag("push-dialog").fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithTag("push-hint-prompt").assertDoesNotExist()
+        // The only distributor installed, the test's, is chosen already: OK is the one tap left.
+        val only = onMain { browser.pushDistributors() }.single()
+        compose.onNodeWithTag("push-${only.packageName}").assertIsSelected()
+        compose.onNodeWithTag("push-save").performClick()
+        assertEquals(only.packageName, onMain { browser.settings.value.pushDistributor })
         // The open page still notifies, and its notification is up before the next test starts.
         compose.waitUntil(10_000) { shown().isNotEmpty() }
+        compose.runOnUiThread { browser.setPush(null, emptySet()) }
     }
 
     @Test

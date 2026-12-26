@@ -562,6 +562,40 @@ class BrowserState(
         settingsRepository.cookieOfferAnswered = true
     }
 
+    /** Whether the bar that says nothing saves a sign-in shows now (SPEC, "Browsing features"). */
+    var signInNotice by mutableStateOf(false)
+        private set
+
+    /** A normal Tab's page sent a sign-in form while Android has no password manager: the bar says so, once ever. */
+    fun signedInWithoutManager() {
+        if (settingsRepository.signInNoticeShown) return
+        settingsRepository.signInNoticeShown = true
+        signInNotice = true
+    }
+
+    fun dismissSignInNotice() {
+        signInNotice = false
+    }
+
+    /** True until the person answers the offer to turn on "Check for new versions", either way (SPEC, "About"). */
+    private var updateOfferUnanswered by mutableStateOf(!settingsRepository.updateOfferAnswered)
+
+    /** Whether the cookie notice offer was answered before this run. The update offer waits for a later run, so one start asks one thing. */
+    private val cookieOfferAnsweredBefore = settingsRepository.cookieOfferAnswered
+
+    /** Whether the Start Page offers to turn on "Check for new versions": once, after the cookie offer, or when there is none ([cookieOfferMade] false). */
+    fun updateOfferDue(cookieOfferMade: Boolean): Boolean = updateOfferUnanswered && (cookieOfferAnsweredBefore || !cookieOfferMade)
+
+    /** Whether that offer shows over a page now, after as many pages as the cookie notice offer's bar. */
+    fun updateBarDue(cookieOfferMade: Boolean): Boolean = updateOfferDue(cookieOfferMade) && pagesVisited >= COOKIE_BAR_AFTER_PAGES
+
+    /** Answers the offer to turn on "Check for new versions": [check] turns it on. Either way it isn't made again. */
+    fun answerUpdateOffer(check: Boolean) {
+        updateOfferUnanswered = false
+        settingsRepository.updateOfferAnswered = true
+        if (check) updateSettings { it.copy(checkForUpdates = true) }
+    }
+
     /**
      * The pages and Back and Forward pages of the Tabs unloaded in this run, to bring them back
      * when shown. Kept in memory only, never on disk (SPEC, "Tabs").
@@ -1410,6 +1444,11 @@ class BrowserState(
             sync.setFolder(folder.toString())
             if (old != null && old != folder.toString()) releaseFolder(old)
         }
+    }
+
+    /** Removes [device]'s file from the sync folder, for a device that no longer syncs (SPEC, "Sync"). */
+    fun removeSyncDevice(device: app.jrny.browser.sync.SyncDevice) {
+        scope.launch { sync.remove(device.id) }
     }
 
     fun setSyncHistory(history: Boolean) {

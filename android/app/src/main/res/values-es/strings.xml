@@ -982,4 +982,18 @@
     <string name="folder_color">Color…</string>
     <string name="folder_color_title">Color de la carpeta</string>
     <string name="folder_no_color">Sin color</string>
+    <string name="sync_carrier">Una app de transporte mantiene una carpeta igual en todos tus dispositivos, ya que Okapi no llega por sí mismo a tus otros dispositivos. Syncthing-Fork de F-Droid se probó con Okapi y funciona, y la app de una unidad en la nube puede funcionar cuando el selector de carpetas de Android muestra sus carpetas.</string>
+    <string name="sync_newest_file">El archivo más reciente vino de %1$s, escrito %2$s.</string>
+    <string name="sync_no_other_file">Todavía no ha llegado a esta carpeta el archivo de ningún otro dispositivo. Activa la sincronización allí con la misma frase de contraseña y comprueba que la app de transporte lleve esta carpeta.</string>
+    <string name="sync_other_devices">Otros dispositivos</string>
+    <string name="sync_remove_device">Quitar %1$s</string>
+    <string name="sync_remove_explanation">Quita un dispositivo que ya no sincroniza, como uno al que se le quitó Okapi. Lo que trajo se queda aquí. Un dispositivo que todavía sincroniza vuelve en su próxima sincronización.</string>
+    <string name="sync_other_tabs_when">Pestañas en %1$s, sincronizado %2$s</string>
+    <string name="update_offer_title">¿Quieres saber de las versiones nuevas?</string>
+    <string name="update_offer_text">Okapi no se actualiza solo. Con \"Buscar versiones nuevas\" activado, pregunta a GitHub una vez al día por su última versión y te avisa cuando hay una más nueva. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Acerca de guarda esta elección.</string>
+    <string name="update_offer_no">No buscar</string>
+    <string name="update_offer_yes">Buscar</string>
+    <string name="push_on_reload">Push está activado a través de %1$s. Recarga una página de %2$s para que el sitio pueda suscribirse.</string>
+    <string name="sign_in_not_saved">Nada guarda este inicio de sesión. Android no tiene ningún gestor de contraseñas elegido, y Okapi no guarda contraseñas.</string>
+    <string name="sign_in_choose_manager">Elegir uno</string>
 </resources>

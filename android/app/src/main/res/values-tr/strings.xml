@@ -958,4 +958,18 @@
     <string name="folder_color">Renk…</string>
     <string name="folder_color_title">Klasör rengi</string>
     <string name="folder_no_color">Renk yok</string>
+    <string name="sync_carrier">Taşıyıcı uygulama tek bir klasörü tüm cihazlarınızda aynı tutar, çünkü Okapi diğer cihazlarınıza kendisi ulaşmaz. F-Droid\'deki Syncthing-Fork, Okapi ile denendi ve çalışıyor; bir bulut sürücü uygulaması da Android\'in klasör seçicisi klasörlerini gösterdiğinde çalışabilir.</string>
+    <string name="sync_newest_file">En yeni dosya %1$s cihazından geldi, %2$s yazıldı.</string>
+    <string name="sync_no_other_file">Bu klasöre henüz başka bir cihazın dosyası ulaşmadı. Orada aynı parola ifadesiyle eşitlemeyi açın ve taşıyıcı uygulamanın bu klasörü taşıdığını denetleyin.</string>
+    <string name="sync_other_devices">Diğer cihazlar</string>
+    <string name="sync_remove_device">%1$s cihazını kaldır</string>
+    <string name="sync_remove_explanation">Artık eşitleme yapmayan bir cihazı, örneğin Okapi\'si kaldırılmış bir cihazı kaldırın. Getirdikleri burada kalır. Hâlâ eşitleme yapan bir cihaz bir sonraki eşitlemesinde geri gelir.</string>
+    <string name="sync_other_tabs_when">Şuradaki sekmeler: %1$s, eşitleme %2$s</string>
+    <string name="update_offer_title">Yeni sürümlerden haberdar olmak ister misiniz?</string>
+    <string name="update_offer_text">Okapi kendini güncellemez. \"Yeni sürümleri denetle\" açıkken günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. İstek hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim Hakkında bölümünde kalır.</string>
+    <string name="update_offer_no">Denetleme</string>
+    <string name="update_offer_yes">Denetle</string>
+    <string name="push_on_reload">Push, %1$s üzerinden açık. Sitenin abone olabilmesi için %2$s sitesinin bir sayfasını yenileyin.</string>
+    <string name="sign_in_not_saved">Bu girişi hiçbir şey kaydetmiyor. Android\'de ayarlı bir şifre yöneticisi yok ve Okapi hiçbir şifre saklamaz.</string>
+    <string name="sign_in_choose_manager">Bir tane seç</string>
 </resources>

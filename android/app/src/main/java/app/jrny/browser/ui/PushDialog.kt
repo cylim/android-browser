@@ -55,9 +55,14 @@ internal fun PushDialog(
     onChoose: (String?, Set<ProfileId>) -> Unit,
     onDismiss: () -> Unit,
     onOpenWeb: (String) -> Unit = {},
+    /** The person asked to turn push on: with none chosen, the only distributor installed starts chosen. */
+    suggest: Boolean = false,
 ) {
-    var distributor by remember { mutableStateOf(chosen?.takeIf { name -> distributors.any { it.packageName == name } }) }
-    var pushing by remember { mutableStateOf(profiles.filter { it.push }.map { it.id }.toSet()) }
+    val current = chosen?.takeIf { name -> distributors.any { it.packageName == name } }
+    val suggested = distributors.singleOrNull()?.packageName?.takeIf { suggest && current == null }
+    var distributor by remember { mutableStateOf(current ?: suggested) }
+    // As when the person picks one: push starts in the Profiles chosen before, or in every one.
+    var pushing by remember { mutableStateOf(profiles.filter { it.push }.map { it.id }.toSet().ifEmpty { if (suggested != null) profiles.map { it.id }.toSet() else emptySet() }) }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("push-dialog"),

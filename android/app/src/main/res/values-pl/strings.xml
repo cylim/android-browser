@@ -1006,4 +1006,18 @@
     <string name="folder_color">Kolor…</string>
     <string name="folder_color_title">Kolor folderu</string>
     <string name="folder_no_color">Bez koloru</string>
+    <string name="sync_carrier">Aplikacja przenosząca utrzymuje jeden folder taki sam na każdym Twoim urządzeniu, bo Okapi sam nie łączy się z Twoimi innymi urządzeniami. Syncthing-Fork z F-Droid wypróbowano z Okapi i działa, a aplikacja dysku w chmurze może działać, gdy selektor folderów Androida pokazuje jej foldery.</string>
+    <string name="sync_newest_file">Najnowszy plik przyszedł z: %1$s, zapisany %2$s.</string>
+    <string name="sync_no_other_file">Do tego folderu nie dotarł jeszcze plik żadnego innego urządzenia. Włącz tam synchronizację z tą samą frazą hasła i sprawdź, czy aplikacja przenosząca przenosi ten folder.</string>
+    <string name="sync_other_devices">Inne urządzenia</string>
+    <string name="sync_remove_device">Usuń: %1$s</string>
+    <string name="sync_remove_explanation">Usuń urządzenie, które już się nie synchronizuje, na przykład takie, z którego usunięto Okapi. To, co przyniosło, zostaje tutaj. Urządzenie, które nadal się synchronizuje, wraca przy następnej synchronizacji.</string>
+    <string name="sync_other_tabs_when">Karty na: %1$s, synchronizacja %2$s</string>
+    <string name="update_offer_title">Chcesz wiedzieć o nowych wersjach?</string>
+    <string name="update_offer_text">Okapi nie aktualizuje się sam. Gdy \"Sprawdzaj nowe wersje\" jest włączone, raz dziennie pyta GitHub o swoją najnowszą wersję i mówi, gdy pojawi się nowsza. Zapytanie nie zawiera plików cookie ani niczego o Tobie lub Twoich stronach. Ten wybór zostaje w sekcji Informacje.</string>
+    <string name="update_offer_no">Nie sprawdzaj</string>
+    <string name="update_offer_yes">Sprawdzaj</string>
+    <string name="push_on_reload">Push działa przez %1$s. Odśwież stronę %2$s, aby witryna mogła się zasubskrybować.</string>
+    <string name="sign_in_not_saved">Nic nie zapisuje tych danych logowania. Android nie ma ustawionego menedżera haseł, a Okapi nie przechowuje haseł.</string>
+    <string name="sign_in_choose_manager">Wybierz menedżer</string>
 </resources>

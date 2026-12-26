@@ -934,4 +934,18 @@
     <string name="folder_color">色…</string>
     <string name="folder_color_title">フォルダーの色</string>
     <string name="folder_no_color">色なし</string>
+    <string name="sync_carrier">転送アプリは、すべての端末で1つのフォルダーを同じ状態に保ちます。Okapi はほかの端末に自分ではつながらないためです。F-Droid の Syncthing-Fork は Okapi で試して動作を確認しており、クラウドドライブのアプリも Android のフォルダー選択画面にそのフォルダーが表示されれば動作することがあります。</string>
+    <string name="sync_newest_file">最新のファイルは %1$s からで、%2$s に書き込まれました。</string>
+    <string name="sync_no_other_file">ほかの端末のファイルはまだこのフォルダーに届いていません。その端末でも同じパスフレーズで同期をオンにし、転送アプリがこのフォルダーを運んでいるか確認してください。</string>
+    <string name="sync_other_devices">ほかの端末</string>
+    <string name="sync_remove_device">%1$s を削除</string>
+    <string name="sync_remove_explanation">Okapi を削除した端末など、もう同期しない端末を削除します。その端末が持ち込んだものはここに残ります。まだ同期している端末は、次の同期で戻ってきます。</string>
+    <string name="sync_other_tabs_when">%1$s のタブ、同期 %2$s</string>
+    <string name="update_offer_title">新しいバージョンを知らせますか？</string>
+    <string name="update_offer_text">Okapi は自動では更新されません。\"新しいバージョンを確認\" をオンにすると、1日に1回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。</string>
+    <string name="update_offer_no">確認しない</string>
+    <string name="update_offer_yes">確認する</string>
+    <string name="push_on_reload">%1$s でプッシュがオンになりました。サイトが登録できるように、%2$s のページを再読み込みしてください。</string>
+    <string name="sign_in_not_saved">このログイン情報はどこにも保存されません。Android にパスワード マネージャーが設定されておらず、Okapi はパスワードを保存しません。</string>
+    <string name="sign_in_choose_manager">選択する</string>
 </resources>
