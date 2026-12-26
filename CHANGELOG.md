@@ -599,6 +599,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a Tab opened at a link could put the keyboard up over its page. While the page waited to start, as it does for the Profile's extensions, the address field took it for an empty Tab and took the focus.
 
+### Tablet test suite after the fourth walk, 2026-12-26
+
+- Fixed: text typed in the Tab search stayed in the field after switching to another Profile, and filtered that Profile's Tabs.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

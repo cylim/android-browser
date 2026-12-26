@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -239,20 +240,23 @@ private fun Sidebar(tab: Tab, tabs: TabsUi, profiles: ProfilesUi, slots: WindowS
             if (selection.active) TabSelectionBar(selection, tabs, profiles.all.filter { it.id != profiles.active.id }, Modifier.padding(top = GUTTER))
             // "Pinned" comes first, once something is pinned. The "Tabs" label's text starts on
             // the content line; the new-Tab button sits in the icon column at the end, under the
-            // collapse arrow. Both labels scroll with the list.
-            TabList(
-                tabs,
-                shape = CORNER,
-                selectedColor = MaterialTheme.colorScheme.surface,
-                contentPadding = PaddingValues(top = GUTTER),
-                modifier = Modifier.weight(1f).imePadding(),
-                selection = selection,
-                tabsHeader = {
-                    SectionLabel(stringResource(R.string.tabs)) {
-                        ListActionButton(Icons.Filled.Add, stringResource(R.string.open_new_tab), onClick = tabs.open, modifier = Modifier.testTag("new-tab"))
-                    }
-                },
-            )
+            // collapse arrow. Both labels scroll with the list. Each Profile has its own list, so
+            // what was typed to find one Profile's Tabs doesn't show over another's.
+            key(tabs.selected.profileId) {
+                TabList(
+                    tabs,
+                    shape = CORNER,
+                    selectedColor = MaterialTheme.colorScheme.surface,
+                    contentPadding = PaddingValues(top = GUTTER),
+                    modifier = Modifier.weight(1f).imePadding(),
+                    selection = selection,
+                    tabsHeader = {
+                        SectionLabel(stringResource(R.string.tabs)) {
+                            ListActionButton(Icons.Filled.Add, stringResource(R.string.open_new_tab), onClick = tabs.open, modifier = Modifier.testTag("new-tab"))
+                        }
+                    },
+                )
+            }
             }
         }
         ProfileSwitcher(profiles)

@@ -288,6 +288,40 @@ class TabsUiTest {
     fun theTabOverviewCanBeSearched() = searchTabs(PHONE_PORTRAIT)
 
     @Test
+    fun theSidebarsTabSearchStaysWithItsProfile() = searchStaysWithItsProfile(TABLET_LANDSCAPE)
+
+    @Test
+    fun theTabOverviewsSearchStaysWithItsProfile() = searchStaysWithItsProfile(PHONE_PORTRAIT)
+
+    /**
+     * What was typed to find a Profile's Tabs stays with it, in the layout of [size]: another
+     * Profile's list starts with an empty field. Back in a Profile with too few Tabs for the
+     * field, it is gone.
+     */
+    private fun searchStaysWithItsProfile(size: DpSize) {
+        val personal = listOf(news, mail, empty) + (11L..15L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.org/") }
+        val work = (21L..28L).map { TestTabs.tab(it, "Work $it", "https://work$it.example.org/", selected = it == 21L).copy(profileId = TestProfiles.work.id) }
+        var tabs by mutableStateOf(personal)
+        var active by mutableStateOf(TestProfiles.personal)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(tabs, selectedIds = selected), TestProfiles.ui(active = active)) }
+            }
+        }
+        if (size == PHONE_PORTRAIT) compose.onNodeWithTag("tab-count").performClick()
+        search("inbox")
+        row(news).assertDoesNotExist()
+
+        compose.runOnIdle { tabs = work; active = TestProfiles.work }
+        compose.onNodeWithTag("tab-search").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
+        row(work[7]).assertExists()
+
+        compose.runOnIdle { tabs = listOf(news, mail, empty); active = TestProfiles.personal }
+        compose.onNodeWithTag("tab-search").assertDoesNotExist()
+        row(news).assertExists()
+    }
+
+    @Test
     fun tabSearchFindsNoPrivateTabWhileANormalTabShows() {
         // Private Tabs may be locked while a normal Tab shows: their titles stay out of the search.
         val secret = TestTabs.tab(-1, "Secret plans", "https://secret.example.org/").copy(isPrivate = true)

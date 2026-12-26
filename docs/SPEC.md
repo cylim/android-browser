@@ -66,7 +66,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ### Tab search
 
 - While the person types in the address field, the Active Profile's other open Tabs whose title or address match come first among the suggestions, at most 2, each marked "Switch to Tab", matched and ordered as pages are (see "Browsing features"). Their pages aren't offered a second time from the history. Choosing one shows that Tab instead of loading its page again, and closes the Tab typed in if it had no page yet. Private Tabs are never offered, and a Private Tab offers no suggestions at all.
-- From 8 Tabs on, the Tab list in the Sidebar and the Tab Overview starts with a "Search Tabs" field. While it holds text, the list shows only the open Tabs whose title or address match, Pinned Tabs among them, in the list's order and without sections, or says that no Tab matches. A Private Tab is found only while a Private Tab shows, as only then is it named. Clearing the field shows every Tab again.
+- From 8 Tabs on, the Tab list in the Sidebar and the Tab Overview starts with a "Search Tabs" field. While it holds text, the list shows only the open Tabs whose title or address match, Pinned Tabs among them, in the list's order and without sections, or says that no Tab matches. A Private Tab is found only while a Private Tab shows, as only then is it named. Clearing the field shows every Tab again. What is typed stays with its Profile: switching to another Profile shows that Profile's list with an empty field.
 
 ### Reopen closed Tab
 

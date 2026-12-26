@@ -67,6 +67,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -339,8 +340,9 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                     .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
                     .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
             ) {
-                // The grid or the list, whichever the person picked last.
-                if (tabs.grid) {
+                // The grid or the list, whichever the person picked last. Each Profile has its own,
+                // so what was typed to find one Profile's Tabs doesn't show over another's.
+                key(tabs.selected.profileId) { if (tabs.grid) {
                     TabGrid(
                         tabs,
                         selectedColor = MaterialTheme.colorScheme.surface,
@@ -360,7 +362,7 @@ private fun TabOverview(tabs: TabsUi, tint: Color, undoPrompt: @Composable () ->
                         swipeToClose = true,
                         selection = selection,
                     )
-                }
+                } }
                 // "Undo" for a Tab closed here, above the bar, as over the page.
                 Box(Modifier.fillMaxWidth().padding(horizontal = PROMPT_GAP), contentAlignment = Alignment.Center) { undoPrompt() }
                 if (selection.active) {
