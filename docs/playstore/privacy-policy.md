@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 25 December 2026
+Effective date: 26 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -31,16 +31,19 @@ Okapi keeps your data in its private storage on your device, where other apps ca
 Each Profile keeps its own:
 
 - cookies, site storage, cache, site permissions and service workers
-- Tabs: the address, title and scroll position of each normal Tab, so that they come back after Android closes the app
+- Tabs: each normal Tab's address, title and scroll position, and the address and title of up to 50 of its Back and Forward pages, so that Tabs come back after Android closes the app. What you typed into a page and what a page stored are never kept with them. Clearing the Profile's history removes them.
 - history, up to its latest 5,000 visits
 - bookmarks, which are its Pinned Tabs, and its Folders
 - reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.
-- its last 10 closed Tabs, with only their address and title
+- pages you saved with "Save page" from a normal Tab: the page as it was shown, with its style and pictures written in, but without its scripts or what you typed into it, for the 25 pages saved last in each Profile. It goes when the page leaves the list, with its Profile, or with Clear browsing data's "Pages saved on the reading list". Backups and Sync never carry it.
+- its last 10 closed Tabs, with only their address and title, or more for the seconds after many close at once, so that Undo can bring them all back
 - with push on, the push subscriptions of its sites, with the keys that decrypt them
 - list of downloads
 - photos and videos you take with "Take photo" or "Record video" for a page's file field, and a copy of each file you choose for one, kept in the app's cache until the app next starts, so the page can read them. This is the same in a Private Tab.
 - site icons: the icon of each site the Profile has shown, as the site sent it while its page loaded
 - name, color and avatar
+
+The Tab Overview's grid shows a small picture of each Tab's page. Okapi keeps these pictures in memory only, never on disk, keeps none for a locked Profile, and drops each one with its Tab.
 
 One Profile can't see another Profile's data.
 
@@ -64,7 +67,9 @@ Okapi shows pages with GeckoView, Mozilla's web engine, which is part of the app
 
 A site can store cookies and other data in the Profile you opened it in. What a site does with your data is up to that site and its own privacy policy.
 
-If you use a password manager through Android Autofill, that app sees the forms it fills and what you type in them, under its own privacy policy. Okapi doesn't hand it the forms of a Private Tab, so it can't fill or save them there. Okapi doesn't store passwords.
+If you use a password manager through Android Autofill, that app sees the forms it fills, the site they are on and what you type in them, under its own privacy policy. That includes the dialog of a site that asks for a username and password before it sends its page. Okapi doesn't hand it the forms or that dialog of a Private Tab, so it can't fill or save them there. Okapi doesn't store passwords.
+
+A site can ask for a certificate that identifies you, as an employer's sign-in may. Android's own chooser shows the certificates installed on your device, and the site gets the one you pick, or none. Okapi keeps only which one you picked, or that you picked none, for that site and Profile, in memory, until the app ends or you clear the Profile's data.
 
 ### Your search engine
 
@@ -114,7 +119,7 @@ Extensions you add are made by their developers, not by us. An extension can see
 
 Sites you allow can show notifications while one of their pages is open. Okapi shows them as Android notifications, which name the site and the Profile and stay on your device; on the lock screen each says only that a site sent one. A Profile with its lock on gets notifications that name nothing, and Private Tabs get none. A notification's icon is fetched from the site, or from the https address the site gives, without cookies. To stop a site, block it in Settings → Site settings.
 
-Push is off by default. It lets a site you allow notify you while its pages are closed. To use it, you install a UnifiedPush distributor app, such as ntfy, and choose it in Settings → Push, with the Profiles whose sites may push. Okapi contacts no push server itself. When a site subscribes, Okapi asks the distributor app for an address, and gives that address to the site with keys that Okapi makes and keeps on your device. The site's server sends each notification to that address, encrypted with those keys. The distributor app and the push server it uses learn which sites send you notifications and when, and your IP address, but not what the notifications say. They run under their own privacy policies. Okapi decrypts each one on your device. The keys never leave your device and are never in a backup. A Profile with its lock on and Private Tabs get no push. Turning push off, blocking a site, clearing a Profile's cookies or deleting a Profile ends its subscriptions at the distributor.
+Push is off by default. It lets a site you allow notify you while its pages are closed. To use it, you install a UnifiedPush distributor app, such as ntfy, whose default server is ntfy.sh, or Sunup, which uses Mozilla's push server, and choose it in Settings → Push, with the Profiles whose sites may push. Okapi contacts no push server itself. When a site subscribes, Okapi asks the distributor app for an address, and gives that address to the site with keys that Okapi makes and keeps on your device. The site's server sends each notification to that address, encrypted with those keys. The distributor app and the push server it uses learn which sites send you notifications and when, and your IP address, but not what the notifications say. They run under their own privacy policies. Okapi decrypts each one on your device. The keys never leave your device and are never in a backup. A Profile with its lock on and Private Tabs get no push. Turning push off, blocking a site, clearing a Profile's cookies or deleting a Profile ends its subscriptions at the distributor.
 
 ### Page translation
 
@@ -152,6 +157,7 @@ Each Profile can open Private Tabs. Private Tabs:
 - block screenshots and the recent-apps preview while one is showing
 - never send text to the search engine for suggestions
 - don't keep site icons
+- show no page pictures elsewhere: the Tab Overview's grid pictures a Private Tab's page only while a Private Tab is showing, keeps the picture in memory only, and drops it when the Tab closes
 
 Their cookies and site storage are kept in memory. Once the last Private Tab of the Profile closes, no page can reach them again, and the engine drops them from memory once no Private Tab is open in the app, or when Android ends it. Site databases (IndexedDB) are the one exception: the engine writes them to disk encrypted, with a key it holds only in memory, and deletes them once no Private Tab is open. If Android ends the app first, the key goes with it, so what is left can't be read. A file you download in a Private Tab is saved to your Downloads folder, but isn't added to the Profile's list of downloads.
 
@@ -162,7 +168,7 @@ Private Tabs don't hide you from the sites you open, from your network or from S
 We hold no data about you, so there is nothing for us to give you or delete. Your data is on your device, and you delete it there:
 
 - **Clear history.** In a Profile's history, Clear history removes every visit, and the icons of sites the Profile has no bookmark or open Tab of. Sign-ins, cookies and open Tabs stay. You can also delete one visit at a time.
-- **Delete a Profile.** Its history, bookmarks, Folders, reading list, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.
+- **Delete a Profile.** Its history, bookmarks, Folders, reading list with its saved pages, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.
 - **Uninstall the app.** Android deletes all of the app's data. Clearing the app's storage in Android's settings does the same and keeps the app.
 - **Downloaded files** stay in your Downloads folder in every case. Delete them with a file manager.
 
