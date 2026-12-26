@@ -2372,7 +2372,11 @@ class BrowserState(
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
             // back: the Profile's open pages end first, and load again once the wipe is done.
             holdOpenPages(profile.id) {
-                WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) }
+                var resumed = false
+                val resume = { if (!resumed) { resumed = true; reloadOpenPages(profile.id) } }
+                WebProfile.of(profile.id).clear(context) { resume() }
+                // A wipe the engine never answers for still gives the pages back.
+                scope.launch { kotlinx.coroutines.delay(WIPE_WAIT_MS); resume() }
             }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
@@ -2694,6 +2698,9 @@ class BrowserState(
 
     companion object {
         private const val INCOMING_LINK_ATTEMPTS = 3
+
+        /** How long the pages a cookie wipe ended wait for the engine's answer before they load anyway. */
+        private const val WIPE_WAIT_MS = 15_000L
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L

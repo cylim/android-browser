@@ -628,7 +628,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Security and privacy, the fifth guard, 2026-12-26
 
 - Fixed: a page that asked for a passkey ended the whole app. GeckoView 162 needs Google's FIDO library for any Web Authentication request, even on its way to Android's Credential Manager, and Okapi leaves that library out. Web Authentication is off until GeckoView changes (ADR 0017), so sites offer their other sign-ins.
-- New: on a tablet with the Sidebar collapsed, the Rail shows the connection mark, which names the site to TalkBack and in a tooltip, and is red on a page that isn't secure. While you type into a page, a line under the page names its site.
+- New: on a tablet with the Sidebar collapsed, the Rail shows the connection mark, which names the site to TalkBack and in a tooltip, and is red on a page that isn't secure. While you type into a page, a line across its top names its site.
 - New: the connection sheet shows a certificate's SHA-256 fingerprint, with a button that copies it, and the names it covers. GeckoView gives only the site's own certificate, not its chain.
 - New: a public site's refused certificate shows its details and the engine's error code, with no way to continue, as in Firefox. Only a device on your own network can still be let through.
 - New: Settings, Safety, "Trust certificates installed on this device", off at first, for a network that inspects secure traffic. A page that such a certificate vouches for says so in the connection sheet, with the certificate's name.

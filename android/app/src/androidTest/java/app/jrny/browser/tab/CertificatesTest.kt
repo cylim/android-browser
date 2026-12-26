@@ -139,7 +139,7 @@ class CertificatesTest {
             // The engine gathers the device's authorities on its own thread once the setting is on.
             val tab = newTab(WebProfile.of(ProfileId("test-cert-device-on")))
             for (attempt in 1..10) {
-                onMain { tab.load(vouched.url("/?$attempt")) }
+                onMain { tab.load(vouched.url("/")) }
                 runCatching { await("tried", timeoutMs = 30_000) { !tab.isLoading && (tab.loadError != null || tab.title == "vouched") } }.onFailure {
                     throw AssertionError("attempt $attempt: title=${onMain { tab.title }} loading=${onMain { tab.isLoading }} error=${onMain { tab.loadError }} url=${onMain { tab.url }} requests=${vouched.requests}", it)
                 }
