@@ -48,6 +48,8 @@ More terms, kept the same way:
 | Turkish | Yer imi | Okuma listesi | Başlangıç sayfası | Yedek | Uzantı | Site ayarları |
 | Vietnamese | Dấu trang | Danh sách đọc | Trang bắt đầu | Bản sao lưu | Tiện ích | Cài đặt trang |
 
+And the carrier app of Sync: Arabic تطبيق النقل, Chinese, Simplified 传送应用, Chinese, Traditional 傳送應用程式, Dutch transport-app, French appli de transport, German Transport-App, Hindi कैरियर ऐप, Indonesian aplikasi pembawa, Italian app di trasporto, Japanese 転送アプリ, Korean 전송 앱, Polish aplikacja przenosząca, Portuguese, Brazil app de transporte, Russian приложение-переносчик, Spanish app de transporte, Turkish taşıyıcı uygulama, Vietnamese ứng dụng vận chuyển.
+
 Okapi, JRNY, GeckoView, uBlock Origin, UnifiedPush, ntfy, Syncthing, Safe Browsing, Global Privacy Control, addons.mozilla.org and https stay as they are in every language.
 
 ## Security and privacy text

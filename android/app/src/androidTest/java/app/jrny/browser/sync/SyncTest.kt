@@ -351,7 +351,7 @@ class SyncTest {
         assertEquals(SyncStart.Started, tablet.start())
         phone.sync.syncNow()
         val tabletId = tablet.store.config!!.device
-        assertEquals(listOf(SyncDevice(tabletId, "tablet")), phone.sync.devices.value)
+        assertEquals(listOf(tabletId to "tablet"), phone.sync.devices.value.map { it.id to it.name })
 
         fun tabs(device: Device) = runBlocking { device.database.tabs().observe(device.only("work").id).first().map { it.url } }
         val before = tabs(tablet)

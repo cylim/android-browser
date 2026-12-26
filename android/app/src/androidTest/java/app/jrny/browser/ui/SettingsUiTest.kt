@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.filter
@@ -307,7 +308,7 @@ class SettingsUiTest {
             app.jrny.browser.sync.SyncDevice("old-id", "Tablet", System.currentTimeMillis() - 30 * 24 * hour),
         )
         compose.onNodeWithTag("sync-newest").performScrollTo().assert(hasText("The newest file came from Tablet, written 1 hour ago", substring = true))
-        compose.onNodeWithTag("sync-device-old-id").performScrollTo().assert(hasText("Last synced", substring = true))
+        compose.onNodeWithTag("sync-device-old-id").performScrollTo().assert(hasAnyDescendant(hasText("Last synced", substring = true)))
         compose.onAllNodesWithContentDescription("Remove Tablet", useUnmergedTree = true).assertCountEquals(2)
         compose.onNodeWithTag("sync-remove-old-id").performScrollTo().performClick()
         compose.onNodeWithTag("sync-device-old-id").assertDoesNotExist()

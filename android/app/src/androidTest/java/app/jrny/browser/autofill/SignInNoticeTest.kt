@@ -59,9 +59,10 @@ class SignInNoticeTest {
 
     private fun signIn(): String = TestServer(
         mapOf(
-            "/sign-in" to "<title>sign in</title><body><form id=f action='/done'>" +
-                "<input id=u name=u autocomplete=username><input id=p name=p type=password autocomplete=current-password></form>",
-            "/done" to "<title>done</title>",
+            // The username field fills most of the page, so a tap on the page lands in it.
+            "/sign-in" to "<title>sign in</title><body style='margin:0'><form id=f action='/done'>" +
+                "<input id=u name=u autocomplete=username style='display:block;width:100%;height:80vh;font-size:32px'>" +
+                "<input id=p name=p type=password autocomplete=current-password style='display:block;width:100%;height:10vh'></form>",
         ),
     ).also { server = it }.url("/sign-in")
 
@@ -101,10 +102,19 @@ class SignInNoticeTest {
     }
 
     private fun signInOn(tab: Tab) {
+        // The person taps the username field first, which gives the page the keyboard's keys.
+        repeat(5) {
+            if (TestPages.runInPage(tab, "document.activeElement.id") != "\"u\"") {
+                compose.waitForIdle()
+                TestPages.tapPage(tab)
+                Thread.sleep(1_000)
+            }
+        }
         type(tab, "u", "alice")
         type(tab, "p", "correct-horse")
         TestPages.runInPage(tab, "document.getElementById('f').requestSubmit()")
-        TestPages.await("sent") { tab.title == "done" }
+        // The server answers only the bare path, so the sent form's page is a 404: what counts is that it went.
+        TestPages.await("sent") { server!!.requests.any { it.first.startsWith("/done?") } }
     }
 
     private fun noticeShown() = compose.onAllNodesWithTag("sign-in-notice-prompt").fetchSemanticsNodes().isNotEmpty()

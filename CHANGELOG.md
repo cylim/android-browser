@@ -637,6 +637,16 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: a closed page's text field kept its whole window in memory.
 - A Private Tab's start page says that your password manager doesn't fill or save passwords there.
 
+### Sync, updates, push and sign-ins, the sixth guard, 2026-12-27
+
+- Fixed: a carrier app's conflict copy of a device's file showed as another device, and counted as a file that didn't open. Copies are merged as their device, and each device removes the copies of its own file.
+- Fixed: a phone whose Okapi data was cleared kept its old file in the folder for good, offered itself in Send to device and listed its own Tabs. The new install now knows its old file, takes the Tabs sent to it and removes it.
+- New: the Sync dialog says what a carrier app is and which was tried, which device's file came in last and when, and lists the other devices with when each last synced and a Remove button. Send to device shows when each device last synced.
+- Fixed: a Tab sent from another device showed its host until selected. It shows the sent title.
+- New: the Start Page offers "Check for new versions" once, after the cookie notice offer, never in a Private Tab.
+- New: from the note that a site can notify only while its page is open, "Get ntfy" opens its page, and once you are back with a distributor installed the Push dialog opens with it chosen. Before, that button did nothing.
+- New: when a page's sign-in is sent and Android has no password manager, a bar says once that nothing saves it, with Android's list of password managers. Never in a Private Tab, and it keeps no site.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
