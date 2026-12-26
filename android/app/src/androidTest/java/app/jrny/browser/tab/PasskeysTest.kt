@@ -25,8 +25,10 @@ class PasskeysTest {
         <title>ready</title><script>
         function done(what) { document.title = what }
         try {
-          if (typeof PublicKeyCredential == "undefined" || !navigator.credentials) {
+          if (typeof PublicKeyCredential == "undefined" && !("credentials" in navigator)) {
             done("no passkeys offered")
+          } else if (typeof PublicKeyCredential == "undefined" || !navigator.credentials) {
+            done("half offered")
           } else {
             navigator.credentials.create({ publicKey: {
               rp: { id: "localhost", name: "Okapi test" },
@@ -48,7 +50,8 @@ class PasskeysTest {
             try {
                 // localhost, not 127.0.0.1: a passkey's site must have a name, and localhost is a secure context.
                 onMain { tab.load(server.url("/").replace("127.0.0.1", "localhost")) }
-                await("answered", timeoutMs = 30_000) { listOf("no passkeys", "created", "refused", "threw").any(tab.title::startsWith) }
+                // The page learns it while its first script runs, without a prompt or a timeout to wait out.
+                await("answered", timeoutMs = 30_000) { listOf("no passkeys", "half", "created", "refused", "threw").any(tab.title::startsWith) }
                 assertEquals("no passkeys offered", onMain { tab.title })
                 // The app, and the engine in it, are still there for the next page.
                 onMain { tab.load(server.url("/after")) }

@@ -1,6 +1,5 @@
 package app.jrny.browser.signin
 
-import app.jrny.browser.LeavesTabsAsFound
 import android.os.Process
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -32,9 +31,6 @@ class RestartSignInTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
-
-    @get:Rule(order = 1)
-    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val folder = File(InstrumentationRegistry.getInstrumentation().targetContext.filesDir, "signin-restart")
     private val siteFile = File(folder, "site.txt")

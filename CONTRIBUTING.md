@@ -95,7 +95,7 @@ Gradle checks every dependency against its SHA-256 hash in `gradle/verification-
 
 To update GeckoView or uBlock Origin, follow [docs/engine-releases.md](docs/engine-releases.md).
 
-A device test class that opens the browser window (`createAndroidComposeRule<MainActivity>()`) also has the rule `LeavesTabsAsFound`, which closes the Tabs it opened, so the next class finds the Tabs this one found. A unit test, `DeviceTestsCleanUpTest`, fails for a class without it.
+A device test class that opens the browser window (`createAndroidComposeRule<MainActivity>()`) also has the rule `LeavesTabsAsFound`, which closes the Tabs it opened, so the next class finds the Tabs this one found. A unit test, `DeviceTestsCleanUpTest`, fails for a class without it. `RestartSignInTest` is the one exception: it leaves its Profiles for its second run, in a new process.
 
 Install the app and run the device tests on the phone, then on the tablet. CI does the same on every pull request that changes `android/`. Run them on **one** device at a time: without `ANDROID_SERIAL`, `installDebug` and `connectedDebugAndroidTest` use every connected device and emulator.
 
