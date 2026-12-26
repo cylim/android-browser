@@ -721,6 +721,9 @@
     <string name="voice_search">Gesproken zoekopdracht</string>
     <string name="search_in_okapi">Zoeken in Okapi</string>
     <string name="scan_qr_code">Een QR-code scannen</string>
+    <string name="qr_code">QR-code</string>
+    <string name="qr_code_of">QR-code van %1$s</string>
+    <string name="qr_code_too_long">Dit adres is te lang voor een QR-code. Delen of Link kopiëren geeft het helemaal door.</string>
     <string name="scan_hint">Richt de camera op een QR-code</string>
     <string name="scan_needs_camera">Okapi heeft de camera nodig om een QR-code te scannen. Het gebruikt de camera alleen terwijl dit scherm open is, en bewaart geen afbeelding.</string>
     <string name="scan_allow_camera">Camera toestaan</string>
@@ -795,6 +798,12 @@
     <string name="media_unnamed">Een pagina speelt iets af</string>
     <string name="media_play">Afspelen</string>
     <string name="media_pause">Pauzeren</string>
+    <string name="listen">Luisteren</string>
+    <string name="listen_no_voice">Geen stem op dit apparaat leest deze taal (%1$s) zonder internet. Voeg er een toe in de instellingen voor tekst-naar-spraak van Android.</string>
+    <string name="listen_previous">Vorige alinea</string>
+    <string name="listen_next">Volgende alinea</string>
+    <string name="listen_speed">Leessnelheid %1$s</string>
+    <string name="listen_stop">Stoppen met luisteren</string>
     <string name="slow_script_site">%1$s vertraagt Okapi</string>
     <string name="slow_script_page">Deze pagina vertraagt Okapi</string>
     <string name="slow_script_text">Een script op de pagina draait nog, daarom reageert de pagina niet. Stop het, of wacht tot het klaar is.</string>

@@ -701,6 +701,9 @@
     <string name="voice_search">语音搜索</string>
     <string name="search_in_okapi">在 Okapi 中搜索</string>
     <string name="scan_qr_code">扫描二维码</string>
+    <string name="qr_code">二维码</string>
+    <string name="qr_code_of">%1$s 的二维码</string>
+    <string name="qr_code_too_long">此地址太长，无法生成二维码。“分享”或“复制链接”可以完整发送。</string>
     <string name="scan_hint">将摄像头对准二维码</string>
     <string name="scan_needs_camera">Okapi 需要摄像头来扫描二维码。它只在此屏幕打开时使用摄像头，不会保存任何图像。</string>
     <string name="scan_allow_camera">允许使用摄像头</string>
@@ -774,6 +777,12 @@
     <string name="media_unnamed">有页面正在播放媒体</string>
     <string name="media_play">播放</string>
     <string name="media_pause">暂停</string>
+    <string name="listen">收听</string>
+    <string name="listen_no_voice">此设备上没有无需联网就能朗读这种语言（%1$s）的语音。请在 Android 的文字转语音设置中添加。</string>
+    <string name="listen_previous">上一段</string>
+    <string name="listen_next">下一段</string>
+    <string name="listen_speed">朗读速度 %1$s</string>
+    <string name="listen_stop">停止收听</string>
     <string name="slow_script_site">%1$s 正在拖慢 Okapi</string>
     <string name="slow_script_page">此页面正在拖慢 Okapi</string>
     <string name="slow_script_text">此页面上的脚本仍在运行，因此页面没有响应。请停止它，或等待它完成。</string>

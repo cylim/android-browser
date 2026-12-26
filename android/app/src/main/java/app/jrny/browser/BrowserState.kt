@@ -723,8 +723,14 @@ class BrowserState(
         scope.launch { readingListRepository.observeIds().collect { savedPages.keepOnly(readingListRepository::allIds) } }
         // The media notification and the lock screen never name a locked Profile's page.
         MediaPlayback.locked = { tab -> live.values.firstOrNull { it.tab === tab }?.let { isLocked(it.saved.profileId) } == true }
-        // A lock that goes on while a page plays takes its name off them at once.
-        scope.launch { profiles.map { all -> all.filter { it.locked }.map { it.id }.toSet() }.distinctUntilChanged().drop(1).collect { MediaPlayback.relabel(context) } }
+        // A lock that goes on while a page plays takes its name off them at once, and Listen,
+        // which hands the page's text to another app, stops (SPEC, "Listen").
+        scope.launch {
+            profiles.map { all -> all.filter { it.locked }.map { it.id }.toSet() }.distinctUntilChanged().drop(1).collect { locked ->
+                live.values.filter { it.saved.profileId in locked }.forEach { it.tab.stopListening() }
+                MediaPlayback.relabel(context)
+            }
+        }
         // Safe Browsing, text size and dark pages reach the pages that are already open too.
         applyEngineSettings()
         scope.launch {

@@ -63,8 +63,8 @@ class BackgroundPlaybackTest {
     }
 
     /** Opens the tone page as a link from another app does, and taps it until it plays. */
-    private fun play() {
-        val started = TestServer(mapOf("/page" to tonePage("<audio id=a loop></audio>", onTap = "a.play()"))).also { server = it }
+    private fun play(page: String = tonePage("<audio id=a loop></audio>", onTap = "a.play()")) {
+        val started = TestServer(mapOf("/page" to page)).also { server = it }
         val url = started.url("/page")
         compose.activityRule.scenario.onActivity { it.browser!!.openIncomingLink(url) }
         var shown: Tab? = null
@@ -126,6 +126,33 @@ class BackgroundPlaybackTest {
         await("playing again") { tab.media?.playing == true }
         assertTrue("the tone stood still", goesOn())
         compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+    }
+
+    /** A page that pauses its sound when it is told it is hidden, as YouTube's mobile site does. */
+    private val pausesWhenHidden = tonePage(
+        "<audio id=a loop></audio>",
+        onTap = "a.play()",
+    ) + "<script>document.addEventListener('visibilitychange',function(){if(document.hidden)a.pause()})</script>"
+
+    /**
+     * The worry: a page that pauses when it is hidden, as YouTube's mobile site does, would stop
+     * when the person leaves Okapi. The engine doesn't tell a page that plays that it is hidden
+     * when the window goes, so it plays on with no setting (SPEC, "Media playback"). An engine
+     * update that starts to fails here.
+     */
+    @Test
+    fun aPageThatPausesWhenHiddenPlaysOnWhenThePersonLeaves() {
+        play(pausesWhenHidden)
+        compose.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        Thread.sleep(3_000)
+        assertEquals("the page is still shown to itself", "false", TestPages.runInPage(tab, "document.hidden"))
+        assertTrue("the page paused itself", onMain { tab.media?.playing == true })
+        assertTrue("the tone stood still", goesOn())
+        compose.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        // The page does pause once the engine says it is hidden, as for a Tab in the background.
+        onMain { tab.session.setActive(false) }
+        await("the page paused itself once hidden") { tab.media?.playing == false }
+        onMain { tab.session.setActive(true) }
     }
 
     @Test

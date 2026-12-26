@@ -207,13 +207,7 @@ object MediaPlayback {
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             .setOnAudioFocusChangeListener { change ->
                 val controls = tab?.media?.controls ?: return@setOnAudioFocusChangeListener
-                controls.notifySystemAudioFocusChange(
-                    when (change) {
-                        AudioManager.AUDIOFOCUS_GAIN -> org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_GAIN
-                        AudioManager.AUDIOFOCUS_LOSS -> org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_PERMANENT_LOSS
-                        else -> org.mozilla.geckoview.MediaSession.SYSTEM_AUDIO_FOCUS_TRANSIENT_LOSS
-                    },
-                )
+                controls.focusChanged(change)
                 // Gone for good: a later play asks again.
                 if (change == AudioManager.AUDIOFOCUS_LOSS) focus = null
             }
@@ -272,7 +266,7 @@ object MediaPlayback {
         }
 
         override fun onSeekTo(pos: Long) {
-            page?.seekTo(pos / 1000.0, false)
+            page?.seekTo(pos / 1000.0)
         }
 
         override fun onSkipToNext() {

@@ -701,6 +701,9 @@
     <string name="voice_search">語音搜尋</string>
     <string name="search_in_okapi">在 Okapi 中搜尋</string>
     <string name="scan_qr_code">掃描 QR 圖碼</string>
+    <string name="qr_code">QR 圖碼</string>
+    <string name="qr_code_of">%1$s 的 QR 圖碼</string>
+    <string name="qr_code_too_long">這個網址太長，無法產生 QR 圖碼。「分享」或「複製連結」可以完整傳送。</string>
     <string name="scan_hint">將相機對準 QR 圖碼</string>
     <string name="scan_needs_camera">Okapi 需要相機來掃描 QR 圖碼。它只在這個畫面開啟時使用相機，不會保留任何影像。</string>
     <string name="scan_allow_camera">允許使用相機</string>
@@ -774,6 +777,12 @@
     <string name="media_unnamed">有頁面正在播放媒體</string>
     <string name="media_play">播放</string>
     <string name="media_pause">暫停</string>
+    <string name="listen">聆聽</string>
+    <string name="listen_no_voice">這部裝置沒有不需網路就能朗讀這種語言（%1$s）的語音。請在 Android 的文字轉語音設定中新增。</string>
+    <string name="listen_previous">上一段</string>
+    <string name="listen_next">下一段</string>
+    <string name="listen_speed">朗讀速度 %1$s</string>
+    <string name="listen_stop">停止聆聽</string>
     <string name="slow_script_site">%1$s 正在拖慢 Okapi</string>
     <string name="slow_script_page">此頁面正在拖慢 Okapi</string>
     <string name="slow_script_text">此頁面上的指令碼仍在執行，因此頁面沒有回應。請停止它，或等待它完成。</string>

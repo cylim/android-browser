@@ -8,10 +8,10 @@ import org.mozilla.geckoview.MediaSession
 
 /**
  * What a Tab's page plays, while the engine's media session for it is active (SPEC, "Media
- * playback"): its play state, what the page says it plays, and where it is. [controls] plays,
- * pauses and seeks it. Use it on the main thread.
+ * playback"), or what Listen reads (SPEC, "Listen"): its play state, what the page says it plays,
+ * and where it is. [controls] plays, pauses and seeks it. Use it on the main thread.
  */
-class PageMedia(val controls: MediaSession) {
+class PageMedia(val controls: MediaControls) {
     /** True while the page plays; false once it pauses or stops. */
     var playing by mutableStateOf(false)
         internal set

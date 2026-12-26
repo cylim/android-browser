@@ -721,6 +721,9 @@
     <string name="voice_search">Sesli arama</string>
     <string name="search_in_okapi">Okapi\'de ara</string>
     <string name="scan_qr_code">QR kodu tara</string>
+    <string name="qr_code">QR kodu</string>
+    <string name="qr_code_of">%1$s için QR kodu</string>
+    <string name="qr_code_too_long">Bu adres QR kodu için çok uzun. Paylaş veya Bağlantıyı kopyala onu tam olarak gönderir.</string>
     <string name="scan_hint">Kamerayı bir QR koduna doğrultun</string>
     <string name="scan_needs_camera">Okapi\'nin QR kodu taramak için kameraya ihtiyacı var. Kamerayı yalnızca bu ekran açıkken kullanır ve hiçbir görüntü saklamaz.</string>
     <string name="scan_allow_camera">Kameraya izin ver</string>
@@ -795,6 +798,12 @@
     <string name="media_unnamed">Bir sayfa medya oynatıyor</string>
     <string name="media_play">Oynat</string>
     <string name="media_pause">Duraklat</string>
+    <string name="listen">Dinle</string>
+    <string name="listen_no_voice">Bu cihazdaki hiçbir ses bu dili (%1$s) internet olmadan okumuyor. Android\'in metin okuma ayarlarından bir ses ekleyin.</string>
+    <string name="listen_previous">Önceki paragraf</string>
+    <string name="listen_next">Sonraki paragraf</string>
+    <string name="listen_speed">Okuma hızı %1$s</string>
+    <string name="listen_stop">Dinlemeyi durdur</string>
     <string name="slow_script_site">%1$s Okapi\'yi yavaşlatıyor</string>
     <string name="slow_script_page">Bu sayfa Okapi\'yi yavaşlatıyor</string>
     <string name="slow_script_text">Sayfadaki bir betik hâlâ çalışıyor, bu yüzden sayfa yanıt vermiyor. Durdurun veya bitmesini bekleyin.</string>

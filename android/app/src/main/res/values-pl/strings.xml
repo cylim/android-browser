@@ -761,6 +761,9 @@
     <string name="voice_search">Wyszukiwanie głosowe</string>
     <string name="search_in_okapi">Szukaj w Okapi</string>
     <string name="scan_qr_code">Zeskanuj kod QR</string>
+    <string name="qr_code">Kod QR</string>
+    <string name="qr_code_of">Kod QR adresu %1$s</string>
+    <string name="qr_code_too_long">Ten adres jest za długi na kod QR. Udostępnij lub Kopiuj link przekaże go w całości.</string>
     <string name="scan_hint">Skieruj kamerę na kod QR</string>
     <string name="scan_needs_camera">Okapi potrzebuje kamery, aby zeskanować kod QR. Używa jej tylko, gdy ten ekran jest otwarty, i nie zachowuje żadnego obrazu.</string>
     <string name="scan_allow_camera">Zezwól na kamerę</string>
@@ -837,6 +840,12 @@
     <string name="media_unnamed">Strona odtwarza multimedia</string>
     <string name="media_play">Odtwórz</string>
     <string name="media_pause">Wstrzymaj</string>
+    <string name="listen">Słuchaj</string>
+    <string name="listen_no_voice">Żaden głos na tym urządzeniu nie czyta tego języka (%1$s) bez internetu. Dodaj go w ustawieniach zamiany tekstu na mowę w Androidzie.</string>
+    <string name="listen_previous">Poprzedni akapit</string>
+    <string name="listen_next">Następny akapit</string>
+    <string name="listen_speed">Szybkość czytania %1$s</string>
+    <string name="listen_stop">Zatrzymaj słuchanie</string>
     <string name="slow_script_site">%1$s spowalnia Okapi</string>
     <string name="slow_script_page">Ta strona spowalnia Okapi</string>
     <string name="slow_script_text">Skrypt na stronie nadal działa, więc strona nie odpowiada. Zatrzymaj go lub poczekaj, aż się zakończy.</string>

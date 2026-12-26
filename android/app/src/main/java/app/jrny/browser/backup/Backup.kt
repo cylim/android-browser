@@ -83,6 +83,8 @@ data class BackupSettings(
     val readerBackground: String? = null,
     /** "Check for new versions", absent from backups of versions without it. */
     val checkForUpdates: Boolean? = null,
+    /** Listen's speed in percent, absent from backups of versions without Listen. */
+    val listenRate: Int? = null,
 ) {
     /**
      * [here] with the settings a Replace takes. A value this version doesn't know is the default,
@@ -117,6 +119,7 @@ data class BackupSettings(
                 background = ReaderBackground.entries.firstOrNull { it.name == readerBackground } ?: defaults.reader.background,
             ),
             checkForUpdates = checkForUpdates ?: defaults.checkForUpdates,
+            listenRate = listenRate?.takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
         )
     }
 }

@@ -136,6 +136,24 @@ class PrivateTabsUiTest {
         assertEveryWindowSecure("the page menu", more = alone)
     }
 
+    @Test
+    fun theQrCodeOfAPrivateTabsPageCantBeCapturedEither() {
+        shown = secret
+        show(PHONE_PORTRAIT)
+        val alone = windows().size
+        val server = app.jrny.browser.TestServer(mapOf("/secret" to "<title>Secret plans</title>"))
+        try {
+            compose.runOnUiThread { tab.load(server.url("/secret")) }
+            compose.waitUntil(15_000) { !tab.isLoading && tab.title == "Secret plans" }
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-qr-code").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTag("qr-code").fetchSemanticsNodes().isNotEmpty() }
+            assertEveryWindowSecure("the QR code", more = alone)
+        } finally {
+            server.close()
+        }
+    }
+
     /** Each window of the app's: the activity's, and those its dialogs, menus and sheets open, with their flags. */
     private fun windows(): List<Int> {
         var flags = emptyList<Int>()

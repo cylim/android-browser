@@ -721,6 +721,9 @@
     <string name="voice_search">Sprachsuche</string>
     <string name="search_in_okapi">In Okapi suchen</string>
     <string name="scan_qr_code">QR-Code scannen</string>
+    <string name="qr_code">QR-Code</string>
+    <string name="qr_code_of">QR-Code von %1$s</string>
+    <string name="qr_code_too_long">Diese Adresse ist zu lang für einen QR-Code. Teilen oder Link kopieren gibt sie ganz weiter.</string>
     <string name="scan_hint">Richte die Kamera auf einen QR-Code</string>
     <string name="scan_needs_camera">Okapi braucht die Kamera, um einen QR-Code zu scannen. Es verwendet die Kamera nur, solange dieser Bildschirm offen ist, und behält kein Bild.</string>
     <string name="scan_allow_camera">Kamera erlauben</string>
@@ -795,6 +798,12 @@
     <string name="media_unnamed">Eine Seite spielt etwas ab</string>
     <string name="media_play">Abspielen</string>
     <string name="media_pause">Pausieren</string>
+    <string name="listen">Anhören</string>
+    <string name="listen_no_voice">Keine Stimme auf diesem Gerät liest diese Sprache (%1$s) ohne Internet. Füge in den Android-Einstellungen für die Sprachausgabe eine hinzu.</string>
+    <string name="listen_previous">Vorheriger Absatz</string>
+    <string name="listen_next">Nächster Absatz</string>
+    <string name="listen_speed">Lesegeschwindigkeit %1$s</string>
+    <string name="listen_stop">Anhören beenden</string>
     <string name="slow_script_site">%1$s verlangsamt Okapi</string>
     <string name="slow_script_page">Diese Seite verlangsamt Okapi</string>
     <string name="slow_script_text">Ein Skript der Seite läuft noch, deshalb reagiert die Seite nicht. Halte es an oder warte, bis es fertig ist.</string>

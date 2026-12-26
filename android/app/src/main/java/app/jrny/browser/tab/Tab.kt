@@ -28,6 +28,8 @@ import app.jrny.browser.engine.PageFile
 import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.handoff.shareSheet
+import app.jrny.browser.media.EngineMedia
+import app.jrny.browser.media.Listen
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.PageMedia
 import app.jrny.browser.media.Recording
@@ -261,10 +263,10 @@ class Tab(
         private set
 
     /**
-     * Shows the page's article in Reader view, with [look], over the page. [failed]
-     * runs when the page turns out to have none. The address stays the page's.
+     * Shows the page's article in Reader view, with [look], over the page, then runs [opened].
+     * [failed] runs when the page turns out to have none. The address stays the page's.
      */
-    fun openReader(look: ReaderLook, failed: () -> Unit) {
+    fun openReader(look: ReaderLook, opened: () -> Unit = {}, failed: () -> Unit) {
         val address = loadedUrl?.takeIf { it == url && !loadFailed && !pageStarting && WebAddress.isWebAddress(it) } ?: return failed()
         val page = bridge
         scope.launch {
@@ -281,7 +283,48 @@ class Tab(
                     start(clean, shown = false) { loadInto(session, clean) }
                 }
             }
+            opened()
         }
+    }
+
+    /** Listen reading Reader view's article aloud, while it does (SPEC, "Listen"). */
+    var listen: Listen? by mutableStateOf(null)
+        private set
+
+    /**
+     * Reads the page's article aloud at [rate] percent, in Reader view, which opens with [look]
+     * first. [failed] runs when the page has no article to read. Never in a Private Tab: the
+     * text goes to the device's speech app, another app.
+     */
+    fun listen(look: ReaderLook, rate: Int, failed: () -> Unit) {
+        if (profile.isPrivate) return
+        val shown = reader ?: return openReader(look, opened = { listen(look, rate, failed) }, failed = failed)
+        val article = shown.article ?: return failed()
+        val said = article.spoken().takeIf { it.isNotEmpty() } ?: return failed()
+        stopListening()
+        // One sound at a time: the page's pauses, and gets its controls back once Listen ends.
+        held = media?.takeIf { it.controls is EngineMedia }
+        held?.controls?.pause()
+        val language = article.lang.takeIf(String::isNotBlank) ?: translation.status?.page
+        val started = Listen.start(context, language?.let(java.util.Locale::forLanguageTag) ?: java.util.Locale.getDefault(), said, rate) { id ->
+            reader?.takeIf { it === shown }?.mark(id)
+        }
+        started.onChanged = { if (listen === started) MediaPlayback.changed(context, this) }
+        listen = started
+        media = started.media
+    }
+
+    /** The page's own media while Listen holds the controls, kept up to date for when Listen ends. */
+    private var held: PageMedia? = null
+
+    /** Listen stops, and the page's own media, if any, takes the notification back. */
+    fun stopListening() {
+        val shown = listen ?: return
+        listen = null
+        shown.end()
+        if (media !== shown.media) return
+        media = held.also { held = null }
+        MediaPlayback.changed(context, this)
     }
 
     /**
@@ -350,6 +393,7 @@ class Tab(
 
     /** Closes Reader view, which shows the page beneath as it was. */
     fun closeReader() {
+        stopListening()
         val shown = reader ?: return
         reader = null
         findInPage.close()
@@ -546,6 +590,7 @@ class Tab(
 
     /** The page's media ended, or the page did: the notification goes. */
     private fun endMedia() {
+        held = null
         if (media == null) return
         media = null
         MediaPlayback.changed(context, this)
@@ -1728,26 +1773,34 @@ class Tab(
 
     /** The page's media, as the engine's media session reports it, for [media]. */
     private inner class PageMediaSession : MediaSession.Delegate {
-        /** Changes [media] when it is the shown session's [mediaSession], and tells [MediaPlayback]. */
-        private fun change(session: GeckoSession, mediaSession: MediaSession, change: PageMedia.() -> Unit) {
-            val current = media?.takeIf { shows(session) && it.controls == mediaSession } ?: return
+        /** Changes [media], or the media Listen holds aside, when it is the shown session's [mediaSession], and tells [MediaPlayback]. [plays]: the page plays again. */
+        private fun change(session: GeckoSession, mediaSession: MediaSession, plays: Boolean = false, change: PageMedia.() -> Unit) {
+            if (!shows(session)) return
+            val current = listOfNotNull(media, held).firstOrNull { it.controls == EngineMedia(mediaSession) } ?: return
             current.change()
+            // The page plays its sound again while Listen reads: the page's wins, and Listen stops.
+            if (current === held && plays) stopListening()
             MediaPlayback.changed(context, this@Tab)
         }
 
         override fun onActivated(session: GeckoSession, mediaSession: MediaSession) {
-            if (shows(session)) media = PageMedia(mediaSession)
+            if (!shows(session)) return
+            // The page's own sound takes the controls from Listen, which stops.
+            stopListening()
+            media = PageMedia(EngineMedia(mediaSession))
         }
 
         override fun onDeactivated(session: GeckoSession, mediaSession: MediaSession) {
-            if (shows(session) && media?.controls == mediaSession) endMedia()
+            if (!shows(session)) return
+            if (held?.controls == EngineMedia(mediaSession)) held = null
+            if (media?.controls == EngineMedia(mediaSession)) endMedia()
         }
 
         override fun onMetadata(session: GeckoSession, mediaSession: MediaSession, meta: MediaSession.Metadata) = change(session, mediaSession) { metadata = meta }
 
         override fun onFeatures(session: GeckoSession, mediaSession: MediaSession, features: Long) = change(session, mediaSession) { this.features = features }
 
-        override fun onPlay(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = true }
+        override fun onPlay(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession, plays = true) { playing = true }
 
         override fun onPause(session: GeckoSession, mediaSession: MediaSession) = change(session, mediaSession) { playing = false }
 

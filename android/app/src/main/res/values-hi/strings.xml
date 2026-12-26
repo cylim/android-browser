@@ -721,6 +721,9 @@
     <string name="voice_search">आवाज़ से खोजें</string>
     <string name="search_in_okapi">Okapi में खोजें</string>
     <string name="scan_qr_code">QR कोड स्कैन करें</string>
+    <string name="qr_code">QR कोड</string>
+    <string name="qr_code_of">%1$s का QR कोड</string>
+    <string name="qr_code_too_long">यह पता QR कोड के लिए बहुत लंबा है। शेयर करें या लिंक कॉपी करें इसे पूरा भेजता है।</string>
     <string name="scan_hint">कैमरे को QR कोड की ओर करें</string>
     <string name="scan_needs_camera">QR कोड स्कैन करने के लिए Okapi को कैमरा चाहिए। यह इसे केवल तब इस्तेमाल करता है जब यह स्क्रीन खुली हो, और कोई इमेज नहीं रखता।</string>
     <string name="scan_allow_camera">कैमरे की अनुमति दें</string>
@@ -795,6 +798,12 @@
     <string name="media_unnamed">एक पेज मीडिया चला रहा है</string>
     <string name="media_play">चलाएँ</string>
     <string name="media_pause">रोकें</string>
+    <string name="listen">सुनें</string>
+    <string name="listen_no_voice">इस डिवाइस पर ऐसी कोई आवाज़ नहीं है जो बिना इंटरनेट के यह भाषा (%1$s) पढ़ सके। Android की टेक्स्ट-टू-स्पीच सेटिंग में एक आवाज़ जोड़ें।</string>
+    <string name="listen_previous">पिछला पैराग्राफ़</string>
+    <string name="listen_next">अगला पैराग्राफ़</string>
+    <string name="listen_speed">पढ़ने की गति %1$s</string>
+    <string name="listen_stop">सुनना बंद करें</string>
     <string name="slow_script_site">%1$s Okapi को धीमा कर रहा है</string>
     <string name="slow_script_page">यह पेज Okapi को धीमा कर रहा है</string>
     <string name="slow_script_text">पेज की एक स्क्रिप्ट अभी भी चल रही है, इसलिए पेज जवाब नहीं दे रहा। उसे रोकें, या उसके पूरा होने तक प्रतीक्षा करें।</string>
