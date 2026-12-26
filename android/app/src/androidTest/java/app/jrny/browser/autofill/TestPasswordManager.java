@@ -29,15 +29,17 @@ import java.util.List;
  * a file of its own, {@code files/described} and {@code files/saved}: Android 10 ends the test
  * app's process once a save is done, and {@code dumpsys} only reaches a service that runs. For a
  * field outside a page that Autofill knows as a username, it keeps the site the field names, in
- * {@code files/signin}.
+ * {@code files/signin}. What it was handed lives as long as the service: the test app's process
+ * outlives it, and a reset sent while it isn't bound reaches nothing, so each test starts with
+ * one that knows nothing.
  *
  * <p>It is Java: Android starts it in the test app's own process, which has no Kotlin library,
  * since that comes with the app under test.
  */
 public class TestPasswordManager extends AutofillService {
-    private static volatile String described;
-    private static volatile String saved;
-    private static volatile String signIn;
+    private volatile String described;
+    private volatile String saved;
+    private volatile String signIn;
 
     @Override
     public void onFillRequest(FillRequest request, CancellationSignal cancellationSignal, FillCallback callback) {

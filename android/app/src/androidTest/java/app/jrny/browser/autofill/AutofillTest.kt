@@ -255,6 +255,7 @@ class AutofillTest {
         // Android would have asked by now, as it does within a second for a Tab's dialog.
         Thread.sleep(3_000)
         assertEquals("the field was handed to the password manager: " + passwordManager(), "", kept("signin"))
-        assertTrue("signin=$site" !in passwordManager())
+        val told = passwordManager()
+        assertTrue("the password manager was told the site: $told", "signin=$site" !in told)
     }
 }
