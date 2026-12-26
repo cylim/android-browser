@@ -78,6 +78,12 @@ class SecondWindowTest {
         }
 
     /** On the main thread. */
+    /** On the main thread: where [activity]'s window is on the screen. */
+    private fun bounds(activity: Activity): Rect = activity.window.decorView.let { view ->
+        val at = IntArray(2).also(view::getLocationOnScreen)
+        Rect(at[0], at[1], at[0] + view.width, at[1] + view.height)
+    }
+
     private fun secondBrowser(): BrowserState = second()!!.browser!!
 
     /** Opens the second window with Work, as the Profile switcher's "Open in new window" does. */
@@ -90,10 +96,22 @@ class SecondWindowTest {
     fun theSecondWindowOpensBesideTheFirstWithItsOwnProfile() {
         openWork()
         await("beside the first") { first().isInMultiWindowMode && second()!!.isInMultiWindowMode }
-        val (a, b) = onMain { first().windowManager.currentWindowMetrics.bounds to second()!!.windowManager.currentWindowMetrics.bounds }
+        val (a, b) = onMain { bounds(first()) to bounds(second()!!) }
         assertTrue("$a and $b overlap", !Rect.intersects(a, b))
         assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
         assertEquals(work.id, onMain { secondBrowser().activeProfile.value?.id })
+    }
+
+    @Test
+    fun ctrlNOpensTheSecondWindowWithAnotherProfile() {
+        onMain {
+            val ctrl = android.view.KeyEvent.META_CTRL_ON or android.view.KeyEvent.META_CTRL_LEFT_ON
+            first().dispatchKeyEvent(android.view.KeyEvent(0, 0, android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_N, 0, ctrl))
+            first().dispatchKeyEvent(android.view.KeyEvent(0, 0, android.view.KeyEvent.ACTION_UP, android.view.KeyEvent.KEYCODE_N, 0, ctrl))
+        }
+        await("the second window") { second()?.browser?.activeProfile?.value != null }
+        assertTrue(onMain { secondBrowser().activeProfile.value!!.id != personal.id })
+        assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
     }
 
     @Test

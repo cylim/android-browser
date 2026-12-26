@@ -117,6 +117,8 @@ fun ExtensionPagePanel(window: Any?, contentPadding: PaddingValues, profiles: Li
 fun ExtensionsPanel(
     profiles: List<Profile>,
     active: Profile,
+    /** The Profile the other browser window shows, if there is one. */
+    other: Profile? = null,
     onOpen: (WebExtension) -> Unit,
     onFindMore: () -> Unit,
     onBack: () -> Unit,
@@ -158,13 +160,13 @@ fun ExtensionsPanel(
                     modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp),
                 )
             }
-            Extensions.installed.forEach { extension -> ExtensionRow(extension, profiles, active, onOpen = { onOpen(extension) }) }
+            Extensions.installed.forEach { extension -> ExtensionRow(extension, profiles, active, other, onOpen = { onOpen(extension) }) }
         }
     }
 }
 
 @Composable
-private fun ExtensionRow(extension: WebExtension, profiles: List<Profile>, active: Profile, onOpen: () -> Unit) {
+private fun ExtensionRow(extension: WebExtension, profiles: List<Profile>, active: Profile, other: Profile?, onOpen: () -> Unit) {
     // The person's own switch. The gate may keep an extension that is on out of the shown Profile.
     val on = Extensions.isOnForPerson(extension)
     val here = Extensions.limits.allows(extension.id, active.id)
@@ -185,6 +187,9 @@ private fun ExtensionRow(extension: WebExtension, profiles: List<Profile>, activ
                 when {
                     !on -> stringResource(R.string.extension_off)
                     !here -> stringResource(R.string.extension_not_here, active.name, worksIn(extension, profiles))
+                    // The gate keeps it off while the other window shows a Profile it doesn't work in.
+                    other != null && !extension.metaData.enabled && !Extensions.limits.allows(extension.id, other.id) ->
+                        stringResource(R.string.extension_paused_other_window, other.name)
                     Extensions.limits.isLimited(extension.id) -> worksIn(extension, profiles)
                     else -> stringResource(R.string.version, extension.metaData.version.orEmpty())
                 },

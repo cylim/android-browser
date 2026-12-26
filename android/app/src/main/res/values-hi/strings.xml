@@ -989,4 +989,10 @@
     <string name="push_on_reload">%1$s से पुश चालू है। %2$s का कोई पेज फिर से लोड करें ताकि साइट सब्सक्राइब कर सके।</string>
     <string name="sign_in_not_saved">इस साइन-इन को कुछ भी सेव नहीं करता। Android में कोई पासवर्ड मैनेजर सेट नहीं है, और Okapi कोई पासवर्ड नहीं रखता।</string>
     <string name="sign_in_choose_manager">एक चुनें</string>
+    <string name="new_window">नई विंडो</string>
+    <string name="open_in_new_window">नई विंडो में खोलें</string>
+    <string name="open_in_other_window">दूसरी विंडो में खोलें</string>
+    <string name="in_other_window">दूसरी विंडो में</string>
+    <string name="opened_in_other_window">दूसरी विंडो में खोला गया</string>
+    <string name="extension_paused_other_window">जब तक %1$s दूसरी विंडो में दिख रहा है, तब तक रुका हुआ है</string>
 </resources>

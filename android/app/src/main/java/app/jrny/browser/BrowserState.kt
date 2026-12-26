@@ -1646,6 +1646,17 @@ class BrowserState(
         other.bringToFront()
     }
 
+    /**
+     * Ctrl+N (SPEC, "Keyboard shortcuts"): the other browser window comes to the front, or a new
+     * one opens with the first Profile this one doesn't show. Not on a device that keeps fewer
+     * than 3 Tabs live.
+     */
+    fun openAnotherWindow() {
+        if (liveTabLimit < 3) return
+        windows.all.firstOrNull { it !== this }?.let { return it.bringToFront() }
+        profiles.value.firstOrNull { it.id != profile }?.let(::openInNewWindow)
+    }
+
     /** The Profile the other browser window shows, or null while there is no other. Compose state. */
     val otherWindowProfile: ProfileId? get() = windows.changes.let { windows.all.firstOrNull { it !== this }?.profile }
 

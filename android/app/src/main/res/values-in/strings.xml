@@ -965,4 +965,10 @@
     <string name="push_on_reload">Push aktif melalui %1$s. Muat ulang halaman %2$s agar situs bisa berlangganan.</string>
     <string name="sign_in_not_saved">Tidak ada yang menyimpan info masuk ini. Android belum memiliki pengelola sandi, dan Okapi tidak menyimpan sandi.</string>
     <string name="sign_in_choose_manager">Pilih satu</string>
+    <string name="new_window">Jendela baru</string>
+    <string name="open_in_new_window">Buka di jendela baru</string>
+    <string name="open_in_other_window">Buka di jendela lain</string>
+    <string name="in_other_window">Di jendela lain</string>
+    <string name="opened_in_other_window">Dibuka di jendela lain</string>
+    <string name="extension_paused_other_window">Dijeda selama %1$s tampil di jendela lain</string>
 </resources>

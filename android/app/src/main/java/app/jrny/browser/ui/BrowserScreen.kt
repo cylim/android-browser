@@ -119,7 +119,20 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     )
     var editingId by rememberSaveable(stateSaver = unlockedOnly) { mutableStateOf(null) }
     val editing = editingId?.let { id -> if (id == NEW_PROFILE_DRAFT) EditorTarget(null) else all.firstOrNull { it.id.value == id }?.let(::EditorTarget) }
-    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editingId = it?.id?.value ?: NEW_PROFILE_DRAFT }, reorder = browser::reorderProfiles)
+    val elsewhere = browser.otherWindowProfile
+    val view = androidx.compose.ui.platform.LocalView.current
+    // A window of its own for another Profile: beside this one on a tablet or in split screen (SPEC, "Two browser windows").
+    val roomForTwo = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600 || (context as? android.app.Activity)?.isInMultiWindowMode == true
+    val openInWindow: ((Profile) -> Unit)? = if (all.size > 1 && browser.liveTabLimit >= 3 && (roomForTwo || elsewhere != null)) {
+        { other ->
+            browser.openInNewWindow(other)
+            @Suppress("DEPRECATION")
+            view.announceForAccessibility(resources.getString(R.string.opened_in_other_window))
+        }
+    } else {
+        null
+    }
+    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editingId = it?.id?.value ?: NEW_PROFILE_DRAFT }, reorder = browser::reorderProfiles, elsewhere = elsewhere, openInWindow = openInWindow)
     // Only the Active Profile's own bookmarks; none while they are still being read.
     val pinned = browser.pinned.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty()
     val startPagePages by browser.startPagePages.collectAsState()
@@ -1089,6 +1102,7 @@ fun BrowserWindow(
                             ExtensionsPanel(
                                 profiles = profiles.all,
                                 active = profiles.active,
+                                other = profiles.all.firstOrNull { it.id == profiles.elsewhere },
                                 onOpen = {
                                     extensionId = it.id
                                     panel = Panel.Extension

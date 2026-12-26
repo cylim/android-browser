@@ -1031,4 +1031,11 @@
     <string name="push_on_reload">Push is on through %1$s. Reload a page of %2$s so the site can subscribe.</string>
     <string name="sign_in_not_saved">Nothing saves this sign-in. Android has no password manager set, and Okapi keeps no passwords.</string>
     <string name="sign_in_choose_manager">Choose one</string>
+    <!-- Two browser windows (SPEC, "Two browser windows"). -->
+    <string name="new_window">New window</string>
+    <string name="open_in_new_window">Open in new window</string>
+    <string name="open_in_other_window">Open in the other window</string>
+    <string name="in_other_window">In the other window</string>
+    <string name="opened_in_other_window">Opened in the other window</string>
+    <string name="extension_paused_other_window">Paused while %1$s shows in the other window</string>
 </resources>

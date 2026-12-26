@@ -1037,4 +1037,10 @@
     <string name="push_on_reload">Push działa przez %1$s. Odśwież stronę %2$s, aby witryna mogła się zasubskrybować.</string>
     <string name="sign_in_not_saved">Nic nie zapisuje tych danych logowania. Android nie ma ustawionego menedżera haseł, a Okapi nie przechowuje haseł.</string>
     <string name="sign_in_choose_manager">Wybierz menedżer</string>
+    <string name="new_window">Nowe okno</string>
+    <string name="open_in_new_window">Otwórz w nowym oknie</string>
+    <string name="open_in_other_window">Otwórz w drugim oknie</string>
+    <string name="in_other_window">W drugim oknie</string>
+    <string name="opened_in_other_window">Otwarto w drugim oknie</string>
+    <string name="extension_paused_other_window">Wstrzymane, dopóki %1$s jest w drugim oknie</string>
 </resources>

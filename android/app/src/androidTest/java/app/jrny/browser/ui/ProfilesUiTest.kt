@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import androidx.compose.ui.test.assertTextEquals
+
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -115,6 +117,43 @@ class ProfilesUiTest {
         assertEquals(listOf(listOf(TestProfiles.work, TestProfiles.personal)), reordered)
         // Choosing it from the menu switched nothing.
         assertEquals(emptyList<Profile>(), switched)
+    }
+
+    @Test
+    fun aProfileOpensInANewWindowFromItsRowsMenuAndTheOtherWindowsProfileSaysWhereItIs() {
+        val opened = mutableListOf<Profile>()
+        var elsewhere by mutableStateOf<ProfileId?>(null)
+        val bank = Profile(ProfileId("test-3"), "Bank", ProfileColor.Green, ProfileIcon.Person)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    val profiles = TestProfiles.ui(all = listOf(TestProfiles.personal, TestProfiles.work, bank), switched = switched)
+                    BrowserWindow(tab, TestTabs.ui(), ProfilesUi(profiles.all, profiles.active, 0, profiles.switchTo, profiles.edit, elsewhere = elsewhere, openInWindow = { opened += it }))
+                }
+            }
+        }
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in new window").performClick()
+        assertEquals(listOf(TestProfiles.work), opened)
+        assertEquals(emptyList<Profile>(), switched)
+
+        // Work now shows in the other window: its row says so, and the Bank's item opens it there.
+        elsewhere = TestProfiles.work.id
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In the other window")
+        // Neither the shown Profile's row nor the other window's has the item.
+        compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-down").assertExists()
+        compose.onNodeWithTag("profile-open-window").assertDoesNotExist()
+        compose.onNodeWithTag("profile-down").performClick()
+        compose.onNodeWithTag("profile-row-test-2").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-up").assertExists()
+        compose.onNodeWithTag("profile-open-window").assertDoesNotExist()
+        compose.onNodeWithTag("profile-up").performClick()
+        compose.onNodeWithTag("profile-row-test-3").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in the other window").performClick()
+        assertEquals(listOf(TestProfiles.work, bank), opened)
     }
 
     @Test

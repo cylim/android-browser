@@ -989,4 +989,10 @@
     <string name="push_on_reload">Push, %1$s üzerinden açık. Sitenin abone olabilmesi için %2$s sitesinin bir sayfasını yenileyin.</string>
     <string name="sign_in_not_saved">Bu girişi hiçbir şey kaydetmiyor. Android\'de ayarlı bir şifre yöneticisi yok ve Okapi hiçbir şifre saklamaz.</string>
     <string name="sign_in_choose_manager">Bir tane seç</string>
+    <string name="new_window">Yeni pencere</string>
+    <string name="open_in_new_window">Yeni pencerede aç</string>
+    <string name="open_in_other_window">Diğer pencerede aç</string>
+    <string name="in_other_window">Diğer pencerede</string>
+    <string name="opened_in_other_window">Diğer pencerede açıldı</string>
+    <string name="extension_paused_other_window">%1$s diğer pencerede gösterildiği sürece duraklatıldı</string>
 </resources>

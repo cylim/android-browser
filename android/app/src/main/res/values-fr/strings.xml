@@ -1013,4 +1013,10 @@
     <string name="push_on_reload">Push est activé via %1$s. Actualisez une page de %2$s pour que le site puisse s\'abonner.</string>
     <string name="sign_in_not_saved">Rien n\'enregistre cet identifiant. Aucun gestionnaire de mots de passe n\'est choisi dans Android, et Okapi ne garde aucun mot de passe.</string>
     <string name="sign_in_choose_manager">En choisir un</string>
+    <string name="new_window">Nouvelle fenêtre</string>
+    <string name="open_in_new_window">Ouvrir dans une nouvelle fenêtre</string>
+    <string name="open_in_other_window">Ouvrir dans l\'autre fenêtre</string>
+    <string name="in_other_window">Dans l\'autre fenêtre</string>
+    <string name="opened_in_other_window">Ouvert dans l\'autre fenêtre</string>
+    <string name="extension_paused_other_window">En pause tant que %1$s est affiché dans l\'autre fenêtre</string>
 </resources>

@@ -1037,4 +1037,10 @@
     <string name="push_on_reload">Пуш включён через %1$s. Обновите страницу %2$s, чтобы сайт мог подписаться.</string>
     <string name="sign_in_not_saved">Эти данные для входа ничто не сохраняет. В Android не выбран менеджер паролей, а Okapi не хранит пароли.</string>
     <string name="sign_in_choose_manager">Выбрать</string>
+    <string name="new_window">Новое окно</string>
+    <string name="open_in_new_window">Открыть в новом окне</string>
+    <string name="open_in_other_window">Открыть в другом окне</string>
+    <string name="in_other_window">В другом окне</string>
+    <string name="opened_in_other_window">Открыто в другом окне</string>
+    <string name="extension_paused_other_window">Приостановлено, пока %1$s открыт в другом окне</string>
 </resources>

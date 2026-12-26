@@ -965,4 +965,10 @@
     <string name="push_on_reload">%1$s でプッシュがオンになりました。サイトが登録できるように、%2$s のページを再読み込みしてください。</string>
     <string name="sign_in_not_saved">このログイン情報はどこにも保存されません。Android にパスワード マネージャーが設定されておらず、Okapi はパスワードを保存しません。</string>
     <string name="sign_in_choose_manager">選択する</string>
+    <string name="new_window">新しいウィンドウ</string>
+    <string name="open_in_new_window">新しいウィンドウで開く</string>
+    <string name="open_in_other_window">もう一方のウィンドウで開く</string>
+    <string name="in_other_window">もう一方のウィンドウに表示中</string>
+    <string name="opened_in_other_window">もう一方のウィンドウで開きました</string>
+    <string name="extension_paused_other_window">%1$s がもう一方のウィンドウに表示されている間は一時停止中</string>
 </resources>

@@ -1085,4 +1085,10 @@
     <string name="push_on_reload">الإشعارات الفورية تعمل الآن عبر %1$s. أعد تحميل صفحة من %2$s حتى يتمكن الموقع من الاشتراك.</string>
     <string name="sign_in_not_saved">لا شيء يحفظ تسجيل الدخول هذا. لم يتم تعيين مدير كلمات مرور في Android، ولا يحتفظ Okapi بأي كلمات مرور.</string>
     <string name="sign_in_choose_manager">اختيار مدير</string>
+    <string name="new_window">نافذة جديدة</string>
+    <string name="open_in_new_window">فتح في نافذة جديدة</string>
+    <string name="open_in_other_window">فتح في النافذة الأخرى</string>
+    <string name="in_other_window">في النافذة الأخرى</string>
+    <string name="opened_in_other_window">فُتح في النافذة الأخرى</string>
+    <string name="extension_paused_other_window">متوقفة مؤقتًا ما دام %1$s ظاهرًا في النافذة الأخرى</string>
 </resources>

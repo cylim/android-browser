@@ -965,4 +965,10 @@
     <string name="push_on_reload">Push đã bật qua %1$s. Hãy tải lại một trang của %2$s để trang web có thể đăng ký.</string>
     <string name="sign_in_not_saved">Không có gì lưu thông tin đăng nhập này. Android chưa đặt trình quản lý mật khẩu nào, và Okapi không lưu mật khẩu nào.</string>
     <string name="sign_in_choose_manager">Chọn một trình</string>
+    <string name="new_window">Cửa sổ mới</string>
+    <string name="open_in_new_window">Mở trong cửa sổ mới</string>
+    <string name="open_in_other_window">Mở trong cửa sổ kia</string>
+    <string name="in_other_window">Trong cửa sổ kia</string>
+    <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
+    <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
 </resources>

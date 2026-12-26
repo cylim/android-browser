@@ -989,4 +989,10 @@
     <string name="push_on_reload">Push ist über %1$s an. Lade eine Seite von %2$s neu, damit die Website sich anmelden kann.</string>
     <string name="sign_in_not_saved">Nichts speichert diese Anmeldung. In Android ist kein Passwortmanager eingestellt, und Okapi speichert keine Passwörter.</string>
     <string name="sign_in_choose_manager">Einen auswählen</string>
+    <string name="new_window">Neues Fenster</string>
+    <string name="open_in_new_window">In neuem Fenster öffnen</string>
+    <string name="open_in_other_window">Im anderen Fenster öffnen</string>
+    <string name="in_other_window">Im anderen Fenster</string>
+    <string name="opened_in_other_window">Im anderen Fenster geöffnet</string>
+    <string name="extension_paused_other_window">Pausiert, solange %1$s im anderen Fenster angezeigt wird</string>
 </resources>

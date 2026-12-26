@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import androidx.compose.ui.test.assertTextEquals
+
 import app.jrny.browser.TestPages.settle
 import android.content.Context
 import android.os.Bundle
@@ -173,6 +175,12 @@ class ExtensionProfilesTest {
             Thread.sleep(2_000)
             assertFalse("the extension ran beside Personal's page", onMain { on() })
             assertTrue(onMain { second.isLive(shown.id) })
+            // Its row in Work's window says why it is off.
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
+            compose.onNodeWithTag("setting-extensions").performScrollTo().performClick()
+            compose.onNodeWithTag("extension-state-$LIMITED_ID", useUnmergedTree = true).performScrollTo()
+                .assertTextEquals("Paused while Personal shows in the other window")
 
             // The second window leaves the screen: its page unloads, and then the extension runs.
             onMain { second.stopped() }

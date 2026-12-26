@@ -26,6 +26,7 @@ import app.jrny.browser.ui.Panel
 enum class Shortcut(val keyCode: Int, val modifiers: Int, @StringRes val label: Int, val tab: Int? = null) {
     NewTab(KeyEvent.KEYCODE_T, CTRL, R.string.new_tab),
     NewPrivateTab(KeyEvent.KEYCODE_N, CTRL or SHIFT, R.string.new_private_tab),
+    NewWindow(KeyEvent.KEYCODE_N, CTRL, R.string.new_window),
     CloseTab(KeyEvent.KEYCODE_W, CTRL, R.string.close_tab),
     ReopenClosedTab(KeyEvent.KEYCODE_T, CTRL or SHIFT, R.string.shortcut_reopen_closed_tab),
     NextTab(KeyEvent.KEYCODE_TAB, CTRL, R.string.shortcut_next_tab),
@@ -144,6 +145,7 @@ fun BrowserState.run(shortcut: Shortcut, requests: ShortcutRequests): Boolean {
     when (shortcut) {
         Shortcut.NewTab -> openTab(current.profile)
         Shortcut.NewPrivateTab -> openPrivateTab(current.profile)
+        Shortcut.NewWindow -> openAnotherWindow()
         Shortcut.CloseTab -> closeTab(selected.id)
         // The Tab that just closed, or else the newest on the list of recently closed Tabs.
         Shortcut.ReopenClosedTab -> if (justClosed.isNotEmpty()) {

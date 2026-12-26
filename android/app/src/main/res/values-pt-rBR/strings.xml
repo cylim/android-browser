@@ -1013,4 +1013,10 @@
     <string name="push_on_reload">O push está ativado pelo %1$s. Recarregue uma página de %2$s para que o site possa se inscrever.</string>
     <string name="sign_in_not_saved">Nada salva este login. O Android não tem um gerenciador de senhas definido, e o Okapi não guarda senhas.</string>
     <string name="sign_in_choose_manager">Escolher um</string>
+    <string name="new_window">Nova janela</string>
+    <string name="open_in_new_window">Abrir em nova janela</string>
+    <string name="open_in_other_window">Abrir na outra janela</string>
+    <string name="in_other_window">Na outra janela</string>
+    <string name="opened_in_other_window">Aberto na outra janela</string>
+    <string name="extension_paused_other_window">Pausada enquanto %1$s aparece na outra janela</string>
 </resources>

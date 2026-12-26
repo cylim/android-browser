@@ -989,4 +989,10 @@
     <string name="push_on_reload">Push staat aan via %1$s. Laad een pagina van %2$s opnieuw zodat de site zich kan abonneren.</string>
     <string name="sign_in_not_saved">Niets bewaart deze inlog. Android heeft geen wachtwoordbeheerder ingesteld, en Okapi bewaart geen wachtwoorden.</string>
     <string name="sign_in_choose_manager">Kies er een</string>
+    <string name="new_window">Nieuw venster</string>
+    <string name="open_in_new_window">Openen in nieuw venster</string>
+    <string name="open_in_other_window">Openen in het andere venster</string>
+    <string name="in_other_window">In het andere venster</string>
+    <string name="opened_in_other_window">Geopend in het andere venster</string>
+    <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>
 </resources>

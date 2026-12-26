@@ -67,6 +67,7 @@ import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileEmoji
 import app.jrny.browser.profile.ProfileIcon
+import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.ProfileLook
 import app.jrny.browser.profile.ProfileTint
 import app.jrny.browser.profile.ProfileName
@@ -82,6 +83,10 @@ class ProfilesUi(
     val edit: (Profile?) -> Unit,
     /** Puts the Profiles in this order: the list's and the swipe's. */
     val reorder: (List<Profile>) -> Unit = {},
+    /** The Profile the other browser window shows: its row says so, and a tap brings that window to the front. */
+    val elsewhere: ProfileId? = null,
+    /** Opens a Profile in a new browser window, or in the other one; null where this window has no room (SPEC, "Two browser windows"). */
+    val openInWindow: ((Profile) -> Unit)? = null,
 ) {
     /** The Profile after the active one, or before it with [step] -1, for swiping. Null at either end. */
     fun neighbour(step: Int): Profile? {
@@ -112,7 +117,7 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(56.dp)
+                        .heightIn(min = 56.dp)
                         .semantics { selected = active }
                         .combinedClickable(
                             role = Role.Button,
@@ -126,13 +131,17 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                         .testTag("profile-row-${profile.id.value}"),
                 ) {
                     ProfileAvatar(profile)
-                    Text(
-                        profile.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 4.dp),
-                    )
+                    Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                        Text(profile.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (profile.id == profiles.elsewhere) {
+                            Text(
+                                stringResource(R.string.in_other_window),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("profile-elsewhere-${profile.id.value}"),
+                            )
+                        }
+                    }
                     if (active) {
                         Icon(
                             Icons.Filled.Check,
@@ -146,6 +155,18 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                     }
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
+                    val window = profiles.openInWindow?.takeIf { !active && profile.id != profiles.elsewhere }
+                    if (window != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(if (profiles.elsewhere != null) R.string.open_in_other_window else R.string.open_in_new_window)) },
+                            onClick = {
+                                menu = false
+                                window(profile)
+                                onDone()
+                            },
+                            modifier = Modifier.testTag("profile-open-window"),
+                        )
+                    }
                     listOf(Triple(R.string.move_up, "profile-up", moved(-1)), Triple(R.string.move_down, "profile-down", moved(1))).forEach { (text, tag, action) ->
                         if (action != null) DropdownMenuItem(
                             text = { Text(stringResource(text)) },

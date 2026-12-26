@@ -965,4 +965,10 @@
     <string name="push_on_reload">%1$s을(를) 통해 푸시가 켜졌습니다. 사이트가 구독할 수 있도록 %2$s의 페이지를 새로고침하세요.</string>
     <string name="sign_in_not_saved">이 로그인 정보를 저장하는 곳이 없습니다. Android에 비밀번호 관리자가 설정되어 있지 않고, Okapi는 비밀번호를 보관하지 않습니다.</string>
     <string name="sign_in_choose_manager">선택하기</string>
+    <string name="new_window">새 창</string>
+    <string name="open_in_new_window">새 창에서 열기</string>
+    <string name="open_in_other_window">다른 창에서 열기</string>
+    <string name="in_other_window">다른 창에 있음</string>
+    <string name="opened_in_other_window">다른 창에서 열었습니다</string>
+    <string name="extension_paused_other_window">%1$s이(가) 다른 창에 표시되는 동안 일시중지됨</string>
 </resources>
