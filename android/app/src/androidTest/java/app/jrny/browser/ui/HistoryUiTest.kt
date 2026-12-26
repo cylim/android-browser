@@ -1,6 +1,22 @@
 package app.jrny.browser.ui
 
-import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -22,12 +38,16 @@ import org.junit.runner.RunWith
 class HistoryUiTest {
 
     @get:Rule
-    val compose = createComposeRule()
+    val compose = createAndroidComposeRule<androidx.activity.ComponentActivity>()
 
     private val hour = 60 * 60 * 1000L
     private val asked = mutableListOf<Pair<String, Int>>()
 
+    private val removed = mutableListOf<List<Visit>>()
+    private lateinit var inputMode: androidx.compose.ui.input.InputModeManager
+
     private fun show(visits: List<Visit>) = compose.setContent {
+        inputMode = androidx.compose.ui.platform.LocalInputModeManager.current
         JrnyTheme {
             LibraryPanel(
                 panel = Panel.History,
@@ -36,6 +56,7 @@ class HistoryUiTest {
                         asked += query to limit
                         flowOf(visits.filter { it.title.contains(query, ignoreCase = true) }.take(limit))
                     },
+                    deleteVisits = { removed += it },
                 ),
                 profileName = "Personal",
                 onOpen = {},
@@ -87,5 +108,59 @@ class HistoryUiTest {
         compose.onNodeWithTag("panel-list").performScrollToIndex(visits.size)
         compose.onNodeWithText("Page 449").assertExists()
         assertTrue(asked.toString(), asked.last().second >= visits.size)
+    }
+
+    private fun row(title: String) = compose.onNode(hasTestTag("panel-row") and hasText(title))
+
+    private val off = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.Off)
+    private val on = SemanticsMatcher.expectValue(SemanticsProperties.ToggleableState, ToggleableState.On)
+
+    @Test
+    fun severalVisitsPickedWithTheKeyboardAreRemovedTogetherAfterOneQuestion() {
+        val mail = Visit(3, "https://mail.example/", "Mail", 3 * hour)
+        val news = Visit(2, "https://news.example/", "News", 2 * hour)
+        val maps = Visit(1, "https://maps.example/", "Maps", hour)
+        show(listOf(mail, news, maps))
+        // The row's remove button, which the keyboard reaches, offers to pick several visits.
+        compose.onNodeWithContentDescription("Remove Mail from history").performClick()
+        compose.onNodeWithTag("select-visits").performClick()
+        compose.onNodeWithTag("visits-selected").assertTextEquals("1 visit selected")
+        // Each visit is a checkbox now: a tap or Enter ticks it, and nothing opens.
+        row("News").assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Checkbox)).assert(off)
+        compose.runOnIdle { inputMode.requestInputMode(InputMode.Keyboard) }
+        row("News").performSemanticsAction(SemanticsActions.RequestFocus)
+        row("News").performKeyInput { pressKey(Key.Enter) }
+        row("News").assert(on)
+        row("Maps").assert(off)
+        compose.onNodeWithTag("visits-selected").assertTextEquals("2 visits selected")
+        // One question first, as removed visits can't come back. Cancel keeps them.
+        compose.onNodeWithTag("remove-selected-visits").performClick()
+        compose.onNodeWithText("Remove 2 visits from history?").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(emptyList<List<Visit>>(), removed)
+        compose.onNodeWithTag("remove-selected-visits").performClick()
+        compose.onNodeWithTag("confirm-remove-visits").performClick()
+        assertEquals(listOf(listOf(mail, news)), removed)
+        // Removing ends the selection.
+        compose.onNodeWithTag("visit-selection-bar").assertDoesNotExist()
+    }
+
+    @Test
+    fun aScreenReaderPicksVisitsFromTheRowsActionsAndSelectAllTakesWhatTheSearchShows() {
+        val mail = Visit(3, "https://mail.example/", "Mail", 3 * hour)
+        val news = Visit(2, "https://news.example/a", "News one", 2 * hour)
+        val other = Visit(1, "https://news.example/b", "News two", hour)
+        show(listOf(mail, news, other))
+        compose.onNodeWithTag("history-search").performTextReplacement("news")
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("panel-row").fetchSemanticsNodes().size == 2 }
+        val action = row("News one").fetchSemanticsNode().config[SemanticsActions.CustomActions].single { it.label == "Select visits" }
+        compose.runOnIdle { action.action() }
+        compose.onNodeWithTag("visits-selected").assertTextEquals("1 visit selected")
+        compose.onNodeWithTag("select-all-visits").performClick()
+        compose.onNodeWithTag("visits-selected").assertTextEquals("2 visits selected")
+        compose.onNodeWithTag("select-all-visits").assertIsNotEnabled()
+        // Back ends it, and a tap opens a page again.
+        compose.runOnIdle { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.onNodeWithTag("visit-selection-bar").assertDoesNotExist()
     }
 }

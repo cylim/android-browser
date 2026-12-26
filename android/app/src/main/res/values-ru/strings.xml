@@ -1017,6 +1017,21 @@
         <item quantity="many">Выбрано %1$d вкладок</item>
         <item quantity="other">Выбрано %1$d вкладки</item>
     </plurals>
+    <string name="select_visits">Выбрать посещения</string>
+    <plurals name="visits_selected">
+        <item quantity="one">Выбрано %1$d посещение</item>
+        <item quantity="few">Выбрано %1$d посещения</item>
+        <item quantity="many">Выбрано %1$d посещений</item>
+        <item quantity="other">Выбрано %1$d посещения</item>
+    </plurals>
+    <string name="select_all">Выбрать все</string>
+    <string name="remove_selected">Удалить</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">Удалить %1$d посещение из истории?</item>
+        <item quantity="few">Удалить %1$d посещения из истории?</item>
+        <item quantity="many">Удалить %1$d посещений из истории?</item>
+        <item quantity="other">Удалить %1$d посещения из истории?</item>
+    </plurals>
     <string name="pin_tabs">Закрепить вкладки</string>
     <string name="close_tabs">Закрыть вкладки</string>
     <string name="move_tabs_to_profile_body">Эти вкладки закроются здесь, а их страницы заново загрузятся в выбранном профиле. Неотправленные данные форм будут потеряны.</string>

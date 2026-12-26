@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
@@ -128,7 +129,8 @@ fun HistoryList(
     /** The Profile's Tabs open on other devices (SPEC, "Sync"), newest device first. */
     otherTabs: List<app.jrny.browser.sync.DeviceTabs>,
     onOpen: (String) -> Unit,
-    onDeleteVisit: (Visit) -> Unit,
+    /** Removes visits, one or several picked together. */
+    onDeleteVisits: (List<Visit>) -> Unit,
     onDeletePage: (Visit) -> Unit,
     onReopen: (ClosedTab) -> Unit,
     contentPadding: PaddingValues,
@@ -139,8 +141,10 @@ fun HistoryList(
 ) {
     val visits = state.visits ?: return
     val zone = ZoneId.systemDefault()
-    val closed = recentlyClosed.takeIf { state.query.isEmpty() }.orEmpty()
-    val others = otherTabs.takeIf { state.query.isEmpty() }.orEmpty()
+    val selection = remember { VisitSelection() }
+    // While it selects, only visits are listed: they are what can be picked.
+    val closed = recentlyClosed.takeIf { state.query.isEmpty() && !selection.active }.orEmpty()
+    val others = otherTabs.takeIf { state.query.isEmpty() && !selection.active }.orEmpty()
     val days = remember(visits, zone) { dayRows(visits, zone, Visit::visitedAt) }
     val today = rememberToday(zone)
     val list = rememberLazyListState()
@@ -151,6 +155,7 @@ fun HistoryList(
         }
     }
     PanelSearchField(state.query, { state.query = it; state.limit = HISTORY_PAGE }, R.string.search_history, "history-search")
+    if (selection.active) VisitSelectionBar(selection, visits, onDeleteVisits)
     if (visits.isEmpty() && closed.isEmpty() && others.isEmpty()) {
         Text(
             stringResource(if (state.query.isEmpty()) R.string.history_empty else R.string.history_no_match),
@@ -215,12 +220,13 @@ fun HistoryList(
                     detail = DateUtils.formatDateTime(LocalContext.current, row.item.visitedAt, DateUtils.FORMAT_SHOW_TIME),
                     deleteLabel = R.string.delete_from_history,
                     onOpen = { onOpen(row.item.url) },
-                    onDelete = { onDeleteVisit(row.item) },
-                    actions = pageRowActions(row.item.url, row.item.title, actions, onShown),
+                    onDelete = { onDeleteVisits(listOf(row.item)) },
+                    actions = pageRowActions(row.item.url, row.item.title, actions, onShown) +
+                        RowAction(R.string.select_visits, "row-select-visits", Icons.Filled.Check) { selection.start(row.item) },
                     deleteMenu = { close ->
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.remove_visit)) },
-                            onClick = { close(); onDeleteVisit(row.item) },
+                            onClick = { close(); onDeleteVisits(listOf(row.item)) },
                             modifier = Modifier.testTag("remove-visit"),
                         )
                         DropdownMenuItem(
@@ -228,7 +234,15 @@ fun HistoryList(
                             onClick = { close(); onDeletePage(row.item) },
                             modifier = Modifier.testTag("remove-page-visits"),
                         )
+                        // The keyboard reaches this button, and picks several visits from here.
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.select_visits)) },
+                            onClick = { close(); selection.start(row.item) },
+                            modifier = Modifier.testTag("select-visits"),
+                        )
                     },
+                    checked = selection.checked(row.item),
+                    onToggle = { selection.toggle(row.item) },
                 )
             }
         }

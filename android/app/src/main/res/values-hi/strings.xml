@@ -971,6 +971,17 @@
         <item quantity="one">%1$d टैब चुना गया</item>
         <item quantity="other">%1$d टैब चुने गए</item>
     </plurals>
+    <string name="select_visits">विज़िट चुनें</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d विज़िट चुनी गई</item>
+        <item quantity="other">%1$d विज़िट चुनी गईं</item>
+    </plurals>
+    <string name="select_all">सभी चुनें</string>
+    <string name="remove_selected">हटाएँ</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">इतिहास से %1$d विज़िट हटाएँ?</item>
+        <item quantity="other">इतिहास से %1$d विज़िट हटाएँ?</item>
+    </plurals>
     <string name="pin_tabs">चुने गए टैब पिन करें</string>
     <string name="close_tabs">चुने गए टैब बंद करें</string>
     <string name="move_tabs_to_profile_body">ये टैब यहां बंद होते हैं और उनके पेज आपकी चुनी प्रोफ़ाइल में फिर से लोड होते हैं। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>

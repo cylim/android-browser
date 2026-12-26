@@ -216,7 +216,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             if (note != null) browser.endUndo()
         },
         deleteBookmark = browser::deleteBookmark,
-        deleteVisit = browser::deleteVisit,
+        deleteVisits = browser::deleteVisits,
         deletePage = browser::deletePage,
         clearHistory = { browser.clearHistory(profile, it) },
         downloads = downloads,

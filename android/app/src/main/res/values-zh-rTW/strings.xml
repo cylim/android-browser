@@ -948,6 +948,15 @@
     <plurals name="tabs_selected">
         <item quantity="other">已選取 %1$d 個分頁</item>
     </plurals>
+    <string name="select_visits">選取造訪</string>
+    <plurals name="visits_selected">
+        <item quantity="other">已選取 %1$d 次造訪</item>
+    </plurals>
+    <string name="select_all">全選</string>
+    <string name="remove_selected">刪除</string>
+    <plurals name="remove_visits_question">
+        <item quantity="other">要從歷史紀錄中刪除 %1$d 次造訪嗎？</item>
+    </plurals>
     <string name="pin_tabs">固定所選分頁</string>
     <string name="close_tabs">關閉所選分頁</string>
     <string name="move_tabs_to_profile_body">這些分頁會在這裡關閉，頁面會在你選擇的設定檔中重新載入。尚未送出的表單內容會遺失。</string>

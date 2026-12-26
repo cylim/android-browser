@@ -1013,6 +1013,17 @@
         <item quantity="one">%1$d Tab selected</item>
         <item quantity="other">%1$d Tabs selected</item>
     </plurals>
+    <string name="select_visits">Select visits</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d visit selected</item>
+        <item quantity="other">%1$d visits selected</item>
+    </plurals>
+    <string name="select_all">Select all</string>
+    <string name="remove_selected">Remove</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">Remove %1$d visit from history?</item>
+        <item quantity="other">Remove %1$d visits from history?</item>
+    </plurals>
     <string name="pin_tabs">Pin Tabs</string>
     <string name="close_tabs">Close Tabs</string>
     <string name="move_tabs_to_profile_body">These Tabs close here, and their pages load again in the Profile you choose. Unsaved form input will be lost.</string>

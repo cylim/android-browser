@@ -1017,6 +1017,21 @@
         <item quantity="many">Zaznaczono %1$d kart</item>
         <item quantity="other">Zaznaczono %1$d karty</item>
     </plurals>
+    <string name="select_visits">Zaznacz wizyty</string>
+    <plurals name="visits_selected">
+        <item quantity="one">Zaznaczono %1$d wizytę</item>
+        <item quantity="few">Zaznaczono %1$d wizyty</item>
+        <item quantity="many">Zaznaczono %1$d wizyt</item>
+        <item quantity="other">Zaznaczono %1$d wizyty</item>
+    </plurals>
+    <string name="select_all">Zaznacz wszystko</string>
+    <string name="remove_selected">Usuń</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">Usunąć %1$d wizytę z historii?</item>
+        <item quantity="few">Usunąć %1$d wizyty z historii?</item>
+        <item quantity="many">Usunąć %1$d wizyt z historii?</item>
+        <item quantity="other">Usunąć %1$d wizyty z historii?</item>
+    </plurals>
     <string name="pin_tabs">Przypnij karty</string>
     <string name="close_tabs">Zamknij karty</string>
     <string name="move_tabs_to_profile_body">Te karty zamkną się tutaj, a ich strony wczytają się ponownie w wybranym profilu. Niewysłane dane z formularzy zostaną utracone.</string>

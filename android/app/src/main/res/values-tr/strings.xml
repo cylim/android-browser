@@ -971,6 +971,17 @@
         <item quantity="one">%1$d sekme seçildi</item>
         <item quantity="other">%1$d sekme seçildi</item>
     </plurals>
+    <string name="select_visits">Ziyaretleri seç</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d ziyaret seçildi</item>
+        <item quantity="other">%1$d ziyaret seçildi</item>
+    </plurals>
+    <string name="select_all">Tümünü seç</string>
+    <string name="remove_selected">Kaldır</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">%1$d ziyaret geçmişten kaldırılsın mı?</item>
+        <item quantity="other">%1$d ziyaret geçmişten kaldırılsın mı?</item>
+    </plurals>
     <string name="pin_tabs">Sekmeleri sabitle</string>
     <string name="close_tabs">Sekmeleri kapat</string>
     <string name="move_tabs_to_profile_body">Bu sekmeler burada kapanır ve sayfaları seçtiğiniz profilde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>

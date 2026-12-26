@@ -244,8 +244,11 @@ class LibraryRepositoryTest {
         assertEquals(emptyList<Visit>(), visited(personal))
         assertEquals(listOf("https://example.com/work"), visited(work).map { it.url })
 
-        history.delete(visited(work).single())
-        assertEquals(emptyList<Visit>(), visited(work))
+        // Several visits picked together go in one step, and only those.
+        history.record(work, "https://example.com/work/2")
+        history.record(work, "https://example.com/work/3")
+        history.delete(visited(work).filter { !it.url.endsWith("/3") })
+        assertEquals(listOf("https://example.com/work/3"), visited(work).map { it.url })
     }
 
     @Test

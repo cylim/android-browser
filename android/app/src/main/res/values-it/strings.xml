@@ -994,6 +994,19 @@
         <item quantity="many">%1$d di schede selezionate</item>
         <item quantity="other">%1$d schede selezionate</item>
     </plurals>
+    <string name="select_visits">Seleziona visite</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d visita selezionata</item>
+        <item quantity="many">%1$d di visite selezionate</item>
+        <item quantity="other">%1$d visite selezionate</item>
+    </plurals>
+    <string name="select_all">Seleziona tutto</string>
+    <string name="remove_selected">Rimuovi</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">Rimuovere %1$d visita dalla cronologia?</item>
+        <item quantity="many">Rimuovere %1$d di visite dalla cronologia?</item>
+        <item quantity="other">Rimuovere %1$d visite dalla cronologia?</item>
+    </plurals>
     <string name="pin_tabs">Fissa schede</string>
     <string name="close_tabs">Chiudi schede</string>
     <string name="move_tabs_to_profile_body">Queste schede si chiudono qui e le loro pagine si ricaricano nel profilo che scegli. Quanto inserito nei moduli non inviati andrà perso.</string>

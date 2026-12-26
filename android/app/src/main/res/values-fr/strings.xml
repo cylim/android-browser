@@ -994,6 +994,19 @@
         <item quantity="many">%1$d d\'onglets sélectionnés</item>
         <item quantity="other">%1$d onglets sélectionnés</item>
     </plurals>
+    <string name="select_visits">Sélectionner des visites</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d visite sélectionnée</item>
+        <item quantity="many">%1$d de visites sélectionnées</item>
+        <item quantity="other">%1$d visites sélectionnées</item>
+    </plurals>
+    <string name="select_all">Tout sélectionner</string>
+    <string name="remove_selected">Retirer</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">Retirer %1$d visite de l\'historique ?</item>
+        <item quantity="many">Retirer %1$d de visites de l\'historique ?</item>
+        <item quantity="other">Retirer %1$d visites de l\'historique ?</item>
+    </plurals>
     <string name="pin_tabs">Épingler les onglets</string>
     <string name="close_tabs">Fermer les onglets</string>
     <string name="move_tabs_to_profile_body">Ces onglets se ferment ici, et leurs pages se rechargent dans le profil que vous choisissez. Ce qui a été saisi dans un formulaire non envoyé sera perdu.</string>

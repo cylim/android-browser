@@ -1208,7 +1208,7 @@ class BrowserStateTest {
             await("untitled loaded") { !tab.isLoading && tab.url == server.url("/untitled") }
             load(tab, server.url("/a"), "Page A")
             await("untitled stays") { browser.visits.value.map { it.url } == listOf(server.url("/a"), server.url("/untitled")) }
-            onMain { browser.deleteVisit(browser.visits.value.last()) }
+            onMain { browser.deleteVisits(listOf(browser.visits.value.last())) }
             await("removed for the checks below") { browser.visits.value.size == 1 }
             load(tab, server.url("/hop"), "Page B")
             onMain { tab.reload() }

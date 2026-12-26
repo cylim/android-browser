@@ -994,6 +994,19 @@
         <item quantity="many">%1$d de pestañas seleccionadas</item>
         <item quantity="other">%1$d pestañas seleccionadas</item>
     </plurals>
+    <string name="select_visits">Seleccionar visitas</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d visita seleccionada</item>
+        <item quantity="many">%1$d de visitas seleccionadas</item>
+        <item quantity="other">%1$d visitas seleccionadas</item>
+    </plurals>
+    <string name="select_all">Seleccionar todo</string>
+    <string name="remove_selected">Quitar</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">¿Quitar %1$d visita del historial?</item>
+        <item quantity="many">¿Quitar %1$d de visitas del historial?</item>
+        <item quantity="other">¿Quitar %1$d visitas del historial?</item>
+    </plurals>
     <string name="pin_tabs">Fijar pestañas</string>
     <string name="close_tabs">Cerrar pestañas</string>
     <string name="move_tabs_to_profile_body">Estas pestañas se cierran aquí y sus páginas se vuelven a cargar en el perfil que elijas. Se perderá lo escrito en formularios sin enviar.</string>

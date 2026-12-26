@@ -2555,8 +2555,9 @@ class BrowserState(
         scope.launch { bookmarkRepository.reorderIn(profile.id, bookmarks) }
     }
 
-    fun deleteVisit(visit: Visit) {
-        scope.launch { history.delete(visit) }
+    /** Removes [visits] from history in one step (SPEC, "History"). */
+    fun deleteVisits(visits: List<Visit>) {
+        scope.launch { history.delete(visits) }
     }
 
     /** Deletes every visit the Active Profile made to [visit]'s page. */

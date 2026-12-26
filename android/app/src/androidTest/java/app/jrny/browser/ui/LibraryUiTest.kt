@@ -109,7 +109,7 @@ class LibraryUiTest {
                         bookmarks = bookmarks,
                         toggleBookmark = { url, title -> toggled += url to title },
                         deleteBookmark = { deletedBookmarks += it },
-                        deleteVisit = { deletedVisits += it },
+                        deleteVisits = { deletedVisits += it },
                         deletePage = { deletedPages += it },
                         clearHistory = { cleared += it },
                         otherTabs = otherTabs,

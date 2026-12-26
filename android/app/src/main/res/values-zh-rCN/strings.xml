@@ -948,6 +948,15 @@
     <plurals name="tabs_selected">
         <item quantity="other">已选择 %1$d 个标签页</item>
     </plurals>
+    <string name="select_visits">选择访问</string>
+    <plurals name="visits_selected">
+        <item quantity="other">已选择 %1$d 次访问</item>
+    </plurals>
+    <string name="select_all">全选</string>
+    <string name="remove_selected">删除</string>
+    <plurals name="remove_visits_question">
+        <item quantity="other">要从历史记录中删除 %1$d 次访问吗？</item>
+    </plurals>
     <string name="pin_tabs">固定所选标签页</string>
     <string name="close_tabs">关闭所选标签页</string>
     <string name="move_tabs_to_profile_body">这些标签页会在这里关闭，其页面会在你选择的个人资料中重新加载。未提交的表单内容会丢失。</string>

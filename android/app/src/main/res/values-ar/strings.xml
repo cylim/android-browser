@@ -1063,6 +1063,25 @@
         <item quantity="many">تم تحديد %1$d علامة تبويب</item>
         <item quantity="other">تم تحديد %1$d علامة تبويب</item>
     </plurals>
+    <string name="select_visits">تحديد زيارات</string>
+    <plurals name="visits_selected">
+        <item quantity="zero">تم تحديد %1$d زيارة</item>
+        <item quantity="one">تم تحديد زيارة واحدة (%1$d)</item>
+        <item quantity="two">تم تحديد زيارتين (%1$d)</item>
+        <item quantity="few">تم تحديد %1$d زيارات</item>
+        <item quantity="many">تم تحديد %1$d زيارة</item>
+        <item quantity="other">تم تحديد %1$d زيارة</item>
+    </plurals>
+    <string name="select_all">تحديد الكل</string>
+    <string name="remove_selected">إزالة</string>
+    <plurals name="remove_visits_question">
+        <item quantity="zero">إزالة %1$d زيارة من السجل؟</item>
+        <item quantity="one">إزالة زيارة واحدة (%1$d) من السجل؟</item>
+        <item quantity="two">إزالة زيارتين (%1$d) من السجل؟</item>
+        <item quantity="few">إزالة %1$d زيارات من السجل؟</item>
+        <item quantity="many">إزالة %1$d زيارة من السجل؟</item>
+        <item quantity="other">إزالة %1$d زيارة من السجل؟</item>
+    </plurals>
     <string name="pin_tabs">تثبيت علامات التبويب</string>
     <string name="close_tabs">إغلاق علامات التبويب</string>
     <string name="move_tabs_to_profile_body">تُغلق علامات التبويب هذه هنا، وتُحمَّل صفحاتها من جديد في الملف الشخصي الذي تختاره. ستضيع بيانات النماذج غير المحفوظة.</string>

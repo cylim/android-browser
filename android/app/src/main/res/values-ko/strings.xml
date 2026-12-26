@@ -948,6 +948,15 @@
     <plurals name="tabs_selected">
         <item quantity="other">탭 %1$d개 선택됨</item>
     </plurals>
+    <string name="select_visits">방문 선택</string>
+    <plurals name="visits_selected">
+        <item quantity="other">방문 %1$d개 선택됨</item>
+    </plurals>
+    <string name="select_all">모두 선택</string>
+    <string name="remove_selected">삭제</string>
+    <plurals name="remove_visits_question">
+        <item quantity="other">방문 기록에서 방문 %1$d개를 삭제할까요?</item>
+    </plurals>
     <string name="pin_tabs">선택한 탭 고정</string>
     <string name="close_tabs">선택한 탭 닫기</string>
     <string name="move_tabs_to_profile_body">이 탭들은 여기서 닫히고 선택한 프로필에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>

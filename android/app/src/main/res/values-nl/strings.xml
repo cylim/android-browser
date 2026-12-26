@@ -971,6 +971,17 @@
         <item quantity="one">%1$d tabblad geselecteerd</item>
         <item quantity="other">%1$d tabbladen geselecteerd</item>
     </plurals>
+    <string name="select_visits">Bezoeken selecteren</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d bezoek geselecteerd</item>
+        <item quantity="other">%1$d bezoeken geselecteerd</item>
+    </plurals>
+    <string name="select_all">Alles selecteren</string>
+    <string name="remove_selected">Verwijderen</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">%1$d bezoek uit de geschiedenis verwijderen?</item>
+        <item quantity="other">%1$d bezoeken uit de geschiedenis verwijderen?</item>
+    </plurals>
     <string name="pin_tabs">Tabbladen vastzetten</string>
     <string name="close_tabs">Tabbladen sluiten</string>
     <string name="move_tabs_to_profile_body">Deze tabbladen sluiten hier, en hun pagina\'s laden opnieuw in het profiel dat je kiest. Niet-verzonden formulierinvoer gaat verloren.</string>

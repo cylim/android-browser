@@ -971,6 +971,17 @@
         <item quantity="one">%1$d Tab ausgewählt</item>
         <item quantity="other">%1$d Tabs ausgewählt</item>
     </plurals>
+    <string name="select_visits">Besuche auswählen</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d Besuch ausgewählt</item>
+        <item quantity="other">%1$d Besuche ausgewählt</item>
+    </plurals>
+    <string name="select_all">Alle auswählen</string>
+    <string name="remove_selected">Entfernen</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">%1$d Besuch aus dem Verlauf entfernen?</item>
+        <item quantity="other">%1$d Besuche aus dem Verlauf entfernen?</item>
+    </plurals>
     <string name="pin_tabs">Tabs anheften</string>
     <string name="close_tabs">Tabs schließen</string>
     <string name="move_tabs_to_profile_body">Diese Tabs werden hier geschlossen, und ihre Seiten laden im gewählten Profil neu. Nicht gesendete Formulareingaben gehen verloren.</string>

@@ -948,6 +948,15 @@
     <plurals name="tabs_selected">
         <item quantity="other">Đã chọn %1$d thẻ</item>
     </plurals>
+    <string name="select_visits">Chọn lượt truy cập</string>
+    <plurals name="visits_selected">
+        <item quantity="other">Đã chọn %1$d lượt truy cập</item>
+    </plurals>
+    <string name="select_all">Chọn tất cả</string>
+    <string name="remove_selected">Xóa</string>
+    <plurals name="remove_visits_question">
+        <item quantity="other">Xóa %1$d lượt truy cập khỏi lịch sử?</item>
+    </plurals>
     <string name="pin_tabs">Ghim các thẻ</string>
     <string name="close_tabs">Đóng các thẻ</string>
     <string name="move_tabs_to_profile_body">Các thẻ này đóng ở đây và các trang của chúng tải lại trong hồ sơ bạn chọn. Nội dung biểu mẫu chưa gửi sẽ mất.</string>

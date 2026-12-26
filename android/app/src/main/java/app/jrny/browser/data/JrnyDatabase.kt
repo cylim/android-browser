@@ -695,8 +695,12 @@ abstract class HistoryDao {
     )
     abstract suspend fun matching(profileId: Long, folded: String, limit: Int): List<VisitedPage>
 
-    @Query("DELETE FROM history WHERE id = :id")
-    abstract suspend fun delete(id: Long)
+    @Query("DELETE FROM history WHERE id IN (:ids)")
+    protected abstract suspend fun deleteSome(ids: List<Long>)
+
+    /** Deletes the visits of [ids], a few hundred to a statement, as SQLite takes at most 999 arguments. */
+    @Transaction
+    open suspend fun delete(ids: List<Long>) = ids.chunked(500).forEach { deleteSome(it) }
 
     /** Deletes [profileId]'s visits since [since], in milliseconds since the epoch. */
     @Query("DELETE FROM history WHERE profileId = :profileId AND visitedAt >= :since")

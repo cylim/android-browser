@@ -97,7 +97,8 @@ class LibraryUi(
     /** Bookmarks the address with that title, or removes its bookmark. */
     val toggleBookmark: (url: String, title: String) -> Unit = { _, _ -> },
     val deleteBookmark: (Bookmark) -> Unit = {},
-    val deleteVisit: (Visit) -> Unit = {},
+    /** Removes the visits from history, one or several picked together. */
+    val deleteVisits: (List<Visit>) -> Unit = {},
     /** Deletes every visit to the visit's page. */
     val deletePage: (Visit) -> Unit = {},
     /** Clears the Profile's history and recently closed Tabs over the time chosen. */
@@ -205,7 +206,7 @@ fun LibraryPanel(
                         recentlyClosed = library.recentlyClosed,
                         otherTabs = library.otherTabs,
                         onOpen = onOpen,
-                        onDeleteVisit = library.deleteVisit,
+                        onDeleteVisits = library.deleteVisits,
                         onDeletePage = library.deletePage,
                         onReopen = {
                             library.reopenClosed(it)
@@ -360,6 +361,9 @@ internal fun PanelRow(
     deleteMenu: (@Composable (close: () -> Unit) -> Unit)? = null,
     /** What holding the row, its right click or a screen reader's actions offer, in a menu. */
     actions: List<RowAction> = emptyList(),
+    /** Whether the row is picked while its list selects several, or null while it doesn't. A tap then picks it or leaves it. */
+    checked: Boolean? = null,
+    onToggle: () -> Unit = {},
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
@@ -372,7 +376,9 @@ internal fun PanelRow(
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
             .then(
-                if (actions.isEmpty() || !enabled) {
+                if (checked != null) {
+                    Modifier.selectionToggle(checked, onToggle)
+                } else if (actions.isEmpty() || !enabled) {
                     Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
                 } else {
                     Modifier
@@ -382,7 +388,7 @@ internal fun PanelRow(
             )
             .testTag("panel-row"),
     ) {
-        if (actions.isNotEmpty()) {
+        if (actions.isNotEmpty() && checked == null) {
             DropdownMenu(expanded = held, onDismissRequest = { held = false }) {
                 actions.forEach { action -> HoldMenuItem(action.label, action.tag, action.icon, close = { held = false }, onClick = action.run) }
             }
@@ -404,6 +410,7 @@ internal fun PanelRow(
                 )
             }
         }
+        if (checked != null) return@Row SelectionMark(checked)
         extra?.invoke()
         Box {
             var menu by remember { mutableStateOf(false) }

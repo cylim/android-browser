@@ -994,6 +994,19 @@
         <item quantity="many">%1$d de abas selecionadas</item>
         <item quantity="other">%1$d abas selecionadas</item>
     </plurals>
+    <string name="select_visits">Selecionar visitas</string>
+    <plurals name="visits_selected">
+        <item quantity="one">%1$d visita selecionada</item>
+        <item quantity="many">%1$d de visitas selecionadas</item>
+        <item quantity="other">%1$d visitas selecionadas</item>
+    </plurals>
+    <string name="select_all">Selecionar tudo</string>
+    <string name="remove_selected">Remover</string>
+    <plurals name="remove_visits_question">
+        <item quantity="one">Remover %1$d visita do histórico?</item>
+        <item quantity="many">Remover %1$d de visitas do histórico?</item>
+        <item quantity="other">Remover %1$d visitas do histórico?</item>
+    </plurals>
     <string name="pin_tabs">Fixar abas</string>
     <string name="close_tabs">Fechar abas</string>
     <string name="move_tabs_to_profile_body">Estas abas fecham aqui, e as páginas delas carregam de novo no perfil que você escolher. O que foi digitado em formulários e não enviado será perdido.</string>

@@ -80,6 +80,7 @@ class RefetchedTest {
 
     /** HTTPS-Only refusing a site that has only http isn't a lost connection: the Tab a tap opens offers to continue. */
     @Test
+    @androidx.annotation.OptIn(markerClass = [org.mozilla.geckoview.ExperimentalGeckoViewApi::class])
     fun aSiteHttpsOnlyRefusesIsNoFileNotALostConnection() {
         val host = "okapi-refetch-http.test"
         runBlocking(Dispatchers.Main) {
