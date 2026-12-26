@@ -863,6 +863,9 @@
     <string name="reading_list_saved_copy">已保存，可离线阅读</string>
     <string name="translate_always">始终翻译%1$s</string>
     <string name="translate_always_explanation">此语言的页面会在加载时翻译，适用于每个个人资料和隐私标签页。首次使用时会从 Mozilla 下载语言模型。</string>
+    <string name="translate_never_site">永不翻译 %1$s</string>
+    <string name="translate_never_site_explanation">此个人资料不会提议翻译该网站的页面。始终翻译的语言仍会翻译，“翻译页面”也仍可使用。</string>
+    <string name="site_setting_translate">提议翻译</string>
     <string name="translations_always">始终翻译</string>
     <string name="translations_always_stop">不再始终翻译%1$s</string>
     <string name="reader_options">阅读视图选项</string>

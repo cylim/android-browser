@@ -884,6 +884,9 @@
     <string name="reading_list_saved_copy">ऑफ़लाइन पढ़ने के लिए सहेजा गया</string>
     <string name="translate_always">%1$s का हमेशा अनुवाद करें</string>
     <string name="translate_always_explanation">इसके पेज लोड होते ही अनुवादित होते हैं, हर प्रोफ़ाइल में और निजी टैब में। इसके भाषा मॉडल पहली बार Mozilla से डाउनलोड होते हैं।</string>
+    <string name="translate_never_site">%1$s का कभी अनुवाद न करें</string>
+    <string name="translate_never_site_explanation">यह प्रोफ़ाइल इसके पेजों के अनुवाद का सुझाव नहीं देती। हमेशा अनुवाद की जाने वाली भाषा का अनुवाद अब भी होता है, और पेज का अनुवाद करें अब भी काम करता है।</string>
+    <string name="site_setting_translate">अनुवाद का सुझाव दें</string>
     <string name="translations_always">हमेशा अनुवादित</string>
     <string name="translations_always_stop">%1$s का हमेशा अनुवाद बंद करें</string>
     <string name="reader_options">रीडर व्यू के विकल्प</string>

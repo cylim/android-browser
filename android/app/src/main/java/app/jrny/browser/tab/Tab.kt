@@ -104,6 +104,8 @@ class Tab(
     private val popupsFor: (SiteOrigin) -> Boolean = { false },
     /** Whether the Profile keeps the site's scripts from running (SPEC, "JavaScript"). */
     private val scriptsBlockedFor: (SiteOrigin) -> Boolean = { false },
+    /** False for a site whose pages the Profile never offers to translate (SPEC, "Translate pages"). */
+    private val translationOfferedFor: (SiteOrigin) -> Boolean = { true },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
@@ -256,7 +258,7 @@ class Tab(
         private set
 
     /** The shown page's languages and its translation (SPEC, "Translate pages"). */
-    val translation = PageTranslation { session }
+    val translation = PageTranslation({ session }, offers = { SiteOrigin.of(url ?: "")?.let(translationOfferedFor) ?: true })
 
     /** True while the shown page looks like an article, so Reader view can show it. */
     var readerable by mutableStateOf(false)

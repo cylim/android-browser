@@ -10,7 +10,8 @@
 (() => {
   // The largest article handed to the app, in characters of HTML.
   const MAX_HTML = 1000000;
-  // The elements Listen reads aloud, each as one paragraph, unless one of them is inside it.
+  // The elements Listen reads aloud, each as one paragraph. One with another of them inside, and
+  // any other element, is read piece by piece: its own text between them is a paragraph too.
   const SAID = "p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, figcaption, caption, dt, dd, th, td, summary";
   const MAX_SAY = 5000;
 
@@ -97,6 +98,41 @@
     }
   }
 
+  // Each paragraph Listen reads in [parent], in order, into [say]: a said element without another
+  // inside is one, and other text between such elements is one for each run of it, in a span of
+  // its own. Each gets an id, unless it has one, so the reader page can mark it.
+  function sayIn(parent, say, out) {
+    let run = [];
+    const said = (element) => {
+      const text = line(element.textContent, 100000);
+      if (!text || say.length >= MAX_SAY) return;
+      if (!element.id) element.id = "okapi-say-" + say.length;
+      say.push({ id: element.id, text });
+    };
+    const flush = () => {
+      if (run.length && line(run.map((node) => node.textContent).join(""), 1)) {
+        const span = out.createElement("span");
+        parent.insertBefore(span, run[0]);
+        for (const node of run) span.appendChild(node);
+        said(span);
+      }
+      run = [];
+    };
+    for (const node of Array.from(parent.childNodes)) {
+      const element = node.nodeType === Node.ELEMENT_NODE ? node : null;
+      if (element && (element.matches(SAID) || element.querySelector(SAID))) {
+        flush();
+        if (element.matches(SAID) && !element.querySelector(SAID)) said(element);
+        else sayIn(element, say, out);
+      } else if (element && element.localName === "br" && !run.length) {
+        // A break that starts a run reads as nothing.
+      } else {
+        run.push(node);
+      }
+    }
+    flush();
+  }
+
   // Text from the page, on one line and not too long.
   function line(value, max) {
     return typeof value === "string" ? value.replace(/\s+/g, " ").trim().slice(0, max) : "";
@@ -114,16 +150,8 @@
     const out = document.implementation.createHTMLDocument("");
     const root = out.createElement("div");
     copyClean(found.content, root, document.baseURI, out);
-    // Each paragraph Listen reads gets an id, unless it has one, so the reader page can mark it.
     const say = [];
-    for (const element of root.querySelectorAll(SAID)) {
-      if (say.length >= MAX_SAY) break;
-      if (element.querySelector(SAID)) continue;
-      const text = line(element.textContent, 100000);
-      if (!text) continue;
-      if (!element.id) element.id = "okapi-say-" + say.length;
-      say.push({ id: element.id, text });
-    }
+    sayIn(root, say, out);
     const html = root.innerHTML;
     if (!html.trim() || html.length > MAX_HTML) return null;
     return {

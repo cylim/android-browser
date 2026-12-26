@@ -905,6 +905,9 @@
     <string name="reading_list_saved_copy">Guardada para leer sin conexión</string>
     <string name="translate_always">Traducir siempre: %1$s</string>
     <string name="translate_always_explanation">Sus páginas se traducen al cargarse, en todos los perfiles y en las pestañas privadas. Sus modelos de idioma se descargan de Mozilla la primera vez.</string>
+    <string name="translate_never_site">No traducir nunca %1$s</string>
+    <string name="translate_never_site_explanation">Este perfil no ofrece traducir sus páginas. Un idioma que se traduce siempre se sigue traduciendo, y Traducir página sigue funcionando.</string>
+    <string name="site_setting_translate">Ofrecer traducción</string>
     <string name="translations_always">Se traducen siempre</string>
     <string name="translations_always_stop">Dejar de traducir siempre: %1$s</string>
     <string name="reader_options">Opciones de la vista de lectura</string>

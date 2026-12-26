@@ -926,6 +926,9 @@
     <string name="reading_list_saved_copy">Saved to read offline</string>
     <string name="translate_always">Always translate %1$s</string>
     <string name="translate_always_explanation">Its pages are translated as they load, in every Profile and in Private Tabs. Its language models download from Mozilla the first time.</string>
+    <string name="translate_never_site">Never translate %1$s</string>
+    <string name="translate_never_site_explanation">This Profile doesn\'t offer to translate its pages. A language always translated still is, and Translate page still works.</string>
+    <string name="site_setting_translate">Offer to translate</string>
     <string name="translations_always">Always translated</string>
     <string name="translations_always_stop">Stop always translating %1$s</string>
     <string name="reader_options">Reader view options</string>

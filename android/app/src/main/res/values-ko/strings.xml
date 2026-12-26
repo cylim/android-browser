@@ -863,6 +863,9 @@
     <string name="reading_list_saved_copy">오프라인으로 읽도록 저장됨</string>
     <string name="translate_always">%1$s 항상 번역</string>
     <string name="translate_always_explanation">이 언어의 페이지는 모든 프로필과 비공개 탭에서 불러오는 동안 번역됩니다. 언어 모델은 처음에 Mozilla에서 다운로드됩니다.</string>
+    <string name="translate_never_site">%1$s 번역 안 함</string>
+    <string name="translate_never_site_explanation">이 프로필은 이 사이트 페이지의 번역을 제안하지 않습니다. 항상 번역하는 언어는 계속 번역되며, 페이지 번역도 계속 쓸 수 있습니다.</string>
+    <string name="site_setting_translate">번역 제안</string>
     <string name="translations_always">항상 번역</string>
     <string name="translations_always_stop">%1$s 항상 번역 중지</string>
     <string name="reader_options">읽기 모드 옵션</string>

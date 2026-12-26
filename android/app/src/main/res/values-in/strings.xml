@@ -863,6 +863,9 @@
     <string name="reading_list_saved_copy">Disimpan untuk dibaca secara offline</string>
     <string name="translate_always">Selalu terjemahkan %1$s</string>
     <string name="translate_always_explanation">Halamannya diterjemahkan saat dimuat, di setiap profil dan di tab pribadi. Model bahasanya diunduh dari Mozilla pertama kali.</string>
+    <string name="translate_never_site">Jangan pernah terjemahkan %1$s</string>
+    <string name="translate_never_site_explanation">Profil ini tidak menawarkan terjemahan halamannya. Bahasa yang selalu diterjemahkan tetap diterjemahkan, dan Terjemahkan halaman tetap berfungsi.</string>
+    <string name="site_setting_translate">Tawarkan terjemahan</string>
     <string name="translations_always">Selalu diterjemahkan</string>
     <string name="translations_always_stop">Berhenti selalu menerjemahkan %1$s</string>
     <string name="reader_options">Opsi tampilan baca</string>

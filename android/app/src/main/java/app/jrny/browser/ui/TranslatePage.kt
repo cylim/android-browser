@@ -116,6 +116,9 @@ fun TranslateDialog(
     /** The languages always translated, or null in a Private Tab, which can't change them. */
     alwaysTranslate: Set<String>? = null,
     onAlwaysTranslate: (language: String, always: Boolean) -> Unit = { _, _ -> },
+    /** The page's site and whether its Profile never translates it, or null in a Private Tab, which keeps nothing. */
+    neverTranslate: Pair<String, Boolean>? = null,
+    onNeverTranslate: (never: Boolean) -> Unit = {},
 ) {
     val context = LocalContext.current
     var languages by remember { mutableStateOf<Pair<List<TranslationLanguage>, List<TranslationLanguage>>?>(null) }
@@ -166,7 +169,24 @@ fun TranslateDialog(
                         )
                         val source = from
                         if (alwaysTranslate != null && source != null) {
-                            AlwaysTranslateRow(languageName(source), source in alwaysTranslate) { onAlwaysTranslate(source, it) }
+                            CheckRow(
+                                stringResource(R.string.translate_always, languageName(source)),
+                                stringResource(R.string.translate_always_explanation),
+                                source in alwaysTranslate,
+                                "translate-always",
+                            ) { onAlwaysTranslate(source, it) }
+                        }
+                        neverTranslate?.let { (site, never) ->
+                            var checked by remember { mutableStateOf(never) }
+                            CheckRow(
+                                stringResource(R.string.translate_never_site, site),
+                                stringResource(R.string.translate_never_site_explanation),
+                                checked,
+                                "translate-never-site",
+                            ) {
+                                checked = it
+                                onNeverTranslate(it)
+                            }
                         }
                     }
                 }
@@ -185,11 +205,11 @@ fun TranslateDialog(
 }
 
 /**
- * "Always translate <language>", a checkbox row of at least 56dp: the engine then translates its
- * pages as they load, downloading its models the first time (SPEC, "Translate pages").
+ * A checkbox row of at least 56dp with its [title] over its [explanation], such as "Always
+ * translate <language>" or "Never translate <site>" (SPEC, "Translate pages").
  */
 @Composable
-private fun AlwaysTranslateRow(language: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun CheckRow(title: String, explanation: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -198,12 +218,12 @@ private fun AlwaysTranslateRow(language: String, checked: Boolean, onChange: (Bo
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
-            .testTag("translate-always"),
+            .testTag(tag),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.translate_always, language), style = MaterialTheme.typography.bodyLarge)
+            Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(R.string.translate_always_explanation),
+                explanation,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

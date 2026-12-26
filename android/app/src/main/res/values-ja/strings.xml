@@ -863,6 +863,9 @@
     <string name="reading_list_saved_copy">オフラインで読めるよう保存済み</string>
     <string name="translate_always">%1$s を常に翻訳</string>
     <string name="translate_always_explanation">この言語のページは、すべてのプロファイルとプライベートタブで、読み込むときに翻訳されます。言語モデルは初回に Mozilla からダウンロードされます。</string>
+    <string name="translate_never_site">%1$s を翻訳しない</string>
+    <string name="translate_never_site_explanation">このプロファイルではページの翻訳を提案しません。常に翻訳する言語は引き続き翻訳され、ページを翻訳も使えます。</string>
+    <string name="site_setting_translate">翻訳を提案</string>
     <string name="translations_always">常に翻訳</string>
     <string name="translations_always_stop">%1$s の常時翻訳をやめる</string>
     <string name="reader_options">リーダー表示のオプション</string>

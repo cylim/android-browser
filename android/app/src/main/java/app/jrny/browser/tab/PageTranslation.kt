@@ -40,7 +40,11 @@ data class TranslationStatus(
  * A Tab's page translation, done on the device by the engine (SPEC, "Translate pages"). The page's
  * text never leaves it. [session] gives the Tab's page session, the only one whose news counts.
  */
-class PageTranslation(private val session: () -> GeckoSession) {
+class PageTranslation(
+    private val session: () -> GeckoSession,
+    /** False for a page of a site the Profile never translates, whose offer doesn't show. */
+    private val offers: () -> Boolean = { true },
+) {
     /** The shown page's languages and translation, or null until the engine has looked at it. */
     var status: TranslationStatus? by mutableStateOf(null)
         private set
@@ -56,7 +60,7 @@ class PageTranslation(private val session: () -> GeckoSession) {
     /** Set on every page session: the engine reports the page's languages and its translation here. */
     val delegate = object : SessionTranslation.Delegate {
         override fun onOfferTranslate(session: GeckoSession) {
-            if (session == session()) offered = true
+            if (session == session() && offers()) offered = true
         }
 
         override fun onTranslationStateChange(session: GeckoSession, state: SessionTranslation.TranslationState?) {

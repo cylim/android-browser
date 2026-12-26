@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -218,6 +219,51 @@ class TranslateTest {
         } finally {
             settings { it.copy(alwaysTranslate = emptySet()) }
             assertTrue(call { Translations.delete(null) })
+        }
+    }
+
+    /**
+     * "Never translate <site>", kept with the Profile's Site settings: the engine's offer doesn't
+     * show for its pages, the dialog shows it ticked, and unticking it forgets it.
+     */
+    @Test
+    fun aSiteNeverTranslatedGetsNoOfferAndTheDialogUndoesIt() {
+        val url = address("/es")
+        val origin = app.jrny.browser.site.SiteOrigin.of(url)!!
+        compose.activityRule.scenario.onActivity { activity ->
+            val browser = activity.browser!!
+            browser.setSiteSetting(browser.activeProfile.value!!, origin, app.jrny.browser.site.SiteSetting.Translate, false)
+        }
+        fun never(): Boolean? {
+            var kept: Boolean? = null
+            compose.activityRule.scenario.onActivity { activity ->
+                kept = activity.browser!!.siteSettings.value?.second?.firstOrNull { it.origin == origin }?.settings?.get(app.jrny.browser.site.SiteSetting.Translate)
+            }
+            return kept
+        }
+        compose.waitUntil(10_000) { never() == false }
+        try {
+            val tab = open(url)
+            await("the engine finds the page's language", timeoutMs = 60_000) { tab.translation.status?.page == "es" }
+            // The engine offers as it finds the language; a moment more is enough to see none.
+            Thread.sleep(3_000)
+            assertFalse("a site never translated got the offer", onMain { tab.translation.offered })
+            assertTrue(compose.onAllNodesWithTag("translate-offer-prompt").fetchSemanticsNodes().isEmpty())
+
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-translate").performScrollTo().performClick()
+            compose.waitUntil(30_000) { compose.onAllNodesWithTag("translate-never-site").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("translate-never-site")
+                .assertTextContains("Never translate $site", substring = true)
+                .assert(androidx.compose.ui.test.SemanticsMatcher.expectValue(androidx.compose.ui.semantics.SemanticsProperties.ToggleableState, androidx.compose.ui.state.ToggleableState.On))
+                .performClick()
+            compose.onNodeWithText("Cancel").performClick()
+            compose.waitUntil(10_000) { never() == null }
+        } finally {
+            compose.activityRule.scenario.onActivity { activity ->
+                val browser = activity.browser!!
+                browser.resetSiteSetting(browser.activeProfile.value!!, origin, app.jrny.browser.site.SiteSetting.Translate)
+            }
         }
     }
 }

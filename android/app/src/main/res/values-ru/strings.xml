@@ -926,6 +926,9 @@
     <string name="reading_list_saved_copy">Сохранено для чтения офлайн</string>
     <string name="translate_always">Всегда переводить: %1$s</string>
     <string name="translate_always_explanation">Страницы на этом языке переводятся при загрузке, во всех профилях и в приватных вкладках. Языковые модели загружаются из Mozilla в первый раз.</string>
+    <string name="translate_never_site">Никогда не переводить %1$s</string>
+    <string name="translate_never_site_explanation">Этот профиль не предлагает переводить страницы сайта. Язык, который всегда переводится, по-прежнему переводится, и «Перевести страницу» по-прежнему работает.</string>
+    <string name="site_setting_translate">Предлагать перевод</string>
     <string name="translations_always">Всегда переводятся</string>
     <string name="translations_always_stop">Больше не переводить всегда: %1$s</string>
     <string name="reader_options">Параметры режима чтения</string>

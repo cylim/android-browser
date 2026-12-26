@@ -710,6 +710,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Retry on a download that HTTPS-Only refuses opens the Tab whose page offers to continue over http, instead of saying the connection was lost.
 - History can pick several visits at once, with touch, the keyboard or TalkBack, and remove them after one question. "Select all" takes every visit a search finds.
 - The "Undo" after a Move comes back when Android rebuilds the window, from row ids alone.
+- Translate page offers "Never translate <site>", kept per Profile in Site settings. Listen reads the text of a list item or a quote that holds a paragraph too.
 
 ### Known limits
 

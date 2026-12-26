@@ -968,6 +968,9 @@
     <string name="reading_list_saved_copy">محفوظة للقراءة دون اتصال</string>
     <string name="translate_always">ترجمة %1$s دائمًا</string>
     <string name="translate_always_explanation">تُترجَم صفحاتها أثناء تحميلها، في كل ملف شخصي وفي علامات التبويب الخاصة. تُنزَّل نماذج اللغة من Mozilla في المرة الأولى.</string>
+    <string name="translate_never_site">عدم ترجمة %1$s أبدًا</string>
+    <string name="translate_never_site_explanation">لا يعرض هذا الملف الشخصي ترجمة صفحاته. اللغة التي تُترجم دائمًا تبقى تُترجم، وترجمة الصفحة تبقى تعمل.</string>
+    <string name="site_setting_translate">عرض الترجمة</string>
     <string name="translations_always">تُترجَم دائمًا</string>
     <string name="translations_always_stop">إيقاف ترجمة %1$s دائمًا</string>
     <string name="reader_options">خيارات وضع القراءة</string>

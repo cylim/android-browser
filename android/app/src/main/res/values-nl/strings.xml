@@ -884,6 +884,9 @@
     <string name="reading_list_saved_copy">Bewaard om offline te lezen</string>
     <string name="translate_always">%1$s altijd vertalen</string>
     <string name="translate_always_explanation">De pagina\'s worden vertaald terwijl ze laden, in elk profiel en in privétabbladen. De taalmodellen worden de eerste keer van Mozilla gedownload.</string>
+    <string name="translate_never_site">%1$s nooit vertalen</string>
+    <string name="translate_never_site_explanation">Dit profiel biedt niet aan de pagina\'s te vertalen. Een taal die altijd wordt vertaald, wordt nog steeds vertaald, en Pagina vertalen werkt nog.</string>
+    <string name="site_setting_translate">Vertaling aanbieden</string>
     <string name="translations_always">Altijd vertaald</string>
     <string name="translations_always_stop">%1$s niet meer altijd vertalen</string>
     <string name="reader_options">Opties voor leesweergave</string>

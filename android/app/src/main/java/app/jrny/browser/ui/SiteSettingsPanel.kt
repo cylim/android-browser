@@ -194,12 +194,13 @@ private fun SettingRow(
 ) {
     var open by remember { mutableStateOf(false) }
     val name = stringResource(settingName(setting))
-    val onOff = setting == SiteSetting.DesktopSite
+    val onOff = setting == SiteSetting.DesktopSite || setting == SiteSetting.Translate
     val shown = when (enabled) {
         true -> if (onOff) R.string.site_setting_on else R.string.site_setting_allowed
         false -> if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
         null -> when {
             setting.isPermission -> R.string.site_setting_ask
+            setting == SiteSetting.Translate -> R.string.site_setting_on
             onOff -> R.string.site_setting_off
             setting.allowedUntilSet -> R.string.site_setting_allowed
             // A site without its own choice plays sound as Settings → Autoplay says.
@@ -298,4 +299,5 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Autoplay -> R.string.site_setting_autoplay
     SiteSetting.Popups -> R.string.site_setting_popups
     SiteSetting.JavaScript -> R.string.site_setting_javascript
+    SiteSetting.Translate -> R.string.site_setting_translate
 }

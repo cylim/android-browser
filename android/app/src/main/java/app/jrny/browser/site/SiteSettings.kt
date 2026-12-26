@@ -29,13 +29,16 @@ enum class SiteSetting(val key: String) {
     Popups("popups"),
 
     /** The site's pages run their scripts; allowed until set (SPEC, "JavaScript"). */
-    JavaScript("javascript");
+    JavaScript("javascript"),
+
+    /** The engine offers to translate the site's pages; on until "Never translate" (SPEC, "Translate pages"). */
+    Translate("translate");
 
     /** True for what a site asks the person for: the camera, the microphone, location and notifications. */
     val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications
 
     /** True for what a site gets until the Profile blocks it, false for what it lacks until allowed. */
-    val allowedUntilSet: Boolean get() = this == JavaScript
+    val allowedUntilSet: Boolean get() = this == JavaScript || this == Translate
 
     companion object {
         fun fromKey(key: String): SiteSetting? = entries.firstOrNull { it.key == key }

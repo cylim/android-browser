@@ -47,6 +47,9 @@ class ReaderViewTest {
                 "<meta name=\"author\" content=\"&lt;img src=/hostile-byline onerror=fetch('/hostile-byline')&gt;\"></head>" +
                 "<body><nav>Home | News</nav><article><h1>Okapis</h1>$hostile</article><footer>Footer</footer></body></html>",
             "/plain" to "<title>Not an article</title><p>Hello</p>",
+            "/nested" to "<html><head><title>Nested</title></head><body><article><h1>Okapis</h1><p>$words</p>" +
+                "<ul><li>Leaves first. <p>Fruit second.</p> Fungi last.</li></ul>" +
+                "<blockquote>The forest giraffe <b>hides</b> well.<p>$words</p></blockquote><p>$words</p></article></body></html>",
             "/picture.png" to "not really a picture",
         ),
     )
@@ -95,6 +98,22 @@ class ReaderViewTest {
         val page = ReaderPage.html(article, server.url("/article"), colors)
         assertFalse(page.contains("<script"))
         assertFalse(page.contains("<img src=/hostile"))
+    }
+
+    /** Listen reads every word of the article: the text of a list item or a quote that holds a paragraph too, in order. */
+    @Test
+    fun listenSaysTheTextOfAnElementThatHoldsAnotherParagraph() {
+        val tab = tab(WebProfile.of(ProfileId("test-reader-${System.nanoTime()}")))
+        onMain { tab.load(server.url("/nested")) }
+        await("the page has an article", timeoutMs = 20_000) { tab.readerable }
+        onMain { tab.openReader(colors) {} }
+        await("Reader view shows", timeoutMs = 10_000) { tab.reader?.article != null }
+        val said = onMain { tab.reader!!.article!!.say.map { it.text } }
+        val nested = said.filter { it.length < 60 && it != "Okapis" }
+        assertEquals(listOf("Leaves first.", "Fruit second.", "Fungi last.", "The forest giraffe hides well."), nested)
+        // Each piece has an id the reader page can mark, and the page holds it.
+        val article = onMain { tab.reader!!.article!! }
+        article.say.forEach { assertTrue(it.id, article.html.contains("id=\"${it.id}\"")) }
     }
 
     @Test

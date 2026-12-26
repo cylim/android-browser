@@ -863,6 +863,9 @@
     <string name="reading_list_saved_copy">已儲存，可離線閱讀</string>
     <string name="translate_always">一律翻譯%1$s</string>
     <string name="translate_always_explanation">此語言的頁面會在載入時翻譯，適用於每個設定檔和私密分頁。第一次使用時會從 Mozilla 下載語言模型。</string>
+    <string name="translate_never_site">永不翻譯 %1$s</string>
+    <string name="translate_never_site_explanation">此設定檔不會提議翻譯該網站的頁面。一律翻譯的語言仍會翻譯，「翻譯頁面」也仍可使用。</string>
+    <string name="site_setting_translate">提議翻譯</string>
     <string name="translations_always">一律翻譯</string>
     <string name="translations_always_stop">不再一律翻譯%1$s</string>
     <string name="reader_options">閱讀檢視選項</string>

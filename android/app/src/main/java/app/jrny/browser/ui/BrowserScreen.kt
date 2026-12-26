@@ -45,6 +45,7 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.settings.searches
 import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.site.SiteSetting
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import app.jrny.browser.profile.Profile
@@ -1292,6 +1293,13 @@ fun BrowserWindow(
             alwaysTranslate = settings.settings.alwaysTranslate.takeUnless { tabs.selected.isPrivate },
             onAlwaysTranslate = { language, always ->
                 settings.update { it.copy(alwaysTranslate = if (always) it.alwaysTranslate + language else it.alwaysTranslate - language) }
+            },
+            // Kept in the Profile's Site settings. A Private Tab's dialog doesn't offer it.
+            neverTranslate = SiteOrigin.of(tab.url ?: "")?.takeUnless { tabs.selected.isPrivate }?.let { site ->
+                site.host to (siteSettings.sites.firstOrNull { it.origin == site }?.settings?.get(SiteSetting.Translate) == false)
+            },
+            onNeverTranslate = { never ->
+                SiteOrigin.of(tab.url ?: "")?.let { site -> if (never) siteSettings.set(site, SiteSetting.Translate, false) else siteSettings.reset(site, SiteSetting.Translate) }
             },
         )
     }

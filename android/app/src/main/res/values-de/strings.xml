@@ -884,6 +884,9 @@
     <string name="reading_list_saved_copy">Zum Offline-Lesen gespeichert</string>
     <string name="translate_always">%1$s immer übersetzen</string>
     <string name="translate_always_explanation">Ihre Seiten werden beim Laden übersetzt, in jedem Profil und in privaten Tabs. Die Sprachmodelle werden beim ersten Mal von Mozilla heruntergeladen.</string>
+    <string name="translate_never_site">%1$s nie übersetzen</string>
+    <string name="translate_never_site_explanation">Dieses Profil bietet nicht an, seine Seiten zu übersetzen. Eine immer übersetzte Sprache wird weiter übersetzt, und Seite übersetzen funktioniert weiter.</string>
+    <string name="site_setting_translate">Übersetzung anbieten</string>
     <string name="translations_always">Immer übersetzt</string>
     <string name="translations_always_stop">%1$s nicht mehr immer übersetzen</string>
     <string name="reader_options">Optionen der Leseansicht</string>

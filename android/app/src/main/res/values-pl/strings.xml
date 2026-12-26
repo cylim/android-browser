@@ -926,6 +926,9 @@
     <string name="reading_list_saved_copy">Zapisano do czytania offline</string>
     <string name="translate_always">Zawsze tłumacz: %1$s</string>
     <string name="translate_always_explanation">Strony w tym języku są tłumaczone podczas wczytywania, w każdym profilu i na kartach prywatnych. Modele językowe pobierają się z Mozilli za pierwszym razem.</string>
+    <string name="translate_never_site">Nigdy nie tłumacz %1$s</string>
+    <string name="translate_never_site_explanation">Ten profil nie proponuje tłumaczenia stron tej witryny. Język tłumaczony zawsze nadal jest tłumaczony, a Przetłumacz stronę nadal działa.</string>
+    <string name="site_setting_translate">Proponuj tłumaczenie</string>
     <string name="translations_always">Zawsze tłumaczone</string>
     <string name="translations_always_stop">Przestań zawsze tłumaczyć: %1$s</string>
     <string name="reader_options">Opcje widoku do czytania</string>

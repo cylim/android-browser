@@ -863,6 +863,9 @@
     <string name="reading_list_saved_copy">Đã lưu để đọc ngoại tuyến</string>
     <string name="translate_always">Luôn dịch %1$s</string>
     <string name="translate_always_explanation">Các trang bằng ngôn ngữ này được dịch khi tải, trong mọi hồ sơ và trong thẻ riêng tư. Mô hình ngôn ngữ được tải từ Mozilla lần đầu.</string>
+    <string name="translate_never_site">Không bao giờ dịch %1$s</string>
+    <string name="translate_never_site_explanation">Hồ sơ này không đề nghị dịch các trang của trang web. Ngôn ngữ luôn được dịch vẫn được dịch, và Dịch trang vẫn hoạt động.</string>
+    <string name="site_setting_translate">Đề nghị dịch</string>
     <string name="translations_always">Luôn dịch</string>
     <string name="translations_always_stop">Ngừng luôn dịch %1$s</string>
     <string name="reader_options">Tùy chọn chế độ đọc</string>

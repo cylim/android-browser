@@ -884,6 +884,9 @@
     <string name="reading_list_saved_copy">Çevrimdışı okumak için kaydedildi</string>
     <string name="translate_always">%1$s her zaman çevrilsin</string>
     <string name="translate_always_explanation">Sayfaları yüklenirken çevrilir, her profilde ve gizli sekmelerde. Dil modelleri ilk seferde Mozilla\'dan indirilir.</string>
+    <string name="translate_never_site">%1$s hiçbir zaman çevrilmesin</string>
+    <string name="translate_never_site_explanation">Bu profil sitenin sayfalarını çevirmeyi önermez. Her zaman çevrilen bir dil yine çevrilir ve Sayfayı çevir yine çalışır.</string>
+    <string name="site_setting_translate">Çeviri öner</string>
     <string name="translations_always">Her zaman çevrilenler</string>
     <string name="translations_always_stop">%1$s artık her zaman çevrilmesin</string>
     <string name="reader_options">Okuyucu görünümü seçenekleri</string>

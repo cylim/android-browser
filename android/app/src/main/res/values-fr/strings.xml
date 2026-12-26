@@ -905,6 +905,9 @@
     <string name="reading_list_saved_copy">Enregistrée pour une lecture hors ligne</string>
     <string name="translate_always">Toujours traduire : %1$s</string>
     <string name="translate_always_explanation">Ses pages sont traduites à leur chargement, dans tous les profils et dans les onglets privés. Ses modèles de langue se téléchargent depuis Mozilla la première fois.</string>
+    <string name="translate_never_site">Ne jamais traduire %1$s</string>
+    <string name="translate_never_site_explanation">Ce profil ne propose pas de traduire ses pages. Une langue toujours traduite l\'est encore, et Traduire la page fonctionne toujours.</string>
+    <string name="site_setting_translate">Proposer la traduction</string>
     <string name="translations_always">Toujours traduites</string>
     <string name="translations_always_stop">Ne plus toujours traduire : %1$s</string>
     <string name="reader_options">Options du mode lecture</string>

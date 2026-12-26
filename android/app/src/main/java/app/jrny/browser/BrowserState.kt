@@ -721,6 +721,9 @@ class BrowserState(
     /** Every Profile's sites whose scripts don't run (SPEC, "JavaScript"). */
     private var scriptBlockedSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
 
+    /** Each Profile's sites it never translates, whose pages get no offer, Private Tabs too (SPEC, "Translate pages"). */
+    private var untranslatedSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
 
@@ -888,6 +891,9 @@ class BrowserState(
             }
         }
         scope.launch {
+            siteSettingsRepository.sitesOff(SiteSetting.Translate).collect { untranslatedSites = it }
+        }
+        scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
                 zoomedSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
@@ -1023,6 +1029,7 @@ class BrowserState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
+            translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
             colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
@@ -1083,6 +1090,7 @@ class BrowserState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
+            translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
             colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
