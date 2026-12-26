@@ -64,8 +64,12 @@ Keeping a person's devices the same through a **Sync folder**: each device write
 _Avoid_: Backup, cloud sync, account sync
 
 **Sync folder**:
-The folder the person picks for Sync, which an app they already use, such as a cloud drive or Syncthing, carries between their devices.
+The folder the person picks for Sync, which a **Carrier app** carries between their devices.
 _Avoid_: Sync server, cloud
+
+**Carrier app**:
+An app the person already uses that keeps one folder the same on each of their devices, such as Syncthing-Fork or a cloud drive's app. It carries the Sync folder; Okapi reaches no other device itself.
+_Avoid_: sync provider, sync service
 
 **Custom Tab**:
 A page another app opens over itself, outside the browser window, in the Profile a Site Rule names for it or else the Active Profile. "Open in Okapi" makes it a Tab. An ephemeral one, which the app asks for, keeps its web data apart in memory, as a Private Tab does, until it closes, and no page uses it again after.
@@ -126,7 +130,7 @@ The wide-window layout: a vertical list of the Active Profile's Tabs, with the P
 _Avoid_: Drawer, tab strip
 
 **Rail**:
-The collapsed Sidebar: a narrow column with back, forward, reload and the Active Profile's avatar, so the page gets almost the full width.
+The collapsed Sidebar: a narrow column with back, forward, reload, the page menu, the page's connection mark and the Active Profile's avatar, so the page gets almost the full width.
 _Avoid_: Mini sidebar, collapsed drawer
 
 **Bottom Bar**:

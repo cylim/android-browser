@@ -637,7 +637,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: "Undo" after moving or closing a Profile's only Tab left a stray empty Tab beside the one it brought back. The empty Tab goes.
 - Fixed: "Undo" after moving several Tabs, a Pinned Tab among them, left the Pinned Tab's copy in the other Profile. It closes, and the Pinned Tab stays under its bookmark.
 - Fixed: a site that timed out on a working connection said to check that the device is online. It says the site took too long to answer.
-- New: a public site's certificate error has "Details", which say whether the certificate expired, names another site or comes from an unknown authority. It has no way past.
 - Fixed: the find bar stayed with its old count after the page's process ended.
 - Fixed: a screen reader heard nothing as Find in page counted matches. It hears "Match 2 of 5" or "No matches".
 - Fixed: a file chooser that could hand the page only some of the picked files said nothing. It says how many of how many the page got.
@@ -653,9 +652,31 @@ Everything below is new in 0.1.0, in the order it landed.
 - Checked: a page that pauses its sound when it is hidden, as YouTube's mobile site does, plays on when you leave Okapi, because the engine doesn't tell a playing page it is hidden. A device test now keeps it so.
 - New: QR code, in the page menu, shows the page's address as a QR code for another device's camera, drawn on the device. A Private Tab offers it too, and its dialog can't be captured.
 
+### Security and privacy, the fifth guard, 2026-12-26
+
+- Fixed: a page that asked for a passkey ended the whole app. GeckoView 162 needs Google's FIDO library for any Web Authentication request, even on its way to Android's Credential Manager, and Okapi leaves that library out. Web Authentication is off until GeckoView changes (ADR 0017), so sites offer their other sign-ins.
+- New: on a tablet with the Sidebar collapsed, the Rail shows the connection mark, which names the site to TalkBack and in a tooltip, and is red on a page that isn't secure. While you type into a page, a line across its top names its site.
+- New: the connection sheet shows a certificate's SHA-256 fingerprint, with a button that copies it, and the names it covers. GeckoView gives only the site's own certificate, not its chain.
+- New: a public site's refused certificate shows its details and the engine's error code, with no way to continue, as in Firefox. Only a device on your own network can still be let through.
+- New: Settings, Safety, "Trust certificates installed on this device", off at first, for a network that inspects secure traffic. A page that such a certificate vouches for says so in the connection sheet, with the certificate's name.
+- Fixed: clearing a Profile's cookies stops its open pages first, waits for the engine to finish the wipe, then loads them again. Before, a page could write a cookie back while the wipe ran.
+- Fixed: an ended private session's cookies stayed in the engine's memory while another Profile had a Private Tab open. They go when the session ends.
+- Fixed: a closed page's text field kept its whole window in memory.
+- A Private Tab's start page says that your password manager doesn't fill or save passwords there.
+
+### Sync, updates, push and sign-ins, the sixth guard, 2026-12-27
+
+- Fixed: a carrier app's conflict copy of a device's file showed as another device, and counted as a file that didn't open. Copies are merged as their device, and each device removes the copies of its own file.
+- Fixed: a phone whose Okapi data was cleared kept its old file in the folder for good, offered itself in Send to device and listed its own Tabs. The new install now knows its old file, takes the Tabs sent to it and removes it.
+- New: the Sync dialog says what a carrier app is and which was tried, which device's file came in last and when, and lists the other devices with when each last synced and a Remove button. Send to device shows when each device last synced.
+- Fixed: a Tab sent from another device showed its host until selected. It shows the sent title.
+- New: the Start Page offers "Check for new versions" once, after the cookie notice offer, never in a Private Tab.
+- New: from the note that a site can notify only while its page is open, "Get ntfy" opens its page, and once you are back with a distributor installed the Push dialog opens with it chosen. Before, that button did nothing.
+- New: when a page's sign-in is sent and Android has no password manager, a bar says once that nothing saves it, with Android's list of password managers. Never in a Private Tab, and it keeps no site.
+
 ### Known limits
 
-- Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
+- No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
 - A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.

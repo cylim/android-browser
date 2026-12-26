@@ -572,6 +572,17 @@ class Tab(
     var autoplayBlocked by mutableStateOf(false)
         private set
 
+    /**
+     * True once the shown page sent a sign-in form, as the engine saw it, until the window reads
+     * it ([takeSignIn]). Okapi keeps no passwords, so the window may say that nothing saves it.
+     * Nothing of the sign-in or its site is kept. Never in a Private Tab.
+     */
+    var signedIn by mutableStateOf(false)
+        private set
+
+    /** Whether the page sent a sign-in form since the last call, and forgets it. */
+    fun takeSignIn(): Boolean = signedIn.also { signedIn = false }
+
     /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
     private var popupNoticeDismissed = false
 
@@ -807,6 +818,10 @@ class Tab(
     var security: PageSecurity? by mutableStateOf(null)
         private set
 
+    /** True while a field of the shown page has the keyboard's focus, so the Rail can name the site typed into (SPEC, "Sidebar"). */
+    var typing by mutableStateOf(false)
+        private set
+
     /** The web app the page's manifest describes, when it asks for a window of its own, or null (SPEC, "Web apps"). */
     var webApp: app.jrny.browser.window.WebApp? by mutableStateOf(null)
         private set
@@ -873,9 +888,8 @@ class Tab(
 
     /**
      * The certificate the engine refused for the failed page, while its error page shows: its
-     * error page then offers "Details". On a device of the person's own
-     * ([CertificateExceptions.local]) that is the first of two steps past it; a public site's only
-     * says what is wrong. Null otherwise.
+     * error page then offers "Details", which says what is wrong with it, and, for a device of the
+     * person's own ([CertificateExceptions.local]), is the first of two steps past it. Null otherwise.
      */
     private var refusedCertificate: RefusedPage? = null
 
@@ -894,9 +908,9 @@ class Tab(
      */
     internal fun showCertificateDetails() {
         val refused = refusedCertificate?.takeIf { loadFailed } ?: return
-        CertificateExceptions.inspect(profile, refused.host, refused.port) { shown ->
-            if (shown != null && loadFailed && refusedCertificate === refused) {
-                certificateAsk = RefusedCertificate(refused.url, refused.host, refused.port, shown.certificate, shown.issuerTrusted, CertificateExceptions.local(refused.host))
+        CertificateExceptions.inspect(profile, refused.host, refused.port) { found ->
+            if (found != null && loadFailed && refusedCertificate === refused) {
+                certificateAsk = RefusedCertificate(refused.url, refused.host, refused.port, found.certificate, found.category, found.code, found.canContinue)
             }
         }
     }
@@ -950,6 +964,8 @@ class Tab(
      * when [shown], for one the person asked for. The load is the person's unless [byPerson] is false.
      */
     private fun start(address: String, shown: Boolean = true, byPerson: Boolean = true, go: () -> Unit) {
+        // A page asked for while the Tab waits out a wipe is the one it shows after.
+        heldForWipe = false
         closeReader()
         applyMode(session, wantsDesktop(SiteOrigin.of(address)))
         applyScripts(session, address)
@@ -1236,6 +1252,8 @@ class Tab(
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
         progressDelegate = PageProgress()
         scrollDelegate = PageScroll()
+        val page = this
+        followTyping { focused -> if (page == this@Tab.session) typing = focused }
         historyDelegate = object : GeckoSession.HistoryDelegate {
             override fun onHistoryStateChange(session: GeckoSession, historyList: GeckoSession.HistoryDelegate.HistoryList) {
                 if (session == this@Tab.session) history = historyList
@@ -1372,12 +1390,24 @@ class Tab(
      */
     private fun replaceDeadSession(dead: GeckoSession, crashed: Boolean) {
         if (dead != session) return
+        val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
+        val crash = crashed || again
+        takeFreshSession()
+        this.crashed = crash
+        killed = !crash && url != null
+        // Android ends the page process first when memory runs short (SPEC, "Tabs").
+        if (!crashed) app.jrny.browser.MemoryPressure.pageProcessEnded()
+    }
+
+    /**
+     * Gives the Tab a fresh session with no page in it, keeping the address, title, scroll and the
+     * Back and Forward pages of the one it had, for [restore] to bring them back.
+     */
+    private fun takeFreshSession() {
         closeReader()
         findInPage.close()
         readerable = false
         translation.reset()
-        val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
-        val crash = crashed || again
         restoreScrollY = scrollY
         endAsks()
         endMedia()
@@ -1390,15 +1420,63 @@ class Tab(
         applyMode(fresh, desktopSite)
         applyScripts(fresh, url)
         session = fresh
-        this.crashed = crash
-        killed = !crash && url != null
-        // Android ends the page process first when memory runs short (SPEC, "Tabs").
-        if (!crashed) app.jrny.browser.MemoryPressure.pageProcessEnded()
         security = null
+        typing = false
         isLoading = false
         canGoBack = false
         canGoForward = false
     }
+
+    /**
+     * Ends the page before its Profile's store is wiped, so no script of it can write back what
+     * it holds in memory (SPEC, "Clear browsing data"): the Tab takes a fresh session, and the old
+     * one goes to an empty page, running the page's unload handlers, before it closes. [then] runs
+     * once it has, or after [HOLD_MS] at most; [resumeAfterWipe] loads the page again. False, and
+     * [then] doesn't run, for a Tab with no web page, which has nothing to hold.
+     */
+    fun holdForWipe(then: () -> Unit): Boolean {
+        val address = url
+        if (address == null || !WebAddress.isWebAddress(address) || heldForWipe) return false
+        val old = session
+        takeFreshSession()
+        heldForWipe = true
+        var done = false
+        fun gone() {
+            if (done) return
+            done = true
+            old.closeShown()
+            then()
+        }
+        var blankStarted = false
+        old.navigationDelegate = null
+        // A page that asks to stay can't keep its scripts running through the wipe.
+        old.promptDelegate = object : PromptDelegate {
+            override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: PromptDelegate.BeforeUnloadPrompt): GeckoResult<PromptResponse> =
+                GeckoResult.fromValue(prompt.confirm(AllowOrDeny.ALLOW))
+        }
+        old.progressDelegate = object : ProgressDelegate {
+            override fun onPageStart(session: GeckoSession, url: String) {
+                if (url == "about:blank") blankStarted = true
+            }
+
+            override fun onPageStop(session: GeckoSession, success: Boolean) {
+                if (blankStarted) gone()
+            }
+        }
+        old.loadUri("about:blank")
+        main.postDelayed({ gone() }, HOLD_MS)
+        return true
+    }
+
+    /** Loads the page [holdForWipe] ended again, with its Back and Forward pages, scrolled to where it was. */
+    fun resumeAfterWipe() {
+        if (!heldForWipe) return
+        heldForWipe = false
+        url?.let { restore(it, title, restoreScrollY, sessionState) }
+    }
+
+    /** True from [holdForWipe] until [resumeAfterWipe]. */
+    private var heldForWipe = false
 
     /**
      * "Continue over http" on the error page of a site without a secure connection, while "Only
@@ -1535,7 +1613,10 @@ class Tab(
             reloading = false
             // The page before's connection says nothing about this one, whose own the engine
             // reports next. It stays while the address does, for a load that brings no page.
-            if (newPage) security = null
+            if (newPage) {
+                security = null
+                typing = false
+            }
             // Reader view shows one page's article: the address it shows can't change under it.
             if (url != reader?.address) closeReader()
             this@Tab.url = url
@@ -1993,6 +2074,19 @@ class Tab(
             return answer
         }
 
+        /**
+         * The engine saw the page send a sign-in form and asks to save it. Okapi keeps no
+         * passwords: it declines, and the password manager, if there is one, offers through
+         * Android Autofill. The login it was given is let go of here.
+         */
+        override fun onLoginSave(
+            session: GeckoSession,
+            request: PromptDelegate.AutocompleteRequest<org.mozilla.geckoview.Autocomplete.LoginSaveOption>,
+        ): GeckoResult<PromptResponse> {
+            if (!profile.isPrivate && shows(session)) signedIn = true
+            return GeckoResult.fromValue(request.dismiss())
+        }
+
         /** The page's own Share button, through Android's share sheet. */
         override fun onSharePrompt(session: GeckoSession, prompt: PromptDelegate.SharePrompt): GeckoResult<PromptResponse> {
             val text = listOfNotNull(prompt.text?.takeIf { it.isNotBlank() }, prompt.uri?.takeIf { it.isNotBlank() }).joinToString(" ")
@@ -2104,6 +2198,9 @@ class Tab(
 
         /** How soon after loading again by itself a page that dies again counts as crashing. */
         const val REVIVED_MS = 30_000L
+
+        /** How long [holdForWipe] waits at most for a page to unload. */
+        const val HOLD_MS = 2_000L
         /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
         const val WINDOW_OPEN_POLLS = 100
         const val WINDOW_OPEN_POLL_MS = 20L
@@ -2144,29 +2241,29 @@ class BlockedPopup(val site: SiteOrigin, val target: String?, private val reply:
 }
 
 /**
- * The certificate the site at [host] and [port] showed for [url], a page on a device of the
- * person's own that the engine refused (SPEC, "Error pages"), with what is wrong with it.
+ * The certificate the site at [host] and [port] showed for [url], which the engine refused (SPEC,
+ * "Error pages"), with what is wrong with it, the engine's error [code], and whether the person
+ * may let it through ([canContinue]): only on a device of their own.
  */
 class RefusedCertificate(
     val url: String,
     val host: String,
     val port: Int,
     val certificate: java.security.cert.X509Certificate,
-    val issuerTrusted: Boolean = false,
-    /** False for a public site: the details say what is wrong, and offer no "Continue". */
+    val category: Int? = null,
+    val code: String = "",
     val canContinue: Boolean = true,
 ) {
-    val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host, issuerTrusted = issuerTrusted)
+    val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host, category)
 }
 
 /** A page at [host] and [port] that didn't open for its certificate. */
 class RefusedPage(val url: String, val host: String, val port: Int) {
     companion object {
         /**
-         * [uri]'s failed load, when its certificate was refused, or null for any other error: one
-         * the engine refuses for a site that asked for HTTPS only (HSTS), or a connection that
-         * failed for another reason. GeckoView 162 gives no certificate with the error, so
-         * "Details" reads it again.
+         * [uri]'s failed load, when its certificate was refused, or null for any other error, such
+         * as a connection that failed for another reason. GeckoView 162 gives no certificate with
+         * the error, so "Details" reads it again.
          */
         fun of(uri: String, error: WebRequestError): RefusedPage? {
             if (error.code != WebRequestError.ERROR_SECURITY_BAD_CERT) return null

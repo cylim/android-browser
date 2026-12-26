@@ -71,6 +71,7 @@ data class BackupSettings(
     val autoplay: String? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
+    val trustDeviceCertificates: Boolean? = null,
     /** A `DnsProvider` name. */
     val dnsProvider: String? = null,
     val dnsCustomAddress: String? = null,
@@ -107,6 +108,7 @@ data class BackupSettings(
             autoplay = app.jrny.browser.site.Autoplay.entries.firstOrNull { it.name == autoplay } ?: defaults.autoplay,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
+            trustDeviceCertificates = trustDeviceCertificates ?: defaults.trustDeviceCertificates,
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,
                 customAddress = dnsCustomAddress ?: defaults.secureDns.customAddress,
@@ -303,4 +305,6 @@ data class BackupSync(
     val sent: List<app.jrny.browser.sync.SentTab> = emptyList(),
     /** The ids of Tabs other devices sent that this device opened, so their senders let them go. */
     val opened: List<String> = emptyList(),
+    /** A hash that marks the phone the file was written on, so a new install there knows its old file (SPEC, "Sync"). */
+    val machine: String = "",
 )

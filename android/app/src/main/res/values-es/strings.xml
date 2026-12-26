@@ -60,6 +60,7 @@
     <string name="start_page_private_traces">Las páginas que abras aquí no entran en el historial. Las capturas de pantalla y la vista previa de apps recientes están bloqueadas.</string>
     <string name="start_page_private_end">Cuando se cierra la última pestaña privada, sus cookies y almacenamiento de sitios se borran. Las pestañas privadas no vuelven después de cerrar la app.</string>
     <string name="start_page_private_downloads">Los archivos que descargues se guardan en el dispositivo, pero no aparecen en la lista de descargas del perfil.</string>
+    <string name="start_page_private_passwords">Tu gestor de contraseñas no rellena ni guarda contraseñas aquí, así nunca sabe qué sitios abres en pestañas privadas. Para iniciar sesión, copia la contraseña desde él.</string>
     <string name="start_page_first_run_title">Tus pestañas fijadas y páginas recientes aparecerán aquí</string>
     <string name="start_page_first_run_pin">Para fijar una página, mantén pulsada su pestaña en la lista de pestañas y elige \"Fijar pestaña\". Añadir un marcador desde el menú de la página también fija su pestaña.</string>
     <string name="start_page_first_run_profiles">%1$s es un perfil. Sus inicios de sesión, historial y marcadores se quedan dentro de él. Para usar una segunda cuenta en los mismos sitios, toca el avatar y añade otro perfil.</string>
@@ -686,6 +687,7 @@
     <string name="connection_secure">La conexión es segura</string>
     <string name="connection_partly_secure">La conexión no es del todo segura</string>
     <string name="connection_not_secure">La conexión no es segura</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Lo que envías a este sitio, como contraseñas o números de tarjeta, va cifrado por el camino, así que otros en la red no pueden leerlo.</string>
     <string name="connection_partly_secure_body">Partes de esta página, como imágenes, llegan por una conexión que otros en la red pueden leer o cambiar.</string>
     <string name="connection_not_secure_body">Otros en la red pueden leer o cambiar lo que envías a este sitio y lo que te muestra. No escribas contraseñas ni números de tarjeta aquí.</string>
@@ -693,6 +695,10 @@
     <string name="certificate_issued_to">Emitido para</string>
     <string name="certificate_issued_by">Emitido por</string>
     <string name="certificate_valid_until">Válido hasta</string>
+    <string name="certificate_names">Nombres que cubre</string>
+    <string name="certificate_device_authority">Lo avala un certificado instalado en este dispositivo, no una autoridad pública: %1$s</string>
+    <string name="certificate_fingerprint">Huella digital SHA-256</string>
+    <string name="copy_certificate_fingerprint">Copiar la huella digital</string>
     <string name="color_blue">Azul</string>
     <string name="color_indigo">Índigo</string>
     <string name="color_purple">Morado</string>
@@ -759,6 +765,8 @@
     <string name="image_not_available">No se pudo cargar esta imagen</string>
     <string name="https_only">Solo conexiones seguras</string>
     <string name="https_only_explanation">Las páginas siempre se abren por https. Un sitio sin conexión segura no se abre hasta que eliges continuar por http. Desactivado, Okapi sigue probando https primero.</string>
+    <string name="trust_device_certificates">Confiar en los certificados instalados en este dispositivo</string>
+    <string name="trust_device_certificates_explanation">Desactivado salvo que lo actives. Una autoridad de certificación instalada en los ajustes de Android, por ti, tu trabajo o tu centro de estudios, puede entonces avalar cualquier sitio, y quien tenga su clave puede leer y cambiar tus páginas seguras. Actívalo solo cuando lo necesite una red en la que confías.</string>
     <string name="error_http_only_title">Sin conexión segura</string>
     <string name="error_http_only_body">%1$s no ofrece una conexión segura, así que Okapi no lo abrió. Por http, cualquiera en la red puede leer y cambiar la página y lo que envías.</string>
     <string name="error_open_insecure">Continuar por http</string>
@@ -923,8 +931,9 @@
     <string name="certificate_problem_no_site">Su certificado no indica esta dirección.</string>
     <string name="certificate_problem_self_signed">El dispositivo firmó su propio certificado, así que ninguna autoridad lo avala.</string>
     <string name="certificate_problem_unknown_issuer">Una autoridad en la que Okapi no confía emitió su certificado.</string>
+    <string name="certificate_error_code">Código de error: %1$s</string>
+    <string name="certificate_no_way_past">Okapi no abre un sitio de internet cuyo certificado no puede considerar de confianza, porque alguien en la red podría estar haciéndose pasar por él. Si el sitio es tuyo, renueva o corrige su certificado.</string>
     <string name="certificate_continue_warning">Continúa solo si es un dispositivo tuyo en tu red, como tu router o NAS: otra persona podría hacerse pasar por él. Okapi aceptará entonces este certificado para %1$s solo en este perfil, hasta que cierres la app, y un candado rojo tachado en el campo de dirección marcará el sitio como «No seguro».</string>
-    <string name="certificate_public_warning">Okapi no abre %1$s: un sitio público no tiene motivo para usar un certificado en el que Okapi no puede confiar, y alguien podría estar haciéndose pasar por él. Si el sitio es tuyo, renueva o corrige su certificado.</string>
     <string name="certificate_continue">Continuar a %1$s</string>
     <string name="not_secure">No seguro</string>
     <string name="site_setting_javascript">JavaScript</string>
@@ -990,4 +999,18 @@
     <string name="folder_color">Color…</string>
     <string name="folder_color_title">Color de la carpeta</string>
     <string name="folder_no_color">Sin color</string>
+    <string name="sync_carrier">Una app de transporte mantiene una carpeta igual en todos tus dispositivos, ya que Okapi no llega por sí mismo a tus otros dispositivos. Syncthing-Fork de F-Droid se probó con Okapi y funciona, y la app de una unidad en la nube puede funcionar cuando el selector de carpetas de Android muestra sus carpetas.</string>
+    <string name="sync_newest_file">El archivo más reciente vino de %1$s, escrito %2$s.</string>
+    <string name="sync_no_other_file">Todavía no ha llegado a esta carpeta el archivo de ningún otro dispositivo. Activa la sincronización allí con la misma frase de contraseña y comprueba que la app de transporte lleve esta carpeta.</string>
+    <string name="sync_other_devices">Otros dispositivos</string>
+    <string name="sync_remove_device">Quitar %1$s</string>
+    <string name="sync_remove_explanation">Quita un dispositivo que ya no sincroniza, como uno al que se le quitó Okapi. Lo que trajo se queda aquí. Un dispositivo que todavía sincroniza vuelve en su próxima sincronización.</string>
+    <string name="sync_other_tabs_when">Pestañas en %1$s, sincronizado %2$s</string>
+    <string name="update_offer_title">¿Quieres saber de las versiones nuevas?</string>
+    <string name="update_offer_text">Okapi no se actualiza solo. Con \"Buscar versiones nuevas\" activado, pregunta a GitHub una vez al día por su última versión y te avisa cuando hay una más nueva. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Acerca de guarda esta elección.</string>
+    <string name="update_offer_no">No buscar</string>
+    <string name="update_offer_yes">Buscar</string>
+    <string name="push_on_reload">Push está activado a través de %1$s. Recarga una página de %2$s para que el sitio pueda suscribirse.</string>
+    <string name="sign_in_not_saved">Nada guarda este inicio de sesión. Android no tiene ningún gestor de contraseñas elegido, y Okapi no guarda contraseñas.</string>
+    <string name="sign_in_choose_manager">Elegir uno</string>
 </resources>

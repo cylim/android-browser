@@ -15,10 +15,11 @@ class WebProfile private constructor(
     val isPrivate: Boolean,
 ) {
     /**
-     * Deletes everything the store keeps. GeckoView can do this while the app runs. [handedOver]
-     * runs once the engine has the wipe in hand; it gives no word when the wipe is done.
+     * Deletes everything the store keeps. GeckoView can do this while the app runs. [done] runs
+     * once the wipe has finished, with true, or, before the built-in extension runs, once the
+     * engine has it in hand, with false ([Engine.clearContext]).
      */
-    fun clear(context: Context, handedOver: () -> Unit = {}) = Engine.clearContext(context, name, handedOver)
+    fun clear(context: Context, done: (finished: Boolean) -> Unit = {}) = Engine.clearContext(context, name, done)
 
     /** Ends every site's exception from the engine's fingerprinter and cryptominer lists here. */
     fun clearTrackingExceptions(context: Context) = Engine.clearTrackingExceptions(context, name)

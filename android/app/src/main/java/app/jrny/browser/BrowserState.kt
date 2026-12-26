@@ -563,6 +563,40 @@ class BrowserState(
         settingsRepository.cookieOfferAnswered = true
     }
 
+    /** Whether the bar that says nothing saves a sign-in shows now (SPEC, "Browsing features"). */
+    var signInNotice by mutableStateOf(false)
+        private set
+
+    /** A normal Tab's page sent a sign-in form while Android has no password manager: the bar says so, once ever. */
+    fun signedInWithoutManager() {
+        if (settingsRepository.signInNoticeShown) return
+        settingsRepository.signInNoticeShown = true
+        signInNotice = true
+    }
+
+    fun dismissSignInNotice() {
+        signInNotice = false
+    }
+
+    /** True until the person answers the offer to turn on "Check for new versions", either way (SPEC, "About"). */
+    private var updateOfferUnanswered by mutableStateOf(!settingsRepository.updateOfferAnswered)
+
+    /** Whether the cookie notice offer was answered before this run. The update offer waits for a later run, so one start asks one thing. */
+    private val cookieOfferAnsweredBefore = settingsRepository.cookieOfferAnswered
+
+    /** Whether the Start Page offers to turn on "Check for new versions": once, after the cookie offer, or when there is none ([cookieOfferMade] false). */
+    fun updateOfferDue(cookieOfferMade: Boolean): Boolean = updateOfferUnanswered && (cookieOfferAnsweredBefore || !cookieOfferMade)
+
+    /** Whether that offer shows over a page now, after as many pages as the cookie notice offer's bar. */
+    fun updateBarDue(cookieOfferMade: Boolean): Boolean = updateOfferDue(cookieOfferMade) && pagesVisited >= COOKIE_BAR_AFTER_PAGES
+
+    /** Answers the offer to turn on "Check for new versions": [check] turns it on. Either way it isn't made again. */
+    fun answerUpdateOffer(check: Boolean) {
+        updateOfferUnanswered = false
+        settingsRepository.updateOfferAnswered = true
+        if (check) updateSettings { it.copy(checkForUpdates = true) }
+    }
+
     /**
      * The pages and Back and Forward pages of the Tabs unloaded in this run, to bring them back
      * when shown. Kept in memory only, never on disk (SPEC, "Tabs").
@@ -1419,6 +1453,11 @@ class BrowserState(
             sync.setFolder(folder.toString())
             if (old != null && old != folder.toString()) releaseFolder(old)
         }
+    }
+
+    /** Removes [device]'s file from the sync folder, for a device that no longer syncs (SPEC, "Sync"). */
+    fun removeSyncDevice(device: app.jrny.browser.sync.SyncDevice) {
+        scope.launch { sync.remove(device.id) }
     }
 
     fun setSyncHistory(history: Boolean) {
@@ -2386,8 +2425,14 @@ class BrowserState(
             // Its service workers go with its site data, and their subscriptions with them.
             webPush.stop(profile.id)
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
-            // back: the Profile's open pages load again once the engine has the wipe.
-            WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) }
+            // back: the Profile's open pages end first, and load again once the wipe is done.
+            holdOpenPages(profile.id) {
+                var resumed = false
+                val resume = { if (!resumed) { resumed = true; reloadOpenPages(profile.id) } }
+                WebProfile.of(profile.id).clear(context) { resume() }
+                // A wipe the engine never answers for still gives the pages back.
+                scope.launch { kotlinx.coroutines.delay(WIPE_WAIT_MS); resume() }
+            }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
@@ -2416,12 +2461,22 @@ class BrowserState(
         }
     }
 
-    /** Loads the live normal Tabs and windows of [profile] again, as after a site's data is cleared. */
+    /**
+     * Ends the pages of the live normal Tabs and windows of [profile], so none can write back what
+     * it holds in memory, and runs [then] once all of them have unloaded (SPEC, "Clear browsing data").
+     */
+    private fun holdOpenPages(profile: ProfileId, then: () -> Unit) {
+        val tabs = live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.map { it.tab } + OpenWindows.tabsOf(profile)
+        var waiting = 1
+        val one = { if (--waiting == 0) then() }
+        tabs.forEach { tab -> if (tab.holdForWipe(one)) waiting++ }
+        one()
+    }
+
+    /** Loads the pages [holdOpenPages] ended again, in the live Tabs and windows of [profile]. */
     private fun reloadOpenPages(profile: ProfileId) {
-        live.values
-            .filter { it.saved.profileId == profile && !it.saved.isPrivate && it.tab.url?.let(WebAddress::isWebAddress) == true }
-            .forEach { it.tab.reload() }
-        OpenWindows.reloadPages(profile)
+        live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.forEach { it.tab.resumeAfterWipe() }
+        OpenWindows.tabsOf(profile).forEach(Tab::resumeAfterWipe)
     }
 
     /**
@@ -2719,6 +2774,9 @@ class BrowserState(
 
     companion object {
         private const val INCOMING_LINK_ATTEMPTS = 3
+
+        /** How long the pages a cookie wipe ended wait for the engine's answer before they load anyway. */
+        private const val WIPE_WAIT_MS = 15_000L
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L

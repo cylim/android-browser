@@ -31,4 +31,5 @@ fun GeckoSession.closeShown() {
     autofillDelegate = null
     translationsSessionDelegate = null
     printDelegate = null
+    textInput.setDelegate(null)
 }

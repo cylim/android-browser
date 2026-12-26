@@ -163,7 +163,12 @@ fun HistoryList(
     LazyColumn(state = list, contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
         others.forEachIndexed { index, device ->
             item(key = "heading-device-$index") {
-                PanelHeading(stringResource(R.string.sync_other_tabs, device.device.ifBlank { stringResource(R.string.sync_another_device) }), tag = "other-tabs-heading")
+                val name = device.device.ifBlank { stringResource(R.string.sync_another_device) }
+                // Two devices of one name, as a phone set up again beside its old file, are told apart by when they synced.
+                PanelHeading(
+                    if (others.count { it.device == device.device } > 1) stringResource(R.string.sync_other_tabs_when, name, ago(device.writtenAt)) else stringResource(R.string.sync_other_tabs, name),
+                    tag = "other-tabs-heading",
+                )
             }
             items(device.tabs.size, key = { "device-$index-$it" }) { at ->
                 val tab = device.tabs[at]

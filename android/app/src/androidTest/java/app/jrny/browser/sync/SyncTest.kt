@@ -41,7 +41,7 @@ class SyncTest {
     private val devices = mutableListOf<Device>()
     private var clock = 1_800_000_000_000L
 
-    private inner class Device(val name: String, val folder: File = shared, val iterations: Int = 1_000) {
+    private inner class Device(val name: String, val folder: File = shared, val iterations: Int = 1_000, val machine: String = "") {
         val database = JrnyDatabase.inMemory(context)
         private val prefs = "sync-test-$name-${System.nanoTime()}"
         val store = SyncStore(context.getSharedPreferences(prefs, Context.MODE_PRIVATE), File(root, name), keyAlias = "okapi-sync-test-$name")
@@ -69,8 +69,8 @@ class SyncTest {
             }
             return Sync(
                 store, database.sync(), backups, folderOf = folder, scope,
-                openTab = { profile, url -> database.tabs().openBehind(profile.value.toLong(), url) != null },
-                now = { clock += 1_000; clock }, iterations = iterations,
+                openTab = { profile, url, title -> database.tabs().openBehind(profile.value.toLong(), url, title = title) != null },
+                now = { clock += 1_000; clock }, iterations = iterations, machine = machine,
             )
         }
 
@@ -204,7 +204,7 @@ class SyncTest {
         // Someone else who can write to the folder fills it with newer files, under another passphrase.
         val stranger = BackupFile.write(Backup(createdAt = 0, profiles = emptyList()), "another passphrase".toCharArray(), iterations = 1_000)
         val strangers = (0 until Sync.MAX_FILES).map { n ->
-            File(shared, SyncFile.nameOf("stranger-$n")).apply { writeBytes(stranger) }.also { it.setLastModified(System.currentTimeMillis() + 60_000) }
+            File(shared, SyncFile.nameOf(java.util.UUID.randomUUID().toString())).apply { writeBytes(stranger) }.also { it.setLastModified(System.currentTimeMillis() + 60_000) }
         }
         // The right passphrase isn't called wrong: the phone's file is there, unread.
         val tablet = Device("tablet")
@@ -232,7 +232,7 @@ class SyncTest {
         // Someone else who can write to the folder fills it with newer files.
         val stranger = BackupFile.write(Backup(createdAt = 0, profiles = emptyList()), "another passphrase".toCharArray(), iterations = 1_000)
         repeat(Sync.MAX_FILES * 3) { n ->
-            File(shared, SyncFile.nameOf("stranger-$n")).apply { writeBytes(stranger) }.setLastModified(System.currentTimeMillis() + 60_000)
+            File(shared, SyncFile.nameOf(java.util.UUID.randomUUID().toString())).apply { writeBytes(stranger) }.setLastModified(System.currentTimeMillis() + 60_000)
         }
         // One opens with the passphrase but asks for more work than any device's file does.
         val greedy = Device("greedy", iterations = BackupFile.ITERATIONS + 1)
@@ -351,7 +351,7 @@ class SyncTest {
         assertEquals(SyncStart.Started, tablet.start())
         phone.sync.syncNow()
         val tabletId = tablet.store.config!!.device
-        assertEquals(listOf(SyncDevice(tabletId, "tablet")), phone.sync.devices.value)
+        assertEquals(listOf(tabletId to "tablet"), phone.sync.devices.value.map { it.id to it.name })
 
         fun tabs(device: Device) = runBlocking { device.database.tabs().observe(device.only("work").id).first().map { it.url } }
         val before = tabs(tablet)
@@ -419,6 +419,97 @@ class SyncTest {
         phone.database.profiles().update(row.id, row.name, row.color, row.icon, row.tint, locked = true, clearOnClose = false)
         assertFalse(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart", "Cart", "another-device"))
         assertTrue(phone.store.sends().pending.isEmpty())
+    }
+
+    /**
+     * A carrier app keeps two versions of the phone's file, as Syncthing does after a conflict:
+     * the older under the file's name, the newer as a copy. Both are the phone, and the tablet
+     * merges both. A copy of a device's own file is removed by that device, which wrote it.
+     */
+    @Test
+    fun aCarriersCopyOfAFileIsTheSameDeviceAndLosesNothing() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.database.tabs().openBehind(work, "https://open.example/")
+        assertEquals(SyncStart.Started, phone.start())
+        val phoneId = phone.store.config!!.device
+        val phoneFile = File(shared, SyncFile.nameOf(phoneId))
+        val older = phoneFile.readBytes()
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://mail.example/", title = "Mail", createdAt = 2))
+        phone.sync.syncNow()
+        File(shared, SyncFile.nameOf(phoneId).removeSuffix(".json") + ".sync-conflict-20261226-101010-ABCDEFG.json").writeBytes(phoneFile.readBytes())
+        phoneFile.writeBytes(older)
+
+        val tablet = Device("tablet")
+        tablet.profile("Work")
+        assertEquals(SyncStart.Started, tablet.start())
+        val tabletId = tablet.store.config!!.device
+        val tabletCopy = File(shared, "okapi-sync-$tabletId (1).json").apply { writeBytes(File(shared, SyncFile.nameOf(tabletId)).readBytes()) }
+        tablet.sync.syncNow()
+        assertEquals(setOf("https://news.example/", "https://mail.example/"), tablet.bookmarks(tablet.only("Work").id).map { it.url }.toSet())
+        assertEquals(listOf(phoneId), tablet.sync.devices.value.map { it.id })
+        assertEquals("one heading for the phone", 1, tablet.sync.otherTabs.value.values.flatten().size)
+        assertEquals(0, tablet.sync.status.value.unreadable)
+        assertFalse("the tablet kept the copy of its own file", tabletCopy.exists())
+
+        phone.sync.syncNow()
+        assertEquals(0, phone.sync.status.value.unreadable)
+        assertEquals(setOf(SyncFile.nameOf(phoneId), SyncFile.nameOf(tabletId)), shared.list()!!.toSet())
+    }
+
+    /**
+     * The phone's data is cleared, and sync is turned on again: a new device id. Its old file
+     * carries the phone's mark, so the phone takes what it held, opens a Tab sent to it, with the
+     * sent title, and removes it. Neither device then offers the old one.
+     */
+    @Test
+    fun aPhoneWhoseDataWasClearedKnowsItsOldFileAndTakesItsTabs() = runBlocking {
+        val phone = Device("phone", machine = "phone-mark")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = phone.profile("Work"), url = "https://news.example/", title = "News", createdAt = 1))
+        assertEquals(SyncStart.Started, phone.start())
+        val oldId = phone.store.config!!.device
+        val tablet = Device("tablet", machine = "tablet-mark")
+        val tabletWork = tablet.profile("Work")
+        assertEquals(SyncStart.Started, tablet.start())
+        assertTrue(tablet.sync.send(ProfileId(tabletWork.toString()), "https://shop.example/cart", "Cart", oldId))
+        tablet.sync.syncNow()
+
+        val again = Device("phone-again", machine = "phone-mark")
+        val work = again.profile("Work")
+        assertEquals(SyncStart.Started, again.start())
+        val newId = again.store.config!!.device
+        assertTrue(newId != oldId)
+        assertEquals(setOf("https://news.example/"), again.bookmarks(again.only("Work").id).map { it.url }.toSet())
+        val opened = again.database.tabs().observe(work).first().single { it.url == "https://shop.example/cart" }
+        assertEquals("Cart", opened.title)
+        assertEquals(listOf(tablet.store.config!!.device), again.sync.devices.value.map { it.id })
+        assertFalse("the old file stayed", File(shared, SyncFile.nameOf(oldId)).exists())
+
+        tablet.sync.syncNow()
+        assertEquals(listOf(newId), tablet.sync.devices.value.map { it.id })
+    }
+
+    @Test
+    fun aDeviceThatNoLongerSyncsCanBeRemovedAndWhatItBroughtStays() = runBlocking {
+        val phone = Device("phone")
+        val work = phone.profile("Work")
+        phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
+        phone.database.tabs().openBehind(work, "https://open.example/")
+        assertEquals(SyncStart.Started, phone.start())
+        val phoneId = phone.store.config!!.device
+        val tablet = Device("tablet")
+        assertEquals(SyncStart.Started, tablet.start())
+        val seen = tablet.sync.devices.value.single()
+        assertEquals(phoneId, seen.id)
+        // When the phone last wrote its file, by the phone's clock, which the test's runs.
+        assertTrue("last synced ${seen.lastSynced}", seen.lastSynced in 1_800_000_000_000L..clock)
+
+        tablet.sync.remove(phoneId)
+        assertFalse(File(shared, SyncFile.nameOf(phoneId)).exists())
+        assertTrue(tablet.sync.devices.value.isEmpty())
+        assertTrue(tablet.sync.otherTabs.value.isEmpty())
+        assertEquals(1, tablet.bookmarks(tablet.only("Work").id).size)
     }
 
     private companion object {

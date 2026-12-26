@@ -468,14 +468,14 @@ abstract class TabDao {
     /**
      * Opens [url] as a new Tab at the end of [profileId]'s list without selecting it: the shown
      * Tab stays (SPEC, "Link and image menu"). Opened from the Tab [openerId], it joins the
-     * opener's Folder, at its end. It counts as the least recently used. Returns its id, or null
-     * when the Profile is gone.
+     * opener's Folder, at its end. It shows [title] until its page loads. It counts as the least
+     * recently used. Returns its id, or null when the Profile is gone.
      */
     @Transaction
-    open suspend fun openBehind(profileId: Long, url: String, openerId: Long? = null): Long? {
+    open suspend fun openBehind(profileId: Long, url: String, openerId: Long? = null, title: String = ""): Long? {
         if (!profileIsLive(profileId)) return null
         val folderId = openerId?.let { get(it) }?.takeIf { it.profileId == profileId }?.let { folderOf(it) }
-        return insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId), folderId = folderId))
+        return insertRow(TabEntity(profileId = profileId, url = url, title = title, lastUsed = 0, position = nextPosition(profileId), folderId = folderId))
     }
 
     /** The Folder [tab] is listed in: its own, or its bookmark's for a Pinned Tab. */

@@ -15,6 +15,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -184,6 +186,22 @@ class LibraryUiTest {
         compose.onNodeWithText("Mail").performClick()
         compose.onNodeWithTag("panel-History").assertDoesNotExist()
         compose.waitUntil(15_000) { !tab.isLoading && tab.url == server.url("/mail") && tab.title == "Mail" }
+    }
+
+    /** Two devices of one name, as a phone set up again beside its old file, say when each synced. */
+    @Test
+    fun twoDevicesOfOneNameAreToldApartByWhenTheySynced() {
+        val now = System.currentTimeMillis()
+        otherTabs = listOf(
+            app.jrny.browser.sync.DeviceTabs("Tablet", now - 60L * 60 * 1000, listOf(app.jrny.browser.sync.OtherTab(server.url("/news"), "News"))),
+            app.jrny.browser.sync.DeviceTabs("Tablet", now - 3L * 24 * 60 * 60 * 1000, listOf(app.jrny.browser.sync.OtherTab(server.url("/mail"), "Old mail"))),
+        )
+        show(PHONE_PORTRAIT)
+        openFromMenu("menu-history")
+        val headings = compose.onAllNodesWithTag("other-tabs-heading")
+        headings.assertCountEquals(2)
+        headings[0].assert(hasText("Tabs on Tablet, synced 1 hour ago"))
+        headings[1].assert(hasText("Tabs on Tablet, synced 3 days ago"))
     }
 
     @Test

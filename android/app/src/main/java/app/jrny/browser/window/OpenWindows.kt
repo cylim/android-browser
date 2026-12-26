@@ -39,9 +39,9 @@ object OpenWindows {
     /** Unloads the pages of each window not on screen, which load again when it is shown. */
     fun unloadHidden() = open.forEach(PageWindowActivity::unloadIfHidden)
 
-    /** Loads again the pages of each window of [profile], as after its cookies are cleared. */
-    fun reloadPages(profile: app.jrny.browser.profile.ProfileId) =
-        open.forEach { window -> window.pages?.takeIf { it.profile.id == profile }?.tabs?.forEach { it.reload() } }
+    /** The live pages of each window of [profile], to end and load again when its cookies are cleared. */
+    fun tabsOf(profile: app.jrny.browser.profile.ProfileId): List<app.jrny.browser.tab.Tab> =
+        open.flatMap { window -> window.pages?.takeIf { it.profile.id == profile }?.tabs.orEmpty() }
 
     /** Closes the windows of [profiles]: Okapi is closing, and they are cleared. */
     fun close(profiles: Set<app.jrny.browser.profile.ProfileId>) =

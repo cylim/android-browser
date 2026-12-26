@@ -56,6 +56,7 @@
     <string name="start_page_private_traces">在這裡開啟的頁面不會進入歷史紀錄。螢幕截圖和最近使用的應用程式預覽會遭到封鎖。</string>
     <string name="start_page_private_end">最後一個私密分頁關閉後，它們的 Cookie 和網站儲存空間會被清除。應用程式關閉後，私密分頁不會恢復。</string>
     <string name="start_page_private_downloads">下載的檔案會儲存到裝置，但不會進入該設定檔的下載清單。</string>
+    <string name="start_page_private_passwords">你的密碼管理工具不會在這裡填入或儲存密碼，因此它永遠不會知道你在私密分頁中開啟了哪些網站。要登入，請從密碼管理工具複製密碼。</string>
     <string name="start_page_first_run_title">固定分頁和最近的頁面會顯示在這裡</string>
     <string name="start_page_first_run_pin">要固定一個頁面，請在分頁清單中長按它的分頁，然後選擇「固定分頁」。從頁面選單加入書籤也會固定它的分頁。</string>
     <string name="start_page_first_run_profiles">%1$s 是一個設定檔。它的登入資訊、歷史紀錄和書籤都留在其中。要在同一網站使用第二個帳號，請輕觸頭像並新增另一個設定檔。</string>
@@ -648,6 +649,7 @@
     <string name="connection_secure">連線安全</string>
     <string name="connection_partly_secure">連線並非完全安全</string>
     <string name="connection_not_secure">連線不安全</string>
+    <string name="site_and_connection">%1$s，%2$s</string>
     <string name="connection_secure_body">你傳送到這個網站的內容，例如密碼或卡號，在傳輸途中是加密的，因此網路上的其他人無法讀取。</string>
     <string name="connection_partly_secure_body">這個頁面的部分內容，例如圖片，透過網路上其他人可以讀取或變更的連線傳來。</string>
     <string name="connection_not_secure_body">網路上的其他人可以讀取或變更你傳送到這個網站的內容，以及它顯示給你的內容。請不要在這裡輸入密碼或卡號。</string>
@@ -655,6 +657,10 @@
     <string name="certificate_issued_to">簽發對象</string>
     <string name="certificate_issued_by">簽發者</string>
     <string name="certificate_valid_until">有效期限至</string>
+    <string name="certificate_names">適用的名稱</string>
+    <string name="certificate_device_authority">由此裝置上安裝的憑證擔保，而非公開機構：%1$s</string>
+    <string name="certificate_fingerprint">SHA-256 指紋</string>
+    <string name="copy_certificate_fingerprint">複製指紋</string>
     <string name="color_blue">藍色</string>
     <string name="color_indigo">靛藍色</string>
     <string name="color_purple">紫色</string>
@@ -719,6 +725,8 @@
     <string name="image_not_available">無法載入這張圖片</string>
     <string name="https_only">僅限安全連線</string>
     <string name="https_only_explanation">頁面一律透過 https 開啟。沒有安全連線的網站不會開啟，除非你選擇透過 http 繼續。關閉後，Okapi 仍會先嘗試 https。</string>
+    <string name="trust_device_certificates">信任此裝置上安裝的憑證</string>
+    <string name="trust_device_certificates_explanation">除非你開啟，否則保持關閉。開啟後，你、你的工作單位或學校在 Android 設定中安裝的憑證授權單位可以為任何網站擔保，持有其金鑰的人可以讀取和變更你的安全頁面。只有在你信任的網路需要時才開啟。</string>
     <string name="error_http_only_title">沒有安全連線</string>
     <string name="error_http_only_body">%1$s 不提供安全連線，因此 Okapi 沒有開啟它。透過 http，網路上的任何人都能讀取和變更頁面以及你傳送的內容。</string>
     <string name="error_open_insecure">透過 http 繼續</string>
@@ -881,8 +889,9 @@
     <string name="certificate_problem_no_site">它的憑證中沒有此位址。</string>
     <string name="certificate_problem_self_signed">該裝置自己簽署了憑證，因此沒有任何機構為其擔保。</string>
     <string name="certificate_problem_unknown_issuer">它的憑證由 Okapi 不信任的機構核發。</string>
+    <string name="certificate_error_code">錯誤代碼：%1$s</string>
+    <string name="certificate_no_way_past">Okapi 不會開啟它無法信任其憑證的網際網路網站，因為網路上可能有人冒充該網站。如果該網站是你的，請更新或修正它的憑證。</string>
     <string name="certificate_continue_warning">僅當這是你網路中你自己的裝置（例如路由器或 NAS）時才繼續：其他人可能在冒充它。之後 Okapi 會僅在此設定檔中為 %1$s 放行此憑證，直到你關閉應用程式，網址列會用紅色劃線的鎖把網站標示為「不安全」。</string>
-    <string name="certificate_public_warning">Okapi 不會開啟 %1$s：公開網站沒有理由使用 Okapi 無法信任的憑證，可能有人在冒充它。如果這是你的網站，請續訂或修正其憑證。</string>
     <string name="certificate_continue">繼續前往 %1$s</string>
     <string name="not_secure">不安全</string>
     <string name="site_setting_javascript">JavaScript</string>
@@ -942,4 +951,18 @@
     <string name="folder_color">顏色…</string>
     <string name="folder_color_title">資料夾顏色</string>
     <string name="folder_no_color">無顏色</string>
+    <string name="sync_carrier">傳送應用程式會讓一個資料夾在你的每部裝置上保持相同，因為 Okapi 不會自行連線至你的其他裝置。F-Droid 上的 Syncthing-Fork 已和 Okapi 一起試過，可以使用；雲端硬碟應用程式在 Android 的資料夾選擇器顯示其資料夾時也可能可以使用。</string>
+    <string name="sync_newest_file">最新的檔案來自 %1$s，寫入於%2$s。</string>
+    <string name="sync_no_other_file">還沒有其他裝置的檔案送達這個資料夾。請在那部裝置上用相同的通關密語開啟同步，並確認傳送應用程式是否在傳送這個資料夾。</string>
+    <string name="sync_other_devices">其他裝置</string>
+    <string name="sync_remove_device">移除 %1$s</string>
+    <string name="sync_remove_explanation">移除不再同步的裝置，例如已移除 Okapi 的裝置。它帶來的內容會留在這裡。仍在同步的裝置會在下次同步時重新出現。</string>
+    <string name="sync_other_tabs_when">%1$s 上的分頁，同步於%2$s</string>
+    <string name="update_offer_title">要得知新版本嗎？</string>
+    <string name="update_offer_text">Okapi 不會自行更新。開啟「檢查新版本」後，它每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。</string>
+    <string name="update_offer_no">不檢查</string>
+    <string name="update_offer_yes">檢查</string>
+    <string name="push_on_reload">已透過 %1$s 開啟推播。請重新載入 %2$s 的一個網頁，讓該網站可以訂閱。</string>
+    <string name="sign_in_not_saved">沒有任何東西會儲存這次登入。Android 未設定密碼管理工具，而 Okapi 不會保存任何密碼。</string>
+    <string name="sign_in_choose_manager">選擇一個</string>
 </resources>

@@ -68,8 +68,8 @@ class TabRepository(private val dao: TabDao) {
      */
     suspend fun openNextTo(opener: TabId, url: String?): TabId? = dao.openNextTo(opener.value, url)?.let(::TabId)
 
-    /** Opens [url] as a new Tab at the end of [profile]'s list, or of [opener]'s Folder, leaving the shown Tab shown. Null when the Profile is gone. */
-    suspend fun openBehind(profile: ProfileId, url: String, opener: TabId? = null): TabId? = dao.openBehind(profile.toLong(), url, opener?.value)?.let(::TabId)
+    /** Opens [url] as a new Tab at the end of [profile]'s list, or of [opener]'s Folder, named [title] until it loads, leaving the shown Tab shown. Null when the Profile is gone. */
+    suspend fun openBehind(profile: ProfileId, url: String, opener: TabId? = null, title: String = ""): TabId? = dao.openBehind(profile.toLong(), url, opener?.value, title)?.let(::TabId)
 
     /**
      * Open in Profile: opens [url] as a new Tab in [profile] and makes it the Active Profile.

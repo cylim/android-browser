@@ -56,6 +56,7 @@
     <string name="start_page_private_traces">Các trang mở ở đây không được ghi vào lịch sử. Ảnh chụp màn hình và bản xem trước ứng dụng gần đây bị chặn.</string>
     <string name="start_page_private_end">Khi thẻ riêng tư cuối cùng đóng, cookie và bộ nhớ trang của chúng bị xóa. Thẻ riêng tư không trở lại sau khi ứng dụng đóng.</string>
     <string name="start_page_private_downloads">Tệp tải xuống được lưu vào thiết bị nhưng không vào danh sách tệp tải xuống của hồ sơ.</string>
+    <string name="start_page_private_passwords">Trình quản lý mật khẩu không điền hay lưu mật khẩu ở đây, nên không bao giờ biết bạn mở trang nào trong thẻ riêng tư. Để đăng nhập, hãy sao chép mật khẩu từ trình quản lý đó.</string>
     <string name="start_page_first_run_title">Thẻ đã ghim và trang gần đây hiện ở đây</string>
     <string name="start_page_first_run_pin">Để ghim một trang, nhấn giữ thẻ của trang trong danh sách thẻ và chọn \"Ghim thẻ\". Đánh dấu trang từ menu trang cũng ghim thẻ của trang.</string>
     <string name="start_page_first_run_profiles">%1$s là một hồ sơ. Thông tin đăng nhập, lịch sử và dấu trang của hồ sơ ở lại trong đó. Để dùng tài khoản thứ hai trên cùng các trang, hãy nhấn vào ảnh đại diện và thêm hồ sơ khác.</string>
@@ -648,6 +649,7 @@
     <string name="connection_secure">Kết nối an toàn</string>
     <string name="connection_partly_secure">Kết nối không hoàn toàn an toàn</string>
     <string name="connection_not_secure">Kết nối không an toàn</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Những gì bạn gửi đến trang này, như mật khẩu hay số thẻ, được mã hóa trên đường truyền nên người khác trong mạng không đọc được.</string>
     <string name="connection_partly_secure_body">Một số phần của trang này, như hình ảnh, đến qua kết nối mà người khác trong mạng có thể đọc hoặc thay đổi.</string>
     <string name="connection_not_secure_body">Người khác trong mạng có thể đọc hoặc thay đổi những gì bạn gửi đến trang này và những gì trang hiện cho bạn. Đừng nhập mật khẩu hay số thẻ ở đây.</string>
@@ -655,6 +657,10 @@
     <string name="certificate_issued_to">Cấp cho</string>
     <string name="certificate_issued_by">Cấp bởi</string>
     <string name="certificate_valid_until">Hiệu lực đến</string>
+    <string name="certificate_names">Các tên được cấp cho</string>
+    <string name="certificate_device_authority">Được bảo đảm bởi một chứng chỉ cài trên thiết bị này, không phải tổ chức công khai: %1$s</string>
+    <string name="certificate_fingerprint">Dấu vân tay SHA-256</string>
+    <string name="copy_certificate_fingerprint">Sao chép dấu vân tay</string>
     <string name="color_blue">Xanh dương</string>
     <string name="color_indigo">Chàm</string>
     <string name="color_purple">Tím</string>
@@ -719,6 +725,8 @@
     <string name="image_not_available">Không tải được hình ảnh này</string>
     <string name="https_only">Chỉ kết nối an toàn</string>
     <string name="https_only_explanation">Các trang luôn mở qua https. Trang không có kết nối an toàn sẽ không mở cho đến khi bạn chọn tiếp tục qua http. Khi tắt, Okapi vẫn thử https trước.</string>
+    <string name="trust_device_certificates">Tin cậy chứng chỉ đã cài trên thiết bị này</string>
+    <string name="trust_device_certificates_explanation">Tắt cho đến khi bạn bật. Khi bật, một tổ chức chứng nhận được bạn, nơi làm việc hoặc trường học cài trong cài đặt Android có thể bảo đảm cho bất kỳ trang web nào, và ai giữ khóa của nó có thể đọc và thay đổi các trang bảo mật của bạn. Chỉ bật khi một mạng bạn tin cậy cần đến.</string>
     <string name="error_http_only_title">Không có kết nối an toàn</string>
     <string name="error_http_only_body">%1$s không có kết nối an toàn nên Okapi đã không mở. Qua http, bất kỳ ai trong mạng đều có thể đọc và thay đổi trang cùng những gì bạn gửi.</string>
     <string name="error_open_insecure">Tiếp tục qua http</string>
@@ -881,8 +889,9 @@
     <string name="certificate_problem_no_site">Chứng chỉ của nó không ghi địa chỉ này.</string>
     <string name="certificate_problem_self_signed">Thiết bị tự ký chứng chỉ của nó, nên không có tổ chức nào bảo đảm cho nó.</string>
     <string name="certificate_problem_unknown_issuer">Một tổ chức mà Okapi không tin cậy đã cấp chứng chỉ của nó.</string>
+    <string name="certificate_error_code">Mã lỗi: %1$s</string>
+    <string name="certificate_no_way_past">Okapi không mở trang trên internet có chứng chỉ mà Okapi không thể tin cậy, vì ai đó trên mạng có thể đang giả mạo trang đó. Nếu trang là của bạn, hãy gia hạn hoặc sửa chứng chỉ của trang.</string>
     <string name="certificate_continue_warning">Chỉ tiếp tục nếu đây là thiết bị của chính bạn trong mạng của bạn, như bộ định tuyến hoặc NAS: người khác có thể đang giả mạo nó. Sau đó Okapi chấp nhận chứng chỉ này cho %1$s chỉ trong hồ sơ này, cho đến khi bạn đóng ứng dụng, và ổ khóa đỏ bị gạch chéo trong ô địa chỉ đánh dấu trang là Không an toàn.</string>
-    <string name="certificate_public_warning">Okapi không mở %1$s: một trang công khai không có lý do dùng chứng chỉ mà Okapi không thể tin cậy, và có thể ai đó đang giả mạo trang này. Nếu trang là của bạn, hãy gia hạn hoặc sửa chứng chỉ của nó.</string>
     <string name="certificate_continue">Tiếp tục đến %1$s</string>
     <string name="not_secure">Không an toàn</string>
     <string name="site_setting_javascript">JavaScript</string>
@@ -942,4 +951,18 @@
     <string name="folder_color">Màu…</string>
     <string name="folder_color_title">Màu thư mục</string>
     <string name="folder_no_color">Không màu</string>
+    <string name="sync_carrier">Ứng dụng vận chuyển giữ một thư mục giống nhau trên mọi thiết bị của bạn, vì Okapi không tự kết nối tới các thiết bị khác của bạn. Syncthing-Fork từ F-Droid đã được thử với Okapi và hoạt động, còn ứng dụng của ổ đĩa đám mây có thể hoạt động khi bộ chọn thư mục của Android hiện các thư mục của nó.</string>
+    <string name="sync_newest_file">Tệp mới nhất đến từ %1$s, được ghi %2$s.</string>
+    <string name="sync_no_other_file">Chưa có tệp của thiết bị nào khác tới thư mục này. Hãy bật đồng bộ ở đó với cùng cụm mật khẩu, và kiểm tra rằng ứng dụng vận chuyển có chuyển thư mục này.</string>
+    <string name="sync_other_devices">Thiết bị khác</string>
+    <string name="sync_remove_device">Xóa %1$s</string>
+    <string name="sync_remove_explanation">Xóa một thiết bị không còn đồng bộ, như thiết bị đã gỡ Okapi. Những gì nó mang tới vẫn ở đây. Thiết bị vẫn đồng bộ sẽ trở lại ở lần đồng bộ tiếp theo.</string>
+    <string name="sync_other_tabs_when">Thẻ trên %1$s, đồng bộ %2$s</string>
+    <string name="update_offer_title">Nhận tin về phiên bản mới?</string>
+    <string name="update_offer_text">Okapi không tự cập nhật. Khi bật \"Kiểm tra phiên bản mới\", Okapi hỏi GitHub mỗi ngày một lần về bản phát hành mới nhất và báo khi có bản mới hơn. Yêu cầu không mang cookie nào và không có gì về bạn hay các trang của bạn. Lựa chọn này nằm trong Giới thiệu.</string>
+    <string name="update_offer_no">Không kiểm tra</string>
+    <string name="update_offer_yes">Kiểm tra</string>
+    <string name="push_on_reload">Push đã bật qua %1$s. Hãy tải lại một trang của %2$s để trang web có thể đăng ký.</string>
+    <string name="sign_in_not_saved">Không có gì lưu thông tin đăng nhập này. Android chưa đặt trình quản lý mật khẩu nào, và Okapi không lưu mật khẩu nào.</string>
+    <string name="sign_in_choose_manager">Chọn một trình</string>
 </resources>

@@ -641,22 +641,6 @@ class PageAsksUiTest {
         assertNull(compose.runOnUiThread { tab.prompt })
     }
 
-    /** A page can raise a question under a finger about to tap: its OK takes no tap the moment it shows. */
-    @Test
-    fun aQuestionsOkTakesNoTapTheMomentItShows() {
-        show()
-        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){document.title=confirm('Send it?')?'yes':'no'},0)}</script>"))
-        compose.stopClockUntilShown("page-prompt-ok")
-        compose.onNodeWithTag("page-prompt-ok").performClick()
-        compose.mainClock.advanceTimeByFrame()
-        compose.onNodeWithTag("page-prompt-ok").assertExists()
-
-        compose.mainClock.advanceTimeBy(600)
-        compose.onNodeWithTag("page-prompt-ok").performClick()
-        compose.mainClock.autoAdvance = true
-        awaitTitle("yes")
-    }
-
     @Test
     fun anAlertFromAFrameOfAnotherSiteNamesThatSite() {
         // Another host: 127.0.0.1, inside a page from the network address.
@@ -669,6 +653,22 @@ class PageAsksUiTest {
             compose.onNodeWithText("${compose.runOnUiThread { tab.displayHost }} says").assertDoesNotExist()
             compose.onNodeWithTag("page-prompt-ok").performClick()
         }
+    }
+
+    /** A page can raise a question under a finger about to tap the page: its OK takes no tap the moment it shows (SPEC, "Page dialogs"). */
+    @Test
+    fun aQuestionsOkTakesNoTapTheMomentItShows() {
+        show()
+        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){document.title='answered '+confirm('Pay?')},0)}</script>"))
+        compose.stopClockUntilShown("page-prompt-ok")
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("page-confirm").assertExists()
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.mainClock.autoAdvance = true
+        awaitTitle("answered true")
     }
 
     @Test

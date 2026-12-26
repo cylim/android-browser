@@ -67,11 +67,13 @@ class Sync(
     private val backups: Backups,
     private val folderOf: (String) -> SyncFolder,
     private val scope: CoroutineScope,
-    /** Opens a Tab another device sent, at the end of the Profile's list. False when the Profile is gone. */
-    private val openTab: suspend (ProfileId, String) -> Boolean,
+    /** Opens a Tab another device sent, at the end of the Profile's list, with its address and title. False when the Profile is gone. */
+    private val openTab: suspend (ProfileId, String, String) -> Boolean,
     private val now: () -> Long = System::currentTimeMillis,
     /** PBKDF2's work factor for this device's file; tests use less. */
     private val iterations: Int = BackupFile.ITERATIONS,
+    /** This phone's mark ([SyncFile.machineOf]): a file with it and another device id is this phone's own, from before its data was cleared. */
+    private val machine: String = "",
 ) {
     private val mutex = Mutex()
 
@@ -87,7 +89,7 @@ class Sync(
 
     private val _devices = MutableStateFlow<List<SyncDevice>>(emptyList())
 
-    /** The other devices whose files the last sync read, which "Send to device" offers. */
+    /** The other devices whose files the last sync read, newest first, which "Send to device" and the dialog list. */
     val devices: StateFlow<List<SyncDevice>> = _devices.asStateFlow()
 
     /**
@@ -138,7 +140,7 @@ class Sync(
             val device = store.deviceId()
             val (opened, unread) = try {
                 val place = folderOf(folder)
-                val others = place.files().filter { it.name != SyncFile.nameOf(device) }
+                val others = place.files().filter { SyncFile.deviceOf(it.name) != device }
                 val chosen = within(others, known = emptySet())
                 chosen.map { open(place, it, passphrase) } to (others.size > chosen.size)
             } catch (_: SyncFolderGone) {
@@ -178,12 +180,32 @@ class Sync(
         run()
     }
 
+    /**
+     * Removes [device]'s file, and the copies a carrier app made of it, from the folder: for a
+     * device that no longer syncs, such as one whose Okapi was removed. What it brought stays. A
+     * device that still syncs writes its file again at its next sync.
+     */
+    suspend fun remove(device: String) = mutex.withLock {
+        val config = store.config ?: return@withLock
+        if (device == config.device) return@withLock
+        withContext(Dispatchers.IO) {
+            try {
+                val folder = folderOf(config.folder)
+                folder.files().filter { SyncFile.deviceOf(it.name) == device }.forEach { folder.delete(it.name) }
+            } catch (_: SyncFolderGone) {
+                // The next sync says so.
+            }
+        }
+        run()
+    }
+
     /** Turns sync off. This device's file leaves the folder, so the others stop showing its Tabs; nothing here changes. */
     suspend fun stop() = mutex.withLock {
         withContext(Dispatchers.IO) {
             store.config?.let { config ->
                 try {
-                    folderOf(config.folder).delete(SyncFile.nameOf(config.device))
+                    val folder = folderOf(config.folder)
+                    folder.files().filter { SyncFile.deviceOf(it.name) == config.device }.forEach { folder.delete(it.name) }
                 } catch (_: SyncFolderGone) {
                     // Nothing left to remove.
                 }
@@ -206,11 +228,12 @@ class Sync(
 
     /**
      * The files one sync may open, so a folder that another account can write to can't keep the
-     * phone busy: the [known] ones first, then the newest, at most [MAX_FILES] and [MAX_READ_BYTES].
+     * phone busy: the files of the [known] devices first, then the newest, at most [MAX_FILES] and
+     * [MAX_READ_BYTES].
      */
     private fun within(entries: List<SyncEntry>, known: Set<String>): List<SyncEntry> {
         var bytes = 0L
-        return entries.sortedWith(compareByDescending<SyncEntry> { it.name in known }.thenByDescending { it.modified })
+        return entries.sortedWith(compareByDescending<SyncEntry> { SyncFile.deviceOf(it.name) in known }.thenByDescending { it.modified })
             .take(MAX_FILES)
             .filter { entry -> (bytes + entry.size.coerceAtLeast(0) <= MAX_READ_BYTES).also { if (it) bytes += entry.size.coerceAtLeast(0) } }
     }
@@ -224,7 +247,9 @@ class Sync(
         return try {
             val locked = BackupFile.read(bytes, maxIterations = BackupFile.ITERATIONS) as? OpenedBackup.Locked ?: return Opened.Unreadable
             val backup = BackupFile.unlock(locked, passphrase, sync = true)
-            SyncFile.read(backup.copy(profiles = backup.profiles.mapNotNull(backups::clean)))?.let(Opened::Device) ?: Opened.Unreadable
+            // A file under another device's name, as one renamed by hand, isn't that device's.
+            SyncFile.read(backup.copy(profiles = backup.profiles.mapNotNull(backups::clean)))
+                ?.takeIf { it.state.device == SyncFile.deviceOf(entry.name) }?.let(Opened::Device) ?: Opened.Unreadable
         } catch (e: BackupException) {
             if (e.problem == BackupProblem.WrongPassword) Opened.WrongPassphrase else Opened.Unreadable
         }
@@ -257,14 +282,22 @@ class Sync(
     private suspend fun once(config: SyncConfig, passphrase: CharArray): SyncProblem? {
         val folder = folderOf(config.folder)
         val own = SyncFile.nameOf(config.device)
-        val entries = folder.files().filter { it.name != own }
+        val (ownFiles, entries) = folder.files().partition { SyncFile.deviceOf(it.name) == config.device }
         // The devices this one has merged, and those it read since it started, come before the newest strangers.
-        val known = store.ledger().seen.values.mapTo(HashSet()) { SyncFile.nameOf(it.stamp.device) } + read.filterValues { it.second != null }.keys
+        val known = store.ledger().seen.values.mapTo(HashSet()) { it.stamp.device } + read.values.mapNotNull { it.second?.state?.device }
         read = within(entries, known).associate { entry ->
             val cached = read[entry.name]?.takeIf { it.first == entry.version }
             entry.name to (cached ?: (entry.version to (open(folder, entry, passphrase) as? Opened.Device)?.device))
         }
-        val devices = read.values.mapNotNull { it.second }.filter { it.state.device != config.device }
+        val files = read.values.mapNotNull { it.second }
+        // This phone's own file from before its data was cleared: merged once, as another device's, then removed.
+        val former = files.filter { machine.isNotEmpty() && it.machine == machine }.mapTo(HashSet()) { it.state.device }
+        // A carrier app's copies of a device's file are that device too: all are merged, so nothing in one is lost.
+        val devices = files.groupBy { it.state.device }.map { (_, copies) ->
+            val newest = copies.maxBy { it.writtenAt }
+            newest.copy(sent = copies.flatMap { it.sent }.distinctBy { it.id }, opened = copies.flatMapTo(HashSet()) { it.opened })
+        }
+        val states = files.map { it.state }
 
         val profiles = backups.snapshot(history = config.history).profiles.filter { it.id != null }
         val locked = dao.profiles().filter { it.heldFromSync }.map { it.syncId }.toSet()
@@ -277,28 +310,32 @@ class Sync(
             clearing = clearing,
             kept = profiles.filter { it.id in clearing }.flatMap { SyncItems.of(it, config.history).keys }.filterTo(HashSet()) { it.kind == SyncMerge.VISIT },
         )
-        val merged = SyncMerge.merge(local, store.ledger(), devices.map { it.state }, config.device, now(), config.history)
+        val merged = SyncMerge.merge(local, store.ledger(), states, config.device, now(), config.history)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }
         val changes = merged.changes.mapNotNull { (key, value) -> SyncItems.change(key, value, before[key]) }
         dao.apply(merged.renames, changes, now(), HistoryRepository.MAX_VISITS)
         store.save(merged.ledger)
 
         val here = dao.profiles().filter { !it.heldFromSync }.associate { it.syncId to ProfileId(it.id.toString()) }
-        val sends = receive(store.sends(), devices, config.device, here, merged.ledger.aliases).after(devices, now())
+        val sends = receive(store.sends(), devices, setOf(config.device) + former, here, merged.ledger.aliases).after(devices, now())
         store.save(sends)
 
         val tabs = mine.associate { (merged.renames[it.id] ?: checkNotNull(it.id)) to it.tabs.filter { tab -> tab.url != null } }
-        val file = SyncFile.write(config.device, config.name, merged.items, merged.deleted, tabs, now(), sends)
+        val file = SyncFile.write(config.device, config.name, merged.items, merged.deleted, tabs, now(), sends, machine)
         folder.write(own, BackupFile.write(file, passphrase, iterations))
+        // Only this device writes its id, and its database holds all a copy of its file held.
+        ownFiles.filter { it.name != own }.forEach { folder.delete(it.name) }
+        entries.filter { SyncFile.deviceOf(it.name) in former }.forEach { folder.delete(it.name) }
 
-        _devices.value = devices.sortedByDescending { it.writtenAt }.map { SyncDevice(it.state.device, it.name) }.distinctBy { it.id }
-        _otherTabs.value = devices.flatMap { device ->
+        val others = devices.filter { it.state.device !in former }
+        _devices.value = others.sortedByDescending { it.writtenAt }.map { SyncDevice(it.state.device, it.name, it.writtenAt) }
+        _otherTabs.value = others.flatMap { device ->
             device.tabs.mapNotNull { (id, tabs) ->
                 val profile = here[merged.ledger.aliases[id] ?: id] ?: return@mapNotNull null
                 profile to DeviceTabs(device.name, device.writtenAt, tabs)
             }
         }.filter { it.second.tabs.isNotEmpty() }.groupBy({ it.first }, { it.second }).mapValues { (_, list) -> list.sortedByDescending { it.writtenAt } }
-        _status.update { it.copy(unreadable = entries.size - devices.size, devices = devices.size) }
+        _status.update { it.copy(unreadable = read.values.count { it.second == null }, devices = others.size) }
         return null
     }
 
@@ -308,13 +345,15 @@ class Sync(
      * [SyncSends.KEEP_MS] ago or more, which its sender has let go of, never opens: this device
      * forgets what it opened after twice that, while a sender's file not written since, or an
      * old copy of it, may still list it. So does one sent as far ahead by the sender's clock.
+     * [me] holds this device's id and those this phone had before its data was cleared, so a Tab
+     * sent to the old one opens here too.
      */
-    private suspend fun receive(sends: SyncSends, devices: List<OtherDevice>, me: String, here: Map<String, ProfileId>, aliases: Map<String, String>): SyncSends {
+    private suspend fun receive(sends: SyncSends, devices: List<OtherDevice>, me: Set<String>, here: Map<String, ProfileId>, aliases: Map<String, String>): SyncSends {
         val opened = sends.opened.toMutableMap()
         val time = now()
-        devices.flatMap { it.sent }.filter { it.to == me && it.id !in opened && abs(time - it.sentAt) < SyncSends.KEEP_MS }.distinctBy { it.id }.sortedBy { it.sentAt }.forEach { tab ->
+        devices.flatMap { it.sent }.filter { it.to in me && it.id !in opened && abs(time - it.sentAt) < SyncSends.KEEP_MS }.distinctBy { it.id }.sortedBy { it.sentAt }.forEach { tab ->
             val profile = here[aliases[tab.profile] ?: tab.profile] ?: return@forEach
-            if (openTab(profile, tab.url)) opened[tab.id] = now()
+            if (openTab(profile, tab.url, tab.title)) opened[tab.id] = now()
         }
         return sends.copy(opened = opened)
     }

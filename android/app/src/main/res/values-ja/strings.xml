@@ -56,6 +56,7 @@
     <string name="start_page_private_traces">ここで開いたページは履歴に残りません。スクリーンショットと最近使ったアプリのプレビューはブロックされます。</string>
     <string name="start_page_private_end">最後のプライベートタブを閉じると、その Cookie とサイトのストレージは消去されます。アプリを閉じると、プライベートタブは戻りません。</string>
     <string name="start_page_private_downloads">ダウンロードしたファイルは端末に保存されますが、プロファイルのダウンロード一覧には載りません。</string>
+    <string name="start_page_private_passwords">パスワードマネージャーはここでパスワードを入力も保存もしないため、プライベートタブで開くサイトを知ることはありません。ログインするには、パスワードマネージャーからパスワードをコピーしてください。</string>
     <string name="start_page_first_run_title">固定タブと最近のページがここに表示されます</string>
     <string name="start_page_first_run_pin">ページを固定するには、タブリストでそのタブを長押しして「タブを固定」を選びます。ページメニューからブックマークしても、そのタブが固定されます。</string>
     <string name="start_page_first_run_profiles">%1$s はプロファイルです。ログイン、履歴、ブックマークはその中だけに保たれます。同じサイトで別のアカウントを使うには、アバターをタップしてプロファイルを追加してください。</string>
@@ -648,6 +649,7 @@
     <string name="connection_secure">安全な接続です</string>
     <string name="connection_partly_secure">完全には安全な接続ではありません</string>
     <string name="connection_not_secure">安全な接続ではありません</string>
+    <string name="site_and_connection">%1$s、%2$s</string>
     <string name="connection_secure_body">パスワードやカード番号など、このサイトに送る内容は途中で暗号化されるため、ネットワーク上のほかの人には読めません。</string>
     <string name="connection_partly_secure_body">画像など、このページの一部は、ネットワーク上のほかの人が読んだり変更したりできる接続で届いています。</string>
     <string name="connection_not_secure_body">このサイトに送る内容とサイトが表示する内容は、ネットワーク上のほかの人が読んだり変更したりできます。ここにパスワードやカード番号を入力しないでください。</string>
@@ -655,6 +657,10 @@
     <string name="certificate_issued_to">発行先</string>
     <string name="certificate_issued_by">発行元</string>
     <string name="certificate_valid_until">有効期限</string>
+    <string name="certificate_names">対象の名前</string>
+    <string name="certificate_device_authority">公的な認証局ではなく、このデバイスにインストールされた証明書が保証しています: %1$s</string>
+    <string name="certificate_fingerprint">SHA-256 フィンガープリント</string>
+    <string name="copy_certificate_fingerprint">フィンガープリントをコピー</string>
     <string name="color_blue">青</string>
     <string name="color_indigo">藍</string>
     <string name="color_purple">紫</string>
@@ -719,6 +725,8 @@
     <string name="image_not_available">この画像を読み込めませんでした</string>
     <string name="https_only">安全な接続のみ</string>
     <string name="https_only_explanation">ページは常に https で開きます。安全な接続がないサイトは、http で続行すると選ぶまで開きません。オフでも、Okapi はまず https を試します。</string>
+    <string name="trust_device_certificates">このデバイスにインストールされた証明書を信頼する</string>
+    <string name="trust_device_certificates_explanation">オンにするまではオフです。オンにすると、あなたや職場、学校が Android の設定にインストールした認証局がどのサイトでも保証でき、その鍵を持つ人は安全なページを読んだり変えたりできます。信頼できるネットワークで必要なときだけオンにしてください。</string>
     <string name="error_http_only_title">安全な接続がありません</string>
     <string name="error_http_only_body">%1$s は安全な接続を提供していないため、Okapi は開きませんでした。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>
     <string name="error_open_insecure">http で続行</string>
@@ -881,8 +889,9 @@
     <string name="certificate_problem_no_site">証明書にこのアドレスが記載されていません。</string>
     <string name="certificate_problem_self_signed">デバイスが証明書に自分で署名しているため、保証する認証局がありません。</string>
     <string name="certificate_problem_unknown_issuer">証明書は Okapi が信頼していない認証局が発行しました。</string>
+    <string name="certificate_error_code">エラーコード: %1$s</string>
+    <string name="certificate_no_way_past">Okapi は、証明書を信頼できないインターネット上のサイトを開きません。ネットワーク上の誰かがそのサイトになりすましている可能性があるためです。自分のサイトであれば、証明書を更新するか修正してください。</string>
     <string name="certificate_continue_warning">ルーターや NAS など、自分のネットワーク上の自分のデバイスである場合にのみ続行してください。別の誰かがなりすましている可能性があります。続行すると Okapi はアプリを閉じるまで、このプロファイルでのみ %1$s のこの証明書を通し、アドレス欄に赤い斜線付きの鍵を表示して、サイトが「安全ではありません」ことを示します。</string>
-    <string name="certificate_public_warning">Okapi は %1$s を開きません。公開サイトが Okapi が信頼できない証明書を使う理由はなく、誰かがそのサイトになりすましている可能性があります。ご自身のサイトなら、証明書を更新または修正してください。</string>
     <string name="certificate_continue">%1$s に進む</string>
     <string name="not_secure">安全ではありません</string>
     <string name="site_setting_javascript">JavaScript</string>
@@ -942,4 +951,18 @@
     <string name="folder_color">色…</string>
     <string name="folder_color_title">フォルダーの色</string>
     <string name="folder_no_color">色なし</string>
+    <string name="sync_carrier">転送アプリは、すべての端末で1つのフォルダーを同じ状態に保ちます。Okapi はほかの端末に自分ではつながらないためです。F-Droid の Syncthing-Fork は Okapi で試して動作を確認しており、クラウドドライブのアプリも Android のフォルダー選択画面にそのフォルダーが表示されれば動作することがあります。</string>
+    <string name="sync_newest_file">最新のファイルは %1$s からで、%2$s に書き込まれました。</string>
+    <string name="sync_no_other_file">ほかの端末のファイルはまだこのフォルダーに届いていません。その端末でも同じパスフレーズで同期をオンにし、転送アプリがこのフォルダーを運んでいるか確認してください。</string>
+    <string name="sync_other_devices">ほかの端末</string>
+    <string name="sync_remove_device">%1$s を削除</string>
+    <string name="sync_remove_explanation">Okapi を削除した端末など、もう同期しない端末を削除します。その端末が持ち込んだものはここに残ります。まだ同期している端末は、次の同期で戻ってきます。</string>
+    <string name="sync_other_tabs_when">%1$s のタブ、同期 %2$s</string>
+    <string name="update_offer_title">新しいバージョンを知らせますか？</string>
+    <string name="update_offer_text">Okapi は自動では更新されません。\"新しいバージョンを確認\" をオンにすると、1日に1回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。</string>
+    <string name="update_offer_no">確認しない</string>
+    <string name="update_offer_yes">確認する</string>
+    <string name="push_on_reload">%1$s でプッシュがオンになりました。サイトが登録できるように、%2$s のページを再読み込みしてください。</string>
+    <string name="sign_in_not_saved">このログイン情報はどこにも保存されません。Android にパスワード マネージャーが設定されておらず、Okapi はパスワードを保存しません。</string>
+    <string name="sign_in_choose_manager">選択する</string>
 </resources>

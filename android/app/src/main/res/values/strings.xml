@@ -54,6 +54,7 @@
     <string name="start_page_private_traces">Pages you open here stay out of the history. Screenshots and the recent-apps preview are blocked.</string>
     <string name="start_page_private_end">When the last Private Tab closes, their cookies and site storage are erased. Private Tabs don\'t come back after the app is closed.</string>
     <string name="start_page_private_downloads">Files you download are saved to the device but left off the Profile\'s list of downloads.</string>
+    <string name="start_page_private_passwords">Your password manager doesn\'t fill or save passwords here, so it never learns which sites you open in Private Tabs. To sign in, copy the password from it.</string>
     <string name="start_page_first_run_title">Your Pinned Tabs and recent pages will show here</string>
     <string name="start_page_first_run_pin">To pin a page, hold its Tab in the Tab list and choose \"Pin Tab\". Bookmarking a page from the page menu pins its Tab too.</string>
     <string name="start_page_first_run_profiles">%1$s is a Profile. Its sign-ins, history and bookmarks stay inside it. To use a second account on the same sites, tap the avatar and add another Profile.</string>
@@ -694,6 +695,7 @@
     <string name="connection_secure">Connection is secure</string>
     <string name="connection_partly_secure">Connection is not fully secure</string>
     <string name="connection_not_secure">Connection is not secure</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">What you send to this site, such as passwords or card numbers, is encrypted on its way, so others on the network can\'t read it.</string>
     <string name="connection_partly_secure_body">Parts of this page, such as images, come over a connection others on the network can read or change.</string>
     <string name="connection_not_secure_body">Others on the network can read or change what you send to this site and what it shows you. Don\'t type passwords or card numbers here.</string>
@@ -701,6 +703,10 @@
     <string name="certificate_issued_to">Issued to</string>
     <string name="certificate_issued_by">Issued by</string>
     <string name="certificate_valid_until">Valid until</string>
+    <string name="certificate_names">Names it covers</string>
+    <string name="certificate_device_authority">Vouched for by a certificate installed on this device, not by a public authority: %1$s</string>
+    <string name="certificate_fingerprint">SHA-256 fingerprint</string>
+    <string name="copy_certificate_fingerprint">Copy the fingerprint</string>
     <string name="color_blue">Blue</string>
     <string name="color_indigo">Indigo</string>
     <string name="color_purple">Purple</string>
@@ -768,6 +774,8 @@
     <!-- Secure connections (SPEC, "Secure connections"). -->
     <string name="https_only">Only secure connections</string>
     <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi still tries https first.</string>
+    <string name="trust_device_certificates">Trust certificates installed on this device</string>
+    <string name="trust_device_certificates_explanation">Off unless you turn it on. A certificate authority installed in Android\'s settings, by you, your work or your school, can then vouch for any site, and whoever holds its key can read and change your secure pages. Turn it on only when a network you trust needs it.</string>
     <string name="error_http_only_title">No secure connection</string>
     <string name="error_http_only_body">%1$s doesn\'t offer a secure connection, so Okapi didn\'t open it. Over http, anyone on the network can read and change the page and what you send.</string>
     <string name="error_open_insecure">Continue over http</string>
@@ -944,8 +952,9 @@
     <string name="certificate_problem_no_site">Its certificate doesn\'t name this address.</string>
     <string name="certificate_problem_self_signed">The device signed its certificate itself, so no authority vouches for it.</string>
     <string name="certificate_problem_unknown_issuer">An authority that Okapi doesn\'t trust issued its certificate.</string>
+    <string name="certificate_error_code">Error code: %1$s</string>
+    <string name="certificate_no_way_past">Okapi doesn\'t open a site on the internet whose certificate it can\'t trust, as someone on the network could be posing as it. If the site is yours, renew or fix its certificate.</string>
     <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and a red crossed-out lock in the address field marks the site Not secure.</string>
-    <string name="certificate_public_warning">Okapi doesn\'t open %1$s: a public site has no reason for a certificate Okapi can\'t trust, and someone may be posing as it. If the site is yours, renew or fix its certificate.</string>
     <string name="certificate_continue">Continue to %1$s</string>
     <string name="not_secure">Not secure</string>
     <string name="site_setting_javascript">JavaScript</string>
@@ -1008,4 +1017,18 @@
     <string name="folder_color">Color…</string>
     <string name="folder_color_title">Folder color</string>
     <string name="folder_no_color">No color</string>
+    <string name="sync_carrier">A carrier app keeps one folder the same on each of your devices, since Okapi doesn\'t reach your other devices itself. Syncthing-Fork from F-Droid was tried with Okapi and works, and a cloud drive\'s app may work when Android\'s folder picker shows its folders.</string>
+    <string name="sync_newest_file">The newest file came from %1$s, written %2$s.</string>
+    <string name="sync_no_other_file">No other device\'s file has reached this folder yet. Turn sync on there with the same passphrase, and check that the carrier app carries this folder.</string>
+    <string name="sync_other_devices">Other devices</string>
+    <string name="sync_remove_device">Remove %1$s</string>
+    <string name="sync_remove_explanation">Remove a device that no longer syncs, such as one whose Okapi was removed. What it brought stays here. A device that still syncs comes back at its next sync.</string>
+    <string name="sync_other_tabs_when">Tabs on %1$s, synced %2$s</string>
+    <string name="update_offer_title">Hear of new versions?</string>
+    <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_no">Don\'t check</string>
+    <string name="update_offer_yes">Check</string>
+    <string name="push_on_reload">Push is on through %1$s. Reload a page of %2$s so the site can subscribe.</string>
+    <string name="sign_in_not_saved">Nothing saves this sign-in. Android has no password manager set, and Okapi keeps no passwords.</string>
+    <string name="sign_in_choose_manager">Choose one</string>
 </resources>

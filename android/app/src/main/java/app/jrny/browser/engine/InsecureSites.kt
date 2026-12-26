@@ -83,6 +83,26 @@ object InsecureSites {
         ask("clearSiteData", profile, { it?.optBoolean("ok") == true }, then) { put("host", host) }
 
     /**
+     * How many cookies [profile]'s store holds, as the engine's cookie service has them, in memory
+     * for a private store; null when the engine couldn't be asked. Tests read through it what no
+     * page can reach, such as an ended private store.
+     */
+    fun cookieCount(profile: WebProfile, then: (Int?) -> Unit) =
+        ask("cookieCount", profile, { reply -> reply?.takeIf { it.optBoolean("ok") }?.optInt("result") }, then) {}
+
+    /**
+     * Deletes everything the session context [contextId] keeps, as GeckoView's
+     * `clearDataForSessionContext` does, and gives [then] true once the engine has finished every
+     * part of it, or false when the engine couldn't be told or a part failed.
+     */
+    fun clearContext(contextId: String, then: (Boolean) -> Unit) {
+        val line = port ?: return then(false)
+        val id = nextId++
+        pending[id] = { then(it?.optBoolean("ok") == true) }
+        line.postMessage(JSONObject().put("type", "clearContext").put("id", id).put("contextId", engineContextId(contextId)))
+    }
+
+    /**
      * Forgets the engine's own memory of the client certificates the session context [contextId]
      * chose for its sites, refusals included, which the engine's wipe of the context leaves
      * (SPEC, "Client certificates"). Nothing happens before the built-in extension runs, and then

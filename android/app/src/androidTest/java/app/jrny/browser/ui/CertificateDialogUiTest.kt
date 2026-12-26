@@ -44,17 +44,32 @@ class CertificateDialogUiTest {
         assertEquals(1, continued)
     }
 
+    /** A name the engine refused under an issuer it trusts tells only the name (SPEC, "Error pages"). */
     @Test
-    fun aPublicSitesDetailsSayWhatIsWrongAndOfferNoWayPast() {
-        var closed = 0
-        val refused = RefusedCertificate("https://shop.example.com/", "shop.example.com", 443, TestCertificate.certificate, issuerTrusted = true, canContinue = false)
-        compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { error("no way past") }, onDismiss = { closed++ }) } }
+    fun aPublicSiteRefusedForItsNameAloneIsToldOnlyThat() {
+        val refused = RefusedCertificate(
+            "https://shop.example.com/", "shop.example.com", 443, TestCertificate.certificate,
+            category = app.jrny.browser.engine.CertificateExceptions.ERROR_DOMAIN, canContinue = false,
+        )
+        compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { throw AssertionError("continued") }, onDismiss = {}) } }
         compose.onNodeWithText("shop.example.com has a certificate Okapi doesn't trust").assertExists()
         compose.onNodeWithText("Its certificate doesn't name this address.").assertExists()
-        // The engine trusts its issuer, so only the wrong name is told.
         compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertDoesNotExist()
         compose.onNodeWithTag("certificate-continue").assertDoesNotExist()
-        compose.onNodeWithTag("certificate-cancel").performClick()
-        assertEquals(1, closed)
+    }
+
+    /** A site on the internet gets the reasons and the engine's error code, and only Close (SPEC, "Error pages"). */
+    @Test
+    fun aPublicSiteGetsTheReasonsButNoContinue() {
+        val refused = RefusedCertificate(
+            "https://example.org/", "example.org", 443, TestCertificate.certificate,
+            category = app.jrny.browser.engine.CertificateExceptions.ERROR_TRUST, code = "MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT", canContinue = false,
+        )
+        compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { throw AssertionError("continued") }, onDismiss = {}) } }
+        compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertExists()
+        compose.onNodeWithText("Error code: MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT").assertExists()
+        compose.onNodeWithTag("certificate-no-way-past").assertExists()
+        compose.onNodeWithTag("certificate-continue").assertDoesNotExist()
+        compose.onNodeWithText("Close").assertExists()
     }
 }

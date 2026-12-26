@@ -256,6 +256,11 @@ data class Settings(
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
     val globalPrivacyControl: Boolean = true,
+    /**
+     * Whether certificate authorities installed in Android's settings vouch for sites as the public
+     * ones do. Off by default, as in Firefox (SPEC, "Connection security").
+     */
+    val trustDeviceCertificates: Boolean = false,
     /** Secure DNS, off by default (SPEC, "Secure DNS"). */
     val secureDns: SecureDns = SecureDns(),
     /**
@@ -330,6 +335,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(SIDEBAR_COLLAPSED, changed.sidebarCollapsed)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
+            putBoolean(TRUST_DEVICE_CERTIFICATES, changed.trustDeviceCertificates)
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
             putString(DNS_CUSTOM_ADDRESS, changed.secureDns.customAddress)
             putBoolean(DNS_STRICT, changed.secureDns.strict)
@@ -374,6 +380,16 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         get() = preferences.getBoolean(COOKIE_OFFER_ANSWERED, false)
         set(value) = preferences.edit { putBoolean(COOKIE_OFFER_ANSWERED, value) }
 
+    /** Whether the bar said that nothing saves sign-ins, as Android had no password manager (SPEC, "Browsing features"). It names no site. Not a setting. */
+    var signInNoticeShown: Boolean
+        get() = preferences.getBoolean(SIGN_IN_NOTICE_SHOWN, false)
+        set(value) = preferences.edit { putBoolean(SIGN_IN_NOTICE_SHOWN, value) }
+
+    /** Whether the person answered the offer to turn on "Check for new versions", either way (SPEC, "About"). Not a setting, so no backup carries it. */
+    var updateOfferAnswered: Boolean
+        get() = preferences.getBoolean(UPDATE_OFFER_ANSWERED, false)
+        set(value) = preferences.edit { putBoolean(UPDATE_OFFER_ANSWERED, value) }
+
     /**
      * Whether a camera or microphone ask asked Android for notifications already, for the
      * recording notification (SPEC, "Camera and microphone"), so it asks once. Not a setting, so
@@ -409,6 +425,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             sidebarCollapsed = preferences.getBoolean(SIDEBAR_COLLAPSED, defaults.sidebarCollapsed),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
+            trustDeviceCertificates = preferences.getBoolean(TRUST_DEVICE_CERTIFICATES, defaults.trustDeviceCertificates),
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == preferences.getString(DNS_PROVIDER, null) } ?: defaults.secureDns.provider,
                 customAddress = preferences.getString(DNS_CUSTOM_ADDRESS, null) ?: defaults.secureDns.customAddress,
@@ -447,9 +464,12 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val SIDEBAR_COLLAPSED = "sidebar_collapsed"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
+        const val UPDATE_OFFER_ANSWERED = "update_offer_answered"
+        const val SIGN_IN_NOTICE_SHOWN = "sign_in_notice_shown"
         const val RECORDING_NOTICE_ASKED = "recording_notice_asked"
         const val HTTPS_ONLY = "https_only"
         const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"
+        const val TRUST_DEVICE_CERTIFICATES = "trust_device_certificates"
         const val DNS_PROVIDER = "dns_provider"
         const val DNS_CUSTOM_ADDRESS = "dns_custom_address"
         const val DNS_STRICT = "dns_strict"

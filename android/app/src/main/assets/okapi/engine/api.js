@@ -114,9 +114,10 @@ this.okapiEngine = class extends ExtensionAPI {
           return {
             certificate: cert.getBase64DERString(),
             overridable: info.overridableErrorCategory !== Ci.nsITransportSecurityInfo.ERROR_UNSET,
-            // A wrong name or date is told only once the chain of authorities is trusted.
-            issuerTrusted: info.overridableErrorCategory === Ci.nsITransportSecurityInfo.ERROR_DOMAIN ||
-              info.overridableErrorCategory === Ci.nsITransportSecurityInfo.ERROR_TIME,
+            // The engine's own reason, as Firefox's error page names it: the worst of trust,
+            // name and time, and its error code.
+            category: info.overridableErrorCategory,
+            code: info.errorCodeString || "",
             hsts,
           };
         },
@@ -173,6 +174,30 @@ this.okapiEngine = class extends ExtensionAPI {
             }
             if (attributes.geckoViewSessionContextId === contextId) service.forgetRememberedDecision(entryKey);
           }
+        },
+        // Everything one session context keeps, as GeckoView's clearDataForSessionContext
+        // deletes it, with the same pattern and the same second call to the quota manager, but
+        // answered once every cleaner and the quota manager have finished (SPEC, "Clear browsing
+        // data"). GeckoView's own call passes no callback.
+        async clearContext(contextId) {
+          const pattern = { geckoViewSessionContextId: contextId };
+          // The cookie service keeps a private store's cookies apart, in memory, and reaches them
+          // only with privateBrowsingId set: the pattern without it, GeckoView's own, leaves them.
+          for (const each of [pattern, { ...pattern, privateBrowsingId: 1 }]) {
+            await new Promise((resolve, reject) => {
+              Services.clearData.deleteDataFromOriginAttributesPattern(each, {
+                onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()),
+              });
+            });
+          }
+          await new Promise((resolve, reject) => {
+            const request = Services.qms.clearStoragesForOriginAttributesPattern(JSON.stringify(pattern));
+            request.callback = () => (request.resultCode === Cr.NS_OK ? resolve() : reject(new Error("quota")));
+          });
+        },
+        async cookieCount(contextId, privateMode) {
+          const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
+          return Services.cookies.getCookiesWithOriginAttributes(JSON.stringify(pattern)).length;
         },
         async clearSiteData(host, contextId, privateMode) {
           const site = Services.eTLD.getSchemelessSiteFromHost(host);

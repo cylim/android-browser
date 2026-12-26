@@ -48,6 +48,25 @@
         ]
       },
       {
+        "name": "clearContext",
+        "type": "function",
+        "async": true,
+        "description": "Deletes everything one session context keeps, and resolves once every part of it has finished.",
+        "parameters": [
+          { "name": "contextId", "type": "string" }
+        ]
+      },
+      {
+        "name": "cookieCount",
+        "type": "function",
+        "async": true,
+        "description": "Counts the cookies one session context keeps, private or not, as the engine holds them.",
+        "parameters": [
+          { "name": "contextId", "type": "string" },
+          { "name": "privateMode", "type": "boolean" }
+        ]
+      },
+      {
         "name": "clearSiteData",
         "type": "function",
         "async": true,
