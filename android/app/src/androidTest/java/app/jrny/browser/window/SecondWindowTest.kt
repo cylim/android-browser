@@ -1,0 +1,126 @@
+package app.jrny.browser.window
+
+import android.app.Activity
+import android.content.Intent
+import android.graphics.Rect
+import android.net.Uri
+import androidx.test.core.app.ActivityScenario
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import app.jrny.browser.BrowserState
+import app.jrny.browser.JrnyApplication
+import app.jrny.browser.MainActivity
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestServer
+import app.jrny.browser.profile.Lock
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileColor
+import app.jrny.browser.profile.ProfileIcon
+import app.jrny.browser.rules.SitePattern
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * The real activities: a second browser window beside the first, each with a Profile of its own
+ * (SPEC, "Two browser windows"). On a tablet, or a phone already in split screen.
+ */
+@RunWith(AndroidJUnit4::class)
+class SecondWindowTest {
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val repositories = (context.applicationContext as JrnyApplication).services.repositories
+    private lateinit var personal: Profile
+    private lateinit var work: Profile
+    private lateinit var scenario: ActivityScenario<MainActivity>
+
+    @Before
+    fun start() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        await("the first window's Profile") { first().browser?.activeProfile?.value != null }
+        personal = onMain { first().browser!!.activeProfile.value!! }
+        work = runBlocking { repositories.profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also { repositories.profiles.activate(personal.id) } }
+        await("the first window keeps its Profile") { first().browser?.activeProfile?.value?.id == personal.id }
+    }
+
+    @After
+    fun close() {
+        onMain { second()?.finishAndRemoveTask() }
+        await("the second window closed") { second() == null }
+        runBlocking {
+            repositories.siteRules.rules.first().filter { it.profileId == work.id }.forEach { repositories.siteRules.delete(it) }
+            repositories.profiles.delete(work.id)
+            repositories.profiles.activate(personal.id)
+        }
+        scenario.close()
+    }
+
+    /** On the main thread: the activity of [type] that is resumed, if one is. */
+    private fun <A : Activity> resumed(type: Class<A>): A? =
+        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance(type).firstOrNull()
+
+    private fun first(): MainActivity = resumed(MainActivity::class.java)?.takeIf { it !is SecondWindowActivity }
+        ?: ActivityLifecycleMonitorRegistry.getInstance().let { monitor ->
+            listOf(Stage.STARTED, Stage.PAUSED, Stage.STOPPED).flatMap(monitor::getActivitiesInStage).filterIsInstance<MainActivity>().first { it !is SecondWindowActivity }
+        }
+
+    private fun second(): SecondWindowActivity? =
+        ActivityLifecycleMonitorRegistry.getInstance().let { monitor ->
+            listOf(Stage.RESUMED, Stage.STARTED, Stage.PAUSED, Stage.STOPPED).flatMap(monitor::getActivitiesInStage).filterIsInstance<SecondWindowActivity>().firstOrNull()
+        }
+
+    /** On the main thread. */
+    private fun secondBrowser(): BrowserState = second()!!.browser!!
+
+    /** Opens the second window with Work, as the Profile switcher's "Open in new window" does. */
+    private fun openWork() {
+        onMain { first().browser!!.openInNewWindow(work) }
+        await("the second window") { second()?.browser?.activeProfile?.value?.id == work.id }
+    }
+
+    @Test
+    fun theSecondWindowOpensBesideTheFirstWithItsOwnProfile() {
+        openWork()
+        await("beside the first") { first().isInMultiWindowMode && second()!!.isInMultiWindowMode }
+        val (a, b) = onMain { first().windowManager.currentWindowMetrics.bounds to second()!!.windowManager.currentWindowMetrics.bounds }
+        assertTrue("$a and $b overlap", !Rect.intersects(a, b))
+        assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
+        assertEquals(work.id, onMain { secondBrowser().activeProfile.value?.id })
+    }
+
+    @Test
+    fun aSiteRuleLinkForWorkLandsInWorksWindow() = TestServer(mapOf("/work-link" to "<title>work link</title>")).use { server ->
+        openWork()
+        val link = server.url("/work-link")
+        runBlocking { repositories.siteRules.save(null, SitePattern.forSiteOf(link)!!, work.id) }
+        // The link reaches the first window, the one another app's link starts.
+        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        await("in Work's window") { secondBrowser().active.value?.selected?.url == link }
+        assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
+        assertTrue(onMain { first().browser!!.active.value!!.tabs.none { it.url == link } })
+    }
+
+    @Test
+    fun homeClosesTheLocksOfBothWindowsAndMovingBetweenThemKeepsThemOpen() {
+        runBlocking { repositories.profiles.update(work.copy(locked = true)) }
+        openWork()
+        onMain { secondBrowser().unlock(setOf(Lock.Profile(work.id))) }
+        // To the first window and back.
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        await("the first window focused") { first().hasWindowFocus() }
+        context.startActivity(Intent(context, SecondWindowActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        await("the second window focused") { second()!!.hasWindowFocus() }
+        assertTrue("moving between the windows closed the lock", onMain { secondBrowser().covering(secondBrowser().active.value!!).isEmpty() })
+
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
+        await("the lock closed") { secondBrowser().covering(secondBrowser().active.value!!) == setOf<Lock>(Lock.Profile(work.id)) }
+    }
+}

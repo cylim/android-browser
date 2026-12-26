@@ -1,5 +1,6 @@
 package app.jrny.browser
 
+import androidx.compose.ui.graphics.asAndroidBitmap
 import app.jrny.browser.backup.Backups
 import app.jrny.browser.engine.ExtensionGate
 import app.jrny.browser.engine.ExtensionLimits
@@ -79,6 +80,33 @@ class BrowserServices(
     /** Where "Check for new versions" asks for the latest release: GitHub's list, or a test's server. */
     private val releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS,
 ) {
+    /**
+     * The browser windows, at most two, each with a Profile of its own (SPEC, "Two browser
+     * windows"). They follow the Active Profile: a link or a notification goes to the window that
+     * shows its Profile, and a deleted Profile's window shows another.
+     */
+    val windows = app.jrny.browser.window.BrowserWindows<BrowserState>()
+
+    /**
+     * What each Tab's page last looked like, for the Tab Overview's grid, in every window: in
+     * memory only, within room set by the device's memory, as the live Tabs are (SPEC, "Tab Overview").
+     */
+    val previews = app.jrny.browser.tab.TabPreviews<androidx.compose.ui.graphics.ImageBitmap>(liveTabLimit * PREVIEW_BYTES_PER_LIVE_TAB) {
+        it.asAndroidBitmap().allocationByteCount.toLong()
+    }
+
+    /**
+     * The pages and Back and Forward pages of the Tabs unloaded in this run, in any window, to
+     * bring them back when shown. Kept in memory only, never on disk (SPEC, "Tabs").
+     */
+    val unloadedStates = mutableMapOf<app.jrny.browser.tab.TabId, Pair<ProfileId, org.mozilla.geckoview.GeckoSession.SessionState>>()
+
+    /** The private stores whose session ended, emptied once no window has a page of them. */
+    val endedStores = mutableSetOf<app.jrny.browser.profile.WebProfile>()
+
+    /** A session without a page for each private store whose session goes on, for every window (BrowserState). */
+    val heldStores = mutableMapOf<app.jrny.browser.profile.WebProfile, org.mozilla.geckoview.GeckoSession>()
+
     /** The pages saved by "Save page", in the app's own storage (SPEC, "Saved pages"). */
     val savedPages = app.jrny.browser.library.SavedPages(java.io.File(context.noBackupFilesDir, "saved-pages"))
 
@@ -94,6 +122,13 @@ class BrowserServices(
 
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()
+
+    init {
+        // A link, a notification or a moved Tab goes to the window that shows its Profile, and a
+        // deleted Profile's window shows another (SPEC, "Two browser windows").
+        scope.launch { repositories.profiles.activations.collect(windows::activated) }
+        scope.launch { repositories.profiles.profiles.collect { all -> windows.profilesChanged(all.map { it.id }) } }
+    }
 
     /** "Clear when Okapi closes" (SPEC). */
     val clearOnClose: app.jrny.browser.profile.ClearOnClose by lazy {
@@ -219,6 +254,9 @@ class BrowserServices(
     private var recordingServed = false
 
     private companion object {
+        /** Room for the Tab Overview's previews for each Tab the device keeps live: about 12 previews. */
+        const val PREVIEW_BYTES_PER_LIVE_TAB = 4L * 1024 * 1024
+
         /** How long a push keeps the process and its Profile's engine work, within Android's 10 seconds for a receiver. */
         const val WAKE_MS = 8_000L
     }

@@ -31,6 +31,8 @@ import app.jrny.browser.address.WebAddress
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.shortcut.LauncherShortcuts
 import app.jrny.browser.window.OpenInOkapi
+import app.jrny.browser.window.SecondWindowActivity
+import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import android.widget.Toast
@@ -43,7 +45,7 @@ import app.jrny.browser.ui.SystemBarsFollowTheme
 import app.jrny.browser.ui.theme.JrnyTheme
 import app.jrny.browser.ui.theme.isDark
 
-class MainActivity : ComponentActivity() {
+open class MainActivity : ComponentActivity() {
 
     /** The Profiles and their Tabs. Visible to tests, which drive and inspect it. */
     @VisibleForTesting
@@ -66,8 +68,26 @@ class MainActivity : ComponentActivity() {
 
         // Tabs come back from the database, after a recreation or after Android killed the app.
         val app = application as JrnyApplication
-        val browser = BrowserState(this, app.services, lifecycleScope)
+        // A request for the browser while one window is open goes to that window, unless it asks
+        // for a window of its own (SPEC, "Two browser windows").
+        val open = app.services.windows.focusedLast?.activityClass
+        if (savedInstanceState == null && !intent.hasExtra(EXTRA_PROFILE) && open != null && open != javaClass) {
+            startActivity(Intent(intent).setClass(this, open).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            finish()
+            return
+        }
+        // Only the Profile's id is kept, never a Tab or anything private.
+        val restored = (savedInstanceState?.getString(KEY_PROFILE) ?: intent.getStringExtra(EXTRA_PROFILE))?.let(::ProfileId)
+        val browser = BrowserState(this, app.services, lifecycleScope, restored)
         this.browser = browser
+        browser.activityClass = javaClass
+        browser.onBringToFront = { startActivity(Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+        browser.onCloseWindow = { finishAndRemoveTask() }
+        browser.onOpenWindow = { profile ->
+            val other = if (this is SecondWindowActivity) MainActivity::class.java else SecondWindowActivity::class.java
+            // Beside this one in split screen, else a window of its own in Recents.
+            startActivity(Intent(this, other).putExtra(EXTRA_PROFILE, profile.value).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT))
+        }
         savedInstanceState?.let(browser::restoreUndo)
         // Not after a restore: the link's Tab is already saved, and would open a second time.
         if (savedInstanceState == null) {
@@ -321,6 +341,7 @@ class MainActivity : ComponentActivity() {
     /** Leaving the app closes every lock that is on (SPEC, "Locks"). */
     override fun onStart() {
         super.onStart()
+        browser?.started()
         browser?.foreground()
         // While the window shows, a download a broken connection stopped goes on once the device is online again.
         runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(online) }
@@ -336,7 +357,8 @@ class MainActivity : ComponentActivity() {
         super.onStop()
         runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(online) }
         browser?.flush()
-        browser?.lockAll()
+        // Every lock closes once no browser window is left on screen.
+        browser?.stopped()
         // What changed here reaches the folder when the person leaves (SPEC, "Sync").
         browser?.sync?.syncSoon()
     }
@@ -351,9 +373,17 @@ class MainActivity : ComponentActivity() {
         if (!isInPictureInPictureMode && !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) browser?.lockAll()
     }
 
+    /** The window that has the focus, in split screen too, is where links and new Tabs go. */
+    override fun onTopResumedActivityChanged(isTopResumedActivity: Boolean) {
+        super.onTopResumedActivityChanged(isTopResumedActivity)
+        browser?.hasFocus = isTopResumedActivity
+        if (isTopResumedActivity) browser?.focused()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         browser?.saveUndo(outState)
+        browser?.profile?.let { outState.putString(KEY_PROFILE, it.value) }
     }
 
     override fun onDestroy() {
@@ -366,5 +396,15 @@ class MainActivity : ComponentActivity() {
         browser?.destroy()
         browser = null
         super.onDestroy()
+    }
+
+    companion object {
+        /** The Profile a new window opens with: its id, which isn't private. */
+        const val EXTRA_PROFILE = "app.jrny.browser.extra.PROFILE"
+        private const val KEY_PROFILE = "window-profile"
+
+        /** The browser window focused last, where a link from another app goes, or the first one. */
+        fun windowClass(context: android.content.Context): Class<*> =
+            (context.applicationContext as JrnyApplication).services.windows.focusedLast?.activityClass ?: MainActivity::class.java
     }
 }

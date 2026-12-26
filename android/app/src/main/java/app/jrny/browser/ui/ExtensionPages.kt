@@ -70,8 +70,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExtensionPopup(private: Boolean, profiles: List<Profile>) {
-    val popup = Extensions.popup ?: return
+fun ExtensionPopup(window: Any?, private: Boolean, profiles: List<Profile>) {
+    val popup = Extensions.popup?.takeIf { Extensions.shownIn(window) } ?: return
     ModalBottomSheet(
         onDismissRequest = Extensions::closePopup,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
@@ -99,8 +99,8 @@ fun ExtensionPopup(private: Boolean, profiles: List<Profile>) {
  * opened from, and Close closes them all.
  */
 @Composable
-fun ExtensionPagePanel(contentPadding: PaddingValues, profiles: List<Profile>) {
-    val page = Extensions.pages.lastOrNull() ?: return
+fun ExtensionPagePanel(window: Any?, contentPadding: PaddingValues, profiles: List<Profile>) {
+    val page = Extensions.pages.lastOrNull()?.takeIf { Extensions.shownIn(window) } ?: return
     PanelFrame(
         tag = "panel-ExtensionPage",
         title = nameOf(page.extension),

@@ -154,6 +154,20 @@
         </activity>
 
         <!--
+            The second browser window, beside the first, showing another Profile (SPEC, "Two
+            browser windows"). Its own task, so Recents keeps a card for each window. Only Okapi
+            opens it.
+        -->
+        <activity
+            android:name=".window.SecondWindowActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:supportsPictureInPicture="true"
+            android:taskAffinity="app.jrny.browser.window2"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!--
             Incoming Links and Custom Tabs (SPEC). Exactly this filter, web links with no host, is
             what makes Android list the app as a browser and offer it as the default one. It shows
             nothing: a Custom Tab opens over the app that asked, in that app's task, and any other

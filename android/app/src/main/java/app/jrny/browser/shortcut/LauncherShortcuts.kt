@@ -38,7 +38,7 @@ class NewTabActivity : Activity() {
         super.onCreate(savedInstanceState)
         val action = intent?.action?.takeIf { it == LauncherShortcuts.ACTION_NEW_TAB || it == LauncherShortcuts.ACTION_NEW_PRIVATE_TAB }
         if (action != null && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
-            startActivity(Intent(this, MainActivity::class.java).setAction(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            startActivity(Intent(this, MainActivity.windowClass(this)).setAction(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
         finish()
     }

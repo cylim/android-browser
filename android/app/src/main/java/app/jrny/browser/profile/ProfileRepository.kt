@@ -3,6 +3,8 @@ package app.jrny.browser.profile
 import app.jrny.browser.data.ProfileDao
 import app.jrny.browser.data.ProfileEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 
 /** The Profiles and which one is active (SPEC, "Profiles"). */
@@ -13,6 +15,13 @@ class ProfileRepository(private val dao: ProfileDao) {
 
     /** The Active Profile. Null only before [ensureFirstProfile] has run. */
     val activeProfile: Flow<Profile?> = dao.observeActive().map { it?.let(::toProfile) }
+
+    /**
+     * Each time a Profile becomes the Active Profile, even the one that already was: a link, a
+     * notification or a moved Tab asks for it (SPEC, "Two browser windows"). A rename or a lock
+     * turned on doesn't count.
+     */
+    val activations: Flow<ProfileId> = dao.observeActive().filterNotNull().distinctUntilChangedBy { it.id to it.activation }.map { ProfileId(it.id.toString()) }
 
     /** How many deleted Profiles still wait for their web data to be wiped at the next cold start. */
     val pendingDeletionCount: Flow<Int> = dao.observePendingCount()

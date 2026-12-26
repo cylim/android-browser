@@ -101,6 +101,27 @@ object Extensions : ExtensionSwitch {
     /** Extensions' other pages open in Okapi, the shown one last. */
     val pages = mutableStateListOf<ExtensionPage>()
 
+    /**
+     * The browser window that shows [popup] and [pages]: the one with the focus when the last of
+     * them opened, or null for any (SPEC, "Two browser windows").
+     */
+    private var pagesWindow: Any? by mutableStateOf(null)
+
+    /** The browser window with the focus, which the app sets. */
+    var focusedWindow: () -> Any? = { null }
+
+    /** Whether [window] shows the extensions' popup and pages. */
+    fun shownIn(window: Any?): Boolean = pagesWindow.let { it == null || window == null || it === window }
+
+    /** [window] closes: another one shows what it showed. */
+    fun windowClosed(window: Any) {
+        if (pagesWindow === window) pagesWindow = null
+    }
+
+    private fun opensInFocusedWindow() {
+        pagesWindow = focusedWindow()
+    }
+
     /** What Okapi asks about an extension: to add it, to let an update or the extension have more. */
     var ask: ExtensionAsk? by mutableStateOf(null)
         private set
@@ -311,6 +332,7 @@ object Extensions : ExtensionSwitch {
     /** Opens [extension]'s settings page, if it has one. */
     fun openSettings(extension: WebExtension) {
         val url = extension.metaData.optionsPageUrl ?: return
+        opensInFocusedWindow()
         pages += ExtensionPage(extension, newSession(extension).apply { loadUri(url) })
     }
 
@@ -328,6 +350,7 @@ object Extensions : ExtensionSwitch {
      */
     fun openCookieNotices() {
         val ublock = cookieNoticeBlocker ?: return
+        opensInFocusedWindow()
         pages += ExtensionPage(ublock, newSession(ublock).apply { loadUri(cookieNoticesAddress(ublock.metaData.baseUrl)) })
     }
 
@@ -562,6 +585,7 @@ object Extensions : ExtensionSwitch {
         override fun onOpenPopup(extension: WebExtension, action: WebExtension.Action): GeckoResult<GeckoSession> {
             popup?.session?.closeShown()
             val page = ExtensionPage(extension, newSession(extension))
+            opensInFocusedWindow()
             popup = page
             return GeckoResult.fromValue(page.session)
         }
@@ -579,6 +603,7 @@ object Extensions : ExtensionSwitch {
             // GeckoView hands over the address but leaves loading it to the app.
             val session = newSession(source)
             session.loadUri(url)
+            opensInFocusedWindow()
             pages += ExtensionPage(source, session)
             return GeckoResult.fromValue(session)
         }

@@ -29,7 +29,7 @@ class LinkActivity : Activity() {
                         .setFlags(0),
                 )
             } else {
-                startActivity(Intent(Intent.ACTION_VIEW, address).setClass(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                startActivity(Intent(Intent.ACTION_VIEW, address).setClass(this, MainActivity.windowClass(this)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
         }
         finish()

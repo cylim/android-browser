@@ -53,6 +53,9 @@ class TabPreviews<T : Any>(private val maxBytes: Long, private val sizeOf: (T) -
     /** Drops every Private Tab's preview. */
     fun removePrivate() = removeIf { id, _ -> id.value < 0 }
 
+    /** Drops the Private Tabs' previews of [profiles], whose Private Tabs closed with their window. */
+    fun removePrivate(profiles: Set<ProfileId>) = removeIf { id, owner -> id.value < 0 && owner in profiles }
+
     /** Keeps at most [fraction] of the room previews may take: Android warned that memory runs short. */
     fun trim(fraction: Double) {
         synchronized(this) { trimTo((maxBytes * fraction).toLong()) }

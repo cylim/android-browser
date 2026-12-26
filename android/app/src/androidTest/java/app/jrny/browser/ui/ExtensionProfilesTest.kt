@@ -152,6 +152,45 @@ class ExtensionProfilesTest {
     }
 
     @Test
+    fun withTwoWindowsAnExtensionLimitedToWorkRunsOnlyWhileTheOtherWindowsPersonalPageIsAway() {
+        val limited = install(LIMITED)
+        val personal = active()
+        val (work) = createWorkAndLimit(limited)
+        fun on() = Extensions.installed.first { it.id == LIMITED_ID }.metaData.enabled
+        assertTrue(onMain { on() })
+        // A second window shows Personal beside Work's window (SPEC, "Two browser windows").
+        val second = onMain { BrowserState(context, services, scope, restoredProfile = personal.id) }
+        try {
+            await("Personal in the second window") { second.active.value?.profile?.id == personal.id }
+            val shown = onMain { second.active.value!!.selected }
+            val page = onMain {
+                second.started()
+                second.tabFor(shown).also { second.shown(shown.id) }
+            }
+            await("off beside Personal's page", timeoutMs = 30_000) { !on() }
+            // Work's window takes the focus: the extension stays off while Personal's page is on screen.
+            onMain { browser.focused() }
+            Thread.sleep(2_000)
+            assertFalse("the extension ran beside Personal's page", onMain { on() })
+            assertTrue(onMain { second.isLive(shown.id) })
+
+            // The second window leaves the screen: its page unloads, and then the extension runs.
+            onMain { second.stopped() }
+            await("on once Personal's page is gone", timeoutMs = 30_000) { on() && !second.isLive(shown.id) }
+            assertNothingOfPersonal(reportAfterLoading("/work-again", "work again"))
+
+            // Back on screen, its Tab is shown again, and the extension stops before its page loads.
+            onMain { second.started() }
+            await("the shown Tab asked for again") { second.shownReloads == 1 }
+            val again = onMain { second.tabFor(shown).also { second.shown(shown.id) } }
+            assertTrue(again !== page)
+            await("off again", timeoutMs = 30_000) { !on() }
+        } finally {
+            onMain { second.destroy() }
+        }
+    }
+
+    @Test
     fun whateverStateTheEngineWasLeftInAnotherProfilesPageLoadsOnlyOnceTheExtensionStopped() {
         val limited = install(LIMITED)
         val personal = active()

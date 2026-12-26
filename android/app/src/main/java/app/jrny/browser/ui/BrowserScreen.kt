@@ -379,7 +379,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
-    SideEffect { Extensions.openWeb = { url, private -> browser.openFromExtension(profile, url, private) } }
+    // The window with the focus, of two (SPEC, "Two browser windows").
+    SideEffect { if (browser.hasFocus) Extensions.openWeb = { url, private -> browser.openFromExtension(profile, url, private) } }
 
     @Composable
     fun Editor() = editing?.let { target ->
@@ -425,8 +426,10 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     }
 
     val selected = current.selected.id
+    // Read again when the window returns after its shown Tab unloaded for another window's extensions.
+    val reloads = browser.shownReloads
     val tab = browser.tabFor(current.selected)
-    LaunchedEffect(selected) { browser.shown(selected) }
+    LaunchedEffect(selected, reloads) { browser.shown(selected) }
     // The Active Profile's site icons. Made anew when one is saved, so the Tab list looks again.
     val iconVersion by browser.siteIcons.version.collectAsState()
     val siteIcons = remember(profile.id, iconVersion) {
@@ -452,6 +455,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             startPagePages = startPagePages,
             siteSettings = siteSettings,
             links = links,
+            window = browser,
+            focused = browser.hasFocus,
         )
         }
         // Outside the Settings panel: replacing every Profile can take the window elsewhere.
@@ -492,6 +497,10 @@ fun BrowserWindow(
     startPagePages: ProfilePages? = ProfilePages(profiles.active.id, tabs.pins.items, library.visits),
     siteSettings: SiteSettingsUi = SiteSettingsUi(),
     links: LinksUi = LinksUi(),
+    /** Which of two browser windows this is, for the extensions' popup and pages, which show in one (SPEC, "Two browser windows"). */
+    window: Any? = null,
+    /** False while the other browser window has the focus: then this page isn't the extensions' "active tab". */
+    focused: Boolean = true,
 ) {
     // Back closes Reader view, then goes back in the page's history. Past a new window's first
     // page, it closes the window's Tab, and its opener shows again.
@@ -580,12 +589,12 @@ fun BrowserWindow(
         }
     }
     // Extensions' own pages lie over any panel, and Back closes them first.
-    BackHandler(enabled = Extensions.pages.isNotEmpty(), onBack = Extensions::closePage)
+    BackHandler(enabled = Extensions.pages.isNotEmpty() && Extensions.shownIn(window), onBack = Extensions::closePage)
     // Extensions' popups and their "active tab" are the page's that shows.
     val engine = Engine.runtime(context).webExtensionController
-    DisposableEffect(tab.session, tab.opening) {
-        // A new window's session isn't open yet.
-        val session = tab.session.takeIf { !tab.opening }
+    DisposableEffect(tab.session, tab.opening, focused) {
+        // A new window's session isn't open yet. Of two browser windows, only the focused one's page.
+        val session = tab.session.takeIf { !tab.opening && focused }
         session?.let { engine.setTabActive(it, true) }
         onDispose { session?.let { engine.setTabActive(it, false) } }
     }
@@ -1045,8 +1054,8 @@ fun BrowserWindow(
                 } else {
                     null
                 },
-                panel = if (Extensions.pages.isNotEmpty()) {
-                    { padding -> ExtensionPagePanel(padding, profiles.all) }
+                panel = if (Extensions.pages.isNotEmpty() && Extensions.shownIn(window)) {
+                    { padding -> ExtensionPagePanel(window, padding, profiles.all) }
                 } else panel?.let { open ->
                     // The panel follows a back swipe (SPEC, "Layout").
                     { padding -> Box(Modifier.backPreview(panelBack)) {
@@ -1229,7 +1238,7 @@ fun BrowserWindow(
     }
     // What its scripts and form fields ask: alerts, questions, lists, dates and colors.
     PagePrompts(tab)
-    ExtensionPopup(private, profiles.all)
+    ExtensionPopup(window, private, profiles.all)
     ExtensionAsks()
 
     // Translate page: the languages, and the models' size before anything downloads (SPEC, "Translate pages").
