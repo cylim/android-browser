@@ -199,6 +199,7 @@ class SettingsUiTest {
             }
         }.toMap()
         val expected = mapOf(
+            "setting-default-browser" to "General",
             "setting-safe-browsing" to "Safety",
             "setting-https-only" to "Safety",
             "setting-secure-dns" to "Safety",
@@ -207,7 +208,9 @@ class SettingsUiTest {
             "setting-lock-private-tabs" to "Safety",
             "setting-password-manager" to "Safety",
             "setting-compact-tabs" to "Theme",
-            "setting-inactive-tabs" to "Theme",
+            "setting-address-bar-top" to "Theme",
+            "setting-inactive-tabs" to "Tabs",
+            "setting-close-old-tabs" to "Tabs",
             "setting-text-follows-device" to "Pages",
             "setting-darken-pages" to "Pages",
             "setting-pull-to-refresh" to "Pages",
@@ -217,7 +220,9 @@ class SettingsUiTest {
             "setting-sync" to "Sync",
             "setting-export-backup" to "Backup",
         )
-        assertEquals(expected, groups.filterKeys { it in expected })
+        // Android 10 to 12 have no per-app language, so no Language row.
+        val language = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) mapOf("setting-language" to "General") else emptyMap()
+        assertEquals(expected + language, groups.filterKeys { it in expected || it == "setting-language" })
     }
 
     @Test

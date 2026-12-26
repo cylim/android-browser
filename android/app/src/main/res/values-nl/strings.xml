@@ -11,6 +11,7 @@
     <string name="reload">Opnieuw laden</string>
     <string name="stop">Laden stoppen</string>
     <string name="tabs">Tabbladen</string>
+    <string name="general">Algemeen</string>
     <string name="new_tab">Nieuw tabblad</string>
     <string name="open_new_tab">Een nieuw tabblad openen</string>
     <string name="new_private_tab">Nieuw privétabblad</string>
@@ -367,6 +368,7 @@
     <string name="take_photo">Foto maken</string>
     <string name="record_video">Video opnemen</string>
     <string name="file_not_handed">Okapi kon dit bestand niet aan de pagina geven. Het apparaat heeft misschien geen ruimte meer.</string>
+    <string name="files_partly_handed">Bestanden doorgegeven aan de pagina: %1$d van %2$d. Okapi kon de rest niet kopiëren. Het apparaat heeft misschien geen ruimte meer.</string>
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>
@@ -456,6 +458,8 @@
     <string name="reader_view_close">Leesweergave sluiten</string>
     <string name="reader_view_none">Deze pagina heeft geen artikel om in leesweergave te tonen.</string>
     <string name="find_count">%1$d van %2$d</string>
+    <string name="find_count_spoken">Overeenkomst %1$d van %2$d</string>
+    <string name="find_no_matches">Geen overeenkomsten</string>
     <string name="find_previous">Vorige overeenkomst</string>
     <string name="find_next">Volgende overeenkomst</string>
     <string name="close_find">Zoeken op pagina sluiten</string>
@@ -505,6 +509,8 @@
     <string name="next">Volgende</string>
     <string name="error_offline_title">Geen verbinding</string>
     <string name="error_offline_body">%1$s was niet bereikbaar. Controleer of het apparaat online is.</string>
+    <string name="error_timed_out_title">De website deed er te lang over</string>
+    <string name="error_timed_out_body">%1$s antwoordde niet op tijd, of de verbinding werd verbroken. Probeer het zo opnieuw.</string>
     <string name="error_not_found_title">Site niet gevonden</string>
     <string name="error_not_found_body">Geen site antwoordt op %1$s. Controleer het adres op een typfout.</string>
     <string name="error_insecure_title">Verbinding is niet beveiligd</string>
@@ -888,6 +894,7 @@
     <string name="certificate_problem_self_signed">Het apparaat heeft het certificaat zelf ondertekend, dus geen instantie staat ervoor in.</string>
     <string name="certificate_problem_unknown_issuer">Een instantie die Okapi niet vertrouwt heeft het certificaat uitgegeven.</string>
     <string name="certificate_continue_warning">Ga alleen verder als dit een eigen apparaat in je netwerk is, zoals je router of NAS: iemand anders kan zich ervoor uitgeven. Okapi laat dit certificaat dan voor %1$s alleen in dit profiel door, tot je de app sluit, en een rood doorgestreept slot in het adresveld markeert de site als Niet veilig.</string>
+    <string name="certificate_public_warning">Okapi opent %1$s niet: een openbare website heeft geen reden voor een certificaat dat Okapi niet kan vertrouwen, en iemand doet zich misschien als de website voor. Is de website van jou, vernieuw of herstel dan het certificaat.</string>
     <string name="certificate_continue">Doorgaan naar %1$s</string>
     <string name="not_secure">Niet veilig</string>
     <string name="site_setting_javascript">JavaScript</string>

@@ -43,4 +43,18 @@ class CertificateDialogUiTest {
         compose.onNodeWithTag("certificate-continue").performClick()
         assertEquals(1, continued)
     }
+
+    @Test
+    fun aPublicSitesDetailsSayWhatIsWrongAndOfferNoWayPast() {
+        var closed = 0
+        val refused = RefusedCertificate("https://shop.example.com/", "shop.example.com", 443, TestCertificate.certificate, issuerTrusted = true, canContinue = false)
+        compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { error("no way past") }, onDismiss = { closed++ }) } }
+        compose.onNodeWithText("shop.example.com has a certificate Okapi doesn't trust").assertExists()
+        compose.onNodeWithText("Its certificate doesn't name this address.").assertExists()
+        // The engine trusts its issuer, so only the wrong name is told.
+        compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertDoesNotExist()
+        compose.onNodeWithTag("certificate-continue").assertDoesNotExist()
+        compose.onNodeWithTag("certificate-cancel").performClick()
+        assertEquals(1, closed)
+    }
 }

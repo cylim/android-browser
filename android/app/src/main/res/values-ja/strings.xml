@@ -11,6 +11,7 @@
     <string name="reload">再読み込み</string>
     <string name="stop">読み込みを中止</string>
     <string name="tabs">タブ</string>
+    <string name="general">全般</string>
     <string name="new_tab">新しいタブ</string>
     <string name="open_new_tab">新しいタブを開く</string>
     <string name="new_private_tab">新しいプライベートタブ</string>
@@ -358,6 +359,7 @@
     <string name="take_photo">写真を撮る</string>
     <string name="record_video">動画を撮る</string>
     <string name="file_not_handed">Okapi はこのファイルをページに渡せませんでした。端末の空き容量が不足している可能性があります。</string>
+    <string name="files_partly_handed">ページに渡したファイル: %2$d 件中 %1$d 件。残りは Okapi がコピーできませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
@@ -446,6 +448,8 @@
     <string name="reader_view_close">リーダー表示を閉じる</string>
     <string name="reader_view_none">このページにはリーダー表示で見られる記事がありません。</string>
     <string name="find_count">%1$d / %2$d</string>
+    <string name="find_count_spoken">%2$d 件中 %1$d 件目</string>
+    <string name="find_no_matches">一致なし</string>
     <string name="find_previous">前の一致</string>
     <string name="find_next">次の一致</string>
     <string name="close_find">ページ内検索を閉じる</string>
@@ -494,6 +498,8 @@
     <string name="next">次へ</string>
     <string name="error_offline_title">接続されていません</string>
     <string name="error_offline_body">%1$s に接続できませんでした。端末がオンラインか確認してください。</string>
+    <string name="error_timed_out_title">サイトの応答に時間がかかりすぎました</string>
+    <string name="error_timed_out_body">%1$s が時間内に応答しなかったか、接続が切れました。少し待ってからもう一度お試しください。</string>
     <string name="error_not_found_title">サイトが見つかりません</string>
     <string name="error_not_found_body">%1$s で応答するサイトはありません。アドレスの入力ミスを確認してください。</string>
     <string name="error_insecure_title">安全な接続ではありません</string>
@@ -867,6 +873,7 @@
     <string name="certificate_problem_self_signed">デバイスが証明書に自分で署名しているため、保証する認証局がありません。</string>
     <string name="certificate_problem_unknown_issuer">証明書は Okapi が信頼していない認証局が発行しました。</string>
     <string name="certificate_continue_warning">ルーターや NAS など、自分のネットワーク上の自分のデバイスである場合にのみ続行してください。別の誰かがなりすましている可能性があります。続行すると Okapi はアプリを閉じるまで、このプロファイルでのみ %1$s のこの証明書を通し、アドレス欄に赤い斜線付きの鍵を表示して、サイトが「安全ではありません」ことを示します。</string>
+    <string name="certificate_public_warning">Okapi は %1$s を開きません。公開サイトが Okapi が信頼できない証明書を使う理由はなく、誰かがそのサイトになりすましている可能性があります。ご自身のサイトなら、証明書を更新または修正してください。</string>
     <string name="certificate_continue">%1$s に進む</string>
     <string name="not_secure">安全ではありません</string>
     <string name="site_setting_javascript">JavaScript</string>

@@ -3,6 +3,7 @@ package app.jrny.browser.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
@@ -108,6 +109,12 @@ class PageToolsUiTest {
         compose.onNodeWithText("1 of 2").assertExists()
         compose.onNodeWithTag("find-next").performClick()
         compose.waitUntil(10_000) { tab.findInPage.state?.current == 2 }
+        // A screen reader is told each change of the count, in words.
+        val count = compose.onNodeWithTag("find-count").fetchSemanticsNode().config
+        assertEquals(LiveRegionMode.Polite, count.getOrNull(SemanticsProperties.LiveRegion))
+        assertEquals(listOf("Match 2 of 2"), count.getOrNull(SemanticsProperties.ContentDescription))
+        compose.onNodeWithTag("find-field").performTextInput("zzz")
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("find-count").fetchSemanticsNodes().singleOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription) == listOf("No matches") }
 
         // Closing brings the address bar back.
         compose.onNodeWithTag("find-close").performClick()

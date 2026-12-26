@@ -521,6 +521,29 @@ class PageAsksUiTest {
         }
     }
 
+    @Test
+    fun aFileThatCantBeHandedLeavesThePageTheOthers() {
+        val own = File(instrumentation.targetContext.filesDir, "secret.txt").apply { writeText("not for pages") }
+        val photo = cacheFile("captures", "photo-2.jpg", "a photo")
+        try {
+            show()
+            load(
+                serve(
+                    "<title>upload</title><input id=f type=file multiple style='position:fixed;inset:0;width:100%;height:100%'>" +
+                        "<script>f.onchange = () => { document.title = 'got ' + f.files.length + ' ' + f.files[0].name }</script>",
+                ),
+            )
+            awaitTitle("upload")
+            tapPage()
+            compose.waitUntil(15_000) { exists("file-source-dialog") }
+            // The page gets the one it can read; a message says 1 of 2 went.
+            compose.runOnUiThread { tab.answerFileChooser(listOf(Uri.fromFile(photo), Uri.fromFile(own))) }
+            awaitTitle("got 1 photo-2.jpg")
+        } finally {
+            own.delete()
+        }
+    }
+
     /**
      * A page with a video drawn from a canvas, shaped like the screen is held now: tall on a phone
      * in portrait, wide on a tablet in landscape. Asking for the orientation the screen already

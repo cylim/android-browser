@@ -122,7 +122,8 @@ class FileChooserAsk internal constructor(
      * Hands the page [files], and gives back the files on disk it handed. Each goes as a file
      * GeckoView can read ([UploadFiles]); copying one shared by another app takes as long as
      * reading it. None of them readable counts as none chosen, and a message says so: a copy fails
-     * when the device runs out of space.
+     * when the device runs out of space. Some of them unreadable, the page gets the rest, and a
+     * message says how many of how many it got.
      */
     suspend fun answer(files: List<Uri>): List<File> {
         val wanted = if (multiple) files else files.take(1)
@@ -132,6 +133,8 @@ class FileChooserAsk internal constructor(
             reply.dismiss()
             return emptyList()
         }
+        // A page handed fewer files than were picked would send a form short of them unseen.
+        if (chosen.size < wanted.size) Toast.makeText(context, context.getString(R.string.files_partly_handed, chosen.size, wanted.size), Toast.LENGTH_LONG).show()
         reply.confirm { if (multiple) it.confirm(context, chosen.toTypedArray()) else it.confirm(context, chosen.first()) }
         return chosen.mapNotNull { it.path?.let(::File) }
     }

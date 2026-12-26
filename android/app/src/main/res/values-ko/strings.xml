@@ -11,6 +11,7 @@
     <string name="reload">새로고침</string>
     <string name="stop">로드 중지</string>
     <string name="tabs">탭</string>
+    <string name="general">일반</string>
     <string name="new_tab">새 탭</string>
     <string name="open_new_tab">새 탭 열기</string>
     <string name="new_private_tab">새 비공개 탭</string>
@@ -358,6 +359,7 @@
     <string name="take_photo">사진 찍기</string>
     <string name="record_video">동영상 녹화</string>
     <string name="file_not_handed">Okapi가 이 파일을 페이지에 전달하지 못했습니다. 기기 저장공간이 부족할 수 있습니다.</string>
+    <string name="files_partly_handed">페이지에 전달된 파일: %2$d개 중 %1$d개. Okapi가 나머지를 복사하지 못했습니다. 기기 저장공간이 부족할 수 있습니다.</string>
     <string name="http_auth_title">%1$s에 로그인</string>
     <string name="http_auth_realm">사이트 메시지: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi는 여기에 입력한 내용을 보관하지 않습니다. 비밀번호 관리자가 채워 줄 수 있습니다.</string>
@@ -446,6 +448,8 @@
     <string name="reader_view_close">읽기 모드 닫기</string>
     <string name="reader_view_none">이 페이지에는 읽기 모드로 볼 기사가 없습니다.</string>
     <string name="find_count">%1$d/%2$d</string>
+    <string name="find_count_spoken">%2$d개 중 %1$d번째 일치</string>
+    <string name="find_no_matches">일치하는 항목 없음</string>
     <string name="find_previous">이전 결과</string>
     <string name="find_next">다음 결과</string>
     <string name="close_find">페이지에서 찾기 닫기</string>
@@ -494,6 +498,8 @@
     <string name="next">다음</string>
     <string name="error_offline_title">연결 없음</string>
     <string name="error_offline_body">%1$s에 연결할 수 없습니다. 기기가 온라인 상태인지 확인하세요.</string>
+    <string name="error_timed_out_title">사이트 응답이 너무 오래 걸렸습니다</string>
+    <string name="error_timed_out_body">%1$s이(가) 제때 응답하지 않았거나 연결이 끊어졌습니다. 잠시 후 다시 시도하세요.</string>
     <string name="error_not_found_title">사이트를 찾을 수 없음</string>
     <string name="error_not_found_body">%1$s에서 응답하는 사이트가 없습니다. 주소에 오타가 있는지 확인하세요.</string>
     <string name="error_insecure_title">안전하지 않은 연결</string>
@@ -867,6 +873,7 @@
     <string name="certificate_problem_self_signed">기기가 인증서에 직접 서명했기 때문에 이를 보증하는 기관이 없습니다.</string>
     <string name="certificate_problem_unknown_issuer">Okapi가 신뢰하지 않는 기관이 인증서를 발급했습니다.</string>
     <string name="certificate_continue_warning">공유기나 NAS처럼 내 네트워크에 있는 내 기기인 경우에만 계속하세요. 다른 사람이 이 기기로 위장하고 있을 수 있습니다. 계속하면 Okapi는 앱을 닫을 때까지 이 프로필에서만 %1$s의 이 인증서를 허용하며, 주소 입력란의 빨간색 사선 자물쇠가 사이트를 안전하지 않음으로 표시합니다.</string>
+    <string name="certificate_public_warning">Okapi는 %1$s을(를) 열지 않습니다. 공개 사이트가 Okapi가 신뢰할 수 없는 인증서를 쓸 이유가 없으며, 누군가 그 사이트를 사칭하고 있을 수 있습니다. 내 사이트라면 인증서를 갱신하거나 고치세요.</string>
     <string name="certificate_continue">%1$s(으)로 계속</string>
     <string name="not_secure">안전하지 않음</string>
     <string name="site_setting_javascript">JavaScript</string>

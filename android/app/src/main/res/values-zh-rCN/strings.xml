@@ -11,6 +11,7 @@
     <string name="reload">重新加载</string>
     <string name="stop">停止加载</string>
     <string name="tabs">标签页</string>
+    <string name="general">常规</string>
     <string name="new_tab">新建标签页</string>
     <string name="open_new_tab">打开新标签页</string>
     <string name="new_private_tab">新建隐私标签页</string>
@@ -358,6 +359,7 @@
     <string name="take_photo">拍照</string>
     <string name="record_video">录制视频</string>
     <string name="file_not_handed">Okapi 无法将此文件交给网页。设备的存储空间可能已满。</string>
+    <string name="files_partly_handed">已交给网页的文件：%1$d/%2$d。Okapi 无法复制其余文件。设备存储空间可能已满。</string>
     <string name="http_auth_title">登录 %1$s</string>
     <string name="http_auth_realm">网站提示：“%1$s”</string>
     <string name="http_auth_not_kept">Okapi 不会保存你在这里输入的内容。密码管理器可以帮你填写。</string>
@@ -446,6 +448,8 @@
     <string name="reader_view_close">关闭阅读视图</string>
     <string name="reader_view_none">此页面没有可在阅读视图中显示的文章。</string>
     <string name="find_count">%1$d/%2$d</string>
+    <string name="find_count_spoken">第 %1$d 个匹配，共 %2$d 个</string>
+    <string name="find_no_matches">无匹配项</string>
     <string name="find_previous">上一个匹配项</string>
     <string name="find_next">下一个匹配项</string>
     <string name="close_find">关闭“在页面中查找”</string>
@@ -494,6 +498,8 @@
     <string name="next">下一步</string>
     <string name="error_offline_title">无网络连接</string>
     <string name="error_offline_body">无法连接 %1$s。请检查设备是否已联网。</string>
+    <string name="error_timed_out_title">网站响应时间过长</string>
+    <string name="error_timed_out_body">%1$s 未及时响应，或连接已中断。请稍后重试。</string>
     <string name="error_not_found_title">找不到网站</string>
     <string name="error_not_found_body">%1$s 没有网站响应。请检查网址是否有拼写错误。</string>
     <string name="error_insecure_title">连接不安全</string>
@@ -867,6 +873,7 @@
     <string name="certificate_problem_self_signed">该设备自己签署了证书，因此没有任何机构为其担保。</string>
     <string name="certificate_problem_unknown_issuer">它的证书由 Okapi 不信任的机构颁发。</string>
     <string name="certificate_continue_warning">仅当这是你网络中你自己的设备（例如路由器或 NAS）时才继续：其他人可能在冒充它。之后 Okapi 会仅在此个人资料中为 %1$s 放行此证书，直到你关闭应用，地址栏会用红色划线的锁把网站标为“不安全”。</string>
+    <string name="certificate_public_warning">Okapi 不会打开 %1$s：公共网站没有理由使用 Okapi 无法信任的证书，可能有人在冒充它。如果这是你的网站，请续订或修复其证书。</string>
     <string name="certificate_continue">继续前往 %1$s</string>
     <string name="not_secure">不安全</string>
     <string name="site_setting_javascript">JavaScript</string>

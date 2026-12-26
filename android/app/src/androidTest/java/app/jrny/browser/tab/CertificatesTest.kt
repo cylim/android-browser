@@ -123,12 +123,22 @@ class CertificatesTest {
     @Test
     fun aPublicSiteOrOneWithHstsGetsNoWayPast() {
         val tab = newTab(WebProfile.of(ProfileId("test-cert-public")))
-        for (host in listOf(PUBLIC, HSTS)) {
-            assertRefused(tab, server.url("/").replace("127.0.0.1", host))
-            onMain { tab.showCertificateDetails() }
-            Thread.sleep(1_000)
-            assertNull(onMain { tab.certificateAsk })
-        }
+        // A public site's details say what is wrong, and its "Continue" does nothing.
+        assertRefused(tab, server.url("/").replace("127.0.0.1", PUBLIC))
+        onMain { tab.showCertificateDetails() }
+        await("the public site's details") { tab.certificateAsk != null }
+        val details = onMain { tab.certificateAsk!! }
+        assertFalse(details.canContinue)
+        assertTrue(details.problems.isNotEmpty())
+        onMain { tab.acceptCertificate() }
+        Thread.sleep(1_000)
+        assertTrue(onMain { tab.loadError == ErrorPages.Kind.Insecure })
+        onMain { tab.closeCertificateAsk() }
+        // A site with HSTS gets no details at all.
+        assertRefused(tab, server.url("/").replace("127.0.0.1", HSTS))
+        onMain { tab.showCertificateDetails() }
+        Thread.sleep(1_000)
+        assertNull(onMain { tab.certificateAsk })
         // The engine refuses an exception for a host with HSTS, even when asked.
         val answer = AtomicReference<Boolean>()
         val port = server.url("/").substringAfterLast(':').trimEnd('/').toInt()

@@ -33,51 +33,61 @@ var okapiDark = (() => {
 
   function updateDark() {
     const want = dark && !pageIsDark();
-    if (want) markImages(document.body);
+    if (want) {
+      looked = 0;
+      markImages(document.body);
+    }
     if (want === darkened) return;
     darkened = want;
     browser.runtime.sendMessage({ type: want ? "darken" : "undarken" }).catch(() => {});
   }
 
   // An element whose style sheet gives it a background image is marked, so the darkening turns
-  // it back as it does an <img>. The first MAX_MARKED of a page are, to keep a huge page fast.
-  const MAX_MARKED = 500;
-  let marked = 0;
+  // it back as it does an <img>, and unmarked when it no longer has one. Each look reads at most
+  // MAX_LOOKED elements, to keep a huge page fast, so a page that keeps adding tiles gets each
+  // batch marked as it comes.
+  const MAX_LOOKED = 20000;
+  let looked = 0;
 
   function markImages(root) {
-    if (!root || marked >= MAX_MARKED) return;
+    if (!root || root.nodeType !== 1) return;
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT);
-    for (let node = walker.currentNode; node && marked < MAX_MARKED; node = walker.nextNode()) {
-      if (!node.hasAttribute("data-okapi-img") && getComputedStyle(node).backgroundImage.indexOf("url(") >= 0) {
+    for (let node = walker.currentNode; node && looked < MAX_LOOKED; node = walker.nextNode()) {
+      looked++;
+      const image = getComputedStyle(node).backgroundImage.indexOf("url(") >= 0;
+      if (image && !node.hasAttribute("data-okapi-img")) {
         node.setAttribute("data-okapi-img", "");
-        marked++;
+      } else if (!image && node.hasAttribute("data-okapi-img")) {
+        node.removeAttribute("data-okapi-img");
       }
     }
   }
 
-  // A page may set its theme after it has loaded, with a class or style on <html> or <body>, and
-  // add images later. Each is looked at a moment after the last change.
+  // A page may set its theme after it has loaded, with a class or style on <html> or <body>, add
+  // images later, or give an element a picture by changing its class or style. Changes are looked
+  // at once every 100 ms at most, so a page that animates styles doesn't hold the look off.
   let darkTimer = 0;
   let themeChanged = false;
-  let added = [];
+  let added = new Set();
   const watcher = new MutationObserver((changes) => {
     if (!dark) return;
     for (const change of changes) {
-      if (change.type === "attributes") themeChanged = true;
-      else if (darkened) change.addedNodes.forEach((node) => node.nodeType === 1 && added.push(node));
+      if (change.type === "attributes") {
+        if (change.target === document.documentElement || change.target === document.body) themeChanged = true;
+        else if (darkened) added.add(change.target);
+      } else if (darkened) change.addedNodes.forEach((node) => node.nodeType === 1 && added.add(node));
     }
-    clearTimeout(darkTimer);
+    if (darkTimer) return;
     darkTimer = setTimeout(() => {
+      darkTimer = 0;
+      looked = 0;
       if (themeChanged) updateDark();
-      else added.forEach(markImages);
+      else added.forEach((node) => node.isConnected && markImages(node));
       themeChanged = false;
-      added = [];
+      added = new Set();
     }, 100);
   });
-  const theme = { attributes: true, attributeFilter: ["class", "style"] };
-  watcher.observe(document, { subtree: true, childList: true });
-  if (document.documentElement) watcher.observe(document.documentElement, theme);
-  document.addEventListener("DOMContentLoaded", () => document.body && watcher.observe(document.body, theme));
+  watcher.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["class", "style"] });
 
   document.addEventListener("DOMContentLoaded", updateDark);
   window.addEventListener("load", () => {

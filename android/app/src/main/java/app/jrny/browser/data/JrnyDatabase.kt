@@ -225,8 +225,11 @@ data class ClosingTab(val id: Long, val url: String?, val title: String)
 /** A Tab a Move takes to another Profile ([TabDao.move]): its address, and with a [title] it is remembered as closed. */
 data class MovingTab(val id: Long, val url: String, val title: String?)
 
-/** What a Move did with one Tab: the Tab it opened, and the original as Recently closed remembers it, or null. */
-data class MovedTab(val id: Long, val closed: ClosedTabEntity?)
+/**
+ * What a Move did with one Tab: the Tab it opened, and the original as Recently closed remembers
+ * it, or null. A Pinned Tab moved names its bookmark instead, which keeps it.
+ */
+data class MovedTab(val id: Long, val closed: ClosedTabEntity?, val bookmarkId: Long? = null)
 
 @Dao
 abstract class TabDao {
@@ -434,6 +437,8 @@ abstract class TabDao {
         if (!profileIsLive(closed.profileId)) return null
         // Back in its Folder, if that is still there (SPEC, "Tabs in Folders").
         val folderId = closed.folderId?.takeIf { hasFolder(closed.profileId, it) }
+        // The empty Tab a Profile's last close left gives its place back (SPEC, "Reopen closed Tab").
+        val emptyOne = onlyEmptyTab(closed.profileId)
         // Unselected, it counts as the least recently used.
         val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = if (select) maxLastUsed() + 1 else 0, folderId = folderId)
         val id = insertRow(
@@ -444,8 +449,13 @@ abstract class TabDao {
             },
         )
         deleteClosed(closedId)
+        emptyOne?.let { deleteRow(it) }
         return id
     }
+
+    /** [profileId]'s Tab when it has only one and that one shows no page and no bookmark. */
+    @Query("SELECT id FROM tabs WHERE profileId = :profileId AND url IS NULL AND bookmarkId IS NULL AND (SELECT COUNT(*) FROM tabs WHERE profileId = :profileId) = 1")
+    protected abstract suspend fun onlyEmptyTab(profileId: Long): Long?
 
     /** Opens a Tab at the end of [profileId]'s list, selects it, and returns its id. */
     @Transaction
@@ -546,7 +556,7 @@ abstract class TabDao {
                 close(tab.id)
                 null
             }
-            MovedTab(to, closed)
+            MovedTab(to, closed, row.bookmarkId.takeIf { closed == null })
         }
         // Moved together, they stay on the list together until "Undo" is no longer offered.
         moved.mapNotNull { it.closed }.groupingBy { it.profileId }.eachCount().forEach { (profile, count) -> trimClosed(profile, maxOf(ClosedTabDao.KEEP, count)) }
@@ -559,11 +569,13 @@ abstract class TabDao {
      * again in their places. Only [shownClosed], the one that was on screen, is selected. The two
      * lists go in pairs: a moved Tab whose original is no longer on the list, as after Clear
      * browsing data, stays open where it went. Returns the reopened Tabs' ids, none when the
-     * Profile is gone.
+     * Profile is gone. The Tabs a moved Pinned Tab opened, [pinnedCopies] with its bookmark,
+     * close while the bookmark is still there to keep the page, as a Pinned Tab closes.
      */
     @Transaction
-    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?): List<Long> {
+    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?, pinnedCopies: List<Pair<Long, Long>> = emptyList()): List<Long> {
         if (activateProfile(profileId) == 0) return emptyList()
+        pinnedCopies.forEach { (moved, bookmarkId) -> if (bookmark(bookmarkId) != null) close(moved) }
         return movedIds.zip(closedIds).mapNotNull { (moved, closed) ->
             reopen(closed, atEnd = false, select = closed == shownClosed)?.also { close(moved) }
         }

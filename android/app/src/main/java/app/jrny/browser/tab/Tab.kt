@@ -827,9 +827,10 @@ class Tab(
         private set
 
     /**
-     * The certificate the engine refused for the failed page, while its error page shows, when
-     * the page is on a device of the person's own ([CertificateExceptions.local]): its error page
-     * then offers "Details", the first of two steps past it. Null otherwise.
+     * The certificate the engine refused for the failed page, while its error page shows: its
+     * error page then offers "Details". On a device of the person's own
+     * ([CertificateExceptions.local]) that is the first of two steps past it; a public site's only
+     * says what is wrong. Null otherwise.
      */
     private var refusedCertificate: RefusedPage? = null
 
@@ -843,14 +844,14 @@ class Tab(
 
     /**
      * "Details" on the error page of a refused certificate: the engine reads the certificate the
-     * site shows, and the Tab shows what is wrong with it. Nothing shows for a site without a
-     * way past it, such as one that keeps to HTTPS only (HSTS).
+     * site shows, and the Tab shows what is wrong with it. Nothing shows for a site that keeps
+     * to HTTPS only (HSTS) or whose error the engine never lets through.
      */
     internal fun showCertificateDetails() {
         val refused = refusedCertificate?.takeIf { loadFailed } ?: return
-        CertificateExceptions.inspect(profile, refused.host, refused.port) { certificate ->
-            if (certificate != null && loadFailed && refusedCertificate === refused) {
-                certificateAsk = RefusedCertificate(refused.url, refused.host, refused.port, certificate)
+        CertificateExceptions.inspect(profile, refused.host, refused.port) { shown ->
+            if (shown != null && loadFailed && refusedCertificate === refused) {
+                certificateAsk = RefusedCertificate(refused.url, refused.host, refused.port, shown.certificate, shown.issuerTrusted, CertificateExceptions.local(refused.host))
             }
         }
     }
@@ -881,7 +882,7 @@ class Tab(
      * this Tab's store until the app's process ends, and the page loads again.
      */
     fun acceptCertificate() {
-        val refused = certificateAsk ?: return
+        val refused = certificateAsk?.takeIf { it.canContinue } ?: return
         certificateAsk = null
         CertificateExceptions.allow(profile, refused.host, refused.port, refused.certificate) { ok ->
             // The page takes its error page's place, so Back doesn't lead to the error page again.
@@ -1327,6 +1328,7 @@ class Tab(
     private fun replaceDeadSession(dead: GeckoSession, crashed: Boolean) {
         if (dead != session) return
         closeReader()
+        findInPage.close()
         readerable = false
         translation.reset()
         val again = revivedAt?.let { SystemClock.elapsedRealtime() - it < REVIVED_MS } == true
@@ -2092,24 +2094,32 @@ class BlockedPopup(val site: SiteOrigin, val target: String?, private val reply:
  * The certificate the site at [host] and [port] showed for [url], a page on a device of the
  * person's own that the engine refused (SPEC, "Error pages"), with what is wrong with it.
  */
-class RefusedCertificate(val url: String, val host: String, val port: Int, val certificate: java.security.cert.X509Certificate) {
-    val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host)
+class RefusedCertificate(
+    val url: String,
+    val host: String,
+    val port: Int,
+    val certificate: java.security.cert.X509Certificate,
+    val issuerTrusted: Boolean = false,
+    /** False for a public site: the details say what is wrong, and offer no "Continue". */
+    val canContinue: Boolean = true,
+) {
+    val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host, issuerTrusted = issuerTrusted)
 }
 
-/** A page on a device of the person's own, at [host] and [port], that didn't open for its certificate. */
+/** A page at [host] and [port] that didn't open for its certificate. */
 class RefusedPage(val url: String, val host: String, val port: Int) {
     companion object {
         /**
          * [uri]'s failed load, when its certificate was refused, or null for any other error: one
-         * the engine refuses for a site that asked for HTTPS only (HSTS), a connection that failed
-         * for another reason, or a site that isn't on the person's own network. GeckoView 162
-         * gives no certificate with the error, so "Details" reads it again.
+         * the engine refuses for a site that asked for HTTPS only (HSTS), or a connection that
+         * failed for another reason. GeckoView 162 gives no certificate with the error, so
+         * "Details" reads it again.
          */
         fun of(uri: String, error: WebRequestError): RefusedPage? {
             if (error.code != WebRequestError.ERROR_SECURITY_BAD_CERT) return null
             val address = runCatching { uri.toUri() }.getOrNull() ?: return null
             if (address.scheme?.lowercase() != "https") return null
-            val host = address.host?.takeIf { CertificateExceptions.local(it) } ?: return null
+            val host = address.host?.takeIf { it.isNotEmpty() } ?: return null
             return RefusedPage(uri, host, address.port.takeIf { it > 0 } ?: 443)
         }
 

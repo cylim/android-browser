@@ -131,6 +131,9 @@ class TabsUi(
     /** Whether the Tab Overview shows a grid of page previews rather than the list, as picked last (SPEC, "Tab Overview"). */
     val grid: Boolean = false,
     val setGrid: (Boolean) -> Unit = {},
+    /** Whether the Sidebar was last collapsed to the Rail, which it stays across starts (SPEC, "Sidebar"). */
+    val sidebarCollapsed: Boolean = false,
+    val setSidebarCollapsed: (Boolean) -> Unit = {},
     /** The kept preview of a Tab's page, for the grid, or null. */
     val preview: (SavedTab) -> ImageBitmap? = { null },
     /** Keeps a picture of a Tab's page, at its address, as its preview. */

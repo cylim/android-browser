@@ -11,6 +11,7 @@
     <string name="reload">Yenile</string>
     <string name="stop">Yüklemeyi durdur</string>
     <string name="tabs">Sekmeler</string>
+    <string name="general">Genel</string>
     <string name="new_tab">Yeni sekme</string>
     <string name="open_new_tab">Yeni sekme aç</string>
     <string name="new_private_tab">Yeni gizli sekme</string>
@@ -367,6 +368,7 @@
     <string name="take_photo">Fotoğraf çek</string>
     <string name="record_video">Video kaydet</string>
     <string name="file_not_handed">Okapi bu dosyayı sayfaya veremedi. Cihazda yer kalmamış olabilir.</string>
+    <string name="files_partly_handed">Sayfaya verilen dosyalar: %2$d dosyadan %1$d. Okapi diğerlerini kopyalayamadı. Cihazda yer kalmamış olabilir.</string>
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
@@ -456,6 +458,8 @@
     <string name="reader_view_close">Okuyucu görünümünü kapat</string>
     <string name="reader_view_none">Bu sayfada okuyucu görünümünde gösterilecek bir makale yok.</string>
     <string name="find_count">%1$d / %2$d</string>
+    <string name="find_count_spoken">Eşleşme %1$d / %2$d</string>
+    <string name="find_no_matches">Eşleşme yok</string>
     <string name="find_previous">Önceki eşleşme</string>
     <string name="find_next">Sonraki eşleşme</string>
     <string name="close_find">Sayfada bul\'u kapat</string>
@@ -505,6 +509,8 @@
     <string name="next">İleri</string>
     <string name="error_offline_title">Bağlantı yok</string>
     <string name="error_offline_body">%1$s adresine ulaşılamadı. Cihazın çevrimiçi olup olmadığını denetleyin.</string>
+    <string name="error_timed_out_title">Site yanıt vermekte çok gecikti</string>
+    <string name="error_timed_out_body">%1$s zamanında yanıt vermedi ya da bağlantı kesildi. Birazdan yeniden deneyin.</string>
     <string name="error_not_found_title">Site bulunamadı</string>
     <string name="error_not_found_body">%1$s adresinde yanıt veren bir site yok. Adreste yazım hatası olup olmadığını denetleyin.</string>
     <string name="error_insecure_title">Bağlantı güvenli değil</string>
@@ -888,6 +894,7 @@
     <string name="certificate_problem_self_signed">Cihaz sertifikasını kendisi imzalamış, bu yüzden hiçbir yetkili kuruluş ona kefil değil.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikasını Okapi\'nin güvenmediği bir kuruluş verdi.</string>
     <string name="certificate_continue_warning">Yalnızca bu, ağınızdaki kendi cihazınızsa devam edin, örneğin yönlendiriciniz veya NAS\'ınız: başka biri onun kılığına giriyor olabilir. Okapi bundan sonra uygulamayı kapatana kadar bu sertifikayı %1$s için yalnızca bu profilde kabul eder ve adres alanındaki kırmızı, üstü çizili kilit siteyi Güvenli değil olarak işaretler.</string>
+    <string name="certificate_public_warning">Okapi %1$s sitesini açmaz: Herkese açık bir sitenin Okapi\'nin güvenemeyeceği bir sertifika kullanması için bir neden yoktur ve biri onun kılığına giriyor olabilir. Site sizinse sertifikasını yenileyin ya da düzeltin.</string>
     <string name="certificate_continue">%1$s adresine devam et</string>
     <string name="not_secure">Güvenli değil</string>
     <string name="site_setting_javascript">JavaScript</string>

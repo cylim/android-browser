@@ -34,8 +34,14 @@ class ClosedTabRepository(private val dao: ClosedTabDao) {
 /** A Tab a Move takes to another Profile: its address, and with a [title] it is remembered as closed where it was, for "Undo". */
 data class Moving(val id: TabId, val url: String, val title: String?)
 
-/** What a Move did with one Tab: [tab] is the Tab it opened, [closed] the original on Recently closed, or null. */
-data class Moved(val tab: TabId, val closed: ClosedTab?)
+/**
+ * What a Move did with one Tab: [tab] is the Tab it opened, [closed] the original on Recently
+ * closed, or null. [bookmarkId] names the bookmark of a Pinned Tab moved, which keeps its page.
+ */
+data class Moved(val tab: TabId, val closed: ClosedTab?, val bookmarkId: Long? = null) {
+    /** Whether "Undo" can take this Tab back. */
+    val undoable: Boolean get() = closed != null || bookmarkId != null
+}
 
 /**
  * A Move that "Undo" can take back: [count] Tabs went from [from] to [to], and [undoable] are those

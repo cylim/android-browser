@@ -114,6 +114,9 @@ this.okapiEngine = class extends ExtensionAPI {
           return {
             certificate: cert.getBase64DERString(),
             overridable: info.overridableErrorCategory !== Ci.nsITransportSecurityInfo.ERROR_UNSET,
+            // A wrong name or date is told only once the chain of authorities is trusted.
+            issuerTrusted: info.overridableErrorCategory === Ci.nsITransportSecurityInfo.ERROR_DOMAIN ||
+              info.overridableErrorCategory === Ci.nsITransportSecurityInfo.ERROR_TIME,
             hsts,
           };
         },

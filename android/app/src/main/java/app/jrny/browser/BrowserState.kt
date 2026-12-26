@@ -1985,7 +1985,7 @@ class BrowserState(
             }
             privateTabs.select(profile.id, null)
             moved.forEach { visitFirstPage(it.tab) }
-            val undoable = moved.filter { it.closed != null }
+            val undoable = moved.filter { it.undoable }
             if (undoable.isNotEmpty()) offerUndo(MovedTabs(from, profile, moved.size, undoable, shown))
             if (single == null) return@launch
             val url = single.second.url

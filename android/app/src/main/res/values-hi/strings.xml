@@ -11,6 +11,7 @@
     <string name="reload">फिर से लोड करें</string>
     <string name="stop">लोड करना रोकें</string>
     <string name="tabs">टैब</string>
+    <string name="general">सामान्य</string>
     <string name="new_tab">नया टैब</string>
     <string name="open_new_tab">नया टैब खोलें</string>
     <string name="new_private_tab">नया निजी टैब</string>
@@ -367,6 +368,7 @@
     <string name="take_photo">फ़ोटो लें</string>
     <string name="record_video">वीडियो रिकॉर्ड करें</string>
     <string name="file_not_handed">Okapi यह फ़ाइल पेज को नहीं दे सका। डिवाइस में जगह खत्म हो सकती है।</string>
+    <string name="files_partly_handed">पेज को दी गई फ़ाइलें: %2$d में से %1$d। Okapi बाकी फ़ाइलें कॉपी नहीं कर सका। डिवाइस में शायद जगह नहीं बची है।</string>
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
@@ -456,6 +458,8 @@
     <string name="reader_view_close">रीडर व्यू बंद करें</string>
     <string name="reader_view_none">इस पेज पर रीडर व्यू में दिखाने लायक कोई लेख नहीं है।</string>
     <string name="find_count">%2$d में से %1$d</string>
+    <string name="find_count_spoken">%2$d में से मिलान %1$d</string>
+    <string name="find_no_matches">कोई मिलान नहीं</string>
     <string name="find_previous">पिछला मिलान</string>
     <string name="find_next">अगला मिलान</string>
     <string name="close_find">पेज में ढूंढें बंद करें</string>
@@ -505,6 +509,8 @@
     <string name="next">अगला</string>
     <string name="error_offline_title">कोई कनेक्शन नहीं</string>
     <string name="error_offline_body">%1$s तक नहीं पहुंचा जा सका। जांचें कि डिवाइस ऑनलाइन है।</string>
+    <string name="error_timed_out_title">साइट ने जवाब देने में बहुत समय लिया</string>
+    <string name="error_timed_out_body">%1$s ने समय पर जवाब नहीं दिया, या कनेक्शन टूट गया। थोड़ी देर में फिर से कोशिश करें।</string>
     <string name="error_not_found_title">साइट नहीं मिली</string>
     <string name="error_not_found_body">%1$s पर कोई साइट जवाब नहीं देती। जांचें कि पते में कोई टाइपो तो नहीं।</string>
     <string name="error_insecure_title">कनेक्शन सुरक्षित नहीं है</string>
@@ -888,6 +894,7 @@
     <string name="certificate_problem_self_signed">डिवाइस ने अपना प्रमाणपत्र खुद साइन किया है, इसलिए कोई प्राधिकरण इसकी पुष्टि नहीं करता।</string>
     <string name="certificate_problem_unknown_issuer">इसका प्रमाणपत्र ऐसे प्राधिकरण ने जारी किया है जिस पर Okapi भरोसा नहीं करता।</string>
     <string name="certificate_continue_warning">आगे तभी बढ़ें जब यह आपके नेटवर्क पर आपका अपना डिवाइस हो, जैसे आपका राउटर या NAS: कोई और इसका रूप धारण कर सकता है। इसके बाद Okapi यह प्रमाणपत्र %1$s के लिए केवल इसी प्रोफ़ाइल में स्वीकार करेगा, जब तक आप ऐप बंद नहीं करते, और पता फ़ील्ड में लाल, कटा हुआ ताला साइट को असुरक्षित बताएगा।</string>
+    <string name="certificate_public_warning">Okapi %1$s नहीं खोलता: किसी सार्वजनिक साइट के पास ऐसे प्रमाणपत्र की कोई वजह नहीं होती जिस पर Okapi भरोसा न कर सके, और हो सकता है कोई उसका रूप धर रहा हो। अगर साइट आपकी है, तो उसका प्रमाणपत्र नवीनीकृत करें या ठीक करें।</string>
     <string name="certificate_continue">%1$s पर जारी रखें</string>
     <string name="not_secure">असुरक्षित</string>
     <string name="site_setting_javascript">JavaScript</string>

@@ -124,6 +124,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         inactiveTabs = browser.settings.collectAsState().value.inactiveTabs,
         grid = browser.settings.collectAsState().value.tabGrid,
         setGrid = { on -> browser.updateSettings { it.copy(tabGrid = on) } },
+        sidebarCollapsed = browser.settings.collectAsState().value.sidebarCollapsed,
+        setSidebarCollapsed = { on -> browser.updateSettings { it.copy(sidebarCollapsed = on) } },
         preview = browser.previews::of,
         keepPreview = browser::keepPreview,
         closeInactive = browser::closeTabs,
@@ -482,7 +484,8 @@ fun BrowserWindow(
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
-    var sidebarCollapsed by rememberSaveable { mutableStateOf(false) }
+    // The person's own choice is kept for the next start; opening it for an edit isn't.
+    var sidebarCollapsed by rememberSaveable { mutableStateOf(tabs.sidebarCollapsed) }
     // The Profile picker for Move or Open in Profile, opened from the page menu or the Incoming
     // Link prompt. It belongs to the Tab it was opened for: if another Tab is shown meanwhile
     // (an Incoming Link, say), it closes, so a choice never moves a Tab the person didn't mean.
@@ -1090,7 +1093,10 @@ fun BrowserWindow(
             )
             when (layout) {
                 BrowserLayout.Sidebar ->
-                    SidebarLayout(tab, tabs, profiles, slots, sidebarCollapsed, onCollapsedChange = { sidebarCollapsed = it })
+                    SidebarLayout(tab, tabs, profiles, slots, sidebarCollapsed, onCollapsedChange = {
+                        sidebarCollapsed = it
+                        tabs.setSidebarCollapsed(it)
+                    })
                 BrowserLayout.BottomBar ->
                     BottomBarLayout(tab, tabs, profiles, slots, showForward = forwardInBar, editingAddress = draft.value != null, onTop = settings.settings.addressBarTop)
             }

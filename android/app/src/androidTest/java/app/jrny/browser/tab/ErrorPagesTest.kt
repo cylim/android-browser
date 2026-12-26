@@ -36,6 +36,11 @@ class ErrorPagesTest {
         // A certificate stays a certificate error.
         assertEquals(ErrorPages.Kind.Insecure, ErrorPages.kindOf(WebRequestError(WebRequestError.ERROR_SECURITY_BAD_CERT, WebRequestError.ERROR_CATEGORY_SECURITY), online = false))
         assertEquals(ErrorPages.Kind.Offline, kind(WebRequestError.ERROR_OFFLINE))
+        // Online, a site that is slow or breaks off is told as such, not as no connection.
+        assertEquals(ErrorPages.Kind.TimedOut, kind(WebRequestError.ERROR_NET_TIMEOUT))
+        assertEquals(ErrorPages.Kind.TimedOut, kind(WebRequestError.ERROR_NET_INTERRUPT))
+        assertEquals(ErrorPages.Kind.TimedOut, kind(WebRequestError.ERROR_NET_RESET))
+        assertEquals(ErrorPages.Kind.Offline, ErrorPages.kindOf(WebRequestError(WebRequestError.ERROR_NET_TIMEOUT, WebRequestError.ERROR_CATEGORY_NETWORK), online = false))
         assertEquals(ErrorPages.Kind.Refused, kind(WebRequestError.ERROR_CONNECTION_REFUSED))
         assertEquals(ErrorPages.Kind.Other, kind(WebRequestError.ERROR_REDIRECT_LOOP))
     }

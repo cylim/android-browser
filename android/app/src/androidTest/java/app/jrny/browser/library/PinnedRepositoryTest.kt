@@ -7,6 +7,7 @@ import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.ProfileRepository
+import app.jrny.browser.tab.Moving
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabRepository
 import kotlinx.coroutines.flow.first
@@ -116,6 +117,30 @@ class PinnedRepositoryTest {
         bookmarks.rename(bookmark("https://a.example/"), "  Alpha ")
         bookmarks.rename(bookmark("https://a.example/"), "  ")
         assertEquals("Alpha", bookmark("https://a.example/").title)
+    }
+
+    @Test
+    fun undoingAMoveClosesWhatAPinnedTabsMoveOpenedAndKeepsItsBookmark() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        profiles.activate(personal)
+        val pinned = tabs.open(personal, "https://a.example/")
+        bookmarks.pin(pinned, "https://a.example/", "A")
+        val page = tabs.open(personal, "https://b.example/")
+        val moved = tabs.move(listOf(Moving(pinned, "https://a.example/", null), Moving(page, "https://b.example/", "B")), work)
+        assertEquals(2, moved.count { it.undoable })
+
+        tabs.undoMove(personal, moved, shown = page)
+        assertEquals(emptyList<String?>(), tabs.tabs(work).first().map { it.url }.filter { it != null })
+        assertEquals(listOf("https://b.example/"), open().map { it.url })
+        assertEquals(listOf("https://a.example/"), marked().map { it.url })
+
+        // A bookmark deleted while "Undo" shows leaves the moved Tab where it went.
+        val again = tabs.open(personal, "https://a.example/")
+        bookmarks.pin(again, "https://a.example/", "A")
+        val second = tabs.move(listOf(Moving(again, "https://a.example/", null)), work)
+        bookmarks.delete(bookmark("https://a.example/"))
+        tabs.undoMove(personal, second, shown = again)
+        assertEquals(listOf("https://a.example/"), tabs.tabs(work).first().mapNotNull { it.url })
     }
 
     @Test

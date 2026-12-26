@@ -11,6 +11,7 @@
     <string name="reload">Ricarica</string>
     <string name="stop">Interrompi il caricamento</string>
     <string name="tabs">Schede</string>
+    <string name="general">Generali</string>
     <string name="new_tab">Nuova scheda</string>
     <string name="open_new_tab">Apri una nuova scheda</string>
     <string name="new_private_tab">Nuova scheda privata</string>
@@ -376,6 +377,7 @@
     <string name="take_photo">Scatta foto</string>
     <string name="record_video">Registra video</string>
     <string name="file_not_handed">Okapi non è riuscito a passare questo file alla pagina. Il dispositivo potrebbe essere senza spazio.</string>
+    <string name="files_partly_handed">File passati alla pagina: %1$d su %2$d. Okapi non è riuscito a copiare gli altri. Il dispositivo potrebbe aver esaurito lo spazio.</string>
     <string name="http_auth_title">Accedi a %1$s</string>
     <string name="http_auth_realm">Il sito dice: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi non conserva ciò che digiti qui. Un gestore di password può compilarlo.</string>
@@ -466,6 +468,8 @@
     <string name="reader_view_close">Chiudi la modalità lettura</string>
     <string name="reader_view_none">Questa pagina non ha un articolo da mostrare in modalità lettura.</string>
     <string name="find_count">%1$d di %2$d</string>
+    <string name="find_count_spoken">Risultato %1$d di %2$d</string>
+    <string name="find_no_matches">Nessun risultato</string>
     <string name="find_previous">Risultato precedente</string>
     <string name="find_next">Risultato successivo</string>
     <string name="close_find">Chiudi Trova nella pagina</string>
@@ -516,6 +520,8 @@
     <string name="next">Avanti</string>
     <string name="error_offline_title">Nessuna connessione</string>
     <string name="error_offline_body">%1$s non è raggiungibile. Controlla che il dispositivo sia online.</string>
+    <string name="error_timed_out_title">Il sito ha impiegato troppo a rispondere</string>
+    <string name="error_timed_out_body">%1$s non ha risposto in tempo, o la connessione si è interrotta. Riprova tra un momento.</string>
     <string name="error_not_found_title">Sito non trovato</string>
     <string name="error_not_found_body">Nessun sito risponde a %1$s. Controlla che l\'indirizzo non contenga errori di battitura.</string>
     <string name="error_insecure_title">La connessione non è sicura</string>
@@ -909,6 +915,7 @@
     <string name="certificate_problem_self_signed">Il dispositivo ha firmato da sé il suo certificato, quindi nessuna autorità lo garantisce.</string>
     <string name="certificate_problem_unknown_issuer">Il suo certificato è stato emesso da un\'autorità di cui Okapi non si fida.</string>
     <string name="certificate_continue_warning">Continua solo se è un tuo dispositivo nella tua rete, come il router o il NAS: qualcun altro potrebbe spacciarsi per lui. Okapi accetterà allora questo certificato per %1$s solo in questo profilo, finché non chiudi l\'app, e un lucchetto rosso barrato nel campo dell\'indirizzo segnalerà il sito come Non sicuro.</string>
+    <string name="certificate_public_warning">Okapi non apre %1$s: un sito pubblico non ha motivo di avere un certificato di cui Okapi non può fidarsi, e qualcuno potrebbe fingersi quel sito. Se il sito è tuo, rinnova o correggi il suo certificato.</string>
     <string name="certificate_continue">Continua su %1$s</string>
     <string name="not_secure">Non sicuro</string>
     <string name="site_setting_javascript">JavaScript</string>

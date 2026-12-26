@@ -234,6 +234,23 @@ class BrowserLayoutUiTest {
 
     /** Every character of [text] is laid out and visible: no ellipsis, nothing cut off. */
     @Test
+    fun theSidebarStartsAsThePersonLastLeftIt() {
+        var kept: Boolean? = null
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(sidebarCollapsed = true, setSidebarCollapsed = { kept = it }), profiles) }
+            }
+        }
+        // Collapsed when Okapi last ran, it opens as the Rail.
+        compose.onNodeWithTag("sidebar-rail").assertExists()
+        compose.onNodeWithContentDescription("Show sidebar").performClick()
+        compose.onNodeWithTag("sidebar").assertExists()
+        assertEquals(false, kept)
+        compose.onNodeWithContentDescription("Hide sidebar").performClick()
+        assertEquals(true, kept)
+    }
+
+    @Test
     fun aHalfTypedAddressSurvivesTheCollapsedRail() {
         loadAndWait(titled("one"), "one navigate")
         show(TABLET_LANDSCAPE)

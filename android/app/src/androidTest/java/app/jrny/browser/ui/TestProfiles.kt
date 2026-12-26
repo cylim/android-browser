@@ -50,6 +50,8 @@ object TestTabs {
         keepPreview: (SavedTab, String, androidx.compose.ui.graphics.ImageBitmap) -> Unit = { _, _, _ -> },
         movedTabs: MutableList<Pair<List<TabId>, Profile>> = mutableListOf(),
         pinnedTabs: MutableList<List<TabId>> = mutableListOf(),
+        sidebarCollapsed: Boolean = false,
+        setSidebarCollapsed: (Boolean) -> Unit = {},
     ) = TabsUi(
         all,
         selected,
@@ -71,5 +73,7 @@ object TestTabs {
         setGrid = setGrid,
         preview = preview,
         keepPreview = keepPreview,
+        sidebarCollapsed = sidebarCollapsed,
+        setSidebarCollapsed = setSidebarCollapsed,
     )
 }

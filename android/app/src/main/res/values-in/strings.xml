@@ -11,6 +11,7 @@
     <string name="reload">Muat ulang</string>
     <string name="stop">Berhenti memuat</string>
     <string name="tabs">Tab</string>
+    <string name="general">Umum</string>
     <string name="new_tab">Tab baru</string>
     <string name="open_new_tab">Buka tab baru</string>
     <string name="new_private_tab">Tab pribadi baru</string>
@@ -358,6 +359,7 @@
     <string name="take_photo">Ambil foto</string>
     <string name="record_video">Rekam video</string>
     <string name="file_not_handed">Okapi tidak dapat memberikan file ini ke halaman. Ruang penyimpanan perangkat mungkin penuh.</string>
+    <string name="files_partly_handed">File yang diserahkan ke halaman: %1$d dari %2$d. Okapi tidak dapat menyalin sisanya. Penyimpanan perangkat mungkin penuh.</string>
     <string name="http_auth_title">Masuk ke %1$s</string>
     <string name="http_auth_realm">Situs menyatakan: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi tidak menyimpan yang Anda ketik di sini. Pengelola sandi dapat mengisinya.</string>
@@ -446,6 +448,8 @@
     <string name="reader_view_close">Tutup tampilan baca</string>
     <string name="reader_view_none">Halaman ini tidak punya artikel untuk ditampilkan dalam tampilan baca.</string>
     <string name="find_count">%1$d dari %2$d</string>
+    <string name="find_count_spoken">Hasil %1$d dari %2$d</string>
+    <string name="find_no_matches">Tidak ada hasil</string>
     <string name="find_previous">Kecocokan sebelumnya</string>
     <string name="find_next">Kecocokan berikutnya</string>
     <string name="close_find">Tutup Cari di halaman</string>
@@ -494,6 +498,8 @@
     <string name="next">Berikutnya</string>
     <string name="error_offline_title">Tidak ada koneksi</string>
     <string name="error_offline_body">%1$s tidak dapat dijangkau. Periksa apakah perangkat sedang online.</string>
+    <string name="error_timed_out_title">Situs terlalu lama menjawab</string>
+    <string name="error_timed_out_body">%1$s tidak menjawab tepat waktu, atau koneksi terputus. Coba lagi sebentar lagi.</string>
     <string name="error_not_found_title">Situs tidak ditemukan</string>
     <string name="error_not_found_body">Tidak ada situs yang menjawab di %1$s. Periksa apakah ada salah ketik di alamat.</string>
     <string name="error_insecure_title">Koneksi tidak aman</string>
@@ -867,6 +873,7 @@
     <string name="certificate_problem_self_signed">Perangkat menandatangani sertifikatnya sendiri, jadi tidak ada otoritas yang menjaminnya.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikatnya diterbitkan oleh otoritas yang tidak dipercaya Okapi.</string>
     <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan gembok merah yang dicoret di kolom alamat menandai situs ini Tidak aman.</string>
+    <string name="certificate_public_warning">Okapi tidak membuka %1$s: situs publik tidak punya alasan memakai sertifikat yang tidak dapat dipercaya Okapi, dan mungkin ada yang menyamar sebagai situs itu. Jika situs ini milik Anda, perbarui atau perbaiki sertifikatnya.</string>
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>
     <string name="site_setting_javascript">JavaScript</string>
