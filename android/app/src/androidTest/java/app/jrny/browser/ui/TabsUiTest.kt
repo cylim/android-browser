@@ -456,6 +456,15 @@ class TabsUiTest {
         assertEquals(false, results.single().didOverflowHeight)
     }
 
+    /** TalkBack said "Show 1 Tab. Button. 1": the label names the number, so the digit is not read again. */
+    @Test
+    fun theTabCountIsReadOnceByItsLabel() {
+        compose.setContent { JrnyTheme { TabCountButton(1, onClick = {}) } }
+        compose.onNodeWithTag("tab-count").assert(androidx.compose.ui.test.hasContentDescription("Show 1 Tab"))
+        val digit = compose.onNodeWithTag("tab-count-number", useUnmergedTree = true).fetchSemanticsNode().config
+        assertTrue(androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility in digit)
+    }
+
     @Test
     fun theSelectedRowIsRingedNotOnlyTinted() {
         show(TABLET_LANDSCAPE)

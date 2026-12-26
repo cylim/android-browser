@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -552,7 +553,7 @@ internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onD
         shape = RoundedCornerShape(12.dp),
         shadowElevation = 6.dp,
         // Read out when it appears, as a snackbar is, without taking the screen reader's focus.
-        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-prompt"),
+        modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite; paneTitle = text }.testTag("$tag-prompt"),
     ) {
         BoxWithConstraints {
             // When the two don't fit side by side, the action gets a line of its own, under the

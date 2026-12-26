@@ -45,6 +45,18 @@ class PageNoteUiTest {
         assertEquals(1, readingList)
     }
 
+    /**
+     * The bar shows as the page menu closes, and TalkBack speaks the focus that goes back to the
+     * menu's button: a live region alone went unspoken in the walk with TalkBack. A pane is
+     * announced as it appears, by its title, the bar's message.
+     */
+    @Test
+    fun aScreenReaderIsToldTheNoteAsAPaneThatAppears() {
+        compose.setContent { JrnyTheme { PageNotePrompt(PageNote.PageSaved, onReadingList = {}, onUndoBookmark = {}, onDismiss = {}) } }
+        val bar = compose.onNodeWithTag("page-saved-prompt").fetchSemanticsNode().config
+        assertEquals("Saved on the reading list, as it is shown, to read offline", bar[androidx.compose.ui.semantics.SemanticsProperties.PaneTitle])
+    }
+
     @Test
     fun atLargeTextTheActionGoesUnderTheMessage() {
         compose.setContent {

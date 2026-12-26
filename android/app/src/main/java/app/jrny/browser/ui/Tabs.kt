@@ -74,6 +74,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -812,7 +813,8 @@ fun TabCountButton(count: Int, onClick: () -> Unit) {
                 if (count > 99) "99+" else count.toString(),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = size, lineHeight = size),
                 maxLines = 1,
-                modifier = Modifier.testTag("tab-count-number"),
+                // The button's label says the number already.
+                modifier = Modifier.semantics { hideFromAccessibility() }.testTag("tab-count-number"),
             )
         }
     }
