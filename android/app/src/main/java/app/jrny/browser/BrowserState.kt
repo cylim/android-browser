@@ -1687,10 +1687,14 @@ class BrowserState(
         (live[shownId]?.saved?.profileId ?: profile)?.let(extensionGate::serve)
     }
 
-    /** The window is on screen again: a shown Tab that unloaded meanwhile goes live again. */
-    fun started() {
+    /**
+     * The window is on screen again: a shown Tab that unloaded meanwhile goes live again. A window
+     * still [floating] in picture-in-picture, as after the screen turned off and on, counts off screen.
+     */
+    fun started(floating: Boolean = false) {
         visible = true
-        windows.started()
+        this.floating = floating
+        if (floating) windows.floated(fromScreen = false) else windows.started()
         if (shownUnloaded) {
             shownUnloaded = false
             shownReloads++
@@ -1700,13 +1704,9 @@ class BrowserState(
     /** The window left the screen. Once no window is left, every lock closes (SPEC, "Locks"). */
     fun stopped() {
         visible = false
-        // A floating window that stops has closed: it already counted as off screen.
-        if (floating) {
-            floating = false
-            windows.landed(onScreen = false)
-        } else {
-            windows.stopped()
-        }
+        // A floating window already counted as off screen. It stops as it closes, or as the screen
+        // turns off, when it comes back still floating.
+        if (floating) windows.landed(onScreen = false) else windows.stopped()
         // Its shown Tab may now unload, should an extension wait for it.
         extensionGate.pagesChanged()
     }

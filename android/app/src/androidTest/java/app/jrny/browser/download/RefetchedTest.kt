@@ -78,6 +78,32 @@ class RefetchedTest {
         }
     }
 
+    /** HTTPS-Only refusing a site that has only http isn't a lost connection: the Tab a tap opens offers to continue. */
+    @Test
+    fun aSiteHttpsOnlyRefusesIsNoFileNotALostConnection() {
+        val host = "okapi-refetch-http.test"
+        runBlocking(Dispatchers.Main) {
+            app.jrny.browser.engine.Engine.runtime(context)
+            org.mozilla.geckoview.GeckoPreferenceController.setGeckoPref("network.dns.localDomains", host, org.mozilla.geckoview.GeckoPreferenceController.PREF_BRANCH_USER)
+            httpsOnly(true)
+        }
+        try {
+            TestServer(mapOf("/file" to "download:plain.txt:0123456789"), loopback = true).use { plain ->
+                assertEquals(Refetch.NoFile, refetch(plain.url("/file").replace("127.0.0.1", host)))
+            }
+        } finally {
+            runBlocking(Dispatchers.Main) {
+                httpsOnly(false)
+                org.mozilla.geckoview.GeckoPreferenceController.clearGeckoUserPref("network.dns.localDomains")
+            }
+        }
+    }
+
+    private fun httpsOnly(on: Boolean) = app.jrny.browser.engine.Engine.applyPageSettings(
+        context,
+        app.jrny.browser.engine.PageSettings(textZoom = 100, safeBrowsing = true, dark = false, httpsOnly = on),
+    )
+
     @Test
     fun aSiteThatTakesAWhileToAnswerStillGetsItsRetry() {
         // The engine's first empty page stops at once; the site's file comes seconds later.

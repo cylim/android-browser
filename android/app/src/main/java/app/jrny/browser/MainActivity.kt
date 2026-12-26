@@ -347,7 +347,7 @@ open class MainActivity : ComponentActivity() {
     /** Leaving the app closes every lock that is on (SPEC, "Locks"). */
     override fun onStart() {
         super.onStart()
-        browser?.started()
+        browser?.started(floating = isInPictureInPictureMode)
         browser?.foreground()
         // While the window shows, a download a broken connection stopped goes on once the device is online again.
         runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(online) }

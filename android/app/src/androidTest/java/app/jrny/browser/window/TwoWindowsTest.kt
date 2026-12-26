@@ -206,6 +206,29 @@ class TwoWindowsTest {
     }
 
     @Test
+    fun aFloatingWindowStillFloatsAfterTheScreenTurnsOffAndOn() {
+        runBlocking { profiles.update(work.copy(locked = true)) }
+        val first = window(personal)
+        val second = window(work)
+        onMain {
+            first.started()
+            second.started()
+            first.floatingChanged(true)
+            // The screen turns off: Android stops both windows, the floating one too.
+            first.stopped()
+            second.stopped()
+            // The screen turns on: both start again, and the first still floats.
+            first.started(floating = true)
+            second.started()
+            second.unlock(setOf(Lock.Profile(work.id)))
+            // Home in the second window, then its card in Recents.
+            second.stopped()
+            second.started()
+        }
+        assertEquals(setOf<Lock>(Lock.Profile(work.id)), onMain { second.covering(second.active.value!!) })
+    }
+
+    @Test
     fun closingOneWindowKeepsThePrivateTabsOfTheOtherAndTheirStore() = TestServer(
         mapOf("/private" to "<title>private</title><script>document.title = 'cookie ' + document.cookie; document.cookie = 'kept=1; max-age=600'</script>"),
         loopback = true,

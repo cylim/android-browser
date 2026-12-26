@@ -704,6 +704,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - On a phone with Android 17, "Open in new window" shows in full screen too, and Android opens split screen for it.
 - A dark window in split screen no longer shows a light strip behind the status bar.
 
+### Round five, reader's findings and more, 2026-12-27
+
+- A video floating in picture-in-picture no longer keeps the other window's locks open after the screen turns off and on.
+- Retry on a download that HTTPS-Only refuses opens the Tab whose page offers to continue over http, instead of saying the connection was lost.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

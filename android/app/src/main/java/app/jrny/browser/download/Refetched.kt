@@ -72,11 +72,13 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
             val unreached = CompletableDeferred<Unit>()
             session.navigationDelegate = object : GeckoSession.NavigationDelegate {
                 // The engine's error page. No connection, a host that isn't found or a proxy that
-                // fails is a site not reached. A refused certificate or a dangerous site sends no
-                // file, and the Tab a tap opens says why.
+                // fails is a site not reached. A refused certificate, a dangerous site or a site
+                // HTTPS-Only refuses over http sends no file, and the Tab a tap opens says why.
                 override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
-                    when (error.category) {
-                        WebRequestError.ERROR_CATEGORY_NETWORK, WebRequestError.ERROR_CATEGORY_URI, WebRequestError.ERROR_CATEGORY_PROXY -> unreached.complete(Unit)
+                    when {
+                        // Its code is in the network category, but the Tab's page offers to continue over http.
+                        error.code == WebRequestError.ERROR_HTTPS_ONLY -> stopped.complete(Unit)
+                        error.category in UNREACHED -> unreached.complete(Unit)
                         else -> stopped.complete(Unit)
                     }
                     return null
@@ -117,6 +119,7 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
             return result
         }
 
+        private val UNREACHED = setOf(WebRequestError.ERROR_CATEGORY_NETWORK, WebRequestError.ERROR_CATEGORY_URI, WebRequestError.ERROR_CATEGORY_PROXY)
         private const val WAIT_MS = 60_000L
         private const val AFTER_STOP_MS = 2_000L
     }

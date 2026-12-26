@@ -126,10 +126,10 @@ class BrowserWindows<W : ProfileWindow> {
         left()
     }
 
-    /** A window floats in picture-in-picture: it counts as off screen (SPEC, "Locks"). */
-    fun floated() {
+    /** A window floats in picture-in-picture: it counts as off screen (SPEC, "Locks"). It left the screen [fromScreen]. */
+    fun floated(fromScreen: Boolean = true) {
         floating++
-        stopped()
+        if (fromScreen) stopped()
     }
 
     /** A floating window opened again, [onScreen], or closed. */
