@@ -73,7 +73,7 @@ class MainActivityTest {
     @Test
     fun aNewProfilesDraftOutlivesARebuiltWindow() {
         tab()
-        compose.onNodeWithTag("profile-avatar").performClick()
+        compose.onNodeWithTag("profile-avatar", useUnmergedTree = true).performClick()
         compose.onNodeWithTag("new-profile").performClick()
         compose.onNodeWithTag("profile-name-field").performTextInput("Trip")
         compose.onNodeWithTag("color-Purple").performClick()
