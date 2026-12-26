@@ -205,12 +205,14 @@ fun ProfileEditorDialog(
     canLock: Boolean = true,
     unlockFirst: (then: () -> Unit) -> Unit = { it() },
 ) {
-    var name by remember { mutableStateOf(profile?.name.orEmpty()) }
-    var look by remember { mutableStateOf(profile?.look ?: ProfileLook()) }
-    var locked by remember { mutableStateOf(profile?.locked == true) }
-    var clearOnClose by remember { mutableStateOf(profile?.clearOnClose == true) }
+    // The draft outlives a rebuilt window, unless it is a locked Profile's (SPEC, "Profiles").
+    val keep = profile?.locked != true
+    var name by rememberDraft(keep) { profile?.name.orEmpty() }
+    var look by rememberDraft(keep, ProfileLookSaver) { profile?.look ?: ProfileLook() }
+    var locked by rememberDraft(keep) { profile?.locked == true }
+    var clearOnClose by rememberDraft(keep) { profile?.clearOnClose == true }
     // What is typed for an emoji of one's own. The avatar takes its first emoji.
-    var typedEmoji by remember { mutableStateOf(profile?.emoji?.takeIf { it !in ProfileEmoji.suggested }.orEmpty()) }
+    var typedEmoji by rememberDraft(keep) { profile?.emoji?.takeIf { it !in ProfileEmoji.suggested }.orEmpty() }
     var confirmDelete by remember { mutableStateOf(false) }
     val cleanName = ProfileName.clean(name)
 

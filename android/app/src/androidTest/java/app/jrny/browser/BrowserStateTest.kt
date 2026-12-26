@@ -2566,6 +2566,25 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aCameraAllowedInOneProfileIsAskedAgainInAnother() {
+        TestServer(mapOf("/cam" to askForCamera), loopback = true).use { server ->
+            val url = server.url("/cam")
+            val origin = app.jrny.browser.site.SiteOrigin.of(url)!!
+            val (personal, work) = personalAndWork()
+            runBlocking { repositories.siteSettings.set(personal.id, origin, app.jrny.browser.site.SiteSetting.Camera, true) }
+            val browser = newBrowser()
+            onMain { browser.switchTo(work) }
+            await("work active") { browser.active.value?.profile?.id == work.id }
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(url) }
+            // Work's own question, not Personal's answer.
+            await("asked in Work") { tab.permissionAsk != null }
+            assertFalse(onMain { tab.permissionAsk!!.decided })
+            onMain { tab.permissionAsk!!.deny() }
+        }
+    }
+
+    @Test
     fun aTabThatIsntOnScreenCantAsk() {
         TestServer(mapOf("/cam" to askForCamera), loopback = true).use { server ->
             val browser = newBrowser()

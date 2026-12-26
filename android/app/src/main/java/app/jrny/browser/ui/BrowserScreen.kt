@@ -108,9 +108,15 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val profile = current.profile
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
-    // Some(null) creates a Profile, Some(profile) changes one.
-    var editing by remember { mutableStateOf<EditorTarget?>(null) }
-    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
+    // What the editor is open for: NEW_PROFILE_DRAFT creates a Profile, a Profile's id changes
+    // it. Only the id is kept when Android rebuilds the window, and only for an unlocked Profile.
+    val unlockedOnly = androidx.compose.runtime.saveable.Saver<String?, String>(
+        save = { id -> id?.takeIf { it == NEW_PROFILE_DRAFT || all.none { p -> p.id.value == it && p.locked } } },
+        restore = { it },
+    )
+    var editingId by rememberSaveable(stateSaver = unlockedOnly) { mutableStateOf(null) }
+    val editing = editingId?.let { id -> if (id == NEW_PROFILE_DRAFT) EditorTarget(null) else all.firstOrNull { it.id.value == id }?.let(::EditorTarget) }
+    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editingId = it?.id?.value ?: NEW_PROFILE_DRAFT }, reorder = browser::reorderProfiles)
     // Only the Active Profile's own bookmarks; none while they are still being read.
     val pinned = browser.pinned.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty()
     val startPagePages by browser.startPagePages.collectAsState()
@@ -379,13 +385,13 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
                         existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = switches.locked, clearOnClose = switches.clearOnClose),
                     )
                 }
-                editing = null
+                editingId = null
             },
             onDelete = {
                 existing?.let { guarded(browser.locksBefore(it)) { browser.delete(it) } }
-                editing = null
+                editingId = null
             },
-            onDismiss = { editing = null },
+            onDismiss = { editingId = null },
             canLock = authenticator.available,
             unlockFirst = { then -> guarded(existing?.let(browser::locksBefore).orEmpty(), then) },
         )
