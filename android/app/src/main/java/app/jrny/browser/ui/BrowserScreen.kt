@@ -558,10 +558,12 @@ fun BrowserWindow(
     val draft = remember(tab) { AddressDraft() }
     val private = tabs.selected.isPrivate
     val searches = settings.settings.searches
+    // Read when the Tab first shows: a Tab opened at a link is no empty Tab, even while its page waits to start.
+    val linked = tabs.selected.url != null
     val movableAddressField = remember(tab, private, searches) {
         movableContentOf { modifier: Modifier, shape: Shape, layout: BrowserLayout ->
             AddressField(
-                tab, draft, modifier, shape, layout, private, searches,
+                tab, draft, modifier, shape, layout, private, searches, linked,
                 // A Private Tab remembers nothing for its sites (SPEC, "Private Tabs").
                 onSiteSettings = if (private) null else ({
                     siteSettingsAt = SiteOrigin.of(tab.url)

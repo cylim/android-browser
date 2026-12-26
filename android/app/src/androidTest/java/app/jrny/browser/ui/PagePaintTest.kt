@@ -67,17 +67,19 @@ class PagePaintTest {
                     }
                     val start = SystemClock.elapsedRealtime()
                     var greenSeen = false
+                    var lastSeen = ""
                     while (SystemClock.elapsedRealtime() - start < WATCH_MS) {
                         val shot = instrumentation.uiAutomation.takeScreenshot() ?: continue
                         val (black, green) = shares(shot)
                         val middle = Integer.toHexString(shot.getPixel(shot.width / 2, shot.height / 2))
+                        lastSeen = "${shot.width}x${shot.height} black $black green $green middle $middle"
                         shot.recycle()
                         if (green > 50) greenSeen = true
                         // Once the page has drawn, the page area is never black, nor only the backdrop.
                         if (greenSeen && green < 50) gaps += "page $round at ${SystemClock.elapsedRealtime() - start} ms: $black% black, $green% page, middle #$middle"
                         Thread.sleep(150)
                     }
-                    if (!greenSeen) gaps += "page $round never showed"
+                    if (!greenSeen) gaps += "page $round never showed (last: $lastSeen)"
                     val counted = onMain { starts }
                     if (counted > MAX_STARTS) gaps += "page $round: the engine started drawing $counted times"
                 }

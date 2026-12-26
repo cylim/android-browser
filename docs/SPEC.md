@@ -83,7 +83,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 ### Launcher shortcuts and search widget
 
 - Holding Okapi's icon in the launcher offers "New Tab" and "New Private Tab". Okapi's search widget, a bar for the Home screen, opens a New Tab.
-- Each opens an empty Tab in the Active Profile, with the address field focused and the keyboard up. When the shown Tab is a normal Tab that has no page yet, "New Tab" uses it, so empty Tabs don't pile up. In the Rail, which has no address field, the Tab opens without the focus.
+- Each opens an empty Tab in the Active Profile, with the address field focused and the keyboard up. When the shown Tab is a normal Tab that has no page yet, "New Tab" uses it, so empty Tabs don't pile up. In the Rail, which has no address field, the Tab opens without the focus. A Tab opened at a link, or one whose page is loaded again, is not empty: its field doesn't take the focus, even while the page waits to start. `AddressSiteUiTest` checks it.
 - Like a Home Screen Shortcut, they name nothing but what to open: no address and no Profile.
 
 ### Start Page

@@ -102,6 +102,29 @@ class AddressSiteUiTest {
         }
     }
 
+    /**
+     * A Tab opened at a link is no empty Tab, even before its page starts (it can wait for the
+     * extensions of its Profile): its field doesn't take the focus, so no keyboard comes up over
+     * the page.
+     */
+    @Test
+    fun aTabOpenedAtALinkDoesNotFocusItsFieldBeforeThePageStarts() {
+        newTab()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                JrnyTheme {
+                    val saved = app.jrny.browser.tab.SavedTab(app.jrny.browser.tab.TabId(1), TestProfiles.personal.id, "https://example.com/", "", 0, selected = true)
+                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
+                }
+            }
+        }
+        compose.waitForIdle()
+        SystemClock.sleep(500)
+        compose.waitForIdle()
+        assertEquals(null, compose.runOnUiThread { tab.url })
+        compose.onNodeWithTag("address").assertIsNotFocused()
+    }
+
     @Test
     fun aLongSpoofingHostKeepsItsOwnerWholeAndCutsOnlyThePartBefore() {
         compose.setContent {

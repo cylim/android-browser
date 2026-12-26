@@ -595,6 +595,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Tab Overview keeps its color behind the status bar, and a Custom Tab made full height gets status bar icons that show on its bar.
 - Notes at the bottom put their button under the message at large text sizes. Labels are no longer hyphenated.
 
+### Phone test suite after the fourth walk, 2026-12-26
+
+- Fixed: a Tab opened at a link could put the keyboard up over its page. While the page waited to start, as it does for the Profile's extensions, the address field took it for an empty Tab and took the focus.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

@@ -85,6 +85,8 @@ fun AddressField(
     private: Boolean = false,
     /** The search engines: the chosen one, and the others by their keywords. */
     searches: Searches = Searches(),
+    /** The Tab was opened at an address, so it isn't empty even before its page starts. */
+    linked: Boolean = false,
     /** Opens the Profile's Site settings at the page's site, or null where there is no such way (a Private Tab). */
     onSiteSettings: (() -> Unit)? = null,
 ) {
@@ -247,7 +249,7 @@ fun AddressField(
     // A new, empty Tab opens with the keyboard up, ready for an address. After a move to the
     // other layout, an unfinished edit takes focus back.
     LaunchedEffect(layout) {
-        if (tab.url == null || editing != null) focusRequester.requestFocus()
+        if (tab.url == null && !linked || editing != null) focusRequester.requestFocus()
     }
 
     // A page that comes into the empty Tab while the field waits, empty, for an address, as when
