@@ -197,7 +197,7 @@ object Engine {
      *   `PublicKeyCredential` and offer their other sign-ins. GeckoView 162 hands every request to
      *   `WebAuthnTokenManager`, whose class needs Google's FIDO library to load, even on its way to
      *   Android's Credential Manager. The build leaves that library out (ADR 0002), so one call
-     *   from any page ended the whole app (SPEC, "Passwords and passkeys", ADR 0017).
+     *   from any page ended the whole app (SPEC, "Browsing features", ADR 0017).
      */
     internal val PREFS = mapOf(
         "browser.download.open_pdf_attachments_inline" to false,

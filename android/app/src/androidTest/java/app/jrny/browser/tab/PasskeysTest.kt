@@ -12,7 +12,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * What a page that wants a passkey finds (SPEC, "Passwords and passkeys"): no Web Authentication
+ * What a page that wants a passkey finds (SPEC, "Browsing features"): no Web Authentication
  * to detect, so it offers its other sign-ins, and the app keeps going. Before Web Authentication
  * was turned off, a page's first call ended the whole app (ADR 0017).
  */

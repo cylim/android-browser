@@ -57,6 +57,8 @@ class ContentBlockerRestartTest {
             val blocker = onMain { Extensions.installed.single { Extensions.isContentBlocker(it.id) } }
             onMain { Extensions.setEnabled(blocker, false) }
             await("uBlock Origin off") { Extensions.installed.none { Extensions.isContentBlocker(it.id) && it.metaData.enabled } }
+            // The engine writes its list of extensions a moment later: the stop must come after.
+            Thread.sleep(5_000)
         }
     }
 
@@ -69,7 +71,7 @@ class ContentBlockerRestartTest {
             try {
                 await("the script no list names", timeoutMs = 30_000) { !tab.isLoading && server.requests.any { it.first == "/plain.js?1" } }
                 assertEquals(
-                    if (blockerOff) "uBlock Origin was off, and the script still didn't come" else "the first load after the start got the blocked script",
+                    if (blockerOff) "uBlock Origin was off (${onMain { Extensions.installed.filter { Extensions.isContentBlocker(it.id) }.map { it.metaData.enabled } }}), and the script still didn't come" else "the first load after the start got the blocked script",
                     blockerOff,
                     server.requests.any { it.first == "/prebid-library.js?1" },
                 )
