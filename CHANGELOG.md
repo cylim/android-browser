@@ -579,6 +579,22 @@ Everything below is new in 0.1.0, in the order it landed.
 - New proofs: each of these protections was taken out and its test failed: the locks of web app and Custom Tab windows, the relabel of a locked Profile's notifications, the extension gate's wait for a download, a Private Tab's link menu, the stop of a slow script in a Tab not on screen, and the reload of a Profile's Custom Tab and web app windows after its cookies are cleared. "Clear when Okapi closes" is now checked around a real process kill.
 - A test now shows that a new Private Tab never sees the cookies the engine keeps in memory from the Profile's last one.
 
+### Fourth walk and its review, 2026-12-26
+
+- Fixed: when a site asked for a certificate that identifies you and you chose none, the page never loaded. It now loads without one, and every other site the page waits on gets the same answer, so you are asked once. Clearing a Profile's data, or ending its Private Tabs, makes the site ask again. Opening the connection sheet answers no site's ask.
+- Fixed: a Custom Tab with its Profile's lock on unloaded its page while you picked a file, took a picture or chose a certificate, so the answer had nowhere to go. The page now waits behind the lock.
+- Fixed: turning a Profile's lock on while its page played left the page's name in the media notification. It now says "A page is playing" at once.
+- Fixed: a Custom Tab whose page was unloaded stayed open when Okapi closed and cleared its Profile.
+- Fixed: a page saved to read offline kept the text of a mail being written in it, and the raw text of old `xmp` and `noembed` elements.
+- Fixed: a link opened from another app into an empty Tab left the address field empty and focused, with no site and no connection mark.
+- Fixed: after you turned "Clear when Okapi closes" off, a visit not cleared yet could come back on your other devices after one of them deleted it.
+- Fixed: dragging a Tab in the grid, then closing or opening another Tab before letting go, put the Tabs back in their old order.
+- Bookmarking a page from the page menu says the Tab is pinned, with Undo. Saving a page says where it went, with a button to the reading list, or why it wasn't saved.
+- About says when Okapi last checked for a new version and found none.
+- The Select Tabs bar names each action under its icon, and says why "Move to Profile" is greyed out with one Profile.
+- The Tab Overview keeps its color behind the status bar, and a Custom Tab made full height gets status bar icons that show on its bar.
+- Notes at the bottom put their button under the message at large text sizes. Labels are no longer hyphenated.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

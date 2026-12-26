@@ -28,7 +28,7 @@ What a Tab shows while it has no web page: the Profile's Pinned Tabs and recent 
 _Avoid_: New Tab Page, home page, speed dial
 
 **Private Tab**:
-A Tab whose web data is discarded once the last Private Tab of its Profile closes, and which never writes to history.
+A Tab whose web data is kept in memory only and that no page can reach once the last Private Tab of its Profile closes, and which never writes to history.
 _Avoid_: Incognito tab
 
 **Bookmark**:
