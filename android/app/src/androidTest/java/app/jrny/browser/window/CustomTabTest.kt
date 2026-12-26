@@ -155,6 +155,24 @@ class CustomTabTest {
         }
     }
 
+    /**
+     * GeckoView 162 keeps a closed session that a page view showed for good. A window that stayed
+     * behind it would keep its screen and pages' objects, and a long run of Custom Tabs filled the
+     * memory until Android ended the app.
+     */
+    @Test
+    fun aClosedCustomTabLeavesNothingOfItsWindowInMemory() {
+        TestServer(mapOf("/gone" to "<title>Gone</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/gone"), false)
+            shown(server.url("/gone"))
+            val closed = onMain { java.lang.ref.WeakReference(customTab()!!).also { it.get()!!.finish() } }
+            await("the closed Custom Tab's window is gone from memory", 20_000) {
+                Runtime.getRuntime().gc()
+                closed.get() == null
+            }
+        }
+    }
+
     @Test
     fun openInOkapiOpensTheAddressAsAFullTabOfTheProfile() {
         TestServer(mapOf("/o" to "<title>O</title>")).use { server ->

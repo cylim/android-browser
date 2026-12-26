@@ -41,6 +41,8 @@ class PageBridge(
     private val onOpenBehind: (address: String) -> Unit = {},
 ) {
     private var port: WebExtension.Port? = null
+    /** The session whose pages the bridge listens to, from [attach] until [detach]. */
+    private var attached: GeckoSession? = null
     private var nextId = 1
     /** What waits for the page's replies to each request, by id: each reply, or null when none will come. */
     private val pending = mutableMapOf<Int, (reply: JSONObject?) -> Unit>()
@@ -87,7 +89,8 @@ class PageBridge(
 
     /** Listens to the pages [session] shows, from now on. */
     fun attach(session: GeckoSession) {
-        Engine.withBridge { extension -> session.webExtensionController.setMessageDelegate(extension, messageDelegate, NATIVE_APP) }
+        attached = session
+        Engine.withBridge { extension -> if (attached == session) session.webExtensionController.setMessageDelegate(extension, messageDelegate, NATIVE_APP) }
         // Each extension's button can say something for this page alone, such as its badge.
         Extensions.hearButtons(session)
     }
@@ -99,6 +102,10 @@ class PageBridge(
      * crashes (`WebExtension.Port.disconnectFromExtension`).
      */
     fun detach() {
+        // GeckoView 162 keeps a closed session that a page view showed for good (closeShown), so
+        // the session lets go of the bridge, and the bridge's Tab with it.
+        attached?.let { session -> Engine.withBridge { session.webExtensionController.setMessageDelegate(it, null, NATIVE_APP) } }
+        attached = null
         port = null
         endAll()
         waitingForPort.clear()
