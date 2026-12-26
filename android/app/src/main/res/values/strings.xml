@@ -415,6 +415,7 @@
     <string name="handoff_offer">This page wants to open another app.</string>
     <string name="handoff_none">No app on this device can open this link.</string>
     <string name="open_app">Open</string>
+    <string name="find_app">Find the app</string>
 
     <!-- Files a page makes (SPEC, "Browsing features") -->
     <string name="page_file_saved">Saved %1$s to Downloads</string>
@@ -956,6 +957,7 @@
     <string name="clear_on_close_warning">Each time, you\'ll be signed out of every site in this Profile.</string>
     <string name="close_okapi">Close Okapi</string>
     <string name="autoplay">Autoplay</string>
+    <string name="autoplay_blocked">Autoplay blocked on this page</string>
     <string name="autoplay_explanation">What a site\'s video and sound may play by themselves, in every Profile. A site\'s own choice in Site settings comes first.</string>
     <string name="autoplay_allow_all">Allow audio and video</string>
     <string name="autoplay_block_on_cellular">Block audio and video on mobile data only</string>

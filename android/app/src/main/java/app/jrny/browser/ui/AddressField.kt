@@ -151,6 +151,8 @@ fun AddressField(
                         // The page loads again either way; this says the data went.
                         tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
                     })
+                    // Autoplay kept the page quiet: the way to the site's own choice, as Firefox marks it.
+                    if (showsConnection && tab.autoplayBlocked && onSiteSettings != null) AutoplayBlockedMark(onSiteSettings)
                 }
             }
         } else {

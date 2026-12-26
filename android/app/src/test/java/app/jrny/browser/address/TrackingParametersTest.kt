@@ -29,4 +29,24 @@ class TrackingParametersTest {
         assertEquals("https://example.com/a", strip("https://example.com/a"))
         assertEquals("https://example.com/?a&&b", strip("https://example.com/?a&&b"))
     }
+
+    @Test
+    fun `a share button's id goes from its own site's links`() {
+        assertEquals("https://youtu.be/dQw4w9WgXcQ", strip("https://youtu.be/dQw4w9WgXcQ?si=Hk3oX6cE9u5cBq2M"))
+        // The video and its start time stay.
+        assertEquals("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=42", strip("https://www.youtube.com/watch?v=dQw4w9WgXcQ&si=Hk3oX6cE9u5cBq2M&t=42"))
+        assertEquals("https://music.youtube.com/watch?v=lYBUbBu4W08", strip("https://music.youtube.com/watch?v=lYBUbBu4W08&si=r7Y0Pq2LhT9aZcVb"))
+        assertEquals("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT", strip("https://open.spotify.com/track/4cOdK2wGLETKBW3PvgPWqT?si=8f2a7c1d9e4b4a6f"))
+        assertEquals("https://www.instagram.com/reel/C1a2b3c4d5e/", strip("https://www.instagram.com/reel/C1a2b3c4d5e/?igsh=MWNvdTd3a3FiZzE2Ng=="))
+        assertEquals("https://www.instagram.com/p/C1a2b3c4d5e/?img_index=2", strip("https://www.instagram.com/p/C1a2b3c4d5e/?img_index=2&igshid=MzRlODBiNWFlZA%3D%3D"))
+        assertEquals("https://x.com/okapi/status/1871234567890123456", strip("https://x.com/okapi/status/1871234567890123456?s=46&t=AbCdEfGhIjKlMnOpQrStUv"))
+        assertEquals("https://twitter.com/okapi/status/1?lang=en", strip("https://twitter.com/okapi/status/1?ref_src=twsrc%5Etfw&lang=en"))
+    }
+
+    @Test
+    fun `the same names stay on other sites`() {
+        assertEquals("https://example.com/search?si=1&t=2&s=3", strip("https://example.com/search?si=1&t=2&s=3"))
+        assertEquals("https://notyoutube.com/?si=1", strip("https://notyoutube.com/?si=1"))
+        assertEquals("https://www.google.com/search?q=okapi&si=AKbGX_x", strip("https://www.google.com/search?q=okapi&si=AKbGX_x"))
+    }
 }

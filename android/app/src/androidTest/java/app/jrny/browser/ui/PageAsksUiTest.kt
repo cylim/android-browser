@@ -10,6 +10,7 @@ import androidx.activity.compose.LocalActivity
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -323,6 +324,10 @@ class PageAsksUiTest {
         load(serve(askForCamera))
         compose.waitUntil(15_000) { exists("permission-dialog") }
         compose.onNodeWithTag("permission-always").assertDoesNotExist()
+        // Two answers fit side by side on a phone.
+        val allow = compose.onNodeWithTag("permission-allow-once").getUnclippedBoundsInRoot()
+        val block = compose.onNodeWithTag("permission-block").getUnclippedBoundsInRoot()
+        assertEquals(allow.top.value, block.top.value, 0.5f)
         compose.onNodeWithTag("permission-block").performClick()
         awaitTitle("denied NotAllowedError")
         assertEquals(emptyList<Any>(), remembered)

@@ -404,6 +404,7 @@
     <string name="handoff_offer">Bu sayfa başka bir uygulama açmak istiyor.</string>
     <string name="handoff_none">Bu cihazdaki hiçbir uygulama bu bağlantıyı açamıyor.</string>
     <string name="open_app">Aç</string>
+    <string name="find_app">Uygulamayı bul</string>
     <string name="page_file_saved">%1$s İndirilenler\'e kaydedildi</string>
     <string name="page_file_failed">%1$s kaydedilemedi</string>
     <string name="find_in_page">Sayfada bul</string>
@@ -914,6 +915,7 @@
     <string name="clear_on_close_warning">Her seferinde bu profildeki tüm sitelerden çıkış yaparsınız.</string>
     <string name="close_okapi">Okapi\'yi kapat</string>
     <string name="autoplay">Otomatik oynatma</string>
+    <string name="autoplay_blocked">Bu sayfada otomatik oynatma engellendi</string>
     <string name="autoplay_explanation">Bir sitenin hangi video ve seslerinin kendiliğinden oynayabileceği, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
     <string name="autoplay_allow_all">Sese ve videoya izin ver</string>
     <string name="autoplay_block_on_cellular">Sesi ve videoyu yalnızca mobil veride engelle</string>

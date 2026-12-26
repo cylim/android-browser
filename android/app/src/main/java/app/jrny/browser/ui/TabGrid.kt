@@ -31,7 +31,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -56,6 +55,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
@@ -136,7 +137,7 @@ internal fun TabGrid(
         modifier = modifier.testTag("tab-grid"),
     ) {
         if (searchable) item(key = "tab-search", span = { GridItemSpan(maxLineSpan) }) { TabSearchField(search, onChange = { search = it }) }
-        items(shown, key = ::cardKey) { tab ->
+        itemsIndexed(shown, key = { _, tab -> cardKey(tab) }) { index, tab ->
             val named = !tab.isPrivate || tabs.selected.isPrivate
             val key = cardKey(tab)
             val place = ordinary.indexOfFirst { it.id == tab.id }.takeIf { it >= 0 && !searching }
@@ -175,6 +176,7 @@ internal fun TabGrid(
                     },
                     lifted = drag.key == key && drag.moved,
                     folderColor = folderColorOf(tab),
+                    position = index + 1 to shown.size,
                 )
             }
         }
@@ -218,8 +220,12 @@ private fun TabCard(
     drag: ((openMenu: () -> Unit) -> Modifier)?,
     lifted: Boolean,
     folderColor: ProfileColor?,
+    position: Pair<Int, Int>,
 ) {
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
+    // A screen reader hears the page's title, its site and where the card is, as "3 of 12".
+    val site = tab.displayHost.takeIf { named && it.isNotEmpty() && it != label }
+    val spoken = listOfNotNull(label, site, stringResource(R.string.find_count, position.first, position.second)).joinToString(", ")
     var menu by remember { mutableStateOf(false) }
     val moreActions = stringResource(R.string.more_actions)
     Box(drag?.invoke { menu = true } ?: Modifier) {
@@ -271,7 +277,7 @@ private fun TabCard(
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f).padding(start = 8.dp),
+                        modifier = Modifier.weight(1f).padding(start = 8.dp).semantics { contentDescription = spoken },
                     )
                     if (checked != null) SelectionMark(checked) else CloseRowButton(stringResource(R.string.close_tab_named, label), onClose, Modifier.testTag("close-tab"))
                 }
@@ -313,12 +319,15 @@ private fun TabCard(
  * Takes a picture of [tab]'s page as it shows now, scaled down to a card's width, and hands it to
  * [keep] for [saved]'s preview. [done] runs once it has, or the engine couldn't, or after
  * [PREVIEW_WAIT_MS] at most, so the Tab Overview never waits long for it. Nothing is taken of a
- * Tab without a web page, of a page that stopped working, or under Reader view.
+ * Tab without a web page, of a page that stopped working, or under Reader view, apart from the
+ * saved copy of a page that didn't load, which shows the page as it was.
  */
 internal fun capturePreview(tab: Tab, saved: SavedTab, keep: (SavedTab, String, ImageBitmap) -> Unit, done: () -> Unit = {}) {
     val url = tab.url?.takeIf(WebAddress::isWebAddress)
-    val view = SessionViews.viewOf(tab.session)
-    if (url == null || view == null || view.width == 0 || view.height == 0 || tab.crashed || tab.reader != null) return done()
+    val reader = tab.reader
+    val shown = if (reader == null) tab.session else reader.session.takeIf { reader.article == null }
+    val view = shown?.let(SessionViews::viewOf)
+    if (url == null || view == null || view.width == 0 || view.height == 0 || tab.crashed) return done()
     var finished = false
     val finish = {
         if (!finished) {

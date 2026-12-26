@@ -26,6 +26,8 @@ class AppLink private constructor(
     val webAddress: String?,
     /** For a web link ([forWeb]), the one app that opens it, or null when several do. */
     private val app: String? = null,
+    /** The app store's page for the app the link names, once no app opened it, or null. */
+    private val store: Intent? = null,
 ) {
     /** The name of the app that would open it, when Android tells the app which one. */
     fun appName(context: Context): String? {
@@ -41,20 +43,33 @@ class AppLink private constructor(
     /** False for a link that can't be handed to any app: a broken `intent:` link, or one that failed to open. */
     val openable: Boolean get() = intent != null
 
-    /** The same link, known now to open in no app: the bar says so. */
-    fun unopenable(): AppLink = AppLink(url, scheme, null, fallback = null, webAddress = null, app = app)
+    /**
+     * The same link, known now to open in no app: the bar says so. When the link names its app
+     * and an app store on the device can show that app, the bar offers its page there.
+     */
+    fun unopenable(context: Context): AppLink {
+        val named = intent?.`package`?.takeIf { it.matches(PACKAGE) }
+        val page = named?.let { browsable(Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=$it"))) }
+            ?.takeIf { context.packageManager.queryIntentActivities(it, PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty() }
+        return AppLink(url, scheme, null, fallback = null, webAddress = null, app = app, store = page)
+    }
+
+    /** True for a link no app opened whose app an app store can show. */
+    val inStore: Boolean get() = store != null
+
+    /** Opens the app store's page for the link's app. False when that failed. */
+    fun openStore(context: Context): Boolean = store?.let { start(context, it) } ?: false
 
     /** Hands the link to its app. False when no app can open it. */
-    fun open(context: Context): Boolean {
-        val target = intent ?: return false
-        return try {
-            context.startActivity(target)
-            true
-        } catch (_: ActivityNotFoundException) {
-            false
-        } catch (_: SecurityException) {
-            false
-        }
+    fun open(context: Context): Boolean = intent?.let { start(context, it) } ?: false
+
+    private fun start(context: Context, target: Intent): Boolean = try {
+        context.startActivity(target)
+        true
+    } catch (_: ActivityNotFoundException) {
+        false
+    } catch (_: SecurityException) {
+        false
     }
 
     companion object {
@@ -132,6 +147,9 @@ class AppLink private constructor(
 
         private fun browsers(context: Context, scheme: String): Set<String> =
             browserActivities(context, scheme.lowercase()).map { it.packageName }.toSet() + context.packageName
+
+        /** An Android package name, as an app store's address takes it. */
+        private val PACKAGE = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+")
 
         /** A site no app claims: what opens it is a browser. `.invalid` never names a real site. */
         private const val ANY_SITE = "okapi.invalid"

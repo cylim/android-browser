@@ -395,6 +395,7 @@
     <string name="handoff_offer">このページはほかのアプリを開こうとしています。</string>
     <string name="handoff_none">この端末にはこのリンクを開けるアプリがありません。</string>
     <string name="open_app">開く</string>
+    <string name="find_app">アプリを探す</string>
     <string name="page_file_saved">%1$s を Download に保存しました</string>
     <string name="page_file_failed">%1$s を保存できませんでした</string>
     <string name="find_in_page">ページ内検索</string>
@@ -892,6 +893,7 @@
     <string name="clear_on_close_warning">そのたびに、このプロファイルのすべてのサイトからログアウトされます。</string>
     <string name="close_okapi">Okapi を閉じる</string>
     <string name="autoplay">自動再生</string>
+    <string name="autoplay_blocked">このページの自動再生をブロックしました</string>
     <string name="autoplay_explanation">サイトの動画と音声のうち、自動で再生してよいもの。すべてのプロファイルに適用されます。サイト設定でそのサイトに決めた選択が優先されます。</string>
     <string name="autoplay_allow_all">音声と動画を許可</string>
     <string name="autoplay_block_on_cellular">モバイルデータ通信時のみ音声と動画をブロック</string>

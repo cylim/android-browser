@@ -254,19 +254,23 @@ private fun PermissionDialog(
                 },
             )
         },
-        // Three answers don't fit side by side, so they stand one above the other, the safe one last.
+        // Two answers sit side by side where they fit, as any dialog's do. Three don't, so they
+        // stand one above the other, the safe one last.
         confirmButton = {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                if (notifications) {
-                    ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
-                } else if (private) {
-                    ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
-                } else {
+            when {
+                notifications -> ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
+                private -> ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
+                else -> Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
                     ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.always_allow)) }
+                    TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) }
                 }
-                TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) }
             }
+        },
+        dismissButton = if (notifications || private) {
+            { TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) } }
+        } else {
+            null
         },
     )
 }

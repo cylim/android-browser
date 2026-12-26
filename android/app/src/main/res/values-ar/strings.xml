@@ -440,6 +440,7 @@
     <string name="handoff_offer">تريد هذه الصفحة فتح تطبيق آخر.</string>
     <string name="handoff_none">لا يوجد تطبيق على هذا الجهاز يمكنه فتح هذا الرابط.</string>
     <string name="open_app">فتح</string>
+    <string name="find_app">البحث عن التطبيق</string>
     <string name="page_file_saved">حُفظ %1$s في التنزيلات</string>
     <string name="page_file_failed">تعذّر حفظ %1$s</string>
     <string name="find_in_page">البحث في الصفحة</string>
@@ -1002,6 +1003,7 @@
     <string name="clear_on_close_warning">في كل مرة، سيُسجَّل خروجك من كل موقع في هذا الملف الشخصي.</string>
     <string name="close_okapi">إغلاق Okapi</string>
     <string name="autoplay">التشغيل التلقائي</string>
+    <string name="autoplay_blocked">تم حظر التشغيل التلقائي في هذه الصفحة</string>
     <string name="autoplay_explanation">ما يمكن تشغيله تلقائيًا من فيديو وصوت المواقع، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
     <string name="autoplay_allow_all">السماح بالصوت والفيديو</string>
     <string name="autoplay_block_on_cellular">حظر الصوت والفيديو على بيانات الجوّال فقط</string>

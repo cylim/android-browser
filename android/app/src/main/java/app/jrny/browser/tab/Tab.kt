@@ -309,6 +309,14 @@ class Tab(
                 start(clean, shown = false) { loadInto(session, clean) }
             }
         }
+        titleFromCopy(article.title)
+    }
+
+    /** The Tab is named as the copy it shows of a page that didn't load, not as its error page. */
+    private fun titleFromCopy(copied: String) {
+        if (copied.isBlank()) return
+        title = copied
+        onPageChanged(this)
     }
 
     /**
@@ -337,6 +345,7 @@ class Tab(
                 start(clean, shown = false) { loadInto(session, clean) }
             }
         }
+        titleFromCopy(page.title)
     }
 
     /** Closes Reader view, which shows the page beneath as it was. */
@@ -510,6 +519,13 @@ class Tab(
      * page until the person answers it or the page goes (SPEC, "New windows").
      */
     var blockedPopup: BlockedPopup? by mutableStateOf(null)
+        private set
+
+    /**
+     * True once Autoplay kept the shown page's media from playing by itself, until another page
+     * starts: the address field marks it, with the way to the site's Autoplay choice.
+     */
+    var autoplayBlocked by mutableStateOf(false)
         private set
 
     /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
@@ -1532,6 +1548,7 @@ class Tab(
             closeReader()
             readerable = false
             webApp = null
+            autoplayBlocked = false
             translation.reset()
             isLoading = true
             progress = 0
@@ -1791,7 +1808,9 @@ class Tab(
                 // Media that may not play by itself waits for a tap.
                 PermissionDelegate.PERMISSION_AUTOPLAY_INAUDIBLE, PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE -> {
                     val audible = perm.permission == PermissionDelegate.PERMISSION_AUTOPLAY_AUDIBLE
-                    answer.complete(if (SiteOrigin.of(perm.uri)?.let { autoplayFor(it, audible) } == true) allow else deny)
+                    val allowed = SiteOrigin.of(perm.uri)?.let { autoplayFor(it, audible) } == true
+                    if (!allowed) autoplayBlocked = true
+                    answer.complete(if (allowed) allow else deny)
                 }
                 // Protected video (DRM), as on streaming sites.
                 PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)

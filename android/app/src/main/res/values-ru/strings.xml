@@ -422,6 +422,7 @@
     <string name="handoff_offer">Эта страница хочет открыть другое приложение.</string>
     <string name="handoff_none">Ни одно приложение на этом устройстве не может открыть эту ссылку.</string>
     <string name="open_app">Открыть</string>
+    <string name="find_app">Найти приложение</string>
     <string name="page_file_saved">%1$s сохранён в Download</string>
     <string name="page_file_failed">Не удалось сохранить %1$s</string>
     <string name="find_in_page">Найти на странице</string>
@@ -958,6 +959,7 @@
     <string name="clear_on_close_warning">Каждый раз вы будете выходить из всех сайтов в этом профиле.</string>
     <string name="close_okapi">Закрыть Okapi</string>
     <string name="autoplay">Автовоспроизведение</string>
+    <string name="autoplay_blocked">Автовоспроизведение на этой странице заблокировано</string>
     <string name="autoplay_explanation">Какие видео и звуки сайта могут воспроизводиться сами, в каждом профиле. Собственный выбор для сайта в настройках сайтов важнее.</string>
     <string name="autoplay_allow_all">Разрешать звук и видео</string>
     <string name="autoplay_block_on_cellular">Блокировать звук и видео только в мобильной сети</string>

@@ -86,6 +86,8 @@ class LinksUi(
     val justMoved: Pair<Int, String>? = null,
     val undoMove: () -> Unit = {},
     val dismissJustMoved: () -> Unit = {},
+    /** Called once an "Undo" bar is on screen: its time counts from then. */
+    val undoShown: () -> Unit = {},
     /** What an action of the page menu just did, while it is told over the page, or null. */
     val note: PageNote? = null,
     val dismissNote: () -> Unit = {},

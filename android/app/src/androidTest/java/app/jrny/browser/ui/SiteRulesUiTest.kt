@@ -72,6 +72,8 @@ class SiteRulesUiTest {
     private val deletedWrappers = mutableListOf<LinkWrapper>()
     private var defaultsTaken = 0
     private var accepted = 0
+    private var moved by mutableStateOf<Pair<Int, String>?>(null)
+    private var undone = 0
 
     private fun rule(id: Long, pattern: String, profile: Profile) = SiteRule(id, SitePattern.parse(pattern)!!, profile.id)
 
@@ -116,6 +118,7 @@ class SiteRulesUiTest {
                         deleteWrapper = { deletedWrappers += it },
                         useDefaultWrappers = { defaultsTaken++ },
                     ),
+                    links = LinksUi(justMoved = moved, undoMove = { undone++ }, dismissJustMoved = { moved = null }),
                 )
             }
         }
@@ -481,6 +484,27 @@ class SiteRulesUiTest {
         compose.onNodeWithContentDescription("Dismiss").performClick()
         compose.onNodeWithTag("site-rule-offer-prompt").assertDoesNotExist()
         assertEquals(1, accepted)
+    }
+
+    @Test
+    fun theRuleOfferWaitsForTheMovesUndoAndTakesNoTapMeantForIt() {
+        moved = 1 to "Work"
+        linkOffer = LinkOffer.Always(TestTabs.one.id, SitePattern.parse("docs.example.com")!!, TestProfiles.work)
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("tab-moved-prompt").assertExists()
+        compose.onNodeWithTag("site-rule-offer-prompt").assertDoesNotExist()
+
+        // The Undo's time is up just as the person taps where "Undo" was.
+        compose.mainClock.autoAdvance = false
+        moved = null
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("site-rule-offer-action").performClick()
+        compose.mainClock.autoAdvance = true
+        assertEquals(0, accepted)
+        // A moment later it takes a tap.
+        compose.onNodeWithTag("site-rule-offer-action").performClick()
+        assertEquals(1, accepted)
+        assertEquals(0, undone)
     }
 
     private fun fitsTheScreen(size: DpSize): Boolean {

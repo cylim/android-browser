@@ -379,11 +379,34 @@ class BrowserState(
         endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
     }
 
-    private fun endUndoLater(
-        after: Long = context.getSystemService(AccessibilityManager::class.java)
-            .getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong(),
-        end: () -> Unit,
-    ) {
+    private fun undoTime(): Long = context.getSystemService(AccessibilityManager::class.java)
+        .getRecommendedTimeoutMillis(UNDO_MS, AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS).toLong()
+
+    /** How the "Undo" offer on screen ends, and whether the window has shown it yet. */
+    private var undoEnd: (() -> Unit)? = null
+    private var undoSeen = false
+
+    /**
+     * The window shows the "Undo" offer: it gets its whole time from now, once, so a window that
+     * takes a while to show it, as after a Move into another Profile, doesn't shorten it.
+     */
+    fun undoShown() {
+        val end = undoEnd ?: return
+        if (undoSeen || (justClosed.isEmpty() && justMoved == null && justUnpinned == null)) return
+        undoSeen = true
+        endUndoLater(seen = true, end = end)
+    }
+
+    /** Ends every "Undo" offer, for a newer action that offers its own. */
+    fun endUndo() {
+        justUnpinned = null
+        endJustClosed()
+        endJustMoved()
+    }
+
+    private fun endUndoLater(after: Long = undoTime(), seen: Boolean = false, end: () -> Unit) {
+        undoEnd = end
+        undoSeen = seen
         undoExpiry?.cancel()
         undoUntil = SystemClock.elapsedRealtime() + after
         undoExpiry = scope.launch {
@@ -420,7 +443,7 @@ class BrowserState(
             if (justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch
             justClosed = closed
             justClosedShown = shown
-            endUndoLater(left) { if (justClosed === closed) endJustClosed() }
+            endUndoLater(left, seen = true) { if (justClosed === closed) endJustClosed() }
         }
     }
 

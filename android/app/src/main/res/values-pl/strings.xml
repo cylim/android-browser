@@ -422,6 +422,7 @@
     <string name="handoff_offer">Ta strona chce otworzyć inną aplikację.</string>
     <string name="handoff_none">Żadna aplikacja na tym urządzeniu nie otworzy tego linku.</string>
     <string name="open_app">Otwórz</string>
+    <string name="find_app">Znajdź aplikację</string>
     <string name="page_file_saved">Zapisano %1$s w Pobranych</string>
     <string name="page_file_failed">Nie udało się zapisać %1$s</string>
     <string name="find_in_page">Znajdź na stronie</string>
@@ -958,6 +959,7 @@
     <string name="clear_on_close_warning">Za każdym razem zostaniesz wylogowany ze wszystkich witryn w tym profilu.</string>
     <string name="close_okapi">Zamknij Okapi</string>
     <string name="autoplay">Autoodtwarzanie</string>
+    <string name="autoplay_blocked">Autoodtwarzanie zablokowane na tej stronie</string>
     <string name="autoplay_explanation">Które filmy i dźwięki witryny mogą odtwarzać się same, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
     <string name="autoplay_allow_all">Zezwalaj na dźwięk i wideo</string>
     <string name="autoplay_block_on_cellular">Blokuj dźwięk i wideo tylko w danych komórkowych</string>

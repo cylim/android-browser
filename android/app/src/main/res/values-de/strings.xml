@@ -404,6 +404,7 @@
     <string name="handoff_offer">Diese Seite möchte eine andere App öffnen.</string>
     <string name="handoff_none">Keine App auf diesem Gerät kann diesen Link öffnen.</string>
     <string name="open_app">Öffnen</string>
+    <string name="find_app">App suchen</string>
     <string name="page_file_saved">%1$s in Downloads gespeichert</string>
     <string name="page_file_failed">%1$s konnte nicht gespeichert werden</string>
     <string name="find_in_page">Auf Seite suchen</string>
@@ -914,6 +915,7 @@
     <string name="clear_on_close_warning">Jedes Mal wirst du bei jeder Website in diesem Profil abgemeldet.</string>
     <string name="close_okapi">Okapi schließen</string>
     <string name="autoplay">Automatische Wiedergabe</string>
+    <string name="autoplay_blocked">Automatische Wiedergabe auf dieser Seite blockiert</string>
     <string name="autoplay_explanation">Welche Videos und Töne einer Website von selbst abspielen dürfen, in jedem Profil. Die eigene Wahl einer Website in den Website-Einstellungen geht vor.</string>
     <string name="autoplay_allow_all">Ton und Video erlauben</string>
     <string name="autoplay_block_on_cellular">Ton und Video nur bei mobilen Daten blockieren</string>

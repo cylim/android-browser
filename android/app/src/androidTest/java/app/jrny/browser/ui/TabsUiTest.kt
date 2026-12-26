@@ -44,6 +44,7 @@ import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.address.WebAddress
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -574,6 +575,9 @@ class TabsUiTest {
             assertTrue("not red: ${Integer.toHexString(pixel)}", android.graphics.Color.red(pixel) > 200 && android.graphics.Color.green(pixel) < 60)
             assertEquals(red.id to url, taken.first())
             compose.onNodeWithTag("tab-card-${red.id.value}").assertIsSelected()
+            // A screen reader hears the card's title, its site and its place.
+            val spoken = compose.onNodeWithTag("tab-card-${red.id.value}").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.ContentDescription].joinToString()
+            assertTrue(spoken, spoken.contains(WebAddress.hostOf(url)) && Regex("\\d+ of \\d+").containsMatchIn(spoken))
             compose.onNode(hasTestTag("tab-preview") and hasAnyAncestor(hasTestTag("tab-card-${red.id.value}")), useUnmergedTree = true).assertExists()
             // A normal Tab shows, so the Private Tab is neither named nor pictured.
             compose.onNodeWithText("Secret plans").assertDoesNotExist()
@@ -764,6 +768,7 @@ class TabsUiTest {
         compose.onNodeWithTag("folder-color").performClick()
         // The colors are one group of choices, the one it has now picked.
         compose.onNodeWithTag("folder-color-Red").assertIsSelected()
+        compose.onNodeWithTag("folder-color-name").assertTextEquals("Color: Red")
         compose.onNodeWithTag("folder-color-Teal").assertContentDescriptionEquals("Color: Teal").performClick()
         assertEquals(listOf(5L to app.jrny.browser.profile.ProfileColor.Teal), colored)
         compose.onNodeWithTag("folder-color-dialog").assertDoesNotExist()

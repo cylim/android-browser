@@ -54,7 +54,14 @@ class SavedPageTest {
 
     private fun load(tab: Tab, url: String, title: String) {
         compose.runOnUiThread { tab.load(url) }
-        compose.waitUntil(15_000) { !tab.isLoading && tab.title == title }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == url && tab.title == title }
+        // A Tab that showed a saved copy goes by its title already: the page itself must be there.
+        val deadline = System.currentTimeMillis() + 15_000
+        while (TestPages.runInPage(tab, "location.href + ' ' + document.readyState")?.contains("$url complete") != true) {
+            assertTrue("$url didn't load", System.currentTimeMillis() < deadline)
+            Thread.sleep(200)
+        }
+        compose.waitUntil(15_000) { !tab.isLoading }
     }
 
     /** Saves the shown page, and says whether it was kept. */
@@ -121,6 +128,14 @@ class SavedPageTest {
         compose.waitUntil(20_000) { tab.reader != null }
         assertEquals(url, tab.reader!!.address)
         assertNull(tab.reader!!.article)
+        // The Tab goes by the saved page's title, and its card shows a picture of it.
+        compose.waitUntil(5_000) { tab.title == "timetable" }
+        var pictured = false
+        compose.waitUntil(10_000) {
+            compose.runOnUiThread { app.jrny.browser.ui.capturePreview(tab, selected(), keep = { _, _, _ -> pictured = true }) }
+            Thread.sleep(500)
+            pictured
+        }
         compose.runOnUiThread { tab.closeReader() }
         compose.runOnUiThread { browser().deleteReading(browser().readingList.value.single { it.url == url }) }
     }

@@ -48,4 +48,28 @@ class TypeScaleUiTest {
             assertTrue("line $line ends inside a word: ${title.substring(0, end)}|", title[end - 1] == ' ' || title[end] == ' ')
         }
     }
+
+    /**
+     * At normal text size a dialog's words all fit a line, and none is hyphenated: the Profile's
+     * name in the notification ask moves whole to the next line, where the phone showed "Per-sonal".
+     */
+    @Test
+    fun atNormalSizeADialogsTextBreaksBetweenWords() {
+        val body = "Its notifications say they come from Personal. They show while one of its pages is open, " +
+            "or at any time when push is on for this Profile. Other Profiles ask on their own."
+        compose.setContent {
+            JrnyTheme {
+                Box(Modifier.width(262.dp)) {
+                    Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body"))
+                }
+            }
+        }
+        val results = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithTag("body").fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        val layout = results.single()
+        for (line in 0 until layout.lineCount - 1) {
+            val end = layout.getLineEnd(line)
+            assertTrue("line $line ends inside a word: ${body.substring(0, end)}|", body[end - 1] == ' ' || body[end] == ' ')
+        }
+    }
 }

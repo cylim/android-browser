@@ -20,6 +20,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionHost
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
@@ -100,6 +101,11 @@ class MediaPlaybackTest {
         show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media"))) }, autoplay = true)
         Thread.sleep(3_000)
         assertEquals("true", TestPages.runInPage(tab, "document.getElementById('a').paused"))
+        // The address field can say so.
+        assertTrue(TestPages.onMain { tab.autoplayBlocked })
+        // The next page starts unmarked.
+        compose.runOnUiThread { tab.load("data:text/html,<title>next</title>") }
+        TestPages.await("next page") { tab.title == "next" && !tab.autoplayBlocked }
         compose.runOnUiThread { tab.destroy() }
         server?.close()
 
@@ -107,6 +113,7 @@ class MediaPlaybackTest {
         val allowed = { site: SiteOrigin, _: Boolean -> site == SiteOrigin.of(server!!.url("/")) }
         show(TestPages.onMain { Tab(context, WebProfile.of(ProfileId("test-media")), autoplayFor = allowed) }, autoplay = true)
         TestPages.await("plays by itself") { tab.media?.playing == true }
+        assertFalse(TestPages.onMain { tab.autoplayBlocked })
     }
 
     @Test

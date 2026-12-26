@@ -612,6 +612,19 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: with text on the clipboard, a new empty Tab hid the "Undo" for a closed Tab. "Paste and go" took the place of the note at the bottom until the offer ran out. The note now sits above "Paste and go".
 - Fixed: on Android 10 a password manager wasn't told which site the HTTP sign-in dialog was for, so it couldn't offer the login saved for it. Android 10 drops a web domain given without its scheme.
 
+### Fifth walk: bars, marks and screen readers, 2026-12-26
+
+- Fixed: the offer "Always open ... links in ..." could take the place of a Move's "Undo" while the person reached for it, and a tap meant for "Undo" could land on "Always". A bar with "Undo" now keeps its place until its time is up, which counts from when it first shows; other bars wait, and a bar that takes another's place takes no tap for half a second.
+- Fixed: at large text a bar with a long action broke its message inside a word, as "Open / ed in". The action goes under the message whenever the two don't fit, measured in each language.
+- New: a crossed-out speaker in the address field when Autoplay kept a page quiet. A tap opens the site's settings, where its "Sound autoplay" is.
+- New: a link for an app that isn't installed offers "Find the app" in the app store on the device, when the link names the app.
+- New: YouTube's and Spotify's `si`, Instagram's `igsh` and X's `s` and `t` share ids come off their sites' links, as Brave and Firefox take them off.
+- Fixed: at normal text size a dialog hyphenated a Profile's name ("Per-sonal"). Words are hyphenated only from 130% text on.
+- Fixed: the notification and Private Tab permission asks put "Allow" and "Block" one above the other with a gap; they sit side by side where they fit.
+- Fixed: the HTTP sign-in dialog's password field showed its placeholder in a monospace face.
+- The Folder color dialog names the chosen color. A Tab showing the saved copy of a page that didn't load gets that page's title and picture.
+- Screen readers: "Pinned", "Tabs" and "Inactive Tabs" in the Tab list are headings, and a grid card reads its title, site and place, such as "3 of 12".
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

@@ -395,6 +395,7 @@
     <string name="handoff_offer">Halaman ini ingin membuka aplikasi lain.</string>
     <string name="handoff_none">Tidak ada aplikasi di perangkat ini yang dapat membuka tautan ini.</string>
     <string name="open_app">Buka</string>
+    <string name="find_app">Cari aplikasinya</string>
     <string name="page_file_saved">%1$s disimpan ke Download</string>
     <string name="page_file_failed">%1$s tidak dapat disimpan</string>
     <string name="find_in_page">Cari di halaman</string>
@@ -892,6 +893,7 @@
     <string name="clear_on_close_warning">Setiap kali, Anda akan keluar dari setiap situs di profil ini.</string>
     <string name="close_okapi">Tutup Okapi</string>
     <string name="autoplay">Putar otomatis</string>
+    <string name="autoplay_blocked">Putar otomatis diblokir di halaman ini</string>
     <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Setelan situs didahulukan.</string>
     <string name="autoplay_allow_all">Izinkan audio dan video</string>
     <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>

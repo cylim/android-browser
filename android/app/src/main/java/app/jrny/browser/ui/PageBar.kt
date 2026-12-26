@@ -1,0 +1,36 @@
+package app.jrny.browser.ui
+
+/**
+ * The bars that can float over a page, in the order the window picks them: it shows one at a
+ * time, the first of those present. A bar with "Undo" comes first, so nothing a page or Okapi
+ * raises meanwhile takes its place before its time is up, and a tap meant for "Undo" can't land
+ * on another bar's action. Only the person's own newer action replaces it, with its own "Undo"
+ * (BrowserState keeps one at a time). The others wait and show after it.
+ */
+enum class PageBar(val undo: Boolean = false) {
+    /** A Tab closed, Tabs moved or a Pinned Tab unpinned. */
+    Undo(undo = true),
+
+    /** A page bookmarked and its Tab pinned. */
+    Bookmarked(undo = true),
+    PushHint,
+    DownloadStarted,
+    FileSaved,
+    Handoff,
+    BlockedPopup,
+
+    /** A page saved for the reading list, or not. */
+    Note,
+    OpenedBehind,
+    IncomingLink,
+    RuleOffer,
+    RuleSaved,
+    Translation,
+    Update,
+    CookieOffer,
+    ;
+
+    companion object {
+        fun shown(present: Set<PageBar>): PageBar? = entries.firstOrNull { it in present }
+    }
+}

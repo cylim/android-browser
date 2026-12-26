@@ -1040,6 +1040,31 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aMovesUndoGetsItsWholeTimeFromWhenTheWindowShowsIt() {
+        TestServer(mapOf("/a" to "<title>a</title>")).use { server ->
+            val (personalProfile, work) = personalAndWork()
+            val browser = newBrowser()
+            val a = runBlocking { tabs.open(personalProfile.id, server.url("/a")) }
+            onMain { browser.selectTab(personalProfile, a) }
+            load(show(browser, a), server.url("/a"), "a")
+            awaitSaved(browser, a, server.url("/a"), "a")
+
+            val moving = active(browser).tabs.filter { it.id == a }
+            onMain { browser.moveTabs(moving, work) }
+            await("undo offered") { browser.justMoved != null }
+            // The window into Work takes a while to show the bar.
+            Thread.sleep(4_000)
+            onMain { browser.undoShown() }
+            Thread.sleep(4_000)
+            // Eight seconds after the offer, four after it showed: still there for its six.
+            assertTrue(onMain { browser.justMoved != null })
+            // Showing it again changes nothing, and it ends after its time.
+            onMain { browser.undoShown() }
+            awaitTrue("undo ended", timeoutMs = 4_000) { onMain { browser.justMoved == null } }
+        }
+    }
+
+    @Test
     fun aMoveTakesTheLivePagesAddressToTheOtherProfile() {
         val (personalProfile, work) = personalAndWork()
         val personal = personalProfile.id

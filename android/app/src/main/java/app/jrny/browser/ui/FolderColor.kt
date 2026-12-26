@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -64,22 +66,31 @@ fun FolderColorDialog(current: ProfileColor?, onChoose: (ProfileColor?) -> Unit,
         modifier = Modifier.testTag("folder-color-dialog"),
         title = { Text(stringResource(R.string.folder_color_title)) },
         text = {
-            ChoiceGrid(listOf<ProfileColor?>(null) + ProfileColor.entries, columns = 5) { option ->
-                Choice(
-                    selected = option == current,
-                    label = if (option == null) stringResource(R.string.folder_no_color) else stringResource(R.string.profile_color_option, stringResource(nameOf(option))),
-                    onClick = { onChoose(option) },
-                    modifier = Modifier.testTag("folder-color-${option?.name ?: "none"}"),
-                ) {
-                    if (option == null) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.size(36.dp).border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), CircleShape),
-                        ) { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
-                    } else {
-                        Box(Modifier.size(36.dp).clip(CircleShape).background(option.color))
+            Column {
+                ChoiceGrid(listOf<ProfileColor?>(null) + ProfileColor.entries, columns = 5) { option ->
+                    Choice(
+                        selected = option == current,
+                        label = if (option == null) stringResource(R.string.folder_no_color) else stringResource(R.string.profile_color_option, stringResource(nameOf(option))),
+                        onClick = { onChoose(option) },
+                        modifier = Modifier.testTag("folder-color-${option?.name ?: "none"}"),
+                    ) {
+                        if (option == null) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.size(36.dp).border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), CircleShape),
+                            ) { Icon(Icons.Filled.Close, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                        } else {
+                            Box(Modifier.size(36.dp).clip(CircleShape).background(option.color))
+                        }
                     }
                 }
+                // The chosen color by its name, as some look alike.
+                Text(
+                    if (current == null) stringResource(R.string.folder_no_color) else stringResource(R.string.profile_color_option, stringResource(nameOf(current))),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 16.dp).testTag("folder-color-name"),
+                )
             }
         },
         confirmButton = {},

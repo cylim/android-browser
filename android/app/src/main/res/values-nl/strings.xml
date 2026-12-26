@@ -404,6 +404,7 @@
     <string name="handoff_offer">Deze pagina wil een andere app openen.</string>
     <string name="handoff_none">Geen app op dit apparaat kan deze link openen.</string>
     <string name="open_app">Openen</string>
+    <string name="find_app">App zoeken</string>
     <string name="page_file_saved">%1$s opgeslagen in Downloads</string>
     <string name="page_file_failed">%1$s kon niet worden opgeslagen</string>
     <string name="find_in_page">Zoeken op pagina</string>
@@ -914,6 +915,7 @@
     <string name="clear_on_close_warning">Elke keer word je bij elke site in dit profiel afgemeld.</string>
     <string name="close_okapi">Okapi sluiten</string>
     <string name="autoplay">Automatisch afspelen</string>
+    <string name="autoplay_blocked">Automatisch afspelen geblokkeerd op deze pagina</string>
     <string name="autoplay_explanation">Welke video en welk geluid van een website vanzelf mogen afspelen, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
     <string name="autoplay_allow_all">Audio en video toestaan</string>
     <string name="autoplay_block_on_cellular">Audio en video alleen bij mobiele data blokkeren</string>

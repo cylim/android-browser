@@ -64,6 +64,8 @@ internal fun SiteField(
                 } else {
                     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
                 }
+                // A password type gives the field a monospace face: its placeholder and dots are in the body's, as the username's are.
+                typeface = android.graphics.Typeface.DEFAULT
                 imeOptions = (if (onGo != null) EditorInfo.IME_ACTION_GO else EditorInfo.IME_ACTION_NEXT) or
                     (if (private) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0)
                 if (private) {

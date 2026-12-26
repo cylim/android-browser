@@ -44,6 +44,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -167,7 +168,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, action: @Composabl
             text,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f).padding(start = LIST_TEXT_INSET),
+            modifier = Modifier.weight(1f).padding(start = LIST_TEXT_INSET).semantics { heading() },
         )
         action()
     }

@@ -100,4 +100,16 @@ class AppLinkTest {
         val link = AppLink.of(context, "intent://x#Intent;scheme=myapp;S.browser_fallback_url=javascript%3Aalert(1);end")!!
         assertNull(link.fallback)
     }
+
+    @Test
+    fun aLinkForAnAppThatIsntThereOffersItsPageInAnAppStoreWhenThereIsOne() {
+        val link = AppLink.of(context, "intent://x#Intent;scheme=okapitest;package=com.example.notinstalled;end")!!
+        val store = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.example.notinstalled")).addCategory(Intent.CATEGORY_BROWSABLE)
+        val hasStore = context.packageManager.queryIntentActivities(store, PackageManager.MATCH_DEFAULT_ONLY).isNotEmpty()
+        val none = link.unopenable(context)
+        assertFalse(none.openable)
+        assertEquals(hasStore, none.inStore)
+        // A link that names no app has no page in a store.
+        assertFalse(AppLink.of(context, "intent://x#Intent;scheme=okapitest;end")!!.unopenable(context).inStore)
+    }
 }

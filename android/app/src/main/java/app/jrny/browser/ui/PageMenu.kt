@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -419,19 +420,33 @@ fun DownloadStartedPrompt(fileName: String, onShow: () -> Unit, onDismiss: () ->
 /**
  * Shown under a page that opened a link for another app (SPEC, "Links to other apps"): the app it
  * would open, when Android names it, and "Open". Nothing leaves the browser before "Open". When
- * no app can open it, it says so instead. A page can raise it, so "Open" waits a moment, for
+ * no app can open it, it says so instead, and when the link names its app, offers "Find the app"
+ * in an app store on the device. A page can raise it, so "Open" waits a moment, for
  * each [link] ([ArmedButton]).
  */
 @Composable
-fun HandoffPrompt(link: Any, appName: String?, canOpen: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun HandoffPrompt(
+    link: Any,
+    appName: String?,
+    canOpen: Boolean,
+    onOpen: () -> Unit,
+    onDismiss: () -> Unit,
+    modifier: Modifier = Modifier,
+    onFindApp: () -> Unit = {},
+) {
+    val inStore = !canOpen && (link as? app.jrny.browser.handoff.AppLink)?.inStore == true
     PagePrompt(
         text = when {
             !canOpen -> stringResource(R.string.handoff_none)
             appName != null -> stringResource(R.string.handoff_offer_named, appName)
             else -> stringResource(R.string.handoff_offer)
         },
-        action = if (canOpen) stringResource(R.string.open_app) else null,
-        onAction = onOpen,
+        action = when {
+            canOpen -> stringResource(R.string.open_app)
+            inStore -> stringResource(R.string.find_app)
+            else -> null
+        },
+        onAction = if (canOpen) onOpen else onFindApp,
         onDismiss = onDismiss,
         tag = "handoff",
         question = link,
@@ -527,14 +542,11 @@ fun PageFileSavedPrompt(fileName: String, saved: Boolean, onShow: (() -> Unit)?,
 
 /**
  * A short message floating over the page with one action and a close button. Text starts 16dp
- * in and takes a second line when it needs one; the close icon ends 16dp in. For a [question] a
- * page raised, the action is an [ArmedButton]. A screen reader reads it out once it shows.
+ * in and takes a second line when it needs one; the close icon ends 16dp in. The action is an
+ * [ArmedButton], for the [question] a page raised or else for the bar. A screen reader reads it out once it shows.
  */
 @Composable
 internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onDismiss: () -> Unit, tag: String, modifier: Modifier = Modifier, question: Any? = null) {
-    // With large text the action gets a line of its own, under the message, so neither is cut
-    // inside a word.
-    val stacked = action != null && androidx.compose.ui.platform.LocalDensity.current.fontScale >= STACKED_PROMPT_FONT_SCALE
     Surface(
         color = MaterialTheme.colorScheme.inverseSurface,
         shape = RoundedCornerShape(12.dp),
@@ -542,41 +554,45 @@ internal fun PagePrompt(text: String, action: String?, onAction: () -> Unit, onD
         // Read out when it appears, as a snackbar is, without taking the screen reader's focus.
         modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("$tag-prompt"),
     ) {
-        val actionButton: @Composable () -> Unit = {
-            if (action != null) {
-                val label: @Composable RowScope.() -> Unit = { Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = if (stacked) Int.MAX_VALUE else 1) }
-                val actionModifier = Modifier.padding(start = 8.dp).testTag("$tag-action")
-                if (question != null) {
-                    ArmedButton(question, onClick = onAction, modifier = actionModifier, content = label)
-                } else {
-                    TextButton(onClick = onAction, modifier = actionModifier, content = label)
+        BoxWithConstraints {
+            // When the two don't fit side by side, the action gets a line of its own, under the
+            // message, so neither is cut inside a word.
+            val fit = promptFit(text, action, constraints.maxWidth)
+            val stacked = fit.stacked
+            val actionButton: @Composable () -> Unit = {
+                if (action != null) {
+                    val label: @Composable RowScope.() -> Unit = { Text(action, color = MaterialTheme.colorScheme.inversePrimary, maxLines = if (stacked) Int.MAX_VALUE else 1) }
+                    // A bar can take another's place under a finger that was about to tap the one
+                    // before, such as a tap meant for "Undo" as its time ran out: its action waits a
+                    // moment, as a page's question does.
+                    ArmedButton(question ?: (tag to text), onClick = onAction, modifier = Modifier.padding(start = 8.dp).testTag("$tag-action"), content = label)
                 }
             }
-        }
-        val close: @Composable () -> Unit = {
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Filled.Close, stringResource(R.string.dismiss))
+            val close: @Composable () -> Unit = {
+                IconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, stringResource(R.string.dismiss))
+                }
             }
-        }
-        if (stacked) {
-            Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp)) {
-                Text(text, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(end = 12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.End)) {
+            if (stacked) {
+                Column(Modifier.padding(start = 16.dp, end = 4.dp, top = 8.dp)) {
+                    Text(text, style = fit.style, modifier = Modifier.padding(end = 12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.align(Alignment.End)) {
+                        actionButton()
+                        close()
+                    }
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
+                    Text(
+                        text,
+                        style = fit.style,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
+                    )
                     actionButton()
                     close()
                 }
-            }
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp)) {
-                Text(
-                    text,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false).padding(vertical = 8.dp),
-                )
-                actionButton()
-                close()
             }
         }
     }
@@ -645,6 +661,3 @@ private fun ExtensionBadge(text: String, button: WebExtension.Action, id: String
         Text(text, style = MaterialTheme.typography.labelMedium, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
     }
 }
-
-/** From this text scale on, a prompt's action goes under its message. */
-private const val STACKED_PROMPT_FONT_SCALE = 1.5f

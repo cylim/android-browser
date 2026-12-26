@@ -34,6 +34,12 @@
         asks about. Web links: to offer the app, other than a browser, that opens a tapped link.
     -->
     <queries>
+        <!-- An app store, for the app a link names when no app can open it (SPEC, "Links to other apps"). -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="market" />
+        </intent>
         <!-- The device's speech recognizer, for voice search (SPEC, "Browsing features"). -->
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />

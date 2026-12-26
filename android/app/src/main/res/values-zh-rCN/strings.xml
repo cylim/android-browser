@@ -395,6 +395,7 @@
     <string name="handoff_offer">此页面想要打开其他应用。</string>
     <string name="handoff_none">此设备上没有应用能打开此链接。</string>
     <string name="open_app">打开</string>
+    <string name="find_app">查找应用</string>
     <string name="page_file_saved">已将 %1$s 保存到 Download</string>
     <string name="page_file_failed">无法保存 %1$s</string>
     <string name="find_in_page">在页面中查找</string>
@@ -892,6 +893,7 @@
     <string name="clear_on_close_warning">每次都会退出此个人资料中的所有网站。</string>
     <string name="close_okapi">关闭 Okapi</string>
     <string name="autoplay">自动播放</string>
+    <string name="autoplay_blocked">已阻止此页面自动播放</string>
     <string name="autoplay_explanation">网站的哪些视频和声音可以自动播放，适用于每个个人资料。网站设置中对该网站的选择优先。</string>
     <string name="autoplay_allow_all">允许音频和视频</string>
     <string name="autoplay_block_on_cellular">仅在使用移动数据时阻止音频和视频</string>

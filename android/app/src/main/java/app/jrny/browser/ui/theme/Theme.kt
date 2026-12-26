@@ -66,14 +66,16 @@ fun ProfileTheme(color: Color, content: @Composable () -> Unit) {
 }
 
 /**
- * Material's type scale, with words that do not fit on a line hyphenated where the language
- * allows it, so a long German or Dutch word at 200% font size breaks between syllables and
- * not after whatever letter reached the edge. Headlines, such as a dialog's title, break between
- * words: their few long lines would otherwise hyphenate a word that fits whole on the next line.
- * So do labels, of menu items and buttons.
+ * Material's type scale, at large text with words that do not fit on a line hyphenated where the
+ * language allows it, so a long German or Dutch word at 200% font size breaks between syllables
+ * and not after whatever letter reached the edge. At normal text sizes every word fits a line, and
+ * the engine would still hyphenate one that fits whole on the next, such as a Profile's name in a
+ * dialog ("Per-sonal"): there text breaks between words. Headlines, such as a dialog's title,
+ * always break between words, as do labels, of menu items and buttons: their few long lines would
+ * otherwise hyphenate a word that fits whole on the next line.
  */
-private val Wrapping: Typography = Typography().run {
-    fun TextStyle.wraps() = copy(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
+private fun wrapping(hyphenate: Boolean): Typography = Typography().run {
+    fun TextStyle.wraps() = copy(hyphens = if (hyphenate) Hyphens.Auto else Hyphens.None, lineBreak = LineBreak.Paragraph)
     fun TextStyle.heads() = copy(hyphens = Hyphens.None, lineBreak = LineBreak.Heading)
     Typography(
         displayLarge.heads(), displayMedium.heads(), displaySmall.heads(),
@@ -85,6 +87,12 @@ private val Wrapping: Typography = Typography().run {
     )
 }
 
+private val Wrapping = wrapping(hyphenate = false)
+private val LargeWrapping = wrapping(hyphenate = true)
+
+/** From this text scale on, words that don't fit a line are hyphenated. */
+private const val HYPHENATE_FROM_SCALE = 1.3f
+
 /** The browser's accent for a Profile's [color]: as it is on a light surface, lightened on a dark one. */
 fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.White, 0.6f) else color
 
@@ -94,7 +102,8 @@ fun accentOn(color: Color, dark: Boolean): Color = if (dark) lerp(color, Color.W
  */
 @Composable
 fun JrnyTheme(theme: ThemeChoice = ThemeChoice.System, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = appColors(LocalContext.current, theme.isDark()), typography = Wrapping, content = content)
+    val typography = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= HYPHENATE_FROM_SCALE) LargeWrapping else Wrapping
+    MaterialTheme(colorScheme = appColors(LocalContext.current, theme.isDark()), typography = typography, content = content)
 }
 
 /** The colors [JrnyTheme] gives the app, for what is drawn outside Compose too, such as Okapi's error pages. */

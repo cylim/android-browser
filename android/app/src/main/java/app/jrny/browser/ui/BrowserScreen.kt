@@ -168,6 +168,10 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val askNotifications = rememberNotificationAsk()
     // What an action of the page menu just did, told over the page.
     var note by remember { mutableStateOf<PageNote?>(null) }
+    // A newer action's "Undo" replaces a bookmark's: one "Undo" at a time.
+    LaunchedEffect(browser.justClosed, browser.justMoved, browser.justUnpinned) {
+        if (note is PageNote.Bookmarked && (browser.justClosed.isNotEmpty() || browser.justMoved != null || browser.justUnpinned != null)) note = null
+    }
     val visits by browser.visits.collectAsState()
     val bookmarks by browser.bookmarks.collectAsState()
     val downloads by browser.downloads.collectAsState()
@@ -180,6 +184,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             browser.toggleBookmark(current.selected, url, title)
             // A Private Tab's page is bookmarked without its Tab pinned.
             note = if (adding && !current.selected.isPrivate) PageNote.Bookmarked(url, title) else null
+            // One "Undo" at a time, for the newest action.
+            if (note != null) browser.endUndo()
         },
         deleteBookmark = browser::deleteBookmark,
         deleteVisit = browser::deleteVisit,
@@ -331,6 +337,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         justMoved = browser.justMoved?.takeIf { it.to.id == profile.id }?.let { it.count to it.to.name },
         undoMove = browser::undoMove,
         dismissJustMoved = browser::dismissJustMoved,
+        undoShown = browser::undoShown,
         note = note,
         dismissNote = { note = null },
         undoBookmark = { browser.toggleBookmark(current.selected, it.url, it.title) },
@@ -688,6 +695,9 @@ fun BrowserWindow(
             val undoPrompt: @Composable () -> Unit = {
                 val unpinned = links.justUnpinned
                 val moved = links.justMoved
+                // Its time counts from when it is first on screen, which a Move into another
+                // Profile's window can delay.
+                LaunchedEffect(moved, unpinned, links.justClosed) { links.undoShown() }
                 if (moved != null) {
                     MovedPrompt(moved.first, moved.second, onUndo = links.undoMove, onDismiss = links.dismissJustMoved)
                 } else if (unpinned != null) {
@@ -747,27 +757,52 @@ fun BrowserWindow(
                     val popup = tab.blockedPopup
                     val closed = links.justClosed
                     val hinted = pushHint
-                    if (hinted != null) {
-                        PushHintPrompt(
-                            hinted,
+                    val offer = tabs.linkOffer
+                    val undo = closed.isNotEmpty() || links.justUnpinned != null || links.justMoved != null
+                    val present = buildSet {
+                        if (undo) add(PageBar.Undo)
+                        if (links.note is PageNote.Bookmarked) add(PageBar.Bookmarked) else if (links.note != null) add(PageBar.Note)
+                        if (hinted != null) add(PageBar.PushHint)
+                        if (started != null && !failed) add(PageBar.DownloadStarted)
+                        if (savedFile != null) add(PageBar.FileSaved)
+                        if (handoff != null) add(PageBar.Handoff)
+                        if (popup != null) add(PageBar.BlockedPopup)
+                        if (behind != null) add(PageBar.OpenedBehind)
+                        // With one Profile there's nowhere to move the page to, so nothing to offer.
+                        if (offer is LinkOffer.Opened && profiles.all.size > 1) add(PageBar.IncomingLink)
+                        if (offer is LinkOffer.Always) add(PageBar.RuleOffer)
+                        if (offer is LinkOffer.RuleSaved) add(PageBar.RuleSaved)
+                        // An Incoming Link's own offer comes before the page's.
+                        if (offer !is LinkOffer.Always && offer !is LinkOffer.RuleSaved) {
+                            if (translationPrompt != null) add(PageBar.Translation)
+                            if (offer == null && links.update != UpdateNotice.None) add(PageBar.Update)
+                            // The Start Page asks in its own card.
+                            if (offer == null && !private && !StartPage.shows(tab.url) && links.cookieOffer != null) add(PageBar.CookieOffer)
+                        }
+                    }
+                    when (PageBar.shown(present)) {
+                        PageBar.Undo -> undoPrompt()
+                        PageBar.Bookmarked, PageBar.Note -> links.note?.let {
+                            PageNotePrompt(it, onReadingList = { panel = Panel.ReadingList }, onUndoBookmark = links.undoBookmark, onDismiss = links.dismissNote)
+                        }
+                        PageBar.PushHint -> PushHintPrompt(
+                            hinted!!,
                             onTurnOn = {
                                 pushHint = null
                                 choosingPush = true
                             },
                             onDismiss = { pushHint = null },
                         )
-                    } else if (started != null && !failed) {
-                        DownloadStartedPrompt(
-                            started,
+                        PageBar.DownloadStarted -> DownloadStartedPrompt(
+                            started!!,
                             onShow = {
                                 panel = Panel.Downloads
                                 downloading = null
                             },
                             onDismiss = { downloading = null },
                         )
-                    } else if (savedFile != null) {
-                        PageFileSavedPrompt(
-                            savedFile.first,
+                        PageBar.FileSaved -> PageFileSavedPrompt(
+                            savedFile!!.first,
                             savedFile.second,
                             // A Private Tab's files aren't on the list.
                             onShow = if (private) null else ({
@@ -779,9 +814,8 @@ fun BrowserWindow(
                                 if (failed) downloading = null
                             },
                         )
-                    } else if (handoff != null) {
-                        HandoffPrompt(
-                            link = handoff,
+                        PageBar.Handoff -> HandoffPrompt(
+                            link = handoff!!,
                             appName = remember(handoff) { handoff.appName(context) },
                             canOpen = handoff.openable,
                             onOpen = {
@@ -793,76 +827,69 @@ fun BrowserWindow(
                                         tab.dismissHandoff()
                                         tab.load(fallback)
                                     }
-                                    else -> tab.offerHandoff(handoff.unopenable())
+                                    else -> tab.offerHandoff(handoff.unopenable(context))
                                 }
+                            },
+                            onFindApp = {
+                                handoff.openStore(context)
+                                tab.dismissHandoff()
                             },
                             onDismiss = tab::dismissHandoff,
                         )
-                    } else if (popup != null) {
-                        BlockedPopupPrompt(
-                            popup,
+                        PageBar.BlockedPopup -> BlockedPopupPrompt(
+                            popup!!,
                             onShow = if (popup.target != null) tab::showBlockedPopup else null,
                             // A Private Tab keeps nothing for a site (SPEC, "Private Tabs").
                             onAlways = links.allowPopups?.takeIf { !private },
                             onDismiss = tab::dismissBlockedPopup,
                         )
-                    } else if (closed.isNotEmpty() || links.justUnpinned != null || links.justMoved != null) {
-                        undoPrompt()
-                    } else if (links.note != null) {
-                        PageNotePrompt(links.note, onReadingList = { panel = Panel.ReadingList }, onUndoBookmark = links.undoBookmark, onDismiss = links.dismissNote)
-                    } else if (behind != null) {
-                        // A note, not a question: it goes by itself.
-                        val accessibility = LocalAccessibilityManager.current
-                        LaunchedEffect(behind) {
-                            // Longer when the person asked Android for more time to act.
-                            delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
-                            links.dismissOpenedBehind()
-                        }
-                        OpenedBehindPrompt(
-                            onShow = {
-                                tabs.select(behind.id)
+                        PageBar.OpenedBehind -> {
+                            // A note, not a question: it goes by itself.
+                            val accessibility = LocalAccessibilityManager.current
+                            LaunchedEffect(behind) {
+                                // Longer when the person asked Android for more time to act.
+                                delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
                                 links.dismissOpenedBehind()
-                            },
-                            onDismiss = links.dismissOpenedBehind,
-                        )
-                    } else when (val offer = tabs.linkOffer) {
-                        // With one Profile there's nowhere to move the page to, so nothing to offer.
-                        is LinkOffer.Opened -> if (profiles.all.size > 1) {
-                            IncomingLinkPrompt(
-                                profiles.active.name,
-                                onMove = { pick = ProfilePick.Move },
-                                onDismiss = tabs.dismissIncomingLink,
-                                byRule = offer.rule != null,
-                            )
-                        } else {
-                            translationPrompt?.invoke()
-                        }
-                        is LinkOffer.Always ->
-                            SiteRuleOfferPrompt(offer.pattern.text, offer.profile.name, onAlways = tabs.acceptRuleOffer, onDismiss = tabs.dismissIncomingLink)
-                        is LinkOffer.RuleSaved -> SiteRuleSavedPrompt(
-                            offer.pattern.text,
-                            offer.profile.name,
-                            onShow = {
-                                panel = Panel.SiteRules
-                                tabs.dismissIncomingLink()
-                            },
-                            onDismiss = tabs.dismissIncomingLink,
-                        )
-                        null -> if (translationPrompt != null) {
-                            translationPrompt()
-                        } else if (links.update != UpdateNotice.None) {
-                            UpdatePrompt(
-                                links.update,
-                                onGet = {
-                                    links.dismissUpdate()
-                                    links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
+                            }
+                            OpenedBehindPrompt(
+                                onShow = {
+                                    tabs.select(behind!!.id)
+                                    links.dismissOpenedBehind()
                                 },
-                                onDismiss = links.dismissUpdate,
+                                onDismiss = links.dismissOpenedBehind,
                             )
-                        } else if (!private && !StartPage.shows(tab.url)) {
-                            // The Start Page asks in its own card.
-                            links.cookieOffer?.let { CookieOfferPrompt(it) }
                         }
+                        PageBar.IncomingLink -> IncomingLinkPrompt(
+                            profiles.active.name,
+                            onMove = { pick = ProfilePick.Move },
+                            onDismiss = tabs.dismissIncomingLink,
+                            byRule = (offer as LinkOffer.Opened).rule != null,
+                        )
+                        PageBar.RuleOffer -> (offer as LinkOffer.Always).let {
+                            SiteRuleOfferPrompt(it.pattern.text, it.profile.name, onAlways = tabs.acceptRuleOffer, onDismiss = tabs.dismissIncomingLink)
+                        }
+                        PageBar.RuleSaved -> (offer as LinkOffer.RuleSaved).let {
+                            SiteRuleSavedPrompt(
+                                it.pattern.text,
+                                it.profile.name,
+                                onShow = {
+                                    panel = Panel.SiteRules
+                                    tabs.dismissIncomingLink()
+                                },
+                                onDismiss = tabs.dismissIncomingLink,
+                            )
+                        }
+                        PageBar.Translation -> translationPrompt?.invoke()
+                        PageBar.Update -> UpdatePrompt(
+                            links.update,
+                            onGet = {
+                                links.dismissUpdate()
+                                links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
+                            },
+                            onDismiss = links.dismissUpdate,
+                        )
+                        PageBar.CookieOffer -> links.cookieOffer?.let { CookieOfferPrompt(it) }
+                        null -> Unit
                     }
                 },
                 suggestions = if ((suggestions.isNotEmpty() || otherEngines.isNotEmpty()) && draft.value != null) {

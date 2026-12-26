@@ -413,6 +413,7 @@
     <string name="handoff_offer">Esta página quiere abrir otra app.</string>
     <string name="handoff_none">Ninguna app de este dispositivo puede abrir este enlace.</string>
     <string name="open_app">Abrir</string>
+    <string name="find_app">Buscar la app</string>
     <string name="page_file_saved">%1$s guardado en Descargas</string>
     <string name="page_file_failed">No se pudo guardar %1$s</string>
     <string name="find_in_page">Buscar en la página</string>
@@ -936,6 +937,7 @@
     <string name="clear_on_close_warning">Cada vez cerrarás la sesión en todos los sitios de este perfil.</string>
     <string name="close_okapi">Cerrar Okapi</string>
     <string name="autoplay">Reproducción automática</string>
+    <string name="autoplay_blocked">Reproducción automática bloqueada en esta página</string>
     <string name="autoplay_explanation">Qué vídeo y sonido de un sitio pueden reproducirse solos, en todos los perfiles. La elección propia de un sitio en Ajustes del sitio va primero.</string>
     <string name="autoplay_allow_all">Permitir audio y vídeo</string>
     <string name="autoplay_block_on_cellular">Bloquear audio y vídeo solo con datos móviles</string>

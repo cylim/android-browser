@@ -395,6 +395,7 @@
     <string name="handoff_offer">這個頁面想要開啟其他應用程式。</string>
     <string name="handoff_none">這部裝置上沒有應用程式能開啟這個連結。</string>
     <string name="open_app">開啟</string>
+    <string name="find_app">尋找應用程式</string>
     <string name="page_file_saved">已將 %1$s 儲存到 Download</string>
     <string name="page_file_failed">無法儲存 %1$s</string>
     <string name="find_in_page">在頁面中尋找</string>
@@ -892,6 +893,7 @@
     <string name="clear_on_close_warning">每次都會登出此設定檔中的所有網站。</string>
     <string name="close_okapi">關閉 Okapi</string>
     <string name="autoplay">自動播放</string>
+    <string name="autoplay_blocked">已封鎖此頁面自動播放</string>
     <string name="autoplay_explanation">網站的哪些影片和聲音可以自動播放，適用於每個設定檔。網站設定中對該網站的選擇優先。</string>
     <string name="autoplay_allow_all">允許音訊和影片</string>
     <string name="autoplay_block_on_cellular">僅在使用行動數據時封鎖音訊和影片</string>

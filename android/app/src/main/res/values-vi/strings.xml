@@ -395,6 +395,7 @@
     <string name="handoff_offer">Trang này muốn mở một ứng dụng khác.</string>
     <string name="handoff_none">Không ứng dụng nào trên thiết bị này mở được liên kết này.</string>
     <string name="open_app">Mở</string>
+    <string name="find_app">Tìm ứng dụng</string>
     <string name="page_file_saved">Đã lưu %1$s vào Download</string>
     <string name="page_file_failed">Không thể lưu %1$s</string>
     <string name="find_in_page">Tìm trong trang</string>
@@ -892,6 +893,7 @@
     <string name="clear_on_close_warning">Mỗi lần, bạn sẽ bị đăng xuất khỏi mọi trang trong hồ sơ này.</string>
     <string name="close_okapi">Đóng Okapi</string>
     <string name="autoplay">Tự động phát</string>
+    <string name="autoplay_blocked">Đã chặn tự động phát trên trang này</string>
     <string name="autoplay_explanation">Video và âm thanh nào của trang được tự phát, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
     <string name="autoplay_allow_all">Cho phép âm thanh và video</string>
     <string name="autoplay_block_on_cellular">Chỉ chặn âm thanh và video khi dùng dữ liệu di động</string>

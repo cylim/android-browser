@@ -85,8 +85,12 @@ fun PageWindow(window: PageWindowState, bar: @Composable () -> Unit) {
                                         tab.dismissHandoff()
                                         tab.load(fallback)
                                     }
-                                    else -> tab.offerHandoff(link.unopenable())
+                                    else -> tab.offerHandoff(link.unopenable(context))
                                 }
+                            },
+                            onFindApp = {
+                                link.openStore(context)
+                                tab.dismissHandoff()
                             },
                             onDismiss = tab::dismissHandoff,
                         )

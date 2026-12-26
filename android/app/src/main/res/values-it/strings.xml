@@ -413,6 +413,7 @@
     <string name="handoff_offer">Questa pagina vuole aprire un\'altra app.</string>
     <string name="handoff_none">Nessuna app su questo dispositivo può aprire questo link.</string>
     <string name="open_app">Apri</string>
+    <string name="find_app">Trova l’app</string>
     <string name="page_file_saved">%1$s salvato in Download</string>
     <string name="page_file_failed">Impossibile salvare %1$s</string>
     <string name="find_in_page">Trova nella pagina</string>
@@ -936,6 +937,7 @@
     <string name="clear_on_close_warning">Ogni volta uscirai da tutti i siti in questo profilo.</string>
     <string name="close_okapi">Chiudi Okapi</string>
     <string name="autoplay">Riproduzione automatica</string>
+    <string name="autoplay_blocked">Riproduzione automatica bloccata in questa pagina</string>
     <string name="autoplay_explanation">Quali video e suoni di un sito possono partire da soli, in ogni profilo. La scelta propria di un sito nelle Impostazioni del sito viene prima.</string>
     <string name="autoplay_allow_all">Consenti audio e video</string>
     <string name="autoplay_block_on_cellular">Blocca audio e video solo con dati mobili</string>
