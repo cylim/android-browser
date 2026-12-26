@@ -828,6 +828,7 @@
     <string name="download_cant_delete">Bu dosya silinemedi. Bir dosya yöneticisi uygulaması yine de silebilir.</string>
     <string name="notification_download_no_space">%1$s indirilemedi: cihazın depolama alanı dolu</string>
     <string name="notification_cancel_all">Tümünü iptal et</string>
+    <string name="notification_retry">Yeniden dene</string>
     <string name="edit_address">Adresi düzenle…</string>
     <string name="edit_address_title">Adresi düzenle</string>
     <string name="bookmark_address">Adres</string>

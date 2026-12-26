@@ -849,6 +849,7 @@
     <string name="download_cant_delete">Ce fichier n\'a pas pu être supprimé. Une app de gestion de fichiers peut encore le supprimer.</string>
     <string name="notification_download_no_space">%1$s n\'a pas été téléchargé : le stockage de l\'appareil est plein</string>
     <string name="notification_cancel_all">Tout annuler</string>
+    <string name="notification_retry">Réessayer</string>
     <string name="edit_address">Modifier l\'adresse…</string>
     <string name="edit_address_title">Modifier l\'adresse</string>
     <string name="bookmark_address">Adresse</string>

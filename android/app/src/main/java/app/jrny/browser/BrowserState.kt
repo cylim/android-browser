@@ -1190,7 +1190,8 @@ class BrowserState(
                 // Until the engine has handed over the whole file, no extension that doesn't work in its Profile turns on.
                 val release = holdFile(tab.profileId)
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice(tab)) }
+                    val notice = notice(tab).copy(resumable = !tab.isPrivate && WebAddress.isWebAddress(request.url))
+                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice) }
                     if (file == null) {
                         release()
                         pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
@@ -2501,6 +2502,20 @@ class BrowserState(
         }
     }
 
+    /**
+     * "Retry" on the notification of a failed download: the listed file at [fileUri] is tried
+     * again in its own Profile, as from its row. Nothing happens for a file no longer listed, or
+     * one of a Profile whose lock is closed, whose notification offers no "Retry".
+     */
+    fun retrySaved(fileUri: String) {
+        scope.launch {
+            val (profileId, download) = downloadRepository.byFile(fileUri) ?: return@launch
+            if (isLocked(profileId)) return@launch
+            val profile = profileRepository.profiles.first().firstOrNull { it.id == profileId } ?: return@launch
+            retryDownload(profile, download)
+        }
+    }
+
     /** Counts the calls of [retryDownload] that fetch again, the ones [networkReturned] makes too, so an open list asks where each download stands. */
     var downloadsRetried by mutableIntStateOf(0)
         private set
@@ -2535,7 +2550,7 @@ class BrowserState(
             openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
             return
         }
-        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id))) }
+        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id), resumable = true)) }
         // The session holds the body until it is read.
         while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
         fetched.close()

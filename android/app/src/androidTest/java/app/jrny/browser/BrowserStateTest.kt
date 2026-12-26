@@ -2271,6 +2271,24 @@ class BrowserStateTest {
     }
 
     @Test
+    fun retryOnTheNotificationTriesTheListedFileAgainInItsProfile() {
+        TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            val profile = active(browser).profile
+            runBlocking { repositories.downloads.addSaved(profile.id, "content://test/report.txt", DownloadRequest(server.url("/report.txt"), "report.txt", "text/plain", 10, validator = "\"v1\"")) }
+            await("listed") { browser.downloads.value.size == 1 }
+            downloader.status["content://test/report.txt"] = DownloadStatus.Failed(Failure.Network)
+            downloader.partial["content://test/report.txt"] = 4
+            // A file no list holds is nothing to retry.
+            onMain { browser.retrySaved("content://test/other.txt") }
+            onMain { browser.retrySaved("content://test/report.txt") }
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            assertEquals(listOf("content://test/report.txt" to "456789"), downloader.resumed.map { it.first to String(it.third) })
+        }
+    }
+
+    @Test
     fun aRetryThatCantReachTheSiteOrGoesOnByItselfOpensNoTab() {
         TestServer(mapOf("/page.html" to "<title>a page</title>")).use { server ->
             val browser = newBrowser()

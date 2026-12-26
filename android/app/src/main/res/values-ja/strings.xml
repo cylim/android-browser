@@ -807,6 +807,7 @@
     <string name="download_cant_delete">このファイルを削除できませんでした。ファイル管理アプリでは削除できます。</string>
     <string name="notification_download_no_space">%1$s をダウンロードできませんでした: 端末のストレージがいっぱいです</string>
     <string name="notification_cancel_all">すべてキャンセル</string>
+    <string name="notification_retry">再試行</string>
     <string name="edit_address">アドレスを編集…</string>
     <string name="edit_address_title">アドレスを編集</string>
     <string name="bookmark_address">アドレス</string>

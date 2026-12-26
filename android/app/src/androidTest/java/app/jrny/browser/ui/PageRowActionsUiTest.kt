@@ -110,7 +110,8 @@ class PageRowActionsUiTest {
         assertEquals(listOf("Open in new Tab", "Open in Private Tab", "Copy link", "Share"), labels)
         // A Tab open on another device offers them too.
         val other = row("Doc").fetchSemanticsNode().config[SemanticsActions.CustomActions]
-        other.first { it.label == "Open in new Tab" }.action()
+        // A screen reader runs an action on the main thread.
+        compose.runOnUiThread { other.first { it.label == "Open in new Tab" }.action() }
         assertEquals(listOf("https://laptop.example/doc"), inNewTab)
     }
 

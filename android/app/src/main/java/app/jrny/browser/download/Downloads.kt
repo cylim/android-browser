@@ -201,9 +201,10 @@ enum class Failure {
  * nothing could retry it (SPEC, "Private Tabs"). A [locked] file, of a Profile with its lock on or
  * of a Private Tab while Private Tabs lock, is never named, and a tap on its finished notification
  * opens Okapi, which shows the file only after the unlock (SPEC, "Locks"). Any other file is named,
- * and a tap opens it.
+ * and a tap opens it. A [resumable] one, a listed file from the web, has "Pause" while it runs and
+ * "Retry" once it fails, as its row has.
  */
-data class FileNotice(val private: Boolean, val locked: Boolean) {
+data class FileNotice(val private: Boolean, val locked: Boolean, val resumable: Boolean = false) {
     val named: Boolean get() = !private && !locked
 
     companion object {
@@ -269,9 +270,12 @@ interface Downloader {
 class DownloadRepository(private val dao: DownloadDao, private val now: () -> Long = System::currentTimeMillis) {
 
     /** [profile]'s downloads, newest first. */
-    fun downloads(profile: ProfileId): Flow<List<Download>> = dao.observe(profile.toLong()).map { rows ->
-        rows.map { Download(it.id, it.downloadId, it.url, it.fileName, it.mimeType, it.startedAt, it.fileUri, it.webFile, it.validator) }
-    }
+    fun downloads(profile: ProfileId): Flow<List<Download>> = dao.observe(profile.toLong()).map { rows -> rows.map { it.download() } }
+
+    /** The listed download whose file is at [fileUri], with its Profile, or null. */
+    suspend fun byFile(fileUri: String): Pair<ProfileId, Download>? = dao.byFile(fileUri)?.let { ProfileId(it.profileId.toString()) to it.download() }
+
+    private fun DownloadEntity.download() = Download(id, downloadId, url, fileName, mimeType, startedAt, fileUri, webFile, validator)
 
     /**
      * Lists a file in [profile], saved or being saved at [fileUri]. Its address on the list is the

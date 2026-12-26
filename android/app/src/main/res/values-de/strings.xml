@@ -828,6 +828,7 @@
     <string name="download_cant_delete">Diese Datei konnte nicht gelöscht werden. Eine Dateimanager-App kann sie trotzdem löschen.</string>
     <string name="notification_download_no_space">%1$s wurde nicht heruntergeladen: Der Gerätespeicher ist voll</string>
     <string name="notification_cancel_all">Alle abbrechen</string>
+    <string name="notification_retry">Wiederholen</string>
     <string name="edit_address">Adresse bearbeiten…</string>
     <string name="edit_address_title">Adresse bearbeiten</string>
     <string name="bookmark_address">Adresse</string>

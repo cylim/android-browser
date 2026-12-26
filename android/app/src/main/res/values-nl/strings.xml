@@ -828,6 +828,7 @@
     <string name="download_cant_delete">Dit bestand kon niet worden verwijderd. Een bestandsbeheer-app kan het nog wel verwijderen.</string>
     <string name="notification_download_no_space">%1$s is niet gedownload: de opslag van het apparaat is vol</string>
     <string name="notification_cancel_all">Alles annuleren</string>
+    <string name="notification_retry">Opnieuw proberen</string>
     <string name="edit_address">Adres bewerken…</string>
     <string name="edit_address_title">Adres bewerken</string>
     <string name="bookmark_address">Adres</string>

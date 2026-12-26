@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import android.app.SearchManager
+import app.jrny.browser.download.DownloadNotifications
 import app.jrny.browser.notify.SiteNotifications
 import app.jrny.browser.address.AddressInput
 import app.jrny.browser.address.SharedText
@@ -77,6 +78,7 @@ class MainActivity : ComponentActivity() {
             openWindowPage(intent)
             openNewTab(intent)
             openSharedText(intent)
+            retryDownload(intent)
         }
         val content = ComposeView(this)
         setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(PageAutofillRoot(this@MainActivity).apply { addView(content) }) })
@@ -142,6 +144,19 @@ class MainActivity : ComponentActivity() {
         openWindowPage(intent)
         openNewTab(intent)
         openSharedText(intent)
+        retryDownload(intent)
+    }
+
+    /**
+     * "Retry" on a failed download's notification (SPEC, "Browsing features"). Only a key this
+     * process made names a file; the window opens either way.
+     */
+    private fun retryDownload(intent: Intent?) {
+        if (intent?.action != DownloadNotifications.ACTION_RETRY) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val file = intent.getStringExtra(DownloadNotifications.EXTRA_RETRY)?.let(DownloadNotifications::takeRetry) ?: return
+        DownloadNotifications.cancel(this, file)
+        browser?.retrySaved(file)
     }
 
     /**

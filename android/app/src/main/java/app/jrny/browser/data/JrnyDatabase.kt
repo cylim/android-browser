@@ -1024,6 +1024,9 @@ abstract class DownloadDao {
     @Query("SELECT * FROM downloads WHERE profileId = :profileId ORDER BY startedAt DESC, id DESC")
     abstract fun observe(profileId: Long): Flow<List<DownloadEntity>>
 
+    @Query("SELECT * FROM downloads WHERE fileUri = :fileUri LIMIT 1")
+    abstract suspend fun byFile(fileUri: String): DownloadEntity?
+
     @Insert
     protected abstract suspend fun insertRow(download: DownloadEntity): Long
 

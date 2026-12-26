@@ -631,6 +631,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Fixed: the page menu's filled star and Ctrl+D removed a bookmark with no word and no "Undo", losing its name and Folder. The bar "Unpinned ..." offers "Undo", which brings it back with its name, Folder and place.
 - Fixed: "Retry" on a download with no connection opened its address in a new Tab, and so could the download going on by itself after a network change, with no tap. A site that can't be reached opens nothing now, the row says "Connection lost", and the file goes on once the device is online. Only a tap opens a Tab, for a site that sends a page instead of the file.
 - New: the list of downloads is grouped by day, as the history is.
+- New: "Pause" on the notification of a file being downloaded, and "Retry" on the notification of one that failed, for files from the web.
 - Fixed: a link opened in a new Tab, or a window a page opened, from a Tab in a Folder landed outside the Folder. It joins its opener's Folder.
 - New: hold a page in the history, the bookmarks, the reading list or another device's Tabs, or right click it, for "Open in new Tab", "Open in Private Tab", "Copy link" and "Share". A screen reader offers them as the row's actions.
 

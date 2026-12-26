@@ -103,6 +103,15 @@ object DownloadNotifications {
     fun progress(context: Context): Notification {
         val files = SystemDownloader.writing.values.toList()
         val single = files.singleOrNull()
+        // One listed file from the web can be paused there, as from its row.
+        val pause = SystemDownloader.writing.entries.singleOrNull()?.takeIf { it.value.notice.named && it.value.notice.resumable }?.let { (file, _) ->
+            PendingIntent.getBroadcast(
+                context,
+                1,
+                Intent(context, DownloadPauseReceiver::class.java).putExtra(DownloadPauseReceiver.EXTRA_FILE, file),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        }
         val title = when {
             single == null -> context.resources.getQuantityString(R.plurals.notification_downloading_files, files.size, files.size)
             !single.notice.named -> context.getString(R.string.notification_downloading_private)
@@ -125,6 +134,7 @@ object DownloadNotifications {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openApp(context))
+            .apply { if (pause != null) addAction(0, context.getString(R.string.media_pause), pause) }
             .apply { if (files.isNotEmpty()) addAction(0, context.getString(if (single != null) R.string.cancel else R.string.notification_cancel_all), cancel) }
             .build()
     }
@@ -151,8 +161,29 @@ object DownloadNotifications {
             .setPublicVersion(builder(context, ENDED, publicTitle).build())
             .setContentIntent(open)
             .setAutoCancel(true)
+            // A listed file from the web is tried again from here, as from its row.
+            .apply { if (!done && file.notice.named && file.notice.resumable) addAction(0, context.getString(R.string.notification_retry), retry(context, address)) }
             .build()
         manager(context).notify(address, 0, notification)
+    }
+
+    const val ACTION_RETRY = "app.jrny.browser.download.RETRY"
+    const val EXTRA_RETRY = "app.jrny.browser.download.RETRY_KEY"
+
+    /** The files a notification's "Retry" names, by a random key this process made, so no other app's intent retries one. */
+    private val retries = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** The file a notification's "Retry" with [key] names, once. */
+    fun takeRetry(key: String): String? = retries.remove(key)
+
+    private fun retry(context: Context, address: String): PendingIntent {
+        val key = java.util.UUID.randomUUID().toString()
+        retries[key] = address
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(ACTION_RETRY)
+            .putExtra(EXTRA_RETRY, key)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, address.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
     /** Takes back what was said of the file at [address], which is gone. */
