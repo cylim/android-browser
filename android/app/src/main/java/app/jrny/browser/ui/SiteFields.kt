@@ -26,8 +26,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 /**
  * A username or password field of a sign-in that a site asks for, outside its page: the HTTP
  * sign-in (SPEC, "HTTP sign-in"). It is one of Android's own text fields, not a Compose one,
- * because only a real view can tell Autofill the site ([site]), as a page's field does, so the
- * person's password manager offers the login saved for that site and saves a new one under it.
+ * because only a real view can tell Autofill the site ([site], with its scheme), as a page's
+ * field does, so the person's password manager offers the login saved for that site and saves a
+ * new one under it.
  *
  * Compose describes its own fields to Autofill as virtual children, and Android then leaves out
  * the real views under it. So a dialog that holds these fields must have no Compose text field.

@@ -1980,12 +1980,14 @@ class Tab(
             }
             httpAuth?.cancel()
             val asker = prompt.authOptions.uri.orEmpty()
-            val host = asker.toUri().host.orEmpty().ifEmpty { asker }
+            val uri = asker.toUri()
+            val host = uri.host.orEmpty().ifEmpty { asker }
             // The site's own words, its realm, are the part of the message in quotes.
             val realm = REALM.find(prompt.message.orEmpty())?.groupValues?.get(1).orEmpty()
             val options = prompt.authOptions
             httpAuth = HttpAuthAsk(
                 host,
+                if (uri.scheme != null && uri.host != null) "${uri.scheme}://${uri.host}" else host,
                 realm,
                 answer,
                 retry = options.flags and PromptDelegate.AuthPrompt.AuthOptions.Flags.PREVIOUS_FAILED != 0,

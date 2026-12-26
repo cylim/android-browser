@@ -145,6 +145,11 @@ class FileChooserAsk internal constructor(
  */
 class HttpAuthAsk internal constructor(
     val host: String,
+    /**
+     * The site that asks, with its scheme, such as `https://example.com`, as Autofill is told it.
+     * Android 10 takes a web domain without a scheme for none at all.
+     */
+    val origin: String,
     val realm: String,
     private val prompt: PromptAnswer<PromptDelegate.AuthPrompt>,
     val retry: Boolean = false,

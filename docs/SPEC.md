@@ -397,7 +397,7 @@ Items that need a web page, such as Share and Find in page, are disabled on the 
 ### HTTP sign-in
 
 - A site that asks for a username and password before it sends the page (HTTP authentication) gets a dialog that names the site and its realm.
-- The fields are marked as a username and a password and name the site that asks, so a password manager fills them with the login it keeps for that site through Android Autofill, and saves a new one under it. They are Android's own text fields, since only those can name a site to Autofill. In a Private Tab the dialog takes no part in Autofill, and the keyboard learns nothing from it. `AutofillTest` checks both.
+- The fields are marked as a username and a password and name the site that asks, so a password manager fills them with the login it keeps for that site through Android Autofill, and saves a new one under it. They are Android's own text fields, since only those can name a site to Autofill. The site goes with its scheme, such as `https://example.com`, since Android 10 drops a bare host. In a Private Tab the dialog takes no part in Autofill, and the keyboard learns nothing from it. `AutofillTest` checks both.
 - The dialog says when the last try was wrong, when the password goes out without encryption (plain `http`), and when a frame from another site asks from inside the page, naming both sites. A site that asks for a password alone gets no username field.
 - Okapi never stores what is typed. Cancelling shows the site's own error page.
 - The engine sends a sign-in again by itself only from the Profile it was typed in. Another Profile, or a Private Tab, gets its own dialog.

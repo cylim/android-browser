@@ -557,10 +557,10 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
                 // A new ask, such as after a wrong password, starts with empty fields.
                 key(ask) {
                     if (!ask.passwordOnly) {
-                        SiteField(ask.host, password = false, ask.private, stringResource(R.string.username), "http-auth-username", onCreated = { fields[0] = it })
+                        SiteField(ask.origin, password = false, ask.private, stringResource(R.string.username), "http-auth-username", onCreated = { fields[0] = it })
                     }
                     SiteField(
-                        ask.host,
+                        ask.origin,
                         password = true,
                         ask.private,
                         stringResource(R.string.password),

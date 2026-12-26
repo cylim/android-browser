@@ -610,6 +610,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Android 10 test suite after the fourth walk, 2026-12-26
 
 - Fixed: with text on the clipboard, a new empty Tab hid the "Undo" for a closed Tab. "Paste and go" took the place of the note at the bottom until the offer ran out. The note now sits above "Paste and go".
+- Fixed: on Android 10 a password manager wasn't told which site the HTTP sign-in dialog was for, so it couldn't offer the login saved for it. Android 10 drops a web domain given without its scheme.
 
 ### Known limits
 
