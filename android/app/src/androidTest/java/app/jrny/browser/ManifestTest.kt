@@ -1,10 +1,13 @@
 package app.jrny.browser
 
+import android.content.ComponentName
+import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.engine.Engine
+import app.jrny.browser.window.SecondWindowActivity
 import org.mozilla.geckoview.ExperimentalGeckoViewApi
 import org.mozilla.geckoview.GeckoPreferenceController
 import org.junit.Assert.assertEquals
@@ -115,5 +118,14 @@ class ManifestTest {
             val pref = onMain { GeckoPreferenceController.getGeckoPref(name) }.poll(10_000)
             assertEquals(name, value, pref?.value)
         }
+    }
+
+    @Test
+    fun noOtherAppCanOpenTheSecondWindow() {
+        // Its Intent carries a Profile id; only Okapi's own Profile switcher and Ctrl+N start it.
+        val info = context.packageManager.getActivityInfo(ComponentName(context, SecondWindowActivity::class.java), 0)
+        assertFalse("the second window is exported", info.exported)
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TASK, info.launchMode)
+        assertEquals("app.jrny.browser.window2", info.taskAffinity)
     }
 }

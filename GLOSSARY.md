@@ -15,7 +15,7 @@ A person's sign-in on a website. An Account lives inside exactly one Profile, an
 _Avoid_: Profile, login, user
 
 **Active Profile**:
-The Profile the person is browsing in, or was browsing in when they last left the app. Incoming Links open here. There is always exactly one.
+The Profile of the browser window the person used last, or used last before they left the app. Incoming Links open here, unless a Second Window shows their Profile. There is always exactly one.
 _Avoid_: Default Profile, current profile, selected profile
 
 ### Tabs
@@ -136,6 +136,10 @@ _Avoid_: Mini sidebar, collapsed drawer
 **Bottom Bar**:
 The narrow-window layout: an address and search field along the bottom edge, with the Active Profile's avatar for switching Profiles.
 _Avoid_: Toolbar, omnibox
+
+**Second Window**:
+A second browser window beside the first, showing a Profile the first window doesn't. Each window shows one Profile, and a Profile shows in one window only. The locks, the live-Tab limit and the private stores are shared by both.
+_Avoid_: New window (a page's window, see "New windows"), instance
 
 **Tab Overview**:
 The Bottom Bar's full-screen view of all the Active Profile's Tabs, opened from a button on the bar, as a list or as a grid of page pictures.
