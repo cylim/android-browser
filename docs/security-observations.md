@@ -33,6 +33,14 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Result.** The page heard no cookie, Personal's history was empty and its only Tab had no page. With `services.clearOnClose.atStart()` taken out of `JrnyApplication`, the second part failed: first on a visit still in the history, and once the first part waited for the cookie to reach disk, on the page hearing `kill=1`.
 - **Why not in the suite.** A test can't outlive its own process. Without the argument both parts are skipped. To repeat it, install both debug APKs and run `adb shell am instrument -w -e okapiKill 1 -e class app.jrny.browser.profile.ClearOnCloseKillTest#aProfileIsReadyToClear app.jrny.browser.test/androidx.test.runner.AndroidJUnitRunner`, then `adb shell am force-stop app.jrny.browser`, then the same with `okapiKill 2` and `#theNextStartClearedItBeforeAnyPageLoaded`.
 
+## uBlock Origin blocks the first page after a cold start
+
+- **Claim.** After the first install, uBlock Origin blocks what its lists name on the very first page Okapi loads at a start, a page an Incoming Link opens and a Tab restored at start alike (SPEC, "uBlock Origin"). `ContentBlockerTest` loads again until a load blocks, so it can't show this.
+- **Seen.** 2026-12-26, emulator-5560 (`JRNY_Pixel_7_API_37`, Android 17, x86_64), debug build of `score/day5` (83f5b17f) on GeckoView 162, uBlock Origin 1.78.2.
+- **Method.** A server on the host, reached through `adb reverse tcp:8795`, served `/adsN`, a page that loads `/prebid-library.js?N`, which uBlock Origin's built-in lists name, and `/plain.js?N`, which they don't, and logged each request. Okapi was ended and started again with the link `http://127.0.0.1:8795/adsN` three times (`agent-device open … --relaunch`, which ends the app's process first). Each start also restored the Tab of the start before, which loaded its own page again.
+- **Result.** Each of the three starts fetched `/adsN` and `/plain.js?N`, and never `/prebid-library.js`, for the new page or the restored one. With uBlock Origin turned off in its settings, the next start fetched `/prebid-library.js?6` for the new page and `/prebid-library.js?5` for the restored one. Turned on again, the start after fetched only `/plain.js?7`.
+- **Why not in the suite.** A test can't end and start its own process and keep running.
+
 ## Removal checks
 
 A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.
