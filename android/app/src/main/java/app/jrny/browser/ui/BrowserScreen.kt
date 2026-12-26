@@ -605,13 +605,14 @@ fun BrowserWindow(
             delay(SUGGESTION_DELAY_MS)
             // The pages show, and complete the text, before the search engine answers. Its
             // searches join them after the pages, so no row moves.
-            var completed = false
+            var first: List<Suggestion>? = null
             val show: (List<Suggestion>) -> Unit = { offered ->
-                suggestions = offered
+                // A page forgotten while the engine was asked stays gone.
+                suggestions = first?.let { shown -> offered.filter { it in suggestions || it !in shown } } ?: offered
                 // The best page's site completes the text, while the field still holds what was
                 // asked about. Never in a Private Tab, which draws on no history.
-                if (!completed) {
-                    completed = true
+                if (first == null) {
+                    first = offered
                     draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
                         draft.value = InlineCompletion.complete(current, grew, offered.mapNotNull { it.url })
                     }
