@@ -17,8 +17,6 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.theme.JrnyTheme
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -57,6 +55,15 @@ class PredictiveBackUiTest {
 
     private fun event(progress: Float) = BackEventCompat(0f, 400f, progress, BackEventCompat.EDGE_LEFT)
 
+    /** Waits for [done]. If it never comes, the failure gives the width before the swipe and the extension pages open. */
+    private fun waitFor(what: String, full: Float, done: () -> Boolean) {
+        runCatching { compose.waitUntil(5_000, done) }.onFailure {
+            // Another back handler that is on would take the swipe, such as the one for an extension's page.
+            val pages = compose.runOnUiThread { app.jrny.browser.engine.Extensions.pages.map { page -> page.extension.id } }
+            throw AssertionError("$what: width $full before, extension pages open: $pages", it)
+        }
+    }
+
     /** Swipes back halfway on [tag], checks that it shrank, then gives up or lets go. */
     private fun swipeBack(tag: String, letGo: Boolean) {
         val full = width(tag)
@@ -65,11 +72,11 @@ class PredictiveBackUiTest {
             back.dispatchOnBackStarted(event(0f))
             back.dispatchOnBackProgressed(event(0.5f))
         }
-        compose.waitForIdle()
-        assertTrue("$tag shrinks while swiped", width(tag) < full * 0.97f)
+        // The handler collects the swipe in a coroutine of its own, which can run a frame later.
+        waitFor("$tag shrinks while swiped", full) { width(tag) < full * 0.97f }
         compose.runOnUiThread { if (letGo) back.onBackPressed() else back.dispatchOnBackCancelled() }
         compose.waitForIdle()
-        if (!letGo) assertEquals(full, width(tag), 0.5f)
+        if (!letGo) waitFor("$tag grows back", full) { kotlin.math.abs(width(tag) - full) <= 0.5f }
     }
 
     @Test
