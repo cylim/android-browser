@@ -1414,6 +1414,49 @@ class BrowserStateTest {
         assertTrue(active(browser).tabs.filter { it.isPrivate }.all { it.folderId == null })
     }
 
+    @Test
+    fun aTabOpenedFromATabInAFolderJoinsTheFolder() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val saved = active(browser).selected
+        onMain { browser.addFolderWithTabs(personal, "Trip", listOf(saved)) }
+        await("grouped") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId != null }
+        val grouped = active(browser).tabs.single { it.id == saved.id }
+        val trip = grouped.folderId
+
+        // A link opened in a new Tab, behind the page.
+        onMain { browser.openInNewTab(grouped, "https://example.com/hotel") }
+        await("opened behind") { browser.active.value!!.tabs.any { it.url == "https://example.com/hotel" } }
+        assertEquals(trip, active(browser).tabs.single { it.url == "https://example.com/hotel" }.folderId)
+        // The page that opened it stays shown.
+        assertEquals(grouped.id, active(browser).selected.id)
+
+        // A window the page opens, right after its opener.
+        val window = runBlocking { tabs.openNextTo(grouped.id, "https://example.com/map") }!!
+        await("window") { browser.active.value!!.tabs.any { it.id == window } }
+        assertEquals(trip, active(browser).tabs.single { it.id == window }.folderId)
+
+        // A Tab outside every Folder opens its links outside them too.
+        onMain { browser.moveTabToFolder(grouped, null) }
+        await("out of it") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId == null }
+        val out = active(browser).tabs.single { it.id == saved.id }
+        onMain { browser.openInNewTab(out, "https://example.com/train") }
+        await("opened outside") { browser.active.value!!.tabs.any { it.url == "https://example.com/train" } }
+        assertNull(active(browser).tabs.single { it.url == "https://example.com/train" }.folderId)
+
+        // A Pinned Tab's links join its bookmark's Folder.
+        val train = active(browser).tabs.single { it.url == "https://example.com/train" }
+        runBlocking { repositories.bookmarks.pin(train.id, "https://example.com/train", "Train") }
+        await("bookmarked") { browser.bookmarks.value.any { it.url == "https://example.com/train" } }
+        val bookmark = browser.bookmarks.value.single { it.url == "https://example.com/train" }
+        onMain { browser.addFolder(personal, "Work", first = bookmark) }
+        await("pinned in Work") { browser.active.value!!.tabs.single { it.id == train.id }.isPinned && browser.bookmarks.value.single { it.id == bookmark.id }.folderId != null }
+        val work = browser.bookmarks.value.single { it.id == bookmark.id }.folderId
+        onMain { browser.openInNewTab(active(browser).tabs.single { it.id == train.id }, "https://example.com/ticket") }
+        await("opened from the Pinned Tab") { browser.active.value!!.tabs.any { it.url == "https://example.com/ticket" } }
+        assertEquals(work, active(browser).tabs.single { it.url == "https://example.com/ticket" }.folderId)
+    }
+
     /** A file the page offered, as GeckoView hands it over: [content] is its response's body. */
     private fun offered(url: String, name: String, content: String = "content") =
         DownloadRequest(url, name, "application/octet-stream", content.length.toLong(), source = DownloadSource.Response(content.byteInputStream()))

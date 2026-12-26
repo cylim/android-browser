@@ -1081,8 +1081,9 @@ class BrowserState(
     }
 
     /**
-     * Opens [url] as a new Tab in [from]'s Profile, at the end of its list, and keeps [from]
-     * shown (SPEC, "Link and image menu"). From a Private Tab it is a Private Tab.
+     * Opens [url] as a new Tab in [from]'s Profile, at the end of its list, or of [from]'s Folder
+     * when it is in one, and keeps [from] shown (SPEC, "Link and image menu"). From a Private Tab
+     * it is a Private Tab.
      */
     fun openInNewTab(from: SavedTab, url: String) {
         if (from.isPrivate) {
@@ -1091,7 +1092,7 @@ class BrowserState(
             return
         }
         scope.launch {
-            val id = tabRepository.openBehind(from.profileId, url) ?: return@launch
+            val id = tabRepository.openBehind(from.profileId, url, opener = from.id) ?: return@launch
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
         }
     }

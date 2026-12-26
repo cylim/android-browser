@@ -265,7 +265,7 @@ class DownloadsUiTest {
         assertEquals(listOf("Today", "Yesterday"), headings.take(2))
         // Each row says only its time: its day is the heading above it.
         val time = android.text.format.DateUtils.formatDateTime(InstrumentationRegistry.getInstrumentation().targetContext, now, android.text.format.DateUtils.FORMAT_SHOW_TIME)
-        compose.onNodeWithText(time, substring = true).assertExists()
+        assertEquals(3, compose.onAllNodesWithText(time, substring = true).fetchSemanticsNodes().size)
     }
 
     @Test
