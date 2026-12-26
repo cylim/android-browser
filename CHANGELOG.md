@@ -676,11 +676,22 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Two browser windows, 2026-12-27
 
-- New: a second browser window beside the first, each with a Profile of its own. Hold a Profile in the Profile sheet and choose "Open in new window", or press Ctrl+N. On a phone, Android opens it in split screen. It needs room for 3 live Tabs or more, so a device with little memory doesn't offer it (ADR 0018).
+- New: a second browser window beside the first, each with a Profile of its own. Hold a Profile in the Profile sheet and choose "Open in new window", or press Ctrl+N. On a phone the item shows once Okapi is in split screen, and the window opens beside it; on a tablet the two open side by side. It needs room for 3 live Tabs or more, so a device with little memory doesn't offer it (ADR 0018).
 - The other window's Profile says "In the other window" in the Profile sheet, and choosing it brings that window to the front. A Profile shows in one window only.
 - Both windows share the live-Tab limit, the locks and the Private Tabs' stores. The locks close once neither window is on screen, and stay open while you move between them. A link from another app opens in the window that shows its Profile, or in the window used last. "Clear when Okapi closes" and the end of Private Tabs wait for the last window.
 - An extension kept to some Profiles runs only while no page of another Profile is live in either window. Its row says when it is paused for the other window.
 - After Android ends the app, the recent apps bring both windows back with their Profiles.
+
+### Two windows and the fifth walk, fixes, 2026-12-27
+
+- A window floating in picture-in-picture no longer keeps the other window's locks open after you leave Okapi.
+- Another app can no longer choose which Profile its link opens in by naming one in its request.
+- A link handed to the other window's Profile is now a visit in its History, and its "Move to Profile" offer shows where the Tab is. A Custom Tab opens in the Profile of the window used last.
+- Retry on a failed download's notification shows the file's Profile and fetches it. After Android ended the app, it opens Downloads. A retry refused for its certificate opens the Tab that says why, not "Connection lost".
+- A page opened from a History or Bookmarks row no longer joins the shown Tab's Folder.
+- Listen clears its paragraph mark when it stops. The Play Store privacy policy now describes Listen.
+- Find in page says "No matches", the page menu opens at its top, and the "Downloading" note goes by itself.
+- Sync reads each known device's own file before copies under its name, so copies can't push a device out of a sync.
 
 ### Known limits
 
@@ -693,6 +704,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
-- Okapi has one browser window, so two Profiles can't sit side by side in split screen.
+- Okapi has two browser windows at most, and a Tab can't be dragged from one to the other.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.
