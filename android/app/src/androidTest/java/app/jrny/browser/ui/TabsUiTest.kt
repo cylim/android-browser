@@ -314,7 +314,9 @@ class TabsUiTest {
 
         compose.runOnIdle { tabs = work; active = TestProfiles.work }
         compose.onNodeWithTag("tab-search").assert(SemanticsMatcher.expectValue(SemanticsProperties.EditableText, androidx.compose.ui.text.AnnotatedString("")))
-        row(work[7]).assertExists()
+        // The first of Work's Tabs: on a phone forced to the tablet's size, the status bar takes more
+        // of the height and the list's last rows aren't composed.
+        row(work[0]).assertExists()
 
         compose.runOnIdle { tabs = listOf(news, mail, empty); active = TestProfiles.personal }
         compose.onNodeWithTag("tab-search").assertDoesNotExist()
