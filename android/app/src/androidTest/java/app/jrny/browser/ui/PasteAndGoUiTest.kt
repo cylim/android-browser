@@ -97,6 +97,10 @@ class PasteAndGoUiTest {
 
     @Test
     fun theUndoForAClosedTabShowsAboveTheOffer() {
+        // A phone-sized window forced onto a tablet held sideways, about 800dp high, doesn't shrink for the
+        // keyboard: Android pans it up to keep the field in view, and the prompt leaves the screen.
+        val metrics = context.resources.displayMetrics
+        assumeTrue(metrics.heightPixels / metrics.density >= 860)
         val closed = ClosedTab(1, TestProfiles.personal.id, TabId(2), "https://example.com/closed", "Closed page")
         show(private = false, ClipData.newPlainText("link", "https://example.com/copied"), links = LinksUi(justClosed = listOf(closed)))
         compose.onNodeWithTag("address").performClick()
