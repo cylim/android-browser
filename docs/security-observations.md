@@ -65,6 +65,12 @@ A test proves a protection only if it fails without it. Each row names the prote
 | A lock turned on while a page plays takes the page's name off the media notification (`MediaPlayback.relabel`) | Its body | `MediaPlaybackTest#aLockTurnedOnWhileAPagePlaysTakesItsNameOff`: "unnamed" timed out | 2026-12-26 |
 | A saved page keeps no text of an editable area or of `xmp` (`save.js`) | Each removal on its own | `SavedPageTest`: "an unsent message is left out" failed, and with `xmp` back "intent: is left out" failed | 2026-12-26 |
 | An ephemeral Custom Tab stays secure after its Profile's lock goes, on Android 12 (`keepSecure`) | The count of asks, leaving only `addFlags` | `CustomTabTest#anEphemeralCustomTabStaysSecureAfterItsProfilesLockGoes` on the Android 12 emulator: "the window can be captured again" failed | 2026-12-26 |
+| A Tab not on screen can't ask for the camera, microphone or location (`BrowserState.answerPermissionAsk`, the shown Tab's id, before and after the Profile's answer is read) | Both checks, made false | `BrowserStateTest#aTabThatIsntOnScreenCantAsk`: "denied loaded" timed out, as the hidden Tab's ask was raised | 2026-12-26 |
+| A site's camera answer belongs to its Profile (`answerPermissionAsk`, `siteSettingsRepository.get(saved.profileId, …)`) | The lookup made with the first Profile's id | `BrowserStateTest#aCameraAllowedInOneProfileIsAskedAgainInAnother`: Work took Personal's "Always allow" as decided | 2026-12-26 |
+| A frame's dialog names the frame's site, not the page's (`Tab`, `DIALOG_ORIGIN`) | The caller lookup, made null | `PageAsksUiTest#anAlertFromAFrameOfAnotherSiteNamesThatSite`: "127.0.0.1 says" wasn't there, the page's site was named | 2026-12-26 |
+| A page dialog's OK takes no tap for half a second after it shows (`ArmedButton`) | The wait, by always arming it | `PageAsksUiTest#aQuestionsOkTakesNoTapTheMomentItShows`: the first tap answered the question and the dialog was gone | 2026-12-26 |
+
+The last four were taken out in one build, and each test reaches only its own protection. All four tests pass with the protections back.
 
 ## A Private Tab's site permissions never reach disk
 

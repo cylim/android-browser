@@ -634,6 +634,18 @@ Everything below is new in 0.1.0, in the order it landed.
 - New: "Pause" on the notification of a file being downloaded, and "Retry" on the notification of one that failed, for files from the web.
 - Fixed: a link opened in a new Tab, or a window a page opened, from a Tab in a Folder landed outside the Folder. It joins its opener's Folder.
 - New: hold a page in the history, the bookmarks, the reading list or another device's Tabs, or right click it, for "Open in new Tab", "Open in Private Tab", "Copy link" and "Share". A screen reader offers them as the row's actions.
+- Fixed: "Undo" after moving or closing a Profile's only Tab left a stray empty Tab beside the one it brought back. The empty Tab goes.
+- Fixed: "Undo" after moving several Tabs, a Pinned Tab among them, left the Pinned Tab's copy in the other Profile. It closes, and the Pinned Tab stays under its bookmark.
+- Fixed: a site that timed out on a working connection said to check that the device is online. It says the site took too long to answer.
+- New: a public site's certificate error has "Details", which say whether the certificate expired, names another site or comes from an unknown authority. It has no way past.
+- Fixed: the find bar stayed with its old count after the page's process ended.
+- Fixed: a screen reader heard nothing as Find in page counted matches. It hears "Match 2 of 5" or "No matches".
+- Fixed: a file chooser that could hand the page only some of the picked files said nothing. It says how many of how many the page got.
+- Fixed: dark pages showed pictures as negatives past the first 500 on a page, and when a page gave an element a picture by a class.
+- Fixed: Default browser and Language sat under Theme in Settings. They lead the screen under General, and Inactive Tabs and Close Tabs after 30 days have a Tabs section.
+- Fixed: a collapsed Sidebar opened again the next day. It stays as the person left it.
+- Fixed: a Folder's open Tabs couldn't be put in another order. They move up and down from their menu, and by drag.
+- Fixed: a new Profile's name and look were lost when Android rebuilt the window in the background.
 
 ### Known limits
 
