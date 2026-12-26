@@ -191,7 +191,8 @@
     <string name="address_bar_top">Bilah alamat di atas</string>
     <string name="address_bar_top_explanation">Di ponsel dan jendela sempit lainnya. Di atas, bilah tetap di tempatnya saat Anda menggulir.</string>
     <string name="tab_grid">Tampilkan tab sebagai kisi</string>
-    <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, sehingga lebih sulit diketuk. Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
+    <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, sehingga lebih sulit diketuk.</string>
+    <string name="theme_profile_colors">Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
     <string name="version">Versi %1$s</string>
     <string name="search_for">Cari %1$s</string>
     <string name="downloads">Unduhan</string>

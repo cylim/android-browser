@@ -196,7 +196,8 @@
     <string name="address_bar_top">Adresbalk bovenaan</string>
     <string name="address_bar_top_explanation">Op een telefoon en in andere smalle vensters. Bovenaan blijft de balk staan terwijl je scrolt.</string>
     <string name="tab_grid">Tabbladen als raster tonen</string>
-    <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, dus moeilijker te raken. De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
+    <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, dus moeilijker te raken.</string>
+    <string name="theme_profile_colors">De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
     <string name="version">Versie %1$s</string>
     <string name="search_for">Zoeken naar %1$s</string>
     <string name="downloads">Downloads</string>

@@ -334,6 +334,8 @@ fun SettingsPanel(
                     }
                 }
             }
+            // Where a person looking for a Profile's colors under Theme finds them.
+            Note(stringResource(R.string.theme_profile_colors), "theme-profile-colors")
 
             Section(R.string.tabs)
             // How the Tabs and the bar that lists them are laid out, then what becomes of old Tabs.

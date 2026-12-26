@@ -201,7 +201,8 @@
     <string name="address_bar_top">Barra degli indirizzi in alto</string>
     <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette. In alto, la barra resta ferma mentre scorri.</string>
     <string name="tab_grid">Mostra le schede in griglia</string>
-    <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, quindi più difficili da toccare. Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
+    <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, quindi più difficili da toccare.</string>
+    <string name="theme_profile_colors">Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
     <string name="version">Versione %1$s</string>
     <string name="search_for">Cerca %1$s</string>
     <string name="downloads">Download</string>

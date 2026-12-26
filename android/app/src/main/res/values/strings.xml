@@ -195,7 +195,8 @@
     <string name="address_bar_top">Address bar at the top</string>
     <string name="address_bar_top_explanation">On a phone and in other narrow windows. At the top, the bar stays in place while you scroll.</string>
     <string name="tab_grid">Show Tabs as a grid</string>
-    <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, so they are harder to hit. A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
+    <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, so they are harder to hit.</string>
+    <string name="theme_profile_colors">A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Search for %1$s</string>
     <string name="downloads">Downloads</string>

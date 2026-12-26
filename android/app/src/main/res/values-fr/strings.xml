@@ -201,7 +201,8 @@
     <string name="address_bar_top">Barre d\'adresse en haut</string>
     <string name="address_bar_top_explanation">Sur un téléphone et dans les autres fenêtres étroites. En haut, la barre reste en place pendant que vous faites défiler la page.</string>
     <string name="tab_grid">Afficher les onglets en grille</string>
-    <string name="compact_tabs_explanation">Chaque onglet tient sur une ligne, sans son site en dessous, pour en afficher davantage. Ses boutons sont aussi bas que les lignes, donc plus difficiles à toucher. La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>
+    <string name="compact_tabs_explanation">Chaque onglet tient sur une ligne, sans son site en dessous, pour en afficher davantage. Ses boutons sont aussi bas que les lignes, donc plus difficiles à toucher.</string>
+    <string name="theme_profile_colors">La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>
     <string name="version">Version %1$s</string>
     <string name="search_for">Rechercher %1$s</string>
     <string name="downloads">Téléchargements</string>

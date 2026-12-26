@@ -191,7 +191,8 @@
     <string name="address_bar_top">Thanh địa chỉ ở trên cùng</string>
     <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác. Ở trên cùng, thanh giữ nguyên khi bạn cuộn.</string>
     <string name="tab_grid">Hiện thẻ dạng lưới</string>
-    <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn. Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
+    <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn.</string>
+    <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
     <string name="version">Phiên bản %1$s</string>
     <string name="search_for">Tìm %1$s</string>
     <string name="downloads">Tệp tải xuống</string>

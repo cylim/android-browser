@@ -206,7 +206,8 @@
     <string name="address_bar_top">Pasek adresu na górze</string>
     <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach. Na górze pasek nie przesuwa się podczas przewijania.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
-    <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić. Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
+    <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić.</string>
+    <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
     <string name="version">Wersja %1$s</string>
     <string name="search_for">Szukaj: %1$s</string>
     <string name="downloads">Pobrane</string>
