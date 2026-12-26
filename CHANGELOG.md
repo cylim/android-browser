@@ -674,6 +674,14 @@ Everything below is new in 0.1.0, in the order it landed.
 - New: from the note that a site can notify only while its page is open, "Get ntfy" opens its page, and once you are back with a distributor installed the Push dialog opens with it chosen. Before, that button did nothing.
 - New: when a page's sign-in is sent and Android has no password manager, a bar says once that nothing saves it, with Android's list of password managers. Never in a Private Tab, and it keeps no site.
 
+### Two browser windows, 2026-12-27
+
+- New: a second browser window beside the first, each with a Profile of its own. Hold a Profile in the Profile sheet and choose "Open in new window", or press Ctrl+N. On a phone, Android opens it in split screen. It needs room for 3 live Tabs or more, so a device with little memory doesn't offer it (ADR 0018).
+- The other window's Profile says "In the other window" in the Profile sheet, and choosing it brings that window to the front. A Profile shows in one window only.
+- Both windows share the live-Tab limit, the locks and the Private Tabs' stores. The locks close once neither window is on screen, and stay open while you move between them. A link from another app opens in the window that shows its Profile, or in the window used last. "Clear when Okapi closes" and the end of Private Tabs wait for the last window.
+- An extension kept to some Profiles runs only while no page of another Profile is live in either window. Its row says when it is paused for the other window.
+- After Android ends the app, the recent apps bring both windows back with their Profiles.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

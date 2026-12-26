@@ -229,7 +229,7 @@
         </article>
         <article>
           <h3>Private Tabs</h3>
-          <p>Every Profile can open Private Tabs. They share a temporary store apart from the Profile's own and write no history. Screenshots are blocked while one shows. Close the last one, or the app's window, and they end. Their cookies and site storage are cleared.</p>
+          <p>Every Profile can open Private Tabs. They share a temporary store apart from the Profile's own and write no history. Screenshots are blocked while one shows. Close the last one, or the app's last window, and they end. Their cookies and site storage are cleared.</p>
         </article>
         <article>
           <h3>Tabs that come back</h3>
@@ -389,7 +389,7 @@
         <li><b>Large, and heavy on memory.</b> Up to 5 Tabs stay loaded, fewer on a phone with less memory, and the others reload when you open them. Memory use isn't measured on real phones yet. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
         <li><b>Sign-in is still being checked</b> on the new engine, with two Accounts each on Google, Microsoft, GitHub and Apple. <a href="https://github.com/cylim/android-browser/issues/33">#33</a></li>
         <li><b>A download waits for Retry</b> if Android ends the app while it runs, or after the six hours a day Android lets it run in the background. It goes on where it stopped when the site allows it. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
-        <li><b>One browser window.</b> As in Firefox for Android, Okapi has one window, so two Profiles can't sit side by side in split screen. A Custom Tab or a web app opens in a window of its own. <a href="https://github.com/cylim/android-browser/blob/main/docs/SPEC.md#out-of-scope-for-v1">Spec</a></li>
+        <li><b>Two browser windows at most.</b> Two Profiles can sit side by side in split screen, but each window shows one Profile, and a Tab can't be dragged between them. A device with too little memory for 3 live Tabs gets one window. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0018-two-browser-windows.md">Decision</a></li>
         <li><b>A Move reloads the page.</b> Unsaved form input stays behind, and Okapi warns you first. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0003-move-carries-only-the-address.md">ADR 0003</a></li>
       </ul>
       <div class="actions">
