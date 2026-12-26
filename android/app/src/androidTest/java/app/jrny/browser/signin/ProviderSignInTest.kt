@@ -68,7 +68,8 @@ class ProviderSignInTest {
         return tab
     }
 
-    private fun providerTitle(place: Place): String = driver.load(place, site.url(PROVIDER)).title
+    /** The provider's page names who is signed in there. The engine can report its title after the load ends, so this waits for it. */
+    private fun providerTitle(place: Place): String = driver.load(place, site.url(PROVIDER)) { it.startsWith("Accounts: ") }.title
 
     @Test
     fun aRedirectThroughTheProviderSignsEachProfileInAsItsOwnAccount() {

@@ -96,7 +96,7 @@ class RestartSignInTest {
             // "Stay signed in" set lasting cookies, and the page's tokens and the provider's session last too.
             driver.assertSignedIn(places.getValue("ana"), APP, "ana", COOKIES)
             driver.assertSignedIn(places.getValue("cleo"), APP, "cleo", TOKENS)
-            assertEquals("Accounts: cleo", driver.load(places.getValue("cleo"), site.url(PROVIDER)).title)
+            assertEquals("Accounts: cleo", driver.load(places.getValue("cleo"), site.url(PROVIDER)) { it.startsWith("Accounts: ") }.title)
             // Without it, the cookies lasted only as long as the browser's session, which ended with the app.
             driver.assertSignedIn(places.getValue("ben"), APP, null, emptySet())
             // The Private Tab ended with the app, and its Profile's own Tab was never signed in.
