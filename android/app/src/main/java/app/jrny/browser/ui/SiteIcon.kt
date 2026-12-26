@@ -18,13 +18,13 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.displayHost
 
@@ -67,13 +67,15 @@ fun SiteIcon(url: String?, modifier: Modifier = Modifier, size: Dp = SITE_ICON_S
             .clearAndSetSemantics { testTag = "site-icon" },
     ) {
         if (site.isNotEmpty()) {
+            // Sized by the mark, not by the text size, as an icon is, so 200% text can't cut it.
+            val letter = with(LocalDensity.current) { (size * 0.55f).toSp() }
             Text(
                 site.first().uppercase(),
                 color = Color.White,
-                fontSize = (size.value * 0.55f).sp,
+                fontSize = letter,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
-                lineHeight = (size.value * 0.55f).sp,
+                lineHeight = letter,
             )
         }
     }

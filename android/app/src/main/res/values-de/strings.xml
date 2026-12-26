@@ -11,6 +11,7 @@
     <string name="reload">Neu laden</string>
     <string name="stop">Laden stoppen</string>
     <string name="tabs">Tabs</string>
+    <string name="general">Allgemein</string>
     <string name="new_tab">Neuer Tab</string>
     <string name="open_new_tab">Neuen Tab öffnen</string>
     <string name="new_private_tab">Neuer privater Tab</string>
@@ -211,6 +212,7 @@
     <string name="download_running">Wird heruntergeladen</string>
     <string name="download_running_percent">Wird heruntergeladen · %1$d %%</string>
     <string name="download_failed">Fehlgeschlagen</string>
+    <string name="download_connection_lost">Verbindung unterbrochen</string>
     <string name="download_gone">Datei entfernt</string>
     <string name="remove_download">%1$s aus der Liste entfernen</string>
     <string name="cancel_download">Download von %1$s abbrechen</string>
@@ -366,6 +368,7 @@
     <string name="take_photo">Foto aufnehmen</string>
     <string name="record_video">Video aufnehmen</string>
     <string name="file_not_handed">Okapi konnte diese Datei nicht an die Seite übergeben. Der Speicher des Geräts ist vielleicht voll.</string>
+    <string name="files_partly_handed">An die Seite übergebene Dateien: %1$d von %2$d. Okapi konnte die übrigen nicht kopieren. Auf dem Gerät ist vielleicht kein Platz mehr.</string>
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>
@@ -455,6 +458,8 @@
     <string name="reader_view_close">Leseansicht schließen</string>
     <string name="reader_view_none">Diese Seite hat keinen Artikel für die Leseansicht.</string>
     <string name="find_count">%1$d von %2$d</string>
+    <string name="find_count_spoken">Treffer %1$d von %2$d</string>
+    <string name="find_no_matches">Keine Treffer</string>
     <string name="find_previous">Vorheriger Treffer</string>
     <string name="find_next">Nächster Treffer</string>
     <string name="close_find">Suche auf Seite schließen</string>
@@ -504,6 +509,8 @@
     <string name="next">Weiter</string>
     <string name="error_offline_title">Keine Verbindung</string>
     <string name="error_offline_body">%1$s war nicht erreichbar. Prüfe, ob das Gerät online ist.</string>
+    <string name="error_timed_out_title">Die Website hat zu lange gebraucht</string>
+    <string name="error_timed_out_body">%1$s hat nicht rechtzeitig geantwortet, oder die Verbindung ist abgebrochen. Versuche es gleich noch einmal.</string>
     <string name="error_not_found_title">Website nicht gefunden</string>
     <string name="error_not_found_body">Unter %1$s antwortet keine Website. Prüfe die Adresse auf Tippfehler.</string>
     <string name="error_insecure_title">Verbindung ist nicht sicher</string>
@@ -827,6 +834,7 @@
     <string name="download_cant_delete">Diese Datei konnte nicht gelöscht werden. Eine Dateimanager-App kann sie trotzdem löschen.</string>
     <string name="notification_download_no_space">%1$s wurde nicht heruntergeladen: Der Gerätespeicher ist voll</string>
     <string name="notification_cancel_all">Alle abbrechen</string>
+    <string name="notification_retry">Wiederholen</string>
     <string name="edit_address">Adresse bearbeiten…</string>
     <string name="edit_address_title">Adresse bearbeiten</string>
     <string name="bookmark_address">Adresse</string>
@@ -886,6 +894,7 @@
     <string name="certificate_problem_self_signed">Das Gerät hat sein Zertifikat selbst signiert, also bürgt keine Zertifizierungsstelle dafür.</string>
     <string name="certificate_problem_unknown_issuer">Eine Zertifizierungsstelle, der Okapi nicht vertraut, hat sein Zertifikat ausgestellt.</string>
     <string name="certificate_continue_warning">Fahre nur fort, wenn das ein eigenes Gerät in deinem Netzwerk ist, etwa dein Router oder NAS: Jemand anderes könnte sich als es ausgeben. Okapi lässt dieses Zertifikat dann für %1$s nur in diesem Profil zu, bis du die App schließt, und ein rotes, durchgestrichenes Schloss im Adressfeld kennzeichnet die Website als „Nicht sicher“.</string>
+    <string name="certificate_public_warning">Okapi öffnet %1$s nicht: Eine öffentliche Website hat keinen Grund für ein Zertifikat, dem Okapi nicht vertrauen kann, und jemand könnte sich als sie ausgeben. Wenn die Website dir gehört, erneuere oder korrigiere ihr Zertifikat.</string>
     <string name="certificate_continue">Weiter zu %1$s</string>
     <string name="not_secure">Nicht sicher</string>
     <string name="site_setting_javascript">JavaScript</string>

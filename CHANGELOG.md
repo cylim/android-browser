@@ -625,6 +625,28 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Folder color dialog names the chosen color. A Tab showing the saved copy of a page that didn't load gets that page's title and picture.
 - Screen readers: "Pinned", "Tabs" and "Inactive Tabs" in the Tab list are headings, and a grid card reads its title, site and place, such as "3 of 12".
 
+### Everyday use in the fifth walk, 2026-12-26
+
+- Fixed: history, bookmarks, open Tabs and the inline completion waited for the search engine's suggestions, up to 3 seconds on a slow network, so Go could search for "git" instead of opening github.com. They show at once, and the engine's searches join at the far end when they come. Over a Bottom Bar at the bottom the list now starts at the bar, as in Firefox, and "Search this time with" sits next to the field, so no row moves under the finger.
+- Fixed: the page menu's filled star and Ctrl+D removed a bookmark with no word and no "Undo", losing its name and Folder. The bar "Unpinned ..." offers "Undo", which brings it back with its name, Folder and place.
+- Fixed: "Retry" on a download with no connection opened its address in a new Tab, and so could the download going on by itself after a network change, with no tap. A site that can't be reached opens nothing now, the row says "Connection lost", and the file goes on once the device is online. Only a tap opens a Tab, for a site that sends a page instead of the file.
+- New: the list of downloads is grouped by day, as the history is.
+- New: "Pause" on the notification of a file being downloaded, and "Retry" on the notification of one that failed, for files from the web.
+- Fixed: a link opened in a new Tab, or a window a page opened, from a Tab in a Folder landed outside the Folder. It joins its opener's Folder.
+- New: hold a page in the history, the bookmarks, the reading list or another device's Tabs, or right click it, for "Open in new Tab", "Open in Private Tab", "Copy link" and "Share". A screen reader offers them as the row's actions.
+- Fixed: "Undo" after moving or closing a Profile's only Tab left a stray empty Tab beside the one it brought back. The empty Tab goes.
+- Fixed: "Undo" after moving several Tabs, a Pinned Tab among them, left the Pinned Tab's copy in the other Profile. It closes, and the Pinned Tab stays under its bookmark.
+- Fixed: a site that timed out on a working connection said to check that the device is online. It says the site took too long to answer.
+- New: a public site's certificate error has "Details", which say whether the certificate expired, names another site or comes from an unknown authority. It has no way past.
+- Fixed: the find bar stayed with its old count after the page's process ended.
+- Fixed: a screen reader heard nothing as Find in page counted matches. It hears "Match 2 of 5" or "No matches".
+- Fixed: a file chooser that could hand the page only some of the picked files said nothing. It says how many of how many the page got.
+- Fixed: dark pages showed pictures as negatives past the first 500 on a page, and when a page gave an element a picture by a class.
+- Fixed: Default browser and Language sat under Theme in Settings. They lead the screen under General, and Inactive Tabs and Close Tabs after 30 days have a Tabs section.
+- Fixed: a collapsed Sidebar opened again the next day. It stays as the person left it.
+- Fixed: a Folder's open Tabs couldn't be put in another order. They move up and down from their menu, and by drag.
+- Fixed: a new Profile's name and look were lost when Android rebuilt the window in the background.
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.

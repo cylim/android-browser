@@ -38,6 +38,8 @@ fun ReadingListPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
+    /** What a held page offers. */
+    actions: PageActions = PageActions(),
 ) {
     PanelFrame(tag = "panel-ReadingList", title = stringResource(R.string.reading_list), subtitle = profileName, onClose = onClose, modifier = modifier) {
         if (items.isEmpty()) {
@@ -74,6 +76,7 @@ fun ReadingListPanel(
                         deleteLabel = R.string.reading_list_remove,
                         onOpen = { onOpen(item) },
                         onDelete = { onDelete(item) },
+                        actions = pageRowActions(item.url, item.title, actions, onClose),
                         extra = {
                             IconButton(onClick = { onSetRead(item, !item.isRead) }, modifier = Modifier.testTag("reading-mark")) {
                                 Icon(

@@ -18,12 +18,14 @@ import org.mozilla.geckoview.WebRequestError
  */
 object ErrorPages {
     /** Why a page didn't load, as the error page says it. */
-    enum class Kind { Offline, NotFound, Insecure, HttpOnly, Dangerous, Refused, Other }
+    enum class Kind { Offline, TimedOut, NotFound, Insecure, HttpOnly, Dangerous, Refused, Other }
 
     /**
      * Why [error] stopped a page. Without a network the engine reports an unknown host, or a
      * refused connection for a name it still remembers, so while the device isn't [online] a
-     * network error is told as no connection, not as a typo or a site that is down.
+     * network error is told as no connection, not as a typo or a site that is down. Online, a
+     * connection that timed out or broke off is told as a site that took too long, so the person
+     * isn't sent to check a network that works.
      */
     fun kindOf(error: WebRequestError, online: Boolean = true): Kind = when {
         error.category == WebRequestError.ERROR_CATEGORY_SAFEBROWSING -> Kind.Dangerous
@@ -32,8 +34,9 @@ object ErrorPages {
         error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
         !online -> Kind.Offline
         error.code == WebRequestError.ERROR_UNKNOWN_HOST -> Kind.NotFound
-        error.code == WebRequestError.ERROR_OFFLINE || error.code == WebRequestError.ERROR_NET_TIMEOUT ||
-            error.code == WebRequestError.ERROR_NET_INTERRUPT || error.code == WebRequestError.ERROR_NET_RESET -> Kind.Offline
+        error.code == WebRequestError.ERROR_OFFLINE -> Kind.Offline
+        error.code == WebRequestError.ERROR_NET_TIMEOUT || error.code == WebRequestError.ERROR_NET_INTERRUPT ||
+            error.code == WebRequestError.ERROR_NET_RESET -> Kind.TimedOut
         error.code == WebRequestError.ERROR_CONNECTION_REFUSED || error.code == WebRequestError.ERROR_PORT_BLOCKED -> Kind.Refused
         else -> Kind.Other
     }
@@ -52,6 +55,7 @@ object ErrorPages {
     fun page(context: Context, failed: String, kind: Kind, dark: Boolean, color: ProfileColor? = null, certificateDetails: Boolean = false): String {
         val (title, body) = when (kind) {
             Kind.Offline -> R.string.error_offline_title to R.string.error_offline_body
+            Kind.TimedOut -> R.string.error_timed_out_title to R.string.error_timed_out_body
             Kind.NotFound -> R.string.error_not_found_title to R.string.error_not_found_body
             Kind.Insecure -> R.string.error_insecure_title to R.string.error_insecure_body
             Kind.HttpOnly -> R.string.error_http_only_title to R.string.error_http_only_body

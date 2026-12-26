@@ -168,12 +168,16 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
 
     /**
      * Bookmarks [url] in [profile], or removes the bookmark if that Profile has one. A newly
-     * added bookmark takes [pinTab], a Tab of that Profile, as its Pinned Tab. Returns whether
-     * the address is bookmarked afterwards. An address that isn't a web page never is.
+     * added bookmark takes [pinTab], a Tab of that Profile, as its Pinned Tab. A removed one is
+     * handed to [onRemoved], once its removal is done, for [restore]. Returns whether the address
+     * is bookmarked afterwards. An address that isn't a web page never is.
      */
-    suspend fun toggle(profile: ProfileId, url: String, title: String, pinTab: TabId? = null): Boolean {
+    suspend fun toggle(profile: ProfileId, url: String, title: String, pinTab: TabId? = null, onRemoved: (RemovedBookmark) -> Unit = {}): Boolean {
         if (!WebAddress.isWebAddress(url)) return false
-        return dao.toggle(BookmarkEntity(profileId = profile.toLong(), url = url, title = title, createdAt = now()), pinTab?.value)
+        var removed: RemovedBookmark? = null
+        val bookmarked = dao.toggle(BookmarkEntity(profileId = profile.toLong(), url = url, title = title, createdAt = now()), pinTab?.value) { removed = it }
+        removed?.let(onRemoved)
+        return bookmarked
     }
 
     /**

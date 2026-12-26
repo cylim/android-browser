@@ -11,6 +11,7 @@
     <string name="reload">Обновить</string>
     <string name="stop">Остановить загрузку</string>
     <string name="tabs">Вкладки</string>
+    <string name="general">Общие</string>
     <string name="new_tab">Новая вкладка</string>
     <string name="open_new_tab">Открыть новую вкладку</string>
     <string name="new_private_tab">Новая приватная вкладка</string>
@@ -221,6 +222,7 @@
     <string name="download_running">Скачивается</string>
     <string name="download_running_percent">Скачивается · %1$d%%</string>
     <string name="download_failed">Ошибка</string>
+    <string name="download_connection_lost">Соединение потеряно</string>
     <string name="download_gone">Файл удалён</string>
     <string name="remove_download">Убрать %1$s из списка</string>
     <string name="cancel_download">Отменить скачивание %1$s</string>
@@ -384,6 +386,7 @@
     <string name="take_photo">Сделать фото</string>
     <string name="record_video">Записать видео</string>
     <string name="file_not_handed">Okapi не удалось передать этот файл странице. Возможно, на устройстве закончилось место.</string>
+    <string name="files_partly_handed">Файлов передано странице: %1$d из %2$d. Okapi не удалось скопировать остальные. Возможно, на устройстве закончилось место.</string>
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>
@@ -475,6 +478,8 @@
     <string name="reader_view_close">Закрыть режим чтения</string>
     <string name="reader_view_none">На этой странице нет статьи для режима чтения.</string>
     <string name="find_count">%1$d из %2$d</string>
+    <string name="find_count_spoken">Совпадение %1$d из %2$d</string>
+    <string name="find_no_matches">Совпадений нет</string>
     <string name="find_previous">Предыдущее совпадение</string>
     <string name="find_next">Следующее совпадение</string>
     <string name="close_find">Закрыть поиск на странице</string>
@@ -526,6 +531,8 @@
     <string name="next">Далее</string>
     <string name="error_offline_title">Нет подключения</string>
     <string name="error_offline_body">Не удалось подключиться к %1$s. Проверьте, что устройство в сети.</string>
+    <string name="error_timed_out_title">Сайт слишком долго не отвечал</string>
+    <string name="error_timed_out_body">%1$s не ответил вовремя, или соединение прервалось. Повторите попытку чуть позже.</string>
     <string name="error_not_found_title">Сайт не найден</string>
     <string name="error_not_found_body">По адресу %1$s не отвечает ни один сайт. Проверьте адрес на опечатки.</string>
     <string name="error_insecure_title">Подключение не защищено</string>
@@ -869,6 +876,7 @@
     <string name="download_cant_delete">Не удалось удалить этот файл. Его по-прежнему можно удалить в файловом менеджере.</string>
     <string name="notification_download_no_space">%1$s не скачан: память устройства заполнена</string>
     <string name="notification_cancel_all">Отменить все</string>
+    <string name="notification_retry">Повторить</string>
     <string name="edit_address">Изменить адрес…</string>
     <string name="edit_address_title">Изменить адрес</string>
     <string name="bookmark_address">Адрес</string>
@@ -928,6 +936,7 @@
     <string name="certificate_problem_self_signed">Устройство само подписало свой сертификат, поэтому за него не ручается ни один центр сертификации.</string>
     <string name="certificate_problem_unknown_issuer">Его сертификат выдан центром сертификации, которому Okapi не доверяет.</string>
     <string name="certificate_continue_warning">Продолжайте, только если это ваше собственное устройство в вашей сети, например роутер или NAS: кто-то другой может выдавать себя за него. Тогда Okapi пропустит этот сертификат для %1$s только в этом профиле, пока вы не закроете приложение, а красный перечёркнутый замок в адресной строке пометит сайт как «Небезопасно».</string>
+    <string name="certificate_public_warning">Okapi не открывает %1$s: у публичного сайта нет причин для сертификата, которому Okapi не может доверять, и кто-то может выдавать себя за этот сайт. Если сайт ваш, обновите или исправьте его сертификат.</string>
     <string name="certificate_continue">Перейти на %1$s</string>
     <string name="not_secure">Небезопасно</string>
     <string name="site_setting_javascript">JavaScript</string>

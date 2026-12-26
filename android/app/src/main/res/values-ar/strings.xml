@@ -11,6 +11,7 @@
     <string name="reload">إعادة التحميل</string>
     <string name="stop">إيقاف التحميل</string>
     <string name="tabs">علامات التبويب</string>
+    <string name="general">عام</string>
     <string name="new_tab">علامة تبويب جديدة</string>
     <string name="open_new_tab">فتح علامة تبويب جديدة</string>
     <string name="new_private_tab">علامة تبويب خاصة جديدة</string>
@@ -231,6 +232,7 @@
     <string name="download_running">جارٍ التنزيل</string>
     <string name="download_running_percent">جارٍ التنزيل · %1$d%%</string>
     <string name="download_failed">فشل</string>
+    <string name="download_connection_lost">انقطع الاتصال</string>
     <string name="download_gone">أُزيل الملف</string>
     <string name="remove_download">إزالة %1$s من القائمة</string>
     <string name="cancel_download">إلغاء تنزيل %1$s</string>
@@ -402,6 +404,7 @@
     <string name="take_photo">التقاط صورة</string>
     <string name="record_video">تسجيل فيديو</string>
     <string name="file_not_handed">تعذّر على Okapi تسليم هذا الملف إلى الصفحة. قد تكون مساحة الجهاز ممتلئة.</string>
+    <string name="files_partly_handed">الملفات التي سُلّمت إلى الصفحة: %1$d من %2$d. تعذّر على Okapi نسخ الباقي. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
@@ -495,6 +498,8 @@
     <string name="reader_view_close">إغلاق وضع القراءة</string>
     <string name="reader_view_none">لا تحتوي هذه الصفحة على مقال لعرضه في وضع القراءة.</string>
     <string name="find_count">%1$d من %2$d</string>
+    <string name="find_count_spoken">التطابق %1$d من %2$d</string>
+    <string name="find_no_matches">لا توجد تطابقات</string>
     <string name="find_previous">التطابق السابق</string>
     <string name="find_next">التطابق التالي</string>
     <string name="close_find">إغلاق البحث في الصفحة</string>
@@ -548,6 +553,8 @@
     <string name="next">التالي</string>
     <string name="error_offline_title">لا يوجد اتصال</string>
     <string name="error_offline_body">تعذّر الوصول إلى %1$s. تحقّق من أن الجهاز متصل بالإنترنت.</string>
+    <string name="error_timed_out_title">استغرق الموقع وقتًا طويلًا للرد</string>
+    <string name="error_timed_out_body">لم يردّ %1$s في الوقت المناسب، أو انقطع الاتصال. حاول مرة أخرى بعد قليل.</string>
     <string name="error_not_found_title">لم يُعثر على الموقع</string>
     <string name="error_not_found_body">لا يجيب أي موقع على %1$s. تحقّق من العنوان بحثًا عن خطأ إملائي.</string>
     <string name="error_insecure_title">الاتصال غير آمن</string>
@@ -911,6 +918,7 @@
     <string name="download_cant_delete">تعذّر حذف هذا الملف. لا يزال بإمكان تطبيق لإدارة الملفات حذفه.</string>
     <string name="notification_download_no_space">لم يُنزَّل %1$s: مساحة تخزين الجهاز ممتلئة</string>
     <string name="notification_cancel_all">إلغاء الكل</string>
+    <string name="notification_retry">إعادة المحاولة</string>
     <string name="edit_address">تعديل العنوان…</string>
     <string name="edit_address_title">تعديل العنوان</string>
     <string name="bookmark_address">العنوان</string>
@@ -970,6 +978,7 @@
     <string name="certificate_problem_self_signed">وقّع الجهاز شهادته بنفسه، لذا لا تضمنها أي جهة.</string>
     <string name="certificate_problem_unknown_issuer">أصدرت شهادته جهة لا يثق بها Okapi.</string>
     <string name="certificate_continue_warning">لا تتابع إلا إذا كان هذا جهازًا خاصًا بك على شبكتك، مثل جهاز التوجيه أو جهاز NAS: فقد ينتحل شخص آخر صفته. سيسمح Okapi بعدها بهذه الشهادة لـ %1$s في هذا الملف الشخصي فقط، حتى تغلق التطبيق، وسيشير قفل أحمر مشطوب في حقل العنوان إلى أن الموقع «غير آمن».</string>
+    <string name="certificate_public_warning">لا يفتح Okapi ‏%1$s: لا سبب لموقع عام أن يحمل شهادة لا يثق بها Okapi، وقد يكون أحدهم ينتحل صفته. إن كان الموقع لك، فجدّد شهادته أو أصلحها.</string>
     <string name="certificate_continue">المتابعة إلى %1$s</string>
     <string name="not_secure">غير آمن</string>
     <string name="site_setting_javascript">JavaScript</string>

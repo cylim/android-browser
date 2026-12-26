@@ -8,7 +8,8 @@ import java.util.Locale
 
 /**
  * The way past a certificate the engine refused, for a device of the person's own on their
- * network, such as a router or a NAS (SPEC, "Error pages"). Only for a [local] host. The engine
+ * network, such as a router or a NAS (SPEC, "Error pages"). Only for a [local] host; a public
+ * site's certificate can be read, to say what is wrong with it, but never let through. The engine
  * keeps the exception for that host and port in one Profile's store, its own or its Private
  * Tabs', until the app's process ends, and never for a host that asked for HTTPS only (HSTS).
  *
@@ -44,16 +45,20 @@ object CertificateExceptions {
     /** True while [profile]'s store lets [host]'s certificate on [port] through. */
     fun holds(profile: WebProfile, host: String, port: Int): Boolean = Triple(profile.name, host.lowercase(Locale.ROOT), port) in held
 
+    /** A certificate a site shows, and whether the engine trusts the authorities that issued it. */
+    class Shown(val certificate: X509Certificate, val issuerTrusted: Boolean)
+
     /**
      * Reads the certificate [host] on [port] shows to [profile]'s store, without sending it a
-     * request. [then] gets it, or null when there is no way past it: the host keeps to HTTPS
-     * only (HSTS), the engine can't let its error through, it isn't [local], or it couldn't be read.
+     * request. [then] gets it, or null when the host keeps to HTTPS only (HSTS), the engine marks
+     * its error as one no exception can pass, or it couldn't be read. Only a [local] host's can
+     * then be let through with [allow].
      */
-    fun inspect(profile: WebProfile, host: String, port: Int, then: (X509Certificate?) -> Unit) {
-        if (!local(host)) return then(null)
+    fun inspect(profile: WebProfile, host: String, port: Int, then: (Shown?) -> Unit) {
         InsecureSites.inspectCertificate(host, port, profile) { found ->
-            val certificate = found?.takeIf { it.optBoolean("overridable") && !it.optBoolean("hsts", true) }?.optString("certificate")?.let(::parse)
-            then(certificate)
+            val usable = found?.takeIf { it.optBoolean("overridable") && !it.optBoolean("hsts", true) }
+            val certificate = usable?.optString("certificate")?.let(::parse)
+            then(certificate?.let { Shown(it, usable.optBoolean("issuerTrusted")) })
         }
     }
 
@@ -106,8 +111,11 @@ object CertificateExceptions {
         return first and 0xfe00 == 0xfc00 || first and 0xffc0 == 0xfe80
     }
 
-    /** What is wrong with [certificate] for [host], at [now]: at least one problem. */
-    fun problemsOf(certificate: X509Certificate, host: String, now: Date = Date()): List<Problem> = buildList {
+    /**
+     * What is wrong with [certificate] for [host], at [now]: at least one problem. Its issuer is
+     * named as a problem unless the engine trusts it, [issuerTrusted].
+     */
+    fun problemsOf(certificate: X509Certificate, host: String, now: Date = Date(), issuerTrusted: Boolean = false): List<Problem> = buildList {
         if (now.after(certificate.notAfter)) add(Problem.Expired(certificate.notAfter))
         if (now.before(certificate.notBefore)) add(Problem.NotYetValid(certificate.notBefore))
         val names = runCatching { certificate.subjectAlternativeNames }.getOrNull().orEmpty()
@@ -115,6 +123,7 @@ object CertificateExceptions {
             .mapNotNull { (it[1] as? String)?.lowercase(Locale.ROOT) }
         val wanted = host.removePrefix("[").removeSuffix("]").lowercase(Locale.ROOT)
         if (names.none { matches(it, wanted) }) add(Problem.WrongSite(names.firstOrNull()))
+        if (issuerTrusted && isNotEmpty()) return@buildList
         add(if (certificate.issuerX500Principal == certificate.subjectX500Principal) Problem.SelfSigned else Problem.UnknownIssuer)
     }
 

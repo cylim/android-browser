@@ -68,8 +68,8 @@ class TabRepository(private val dao: TabDao) {
      */
     suspend fun openNextTo(opener: TabId, url: String?): TabId? = dao.openNextTo(opener.value, url)?.let(::TabId)
 
-    /** Opens [url] as a new Tab at the end of [profile]'s list, leaving the shown Tab shown. Null when the Profile is gone. */
-    suspend fun openBehind(profile: ProfileId, url: String): TabId? = dao.openBehind(profile.toLong(), url)?.let(::TabId)
+    /** Opens [url] as a new Tab at the end of [profile]'s list, or of [opener]'s Folder, leaving the shown Tab shown. Null when the Profile is gone. */
+    suspend fun openBehind(profile: ProfileId, url: String, opener: TabId? = null): TabId? = dao.openBehind(profile.toLong(), url, opener?.value)?.let(::TabId)
 
     /**
      * Open in Profile: opens [url] as a new Tab in [profile] and makes it the Active Profile.
@@ -85,7 +85,7 @@ class TabRepository(private val dao: TabDao) {
      */
     suspend fun move(tabs: List<Moving>, profile: ProfileId, now: Long = System.currentTimeMillis()): List<Moved> =
         dao.move(tabs.map { MovingTab(it.id.value, it.url, it.title) }, profile.toLong(), now).map { moved ->
-            Moved(TabId(moved.id), moved.closed?.let { ClosedTab(it.id, ProfileId(it.profileId.toString()), TabId(it.tabId), it.url, it.title) })
+            Moved(TabId(moved.id), moved.closed?.let { ClosedTab(it.id, ProfileId(it.profileId.toString()), TabId(it.tabId), it.url, it.title) }, moved.bookmarkId)
         }
 
     /** Moves one Tab, as [move] moves several, remembering it with [title]. Null when nothing moved. */
@@ -93,11 +93,13 @@ class TabRepository(private val dao: TabDao) {
 
     /**
      * "Undo" for a Move: [from] becomes the Active Profile again, the Tabs [moved] opened close,
-     * and the originals open again in their places, [shown] selected. Returns the reopened Tabs.
+     * and the originals open again in their places, [shown] selected. A moved Pinned Tab's copy
+     * closes, and its bookmark stays. Returns the reopened Tabs.
      */
     suspend fun undoMove(from: ProfileId, moved: List<Moved>, shown: TabId?): List<TabId> {
         val undone = moved.filter { it.closed != null }
-        return dao.undoMove(from.toLong(), undone.map { it.tab.value }, undone.map { it.closed!!.id }, undone.firstOrNull { it.closed!!.tabId == shown }?.closed?.id).map(::TabId)
+        val pinned = moved.mapNotNull { m -> m.bookmarkId?.let { m.tab.value to it } }
+        return dao.undoMove(from.toLong(), undone.map { it.tab.value }, undone.map { it.closed!!.id }, undone.firstOrNull { it.closed!!.tabId == shown }?.closed?.id, pinned).map(::TabId)
     }
 
     /**

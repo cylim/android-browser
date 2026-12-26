@@ -108,9 +108,15 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     val profile = current.profile
     val context = LocalContext.current
     val resources = androidx.compose.ui.platform.LocalResources.current
-    // Some(null) creates a Profile, Some(profile) changes one.
-    var editing by remember { mutableStateOf<EditorTarget?>(null) }
-    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editing = EditorTarget(it) }, reorder = browser::reorderProfiles)
+    // What the editor is open for: NEW_PROFILE_DRAFT creates a Profile, a Profile's id changes
+    // it. Only the id is kept when Android rebuilds the window, and only for an unlocked Profile.
+    val unlockedOnly = androidx.compose.runtime.saveable.Saver<String?, String>(
+        save = { id -> id?.takeIf { it == NEW_PROFILE_DRAFT || all.none { p -> p.id.value == it && p.locked } } },
+        restore = { it },
+    )
+    var editingId by rememberSaveable(stateSaver = unlockedOnly) { mutableStateOf(null) }
+    val editing = editingId?.let { id -> if (id == NEW_PROFILE_DRAFT) EditorTarget(null) else all.firstOrNull { it.id.value == id }?.let(::EditorTarget) }
+    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editingId = it?.id?.value ?: NEW_PROFILE_DRAFT }, reorder = browser::reorderProfiles)
     // Only the Active Profile's own bookmarks; none while they are still being read.
     val pinned = browser.pinned.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty()
     val startPagePages by browser.startPagePages.collectAsState()
@@ -124,6 +130,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         inactiveTabs = browser.settings.collectAsState().value.inactiveTabs,
         grid = browser.settings.collectAsState().value.tabGrid,
         setGrid = { on -> browser.updateSettings { it.copy(tabGrid = on) } },
+        sidebarCollapsed = browser.settings.collectAsState().value.sidebarCollapsed,
+        setSidebarCollapsed = { on -> browser.updateSettings { it.copy(sidebarCollapsed = on) } },
         preview = browser.previews::of,
         keepPreview = browser::keepPreview,
         closeInactive = browser::closeTabs,
@@ -219,6 +227,11 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
                 note = if (saved) PageNote.PageSaved else PageNote.PageNotSaved
             }
         },
+        // As a link's menu: from a Private Tab a new Tab is private too, and no other one is offered.
+        pageActions = PageActions(
+            openInNewTab = { browser.openInNewTab(current.selected, it) },
+            openInPrivateTab = if (current.selected.isPrivate) null else ({ browser.openInPrivateTab(profile, it) }),
+        ),
     )
 
     val appSettings by browser.settings.collectAsState()
@@ -340,7 +353,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         undoShown = browser::undoShown,
         note = note,
         dismissNote = { note = null },
-        undoBookmark = { browser.toggleBookmark(current.selected, it.url, it.title) },
+        undoBookmark = { browser.undoBookmarked(current.selected, it.url) },
     )
 
     val sitesOfProfile by browser.siteSettings.collectAsState()
@@ -372,13 +385,13 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
                         existing.copy(name = name, color = look.color, icon = look.icon, emoji = look.emoji, tint = look.tint, locked = switches.locked, clearOnClose = switches.clearOnClose),
                     )
                 }
-                editing = null
+                editingId = null
             },
             onDelete = {
                 existing?.let { guarded(browser.locksBefore(it)) { browser.delete(it) } }
-                editing = null
+                editingId = null
             },
-            onDismiss = { editing = null },
+            onDismiss = { editingId = null },
             canLock = authenticator.available,
             unlockFirst = { then -> guarded(existing?.let(browser::locksBefore).orEmpty(), then) },
         )
@@ -423,7 +436,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             library,
             onSetDefaultBrowser,
             settings,
-            suggest = { browser.suggest(current.selected, it) },
+            suggest = { text, shown -> browser.suggest(current.selected, text, shown) },
             forgetPage = { browser.forgetPage(current.selected, it) },
             siteRules = siteRules,
             startPagePages = startPagePages,
@@ -454,8 +467,11 @@ fun BrowserWindow(
     library: LibraryUi = LibraryUi(),
     onSetDefaultBrowser: (() -> Unit)? = null,
     settings: SettingsUi = SettingsUi(),
-    /** What to offer for the text typed in the address field so far. */
-    suggest: suspend (String) -> List<Suggestion> = { emptyList() },
+    /**
+     * What to offer for the text typed in the address field so far. What is known without the
+     * search engine goes to the second argument first.
+     */
+    suggest: suspend (String, (List<Suggestion>) -> Unit) -> List<Suggestion> = { _, _ -> emptyList() },
     /** Removes every visit to a page from the Profile's history. */
     forgetPage: (String) -> Unit = {},
     siteRules: SiteRulesUi = SiteRulesUi(),
@@ -474,7 +490,8 @@ fun BrowserWindow(
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
-    var sidebarCollapsed by rememberSaveable { mutableStateOf(false) }
+    // The person's own choice is kept for the next start; opening it for an edit isn't.
+    var sidebarCollapsed by rememberSaveable { mutableStateOf(tabs.sidebarCollapsed) }
     // The Profile picker for Move or Open in Profile, opened from the page menu or the Incoming
     // Link prompt. It belongs to the Tab it was opened for: if another Tab is shown meanwhile
     // (an Incoming Link, say), it closes, so a choice never moves a Tab the person didn't mean.
@@ -595,12 +612,22 @@ fun BrowserWindow(
             suggestions = emptyList()
         } else {
             delay(SUGGESTION_DELAY_MS)
-            suggestions = suggest(text)
-            // The best page's site completes the text, while the field still holds what was asked
-            // about. Never in a Private Tab, which draws on no history.
-            draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
-                draft.value = InlineCompletion.complete(current, grew, suggestions.mapNotNull { it.url })
+            // The pages show, and complete the text, before the search engine answers. Its
+            // searches join them after the pages, so no row moves.
+            var first: List<Suggestion>? = null
+            val show: (List<Suggestion>) -> Unit = { offered ->
+                // A page forgotten while the engine was asked stays gone.
+                suggestions = first?.let { shown -> offered.filter { it in suggestions || it !in shown } } ?: offered
+                // The best page's site completes the text, while the field still holds what was
+                // asked about. Never in a Private Tab, which draws on no history.
+                if (first == null) {
+                    first = offered
+                    draft.value?.takeIf { !private && InlineCompletion.typed(it) == typed }?.let { current ->
+                        draft.value = InlineCompletion.complete(current, grew, offered.mapNotNull { it.url })
+                    }
+                }
             }
+            show(suggest(text, show))
         }
     }
     // "Paste and go" while nothing is typed yet, never in a Private Tab (SPEC, "Browsing features").
@@ -902,6 +929,7 @@ fun BrowserWindow(
                             onForget = forget,
                             engines = otherEngines,
                             onSearchWith = { engine -> searchedFor?.let { load(searches.searchWith(engine, it)) } },
+                            fromBottom = layout == BrowserLayout.BottomBar && !settings.settings.addressBarTop,
                         )
                     }
                 } else {
@@ -1047,6 +1075,7 @@ fun BrowserWindow(
                                 onSetRead = library.setRead,
                                 onDelete = library.deleteReading,
                                 onClose = { panel = null },
+                                actions = library.pageActions,
                                 contentPadding = padding,
                             )
                         } else LibraryPanel(
@@ -1070,7 +1099,10 @@ fun BrowserWindow(
             )
             when (layout) {
                 BrowserLayout.Sidebar ->
-                    SidebarLayout(tab, tabs, profiles, slots, sidebarCollapsed, onCollapsedChange = { sidebarCollapsed = it })
+                    SidebarLayout(tab, tabs, profiles, slots, sidebarCollapsed, onCollapsedChange = {
+                        sidebarCollapsed = it
+                        tabs.setSidebarCollapsed(it)
+                    })
                 BrowserLayout.BottomBar ->
                     BottomBarLayout(tab, tabs, profiles, slots, showForward = forwardInBar, editingAddress = draft.value != null, onTop = settings.settings.addressBarTop)
             }

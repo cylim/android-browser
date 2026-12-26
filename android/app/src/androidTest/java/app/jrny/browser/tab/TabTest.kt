@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -216,10 +217,14 @@ class TabTest {
         // the engine can't tell it from Android ending the process, so it stands for both: the
         // page comes back once shown. (Ending the processes from the test instead leaves the
         // engine unable to start new ones for the tests after it.)
+        // A find bar open on the page that died closes with it, both after a kill and a crash.
         fun crash() {
+            onMain { tab.findInPage.open(); tab.findInPage.find("one") }
+            assertNotNull(onMain { tab.findInPage.state })
             val dying = onMain { tab.session }
             onMain { dying.load(GeckoSession.Loader().uri("about:crashcontent").flags(GeckoSession.LOAD_FLAGS_BYPASS_LOAD_URI_DELEGATE)) }
             await("content process gone") { tab.session !== dying }
+            assertNull(onMain { tab.findInPage.state })
         }
         crash()
         assertFalse(onMain { tab.crashed })
@@ -579,6 +584,10 @@ class TabTest {
             // A background image from a style sheet, as most sites set their pictures and logos.
             "/picture" to "<title>picture</title><style>body{background:#fff}#p{width:50px;height:50px;background-image:url(data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=)}</style><div id=p></div>",
             // A page that turns to its dark theme once its script has run, a second after it loads.
+            // A shop that keeps adding tiles with pictures, past 600, and gives one a picture by a class.
+            "/tiles" to "<title>tiles</title><style>body{background:#fff}.t{width:4px;height:4px;background-image:url(data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=)}.later{width:4px;height:4px}.later.on{background-image:url(data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACwAAAAAAQABAAACAkQBADs=)}</style>" +
+                "<div class=later id=c></div><script>function add(n){for(let i=0;i<n;i++){const d=document.createElement('div');d.className='t';document.body.appendChild(d)}}" +
+                "add(300);let k=0;const more=setInterval(function(){add(100);if(++k==4){clearInterval(more);document.body.lastChild.id='last';document.getElementById('c').classList.add('on')}},300)</script>",
             "/late" to "<title>late</title><style>body{background:#fff}html.dark body{background:#111}</style><p>text</p>" +
                 "<script>setTimeout(function(){document.documentElement.classList.add('dark')},1500)</script>",
         )
@@ -592,6 +601,12 @@ class TabTest {
                 awaitPage(tab, server.url("/picture"), "picture")
                 awaitInPage("picture page darkened", tab, darkened, "true")
                 awaitInPage("its picture turned back", tab, "getComputedStyle(document.getElementById('p')).filter.indexOf('invert')>=0", "true")
+
+                onMain { tab.load(server.url("/tiles")) }
+                awaitPage(tab, server.url("/tiles"), "tiles")
+                val turnedBack = { id: String -> "(function(){var e=document.getElementById('$id');return !!e&&getComputedStyle(e).filter.indexOf('invert')>=0})()" }
+                awaitInPage("the 700th tile turned back", tab, turnedBack("last"), "true")
+                awaitInPage("a picture a class gave turned back", tab, turnedBack("c"), "true")
 
                 onMain { tab.load(server.url("/late")) }
                 awaitPage(tab, server.url("/late"), "late")

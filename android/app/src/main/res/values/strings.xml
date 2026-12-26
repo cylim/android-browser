@@ -7,6 +7,7 @@
     <string name="reload">Reload</string>
     <string name="stop">Stop loading</string>
     <string name="tabs">Tabs</string>
+    <string name="general">General</string>
     <string name="new_tab">New Tab</string>
     <string name="open_new_tab">Open a new Tab</string>
     <string name="new_private_tab">New Private Tab</string>
@@ -210,6 +211,7 @@
     <string name="download_running">Downloading</string>
     <string name="download_running_percent">Downloading · %1$d%%</string>
     <string name="download_failed">Failed</string>
+    <string name="download_connection_lost">Connection lost</string>
     <string name="download_gone">File removed</string>
     <string name="remove_download">Remove %1$s from the list</string>
     <string name="cancel_download">Cancel the download of %1$s</string>
@@ -369,6 +371,7 @@
     <string name="take_photo">Take photo</string>
     <string name="record_video">Record video</string>
     <string name="file_not_handed">Okapi couldn\'t hand this file to the page. The device may be out of space.</string>
+    <string name="files_partly_handed">Files handed to the page: %1$d of %2$d. Okapi couldn\'t copy the others. The device may be out of space.</string>
 
     <!-- HTTP sign-in (SPEC, "HTTP sign-in") -->
     <string name="http_auth_title">Sign in to %1$s</string>
@@ -470,6 +473,8 @@
     <string name="reader_view_close">Close Reader view</string>
     <string name="reader_view_none">This page has no article to show in Reader view.</string>
     <string name="find_count">%1$d of %2$d</string>
+    <string name="find_count_spoken">Match %1$d of %2$d</string>
+    <string name="find_no_matches">No matches</string>
     <string name="find_previous">Previous match</string>
     <string name="find_next">Next match</string>
     <string name="close_find">Close Find in page</string>
@@ -523,6 +528,8 @@
     <!-- Okapi's page in a Tab when a page can't be loaded (SPEC, "Error pages"). -->
     <string name="error_offline_title">No connection</string>
     <string name="error_offline_body">%1$s couldn\'t be reached. Check that the device is online.</string>
+    <string name="error_timed_out_title">The site took too long to answer</string>
+    <string name="error_timed_out_body">%1$s didn\'t answer in time, or the connection broke off. Try again in a moment.</string>
     <string name="error_not_found_title">Site not found</string>
     <string name="error_not_found_body">No site answers at %1$s. Check the address for a typo.</string>
     <string name="error_insecure_title">Connection isn\'t secure</string>
@@ -869,6 +876,7 @@
     <string name="download_cant_delete">This file couldn\'t be deleted. A file manager app can still delete it.</string>
     <string name="notification_download_no_space">%1$s didn\'t download: the device\'s storage is full</string>
     <string name="notification_cancel_all">Cancel all</string>
+    <string name="notification_retry">Retry</string>
     <string name="edit_address">Edit address…</string>
     <string name="edit_address_title">Edit address</string>
     <string name="bookmark_address">Address</string>
@@ -928,6 +936,7 @@
     <string name="certificate_problem_self_signed">The device signed its certificate itself, so no authority vouches for it.</string>
     <string name="certificate_problem_unknown_issuer">An authority that Okapi doesn\'t trust issued its certificate.</string>
     <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and a red crossed-out lock in the address field marks the site Not secure.</string>
+    <string name="certificate_public_warning">Okapi doesn\'t open %1$s: a public site has no reason for a certificate Okapi can\'t trust, and someone may be posing as it. If the site is yours, renew or fix its certificate.</string>
     <string name="certificate_continue">Continue to %1$s</string>
     <string name="not_secure">Not secure</string>
     <string name="site_setting_javascript">JavaScript</string>

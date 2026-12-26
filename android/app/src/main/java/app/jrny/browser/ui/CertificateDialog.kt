@@ -54,16 +54,24 @@ fun CertificateDialog(refused: RefusedCertificate, onContinue: () -> Unit, onDis
                         modifier = Modifier.padding(bottom = 8.dp).testTag("certificate-problem"),
                     )
                 }
-                Text(stringResource(R.string.certificate_continue_warning, refused.host), modifier = Modifier.padding(top = 8.dp))
+                val warning = if (refused.canContinue) R.string.certificate_continue_warning else R.string.certificate_public_warning
+                Text(stringResource(warning, refused.host), modifier = Modifier.padding(top = 8.dp))
             }
         },
+        // A public site has no way past: its details only say what is wrong.
         confirmButton = {
-            ArmedButton(refused, onClick = onContinue, modifier = Modifier.testTag("certificate-continue")) {
-                Text(stringResource(R.string.certificate_continue, refused.host), color = MaterialTheme.colorScheme.error)
+            if (refused.canContinue) {
+                ArmedButton(refused, onClick = onContinue, modifier = Modifier.testTag("certificate-continue")) {
+                    Text(stringResource(R.string.certificate_continue, refused.host), color = MaterialTheme.colorScheme.error)
+                }
+            } else {
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("certificate-cancel")) { Text(stringResource(R.string.close)) }
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("certificate-cancel")) { Text(stringResource(R.string.cancel)) }
+            if (refused.canContinue) {
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("certificate-cancel")) { Text(stringResource(R.string.cancel)) }
+            }
         },
     )
 }

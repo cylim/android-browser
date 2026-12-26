@@ -229,6 +229,11 @@
             android:name=".download.DownloadCancelReceiver"
             android:exported="false" />
 
+        <!-- "Pause" on that notification, for one file from the web. Only Okapi's own notification reaches it. -->
+        <receiver
+            android:name=".download.DownloadPauseReceiver"
+            android:exported="false" />
+
         <!-- The QR code scanner (SPEC, "Scan a QR code"). Only the address field opens it. -->
         <activity
             android:name=".scan.ScanActivity"

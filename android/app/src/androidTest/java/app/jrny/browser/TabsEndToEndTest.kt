@@ -15,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.espresso.Espresso
@@ -199,5 +200,38 @@ class TabsEndToEndTest {
         compose.runOnUiThread { browser().deleteBookmark(bookmark) }
         compose.waitUntil(10_000) { browser().justUnpinned != null }
         compose.runOnUiThread { browser().dismissJustUnpinned() }
+    }
+
+    @Test
+    fun theStarRemovesABookmarkWithUndoThatBringsBackItsNameAndFolder() = TestServer(mapOf("/pay" to "<title>pay page</title>")).use { server ->
+        val url = server.url("/pay")
+        load(url, "pay page")
+        compose.runOnUiThread { browser().pinTab(selected()) }
+        compose.waitUntil(10_000) { selected().isPinned }
+        val pinned = browser().bookmarks.value.single { it.url == url }
+        compose.runOnUiThread {
+            browser().addFolder(browser().active.value!!.profile, "Work", first = pinned)
+            browser().renameBookmark(pinned, "Payroll")
+        }
+        compose.waitUntil(10_000) { browser().bookmarks.value.single { it.url == url }.let { it.folderId != null && it.title == "Payroll" } }
+        val bookmark = browser().bookmarks.value.single { it.url == url }
+
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-bookmark").performScrollTo().performClick()
+        compose.waitUntil(10_000) { !selected().isPinned && browser().bookmarks.value.none { it.url == url } }
+        compose.onNode(hasText("Unpinned Payroll") and hasAnyAncestor(hasTestTag("unpinned-prompt"))).assertIsDisplayed()
+
+        compose.onNodeWithTag("unpinned-action").performClick()
+        compose.waitUntil(10_000) { selected().isPinned }
+        // The same bookmark, with its name and its Folder, pinned to the Tab again.
+        assertEquals(bookmark, browser().bookmarks.value.single { it.url == url })
+
+        // The app's data as it was.
+        compose.runOnUiThread { browser().deleteBookmark(bookmark) }
+        compose.waitUntil(10_000) { browser().justUnpinned != null }
+        compose.runOnUiThread {
+            browser().dismissJustUnpinned()
+            browser().pinned.value?.second.orEmpty().filterIsInstance<app.jrny.browser.library.PinnedItem.Group>().filter { it.folder.name == "Work" }.forEach { browser().deleteFolder(it.folder) }
+        }
     }
 }

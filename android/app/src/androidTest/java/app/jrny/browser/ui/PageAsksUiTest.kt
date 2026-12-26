@@ -521,6 +521,29 @@ class PageAsksUiTest {
         }
     }
 
+    @Test
+    fun aFileThatCantBeHandedLeavesThePageTheOthers() {
+        val own = File(instrumentation.targetContext.filesDir, "secret.txt").apply { writeText("not for pages") }
+        val photo = cacheFile("captures", "photo-2.jpg", "a photo")
+        try {
+            show()
+            load(
+                serve(
+                    "<title>upload</title><input id=f type=file multiple style='position:fixed;inset:0;width:100%;height:100%'>" +
+                        "<script>f.onchange = () => { document.title = 'got ' + f.files.length + ' ' + f.files[0].name }</script>",
+                ),
+            )
+            awaitTitle("upload")
+            tapPage()
+            compose.waitUntil(15_000) { exists("file-source-dialog") }
+            // The page gets the one it can read; a message says 1 of 2 went.
+            compose.runOnUiThread { tab.answerFileChooser(listOf(Uri.fromFile(photo), Uri.fromFile(own))) }
+            awaitTitle("got 1 photo-2.jpg")
+        } finally {
+            own.delete()
+        }
+    }
+
     /**
      * A page with a video drawn from a canvas, shaped like the screen is held now: tall on a phone
      * in portrait, wide on a tablet in landscape. Asking for the orientation the screen already
@@ -616,6 +639,22 @@ class PageAsksUiTest {
         compose.onNodeWithTag("page-prompt-ok").performClick()
         awaitTitle("after")
         assertNull(compose.runOnUiThread { tab.prompt })
+    }
+
+    /** A page can raise a question under a finger about to tap: its OK takes no tap the moment it shows. */
+    @Test
+    fun aQuestionsOkTakesNoTapTheMomentItShows() {
+        show()
+        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){document.title=confirm('Send it?')?'yes':'no'},0)}</script>"))
+        compose.stopClockUntilShown("page-prompt-ok")
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("page-prompt-ok").assertExists()
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.mainClock.autoAdvance = true
+        awaitTitle("yes")
     }
 
     @Test

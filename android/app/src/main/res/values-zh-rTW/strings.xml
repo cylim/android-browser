@@ -11,6 +11,7 @@
     <string name="reload">重新載入</string>
     <string name="stop">停止載入</string>
     <string name="tabs">分頁</string>
+    <string name="general">一般</string>
     <string name="new_tab">新增分頁</string>
     <string name="open_new_tab">開啟新分頁</string>
     <string name="new_private_tab">新增私密分頁</string>
@@ -206,6 +207,7 @@
     <string name="download_running">正在下載</string>
     <string name="download_running_percent">正在下載 · %1$d%%</string>
     <string name="download_failed">失敗</string>
+    <string name="download_connection_lost">連線已中斷</string>
     <string name="download_gone">檔案已刪除</string>
     <string name="remove_download">從清單中移除 %1$s</string>
     <string name="cancel_download">取消下載 %1$s</string>
@@ -357,6 +359,7 @@
     <string name="take_photo">拍照</string>
     <string name="record_video">錄製影片</string>
     <string name="file_not_handed">Okapi 無法將這個檔案交給網頁。裝置的儲存空間可能已滿。</string>
+    <string name="files_partly_handed">已交給網頁的檔案：%1$d/%2$d。Okapi 無法複製其餘檔案。裝置儲存空間可能已滿。</string>
     <string name="http_auth_title">登入 %1$s</string>
     <string name="http_auth_realm">網站提示：「%1$s」</string>
     <string name="http_auth_not_kept">Okapi 不會保留你在這裡輸入的內容。密碼管理工具可以幫你填寫。</string>
@@ -445,6 +448,8 @@
     <string name="reader_view_close">關閉閱讀檢視</string>
     <string name="reader_view_none">這個頁面沒有可在閱讀檢視中顯示的文章。</string>
     <string name="find_count">%1$d/%2$d</string>
+    <string name="find_count_spoken">第 %1$d 個相符項目，共 %2$d 個</string>
+    <string name="find_no_matches">沒有相符項目</string>
     <string name="find_previous">上一個相符項目</string>
     <string name="find_next">下一個相符項目</string>
     <string name="close_find">關閉「在頁面中尋找」</string>
@@ -493,6 +498,8 @@
     <string name="next">下一步</string>
     <string name="error_offline_title">沒有網路連線</string>
     <string name="error_offline_body">無法連線至 %1$s。請檢查裝置是否已連上網路。</string>
+    <string name="error_timed_out_title">網站回應時間過長</string>
+    <string name="error_timed_out_body">%1$s 未及時回應，或連線已中斷。請稍後再試。</string>
     <string name="error_not_found_title">找不到網站</string>
     <string name="error_not_found_body">%1$s 沒有網站回應。請檢查網址是否有拼字錯誤。</string>
     <string name="error_insecure_title">連線不安全</string>
@@ -806,6 +813,7 @@
     <string name="download_cant_delete">無法刪除這個檔案。檔案管理應用程式仍可刪除它。</string>
     <string name="notification_download_no_space">%1$s 未下載：裝置儲存空間已滿</string>
     <string name="notification_cancel_all">全部取消</string>
+    <string name="notification_retry">重試</string>
     <string name="edit_address">編輯網址…</string>
     <string name="edit_address_title">編輯網址</string>
     <string name="bookmark_address">網址</string>
@@ -865,6 +873,7 @@
     <string name="certificate_problem_self_signed">該裝置自己簽署了憑證，因此沒有任何機構為其擔保。</string>
     <string name="certificate_problem_unknown_issuer">它的憑證由 Okapi 不信任的機構核發。</string>
     <string name="certificate_continue_warning">僅當這是你網路中你自己的裝置（例如路由器或 NAS）時才繼續：其他人可能在冒充它。之後 Okapi 會僅在此設定檔中為 %1$s 放行此憑證，直到你關閉應用程式，網址列會用紅色劃線的鎖把網站標示為「不安全」。</string>
+    <string name="certificate_public_warning">Okapi 不會開啟 %1$s：公開網站沒有理由使用 Okapi 無法信任的憑證，可能有人在冒充它。如果這是你的網站，請續訂或修正其憑證。</string>
     <string name="certificate_continue">繼續前往 %1$s</string>
     <string name="not_secure">不安全</string>
     <string name="site_setting_javascript">JavaScript</string>

@@ -566,7 +566,7 @@ class BackupsTest {
     fun replacingKeepsThisDevicesPushDistributor() = runBlocking {
         val source = filledDevice().backups.snapshot()
         val target = freshDevice()
-        target.settings.update { it.copy(pushDistributor = "org.example.here", lockPrivateTabs = true, inactiveTabs = false, closeOldTabs = true) }
+        target.settings.update { it.copy(pushDistributor = "org.example.here", lockPrivateTabs = true, inactiveTabs = false, closeOldTabs = true, sidebarCollapsed = true) }
 
         target.backups.restore(source, ImportMode.Replace, allows = false)
 
@@ -576,6 +576,8 @@ class BackupsTest {
         assertTrue(after.lockPrivateTabs)
         assertFalse(after.inactiveTabs)
         assertTrue(after.closeOldTabs)
+        // So is this device's own layout.
+        assertTrue(after.sidebarCollapsed)
         assertEquals(SearchEngine.Brave, after.searchEngine)
     }
 

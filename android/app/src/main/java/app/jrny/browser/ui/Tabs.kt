@@ -131,6 +131,9 @@ class TabsUi(
     /** Whether the Tab Overview shows a grid of page previews rather than the list, as picked last (SPEC, "Tab Overview"). */
     val grid: Boolean = false,
     val setGrid: (Boolean) -> Unit = {},
+    /** Whether the Sidebar was last collapsed to the Rail, which it stays across starts (SPEC, "Sidebar"). */
+    val sidebarCollapsed: Boolean = false,
+    val setSidebarCollapsed: (Boolean) -> Unit = {},
     /** The kept preview of a Tab's page, for the grid, or null. */
     val preview: (SavedTab) -> ImageBitmap? = { null },
     /** Keeps a picture of a Tab's page, at its address, as its preview. */
@@ -292,6 +295,10 @@ fun TabList(
     LaunchedEffect(ordinary.map { it.id }) { draggedTabs = null }
     val shownTabs = draggedTabs ?: ordinary
     val latestTabs by rememberUpdatedState(ordinary)
+    // A Folder's open Tabs are dragged the same way, within their Folder: its id and their order.
+    var draggedGrouped by remember { mutableStateOf<Pair<Long, List<SavedTab>>?>(null) }
+    LaunchedEffect(grouped.mapValues { (_, inIt) -> inIt.map { it.id } }) { draggedGrouped = null }
+    val latestGrouped by rememberUpdatedState(grouped)
     /** The Folder a held Pinned Tab is over: let go there, it goes in. */
     var dropFolder by remember { mutableStateOf<Long?>(null) }
     val slop = LocalViewConfiguration.current.touchSlop
@@ -463,16 +470,43 @@ fun TabList(
         )
     }
 
+    /** A Folder's open Tabs in the order a drag gives them, or as saved. */
+    fun groupedOrder(folderId: Long): List<SavedTab> {
+        val saved = latestGrouped[folderId].orEmpty()
+        return draggedGrouped?.takeIf { (id, order) -> id == folderId && order.map { it.id }.toSet() == saved.map { it.id }.toSet() }?.second ?: saved
+    }
+
+    /** A Folder's Tab is being dragged: past the middle of the Tab next to it in the Folder, the two change places. */
+    fun dragGrouped(folder: Folder, key: String) {
+        val center = drag.center() ?: return
+        val order = groupedOrder(folder.id)
+        val index = order.indexOfFirst { tabKey(it) == key }
+        if (index < 0) return
+        val down = order.getOrNull(index + 1)?.let { drag.bounds(tabKey(it)) }?.middle()
+        val up = order.getOrNull(index - 1)?.let { drag.bounds(tabKey(it)) }?.middle()
+        when {
+            down != null && center > down -> draggedGrouped = folder.id to order.swapped(index, index + 1)
+            up != null && center < up -> draggedGrouped = folder.id to order.swapped(index, index - 1)
+        }
+    }
+
     /**
      * A Folder's Tab is let go: dragged above the Folder's row or below its last row, it leaves the
-     * Folder (SPEC, "Tabs in Folders").
+     * Folder (SPEC, "Tabs in Folders"); else the Folder's Tabs keep the order the drag gave them.
      */
     fun dropGrouped(folder: Folder, tab: SavedTab) {
-        val center = drag.center() ?: return
-        val inIt = grouped[folder.id].orEmpty()
-        val top = drag.bounds(folderKey(folder))?.start ?: return
-        val bottom = (folder.bookmarks.map(::pinKey) + inIt.map(::tabKey)).mapNotNull { drag.bounds(it)?.endInclusive }.maxOrNull() ?: return
-        if (center < top || center > bottom) latestPins.moveTab(tab, null)
+        val order = groupedOrder(folder.id)
+        val center = drag.center()
+        val top = drag.bounds(folderKey(folder))?.start
+        val bottom = (folder.bookmarks.map(::pinKey) + order.map(::tabKey)).mapNotNull { drag.bounds(it)?.endInclusive }.maxOrNull()
+        if (center != null && top != null && bottom != null && (center < top || center > bottom)) {
+            draggedGrouped = null
+            latestPins.moveTab(tab, null)
+        } else if (order.map { it.id } != latestGrouped[folder.id].orEmpty().map { it.id }) {
+            tabs.reorder(order.map { it.id })
+        } else {
+            draggedGrouped = null
+        }
     }
 
     /** A row of a Tab not listed under "Pinned", or of any Tab found by the search. */
@@ -566,13 +600,17 @@ fun TabList(
                         )
                     }
                 }
-                val inIt = listedIn(folder)
-                items(inIt, key = { tabKey(it) }) { tab ->
+                val inIt = listedIn(folder).let { listed -> groupedOrder(folder.id).filter { tab -> listed.any { it.id == tab.id } } }
+                itemsIndexed(inIt, key = { _, tab -> tabKey(tab) }) { place, tab ->
                     val key = tabKey(tab)
+                    // Its place among the Folder's Tabs; the Profile's other Tabs keep theirs.
+                    fun moved(by: Int) = mover(inIt, place, by) { order -> tabs.reorder(order.map { it.id }) }
                     Ordinary(
                         tab,
+                        onMoveUp = moved(-1),
+                        onMoveDown = moved(1),
                         drag = { openMenu ->
-                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = {}, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
+                            Modifier.pinnedDrag(drag, key, slop, onHeld = openMenu, onDrag = { dragGrouped(folder, key) }, onDrop = { dropGrouped(folder, tab) }, with = folderKey(folder))
                         },
                         lifted = drag.key == key && drag.moved,
                         indent = FOLDER_INDENT,

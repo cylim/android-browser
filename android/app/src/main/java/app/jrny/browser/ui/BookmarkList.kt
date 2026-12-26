@@ -45,6 +45,10 @@ fun BookmarkList(
     onOpen: (Bookmark) -> Unit,
     onDelete: (Bookmark) -> Unit,
     contentPadding: PaddingValues,
+    /** What a held bookmark offers. */
+    actions: PageActions = PageActions(),
+    /** A page shows in a Private Tab: the panel closes. */
+    onShown: () -> Unit = {},
 ) {
     var query by remember { mutableStateOf("") }
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
@@ -80,6 +84,7 @@ fun BookmarkList(
                     onOpen = { onOpen(row) },
                     onDelete = { onDelete(row) },
                     extra = { EditButton(row) { dialog = it } },
+                    actions = pageRowActions(row.url, row.title, actions, onShown),
                 )
             }
         }

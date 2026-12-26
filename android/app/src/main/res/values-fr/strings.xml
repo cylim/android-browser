@@ -11,6 +11,7 @@
     <string name="reload">Actualiser</string>
     <string name="stop">Arrêter le chargement</string>
     <string name="tabs">Onglets</string>
+    <string name="general">Général</string>
     <string name="new_tab">Nouvel onglet</string>
     <string name="open_new_tab">Ouvrir un nouvel onglet</string>
     <string name="new_private_tab">Nouvel onglet privé</string>
@@ -216,6 +217,7 @@
     <string name="download_running">Téléchargement</string>
     <string name="download_running_percent">Téléchargement · %1$d %%</string>
     <string name="download_failed">Échec</string>
+    <string name="download_connection_lost">Connexion perdue</string>
     <string name="download_gone">Fichier supprimé</string>
     <string name="remove_download">Retirer %1$s de la liste</string>
     <string name="cancel_download">Annuler le téléchargement de %1$s</string>
@@ -375,6 +377,7 @@
     <string name="take_photo">Prendre une photo</string>
     <string name="record_video">Enregistrer une vidéo</string>
     <string name="file_not_handed">Okapi n\'a pas pu transmettre ce fichier à la page. L\'appareil manque peut-être d\'espace.</string>
+    <string name="files_partly_handed">Fichiers transmis à la page : %1$d sur %2$d. Okapi n\'a pas pu copier les autres. L\'appareil manque peut-être d\'espace.</string>
     <string name="http_auth_title">Se connecter à %1$s</string>
     <string name="http_auth_realm">Le site indique : « %1$s »</string>
     <string name="http_auth_not_kept">Okapi ne garde pas ce que vous saisissez ici. Un gestionnaire de mots de passe peut le remplir.</string>
@@ -465,6 +468,8 @@
     <string name="reader_view_close">Fermer le mode lecture</string>
     <string name="reader_view_none">Cette page n\'a pas d\'article à afficher en mode lecture.</string>
     <string name="find_count">%1$d sur %2$d</string>
+    <string name="find_count_spoken">Résultat %1$d sur %2$d</string>
+    <string name="find_no_matches">Aucun résultat</string>
     <string name="find_previous">Résultat précédent</string>
     <string name="find_next">Résultat suivant</string>
     <string name="close_find">Fermer Rechercher dans la page</string>
@@ -515,6 +520,8 @@
     <string name="next">Suivant</string>
     <string name="error_offline_title">Pas de connexion</string>
     <string name="error_offline_body">%1$s est injoignable. Vérifiez que l\'appareil est en ligne.</string>
+    <string name="error_timed_out_title">Le site a mis trop de temps à répondre</string>
+    <string name="error_timed_out_body">%1$s n\'a pas répondu à temps, ou la connexion a été coupée. Réessayez dans un instant.</string>
     <string name="error_not_found_title">Site introuvable</string>
     <string name="error_not_found_body">Aucun site ne répond à %1$s. Vérifiez que l\'adresse ne contient pas de faute de frappe.</string>
     <string name="error_insecure_title">La connexion n\'est pas sécurisée</string>
@@ -848,6 +855,7 @@
     <string name="download_cant_delete">Ce fichier n\'a pas pu être supprimé. Une app de gestion de fichiers peut encore le supprimer.</string>
     <string name="notification_download_no_space">%1$s n\'a pas été téléchargé : le stockage de l\'appareil est plein</string>
     <string name="notification_cancel_all">Tout annuler</string>
+    <string name="notification_retry">Réessayer</string>
     <string name="edit_address">Modifier l\'adresse…</string>
     <string name="edit_address_title">Modifier l\'adresse</string>
     <string name="bookmark_address">Adresse</string>
@@ -907,6 +915,7 @@
     <string name="certificate_problem_self_signed">L\'appareil a signé lui-même son certificat, donc aucune autorité ne s\'en porte garante.</string>
     <string name="certificate_problem_unknown_issuer">Une autorité à laquelle Okapi ne fait pas confiance a émis son certificat.</string>
     <string name="certificate_continue_warning">Continuez seulement s\'il s\'agit d\'un de vos appareils sur votre réseau, comme votre routeur ou votre NAS : quelqu\'un d\'autre pourrait se faire passer pour lui. Okapi accepte alors ce certificat pour %1$s dans ce profil uniquement, jusqu\'à ce que vous fermiez l\'application, et un cadenas rouge barré dans le champ d\'adresse signale le site comme « Non sécurisé ».</string>
+    <string name="certificate_public_warning">Okapi n\'ouvre pas %1$s : un site public n\'a aucune raison d\'avoir un certificat auquel Okapi ne peut pas se fier, et quelqu\'un se fait peut-être passer pour lui. Si le site est le vôtre, renouvelez ou corrigez son certificat.</string>
     <string name="certificate_continue">Continuer vers %1$s</string>
     <string name="not_secure">Non sécurisé</string>
     <string name="site_setting_javascript">JavaScript</string>

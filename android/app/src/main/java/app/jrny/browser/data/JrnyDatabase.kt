@@ -225,8 +225,11 @@ data class ClosingTab(val id: Long, val url: String?, val title: String)
 /** A Tab a Move takes to another Profile ([TabDao.move]): its address, and with a [title] it is remembered as closed. */
 data class MovingTab(val id: Long, val url: String, val title: String?)
 
-/** What a Move did with one Tab: the Tab it opened, and the original as Recently closed remembers it, or null. */
-data class MovedTab(val id: Long, val closed: ClosedTabEntity?)
+/**
+ * What a Move did with one Tab: the Tab it opened, and the original as Recently closed remembers
+ * it, or null. A Pinned Tab moved names its bookmark instead, which keeps it.
+ */
+data class MovedTab(val id: Long, val closed: ClosedTabEntity?, val bookmarkId: Long? = null)
 
 @Dao
 abstract class TabDao {
@@ -434,6 +437,8 @@ abstract class TabDao {
         if (!profileIsLive(closed.profileId)) return null
         // Back in its Folder, if that is still there (SPEC, "Tabs in Folders").
         val folderId = closed.folderId?.takeIf { hasFolder(closed.profileId, it) }
+        // The empty Tab a Profile's last close left gives its place back (SPEC, "Reopen closed Tab").
+        val emptyOne = onlyEmptyTab(closed.profileId)
         // Unselected, it counts as the least recently used.
         val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = if (select) maxLastUsed() + 1 else 0, folderId = folderId)
         val id = insertRow(
@@ -444,8 +449,13 @@ abstract class TabDao {
             },
         )
         deleteClosed(closedId)
+        emptyOne?.let { deleteRow(it) }
         return id
     }
+
+    /** [profileId]'s Tab when it has only one and that one shows no page and no bookmark. */
+    @Query("SELECT id FROM tabs WHERE profileId = :profileId AND url IS NULL AND bookmarkId IS NULL AND (SELECT COUNT(*) FROM tabs WHERE profileId = :profileId) = 1")
+    protected abstract suspend fun onlyEmptyTab(profileId: Long): Long?
 
     /** Opens a Tab at the end of [profileId]'s list, selects it, and returns its id. */
     @Transaction
@@ -457,27 +467,36 @@ abstract class TabDao {
 
     /**
      * Opens [url] as a new Tab at the end of [profileId]'s list without selecting it: the shown
-     * Tab stays (SPEC, "Link and image menu"). It counts as the least recently used. Returns its
-     * id, or null when the Profile is gone.
+     * Tab stays (SPEC, "Link and image menu"). Opened from the Tab [openerId], it joins the
+     * opener's Folder, at its end. It counts as the least recently used. Returns its id, or null
+     * when the Profile is gone.
      */
     @Transaction
-    open suspend fun openBehind(profileId: Long, url: String): Long? =
-        if (profileIsLive(profileId)) insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId))) else null
+    open suspend fun openBehind(profileId: Long, url: String, openerId: Long? = null): Long? {
+        if (!profileIsLive(profileId)) return null
+        val folderId = openerId?.let { get(it) }?.takeIf { it.profileId == profileId }?.let { folderOf(it) }
+        return insertRow(TabEntity(profileId = profileId, url = url, lastUsed = 0, position = nextPosition(profileId), folderId = folderId))
+    }
+
+    /** The Folder [tab] is listed in: its own, or its bookmark's for a Pinned Tab. */
+    private suspend fun folderOf(tab: TabEntity): Long? =
+        (tab.folderId ?: tab.bookmarkId?.let { bookmark(it)?.folderId })?.takeIf { hasFolder(tab.profileId, it) }
 
     /** [profileId]'s Tab ids in the order the Tab list shows them in. */
     @Query("SELECT id FROM tabs WHERE profileId = :profileId ORDER BY position, id")
     protected abstract suspend fun orderedIds(profileId: Long): List<Long>
 
     /**
-     * Opens [url], or nothing, as a new Tab right after [openerId] in its Profile's list, and
-     * selects it: the window [openerId]'s page opened. Returns its id, or null when the opener
-     * or its Profile is gone.
+     * Opens [url], or nothing, as a new Tab right after [openerId] in its Profile's list and in
+     * its Folder, and selects it: the window [openerId]'s page opened. Returns its id, or null
+     * when the opener or its Profile is gone.
      */
     @Transaction
     open suspend fun openNextTo(openerId: Long, url: String?): Long? {
         val opener = get(openerId) ?: return null
         if (!profileIsLive(opener.profileId)) return null
-        val id = insertRow(TabEntity(profileId = opener.profileId, url = url, lastUsed = maxLastUsed() + 1))
+        val folderId = folderOf(opener)
+        val id = insertRow(TabEntity(profileId = opener.profileId, url = url, lastUsed = maxLastUsed() + 1, folderId = folderId))
         val ids = orderedIds(opener.profileId) - id
         val after = ids.indexOf(openerId) + 1
         reorder(opener.profileId, ids.take(after) + id + ids.drop(after))
@@ -537,7 +556,7 @@ abstract class TabDao {
                 close(tab.id)
                 null
             }
-            MovedTab(to, closed)
+            MovedTab(to, closed, row.bookmarkId.takeIf { closed == null })
         }
         // Moved together, they stay on the list together until "Undo" is no longer offered.
         moved.mapNotNull { it.closed }.groupingBy { it.profileId }.eachCount().forEach { (profile, count) -> trimClosed(profile, maxOf(ClosedTabDao.KEEP, count)) }
@@ -550,11 +569,13 @@ abstract class TabDao {
      * again in their places. Only [shownClosed], the one that was on screen, is selected. The two
      * lists go in pairs: a moved Tab whose original is no longer on the list, as after Clear
      * browsing data, stays open where it went. Returns the reopened Tabs' ids, none when the
-     * Profile is gone.
+     * Profile is gone. The Tabs a moved Pinned Tab opened, [pinnedCopies] with its bookmark,
+     * close while the bookmark is still there to keep the page, as a Pinned Tab closes.
      */
     @Transaction
-    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?): List<Long> {
+    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?, pinnedCopies: List<Pair<Long, Long>> = emptyList()): List<Long> {
         if (activateProfile(profileId) == 0) return emptyList()
+        pinnedCopies.forEach { (moved, bookmarkId) -> if (bookmark(bookmarkId) != null) close(moved) }
         return movedIds.zip(closedIds).mapNotNull { (moved, closed) ->
             reopen(closed, atEnd = false, select = closed == shownClosed)?.also { close(moved) }
         }
@@ -901,22 +922,21 @@ abstract class BookmarkDao {
         return true
     }
 
+    /** Removes the Profile's bookmark of [url], and returns what [restore] needs, or null when it had none. */
     @Transaction
-    open suspend fun remove(profileId: Long, url: String) {
-        find(profileId, url)?.let { delete(it.id) }
-    }
+    open suspend fun remove(profileId: Long, url: String): RemovedBookmark? = find(profileId, url)?.let { delete(it.id) }
 
     /**
      * Removes the Profile's bookmark of that address if it has one, and adds it otherwise, decided
      * by what is in the table now. A newly added bookmark takes the Tab [pinTabId], if that is a
      * Tab of the same Profile, as its Pinned Tab, in the same step: two quick toggles can't leave
-     * the second one's removal undone by the first one's pinning. Returns whether the address is
-     * bookmarked afterwards.
+     * the second one's removal undone by the first one's pinning. A removal hands [onRemoved]
+     * what [restore] needs. Returns whether the address is bookmarked afterwards.
      */
     @Transaction
-    open suspend fun toggle(bookmark: BookmarkEntity, pinTabId: Long? = null): Boolean {
+    open suspend fun toggle(bookmark: BookmarkEntity, pinTabId: Long? = null, onRemoved: (RemovedBookmark) -> Unit = {}): Boolean {
         if (has(bookmark.profileId, bookmark.url)) {
-            remove(bookmark.profileId, bookmark.url)
+            remove(bookmark.profileId, bookmark.url)?.let(onRemoved)
             return false
         }
         val id = add(bookmark) ?: return false
@@ -1015,6 +1035,9 @@ abstract class DownloadDao {
     /** A Profile's downloads, newest first. */
     @Query("SELECT * FROM downloads WHERE profileId = :profileId ORDER BY startedAt DESC, id DESC")
     abstract fun observe(profileId: Long): Flow<List<DownloadEntity>>
+
+    @Query("SELECT * FROM downloads WHERE fileUri = :fileUri LIMIT 1")
+    abstract suspend fun byFile(fileUri: String): DownloadEntity?
 
     @Insert
     protected abstract suspend fun insertRow(download: DownloadEntity): Long

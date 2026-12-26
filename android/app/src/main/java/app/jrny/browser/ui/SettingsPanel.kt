@@ -245,6 +245,10 @@ fun SettingsPanel(
         // App settings first, each section for one thing; then what belongs to the Active
         // Profile alone, under its name; then backups and About.
         Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            Section(R.string.general)
+            DefaultBrowserRow()
+            LanguageRow()
+
             Section(R.string.search_engine)
             SearchEngineChoices(settings, ui.update)
             Toggle(
@@ -334,6 +338,8 @@ fun SettingsPanel(
                 checked = settings.addressBarTop,
                 tag = "setting-address-bar-top",
             ) { on -> ui.update { it.copy(addressBarTop = on) } }
+
+            Section(R.string.tabs)
             Toggle(
                 title = R.string.inactive_tabs_setting,
                 explanation = stringResource(R.string.inactive_tabs_explanation),
@@ -355,8 +361,6 @@ fun SettingsPanel(
                     }
                 }
             }
-            LanguageRow()
-            DefaultBrowserRow()
 
             Section(R.string.pages)
             Toggle(

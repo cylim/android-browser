@@ -51,11 +51,15 @@ import app.jrny.browser.settings.Suggestion
 import app.jrny.browser.tab.displayHost
 
 /**
- * What the address field offers while the person types: the Active Profile's open Tabs, under
- * "Switch to Tab", then pages from its bookmarks and history, then searches, then the other
- * search engines, for this one search. Rows are 56dp; the icon starts 16dp in, on the layout's
+ * What the address field offers while the person types: the other search engines, for this one
+ * search, then the Active Profile's open Tabs, under "Switch to Tab", then pages from its
+ * bookmarks and history, then searches. Rows are 56dp; the icon starts 16dp in, on the layout's
  * text line, and the text follows 16dp after it. Each row's end button puts its text or address
  * into the field to go on typing, and a page from the history is removed from it with a long press.
+ *
+ * The list starts at the field: below it, or over a bar at the bottom, upward from the bar. What
+ * is known at once comes first, and the search engine's rows, which can take seconds, join at the
+ * far end, so no row moves under the finger.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -70,8 +74,44 @@ fun SuggestionList(
     /** The engines a tap searches what is typed with, this once. Empty when what is typed isn't a search. */
     engines: List<SearchChoice> = emptyList(),
     onSearchWith: (SearchChoice) -> Unit = {},
+    /** The list sits on a bar at the bottom, and starts there. */
+    fromBottom: Boolean = false,
 ) {
-    LazyColumn(modifier.testTag("suggestions")) {
+    LazyColumn(modifier.testTag("suggestions"), reverseLayout = fromBottom) {
+        // Next to the field, as they are known as soon as the text is.
+        if (engines.isNotEmpty()) {
+            val heading: @Composable () -> Unit = {
+                Text(
+                    stringResource(R.string.search_this_time_with),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).semantics { heading() },
+                )
+            }
+            val chips: @Composable () -> Unit = {
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("search-engines"),
+                ) {
+                    items(engines, key = { it.key }) { engine ->
+                        AssistChip(
+                            onClick = { onSearchWith(engine) },
+                            label = { Text(engine.label, maxLines = 1) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("search-with-${engine.keyword}"),
+                        )
+                    }
+                }
+            }
+            // The heading stays above its engines when the list starts at the bottom.
+            if (fromBottom) {
+                item { chips() }
+                item { heading() }
+            } else {
+                item { heading() }
+                item { chips() }
+            }
+        }
         items(suggestions) { suggestion ->
             val page = suggestion.url
             val search = suggestion.engine?.let { stringResource(R.string.search_engine_for, it.label, suggestion.text) }
@@ -146,31 +186,6 @@ fun SuggestionList(
                                 forget(suggestion)
                             },
                             modifier = Modifier.testTag("suggestion-forget"),
-                        )
-                    }
-                }
-            }
-        }
-        if (engines.isNotEmpty()) {
-            item {
-                Text(
-                    stringResource(R.string.search_this_time_with),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp).semantics { heading() },
-                )
-            }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("search-engines"),
-                ) {
-                    items(engines, key = { it.key }) { engine ->
-                        AssistChip(
-                            onClick = { onSearchWith(engine) },
-                            label = { Text(engine.label, maxLines = 1) },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("search-with-${engine.keyword}"),
                         )
                     }
                 }

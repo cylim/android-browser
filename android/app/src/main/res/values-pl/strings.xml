@@ -11,6 +11,7 @@
     <string name="reload">Odśwież</string>
     <string name="stop">Zatrzymaj wczytywanie</string>
     <string name="tabs">Karty</string>
+    <string name="general">Ogólne</string>
     <string name="new_tab">Nowa karta</string>
     <string name="open_new_tab">Otwórz nową kartę</string>
     <string name="new_private_tab">Nowa karta prywatna</string>
@@ -221,6 +222,7 @@
     <string name="download_running">Pobieranie</string>
     <string name="download_running_percent">Pobieranie · %1$d%%</string>
     <string name="download_failed">Niepowodzenie</string>
+    <string name="download_connection_lost">Utracono połączenie</string>
     <string name="download_gone">Plik usunięty</string>
     <string name="remove_download">Usuń %1$s z listy</string>
     <string name="cancel_download">Anuluj pobieranie %1$s</string>
@@ -384,6 +386,7 @@
     <string name="take_photo">Zrób zdjęcie</string>
     <string name="record_video">Nagraj film</string>
     <string name="file_not_handed">Okapi nie mógł przekazać tego pliku stronie. Na urządzeniu może brakować miejsca.</string>
+    <string name="files_partly_handed">Pliki przekazane stronie: %1$d z %2$d. Okapi nie udało się skopiować pozostałych. Na urządzeniu może brakować miejsca.</string>
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
@@ -475,6 +478,8 @@
     <string name="reader_view_close">Zamknij widok do czytania</string>
     <string name="reader_view_none">Ta strona nie ma artykułu do pokazania w widoku do czytania.</string>
     <string name="find_count">%1$d z %2$d</string>
+    <string name="find_count_spoken">Wynik %1$d z %2$d</string>
+    <string name="find_no_matches">Brak wyników</string>
     <string name="find_previous">Poprzednie dopasowanie</string>
     <string name="find_next">Następne dopasowanie</string>
     <string name="close_find">Zamknij Znajdź na stronie</string>
@@ -526,6 +531,8 @@
     <string name="next">Dalej</string>
     <string name="error_offline_title">Brak połączenia</string>
     <string name="error_offline_body">Nie udało się połączyć z %1$s. Sprawdź, czy urządzenie jest online.</string>
+    <string name="error_timed_out_title">Witryna odpowiadała zbyt długo</string>
+    <string name="error_timed_out_body">%1$s nie odpowiedziała na czas albo połączenie zostało przerwane. Spróbuj ponownie za chwilę.</string>
     <string name="error_not_found_title">Nie znaleziono witryny</string>
     <string name="error_not_found_body">Pod adresem %1$s nie odpowiada żadna witryna. Sprawdź, czy w adresie nie ma literówki.</string>
     <string name="error_insecure_title">Połączenie nie jest bezpieczne</string>
@@ -869,6 +876,7 @@
     <string name="download_cant_delete">Nie udało się usunąć tego pliku. Aplikacja do zarządzania plikami nadal może go usunąć.</string>
     <string name="notification_download_no_space">Nie pobrano %1$s: pamięć urządzenia jest pełna</string>
     <string name="notification_cancel_all">Anuluj wszystko</string>
+    <string name="notification_retry">Ponów</string>
     <string name="edit_address">Edytuj adres…</string>
     <string name="edit_address_title">Edytuj adres</string>
     <string name="bookmark_address">Adres</string>
@@ -928,6 +936,7 @@
     <string name="certificate_problem_self_signed">Urządzenie samo podpisało swój certyfikat, więc żaden urząd za niego nie ręczy.</string>
     <string name="certificate_problem_unknown_issuer">Jego certyfikat wydał urząd, któremu Okapi nie ufa.</string>
     <string name="certificate_continue_warning">Kontynuuj tylko, jeśli to Twoje własne urządzenie w Twojej sieci, takie jak router lub NAS: ktoś inny może się pod nie podszywać. Okapi przepuści wtedy ten certyfikat dla %1$s tylko w tym profilu, dopóki nie zamkniesz aplikacji, a czerwona przekreślona kłódka w polu adresu oznaczy witrynę jako Niezabezpieczone.</string>
+    <string name="certificate_public_warning">Okapi nie otwiera %1$s: publiczna witryna nie ma powodu używać certyfikatu, któremu Okapi nie może ufać, a ktoś może się pod nią podszywać. Jeśli to Twoja witryna, odnów lub popraw jej certyfikat.</string>
     <string name="certificate_continue">Przejdź do %1$s</string>
     <string name="not_secure">Niezabezpieczone</string>
     <string name="site_setting_javascript">JavaScript</string>

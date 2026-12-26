@@ -250,6 +250,8 @@ data class Settings(
     val tabGrid: Boolean = false,
     /** Whether a narrow window's address bar sits at the top rather than the bottom (SPEC, "Bottom Bar"). */
     val addressBarTop: Boolean = false,
+    /** Whether the Sidebar was last collapsed to the Rail. A backup doesn't carry it: it is this device's layout. */
+    val sidebarCollapsed: Boolean = false,
     /** Whether a page that has no secure connection doesn't open over http (SPEC, "Secure connections"). */
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
@@ -320,6 +322,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(CLOSE_OLD_TABS, changed.closeOldTabs)
             putBoolean(TAB_GRID, changed.tabGrid)
             putBoolean(ADDRESS_BAR_TOP, changed.addressBarTop)
+            putBoolean(SIDEBAR_COLLAPSED, changed.sidebarCollapsed)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
@@ -397,6 +400,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             closeOldTabs = preferences.getBoolean(CLOSE_OLD_TABS, defaults.closeOldTabs),
             tabGrid = preferences.getBoolean(TAB_GRID, defaults.tabGrid),
             addressBarTop = preferences.getBoolean(ADDRESS_BAR_TOP, defaults.addressBarTop),
+            sidebarCollapsed = preferences.getBoolean(SIDEBAR_COLLAPSED, defaults.sidebarCollapsed),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
             secureDns = SecureDns(
@@ -433,6 +437,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val CLOSE_OLD_TABS = "close_old_tabs"
         const val TAB_GRID = "tab_grid"
         const val ADDRESS_BAR_TOP = "address_bar_top"
+        const val SIDEBAR_COLLAPSED = "sidebar_collapsed"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
         const val RECORDING_NOTICE_ASKED = "recording_notice_asked"

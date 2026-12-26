@@ -50,6 +50,7 @@ import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
@@ -85,8 +86,11 @@ class BrowserStateTest {
 
     /** Suggests "<query> one" and "<query> two", and records what it was asked. */
     private val asked = java.util.Collections.synchronizedList(mutableListOf<Pair<SearchChoice, String>>())
+    /** When set, the engine answers only once the test completes it. */
+    @Volatile private var engineAnswers: kotlinx.coroutines.CompletableDeferred<Unit>? = null
     private val suggestions = SearchSuggestions { engine, query ->
         asked += engine to query
+        engineAnswers?.await()
         listOf("$query one", "$query two")
     }
     private val iconFolder = java.io.File(context.cacheDir, "test-site-icons-${System.nanoTime()}")
@@ -1410,6 +1414,50 @@ class BrowserStateTest {
         assertTrue(active(browser).tabs.filter { it.isPrivate }.all { it.folderId == null })
     }
 
+    @Test
+    fun aTabOpenedFromATabInAFolderJoinsTheFolder() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        val saved = active(browser).selected
+        onMain { browser.addFolderWithTabs(personal, "Trip", listOf(saved)) }
+        await("grouped") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId != null }
+        val grouped = active(browser).tabs.single { it.id == saved.id }
+        val trip = grouped.folderId
+
+        // A link opened in a new Tab, behind the page.
+        onMain { browser.openInNewTab(grouped, "https://example.com/hotel") }
+        await("opened behind") { browser.active.value!!.tabs.any { it.url == "https://example.com/hotel" } }
+        assertEquals(trip, active(browser).tabs.single { it.url == "https://example.com/hotel" }.folderId)
+        // The page that opened it stays shown.
+        assertEquals(grouped.id, active(browser).selected.id)
+
+        // A window the page opens, right after its opener.
+        val window = runBlocking { tabs.openNextTo(grouped.id, "https://example.com/map") }!!
+        await("window") { browser.active.value!!.tabs.any { it.id == window } }
+        assertEquals(trip, active(browser).tabs.single { it.id == window }.folderId)
+
+        // A Tab outside every Folder opens its links outside them too.
+        onMain { browser.moveTabToFolder(grouped, null) }
+        await("out of it") { browser.active.value!!.tabs.single { it.id == saved.id }.folderId == null }
+        val out = active(browser).tabs.single { it.id == saved.id }
+        onMain { browser.openInNewTab(out, "https://example.com/train") }
+        await("opened outside") { browser.active.value!!.tabs.any { it.url == "https://example.com/train" } }
+        assertNull(active(browser).tabs.single { it.url == "https://example.com/train" }.folderId)
+
+        // A Pinned Tab's links join its bookmark's Folder.
+        val train = active(browser).tabs.single { it.url == "https://example.com/train" }
+        runBlocking { repositories.bookmarks.pin(train.id, "https://example.com/train", "Train") }
+        await("bookmarked") { browser.bookmarks.value.any { it.url == "https://example.com/train" } }
+        val bookmark = browser.bookmarks.value.single { it.url == "https://example.com/train" }
+        onMain { browser.addFolder(personal, "Work", first = bookmark) }
+        await("pinned in Work") { browser.active.value!!.tabs.single { it.id == train.id }.isPinned && browser.bookmarks.value.single { it.id == bookmark.id }.folderId != null }
+        val work = browser.bookmarks.value.single { it.id == bookmark.id }.folderId
+        val pinned = active(browser).tabs.single { it.id == train.id }
+        onMain { browser.openInNewTab(pinned, "https://example.com/ticket") }
+        await("opened from the Pinned Tab") { browser.active.value!!.tabs.any { it.url == "https://example.com/ticket" } }
+        assertEquals(work, active(browser).tabs.single { it.url == "https://example.com/ticket" }.folderId)
+    }
+
     /** A file the page offered, as GeckoView hands it over: [content] is its response's body. */
     private fun offered(url: String, name: String, content: String = "content") =
         DownloadRequest(url, name, "application/octet-stream", content.length.toLong(), source = DownloadSource.Response(content.byteInputStream()))
@@ -2223,6 +2271,70 @@ class BrowserStateTest {
     }
 
     @Test
+    fun retryOnTheNotificationTriesTheListedFileAgainInItsProfile() {
+        TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            val profile = active(browser).profile
+            runBlocking { repositories.downloads.addSaved(profile.id, "content://test/report.txt", DownloadRequest(server.url("/report.txt"), "report.txt", "text/plain", 10, validator = "\"v1\"")) }
+            await("listed") { browser.downloads.value.size == 1 }
+            downloader.status["content://test/report.txt"] = DownloadStatus.Failed(Failure.Network)
+            downloader.partial["content://test/report.txt"] = 4
+            // A file no list holds is nothing to retry.
+            onMain { browser.retrySaved("content://test/other.txt") }
+            onMain { browser.retrySaved("content://test/report.txt") }
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            assertEquals(listOf("content://test/report.txt" to "456789"), downloader.resumed.map { it.first to String(it.third) })
+        }
+    }
+
+    @Test
+    fun aRetryThatCantReachTheSiteOrGoesOnByItselfOpensNoTab() {
+        TestServer(mapOf("/page.html" to "<title>a page</title>")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            val profile = active(browser).profile
+            // A port nothing listens on, as for a device that is offline.
+            val closed = java.net.ServerSocket(0).use { "http://127.0.0.1:${it.localPort}/big.iso" }
+            fun listed(url: String, name: String): Download {
+                runBlocking { repositories.downloads.addSaved(profile.id, "content://test/$name", DownloadRequest(url, name, "application/octet-stream", 10)) }
+                await("listed $name") { browser.downloads.value.any { it.fileName == name } }
+                return onMain { browser.downloads.value.first { it.fileName == name } }.also {
+                    downloader.status[it.fileUri!!] = DownloadStatus.Failed(Failure.Network)
+                    downloader.partial[it.fileUri!!] = 4
+                }
+            }
+            val offline = listed(closed, "big.iso")
+            val tabsBefore = active(browser).tabs.size
+
+            // Retry with no connection: the row stays failed for the network, and no Tab opens.
+            val retried = onMain { browser.downloadsRetried }
+            onMain { browser.retryDownload(profile, offline) }
+            await("retried", 20_000) { browser.downloadsRetried == retried + 1 && runBlocking { browser.downloadStatuses(listOf(offline)) }[offline.id] == DownloadStatus.Failed(Failure.Network) }
+            Thread.sleep(1_000)
+            assertNull(onMain { browser.openedBehind })
+            assertEquals(tabsBefore, active(browser).tabs.size)
+
+            // The site answers with a page now, twice, as the network comes and goes: still no Tab without a tap.
+            onMain { browser.removeDownload(offline) }
+            val page = listed(server.url("/page.html"), "page.iso")
+            repeat(2) {
+                val asked = server.requests.count { it.first == "/page.html" }
+                onMain { browser.networkReturned() }
+                await("asked again", 20_000) { server.requests.count { it.first == "/page.html" } > asked }
+                await("ended", 20_000) { runBlocking { browser.downloadStatuses(listOf(page)) }[page.id] == DownloadStatus.Failed(Failure.Network) }
+            }
+            assertNull(onMain { browser.openedBehind })
+            assertEquals(tabsBefore, active(browser).tabs.size)
+            assertEquals(emptyList<Any>(), downloader.resumed.toList())
+
+            // A tap on it opens its address in a new Tab, where the site can offer the file anew.
+            onMain { browser.retryDownload(profile, page) }
+            await("opened behind", 20_000) { browser.openedBehind?.url == page.url }
+        }
+    }
+
+    @Test
     fun aFinishedDownloadsFileCanBeDeletedWithItsRow() {
         TestServer(mapOf("/report.txt" to "download:report.txt:0123456789")).use { server ->
             val browser = newBrowser()
@@ -2270,6 +2382,40 @@ class BrowserStateTest {
             offered,
         )
         assertEquals(listOf(SearchEngine.DuckDuckGo to "kotlin"), asked.toList())
+    }
+
+    @Test
+    fun pagesAreShownBeforeTheSearchEngineAnswers() {
+        val browser = newBrowser()
+        val personal = active(browser).profile
+        runBlocking { repositories.history.record(personal.id, "https://example.com/kotlin-news") }
+        await("loaded") { browser.visits.value.size == 1 }
+        val tab = active(browser).selected
+        val answer = kotlinx.coroutines.CompletableDeferred<Unit>()
+        engineAnswers = answer
+        val shown = java.util.concurrent.LinkedBlockingQueue<List<Suggestion>>()
+        val background = CoroutineScope(SupervisorJob() + Dispatchers.Default).also { scopes += it }
+        val history = Suggestion("https://example.com/kotlin-news", "https://example.com/kotlin-news", Suggestion.Kind.History)
+
+        val offered = background.async { browser.suggest(tab, "kotlin") { shown += it } }
+        assertEquals(listOf(history), shown.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse(offered.isCompleted)
+        answer.complete(Unit)
+        assertEquals(
+            listOf(history, Suggestion("kotlin one", null, Suggestion.Kind.Search), Suggestion("kotlin two", null, Suggestion.Kind.Search)),
+            runBlocking { offered.await() },
+        )
+
+        // A keyword's own search is shown before its engine answers too.
+        val searx = app.jrny.browser.settings.CustomSearch.of("https://searx.example.org/search?q=%s", "sx", "https://searx.example.org/ac?q=%s")!!
+        onMain { browser.updateSettings { it.copy(customSearches = listOf(searx)) } }
+        val again = kotlinx.coroutines.CompletableDeferred<Unit>()
+        engineAnswers = again
+        val keyed = background.async { browser.suggest(tab, "sx weather") { shown += it } }
+        assertEquals(listOf(Suggestion("weather", null, Suggestion.Kind.Search, engine = searx)), shown.poll(5, java.util.concurrent.TimeUnit.SECONDS))
+        assertFalse(keyed.isCompleted)
+        again.complete(Unit)
+        assertEquals(3, runBlocking { keyed.await() }.size)
     }
 
     @Test
@@ -2416,6 +2562,25 @@ class BrowserStateTest {
             await("decided ask") { tab.permissionAsk?.decided == true }
             onMain { tab.permissionAsk!!.grant() }
             await("granted") { tab.title == "granted" }
+        }
+    }
+
+    @Test
+    fun aCameraAllowedInOneProfileIsAskedAgainInAnother() {
+        TestServer(mapOf("/cam" to askForCamera), loopback = true).use { server ->
+            val url = server.url("/cam")
+            val origin = app.jrny.browser.site.SiteOrigin.of(url)!!
+            val (personal, work) = personalAndWork()
+            runBlocking { repositories.siteSettings.set(personal.id, origin, app.jrny.browser.site.SiteSetting.Camera, true) }
+            val browser = newBrowser()
+            onMain { browser.switchTo(work) }
+            await("work active") { browser.active.value?.profile?.id == work.id }
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(url) }
+            // Work's own question, not Personal's answer.
+            await("asked in Work") { tab.permissionAsk != null }
+            assertFalse(onMain { tab.permissionAsk!!.decided })
+            onMain { tab.permissionAsk!!.deny() }
         }
     }
 

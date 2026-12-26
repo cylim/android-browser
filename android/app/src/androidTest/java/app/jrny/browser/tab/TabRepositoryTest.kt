@@ -253,6 +253,28 @@ class TabRepositoryTest {
     }
 
     @Test
+    fun undoingTheMoveOrTheCloseOfAProfilesLastTabTakesTheEmptyOneAway() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        profiles.activate(personal)
+        val only = tabs.open(personal, "https://example.com/")
+        val moved = tabs.move(listOf(Moving(only, "https://example.com/", "Example")), work)
+        tabs.undoMove(personal, moved, shown = only)
+        assertEquals(listOf("https://example.com/"), tabsOf(personal).map { it.url })
+
+        val closed = tabs.closeRemembering(only, "https://example.com/", "Example")!!
+        assertNull(tabsOf(personal).single().url)
+        tabs.reopen(closed, atEnd = false)
+        assertEquals(listOf("https://example.com/"), tabsOf(personal).map { it.url })
+
+        // An empty Tab beside a page stays: only a Profile's one and only empty Tab is replaced.
+        tabs.open(personal, "https://example.org/")
+        tabs.open(personal, null)
+        val again = tabs.closeRemembering(tabsOf(personal).first { it.url == "https://example.com/" }.id, "https://example.com/", "Example")!!
+        tabs.reopen(again, atEnd = false)
+        assertEquals(3, tabsOf(personal).size)
+    }
+
+    @Test
     fun aMoveToTheSameOrADeletedProfileDoesNothing() = runBlocking {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         val tab = tabs.open(personal, "https://example.com/")

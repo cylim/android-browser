@@ -102,6 +102,7 @@ class PinnedUiTest {
     private val movedTabs = mutableListOf<Pair<TabId, Folder?>>()
     private val foldersWithTab = mutableListOf<Pair<String, TabId>>()
     private val closedTogether = mutableListOf<List<TabId>>()
+    private val reorderedTabs = mutableListOf<List<TabId>>()
 
     @Before
     fun createTab() {
@@ -128,6 +129,7 @@ class PinnedUiTest {
                         selectedIds = selected,
                         closed = closed,
                         closedInactive = closedTogether,
+                        reordered = reorderedTabs,
                         pins = PinsUi(
                             items = items,
                             open = { opened += it },
@@ -544,6 +546,8 @@ class PinnedUiTest {
         val closePinned = closeButtonOf(docs).getUnclippedBoundsInRoot()
         val closeTab = compose.onNode(hasTestTag("close-tab") and hasAnyAncestor(hasTestTag("tab-row-11")), useUnmergedTree = true).getUnclippedBoundsInRoot()
         assertEquals(closeTab.right.value, closePinned.right.value, pixel)
+        // Each still a target WCAG 2.2 allows (2.5.8: 24dp at least), and as wide as Android's 48dp.
+        assertTrue((closeTab.bottom - closeTab.top).value >= 24f && (closeTab.right - closeTab.left).value >= 48f - pixel)
         // Lower buttons, but their icons stay under the new-Tab button's: same center.
         val newTab = compose.onNodeWithTag("new-tab").getUnclippedBoundsInRoot()
         assertEquals((newTab.left + newTab.right).value / 2, (closeTab.left + closeTab.right).value / 2, pixel)
@@ -588,6 +592,21 @@ class PinnedUiTest {
         compose.onNodeWithTag("folder-row-8").performTouchInput { longClick() }
         compose.onNodeWithTag("folder-delete").assertExists()
         compose.onNodeWithTag("folder-close-tabs").assertDoesNotExist()
+    }
+
+    @Test
+    fun aFoldersTabsMoveUpAndDownAmongThemselves() {
+        val hotel = TestTabs.tab(16, "Hotel", "https://hotel.example.com/").copy(folderId = 5)
+        show(TABLET_LANDSCAPE, all = withGrouped + hotel)
+        assertTrue(top("tab-row-14") < top("tab-row-16"))
+        // The first of the Folder's Tabs can only go down, the last only up.
+        compose.onNodeWithTag("tab-row-14").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-up").assertDoesNotExist()
+        Espresso.pressBack()
+        compose.onNodeWithTag("tab-row-16").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-down").assertDoesNotExist()
+        compose.onNodeWithTag("tab-up").performClick()
+        assertEquals(listOf(listOf(TabId(16), TabId(14))), reorderedTabs)
     }
 
     @Test

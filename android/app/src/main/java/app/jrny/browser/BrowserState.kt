@@ -31,6 +31,7 @@ import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.unlistDownloads
+import app.jrny.browser.download.Refetch
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.saveFromPage
@@ -1080,8 +1081,9 @@ class BrowserState(
     }
 
     /**
-     * Opens [url] as a new Tab in [from]'s Profile, at the end of its list, and keeps [from]
-     * shown (SPEC, "Link and image menu"). From a Private Tab it is a Private Tab.
+     * Opens [url] as a new Tab in [from]'s Profile, at the end of its list, or of [from]'s Folder
+     * when it is in one, and keeps [from] shown (SPEC, "Link and image menu"). From a Private Tab
+     * it is a Private Tab.
      */
     fun openInNewTab(from: SavedTab, url: String) {
         if (from.isPrivate) {
@@ -1090,7 +1092,7 @@ class BrowserState(
             return
         }
         scope.launch {
-            val id = tabRepository.openBehind(from.profileId, url) ?: return@launch
+            val id = tabRepository.openBehind(from.profileId, url, opener = from.id) ?: return@launch
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
         }
     }
@@ -1188,7 +1190,8 @@ class BrowserState(
                 // Until the engine has handed over the whole file, no extension that doesn't work in its Profile turns on.
                 val release = holdFile(tab.profileId)
                 scope.launch {
-                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice(tab)) }
+                    val notice = notice(tab).copy(resumable = !tab.isPrivate && WebAddress.isWebAddress(request.url))
+                    val file = withContext(Dispatchers.IO) { downloader.receive(request.fileName, request.mimeType, request.size, body, notice) }
                     if (file == null) {
                         release()
                         pageFileSaved = SavedFileNotice(tab.id, request.fileName, saved = false)
@@ -1982,7 +1985,7 @@ class BrowserState(
             }
             privateTabs.select(profile.id, null)
             moved.forEach { visitFirstPage(it.tab) }
-            val undoable = moved.filter { it.closed != null }
+            val undoable = moved.filter { it.undoable }
             if (undoable.isNotEmpty()) offerUndo(MovedTabs(from, profile, moved.size, undoable, shown))
             if (single == null) return@launch
             val url = single.second.url
@@ -2079,20 +2082,24 @@ class BrowserState(
      * engine's keyword offers only that engine's searches, and sends the rest to it, if it has a
      * suggestions address (ADR 0015). A Private Tab offers nothing: what is typed there stays
      * there, and it has no history to draw on.
+     *
+     * The engine can take seconds to answer. Before it is asked, [shown] gets what is known
+     * without it: the pages, or the keyword's own search, so they show and complete the text at
+     * once. The engine's searches come after them in the list that is returned.
      */
-    suspend fun suggest(tab: SavedTab, text: String): List<Suggestion> {
+    suspend fun suggest(tab: SavedTab, text: String, shown: (List<Suggestion>) -> Unit = {}): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
         val current = settings.value
         current.searches.keyworded(query)?.let { (engine, rest) ->
             // Text shaped like credentials goes to no engine, so it isn't offered as a search.
             if (current.searches.searchWith(engine, rest) == null) return emptyList()
-            val asked = if (current.suggestions && engine.suggestTemplate != null && AddressInput.isSearch(rest)) {
-                searchSuggestions.fetch(engine, rest)
-            } else {
-                emptyList()
+            val keyworded = { searches: List<String> ->
+                (listOf(rest) + searches).distinct().take(1 + MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search, engine = engine) }
             }
-            return (listOf(rest) + asked).distinct().take(1 + MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search, engine = engine) }
+            if (!current.suggestions || engine.suggestTemplate == null || !AddressInput.isSearch(rest)) return keyworded(emptyList())
+            shown(keyworded(emptyList()))
+            return keyworded(searchSuggestions.fetch(engine, rest))
         }
         // The Profile's other open Tabs come first: a page already open is shown, not opened twice.
         val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
@@ -2106,12 +2113,9 @@ class BrowserState(
             .distinctBy { it.text to WebAddress.hostOf(it.url) }
             .take(MAX_TAB_SUGGESTIONS + MAX_PAGE_SUGGESTIONS)
         // An engine of the person's own is asked only when they gave its suggestions address.
-        val searches = if (current.suggestions && current.searchEngine.suggestTemplate != null && AddressInput.isSearch(query)) {
-            searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
-        } else {
-            emptyList()
-        }
-        return pages + searches
+        if (!current.suggestions || current.searchEngine.suggestTemplate == null || !AddressInput.isSearch(query)) return pages
+        shown(pages)
+        return pages + searchSuggestions.fetch(current.searchEngine, query).take(MAX_SEARCH_SUGGESTIONS).map { Suggestion(it, null, Suggestion.Kind.Search) }
     }
 
     /** The Active Profile's reading list (SPEC, "Reading list"). */
@@ -2177,10 +2181,16 @@ class BrowserState(
     /**
      * Bookmarks the page [tab] shows, [url], in its Profile, or removes the bookmark if that
      * Profile has one. A newly bookmarked page's Tab becomes its Pinned Tab. A Private Tab stays
-     * what it is: its page is only bookmarked.
+     * what it is: its page is only bookmarked. A removal offers "Undo", which brings the bookmark
+     * back with its name, Folder and place, as [deleteBookmark] does.
      */
     fun toggleBookmark(tab: SavedTab, url: String, title: String) {
-        scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) }
+        scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) { offerUndo(it) } }
+    }
+
+    /** "Undo" for a page just bookmarked: the bookmark goes again, with nothing to undo in turn. */
+    fun undoBookmarked(tab: SavedTab, url: String) {
+        scope.launch { bookmarkRepository.remove(tab.profileId, url) }
     }
 
     /**
@@ -2473,18 +2483,36 @@ class BrowserState(
      * Tries a failed download of [profile] again (SPEC, "Browsing features"): fetches its file
      * again in the Profile's store, going on where it stopped when the site allows that, and
      * writes it into the same file. A file a page made, or one the site doesn't send again, opens
-     * its address in a new Tab instead, where the site can offer it anew.
+     * its address in a new Tab instead, where the site can offer it anew, but only on the person's
+     * own tap ([byTap]). A site that can't be reached opens nothing: the file stays failed, and
+     * goes on once the device is online again ([networkReturned]).
      */
-    fun retryDownload(profile: Profile, download: Download) {
+    fun retryDownload(profile: Profile, download: Download, byTap: Boolean = true) {
         // A second tap while the file is fetched again would write it twice.
         if (!retrying.add(download.id)) return
+        // A tap gives the file its few tries by itself again.
+        if (byTap) autoResumes.remove(download.id)
         downloadsRetried++
         scope.launch {
             try {
-                retry(profile, download)
+                retry(profile, download, byTap)
             } finally {
                 retrying -= download.id
             }
+        }
+    }
+
+    /**
+     * "Retry" on the notification of a failed download: the listed file at [fileUri] is tried
+     * again in its own Profile, as from its row. Nothing happens for a file no longer listed, or
+     * one of a Profile whose lock is closed, whose notification offers no "Retry".
+     */
+    fun retrySaved(fileUri: String) {
+        scope.launch {
+            val (profileId, download) = downloadRepository.byFile(fileUri) ?: return@launch
+            if (isLocked(profileId)) return@launch
+            val profile = profileRepository.profiles.first().firstOrNull { it.id == profileId } ?: return@launch
+            retryDownload(profile, download)
         }
     }
 
@@ -2495,31 +2523,34 @@ class BrowserState(
     /** The downloads being fetched again by [retryDownload], by list id; they count as running. */
     private val retrying = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
 
-    private suspend fun retry(profile: Profile, download: Download) {
+    private suspend fun retry(profile: Profile, download: Download, byTap: Boolean) {
         val file = download.fileUri?.takeIf { download.webFile }
         val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
         // Fetched only while the Profile is shown, so no extension that doesn't work in it sees the request (SPEC, "Extensions").
         if (file != null) extensionGate.awaitServing(profile.id)
         val release = holdFile(profile.id)
         try {
-            retryFetch(profile, download, file, offset)
+            retryFetch(profile, download, file, offset, byTap)
         } finally {
             release()
         }
     }
 
-    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long) {
-        val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long, byTap: Boolean) {
+        val refetch = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+        val fetched = (refetch as? Refetch.Got)?.file
         val append = fetched?.follows(offset)
         val body = fetched?.response?.body
         if (file == null || fetched == null || append == null || body == null) {
             fetched?.response?.body?.let { runCatching { it.close() } }
             fetched?.close()
+            // A Tab would show only the engine's error page, or open with no tap.
+            if (refetch == Refetch.Unreached || !byTap) return
             val id = tabRepository.openBehind(profile.id, download.url) ?: return
             openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
             return
         }
-        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id))) }
+        withContext(Dispatchers.IO) { downloader.resume(file, download.fileName, download.mimeType, fetched.size, body, append, FileNotice(private = false, locked = isLocked(profile.id), resumable = true)) }
         // The session holds the body until it is read.
         while (withContext(Dispatchers.IO) { downloader.savedStatus(file) } is DownloadStatus.Running) delay(SAVED_CHECK_MS)
         fetched.close()
@@ -2557,7 +2588,7 @@ class BrowserState(
                         download.fileUri?.let(downloader::savedStatus) == DownloadStatus.Failed(Failure.Network)
                 }
             }
-            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it) }
+            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
         }
     }
 

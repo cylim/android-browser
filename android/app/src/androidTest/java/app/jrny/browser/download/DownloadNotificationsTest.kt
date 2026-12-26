@@ -101,4 +101,58 @@ class DownloadNotificationsTest {
             Thread.sleep(50)
         }
     }
+
+    private fun failed(notice: FileNotice): android.app.Notification {
+        // Gone first, so the one read below is this one.
+        DownloadNotifications.cancel(context, address)
+        val gone = System.currentTimeMillis() + 5_000
+        while (manager.activeNotifications.any { it.tag == address }) {
+            check(System.currentTimeMillis() < gone) { "still shown" }
+            Thread.sleep(50)
+        }
+        DownloadNotifications.ended(context, address, SystemDownloader.Writing("big.iso", "", 3, notice), DownloadStatus.Failed(Failure.Network))
+        val deadline = System.currentTimeMillis() + 5_000
+        while (true) {
+            manager.activeNotifications.singleOrNull { it.tag == address }?.let { return it.notification }
+            check(System.currentTimeMillis() < deadline) { "no notification" }
+            Thread.sleep(50)
+        }
+    }
+
+    @Test
+    fun aFailedFileFromTheWebOffersRetryAndNoOtherDoes() {
+        assertEquals(listOf("Retry"), failed(FileNotice(private = false, locked = false, resumable = true)).actions.orEmpty().map { it.title.toString() })
+        // A page's own file, a Private Tab's and a locked Profile's offer none: nothing could retry them from there.
+        assertTrue(failed(FileNotice.NAMED).actions.isNullOrEmpty())
+        assertTrue(failed(FileNotice(private = true, locked = false, resumable = true)).actions.isNullOrEmpty())
+        assertTrue(failed(FileNotice(private = false, locked = true, resumable = true)).actions.isNullOrEmpty())
+        // A whole file offers none.
+        assertTrue(finished(FileNotice(private = false, locked = false, resumable = true)).actions.isNullOrEmpty())
+    }
+
+    @Test
+    fun pauseOnTheProgressNotificationKeepsWhatTheFileGot() {
+        val endless = object : java.io.InputStream() {
+            override fun read(): Int = 'x'.code
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                Thread.sleep(5)
+                b.fill('x'.code.toByte(), off, off + len)
+                return len
+            }
+        }
+        val downloader = SystemDownloader(context)
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, FileNotice(private = false, locked = false, resumable = true))!!
+        try {
+            val actions = DownloadNotifications.progress(context).actions.map { it.title.toString() to it.actionIntent }
+            assertEquals(listOf("Pause", "Cancel"), actions.map { it.first })
+            actions.first().second.send()
+            val deadline = System.currentTimeMillis() + 10_000
+            while (downloader.savedStatus(file) != DownloadStatus.Failed(Failure.Paused)) {
+                check(System.currentTimeMillis() < deadline) { "still ${downloader.savedStatus(file)}" }
+                Thread.sleep(50)
+            }
+        } finally {
+            context.contentResolver.delete(android.net.Uri.parse(file), null, null)
+        }
+    }
 }

@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.runtime.mutableStateListOf
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.R
+import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.FileNotice
@@ -210,7 +211,7 @@ class PageWindowState(
      * says when it is saved, or that it couldn't be.
      */
     fun saveDownload(tab: Tab, request: DownloadRequest) {
-        val notice = FileNotice(private = private, locked = profile.locked)
+        val notice = FileNotice(private = private, locked = profile.locked, resumable = !private && WebAddress.isWebAddress(request.url))
         scope.launch {
             val saved = when (val source = request.source) {
                 is DownloadSource.Response -> {

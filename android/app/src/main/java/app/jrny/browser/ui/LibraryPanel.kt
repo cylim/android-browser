@@ -49,7 +49,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +70,7 @@ import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.displayHost
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -135,6 +138,8 @@ class LibraryUi(
     val savedPage: suspend (url: String) -> app.jrny.browser.library.SavedPage? = { null },
     /** "Save page": keeps the shown page as it is shown on the reading list; never for a Private Tab. */
     val savePage: () -> Unit = {},
+    /** How a held row's page opens in a new Tab or a Private Tab. */
+    val pageActions: PageActions = PageActions(),
 ) {
     fun isBookmarked(url: String?): Boolean = url != null && bookmarks.any { it.url == url }
 
@@ -206,8 +211,10 @@ fun LibraryPanel(
                             onClose()
                         },
                         contentPadding = contentPadding,
+                        actions = library.pageActions,
+                        onShown = onClose,
                     )
-                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding)
+                    Panel.Bookmarks -> BookmarkList(library.bookmarks, pins, onOpenBookmark, library.deleteBookmark, contentPadding, library.pageActions, onShown = onClose)
                     Panel.Downloads -> DownloadList(library, contentPadding)
                     // These have their own panels (SettingsPanel, SiteRulesPanel, LinkWrappersPanel).
                     Panel.Settings, Panel.SiteRules, Panel.LinkWrappers, Panel.SiteSettings, Panel.Extensions, Panel.Extension, Panel.ReadingList, Panel.Translations -> Unit
@@ -292,14 +299,19 @@ fun PanelFrame(
     }
 }
 
+/** [items], newest first, under a heading for each day [dayOf] puts them in, as the history shows its visits. */
 @Composable
 private fun <T> PanelList(
     items: List<T>,
     key: (T) -> Any,
+    dayOf: (T) -> Long,
     emptyText: Int,
     contentPadding: PaddingValues,
     row: @Composable (T) -> Unit,
 ) {
+    val zone = ZoneId.systemDefault()
+    val days = remember(items, zone) { dayRows(items, zone, dayOf) }
+    val today = rememberToday(zone)
     if (items.isEmpty()) {
         Text(
             stringResource(emptyText),
@@ -309,7 +321,20 @@ private fun <T> PanelList(
         )
     } else {
         LazyColumn(contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
-            items(items, key = key) { row(it) }
+            items(
+                days,
+                key = {
+                    when (it) {
+                        is DayRow.Day -> "day-${it.date}"
+                        is DayRow.Item -> key(it.item)
+                    }
+                },
+            ) {
+                when (it) {
+                    is DayRow.Day -> PanelHeading(dayName(it.date, today, zone))
+                    is DayRow.Item -> row(it.item)
+                }
+            }
         }
     }
 }
@@ -332,18 +357,35 @@ internal fun PanelRow(
     extra: (@Composable () -> Unit)? = null,
     /** What the remove button offers, in a menu, instead of removing the row at once. It closes the menu with the function it gets. */
     deleteMenu: (@Composable (close: () -> Unit) -> Unit)? = null,
+    /** What holding the row, its right click or a screen reader's actions offer, in a menu. */
+    actions: List<RowAction> = emptyList(),
 ) {
     val host = displayHost(url)
     val name = title.ifBlank { host.ifEmpty { url } }
+    var held by remember { mutableStateOf(false) }
+    val labels = actions.map { stringResource(it.label) }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
+            .then(
+                if (actions.isEmpty() || !enabled) {
+                    Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onOpen)
+                } else {
+                    Modifier
+                        .holdForMenu(onMenu = { held = true }, onClick = onOpen)
+                        .semantics { customActions = actions.mapIndexed { at, action -> CustomAccessibilityAction(labels[at]) { action.run(); true } } }
+                },
+            )
             .testTag("panel-row"),
     ) {
+        if (actions.isNotEmpty()) {
+            DropdownMenu(expanded = held, onDismissRequest = { held = false }) {
+                actions.forEach { action -> HoldMenuItem(action.label, action.tag, action.icon, close = { held = false }, onClick = action.run) }
+            }
+        }
         Column(
             verticalArrangement = Arrangement.Center,
             modifier = Modifier.weight(1f).padding(start = PANEL_TEXT_INSET, top = 8.dp, bottom = 8.dp),
@@ -395,7 +437,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             delay(1_000)
         }
     }
-    PanelList(items = library.downloads, key = { it.id }, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
+    PanelList(items = library.downloads, key = { it.id }, dayOf = Download::startedAt, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
         val status = statuses[download.id]
         val running = status is DownloadStatus.Running
         val paused = status == DownloadStatus.Failed(Failure.Paused)
@@ -407,7 +449,8 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
                 when (status.why) {
                     Failure.Paused -> R.string.download_paused
                     Failure.NoSpace -> R.string.download_no_space
-                    Failure.Network, Failure.Unknown -> R.string.download_failed
+                    Failure.Network -> R.string.download_connection_lost
+                    Failure.Unknown -> R.string.download_failed
                 },
             )
             DownloadStatus.Gone -> stringResource(R.string.download_gone)
@@ -416,7 +459,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
         PanelRow(
             title = download.fileName,
             url = download.url,
-            detail = details(state, visitTime(download.startedAt)),
+            detail = details(state, DateUtils.formatDateTime(context, download.startedAt, DateUtils.FORMAT_SHOW_TIME)),
             deleteLabel = if (running) R.string.cancel_download else R.string.remove_download,
             deleteIcon = if (running) Icons.Filled.Close else Icons.Filled.Delete,
             enabled = status is DownloadStatus.Done,
@@ -468,14 +511,6 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
         )
     }
 }
-
-/** The day and time of a visit, in the device's own format. */
-@Composable
-private fun visitTime(millis: Long): String = DateUtils.formatDateTime(
-    LocalContext.current,
-    millis,
-    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
-)
 
 /** The panel's column is at most this wide, centered. */
 private val PANEL_MAX_WIDTH = 720.dp

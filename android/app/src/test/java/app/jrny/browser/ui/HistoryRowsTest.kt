@@ -6,7 +6,7 @@ import org.junit.Test
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** The history list's day headings (SPEC, "Browsing features"). */
+/** The day headings of the history and the downloads (SPEC, "Browsing features"). */
 class HistoryRowsTest {
 
     private val zone = ZoneId.of("Asia/Singapore")
@@ -28,14 +28,14 @@ class HistoryRowsTest {
         val morning = Visit(1, "https://c.example/", "C", at("2026-12-22", "08:00"))
         assertEquals(
             listOf(
-                HistoryRow.Day(LocalDate.parse("2026-12-23")),
-                HistoryRow.Page(late),
-                HistoryRow.Day(LocalDate.parse("2026-12-22")),
-                HistoryRow.Page(evening),
-                HistoryRow.Page(morning),
+                DayRow.Day(LocalDate.parse("2026-12-23")),
+                DayRow.Item(late),
+                DayRow.Day(LocalDate.parse("2026-12-22")),
+                DayRow.Item(evening),
+                DayRow.Item(morning),
             ),
-            historyRows(listOf(late, evening, morning), zone),
+            dayRows(listOf(late, evening, morning), zone, Visit::visitedAt),
         )
-        assertEquals(emptyList<HistoryRow>(), historyRows(emptyList(), zone))
+        assertEquals(emptyList<DayRow<Visit>>(), dayRows(emptyList<Visit>(), zone, Visit::visitedAt))
     }
 }

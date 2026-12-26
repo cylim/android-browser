@@ -2,7 +2,13 @@ package app.jrny.browser
 
 import android.os.Build
 import android.view.WindowManager
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -61,6 +67,22 @@ class MainActivityTest {
         await("reloaded") { !after.isLoading && after.title == "one navigate" }
         // A restored Tab has an address, so the field doesn't grab focus and open the keyboard.
         compose.onNodeWithTag("address").assertIsNotFocused()
+    }
+
+    @Test
+    fun aNewProfilesDraftOutlivesARebuiltWindow() {
+        tab()
+        compose.onNodeWithTag("profile-avatar").performClick()
+        compose.onNodeWithTag("new-profile").performClick()
+        compose.onNodeWithTag("profile-name-field").performTextInput("Trip")
+        compose.onNodeWithTag("color-Purple").performClick()
+
+        compose.activityRule.scenario.recreate()
+
+        tab()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("profile-editor").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("profile-name-field").assert(hasText("Trip"))
+        compose.onNodeWithTag("color-Purple").assertIsSelected()
     }
 
     @Test

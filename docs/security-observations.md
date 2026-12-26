@@ -33,6 +33,14 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Result.** The page heard no cookie, Personal's history was empty and its only Tab had no page. With `services.clearOnClose.atStart()` taken out of `JrnyApplication`, the second part failed: first on a visit still in the history, and once the first part waited for the cookie to reach disk, on the page hearing `kill=1`.
 - **Why not in the suite.** A test can't outlive its own process. Without the argument both parts are skipped. To repeat it, install both debug APKs and run `adb shell am instrument -w -e okapiKill 1 -e class app.jrny.browser.profile.ClearOnCloseKillTest#aProfileIsReadyToClear app.jrny.browser.test/androidx.test.runner.AndroidJUnitRunner`, then `adb shell am force-stop app.jrny.browser`, then the same with `okapiKill 2` and `#theNextStartClearedItBeforeAnyPageLoaded`.
 
+## uBlock Origin blocks the first page after a cold start
+
+- **Claim.** After the first install, uBlock Origin blocks what its lists name on the very first page Okapi loads at a start, a page an Incoming Link opens and a Tab restored at start alike (SPEC, "uBlock Origin"). `ContentBlockerTest` loads again until a load blocks, so it can't show this.
+- **Seen.** 2026-12-26, emulator-5560 (`JRNY_Pixel_7_API_37`, Android 17, x86_64), debug build of `score/day5` (83f5b17f) on GeckoView 162, uBlock Origin 1.78.2.
+- **Method.** A server on the host, reached through `adb reverse tcp:8795`, served `/adsN`, a page that loads `/prebid-library.js?N`, which uBlock Origin's built-in lists name, and `/plain.js?N`, which they don't, and logged each request. Okapi was ended and started again with the link `http://127.0.0.1:8795/adsN` three times (`agent-device open … --relaunch`, which ends the app's process first). Each start also restored the Tab of the start before, which loaded its own page again.
+- **Result.** Each of the three starts fetched `/adsN` and `/plain.js?N`, and never `/prebid-library.js`, for the new page or the restored one. With uBlock Origin turned off in its settings, the next start fetched `/prebid-library.js?6` for the new page and `/prebid-library.js?5` for the restored one. Turned on again, the start after fetched only `/plain.js?7`.
+- **Why not in the suite.** A test can't end and start its own process and keep running.
+
 ## Removal checks
 
 A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.
@@ -65,6 +73,12 @@ A test proves a protection only if it fails without it. Each row names the prote
 | A lock turned on while a page plays takes the page's name off the media notification (`MediaPlayback.relabel`) | Its body | `MediaPlaybackTest#aLockTurnedOnWhileAPagePlaysTakesItsNameOff`: "unnamed" timed out | 2026-12-26 |
 | A saved page keeps no text of an editable area or of `xmp` (`save.js`) | Each removal on its own | `SavedPageTest`: "an unsent message is left out" failed, and with `xmp` back "intent: is left out" failed | 2026-12-26 |
 | An ephemeral Custom Tab stays secure after its Profile's lock goes, on Android 12 (`keepSecure`) | The count of asks, leaving only `addFlags` | `CustomTabTest#anEphemeralCustomTabStaysSecureAfterItsProfilesLockGoes` on the Android 12 emulator: "the window can be captured again" failed | 2026-12-26 |
+| A Tab not on screen can't ask for the camera, microphone or location (`BrowserState.answerPermissionAsk`, the shown Tab's id, before and after the Profile's answer is read) | Both checks, made false | `BrowserStateTest#aTabThatIsntOnScreenCantAsk`: "denied loaded" timed out, as the hidden Tab's ask was raised | 2026-12-26 |
+| A site's camera answer belongs to its Profile (`answerPermissionAsk`, `siteSettingsRepository.get(saved.profileId, …)`) | The lookup made with the first Profile's id | `BrowserStateTest#aCameraAllowedInOneProfileIsAskedAgainInAnother`: Work took Personal's "Always allow" as decided | 2026-12-26 |
+| A frame's dialog names the frame's site, not the page's (`Tab`, `DIALOG_ORIGIN`) | The caller lookup, made null | `PageAsksUiTest#anAlertFromAFrameOfAnotherSiteNamesThatSite`: "127.0.0.1 says" wasn't there, the page's site was named | 2026-12-26 |
+| A page dialog's OK takes no tap for half a second after it shows (`ArmedButton`) | The wait, by always arming it | `PageAsksUiTest#aQuestionsOkTakesNoTapTheMomentItShows`: the first tap answered the question and the dialog was gone | 2026-12-26 |
+
+The last four were taken out in one build, and each test reaches only its own protection. All four tests pass with the protections back.
 
 ## A Private Tab's site permissions never reach disk
 
