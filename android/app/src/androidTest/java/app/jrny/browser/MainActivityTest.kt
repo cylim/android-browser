@@ -3,6 +3,7 @@ package app.jrny.browser
 import android.os.Build
 import android.view.WindowManager
 import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -250,8 +251,9 @@ class MainActivityTest {
             compose.activityRule.scenario.onActivity { ids = it.browser!!.justClosed.map { closed -> closed.id } }
             ids == listOf(closedId)
         }
-        // A failure prints the whole tree: the offer was once found only in the unmerged tree.
-        runCatching { compose.onNodeWithTag("tab-closed-prompt").assertExists() }.onFailure {
+        // The new window shows nothing until it has read its Profile, which can come after the Undo.
+        // A failure prints the whole tree.
+        runCatching { compose.waitUntil(10_000) { compose.onAllNodes(hasTestTag("tab-closed-prompt")).fetchSemanticsNodes().isNotEmpty() } }.onFailure {
             throw AssertionError("No Undo offer after the rebuild. The window shows:\n" + compose.onAllNodes(isRoot(), useUnmergedTree = true).printToString(maxDepth = 60), it)
         }
         compose.activityRule.scenario.onActivity { it.browser!!.undoClose() }
