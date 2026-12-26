@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.net.Uri
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.LocalActivity
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -363,8 +364,8 @@ class PageAsksUiTest {
             load(serve("<title>outer</title><iframe src='${other.url("/frame")}'></iframe>", loopback = false))
             compose.waitUntil(15_000) { exists("http-auth-dialog") }
             val outer = compose.runOnUiThread { tab.displayHost }
-            compose.onNodeWithTag("http-auth-other-site").assertExists()
-            compose.onNodeWithText(outer, substring = true).assertExists()
+            // The dialog names the page's site; the address field names it too, under the dialog.
+            compose.onNodeWithTag("http-auth-other-site").assertTextContains(outer, substring = true)
             compose.onNodeWithText("Cancel").performClick()
         }
     }
