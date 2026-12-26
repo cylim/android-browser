@@ -61,6 +61,7 @@
     <string name="start_page_private_traces">Strony otwarte tutaj nie trafiają do historii. Zrzuty ekranu i podgląd ostatnich aplikacji są zablokowane.</string>
     <string name="start_page_private_end">Gdy zamknie się ostatnia karta prywatna, ich pliki cookie i pamięć witryn zostaną wymazane. Karty prywatne nie wracają po zamknięciu aplikacji.</string>
     <string name="start_page_private_downloads">Pobrane pliki są zapisywane na urządzeniu, ale nie trafiają na listę pobranych plików profilu.</string>
+    <string name="start_page_private_passwords">Menedżer haseł nie wypełnia tu ani nie zapisuje haseł, więc nigdy nie wie, jakie witryny otwierasz w kartach prywatnych. Aby się zalogować, skopiuj z niego hasło.</string>
     <string name="start_page_first_run_title">Tu pojawią się przypięte karty i ostatnie strony</string>
     <string name="start_page_first_run_pin">Aby przypiąć stronę, przytrzymaj jej kartę na liście kart i wybierz „Przypnij kartę”. Dodanie zakładki z menu strony też przypina jej kartę.</string>
     <string name="start_page_first_run_profiles">%1$s to profil. Jego logowania, historia i zakładki zostają w nim. Aby użyć drugiego konta w tych samych witrynach, kliknij awatar i dodaj kolejny profil.</string>
@@ -698,6 +699,7 @@
     <string name="connection_secure">Połączenie jest bezpieczne</string>
     <string name="connection_partly_secure">Połączenie nie jest w pełni bezpieczne</string>
     <string name="connection_not_secure">Połączenie nie jest bezpieczne</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">To, co wysyłasz do tej witryny, na przykład hasła czy numery kart, jest szyfrowane w drodze, więc inni w sieci nie mogą tego odczytać.</string>
     <string name="connection_partly_secure_body">Części tej strony, na przykład obrazy, przychodzą przez połączenie, które inni w sieci mogą odczytać lub zmienić.</string>
     <string name="connection_not_secure_body">Inni w sieci mogą odczytać lub zmienić to, co wysyłasz do tej witryny, i to, co ona Ci pokazuje. Nie wpisuj tu haseł ani numerów kart.</string>
@@ -705,6 +707,10 @@
     <string name="certificate_issued_to">Wystawiony dla</string>
     <string name="certificate_issued_by">Wystawiony przez</string>
     <string name="certificate_valid_until">Ważny do</string>
+    <string name="certificate_names">Nazwy, których dotyczy</string>
+    <string name="certificate_device_authority">Poręczony przez certyfikat zainstalowany na tym urządzeniu, a nie przez publiczny urząd: %1$s</string>
+    <string name="certificate_fingerprint">Odcisk SHA-256</string>
+    <string name="copy_certificate_fingerprint">Kopiuj odcisk</string>
     <string name="color_blue">Niebieski</string>
     <string name="color_indigo">Indygo</string>
     <string name="color_purple">Fioletowy</string>
@@ -769,6 +775,8 @@
     <string name="image_not_available">Nie udało się wczytać tego obrazu</string>
     <string name="https_only">Tylko bezpieczne połączenia</string>
     <string name="https_only_explanation">Strony zawsze otwierają się przez https. Witryna bez bezpiecznego połączenia nie otworzy się, dopóki nie wybierzesz kontynuowania przez http. Po wyłączeniu Okapi i tak najpierw próbuje https.</string>
+    <string name="trust_device_certificates">Ufaj certyfikatom zainstalowanym na tym urządzeniu</string>
+    <string name="trust_device_certificates_explanation">Wyłączone, dopóki tego nie włączysz. Urząd certyfikacji zainstalowany w ustawieniach Androida, przez Ciebie, pracę lub szkołę, może wtedy poręczyć za każdą witrynę, a kto ma jego klucz, może czytać i zmieniać Twoje bezpieczne strony. Włącz tylko wtedy, gdy potrzebuje tego sieć, której ufasz.</string>
     <string name="error_http_only_title">Brak bezpiecznego połączenia</string>
     <string name="error_http_only_body">%1$s nie oferuje bezpiecznego połączenia, więc Okapi jej nie otworzył. Przez http każdy w sieci może odczytać i zmienić stronę oraz to, co wysyłasz.</string>
     <string name="error_open_insecure">Kontynuuj przez http</string>
@@ -927,6 +935,8 @@
     <string name="certificate_problem_no_site">Jego certyfikat nie wymienia tego adresu.</string>
     <string name="certificate_problem_self_signed">Urządzenie samo podpisało swój certyfikat, więc żaden urząd za niego nie ręczy.</string>
     <string name="certificate_problem_unknown_issuer">Jego certyfikat wydał urząd, któremu Okapi nie ufa.</string>
+    <string name="certificate_error_code">Kod błędu: %1$s</string>
+    <string name="certificate_no_way_past">Okapi nie otwiera witryny w internecie, której certyfikatowi nie może zaufać, bo ktoś w sieci może się pod nią podszywać. Jeśli to Twoja witryna, odnów lub popraw jej certyfikat.</string>
     <string name="certificate_continue_warning">Kontynuuj tylko, jeśli to Twoje własne urządzenie w Twojej sieci, takie jak router lub NAS: ktoś inny może się pod nie podszywać. Okapi przepuści wtedy ten certyfikat dla %1$s tylko w tym profilu, dopóki nie zamkniesz aplikacji, a czerwona przekreślona kłódka w polu adresu oznaczy witrynę jako Niezabezpieczone.</string>
     <string name="certificate_continue">Przejdź do %1$s</string>
     <string name="not_secure">Niezabezpieczone</string>

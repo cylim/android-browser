@@ -55,6 +55,7 @@
     <string name="start_page_private_traces">在这里打开的页面不会进入历史记录。截屏和最近应用预览会被阻止。</string>
     <string name="start_page_private_end">最后一个隐私标签页关闭后，它们的 Cookie 和网站存储会被清除。应用关闭后，隐私标签页不会恢复。</string>
     <string name="start_page_private_downloads">下载的文件会保存到设备，但不会进入该个人资料的下载列表。</string>
+    <string name="start_page_private_passwords">你的密码管理器不会在这里填写或保存密码，因此它永远不会知道你在隐私标签页中打开了哪些网站。要登录，请从密码管理器中复制密码。</string>
     <string name="start_page_first_run_title">固定标签页和最近的页面会显示在这里</string>
     <string name="start_page_first_run_pin">要固定一个页面，请在标签页列表中长按它的标签页，然后选择“固定标签页”。从页面菜单添加书签也会固定它的标签页。</string>
     <string name="start_page_first_run_profiles">%1$s 是一个个人资料。它的登录信息、历史记录和书签都留在其中。要在同一网站上使用第二个账号，请点按头像并添加另一个个人资料。</string>
@@ -641,6 +642,7 @@
     <string name="connection_secure">连接是安全的</string>
     <string name="connection_partly_secure">连接不完全安全</string>
     <string name="connection_not_secure">连接不安全</string>
+    <string name="site_and_connection">%1$s，%2$s</string>
     <string name="connection_secure_body">你发送到此网站的内容，例如密码或卡号，在传输途中是加密的，因此网络上的其他人无法读取。</string>
     <string name="connection_partly_secure_body">此页面的部分内容，例如图片，通过网络上其他人可以读取或更改的连接传来。</string>
     <string name="connection_not_secure_body">网络上的其他人可以读取或更改你发送到此网站的内容，以及它向你显示的内容。请不要在这里输入密码或卡号。</string>
@@ -648,6 +650,10 @@
     <string name="certificate_issued_to">颁发给</string>
     <string name="certificate_issued_by">颁发者</string>
     <string name="certificate_valid_until">有效期至</string>
+    <string name="certificate_names">适用的名称</string>
+    <string name="certificate_device_authority">由此设备上安装的证书担保，而非公共机构：%1$s</string>
+    <string name="certificate_fingerprint">SHA-256 指纹</string>
+    <string name="copy_certificate_fingerprint">复制指纹</string>
     <string name="color_blue">蓝色</string>
     <string name="color_indigo">靛蓝色</string>
     <string name="color_purple">紫色</string>
@@ -709,6 +715,8 @@
     <string name="image_not_available">无法加载此图片</string>
     <string name="https_only">仅限安全连接</string>
     <string name="https_only_explanation">页面始终通过 https 打开。没有安全连接的网站不会打开，除非你选择通过 http 继续。关闭后，Okapi 仍会先尝试 https。</string>
+    <string name="trust_device_certificates">信任此设备上安装的证书</string>
+    <string name="trust_device_certificates_explanation">除非你开启，否则保持关闭。开启后，你、你的工作单位或学校在 Android 设置中安装的证书颁发机构可以为任何网站担保，持有其密钥的人可以读取和更改你的安全页面。只有在你信任的网络需要时才开启。</string>
     <string name="error_http_only_title">没有安全连接</string>
     <string name="error_http_only_body">%1$s 不提供安全连接，因此 Okapi 没有打开它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>
     <string name="error_open_insecure">通过 http 继续</string>
@@ -864,6 +872,8 @@
     <string name="certificate_problem_no_site">它的证书中没有此地址。</string>
     <string name="certificate_problem_self_signed">该设备自己签署了证书，因此没有任何机构为其担保。</string>
     <string name="certificate_problem_unknown_issuer">它的证书由 Okapi 不信任的机构颁发。</string>
+    <string name="certificate_error_code">错误代码：%1$s</string>
+    <string name="certificate_no_way_past">Okapi 不会打开它无法信任其证书的互联网网站，因为网络上可能有人在冒充该网站。如果该网站是你的，请续订或修复它的证书。</string>
     <string name="certificate_continue_warning">仅当这是你网络中你自己的设备（例如路由器或 NAS）时才继续：其他人可能在冒充它。之后 Okapi 会仅在此个人资料中为 %1$s 放行此证书，直到你关闭应用，地址栏会用红色划线的锁把网站标为“不安全”。</string>
     <string name="certificate_continue">继续前往 %1$s</string>
     <string name="not_secure">不安全</string>

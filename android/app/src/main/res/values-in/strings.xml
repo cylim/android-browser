@@ -55,6 +55,7 @@
     <string name="start_page_private_traces">Halaman yang dibuka di sini tidak masuk ke riwayat. Tangkapan layar dan pratinjau aplikasi terbaru diblokir.</string>
     <string name="start_page_private_end">Saat tab pribadi terakhir ditutup, cookie dan penyimpanan situsnya dihapus. Tab pribadi tidak kembali setelah aplikasi ditutup.</string>
     <string name="start_page_private_downloads">Unduhan disimpan di perangkat, tetapi tidak masuk ke daftar unduhan profil.</string>
+    <string name="start_page_private_passwords">Pengelola sandi Anda tidak mengisi atau menyimpan sandi di sini, jadi ia tidak pernah tahu situs apa yang Anda buka di tab pribadi. Untuk masuk, salin sandi dari pengelola itu.</string>
     <string name="start_page_first_run_title">Tab tersemat dan halaman terbaru muncul di sini</string>
     <string name="start_page_first_run_pin">Untuk menyematkan halaman, tekan lama tabnya di daftar tab dan pilih \"Sematkan tab\". Menandai halaman dari menu halaman juga menyematkan tabnya.</string>
     <string name="start_page_first_run_profiles">%1$s adalah profil. Info masuk, riwayat, dan bookmark-nya tetap di dalamnya. Untuk memakai akun kedua di situs yang sama, ketuk avatar dan tambahkan profil lain.</string>
@@ -641,6 +642,7 @@
     <string name="connection_secure">Koneksi aman</string>
     <string name="connection_partly_secure">Koneksi tidak sepenuhnya aman</string>
     <string name="connection_not_secure">Koneksi tidak aman</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Yang Anda kirim ke situs ini, seperti sandi atau nomor kartu, dienkripsi selama perjalanan, sehingga orang lain di jaringan tidak dapat membacanya.</string>
     <string name="connection_partly_secure_body">Sebagian halaman ini, seperti gambar, datang melalui koneksi yang dapat dibaca atau diubah orang lain di jaringan.</string>
     <string name="connection_not_secure_body">Orang lain di jaringan dapat membaca atau mengubah yang Anda kirim ke situs ini dan yang ditampilkannya kepada Anda. Jangan masukkan sandi atau nomor kartu di sini.</string>
@@ -648,6 +650,10 @@
     <string name="certificate_issued_to">Diterbitkan untuk</string>
     <string name="certificate_issued_by">Diterbitkan oleh</string>
     <string name="certificate_valid_until">Berlaku hingga</string>
+    <string name="certificate_names">Nama yang dicakup</string>
+    <string name="certificate_device_authority">Dijamin oleh sertifikat yang dipasang di perangkat ini, bukan oleh otoritas publik: %1$s</string>
+    <string name="certificate_fingerprint">Sidik jari SHA-256</string>
+    <string name="copy_certificate_fingerprint">Salin sidik jari</string>
     <string name="color_blue">Biru</string>
     <string name="color_indigo">Nila</string>
     <string name="color_purple">Ungu</string>
@@ -709,6 +715,8 @@
     <string name="image_not_available">Gambar ini tidak dapat dimuat</string>
     <string name="https_only">Hanya koneksi aman</string>
     <string name="https_only_explanation">Halaman selalu dibuka melalui https. Situs tanpa koneksi aman tidak dibuka sampai Anda memilih melanjutkan melalui http. Jika nonaktif, Okapi tetap mencoba https terlebih dahulu.</string>
+    <string name="trust_device_certificates">Percayai sertifikat yang dipasang di perangkat ini</string>
+    <string name="trust_device_certificates_explanation">Nonaktif kecuali Anda mengaktifkannya. Otoritas sertifikat yang dipasang di setelan Android, oleh Anda, kantor, atau sekolah Anda, lalu dapat menjamin situs apa pun, dan siapa pun yang memegang kuncinya dapat membaca dan mengubah halaman aman Anda. Aktifkan hanya saat jaringan yang Anda percayai memerlukannya.</string>
     <string name="error_http_only_title">Tidak ada koneksi aman</string>
     <string name="error_http_only_body">%1$s tidak menawarkan koneksi aman, jadi Okapi tidak membukanya. Melalui http, siapa pun di jaringan dapat membaca dan mengubah halaman serta yang Anda kirim.</string>
     <string name="error_open_insecure">Lanjutkan melalui http</string>
@@ -864,6 +872,8 @@
     <string name="certificate_problem_no_site">Sertifikatnya tidak menyebut alamat ini.</string>
     <string name="certificate_problem_self_signed">Perangkat menandatangani sertifikatnya sendiri, jadi tidak ada otoritas yang menjaminnya.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikatnya diterbitkan oleh otoritas yang tidak dipercaya Okapi.</string>
+    <string name="certificate_error_code">Kode galat: %1$s</string>
+    <string name="certificate_no_way_past">Okapi tidak membuka situs di internet yang sertifikatnya tidak dapat dipercaya, karena seseorang di jaringan bisa saja menyamar sebagai situs itu. Jika situs itu milik Anda, perbarui atau perbaiki sertifikatnya.</string>
     <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan gembok merah yang dicoret di kolom alamat menandai situs ini Tidak aman.</string>
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>

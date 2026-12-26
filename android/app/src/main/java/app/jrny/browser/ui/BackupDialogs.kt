@@ -411,6 +411,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
             val value = if (incoming.secureDns.strict && incoming.secureDns.provider != DnsProvider.Off) stringResource(R.string.with_note, label, stringResource(R.string.secure_dns_strict)) else label
             add(stringResource(R.string.setting_change, stringResource(R.string.secure_dns), value))
         }
+        if (incoming.trustDeviceCertificates != here.trustDeviceCertificates) add(stringResource(R.string.setting_change, stringResource(R.string.trust_device_certificates), incoming.trustDeviceCertificates.word()))
         if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
         if (incoming.searchEngine != here.searchEngine) add(stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
         // An engine of the person's own may be asked for suggestions as they type.

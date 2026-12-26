@@ -65,6 +65,7 @@
     <string name="start_page_private_traces">الصفحات التي تفتحها هنا لا تدخل في السجل. لقطات الشاشة ومعاينة التطبيقات الأخيرة محظورة.</string>
     <string name="start_page_private_end">عند إغلاق آخر علامة تبويب خاصة، تُمحى ملفات تعريف الارتباط ومساحة تخزين المواقع الخاصة بها. لا تعود علامات التبويب الخاصة بعد إغلاق التطبيق.</string>
     <string name="start_page_private_downloads">تُحفظ الملفات التي تنزّلها على الجهاز، لكنها لا تُضاف إلى قائمة تنزيلات الملف الشخصي.</string>
+    <string name="start_page_private_passwords">لا يملأ مدير كلمات المرور كلمات المرور هنا ولا يحفظها، فلا يعرف أبدًا المواقع التي تفتحها في علامات التبويب الخاصة. لتسجيل الدخول، انسخ كلمة المرور منه.</string>
     <string name="start_page_first_run_title">ستظهر هنا علامات التبويب المثبّتة والصفحات الأخيرة</string>
     <string name="start_page_first_run_pin">لتثبيت صفحة، المس علامة التبويب الخاصة بها في قائمة علامات التبويب مع الاستمرار واختر \"تثبيت علامة التبويب\". إضافة إشارة مرجعية من قائمة الصفحة تثبّت علامة التبويب أيضًا.</string>
     <string name="start_page_first_run_profiles">%1$s ملف شخصي. تبقى تسجيلات الدخول والسجل والإشارات المرجعية بداخله. لاستخدام حساب ثانٍ على المواقع نفسها، انقر على الصورة الرمزية وأضف ملفًا شخصيًا آخر.</string>
@@ -736,6 +737,7 @@
     <string name="connection_secure">الاتصال آمن</string>
     <string name="connection_partly_secure">الاتصال ليس آمنًا تمامًا</string>
     <string name="connection_not_secure">الاتصال غير آمن</string>
+    <string name="site_and_connection">%1$s، %2$s</string>
     <string name="connection_secure_body">ما ترسله إلى هذا الموقع، مثل كلمات المرور أو أرقام البطاقات، مشفّر في طريقه، فلا يستطيع الآخرون على الشبكة قراءته.</string>
     <string name="connection_partly_secure_body">أجزاء من هذه الصفحة، مثل الصور، تأتي عبر اتصال يمكن للآخرين على الشبكة قراءته أو تغييره.</string>
     <string name="connection_not_secure_body">يمكن للآخرين على الشبكة قراءة ما ترسله إلى هذا الموقع وما يعرضه لك أو تغييره. لا تكتب كلمات مرور أو أرقام بطاقات هنا.</string>
@@ -743,6 +745,10 @@
     <string name="certificate_issued_to">صادرة إلى</string>
     <string name="certificate_issued_by">صادرة من</string>
     <string name="certificate_valid_until">صالحة حتى</string>
+    <string name="certificate_names">الأسماء التي تشملها</string>
+    <string name="certificate_device_authority">تضمنه شهادة مثبتة على هذا الجهاز، لا جهة عامة: %1$s</string>
+    <string name="certificate_fingerprint">بصمة SHA-256</string>
+    <string name="copy_certificate_fingerprint">نسخ البصمة</string>
     <string name="color_blue">أزرق</string>
     <string name="color_indigo">نيلي</string>
     <string name="color_purple">بنفسجي</string>
@@ -809,6 +815,8 @@
     <string name="image_not_available">تعذّر تحميل هذه الصورة</string>
     <string name="https_only">الاتصالات الآمنة فقط</string>
     <string name="https_only_explanation">تُفتح الصفحات دائمًا عبر https. الموقع الذي ليس له اتصال آمن لا يُفتح حتى تختار المتابعة عبر http. عند إيقاف هذا، يظل Okapi يجرب https أولًا.</string>
+    <string name="trust_device_certificates">الوثوق بالشهادات المثبتة على هذا الجهاز</string>
+    <string name="trust_device_certificates_explanation">متوقف ما لم تشغّله. عندها يمكن لجهة إصدار شهادات مثبتة في إعدادات Android، ثبّتها أنت أو عملك أو مدرستك، أن تضمن أي موقع، ويستطيع من يملك مفتاحها قراءة صفحاتك الآمنة وتغييرها. شغّله فقط عندما تحتاجه شبكة تثق بها.</string>
     <string name="error_http_only_title">لا يوجد اتصال آمن</string>
     <string name="error_http_only_body">لا يوفّر %1$s اتصالًا آمنًا، لذا لم يفتحه Okapi. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>
     <string name="error_open_insecure">المتابعة عبر http</string>
@@ -969,6 +977,8 @@
     <string name="certificate_problem_no_site">شهادته لا تذكر هذا العنوان.</string>
     <string name="certificate_problem_self_signed">وقّع الجهاز شهادته بنفسه، لذا لا تضمنها أي جهة.</string>
     <string name="certificate_problem_unknown_issuer">أصدرت شهادته جهة لا يثق بها Okapi.</string>
+    <string name="certificate_error_code">رمز الخطأ: %1$s</string>
+    <string name="certificate_no_way_past">لا يفتح Okapi موقعًا على الإنترنت لا يمكنه الوثوق بشهادته، فقد ينتحل أحد على الشبكة صفته. إذا كان الموقع لك، فجدّد شهادته أو أصلحها.</string>
     <string name="certificate_continue_warning">لا تتابع إلا إذا كان هذا جهازًا خاصًا بك على شبكتك، مثل جهاز التوجيه أو جهاز NAS: فقد ينتحل شخص آخر صفته. سيسمح Okapi بعدها بهذه الشهادة لـ %1$s في هذا الملف الشخصي فقط، حتى تغلق التطبيق، وسيشير قفل أحمر مشطوب في حقل العنوان إلى أن الموقع «غير آمن».</string>
     <string name="certificate_continue">المتابعة إلى %1$s</string>
     <string name="not_secure">غير آمن</string>

@@ -632,6 +632,22 @@ class PageAsksUiTest {
         }
     }
 
+    /** A page can raise a question under a finger about to tap the page: its OK takes no tap the moment it shows (SPEC, "Page dialogs"). */
+    @Test
+    fun aQuestionsOkTakesNoTapTheMomentItShows() {
+        show()
+        load(serve("<title>before</title><script>onload=function(){setTimeout(function(){document.title='answered '+confirm('Pay?')},0)}</script>"))
+        compose.stopClockUntilShown("page-prompt-ok")
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.mainClock.advanceTimeByFrame()
+        compose.onNodeWithTag("page-confirm").assertExists()
+
+        compose.mainClock.advanceTimeBy(600)
+        compose.onNodeWithTag("page-prompt-ok").performClick()
+        compose.mainClock.autoAdvance = true
+        awaitTitle("answered true")
+    }
+
     @Test
     fun aQuestionsAnswerReachesThePage() {
         show()

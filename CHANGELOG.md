@@ -625,9 +625,21 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Folder color dialog names the chosen color. A Tab showing the saved copy of a page that didn't load gets that page's title and picture.
 - Screen readers: "Pinned", "Tabs" and "Inactive Tabs" in the Tab list are headings, and a grid card reads its title, site and place, such as "3 of 12".
 
+### Security and privacy, the fifth guard, 2026-12-26
+
+- Fixed: a page that asked for a passkey ended the whole app. GeckoView 162 needs Google's FIDO library for any Web Authentication request, even on its way to Android's Credential Manager, and Okapi leaves that library out. Web Authentication is off until GeckoView changes (ADR 0017), so sites offer their other sign-ins.
+- New: on a tablet with the Sidebar collapsed, the Rail shows the connection mark, which names the site to TalkBack and in a tooltip, and is red on a page that isn't secure. While you type into a page, a line under the page names its site.
+- New: the connection sheet shows a certificate's SHA-256 fingerprint, with a button that copies it, and the names it covers. GeckoView gives only the site's own certificate, not its chain.
+- New: a public site's refused certificate shows its details and the engine's error code, with no way to continue, as in Firefox. Only a device on your own network can still be let through.
+- New: Settings, Safety, "Trust certificates installed on this device", off at first, for a network that inspects secure traffic. A page that such a certificate vouches for says so in the connection sheet, with the certificate's name.
+- Fixed: clearing a Profile's cookies stops its open pages first, waits for the engine to finish the wipe, then loads them again. Before, a page could write a cookie back while the wipe ran.
+- Fixed: an ended private session's cookies stayed in the engine's memory while another Profile had a Private Tab open. They go when the session ends.
+- Fixed: a closed page's text field kept its whole window in memory.
+- A Private Tab's start page says that your password manager doesn't fill or save passwords there.
+
 ### Known limits
 
-- Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
+- No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
 - A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.

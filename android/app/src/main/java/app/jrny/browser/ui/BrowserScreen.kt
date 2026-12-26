@@ -93,6 +93,8 @@ class WindowSlots(
      * the address bar's place; the Sidebar layout across the top of the page.
      */
     val findBar: (@Composable (Modifier, Shape) -> Unit)? = null,
+    /** The page's connection mark named with its site, for the Rail, which has no address field (SPEC, "Sidebar"). */
+    val siteMark: @Composable () -> Unit = {},
 )
 
 /**
@@ -708,6 +710,20 @@ fun BrowserWindow(
             }
             val slots = WindowSlots(
                 addressField = addressField,
+                siteMark = {
+                    val context = LocalContext.current
+                    SiteSecurityButton(
+                        tab.url, tab.security, private,
+                        onSiteSettings = if (private) null else ({
+                            siteSettingsAt = SiteOrigin.of(tab.url)
+                            panel = Panel.SiteSettings
+                        }),
+                        onClearSiteData = {
+                            tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
+                        },
+                        named = true,
+                    )
+                },
                 undoPrompt = undoPrompt,
                 pageMenu = {
                     PageMenu(

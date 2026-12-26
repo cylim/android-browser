@@ -271,6 +271,12 @@ fun SettingsPanel(
                 checked = settings.httpsOnly,
                 tag = "setting-https-only",
             ) { on -> ui.update { it.copy(httpsOnly = on) } }
+            Toggle(
+                title = R.string.trust_device_certificates,
+                explanation = stringResource(R.string.trust_device_certificates_explanation),
+                checked = settings.trustDeviceCertificates,
+                tag = "setting-device-certificates",
+            ) { on -> ui.update { it.copy(trustDeviceCertificates = on) } }
             Link(
                 title = R.string.secure_dns,
                 explanation = stringResource(R.string.secure_dns_explanation),

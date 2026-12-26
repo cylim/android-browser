@@ -126,7 +126,7 @@ The wide-window layout: a vertical list of the Active Profile's Tabs, with the P
 _Avoid_: Drawer, tab strip
 
 **Rail**:
-The collapsed Sidebar: a narrow column with back, forward, reload and the Active Profile's avatar, so the page gets almost the full width.
+The collapsed Sidebar: a narrow column with back, forward, reload, the page menu, the page's connection mark and the Active Profile's avatar, so the page gets almost the full width.
 _Avoid_: Mini sidebar, collapsed drawer
 
 **Bottom Bar**:

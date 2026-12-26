@@ -57,6 +57,7 @@
     <string name="start_page_private_traces">Pagina\'s die je hier opent, komen niet in de geschiedenis. Schermafbeeldingen en het voorbeeld bij recente apps zijn geblokkeerd.</string>
     <string name="start_page_private_end">Als het laatste privétabblad sluit, worden hun cookies en siteopslag gewist. Privétabbladen komen niet terug nadat de app is gesloten.</string>
     <string name="start_page_private_downloads">Bestanden die je downloadt, worden op het apparaat opgeslagen, maar komen niet in de downloadlijst van het profiel.</string>
+    <string name="start_page_private_passwords">Je wachtwoordbeheerder vult hier geen wachtwoorden in en slaat er geen op, dus hij weet nooit welke websites je in privétabbladen opent. Kopieer het wachtwoord eruit om in te loggen.</string>
     <string name="start_page_first_run_title">Je vastgezette tabbladen en recente pagina\'s verschijnen hier</string>
     <string name="start_page_first_run_pin">Houd een tabblad in de tabbladlijst ingedrukt en kies \"Tabblad vastzetten\" om de pagina vast te zetten. Een bladwijzer maken vanuit het paginamenu zet het tabblad ook vast.</string>
     <string name="start_page_first_run_profiles">%1$s is een profiel. De aanmeldingen, geschiedenis en bladwijzers ervan blijven erin. Tik op de avatar en voeg nog een profiel toe om een tweede account op dezelfde sites te gebruiken.</string>
@@ -660,6 +661,7 @@
     <string name="connection_secure">Verbinding is beveiligd</string>
     <string name="connection_partly_secure">Verbinding is niet volledig beveiligd</string>
     <string name="connection_not_secure">Verbinding is niet beveiligd</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Wat je naar deze site stuurt, zoals wachtwoorden of kaartnummers, wordt onderweg versleuteld, zodat anderen op het netwerk het niet kunnen lezen.</string>
     <string name="connection_partly_secure_body">Delen van deze pagina, zoals afbeeldingen, komen via een verbinding die anderen op het netwerk kunnen lezen of wijzigen.</string>
     <string name="connection_not_secure_body">Anderen op het netwerk kunnen lezen of wijzigen wat je naar deze site stuurt en wat die je toont. Typ hier geen wachtwoorden of kaartnummers.</string>
@@ -667,6 +669,10 @@
     <string name="certificate_issued_to">Uitgegeven aan</string>
     <string name="certificate_issued_by">Uitgegeven door</string>
     <string name="certificate_valid_until">Geldig tot</string>
+    <string name="certificate_names">Namen waarvoor het geldt</string>
+    <string name="certificate_device_authority">Gegarandeerd door een certificaat dat op dit apparaat is geïnstalleerd, niet door een openbare autoriteit: %1$s</string>
+    <string name="certificate_fingerprint">SHA-256-vingerafdruk</string>
+    <string name="copy_certificate_fingerprint">Vingerafdruk kopiëren</string>
     <string name="color_blue">Blauw</string>
     <string name="color_indigo">Indigo</string>
     <string name="color_purple">Paars</string>
@@ -729,6 +735,8 @@
     <string name="image_not_available">Deze afbeelding kon niet worden geladen</string>
     <string name="https_only">Alleen beveiligde verbindingen</string>
     <string name="https_only_explanation">Pagina\'s openen altijd via https. Een site zonder beveiligde verbinding opent pas als je kiest om via http door te gaan. Als dit uit staat, probeert Okapi toch eerst https.</string>
+    <string name="trust_device_certificates">Certificaten vertrouwen die op dit apparaat zijn geïnstalleerd</string>
+    <string name="trust_device_certificates_explanation">Uit tot je het aanzet. Een certificaatautoriteit die jij, je werk of je school in de Android-instellingen heeft geïnstalleerd, kan dan voor elke site instaan, en wie de sleutel ervan heeft, kan je beveiligde pagina\'s lezen en wijzigen. Zet het alleen aan als een netwerk dat je vertrouwt het nodig heeft.</string>
     <string name="error_http_only_title">Geen beveiligde verbinding</string>
     <string name="error_http_only_body">%1$s biedt geen beveiligde verbinding, dus Okapi heeft de site niet geopend. Via http kan iedereen op het netwerk de pagina en wat je verstuurt lezen en wijzigen.</string>
     <string name="error_open_insecure">Doorgaan via http</string>
@@ -885,6 +893,8 @@
     <string name="certificate_problem_no_site">Het certificaat noemt dit adres niet.</string>
     <string name="certificate_problem_self_signed">Het apparaat heeft het certificaat zelf ondertekend, dus geen instantie staat ervoor in.</string>
     <string name="certificate_problem_unknown_issuer">Een instantie die Okapi niet vertrouwt heeft het certificaat uitgegeven.</string>
+    <string name="certificate_error_code">Foutcode: %1$s</string>
+    <string name="certificate_no_way_past">Okapi opent geen website op internet waarvan het certificaat niet te vertrouwen is, want iemand op het netwerk kan zich als die website voordoen. Is de website van jou, vernieuw of herstel dan het certificaat.</string>
     <string name="certificate_continue_warning">Ga alleen verder als dit een eigen apparaat in je netwerk is, zoals je router of NAS: iemand anders kan zich ervoor uitgeven. Okapi laat dit certificaat dan voor %1$s alleen in dit profiel door, tot je de app sluit, en een rood doorgestreept slot in het adresveld markeert de site als Niet veilig.</string>
     <string name="certificate_continue">Doorgaan naar %1$s</string>
     <string name="not_secure">Niet veilig</string>

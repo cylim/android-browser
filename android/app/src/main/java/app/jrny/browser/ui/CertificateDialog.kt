@@ -21,9 +21,10 @@ import app.jrny.browser.engine.CertificateExceptions.Problem
 import app.jrny.browser.tab.RefusedCertificate
 
 /**
- * The second of two steps past a certificate Okapi refused for a device of the person's own
- * (SPEC, "Error pages"): what is wrong with it, whom it names and who issued it, what letting it
- * through does, and "Continue", which takes no tap for a moment ([ArmedButton]).
+ * What is wrong with a certificate Okapi refused (SPEC, "Error pages"), with the engine's error
+ * code. For a device of the person's own it is the second of two steps past it: what letting it
+ * through does, and "Continue", which takes no tap for a moment ([ArmedButton]). A site on the
+ * internet gets no way past, and the dialog says why.
  */
 @Composable
 fun CertificateDialog(refused: RefusedCertificate, onContinue: () -> Unit, onDismiss: () -> Unit) {
@@ -54,16 +55,34 @@ fun CertificateDialog(refused: RefusedCertificate, onContinue: () -> Unit, onDis
                         modifier = Modifier.padding(bottom = 8.dp).testTag("certificate-problem"),
                     )
                 }
-                Text(stringResource(R.string.certificate_continue_warning, refused.host), modifier = Modifier.padding(top = 8.dp))
+                if (refused.code.isNotEmpty()) {
+                    Text(
+                        stringResource(R.string.certificate_error_code, refused.code),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("certificate-code"),
+                    )
+                }
+                if (refused.canContinue) {
+                    Text(stringResource(R.string.certificate_continue_warning, refused.host), modifier = Modifier.padding(top = 8.dp))
+                } else {
+                    Text(stringResource(R.string.certificate_no_way_past), modifier = Modifier.padding(top = 8.dp).testTag("certificate-no-way-past"))
+                }
             }
         },
         confirmButton = {
-            ArmedButton(refused, onClick = onContinue, modifier = Modifier.testTag("certificate-continue")) {
-                Text(stringResource(R.string.certificate_continue, refused.host), color = MaterialTheme.colorScheme.error)
+            if (refused.canContinue) {
+                ArmedButton(refused, onClick = onContinue, modifier = Modifier.testTag("certificate-continue")) {
+                    Text(stringResource(R.string.certificate_continue, refused.host), color = MaterialTheme.colorScheme.error)
+                }
+            } else {
+                TextButton(onClick = onDismiss, modifier = Modifier.testTag("certificate-cancel")) { Text(stringResource(R.string.close)) }
             }
         },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.testTag("certificate-cancel")) { Text(stringResource(R.string.cancel)) }
+        dismissButton = if (refused.canContinue) {
+            { TextButton(onClick = onDismiss, modifier = Modifier.testTag("certificate-cancel")) { Text(stringResource(R.string.cancel)) } }
+        } else {
+            null
         },
     )
 }

@@ -57,6 +57,7 @@
     <string name="start_page_private_traces">Seiten, die du hier öffnest, kommen nicht in den Verlauf. Screenshots und die Vorschau der letzten Apps sind gesperrt.</string>
     <string name="start_page_private_end">Wenn der letzte private Tab geschlossen wird, werden ihre Cookies und ihr Website-Speicher gelöscht. Private Tabs kommen nach dem Schließen der App nicht zurück.</string>
     <string name="start_page_private_downloads">Heruntergeladene Dateien werden auf dem Gerät gespeichert, aber nicht in die Download-Liste des Profils aufgenommen.</string>
+    <string name="start_page_private_passwords">Dein Passwortmanager füllt hier keine Passwörter aus und speichert keine, so erfährt er nie, welche Websites du in privaten Tabs öffnest. Kopiere zum Anmelden das Passwort aus ihm.</string>
     <string name="start_page_first_run_title">Hier erscheinen deine angehefteten Tabs und zuletzt besuchten Seiten</string>
     <string name="start_page_first_run_pin">Um eine Seite anzuheften, halte ihren Tab in der Tab-Liste gedrückt und wähle \"Tab anheften\". Ein Lesezeichen im Seitenmenü heftet ihren Tab ebenfalls an.</string>
     <string name="start_page_first_run_profiles">%1$s ist ein Profil. Seine Anmeldungen, sein Verlauf und seine Lesezeichen bleiben darin. Für ein zweites Konto auf denselben Websites tippe auf den Avatar und füge ein weiteres Profil hinzu.</string>
@@ -660,6 +661,7 @@
     <string name="connection_secure">Verbindung ist sicher</string>
     <string name="connection_partly_secure">Verbindung ist nicht ganz sicher</string>
     <string name="connection_not_secure">Verbindung ist nicht sicher</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Was du an diese Website sendest, etwa Passwörter oder Kartennummern, wird unterwegs verschlüsselt, sodass andere im Netzwerk es nicht lesen können.</string>
     <string name="connection_partly_secure_body">Teile dieser Seite, etwa Bilder, kommen über eine Verbindung, die andere im Netzwerk lesen oder ändern können.</string>
     <string name="connection_not_secure_body">Andere im Netzwerk können lesen oder ändern, was du an diese Website sendest und was sie dir zeigt. Gib hier keine Passwörter oder Kartennummern ein.</string>
@@ -667,6 +669,10 @@
     <string name="certificate_issued_to">Ausgestellt für</string>
     <string name="certificate_issued_by">Ausgestellt von</string>
     <string name="certificate_valid_until">Gültig bis</string>
+    <string name="certificate_names">Namen, für die es gilt</string>
+    <string name="certificate_device_authority">Verbürgt durch ein auf diesem Gerät installiertes Zertifikat, nicht durch eine öffentliche Stelle: %1$s</string>
+    <string name="certificate_fingerprint">SHA-256-Fingerabdruck</string>
+    <string name="copy_certificate_fingerprint">Fingerabdruck kopieren</string>
     <string name="color_blue">Blau</string>
     <string name="color_indigo">Indigo</string>
     <string name="color_purple">Lila</string>
@@ -729,6 +735,8 @@
     <string name="image_not_available">Dieses Bild konnte nicht geladen werden</string>
     <string name="https_only">Nur sichere Verbindungen</string>
     <string name="https_only_explanation">Seiten öffnen sich immer über https. Eine Website ohne sichere Verbindung öffnet sich erst, wenn du wählst, über http fortzufahren. Ist dies aus, versucht Okapi trotzdem zuerst https.</string>
+    <string name="trust_device_certificates">Auf diesem Gerät installierten Zertifikaten vertrauen</string>
+    <string name="trust_device_certificates_explanation">Aus, bis du es einschaltest. Eine Zertifizierungsstelle, die du, deine Arbeit oder deine Schule in den Android-Einstellungen installiert hat, kann dann für jede Website bürgen, und wer ihren Schlüssel hat, kann deine sicheren Seiten lesen und ändern. Schalte es nur ein, wenn ein Netzwerk, dem du vertraust, es braucht.</string>
     <string name="error_http_only_title">Keine sichere Verbindung</string>
     <string name="error_http_only_body">%1$s bietet keine sichere Verbindung, daher hat Okapi die Website nicht geöffnet. Über http kann jeder im Netzwerk die Seite und was du sendest lesen und ändern.</string>
     <string name="error_open_insecure">Über http fortfahren</string>
@@ -885,6 +893,8 @@
     <string name="certificate_problem_no_site">Sein Zertifikat nennt diese Adresse nicht.</string>
     <string name="certificate_problem_self_signed">Das Gerät hat sein Zertifikat selbst signiert, also bürgt keine Zertifizierungsstelle dafür.</string>
     <string name="certificate_problem_unknown_issuer">Eine Zertifizierungsstelle, der Okapi nicht vertraut, hat sein Zertifikat ausgestellt.</string>
+    <string name="certificate_error_code">Fehlercode: %1$s</string>
+    <string name="certificate_no_way_past">Okapi öffnet keine Website im Internet, deren Zertifikat es nicht vertrauen kann, denn jemand im Netzwerk könnte sich als sie ausgeben. Wenn die Website dir gehört, erneuere oder korrigiere ihr Zertifikat.</string>
     <string name="certificate_continue_warning">Fahre nur fort, wenn das ein eigenes Gerät in deinem Netzwerk ist, etwa dein Router oder NAS: Jemand anderes könnte sich als es ausgeben. Okapi lässt dieses Zertifikat dann für %1$s nur in diesem Profil zu, bis du die App schließt, und ein rotes, durchgestrichenes Schloss im Adressfeld kennzeichnet die Website als „Nicht sicher“.</string>
     <string name="certificate_continue">Weiter zu %1$s</string>
     <string name="not_secure">Nicht sicher</string>

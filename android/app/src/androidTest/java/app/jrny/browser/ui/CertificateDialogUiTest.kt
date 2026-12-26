@@ -43,4 +43,19 @@ class CertificateDialogUiTest {
         compose.onNodeWithTag("certificate-continue").performClick()
         assertEquals(1, continued)
     }
+
+    /** A site on the internet gets the reasons and the engine's error code, and only Close (SPEC, "Error pages"). */
+    @Test
+    fun aPublicSiteGetsTheReasonsButNoContinue() {
+        val refused = RefusedCertificate(
+            "https://example.org/", "example.org", 443, TestCertificate.certificate,
+            category = app.jrny.browser.engine.CertificateExceptions.ERROR_TRUST, code = "MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT", canContinue = false,
+        )
+        compose.setContent { JrnyTheme { CertificateDialog(refused, onContinue = { throw AssertionError("continued") }, onDismiss = {}) } }
+        compose.onNodeWithText("The device signed its certificate itself, so no authority vouches for it.").assertExists()
+        compose.onNodeWithText("Error code: MOZILLA_PKIX_ERROR_SELF_SIGNED_CERT").assertExists()
+        compose.onNodeWithTag("certificate-no-way-past").assertExists()
+        compose.onNodeWithTag("certificate-continue").assertDoesNotExist()
+        compose.onNodeWithText("Close").assertExists()
+    }
 }

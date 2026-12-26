@@ -2370,8 +2370,10 @@ class BrowserState(
             // Its service workers go with its site data, and their subscriptions with them.
             webPush.stop(profile.id)
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
-            // back: the Profile's open pages load again once the engine has the wipe.
-            WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) }
+            // back: the Profile's open pages end first, and load again once the wipe is done.
+            holdOpenPages(profile.id) {
+                WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) }
+            }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
@@ -2400,12 +2402,22 @@ class BrowserState(
         }
     }
 
-    /** Loads the live normal Tabs and windows of [profile] again, as after a site's data is cleared. */
+    /**
+     * Ends the pages of the live normal Tabs and windows of [profile], so none can write back what
+     * it holds in memory, and runs [then] once all of them have unloaded (SPEC, "Clear browsing data").
+     */
+    private fun holdOpenPages(profile: ProfileId, then: () -> Unit) {
+        val tabs = live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.map { it.tab } + OpenWindows.tabsOf(profile)
+        var waiting = 1
+        val one = { if (--waiting == 0) then() }
+        tabs.forEach { tab -> if (tab.holdForWipe(one)) waiting++ }
+        one()
+    }
+
+    /** Loads the pages [holdOpenPages] ended again, in the live Tabs and windows of [profile]. */
     private fun reloadOpenPages(profile: ProfileId) {
-        live.values
-            .filter { it.saved.profileId == profile && !it.saved.isPrivate && it.tab.url?.let(WebAddress::isWebAddress) == true }
-            .forEach { it.tab.reload() }
-        OpenWindows.reloadPages(profile)
+        live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.forEach { it.tab.resumeAfterWipe() }
+        OpenWindows.tabsOf(profile).forEach(Tab::resumeAfterWipe)
     }
 
     /**

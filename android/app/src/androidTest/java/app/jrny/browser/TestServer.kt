@@ -50,6 +50,8 @@ class TestServer(
     private val keepAlive: Boolean = false,
     private val tls: Boolean = false,
     private val clientAuth: Boolean = false,
+    /** With [tls], the sockets that answer, by default with [TestCertificate]'s. */
+    private val sockets: () -> javax.net.ssl.SSLServerSocketFactory = TestCertificate::serverSockets,
 ) : AutoCloseable {
 
     /** Every request so far: its path and the `Cookie` header it carried (empty when none). */
@@ -82,7 +84,7 @@ class TestServer(
 
     private val socket: ServerSocket =
         if (tls) {
-            (TestCertificate.serverSockets().createServerSocket(0, 16, host) as javax.net.ssl.SSLServerSocket).also { it.wantClientAuth = clientAuth }
+            (sockets().createServerSocket(0, 16, host) as javax.net.ssl.SSLServerSocket).also { it.wantClientAuth = clientAuth }
         } else {
             ServerSocket(0, 16, host)
         }

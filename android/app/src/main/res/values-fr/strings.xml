@@ -59,6 +59,7 @@
     <string name="start_page_private_traces">Les pages que vous ouvrez ici n\'entrent pas dans l\'historique. Les captures d\'écran et l\'aperçu des applis récentes sont bloqués.</string>
     <string name="start_page_private_end">Quand le dernier onglet privé se ferme, leurs cookies et leur stockage de sites sont effacés. Les onglets privés ne reviennent pas après la fermeture de l\'appli.</string>
     <string name="start_page_private_downloads">Les fichiers que vous téléchargez sont enregistrés sur l\'appareil, mais restent hors de la liste des téléchargements du profil.</string>
+    <string name="start_page_private_passwords">Votre gestionnaire de mots de passe ne remplit ni n\'enregistre de mots de passe ici, il ne sait donc jamais quels sites vous ouvrez dans les onglets privés. Pour vous connecter, copiez le mot de passe depuis celui-ci.</string>
     <string name="start_page_first_run_title">Vos onglets épinglés et vos pages récentes s\'afficheront ici</string>
     <string name="start_page_first_run_pin">Pour épingler une page, appuyez longuement sur son onglet dans la liste des onglets et choisissez « Épingler l\'onglet ». Ajouter un marque-page depuis le menu de la page épingle aussi son onglet.</string>
     <string name="start_page_first_run_profiles">%1$s est un profil. Ses connexions, son historique et ses marque-pages restent à l\'intérieur. Pour utiliser un deuxième compte sur les mêmes sites, touchez l\'avatar et ajoutez un autre profil.</string>
@@ -679,6 +680,7 @@
     <string name="connection_secure">La connexion est sécurisée</string>
     <string name="connection_partly_secure">La connexion n\'est pas entièrement sécurisée</string>
     <string name="connection_not_secure">La connexion n\'est pas sécurisée</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Ce que vous envoyez à ce site, comme des mots de passe ou des numéros de carte, est chiffré en chemin, donc les autres sur le réseau ne peuvent pas le lire.</string>
     <string name="connection_partly_secure_body">Des parties de cette page, comme des images, arrivent par une connexion que les autres sur le réseau peuvent lire ou modifier.</string>
     <string name="connection_not_secure_body">Les autres sur le réseau peuvent lire ou modifier ce que vous envoyez à ce site et ce qu\'il vous montre. Ne saisissez pas de mots de passe ni de numéros de carte ici.</string>
@@ -686,6 +688,10 @@
     <string name="certificate_issued_to">Délivré à</string>
     <string name="certificate_issued_by">Délivré par</string>
     <string name="certificate_valid_until">Valable jusqu\'au</string>
+    <string name="certificate_names">Noms couverts</string>
+    <string name="certificate_device_authority">Garanti par un certificat installé sur cet appareil, pas par une autorité publique : %1$s</string>
+    <string name="certificate_fingerprint">Empreinte SHA-256</string>
+    <string name="copy_certificate_fingerprint">Copier l\'empreinte</string>
     <string name="color_blue">Bleu</string>
     <string name="color_indigo">Indigo</string>
     <string name="color_purple">Violet</string>
@@ -749,6 +755,8 @@
     <string name="image_not_available">Impossible de charger cette image</string>
     <string name="https_only">Connexions sécurisées uniquement</string>
     <string name="https_only_explanation">Les pages s\'ouvrent toujours en https. Un site sans connexion sécurisée ne s\'ouvre pas tant que vous ne choisissez pas de continuer en http. Désactivé, Okapi essaie quand même https d\'abord.</string>
+    <string name="trust_device_certificates">Faire confiance aux certificats installés sur cet appareil</string>
+    <string name="trust_device_certificates_explanation">Désactivé tant que vous ne l\'activez pas. Une autorité de certification installée dans les paramètres d\'Android, par vous, votre travail ou votre école, peut alors se porter garante de n\'importe quel site, et qui détient sa clé peut lire et modifier vos pages sécurisées. Activez-le seulement quand un réseau de confiance en a besoin.</string>
     <string name="error_http_only_title">Pas de connexion sécurisée</string>
     <string name="error_http_only_body">%1$s n\'offre pas de connexion sécurisée, donc Okapi ne l\'a pas ouvert. En http, n\'importe qui sur le réseau peut lire et modifier la page et ce que vous envoyez.</string>
     <string name="error_open_insecure">Continuer en http</string>
@@ -906,6 +914,8 @@
     <string name="certificate_problem_no_site">Son certificat ne mentionne pas cette adresse.</string>
     <string name="certificate_problem_self_signed">L\'appareil a signé lui-même son certificat, donc aucune autorité ne s\'en porte garante.</string>
     <string name="certificate_problem_unknown_issuer">Une autorité à laquelle Okapi ne fait pas confiance a émis son certificat.</string>
+    <string name="certificate_error_code">Code d\'erreur : %1$s</string>
+    <string name="certificate_no_way_past">Okapi n\'ouvre pas un site sur internet s\'il ne peut pas se fier à son certificat, car quelqu\'un sur le réseau pourrait se faire passer pour lui. Si le site est le vôtre, renouvelez ou corrigez son certificat.</string>
     <string name="certificate_continue_warning">Continuez seulement s\'il s\'agit d\'un de vos appareils sur votre réseau, comme votre routeur ou votre NAS : quelqu\'un d\'autre pourrait se faire passer pour lui. Okapi accepte alors ce certificat pour %1$s dans ce profil uniquement, jusqu\'à ce que vous fermiez l\'application, et un cadenas rouge barré dans le champ d\'adresse signale le site comme « Non sécurisé ».</string>
     <string name="certificate_continue">Continuer vers %1$s</string>
     <string name="not_secure">Non sécurisé</string>

@@ -3,6 +3,7 @@ package app.jrny.browser.tab
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.DeviceAuthority
 import app.jrny.browser.TestCertificate
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
@@ -10,6 +11,7 @@ import app.jrny.browser.TestServer
 import app.jrny.browser.engine.CertificateExceptions
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.InsecureSites
+import app.jrny.browser.engine.PageSettings
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.ui.connectionOf
@@ -18,6 +20,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -110,6 +113,49 @@ class CertificatesTest {
         }
     }
 
+    /**
+     * "Trust certificates installed on this device" hands the engine the authorities installed in
+     * Android's settings: a site one of them vouches for is refused while the setting is off, as it
+     * is at first, and loads as secure once it is on (SPEC, "Connection security"). Needs
+     * the test authority of [DeviceAuthority] given and installed, as docs/security-observations.md says.
+     */
+    @Test
+    fun aSiteAnAuthorityOnTheDeviceVouchesForLoadsOnlyWithTheSetting() {
+        assumeTrue("the test authority is installed", DeviceAuthority.installed)
+        assertFalse(app.jrny.browser.settings.Settings().trustDeviceCertificates)
+        val vouched = TestServer(mapOf("/" to "<title>vouched</title>"), loopback = true, tls = true, sockets = DeviceAuthority::serverSockets)
+        fun trust(on: Boolean) = onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false, deviceCertificates = on)) }
+        try {
+            trust(false)
+            assertFalse(onMain { Engine.runtime(context).settings.enterpriseRootsEnabled })
+            val refused = newTab(WebProfile.of(ProfileId("test-cert-device-off")))
+            onMain { refused.load(vouched.url("/")) }
+            await("refused", timeoutMs = 30_000) { refused.loadError != null && !refused.isLoading }
+            assertEquals(ErrorPages.Kind.Insecure, onMain { refused.loadError })
+            assertTrue(vouched.requests.isEmpty())
+
+            trust(true)
+            assertTrue(onMain { Engine.runtime(context).settings.enterpriseRootsEnabled })
+            // The engine gathers the device's authorities on its own thread once the setting is on.
+            val tab = newTab(WebProfile.of(ProfileId("test-cert-device-on")))
+            for (attempt in 1..10) {
+                onMain { tab.load(vouched.url("/?$attempt")) }
+                runCatching { await("tried", timeoutMs = 30_000) { !tab.isLoading && (tab.loadError != null || tab.title == "vouched") } }.onFailure {
+                    throw AssertionError("attempt $attempt: title=${onMain { tab.title }} loading=${onMain { tab.isLoading }} error=${onMain { tab.loadError }} url=${onMain { tab.url }} requests=${vouched.requests}", it)
+                }
+                if (onMain { tab.title } == "vouched") break
+                Thread.sleep(1_000)
+            }
+            assertEquals("vouched", onMain { tab.title })
+            assertNull(onMain { tab.loadError })
+            assertEquals(PageSecurity.Connection.Secure, onMain { connectionOf(tab.url, tab.security) })
+            assertEquals(DeviceAuthority.site, onMain { tab.security?.certificate })
+        } finally {
+            trust(false)
+            vouched.close()
+        }
+    }
+
     @Test
     fun anUntrustedCertificateIsRefusedAndAuthoritiesOnTheDeviceArentTrusted() {
         assertFalse(onMain { Engine.runtime(context).settings.enterpriseRootsEnabled })
@@ -120,14 +166,24 @@ class CertificatesTest {
         assertEquals(null, onMain { tab.certificateAsk })
     }
 
+    /**
+     * A public site, and one with HSTS, show what is wrong with the certificate and the engine's
+     * error code, as Firefox's error page does, but no way past: Continue lets nothing through.
+     */
     @Test
     fun aPublicSiteOrOneWithHstsGetsNoWayPast() {
         val tab = newTab(WebProfile.of(ProfileId("test-cert-public")))
         for (host in listOf(PUBLIC, HSTS)) {
             assertRefused(tab, server.url("/").replace("127.0.0.1", host))
             onMain { tab.showCertificateDetails() }
+            await("details for $host", timeoutMs = 20_000) { tab.certificateAsk != null }
+            val asked = onMain { tab.certificateAsk!! }
+            assertFalse("$host got a way past", asked.canContinue)
+            assertTrue("$host: ${asked.problems}", CertificateExceptions.Problem.SelfSigned in asked.problems)
+            assertTrue("$host: no error code", asked.code.isNotEmpty())
+            onMain { tab.acceptCertificate() }
             Thread.sleep(1_000)
-            assertNull(onMain { tab.certificateAsk })
+            assertEquals(ErrorPages.Kind.Insecure, onMain { tab.loadError })
         }
         // The engine refuses an exception for a host with HSTS, even when asked.
         val answer = AtomicReference<Boolean>()

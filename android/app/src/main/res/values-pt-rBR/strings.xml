@@ -59,6 +59,7 @@
     <string name="start_page_private_traces">As páginas que você abre aqui ficam fora do histórico. Capturas de tela e a prévia de apps recentes são bloqueadas.</string>
     <string name="start_page_private_end">Quando a última aba privada fecha, os cookies e o armazenamento de sites delas são apagados. As abas privadas não voltam depois que o app é fechado.</string>
     <string name="start_page_private_downloads">Os arquivos que você baixa são salvos no dispositivo, mas ficam fora da lista de downloads do perfil.</string>
+    <string name="start_page_private_passwords">Seu gerenciador de senhas não preenche nem salva senhas aqui, então ele nunca sabe quais sites você abre em abas privadas. Para entrar, copie a senha dele.</string>
     <string name="start_page_first_run_title">Suas abas fixadas e páginas recentes vão aparecer aqui</string>
     <string name="start_page_first_run_pin">Para fixar uma página, toque e segure a aba dela na lista de abas e escolha \"Fixar aba\". Adicionar um favorito pelo menu da página também fixa a aba.</string>
     <string name="start_page_first_run_profiles">%1$s é um perfil. Os logins, o histórico e os favoritos dele ficam dentro dele. Para usar uma segunda conta nos mesmos sites, toque no avatar e adicione outro perfil.</string>
@@ -679,6 +680,7 @@
     <string name="connection_secure">A conexão é segura</string>
     <string name="connection_partly_secure">A conexão não é totalmente segura</string>
     <string name="connection_not_secure">A conexão não é segura</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">O que você envia a este site, como senhas ou números de cartão, é criptografado no caminho, então outras pessoas na rede não conseguem ler.</string>
     <string name="connection_partly_secure_body">Partes desta página, como imagens, chegam por uma conexão que outras pessoas na rede podem ler ou mudar.</string>
     <string name="connection_not_secure_body">Outras pessoas na rede podem ler ou mudar o que você envia a este site e o que ele mostra. Não digite senhas nem números de cartão aqui.</string>
@@ -686,6 +688,10 @@
     <string name="certificate_issued_to">Emitido para</string>
     <string name="certificate_issued_by">Emitido por</string>
     <string name="certificate_valid_until">Válido até</string>
+    <string name="certificate_names">Nomes que abrange</string>
+    <string name="certificate_device_authority">Garantido por um certificado instalado neste dispositivo, não por uma autoridade pública: %1$s</string>
+    <string name="certificate_fingerprint">Impressão digital SHA-256</string>
+    <string name="copy_certificate_fingerprint">Copiar a impressão digital</string>
     <string name="color_blue">Azul</string>
     <string name="color_indigo">Índigo</string>
     <string name="color_purple">Roxo</string>
@@ -749,6 +755,8 @@
     <string name="image_not_available">Não foi possível carregar esta imagem</string>
     <string name="https_only">Somente conexões seguras</string>
     <string name="https_only_explanation">As páginas sempre abrem por https. Um site sem conexão segura não abre até você escolher continuar por http. Desativado, o Okapi ainda tenta https primeiro.</string>
+    <string name="trust_device_certificates">Confiar nos certificados instalados neste dispositivo</string>
+    <string name="trust_device_certificates_explanation">Desativado até você ativar. Uma autoridade certificadora instalada nas configurações do Android, por você, seu trabalho ou sua escola, pode então garantir qualquer site, e quem tem a chave dela pode ler e alterar suas páginas seguras. Ative só quando uma rede em que você confia precisar.</string>
     <string name="error_http_only_title">Sem conexão segura</string>
     <string name="error_http_only_body">%1$s não oferece uma conexão segura, então o Okapi não o abriu. Por http, qualquer pessoa na rede pode ler e mudar a página e o que você envia.</string>
     <string name="error_open_insecure">Continuar por http</string>
@@ -906,6 +914,8 @@
     <string name="certificate_problem_no_site">O certificado não indica este endereço.</string>
     <string name="certificate_problem_self_signed">O dispositivo assinou o próprio certificado, então nenhuma autoridade o garante.</string>
     <string name="certificate_problem_unknown_issuer">Uma autoridade em que o Okapi não confia emitiu o certificado.</string>
+    <string name="certificate_error_code">Código de erro: %1$s</string>
+    <string name="certificate_no_way_past">O Okapi não abre um site da internet cujo certificado não pode considerar confiável, pois alguém na rede pode estar se passando por ele. Se o site for seu, renove ou corrija o certificado dele.</string>
     <string name="certificate_continue_warning">Continue apenas se for um dispositivo seu na sua rede, como seu roteador ou NAS: outra pessoa pode estar se passando por ele. O Okapi então aceita este certificado para %1$s somente neste perfil, até você fechar o app, e um cadeado vermelho riscado no campo de endereço marca o site como Não seguro.</string>
     <string name="certificate_continue">Continuar para %1$s</string>
     <string name="not_secure">Não seguro</string>

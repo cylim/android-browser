@@ -254,6 +254,11 @@ data class Settings(
     val httpsOnly: Boolean = false,
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
     val globalPrivacyControl: Boolean = true,
+    /**
+     * Whether certificate authorities installed in Android's settings vouch for sites as the public
+     * ones do. Off by default, as in Firefox (SPEC, "Connection security").
+     */
+    val trustDeviceCertificates: Boolean = false,
     /** Secure DNS, off by default (SPEC, "Secure DNS"). */
     val secureDns: SecureDns = SecureDns(),
     /**
@@ -322,6 +327,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(ADDRESS_BAR_TOP, changed.addressBarTop)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
+            putBoolean(TRUST_DEVICE_CERTIFICATES, changed.trustDeviceCertificates)
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
             putString(DNS_CUSTOM_ADDRESS, changed.secureDns.customAddress)
             putBoolean(DNS_STRICT, changed.secureDns.strict)
@@ -399,6 +405,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             addressBarTop = preferences.getBoolean(ADDRESS_BAR_TOP, defaults.addressBarTop),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
+            trustDeviceCertificates = preferences.getBoolean(TRUST_DEVICE_CERTIFICATES, defaults.trustDeviceCertificates),
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == preferences.getString(DNS_PROVIDER, null) } ?: defaults.secureDns.provider,
                 customAddress = preferences.getString(DNS_CUSTOM_ADDRESS, null) ?: defaults.secureDns.customAddress,
@@ -438,6 +445,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val RECORDING_NOTICE_ASKED = "recording_notice_asked"
         const val HTTPS_ONLY = "https_only"
         const val GLOBAL_PRIVACY_CONTROL = "global_privacy_control"
+        const val TRUST_DEVICE_CERTIFICATES = "trust_device_certificates"
         const val DNS_PROVIDER = "dns_provider"
         const val DNS_CUSTOM_ADDRESS = "dns_custom_address"
         const val DNS_STRICT = "dns_strict"

@@ -71,6 +71,7 @@ data class BackupSettings(
     val autoplay: String? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
+    val trustDeviceCertificates: Boolean? = null,
     /** A `DnsProvider` name. */
     val dnsProvider: String? = null,
     val dnsCustomAddress: String? = null,
@@ -105,6 +106,7 @@ data class BackupSettings(
             autoplay = app.jrny.browser.site.Autoplay.entries.firstOrNull { it.name == autoplay } ?: defaults.autoplay,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
+            trustDeviceCertificates = trustDeviceCertificates ?: defaults.trustDeviceCertificates,
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,
                 customAddress = dnsCustomAddress ?: defaults.secureDns.customAddress,

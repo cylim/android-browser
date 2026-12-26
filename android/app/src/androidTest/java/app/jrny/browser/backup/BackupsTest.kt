@@ -96,7 +96,7 @@ class BackupsTest {
         device.settings.update {
             it.copy(
                 searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, tabGrid = true, addressBarTop = true, textFollowsDevice = false, textZoom = 130,
-                httpsOnly = true, globalPrivacyControl = false, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
+                httpsOnly = true, globalPrivacyControl = false, trustDeviceCertificates = true, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
                 pushDistributor = "org.example.ntfy", checkForUpdates = true, autoplay = app.jrny.browser.site.Autoplay.BlockAll,
             )
         }
@@ -155,6 +155,7 @@ class BackupsTest {
         assertEquals(source.settings, restored.settings)
         assertTrue(target.settings.settings.value.tabGrid)
         assertTrue(target.settings.settings.value.checkForUpdates)
+        assertTrue(target.settings.settings.value.trustDeviceCertificates)
         assertEquals(app.jrny.browser.site.Autoplay.BlockAll, target.settings.settings.value.autoplay)
         assertEquals(SearchEngine.Brave, target.settings.settings.value.searchEngine)
         // Which Profiles push comes along; the distributor, an app on the other device, and the subscriptions don't.

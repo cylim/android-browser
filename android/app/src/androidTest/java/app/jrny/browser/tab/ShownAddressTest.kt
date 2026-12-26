@@ -37,6 +37,7 @@ class ShownAddressTest {
         mapOf(
             "/nocontent" to "no-content",
             "/slow" to "slow:3000:<title>bank</title>",
+            "/plain" to "<title>plain</title>",
         ),
         loopback = true,
     ).also { closing += it }
@@ -89,6 +90,34 @@ class ShownAddressTest {
         asked(tab, bank, "/nocontent")
         assertEquals(shown, onMain { tab.security?.connection })
         assertEquals(PageSecurity.Connection.NotSecure, onMain { connectionOf(tab.url, tab.security) })
+    }
+
+    /**
+     * A link from a secure page to a plain http one never shows the lock of the page before: from
+     * the moment the address changes, the mark is the new page's (SPEC, "Connection security").
+     * Every change of the Tab's state is watched as it happens, so the moment before the engine
+     * reports the new page's connection is seen too.
+     */
+    @Test
+    fun aLinkToAnHttpPageNeverShowsTheSecurePagesLock() {
+        val tab = newTab()
+        onMain { tab.load("https://example.com/") }
+        await("example.com's lock", timeoutMs = 30_000) { !tab.isLoading && tab.url == "https://example.com/" && tab.security?.connection == PageSecurity.Connection.Secure }
+        val plain = bank.url("/plain")
+        val seen = java.util.Collections.synchronizedList(mutableListOf<PageSecurity.Connection?>())
+        val watch = androidx.compose.runtime.snapshots.Snapshot.registerGlobalWriteObserver {
+            androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation {
+                if (tab.url == plain) seen += connectionOf(tab.url, tab.security)
+            }
+        }
+        try {
+            app.jrny.browser.TestPages.runInPage(tab, "location.href = '$plain'")
+            await("the http page", timeoutMs = 15_000) { !tab.isLoading && tab.url == plain && tab.title == "plain" }
+        } finally {
+            watch.dispose()
+        }
+        assertEquals(true, seen.isNotEmpty())
+        assertEquals("the http page showed another mark than the crossed lock", emptyList<Any?>(), seen.filter { it != PageSecurity.Connection.NotSecure })
     }
 
     @Test

@@ -62,4 +62,46 @@ class PrivateStorageTest {
             }
         }
     }
+
+    /**
+     * An ended private store's cookies go from the engine's memory, even while another Profile's
+     * Private Tab keeps the engine's private cookie store open. GeckoView's own clearing of a
+     * store reaches only the cookies on disk, so without Okapi's second pass this count stays at
+     * one. No page can reach that store again, so the test reads it through the engine.
+     */
+    @Test
+    fun anEndedPrivateStoresCookiesGoFromMemoryWhileAnotherPrivateTabStaysOpen() {
+        TestServer(mapOf("/cookie" to "<title>set</title><script>document.cookie='k=v; max-age=3600'; document.title='set'</script>")).use { server ->
+            val ended = WebProfile.privateOf(ProfileId("test-private-cookies"), 1)
+            val other = onMain { Tab(context, WebProfile.privateOf(ProfileId("test-private-cookies-other"), 1)) }
+            val tab = onMain { Tab(context, ended) }
+            var closed = false
+            try {
+                onMain { other.load(server.url("/cookie")) }
+                onMain { tab.load(server.url("/cookie")) }
+                await("both set their cookie") { tab.title == "set" && other.title == "set" }
+                assertEquals(1, count(ended))
+                onMain { tab.destroy() }
+                closed = true
+                val finished = java.util.concurrent.atomic.AtomicReference<Boolean>()
+                onMain { ended.clear(context) { finished.set(it) } }
+                await("cleared", timeoutMs = 20_000) { finished.get() != null }
+                assertEquals("the engine answered that the wipe finished", true, finished.get())
+                assertEquals("cookies left in memory", 0, count(ended))
+                // The other Profile's Private Tab keeps its own.
+                assertEquals(1, count(other.profile))
+            } finally {
+                onMain { other.destroy() }
+                if (!closed) onMain { tab.destroy() }
+            }
+        }
+    }
+
+    private fun count(profile: WebProfile): Int? {
+        val found = java.util.concurrent.atomic.AtomicReference<Int?>()
+        val answered = java.util.concurrent.CountDownLatch(1)
+        onMain { app.jrny.browser.engine.InsecureSites.cookieCount(profile) { found.set(it); answered.countDown() } }
+        assertTrue("the engine answered", answered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        return found.get()
+    }
 }

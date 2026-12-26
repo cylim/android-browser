@@ -1577,6 +1577,55 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * A page that writes a cookie and a site database entry every few milliseconds, and once more as
+     * it unloads, can't write them back over the wipe: the Profile's pages end before it and load
+     * again only once it is done (SPEC, "Clear browsing data"). Each load says what it found before
+     * it writes.
+     */
+    @Test
+    fun aPageThatKeepsWritingFindsNothingOnceTheProfileIsCleared() {
+        val writer = "<title>loading</title><script>" +
+            "var cookie = document.cookie.indexOf('back=') >= 0;" +
+            "var open = indexedDB.open('okapi-wipe', 1);" +
+            "open.onupgradeneeded = function () { open.result.createObjectStore('s') };" +
+            "open.onsuccess = function () {" +
+            "  var db = open.result;" +
+            "  var count = db.transaction('s', 'readonly').objectStore('s').count();" +
+            "  count.onsuccess = function () {" +
+            "    document.title = 'found cookie ' + cookie + ' idb ' + count.result + ' at ' + Date.now();" +
+            "    function write() { document.cookie = 'back=' + Date.now() + '; max-age=600'; db.transaction('s', 'readwrite').objectStore('s').put(Date.now(), 'k') }" +
+            "    setInterval(write, 2);" +
+            "    addEventListener('pagehide', write);" +
+            "  };" +
+            "};" +
+            "</script>"
+        // On 127.0.0.1, a host of its own: other tests' pages on the network address get none of its cookies.
+        TestServer(mapOf("/writer" to writer), loopback = true).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            onMain { mine.load(server.url("/writer")) }
+            await("first load") { mine.title.startsWith("found cookie false idb 0") }
+            Thread.sleep(300)
+            onMain { mine.reload() }
+            await("it wrote both") { mine.title.startsWith("found cookie true idb 1") }
+            repeat(5) { n ->
+                Thread.sleep(300)
+                val before = onMain { mine.title }
+                onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+                await("load ${n + 1} after the clear") { mine.title != before && mine.title.startsWith("found") }
+                val found = onMain { mine.title }
+                assertTrue("clear ${n + 1}: $found", found.startsWith("found cookie false idb 0"))
+            }
+            // Leaves nothing behind for the tests after it.
+            load(mine, TestPages.page("<title>done</title>"), "done")
+            val cleared = java.util.concurrent.CountDownLatch(1)
+            onMain { WebProfile.of(personal.id).clear(context) { cleared.countDown() } }
+            assertTrue(cleared.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        }
+    }
+
     @Test
     fun removingADownloadStopsItIfItIsStillRunningWhateverTheListLastShowed() {
         val browser = newBrowser()
@@ -2416,6 +2465,62 @@ class BrowserStateTest {
             await("decided ask") { tab.permissionAsk?.decided == true }
             onMain { tab.permissionAsk!!.grant() }
             await("granted") { tab.title == "granted" }
+        }
+    }
+
+    /** "Always allow" in one Profile is that Profile's: the same site in another Profile asks again (SPEC, "Site permissions and Site settings"). */
+    @Test
+    fun aSiteAllowedInOneProfileStillAsksInAnother() {
+        InstrumentationRegistry.getInstrumentation().uiAutomation.grantRuntimePermission(context.packageName, android.Manifest.permission.CAMERA)
+        TestServer(mapOf("/cam" to askForCamera), loopback = true).use { server ->
+            val url = server.url("/cam")
+            val origin = app.jrny.browser.site.SiteOrigin.of(url)!!
+            val (personal, work) = personalAndWork()
+            runBlocking { repositories.siteSettings.set(personal.id, origin, app.jrny.browser.site.SiteSetting.Camera, true) }
+            val browser = newBrowser()
+            runBlocking { profiles.activate(work.id) }
+            await("work active") { browser.active.value?.profile?.id == work.id }
+            val tab = show(browser, active(browser).selected.id)
+            onMain { tab.load(url) }
+            await("asked") { tab.permissionAsk != null }
+            assertFalse("Work took Personal's answer", onMain { tab.permissionAsk!!.decided })
+            onMain { tab.permissionAsk!!.deny() }
+            await("denied") { tab.title == "denied" }
+        }
+    }
+
+    /**
+     * A site's sign-in asked while its Tab is behind another waits for the Tab, and shows once it is
+     * shown, as in Firefox and Chrome. "Open in new Tab" opens a Tab that loads only once shown, and
+     * a Tab left behind while its page loads keeps the ask.
+     */
+    @Test
+    fun aSignInAskedBehindAnotherTabShowsOnceTheTabDoes() {
+        TestServer(mapOf("/secret" to "auth:ana:s3cret:<title>secret</title>", "/plain" to "<title>plain</title>")).use { server ->
+            val browser = newBrowser()
+            val profile = active(browser).profile
+            val first = active(browser).selected
+            val shown = show(browser, first.id)
+            load(shown, server.url("/plain"), "plain")
+
+            // Opened behind from the link menu.
+            onMain { browser.openInNewTab(first, server.url("/secret")) }
+            await("opened behind") { browser.active.value?.tabs?.size == 2 }
+            val behind = active(browser).tabs.single { it.id != first.id }
+            assertEquals(first.id, active(browser).selected.id)
+            onMain { browser.selectTab(profile, behind.id) }
+            val tab = show(browser, behind.id)
+            await("the sign-in once shown") { tab.httpAuth != null }
+            onMain { tab.httpAuth!!.cancel() }
+
+            // Asked while the Tab is behind another.
+            onMain { browser.selectTab(profile, first.id) }
+            show(browser, first.id)
+            onMain { tab.load(server.url("/secret")) }
+            await("asked behind") { tab.httpAuth != null }
+            onMain { browser.selectTab(profile, behind.id) }
+            show(browser, behind.id)
+            assertTrue("the sign-in went while the Tab was behind", onMain { tab.httpAuth != null })
         }
     }
 

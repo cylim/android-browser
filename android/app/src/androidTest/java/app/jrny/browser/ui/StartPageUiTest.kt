@@ -319,6 +319,8 @@ class StartPageUiTest {
         show(PHONE_PORTRAIT, selected = private)
         compose.onNodeWithTag("start-page-private").assertIsDisplayed()
         compose.onNodeWithTag("start-page-private").assert(contains("history"))
+        // A Private Tab's fields never reach the password manager, and the person is told before they need it.
+        compose.onNodeWithTag("start-page-private").assert(contains("password manager doesn't fill"))
         compose.onNodeWithTag("start-page-private-mark", useUnmergedTree = true).assertExists()
         compose.onNodeWithTag("start-page-pinned").assertDoesNotExist()
         compose.onNodeWithTag("start-page-recent").assertDoesNotExist()

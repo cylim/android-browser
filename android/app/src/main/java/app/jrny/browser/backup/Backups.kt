@@ -283,6 +283,7 @@ class Backups(
         autoplay = autoplay.name,
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
+        trustDeviceCertificates = trustDeviceCertificates,
         dnsProvider = secureDns.provider.name,
         dnsCustomAddress = secureDns.customAddress,
         dnsStrict = secureDns.strict,

@@ -57,6 +57,7 @@
     <string name="start_page_private_traces">Burada açılan sayfalar geçmişe girmez. Ekran görüntüleri ve son uygulamalar önizlemesi engellenir.</string>
     <string name="start_page_private_end">Son gizli sekme kapandığında çerezleri ve site depolaması silinir. Gizli sekmeler uygulama kapandıktan sonra geri gelmez.</string>
     <string name="start_page_private_downloads">İndirmeler cihaza kaydedilir ama profilin indirmeler listesine girmez.</string>
+    <string name="start_page_private_passwords">Parola yöneticiniz burada parola doldurmaz veya kaydetmez, böylece gizli sekmelerde hangi siteleri açtığınızı hiç öğrenmez. Oturum açmak için parolayı ondan kopyalayın.</string>
     <string name="start_page_first_run_title">Sabitlenmiş sekmeler ve son sayfalar burada görünür</string>
     <string name="start_page_first_run_pin">Bir sayfayı sabitlemek için sekme listesinde sekmesine basılı tutun ve \"Sekmeyi sabitle\"yi seçin. Sayfa menüsünden yer işareti eklemek de sekmesini sabitler.</string>
     <string name="start_page_first_run_profiles">%1$s bir profildir. Oturumları, geçmişi ve yer işaretleri onda kalır. Aynı sitelerde ikinci bir hesap kullanmak için avatara dokunun ve başka bir profil ekleyin.</string>
@@ -660,6 +661,7 @@
     <string name="connection_secure">Bağlantı güvenli</string>
     <string name="connection_partly_secure">Bağlantı tamamen güvenli değil</string>
     <string name="connection_not_secure">Bağlantı güvenli değil</string>
+    <string name="site_and_connection">%1$s, %2$s</string>
     <string name="connection_secure_body">Bu siteye gönderdikleriniz, örneğin parolalar veya kart numaraları, yolda şifrelenir, bu yüzden ağdaki diğerleri bunları okuyamaz.</string>
     <string name="connection_partly_secure_body">Bu sayfanın görseller gibi bazı kısımları, ağdaki diğerlerinin okuyabileceği veya değiştirebileceği bir bağlantı üzerinden gelir.</string>
     <string name="connection_not_secure_body">Ağdaki diğerleri bu siteye gönderdiklerinizi ve sitenin size gösterdiklerini okuyabilir veya değiştirebilir. Buraya parola veya kart numarası girmeyin.</string>
@@ -667,6 +669,10 @@
     <string name="certificate_issued_to">Verildiği taraf</string>
     <string name="certificate_issued_by">Veren</string>
     <string name="certificate_valid_until">Geçerlilik sonu</string>
+    <string name="certificate_names">Kapsadığı adlar</string>
+    <string name="certificate_device_authority">Kamuya açık bir yetkili değil, bu cihaza yüklenen bir sertifika kefil oluyor: %1$s</string>
+    <string name="certificate_fingerprint">SHA-256 parmak izi</string>
+    <string name="copy_certificate_fingerprint">Parmak izini kopyala</string>
     <string name="color_blue">Mavi</string>
     <string name="color_indigo">Çivit mavisi</string>
     <string name="color_purple">Mor</string>
@@ -729,6 +735,8 @@
     <string name="image_not_available">Bu görsel yüklenemedi</string>
     <string name="https_only">Yalnızca güvenli bağlantılar</string>
     <string name="https_only_explanation">Sayfalar her zaman https üzerinden açılır. Güvenli bağlantısı olmayan bir site, http ile devam etmeyi seçmedikçe açılmaz. Kapalıyken Okapi yine de önce https\'yi dener.</string>
+    <string name="trust_device_certificates">Bu cihaza yüklenen sertifikalara güven</string>
+    <string name="trust_device_certificates_explanation">Siz açana kadar kapalıdır. Açıkken sizin, işyerinizin veya okulunuzun Android ayarlarına yüklediği bir sertifika yetkilisi her siteye kefil olabilir ve anahtarına sahip olan kişi güvenli sayfalarınızı okuyup değiştirebilir. Yalnızca güvendiğiniz bir ağ gerektirdiğinde açın.</string>
     <string name="error_http_only_title">Güvenli bağlantı yok</string>
     <string name="error_http_only_body">%1$s güvenli bağlantı sunmuyor, bu yüzden Okapi açmadı. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyabilir ve değiştirebilir.</string>
     <string name="error_open_insecure">http ile devam et</string>
@@ -885,6 +893,8 @@
     <string name="certificate_problem_no_site">Sertifikası bu adresi içermiyor.</string>
     <string name="certificate_problem_self_signed">Cihaz sertifikasını kendisi imzalamış, bu yüzden hiçbir yetkili kuruluş ona kefil değil.</string>
     <string name="certificate_problem_unknown_issuer">Sertifikasını Okapi\'nin güvenmediği bir kuruluş verdi.</string>
+    <string name="certificate_error_code">Hata kodu: %1$s</string>
+    <string name="certificate_no_way_past">Okapi, sertifikasına güvenemediği bir internet sitesini açmaz, çünkü ağdaki biri o siteymiş gibi davranıyor olabilir. Site sizinse sertifikasını yenileyin veya düzeltin.</string>
     <string name="certificate_continue_warning">Yalnızca bu, ağınızdaki kendi cihazınızsa devam edin, örneğin yönlendiriciniz veya NAS\'ınız: başka biri onun kılığına giriyor olabilir. Okapi bundan sonra uygulamayı kapatana kadar bu sertifikayı %1$s için yalnızca bu profilde kabul eder ve adres alanındaki kırmızı, üstü çizili kilit siteyi Güvenli değil olarak işaretler.</string>
     <string name="certificate_continue">%1$s adresine devam et</string>
     <string name="not_secure">Güvenli değil</string>

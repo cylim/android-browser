@@ -475,6 +475,8 @@ private fun PrivateNote(profile: Profile, cardColor: Color, modifier: Modifier) 
             stringResource(R.string.start_page_private_traces),
             stringResource(R.string.start_page_private_end),
             stringResource(R.string.start_page_private_downloads),
+            // Android Autofill would hand the password manager every site the Tab opens (SPEC, "Private Tabs").
+            stringResource(R.string.start_page_private_passwords),
         ),
         cardColor = cardColor,
         tag = "start-page-private",

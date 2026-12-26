@@ -22,10 +22,17 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -34,6 +41,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -45,6 +55,8 @@ import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.PageSecurity
 import app.jrny.browser.tab.PageSecurity.Connection
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The connection of a web page at [url], as [security] says, or as its scheme says until the
@@ -64,7 +76,12 @@ fun connectionOf(url: String?, security: PageSecurity?): Connection? = when {
  * crossed lock for one that isn't. A tap shows the site, the connection and its certificate, with
  * [onSiteSettings] the way to the site's settings, and with [onClearSiteData] a way to clear the
  * site's cookies and data where the page keeps them.
+ *
+ * [named] is for the Rail, which has no address field beside the mark: a screen reader then hears
+ * the site with the connection, a long press shows the site, and a crossed lock takes the error
+ * color (SPEC, "Sidebar").
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SiteSecurityButton(
     url: String?,
@@ -72,21 +89,37 @@ fun SiteSecurityButton(
     private: Boolean,
     onSiteSettings: (() -> Unit)?,
     onClearSiteData: (() -> Unit)? = null,
+    named: Boolean = false,
 ) {
     val connection = connectionOf(url, security) ?: return
     var open by rememberSaveable { mutableStateOf(false) }
-    IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
-        // A certificate the person let through is marked apart from plain http, also when the
-        // field has no room for "Not secure", and a screen reader reads it as that (SPEC, "Error pages").
-        Icon(
-            iconOf(connection),
-            stringResource(if (security?.exception == true) R.string.not_secure else titleOf(connection)),
-            tint = if (security?.exception == true) MaterialTheme.colorScheme.error else LocalContentColor.current,
-        )
+    val host = security?.host?.ifEmpty { null } ?: WebAddress.hostOf(url)
+    // A certificate the person let through is marked apart from plain http, also when the
+    // field has no room for "Not secure", and a screen reader reads it as that (SPEC, "Error pages").
+    val exception = security?.exception == true
+    val title = stringResource(if (exception) R.string.not_secure else titleOf(connection))
+    val warns = exception || (named && connection == Connection.NotSecure)
+    val mark = @Composable {
+        IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
+            Icon(
+                iconOf(connection),
+                if (named) stringResource(R.string.site_and_connection, host, title) else title,
+                tint = if (warns) MaterialTheme.colorScheme.error else LocalContentColor.current,
+            )
+        }
+    }
+    if (named) {
+        TooltipBox(
+            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.End),
+            tooltip = { PlainTooltip { Text(host, modifier = Modifier.testTag("site-security-tooltip")) } },
+            state = rememberTooltipState(),
+        ) { mark() }
+    } else {
+        mark()
     }
     if (open) {
         SiteSecuritySheet(
-            host = security?.host?.ifEmpty { null } ?: WebAddress.hostOf(url),
+            host = host,
             connection = connection,
             certificate = security?.certificate,
             private = private,
@@ -137,7 +170,7 @@ private fun SiteSecuritySheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
-            certificate?.let { CertificateDetails(it) }
+            certificate?.let { CertificateDetails(it, private) }
             if (onSiteSettings != null) {
                 // Its text lines up with the text above: the button's own padding reaches past it.
                 TextButton(onClick = onSiteSettings, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp).testTag("site-security-settings")) {
@@ -168,9 +201,13 @@ private fun SiteSecuritySheet(
     }
 }
 
-/** Whom the certificate names, who issued it and until when it is valid. */
+/**
+ * Whom the certificate names, who issued it, until when it is valid, the names it is for and its
+ * SHA-256 fingerprint, which a Copy button puts on the clipboard, so a person can compare it with
+ * the one the site's owner gives, as on a network that may read its traffic (SPEC, "Connection security").
+ */
 @Composable
-private fun CertificateDetails(certificate: java.security.cert.X509Certificate) {
+private fun CertificateDetails(certificate: java.security.cert.X509Certificate, private: Boolean) {
     val context = LocalContext.current
     val ssl = remember(certificate) { SslCertificate(certificate) }
     Text(
@@ -188,16 +225,51 @@ private fun CertificateDetails(certificate: java.security.cert.X509Certificate) 
     }
     Line(R.string.certificate_issued_to, listOf(ssl.issuedTo.cName, ssl.issuedTo.oName).filter { it.isNotBlank() }.distinct().joinToString("\n"))
     Line(R.string.certificate_issued_by, listOf(ssl.issuedBy.oName, ssl.issuedBy.cName).filter { it.isNotBlank() }.distinct().joinToString("\n"))
+    val authority by produceState<SslCertificate?>(null, certificate) {
+        value = withContext(Dispatchers.IO) {
+            CertificateFacts.deviceAuthority(certificate, CertificateFacts.installedAuthorities())?.let(::SslCertificate)
+        }
+    }
+    authority?.let { installed ->
+        val name = listOf(installed.issuedTo.oName, installed.issuedTo.cName).firstOrNull { it.isNotBlank() }.orEmpty()
+        Text(
+            stringResource(R.string.certificate_device_authority, name),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("certificate-device-authority"),
+        )
+    }
     Line(R.string.certificate_valid_until, DateFormat.getLongDateFormat(context).format(certificate.notAfter))
+    val names = remember(certificate) { CertificateFacts.names(certificate) }
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Column { Line(R.string.certificate_names, names.joinToString("\n")) }
+    }
+    val fingerprint = remember(certificate) { CertificateFacts.sha256(certificate) }
+    val label = stringResource(R.string.certificate_fingerprint)
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                Text(
+                    fingerprint,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+                    modifier = Modifier.testTag("certificate-fingerprint"),
+                )
+            }
+        }
+        IconButton(onClick = { Sharing.copyText(context, label, fingerprint, private) }, modifier = Modifier.testTag("certificate-fingerprint-copy")) {
+            Icon(JrnyIcons.ContentCopy, stringResource(R.string.copy_certificate_fingerprint))
+        }
+    }
 }
 
-private fun iconOf(connection: Connection): ImageVector = when (connection) {
+internal fun iconOf(connection: Connection): ImageVector = when (connection) {
     Connection.Secure -> Icons.Filled.Lock
     Connection.PartlySecure -> Icons.Filled.Info
     Connection.NotSecure -> JrnyIcons.NotSecure
 }
 
-private fun titleOf(connection: Connection): Int = when (connection) {
+internal fun titleOf(connection: Connection): Int = when (connection) {
     Connection.Secure -> R.string.connection_secure
     Connection.PartlySecure -> R.string.connection_partly_secure
     Connection.NotSecure -> R.string.connection_not_secure

@@ -154,6 +154,8 @@ fun SidebarLayout(
                         slots.findBar?.let { findBar ->
                             findBar(Modifier.fillMaxWidth().padding(bottom = GUTTER), FIND_BAR_SHAPE)
                         }
+                        // The Rail has no address field: whose page takes what is typed shows here.
+                        if (collapsed && tab.typing) RailSiteLine(tab, Modifier.padding(bottom = GUTTER))
                         PageView(tab, Modifier.fillMaxWidth().weight(1f), covered = startPage != null, overlay = if (startPage == null) prompt else ({}))
                     }
                     if (startPage != null) {
@@ -279,6 +281,8 @@ private fun Rail(tab: Tab, profiles: ProfilesUi, slots: WindowSlots, onExpand: (
         ForwardButton(tab)
         ReloadOrStopButton(tab)
         slots.pageMenu()
+        // The page's connection, named with its site, since no address field shows it here.
+        slots.siteMark()
         Spacer(Modifier.weight(1f))
         Box {
             var menu by remember { mutableStateOf(false) }

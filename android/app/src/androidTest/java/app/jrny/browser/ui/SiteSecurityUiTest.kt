@@ -1,8 +1,13 @@
 package app.jrny.browser.ui
 
 import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -13,6 +18,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages
 import app.jrny.browser.TestServer
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
@@ -23,6 +29,7 @@ import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,6 +61,11 @@ class SiteSecurityUiTest {
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == "form" && tab.security != null }
     }
 
+    private fun fitsTheScreen(size: DpSize): Boolean {
+        val metrics = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics
+        return size.width.value <= metrics.widthPixels / metrics.density && size.height.value <= metrics.heightPixels / metrics.density
+    }
+
     private fun show(size: DpSize, private: Boolean) = compose.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
             JrnyTheme {
@@ -82,6 +94,90 @@ class SiteSecurityUiTest {
         // The way to the site's settings.
         compose.onNodeWithTag("site-security-settings").performClick()
         compose.onNodeWithTag("panel-SiteSettings").assertExists()
+    }
+
+    /** The Rail has no address field, so its own mark names the site and warns (SPEC, "Sidebar"). */
+    @Test
+    fun inTheRailTheMarkNamesTheSite() {
+        loadHttpPage(private = false)
+        show(TABLET_LANDSCAPE, private = false)
+        val host = server.url("/").substringAfter("://").substringBefore(':')
+        compose.onNodeWithContentDescription("Hide sidebar").performClick()
+        compose.onNodeWithTag("sidebar-rail").assertExists()
+        // Nothing is typed into the page, so no line covers its top.
+        compose.onNodeWithTag("rail-site").assertDoesNotExist()
+        compose.onNode(hasTestTag("site-security") and hasAnyAncestor(hasTestTag("sidebar-rail")))
+            .assertContentDescriptionEquals("$host, Connection is not secure")
+            .performClick()
+        compose.onNodeWithTag("site-security-host").assertTextEquals(host)
+    }
+
+    /** The line the Rail shows over the page while a field of it has the keyboard: the site, after "Not secure". */
+    @Test
+    fun theRailsSiteLineNamesTheSiteAfterNotSecure() {
+        loadHttpPage(private = false)
+        val host = server.url("/").substringAfter("://").substringBefore(':')
+        compose.setContent { JrnyTheme { RailSiteLine(tab) } }
+        compose.onNodeWithTag("rail-site").assertIsDisplayed().assertContentDescriptionEquals("$host, Not secure")
+        compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNode(hasTestTag("address-site-owner"), useUnmergedTree = true).assertTextEquals(host)
+    }
+
+    /**
+     * In the Rail, a field of the page that takes the keyboard brings the site and "Not secure"
+     * across the page's top, and it goes when the field lets go (SPEC, "Sidebar"). Only where a
+     * tablet-sized window is the real size: on a phone the keyboard squeezes a forced tablet-sized
+     * window's page to nothing.
+     */
+    @Test
+    fun inTheRailTypingIntoThePageShowsWhoseItIs() {
+        assumeTrue(fitsTheScreen(TABLET_LANDSCAPE))
+        loadHttpPage(private = false)
+        show(TABLET_LANDSCAPE, private = false)
+        val host = server.url("/").substringAfter("://").substringBefore(':')
+        compose.onNodeWithContentDescription("Hide sidebar").performClick()
+        compose.onNodeWithTag("rail-site").assertDoesNotExist()
+
+        TestPages.runInPage(tab, "document.querySelector('input').focus()")
+        compose.waitUntil(10_000) { tab.typing }
+        compose.onNodeWithTag("rail-site").assertIsDisplayed().assertContentDescriptionEquals("$host, Not secure")
+        compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertIsDisplayed()
+
+        TestPages.runInPage(tab, "document.querySelector('input').blur()")
+        compose.waitUntil(10_000) { !tab.typing }
+        compose.onNodeWithTag("rail-site").assertDoesNotExist()
+    }
+
+    /** The sheet shows the certificate's SHA-256 fingerprint and the names it covers, and Copy puts the fingerprint on the clipboard. */
+    @Test
+    fun theSheetShowsTheCertificatesFingerprintAndCopiesIt() {
+        val certificate = app.jrny.browser.TestCertificate.certificate
+        val security = app.jrny.browser.tab.PageSecurity("localhost", Connection.Secure, certificate)
+        compose.setContent { JrnyTheme { SiteSecurityButton("https://localhost/", security, private = false, onSiteSettings = null) } }
+        compose.onNodeWithTag("site-security").performClick()
+        val fingerprint = CertificateFacts.sha256(certificate)
+        compose.onNodeWithTag("certificate-fingerprint").assertTextEquals(fingerprint)
+        compose.onNodeWithTag("certificate-fingerprint-copy").performClick()
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val clip = compose.runOnUiThread { context.getSystemService(android.content.ClipboardManager::class.java).primaryClip }
+        assertEquals(fingerprint, clip?.getItemAt(0)?.text?.toString())
+        CertificateFacts.names(certificate).forEach { compose.onNodeWithText(it, substring = true).assertExists() }
+    }
+
+    /**
+     * A site that an authority installed on the device vouches for says so in the sheet, with the
+     * authority's name, as only the device's settings, not a public authority, stand behind it.
+     * Needs the test authority of [app.jrny.browser.DeviceAuthority] given and installed, as docs/security-observations.md says.
+     */
+    @Test
+    fun theSheetNamesAnAuthorityInstalledOnTheDevice() {
+        assumeTrue("the test authority is installed", app.jrny.browser.DeviceAuthority.installed)
+        val security = app.jrny.browser.tab.PageSecurity("127.0.0.1", Connection.Secure, app.jrny.browser.DeviceAuthority.site)
+        compose.setContent { JrnyTheme { SiteSecurityButton("https://127.0.0.1/", security, private = false, onSiteSettings = null) } }
+        compose.onNodeWithTag("site-security").performClick()
+        compose.waitUntil(10_000) { compose.onAllNodesWithTag("certificate-device-authority").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("certificate-device-authority")
+            .assertTextEquals("Vouched for by a certificate installed on this device, not by a public authority: Okapi Test Authority")
     }
 
     /** A certificate the person let through is read out as "Not secure", as the certificate dialog says (SPEC, "Error pages"). */

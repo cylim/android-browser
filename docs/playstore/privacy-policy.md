@@ -159,7 +159,7 @@ Each Profile can open Private Tabs. Private Tabs:
 - don't keep site icons
 - show no page pictures elsewhere: the Tab Overview's grid pictures a Private Tab's page only while a Private Tab is showing, keeps the picture in memory only, and drops it when the Tab closes
 
-Their cookies and site storage are kept in memory. Once the last Private Tab of the Profile closes, no page can reach them again, and the engine drops them from memory once no Private Tab is open in the app, or when Android ends it. Site databases (IndexedDB) are the one exception: the engine writes them to disk encrypted, with a key it holds only in memory, and deletes them once no Private Tab is open. If Android ends the app first, the key goes with it, so what is left can't be read. A file you download in a Private Tab is saved to your Downloads folder, but isn't added to the Profile's list of downloads.
+Their cookies and site storage are kept in memory. Once the last Private Tab of the Profile closes, no page can reach them again, and Okapi has the engine delete their cookies from memory right then. Site databases (IndexedDB) are the one exception: the engine writes them to disk encrypted, with a key it holds only in memory, and deletes them once no Private Tab is open. If Android ends the app first, the key goes with it, so what is left can't be read. A file you download in a Private Tab is saved to your Downloads folder, but isn't added to the Profile's list of downloads.
 
 Private Tabs don't hide you from the sites you open, from your network or from Safe Browsing. Sites still receive what is listed under "Sites you open".
 

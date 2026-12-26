@@ -139,6 +139,8 @@ object Engine {
         }
         // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
         if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
+        // The engine reads the authorities a person installed (AndroidCAStore's "user:" entries) only with this on.
+        if (settings.enterpriseRootsEnabled != pages.deviceCertificates) settings.setEnterpriseRootsEnabled(pages.deviceCertificates)
         // Secure DNS: the engine asks the chosen resolver over https, and with [PageSettings.dnsStrict]
         // never the network's own (SPEC, "Secure DNS").
         val resolver = pages.dnsResolver
@@ -191,6 +193,11 @@ object Engine {
      * - A site embedded in a page that asks for its cookies there (the Storage Access API) is
      *   never given them by the engine alone: the person is asked. Sign-in popups and sign-in
      *   redirects still get them without asking, as in Firefox (SPEC, "Data protection").
+     * - Web Authentication (passkeys and security keys) is off, so pages see no
+     *   `PublicKeyCredential` and offer their other sign-ins. GeckoView 162 hands every request to
+     *   `WebAuthnTokenManager`, whose class needs Google's FIDO library to load, even on its way to
+     *   Android's Credential Manager. The build leaves that library out (ADR 0002), so one call
+     *   from any page ended the whole app (SPEC, "Passwords and passkeys", ADR 0017).
      */
     internal val PREFS = mapOf(
         "browser.download.open_pdf_attachments_inline" to false,
@@ -202,6 +209,7 @@ object Engine {
         "dom.security.https_first" to true,
         "dom.security.https_first_pbm" to true,
         "dom.storage_access.auto_grants" to false,
+        "security.webauth.webauthn" to false,
     )
 
     /**
@@ -249,18 +257,22 @@ object Engine {
     /**
      * Deletes everything the session context [contextId] keeps: cookies, site storage, cache.
      * One asked for before Gecko has started might not reach it, so it is handed over only once
-     * Gecko has started ([whenStarted]). GeckoView gives no word when the wipe is done; [handedOver]
-     * runs right after it is handed over.
+     * Gecko has started ([whenStarted]). GeckoView's own call gives no word when the wipe is done,
+     * so the built-in extension makes the engine's same wipe and answers once every part of it
+     * has finished; [done] then gets true. Without the extension, as in the first moments after a
+     * start, GeckoView's call does it, and [done] gets false right after it is handed over.
      */
-    fun clearContext(context: Context, contextId: String, handedOver: () -> Unit = {}) {
+    fun clearContext(context: Context, contextId: String, done: (finished: Boolean) -> Unit = {}) {
         val storage = runtime(context).storageController
         // The certificates the person chose for its sites go too (SPEC, "Client certificates").
         app.jrny.browser.tab.ClientCertificates.forget(contextId)
         // And the engine's own memory of them, which its wipe of the context leaves.
         InsecureSites.forgetClientCertificates(contextId)
         whenStarted {
-            storage.clearDataForSessionContext(contextId)
-            handedOver()
+            InsecureSites.clearContext(contextId) { finished ->
+                if (!finished) storage.clearDataForSessionContext(contextId)
+                done(finished)
+            }
         }
     }
 
@@ -317,6 +329,8 @@ data class PageSettings(
     val dnsStrict: Boolean = false,
     /** The languages the engine translates as their pages load (SPEC, "Translate pages"). */
     val alwaysTranslate: Set<String> = emptySet(),
+    /** Whether certificate authorities installed in Android's settings are trusted (SPEC, "Connection security"). */
+    val deviceCertificates: Boolean = false,
 )
 
 /**
@@ -337,4 +351,4 @@ fun app.jrny.browser.settings.Settings.darkness(deviceDark: Boolean): Darkness {
 
 /** The engine's part of these settings, which every window that shows pages gives it. */
 fun app.jrny.browser.settings.Settings.pageSettings(deviceDark: Boolean): PageSettings =
-    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, darkness(deviceDark).pages, httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate)
+    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, darkness(deviceDark).pages, httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate, trustDeviceCertificates)
