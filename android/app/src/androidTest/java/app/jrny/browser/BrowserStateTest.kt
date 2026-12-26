@@ -2379,6 +2379,27 @@ class BrowserStateTest {
     }
 
     @Test
+    fun retryOnTheNotificationOfAFileOfAProfileNotShownShowsThatProfileAndTriesIt() {
+        TestServer(mapOf("/work.txt" to "ranged:work.txt:0123456789")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            val personal = active(browser).profile
+            val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).also { profiles.activate(personal.id) } }
+            await("Personal shown") { browser.active.value?.profile?.id == personal.id && browser.profiles.value.size == 2 }
+            Thread.sleep(500)
+            assertEquals(personal.id, onMain { browser.active.value!!.profile.id })
+            runBlocking { repositories.downloads.addSaved(work.id, "content://test/work.txt", DownloadRequest(server.url("/work.txt"), "work.txt", "text/plain", 10, validator = "\"v1\"")) }
+            downloader.status["content://test/work.txt"] = DownloadStatus.Failed(Failure.Network)
+            downloader.partial["content://test/work.txt"] = 4
+            onMain { browser.retrySaved("content://test/work.txt") }
+            // The file is fetched only while its Profile is shown, so Retry shows it.
+            await("Work shown") { browser.active.value?.profile?.id == work.id }
+            await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
+            assertEquals(listOf("content://test/work.txt" to "456789"), downloader.resumed.map { it.first to String(it.third) })
+        }
+    }
+
+    @Test
     fun aRetryThatCantReachTheSiteOrGoesOnByItselfOpensNoTab() {
         TestServer(mapOf("/page.html" to "<title>a page</title>")).use { server ->
             val browser = newBrowser()

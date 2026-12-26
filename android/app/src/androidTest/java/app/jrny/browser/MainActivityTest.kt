@@ -218,10 +218,13 @@ class MainActivityTest {
         compose.activityRule.scenario.onActivity { browser = it.browser }
         val profile = browser!!.activeProfile.value!!
         compose.runOnUiThread { browser!!.update(profile.copy(locked = true)) }
+        // The window hears that it floats a moment after Android says so.
+        val heard = java.util.concurrent.atomic.AtomicBoolean(false)
+        compose.activityRule.scenario.onActivity { it.addOnPictureInPictureModeChangedListener { info -> if (info.isInPictureInPictureMode) heard.set(true) } }
         fun floating(): Boolean {
             var floating = false
             compose.activityRule.scenario.onActivity { floating = it.isInPictureInPictureMode }
-            return floating
+            return floating && heard.get()
         }
         try {
             await("lock saved") { browser!!.activeProfile.value?.locked == true }

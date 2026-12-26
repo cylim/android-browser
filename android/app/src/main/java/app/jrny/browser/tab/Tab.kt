@@ -322,6 +322,7 @@ class Tab(
         val shown = listen ?: return
         listen = null
         shown.end()
+        reader?.unmark()
         if (media !== shown.media) return
         media = held.also { held = null }
         MediaPlayback.changed(context, this)

@@ -260,7 +260,9 @@ object Engine {
      * Gecko has started ([whenStarted]). GeckoView's own call gives no word when the wipe is done,
      * so the built-in extension makes the engine's same wipe and answers once every part of it
      * has finished; [done] then gets true. Without the extension, as in the first moments after a
-     * start, GeckoView's call does it, and [done] gets false right after it is handed over.
+     * start, GeckoView's call does it, and [done] gets false right after it is handed over. An
+     * extension that hasn't answered within [CLEAR_WAIT_MS] counts as absent, so every caller
+     * gets an answer, and the pages it holds come back.
      */
     fun clearContext(context: Context, contextId: String, done: (finished: Boolean) -> Unit = {}) {
         val storage = runtime(context).storageController
@@ -268,13 +270,20 @@ object Engine {
         app.jrny.browser.tab.ClientCertificates.forget(contextId)
         // And the engine's own memory of them, which its wipe of the context leaves.
         InsecureSites.forgetClientCertificates(contextId)
-        whenStarted {
-            InsecureSites.clearContext(contextId) { finished ->
+        var answered = false
+        val answer = { finished: Boolean ->
+            if (!answered) {
+                answered = true
                 if (!finished) storage.clearDataForSessionContext(contextId)
                 done(finished)
             }
         }
+        android.os.Handler(Looper.getMainLooper()).postDelayed({ answer(false) }, CLEAR_WAIT_MS)
+        whenStarted { InsecureSites.clearContext(contextId, answer) }
     }
+
+    /** How long a wipe waits for the built-in extension's answer before GeckoView's own call does it. */
+    private const val CLEAR_WAIT_MS = 15_000L
 
     /**
      * Blocks fingerprinters and cryptominers again on every site the store [contextId] let load

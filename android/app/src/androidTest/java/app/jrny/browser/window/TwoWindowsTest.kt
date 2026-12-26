@@ -37,6 +37,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -181,6 +182,30 @@ class TwoWindowsTest {
     }
 
     @Test
+    fun aWindowFloatingInPictureInPictureDoesNotKeepTheOtherWindowsLockOpen() {
+        runBlocking { profiles.update(work.copy(locked = true)) }
+        val first = window(personal)
+        val second = window(work)
+        onMain {
+            first.started()
+            second.started()
+            second.unlock(setOf(Lock.Profile(work.id)))
+            // The first window's video floats, which Android only pauses. Then Home in the second.
+            first.floatingChanged(true)
+            second.stopped()
+            // The person opens the second window's card in Recents.
+            second.started()
+        }
+        assertEquals(setOf<Lock>(Lock.Profile(work.id)), onMain { second.covering(second.active.value!!) })
+        // Closing the floating window later doesn't count a window off screen twice.
+        onMain {
+            second.unlock(setOf(Lock.Profile(work.id)))
+            first.stopped()
+        }
+        assertTrue("a closed floating window closed the lock of the window on screen", onMain { second.covering(second.active.value!!).isEmpty() })
+    }
+
+    @Test
     fun closingOneWindowKeepsThePrivateTabsOfTheOtherAndTheirStore() = TestServer(
         mapOf("/private" to "<title>private</title><script>document.title = 'cookie ' + document.cookie; document.cookie = 'kept=1; max-age=600'</script>"),
         loopback = true,
@@ -209,6 +234,24 @@ class TwoWindowsTest {
         onMain { page.reload() }
         await("reloaded") { !page.isLoading && page.title.startsWith("cookie") }
         assertEquals("the Private Tab's store was emptied under it", "cookie kept=1", onMain { page.title })
+    }
+
+    @Test
+    fun aLinkTheOtherWindowHandsOnIsAVisitAndOffersItsMoveWhereItShows() = TestServer(mapOf("/a" to "<title>linked</title>")).use { server ->
+        val first = window(personal)
+        shown(first)
+        val second = window(work)
+        shown(second)
+        onMain { second.focused() }
+        val link = server.url("/a")
+        runBlocking { repositories.siteRules.save(null, app.jrny.browser.rules.SitePattern.forSiteOf(link)!!, personal.id) }
+        // Another app's link reaches the window focused last, and its Site Rule names the other window's Profile.
+        onMain { second.openIncomingLink(link) }
+        await("the offer in Personal's window") { first.linkOffer != null }
+        assertNull(onMain { second.linkOffer })
+        await("selected in Personal") { first.active.value?.selected?.url == link }
+        shown(first)
+        await("a visit", 20_000) { runBlocking { repositories.history.visits(personal.id).first() }.any { it.url == link } }
     }
 
     @Test

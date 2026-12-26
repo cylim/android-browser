@@ -228,12 +228,16 @@ class Sync(
 
     /**
      * The files one sync may open, so a folder that another account can write to can't keep the
-     * phone busy: the files of the [known] devices first, then the newest, at most [MAX_FILES] and
-     * [MAX_READ_BYTES].
+     * phone busy: one file of each [known] device first, its own name or else its newest copy,
+     * then the newest of the rest, at most [MAX_FILES] and [MAX_READ_BYTES]. Copies under a known
+     * id rank with the strangers, so anyone can write them, but they can't push a device out.
      */
     private fun within(entries: List<SyncEntry>, known: Set<String>): List<SyncEntry> {
         var bytes = 0L
-        return entries.sortedWith(compareByDescending<SyncEntry> { SyncFile.deviceOf(it.name) in known }.thenByDescending { it.modified })
+        val first = entries.filter { SyncFile.deviceOf(it.name) in known }.groupBy { SyncFile.deviceOf(it.name)!! }
+            .map { (device, files) -> files.firstOrNull { it.name == SyncFile.nameOf(device) } ?: files.maxBy { it.modified } }
+        val rest = entries.filter { it !in first }.sortedByDescending { it.modified }
+        return (first.sortedByDescending { it.modified } + rest)
             .take(MAX_FILES)
             .filter { entry -> (bytes + entry.size.coerceAtLeast(0) <= MAX_READ_BYTES).also { if (it) bytes += entry.size.coerceAtLeast(0) } }
     }

@@ -119,6 +119,16 @@ class ReaderView private constructor(
         show()
     }
 
+    /**
+     * Listen stopped: no paragraph stays marked. The address goes to an id no element has, so the
+     * page stays where it is scrolled to.
+     */
+    fun unmark() {
+        if (marked == null) return
+        marked = null
+        session.load(GeckoSession.Loader().uri("$page#okapi-unmarked").flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI))
+    }
+
     /** Shows the article with [look], as the person changed it, from its top. */
     fun restyle(look: ReaderLook) {
         if (look == this.look || article == null) return

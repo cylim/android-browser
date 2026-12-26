@@ -74,6 +74,41 @@ class BrowserWindowsTest {
     }
 
     @Test
+    fun aWindowFloatingInPictureInPictureCountsAsOffScreenForTheLocks() {
+        window(personal)
+        window(work)
+        windows.started()
+        windows.started()
+        windows.unlock(setOf(Lock.Profile(work)))
+        // The first window floats as the person leaves it, then they press Home in the second.
+        windows.floated()
+        windows.stopped()
+        // The floating video keeps its page, so the locks close as a window comes back.
+        assertEquals(setOf<Lock>(Lock.Profile(work)), windows.unlocked.locks)
+        windows.started()
+        assertEquals(Unlocked.NONE, windows.unlocked)
+    }
+
+    @Test
+    fun theLocksCloseAsAFloatingWindowOpensAgainOrClosesLast() {
+        window(personal)
+        windows.started()
+        windows.unlock(setOf(Lock.Profile(work)))
+        windows.floated()
+        windows.landed(onScreen = true)
+        assertEquals(Unlocked.NONE, windows.unlocked)
+        windows.unlock(setOf(Lock.Profile(work)))
+        windows.floated()
+        // Closing the floating window: no window is left on screen.
+        windows.landed(onScreen = false)
+        assertEquals(Unlocked.NONE, windows.unlocked)
+        windows.started()
+        windows.unlock(setOf(Lock.Profile(work)))
+        windows.stopped()
+        assertEquals(Unlocked.NONE, windows.unlocked)
+    }
+
+    @Test
     fun theLimitUnloadsTheTabShownLongestAgoInEitherWindowAndKeepsEachShownTab() {
         val first = window(personal)
         val second = window(work)

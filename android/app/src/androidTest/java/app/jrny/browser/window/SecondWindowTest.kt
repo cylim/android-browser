@@ -104,6 +104,8 @@ class SecondWindowTest {
 
     @Test
     fun ctrlNOpensTheSecondWindowWithAnotherProfile() {
+        // Ctrl+N opens a Profile the window knows of besides its own.
+        await("Work known") { first().browser?.profiles?.value?.any { it.id == work.id } == true }
         onMain {
             val ctrl = android.view.KeyEvent.META_CTRL_ON or android.view.KeyEvent.META_CTRL_LEFT_ON
             first().dispatchKeyEvent(android.view.KeyEvent(0, 0, android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_N, 0, ctrl))
@@ -112,6 +114,30 @@ class SecondWindowTest {
         await("the second window") { second()?.browser?.activeProfile?.value != null }
         assertTrue(onMain { secondBrowser().activeProfile.value!!.id != personal.id })
         assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
+    }
+
+    @Test
+    fun aClosedSecondWindowLeavesNothingOfItselfInMemory() {
+        openWork()
+        // The second window opened last, so it is the one a process-wide hook would keep.
+        val closed = onMain { java.lang.ref.WeakReference(second()!!).also { it.get()!!.finishAndRemoveTask() } }
+        await("the closed window is gone from memory", 20_000) {
+            Runtime.getRuntime().gc()
+            closed.get() == null
+        }
+    }
+
+    @Test
+    fun anotherAppCannotChooseTheProfileALinkOpensIn() = TestServer(mapOf("/forged" to "<title>forged</title>")).use { server ->
+        val link = server.url("/forged")
+        // No window is open, so the link's intent creates one.
+        scenario.close()
+        await("no window") { ActivityLifecycleMonitorRegistry.getInstance().let { m -> listOf(Stage.RESUMED, Stage.STARTED, Stage.PAUSED, Stage.STOPPED).flatMap(m::getActivitiesInStage).none { it is MainActivity } } }
+        val forged = Intent(Intent.ACTION_VIEW, Uri.parse(link)).setClass(context, MainActivity::class.java).putExtra(MainActivity.EXTRA_PROFILE, work.id.value)
+        scenario = ActivityScenario.launch(forged)
+        await("the link opened") { first().browser?.active?.value?.selected?.url == link }
+        assertEquals(personal.id, onMain { first().browser!!.profile })
+        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().none { it.url == link } })
     }
 
     @Test

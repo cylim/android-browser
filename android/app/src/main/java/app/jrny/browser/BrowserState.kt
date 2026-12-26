@@ -619,9 +619,10 @@ class BrowserState(
     /**
      * Tabs just opened for a link, from another app, a shortcut or another Profile, whose first
      * page is a visit when they go live: the page the link leads to, not the address it was
-     * given, so a redirect's stops stay out of the history (SPEC, "Browsing features").
+     * given, so a redirect's stops stay out of the history (SPEC, "Browsing features"). Shared
+     * with the other window, which may be the one that shows the Tab.
      */
-    private val firstVisits = mutableSetOf<TabId>()
+    private val firstVisits = services.firstVisits
 
     /** [id] was just opened for a link: its first page is a visit. One already live loaded it as a saved Tab. */
     private fun visitFirstPage(id: TabId) {
@@ -796,15 +797,11 @@ class BrowserState(
         scope.launch { extensionLimits.collect { if (it != null) Extensions.limits = it } }
         // The extensions follow the Active Profile, a Start Page too (SPEC, "Extensions").
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
-        Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
         services.serveSites()
         // Turned on, "Check for new versions" asks at once, unless it asked within the day.
         scope.launch { settings.map { it.checkForUpdates }.distinctUntilChanged().drop(1).collect { if (it) askForRelease() } }
         // A saved page goes with its row on the reading list, however the row goes (SPEC, "Saved pages").
         scope.launch { readingListRepository.observeIds().collect { savedPages.keepOnly(readingListRepository::allIds) } }
-        // The media notification and the lock screen never name a locked Profile's page.
-        MediaPlayback.locked = { tab -> windows.all.any { it.lockedPage(tab) } }
-        Extensions.focusedWindow = { windows.focusedLast }
         // A lock that goes on while a page plays takes its name off them at once, and Listen,
         // which hands the page's text to another app, stops (SPEC, "Listen").
         scope.launch {
@@ -1679,7 +1676,13 @@ class BrowserState(
     /** The window left the screen. Once no window is left, every lock closes (SPEC, "Locks"). */
     fun stopped() {
         visible = false
-        windows.stopped()
+        // A floating window that stops has closed: it already counted as off screen.
+        if (floating) {
+            floating = false
+            windows.landed(onScreen = false)
+        } else {
+            windows.stopped()
+        }
         // Its shown Tab may now unload, should an extension wait for it.
         extensionGate.pagesChanged()
     }
@@ -1757,6 +1760,20 @@ class BrowserState(
 
     /** The person left the app: every lock that is on closes. */
     fun lockAll() = windows.lockAll()
+
+    /** Whether this window floats in picture-in-picture, where it counts as off screen (SPEC, "Locks"). */
+    private var floating = false
+
+    /**
+     * The window floats in picture-in-picture, [isFloating], or opens again from it. Android only
+     * pauses a floating window, though the person left it, so it counts as off screen, and the
+     * locks close once no other window is on screen either.
+     */
+    fun floatingChanged(isFloating: Boolean) {
+        if (isFloating == floating || !visible) return
+        floating = isFloating
+        if (isFloating) windows.floated() else windows.landed(onScreen = true)
+    }
 
     override fun locksClosed() {
         if (settings.value.lockPrivateTabs) previews.removePrivate()
@@ -2249,7 +2266,8 @@ class BrowserState(
                 val target = rule?.profileId ?: activeProfile.filterNotNull().first().id
                 val opened = if (rule != null) tabRepository.openIn(target, url) else tabRepository.openUrl(target, url)
                 if (opened != null) {
-                    offer(LinkOffer.Opened(opened, rule))
+                    // In the window that will show the Tab.
+                    (windows.windowFor(target) ?: this@BrowserState).offer(LinkOffer.Opened(opened, rule))
                     // Never in a Private Tab, even if that is what the person left the app from.
                     privateTabs.select(target, null)
                     visitFirstPage(opened)
@@ -2568,13 +2586,8 @@ class BrowserState(
             webPush.stop(profile.id)
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
             // back: the Profile's open pages end first, and load again once the wipe is done.
-            holdOpenPages(profile.id) {
-                var resumed = false
-                val resume = { if (!resumed) { resumed = true; reloadOpenPages(profile.id) } }
-                WebProfile.of(profile.id).clear(context) { resume() }
-                // A wipe the engine never answers for still gives the pages back.
-                scope.launch { kotlinx.coroutines.delay(WIPE_WAIT_MS); resume() }
-            }
+            // A wipe the extension never answers for still answers (Engine.clearContext).
+            holdOpenPages(profile.id) { WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) } }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
@@ -2715,6 +2728,8 @@ class BrowserState(
             val (profileId, download) = downloadRepository.byFile(fileUri) ?: return@launch
             if (isLocked(profileId)) return@launch
             val profile = profileRepository.profiles.first().firstOrNull { it.id == profileId } ?: return@launch
+            // The file is fetched only while its Profile shows ([retry]): the tap shows it.
+            if (profile.id != this@BrowserState.profile) switchTo(profile)
             retryDownload(profile, download)
         }
     }
@@ -2931,9 +2946,6 @@ class BrowserState(
 
     companion object {
         private const val INCOMING_LINK_ATTEMPTS = 3
-
-        /** How long the pages a cookie wipe ended wait for the engine's answer before they load anyway. */
-        private const val WIPE_WAIT_MS = 15_000L
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L

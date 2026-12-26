@@ -62,7 +62,9 @@ object CopiedText {
 /** True while the clipboard holds text to offer, following it as it changes. */
 @Composable
 fun rememberCopiedTextOffered(): Boolean {
-    val clipboard = LocalContext.current.getSystemService(ClipboardManager::class.java)
+    // The app's, not the window's: Android keeps the clipboard's listener for a while after it is
+    // removed, and with it the context its ClipboardManager was made with.
+    val clipboard = LocalContext.current.applicationContext.getSystemService(ClipboardManager::class.java)
     var offered by remember { mutableStateOf(CopiedText.offered(clipboard)) }
     DisposableEffect(clipboard) {
         val listener = ClipboardManager.OnPrimaryClipChangedListener { offered = CopiedText.offered(clipboard) }

@@ -162,6 +162,7 @@ class ListenTest {
         await("stopped") { tab.listen == null }
         await("notification gone") { notification() == null }
         assertNotNull("Reader view stays", onMain { tab.reader })
+        await("no paragraph stays marked") { tab.reader?.marked == null }
     }
 
     @Test
@@ -229,6 +230,29 @@ class ListenTest {
         Thread.sleep(1_000)
         assertFalse(onMain { tab.listen!!.media.playing })
         assertTrue(onMain { MediaPlayback.tab !== tab })
+    }
+
+    @Test
+    fun aProfileWithItsLockOnDoesNotOfferListenAndTurningTheLockOnStopsIt() {
+        val tab = open("/en")
+        menuListen()
+        awaitReading(tab)
+        val profile = onMain { browser.activeProfile.value!! }
+        try {
+            // The person turns the lock on while it reads: the text no longer goes to the speech app.
+            compose.runOnUiThread { browser.update(profile.copy(locked = true)) }
+            await("stopped by the lock") { tab.listen == null }
+            await("notification gone") { notification() == null }
+            // Unlocked to show the page again, the menu still offers no Listen.
+            compose.runOnUiThread { browser.unlock(setOf(app.jrny.browser.profile.Lock.Profile(profile.id))) }
+            compose.waitForIdle()
+            compose.onNodeWithTag("page-menu").performClick()
+            compose.onNodeWithTag("menu-find").assertExists()
+            compose.onNodeWithTag("menu-listen").assertDoesNotExist()
+        } finally {
+            compose.runOnUiThread { browser.update(profile.copy(locked = false)) }
+            await("lock off") { browser.activeProfile.value?.locked == false }
+        }
     }
 
     @Test

@@ -101,6 +101,9 @@ class BrowserServices(
      */
     val unloadedStates = mutableMapOf<app.jrny.browser.tab.TabId, Pair<ProfileId, org.mozilla.geckoview.GeckoSession.SessionState>>()
 
+    /** Tabs just opened for a link, whose first page is a visit when they go live, in whichever window (BrowserState). */
+    val firstVisits = mutableSetOf<app.jrny.browser.tab.TabId>()
+
     /** The private stores whose session ended, emptied once no window has a page of them. */
     val endedStores = mutableSetOf<app.jrny.browser.profile.WebProfile>()
 
@@ -128,6 +131,11 @@ class BrowserServices(
         // deleted Profile's window shows another (SPEC, "Two browser windows").
         scope.launch { repositories.profiles.activations.collect(windows::activated) }
         scope.launch { repositories.profiles.profiles.collect { all -> windows.profilesChanged(all.map { it.id }) } }
+        // The media notification and the lock screen never name a locked Profile's page. Set here,
+        // not by a window, so no closed window stays reachable through them.
+        app.jrny.browser.media.MediaPlayback.locked = { tab -> windows.all.any { it.lockedPage(tab) } }
+        Extensions.focusedWindow = { windows.focusedLast }
+        Extensions.forgetLimit = { id -> scope.launch { repositories.extensionLimits.forget(id) } }
     }
 
     /** "Clear when Okapi closes" (SPEC). */

@@ -108,18 +108,47 @@ class BrowserWindows<W : ProfileWindow> {
     /** Where [profile] goes: the window that shows it, else the one focused last. */
     fun windowFor(profile: ProfileId): W? = showing(profile) ?: focusedLast
 
+    /** Windows floating in picture-in-picture: Android only pauses them, though the person left them. */
+    private var floating = 0
+
+    /** The person left every window while one floated: the locks close as a window comes back. */
+    private var lockOnReturn = false
+
     /** A window became visible. */
     fun started() {
         started++
+        if (lockOnReturn) lockAll()
     }
 
     /** A window left the screen. Once none is left, the person has left the app, and every lock closes. */
     fun stopped() {
         started = maxOf(0, started - 1)
-        if (started == 0) lockAll()
+        left()
+    }
+
+    /** A window floats in picture-in-picture: it counts as off screen (SPEC, "Locks"). */
+    fun floated() {
+        floating++
+        stopped()
+    }
+
+    /** A floating window opened again, [onScreen], or closed. */
+    fun landed(onScreen: Boolean) {
+        floating = maxOf(0, floating - 1)
+        if (onScreen) started() else left()
+    }
+
+    /**
+     * No window on screen: every lock closes. A floating window keeps its page on screen, so then
+     * they close as soon as a window comes back.
+     */
+    private fun left() {
+        if (started > 0) return
+        if (floating > 0) lockOnReturn = true else lockAll()
     }
 
     fun lockAll() {
+        lockOnReturn = false
         unlocked = Unlocked.NONE
         open.toList().forEach { it.locksClosed() }
     }

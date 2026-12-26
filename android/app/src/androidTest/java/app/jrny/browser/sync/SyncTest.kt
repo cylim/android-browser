@@ -240,6 +240,12 @@ class SyncTest {
         greedy.start()
         phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://mail.example/", title = "Mail", createdAt = 3))
         phone.sync.syncNow()
+        // And as copies of the phone's file, under its id, as a carrier app names them, which the
+        // phone itself would remove at its next sync.
+        val phoneName = SyncFile.nameOf(phone.store.config!!.device).removeSuffix(".json")
+        repeat(Sync.MAX_FILES) { n ->
+            File(shared, "$phoneName.sync-conflict-20261226-1010$n-ABCDEFG.json").apply { writeBytes(stranger) }.setLastModified(System.currentTimeMillis() + 60_000)
+        }
 
         tablet.restart()
         tablet.reads = 0

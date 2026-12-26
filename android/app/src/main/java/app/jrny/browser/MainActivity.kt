@@ -71,13 +71,15 @@ open class MainActivity : ComponentActivity() {
         // A request for the browser while one window is open goes to that window, unless it asks
         // for a window of its own (SPEC, "Two browser windows").
         val open = app.services.windows.focusedLast?.activityClass
-        if (savedInstanceState == null && !intent.hasExtra(EXTRA_PROFILE) && open != null && open != javaClass) {
+        // The Profile a window opens with comes only from Okapi: another app can't choose where its link opens.
+        val requested = intent.getStringExtra(EXTRA_PROFILE)?.takeIf { intent.getStringExtra(EXTRA_WINDOW_KEY) == windowKey }
+        if (savedInstanceState == null && requested == null && open != null && open != javaClass) {
             startActivity(Intent(intent).setClass(this, open).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             finish()
             return
         }
         // Only the Profile's id is kept, never a Tab or anything private.
-        val restored = (savedInstanceState?.getString(KEY_PROFILE) ?: intent.getStringExtra(EXTRA_PROFILE))?.let(::ProfileId)
+        val restored = (savedInstanceState?.getString(KEY_PROFILE) ?: requested)?.let(::ProfileId)
         val browser = BrowserState(this, app.services, lifecycleScope, restored)
         this.browser = browser
         browser.activityClass = javaClass
@@ -86,7 +88,7 @@ open class MainActivity : ComponentActivity() {
         browser.onOpenWindow = { profile ->
             val other = if (this is SecondWindowActivity) MainActivity::class.java else SecondWindowActivity::class.java
             // Beside this one in split screen, else a window of its own in Recents.
-            startActivity(Intent(this, other).putExtra(EXTRA_PROFILE, profile.value).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT))
+            startActivity(Intent(this, other).putExtra(EXTRA_PROFILE, profile.value).putExtra(EXTRA_WINDOW_KEY, windowKey).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_LAUNCH_ADJACENT))
         }
         savedInstanceState?.let(browser::restoreUndo)
         // Not after a restore: the link's Tab is already saved, and would open a second time.
@@ -364,13 +366,14 @@ open class MainActivity : ComponentActivity() {
     }
 
     /**
-     * A window that floated in picture-in-picture is opened again: the person had left the app,
-     * though Android only paused it, so every lock that is on closes now. Closing the floating
-     * window stops the app instead (SPEC, "Locks").
+     * A window floating in picture-in-picture counts as off screen, though Android only pauses it:
+     * the person left it. Every lock closes once no window is on screen, at the latest as a window
+     * comes back. Closing the floating window stops it instead (SPEC, "Locks").
      */
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
-        if (!isInPictureInPictureMode && !isFinishing && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) browser?.lockAll()
+        if (isFinishing || !lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
+        browser?.floatingChanged(isInPictureInPictureMode)
     }
 
     /** The window that has the focus, in split screen too, is where links and new Tabs go. */
@@ -401,6 +404,10 @@ open class MainActivity : ComponentActivity() {
     companion object {
         /** The Profile a new window opens with: its id, which isn't private. */
         const val EXTRA_PROFILE = "app.jrny.browser.extra.PROFILE"
+        private const val EXTRA_WINDOW_KEY = "app.jrny.browser.extra.WINDOW_KEY"
+
+        /** A random key this process made, which a window's [EXTRA_PROFILE] must come with. */
+        private val windowKey = java.util.UUID.randomUUID().toString()
         private const val KEY_PROFILE = "window-profile"
 
         /** The browser window focused last, where a link from another app goes, or the first one. */
