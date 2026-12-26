@@ -18,6 +18,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
@@ -46,7 +47,7 @@ class PasteAndGoUiTest {
     }
 
     /** A new, empty Tab, private or not, with [clip] on the clipboard. */
-    private fun show(private: Boolean, clip: ClipData, size: DpSize = DpSize(411.dp, 891.dp)) {
+    private fun show(private: Boolean, clip: ClipData, size: DpSize = DpSize(411.dp, 891.dp), links: LinksUi = LinksUi()) {
         compose.runOnUiThread {
             val id = ProfileId("test-paste-and-go")
             tab = Tab(context, if (private) WebProfile.privateOf(id, 1) else WebProfile.of(id))
@@ -55,7 +56,7 @@ class PasteAndGoUiTest {
             DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
                 JrnyTheme {
                     val saved = SavedTab(TabId(if (private) -1 else 1), TestProfiles.personal.id, null, "", 0, selected = true, isPrivate = private)
-                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
+                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui(), links = links)
                 }
             }
         }
@@ -92,6 +93,17 @@ class PasteAndGoUiTest {
         // Once something is typed, the offer goes.
         compose.onNodeWithTag("address").performTextReplacement("x")
         compose.waitUntil(5_000) { !compose.onAllNodesWithTagExists("paste-and-go") }
+    }
+
+    @Test
+    fun theUndoForAClosedTabShowsAboveTheOffer() {
+        val closed = ClosedTab(1, TestProfiles.personal.id, TabId(2), "https://example.com/closed", "Closed page")
+        show(private = false, ClipData.newPlainText("link", "https://example.com/copied"), links = LinksUi(justClosed = listOf(closed)))
+        compose.onNodeWithTag("address").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTagExists("paste-and-go") }
+        val prompt = compose.onNodeWithTag("tab-closed-prompt").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        val offer = compose.onNodeWithTag("paste-and-go").assertIsDisplayed().fetchSemanticsNode().boundsInRoot
+        assertTrue("the prompt $prompt ends above the offer $offer", prompt.bottom <= offer.top)
     }
 
     @Test

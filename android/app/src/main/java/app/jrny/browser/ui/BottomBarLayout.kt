@@ -220,19 +220,31 @@ private fun BarAndPage(
             .windowInsetsPadding(WindowInsets.tappableElement.only(WindowInsetsSides.Horizontal))
             .testTag("bottom-bar-layout"),
     ) {
-        // What floats over the page: the address field's suggestions or "Paste and go", else the
-        // page's prompt, right above the bar as far as it shows.
+        // What floats over the page: the address field's suggestions, else the page's prompt, right
+        // above the bar as far as it shows. "Paste and go" keeps the prompt on screen, above it,
+        // so an "Undo" isn't hidden while it lasts.
         val floating: @Composable BoxScope.() -> Unit = {
             Box(Modifier.fillMaxSize().padding(bottom = if (bar.overlaid) barShown else 0.dp)) {
                 val suggestions = slots.suggestions ?: slots.pasteAndGo
-                if (suggestions != null) {
-                    // What the address field offers, over the page and right next to the bar, tinted like it.
-                    Surface(color = profileTint(profiles.active), modifier = Modifier.align(if (onTop) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth()) {
-                        suggestions(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT).padding(top = if (onTop) 0.dp else BAR_GAP, bottom = if (onTop) BAR_GAP else 0.dp))
+                val offer: @Composable (Modifier) -> Unit = { modifier ->
+                    if (suggestions != null) {
+                        // What the address field offers, over the page and right next to the bar, tinted like it.
+                        Surface(color = profileTint(profiles.active), modifier = modifier.fillMaxWidth()) {
+                            suggestions(Modifier.heightIn(max = SUGGESTIONS_MAX_HEIGHT).padding(top = if (onTop) 0.dp else BAR_GAP, bottom = if (onTop) BAR_GAP else 0.dp))
+                        }
                     }
+                }
+                val prompt: @Composable (Modifier) -> Unit = { modifier ->
+                    if (slots.suggestions == null) Box(modifier.padding(PROMPT_GAP)) { slots.pagePrompt() }
+                }
+                if (onTop) {
+                    offer(Modifier.align(Alignment.TopCenter))
+                    prompt(Modifier.align(Alignment.BottomCenter).padding(bottom = with(density) { handle.toDp() }))
                 } else {
-                    val bottom = if (onTop) with(density) { handle.toDp() } else 0.dp
-                    Box(Modifier.align(Alignment.BottomCenter).padding(bottom = bottom).padding(PROMPT_GAP)) { slots.pagePrompt() }
+                    Column(Modifier.align(Alignment.BottomCenter), horizontalAlignment = Alignment.CenterHorizontally) {
+                        prompt(Modifier)
+                        offer(Modifier)
+                    }
                 }
             }
         }

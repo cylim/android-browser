@@ -607,6 +607,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: a video could leave fullscreen by itself a moment after it filled the screen, when the page had the focus, as it does after a tap. The page view the video left gave up the focus while it still held the page, and the engine ends fullscreen when its page loses the focus.
 
+### Android 10 test suite after the fourth walk, 2026-12-26
+
+- Fixed: with text on the clipboard, a new empty Tab hid the "Undo" for a closed Tab. "Paste and go" took the place of the note at the bottom until the offer ran out. The note now sits above "Paste and go".
+
 ### Known limits
 
 - Passkeys don't work until Okapi is approved as a privileged browser. Password managers work through Android Autofill.
