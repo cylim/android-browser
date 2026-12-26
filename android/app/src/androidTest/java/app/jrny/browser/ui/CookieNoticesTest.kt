@@ -125,7 +125,8 @@ class CookieNoticesTest {
     /**
      * Taps Subscribe on uBlock Origin's page the way TalkBack would: the engine lists its page's
      * buttons for accessibility. uBlock Origin takes the tap only once it has the list, and then
-     * hides its prompt, so the tap is made again until the button is gone. Closing the page while
+     * hides its prompt, so the tap is made again until the button is gone. The button is found by
+     * its id as well as its word: after a long run the engine can list it with no text at all. Closing the page while
      * the engine still answers for it can block the main thread for good in GeckoView 162.
      */
     private fun tapSubscribe() {
@@ -134,11 +135,11 @@ class CookieNoticesTest {
         var tapped = false
         while (true) {
             val found = buttons(automation.rootInActiveWindow)
-            val subscribe = found.firstOrNull { label(it) == "Subscribe" }
+            val subscribe = found.firstOrNull { it.viewIdResourceName == "subscribeButton" || label(it) == "Subscribe" }
             if (subscribe == null && tapped) return
             if (subscribe != null) tapped = subscribe.performAction(AccessibilityNodeInfo.ACTION_CLICK) || tapped
             check(System.currentTimeMillis() < deadline) {
-                "uBlock Origin's Subscribe button never showed; buttons: ${found.map { "${it.text}/${it.contentDescription}/${label(it)}" }}"
+                "uBlock Origin's Subscribe button never showed; buttons: ${found.map { "${it.viewIdResourceName}/${it.text}/${it.contentDescription}/${label(it)}" }}"
             }
             Thread.sleep(500)
         }
