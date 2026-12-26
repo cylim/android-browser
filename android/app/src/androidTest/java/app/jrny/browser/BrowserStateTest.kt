@@ -1031,16 +1031,27 @@ class BrowserStateTest {
             await("both arrived") { browser.active.value!!.tabs.map { it.url }.containsAll(listOf(server.url("/a"), server.url("/b"))) }
             assertEquals(listOf(keep), runBlocking { tabs.tabs(personal).first() }.map { it.id })
 
-            onMain { browser.undoMove() }
+            // Android rebuilds the window: its "Undo" comes back from row ids alone, no address or title.
+            val saved = android.os.Bundle().also { onMain { browser.saveUndo(it) } }
+            assertTrue(saved.keySet().none { key -> saved.get(key).toString().let { it.contains("127.0.0.1") || it.contains("Work") } })
+            onMain { browser.destroy() }
+            browsers -= browser
+            val rebuilt = newBrowser()
+            onMain { rebuilt.restoreUndo(saved) }
+            await("undo offered again") { rebuilt.justMoved != null }
+            assertEquals(2, onMain { rebuilt.justMoved!!.count })
+            assertEquals(work.id, onMain { rebuilt.justMoved!!.to.id })
 
-            await("personal active again") { browser.active.value?.profile?.id == personal }
-            await("both back") { browser.active.value!!.tabs.size == 3 }
-            assertEquals(listOf(server.url("/a"), server.url("/b"), server.url("/keep")), active(browser).tabs.map { it.url })
+            onMain { rebuilt.undoMove() }
+
+            await("personal active again") { rebuilt.active.value?.profile?.id == personal }
+            await("both back") { rebuilt.active.value!!.tabs.size == 3 }
+            assertEquals(listOf(server.url("/a"), server.url("/b"), server.url("/keep")), active(rebuilt).tabs.map { it.url })
             // The one that was on screen shows again, and nothing of the Move is left in Work.
-            assertEquals(server.url("/b"), active(browser).selected.url)
+            assertEquals(server.url("/b"), active(rebuilt).selected.url)
             assertTrue(runBlocking { tabs.tabs(work.id).first() }.none { it.url == server.url("/a") || it.url == server.url("/b") })
-            assertEquals(null, onMain { browser.justMoved })
-            await("off Recently closed") { browser.recentlyClosed.value?.let { it.first == personal && it.second.isEmpty() } == true }
+            assertEquals(null, onMain { rebuilt.justMoved })
+            await("off Recently closed") { rebuilt.recentlyClosed.value?.let { it.first == personal && it.second.isEmpty() } == true }
         }
     }
 

@@ -709,6 +709,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A video floating in picture-in-picture no longer keeps the other window's locks open after the screen turns off and on.
 - Retry on a download that HTTPS-Only refuses opens the Tab whose page offers to continue over http, instead of saying the connection was lost.
 - History can pick several visits at once, with touch, the keyboard or TalkBack, and remove them after one question. "Select all" takes every visit a search finds.
+- The "Undo" after a Move comes back when Android rebuilds the window, from row ids alone.
 
 ### Known limits
 

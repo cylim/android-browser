@@ -90,6 +90,7 @@ import app.jrny.browser.site.SiteSettingsEntry
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.Moving
+import app.jrny.browser.tab.Moved
 import app.jrny.browser.tab.MovedTabs
 import app.jrny.browser.shortcut.HomeShortcuts
 import androidx.compose.ui.graphics.toArgb
@@ -439,22 +440,38 @@ class BrowserState(
     private var undoUntil = 0L
 
     /**
-     * Keeps the "Undo" offer for closed Tabs in [out] when Android rebuilds the window while the
-     * app runs, as with "Don't keep activities": only the ids of the Recently closed rows, the
-     * Tab that was on screen and when the offer ends, never an address or a title.
+     * Keeps the "Undo" offer for closed or moved Tabs in [out] when Android rebuilds the window
+     * while the app runs, as with "Don't keep activities": only ids of rows the database keeps
+     * (Recently closed, Tabs, bookmarks, Profiles), the Tab that was on screen and when the offer
+     * ends, never an address or a title. An unpin's Undo isn't kept: its bookmark has no row left.
      */
     fun saveUndo(out: Bundle) {
-        if (justClosed.isEmpty()) return
-        out.putLongArray(KEY_UNDO_CLOSED, justClosed.map { it.id }.toLongArray())
-        justClosedShown?.let { out.putLong(KEY_UNDO_SHOWN, it.value) }
+        val moved = justMoved
+        when {
+            justClosed.isNotEmpty() -> {
+                out.putLongArray(KEY_UNDO_CLOSED, justClosed.map { it.id }.toLongArray())
+                justClosedShown?.let { out.putLong(KEY_UNDO_SHOWN, it.value) }
+            }
+            moved != null -> {
+                out.putString(KEY_MOVED_FROM, moved.from.value)
+                out.putString(KEY_MOVED_TO, moved.to.id.value)
+                out.putInt(KEY_MOVED_COUNT, moved.count)
+                out.putLongArray(KEY_MOVED_TABS, moved.undoable.map { it.tab.value }.toLongArray())
+                out.putLongArray(KEY_MOVED_CLOSED, moved.undoable.map { it.closed?.id ?: NO_ROW }.toLongArray())
+                out.putLongArray(KEY_MOVED_BOOKMARKS, moved.undoable.map { it.bookmarkId ?: NO_ROW }.toLongArray())
+                moved.shown?.let { out.putLong(KEY_UNDO_SHOWN, it.value) }
+            }
+            else -> return
+        }
         out.putLong(KEY_UNDO_UNTIL, undoUntil)
     }
 
     /** Offers "Undo" again for what [saveUndo] kept in [saved], for the time it had left. */
     fun restoreUndo(saved: Bundle) {
-        val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
         val left = saved.getLong(KEY_UNDO_UNTIL) - SystemClock.elapsedRealtime()
         val shown = saved.getLong(KEY_UNDO_SHOWN, 0L).takeIf { saved.containsKey(KEY_UNDO_SHOWN) }?.let(::TabId)
+        saved.getLongArray(KEY_MOVED_TABS)?.let { return restoreMove(saved, it, left, shown) }
+        val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
         scope.launch {
             val closed = closedTabRepository.find(ids)
             val profile = closed.firstOrNull()?.profileId ?: return@launch
@@ -464,6 +481,25 @@ class BrowserState(
             justClosed = closed
             justClosedShown = shown
             endUndoLater(left, seen = true) { if (justClosed === closed) endJustClosed() }
+        }
+    }
+
+    /** A Move's "Undo", from the rows [saveUndo] named. A Tab whose original is no longer on Recently closed stays where it went. */
+    private fun restoreMove(saved: Bundle, tabs: LongArray, left: Long, shown: TabId?) {
+        val from = ProfileId(saved.getString(KEY_MOVED_FROM) ?: return)
+        val to = ProfileId(saved.getString(KEY_MOVED_TO) ?: return)
+        val closedIds = saved.getLongArray(KEY_MOVED_CLOSED) ?: return
+        val bookmarks = saved.getLongArray(KEY_MOVED_BOOKMARKS) ?: return
+        val count = saved.getInt(KEY_MOVED_COUNT)
+        scope.launch {
+            val closed = closedTabRepository.find(closedIds.filter { it != NO_ROW }).associateBy { it.id }
+            val undoable = tabs.indices.map { at -> Moved(TabId(tabs[at]), closed[closedIds[at]], bookmarks[at].takeIf { it != NO_ROW }) }.filter { it.undoable }
+            if (left <= 0) return@launch closedTabRepository.trim(from)
+            val target = profileRepository.profiles.first().firstOrNull { it.id == to } ?: return@launch
+            if (undoable.isEmpty() || justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch
+            val moved = MovedTabs(from, target, count, undoable, shown)
+            justMoved = moved
+            endUndoLater(left, seen = true) { if (justMoved === moved) endJustMoved() }
         }
     }
 
@@ -2985,6 +3021,15 @@ class BrowserState(
         private const val KEY_UNDO_CLOSED = "undo-closed"
         private const val KEY_UNDO_SHOWN = "undo-shown"
         private const val KEY_UNDO_UNTIL = "undo-until"
+        private const val KEY_MOVED_FROM = "undo-moved-from"
+        private const val KEY_MOVED_TO = "undo-moved-to"
+        private const val KEY_MOVED_COUNT = "undo-moved-count"
+        private const val KEY_MOVED_TABS = "undo-moved-tabs"
+        private const val KEY_MOVED_CLOSED = "undo-moved-closed"
+        private const val KEY_MOVED_BOOKMARKS = "undo-moved-bookmarks"
+
+        /** In place of a row id that a moved Tab doesn't have: Room's ids start at 1. */
+        private const val NO_ROW = 0L
 
         /** How long a tap on a service worker's notification waits for the worker to open its own page before opening the site's. */
         private const val WORKER_WINDOW_WAIT_MS = 1_500L
