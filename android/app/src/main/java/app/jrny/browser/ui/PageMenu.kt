@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -130,7 +131,10 @@ fun PageMenu(
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("page-menu")) {
             Icon(Icons.Filled.MoreVert, stringResource(R.string.more))
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, shape = RoundedCornerShape(12.dp)) {
+        // It opens at its top each time, with Find in page in sight, not where it was left.
+        val scroll = rememberScrollState()
+        LaunchedEffect(open) { if (open) scroll.scrollTo(0) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, scrollState = scroll, shape = RoundedCornerShape(12.dp)) {
             @Composable
             fun Item(label: Int, icon: ImageVector, tag: String, enabled: Boolean = true, hint: Int? = null, onClick: () -> Unit) {
                 DropdownMenuItem(

@@ -148,6 +148,20 @@ class DownloadsUiTest {
     }
 
     @Test
+    fun theDownloadingNoteGoesByItself() {
+        show(PHONE_PORTRAIT)
+        clickLink("f")
+        compose.onNodeWithTag("confirm-download").performClick()
+        compose.onNodeWithText("Downloading report.pdf").assertExists()
+        // A note, not a question: it doesn't stay over the page after the file is done.
+        compose.mainClock.autoAdvance = false
+        compose.mainClock.advanceTimeBy(10_000)
+        compose.mainClock.autoAdvance = true
+        compose.waitForIdle()
+        compose.onNodeWithText("Downloading report.pdf").assertDoesNotExist()
+    }
+
+    @Test
     fun aFileThatCantBeSavedAfterAllSaysSoInPlaceOfDownloading() {
         show(PHONE_PORTRAIT)
         clickLink("f")

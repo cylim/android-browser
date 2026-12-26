@@ -11,6 +11,7 @@ import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -100,6 +101,19 @@ class PageToolsUiTest {
     }
 
     @Test
+    fun thePageMenuOpensAtItsTopEachTime() {
+        show(PHONE_PORTRAIT, fontScale = 2f)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo()
+        compose.onNodeWithTag("menu-find").assertIsNotDisplayed()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("menu-find").fetchSemanticsNodes().isEmpty() }
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("menu-find").assertIsDisplayed()
+    }
+
+    @Test
     fun onAPhoneFindTakesTheAddressBarsPlaceAndCountsMatches() {
         show(PHONE_PORTRAIT)
         openFind()
@@ -115,6 +129,9 @@ class PageToolsUiTest {
         assertEquals(listOf("Match 2 of 2"), count.getOrNull(SemanticsProperties.ContentDescription))
         compose.onNodeWithTag("find-field").performTextInput("zzz")
         compose.waitUntil(10_000) { compose.onAllNodesWithTag("find-count").fetchSemanticsNodes().singleOrNull()?.config?.getOrNull(SemanticsProperties.ContentDescription) == listOf("No matches") }
+        // On screen too, in words, not "0 of 0".
+        compose.onNodeWithText("No matches", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("0 of 0").assertDoesNotExist()
 
         // Closing brings the address bar back.
         compose.onNodeWithTag("find-close").performClick()

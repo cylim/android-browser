@@ -75,7 +75,7 @@ fun FindBar(tab: Tab, shape: Shape, modifier: Modifier = Modifier) {
                 // A screen reader says the count as it changes, as the person types or steps.
                 val spoken = if (state.total == 0) stringResource(R.string.find_no_matches) else stringResource(R.string.find_count_spoken, state.current, state.total)
                 Text(
-                    stringResource(R.string.find_count, state.current, state.total),
+                    if (state.total == 0) stringResource(R.string.find_no_matches) else stringResource(R.string.find_count, state.current, state.total),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 8.dp).semantics {

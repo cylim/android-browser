@@ -890,14 +890,22 @@ fun BrowserWindow(
                             },
                             onDismiss = { pushHint = null },
                         )
-                        PageBar.DownloadStarted -> DownloadStartedPrompt(
-                            started!!,
-                            onShow = {
-                                panel = Panel.Downloads
+                        PageBar.DownloadStarted -> {
+                            // A note, not a question: it goes by itself, as "Opened in a new Tab" does.
+                            val accessibility = LocalAccessibilityManager.current
+                            LaunchedEffect(started) {
+                                delay(accessibility?.calculateRecommendedTimeoutMillis(OPENED_BEHIND_MS, containsIcons = true, containsText = true, containsControls = true) ?: OPENED_BEHIND_MS)
                                 downloading = null
-                            },
-                            onDismiss = { downloading = null },
-                        )
+                            }
+                            DownloadStartedPrompt(
+                                started!!,
+                                onShow = {
+                                    panel = Panel.Downloads
+                                    downloading = null
+                                },
+                                onDismiss = { downloading = null },
+                            )
+                        }
                         PageBar.FileSaved -> PageFileSavedPrompt(
                             savedFile!!.first,
                             savedFile.second,
