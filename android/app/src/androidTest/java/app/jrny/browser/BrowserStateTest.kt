@@ -2227,6 +2227,52 @@ class BrowserStateTest {
     }
 
     @Test
+    fun aRetryThatCantReachTheSiteOrGoesOnByItselfOpensNoTab() {
+        TestServer(mapOf("/page.html" to "<title>a page</title>")).use { server ->
+            val browser = newBrowser()
+            show(browser, active(browser).selected.id)
+            val profile = active(browser).profile
+            // A port nothing listens on, as for a device that is offline.
+            val closed = java.net.ServerSocket(0).use { "http://127.0.0.1:${it.localPort}/big.iso" }
+            fun listed(url: String, name: String): Download {
+                runBlocking { repositories.downloads.addSaved(profile.id, "content://test/$name", DownloadRequest(url, name, "application/octet-stream", 10)) }
+                await("listed $name") { browser.downloads.value.any { it.fileName == name } }
+                return onMain { browser.downloads.value.first { it.fileName == name } }.also {
+                    downloader.status[it.fileUri!!] = DownloadStatus.Failed(Failure.Network)
+                    downloader.partial[it.fileUri!!] = 4
+                }
+            }
+            val offline = listed(closed, "big.iso")
+            val tabsBefore = active(browser).tabs.size
+
+            // Retry with no connection: the row stays failed for the network, and no Tab opens.
+            val retried = onMain { browser.downloadsRetried }
+            onMain { browser.retryDownload(profile, offline) }
+            await("retried", 20_000) { browser.downloadsRetried == retried + 1 && runBlocking { browser.downloadStatuses(listOf(offline)) }[offline.id] == DownloadStatus.Failed(Failure.Network) }
+            Thread.sleep(1_000)
+            assertNull(onMain { browser.openedBehind })
+            assertEquals(tabsBefore, active(browser).tabs.size)
+
+            // The site answers with a page now, twice, as the network comes and goes: still no Tab without a tap.
+            onMain { browser.removeDownload(offline) }
+            val page = listed(server.url("/page.html"), "page.iso")
+            repeat(2) {
+                val asked = server.requests.count { it.first == "/page.html" }
+                onMain { browser.networkReturned() }
+                await("asked again", 20_000) { server.requests.count { it.first == "/page.html" } > asked }
+                await("ended", 20_000) { runBlocking { browser.downloadStatuses(listOf(page)) }[page.id] == DownloadStatus.Failed(Failure.Network) }
+            }
+            assertNull(onMain { browser.openedBehind })
+            assertEquals(tabsBefore, active(browser).tabs.size)
+            assertEquals(emptyList<Any>(), downloader.resumed.toList())
+
+            // A tap on it opens its address in a new Tab, where the site can offer the file anew.
+            onMain { browser.retryDownload(profile, page) }
+            await("opened behind", 20_000) { browser.openedBehind?.url == page.url }
+        }
+    }
+
+    @Test
     fun aFinishedDownloadsFileCanBeDeletedWithItsRow() {
         TestServer(mapOf("/report.txt" to "download:report.txt:0123456789")).use { server ->
             val browser = newBrowser()

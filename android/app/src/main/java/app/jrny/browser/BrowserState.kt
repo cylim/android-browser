@@ -31,6 +31,7 @@ import app.jrny.browser.download.Failure
 import app.jrny.browser.download.FileNotice
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.download.unlistDownloads
+import app.jrny.browser.download.Refetch
 import app.jrny.browser.download.Refetched
 import app.jrny.browser.download.DownloadSource
 import app.jrny.browser.download.saveFromPage
@@ -2480,15 +2481,19 @@ class BrowserState(
      * Tries a failed download of [profile] again (SPEC, "Browsing features"): fetches its file
      * again in the Profile's store, going on where it stopped when the site allows that, and
      * writes it into the same file. A file a page made, or one the site doesn't send again, opens
-     * its address in a new Tab instead, where the site can offer it anew.
+     * its address in a new Tab instead, where the site can offer it anew, but only on the person's
+     * own tap ([byTap]). A site that can't be reached opens nothing: the file stays failed, and
+     * goes on once the device is online again ([networkReturned]).
      */
-    fun retryDownload(profile: Profile, download: Download) {
+    fun retryDownload(profile: Profile, download: Download, byTap: Boolean = true) {
         // A second tap while the file is fetched again would write it twice.
         if (!retrying.add(download.id)) return
+        // A tap gives the file its few tries by itself again.
+        if (byTap) autoResumes.remove(download.id)
         downloadsRetried++
         scope.launch {
             try {
-                retry(profile, download)
+                retry(profile, download, byTap)
             } finally {
                 retrying -= download.id
             }
@@ -2502,26 +2507,29 @@ class BrowserState(
     /** The downloads being fetched again by [retryDownload], by list id; they count as running. */
     private val retrying = java.util.concurrent.ConcurrentHashMap.newKeySet<Long>()
 
-    private suspend fun retry(profile: Profile, download: Download) {
+    private suspend fun retry(profile: Profile, download: Download, byTap: Boolean) {
         val file = download.fileUri?.takeIf { download.webFile }
         val offset = file?.let { withContext(Dispatchers.IO) { downloader.written(it) } } ?: 0
         // Fetched only while the Profile is shown, so no extension that doesn't work in it sees the request (SPEC, "Extensions").
         if (file != null) extensionGate.awaitServing(profile.id)
         val release = holdFile(profile.id)
         try {
-            retryFetch(profile, download, file, offset)
+            retryFetch(profile, download, file, offset, byTap)
         } finally {
             release()
         }
     }
 
-    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long) {
-        val fetched = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+    private suspend fun retryFetch(profile: Profile, download: Download, file: String?, offset: Long, byTap: Boolean) {
+        val refetch = file?.let { Refetched.fetch(context, WebProfile.of(profile.id), download.url, offset, download.validator) }
+        val fetched = (refetch as? Refetch.Got)?.file
         val append = fetched?.follows(offset)
         val body = fetched?.response?.body
         if (file == null || fetched == null || append == null || body == null) {
             fetched?.response?.body?.let { runCatching { it.close() } }
             fetched?.close()
+            // A Tab would show only the engine's error page, or open with no tap.
+            if (refetch == Refetch.Unreached || !byTap) return
             val id = tabRepository.openBehind(profile.id, download.url) ?: return
             openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
             return
@@ -2564,7 +2572,7 @@ class BrowserState(
                         download.fileUri?.let(downloader::savedStatus) == DownloadStatus.Failed(Failure.Network)
                 }
             }
-            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it) }
+            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
         }
     }
 

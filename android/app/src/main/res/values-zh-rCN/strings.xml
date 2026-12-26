@@ -206,6 +206,7 @@
     <string name="download_running">正在下载</string>
     <string name="download_running_percent">正在下载 · %1$d%%</string>
     <string name="download_failed">失败</string>
+    <string name="download_connection_lost">连接已断开</string>
     <string name="download_gone">文件已删除</string>
     <string name="remove_download">从列表中移除 %1$s</string>
     <string name="cancel_download">取消下载 %1$s</string>

@@ -68,6 +68,7 @@ import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import app.jrny.browser.tab.displayHost
+import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -292,14 +293,19 @@ fun PanelFrame(
     }
 }
 
+/** [items], newest first, under a heading for each day [dayOf] puts them in, as the history shows its visits. */
 @Composable
 private fun <T> PanelList(
     items: List<T>,
     key: (T) -> Any,
+    dayOf: (T) -> Long,
     emptyText: Int,
     contentPadding: PaddingValues,
     row: @Composable (T) -> Unit,
 ) {
+    val zone = ZoneId.systemDefault()
+    val days = remember(items, zone) { dayRows(items, zone, dayOf) }
+    val today = rememberToday(zone)
     if (items.isEmpty()) {
         Text(
             stringResource(emptyText),
@@ -309,7 +315,20 @@ private fun <T> PanelList(
         )
     } else {
         LazyColumn(contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
-            items(items, key = key) { row(it) }
+            items(
+                days,
+                key = {
+                    when (it) {
+                        is DayRow.Day -> "day-${it.date}"
+                        is DayRow.Item -> key(it.item)
+                    }
+                },
+            ) {
+                when (it) {
+                    is DayRow.Day -> PanelHeading(dayName(it.date, today, zone))
+                    is DayRow.Item -> row(it.item)
+                }
+            }
         }
     }
 }
@@ -395,7 +414,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             delay(1_000)
         }
     }
-    PanelList(items = library.downloads, key = { it.id }, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
+    PanelList(items = library.downloads, key = { it.id }, dayOf = Download::startedAt, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->
         val status = statuses[download.id]
         val running = status is DownloadStatus.Running
         val paused = status == DownloadStatus.Failed(Failure.Paused)
@@ -407,7 +426,8 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
                 when (status.why) {
                     Failure.Paused -> R.string.download_paused
                     Failure.NoSpace -> R.string.download_no_space
-                    Failure.Network, Failure.Unknown -> R.string.download_failed
+                    Failure.Network -> R.string.download_connection_lost
+                    Failure.Unknown -> R.string.download_failed
                 },
             )
             DownloadStatus.Gone -> stringResource(R.string.download_gone)
@@ -416,7 +436,7 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
         PanelRow(
             title = download.fileName,
             url = download.url,
-            detail = details(state, visitTime(download.startedAt)),
+            detail = details(state, DateUtils.formatDateTime(context, download.startedAt, DateUtils.FORMAT_SHOW_TIME)),
             deleteLabel = if (running) R.string.cancel_download else R.string.remove_download,
             deleteIcon = if (running) Icons.Filled.Close else Icons.Filled.Delete,
             enabled = status is DownloadStatus.Done,
@@ -468,14 +488,6 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
         )
     }
 }
-
-/** The day and time of a visit, in the device's own format. */
-@Composable
-private fun visitTime(millis: Long): String = DateUtils.formatDateTime(
-    LocalContext.current,
-    millis,
-    DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_SHOW_TIME or DateUtils.FORMAT_ABBREV_MONTH,
-)
 
 /** The panel's column is at most this wide, centered. */
 private val PANEL_MAX_WIDTH = 720.dp

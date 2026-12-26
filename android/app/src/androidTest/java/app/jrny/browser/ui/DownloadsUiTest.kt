@@ -9,6 +9,7 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -246,6 +247,28 @@ class DownloadsUiTest {
     }
 
     @Test
+    fun theListIsGroupedByDayAsTheHistoryIs() {
+        val now = System.currentTimeMillis()
+        downloads = listOf(
+            download(3, "today.pdf").copy(startedAt = now),
+            download(2, "yesterday.pdf").copy(startedAt = now - 86_400_000L),
+            download(1, "older.pdf").copy(startedAt = now - 10 * 86_400_000L),
+        )
+        statuses = downloads.associate { it.id to DownloadStatus.Done(2000) }
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
+
+        val headings = compose.onAllNodesWithTag("history-heading").fetchSemanticsNodes()
+            .map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString() }
+        assertEquals(3, headings.size)
+        assertEquals(listOf("Today", "Yesterday"), headings.take(2))
+        // Each row says only its time: its day is the heading above it.
+        val time = android.text.format.DateUtils.formatDateTime(InstrumentationRegistry.getInstrumentation().targetContext, now, android.text.format.DateUtils.FORMAT_SHOW_TIME)
+        compose.onNodeWithText(time, substring = true).assertExists()
+    }
+
+    @Test
     fun aFileThatGoesOnByItselfShowsItsProgressInTheOpenList() {
         val broken = download(1, "broken.iso").copy(fileUri = "content://test/broken.iso", webFile = true)
         downloads = listOf(broken)
@@ -254,6 +277,8 @@ class DownloadsUiTest {
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
         compose.onNodeWithContentDescription("Retry the download of broken.iso").assertExists()
+        // The row says why it stopped, not only that it failed.
+        compose.onNodeWithText("Connection lost", substring = true).assertExists()
 
         // The device is online again and Okapi fetches the file again, with no tap and no new row.
         statuses = mapOf(1L to DownloadStatus.Running(0.3f))

@@ -216,6 +216,7 @@
     <string name="download_running">Download in corso</string>
     <string name="download_running_percent">Download in corso · %1$d%%</string>
     <string name="download_failed">Non riuscito</string>
+    <string name="download_connection_lost">Connessione persa</string>
     <string name="download_gone">File rimosso</string>
     <string name="remove_download">Rimuovi %1$s dall\'elenco</string>
     <string name="cancel_download">Annulla il download di %1$s</string>

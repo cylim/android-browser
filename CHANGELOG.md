@@ -629,6 +629,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Fixed: history, bookmarks, open Tabs and the inline completion waited for the search engine's suggestions, up to 3 seconds on a slow network, so Go could search for "git" instead of opening github.com. They show at once, and the engine's searches join at the far end when they come. Over a Bottom Bar at the bottom the list now starts at the bar, as in Firefox, and "Search this time with" sits next to the field, so no row moves under the finger.
 - Fixed: the page menu's filled star and Ctrl+D removed a bookmark with no word and no "Undo", losing its name and Folder. The bar "Unpinned ..." offers "Undo", which brings it back with its name, Folder and place.
+- Fixed: "Retry" on a download with no connection opened its address in a new Tab, and so could the download going on by itself after a network change, with no tap. A site that can't be reached opens nothing now, the row says "Connection lost", and the file goes on once the device is online. Only a tap opens a Tab, for a site that sends a page instead of the file.
+- New: the list of downloads is grouped by day, as the history is.
 
 ### Known limits
 

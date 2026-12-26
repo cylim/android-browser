@@ -206,6 +206,7 @@
     <string name="download_running">ダウンロード中</string>
     <string name="download_running_percent">ダウンロード中 · %1$d%%</string>
     <string name="download_failed">失敗</string>
+    <string name="download_connection_lost">接続が切れました</string>
     <string name="download_gone">ファイルは削除されました</string>
     <string name="remove_download">%1$s を一覧から削除</string>
     <string name="cancel_download">%1$s のダウンロードをキャンセル</string>

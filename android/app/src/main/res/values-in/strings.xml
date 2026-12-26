@@ -206,6 +206,7 @@
     <string name="download_running">Mengunduh</string>
     <string name="download_running_percent">Mengunduh · %1$d%%</string>
     <string name="download_failed">Gagal</string>
+    <string name="download_connection_lost">Koneksi terputus</string>
     <string name="download_gone">File dihapus</string>
     <string name="remove_download">Hapus %1$s dari daftar</string>
     <string name="cancel_download">Batalkan pengunduhan %1$s</string>

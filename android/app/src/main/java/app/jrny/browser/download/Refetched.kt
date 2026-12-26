@@ -6,9 +6,23 @@ import app.jrny.browser.profile.WebProfile
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
+import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoSessionSettings
+import org.mozilla.geckoview.WebRequestError
 import org.mozilla.geckoview.WebResponse
+
+/** What fetching a download again for a retry came to. */
+sealed interface Refetch {
+    /** The site sent the file. */
+    class Got(val file: Refetched) : Refetch
+
+    /** The site couldn't be reached, or didn't answer: the device may be offline. */
+    data object Unreached : Refetch
+
+    /** The site answered with a page, or with nothing, instead of the file. */
+    data object NoFile : Refetch
+}
 
 /**
  * A download fetched again for a retry (SPEC, "Browsing features"), and the session that holds
@@ -42,10 +56,11 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
          * Loads [url] in a session nobody sees, in [profile]'s own store, so the site gets the
          * Profile's cookies as it did the first time, and waits for the file the site sends. With
          * [offset] bytes written and a [validator] from the site, it asks only for the rest
-         * (`Range` with `If-Range`, so a changed file comes whole). Null when the site sends a
-         * page or nothing instead, as for a form's file or an address that has expired.
+         * (`Range` with `If-Range`, so a changed file comes whole). [Refetch.NoFile] when the site
+         * sends a page or nothing instead, as for a form's file or an address that has expired, and
+         * [Refetch.Unreached] when the engine couldn't load the address at all or nothing came.
          */
-        suspend fun fetch(context: Context, profile: WebProfile, url: String, offset: Long, validator: String?): Refetched? {
+        suspend fun fetch(context: Context, profile: WebProfile, url: String, offset: Long, validator: String?): Refetch {
             val settings = GeckoSessionSettings.Builder()
                 .contextId(profile.name)
                 .usePrivateMode(profile.isPrivate)
@@ -54,6 +69,14 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
             val session = GeckoSession(settings)
             val file = CompletableDeferred<WebResponse>()
             val stopped = CompletableDeferred<Unit>()
+            val unreached = CompletableDeferred<Unit>()
+            session.navigationDelegate = object : GeckoSession.NavigationDelegate {
+                // The engine's error page, as for no connection or a host that isn't found.
+                override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
+                    unreached.complete(Unit)
+                    return null
+                }
+            }
             session.contentDelegate = object : GeckoSession.ContentDelegate {
                 override fun onExternalResponse(session: GeckoSession, response: WebResponse) {
                     file.complete(response)
@@ -77,18 +100,16 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
             session.load(
                 GeckoSession.Loader().uri(url).additionalHeaders(headers).headerFilter(GeckoSession.HEADER_FILTER_UNRESTRICTED_UNSAFE),
             )
-            val response = withTimeoutOrNull(WAIT_MS) {
-                select {
-                    file.onAwait { it }
+            val result = withTimeoutOrNull(WAIT_MS) {
+                select<Refetch> {
+                    file.onAwait { Refetch.Got(Refetched(session, it)) }
+                    unreached.onAwait { Refetch.Unreached }
                     // A load that stopped without a file may still hand one over a moment later.
-                    stopped.onAwait { withTimeoutOrNull(AFTER_STOP_MS) { file.await() } }
+                    stopped.onAwait { withTimeoutOrNull(AFTER_STOP_MS) { file.await() }?.let { Refetch.Got(Refetched(session, it)) } ?: Refetch.NoFile }
                 }
-            }
-            if (response == null) {
-                session.close()
-                return null
-            }
-            return Refetched(session, response)
+            } ?: Refetch.Unreached
+            if (result !is Refetch.Got) session.close()
+            return result
         }
 
         private const val WAIT_MS = 60_000L

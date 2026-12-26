@@ -211,6 +211,7 @@
     <string name="download_running">Wird heruntergeladen</string>
     <string name="download_running_percent">Wird heruntergeladen · %1$d %%</string>
     <string name="download_failed">Fehlgeschlagen</string>
+    <string name="download_connection_lost">Verbindung unterbrochen</string>
     <string name="download_gone">Datei entfernt</string>
     <string name="remove_download">%1$s aus der Liste entfernen</string>
     <string name="cancel_download">Download von %1$s abbrechen</string>

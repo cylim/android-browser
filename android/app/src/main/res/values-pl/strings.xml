@@ -221,6 +221,7 @@
     <string name="download_running">Pobieranie</string>
     <string name="download_running_percent">Pobieranie · %1$d%%</string>
     <string name="download_failed">Niepowodzenie</string>
+    <string name="download_connection_lost">Utracono połączenie</string>
     <string name="download_gone">Plik usunięty</string>
     <string name="remove_download">Usuń %1$s z listy</string>
     <string name="cancel_download">Anuluj pobieranie %1$s</string>

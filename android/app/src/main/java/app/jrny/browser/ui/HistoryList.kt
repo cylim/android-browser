@@ -47,31 +47,43 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
-/** A row of the history list: a day's heading, or a visit under it. */
-sealed interface HistoryRow {
+/** A row of a list by day, as the history and the downloads: a day's heading, or an item under it. */
+sealed interface DayRow<out T> {
     /** The day [date], in the device's time zone. */
-    data class Day(val date: LocalDate) : HistoryRow
+    data class Day(val date: LocalDate) : DayRow<Nothing>
 
-    data class Page(val visit: Visit) : HistoryRow
+    data class Item<out T>(val item: T) : DayRow<T>
 }
 
-/** [visits], newest first, with a [HistoryRow.Day] before the first visit of each day in [zone]. */
 /** How long from [now] until the next day starts in [zone], at least a second. */
 fun millisToNextDay(now: Instant, zone: ZoneId): Long {
     val next = now.atZone(zone).toLocalDate().plusDays(1).atStartOfDay(zone).toInstant()
     return maxOf(1_000L, next.toEpochMilli() - now.toEpochMilli())
 }
 
-fun historyRows(visits: List<Visit>, zone: ZoneId): List<HistoryRow> {
+/** [items], newest first by [at], with a [DayRow.Day] before the first item of each day in [zone]. */
+fun <T> dayRows(items: List<T>, zone: ZoneId, at: (T) -> Long): List<DayRow<T>> {
     var day: LocalDate? = null
     return buildList {
-        visits.forEach { visit ->
-            val date = Instant.ofEpochMilli(visit.visitedAt).atZone(zone).toLocalDate()
-            if (date != day) add(HistoryRow.Day(date))
+        items.forEach { item ->
+            val date = Instant.ofEpochMilli(at(item)).atZone(zone).toLocalDate()
+            if (date != day) add(DayRow.Day(date))
             day = date
-            add(HistoryRow.Page(visit))
+            add(DayRow.Item(item))
         }
     }
+}
+
+/** Today in [zone], which moves on at midnight while the list stays open, so "Today" and "Yesterday" do too. */
+@Composable
+internal fun rememberToday(zone: ZoneId): LocalDate {
+    val today by produceState(LocalDate.now(zone), zone) {
+        while (true) {
+            delay(millisToNextDay(Instant.now(), zone))
+            value = LocalDate.now(zone)
+        }
+    }
+    return today
 }
 
 /**
@@ -125,14 +137,8 @@ fun HistoryList(
     val zone = ZoneId.systemDefault()
     val closed = recentlyClosed.takeIf { state.query.isEmpty() }.orEmpty()
     val others = otherTabs.takeIf { state.query.isEmpty() }.orEmpty()
-    val days = remember(visits, zone) { historyRows(visits, zone) }
-    // "Today" and "Yesterday" move on at midnight, while the list stays open.
-    val today by produceState(LocalDate.now(zone), zone) {
-        while (true) {
-            delay(millisToNextDay(Instant.now(), zone))
-            value = LocalDate.now(zone)
-        }
-    }
+    val days = remember(visits, zone) { dayRows(visits, zone, Visit::visitedAt) }
+    val today = rememberToday(zone)
     val list = rememberLazyListState()
     // Near the end of what was read, and the database may hold more: read the next page.
     LaunchedEffect(list, visits.size) {
@@ -186,29 +192,29 @@ fun HistoryList(
             days,
             key = {
                 when (it) {
-                    is HistoryRow.Day -> "day-${it.date}"
-                    is HistoryRow.Page -> it.visit.id
+                    is DayRow.Day -> "day-${it.date}"
+                    is DayRow.Item -> it.item.id
                 }
             },
         ) { row ->
             when (row) {
-                is HistoryRow.Day -> PanelHeading(dayName(row.date, today, zone))
-                is HistoryRow.Page -> PanelRow(
-                    title = row.visit.title,
-                    url = row.visit.url,
-                    detail = DateUtils.formatDateTime(LocalContext.current, row.visit.visitedAt, DateUtils.FORMAT_SHOW_TIME),
+                is DayRow.Day -> PanelHeading(dayName(row.date, today, zone))
+                is DayRow.Item -> PanelRow(
+                    title = row.item.title,
+                    url = row.item.url,
+                    detail = DateUtils.formatDateTime(LocalContext.current, row.item.visitedAt, DateUtils.FORMAT_SHOW_TIME),
                     deleteLabel = R.string.delete_from_history,
-                    onOpen = { onOpen(row.visit.url) },
-                    onDelete = { onDeleteVisit(row.visit) },
+                    onOpen = { onOpen(row.item.url) },
+                    onDelete = { onDeleteVisit(row.item) },
                     deleteMenu = { close ->
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.remove_visit)) },
-                            onClick = { close(); onDeleteVisit(row.visit) },
+                            onClick = { close(); onDeleteVisit(row.item) },
                             modifier = Modifier.testTag("remove-visit"),
                         )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.remove_page_visits)) },
-                            onClick = { close(); onDeletePage(row.visit) },
+                            onClick = { close(); onDeletePage(row.item) },
                             modifier = Modifier.testTag("remove-page-visits"),
                         )
                     },
@@ -220,7 +226,7 @@ fun HistoryList(
 
 /** "Today", "Yesterday", or the date with its weekday, and its year when it isn't this year. */
 @Composable
-private fun dayName(date: LocalDate, today: LocalDate, zone: ZoneId): String {
+internal fun dayName(date: LocalDate, today: LocalDate, zone: ZoneId): String {
     return when (date) {
         today -> stringResource(R.string.history_today)
         today.minusDays(1) -> stringResource(R.string.history_yesterday)

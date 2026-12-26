@@ -37,8 +37,10 @@ class RefetchedTest {
     @After
     fun close() = server.close()
 
+    private fun refetch(url: String) = runBlocking(Dispatchers.Main) { Refetched.fetch(context, profile, url, 0, null) }
+
     private fun fetch(path: String, offset: Long, validator: String?) = runBlocking(Dispatchers.Main) {
-        Refetched.fetch(context, profile, server.url(path), offset, validator)
+        (Refetched.fetch(context, profile, server.url(path), offset, validator) as? Refetch.Got)?.file
     }
 
     private fun Refetched.text(): String = runBlocking(Dispatchers.IO) { response.body!!.use { it.readBytes().decodeToString() } }.also {
@@ -63,6 +65,13 @@ class RefetchedTest {
     @Test
     fun aPageInsteadOfAFileIsNoRetry() {
         assertNull(fetch("/page", offset = 0, validator = null))
+    }
+
+    @Test
+    fun aSiteThatCantBeReachedIsToldApartFromOneThatSendsAPage() {
+        val closed = java.net.ServerSocket(0).use { "http://127.0.0.1:${it.localPort}/file" }
+        assertEquals(Refetch.Unreached, refetch(closed))
+        assertEquals(Refetch.NoFile, refetch(server.url("/page")))
     }
 
     @Test

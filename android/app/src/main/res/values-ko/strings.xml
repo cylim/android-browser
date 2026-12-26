@@ -206,6 +206,7 @@
     <string name="download_running">다운로드 중</string>
     <string name="download_running_percent">다운로드 중 · %1$d%%</string>
     <string name="download_failed">실패</string>
+    <string name="download_connection_lost">연결 끊김</string>
     <string name="download_gone">파일 삭제됨</string>
     <string name="remove_download">목록에서 %1$s 삭제</string>
     <string name="cancel_download">%1$s 다운로드 취소</string>

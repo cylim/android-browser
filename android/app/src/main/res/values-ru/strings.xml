@@ -221,6 +221,7 @@
     <string name="download_running">Скачивается</string>
     <string name="download_running_percent">Скачивается · %1$d%%</string>
     <string name="download_failed">Ошибка</string>
+    <string name="download_connection_lost">Соединение потеряно</string>
     <string name="download_gone">Файл удалён</string>
     <string name="remove_download">Убрать %1$s из списка</string>
     <string name="cancel_download">Отменить скачивание %1$s</string>

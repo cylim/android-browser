@@ -211,6 +211,7 @@
     <string name="download_running">Downloaden</string>
     <string name="download_running_percent">Downloaden · %1$d%%</string>
     <string name="download_failed">Mislukt</string>
+    <string name="download_connection_lost">Verbinding verbroken</string>
     <string name="download_gone">Bestand verwijderd</string>
     <string name="remove_download">%1$s uit de lijst verwijderen</string>
     <string name="cancel_download">Het downloaden van %1$s annuleren</string>

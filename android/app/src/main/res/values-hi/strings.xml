@@ -211,6 +211,7 @@
     <string name="download_running">डाउनलोड हो रहा है</string>
     <string name="download_running_percent">डाउनलोड हो रहा है · %1$d%%</string>
     <string name="download_failed">विफल</string>
+    <string name="download_connection_lost">कनेक्शन टूट गया</string>
     <string name="download_gone">फ़ाइल मिटा दी गई</string>
     <string name="remove_download">सूची से %1$s हटाएं</string>
     <string name="cancel_download">%1$s का डाउनलोड रद्द करें</string>

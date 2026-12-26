@@ -206,6 +206,7 @@
     <string name="download_running">Đang tải xuống</string>
     <string name="download_running_percent">Đang tải xuống · %1$d%%</string>
     <string name="download_failed">Thất bại</string>
+    <string name="download_connection_lost">Mất kết nối</string>
     <string name="download_gone">Tệp đã bị xóa</string>
     <string name="remove_download">Bỏ %1$s khỏi danh sách</string>
     <string name="cancel_download">Hủy tải xuống %1$s</string>
