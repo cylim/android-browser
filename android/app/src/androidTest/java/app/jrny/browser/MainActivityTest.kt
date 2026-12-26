@@ -7,6 +7,7 @@ import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.hasTestTag
@@ -209,6 +210,19 @@ class MainActivityTest {
             compose.runOnUiThread { browser!!.profiles.value.filter { it.name == "Work" }.forEach { browser!!.delete(it) } }
             await("Work deleted") { browser!!.profiles.value.none { it.name == "Work" } }
         }
+    }
+
+    @Test
+    fun aRetryWhoseKeyThisRunDidNotMakeOpensDownloads() {
+        tab()
+        compose.onNodeWithTag("close-panel").assertDoesNotExist()
+        // As after Android ended the app: the notification's key is from another run.
+        val retry = android.content.Intent(app.jrny.browser.download.DownloadNotifications.ACTION_RETRY)
+            .putExtra(app.jrny.browser.download.DownloadNotifications.EXTRA_RETRY, "a key from another run")
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        context.startActivity(retry.setClass(context, MainActivity::class.java).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("close-panel").fetchSemanticsNodes().isNotEmpty() }
+        assertTrue(compose.onAllNodesWithText("Downloads").fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test

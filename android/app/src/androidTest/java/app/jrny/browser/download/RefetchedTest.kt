@@ -72,6 +72,10 @@ class RefetchedTest {
         val closed = java.net.ServerSocket(0).use { "http://127.0.0.1:${it.localPort}/file" }
         assertEquals(Refetch.Unreached, refetch(closed))
         assertEquals(Refetch.NoFile, refetch(server.url("/page")))
+        // A certificate the engine refuses isn't a lost connection: a tap opens the Tab that says why.
+        app.jrny.browser.TestServer(mapOf("/file" to "0123456789"), loopback = true, tls = true).use { refused ->
+            assertEquals(Refetch.NoFile, refetch(refused.url("/file")))
+        }
     }
 
     @Test

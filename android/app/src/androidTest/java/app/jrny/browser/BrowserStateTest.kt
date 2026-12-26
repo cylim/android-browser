@@ -58,6 +58,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
@@ -1430,6 +1431,15 @@ class BrowserStateTest {
         assertEquals(trip, active(browser).tabs.single { it.url == "https://example.com/hotel" }.folderId)
         // The page that opened it stays shown.
         assertEquals(grouped.id, active(browser).selected.id)
+
+        // A row held in History or Bookmarks isn't opened by the shown Tab: its new Tab joins no Folder.
+        onMain { browser.pageActions(grouped, personal).openInNewTab("https://example.com/recipe") }
+        await("opened from a row") { browser.active.value!!.tabs.any { it.url == "https://example.com/recipe" } }
+        assertNull(active(browser).tabs.single { it.url == "https://example.com/recipe" }.folderId)
+        assertNotNull(onMain { browser.pageActions(grouped, personal).openInPrivateTab })
+        // From a Private Tab, as from a link there, a new Tab is private and no other Private Tab is offered.
+        openPrivate(browser)
+        assertNull(onMain { browser.pageActions(browser.active.value!!.selected, personal).openInPrivateTab })
 
         // A window the page opens, right after its opener.
         val window = runBlocking { tabs.openNextTo(grouped.id, "https://example.com/map") }!!

@@ -58,7 +58,7 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
          * [offset] bytes written and a [validator] from the site, it asks only for the rest
          * (`Range` with `If-Range`, so a changed file comes whole). [Refetch.NoFile] when the site
          * sends a page or nothing instead, as for a form's file or an address that has expired, and
-         * [Refetch.Unreached] when the engine couldn't load the address at all or nothing came.
+         * [Refetch.Unreached] when the engine couldn't reach the site, as with no connection, or nothing came.
          */
         suspend fun fetch(context: Context, profile: WebProfile, url: String, offset: Long, validator: String?): Refetch {
             val settings = GeckoSessionSettings.Builder()
@@ -71,9 +71,14 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
             val stopped = CompletableDeferred<Unit>()
             val unreached = CompletableDeferred<Unit>()
             session.navigationDelegate = object : GeckoSession.NavigationDelegate {
-                // The engine's error page, as for no connection or a host that isn't found.
+                // The engine's error page. No connection, a host that isn't found or a proxy that
+                // fails is a site not reached. A refused certificate or a dangerous site sends no
+                // file, and the Tab a tap opens says why.
                 override fun onLoadError(session: GeckoSession, uri: String?, error: WebRequestError): GeckoResult<String>? {
-                    unreached.complete(Unit)
+                    when (error.category) {
+                        WebRequestError.ERROR_CATEGORY_NETWORK, WebRequestError.ERROR_CATEGORY_URI, WebRequestError.ERROR_CATEGORY_PROXY -> unreached.complete(Unit)
+                        else -> stopped.complete(Unit)
+                    }
                     return null
                 }
             }

@@ -171,12 +171,14 @@ open class MainActivity : ComponentActivity() {
 
     /**
      * "Retry" on a failed download's notification (SPEC, "Browsing features"). Only a key this
-     * process made names a file; the window opens either way.
+     * process made names a file. A key it didn't make, as after Android ended the app, opens
+     * Downloads, where the file's Retry is one tap away.
      */
     private fun retryDownload(intent: Intent?) {
         if (intent?.action != DownloadNotifications.ACTION_RETRY) return
         if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
-        val file = intent.getStringExtra(DownloadNotifications.EXTRA_RETRY)?.let(DownloadNotifications::takeRetry) ?: return
+        val file = intent.getStringExtra(DownloadNotifications.EXTRA_RETRY)?.let(DownloadNotifications::takeRetry)
+            ?: return run { shortcutRequests.panel.value = app.jrny.browser.ui.Panel.Downloads }
         DownloadNotifications.cancel(this, file)
         browser?.retrySaved(file)
     }

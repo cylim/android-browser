@@ -1168,19 +1168,30 @@ class BrowserState(
     /**
      * Opens [url] as a new Tab in [from]'s Profile, at the end of its list, or of [from]'s Folder
      * when it is in one, and keeps [from] shown (SPEC, "Link and image menu"). From a Private Tab
-     * it is a Private Tab.
+     * it is a Private Tab. With [opened] false, [from] didn't open the page, and it joins no Folder.
      */
-    fun openInNewTab(from: SavedTab, url: String) {
+    fun openInNewTab(from: SavedTab, url: String, opened: Boolean = true) {
         if (from.isPrivate) {
             val id = privateTabs.open(from.profileId, url, select = false)
             openedBehind = privateTabs.find(id)
             return
         }
         scope.launch {
-            val id = tabRepository.openBehind(from.profileId, url, opener = from.id) ?: return@launch
+            val id = tabRepository.openBehind(from.profileId, url, opener = from.id.takeIf { opened }) ?: return@launch
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
         }
     }
+
+    /**
+     * What holding a row in History, Bookmarks or another panel offers while [selected] of
+     * [profile] shows (SPEC, "Browsing features"). As in a link's menu, from a Private Tab a new
+     * Tab is private too, and no other one is offered. The shown Tab didn't open the page, so
+     * its new Tab joins no Folder (SPEC, "Tabs in Folders").
+     */
+    fun pageActions(selected: SavedTab, profile: Profile) = app.jrny.browser.ui.PageActions(
+        openInNewTab = { openInNewTab(selected, it, opened = false) },
+        openInPrivateTab = if (selected.isPrivate) null else ({ openInPrivateTab(profile, it) }),
+    )
 
     /**
      * "Always allow" on the notice of the pop-up [live]'s page opened without a tap (SPEC, "New

@@ -243,11 +243,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
                 note = if (saved) PageNote.PageSaved else PageNote.PageNotSaved
             }
         },
-        // As a link's menu: from a Private Tab a new Tab is private too, and no other one is offered.
-        pageActions = PageActions(
-            openInNewTab = { browser.openInNewTab(current.selected, it) },
-            openInPrivateTab = if (current.selected.isPrivate) null else ({ browser.openInPrivateTab(profile, it) }),
-        ),
+        pageActions = browser.pageActions(current.selected, profile),
     )
 
     val appSettings by browser.settings.collectAsState()
