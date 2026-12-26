@@ -171,7 +171,7 @@ Private Tabs don't hide you from the sites you open, from your network or from S
 
 We hold no data about you, so there is nothing for us to give you or delete. Your data is on your device, and you delete it there:
 
-- **Clear history.** In a Profile's history, Clear history removes every visit, and the icons of sites the Profile has no bookmark or open Tab of. Sign-ins, cookies and open Tabs stay. You can also delete one visit at a time.
+- **Clear history.** In a Profile's history, Clear history removes every visit, and the icons of sites the Profile has no bookmark or open Tab of. Sign-ins, cookies and open Tabs stay. You can also delete one visit, or pick several and delete them together.
 - **Delete a Profile.** Its history, bookmarks, Folders, reading list with its saved pages, recently closed Tabs, list of downloads, site icons, push subscriptions and the Site Rules that name it are deleted at once, and its Tabs close. Its cookies, site storage and cache are wiped at once, and again the next time the app starts fresh, in case a page still open wrote something meanwhile. Until then, Settings shows how many Profiles are waiting to be removed. The last Profile can't be deleted.
 - **Uninstall the app.** Android deletes all of the app's data. Clearing the app's storage in Android's settings does the same and keeps the app.
 - **Downloaded files** stay in your Downloads folder in every case. Delete them with a file manager.
