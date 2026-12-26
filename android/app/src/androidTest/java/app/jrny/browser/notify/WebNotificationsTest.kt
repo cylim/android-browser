@@ -1,5 +1,6 @@
 package app.jrny.browser.notify
 
+import app.jrny.browser.LeavesTabsAsFound
 import app.jrny.browser.TestPages.settle
 import android.Manifest
 import android.app.Notification
@@ -43,6 +44,9 @@ import org.junit.runner.RunWith
 class WebNotificationsTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext

@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -23,6 +24,9 @@ import org.junit.runner.RunWith
 class SiteDataTabsTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     /** "/set" keeps a cookie and local storage; "/" says what the site keeps. */
     private val server = TestServer(

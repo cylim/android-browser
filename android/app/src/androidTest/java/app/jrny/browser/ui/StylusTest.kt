@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.LeavesTabsAsFound
 import android.os.SystemClock
 import android.view.InputDevice
 import android.view.MotionEvent
@@ -28,6 +29,9 @@ import org.junit.runner.RunWith
 class StylusTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val server = TestServer(mapOf("/form" to "<title>form</title><input id=q style='position:fixed;top:0;left:0;width:100%;height:100%'><script>addEventListener('pointerdown',function(e){document.documentElement.dataset.pointer=e.pointerType},true)</script>"))
 

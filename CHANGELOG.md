@@ -711,6 +711,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - History can pick several visits at once, with touch, the keyboard or TalkBack, and remove them after one question. "Select all" takes every visit a search finds.
 - The "Undo" after a Move comes back when Android rebuilds the window, from row ids alone.
 - Translate page offers "Never translate <site>", kept per Profile in Site settings. Listen reads the text of a list item or a quote that holds a paragraph too.
+- Each device test class that opens the browser window closes the Tabs it opened, so the next class finds what this one found. New tests press Pause, Resume and Retry on real download notifications, open a Custom Tab with two windows open, and wipe a Profile while the built-in extension never answers.
 
 ### Known limits
 

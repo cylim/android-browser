@@ -1,5 +1,6 @@
 package app.jrny.browser.push
 
+import app.jrny.browser.LeavesTabsAsFound
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
@@ -52,6 +53,9 @@ import java.util.concurrent.CopyOnWriteArrayList
 class PushTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext

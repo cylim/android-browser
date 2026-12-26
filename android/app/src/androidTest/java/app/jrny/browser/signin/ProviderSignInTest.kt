@@ -1,5 +1,6 @@
 package app.jrny.browser.signin
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -28,6 +29,9 @@ class ProviderSignInTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val site = SignInSite()
     private val driver = SignInDriver(compose, site)

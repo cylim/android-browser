@@ -1,0 +1,130 @@
+package app.jrny.browser.download
+
+import android.app.NotificationManager
+import android.net.Uri
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.JrnyApplication
+import app.jrny.browser.LeavesTabsAsFound
+import app.jrny.browser.MainActivity
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestServer
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.IOException
+import java.io.InputStream
+
+/**
+ * The download notification's own buttons, pressed as Android presses them: Pause goes through
+ * its receiver, and Resume and Retry open the window, whose onNewIntent fetches the listed file
+ * again in its Profile (SPEC, "Downloads").
+ */
+@RunWith(AndroidJUnit4::class)
+class DownloadNotificationActionsTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val repositories = (context.applicationContext as JrnyApplication).repositories
+    private val manager = context.getSystemService(NotificationManager::class.java)
+    private val downloader = SystemDownloader(context)
+    private val server = TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789"))
+    private val files = mutableListOf<String>()
+
+    @After
+    fun cleanUp() {
+        files.forEach { file ->
+            DownloadNotifications.cancel(context, file)
+            runBlocking { repositories.downloads.byFile(file)?.second?.let { repositories.downloads.remove(it) } }
+            runCatching { context.contentResolver.delete(Uri.parse(file), null, null) }
+        }
+        server.close()
+    }
+
+    /** The site's first 4 bytes, then nothing until the reader closes it, or, with [failing], a lost connection. */
+    private class Start(private val failing: Boolean) : InputStream() {
+        private var given = false
+
+        @Volatile private var closed = false
+
+        override fun read(): Int = throw UnsupportedOperationException()
+
+        override fun read(b: ByteArray, off: Int, len: Int): Int {
+            if (!given) {
+                given = true
+                "0123".toByteArray().copyInto(b, off)
+                return 4
+            }
+            if (failing) throw IOException("the connection broke")
+            while (!closed) Thread.sleep(20)
+            throw IOException("closed")
+        }
+
+        override fun close() {
+            closed = true
+        }
+    }
+
+    /** A file of the Active Profile's list, from the test's server, whose first 4 bytes arrived. */
+    private fun listed(failing: Boolean): String {
+        var profile: app.jrny.browser.profile.ProfileId? = null
+        compose.waitUntil(10_000) {
+            compose.activityRule.scenario.onActivity { profile = it.browser!!.activeProfile.value?.id }
+            profile != null
+        }
+        val name = "jrny-test-${System.nanoTime()}.txt"
+        val file = downloader.receive(name, "text/plain", 10, Start(failing), FileNotice(private = false, locked = false, resumable = true))!!
+        files += file
+        runBlocking { repositories.downloads.addSaved(profile!!, file, DownloadRequest(server.url("/report.txt"), name, "text/plain", 10, validator = "\"v1\"")) }
+        return file
+    }
+
+    /** The ended notification of [file] once it shows, with its one button. */
+    private fun endedButton(file: String): android.app.Notification.Action {
+        var action: android.app.Notification.Action? = null
+        await("the notification's button", timeoutMs = 10_000) {
+            action = manager.activeNotifications.singleOrNull { it.tag == file }?.notification?.actions?.singleOrNull()
+            action != null
+        }
+        return action!!
+    }
+
+    private fun awaitWhole(file: String) {
+        await("the file is whole", timeoutMs = 30_000) { downloader.savedStatus(file) is DownloadStatus.Done }
+        val text = context.contentResolver.openInputStream(Uri.parse(file))!!.use { it.readBytes().decodeToString() }
+        assertEquals("0123456789", text)
+    }
+
+    @Test
+    fun pauseAndThenResumeOnTheNotificationFinishTheFile() {
+        val file = listed(failing = false)
+        await("4 bytes in") { SystemDownloader.writing[file]?.written == 4L }
+        val pause = DownloadNotifications.progress(context).actions.first { it.title.toString() == "Pause" }
+        pause.actionIntent.send()
+        await("paused", timeoutMs = 10_000) { downloader.savedStatus(file).failure == Failure.Paused }
+
+        val resume = endedButton(file)
+        assertEquals("Resume", resume.title.toString())
+        resume.actionIntent.send()
+        awaitWhole(file)
+    }
+
+    @Test
+    fun retryOnTheNotificationOfAFileWhoseConnectionBrokeFinishesIt() {
+        val file = listed(failing = true)
+        await("failed", timeoutMs = 10_000) { downloader.savedStatus(file).failure == Failure.Network }
+
+        val retry = endedButton(file)
+        assertEquals("Retry", retry.title.toString())
+        retry.actionIntent.send()
+        awaitWhole(file)
+    }
+}

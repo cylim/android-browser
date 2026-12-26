@@ -1,5 +1,6 @@
 package app.jrny.browser.media
 
+import app.jrny.browser.LeavesTabsAsFound
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
@@ -39,6 +40,9 @@ class BackgroundPlaybackTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext

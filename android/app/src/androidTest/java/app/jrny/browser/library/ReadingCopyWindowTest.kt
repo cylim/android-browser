@@ -1,5 +1,6 @@
 package app.jrny.browser.library
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -25,6 +26,9 @@ import org.junit.runner.RunWith
 class ReadingCopyWindowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private lateinit var browser: BrowserState
 

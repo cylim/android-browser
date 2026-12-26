@@ -19,6 +19,9 @@ class PageShareTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 
     /** The share sheet the app opened, caught so it never opens over the test. */

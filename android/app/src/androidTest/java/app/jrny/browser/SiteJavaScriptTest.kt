@@ -25,6 +25,9 @@ class SiteJavaScriptTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
     /** A page whose script retitles it: "static" means its script never ran. */
     private val scripted = "<title>static</title><body><p>page</p><script>document.title='scripted'</script></body>"
 

@@ -264,7 +264,14 @@ object Engine {
      * extension that hasn't answered within [CLEAR_WAIT_MS] counts as absent, so every caller
      * gets an answer, and the pages it holds come back.
      */
-    fun clearContext(context: Context, contextId: String, done: (finished: Boolean) -> Unit = {}) {
+    fun clearContext(
+        context: Context,
+        contextId: String,
+        done: (finished: Boolean) -> Unit = {},
+        /** The built-in extension's wipe; a test gives one that never answers. */
+        wipe: (contextId: String, then: (Boolean) -> Unit) -> Unit = InsecureSites::clearContext,
+        waitMs: Long = CLEAR_WAIT_MS,
+    ) {
         val storage = runtime(context).storageController
         // The certificates the person chose for its sites go too (SPEC, "Client certificates").
         app.jrny.browser.tab.ClientCertificates.forget(contextId)
@@ -278,8 +285,8 @@ object Engine {
                 done(finished)
             }
         }
-        android.os.Handler(Looper.getMainLooper()).postDelayed({ answer(false) }, CLEAR_WAIT_MS)
-        whenStarted { InsecureSites.clearContext(contextId, answer) }
+        android.os.Handler(Looper.getMainLooper()).postDelayed({ answer(false) }, waitMs)
+        whenStarted { wipe(contextId, answer) }
     }
 
     /** How long a wipe waits for the built-in extension's answer before GeckoView's own call does it. */

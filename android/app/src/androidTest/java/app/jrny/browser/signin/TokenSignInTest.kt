@@ -1,5 +1,6 @@
 package app.jrny.browser.signin
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.BrowsingData
@@ -23,6 +24,9 @@ class TokenSignInTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val site = SignInSite(tokenSeconds = 2)
     private val driver = SignInDriver(compose, site)

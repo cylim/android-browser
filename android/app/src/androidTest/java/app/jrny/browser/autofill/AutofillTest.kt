@@ -1,5 +1,6 @@
 package app.jrny.browser.autofill
 
+import app.jrny.browser.LeavesTabsAsFound
 import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -37,6 +38,9 @@ class AutofillTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private var server: TestServer? = null

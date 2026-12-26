@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -31,6 +32,9 @@ import org.mozilla.geckoview.GeckoPreferenceController
 class FingerprintersClearUiTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val fingerprinter = TestServer(mapOf("/fp.js" to "script:document.title='ran'"), loopback = true)
     private val script = fingerprinter.url("/fp.js").replace("127.0.0.1", HOST)

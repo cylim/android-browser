@@ -36,6 +36,9 @@ class NewWindowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
     private val servers = mutableListOf<TestServer>()
 
     @After

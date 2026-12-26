@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -30,6 +31,9 @@ import org.junit.runner.RunWith
 class SystemBarsTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private lateinit var browser: BrowserState
     private val server = TestServer(mapOf("/light" to "<title>light</title><body style='background:#fff'>light</body>"), loopback = true)

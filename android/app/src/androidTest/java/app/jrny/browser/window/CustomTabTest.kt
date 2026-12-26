@@ -33,6 +33,8 @@ import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.ui.SessionViews
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import app.jrny.browser.BrowserState
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -131,6 +133,39 @@ class CustomTabTest {
                 compose.onNodeWithTag("window-action").assertExists()
             } finally {
                 runBlocking { app.repositories.siteRules.ruleFor(server.url("/work"), app.services.linkWrappers.list.value.wrappers)?.let { app.repositories.siteRules.delete(it) } }
+            }
+        }
+    }
+
+    /**
+     * With two browser windows, a Custom Tab without a Site Rule opens in the Profile of the window
+     * used last (SPEC, "Two browser windows"), whichever is the database's Active Profile.
+     */
+    @Test
+    fun withTwoWindowsACustomTabOpensInTheProfileOfTheWindowUsedLast() {
+        TestServer(mapOf("/a" to "<title>A</title>", "/b" to "<title>B</title>")).use { server ->
+            val work = makeWork()
+            val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main.immediate)
+            val first = onMain { BrowserState(context, app.services, scope, restoredProfile = personal.id) }
+            val second = onMain { BrowserState(context, app.services, scope, restoredProfile = work.id) }
+            try {
+                await("both windows show their Profile") { first.active.value?.profile?.id == personal.id && second.active.value?.profile?.id == work.id }
+                onMain { second.focused() }
+                TestCustomTabClient.start(context, server.url("/a"), true)
+                assertEquals("the window used last shows Work", work.id, shown(server.url("/a")).profile.id)
+                assertEquals(personal.id, runBlocking { profiles.activeProfile.first() }!!.id)
+                onMain { customTab()?.finish() }
+                await("the Custom Tab closed") { customTab() == null }
+
+                onMain { first.focused() }
+                TestCustomTabClient.start(context, server.url("/b"), true)
+                assertEquals(personal.id, shown(server.url("/b")).profile.id)
+            } finally {
+                onMain {
+                    first.destroy()
+                    second.destroy()
+                }
+                runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]!!.cancelAndJoin() }
             }
         }
     }

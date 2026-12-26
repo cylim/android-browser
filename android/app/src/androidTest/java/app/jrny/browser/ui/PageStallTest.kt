@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.LeavesTabsAsFound
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -37,6 +38,9 @@ class PageStallTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val page = """
         <html><head><title>moving</title><style>

@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import app.jrny.browser.LeavesTabsAsFound
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -39,6 +40,9 @@ import java.util.concurrent.TimeUnit
 class TranslateTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private fun page(lang: String, title: String, text: String) = "<html lang=\"$lang\"><head><meta charset=\"utf-8\"><title>$title</title></head><body><p id=\"text\">$text</p></body></html>"
 

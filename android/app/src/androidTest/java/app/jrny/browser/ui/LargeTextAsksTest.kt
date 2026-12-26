@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.LeavesTabsAsFound
 import android.Manifest
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
@@ -43,6 +44,9 @@ class LargeTextAsksTest {
 
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
 

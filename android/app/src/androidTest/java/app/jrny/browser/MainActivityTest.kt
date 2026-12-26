@@ -39,6 +39,9 @@ class MainActivityTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
     /** The Active Profile's selected Tab, once the database has said which it is. */
     private fun tab(): Tab {
         var tab: Tab? = null

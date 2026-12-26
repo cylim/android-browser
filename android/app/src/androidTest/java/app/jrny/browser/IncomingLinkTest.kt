@@ -22,6 +22,9 @@ class IncomingLinkTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
     private fun browser(): BrowserState {
         var browser: BrowserState? = null
         compose.activityRule.scenario.onActivity { browser = it.browser }
