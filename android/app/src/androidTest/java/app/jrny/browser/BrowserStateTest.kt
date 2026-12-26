@@ -1839,12 +1839,12 @@ class BrowserStateTest {
     }
 
     /**
-     * GeckoView's clear of one store leaves a private store's cookies in memory while another
-     * private page is open in the app (SPEC, "Private Tabs"). A new Private Tab of the Profile still
-     * never sees them, because it gets a store of its own.
+     * GeckoView's own clear of one store left a private store's cookies in memory while another
+     * private page was open in the app. A new Private Tab of the Profile gets a store of its own,
+     * and the ended store is wiped of them too (SPEC, "Private Tabs").
      */
     @Test
-    fun aNewPrivateTabNeverSeesTheCookiesTheEngineKeepsFromTheLastOne() {
+    fun aNewPrivateTabNeverSeesTheCookiesOfTheLastOne() {
         val cookie = "jrny_private=${System.nanoTime()}"
         TestServer(mapOf("/set" to "set-cookie:$cookie", "/echo" to "echo-cookies")).use { server ->
             val browser = newBrowser()
@@ -1869,11 +1869,11 @@ class BrowserStateTest {
                 loadUntil(freshTab, server.url("/echo")) { it.startsWith("cookies:") }
                 assertFalse(onMain { freshTab.title }, onMain { freshTab.title }.contains(cookie))
 
-                // The engine still has the cookie, under the ended store's name, which no page of
-                // Okapi's uses again. Without that, the check above would pass for any store name.
+                // Nor does a page under the ended store's name: its cookies went from the engine's
+                // memory as the session ended. PrivateStorageTest shows the cookie is there before.
                 val old = onMain { Tab(context, WebProfile.privateOf(profile.id, session)) }.also { ended = it }
                 loadUntil(old, server.url("/echo")) { it.startsWith("cookies:") }
-                assertTrue(onMain { old.title }, onMain { old.title }.contains(cookie))
+                assertFalse(onMain { old.title }, onMain { old.title }.contains(cookie))
             } finally {
                 onMain {
                     other.destroy()
@@ -2123,7 +2123,9 @@ class BrowserStateTest {
         val tab = show(browser, shown.id)
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/plan.pdf", "plan.pdf")) }
         await("download kept") { downloader.received.size == 1 }
-        assertEquals(FileNotice(private = false, locked = true), downloader.notice[downloader.received.single().address])
+        // Not named, so its notification has no Pause or Retry either.
+        assertFalse(downloader.notice[downloader.received.single().address]!!.named)
+        assertTrue(downloader.notice[downloader.received.single().address]!!.locked)
         // It is still on the Profile's own list.
         await("listed") { browser.downloads.value.size == 1 }
     }

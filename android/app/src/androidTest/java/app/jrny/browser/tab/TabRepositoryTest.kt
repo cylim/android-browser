@@ -272,6 +272,17 @@ class TabRepositoryTest {
         val again = tabs.closeRemembering(tabsOf(personal).first { it.url == "https://example.com/" }.id, "https://example.com/", "Example")!!
         tabs.reopen(again, atEnd = false)
         assertEquals(3, tabsOf(personal).size)
+
+        // An empty Tab the person had before the closed Tab opened stays too.
+        tabsOf(personal).forEach { tabs.close(it.id) }
+        val empty = tabsOf(personal).single()
+        assertNull(empty.url)
+        val page = tabs.open(personal, "https://example.net/")
+        val pageClosed = tabs.closeRemembering(page, "https://example.net/", "Net")!!
+        assertEquals(listOf(empty.id), tabsOf(personal).map { it.id })
+        tabs.reopen(pageClosed, atEnd = false)
+        assertEquals(setOf(empty.id), tabsOf(personal).filter { it.url == null }.map { it.id }.toSet())
+        assertEquals(2, tabsOf(personal).size)
     }
 
     @Test

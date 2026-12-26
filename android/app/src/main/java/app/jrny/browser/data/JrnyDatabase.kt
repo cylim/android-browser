@@ -438,7 +438,7 @@ abstract class TabDao {
         // Back in its Folder, if that is still there (SPEC, "Tabs in Folders").
         val folderId = closed.folderId?.takeIf { hasFolder(closed.profileId, it) }
         // The empty Tab a Profile's last close left gives its place back (SPEC, "Reopen closed Tab").
-        val emptyOne = onlyEmptyTab(closed.profileId)
+        val emptyOne = onlyEmptyTab(closed.profileId, after = closed.tabId)
         // Unselected, it counts as the least recently used.
         val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = if (select) maxLastUsed() + 1 else 0, folderId = folderId)
         val id = insertRow(
@@ -453,9 +453,12 @@ abstract class TabDao {
         return id
     }
 
-    /** [profileId]'s Tab when it has only one and that one shows no page and no bookmark. */
-    @Query("SELECT id FROM tabs WHERE profileId = :profileId AND url IS NULL AND bookmarkId IS NULL AND (SELECT COUNT(*) FROM tabs WHERE profileId = :profileId) = 1")
-    protected abstract suspend fun onlyEmptyTab(profileId: Long): Long?
+    /**
+     * [profileId]'s Tab when it has only one, that one shows no page and no bookmark, and it opened
+     * after the Tab [after]: the empty Tab that Tab's close or Move left, not one the person had.
+     */
+    @Query("SELECT id FROM tabs WHERE profileId = :profileId AND id > :after AND url IS NULL AND bookmarkId IS NULL AND (SELECT COUNT(*) FROM tabs WHERE profileId = :profileId) = 1")
+    protected abstract suspend fun onlyEmptyTab(profileId: Long, after: Long): Long?
 
     /** Opens a Tab at the end of [profileId]'s list, selects it, and returns its id. */
     @Transaction
