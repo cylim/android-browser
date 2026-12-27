@@ -1,0 +1,81 @@
+package app.jrny.browser.engine
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestServer
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.Tab
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * At the first start after the install, a page waits until uBlock Origin holds its requests, a
+ * few seconds at most, with its progress bar running (SPEC, "uBlock Origin, installed by default").
+ * The app's first start can't be made again inside a test, so these hold pages as it does.
+ */
+@RunWith(AndroidJUnit4::class)
+class ContentBlockerStartTest {
+
+    private val tabs = mutableListOf<Tab>()
+
+    @After
+    fun cleanUp() = onMain {
+        ContentBlockerStart.release()
+        tabs.forEach(Tab::destroy)
+    }
+
+    private fun newTab() = onMain { Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId("test-blocker-start"))).also { tabs += it } }
+
+    @Test
+    fun aPageWaitsUntilTheContentBlockerHoldsItsRequests() {
+        TestServer(mapOf("/held" to "<title>held</title>")).use { server ->
+            val tab = newTab()
+            onMain { ContentBlockerStart.hold() }
+            onMain { tab.load(server.url("/held")) }
+            await("the page waits") { tab.waitsForContentBlocker }
+            Thread.sleep(1_000)
+            assertEquals("the site heard nothing", emptyList<String>(), server.requests.map { it.first })
+            onMain { ContentBlockerStart.release() }
+            await("the page loads") { tab.title == "held" }
+            assertFalse(onMain { tab.waitsForContentBlocker })
+        }
+    }
+
+    @Test
+    fun aPageWaitsNoLongerThanTheLimit() {
+        TestServer(mapOf("/late" to "<title>late</title>")).use { server ->
+            val tab = newTab()
+            val start = System.currentTimeMillis()
+            onMain { ContentBlockerStart.hold() }
+            onMain { tab.load(server.url("/late")) }
+            await("the page loads after the limit", ContentBlockerStart.MAX_WAIT_MS + 10_000) { server.requests.any { it.first == "/late" } }
+            val waited = System.currentTimeMillis() - start
+            assertTrue("waited $waited ms", waited >= ContentBlockerStart.MAX_WAIT_MS - 100)
+            await("the page shows") { tab.title == "late" && !tab.waitsForContentBlocker }
+        }
+    }
+
+    /** The engine says when an extension's background page runs, which is when uBlock Origin holds requests itself. */
+    @Test
+    fun theEngineSaysWhetherAnExtensionsBackgroundPageRuns() {
+        fun started(id: String): Boolean? {
+            val done = CountDownLatch(1)
+            var answer: Boolean? = null
+            onMain { InsecureSites.backgroundStarted(id) { answer = it; done.countDown() } }
+            done.await(15, TimeUnit.SECONDS)
+            return answer
+        }
+        await("uBlock Origin is installed", 60_000) { Extensions.installed.any { it.id == "uBlock0@raymondhill.net" } }
+        assertEquals(true, started("uBlock0@raymondhill.net"))
+        assertEquals(false, started("no-such-extension@okapi.jrny.app"))
+    }
+}

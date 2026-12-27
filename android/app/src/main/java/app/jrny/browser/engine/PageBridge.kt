@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
+import app.jrny.browser.tab.PasswordField
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
 import org.json.JSONObject
@@ -29,6 +30,7 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - tell whether the page has an article, and hand it over cleaned, for Reader view ([readerable], [article]);
  * - copy the page as it is shown, for "Save page" ([savePage]);
  * - hear a link the person middle-clicked or Ctrl+clicked with a mouse ([onOpenBehind]);
+ * - hear whether the page has a password field, and the person types in one ([onPasswordField]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -39,6 +41,8 @@ class PageBridge(
     private val zoomFor: (page: String) -> Int = { 100 },
     /** The person middle-clicked or Ctrl+clicked a link to this address with a mouse, to open it behind. */
     private val onOpenBehind: (address: String) -> Unit = {},
+    /** The page's password field, as it changes; a new page starts with none. */
+    private val onPasswordField: (PasswordField) -> Unit = {},
 ) {
     private var port: WebExtension.Port? = null
     /** The session whose pages the bridge listens to, from [attach] until [detach]. */
@@ -77,6 +81,7 @@ class PageBridge(
             // closed from here). Its messages are ignored from now on.
             if (this@PageBridge.port != null) endAll()
             this@PageBridge.port = port
+            onPasswordField(PasswordField.None)
             port.setDelegate(portDelegate)
             port.postMessage(JSONObject().put("type", "dark").put("on", dark))
             // The engine keeps a session's zoom from page to page, so every page gets its own.
@@ -228,6 +233,7 @@ class PageBridge(
                 onIcon(page, icon)
             }
             "openBehind" -> onOpenBehind(message.optString("url"))
+            "password" -> PasswordField.of(message.optString("state"))?.let(onPasswordField)
             "fetched", "answer", "saved" -> pending[message.optInt("id")]?.invoke(message)
         }
     }

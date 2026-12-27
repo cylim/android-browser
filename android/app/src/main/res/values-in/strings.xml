@@ -87,7 +87,7 @@
     <string name="delete">Hapus</string>
     <string name="delete_profile">Hapus profil</string>
     <string name="delete_profile_title">Hapus %1$s?</string>
-    <string name="delete_profile_body">Setiap akun yang masuk di %1$s akan dikeluarkan. Tab-tabnya ditutup, dan cookie serta data situsnya langsung dihapus. Mesin tetap menyimpan nama situs yang meminta koneksi hanya melalui HTTPS sampai penyimpanan Okapi dihapus di pengaturan Android.</string>
+    <string name="delete_profile_body">Setiap akun yang masuk di %1$s akan dikeluarkan. Tab-tabnya ditutup, dan cookie serta data situsnya langsung dihapus.</string>
     <string name="last_profile_cannot_be_deleted">Profil terakhir tidak dapat dihapus.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d profil yang dihapus akan dibersihkan saat aplikasi dibuka berikutnya.</item>
@@ -484,7 +484,7 @@
     <string name="data_closed_tabs">Tab yang baru ditutup</string>
     <string name="data_site_icons">Ikon situs</string>
     <string name="clear_cache_note">Gambar dan file cache dihapus di setiap profil.</string>
-    <string name="clear_cookies_warning">Setiap akun yang masuk di %1$s akan dikeluarkan. Mesin tetap menyimpan nama situs yang meminta koneksi hanya melalui HTTPS sampai penyimpanan Okapi dihapus di pengaturan Android.</string>
+    <string name="clear_cookies_warning">Setiap akun yang masuk di %1$s akan dikeluarkan.</string>
     <string name="add_to_home_screen">Tambahkan ke layar utama</string>
     <string name="shortcut_profile_deleted">Profil ini sudah dihapus</string>
     <string name="page_says">%1$s menyatakan</string>
@@ -904,6 +904,7 @@
     <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan gembok merah yang dicoret di kolom alamat menandai situs ini Tidak aman.</string>
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>
+    <string name="password_not_secure">Tidak aman untuk sandi</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Hapus cookie dan data situs</string>
     <string name="site_data_cleared">Cookie dan data situs dihapus</string>

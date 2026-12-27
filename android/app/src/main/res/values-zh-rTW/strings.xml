@@ -87,7 +87,7 @@
     <string name="delete">刪除</string>
     <string name="delete_profile">刪除設定檔</string>
     <string name="delete_profile_title">要刪除 %1$s 嗎？</string>
-    <string name="delete_profile_body">在 %1$s 中登入的每個帳號都會被登出。它的分頁會關閉，Cookie 和網站資料會立即清除。引擎仍會保留曾要求只透過 HTTPS 連線的網站名稱，直到在 Android 設定中清除 Okapi 的儲存空間。</string>
+    <string name="delete_profile_body">在 %1$s 中登入的每個帳號都會被登出。它的分頁會關閉，Cookie 和網站資料會立即清除。</string>
     <string name="last_profile_cannot_be_deleted">無法刪除最後一個設定檔。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d 個已刪除的設定檔將在應用程式下次啟動時清除。</item>
@@ -484,7 +484,7 @@
     <string name="data_closed_tabs">最近關閉的分頁</string>
     <string name="data_site_icons">網站圖示</string>
     <string name="clear_cache_note">快取的圖片和檔案會在每個設定檔中清除。</string>
-    <string name="clear_cookies_warning">在 %1$s 中登入的每個帳號都會被登出。引擎仍會保留曾要求只透過 HTTPS 連線的網站名稱，直到在 Android 設定中清除 Okapi 的儲存空間。</string>
+    <string name="clear_cookies_warning">在 %1$s 中登入的每個帳號都會被登出。</string>
     <string name="add_to_home_screen">加到主畫面</string>
     <string name="shortcut_profile_deleted">這個設定檔已被刪除</string>
     <string name="page_says">%1$s 提示</string>
@@ -904,6 +904,7 @@
     <string name="certificate_continue_warning">僅當這是你網路中你自己的裝置（例如路由器或 NAS）時才繼續：其他人可能在冒充它。之後 Okapi 會僅在此設定檔中為 %1$s 放行此憑證，直到你關閉應用程式，網址列會用紅色劃線的鎖把網站標示為「不安全」。</string>
     <string name="certificate_continue">繼續前往 %1$s</string>
     <string name="not_secure">不安全</string>
+    <string name="password_not_secure">對密碼不安全</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 與網站資料</string>
     <string name="site_data_cleared">已清除 Cookie 與網站資料</string>

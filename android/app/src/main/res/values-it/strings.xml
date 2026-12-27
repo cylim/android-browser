@@ -91,7 +91,7 @@
     <string name="delete">Elimina</string>
     <string name="delete_profile">Elimina profilo</string>
     <string name="delete_profile_title">Eliminare %1$s?</string>
-    <string name="delete_profile_body">Verrà eseguita la disconnessione da ogni account connesso in %1$s. Le sue schede si chiudono e i suoi cookie e dati dei siti vengono cancellati subito. Il motore conserva ancora i nomi dei siti che hanno chiesto di essere raggiunti solo tramite HTTPS, finché lo spazio di Okapi non viene cancellato nelle impostazioni di Android.</string>
+    <string name="delete_profile_body">Verrà eseguita la disconnessione da ogni account connesso in %1$s. Le sue schede si chiudono e i suoi cookie e dati dei siti vengono cancellati subito.</string>
     <string name="last_profile_cannot_be_deleted">L\'ultimo profilo non può essere eliminato.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d profilo eliminato viene cancellato al prossimo avvio dell\'app.</item>
@@ -506,7 +506,7 @@
     <string name="data_closed_tabs">Schede chiuse di recente</string>
     <string name="data_site_icons">Icone dei siti</string>
     <string name="clear_cache_note">Le immagini e i file nella cache vengono cancellati in tutti i profili.</string>
-    <string name="clear_cookies_warning">Verrà eseguita la disconnessione da ogni account connesso in %1$s. Il motore conserva ancora i nomi dei siti che hanno chiesto di essere raggiunti solo tramite HTTPS, finché lo spazio di Okapi non viene cancellato nelle impostazioni di Android.</string>
+    <string name="clear_cookies_warning">Verrà eseguita la disconnessione da ogni account connesso in %1$s.</string>
     <string name="add_to_home_screen">Aggiungi alla schermata Home</string>
     <string name="shortcut_profile_deleted">Questo profilo è stato eliminato</string>
     <string name="page_says">%1$s dice</string>
@@ -946,6 +946,7 @@
     <string name="certificate_continue_warning">Continua solo se è un tuo dispositivo nella tua rete, come il router o il NAS: qualcun altro potrebbe spacciarsi per lui. Okapi accetterà allora questo certificato per %1$s solo in questo profilo, finché non chiudi l\'app, e un lucchetto rosso barrato nel campo dell\'indirizzo segnalerà il sito come Non sicuro.</string>
     <string name="certificate_continue">Continua su %1$s</string>
     <string name="not_secure">Non sicuro</string>
+    <string name="password_not_secure">Non sicuro per le password</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cancella cookie e dati del sito</string>
     <string name="site_data_cleared">Cookie e dati del sito cancellati</string>

@@ -46,7 +46,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
@@ -54,6 +56,7 @@ import androidx.compose.ui.window.SecureFlagPolicy
 import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.PageSecurity
+import app.jrny.browser.tab.PasswordField
 import app.jrny.browser.tab.PageSecurity.Connection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -80,6 +83,9 @@ fun connectionOf(url: String?, security: PageSecurity?): Connection? = when {
  * [named] is for the Rail, which has no address field beside the mark: a screen reader then hears
  * the site with the connection, a long press shows the site, and a crossed lock takes the error
  * color (SPEC, "Sidebar").
+ *
+ * A page that isn't secure and has a password field takes the error color too, and while the
+ * person types in that field the mark says so, and a screen reader hears it at once.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,6 +96,7 @@ fun SiteSecurityButton(
     onSiteSettings: (() -> Unit)?,
     onClearSiteData: (() -> Unit)? = null,
     named: Boolean = false,
+    passwordField: PasswordField = PasswordField.None,
 ) {
     val connection = connectionOf(url, security) ?: return
     var open by rememberSaveable { mutableStateOf(false) }
@@ -97,10 +104,20 @@ fun SiteSecurityButton(
     // A certificate the person let through is marked apart from plain http, also when the
     // field has no room for "Not secure", and a screen reader reads it as that (SPEC, "Error pages").
     val exception = security?.exception == true
-    val title = stringResource(if (exception) R.string.not_secure else titleOf(connection))
-    val warns = exception || (named && connection == Connection.NotSecure)
+    val password = passwordWarningOf(connection, passwordField)
+    val title = stringResource(
+        when {
+            exception -> R.string.not_secure
+            password == R.string.password_not_secure -> password
+            else -> titleOf(connection)
+        },
+    )
+    val warns = exception || password != null || (named && connection == Connection.NotSecure)
     val mark = @Composable {
-        IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
+        IconButton(
+            onClick = { open = true },
+            modifier = Modifier.testTag("site-security").semantics { if (password == R.string.password_not_secure) liveRegion = LiveRegionMode.Polite },
+        ) {
             Icon(
                 iconOf(connection),
                 if (named) stringResource(R.string.site_and_connection, host, title) else title,
@@ -267,6 +284,18 @@ internal fun iconOf(connection: Connection): ImageVector = when (connection) {
     Connection.Secure -> Icons.Filled.Lock
     Connection.PartlySecure -> Icons.Filled.Info
     Connection.NotSecure -> JrnyIcons.NotSecure
+}
+
+/**
+ * What the address field says of the page's [field] on a page whose [connection] this is:
+ * "Not secure" while the page has a password field, and more plainly while the person types in
+ * it, or nothing on a page that is secure (SPEC, "Connection security").
+ */
+internal fun passwordWarningOf(connection: Connection?, field: PasswordField): Int? = when {
+    connection != Connection.NotSecure -> null
+    field == PasswordField.Typing -> R.string.password_not_secure
+    field == PasswordField.Present -> R.string.not_secure
+    else -> null
 }
 
 internal fun titleOf(connection: Connection): Int = when (connection) {

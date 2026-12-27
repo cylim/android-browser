@@ -148,6 +148,15 @@ class CustomTabTest {
      * used last (SPEC, "Two browser windows"), whichever is the database's Active Profile.
      */
     @Test
+    fun aCustomTabOpensItsAddressWithoutTrackingParameters() {
+        TestServer(mapOf("/c?id=7" to "<title>C</title>")).use { server ->
+            TestCustomTabClient.start(context, server.url("/c?id=7&fbclid=1"), false)
+            shown(server.url("/c?id=7"))
+            assertEquals(emptyList<String>(), server.requests.map { it.first }.filter { "fbclid" in it })
+        }
+    }
+
+    @Test
     fun withTwoWindowsACustomTabOpensInTheProfileOfTheWindowUsedLast() {
         TestServer(mapOf("/a" to "<title>A</title>", "/b" to "<title>B</title>")).use { server ->
             val work = makeWork()

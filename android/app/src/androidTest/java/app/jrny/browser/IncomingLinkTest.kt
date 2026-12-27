@@ -141,4 +141,22 @@ class IncomingLinkTest {
             assertEquals(false, opened.isPrivate)
         }
     }
+
+    @Test
+    fun aLinkAndSharedTextFromAnotherAppOpenWithoutTheirTrackingParameters() {
+        TestServer(mapOf("/link?id=7" to "<title>clean</title>", "/shared?id=8" to "<title>shared clean</title>")).use { server ->
+            for ((open, path) in listOf(
+                { view(server.url("/link?fbclid=1&id=7")) } to "/link?id=7",
+                { send(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, "See ${server.url("/shared?id=8&gclid=2")}")) } to "/shared?id=8",
+            )) {
+                val before = tabs().map { it.id }
+                open()
+                compose.waitUntil(10_000) { tabs().size == before.size + 1 }
+                assertEquals(server.url(path), tabs().single { it.id !in before }.url)
+                compose.waitUntil(15_000) { server.requests.any { it.first == path } }
+            }
+            // The site never heard of the ids.
+            assertEquals(emptyList<String>(), server.requests.map { it.first }.filter { "clid" in it })
+        }
+    }
 }

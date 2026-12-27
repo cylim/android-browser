@@ -158,4 +158,14 @@ class LinkWrappersTest {
             defaults.unwrap("https://eur01.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Da+b%26lang%3Den"),
         )
     }
+
+    @Test
+    fun `a link from another app loses its tracking parameters, but a wrapped link stays as it came`() {
+        assertEquals("https://shop.example/item?id=7", defaults.withoutTracking("https://shop.example/item?fbclid=1&id=7"))
+        assertEquals("https://www.instagram.com/p/X/", defaults.withoutTracking("https://www.instagram.com/p/X/?igsh=abc123"))
+        // The wrapper's site may check its whole link, so nothing of it changes.
+        val safeLink = "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fexample.com%2F%3Ffbclid%3D1&data=05&fbclid=2"
+        assertEquals(safeLink, defaults.withoutTracking(safeLink))
+        assertEquals("https://example.com/?fbclid=1", defaults.unwrap(defaults.withoutTracking(safeLink)))
+    }
 }

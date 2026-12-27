@@ -20,7 +20,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -117,11 +116,11 @@ class CertificatesTest {
      * "Trust certificates installed on this device" hands the engine the authorities installed in
      * Android's settings: a site one of them vouches for is refused while the setting is off, as it
      * is at first, and loads as secure once it is on (SPEC, "Connection security"). Needs
-     * the test authority of [DeviceAuthority] given and installed, as docs/security-observations.md says.
+     * the test authority of [DeviceAuthority] given and installed, as android/device-authority-test.sh does.
      */
     @Test
     fun aSiteAnAuthorityOnTheDeviceVouchesForLoadsOnlyWithTheSetting() {
-        assumeTrue("the test authority is installed", DeviceAuthority.installed)
+        DeviceAuthority.assumeInstalled()
         assertFalse(app.jrny.browser.settings.Settings().trustDeviceCertificates)
         val vouched = TestServer(mapOf("/" to "<title>vouched</title>"), loopback = true, tls = true, sockets = DeviceAuthority::serverSockets)
         fun trust(on: Boolean) = onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false, deviceCertificates = on)) }
@@ -148,6 +147,8 @@ class CertificatesTest {
             }
             assertEquals("vouched", onMain { tab.title })
             assertNull(onMain { tab.loadError })
+            // The engine tells the connection's security on its own, after the page's title at times.
+            await("security known") { tab.security != null }
             assertEquals(PageSecurity.Connection.Secure, onMain { connectionOf(tab.url, tab.security) })
             assertEquals(DeviceAuthority.site, onMain { tab.security?.certificate })
         } finally {

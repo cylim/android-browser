@@ -1,5 +1,5 @@
 "use strict";
-/* global ExtensionAPI, Services, Ci, Cc, Cr, ChromeUtils */
+/* global ExtensionAPI, Services, Ci, Cc, Cr, ChromeUtils, IOUtils, PathUtils */
 // Engine settings GeckoView 162 has no call for (InsecureSites.kt). This runs in the engine's
 // main process, so only Okapi's built-in extension, which the app installs, can use it.
 
@@ -29,6 +29,117 @@ const refuseOtherContexts = {
     }
   },
 };
+
+// Stops every service worker of the session context contextId, private or not: the active one,
+// and one waiting or installing.
+function stopServiceWorkers(contextId) {
+  const manager = Cc["@mozilla.org/serviceworkers/manager;1"].getService(Ci.nsIServiceWorkerManager);
+  const registrations = manager.getAllRegistrations();
+  for (let i = 0; i < registrations.length; i++) {
+    const registration = registrations.queryElementAt(i, Ci.nsIServiceWorkerRegistrationInfo);
+    if (registration.principal.originAttributes.geckoViewSessionContextId !== contextId) continue;
+    for (const worker of [registration.activeWorker, registration.waitingWorker, registration.installingWorker]) {
+      try {
+        worker?.terminateWorker();
+      } catch (e) {
+        // Not running.
+      }
+    }
+    try {
+      registration.forceShutdown();
+    } catch (e) {
+      // Already shut down.
+    }
+  }
+}
+
+// Drops the entries a private session context keeps in the network cache's memory (SPEC,
+// "Private Tabs"). The engine's cleaner matches an entry only by origin attributes without a
+// partition key, and every entry has one, so it leaves them all: each one goes by its own key.
+// The private cache is one pool, whatever the context a visit asks for, so the context is
+// checked entry by entry.
+async function dropPrivateCache(contextId) {
+  const entries = new Map();
+  for (const anonymous of [false, true]) {
+    const storage = Services.cache2.diskCacheStorage(Services.loadContextInfo.custom(anonymous, { geckoViewSessionContextId: contextId, privateBrowsingId: 1 }));
+    await new Promise(resolve => {
+      storage.asyncVisitStorage({
+        QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+        onCacheStorageInfo() {},
+        onCacheEntryInfo(uri, idEnhance, size, altSize, fetches, modified, expires, pinned, info) {
+          if (info.originAttributes.geckoViewSessionContextId !== contextId) return;
+          entries.set(`${info.isAnonymous} ${JSON.stringify(info.originAttributes)} ${idEnhance} ${uri.spec}`, { uri, idEnhance, info });
+        },
+        onCacheEntryVisitCompleted: resolve,
+      }, true);
+    });
+  }
+  for (const { uri, idEnhance, info } of entries.values()) {
+    await new Promise(resolve => {
+      Services.cache2.diskCacheStorage(info).asyncDoomURI(uri, idEnhance, {
+        QueryInterface: ChromeUtils.generateQI(["nsICacheEntryDoomCallback"]),
+        onCacheEntryDoomed: resolve,
+      });
+    });
+  }
+}
+
+// The engine's file of the sites to reach only over HTTPS (HSTS): slots of a checksum, a score and
+// a day, each a big-endian 16-bit number, then a 256-byte key and a 24-byte value, both padded
+// with zeros. A key is the host and the origin attributes' suffix. The engine writes each change
+// to it as it happens.
+const HSTS_FILE = "SiteSecurityServiceState.bin";
+const HSTS_SLOT = 2 + 2 + 2 + 256 + 24;
+
+// The keys the HSTS file holds, skipping empty and broken slots as the engine does.
+async function httpsOnlyKeys() {
+  let bytes;
+  try {
+    bytes = await IOUtils.read(PathUtils.join(PathUtils.profileDir, HSTS_FILE));
+  } catch (e) {
+    return []; // No site has asked yet.
+  }
+  const keys = [];
+  for (let at = 0; at + HSTS_SLOT <= bytes.length; at += HSTS_SLOT) {
+    let sum = 0;
+    for (let i = at; i < at + HSTS_SLOT; i += 2) sum ^= (bytes[i] << 8) | bytes[i + 1];
+    const score = (bytes[at + 2] << 8) | bytes[at + 3];
+    const day = (bytes[at + 4] << 8) | bytes[at + 5];
+    if (sum !== 0 || score === 0 || day === 0) continue;
+    const key = bytes.subarray(at + 6, at + 6 + 256);
+    const end = key.indexOf(0);
+    // A key is ASCII: a host in its ASCII form and a percent-encoded suffix. The scripts' global
+    // has no TextDecoder.
+    keys.push(String.fromCharCode(...(end < 0 ? key : key.subarray(0, end))));
+  }
+  return keys;
+}
+
+// Forgets the sites a Profile's store was told to reach only over HTTPS (HSTS), all of them or
+// those of one site: its own host and subdomains, and the hosts that asked while a page of the
+// site was shown, as Firefox's cleaner of a site does. That cleaner resets them in every store at
+// once, and the engine has no call that lists them, so each entry of the store is read from the
+// engine's file and reset with its own origin attributes. A private store's entries are in memory
+// only, and they go once the last Private Tab closes; a private session never reuses its store.
+async function forgetHttpsOnlySites(contextId, site) {
+  const sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
+  for (const key of await httpsOnlyKeys()) {
+    const mark = key.indexOf("^");
+    if (mark < 0) continue;
+    const host = key.substring(0, mark);
+    let attributes;
+    try {
+      // An entry from before the engine's current format ends in ":HSTS".
+      attributes = ChromeUtils.CreateOriginAttributesFromOriginSuffix(key.substring(mark).replace(/:HSTS$/, ""));
+    } catch (e) {
+      continue;
+    }
+    if (attributes.geckoViewSessionContextId !== contextId) continue;
+    const shownOn = /^\([^,]+,([^,)]+)/.exec(attributes.partitionKey)?.[1];
+    if (site && host !== site && !host.endsWith(`.${site}`) && shownOn !== site) continue;
+    sss.resetState(Services.io.newURI(`https://${host}`), attributes, Ci.nsISiteSecurityService.ExactDomain);
+  }
+}
 
 this.okapiEngine = class extends ExtensionAPI {
   // An exception without the guard would reach every Profile: the engine forgets it with the guard.
@@ -153,11 +264,6 @@ this.okapiEngine = class extends ExtensionAPI {
             Ci.nsIPermissionManager.EXPIRE_SESSION,
           );
         },
-        // The cookies and storage (local storage, IndexedDB, caches, service workers) of the
-        // site of host, its subdomains included, in one session context only, as Firefox's
-        // "Clear cookies and site data" clears them (SPEC, "Connection security"). The cleaners
-        // that ignore the context, such as the network cache's and HSTS's, are left out, so
-        // other Profiles keep everything of theirs.
         // The engine remembers a client certificate choice, or a refusal, for each host and session
         // context until the process ends, and its wipe of a context leaves them
         // (ClientAuthRememberCleaner has no way to delete by origin attributes).
@@ -181,6 +287,10 @@ this.okapiEngine = class extends ExtensionAPI {
         // data"). GeckoView's own call passes no callback.
         async clearContext(contextId) {
           const pattern = { geckoViewSessionContextId: contextId };
+          // The engine's wipe unregisters the context's service workers, and a worker still
+          // running, kept alive by a task it waits for, goes on and writes back, as its site's
+          // answers set cookies again. So each of them stops first.
+          stopServiceWorkers(contextId);
           // The cookie service keeps a private store's cookies apart, in memory, and reaches them
           // only with privateBrowsingId set: the pattern without it, GeckoView's own, leaves them.
           for (const each of [pattern, { ...pattern, privateBrowsingId: 1 }]) {
@@ -194,11 +304,35 @@ this.okapiEngine = class extends ExtensionAPI {
             const request = Services.qms.clearStoragesForOriginAttributesPattern(JSON.stringify(pattern));
             request.callback = () => (request.resultCode === Cr.NS_OK ? resolve() : reject(new Error("quota")));
           });
+          await dropPrivateCache(contextId);
+          await forgetHttpsOnlySites(contextId);
+        },
+        // Whether the extension with this id has started its background page, waiting while it
+        // starts: from then on, uBlock Origin holds a page's requests until its lists are ready
+        // (ContentBlockerStart.kt).
+        async backgroundStarted(id) {
+          const started = WebExtensionPolicy.getByID(id)?.extension;
+          if (!started) return false;
+          if (started.backgroundState !== "running") {
+            await new Promise(resolve => {
+              const done = () => {
+                for (const event of ["background-script-started", "background-script-aborted", "shutdown"]) started.off(event, done);
+                resolve();
+              };
+              for (const event of ["background-script-started", "background-script-aborted", "shutdown"]) started.on(event, done);
+            });
+          }
+          return started.backgroundState === "running";
         },
         async cookieCount(contextId, privateMode) {
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
           return Services.cookies.getCookiesWithOriginAttributes(JSON.stringify(pattern)).length;
         },
+        // The cookies and storage (local storage, IndexedDB, caches, service workers) of the
+        // site of host, its subdomains included, in one session context only, as Firefox's
+        // "Clear cookies and site data" clears them (SPEC, "Connection security"). The cleaners
+        // that ignore the context, such as the network cache's and HSTS's, are left out, so
+        // other Profiles keep everything of theirs; the store's HSTS entries go one by one.
         async clearSiteData(host, contextId, privateMode) {
           const site = Services.eTLD.getSchemelessSiteFromHost(host);
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
@@ -212,6 +346,7 @@ this.okapiEngine = class extends ExtensionAPI {
               { onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()) },
             );
           });
+          if (!privateMode) await forgetHttpsOnlySites(contextId, site);
         },
       },
     };

@@ -86,7 +86,7 @@
     <string name="delete">Delete</string>
     <string name="delete_profile">Delete Profile</string>
     <string name="delete_profile_title">Delete %1$s?</string>
-    <string name="delete_profile_body">Every Account signed in within %1$s will be signed out. Its Tabs close and its cookies and site data are erased now. The engine still keeps the names of sites that asked to be reached only over HTTPS, until Okapi\'s storage is cleared in Android\'s settings.</string>
+    <string name="delete_profile_body">Every Account signed in within %1$s will be signed out. Its Tabs close and its cookies and site data are erased now.</string>
     <string name="last_profile_cannot_be_deleted">The last Profile can\'t be deleted.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d deleted Profile is erased the next time the app starts.</item>
@@ -512,7 +512,7 @@
     <string name="data_closed_tabs">Recently closed Tabs</string>
     <string name="data_site_icons">Site icons</string>
     <string name="clear_cache_note">Cached images and files are cleared in every Profile.</string>
-    <string name="clear_cookies_warning">Every Account signed in within %1$s will be signed out. The engine still keeps the names of sites that asked to be reached only over HTTPS, until Okapi\'s storage is cleared in Android\'s settings.</string>
+    <string name="clear_cookies_warning">Every Account signed in within %1$s will be signed out.</string>
     <string name="add_to_home_screen">Add to Home screen</string>
     <string name="shortcut_profile_deleted">This Profile was deleted</string>
     <!-- What a page's own scripts and form fields ask (SPEC, "Page dialogs"). -->
@@ -967,6 +967,7 @@
     <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and a red crossed-out lock in the address field marks the site Not secure.</string>
     <string name="certificate_continue">Continue to %1$s</string>
     <string name="not_secure">Not secure</string>
+    <string name="password_not_secure">Not secure for passwords</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Clear cookies and site data</string>
     <string name="site_data_cleared">Cookies and site data cleared</string>

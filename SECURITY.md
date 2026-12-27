@@ -30,6 +30,10 @@ Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mo
 
 The website also publishes these steps as [security.txt](website/public/.well-known/security.txt) (RFC 9116).
 
+## What a broken page can reach
+
+Okapi's engine loads each site of each Profile, and of each Private Tab store, in page processes of its own. Each page process is an Android isolated process: it has no access to the app's files and none of its Android permissions. A page that breaks its renderer through a bug in the engine can read the pages, cookies and storage of its own site and store only. To reach another Profile, another site or what the app keeps on disk, it needs a second bug, in the engine's main process or its GPU process, which run as the app. [ADR 0019](docs/adr/0019-site-isolation-in-isolated-processes.md) has the details and what Firefox and Chrome ship. Report such a chain to Mozilla, and to us if Okapi's settings make it easier.
+
 ## Supported versions
 
 Only the latest release receives security fixes.
@@ -38,7 +42,7 @@ Okapi ships its own engine, GeckoView, so it also has to ship Mozilla's fixes. W
 
 Okapi doesn't update itself. Once the engine in an installed version is more than 22 days old, Okapi says at start, once a week, and in Settings → About that newer versions with security fixes may be out. It reads the engine's build date from the app and asks no server.
 
-To hear of each new version within a day, turn on Settings → About → "Check for new versions". Okapi then asks GitHub for its latest release once a day while you use it, with no cookies and nothing about you or your pages, and says whether the new version has a newer engine. It never downloads it ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)). Other ways to hear of each new version as it comes out:
+To hear of each new version within a day, turn on Settings → About → "Check for new versions". The Start Page offers it once, soon after the install, with "Check" and "Don't check". Someone who answers "Don't check" hears of an old engine only after the 22 days above: a shorter wait would speak between most normal releases, which come 4 to 21 days apart. Okapi then asks GitHub for its latest release once a day while you use it, with no cookies and nothing about you or your pages, and says whether the new version has a newer engine. It never downloads it ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)). Other ways to hear of each new version as it comes out:
 
 - On GitHub, choose **Watch**, then **Custom**, then **Releases**.
 - Follow the feed <https://github.com/cylim/android-browser/releases.atom>.

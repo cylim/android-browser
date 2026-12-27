@@ -87,7 +87,7 @@
     <string name="delete">削除</string>
     <string name="delete_profile">プロファイルを削除</string>
     <string name="delete_profile_title">%1$s を削除しますか？</string>
-    <string name="delete_profile_body">%1$s でログインしているすべてのアカウントがログアウトされます。そのタブは閉じられ、Cookie とサイトデータは今すぐ消去されます。HTTPS だけで接続するよう求めたサイトの名前は、Android の設定で Okapi のストレージを消去するまでエンジンに残ります。</string>
+    <string name="delete_profile_body">%1$s でログインしているすべてのアカウントがログアウトされます。そのタブは閉じられ、Cookie とサイトデータは今すぐ消去されます。</string>
     <string name="last_profile_cannot_be_deleted">最後のプロファイルは削除できません。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">削除した %d 個のプロファイルは、次回アプリを起動したときに消去されます。</item>
@@ -484,7 +484,7 @@
     <string name="data_closed_tabs">最近閉じたタブ</string>
     <string name="data_site_icons">サイトのアイコン</string>
     <string name="clear_cache_note">キャッシュされた画像とファイルは、すべてのプロファイルで消去されます。</string>
-    <string name="clear_cookies_warning">%1$s でログインしているすべてのアカウントがログアウトされます。HTTPS だけで接続するよう求めたサイトの名前は、Android の設定で Okapi のストレージを消去するまでエンジンに残ります。</string>
+    <string name="clear_cookies_warning">%1$s でログインしているすべてのアカウントがログアウトされます。</string>
     <string name="add_to_home_screen">ホーム画面に追加</string>
     <string name="shortcut_profile_deleted">このプロファイルは削除されました</string>
     <string name="page_says">%1$s からのメッセージ</string>
@@ -904,6 +904,7 @@
     <string name="certificate_continue_warning">ルーターや NAS など、自分のネットワーク上の自分のデバイスである場合にのみ続行してください。別の誰かがなりすましている可能性があります。続行すると Okapi はアプリを閉じるまで、このプロファイルでのみ %1$s のこの証明書を通し、アドレス欄に赤い斜線付きの鍵を表示して、サイトが「安全ではありません」ことを示します。</string>
     <string name="certificate_continue">%1$s に進む</string>
     <string name="not_secure">安全ではありません</string>
+    <string name="password_not_secure">パスワードには安全ではありません</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookie とサイトデータを消去</string>
     <string name="site_data_cleared">Cookie とサイトデータを消去しました</string>

@@ -797,6 +797,7 @@ fun BrowserWindow(
                             tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
                         },
                         named = true,
+                        passwordField = tab.passwordField,
                     )
                 },
                 undoPrompt = undoPrompt,

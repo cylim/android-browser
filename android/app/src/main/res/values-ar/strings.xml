@@ -97,7 +97,7 @@
     <string name="delete">حذف</string>
     <string name="delete_profile">حذف الملف الشخصي</string>
     <string name="delete_profile_title">هل تريد حذف %1$s؟</string>
-    <string name="delete_profile_body">سيُسجَّل الخروج من كل حساب مسجّل الدخول في %1$s. تُغلق علامات التبويب فيه وتُمحى ملفات تعريف الارتباط وبيانات المواقع الآن. يظل المحرك يحتفظ بأسماء المواقع التي طلبت الوصول إليها عبر HTTPS فقط، إلى أن تُمسح مساحة تخزين Okapi في إعدادات Android.</string>
+    <string name="delete_profile_body">سيُسجَّل الخروج من كل حساب مسجّل الدخول في %1$s. تُغلق علامات التبويب فيه وتُمحى ملفات تعريف الارتباط وبيانات المواقع الآن.</string>
     <string name="last_profile_cannot_be_deleted">لا يمكن حذف آخر ملف شخصي.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="zero">تُمحى %d ملفات شخصية محذوفة عند بدء التطبيق في المرة القادمة.</item>
@@ -539,7 +539,7 @@
     <string name="data_closed_tabs">علامات التبويب المغلقة مؤخرًا</string>
     <string name="data_site_icons">أيقونات المواقع</string>
     <string name="clear_cache_note">تُمحى الصور والملفات المخزّنة مؤقتًا في كل ملف شخصي.</string>
-    <string name="clear_cookies_warning">سيُسجَّل الخروج من كل حساب مسجّل الدخول في %1$s. يظل المحرك يحتفظ بأسماء المواقع التي طلبت الوصول إليها عبر HTTPS فقط، إلى أن تُمسح مساحة تخزين Okapi في إعدادات Android.</string>
+    <string name="clear_cookies_warning">سيُسجَّل الخروج من كل حساب مسجّل الدخول في %1$s.</string>
     <string name="add_to_home_screen">إضافة إلى الشاشة الرئيسية</string>
     <string name="shortcut_profile_deleted">حُذف هذا الملف الشخصي</string>
     <string name="page_says">يقول %1$s</string>
@@ -1009,6 +1009,7 @@
     <string name="certificate_continue_warning">لا تتابع إلا إذا كان هذا جهازًا خاصًا بك على شبكتك، مثل جهاز التوجيه أو جهاز NAS: فقد ينتحل شخص آخر صفته. سيسمح Okapi بعدها بهذه الشهادة لـ %1$s في هذا الملف الشخصي فقط، حتى تغلق التطبيق، وسيشير قفل أحمر مشطوب في حقل العنوان إلى أن الموقع «غير آمن».</string>
     <string name="certificate_continue">المتابعة إلى %1$s</string>
     <string name="not_secure">غير آمن</string>
+    <string name="password_not_secure">غير آمن لكلمات المرور</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">مسح ملفات تعريف الارتباط وبيانات الموقع</string>
     <string name="site_data_cleared">تم مسح ملفات تعريف الارتباط وبيانات الموقع</string>

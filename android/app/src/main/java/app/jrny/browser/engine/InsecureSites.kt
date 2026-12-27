@@ -18,6 +18,8 @@ object InsecureSites {
     private var port: WebExtension.Port? = null
     private var nextId = 1
     private val pending = mutableMapOf<Int, (JSONObject?) -> Unit>()
+    /** Requests made before the background script connected, sent once it does. */
+    private val beforeConnecting = mutableListOf<() -> Unit>()
 
     private val portDelegate = object : WebExtension.PortDelegate {
         override fun onPortMessage(message: Any, port: WebExtension.Port) {
@@ -40,6 +42,9 @@ object InsecureSites {
             override fun onConnect(port: WebExtension.Port) {
                 this@InsecureSites.port = port
                 port.setDelegate(portDelegate)
+                val waiting = beforeConnecting.toList()
+                beforeConnecting.clear()
+                waiting.forEach { it() }
             }
         }, NATIVE_APP)
     }
@@ -100,6 +105,17 @@ object InsecureSites {
         val id = nextId++
         pending[id] = { then(it?.optBoolean("ok") == true) }
         line.postMessage(JSONObject().put("type", "clearContext").put("id", id).put("contextId", engineContextId(contextId)))
+    }
+
+    /**
+     * Gives [then] true once the extension [id] runs its background page, waiting for it to start
+     * and, at the app's start, for the built-in extension to connect; false when it never will.
+     */
+    fun backgroundStarted(id: String, then: (Boolean) -> Unit) {
+        val line = port ?: return run { beforeConnecting += { backgroundStarted(id, then) } }
+        val reply = nextId++
+        pending[reply] = { then(it?.optBoolean("ok") == true && it.optBoolean("result")) }
+        line.postMessage(JSONObject().put("type", "backgroundStarted").put("id", reply).put("extension", id))
     }
 
     /**

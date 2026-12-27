@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 26 December 2026
+Effective date: 27 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -181,6 +181,7 @@ We hold no data about you, so there is nothing for us to give you or delete. You
 
 - The app has no server, so we have no copy of your data to lose.
 - Each Profile has its own web data store. A Move to another Profile carries only the page's address.
+- Each site of each Profile loads in page processes of its own, which Android keeps apart from the app's files and permissions. A page that breaks the engine's renderer reaches only its own site's data in its own Profile.
 - App data stays in the app's private storage, and Android's cloud backups and device transfers leave it out.
 - A backup file you export is encrypted with your password unless you choose otherwise.
 - Search suggestion requests use HTTPS and carry no cookies.

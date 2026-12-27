@@ -423,7 +423,7 @@ internal fun PanelRow(
 }
 
 /**
- * The Profile's downloads with where each stands, asked again every second while the list shows.
+ * The Profile's downloads with where each stands. The running ones are asked again every second while the list shows.
  * A tap opens a finished file. The row's button stops a running download, or offers to take a
  * finished one off the list or delete its file. A running file from the web can be paused, and a
  * paused or failed one has "Resume" or "Retry".
@@ -438,11 +438,13 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     // Counts the retries and pauses, so the list is asked again after one.
     var retries by remember { mutableIntStateOf(0) }
     LaunchedEffect(library.downloads, retries, library.downloadsRetried) {
-        while (true) {
-            statuses = library.downloadStatuses(library.downloads)
-            // Nothing changes any more once every download has ended.
-            if (statuses.values.none { it is DownloadStatus.Running }) break
+        statuses = library.downloadStatuses(library.downloads)
+        // Only a running download changes by itself: a finished, failed or gone one changes after
+        // a tap or a retry, which asks about the whole list again. Asking each second about only
+        // the running ones spares a query per file.
+        while (statuses.values.any { it is DownloadStatus.Running }) {
             delay(1_000)
+            statuses = statuses + library.downloadStatuses(library.downloads.filter { statuses[it.id] is DownloadStatus.Running })
         }
     }
     PanelList(items = library.downloads, key = { it.id }, dayOf = Download::startedAt, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->

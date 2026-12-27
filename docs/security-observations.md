@@ -54,7 +54,7 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Seen.** 2026-12-27, emulator-5560 (`okapi-score-api31`, Android 12, x86_64), debug build of `score/guard5` on GeckoView 162.
 - **Method.** No key is kept in the repository. openssl made an authority (`O=Okapi Test Authority, CN=Okapi Test Root`, P-256) and a certificate it signed for `localhost` and `127.0.0.1`. With `adb root`, the authority went to `/data/misc/user/0/cacerts-added/<subject_hash_old>.0`, owned by `system`, mode 644, where Android's settings put an authority a person installs, and AndroidCAStore listed it as a `user:` entry. The run passed the authority, the site certificate and its key as base64 of their DER: `am instrument -w -e okapiRoot … -e okapiSite … -e okapiSiteKey … -e class app.jrny.browser.tab.CertificatesTest#aSiteAnAuthorityOnTheDeviceVouchesForLoadsOnlyWithTheSetting,app.jrny.browser.ui.SiteSecurityUiTest#theSheetNamesAnAuthorityInstalledOnTheDevice`. The file was deleted after.
 - **Result.** Both passed: refused with the setting off and no request served, then loaded as secure with the site's certificate once it was on, and the sheet read "Vouched for by a certificate installed on this device, not by a public authority: Okapi Test Authority".
-- **Why not in the suite.** The phone image has no `adb root`, and installing an authority by hand needs Android's settings and a screen lock. Without the arguments both tests are skipped.
+- **Why not in the suite.** The phone image has no `adb root`, and installing an authority by hand needs Android's settings and a screen lock. Without the arguments both tests are skipped. `android/device-authority-test.sh <serial>` now does all of the above on an image that allows root, and fails when a test given the authority doesn't find it installed. Run on 2026-12-27 on `okapi-score-api31` with the build of `score/guard6`: `OK (2 tests)`, and the authority's file was gone after.
 
 ## Android's Private DNS with Secure DNS off
 
@@ -70,12 +70,21 @@ What we saw Okapi and its engine do on a device, for the claims that no automate
 - **Result.** Each of the three starts fetched `/adsN` and `/plain.js?N`, and never `/prebid-library.js`, for the new page or the restored one. With uBlock Origin turned off in its settings, the next start fetched `/prebid-library.js?6` for the new page and `/prebid-library.js?5` for the restored one. Turned on again, the start after fetched only `/plain.js?7`.
 - **Why not in the suite.** A test can't end and start its own process and keep running.
 
+## uBlock Origin blocks the first page after the install
+
+- **Claim.** At the first start after the install, a page waits until uBlock Origin holds its requests, so the first page a link from another app opens is blocked too (SPEC, "uBlock Origin, installed by default").
+- **Seen.** 2026-12-27, emulator-5560 (`JRNY_Pixel_7_API_37`, Android 17, x86_64), debug build of `score/guard6` on GeckoView 162.
+- **Method.** A script cleared the app's data with `pm clear app.jrny.browser`, as a fresh install leaves it, started a Python web server on the computer with a page that loads `/prebid-library.js`, which EasyList blocks, and `/plain.js`, which no list names, made the port reachable with `adb reverse`, and opened the page at once with `am start -a android.intent.action.VIEW`. It then listed the files the server was asked for.
+- **Result.** The server was asked for the page, `/plain.js` and the site icon, never `/prebid-library.js`. With the wait taken out of `Tab.decideLoad`, the same script saw the request for `/prebid-library.js`, and `ContentBlockerStartTest` failed in its two tests of the wait. `Tab.kt` was put back from a copy, and `diff` with the copy was empty.
+
 ## Removal checks
 
 A test proves a protection only if it fails without it. Each row names the protection, what was taken out, and how the test failed. The protection was put back with `git checkout` and `git diff` showed nothing left.
 
 | Protection | Taken out | Test and how it failed | Date |
 | --- | --- | --- | --- |
+| An ended private store's entries in the memory cache go (`dropPrivateCache` in `engine/api.js`) | The call in `clearContext` | `PrivateStorageTest#anEndedPrivateStoresCacheGoesFromMemoryWhileAnotherPrivateTabStaysOpen`: the store's page, picture and icon were still in the cache | 2026-12-27 |
+| A running service worker stops before a wipe (`stopServiceWorkers` in `engine/api.js`) | The call in `clearContext` | `BrowserStateTest#aServiceWorkerThatKeepsWritingLeavesNothingOnceTheProfileIsCleared`: the worker sent 49 more requests in the second after the clear | 2026-12-27 |
 | A page's `intent:` link with `file:` or `content:` data opens in no app (`AppLink.of`) | The check, by making its condition false | `AppLinkTest#anIntentForAFileOpensInNoApp`: the link was openable | 2026-12-24 |
 | Each Profile has its own session context (`Tab`, `.contextId(profile.name)`) | One context for every Tab | `ProfileNetworkTest`: both Profiles came on the same connection, and the second Profile got no sign-in dialog because the engine sent the first Profile's sign-in | 2026-12-24 |
 | A device takes nothing it hasn't seen that is no newer than the tombstones it let go (`SyncMerge`, `Ledger.forgotten`) | The check, made a no-op | `SyncMergeTest#anOlderCopyOfAFileBringsNoDeletedThingBack`: an old copy of a file put back after 90 days brought the deleted bookmark back | 2026-12-24 |

@@ -75,10 +75,18 @@ object Engine {
                     .bounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED_DRY_RUN)
                     .build(),
             )
+            // Site isolation: each site of each Profile, and of each Private Tab store, gets page
+            // processes of its own, and each runs as an isolated Android process, started from the
+            // app's own zygote, without the app's files or permissions (SPEC, "Profiles"; ADR 0019).
+            .fissionEnabled(true)
+            .appZygoteProcessEnabled(true)
             .build()
         deleteFormHistory(app)
         val created = GeckoRuntime.create(app, settings)
         runtime = created
+        // Every site gets its own processes, not only those the engine counts as high value. It is
+        // GeckoView 162's default; naming it keeps it if an engine update would change that (ADR 0019).
+        created.settings.setWebContentIsolationStrategy(GeckoRuntimeSettings.STRATEGY_ISOLATE_EVERYTHING)
         // Ordinary Profiles get the engine's baseline fingerprinting protection with the targets
         // Firefox for Android has for normal browsing from 160: canvas readings that differ by site
         // and by Profile, the screen without its bars, and the touch points rounded (SPEC,

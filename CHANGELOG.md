@@ -718,6 +718,19 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - On Android 12 and before, a closed second window no longer stays in memory. Okapi asks the application, not the window, for the network service, which Android keeps in a static field with the context that first asked.
 
+### Round six, protections and memory, 2026-12-27
+
+- Each page process now runs as an Android isolated process, started from a zygote of Okapi's own. A page that breaks the engine's renderer can no longer read the app's files, where the engine keeps every Profile's cookies, or use the app's camera, microphone and location permissions. Okapi also names site isolation for every site, GeckoView 162's own default, so an engine update can't drop it. `ProcessIsolationTest` shows on the device that no two Profiles, no Private Tab store and no two sites share a page process (ADR 0019).
+- While a file downloads, the Downloads list asks Android each second only about the running downloads, not about every file in the list.
+- `LowMemoryTest` measures what happens when memory runs short with the live-Tab limit reached, on 2, 3 and 4 GB emulators: the memory killer ends the page that takes the memory, Okapi's main process and its sign-ins stay, and each Tab loads again when shown ([live-tab-memory.md](docs/research/live-tab-memory.md)).
+- A link from another app opens without its tracking parameters, such as `fbclid` or Instagram's `igsh`: an Incoming Link, shared text, a Custom Tab, a Web app, a Home Screen Shortcut and a Tab sent from another device. A link through a Link Wrapper stays as it came.
+- A page over plain http with a password field says "Not secure" before its site, and "Not secure for passwords" while you type in that field.
+- At the first start after the install, a page waits until uBlock Origin holds its requests, 5 seconds at most, with its progress bar running, so the first page a link opens is blocked too.
+- Clearing cookies and site data stops a service worker its page left running, which went on writing its cookie back through the site's answers. A second clear while one runs holds the pages until both have finished.
+- An ended Private Tab store's pages and files go from the engine's memory cache too, which the engine's own cleaner left there.
+- Clearing cookies and site data, of a Profile or of one site, and deleting a Profile, also forget the sites that asked that Profile to be reached only over HTTPS. A tracker could keep an id there. The warning no longer says they stay.
+- `android/device-authority-test.sh` runs the tests that need a certificate authority installed on the device, with one made for that run and removed after, on an emulator image that allows root.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
@@ -726,7 +739,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
-- In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
+- On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most, and a Tab can't be dragged from one to the other.

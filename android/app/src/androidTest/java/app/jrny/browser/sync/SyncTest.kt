@@ -361,7 +361,8 @@ class SyncTest {
 
         fun tabs(device: Device) = runBlocking { device.database.tabs().observe(device.only("work").id).first().map { it.url } }
         val before = tabs(tablet)
-        assertTrue(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart", "Cart", tabletId))
+        // An older phone may send a tracking id along; the Tab opens without it.
+        assertTrue(phone.sync.send(ProfileId(work.toString()), "https://shop.example/cart?fbclid=1", "Cart", tabletId))
         phone.sync.syncNow()
         // The address travels encrypted.
         val file = shared.listFiles()!!.first { it.name == SyncFile.nameOf(phone.store.config!!.device) }.readText()

@@ -9,7 +9,9 @@
 //   - "zoom": zoom the page as the app chose for its site;
 //   - "savePage": the page as it is shown, as one document that loads nothing (save.js).
 // It also tells the app of a link the person middle-clicked or Ctrl+clicked with a mouse
-// ("openBehind"), which opens in a new Tab behind, as in Firefox.
+// ("openBehind"), which opens in a new Tab behind, as in Firefox, and whether the page has a
+// password field and the person types in one ("password"), for the address field's warning on
+// a page that isn't secure.
 // The page itself can't reach the port, so nothing on the page can send the app anything.
 //
 // The questions the app may ask, by type. Each gets the message and gives its answer, or a
@@ -233,10 +235,41 @@ var okapiQuestions = {};
     if (event.button === 0 && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) openBehind(event);
   });
 
+  // --- Password fields ----------------------------------------------------------------------
+  // "none", "present" or "typing": whether the page has a password field, and whether one has
+  // the focus. Only a change is sent. A field in a frame isn't seen from here.
+  let password = "none";
+  function focusedElement() {
+    let element = document.activeElement;
+    while (element && element.shadowRoot && element.shadowRoot.activeElement) element = element.shadowRoot.activeElement;
+    return element;
+  }
+  function isPassword(element) {
+    return !!element && element.localName === "input" && element.type === "password";
+  }
+  function reportPassword() {
+    // A page that lost the keyboard, to the address field for one, keeps its focused element:
+    // the app knows when the page has the keyboard.
+    const now = isPassword(focusedElement()) ? "typing"
+      : password !== "none" || document.querySelector("input[type=password]") ? "present" : "none";
+    if (now === password) return;
+    password = now;
+    post({ type: "password", state: now });
+  }
+  document.addEventListener("focusin", reportPassword, true);
+  // Once the focus has moved on, where it went is known.
+  document.addEventListener("focusout", () => setTimeout(reportPassword, 0), true);
+
   connect();
-  // A page coming back from the back-forward cache needs its port again.
+  // A page coming back from the back-forward cache needs its port again, and the app hears of
+  // its password field anew.
   window.addEventListener("pageshow", (event) => {
     if (event.persisted && !port) connect();
+    if (event.persisted) {
+      password = "none";
+      reportPassword();
+    }
   });
   window.addEventListener("load", sendIcon);
+  window.addEventListener("load", reportPassword);
 })();

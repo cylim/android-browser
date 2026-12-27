@@ -170,11 +170,11 @@ class SiteSecurityUiTest {
     /**
      * A site that an authority installed on the device vouches for says so in the sheet, with the
      * authority's name, as only the device's settings, not a public authority, stand behind it.
-     * Needs the test authority of [app.jrny.browser.DeviceAuthority] given and installed, as docs/security-observations.md says.
+     * Needs the test authority of [app.jrny.browser.DeviceAuthority] given and installed, as android/device-authority-test.sh does.
      */
     @Test
     fun theSheetNamesAnAuthorityInstalledOnTheDevice() {
-        assumeTrue("the test authority is installed", app.jrny.browser.DeviceAuthority.installed)
+        app.jrny.browser.DeviceAuthority.assumeInstalled()
         val security = app.jrny.browser.tab.PageSecurity("127.0.0.1", Connection.Secure, app.jrny.browser.DeviceAuthority.site)
         compose.setContent { JrnyTheme { SiteSecurityButton("https://127.0.0.1/", security, private = false, onSiteSettings = null) } }
         compose.onNodeWithTag("site-security").performClick()
