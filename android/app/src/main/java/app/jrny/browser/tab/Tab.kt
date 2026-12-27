@@ -866,14 +866,6 @@ class Tab(
         private set
 
     /**
-     * True from the person asking for a page until the engine asks whether it may load it, which
-     * can take seconds at the first start while the engine and its extensions start: the page's
-     * progress bar runs meanwhile, so a blank page isn't taken for a finished one.
-     */
-    var waitsForEngine by mutableStateOf(false)
-        private set
-
-    /**
      * The shown page's password field, for the warning on a page that isn't secure (SPEC,
      * "Connection security"). The page's focused field stays focused when the page loses the
      * keyboard, so it is typed in only while the page has the keyboard too.
@@ -1043,7 +1035,6 @@ class Tab(
             url = address
             // The address shows at once: the page before's connection must not show beside it.
             security = null
-            waitsForEngine = true
         }
         onPageChanged(this)
         // A Profile being cleared as Okapi closed loads nothing until the wipe is in the engine.
@@ -1230,10 +1221,7 @@ class Tab(
         }
     }
 
-    fun stop() {
-        waitsForEngine = false
-        session.stop()
-    }
+    fun stop() = session.stop()
 
     /**
      * Loads [address], which the person or Okapi asked for. GeckoView refuses a `data:` page at
@@ -1601,7 +1589,6 @@ class Tab(
      * to hand over (SPEC, "Links to other apps"). Anything else is dropped.
      */
     private fun decideLoad(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
-        if (from == session) waitsForEngine = false
         // GeckoView asks once more, with no address, while it turns a response into a download.
         if (request.uri.isBlank()) return GeckoResult.allow()
         // A dangerous site's "Go back": to the page before, or to the Start Page in a Tab with

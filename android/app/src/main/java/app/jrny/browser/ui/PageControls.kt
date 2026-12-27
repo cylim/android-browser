@@ -207,7 +207,7 @@ private fun CrashedPage(tab: Tab) {
  */
 @Composable
 fun LoadProgress(tab: Tab, modifier: Modifier = Modifier) =
-    if (tab.waitsForContentBlocker || tab.waitsForEngine) LoadProgress(true, 0, modifier) else LoadProgress(tab.isLoading, tab.progress, modifier)
+    if (tab.waitsForContentBlocker) LoadProgress(true, 0, modifier) else LoadProgress(tab.isLoading, tab.progress, modifier)
 
 /**
  * The load's [progress] while [loading]. Until the site answers, the engine reports 15% at most
