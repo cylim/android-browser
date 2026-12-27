@@ -352,6 +352,43 @@ class BrowserStateTest {
             onMain { ClientCertificates.forget(tab.profile.name) }
         }
 
+    /**
+     * A page asked for as an unloaded Tab's kept page comes back is the page it shows: the kept
+     * page, which arrives a moment later, doesn't replace it (SPEC, "Tabs"). On Android 12 the
+     * engine dropped such a load now and then, so each round asks again, a little later.
+     */
+    @Test
+    fun aPageAskedForAsAnUnloadedTabComesBackIsTheOneItShows() =
+        TestServer((1..ROUNDS).flatMap { round -> listOf("a", "b", "c").map { "/$it$round" to "<title>$it</title>" } }.toMap()).use { server ->
+            val browser = newBrowser(liveTabLimit = 2)
+            val personal = active(browser).profile.id
+            val first = runBlocking { tabs.open(personal) }
+            val lost = mutableListOf<String>()
+            for (round in 1..ROUNDS) {
+                val tab = show(browser, first)
+                loadUntil(tab, server.url("/a$round")) { it == "a" }
+                loadUntil(tab, server.url("/b$round")) { it == "b" }
+                await("the pages kept") { tab.sessionState != null }
+                repeat(2) { show(browser, runBlocking { tabs.open(personal) }) }
+                assertFalse(onMain { browser.isLive(first) })
+                runBlocking { tabs.select(first) }
+                await("tab $first selected") { browser.active.value?.selected?.id == first }
+                val asked = server.url("/c$round")
+                val back = onMain {
+                    val back = browser.tabFor(browser.active.value!!.tabs.single { it.id == first })
+                    // Asked for 0 to 40 ms after the Tab comes back: on Android 12 at 20 ms, the
+                    // kept page, which had not arrived yet, took its place.
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ back.load(asked) }, (round - 1) * 10L)
+                    back
+                }
+                runCatching { await("the page asked for", 10_000) { !back.isLoading && back.title == "c" } }
+                Thread.sleep(1_000)
+                val at = runInPage(back, "location.href")
+                if (at != "\"$asked\"") lost += "round $round: the Tab shows $at"
+            }
+            assertEquals(emptyList<String>(), lost)
+        }
+
     @Test
     fun aDeviceWithLessMemoryKeepsFewerTabsLive() {
         val browser = newBrowser(liveTabLimit = 2)
@@ -3148,6 +3185,9 @@ class BrowserStateTest {
     }
 
     private companion object {
+        /** How many times an unloaded Tab comes back with a page asked for in it. */
+        const val ROUNDS = 5
+
         /** Deriving the backup's key takes the real work factor here: a few seconds on an emulator. */
         const val BACKUP_WAIT_MS = 60_000L
     }

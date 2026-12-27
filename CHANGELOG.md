@@ -728,6 +728,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - An error page takes the app's new theme at once, without asking the site again.
 - A test opens 500 Tabs in the Sidebar's list: it composes only the rows on screen, reaches the last, and a drag still moves a row.
 - On Android 12, a link that opens a new Tab just as an empty Tab's address field asks for the keyboard no longer leaves the keyboard over the page.
+  The Tab puts away only a keyboard that came for Okapi's own fields while none of them takes typing, so a page's field and the find bar keep theirs.
+- A page asked for as an unloaded Tab comes back waits until its kept page has arrived, then replaces it. On Android 12 the engine sometimes dropped a load sent before, and the Tab showed the kept page instead.
 
 ### Known limits
 

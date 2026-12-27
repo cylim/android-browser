@@ -34,7 +34,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.isImeVisible
-import android.os.SystemClock
+import android.view.inputmethod.InputMethodManager
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -261,15 +261,16 @@ fun AddressField(
     LaunchedEffect(layout) {
         if (tab.url == null && !linked || editing != null) focusRequester.requestFocus()
     }
-    // A Tab shown with a page takes away a keyboard that the field of the Tab before had just
-    // asked for: that field left the screen, and nothing on the page takes typing. On Android 12
-    // the keyboard comes a moment after its field went, so the field watches for it a while.
+    // A Tab shown with a page takes away a keyboard that the field of the Tab before asked for:
+    // that field left the screen, and on Android 12 the keyboard can come a moment after. Only a
+    // keyboard that came for the app's own fields, none of which takes typing now, goes: one a
+    // field of the page asked for, or the find bar's, stays.
     val view = LocalView.current
     val keyboardShows = WindowInsets.isImeVisible
-    val shownAt = remember { SystemClock.uptimeMillis() }
     LaunchedEffect(keyboardShows) {
         if (!keyboardShows || tab.url == null && !linked || editing != null) return@LaunchedEffect
-        if (SystemClock.uptimeMillis() - shownAt > KEYBOARD_LEFT_BEHIND_MS) return@LaunchedEffect
+        val keyboard = view.context.getSystemService(InputMethodManager::class.java)
+        if (keyboard?.isActive(view) != true || view.findFocus()?.onCheckIsTextEditor() == true) return@LaunchedEffect
         val window = view.context.findActivity()?.window ?: return@LaunchedEffect
         WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.ime())
     }
@@ -367,9 +368,6 @@ private fun SiteOwner(site: String) {
         )
     }
 }
-
-/** How long after it shows a Tab's field puts away a keyboard that the field of the Tab before left behind. */
-private const val KEYBOARD_LEFT_BEHIND_MS = 2_000L
 
 /** The least size of the site's owner in the address field, in dp so that large text can still fit. */
 private val SITE_OWNER_MIN = 12.dp

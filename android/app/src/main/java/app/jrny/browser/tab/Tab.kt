@@ -997,7 +997,28 @@ class Tab(
         }
         onPageChanged(this)
         // A Profile being cleared as Okapi closed loads nothing until the wipe is in the engine.
-        PageHold.after(profile) { if (scope.isActive) go() }
+        PageHold.after(profile) {
+            if (!scope.isActive) return@after
+            if (restoreInFlight) afterRestore = go else go()
+        }
+    }
+
+    /**
+     * True from the moment the engine is asked to bring back kept pages until the first of them
+     * arrives. A load sent in that time can lose to them on Android 12, the Tab then showing the
+     * kept page instead of the one asked for, so it waits in [afterRestore] until they arrive.
+     */
+    private var restoreInFlight = false
+    private var afterRestore: (() -> Unit)? = null
+    private val restoreLanded = Runnable { landRestore() }
+
+    /** The kept pages have arrived, or never will: a load asked for meanwhile goes now. */
+    private fun landRestore() {
+        restoreInFlight = false
+        main.removeCallbacks(restoreLanded)
+        val waiting = afterRestore ?: return
+        afterRestore = null
+        if (scope.isActive) waiting()
     }
 
     /**
@@ -1014,7 +1035,15 @@ class Tab(
     fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null, scrolls: Boolean = true) {
         this.title = title
         val current = state?.takeIf { it.getOrNull(it.currentIndex)?.uri == address }
-        if (current == null) load(address) else start(address) { session.restoreState(current) }
+        if (current == null) {
+            load(address)
+        } else {
+            start(address) {
+                restoreInFlight = true
+                main.postDelayed(restoreLanded, RESTORE_ARRIVES_MS)
+                session.restoreState(current)
+            }
+        }
         restoring = true
         restoringTitle = title
         restoreScrollY = if (current == null || !scrolls) scrollY else 0
@@ -1182,6 +1211,7 @@ class Tab(
         scope.cancel()
         deleteHandedFiles(all = true)
         pendingSeen?.let(main::removeCallbacks)
+        main.removeCallbacks(restoreLanded)
         endAsks()
         download?.let(::discard)
         download = null
@@ -1437,6 +1467,8 @@ class Tab(
         isLoading = false
         canGoBack = false
         canGoForward = false
+        // The new session brings back nothing: a load that waited for the old one goes there.
+        landRestore()
     }
 
     /**
@@ -1600,6 +1632,13 @@ class Tab(
 
         override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
+            // The kept pages have come: a load asked for meanwhile goes now, and this page,
+            // which it replaces, isn't shown.
+            if (restoreInFlight && url != "about:blank") {
+                val replaced = afterRestore != null
+                landRestore()
+                if (replaced) return
+            }
             trackingException = perms.firstOrNull { it.permission == PermissionDelegate.PERMISSION_TRACKING }
             blocksFingerprinters = trackingException?.value != PermissionDelegate.ContentPermission.VALUE_ALLOW
             // A new session starts at an empty page of its own, which no one went to. It can
@@ -2213,6 +2252,9 @@ class Tab(
 
         /** How long [holdForWipe] waits at most for a page to unload. */
         const val HOLD_MS = 2_000L
+
+        /** How long the engine may take to bring back kept pages before a load asked for meanwhile goes anyway. */
+        const val RESTORE_ARRIVES_MS = 5_000L
         /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
         const val WINDOW_OPEN_POLLS = 100
         const val WINDOW_OPEN_POLL_MS = 20L
