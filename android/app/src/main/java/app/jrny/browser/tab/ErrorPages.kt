@@ -66,7 +66,8 @@ object ErrorPages {
         }
         val host = failed.toUri().host.orEmpty()
         val action = if (kind == Kind.Dangerous) {
-            """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>"""
+            """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>
+<a class="other" href="$DANGER_DETAILS">${escape(context.getString(R.string.error_certificate_details))}</a>"""
         } else if (kind == Kind.HttpOnly) {
             """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>
 <a class="other" href="$OPEN_INSECURE">${escape(context.getString(R.string.error_open_insecure))}</a>"""
@@ -136,6 +137,9 @@ $action
      * the person's own. The Tab takes it and shows what is wrong, with "Continue".
      */
     val CERTIFICATE_DETAILS = "okapi-error:certificate-details-$TOKEN"
+
+    /** "Details" on a dangerous site's page: what Safe Browsing reports it for, and a way past for this visit. */
+    val DANGER_DETAILS = "okapi-error:danger-details-$TOKEN"
 
     private val PREFIX = "data:text/html;charset=utf-8;okapi-error=$TOKEN;base64,"
 

@@ -512,6 +512,12 @@
     <string name="error_insecure_body">Okapi 無法確認這確實是 %1$s，因此沒有開啟該頁面。可能有人試圖讀取你傳送的內容。</string>
     <string name="error_dangerous_title">危險網站</string>
     <string name="error_dangerous_body">Safe Browsing 回報 %1$s 是會竊取資訊或損害裝置的網站。Okapi 沒有開啟它。</string>
+    <string name="danger_title">仍要造訪 %1$s?</string>
+    <string name="danger_phishing">Safe Browsing 回報此網站為詐騙網站。它可能冒充你信任的網站,以騙取你的密碼、卡號或其他資訊。</string>
+    <string name="danger_malware">Safe Browsing 回報此網站散布惡意軟體。它可能嘗試安裝會竊取你的資訊或損害你裝置的程式。</string>
+    <string name="danger_unwanted">Safe Browsing 回報此網站含有不需要的軟體。它可能誘使你安裝會變更你的裝置或顯示你未要求之廣告的程式。</string>
+    <string name="danger_once">Okapi 僅此一次、僅在此分頁中開啟它,下次仍會警告你。</string>
+    <string name="danger_visit">仍要造訪</string>
     <string name="error_refused_title">網站拒絕了連線</string>
     <string name="error_refused_body">%1$s 不允許 Okapi 連線。它可能暫時無法使用。</string>
     <string name="error_local_network_title">Okapi 目前無法連上你的網路</string>

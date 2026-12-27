@@ -120,6 +120,7 @@ fun PageAsks(
         )
     }
     tab.certificateAsk?.let { CertificateDialog(it, onContinue = tab::acceptCertificate, onDismiss = tab::closeCertificateAsk) }
+    tab.dangerAsk?.let { DangerDialog(it, onVisit = tab::visitDangerousOnce, onDismiss = tab::closeDangerAsk) }
     tab.slowScript?.let { ask ->
         SlowScriptDialog(ask, onWait = {
             ask.keepWaiting()

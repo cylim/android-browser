@@ -523,6 +523,12 @@
     <string name="error_insecure_body">Okapi पुष्टि नहीं कर सका कि यह सचमुच %1$s है, इसलिए उसने पेज नहीं खोला। कोई आपकी भेजी चीज़ें पढ़ने की कोशिश कर रहा हो सकता है।</string>
     <string name="error_dangerous_title">खतरनाक साइट</string>
     <string name="error_dangerous_body">Safe Browsing बताता है कि %1$s जानकारी चुराने या डिवाइस को नुकसान पहुंचाने वाली साइट है। Okapi ने इसे नहीं खोला।</string>
+    <string name="danger_title">फिर भी %1$s पर जाएं?</string>
+    <string name="danger_phishing">Safe Browsing इस साइट को धोखेबाज़ बताता है। यह आपका पासवर्ड, कार्ड नंबर या दूसरी जानकारी पाने के लिए किसी भरोसेमंद साइट का रूप ले सकती है।</string>
+    <string name="danger_malware">Safe Browsing बताता है कि यह साइट मैलवेयर फैलाती है। यह ऐसे प्रोग्राम इंस्टॉल करने की कोशिश कर सकती है जो आपकी जानकारी चुराएं या आपके डिवाइस को नुकसान पहुंचाएं।</string>
+    <string name="danger_unwanted">Safe Browsing इस साइट को अनचाहे सॉफ़्टवेयर के लिए बताता है। यह आपसे ऐसे प्रोग्राम इंस्टॉल करवाने की कोशिश कर सकती है जो आपका डिवाइस बदलें या बिना मांगे विज्ञापन दिखाएं।</string>
+    <string name="danger_once">Okapi इसे सिर्फ़ इस बार, सिर्फ़ इस टैब में खोलता है, और अगली बार फिर चेतावनी देता है।</string>
+    <string name="danger_visit">फिर भी जाएं</string>
     <string name="error_refused_title">साइट ने कनेक्शन मना कर दिया</string>
     <string name="error_refused_body">%1$s ने Okapi को कनेक्ट नहीं होने दिया। यह कुछ देर के लिए बंद हो सकती है।</string>
     <string name="error_local_network_title">Okapi अभी आपके नेटवर्क तक नहीं पहुँच सकता</string>

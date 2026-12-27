@@ -542,6 +542,12 @@
     <string name="error_insecure_body">Okapi couldn\'t confirm that this is really %1$s, so it didn\'t open the page. Someone may be trying to read what you send.</string>
     <string name="error_dangerous_title">Dangerous site</string>
     <string name="error_dangerous_body">Safe Browsing reports %1$s for stealing information or harming devices. Okapi didn\'t open it.</string>
+    <string name="danger_title">Visit %1$s anyway?</string>
+    <string name="danger_phishing">Safe Browsing reports this site as deceptive. It may pose as a site you trust to get your password, card number or other details.</string>
+    <string name="danger_malware">Safe Browsing reports this site for spreading malware. It may try to install programs that steal your information or damage your device.</string>
+    <string name="danger_unwanted">Safe Browsing reports this site for unwanted software. It may try to get you to install programs that change your device or show ads you didn\'t ask for.</string>
+    <string name="danger_once">Okapi opens it this once, in this Tab only, and warns you again the next time.</string>
+    <string name="danger_visit">Visit anyway</string>
     <string name="error_refused_title">Site refused the connection</string>
     <string name="error_refused_body">%1$s didn\'t let Okapi connect. It may be down for now.</string>
     <string name="error_local_network_title">Okapi can\'t reach your network yet</string>

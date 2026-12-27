@@ -512,6 +512,12 @@
     <string name="error_insecure_body">Okapi không xác nhận được đây thật sự là %1$s nên đã không mở trang. Có thể ai đó đang cố đọc những gì bạn gửi.</string>
     <string name="error_dangerous_title">Trang nguy hiểm</string>
     <string name="error_dangerous_body">Safe Browsing báo cáo %1$s là trang đánh cắp thông tin hoặc gây hại cho thiết bị. Okapi đã không mở trang.</string>
+    <string name="danger_title">Vẫn truy cập %1$s?</string>
+    <string name="danger_phishing">Safe Browsing báo cáo trang này là lừa đảo. Trang có thể giả làm một trang bạn tin cậy để lấy mật khẩu, số thẻ hoặc thông tin khác của bạn.</string>
+    <string name="danger_malware">Safe Browsing báo cáo trang này phát tán phần mềm độc hại. Trang có thể cố cài đặt chương trình đánh cắp thông tin hoặc gây hại cho thiết bị của bạn.</string>
+    <string name="danger_unwanted">Safe Browsing báo cáo trang này có phần mềm không mong muốn. Trang có thể cố khiến bạn cài đặt chương trình thay đổi thiết bị hoặc hiển thị quảng cáo bạn không yêu cầu.</string>
+    <string name="danger_once">Okapi chỉ mở trang lần này, chỉ trong thẻ này, và sẽ cảnh báo bạn lại vào lần sau.</string>
+    <string name="danger_visit">Vẫn truy cập</string>
     <string name="error_refused_title">Trang từ chối kết nối</string>
     <string name="error_refused_body">%1$s không cho Okapi kết nối. Trang có thể đang tạm ngừng hoạt động.</string>
     <string name="error_local_network_title">Okapi chưa thể truy cập mạng của bạn</string>

@@ -567,6 +567,12 @@
     <string name="error_insecure_body">تعذّر على Okapi التأكد من أن هذا هو %1$s حقًا، لذا لم يفتح الصفحة. قد يحاول أحدهم قراءة ما ترسله.</string>
     <string name="error_dangerous_title">موقع خطير</string>
     <string name="error_dangerous_body">يبلّغ Safe Browsing عن %1$s بأنه يسرق المعلومات أو يضر بالأجهزة. لم يفتحه Okapi.</string>
+    <string name="danger_title">هل تريد زيارة %1$s على أي حال؟</string>
+    <string name="danger_phishing">يبلّغ Safe Browsing عن هذا الموقع بأنه مخادع. قد ينتحل صفة موقع تثق به ليحصل على كلمة مرورك أو رقم بطاقتك أو بيانات أخرى.</string>
+    <string name="danger_malware">يبلّغ Safe Browsing عن هذا الموقع بأنه ينشر برامج ضارة. قد يحاول تثبيت برامج تسرق معلوماتك أو تضر بجهازك.</string>
+    <string name="danger_unwanted">يبلّغ Safe Browsing عن هذا الموقع بسبب برامج غير مرغوب فيها. قد يحاول دفعك إلى تثبيت برامج تغيّر جهازك أو تعرض إعلانات لم تطلبها.</string>
+    <string name="danger_once">يفتحه Okapi هذه المرة فقط، في علامة التبويب هذه وحدها، ويحذّرك مجددًا في المرة القادمة.</string>
+    <string name="danger_visit">الزيارة على أي حال</string>
     <string name="error_refused_title">رفض الموقع الاتصال</string>
     <string name="error_refused_body">لم يسمح %1$s لـ Okapi بالاتصال. قد يكون متوقفًا الآن.</string>
     <string name="error_local_network_title">لا يستطيع Okapi الوصول إلى شبكتك بعد</string>

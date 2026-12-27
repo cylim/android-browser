@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -971,6 +972,35 @@ class Tab(
         certificateAsk = null
     }
 
+    /** The site Safe Browsing stopped, while its error page shows, or null. */
+    private var dangerousSite: DangerousSite? = null
+
+    /**
+     * What Safe Browsing reports the stopped site for, shown after "Details" on its error page,
+     * with "Visit anyway" as the second step (SPEC, "Error pages"). Only Okapi's own error page,
+     * in the Tab's own session, opens it.
+     */
+    var dangerAsk: DangerousSite? by mutableStateOf(null)
+        private set
+
+    internal fun showDangerDetails() {
+        dangerAsk = dangerousSite?.takeIf { loadFailed }
+    }
+
+    fun closeDangerAsk() {
+        dangerAsk = null
+    }
+
+    /**
+     * "Visit anyway": the stopped page loads once past Safe Browsing, in this Tab, in place of its
+     * error page. Nothing is kept, so the next load of the site, here or anywhere, is checked again.
+     */
+    fun visitDangerousOnce() {
+        val site = dangerAsk ?: return
+        dangerAsk = null
+        if (loadFailed && url == site.url) start(site.url) { loadInto(session, site.url, replace = true, pastSafeBrowsing = true) }
+    }
+
     /** Shows the error page of [refused], as the engine would have, for a page it would let through. */
     private fun refuseCertificate(refused: RefusedPage) {
         closeReader()
@@ -1227,12 +1257,16 @@ class Tab(
      * Loads [address], which the person or Okapi asked for. GeckoView refuses a `data:` page at
      * the top of a Tab unless the load says it may: only pages can't open one by themselves.
      * With [replace], the page takes the place of the one shown in Back and Forward.
+     * With [pastSafeBrowsing], the engine doesn't check the address against its lists for this
+     * load. GeckoView 162 leaves that flag out of the annotation on Loader.flags, hence the suppression.
      */
-    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false) {
+    @SuppressLint("WrongConstant")
+    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false, pastSafeBrowsing: Boolean = false) {
         // A load still on its way, such as a restored page, must not arrive after this one.
         target.stop()
         var flags = if (address.startsWith("data:", ignoreCase = true)) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE
         if (replace) flags = flags or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY
+        if (pastSafeBrowsing) flags = flags or GeckoSession.LOAD_FLAGS_BYPASS_CLASSIFIER
         target.load(GeckoSession.Loader().uri(address).flags(flags))
     }
 
@@ -1610,6 +1644,10 @@ class Tab(
             if (from == session && request.hasUserGesture) main.post(::showCertificateDetails)
             return GeckoResult.deny()
         }
+        if (request.uri == ErrorPages.DANGER_DETAILS) {
+            if (from == session && request.hasUserGesture) main.post(::showDangerDetails)
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
@@ -1824,6 +1862,8 @@ class Tab(
             }
             refusedCertificate = RefusedPage.of(uri, error)
             certificateAsk = null
+            dangerousSite = DangerousSite.of(uri, error)
+            dangerAsk = null
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri
@@ -1857,6 +1897,8 @@ class Tab(
             loadError = null
             refusedCertificate = null
             certificateAsk = null
+            dangerousSite = null
+            dangerAsk = null
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -2436,6 +2478,24 @@ class RefusedCertificate(
     val canContinue: Boolean = true,
 ) {
     val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host, category)
+}
+
+/** A page Safe Browsing stopped, at [url] on [host], and what it is reported for. */
+class DangerousSite(val url: String, val host: String, val danger: Danger) {
+    enum class Danger { Deceptive, Malware, Unwanted }
+
+    companion object {
+        /** [uri]'s failed load, when Safe Browsing stopped it, or null for any other error. */
+        fun of(uri: String, error: WebRequestError): DangerousSite? {
+            if (error.category != WebRequestError.ERROR_CATEGORY_SAFEBROWSING) return null
+            val danger = when (error.code) {
+                WebRequestError.ERROR_SAFEBROWSING_PHISHING_URI -> Danger.Deceptive
+                WebRequestError.ERROR_SAFEBROWSING_UNWANTED_URI -> Danger.Unwanted
+                else -> Danger.Malware
+            }
+            return DangerousSite(uri, runCatching { uri.toUri().host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: uri, danger)
+        }
+    }
 }
 
 /** A page at [host] and [port] that didn't open for its certificate. */

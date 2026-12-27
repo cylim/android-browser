@@ -58,7 +58,7 @@ class ErrorPagesTest {
     }
 
     @Test
-    fun aDangerousSiteOffersOnlyGoingBack() {
+    fun aDangerousSiteOffersGoingBackAndDetailsButNoLinkToTheSite() {
         val failed = "https://dangerous.example/"
         val page = html(ErrorPages.page(context, failed, ErrorPages.Kind.Dangerous, dark = false))
         assertTrue(page, context.getString(app.jrny.browser.R.string.error_go_back) in page)
@@ -66,6 +66,8 @@ class ErrorPagesTest {
         assertFalse("no link to the site", "href=\"$failed\"" in page)
         // The Tab takes the button, so it works in a Tab with no page before (IncomingLinkTest).
         assertTrue(page, "href=\"${ErrorPages.GO_BACK}\"" in page)
+        // The way past is two steps in the app, never a link on the page (TabTest#aDangerousSiteIsLetThroughForOneVisitOnly).
+        assertTrue(page, "href=\"${ErrorPages.DANGER_DETAILS}\"" in page)
     }
 
     @Test

@@ -523,6 +523,12 @@
     <string name="error_insecure_body">Okapi bunun gerçekten %1$s olduğunu doğrulayamadı, bu yüzden sayfayı açmadı. Biri gönderdiklerinizi okumaya çalışıyor olabilir.</string>
     <string name="error_dangerous_title">Tehlikeli site</string>
     <string name="error_dangerous_body">Safe Browsing, %1$s sitesini bilgi çalan veya cihazlara zarar veren bir site olarak bildiriyor. Okapi açmadı.</string>
+    <string name="danger_title">%1$s yine de ziyaret edilsin mi?</string>
+    <string name="danger_phishing">Safe Browsing bu siteyi aldatıcı olarak bildiriyor. Parolanızı, kart numaranızı veya başka bilgilerinizi almak için güvendiğiniz bir site gibi görünebilir.</string>
+    <string name="danger_malware">Safe Browsing bu siteyi kötü amaçlı yazılım yaydığı için bildiriyor. Bilgilerinizi çalan veya cihazınıza zarar veren programlar yüklemeye çalışabilir.</string>
+    <string name="danger_unwanted">Safe Browsing bu siteyi istenmeyen yazılım nedeniyle bildiriyor. Cihazınızı değiştiren veya istemediğiniz reklamlar gösteren programlar yüklemenizi sağlamaya çalışabilir.</string>
+    <string name="danger_once">Okapi onu yalnızca bu kez, yalnızca bu sekmede açar ve bir dahaki sefere sizi yine uyarır.</string>
+    <string name="danger_visit">Yine de ziyaret et</string>
     <string name="error_refused_title">Site bağlantıyı reddetti</string>
     <string name="error_refused_body">%1$s, Okapi\'nin bağlanmasına izin vermedi. Geçici olarak çalışmıyor olabilir.</string>
     <string name="error_local_network_title">Okapi henüz ağınıza ulaşamıyor</string>

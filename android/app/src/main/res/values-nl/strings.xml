@@ -523,6 +523,12 @@
     <string name="error_insecure_body">Okapi kon niet bevestigen dat dit echt %1$s is, dus de pagina is niet geopend. Iemand probeert misschien mee te lezen wat je verstuurt.</string>
     <string name="error_dangerous_title">Gevaarlijke site</string>
     <string name="error_dangerous_body">Safe Browsing meldt %1$s wegens het stelen van gegevens of het beschadigen van apparaten. Okapi heeft de site niet geopend.</string>
+    <string name="danger_title">%1$s toch bezoeken?</string>
+    <string name="danger_phishing">Safe Browsing meldt deze site als misleidend. De site doet zich mogelijk voor als een site die je vertrouwt om je wachtwoord, kaartnummer of andere gegevens te krijgen.</string>
+    <string name="danger_malware">Safe Browsing meldt deze site wegens het verspreiden van malware. De site probeert mogelijk programma\'s te installeren die je gegevens stelen of je apparaat beschadigen.</string>
+    <string name="danger_unwanted">Safe Browsing meldt deze site wegens ongewenste software. De site probeert je mogelijk programma\'s te laten installeren die je apparaat wijzigen of ongevraagd advertenties tonen.</string>
+    <string name="danger_once">Okapi opent de site alleen deze keer, alleen in dit tabblad, en waarschuwt je de volgende keer opnieuw.</string>
+    <string name="danger_visit">Toch bezoeken</string>
     <string name="error_refused_title">Site weigerde de verbinding</string>
     <string name="error_refused_body">%1$s liet Okapi niet verbinden. De site is misschien even onbereikbaar.</string>
     <string name="error_local_network_title">Okapi kan je netwerk nog niet bereiken</string>

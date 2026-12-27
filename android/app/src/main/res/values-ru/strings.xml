@@ -545,6 +545,12 @@
     <string name="error_insecure_body">Okapi не смог подтвердить, что это действительно %1$s, поэтому не открыл страницу. Возможно, кто-то пытается прочитать то, что вы отправляете.</string>
     <string name="error_dangerous_title">Опасный сайт</string>
     <string name="error_dangerous_body">Safe Browsing сообщает, что %1$s крадёт информацию или вредит устройствам. Okapi его не открыл.</string>
+    <string name="danger_title">Всё равно открыть %1$s?</string>
+    <string name="danger_phishing">Safe Browsing сообщает, что этот сайт мошеннический. Он может выдавать себя за сайт, которому вы доверяете, чтобы получить ваш пароль, номер карты или другие данные.</string>
+    <string name="danger_malware">Safe Browsing сообщает, что этот сайт распространяет вредоносные программы. Он может попытаться установить программы, которые крадут вашу информацию или повреждают устройство.</string>
+    <string name="danger_unwanted">Safe Browsing сообщает, что на этом сайте нежелательные программы. Он может попытаться заставить вас установить программы, которые меняют устройство или показывают рекламу, о которой вы не просили.</string>
+    <string name="danger_once">Okapi откроет его только в этот раз и только в этой вкладке, а в следующий раз снова предупредит.</string>
+    <string name="danger_visit">Всё равно открыть</string>
     <string name="error_refused_title">Сайт отклонил подключение</string>
     <string name="error_refused_body">%1$s не разрешил Okapi подключиться. Возможно, сайт временно не работает.</string>
     <string name="error_local_network_title">Okapi пока не может подключиться к вашей сети</string>
