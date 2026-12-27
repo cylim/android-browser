@@ -34,7 +34,7 @@ Each Profile keeps its own:
 - Site settings: what it remembers about each site, such as the permissions you gave or refused, its zoom, and "Never translate" for a site you chose it for. A Private Tab adds none.
 - Tabs: each normal Tab's address, title and scroll position, and the address and title of up to 50 of its Back and Forward pages, so that Tabs come back after Android closes the app. What you typed into a page and what a page stored are never kept with them. Clearing the Profile's history removes them.
 - history, up to its latest 5,000 visits
-- bookmarks, which are its Pinned Tabs, and its Folders
+- bookmarks, which are its Pinned Tabs, and its Folders. A bookmark you remove stays, with its name and Folder, only for the seconds its Undo is offered, and goes at the latest when the app next starts.
 - reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.
 - pages you saved with "Save page" from a normal Tab: the page as it was shown, with its style and pictures written in, but without its scripts or what you typed into it, for the 25 pages saved last in each Profile. It goes when the page leaves the list, with its Profile, or with Clear browsing data's "Pages saved on the reading list". Backups and Sync never carry it.
 - its last 10 closed Tabs, with only their address and title, or more for the seconds after many close at once, so that Undo can bring them all back
@@ -74,7 +74,7 @@ A site can ask for a certificate that identifies you, as an employer's sign-in m
 
 ### Your search engine
 
-Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or add search engines of your own by their addresses. A keyword typed before a search, or a tap on another engine under the suggestions, sends that one search to that engine instead. The search engine receives your text in two ways:
+Your search engine is Google, unless you choose Bing, DuckDuckGo, Brave Search, Startpage, Ecosia or Qwant in Settings, or add search engines of your own by their addresses. A keyword typed before a search, or a tap on another engine under the suggestions, sends that one search to that engine instead. When the page you are on names its site's own search engine, Settings offers to add it; the app fetches that site's description of it, as the page would, only when you tap to add it, and never from a Private Tab. The search engine receives your text in two ways:
 
 - **When you search.** The search opens as a page in the Tab, like any other site you open.
 - **Search suggestions.** While you type in the address field, the app sends what you have typed to the search engine, a moment (150 milliseconds) after you stop typing, and shows the searches it suggests. The request goes over HTTPS and carries no cookies, so the search engine can't link it to an Account or a Profile. Its user agent names a browser, but not your device. The search engine still sees your IP address. With a keyword typed first, such as `@bing cats`, the rest of the text goes for suggestions to that engine instead, as you type, under the same rules below.
