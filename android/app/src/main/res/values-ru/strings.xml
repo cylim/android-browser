@@ -1091,6 +1091,7 @@
     <string name="open_in_new_window">Открыть в новом окне</string>
     <string name="open_in_other_window">Открыть в другом окне</string>
     <string name="move_to_window">Переместить в профиль %1$s в другом окне</string>
+    <string name="move_to_the_other_window">Переместить в другое окно</string>
     <string name="move_to_window_title">Переместить в %1$s?</string>
     <string name="move_to_window_body">Эта вкладка закроется здесь, а страница заново загрузится в %1$s, в другом окне. Неотправленные данные форм будут потеряны.</string>
     <string name="move_confirm">Переместить</string>
@@ -1099,7 +1100,6 @@
     <string name="opened_in_other_window">Открыто в другом окне</string>
     <string name="extension_paused_other_window">Приостановлено, пока %1$s открыт в другом окне</string>
     <string name="extension_optional_permissions">Только с вашего разрешения</string>
-    <string name="no_window_one_profile">Второе окно показывает другой профиль. Сначала добавьте профиль.</string>
     <string name="no_window_memory">На этом устройстве слишком мало памяти для второго окна.</string>
     <string name="no_window_room">На этом телефоне второе окно закроет это. Сначала включите разделённый экран.</string>
 </resources>

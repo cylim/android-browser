@@ -138,7 +138,7 @@ The narrow-window layout: an address and search field along the bottom edge, wit
 _Avoid_: Toolbar, omnibox
 
 **Second Window**:
-A second browser window beside the first, showing a Profile the first window doesn't. Each window shows one Profile, and a Profile shows in one window only. The locks, the live-Tab limit and the private stores are shared by both.
+A second browser window beside the first. Each window shows one Profile, and both may show the same one: then each lists only its own Tabs. The locks, the live-Tab limit and the private stores are shared by both.
 _Avoid_: New window (a page's window, see "New windows"), instance
 
 **Tab Overview**:

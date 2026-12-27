@@ -1065,6 +1065,7 @@
     <string name="open_in_new_window">Abrir en una ventana nueva</string>
     <string name="open_in_other_window">Abrir en la otra ventana</string>
     <string name="move_to_window">Mover a %1$s en la otra ventana</string>
+    <string name="move_to_the_other_window">Mover a la otra ventana</string>
     <string name="move_to_window_title">¿Mover a %1$s?</string>
     <string name="move_to_window_body">Esta pestaña se cierra aquí y la página se vuelve a cargar en %1$s, en la otra ventana. Se perderá lo escrito en formularios sin enviar.</string>
     <string name="move_confirm">Mover</string>
@@ -1073,7 +1074,6 @@
     <string name="opened_in_other_window">Abierto en la otra ventana</string>
     <string name="extension_paused_other_window">En pausa mientras %1$s se muestra en la otra ventana</string>
     <string name="extension_optional_permissions">Solo si lo permites</string>
-    <string name="no_window_one_profile">Una segunda ventana muestra otro perfil. Añade un perfil primero.</string>
     <string name="no_window_memory">Este dispositivo tiene muy poca memoria para una segunda ventana.</string>
     <string name="no_window_room">En este teléfono, una segunda ventana taparía esta. Activa primero la pantalla dividida.</string>
 </resources>

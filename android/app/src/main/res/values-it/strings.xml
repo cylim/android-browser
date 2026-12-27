@@ -1065,6 +1065,7 @@
     <string name="open_in_new_window">Apri in una nuova finestra</string>
     <string name="open_in_other_window">Apri nell\'altra finestra</string>
     <string name="move_to_window">Sposta in %1$s nell\'altra finestra</string>
+    <string name="move_to_the_other_window">Sposta nell\'altra finestra</string>
     <string name="move_to_window_title">Spostare in %1$s?</string>
     <string name="move_to_window_body">Questa scheda si chiude qui e la pagina si ricarica in %1$s, nell\'altra finestra. Quanto inserito nei moduli non inviati andrà perso.</string>
     <string name="move_confirm">Sposta</string>
@@ -1073,7 +1074,6 @@
     <string name="opened_in_other_window">Aperto nell\'altra finestra</string>
     <string name="extension_paused_other_window">In pausa finché %1$s è mostrato nell\'altra finestra</string>
     <string name="extension_optional_permissions">Solo se lo consenti</string>
-    <string name="no_window_one_profile">Una seconda finestra mostra un altro profilo. Aggiungi prima un profilo.</string>
     <string name="no_window_memory">Questo dispositivo ha troppa poca memoria per una seconda finestra.</string>
     <string name="no_window_room">Su questo telefono, una seconda finestra coprirebbe questa. Avvia prima lo schermo diviso.</string>
 </resources>

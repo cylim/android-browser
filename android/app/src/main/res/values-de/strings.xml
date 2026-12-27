@@ -1039,6 +1039,7 @@
     <string name="open_in_new_window">In neuem Fenster öffnen</string>
     <string name="open_in_other_window">Im anderen Fenster öffnen</string>
     <string name="move_to_window">Nach %1$s im anderen Fenster verschieben</string>
+    <string name="move_to_the_other_window">In das andere Fenster verschieben</string>
     <string name="move_to_window_title">Zu %1$s verschieben?</string>
     <string name="move_to_window_body">Dieser Tab wird hier geschlossen, und die Seite lädt in %1$s im anderen Fenster neu. Nicht gesendete Formulareingaben gehen verloren.</string>
     <string name="move_confirm">Verschieben</string>
@@ -1047,7 +1048,6 @@
     <string name="opened_in_other_window">Im anderen Fenster geöffnet</string>
     <string name="extension_paused_other_window">Pausiert, solange %1$s im anderen Fenster angezeigt wird</string>
     <string name="extension_optional_permissions">Nur wenn du es erlaubst</string>
-    <string name="no_window_one_profile">Ein zweites Fenster zeigt ein anderes Profil. Füge zuerst ein Profil hinzu.</string>
     <string name="no_window_memory">Dieses Gerät hat zu wenig Speicher für ein zweites Fenster.</string>
     <string name="no_window_room">Auf diesem Smartphone würde ein zweites Fenster dieses verdecken. Starte zuerst den geteilten Bildschirm.</string>
 </resources>

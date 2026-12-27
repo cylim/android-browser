@@ -1039,6 +1039,7 @@
     <string name="open_in_new_window">नई विंडो में खोलें</string>
     <string name="open_in_other_window">दूसरी विंडो में खोलें</string>
     <string name="move_to_window">दूसरी विंडो में %1$s में ले जाएं</string>
+    <string name="move_to_the_other_window">दूसरी विंडो में ले जाएं</string>
     <string name="move_to_window_title">%1$s में ले जाएं?</string>
     <string name="move_to_window_body">यह टैब यहां बंद होता है और पेज दूसरी विंडो में %1$s में फिर से लोड होता है। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
     <string name="move_confirm">ले जाएं</string>
@@ -1047,7 +1048,6 @@
     <string name="opened_in_other_window">दूसरी विंडो में खोला गया</string>
     <string name="extension_paused_other_window">जब तक %1$s दूसरी विंडो में दिख रहा है, तब तक रुका हुआ है</string>
     <string name="extension_optional_permissions">केवल आपकी अनुमति से</string>
-    <string name="no_window_one_profile">दूसरी विंडो में दूसरी प्रोफ़ाइल दिखती है। पहले एक प्रोफ़ाइल जोड़ें।</string>
     <string name="no_window_memory">इस डिवाइस में दूसरी विंडो के लिए पर्याप्त मेमोरी नहीं है।</string>
     <string name="no_window_room">इस फ़ोन पर दूसरी विंडो इस विंडो को ढक देगी। पहले स्प्लिट स्क्रीन शुरू करें।</string>
 </resources>

@@ -118,6 +118,8 @@ class TabsUi(
     val moveTabs: (List<SavedTab>, Profile) -> Unit = { _, _ -> },
     /** The Profile the other browser window shows, where "Move to the other window" sends a Tab, or null without one. */
     val otherWindow: Profile? = null,
+    /** "Move to the other window" while it shows this Profile too: the Tab goes there as it is (ADR 0018). */
+    val moveToOtherWindow: (SavedTab) -> Unit = {},
     /** Pins each of these Tabs (SPEC, "Select Tabs"). */
     val pinTabs: (List<SavedTab>) -> Unit = {},
     /** Opens an empty Private Tab and shows it. */
@@ -165,7 +167,9 @@ class MenuAction(val label: String, val run: () -> Unit)
  * "Move to <Profile> in the other window" for each Tab, or null for one that can't go: a Move to
  * the Profile the other browser window shows (SPEC, "Two browser windows"). Only a saved Tab with
  * an address moves (ADR 0003). The Move's question comes first, naming that Profile, with Move and
- * Cancel.
+ * Cancel. While the other window shows this Tab's Profile too, it is "Move to the other window",
+ * for any Tab, Private ones too: the Tab goes there as it is, page and Back pages, so nothing is
+ * asked (ADR 0018).
  */
 @Composable
 fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> MenuAction? {
@@ -189,7 +193,15 @@ fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> MenuAction? {
         )
     }
     val label = target?.let { stringResource(R.string.move_to_window, it.name) }
-    return { candidate -> if (label != null && !candidate.isPrivate && candidate.url != null) MenuAction(label) { asking = candidate } else null }
+    val sameProfile = stringResource(R.string.move_to_the_other_window)
+    return { candidate ->
+        when {
+            target == null -> null
+            target.id == candidate.profileId -> MenuAction(sameProfile) { tabs.moveToOtherWindow(candidate) }
+            label != null && !candidate.isPrivate && candidate.url != null -> MenuAction(label) { asking = candidate }
+            else -> null
+        }
+    }
 }
 
 /** A Tab's name in lists: its title, else its host, else "New Tab" or "New Private Tab". */

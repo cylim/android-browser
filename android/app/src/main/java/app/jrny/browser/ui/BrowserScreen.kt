@@ -128,7 +128,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         (context as? android.app.Activity)?.isInMultiWindowMode == true,
         android.os.Build.VERSION.SDK_INT,
     )
-    val openInWindow: ((Profile) -> Unit)? = if (app.jrny.browser.window.NoSecondWindow.of(all.size, browser.liveTabLimit, roomForTwo, elsewhere != null) == null) {
+    val openInWindow: ((Profile) -> Unit)? = if (app.jrny.browser.window.NoSecondWindow.of(browser.liveTabLimit, roomForTwo, elsewhere != null) == null) {
         { other ->
             browser.openInNewWindow(other)
             @Suppress("DEPRECATION")
@@ -162,6 +162,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         move = { browser.moveTab(current.selected, it) },
         moveTabs = browser::moveTabs,
         otherWindow = all.firstOrNull { it.id == elsewhere },
+        moveToOtherWindow = browser::moveToOtherWindow,
         pinTabs = browser::pinTabs,
         openIn = { browser.openInProfile(current.selected, it) },
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },

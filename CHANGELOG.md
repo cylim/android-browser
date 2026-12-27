@@ -792,7 +792,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A paused or failed download's notification has Cancel, which deletes what the file got and takes it off the list.
 - Add to Home screen and Install app ask for the name first, filled in with the page's title.
 - The search widget has a voice search button, where the device has a speech recognizer, and a New Private Tab button.
-- ADR 0018 proposes how two windows of one Profile would share its Tabs. It isn't built yet: each window still shows its own Profile.
+- Two windows can show one Profile, as Chrome's can, so a person with one Profile gets a second window too: the Profile sheet offers "Open in new window" for the Profile on screen, and Ctrl+N opens it. The new window starts with an empty Tab, the other keeps every Tab it had, and each window lists, shows and closes only its own Tabs, Undo and Close all Tabs included. "Move to the other window" takes a Tab there with its page and Back pages, and closing a window gives its Tabs to the other. A Tab is never live in both windows (ADR 0018).
 - An extension update check that fails waits an hour, then 6 hours, then a day before it tries again, where it tried each time Okapi came to the front.
 - Settings → General → Languages for websites chooses the languages sites are asked for, in order. The device's stay the default, and the setting says that an unusual list makes you easier to tell apart.
 
@@ -807,6 +807,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
-- Okapi has two browser windows at most, each showing its own Profile. A Tab moves to the other window from its menu, not by dragging, and loads again there.
+- Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

@@ -205,6 +205,30 @@ class TabsUiTest {
     }
 
     @Test
+    fun whileTheOtherWindowShowsThisProfileATabsMenuMovesItThereWithoutAsking() {
+        val toWindow = mutableListOf<TabId>()
+        val private = SavedTab(TabId(-4), TestProfiles.personal.id, "https://private.example/", "Private", scrollY = 0, selected = false, isPrivate = true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty, private), otherWindow = TestProfiles.personal, movedToWindow = toWindow), TestProfiles.ui())
+                }
+            }
+        }
+        row(news).performTouchInput { longClick() }
+        // The page goes as it is, so nothing is lost and nothing is asked.
+        compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to the other window").performClick()
+        compose.onNodeWithTag("move-other-window-dialog").assertDoesNotExist()
+        assertEquals(listOf(news.id), toWindow)
+        // A New Tab and a Private Tab go too: neither loads again under another Profile.
+        row(empty).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").performClick()
+        row(private).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").performClick()
+        assertEquals(listOf(news.id, empty.id, private.id), toWindow)
+    }
+
+    @Test
     fun aTabMovesDownFromItsMenuOrWhenDraggedPastTheNextOne() {
         show(TABLET_LANDSCAPE)
         row(news).performTouchInput { longClick() }

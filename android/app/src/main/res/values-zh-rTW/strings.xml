@@ -1013,6 +1013,7 @@
     <string name="open_in_new_window">在新視窗中開啟</string>
     <string name="open_in_other_window">在另一個視窗中開啟</string>
     <string name="move_to_window">移至另一個視窗中的 %1$s</string>
+    <string name="move_to_the_other_window">移至另一個視窗</string>
     <string name="move_to_window_title">要移到 %1$s 嗎？</string>
     <string name="move_to_window_body">這個分頁會在這裡關閉，頁面會在另一個視窗的 %1$s 中重新載入。尚未送出的表單內容會遺失。</string>
     <string name="move_confirm">移動</string>
@@ -1021,7 +1022,6 @@
     <string name="opened_in_other_window">已在另一個視窗中開啟</string>
     <string name="extension_paused_other_window">%1$s 顯示在另一個視窗時暫停</string>
     <string name="extension_optional_permissions">僅在你允許時</string>
-    <string name="no_window_one_profile">第二個視窗會顯示另一個設定檔。請先新增設定檔。</string>
     <string name="no_window_memory">此裝置記憶體不足，無法開啟第二個視窗。</string>
     <string name="no_window_room">在這支手機上，第二個視窗會蓋住目前的視窗。請先開啟分割畫面。</string>
 </resources>

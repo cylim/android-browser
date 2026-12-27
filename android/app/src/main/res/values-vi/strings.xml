@@ -1013,6 +1013,7 @@
     <string name="open_in_new_window">Mở trong cửa sổ mới</string>
     <string name="open_in_other_window">Mở trong cửa sổ kia</string>
     <string name="move_to_window">Chuyển sang %1$s trong cửa sổ kia</string>
+    <string name="move_to_the_other_window">Chuyển sang cửa sổ kia</string>
     <string name="move_to_window_title">Chuyển sang %1$s?</string>
     <string name="move_to_window_body">Thẻ này đóng ở đây và trang tải lại trong %1$s, ở cửa sổ kia. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
     <string name="move_confirm">Chuyển</string>
@@ -1021,7 +1022,6 @@
     <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
     <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
     <string name="extension_optional_permissions">Chỉ khi bạn cho phép</string>
-    <string name="no_window_one_profile">Cửa sổ thứ hai hiện một hồ sơ khác. Hãy thêm hồ sơ trước.</string>
     <string name="no_window_memory">Thiết bị này không đủ bộ nhớ cho cửa sổ thứ hai.</string>
     <string name="no_window_room">Trên điện thoại này, cửa sổ thứ hai sẽ che cửa sổ này. Hãy bật chia đôi màn hình trước.</string>
 </resources>

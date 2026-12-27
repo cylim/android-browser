@@ -53,6 +53,7 @@ object TestTabs {
         sidebarCollapsed: Boolean = false,
         setSidebarCollapsed: (Boolean) -> Unit = {},
         otherWindow: Profile? = null,
+        movedToWindow: MutableList<TabId> = mutableListOf(),
     ) = TabsUi(
         all,
         selected,
@@ -77,5 +78,6 @@ object TestTabs {
         sidebarCollapsed = sidebarCollapsed,
         setSidebarCollapsed = setSidebarCollapsed,
         otherWindow = otherWindow,
+        moveToOtherWindow = { movedToWindow += it.id },
     )
 }

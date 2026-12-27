@@ -1013,6 +1013,7 @@
     <string name="open_in_new_window">Buka di jendela baru</string>
     <string name="open_in_other_window">Buka di jendela lain</string>
     <string name="move_to_window">Pindahkan ke %1$s di jendela lain</string>
+    <string name="move_to_the_other_window">Pindahkan ke jendela lain</string>
     <string name="move_to_window_title">Pindahkan ke %1$s?</string>
     <string name="move_to_window_body">Tab ini ditutup di sini dan halaman dimuat ulang di %1$s, di jendela lain. Isian formulir yang belum dikirim akan hilang.</string>
     <string name="move_confirm">Pindahkan</string>
@@ -1021,7 +1022,6 @@
     <string name="opened_in_other_window">Dibuka di jendela lain</string>
     <string name="extension_paused_other_window">Dijeda selama %1$s tampil di jendela lain</string>
     <string name="extension_optional_permissions">Hanya jika Anda izinkan</string>
-    <string name="no_window_one_profile">Jendela kedua menampilkan profil lain. Tambahkan profil terlebih dahulu.</string>
     <string name="no_window_memory">Memori perangkat ini terlalu kecil untuk jendela kedua.</string>
     <string name="no_window_room">Di ponsel ini, jendela kedua akan menutupi jendela ini. Mulai layar terpisah terlebih dahulu.</string>
 </resources>

@@ -1039,6 +1039,7 @@
     <string name="open_in_new_window">Yeni pencerede aç</string>
     <string name="open_in_other_window">Diğer pencerede aç</string>
     <string name="move_to_window">Diğer penceredeki %1$s profiline taşı</string>
+    <string name="move_to_the_other_window">Diğer pencereye taşı</string>
     <string name="move_to_window_title">%1$s profiline taşınsın mı?</string>
     <string name="move_to_window_body">Bu sekme burada kapanır ve sayfa diğer pencerede %1$s içinde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>
     <string name="move_confirm">Taşı</string>
@@ -1047,7 +1048,6 @@
     <string name="opened_in_other_window">Diğer pencerede açıldı</string>
     <string name="extension_paused_other_window">%1$s diğer pencerede gösterildiği sürece duraklatıldı</string>
     <string name="extension_optional_permissions">Yalnızca izin verirseniz</string>
-    <string name="no_window_one_profile">İkinci pencere başka bir profili gösterir. Önce bir profil ekleyin.</string>
     <string name="no_window_memory">Bu cihazda ikinci bir pencere için yeterli bellek yok.</string>
     <string name="no_window_room">Bu telefonda ikinci bir pencere bunu kapatır. Önce bölünmüş ekranı başlatın.</string>
 </resources>

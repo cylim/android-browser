@@ -1855,7 +1855,7 @@ class BrowserState(
      */
     fun openAnotherWindow(room: Boolean): NoSecondWindow? {
         val other = windows.all.firstOrNull { it !== this }
-        NoSecondWindow.of(profiles.value.size, liveTabLimit, room, other != null)?.let { return it }
+        NoSecondWindow.of(liveTabLimit, room, other != null)?.let { return it }
         // With one Profile, the new window shows it too.
         if (other != null) other.bringToFront() else (profiles.value.firstOrNull { it.id != profile } ?: activeProfile.value)?.let(::openInNewWindow)
         return null

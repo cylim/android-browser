@@ -188,8 +188,9 @@ abstract class ProfileDao {
  * One row per open Tab, so Tabs come back after Android kills the app (SPEC, "Tabs"). Only what's
  * needed to reload the page is kept: its address, title and scroll position, never its content.
  *
- * A Profile's selected Tab is its Tab with the highest [lastUsed], a counter shared by all Tabs
- * that grows each time a Tab is selected, so each Profile has one and nothing else to keep in sync.
+ * A window's selected Tab is the Tab with the highest [lastUsed] among those it lists, a counter
+ * shared by all Tabs that grows each time a Tab is selected, so each window has one and nothing
+ * else to keep in sync. While both windows show a Profile, each lists those of its [windowSlot].
  */
 @Entity(
     tableName = "tabs",

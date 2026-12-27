@@ -99,4 +99,20 @@ class PrivateTabsTest {
         assertNull(tabs.current(work))
         assertEquals(emptyList<PrivateSession>(), tabs.closeAll())
     }
+
+    @Test
+    fun whileTwoWindowsShowAProfileEachSelectsItsOwnPrivateTabAndAClosingOneHandsThemOver() {
+        val first = TabList(personal, WindowSlot.First, shared = true)
+        val second = TabList(personal, WindowSlot.Second, shared = true)
+        val a = tabs.open(first)
+        val b = tabs.open(second)
+        assertEquals(setOf(a, b), open(personal).filter { it.selected }.map { it.id }.toSet())
+        // Leaving Private Tabs in one window leaves the other's shown.
+        tabs.select(first, null)
+        assertEquals(listOf(b), open(personal).filter { it.selected }.map { it.id })
+        // The second window closes: its Private Tabs go on in the first, none of them shown there.
+        tabs.apply(WindowChange(WindowSlot.Second, left = personal, shown = null, other = personal, fresh = false))
+        assertEquals(listOf(WindowSlot.First, WindowSlot.First), open(personal).map { it.slot })
+        assertTrue(open(personal).none { it.selected })
+    }
 }

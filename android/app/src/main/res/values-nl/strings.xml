@@ -1039,6 +1039,7 @@
     <string name="open_in_new_window">Openen in nieuw venster</string>
     <string name="open_in_other_window">Openen in het andere venster</string>
     <string name="move_to_window">Naar %1$s in het andere venster verplaatsen</string>
+    <string name="move_to_the_other_window">Naar het andere venster verplaatsen</string>
     <string name="move_to_window_title">Verplaatsen naar %1$s?</string>
     <string name="move_to_window_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in %1$s, in het andere venster. Niet-verzonden formulierinvoer gaat verloren.</string>
     <string name="move_confirm">Verplaatsen</string>
@@ -1047,7 +1048,6 @@
     <string name="opened_in_other_window">Geopend in het andere venster</string>
     <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>
     <string name="extension_optional_permissions">Alleen als je het toestaat</string>
-    <string name="no_window_one_profile">Een tweede venster toont een ander profiel. Voeg eerst een profiel toe.</string>
     <string name="no_window_memory">Dit apparaat heeft te weinig geheugen voor een tweede venster.</string>
     <string name="no_window_room">Op deze telefoon zou een tweede venster dit venster bedekken. Start eerst het gesplitste scherm.</string>
 </resources>
