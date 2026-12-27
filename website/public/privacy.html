@@ -79,6 +79,7 @@
           <ul>
             <li>Cookies and site storage</li>
             <li>Cache, site permissions and service workers</li>
+            <li>Site settings: what it remembers about each site, such as the permissions you gave or refused, its zoom, and "Never translate" for a site you chose it for. A Private Tab adds none.</li>
             <li>Each normal Tab's address, title and scroll position, and the address and title of up to 50 of its Back and Forward pages, so that Tabs come back after Android closes the app. What you typed into a page and what a page stored are never kept with them. Clearing the Profile's history removes them.</li>
             <li>History, up to the latest 5,000 visits</li>
             <li>Bookmarks, which are its Pinned Tabs, and Folders</li>
@@ -215,7 +216,7 @@
         </div>
         <div class="feature-body">
           <p>Okapi translates pages on your device, with the engine's own translator and Mozilla's language models. The page's text never leaves your device. A language's models download only when you ask for a translation, after Okapi has shown their size, when you tap Download in Settings &rarr; Translations, or the first time a page in a language you chose to always translate loads. The engine downloads them, and the translator itself, from Mozilla's <code>firefox-settings-attachments.cdn.mozilla.net</code>, which it also uses for its security lists. Mozilla signs them, and the engine checks the signature. That server receives your IP address and the files asked for, so it can tell which languages you translate. It receives no cookies of any Profile and nothing about the pages you open.</p>
-          <p>The models stay on your device for all Profiles together, until you delete them in Settings &rarr; Translations. The engine also keeps the last three languages you translated to and the languages you chose to always translate, never a page or a site. To find a page's language, the engine reads the list of languages it can translate from Mozilla's Remote Settings, described under &quot;The engine's own updates&quot;, which carries nothing about the page.</p>
+          <p>The models stay on your device for all Profiles together, until you delete them in Settings &rarr; Translations. The engine also keeps the last three languages you translated to and the languages you chose to always translate, never a page or a site. A site you ticked "Never translate" for is kept in that Profile's Site settings, which a backup carries; a Private Tab doesn't offer it. To find a page's language, the engine reads the list of languages it can translate from Mozilla's Remote Settings, described under &quot;The engine's own updates&quot;, which carries nothing about the page.</p>
         </div>
       </article>
 

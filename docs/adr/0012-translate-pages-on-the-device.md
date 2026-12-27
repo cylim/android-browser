@@ -25,4 +25,5 @@ Okapi translates a page with GeckoView's own translations (`TranslationsControll
 - Mozilla's attachment server learns, from the files it is asked for, which languages the person translates, with their IP address. It learns nothing of the pages. The privacy policy says so.
 - The engine keeps the models in its own storage, outside any Profile's. Deleting a Profile or clearing its data leaves them; Settings → Translations deletes them.
 - The engine remembers the last three languages translated to, for all Profiles, in its preferences. That holds a language code only, never a page or a site.
+- "Never translate <site>" is Okapi's own Site setting, kept per Profile and carried by a backup, not the engine's site permission, which GeckoView 162 can't list or clear with the Profile. A language ticked "Always translate" is still translated on such a site, as SPEC says.
 - A translation on a device without WebAssembly SIMD can't run. The engine says so, and Okapi shows that instead of the languages.
