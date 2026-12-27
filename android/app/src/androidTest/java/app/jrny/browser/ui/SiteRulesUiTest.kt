@@ -358,8 +358,8 @@ class SiteRulesUiTest {
 
         // One row per site, with every parameter it is read from.
         wrapperList().performScrollToNode(hasText("google.com/url"))
-        compose.onNodeWithText("google.com/url").assertExists()
-        compose.onNodeWithText("Reads the address in q or url").assertExists()
+        // Google's sites in other countries read the same parameters, so the row is found by its site.
+        compose.onNode(hasTestTag("link-wrapper") and hasText("google.com/url")).assertTextContains("Reads the address in q or url")
         wrapperList().performScrollToNode(hasText("slack-redir.net/link"))
         // The default list has nothing to take back.
         compose.onNodeWithTag("use-default-link-wrappers").assertDoesNotExist()

@@ -1,5 +1,6 @@
 package app.jrny.browser.engine
 
+import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
@@ -12,6 +13,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.concurrent.CountDownLatch
@@ -26,6 +28,25 @@ import java.util.concurrent.TimeUnit
 class ContentBlockerStartTest {
 
     private val tabs = mutableListOf<Tab>()
+
+    /**
+     * When this class runs first after the install, the app's own first start holds pages too, and
+     * its release when uBlock Origin starts would end a test's hold early. So each test waits until
+     * the app has added uBlock Origin and heard that its background page runs, then ends any hold
+     * still left.
+     */
+    @Before
+    fun theAppsOwnFirstStartIsOver() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        onMain { Engine.runtime(context) }
+        val prefs = context.getSharedPreferences("extensions", Context.MODE_PRIVATE)
+        await("the app has added uBlock Origin", 60_000) { prefs.getBoolean("default-offered:uBlock0@raymondhill.net", false) }
+        // The app asked first on the same line, so its answer comes before this one.
+        val heard = CountDownLatch(1)
+        onMain { InsecureSites.backgroundStarted("uBlock0@raymondhill.net") { heard.countDown() } }
+        assertTrue("the background script answers", heard.await(30, TimeUnit.SECONDS))
+        onMain { ContentBlockerStart.release() }
+    }
 
     @After
     fun cleanUp() = onMain {
