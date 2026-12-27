@@ -235,7 +235,9 @@ class AddressSiteUiTest {
             app.jrny.browser.TestPages.tapPage(tab)
             app.jrny.browser.TestPages.await("the person types in the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Typing }
             awaitLabel(plainly)
-            compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).assertExists()
+            // The Sidebar's field has no room for the site beside these words, so they take the
+            // site's place, whole (SPEC, "Connection security").
+            assertFalse(notSecureLabel().textLayout().isCutOnOneLine())
             mark().assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(plainly)))
             mark().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
 
