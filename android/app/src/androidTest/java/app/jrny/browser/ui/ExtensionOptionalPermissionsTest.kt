@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -92,6 +93,31 @@ class ExtensionOptionalPermissionsTest {
         compose.onNodeWithTag("extension-optional-cookies").performScrollTo().performClick()
         await("cookies taken back", 15_000) { granted().isEmpty() }
         compose.onNodeWithTag("extension-profile-${TestProfiles.work.id.value}").performScrollTo()
+    }
+
+    /** Cookies for a limited extension: its row says first that the limit ends, and giving them ends it. */
+    @Test
+    fun givingCookiesToALimitedExtensionEndsItsLimit() {
+        val forgotten = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val forget = Extensions.forgetLimit
+        onMain {
+            Extensions.limits = app.jrny.browser.engine.ExtensionLimits(mapOf(ID to setOf(TestProfiles.work.id)))
+            Extensions.forgetLimit = { forgotten += it }
+        }
+        try {
+            compose.setContent {
+                JrnyTheme { ExtensionPanel(ID, listOf(TestProfiles.personal, TestProfiles.work), onWorksIn = { _, _ -> }, onBack = {}, onClose = {}, contentPadding = androidx.compose.foundation.layout.PaddingValues()) }
+            }
+            compose.onNodeWithText(context.getString(app.jrny.browser.R.string.extension_allow_ends_limit)).performScrollTo()
+            compose.onNodeWithTag("extension-optional-cookies").performScrollTo().performClick()
+            await("cookies given", 15_000) { "cookies" in granted() }
+            await("the limit forgotten") { forgotten.toList() == listOf(ID) }
+        } finally {
+            onMain {
+                Extensions.limits = app.jrny.browser.engine.ExtensionLimits.NONE
+                Extensions.forgetLimit = forget
+            }
+        }
     }
 
     private companion object {

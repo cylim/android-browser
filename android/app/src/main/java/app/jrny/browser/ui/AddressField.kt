@@ -18,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
 import app.jrny.browser.address.WebAddress
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -178,7 +179,8 @@ fun AddressField(
                     it,
                     notSecure = tab.security?.exception == true || password != null,
                     label = password ?: R.string.not_secure,
-                    insist = password == R.string.password_not_secure,
+                    // A password field's warning is cut short rather than left out, as on a phone.
+                    insist = password != null,
                 )
             }
         },
@@ -306,8 +308,8 @@ fun AddressField(
  * [notSecure]. The label shows only when the whole host fits beside it, or else "Not secure" when
  * that fits: the site's name comes first, and the crossed lock before the field still marks the
  * page (SPEC, "Error pages"). With [insist], as while the person types a password on a page that
- * isn't secure, [label] that doesn't fit beside the host shows in its place, or "Not secure" when
- * even that is too long.
+ * isn't secure, the label is cut short to the room the whole host leaves, rather than left out, so
+ * the person sees both the warning and the site the password would go to.
  */
 @Composable
 internal fun SiteWithWarning(host: String, notSecure: Boolean, label: Int = R.string.not_secure, insist: Boolean = false) {
@@ -315,24 +317,24 @@ internal fun SiteWithWarning(host: String, notSecure: Boolean, label: Int = R.st
     val labels = listOf(stringResource(label), stringResource(R.string.not_secure)).distinct()
     val style = LocalTextStyle.current
     val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
     val gap = 8.dp
     BoxWithConstraints {
         val width = { text: String -> measurer.measure(text, style, maxLines = 1, softWrap = false).size.width }
-        val room = constraints.maxWidth - with(LocalDensity.current) { gap.roundToPx() } - width(host)
-        // Insisting, the label's own words come first, beside the host or in its place.
-        val beside = (if (insist) labels.take(1) else labels).firstOrNull { width(it) <= room }
-        val alone = if (beside == null && insist) labels.firstOrNull { width(it) <= constraints.maxWidth } ?: labels.last() else null
+        val room = constraints.maxWidth - with(density) { gap.roundToPx() } - width(host)
+        // Insisting, "Not secure" cut short still says it, while 40dp or more are left.
+        val shown = labels.firstOrNull { width(it) <= room } ?: labels.last().takeIf { insist && room >= with(density) { 40.dp.roundToPx() } }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            (beside ?: alone)?.let { text ->
+            shown?.let { text ->
                 Text(
                     text,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(end = if (alone != null) 0.dp else gap).testTag("not-secure-label"),
+                    modifier = Modifier.widthIn(max = with(density) { room.coerceAtLeast(0).toDp() } + gap).padding(end = gap).testTag("not-secure-label"),
                 )
             }
-            if (alone == null) SiteName(host)
+            SiteName(host)
         }
     }
 }

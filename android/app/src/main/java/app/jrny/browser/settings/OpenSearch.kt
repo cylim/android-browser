@@ -11,7 +11,14 @@ import javax.xml.parsers.DocumentBuilderFactory
  * "Browsing features"). [find] asks only the page whether it names one; [load] fetches it, as the
  * page would, once the person asks to add it, and is null when Okapi can't search with it.
  */
-class SiteSearch(val site: String, val find: suspend () -> Boolean, val load: suspend () -> CustomSearch?)
+class SiteSearch(val site: String, val find: suspend () -> Boolean, val load: suspend () -> CustomSearch?) {
+    /**
+     * Whether one of [engines] already searches on this site. A description may search on another
+     * host of the site, such as search.example.com for www.example.com, so the registrable
+     * domains are compared, as [OpenSearch.parse] compares them.
+     */
+    fun addedTo(engines: List<CustomSearch>): Boolean = engines.any { OpenSearch.siteOfHost(WebAddress.hostOf(it.searchTemplate.replace("%s", ""))) == OpenSearch.siteOfHost(site) }
+}
 
 /**
  * A site's own search engine, from the OpenSearch description its page names with
@@ -83,5 +90,8 @@ object OpenSearch {
         return resolved.replace(QUERY, "%s")
     }
 
-    private fun site(address: String): String = WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(address.replace("%s", ""))).second.lowercase()
+    private fun site(address: String): String = siteOfHost(WebAddress.hostOf(address.replace("%s", "")))
+
+    /** The registrable domain of [host], lowercase: the site that owns it. */
+    fun siteOfHost(host: String): String = WebAddress.splitAtRegistrableDomain(host).second.lowercase()
 }

@@ -841,6 +841,7 @@
     <string name="remove_site_visits">移除此網站的所有造訪</string>
     <string name="remove_site_visits_title">要移除 %1$s 的所有造訪嗎？</string>
     <string name="remove_site_visits_body">%1$s 及其子網域的所有造訪將從此設定檔的歷史紀錄中永久移除。它已開啟的分頁、書籤和 Cookie 會保留。</string>
+    <string name="remove_address_visits_body">%1$s 的所有造訪將從此設定檔的歷史紀錄中永久移除。它已開啟的分頁、書籤和 Cookie 會保留。</string>
     <string name="download_paused">已暫停</string>
     <string name="download_no_space">儲存空間不足</string>
     <string name="pause_download">暫停下載 %1$s</string>

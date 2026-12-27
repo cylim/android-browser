@@ -74,4 +74,11 @@ class OpenSearchTest {
         val big = description("""<Url type="text/html" template="https://en.wiki.org/s?q={searchTerms}"/>""" + " ".repeat(OpenSearch.MAX_BYTES))
         assertNull(OpenSearch.parse(big, "https://en.wiki.org/o.xml", "https://en.wiki.org/"))
     }
+
+    @Test
+    fun aSiteHasItsEngineOnceOneSearchesOnAnyOfItsHosts() {
+        val search = SiteSearch("example.com", { true }, { null })
+        assertEquals(false, search.addedTo(listOfNotNull(CustomSearch.of("https://other.org/?q=%s", "other"))))
+        assertEquals(true, search.addedTo(listOfNotNull(CustomSearch.of("https://search.example.com/?q=%s", "ex"))))
+    }
 }

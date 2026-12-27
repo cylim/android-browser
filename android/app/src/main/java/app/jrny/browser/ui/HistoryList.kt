@@ -274,7 +274,8 @@ private fun RemoveSiteDialog(site: String, onRemove: () -> Unit, onDismiss: () -
         onDismissRequest = onDismiss,
         modifier = Modifier.testTag("remove-site-dialog"),
         title = { Text(stringResource(R.string.remove_site_visits_title, site)) },
-        text = { Text(stringResource(R.string.remove_site_visits_body, site)) },
+        // An IP address has no subdomains to name.
+        text = { Text(stringResource(if (isIpAddress(site)) R.string.remove_address_visits_body else R.string.remove_site_visits_body, site)) },
         confirmButton = {
             TextButton(onClick = onRemove, modifier = Modifier.testTag("confirm-remove-site")) { Text(stringResource(R.string.remove_selected)) }
         },
@@ -337,3 +338,6 @@ internal fun PanelSearchField(query: String, onChange: (String) -> Unit, placeho
 
 /** How many visits the history list reads at a time. */
 const val HISTORY_PAGE = 200
+
+/** Whether [host] is an IPv4 or IPv6 address rather than a name. */
+internal fun isIpAddress(host: String): Boolean = ':' in host || host.split('.').let { parts -> parts.size == 4 && parts.all { it.isNotEmpty() && it.all(Char::isDigit) } }

@@ -69,6 +69,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import org.junit.Rule
 import org.junit.Test
+import androidx.compose.ui.semantics.LiveRegionMode
 import org.junit.runner.RunWith
 
 /** The Settings panel, the search engine and theme it sets, and what the address field offers while typing. */
@@ -181,8 +182,15 @@ class SettingsUiTest {
         compose.waitUntil(5_000) { settings.theme == app.jrny.browser.settings.ThemeChoice.Dark }
         compose.onNodeWithTag("setting-darken-pages").assertExists()
         compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
+        // An engine's name finds the engine rows, and the device theme its row.
+        compose.onNodeWithTag("settings-search").performTextReplacement("startpage")
+        compose.onNodeWithTag("engine-Startpage").assertIsDisplayed()
+        compose.onNodeWithTag("settings-search").performTextReplacement("same as the device")
+        compose.onNodeWithTag("theme-System").assertIsDisplayed()
         compose.onNodeWithTag("settings-search").performTextReplacement("zzqx")
         compose.onNodeWithTag("settings-no-match").assertTextEquals("No setting matches")
+        // TalkBack says that nothing matches as the rows go.
+        compose.onNodeWithTag("settings-no-match").assert(SemanticsMatcher.expectValue(SemanticsProperties.LiveRegion, LiveRegionMode.Polite))
         // Every row follows the search, the version's too.
         compose.onNodeWithTag("about-version").assertDoesNotExist()
         compose.onNodeWithTag("settings-search-clear").performClick()

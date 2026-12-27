@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -41,7 +40,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -216,11 +214,11 @@ private fun CheckRow(title: String, explanation: String, checked: Boolean, tag: 
             .fillMaxWidth()
             .padding(top = 8.dp)
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(12.dp))
+            // No rounded clip: the text starts at the row's edge, and a corner would cut its letters.
             .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange)
             .testTag(tag),
     ) {
-        Column(Modifier.weight(1f)) {
+        Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
                 explanation,
@@ -243,11 +241,11 @@ private fun LanguagePicker(label: Int, chosen: String?, choices: List<Translatio
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(12.dp))
                 .clickable(role = Role.DropdownList) { open = true }
                 .testTag(tag),
         ) {
-            Column(Modifier.weight(1f)) {
+            // 4dp above and below, so two pickers keep 8dp apart when large text grows them.
+            Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
                 Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(name, style = MaterialTheme.typography.bodyLarge)
             }

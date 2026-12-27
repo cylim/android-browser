@@ -47,8 +47,9 @@ fun OfferPrompt(offer: OneTimeOffer, answer: (Boolean) -> Unit, modifier: Modifi
         modifier = modifier.widthIn(max = 480.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("${offer.prefix}-offer-prompt"),
     ) {
         Column(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(stringResource(offer.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
-            Text(stringResource(offer.text), style = MaterialTheme.typography.bodySmall)
+            // The column ends 8dp in for the buttons' own inset; the text keeps 16dp, as at the start.
+            Text(stringResource(offer.title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(end = 8.dp).semantics { heading() })
+            Text(stringResource(offer.text), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(end = 8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(
                     Triple(offer.no, "${offer.prefix}-bar-${offer.noTag}", false),

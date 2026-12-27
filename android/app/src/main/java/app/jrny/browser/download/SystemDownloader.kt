@@ -45,8 +45,11 @@ class SystemDownloader(private val context: Context) : Downloader {
      */
     private val failures get() = context.getSharedPreferences(FAILURES, Context.MODE_PRIVATE)
 
+    // Each entry is the reason's name, then ":" and the whole file's size when the site gave it.
     private fun failureOf(fileUri: String): Failure =
-        failures.getString(fileUri, null)?.let { name -> Failure.entries.firstOrNull { it.name == name } } ?: Failure.Unknown
+        failures.getString(fileUri, null)?.substringBefore(':')?.let { name -> Failure.entries.firstOrNull { it.name == name } } ?: Failure.Unknown
+
+    private fun sizeOf(fileUri: String): Long = failures.getString(fileUri, null)?.substringAfter(':', "")?.toLongOrNull() ?: 0
 
     private fun forgetFailure(fileUri: String) = failures.edit().remove(fileUri).apply()
 
@@ -121,7 +124,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 if (progress.cancelled || (ended is DownloadStatus.Failed && progress.notice.private)) {
                     runCatching { resolver.delete(file, null, null) }
                 } else if (ended is DownloadStatus.Failed) {
-                    failures.edit().putString(address, ended.why.name).apply()
+                    failures.edit().putString(address, if (progress.size > 0) "${ended.why.name}:${progress.size}" else ended.why.name).apply()
                 }
             } finally {
                 writing.remove(address)
@@ -270,7 +273,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 when {
                     !rows.moveToFirst() -> null
                     // It failed, or the app's process ended while it was written, which no one knows the reason of.
-                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failureOf(fileUri), written(fileUri))
+                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failureOf(fileUri), written(fileUri), sizeOf(fileUri))
                     else -> DownloadStatus.Done(rows.getLong(0))
                 }
             }

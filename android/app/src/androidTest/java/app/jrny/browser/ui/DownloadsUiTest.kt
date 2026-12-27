@@ -343,7 +343,7 @@ class DownloadsUiTest {
         downloads = listOf(saved(4, "big.iso"), saved(3, "paused.iso"), saved(2, "full.iso"), saved(1, "done.pdf"))
         statuses = mapOf(
             4L to DownloadStatus.Running(50, 100),
-            3L to DownloadStatus.Failed(Failure.Paused, written = 12_000_000),
+            3L to DownloadStatus.Failed(Failure.Paused, written = 12_000_000, size = 42_000_000),
             2L to DownloadStatus.Failed(Failure.NoSpace),
             1L to DownloadStatus.Done(10),
         )
@@ -355,7 +355,7 @@ class DownloadsUiTest {
         assertEquals(listOf(downloads[0]), paused)
         compose.onNodeWithText("Paused", substring = true).assertExists()
         // The paused row says how much it holds.
-        compose.onNodeWithText("Paused · 12 MB so far", substring = true).assertExists()
+        compose.onNodeWithText("Paused · 12 MB of 42 MB", substring = true).assertExists()
         compose.onNodeWithContentDescription("Resume the download of paused.iso").performClick()
         assertEquals(listOf(downloads[1]), retried)
         compose.onNodeWithText("Not enough storage", substring = true).assertExists()

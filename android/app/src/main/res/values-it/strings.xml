@@ -883,6 +883,7 @@
     <string name="remove_site_visits">Rimuovi ogni visita a questo sito</string>
     <string name="remove_site_visits_title">Rimuovere ogni visita a %1$s?</string>
     <string name="remove_site_visits_body">Ogni visita a %1$s e ai suoi sottodomini esce per sempre dalla cronologia di questo profilo. Le sue schede aperte, i segnalibri e i cookie restano.</string>
+    <string name="remove_address_visits_body">Ogni visita a %1$s esce per sempre dalla cronologia di questo profilo. Le sue schede aperte, i segnalibri e i cookie restano.</string>
     <string name="download_paused">In pausa</string>
     <string name="download_no_space">Spazio di archiviazione insufficiente</string>
     <string name="pause_download">Metti in pausa il download di %1$s</string>

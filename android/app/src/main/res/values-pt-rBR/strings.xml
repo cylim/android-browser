@@ -883,6 +883,7 @@
     <string name="remove_site_visits">Remover todas as visitas a este site</string>
     <string name="remove_site_visits_title">Remover todas as visitas a %1$s?</string>
     <string name="remove_site_visits_body">Todas as visitas a %1$s e seus subdomínios saem para sempre do histórico deste perfil. As abas abertas, favoritos e cookies dele ficam.</string>
+    <string name="remove_address_visits_body">Todas as visitas a %1$s saem para sempre do histórico deste perfil. As abas abertas, favoritos e cookies dele ficam.</string>
     <string name="download_paused">Pausado</string>
     <string name="download_no_space">Armazenamento insuficiente</string>
     <string name="pause_download">Pausar o download de %1$s</string>

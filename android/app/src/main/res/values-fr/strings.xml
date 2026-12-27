@@ -883,6 +883,7 @@
     <string name="remove_site_visits">Supprimer toutes les visites de ce site</string>
     <string name="remove_site_visits_title">Supprimer toutes les visites de %1$s ?</string>
     <string name="remove_site_visits_body">Chaque visite de %1$s et de ses sous-domaines quitte définitivement l\'historique de ce profil. Ses onglets ouverts, marque-pages et cookies restent.</string>
+    <string name="remove_address_visits_body">Chaque visite de %1$s quitte définitivement l\'historique de ce profil. Ses onglets ouverts, marque-pages et cookies restent.</string>
     <string name="download_paused">En pause</string>
     <string name="download_no_space">Espace de stockage insuffisant</string>
     <string name="pause_download">Mettre en pause le téléchargement de %1$s</string>

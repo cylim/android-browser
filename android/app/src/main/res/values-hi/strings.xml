@@ -862,6 +862,7 @@
     <string name="remove_site_visits">इस साइट की हर विज़िट हटाएं</string>
     <string name="remove_site_visits_title">%1$s की हर विज़िट हटाएं?</string>
     <string name="remove_site_visits_body">%1$s और उसके सबडोमेन की हर विज़िट इस प्रोफ़ाइल के इतिहास से हमेशा के लिए हट जाती है। उसके खुले टैब, बुकमार्क और कुकी बने रहते हैं।</string>
+    <string name="remove_address_visits_body">%1$s की हर विज़िट इस प्रोफ़ाइल के इतिहास से हमेशा के लिए हट जाती है। उसके खुले टैब, बुकमार्क और कुकी बने रहते हैं।</string>
     <string name="download_paused">रुका हुआ</string>
     <string name="download_no_space">पर्याप्त स्टोरेज नहीं है</string>
     <string name="pause_download">%1$s का डाउनलोड रोकें</string>

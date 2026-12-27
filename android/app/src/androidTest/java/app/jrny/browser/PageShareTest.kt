@@ -98,6 +98,8 @@ class PageShareTest {
         assertEquals("image/png", send.type)
         @Suppress("DEPRECATION")
         val stream = send.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
+        // The sheet shows the image before it goes: it reads it from the sheet's own ClipData.
+        assertEquals(stream, shared!!.clipData?.getItemAt(0)?.uri)
         val image = context.contentResolver.openInputStream(stream)!!.use(android.graphics.BitmapFactory::decodeStream)
         assertTrue("${image.width}x${image.height} is no taller than the screen's $screen", image.height > screen)
 

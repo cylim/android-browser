@@ -60,6 +60,8 @@ object Sharing {
             .setType(image.mimeType)
             .putExtra(Intent.EXTRA_STREAM, file)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        // The sheet draws a preview of the image only from the intent's ClipData.
+        send.clipData = ClipData.newRawUri(null, file)
         start(context, shareSheet(context, send))
     }
 

@@ -841,6 +841,7 @@
     <string name="remove_site_visits">Hapus setiap kunjungan ke situs ini</string>
     <string name="remove_site_visits_title">Hapus setiap kunjungan ke %1$s?</string>
     <string name="remove_site_visits_body">Setiap kunjungan ke %1$s dan subdomainnya keluar dari riwayat profil ini untuk selamanya. Tab yang terbuka, bookmark, dan cookie-nya tetap ada.</string>
+    <string name="remove_address_visits_body">Setiap kunjungan ke %1$s keluar dari riwayat profil ini untuk selamanya. Tab yang terbuka, bookmark, dan cookie-nya tetap ada.</string>
     <string name="download_paused">Dijeda</string>
     <string name="download_no_space">Penyimpanan tidak cukup</string>
     <string name="pause_download">Jeda download %1$s</string>

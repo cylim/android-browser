@@ -476,7 +476,10 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
                 val so = Formatter.formatShortFileSize(context, written)
                 if (status.size > 0) stringResource(R.string.download_of_size, so, Formatter.formatShortFileSize(context, status.size)) else stringResource(R.string.download_so_far, so)
             }
-            is DownloadStatus.Failed -> status.written.takeIf { it > 0 }?.let { stringResource(R.string.download_so_far, Formatter.formatShortFileSize(context, it)) }
+            is DownloadStatus.Failed -> status.written.takeIf { it > 0 }?.let { written ->
+                val so = Formatter.formatShortFileSize(context, written)
+                if (status.size > 0) stringResource(R.string.download_of_size, so, Formatter.formatShortFileSize(context, status.size)) else stringResource(R.string.download_so_far, so)
+            }
             else -> null
         }
         PanelRow(

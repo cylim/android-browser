@@ -235,9 +235,10 @@ class AddressSiteUiTest {
             app.jrny.browser.TestPages.tapPage(tab)
             app.jrny.browser.TestPages.await("the person types in the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Typing }
             awaitLabel(plainly)
-            // The Sidebar's field has no room for the site beside these words, so they take the
-            // site's place, whole (SPEC, "Connection security").
-            assertFalse(notSecureLabel().textLayout().isCutOnOneLine())
+            // The site stays whole beside the words, which are cut short if they must be
+            // (SPEC, "Connection security"): the person sees where the password would go.
+            compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).assertExists()
+            assertFalse(compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).textLayout().isCutOnOneLine())
             mark().assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(plainly)))
             mark().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
 
@@ -248,25 +249,23 @@ class AddressSiteUiTest {
         }
     }
 
-    /** A phone's field has no room for the site and the warning: while the person types a password, the warning takes the site's place. */
+    /**
+     * A phone's field is narrow: while the person types a password the site stays whole, so they
+     * see where it would go, and the crossed lock says "Not secure for passwords" out loud.
+     */
     @Test
-    fun onAPhoneTheWarningTakesTheSitesPlaceWhileThePersonTypesAPassword() {
+    fun onAPhoneTheSiteStaysWholeWhileThePersonTypesAPassword() {
         TestServer(mapOf("/plain" to "<title>plain</title>", "/form" to signInForm)).use { server ->
             showForm(server, DpSize(411.dp, 891.dp))
             val owner = { compose.onNodeWithTag("address-site-owner", useUnmergedTree = true) }
             app.jrny.browser.TestPages.tapPage(tab)
             app.jrny.browser.TestPages.await("the person types in the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Typing }
-            compose.waitUntil(10_000) { runCatching { owner().assertDoesNotExist() }.isSuccess }
-            val shown = notSecureLabel().fetchSemanticsNode().config[SemanticsProperties.Text].single().text
-            assertTrue(shown, shown == string(app.jrny.browser.R.string.password_not_secure) || shown == string(app.jrny.browser.R.string.not_secure))
-            assertFalse(notSecureLabel().textLayout().isCutOnOneLine())
-            compose.onNodeWithTag("site-security").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
-
-            // Once the page lets go of the keyboard, the site comes back.
-            app.jrny.browser.TestPages.runInPage(tab, "document.activeElement.blur(); true")
-            compose.waitUntil(10_000) { tab.passwordField == app.jrny.browser.tab.PasswordField.Present }
             compose.waitForIdle()
             owner().assertExists()
+            assertFalse(owner().textLayout().isCutOnOneLine())
+            val plainly = string(app.jrny.browser.R.string.password_not_secure)
+            compose.onNodeWithTag("site-security").assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(plainly)))
+            compose.onNodeWithTag("site-security").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
         }
     }
 

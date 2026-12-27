@@ -120,7 +120,7 @@ private data class Editing(val engine: CustomSearch?, val start: CustomSearch? =
 @Composable
 private fun SiteSearchRow(search: SiteSearch, settings: Settings, onFound: (CustomSearch) -> Unit) {
     val named by produceState(false, search.site) { value = search.find() }
-    if (!named || settings.customSearches.any { it.label == search.site }) return
+    if (!named || search.addedTo(settings.customSearches)) return
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val failed = stringResource(R.string.custom_search_site_failed, search.site)

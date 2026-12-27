@@ -178,7 +178,8 @@ sealed interface DownloadStatus {
      * Stopped before the end, keeping what it got for a retry, for [why] when that is known.
      * [written] is how many bytes it holds, which its row shows.
      */
-    data class Failed(val why: Failure = Failure.Unknown, val written: Long = 0) : DownloadStatus
+    /** [size] is the whole file's, 0 when the site didn't say. */
+    data class Failed(val why: Failure = Failure.Unknown, val written: Long = 0, val size: Long = 0) : DownloadStatus
 
     /** The download service no longer knows it: the file was removed outside the app. */
     data object Gone : DownloadStatus

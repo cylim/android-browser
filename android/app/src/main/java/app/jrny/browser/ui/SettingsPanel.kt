@@ -42,12 +42,15 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import app.jrny.browser.R
 import app.jrny.browser.library.HistoryRange
 import kotlin.math.roundToInt
+import app.jrny.browser.settings.SearchEngine
 import app.jrny.browser.settings.Settings
 import app.jrny.browser.settings.ThemeChoice
 import kotlinx.coroutines.launch
@@ -259,7 +262,11 @@ fun SettingsPanel(
             LanguageRow()
 
             Section(R.string.search_engine)
-            Searchable(stringResource(R.string.search_engine), stringResource(R.string.custom_search_add)) { SearchEngineChoices(settings, ui.update, ui.siteSearch) }
+            // The block shows for its heading and for any engine's name or keyword in it.
+            val engines = (SearchEngine.entries + settings.customSearches).flatMap { listOf(it.label, it.keyword) }
+            Searchable(stringResource(R.string.search_engine), stringResource(R.string.custom_search_add), stringResource(R.string.search_keyword_hint), *engines.toTypedArray()) {
+                SearchEngineChoices(settings, ui.update, ui.siteSearch)
+            }
             Toggle(
                 title = R.string.search_suggestions,
                 explanation = if (settings.searchEngine.suggestTemplate == null) {
@@ -329,7 +336,7 @@ fun SettingsPanel(
             PasswordManagerRow()
 
             Section(R.string.theme)
-            Searchable(stringResource(R.string.theme), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {
+            Searchable(stringResource(R.string.theme), stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {
                 ThemeChoice.entries.forEach { theme ->
                     val label = when (theme) {
                         ThemeChoice.System -> R.string.theme_system
@@ -520,7 +527,8 @@ private fun NoMatch() {
         stringResource(R.string.no_matching_settings),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("settings-no-match"),
+        // TalkBack says it as the rows go, as the find bar says its count.
+        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("settings-no-match").semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 

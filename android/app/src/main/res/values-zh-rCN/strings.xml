@@ -841,6 +841,7 @@
     <string name="remove_site_visits">移除对此网站的所有访问</string>
     <string name="remove_site_visits_title">移除对 %1$s 的所有访问？</string>
     <string name="remove_site_visits_body">对 %1$s 及其子域名的所有访问将从此个人资料的历史记录中永久移除。它的已打开标签页、书签和 Cookie 会保留。</string>
+    <string name="remove_address_visits_body">对 %1$s 的所有访问将从此个人资料的历史记录中永久移除。它的已打开标签页、书签和 Cookie 会保留。</string>
     <string name="download_paused">已暂停</string>
     <string name="download_no_space">存储空间不足</string>
     <string name="pause_download">暂停下载 %1$s</string>

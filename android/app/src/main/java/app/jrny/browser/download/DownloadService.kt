@@ -169,6 +169,13 @@ object DownloadNotifications {
             .setPublicVersion(builder(context, ENDED, publicTitle).build())
             .setContentIntent(open)
             .setAutoCancel(true)
+            // A named file that stopped says how much of it is kept, as its row does.
+            .apply {
+                if (!done && file.notice.named && file.written > 0) {
+                    val so = android.text.format.Formatter.formatShortFileSize(context, file.written)
+                    setContentText(if (file.size > 0) context.getString(R.string.download_of_size, so, android.text.format.Formatter.formatShortFileSize(context, file.size)) else context.getString(R.string.download_so_far, so))
+                }
+            }
             // A listed file from the web is tried again, or resumed, from here, as from its row.
             .apply {
                 if (!done && file.notice.named && file.notice.resumable) {

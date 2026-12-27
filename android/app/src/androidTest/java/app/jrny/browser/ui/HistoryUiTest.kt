@@ -86,6 +86,14 @@ class HistoryUiTest {
     }
 
     @Test
+    fun anAddresssQuestionNamesNoSubdomains() {
+        show(listOf(Visit(1, "http://192.168.1.1/", "Router", hour)))
+        compose.onNodeWithContentDescription("Remove Router from history").performClick()
+        compose.onNodeWithTag("remove-site-visits").performClick()
+        compose.onNodeWithText("Every visit to 192.168.1.1 leaves this Profile's history for good. Its open Tabs, bookmarks and cookies stay.").assertExists()
+    }
+
+    @Test
     fun visitsAreGroupedUnderTodayAndYesterday() {
         val now = System.currentTimeMillis()
         val startOfToday = java.time.LocalDate.now().atStartOfDay(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()

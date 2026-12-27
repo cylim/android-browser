@@ -904,6 +904,7 @@
     <string name="remove_site_visits">Удалить все посещения этого сайта</string>
     <string name="remove_site_visits_title">Удалить все посещения %1$s?</string>
     <string name="remove_site_visits_body">Все посещения %1$s и его поддоменов навсегда удаляются из истории этого профиля. Его открытые вкладки, закладки и файлы cookie остаются.</string>
+    <string name="remove_address_visits_body">Все посещения %1$s навсегда удаляются из истории этого профиля. Его открытые вкладки, закладки и файлы cookie остаются.</string>
     <string name="download_paused">Приостановлено</string>
     <string name="download_no_space">Недостаточно памяти</string>
     <string name="pause_download">Приостановить скачивание %1$s</string>

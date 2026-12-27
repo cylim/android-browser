@@ -92,7 +92,8 @@ fun VisitSelectionBar(selection: VisitSelection, visits: List<Visit>, onRemove: 
     if (asking) {
         AlertDialog(
             onDismissRequest = { asking = false },
-            text = { Text(pluralStringResource(R.plurals.remove_visits_question, picked.size, picked.size)) },
+            // The question is the dialog's title, as the site's question is.
+            title = { Text(pluralStringResource(R.plurals.remove_visits_question, picked.size, picked.size)) },
             confirmButton = {
                 TextButton(
                     onClick = {

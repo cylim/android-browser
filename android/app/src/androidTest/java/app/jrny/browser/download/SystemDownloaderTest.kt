@@ -173,8 +173,10 @@ class SystemDownloaderTest {
             awaitWritten(file, 4)
             downloader.pauseSaved(file)
             // The status says how much it holds, which its row shows.
-            assertEquals(DownloadStatus.Failed(Failure.Paused, written = 4), awaitStatus(file) { it is DownloadStatus.Failed })
+            assertEquals(DownloadStatus.Failed(Failure.Paused, written = 4, size = 9), awaitStatus(file) { it is DownloadStatus.Failed })
             assertEquals(4L, downloader.written(file))
+            // So does a new downloader, as after the app's process ended.
+            assertEquals(DownloadStatus.Failed(Failure.Paused, written = 4, size = 9), SystemDownloader(context).savedStatus(file))
             downloader.resume(file, "x.txt", "text/plain", 9, " rest".byteInputStream(), append = true, notice = FileNotice.NAMED)
             assertEquals(DownloadStatus.Done(9), awaitStatus(file) { it is DownloadStatus.Done })
             assertEquals("part rest", context.contentResolver.openInputStream(file.toUri())!!.use { it.readBytes() }.decodeToString())

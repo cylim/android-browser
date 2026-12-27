@@ -841,6 +841,7 @@
     <string name="remove_site_visits">Xóa mọi lượt truy cập trang này</string>
     <string name="remove_site_visits_title">Xóa mọi lượt truy cập %1$s?</string>
     <string name="remove_site_visits_body">Mọi lượt truy cập %1$s và tên miền con của nó rời khỏi lịch sử của hồ sơ này vĩnh viễn. Các thẻ đang mở, dấu trang và cookie của nó vẫn giữ nguyên.</string>
+    <string name="remove_address_visits_body">Mọi lượt truy cập %1$s rời khỏi lịch sử của hồ sơ này vĩnh viễn. Các thẻ đang mở, dấu trang và cookie của nó vẫn giữ nguyên.</string>
     <string name="download_paused">Đã tạm dừng</string>
     <string name="download_no_space">Không đủ bộ nhớ</string>
     <string name="pause_download">Tạm dừng tải xuống %1$s</string>
