@@ -186,6 +186,6 @@ class HttpReleaseList(private val context: Context, private val address: String 
         }
 
         /** Whether Android has a network for the app now. */
-        fun online(context: Context): Boolean = runCatching { context.getSystemService(ConnectivityManager::class.java).activeNetwork != null }.getOrDefault(true)
+        fun online(context: Context): Boolean = runCatching { context.applicationContext.getSystemService(ConnectivityManager::class.java).activeNetwork != null }.getOrDefault(true)
     }
 }

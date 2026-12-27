@@ -714,6 +714,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Each device test class that opens the browser window closes the Tabs it opened, so the next class finds what this one found. New tests press Pause, Resume and Retry on real download notifications, open a Custom Tab with two windows open, and wipe a Profile while the built-in extension never answers.
 - ADR 0017 checks the engine's Web Authentication preferences and the paths it first missed, Okapi's own client among them. None reaches passkeys without Google's classes or a patched engine, so they stay off, and a page learns that in its first script.
 
+### Android 12 suite run, 2026-12-27
+
+- On Android 12 and before, a closed second window no longer stays in memory. Okapi asks the application, not the window, for the network service, which Android keeps in a static field with the context that first asked.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

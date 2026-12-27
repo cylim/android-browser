@@ -43,7 +43,7 @@ object ErrorPages {
 
     /** Whether Android has a default network that reaches the internet. */
     fun online(context: Context): Boolean = runCatching {
-        val connectivity = context.getSystemService(android.net.ConnectivityManager::class.java)
+        val connectivity = context.applicationContext.getSystemService(android.net.ConnectivityManager::class.java)
         connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }.getOrDefault(true)
 

@@ -38,7 +38,7 @@ enum class Autoplay {
     companion object {
         /** Whether the device's network now is mobile data, for [BlockOnCellular]. */
         fun onCellular(context: Context): Boolean = runCatching {
-            val connectivity = context.getSystemService(ConnectivityManager::class.java)
+            val connectivity = context.applicationContext.getSystemService(ConnectivityManager::class.java)
             connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true
         }.getOrDefault(false)
     }

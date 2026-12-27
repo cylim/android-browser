@@ -350,7 +350,9 @@ open class MainActivity : ComponentActivity() {
         browser?.started(floating = isInPictureInPictureMode)
         browser?.foreground()
         // While the window shows, a download a broken connection stopped goes on once the device is online again.
-        runCatching { getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(online) }
+        // From the application: on Android 12 and before, ConnectivityManager keeps the context it was
+        // made with in a static field, and a window's context would stay in memory after it closes.
+        runCatching { applicationContext.getSystemService(ConnectivityManager::class.java).registerDefaultNetworkCallback(online) }
     }
 
     private val online = object : ConnectivityManager.NetworkCallback() {
@@ -361,7 +363,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        runCatching { getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(online) }
+        runCatching { applicationContext.getSystemService(ConnectivityManager::class.java).unregisterNetworkCallback(online) }
         browser?.flush()
         // Every lock closes once no browser window is left on screen.
         browser?.stopped()

@@ -28,6 +28,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import android.os.Build
+import org.junit.Assume.assumeTrue
 
 /**
  * The real activities: a second browser window beside the first, each with a Profile of its own
@@ -94,6 +96,8 @@ class SecondWindowTest {
 
     @Test
     fun theSecondWindowOpensBesideTheFirstWithItsOwnProfile() {
+        // Where Android would open it over the first, full screen, the browser doesn't offer it (roomForSecondWindow).
+        assumeTrue("no room beside a full-screen window on this device", onMain { roomForSecondWindow(first().resources.configuration.screenWidthDp, first().isInMultiWindowMode, Build.VERSION.SDK_INT) })
         openWork()
         await("beside the first") { first().isInMultiWindowMode && second()!!.isInMultiWindowMode }
         val (a, b) = onMain { bounds(first()) to bounds(second()!!) }
