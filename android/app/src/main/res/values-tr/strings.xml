@@ -973,6 +973,10 @@
     <string name="autoplay">Otomatik oynatma</string>
     <string name="autoplay_blocked">Bu sayfada otomatik oynatma engellendi</string>
     <string name="autoplay_explanation">Bir sitenin hangi video ve seslerinin kendiliğinden oynayabileceği, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
+    <string name="site_permissions">Site izinleri</string>
+    <string name="site_permissions_explanation">Bir site bunları kullanmadan önce sorar. Birini işaretleyerek yanıt vermediğiniz her siteye sormadan reddedin, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
+    <string name="site_permissions_all_ask">Siteler önce sorar</string>
+    <string name="site_permissions_blocked">Sormadan reddedilir: %1$s</string>
     <string name="autoplay_allow_all">Sese ve videoya izin ver</string>
     <string name="autoplay_block_on_cellular">Sesi ve videoyu yalnızca mobil veride engelle</string>
     <string name="autoplay_block_audible">Yalnızca sesi engelle</string>

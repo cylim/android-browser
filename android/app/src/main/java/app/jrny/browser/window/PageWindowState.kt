@@ -22,6 +22,7 @@ import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.Autoplay
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.site.refusedByDefault
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.Tab
 import kotlinx.coroutines.CoroutineScope
@@ -174,12 +175,17 @@ class PageWindowState(
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
         fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // Settings may refuse every site that has no answer of its own (SPEC, "Site permissions and Site settings").
+        fun refused(kept: Map<SiteSetting, Boolean?>) = refusedByDefault(ask.wanted, settings.value.blockedPermissions, kept) { tab.isAllowedOnce(ask.origin, it) }
         // A private window never reads or keeps an answer: each grant lasts while the page stays on its site, as in a Private Tab.
-        if (private) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        if (private) {
+            if (refused(emptyMap())) return run { ask.deny(); tab.closePermissionAsk() }
+            return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        }
         scope.launch {
             val kept = ask.wanted.associateWith { repositories.siteSettings.get(profile.id, ask.origin, it) }
             when {
-                tab !== this@PageWindowState.tab || kept.values.any { it == false } -> {
+                tab !== this@PageWindowState.tab || kept.values.any { it == false } || refused(kept) -> {
                     ask.deny()
                     tab.closePermissionAsk()
                 }

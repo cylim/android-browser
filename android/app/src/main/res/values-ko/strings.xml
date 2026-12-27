@@ -951,6 +951,10 @@
     <string name="autoplay">자동 재생</string>
     <string name="autoplay_blocked">이 페이지에서 자동 재생이 차단됨</string>
     <string name="autoplay_explanation">사이트의 동영상과 소리 중 저절로 재생해도 되는 것으로, 모든 프로필에 적용됩니다. 사이트 설정에서 그 사이트에 정한 선택이 우선합니다.</string>
+    <string name="site_permissions">사이트 권한</string>
+    <string name="site_permissions_explanation">사이트는 이 권한을 사용하기 전에 묻습니다. 하나를 선택하면 답하지 않은 모든 사이트에 묻지 않고 거부하며, 모든 프로필에 적용됩니다. 사이트 설정에서 사이트에 정한 선택이 우선합니다.</string>
+    <string name="site_permissions_all_ask">사이트가 먼저 묻습니다</string>
+    <string name="site_permissions_blocked">묻지 않고 거부: %1$s</string>
     <string name="autoplay_allow_all">오디오 및 동영상 허용</string>
     <string name="autoplay_block_on_cellular">모바일 데이터에서만 오디오 및 동영상 차단</string>
     <string name="autoplay_block_audible">오디오만 차단</string>

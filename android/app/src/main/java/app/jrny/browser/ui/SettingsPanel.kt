@@ -151,6 +151,14 @@ fun SettingsPanel(
             onDismiss = { choosingAutoplay = false },
         )
     }
+    var choosingPermissions by remember { mutableStateOf(false) }
+    if (choosingPermissions) {
+        SitePermissionsDialog(
+            settings.blockedPermissions,
+            onChange = { blocked -> ui.update { it.copy(blockedPermissions = blocked) } },
+            onDismiss = { choosingPermissions = false },
+        )
+    }
     var choosingPush by remember { mutableStateOf(false) }
     val distributors = remember(choosingPush, settings.pushDistributor) { ui.pushDistributors() }
     if (choosingPush) {
@@ -420,6 +428,13 @@ fun SettingsPanel(
                 value = "",
                 tag = "setting-autoplay",
                 onClick = { choosingAutoplay = true },
+            )
+            Link(
+                title = R.string.site_permissions,
+                explanation = sitePermissionsSummary(settings.blockedPermissions),
+                value = "",
+                tag = "setting-site-permissions",
+                onClick = { choosingPermissions = true },
             )
             Link(
                 title = R.string.translations,

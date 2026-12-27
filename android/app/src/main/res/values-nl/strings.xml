@@ -973,6 +973,10 @@
     <string name="autoplay">Automatisch afspelen</string>
     <string name="autoplay_blocked">Automatisch afspelen geblokkeerd op deze pagina</string>
     <string name="autoplay_explanation">Welke video en welk geluid van een website vanzelf mogen afspelen, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
+    <string name="site_permissions">Websiterechten</string>
+    <string name="site_permissions_explanation">Een website vraagt het voordat hij deze gebruikt. Vink er een aan om die zonder te vragen te weigeren aan elke website die je nog niet hebt beantwoord, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
+    <string name="site_permissions_all_ask">Websites vragen eerst</string>
+    <string name="site_permissions_blocked">Geweigerd zonder te vragen: %1$s</string>
     <string name="autoplay_allow_all">Audio en video toestaan</string>
     <string name="autoplay_block_on_cellular">Audio en video alleen bij mobiele data blokkeren</string>
     <string name="autoplay_block_audible">Alleen audio blokkeren</string>

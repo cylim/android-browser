@@ -995,6 +995,10 @@
     <string name="autoplay">Lecture automatique</string>
     <string name="autoplay_blocked">Lecture automatique bloquée sur cette page</string>
     <string name="autoplay_explanation">Les vidéos et les sons d\'un site qui peuvent se lancer seuls, dans chaque profil. Le choix propre d\'un site dans Paramètres du site passe en premier.</string>
+    <string name="site_permissions">Autorisations des sites</string>
+    <string name="site_permissions_explanation">Un site demande avant de les utiliser. Cochez-en un pour le refuser sans demander à chaque site auquel vous n’avez pas répondu, dans chaque profil. Le choix propre d’un site dans Paramètres du site passe en premier.</string>
+    <string name="site_permissions_all_ask">Les sites demandent d’abord</string>
+    <string name="site_permissions_blocked">Refusé sans demander : %1$s</string>
     <string name="autoplay_allow_all">Autoriser l\'audio et la vidéo</string>
     <string name="autoplay_block_on_cellular">Bloquer l\'audio et la vidéo sur données mobiles uniquement</string>
     <string name="autoplay_block_audible">Bloquer l\'audio uniquement</string>

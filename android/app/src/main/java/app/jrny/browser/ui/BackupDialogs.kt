@@ -434,6 +434,9 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         if (incoming.pullToRefresh != here.pullToRefresh) add(stringResource(R.string.setting_change, stringResource(R.string.pull_to_refresh), incoming.pullToRefresh.word()))
         if (incoming.desktopEverywhere != here.desktopEverywhere) add(stringResource(R.string.setting_change, stringResource(R.string.desktop_everywhere), incoming.desktopEverywhere.word()))
         if (incoming.autoplay != here.autoplay) add(stringResource(R.string.setting_change, stringResource(R.string.autoplay), autoplayLabel(incoming.autoplay)))
+        if (incoming.blockedPermissions != here.blockedPermissions) {
+            add(stringResource(R.string.setting_change, stringResource(R.string.site_permissions), sitePermissionsSummary(incoming.blockedPermissions)))
+        }
         if (incoming.compactTabs != here.compactTabs) add(stringResource(R.string.setting_change, stringResource(R.string.compact_tabs), incoming.compactTabs.word()))
         // Each language always translated downloads its models when its first page loads.
         if (incoming.alwaysTranslate != here.alwaysTranslate) {

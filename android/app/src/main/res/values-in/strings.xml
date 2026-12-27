@@ -951,6 +951,10 @@
     <string name="autoplay">Putar otomatis</string>
     <string name="autoplay_blocked">Putar otomatis diblokir di halaman ini</string>
     <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Pengaturan situs didahulukan.</string>
+    <string name="site_permissions">Izin situs</string>
+    <string name="site_permissions_explanation">Situs meminta izin sebelum memakai ini. Centang salah satu untuk menolaknya tanpa bertanya bagi setiap situs yang belum Anda jawab, di setiap profil. Pilihan situs sendiri di Pengaturan situs didahulukan.</string>
+    <string name="site_permissions_all_ask">Situs bertanya dulu</string>
+    <string name="site_permissions_blocked">Ditolak tanpa bertanya: %1$s</string>
     <string name="autoplay_allow_all">Izinkan audio dan video</string>
     <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>
     <string name="autoplay_block_audible">Blokir audio saja</string>

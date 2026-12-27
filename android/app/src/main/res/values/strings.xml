@@ -1015,6 +1015,10 @@
     <string name="autoplay">Autoplay</string>
     <string name="autoplay_blocked">Autoplay blocked on this page</string>
     <string name="autoplay_explanation">What a site\'s video and sound may play by themselves, in every Profile. A site\'s own choice in Site settings comes first.</string>
+    <string name="site_permissions">Site permissions</string>
+    <string name="site_permissions_explanation">A site asks before it uses these. Tick one to refuse it to every site you haven\'t answered, without asking, in every Profile. A site\'s own choice in Site settings comes first.</string>
+    <string name="site_permissions_all_ask">Sites ask first</string>
+    <string name="site_permissions_blocked">Refused without asking: %1$s</string>
     <string name="autoplay_allow_all">Allow audio and video</string>
     <string name="autoplay_block_on_cellular">Block audio and video on mobile data only</string>
     <string name="autoplay_block_audible">Block audio only</string>

@@ -281,6 +281,7 @@ class Backups(
         pullToRefresh = pullToRefresh,
         desktopEverywhere = desktopEverywhere,
         autoplay = autoplay.name,
+        blockedPermissions = blockedPermissions.map { it.key }.sorted(),
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
         trustDeviceCertificates = trustDeviceCertificates,

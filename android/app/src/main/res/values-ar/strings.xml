@@ -1061,6 +1061,10 @@
     <string name="autoplay">التشغيل التلقائي</string>
     <string name="autoplay_blocked">تم حظر التشغيل التلقائي في هذه الصفحة</string>
     <string name="autoplay_explanation">ما يمكن تشغيله تلقائيًا من فيديو وصوت المواقع، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
+    <string name="site_permissions">أذونات المواقع</string>
+    <string name="site_permissions_explanation">يطلب الموقع الإذن قبل استخدام هذه. حدّد واحدًا لرفضه لكل موقع لم تُجبه، دون سؤال، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
+    <string name="site_permissions_all_ask">تسأل المواقع أولًا</string>
+    <string name="site_permissions_blocked">مرفوض دون سؤال: %1$s</string>
     <string name="autoplay_allow_all">السماح بالصوت والفيديو</string>
     <string name="autoplay_block_on_cellular">حظر الصوت والفيديو على بيانات الجوّال فقط</string>
     <string name="autoplay_block_audible">حظر الصوت فقط</string>

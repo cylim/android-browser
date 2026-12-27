@@ -1017,6 +1017,10 @@
     <string name="autoplay">Autoodtwarzanie</string>
     <string name="autoplay_blocked">Autoodtwarzanie zablokowane na tej stronie</string>
     <string name="autoplay_explanation">Które filmy i dźwięki witryny mogą odtwarzać się same, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
+    <string name="site_permissions">Uprawnienia witryn</string>
+    <string name="site_permissions_explanation">Witryna pyta, zanim ich użyje. Zaznacz jedno, aby odmawiać go bez pytania każdej witrynie, której nie odpowiedziałeś, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
+    <string name="site_permissions_all_ask">Witryny najpierw pytają</string>
+    <string name="site_permissions_blocked">Odmowa bez pytania: %1$s</string>
     <string name="autoplay_allow_all">Zezwalaj na dźwięk i wideo</string>
     <string name="autoplay_block_on_cellular">Blokuj dźwięk i wideo tylko w danych komórkowych</string>
     <string name="autoplay_block_audible">Blokuj tylko dźwięk</string>

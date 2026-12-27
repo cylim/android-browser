@@ -87,6 +87,7 @@ import app.jrny.browser.site.Autoplay
 import app.jrny.browser.library.SavedPages
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.site.refusedByDefault
 import app.jrny.browser.site.SiteSettingsEntry
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.ClosedTab
@@ -1215,12 +1216,17 @@ class BrowserState(
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
         fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
-        if (saved.isPrivate) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        // Settings may refuse every site that has no answer of its own (SPEC, "Site permissions and Site settings").
+        fun refused(kept: Map<SiteSetting, Boolean?>) = refusedByDefault(ask.wanted, settings.value.blockedPermissions, kept) { tab.isAllowedOnce(ask.origin, it) }
+        if (saved.isPrivate) {
+            if (refused(emptyMap())) return run { ask.deny(); tab.closePermissionAsk() }
+            return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        }
         scope.launch {
             val kept = ask.wanted.associateWith { siteSettingsRepository.get(saved.profileId, ask.origin, it) }
             when {
                 // The person may have shown another Tab while the Profile's answer was read.
-                saved.id != shownId || kept.values.any { it == false } -> {
+                saved.id != shownId || kept.values.any { it == false } || refused(kept) -> {
                     ask.deny()
                     tab.closePermissionAsk()
                 }

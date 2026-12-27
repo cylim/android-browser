@@ -995,6 +995,10 @@
     <string name="autoplay">Reproducción automática</string>
     <string name="autoplay_blocked">Reproducción automática bloqueada en esta página</string>
     <string name="autoplay_explanation">Qué vídeo y sonido de un sitio pueden reproducirse solos, en todos los perfiles. La elección propia de un sitio en Ajustes del sitio va primero.</string>
+    <string name="site_permissions">Permisos de sitios</string>
+    <string name="site_permissions_explanation">Un sitio pregunta antes de usar estos permisos. Marca uno para negárselo sin preguntar a cada sitio al que no hayas respondido, en cada perfil. La elección propia de un sitio en Ajustes del sitio va primero.</string>
+    <string name="site_permissions_all_ask">Los sitios preguntan primero</string>
+    <string name="site_permissions_blocked">Negado sin preguntar: %1$s</string>
     <string name="autoplay_allow_all">Permitir audio y vídeo</string>
     <string name="autoplay_block_on_cellular">Bloquear audio y vídeo solo con datos móviles</string>
     <string name="autoplay_block_audible">Bloquear solo audio</string>

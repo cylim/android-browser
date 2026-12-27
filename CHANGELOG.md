@@ -782,6 +782,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A frame an extension puts into a page, such as uBlock Origin's element picker or a password manager's menu, loads, when the extension lets pages load it. A page that frames an extension's address itself is still refused.
 - A site notification's icon is fetched in the engine's private store, without keeping a copy or following a redirect, and never from a device on your own network unless that device sent the notification.
 - A site you reached over https before in a Profile no longer opens quietly over http when its https doesn't answer: the error page says someone on the network may be blocking it, with "Continue over http". An http page's connection sheet says the site had no secure connection.
+- Settings → Pages → Site permissions refuses notifications, location, the camera or the microphone to every site you haven't answered, without asking. A site's own choice comes first, and backups carry it.
 
 ### Known limits
 

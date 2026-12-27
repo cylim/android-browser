@@ -951,6 +951,10 @@
     <string name="autoplay">Tự động phát</string>
     <string name="autoplay_blocked">Đã chặn tự động phát trên trang này</string>
     <string name="autoplay_explanation">Video và âm thanh nào của trang được tự phát, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
+    <string name="site_permissions">Quyền của trang</string>
+    <string name="site_permissions_explanation">Trang sẽ hỏi trước khi dùng các quyền này. Đánh dấu một quyền để từ chối mà không hỏi với mọi trang bạn chưa trả lời, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
+    <string name="site_permissions_all_ask">Trang hỏi trước</string>
+    <string name="site_permissions_blocked">Từ chối không hỏi: %1$s</string>
     <string name="autoplay_allow_all">Cho phép âm thanh và video</string>
     <string name="autoplay_block_on_cellular">Chỉ chặn âm thanh và video khi dùng dữ liệu di động</string>
     <string name="autoplay_block_audible">Chỉ chặn âm thanh</string>

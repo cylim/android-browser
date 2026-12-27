@@ -951,6 +951,10 @@
     <string name="autoplay">自动播放</string>
     <string name="autoplay_blocked">已阻止此页面自动播放</string>
     <string name="autoplay_explanation">网站的哪些视频和声音可以自动播放，适用于每个个人资料。网站设置中对该网站的选择优先。</string>
+    <string name="site_permissions">网站权限</string>
+    <string name="site_permissions_explanation">网站在使用这些权限前会询问。勾选一项即可不经询问拒绝所有你尚未回复的网站，适用于每个个人资料。网站设置中为该网站做的选择优先。</string>
+    <string name="site_permissions_all_ask">网站先询问</string>
+    <string name="site_permissions_blocked">不经询问即拒绝：%1$s</string>
     <string name="autoplay_allow_all">允许音频和视频</string>
     <string name="autoplay_block_on_cellular">仅在使用移动数据时阻止音频和视频</string>
     <string name="autoplay_block_audible">仅阻止音频</string>

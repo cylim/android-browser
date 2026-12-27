@@ -1017,6 +1017,10 @@
     <string name="autoplay">Автовоспроизведение</string>
     <string name="autoplay_blocked">Автовоспроизведение на этой странице заблокировано</string>
     <string name="autoplay_explanation">Какие видео и звуки сайта могут воспроизводиться сами, в каждом профиле. Собственный выбор для сайта в настройках сайтов важнее.</string>
+    <string name="site_permissions">Разрешения сайтов</string>
+    <string name="site_permissions_explanation">Сайт спрашивает, прежде чем использовать это. Отметьте пункт, чтобы без вопроса отказывать каждому сайту, которому вы не ответили, во всех профилях. Собственный выбор сайта в настройках сайтов важнее.</string>
+    <string name="site_permissions_all_ask">Сайты сначала спрашивают</string>
+    <string name="site_permissions_blocked">Запрещено без вопроса: %1$s</string>
     <string name="autoplay_allow_all">Разрешать звук и видео</string>
     <string name="autoplay_block_on_cellular">Блокировать звук и видео только в мобильной сети</string>
     <string name="autoplay_block_audible">Блокировать только звук</string>

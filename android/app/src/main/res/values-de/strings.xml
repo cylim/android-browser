@@ -973,6 +973,10 @@
     <string name="autoplay">Automatische Wiedergabe</string>
     <string name="autoplay_blocked">Automatische Wiedergabe auf dieser Seite blockiert</string>
     <string name="autoplay_explanation">Welche Videos und Töne einer Website von selbst abspielen dürfen, in jedem Profil. Die eigene Wahl einer Website in den Website-Einstellungen geht vor.</string>
+    <string name="site_permissions">Website-Berechtigungen</string>
+    <string name="site_permissions_explanation">Eine Website fragt, bevor sie diese nutzt. Hake eines an, um es jeder Website, der du nicht geantwortet hast, ohne Nachfrage zu verweigern, in jedem Profil. Die eigene Wahl einer Website in den Website-Einstellungen geht vor.</string>
+    <string name="site_permissions_all_ask">Websites fragen zuerst</string>
+    <string name="site_permissions_blocked">Ohne Nachfrage verweigert: %1$s</string>
     <string name="autoplay_allow_all">Ton und Video erlauben</string>
     <string name="autoplay_block_on_cellular">Ton und Video nur bei mobilen Daten blockieren</string>
     <string name="autoplay_block_audible">Nur Ton blockieren</string>

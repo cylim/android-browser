@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.site.Autoplay
+import app.jrny.browser.site.SiteSetting
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.json.Json
@@ -240,6 +241,11 @@ data class Settings(
     val desktopEverywhere: Boolean = false,
     /** What plays by itself on a site that has no Autoplay choice of its own (SPEC, "Site permissions and Site settings"). */
     val autoplay: Autoplay = Autoplay.BlockAudible,
+    /**
+     * The permissions a site without its own answer is refused without being asked, in every
+     * Profile; it is asked for the others (SPEC, "Site permissions and Site settings").
+     */
+    val blockedPermissions: Set<SiteSetting> = emptySet(),
     /** Whether Private Tabs need the person's fingerprint, face or screen lock after they leave the app (SPEC, "Locks"). */
     val lockPrivateTabs: Boolean = false,
     /** Whether Tabs not shown for 14 days gather under "Inactive" in the Tab list (SPEC, "Inactive Tabs"). */
@@ -327,6 +333,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(PULL_TO_REFRESH, changed.pullToRefresh)
             putBoolean(DESKTOP_EVERYWHERE, changed.desktopEverywhere)
             putString(AUTOPLAY, changed.autoplay.name)
+            putStringSet(BLOCKED_PERMISSIONS, changed.blockedPermissions.map { it.key }.toSet())
             putBoolean(LOCK_PRIVATE_TABS, changed.lockPrivateTabs)
             putBoolean(INACTIVE_TABS, changed.inactiveTabs)
             putBoolean(CLOSE_OLD_TABS, changed.closeOldTabs)
@@ -417,6 +424,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             pullToRefresh = preferences.getBoolean(PULL_TO_REFRESH, defaults.pullToRefresh),
             desktopEverywhere = preferences.getBoolean(DESKTOP_EVERYWHERE, defaults.desktopEverywhere),
             autoplay = Autoplay.entries.firstOrNull { it.name == preferences.getString(AUTOPLAY, null) } ?: defaults.autoplay,
+            blockedPermissions = permissionsOf(preferences.getStringSet(BLOCKED_PERMISSIONS, null).orEmpty()),
             lockPrivateTabs = preferences.getBoolean(LOCK_PRIVATE_TABS, defaults.lockPrivateTabs),
             inactiveTabs = preferences.getBoolean(INACTIVE_TABS, defaults.inactiveTabs),
             closeOldTabs = preferences.getBoolean(CLOSE_OLD_TABS, defaults.closeOldTabs),
@@ -456,6 +464,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val PULL_TO_REFRESH = "pull_to_refresh"
         const val DESKTOP_EVERYWHERE = "desktop_everywhere"
         const val AUTOPLAY = "autoplay"
+        const val BLOCKED_PERMISSIONS = "blocked_permissions"
         const val LOCK_PRIVATE_TABS = "lock_private_tabs"
         const val INACTIVE_TABS = "inactive_tabs"
         const val CLOSE_OLD_TABS = "close_old_tabs"
@@ -485,3 +494,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val RELEASE_BAR_DISMISSED = "release_bar_dismissed"
     }
 }
+
+/** The permissions among [keys], as kept or carried by their keys; anything else is left out. */
+fun permissionsOf(keys: Collection<String>): Set<SiteSetting> =
+    keys.mapNotNull(SiteSetting::fromKey).filter { it.isPermission }.toSet()
