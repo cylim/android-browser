@@ -1074,6 +1074,9 @@
     <string name="open_in_new_window">Open in new window</string>
     <string name="open_in_other_window">Open in the other window</string>
     <string name="move_to_other_window">Move to the other window</string>
+    <string name="move_to_window_title">Move to %1$s?</string>
+    <string name="move_to_window_body">This Tab closes here, and the page loads again in %1$s, in the other window. Unsaved form input will be lost.</string>
+    <string name="move_confirm">Move</string>
     <string name="in_other_window">In the other window</string>
     <string name="opened_in_other_window">Opened in the other window</string>
     <string name="extension_paused_other_window">Paused while %1$s shows in the other window</string>

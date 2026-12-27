@@ -1083,6 +1083,9 @@
     <string name="open_in_new_window">Otwórz w nowym oknie</string>
     <string name="open_in_other_window">Otwórz w drugim oknie</string>
     <string name="move_to_other_window">Przenieś do drugiego okna</string>
+    <string name="move_to_window_title">Przenieść do %1$s?</string>
+    <string name="move_to_window_body">Ta karta zamknie się tutaj, a strona wczyta się ponownie w %1$s, w drugim oknie. Niewysłane dane z formularzy zostaną utracone.</string>
+    <string name="move_confirm">Przenieś</string>
     <string name="in_other_window">W drugim oknie</string>
     <string name="opened_in_other_window">Otwarto w drugim oknie</string>
     <string name="extension_paused_other_window">Wstrzymane, dopóki %1$s jest w drugim oknie</string>

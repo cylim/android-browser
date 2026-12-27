@@ -1031,6 +1031,9 @@
     <string name="open_in_new_window">नई विंडो में खोलें</string>
     <string name="open_in_other_window">दूसरी विंडो में खोलें</string>
     <string name="move_to_other_window">दूसरी विंडो में ले जाएं</string>
+    <string name="move_to_window_title">%1$s में ले जाएं?</string>
+    <string name="move_to_window_body">यह टैब यहां बंद होता है और पेज दूसरी विंडो में %1$s में फिर से लोड होता है। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
+    <string name="move_confirm">ले जाएं</string>
     <string name="in_other_window">दूसरी विंडो में</string>
     <string name="opened_in_other_window">दूसरी विंडो में खोला गया</string>
     <string name="extension_paused_other_window">जब तक %1$s दूसरी विंडो में दिख रहा है, तब तक रुका हुआ है</string>

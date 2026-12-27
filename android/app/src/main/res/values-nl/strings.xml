@@ -1031,6 +1031,9 @@
     <string name="open_in_new_window">Openen in nieuw venster</string>
     <string name="open_in_other_window">Openen in het andere venster</string>
     <string name="move_to_other_window">Naar het andere venster verplaatsen</string>
+    <string name="move_to_window_title">Verplaatsen naar %1$s?</string>
+    <string name="move_to_window_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in %1$s, in het andere venster. Niet-verzonden formulierinvoer gaat verloren.</string>
+    <string name="move_confirm">Verplaatsen</string>
     <string name="in_other_window">In het andere venster</string>
     <string name="opened_in_other_window">Geopend in het andere venster</string>
     <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>

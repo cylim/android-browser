@@ -1005,6 +1005,9 @@
     <string name="open_in_new_window">在新視窗中開啟</string>
     <string name="open_in_other_window">在另一個視窗中開啟</string>
     <string name="move_to_other_window">移至另一個視窗</string>
+    <string name="move_to_window_title">要移到 %1$s 嗎？</string>
+    <string name="move_to_window_body">這個分頁會在這裡關閉，頁面會在另一個視窗的 %1$s 中重新載入。尚未送出的表單內容會遺失。</string>
+    <string name="move_confirm">移動</string>
     <string name="in_other_window">在另一個視窗中</string>
     <string name="opened_in_other_window">已在另一個視窗中開啟</string>
     <string name="extension_paused_other_window">%1$s 顯示在另一個視窗時暫停</string>

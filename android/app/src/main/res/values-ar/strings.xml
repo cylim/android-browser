@@ -1135,6 +1135,9 @@
     <string name="open_in_new_window">فتح في نافذة جديدة</string>
     <string name="open_in_other_window">فتح في النافذة الأخرى</string>
     <string name="move_to_other_window">نقل إلى النافذة الأخرى</string>
+    <string name="move_to_window_title">هل تريد النقل إلى %1$s؟</string>
+    <string name="move_to_window_body">تُغلق علامة التبويب هذه هنا، وتُحمَّل الصفحة من جديد في %1$s، في النافذة الأخرى. ستضيع بيانات النماذج غير المحفوظة.</string>
+    <string name="move_confirm">نقل</string>
     <string name="in_other_window">في النافذة الأخرى</string>
     <string name="opened_in_other_window">فُتح في النافذة الأخرى</string>
     <string name="extension_paused_other_window">متوقفة مؤقتًا ما دام %1$s ظاهرًا في النافذة الأخرى</string>

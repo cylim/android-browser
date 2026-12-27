@@ -176,11 +176,14 @@ class TabsUiTest {
         }
         row(news).performTouchInput { longClick() }
         compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to the other window").performClick()
-        compose.onNodeWithTag("profile-picker").assertExists()
-        assertEquals(emptyList<Any>(), moved)
-        compose.onNodeWithTag("pick-profile-test-2").performClick()
-        assertEquals(listOf(listOf(news.id) to work), moved)
+        // One Profile can take it: the question names it and keeps the Move's warning.
+        compose.onNodeWithText("Move to ${work.name}?").assertExists()
+        compose.onNodeWithText("Unsaved form input will be lost.", substring = true).assertExists()
         compose.onNodeWithTag("profile-picker").assertDoesNotExist()
+        assertEquals(emptyList<Any>(), moved)
+        compose.onNodeWithTag("move-other-window-confirm").assertTextEquals("Move").performClick()
+        assertEquals(listOf(listOf(news.id) to work), moved)
+        compose.onNodeWithTag("move-other-window-dialog").assertDoesNotExist()
         // A New Tab has no address to carry.
         row(empty).performTouchInput { longClick() }
         compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
@@ -197,7 +200,7 @@ class TabsUiTest {
         compose.onNodeWithTag("tab-count").performClick()
         compose.onNodeWithTag("tab-card-${mail.id.value}").performTouchInput { longClick() }
         compose.onNodeWithTag("tab-other-window").performClick()
-        compose.onNodeWithTag("pick-profile-test-2").performClick()
+        compose.onNodeWithTag("move-other-window-confirm").performClick()
         assertEquals(listOf(mail.id) to work, moved.last())
     }
 

@@ -1005,6 +1005,9 @@
     <string name="open_in_new_window">Buka di jendela baru</string>
     <string name="open_in_other_window">Buka di jendela lain</string>
     <string name="move_to_other_window">Pindahkan ke jendela lain</string>
+    <string name="move_to_window_title">Pindahkan ke %1$s?</string>
+    <string name="move_to_window_body">Tab ini ditutup di sini dan halaman dimuat ulang di %1$s, di jendela lain. Isian formulir yang belum dikirim akan hilang.</string>
+    <string name="move_confirm">Pindahkan</string>
     <string name="in_other_window">Di jendela lain</string>
     <string name="opened_in_other_window">Dibuka di jendela lain</string>
     <string name="extension_paused_other_window">Dijeda selama %1$s tampil di jendela lain</string>

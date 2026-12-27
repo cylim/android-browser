@@ -1005,6 +1005,9 @@
     <string name="open_in_new_window">在新窗口中打开</string>
     <string name="open_in_other_window">在另一个窗口中打开</string>
     <string name="move_to_other_window">移到另一个窗口</string>
+    <string name="move_to_window_title">要移到 %1$s 吗？</string>
+    <string name="move_to_window_body">此标签页会在这里关闭，页面会在另一个窗口的 %1$s 中重新加载。未提交的表单内容会丢失。</string>
+    <string name="move_confirm">移动</string>
     <string name="in_other_window">在另一个窗口中</string>
     <string name="opened_in_other_window">已在另一个窗口中打开</string>
     <string name="extension_paused_other_window">%1$s 显示在另一个窗口中时暂停</string>

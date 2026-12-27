@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.rememberSwipeToDismissBoxState
@@ -51,6 +52,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -159,7 +161,7 @@ class TabsUi(
 /**
  * "Move to the other window" for each Tab, or null for one that can't go: a Move to the Profile
  * the other browser window shows (SPEC, "Two browser windows"). Only a saved Tab with an address
- * moves (ADR 0003). The Move's question comes first, with that Profile as the only choice.
+ * moves (ADR 0003). The Move's question comes first, naming that Profile, with Move and Cancel.
  */
 @Composable
 fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> (() -> Unit)? {
@@ -167,14 +169,19 @@ fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> (() -> Unit)? {
     val target = tabs.otherWindow
     val tab = asking
     if (tab != null && target != null) {
-        ProfilePickerDialog(
-            ProfilePick.Move,
-            listOf(target),
-            onChoose = {
-                asking = null
-                tabs.moveTabs(listOf(tab), it)
+        // One Profile can take it, so the question names it, with the Move's warning.
+        AlertDialog(
+            onDismissRequest = { asking = null },
+            modifier = Modifier.testTag("move-other-window-dialog"),
+            title = { Text(stringResource(R.string.move_to_window_title, target.name)) },
+            text = { Text(stringResource(R.string.move_to_window_body, target.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    asking = null
+                    tabs.moveTabs(listOf(tab), target)
+                }, modifier = Modifier.testTag("move-other-window-confirm")) { Text(stringResource(R.string.move_confirm)) }
             },
-            onDismiss = { asking = null },
+            dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
     return { candidate -> if (target != null && !candidate.isPrivate && candidate.url != null) ({ asking = candidate }) else null }

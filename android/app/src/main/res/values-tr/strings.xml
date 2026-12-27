@@ -1031,6 +1031,9 @@
     <string name="open_in_new_window">Yeni pencerede aç</string>
     <string name="open_in_other_window">Diğer pencerede aç</string>
     <string name="move_to_other_window">Diğer pencereye taşı</string>
+    <string name="move_to_window_title">%1$s profiline taşınsın mı?</string>
+    <string name="move_to_window_body">Bu sekme burada kapanır ve sayfa diğer pencerede %1$s içinde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>
+    <string name="move_confirm">Taşı</string>
     <string name="in_other_window">Diğer pencerede</string>
     <string name="opened_in_other_window">Diğer pencerede açıldı</string>
     <string name="extension_paused_other_window">%1$s diğer pencerede gösterildiği sürece duraklatıldı</string>

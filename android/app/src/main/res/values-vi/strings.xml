@@ -1005,6 +1005,9 @@
     <string name="open_in_new_window">Mở trong cửa sổ mới</string>
     <string name="open_in_other_window">Mở trong cửa sổ kia</string>
     <string name="move_to_other_window">Chuyển sang cửa sổ kia</string>
+    <string name="move_to_window_title">Chuyển sang %1$s?</string>
+    <string name="move_to_window_body">Thẻ này đóng ở đây và trang tải lại trong %1$s, ở cửa sổ kia. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
+    <string name="move_confirm">Chuyển</string>
     <string name="in_other_window">Trong cửa sổ kia</string>
     <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
     <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
