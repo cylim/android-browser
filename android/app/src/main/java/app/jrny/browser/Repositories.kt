@@ -156,7 +156,11 @@ class BrowserServices(
             backups,
             folderOf = { app.jrny.browser.sync.DocumentFolder(context.contentResolver, android.net.Uri.parse(it)) },
             scope,
-            openTab = { profile, url, title -> repositories.tabs.openBehind(windows.listFor(profile), url, title = title) != null },
+            // The windows are read on the main thread; a sync runs on another.
+            openTab = { profile, url, title ->
+                val list = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { windows.listFor(profile) }
+                repositories.tabs.openBehind(list, url, title = title) != null
+            },
             machine = app.jrny.browser.sync.SyncFile.machineOf(
                 android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID),
                 context.packageName,

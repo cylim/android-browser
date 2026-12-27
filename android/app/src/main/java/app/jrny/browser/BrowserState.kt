@@ -1898,8 +1898,8 @@ class BrowserState(
     }
 
     fun switchTo(profile: Profile) {
-        // A Profile the other window shows is in that window.
-        windows.showing(profile.id)?.takeIf { it !== this }?.let { return it.bringToFront() }
+        // A Profile the other window shows, and this one doesn't, is in that window.
+        if (profile.id != this.profile) windows.showing(profile.id)?.takeIf { it !== this }?.let { return it.bringToFront() }
         show(profile.id)
         scope.launch { profileRepository.activate(profile.id) }
     }

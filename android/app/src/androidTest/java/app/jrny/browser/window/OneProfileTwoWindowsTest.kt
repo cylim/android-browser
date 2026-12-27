@@ -138,6 +138,21 @@ class OneProfileTwoWindowsTest {
     }
 
     @Test
+    fun tappingTheProfileBothWindowsShowKeepsThisWindowInFront() {
+        val first = window(WindowSlot.First)
+        val second = window(WindowSlot.Second, opensNew = true)
+        // The second window opened last, so it is the one the app finds showing Personal.
+        var broughtUp = false
+        onMain { second.onBringToFront = { broughtUp = true } }
+        val kept = selected(first)
+        onMain { first.switchTo(personal) }
+        await("Personal still shown") { first.active.value?.profile?.id == personal.id }
+        assertTrue("the second window came to the front", !broughtUp)
+        assertEquals(kept, selected(first))
+        assertApart(first, second)
+    }
+
+    @Test
     fun aTabMovedToTheOtherWindowShowsThereWithItsBackPagesAndIsLiveOnlyThere() {
         val first = window(WindowSlot.First)
         val second = window(WindowSlot.Second, opensNew = true)

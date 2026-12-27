@@ -26,6 +26,7 @@ import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.WindowSlot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -88,9 +89,10 @@ class TwoWindowsTest {
     private fun services(liveTabLimit: Int = app.jrny.browser.LiveTabLimit.MOST) =
         BrowserServices(context, repositories, FakeDownloader(), privateTabs, settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), liveTabLimit)
 
-    /** A window, as an activity makes one, showing [profile]. */
+    /** A window, as an activity makes one, showing [profile]: the first window, or the second once the first is open. */
     private fun window(profile: Profile, services: BrowserServices = this.services): BrowserState {
-        val window = onMain { BrowserState(context, services, scope, restoredProfile = profile.id) }
+        val slot = if (windows.none { it.slot == WindowSlot.First }) WindowSlot.First else WindowSlot.Second
+        val window = onMain { BrowserState(context, services, scope, restoredProfile = profile.id, slot = slot) }
         windows += window
         await("${profile.name} shown") { window.active.value?.profile?.id == profile.id }
         return window
