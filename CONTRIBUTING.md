@@ -137,6 +137,12 @@ A device test can't outlive its own process, so the check that Profiles stay sig
 ./signin-restart-test.sh <serial>
 ```
 
+The tests that need a certificate authority installed on the device, as a person, their work or their school installs one, run by a script too. It makes the authority with `openssl` for that run only, installs it with `adb root` and removes it after, so it needs an emulator image that allows root, such as Android 12's "Google APIs" image:
+
+```sh
+./device-authority-test.sh <serial>
+```
+
 ### The website
 
 The product website is in `website/`. It needs only Python 3, with no Android tools. [website/README.md](website/README.md) explains how to preview it and how GitHub Pages publishes it. CI skips the Android jobs for a pull request that only changes `website/`, and skips the website job for one that only changes `android/`.

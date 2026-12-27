@@ -87,7 +87,7 @@
     <string name="delete">删除</string>
     <string name="delete_profile">删除个人资料</string>
     <string name="delete_profile_title">要删除 %1$s 吗？</string>
-    <string name="delete_profile_body">在 %1$s 中登录的每个账号都会退出登录。它的标签页会关闭，Cookie 和网站数据会立即清除。引擎仍会保留曾要求仅通过 HTTPS 连接的网站名称，直到在 Android 设置中清除 Okapi 的存储空间。</string>
+    <string name="delete_profile_body">在 %1$s 中登录的每个账号都会退出登录。它的标签页会关闭，Cookie 和网站数据会立即清除。</string>
     <string name="last_profile_cannot_be_deleted">无法删除最后一个个人资料。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d 个已删除的个人资料将在应用下次启动时清除。</item>
@@ -484,7 +484,7 @@
     <string name="data_closed_tabs">最近关闭的标签页</string>
     <string name="data_site_icons">网站图标</string>
     <string name="clear_cache_note">缓存的图片和文件会在每个个人资料中清除。</string>
-    <string name="clear_cookies_warning">在 %1$s 中登录的每个账号都会退出登录。引擎仍会保留曾要求仅通过 HTTPS 连接的网站名称，直到在 Android 设置中清除 Okapi 的存储空间。</string>
+    <string name="clear_cookies_warning">在 %1$s 中登录的每个账号都会退出登录。</string>
     <string name="add_to_home_screen">添加到主屏幕</string>
     <string name="shortcut_profile_deleted">此个人资料已被删除</string>
     <string name="page_says">%1$s 提示</string>

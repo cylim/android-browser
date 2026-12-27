@@ -93,7 +93,7 @@
     <string name="delete">Удалить</string>
     <string name="delete_profile">Удалить профиль</string>
     <string name="delete_profile_title">Удалить %1$s?</string>
-    <string name="delete_profile_body">Из каждого аккаунта, в который выполнен вход в %1$s, будет выполнен выход. Его вкладки закроются, а куки и данные сайтов сразу сотрутся. Движок продолжает хранить названия сайтов, которые просили подключаться только по HTTPS, пока хранилище Okapi не очистят в настройках Android.</string>
+    <string name="delete_profile_body">Из каждого аккаунта, в который выполнен вход в %1$s, будет выполнен выход. Его вкладки закроются, а куки и данные сайтов сразу сотрутся.</string>
     <string name="last_profile_cannot_be_deleted">Последний профиль нельзя удалить.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d удалённый профиль будет стёрт при следующем запуске приложения.</item>
@@ -517,7 +517,7 @@
     <string name="data_closed_tabs">Недавно закрытые вкладки</string>
     <string name="data_site_icons">Значки сайтов</string>
     <string name="clear_cache_note">Кешированные изображения и файлы очищаются во всех профилях.</string>
-    <string name="clear_cookies_warning">Из каждого аккаунта, в который выполнен вход в %1$s, будет выполнен выход. Движок продолжает хранить названия сайтов, которые просили подключаться только по HTTPS, пока хранилище Okapi не очистят в настройках Android.</string>
+    <string name="clear_cookies_warning">Из каждого аккаунта, в который выполнен вход в %1$s, будет выполнен выход.</string>
     <string name="add_to_home_screen">Добавить на главный экран</string>
     <string name="shortcut_profile_deleted">Этот профиль удалён</string>
     <string name="page_says">%1$s сообщает</string>

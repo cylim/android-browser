@@ -91,7 +91,7 @@
     <string name="delete">Supprimer</string>
     <string name="delete_profile">Supprimer le profil</string>
     <string name="delete_profile_title">Supprimer %1$s ?</string>
-    <string name="delete_profile_body">Tous les comptes connectés dans %1$s seront déconnectés. Ses onglets se ferment, et ses cookies et données de sites sont effacés maintenant. Le moteur garde encore les noms des sites qui ont demandé à n\'être joints qu\'en HTTPS, jusqu\'à ce que le stockage d\'Okapi soit effacé dans les paramètres d\'Android.</string>
+    <string name="delete_profile_body">Tous les comptes connectés dans %1$s seront déconnectés. Ses onglets se ferment, et ses cookies et données de sites sont effacés maintenant.</string>
     <string name="last_profile_cannot_be_deleted">Le dernier profil ne peut pas être supprimé.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d profil supprimé est effacé au prochain démarrage de l\'appli.</item>
@@ -506,7 +506,7 @@
     <string name="data_closed_tabs">Onglets fermés récemment</string>
     <string name="data_site_icons">Icônes des sites</string>
     <string name="clear_cache_note">Les images et fichiers en cache sont effacés dans tous les profils.</string>
-    <string name="clear_cookies_warning">Tous les comptes connectés dans %1$s seront déconnectés. Le moteur garde encore les noms des sites qui ont demandé à n\'être joints qu\'en HTTPS, jusqu\'à ce que le stockage d\'Okapi soit effacé dans les paramètres d\'Android.</string>
+    <string name="clear_cookies_warning">Tous les comptes connectés dans %1$s seront déconnectés.</string>
     <string name="add_to_home_screen">Ajouter à l\'écran d\'accueil</string>
     <string name="shortcut_profile_deleted">Ce profil a été supprimé</string>
     <string name="page_says">%1$s indique</string>

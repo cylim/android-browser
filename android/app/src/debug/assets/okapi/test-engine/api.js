@@ -1,9 +1,25 @@
 "use strict";
-/* global ExtensionAPI, Services, ChromeUtils */
+/* global ExtensionAPI, Services, ChromeUtils, Cc, Ci */
 // Debug builds only: tells ProcessIsolationTest and LowMemoryTest which engine process shows a
 // Tab's page, by its pid and the engine's name for it (SPEC, "Profiles"), and PrivateStorageTest
 // which entries the engine's network cache holds for a session context, in memory for a
-// private one (SPEC, "Private Tabs"). The release extension has no such script.
+// private one (SPEC, "Private Tabs"), and HttpsOnlySitesTest which sites a session context must
+// reach only over HTTPS (SPEC, "Clear browsing data"). The release extension has no such script.
+const siteSecurity = () => Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
+// The attributes the engine gives an HSTS header, as observed on the device: the context, private
+// or not, and the site of the page shown as the partition. A test names a host "host" for its own
+// page, or "host shown" for one that asked while a page of the site shown was open.
+const httpsOnlyAttributes = (contextId, entry, privateMode) => {
+  const [host, shown = host] = entry.split(" ");
+  return {
+    host,
+    attributes: {
+      geckoViewSessionContextId: contextId,
+      privateBrowsingId: privateMode ? 1 : 0,
+      partitionKey: `(https,${Services.eTLD.getSchemelessSiteFromHost(shown)})`,
+    },
+  };
+};
 this.okapiTest = class extends ExtensionAPI {
   getAPI() {
     const { extension } = this;
@@ -38,6 +54,18 @@ this.okapiTest = class extends ExtensionAPI {
             });
           }
           return found;
+        },
+        // Marks host as reachable only over HTTPS for a day, as the site's header does.
+        async markHttpsOnly(contextId, entry, privateMode) {
+          const { host, attributes } = httpsOnlyAttributes(contextId, entry, privateMode);
+          siteSecurity().processHeader(Services.io.newURI(`https://${host}/`), "max-age=86400", attributes);
+        },
+        // Those of hosts the engine reaches only over HTTPS in one session context, private or not.
+        async httpsOnlySites(contextId, entries, privateMode) {
+          return entries.filter(entry => {
+            const { host, attributes } = httpsOnlyAttributes(contextId, entry, privateMode);
+            return siteSecurity().isSecureURI(Services.io.newURI(`https://${host}/`), attributes);
+          });
         },
       },
     };

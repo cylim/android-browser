@@ -87,7 +87,7 @@
     <string name="delete">Xóa</string>
     <string name="delete_profile">Xóa hồ sơ</string>
     <string name="delete_profile_title">Xóa %1$s?</string>
-    <string name="delete_profile_body">Mọi tài khoản đã đăng nhập trong %1$s sẽ bị đăng xuất. Các thẻ của hồ sơ đóng lại, cookie và dữ liệu trang bị xóa ngay. Công cụ vẫn giữ tên các trang đã yêu cầu chỉ kết nối qua HTTPS cho đến khi bộ nhớ của Okapi được xóa trong cài đặt Android.</string>
+    <string name="delete_profile_body">Mọi tài khoản đã đăng nhập trong %1$s sẽ bị đăng xuất. Các thẻ của hồ sơ đóng lại, cookie và dữ liệu trang bị xóa ngay.</string>
     <string name="last_profile_cannot_be_deleted">Không thể xóa hồ sơ cuối cùng.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d hồ sơ đã xóa sẽ được dọn sạch vào lần tới ứng dụng khởi động.</item>
@@ -484,7 +484,7 @@
     <string name="data_closed_tabs">Thẻ đóng gần đây</string>
     <string name="data_site_icons">Biểu tượng trang</string>
     <string name="clear_cache_note">Hình ảnh và tệp đã lưu bộ nhớ đệm bị xóa trong mọi hồ sơ.</string>
-    <string name="clear_cookies_warning">Mọi tài khoản đã đăng nhập trong %1$s sẽ bị đăng xuất. Công cụ vẫn giữ tên các trang đã yêu cầu chỉ kết nối qua HTTPS cho đến khi bộ nhớ của Okapi được xóa trong cài đặt Android.</string>
+    <string name="clear_cookies_warning">Mọi tài khoản đã đăng nhập trong %1$s sẽ bị đăng xuất.</string>
     <string name="add_to_home_screen">Thêm vào màn hình chính</string>
     <string name="shortcut_profile_deleted">Hồ sơ này đã bị xóa</string>
     <string name="page_says">%1$s cho biết</string>

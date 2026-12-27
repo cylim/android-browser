@@ -728,6 +728,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - At the first start after the install, a page waits until uBlock Origin holds its requests, 5 seconds at most, with its progress bar running, so the first page a link opens is blocked too.
 - Clearing cookies and site data stops a service worker its page left running, which went on writing its cookie back through the site's answers. A second clear while one runs holds the pages until both have finished.
 - An ended Private Tab store's pages and files go from the engine's memory cache too, which the engine's own cleaner left there.
+- Clearing cookies and site data, of a Profile or of one site, and deleting a Profile, also forget the sites that asked that Profile to be reached only over HTTPS. A tracker could keep an id there. The warning no longer says they stay.
 
 ### Known limits
 

@@ -16,8 +16,8 @@ import javax.net.ssl.SSLServerSocketFactory
  * install in Android's settings, and a certificate it signed for 127.0.0.1 that [TestServer] can
  * serve. No key is kept in the repository: the run passes them as instrumentation arguments
  * (`okapiRoot`, `okapiSite` and `okapiSiteKey`, each base64 of its DER), made with openssl and the
- * authority installed as docs/security-observations.md says. Without them the tests that need
- * it are skipped.
+ * authority installed by android/device-authority-test.sh. Without them the tests that need it
+ * are skipped.
  */
 object DeviceAuthority {
     private val arguments get() = InstrumentationRegistry.getArguments()
@@ -31,8 +31,14 @@ object DeviceAuthority {
     /** The certificate for 127.0.0.1 that [root] signed. */
     val site: X509Certificate by lazy { read(bytes("okapiSite")!!) }
 
-    /** Whether the run gave the authority and it is installed in Android's settings, as the tests that need it assume. */
-    val installed: Boolean get() = root?.let { app.jrny.browser.ui.CertificateFacts.installedAuthorities().contains(it) } == true
+    /**
+     * Skips a test when the run gave no authority, and fails it when the run gave one that isn't
+     * installed in Android's settings, so a run of device-authority-test.sh can't pass by skipping.
+     */
+    fun assumeInstalled() {
+        org.junit.Assume.assumeTrue("the run gave no test authority", root != null)
+        org.junit.Assert.assertTrue("the test authority is installed", app.jrny.browser.ui.CertificateFacts.installedAuthorities().contains(root))
+    }
 
     /** Sockets that answer with the site certificate [root] signed. */
     fun serverSockets(): SSLServerSocketFactory {
