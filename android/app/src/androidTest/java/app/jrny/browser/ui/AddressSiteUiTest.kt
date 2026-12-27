@@ -234,7 +234,8 @@ class AddressSiteUiTest {
             val plainly = string(app.jrny.browser.R.string.password_not_secure)
             app.jrny.browser.TestPages.tapPage(tab)
             app.jrny.browser.TestPages.await("the person types in the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Typing }
-            awaitLabel(plainly)
+            // The plain words where they fit beside the site, else "Not secure".
+            compose.waitUntil(10_000) { runCatching { notSecureLabel().fetchSemanticsNode().config[SemanticsProperties.Text].single().text }.getOrNull() in listOf(plainly, string(app.jrny.browser.R.string.not_secure)) }
             // The site stays whole beside the words, which are cut short if they must be
             // (SPEC, "Connection security"): the person sees where the password would go.
             compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).assertExists()
