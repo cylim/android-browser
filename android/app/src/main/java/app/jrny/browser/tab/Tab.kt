@@ -1715,14 +1715,16 @@ class Tab(
 
     /** Decides the load of a web page that loads here, as [decideLoad] found it (SPEC, "Tracking parameters"). */
     private fun decidePage(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
-        // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
-        // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
-        // The page chose the link, so its address waits for its page, as any link's does.
-        if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
+        // A tapped link, a redirect and a load the page starts by itself go without their
+        // tracking parameters (SPEC, "Tracking parameters"); an address Okapi loads, such as one
+        // typed, goes as asked. The engine's own stripping would fetch its list from Mozilla's
+        // servers. The page chose the link, so its address waits for its page, as any link's does.
+        if (from == session && (request.hasUserGesture || request.isRedirect || !request.isDirectNavigation) && WebAddress.isWebAddress(request.uri)) {
             val clean = TrackingParameters.strip(request.uri)
             if (clean != request.uri) {
-                // Still the person's only when they tapped it, or it redirects their own load.
-                val byPerson = request.hasUserGesture || personLoadUri != null
+                // Still the person's only when they tapped it, or it redirects their own load: a
+                // load the page's script started isn't, even while the page it leaves was theirs.
+                val byPerson = request.hasUserGesture || (request.isRedirect && personLoadUri != null)
                 val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
                 main.post {
                     if (from != session) return@post

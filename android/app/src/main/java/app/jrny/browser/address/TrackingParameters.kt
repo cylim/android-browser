@@ -3,7 +3,7 @@ package app.jrny.browser.address
 /**
  * Query parameters that carry an id for one click or one person, which sites add to links so
  * they can follow the person from site to site (SPEC, "Tracking parameters"). A Tab drops them
- * from a tapped link and a redirect, and Copy link and Share leave them out.
+ * from a tapped link, a redirect and a load the page starts by itself, and Copy link and Share leave them out.
  *
  * Campaign tags such as `utm_source` say the same for everyone who follows a link, so they stay.
  */

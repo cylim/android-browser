@@ -784,6 +784,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A site you reached over https before in a Profile no longer opens quietly over http when its https doesn't answer: the error page says someone on the network may be blocking it, with "Continue over http". An http page's connection sheet says the site had no secure connection.
 - Settings → Pages → Site permissions refuses notifications, location, the camera or the microphone to every site you haven't answered, without asking. A site's own choice comes first, and backups carry it.
 - A dangerous site's page has "Details", which says what Safe Browsing reports the site for, and "Visit anyway" there opens it this once. The next visit is stopped again.
+- A page that sends you on by itself, from a timer or a script, loses tracking parameters too, as a tapped link does.
 
 ### Known limits
 
