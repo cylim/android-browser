@@ -107,7 +107,8 @@ class PageRowActionsUiTest {
     fun aScreenReaderGetsTheSameItemsAsTheRowsActions() {
         showHistory()
         val labels = row("News").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
-        assertEquals(listOf("Open in new Tab", "Open in Private Tab", "Copy link", "Share"), labels)
+        // A visit can also start picking several visits.
+        assertEquals(listOf("Open in new Tab", "Open in Private Tab", "Copy link", "Share", "Select visits"), labels)
         // A Tab open on another device offers them too.
         val other = row("Doc").fetchSemanticsNode().config[SemanticsActions.CustomActions]
         // A screen reader runs an action on the main thread.

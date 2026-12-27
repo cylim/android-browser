@@ -34,6 +34,7 @@ import app.jrny.browser.ui.SessionViews
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import app.jrny.browser.BrowserState
+import app.jrny.browser.LeavesTabsAsFound
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -57,6 +58,11 @@ import java.util.concurrent.CopyOnWriteArrayList
 class CustomTabTest {
     @get:Rule
     val compose = createEmptyComposeRule()
+
+    // "Open in Okapi" moves the page to a Tab of the browser, which the next class would find.
+    // No window of this class is left when the rule runs, so it closes those Tabs in the database.
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { error("a Custom Tab test has no browser window of its own") }
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val app = context.applicationContext as JrnyApplication
