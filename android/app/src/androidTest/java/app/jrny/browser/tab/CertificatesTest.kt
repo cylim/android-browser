@@ -147,6 +147,8 @@ class CertificatesTest {
             }
             assertEquals("vouched", onMain { tab.title })
             assertNull(onMain { tab.loadError })
+            // The engine tells the connection's security on its own, after the page's title at times.
+            await("security known") { tab.security != null }
             assertEquals(PageSecurity.Connection.Secure, onMain { connectionOf(tab.url, tab.security) })
             assertEquals(DeviceAuthority.site, onMain { tab.security?.certificate })
         } finally {
