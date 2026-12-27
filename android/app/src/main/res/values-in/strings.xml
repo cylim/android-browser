@@ -840,7 +840,7 @@
     <string name="hide_cookie_notices">Sembunyikan pemberitahuan cookie</string>
     <string name="block_fingerprinters">Blokir pengambil sidik jari</string>
     <string name="print_private_name">Halaman Okapi</string>
-    <string name="hide_cookie_notices_explanation">Membuka daftar pemberitahuan cookie uBlock Origin. Ketuk Berlangganan dan daftar itu menyembunyikannya di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun.</string>
+    <string name="hide_cookie_notices_explanation">Menyembunyikan pemberitahuan dari alat persetujuan cookie yang umum di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui dan tidak menolak apa pun. Jika sebuah situs menunggu jawaban, matikan ini untuknya di Pengaturan situs.</string>
     <string name="open_in_okapi">Buka di Okapi</string>
     <string name="custom_tab_full_height">Tampilkan halaman setinggi penuh</string>
     <string name="custom_tab_back_to_sheet">Tampilkan halaman lebih kecil</string>
@@ -892,7 +892,7 @@
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Ketik kata kunci mesin pencari dan spasi untuk menelusuri dengannya sekali, seperti @bing cats.</string>
     <string name="cookie_offer_title">Sembunyikan pemberitahuan cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin dapat menyembunyikan pemberitahuan cookie di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun. Untuk menyembunyikannya, ketuk Berlangganan di halaman yang terbuka. Pengaturan menyimpan pilihan ini di bawah Keamanan.</string>
+    <string name="cookie_offer_text">Okapi dapat menyembunyikan pemberitahuan dari alat persetujuan cookie yang umum di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui dan tidak menolak apa pun. Pengaturan menyimpan pilihan ini di bawah Keamanan.</string>
     <string name="cookie_offer_keep">Biarkan</string>
     <string name="cookie_offer_hide">Sembunyikan</string>
     <string name="reading_copy_note">Halaman ini tidak dimuat, jadi ini salinan yang disimpan Okapi saat Anda menambahkannya ke daftar bacaan. Salinan ini mungkin sudah usang. Tutup tampilan baca untuk mencoba lagi.</string>

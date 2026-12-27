@@ -108,6 +108,8 @@ Okapi blocks ads and trackers with uBlock Origin, an extension that Okapi instal
 
 It downloads the lists it uses by default from the lists' own servers: `ublockorigin.github.io`, `ublockorigin.pages.dev`, `cdn.jsdelivr.net` and `raw.githubusercontent.com` for uBlock Origin's own lists, EasyList and EasyPrivacy; `filters.adtidy.org` for AdGuard Mobile; `pgl.yoyo.org` for Peter Lowe's list; `malware-filter.gitlab.io` and `curbengh.github.io` for the Online Malicious URL Blocklist; and `publicsuffix.org` for the Public Suffix List. A list you turn on in its dashboard comes from that list's own server. If your device's language matches one of uBlock Origin's 38 regional lists, it turns that list on too on the first start, and downloads it from that list's own server: `easylist.to`, `easylist-downloads.adblockplus.org`, `filters.adtidy.org`, `cdn.statically.io`, `cdn.jsdelivr.net`, `raw.githubusercontent.com`, `hole.cert.pl`, `stanev.org`, `ubo-et.lepik.io` or `www.void.gr`. These servers receive your IP address, the address of the list and the browser details the engine sends. They receive no cookies of any Profile and nothing about the pages you open.
 
+Okapi hides the notices of common cookie consent tools on the device, with rules inside the app. It downloads nothing for this, and answers no notice for you, so a site gets no consent from you. Settings → "Hide cookie notices" turns it off, and a site's Site settings turn it off for that site.
+
 uBlock Origin is on by default. To let one site load everything, turn uBlock Origin off for that site in its popup: page menu → uBlock Origin. Its settings, your own filters and its trusted sites stay on your device and apply in every Profile.
 
 ### Extensions

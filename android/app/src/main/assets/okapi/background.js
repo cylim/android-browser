@@ -27,6 +27,11 @@ browser.runtime.onMessage.addListener((message, sender) => {
     return browser.tabs.sendMessage(sender.tab.id, { type: "dark", on: !!message.on }).catch(() => {});
   }
   if (message.type === "isDark") return Promise.resolve(darkTabs.get(sender.tab.id) === true);
+  // The cookie notice rules, into the top frame that asks (cookies.js; SPEC, "Cookie notices").
+  if ((message.type === "hideNotices" || message.type === "showNotices") && !sender.frameId && typeof message.css === "string") {
+    const notices = { code: message.css, cssOrigin: "user", frameId: 0 };
+    return (message.type === "hideNotices" ? browser.tabs.insertCSS(sender.tab.id, notices) : browser.tabs.removeCSS(sender.tab.id, notices)).catch(() => {});
+  }
   // A frame's link the person opens behind, for the top frame, which alone talks to the app (frame.js).
   if (message.type === "openBehind" && sender.frameId && typeof message.url === "string") {
     return browser.tabs.sendMessage(sender.tab.id, { type: "openBehind", url: message.url }, { frameId: 0 }).catch(() => {});

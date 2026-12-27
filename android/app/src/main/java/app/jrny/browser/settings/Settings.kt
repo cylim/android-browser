@@ -263,6 +263,11 @@ data class Settings(
     /** Whether pages are told not to sell or share the person's data (SPEC, "Global Privacy Control"). */
     val globalPrivacyControl: Boolean = true,
     /**
+     * Whether Okapi hides the notices of the common cookie consent tools, answering nothing for
+     * the person (SPEC, "Cookie notices"). On for a new install; an install from before it is asked.
+     */
+    val hideCookieNotices: Boolean = true,
+    /**
      * Whether certificate authorities installed in Android's settings vouch for sites as the public
      * ones do. Off by default, as in Firefox (SPEC, "Connection security").
      */
@@ -308,12 +313,30 @@ data class Settings(
  * Keeps the [Settings] in the app's own preferences file, which never leaves the device (backups
  * are off). A stored value this version doesn't know falls back to the default.
  */
-class SettingsRepository(private val preferences: SharedPreferences) {
+class SettingsRepository(
+    private val preferences: SharedPreferences,
+    /** True when Okapi was installed before this start's version: settings it lacks then are asked, not changed. */
+    existingInstall: Boolean = false,
+) {
+    init {
+        // Decided once: a new install hides cookie notices and has nothing to ask. An install that
+        // had Okapi before keeps showing them until the person answers (SPEC, "Cookie notices").
+        if (!preferences.contains(HIDE_COOKIE_NOTICES)) {
+            // Anything kept already means Okapi ran here before.
+            val before = existingInstall || preferences.all.isNotEmpty()
+            preferences.edit {
+                putBoolean(HIDE_COOKIE_NOTICES, !before)
+                if (!before) putBoolean(COOKIE_OFFER_ANSWERED, true)
+            }
+        }
+    }
+
     private val state = MutableStateFlow(read())
 
     val settings: StateFlow<Settings> = state.asStateFlow()
 
     fun update(change: (Settings) -> Settings) {
+        val before = state.value
         // The chosen engine, when it is one of the person's own, is always among them.
         val changed = change(state.value).let { asked ->
             val own = StoredSearch.searches(asked.customSearches.map(StoredSearch::of), asked.searchEngine)
@@ -342,6 +365,9 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             putBoolean(SIDEBAR_COLLAPSED, changed.sidebarCollapsed)
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
+            putBoolean(HIDE_COOKIE_NOTICES, changed.hideCookieNotices)
+            // Once the person sets it, the offer to turn it on has nothing left to ask.
+            if (changed.hideCookieNotices != before.hideCookieNotices) putBoolean(COOKIE_OFFER_ANSWERED, true)
             putBoolean(TRUST_DEVICE_CERTIFICATES, changed.trustDeviceCertificates)
             putString(DNS_PROVIDER, changed.secureDns.provider.name)
             putString(DNS_CUSTOM_ADDRESS, changed.secureDns.customAddress)
@@ -380,8 +406,9 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         set(value) = preferences.edit { putString(RELEASE_BAR_DISMISSED, value) }
 
     /**
-     * Whether the person answered the Start Page's offer to hide cookie notices, either way
-     * (SPEC, "uBlock Origin, installed by default"). Not a setting, so no backup carries it.
+     * Whether the offer to hide cookie notices has nothing left to ask: the person answered it,
+     * either way, set "Hide cookie notices" themselves, or the install is new and hides them
+     * already (SPEC, "Cookie notices"). Not a setting, so no backup carries it.
      */
     var cookieOfferAnswered: Boolean
         get() = preferences.getBoolean(COOKIE_OFFER_ANSWERED, false)
@@ -433,6 +460,7 @@ class SettingsRepository(private val preferences: SharedPreferences) {
             sidebarCollapsed = preferences.getBoolean(SIDEBAR_COLLAPSED, defaults.sidebarCollapsed),
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
+            hideCookieNotices = preferences.getBoolean(HIDE_COOKIE_NOTICES, defaults.hideCookieNotices),
             trustDeviceCertificates = preferences.getBoolean(TRUST_DEVICE_CERTIFICATES, defaults.trustDeviceCertificates),
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == preferences.getString(DNS_PROVIDER, null) } ?: defaults.secureDns.provider,
@@ -472,7 +500,10 @@ class SettingsRepository(private val preferences: SharedPreferences) {
         const val ADDRESS_BAR_TOP = "address_bar_top"
         const val SIDEBAR_COLLAPSED = "sidebar_collapsed"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
-        const val COOKIE_OFFER_ANSWERED = "cookie_offer_answered"
+        // A new key: the offer before this one opened uBlock Origin's list, and an install that
+        // answered it hasn't been asked about Okapi's own hiding.
+        const val COOKIE_OFFER_ANSWERED = "cookie_notices_offer_answered"
+        const val HIDE_COOKIE_NOTICES = "hide_cookie_notices"
         const val UPDATE_OFFER_ANSWERED = "update_offer_answered"
         const val SIGN_IN_NOTICE_SHOWN = "sign_in_notice_shown"
         const val RECORDING_NOTICE_ASKED = "recording_notice_asked"

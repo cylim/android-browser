@@ -840,7 +840,7 @@
     <string name="hide_cookie_notices">Ẩn thông báo cookie</string>
     <string name="block_fingerprinters">Chặn trình lấy dấu vân tay</string>
     <string name="print_private_name">Trang Okapi</string>
-    <string name="hide_cookie_notices_explanation">Mở danh sách thông báo cookie của uBlock Origin. Nhấn Đăng ký và danh sách sẽ ẩn chúng trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì.</string>
+    <string name="hide_cookie_notices_explanation">Ẩn thông báo của các công cụ xin đồng ý cookie phổ biến trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý và không từ chối điều gì. Nếu một trang chờ câu trả lời, hãy tắt tính năng này cho trang đó trong Cài đặt trang.</string>
     <string name="open_in_okapi">Mở trong Okapi</string>
     <string name="custom_tab_full_height">Hiện trang ở toàn bộ chiều cao</string>
     <string name="custom_tab_back_to_sheet">Hiện trang nhỏ hơn</string>
@@ -892,7 +892,7 @@
     <string name="edit_search_engine">Sửa %1$s</string>
     <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
     <string name="cookie_offer_title">Ẩn thông báo cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin có thể ẩn thông báo cookie trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì. Để ẩn chúng, nhấn Đăng ký trên trang mở ra. Lựa chọn này nằm trong Cài đặt, mục An toàn.</string>
+    <string name="cookie_offer_text">Okapi có thể ẩn thông báo của các công cụ xin đồng ý cookie phổ biến trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý và không từ chối điều gì. Lựa chọn này nằm trong Cài đặt, mục An toàn.</string>
     <string name="cookie_offer_keep">Giữ lại</string>
     <string name="cookie_offer_hide">Ẩn</string>
     <string name="reading_copy_note">Trang này không tải được, nên đây là bản sao Okapi đã giữ khi bạn thêm trang vào danh sách đọc. Bản sao có thể đã cũ. Đóng chế độ đọc để thử lại.</string>

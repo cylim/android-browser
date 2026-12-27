@@ -840,7 +840,7 @@
     <string name="hide_cookie_notices">Cookie の通知を隠す</string>
     <string name="block_fingerprinters">フィンガープリンターをブロック</string>
     <string name="print_private_name">Okapi のページ</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin の Cookie 通知リストを開きます。[購読] をタップすると、すべてのプロファイルのすべてのサイトで通知が隠されます。通知を隠しても何にも回答しないので、何にも同意しません。</string>
+    <string name="hide_cookie_notices_explanation">すべてのプロファイルのすべてのサイトで、よく使われる Cookie 同意ツールの通知を隠します。通知を隠しても何にも回答しないので、何にも同意せず、何も拒否しません。回答を待つサイトがあれば、サイト設定でそのサイトだけオフにしてください。</string>
     <string name="open_in_okapi">Okapi で開く</string>
     <string name="custom_tab_full_height">ページを全高で表示</string>
     <string name="custom_tab_back_to_sheet">ページを小さく表示</string>
@@ -892,7 +892,7 @@
     <string name="edit_search_engine">%1$s を編集</string>
     <string name="search_keyword_hint">検索エンジンのキーワードとスペースを入力すると、その検索エンジンで一度だけ検索します（例: @bing cats）。</string>
     <string name="cookie_offer_title">Cookie の通知を隠しますか？</string>
-    <string name="cookie_offer_text">uBlock Origin は、すべてのプロファイルのすべてのサイトで Cookie の通知を隠せます。通知を隠しても何にも回答しないので、何にも同意しません。隠すには、開いたページで [購読] をタップします。この選択は設定の [安全] にあります。</string>
+    <string name="cookie_offer_text">Okapi は、すべてのプロファイルのすべてのサイトで、よく使われる Cookie 同意ツールの通知を隠せます。通知を隠しても何にも回答しないので、何にも同意せず、何も拒否しません。この選択は設定の [安全] にあります。</string>
     <string name="cookie_offer_keep">隠さない</string>
     <string name="cookie_offer_hide">隠す</string>
     <string name="reading_copy_note">このページは読み込めなかったため、リーディングリストに追加したときに Okapi が保存したコピーを表示しています。内容が古い場合があります。もう一度試すには、リーダー表示を閉じてください。</string>

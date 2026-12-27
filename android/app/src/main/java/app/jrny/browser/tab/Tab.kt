@@ -108,6 +108,8 @@ class Tab(
     private val scriptsBlockedFor: (SiteOrigin) -> Boolean = { false },
     /** False for a site whose pages the Profile never offers to translate (SPEC, "Translate pages"). */
     private val translationOfferedFor: (SiteOrigin) -> Boolean = { true },
+    /** Whether the site's cookie notices are hidden, as its Site settings or Settings say (SPEC, "Cookie notices"). */
+    private val cookieNoticesHiddenFor: (SiteOrigin) -> Boolean = { false },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
@@ -227,6 +229,12 @@ class Tab(
         if (wanted == zoom) return
         zoom = wanted
         bridge.zoom(wanted)
+    }
+
+    /** Settings or the Profile's Site settings changed "Hide cookie notices": the shown page follows at once. */
+    fun cookieChoicesChanged() {
+        val origin = SiteOrigin.of(loadedUrl ?: return) ?: return
+        bridge.hideCookieNotices(cookieNoticesHiddenFor(origin))
     }
 
     private fun wantsDesktop(origin: SiteOrigin?): Boolean = origin != null && (desktopHere[origin] ?: desktopFor(origin))
@@ -1378,6 +1386,7 @@ class Tab(
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
         onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
         onPasswordField = { field -> reportedPasswordField = field },
+        cookieNoticesFor = { page -> WebAddress.isWebAddress(page) && SiteOrigin.of(page)?.let(cookieNoticesHiddenFor) == true },
     ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */

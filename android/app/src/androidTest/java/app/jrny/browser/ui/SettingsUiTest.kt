@@ -437,8 +437,9 @@ class SettingsUiTest {
         compose.onNodeWithTag("setting-https-only").performScrollTo().assertIsOff().performClick()
         compose.onNodeWithTag("setting-gpc").performScrollTo().assertIsOn().performClick()
         compose.onNodeWithTag("setting-device-certificates").performScrollTo().assertIsOff().performClick()
+        compose.onNodeWithTag("setting-cookie-notices").performScrollTo().assertIsOn().performClick()
 
-        assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true, httpsOnly = true, globalPrivacyControl = false, trustDeviceCertificates = true), settings)
+        assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true, httpsOnly = true, globalPrivacyControl = false, hideCookieNotices = false, trustDeviceCertificates = true), settings)
         compose.onNodeWithTag("setting-compact-tabs").assertIsOn()
         compose.onNodeWithTag("engine-DuckDuckGo").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("setting-suggestions").assertIsOff()

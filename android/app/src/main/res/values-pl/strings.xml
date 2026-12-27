@@ -903,7 +903,7 @@
     <string name="hide_cookie_notices">Ukrywaj komunikaty o plikach cookie</string>
     <string name="block_fingerprinters">Blokuj fingerprinting</string>
     <string name="print_private_name">Strona Okapi</string>
-    <string name="hide_cookie_notices_explanation">Otwiera listę komunikatów o plikach cookie w uBlock Origin. Kliknij Subskrybuj, a ukryje je w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz.</string>
+    <string name="hide_cookie_notices_explanation">Ukrywa komunikaty popularnych narzędzi zgody na pliki cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz i niczego nie odrzucasz. Jeśli witryna czeka na odpowiedź, wyłącz to dla niej w Ustawieniach witryn.</string>
     <string name="open_in_okapi">Otwórz w Okapi</string>
     <string name="custom_tab_full_height">Pokaż stronę na pełnej wysokości</string>
     <string name="custom_tab_back_to_sheet">Pokaż stronę mniejszą</string>
@@ -955,7 +955,7 @@
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
     <string name="cookie_offer_title">Ukrywać komunikaty o plikach cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin może ukrywać komunikaty o plikach cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz. Aby je ukryć, kliknij Subskrybuj na stronie, która się otworzy. Ten wybór jest w Ustawieniach, w sekcji Bezpieczeństwo.</string>
+    <string name="cookie_offer_text">Okapi może ukrywać komunikaty popularnych narzędzi zgody na pliki cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz i niczego nie odrzucasz. Ten wybór jest w Ustawieniach, w sekcji Bezpieczeństwo.</string>
     <string name="cookie_offer_keep">Zostaw je</string>
     <string name="cookie_offer_hide">Ukryj je</string>
     <string name="reading_copy_note">Ta strona się nie wczytała, więc to kopia, którą Okapi zachował, gdy dodano ją do listy do przeczytania. Może być nieaktualna. Zamknij widok do czytania, aby spróbować ponownie.</string>

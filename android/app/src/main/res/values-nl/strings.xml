@@ -861,7 +861,7 @@
     <string name="hide_cookie_notices">Cookiemeldingen verbergen</string>
     <string name="block_fingerprinters">Fingerprinters blokkeren</string>
     <string name="print_private_name">Okapi-pagina</string>
-    <string name="hide_cookie_notices_explanation">Opent de lijst met cookiemeldingen van uBlock Origin. Tik op Abonneren, en het verbergt ze op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in.</string>
+    <string name="hide_cookie_notices_explanation">Verbergt de meldingen van gangbare cookietoestemmingstools op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in en weigert niets. Wacht een site op een antwoord, zet dit dan voor die site uit in Website-instellingen.</string>
     <string name="open_in_okapi">Openen in Okapi</string>
     <string name="custom_tab_full_height">Pagina op volle hoogte tonen</string>
     <string name="custom_tab_back_to_sheet">Pagina kleiner tonen</string>
@@ -913,7 +913,7 @@
     <string name="edit_search_engine">%1$s bewerken</string>
     <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
     <string name="cookie_offer_title">Cookiemeldingen verbergen?</string>
-    <string name="cookie_offer_text">uBlock Origin kan cookiemeldingen verbergen op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in. Tik daarvoor op Abonneren op de pagina die opent. Instellingen houden deze keuze onder Veiligheid.</string>
+    <string name="cookie_offer_text">Okapi kan de meldingen van gangbare cookietoestemmingstools verbergen op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in en weigert niets. Instellingen houden deze keuze onder Veiligheid.</string>
     <string name="cookie_offer_keep">Laten staan</string>
     <string name="cookie_offer_hide">Verbergen</string>
     <string name="reading_copy_note">Deze pagina is niet geladen. Dit is de kopie die Okapi bewaarde toen je hem aan de leeslijst toevoegde. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>

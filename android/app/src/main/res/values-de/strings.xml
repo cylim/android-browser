@@ -861,7 +861,7 @@
     <string name="hide_cookie_notices">Cookie-Hinweise ausblenden</string>
     <string name="block_fingerprinters">Fingerprinter blockieren</string>
     <string name="print_private_name">Okapi-Seite</string>
-    <string name="hide_cookie_notices_explanation">Öffnet die Liste der Cookie-Hinweise von uBlock Origin. Tippe auf Abonnieren, und es blendet sie auf jeder Website aus, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu.</string>
+    <string name="hide_cookie_notices_explanation">Blendet die Hinweise gängiger Cookie-Zustimmungstools auf jeder Website aus, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu und lehnst nichts ab. Wartet eine Website auf eine Antwort, schalte es für sie in den Website-Einstellungen aus.</string>
     <string name="open_in_okapi">In Okapi öffnen</string>
     <string name="custom_tab_full_height">Seite in voller Höhe zeigen</string>
     <string name="custom_tab_back_to_sheet">Seite kleiner zeigen</string>
@@ -913,7 +913,7 @@
     <string name="edit_search_engine">%1$s bearbeiten</string>
     <string name="search_keyword_hint">Tippe das Stichwort einer Suchmaschine und ein Leerzeichen, um einmal mit ihr zu suchen, etwa @bing cats.</string>
     <string name="cookie_offer_title">Cookie-Hinweise ausblenden?</string>
-    <string name="cookie_offer_text">uBlock Origin kann Cookie-Hinweise auf jeder Website ausblenden, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu. Tippe dazu auf der Seite, die sich öffnet, auf Abonnieren. Die Einstellungen behalten diese Wahl unter Sicherheit.</string>
+    <string name="cookie_offer_text">Okapi kann die Hinweise gängiger Cookie-Zustimmungstools auf jeder Website ausblenden, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu und lehnst nichts ab. Die Einstellungen behalten diese Wahl unter Sicherheit.</string>
     <string name="cookie_offer_keep">Behalten</string>
     <string name="cookie_offer_hide">Ausblenden</string>
     <string name="reading_copy_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die Okapi behalten hat, als du sie zur Leseliste hinzugefügt hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>

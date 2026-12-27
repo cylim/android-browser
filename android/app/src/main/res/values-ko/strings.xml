@@ -840,7 +840,7 @@
     <string name="hide_cookie_notices">쿠키 안내 숨기기</string>
     <string name="block_fingerprinters">핑거프린팅 차단</string>
     <string name="print_private_name">Okapi 페이지</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin의 쿠키 안내 목록을 엽니다. 구독을 탭하면 모든 사이트, 모든 프로필에서 쿠키 안내를 숨깁니다. 안내를 숨겨도 응답하는 것이 아니므로 아무것에도 동의하지 않습니다.</string>
+    <string name="hide_cookie_notices_explanation">모든 사이트, 모든 프로필에서 흔히 쓰이는 쿠키 동의 도구의 안내를 숨깁니다. 안내를 숨겨도 응답하는 것이 아니므로 아무것에도 동의하거나 거부하지 않습니다. 응답을 기다리는 사이트가 있으면 사이트 설정에서 그 사이트만 끄세요.</string>
     <string name="open_in_okapi">Okapi에서 열기</string>
     <string name="custom_tab_full_height">페이지를 전체 높이로 보기</string>
     <string name="custom_tab_back_to_sheet">페이지를 작게 보기</string>
@@ -892,7 +892,7 @@
     <string name="edit_search_engine">%1$s 수정</string>
     <string name="search_keyword_hint">검색 엔진의 키워드와 공백을 입력하면 그 검색 엔진으로 한 번 검색합니다. 예: @bing cats</string>
     <string name="cookie_offer_title">쿠키 안내를 숨길까요?</string>
-    <string name="cookie_offer_text">uBlock Origin은 모든 사이트, 모든 프로필에서 쿠키 안내를 숨길 수 있습니다. 안내를 숨겨도 응답하는 것이 아니므로 아무것에도 동의하지 않습니다. 숨기려면 열리는 페이지에서 구독을 탭하세요. 이 선택은 설정의 안전에 있습니다.</string>
+    <string name="cookie_offer_text">Okapi는 모든 사이트, 모든 프로필에서 흔히 쓰이는 쿠키 동의 도구의 안내를 숨길 수 있습니다. 안내를 숨겨도 응답하는 것이 아니므로 아무것에도 동의하거나 거부하지 않습니다. 이 선택은 설정의 안전에 있습니다.</string>
     <string name="cookie_offer_keep">그대로 두기</string>
     <string name="cookie_offer_hide">숨기기</string>
     <string name="reading_copy_note">이 페이지를 불러오지 못해서, 읽기 목록에 추가할 때 Okapi가 보관한 사본을 보여 줍니다. 오래된 내용일 수 있습니다. 다시 시도하려면 읽기 모드를 닫으세요.</string>

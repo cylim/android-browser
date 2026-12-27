@@ -73,6 +73,8 @@ data class BackupSettings(
     val blockedPermissions: List<String>? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
+    /** "Hide cookie notices", absent from backups of versions without it: those leave it as it is. */
+    val hideCookieNotices: Boolean? = null,
     val trustDeviceCertificates: Boolean? = null,
     /** A `DnsProvider` name. */
     val dnsProvider: String? = null,
@@ -111,6 +113,7 @@ data class BackupSettings(
             blockedPermissions = blockedPermissions?.let { app.jrny.browser.settings.permissionsOf(it) } ?: defaults.blockedPermissions,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
+            hideCookieNotices = hideCookieNotices ?: here.hideCookieNotices,
             trustDeviceCertificates = trustDeviceCertificates ?: defaults.trustDeviceCertificates,
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,

@@ -36,7 +36,7 @@ class JrnyApplication : Application() {
             repositories = repositories,
             downloader = downloader,
             privateTabs = privateTabs,
-            settings = SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE)),
+            settings = SettingsRepository(getSharedPreferences("settings", MODE_PRIVATE), existingInstall = installedBefore()),
             linkWrappers = LinkWrapperRepository(getSharedPreferences("settings", MODE_PRIVATE)),
             searchSuggestions = HttpSearchSuggestions(this),
             siteIcons = SiteIconStore(File(filesDir, "site-icons")),
@@ -56,6 +56,12 @@ class JrnyApplication : Application() {
         /** How long a Profile's wipe gets to finish before the Profile is forgotten. A wipe takes well under a second. */
         const val WIPE_SETTLE_MS = 10_000L
     }
+
+    /** Whether this version came as an update of an Okapi installed before, not as a new install. */
+    private fun installedBefore(): Boolean = runCatching {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        info.firstInstallTime != info.lastUpdateTime
+    }.getOrDefault(true)
 
     override fun onCreate() {
         super.onCreate()

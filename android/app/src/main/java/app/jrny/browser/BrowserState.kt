@@ -630,8 +630,11 @@ class BrowserState(
         scope.launch { releases.askIfDue() }
     }
 
-    /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
-    var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered)
+    /**
+     * True until the offer to hide cookie notices has nothing left to ask: it was answered either
+     * way, or the person set "Hide cookie notices" themselves (SPEC, "Cookie notices").
+     */
+    var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered && !settingsRepository.settings.value.hideCookieNotices)
         private set
 
     /**
@@ -645,9 +648,11 @@ class BrowserState(
     // Derived, so the window doesn't recompose for every page reached, only when this changes.
     val cookieBarDue: Boolean by derivedStateOf { cookieOfferDue && pagesVisited >= COOKIE_BAR_AFTER_PAGES }
 
-    fun answerCookieOffer() {
+    /** Answers the offer to hide cookie notices: [hide] turns "Hide cookie notices" on. Either way it isn't made again. */
+    fun answerCookieOffer(hide: Boolean) {
         cookieOfferDue = false
         settingsRepository.cookieOfferAnswered = true
+        if (hide) updateSettings { it.copy(hideCookieNotices = true) }
     }
 
     /** Whether the bar that says nothing saves a sign-in shows now (SPEC, "Browsing features"). */
@@ -755,6 +760,12 @@ class BrowserState(
 
     /** Each Profile's sites it never translates, whose pages get no offer, Private Tabs too (SPEC, "Translate pages"). */
     private var untranslatedSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
+    /** Each Profile's sites with their own "Hide cookie notices" choice (SPEC, "Cookie notices"). */
+    private var cookieNoticeSites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
+
+    private fun hidesCookieNotices(profile: ProfileId, origin: SiteOrigin): Boolean =
+        cookieNoticeSites[profile]?.get(origin) ?: settings.value.hideCookieNotices
 
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
@@ -903,6 +914,13 @@ class BrowserState(
             }
         }
         scope.launch {
+            settings.map { it.hideCookieNotices }.distinctUntilChanged().drop(1).collect {
+                // Set in Settings: the offer has nothing left to ask.
+                cookieOfferDue = false
+                live.values.forEach { it.tab.cookieChoicesChanged() }
+            }
+        }
+        scope.launch {
             settings.map { it.desktopEverywhere }.distinctUntilChanged().drop(1).collect {
                 live.values.forEach { it.tab.desktopChoicesChanged() }
             }
@@ -924,6 +942,13 @@ class BrowserState(
         }
         scope.launch {
             siteSettingsRepository.sitesOff(SiteSetting.Translate).collect { untranslatedSites = it }
+        }
+        scope.launch {
+            // Private Tabs follow their Profile's choice, as for scripts.
+            siteSettingsRepository.choices(SiteSetting.CookieNotices).collect { sites ->
+                cookieNoticeSites = sites
+                live.values.forEach { it.tab.cookieChoicesChanged() }
+            }
         }
         scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
@@ -1071,6 +1096,7 @@ class BrowserState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
+            cookieNoticesHiddenFor = { origin -> hidesCookieNotices(saved.profileId, origin) },
             translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
@@ -1132,6 +1158,7 @@ class BrowserState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
+            cookieNoticesHiddenFor = { origin -> hidesCookieNotices(saved.profileId, origin) },
             translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),

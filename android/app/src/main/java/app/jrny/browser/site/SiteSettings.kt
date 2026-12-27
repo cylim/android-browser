@@ -38,7 +38,13 @@ enum class SiteSetting(val key: String) {
     JavaScript("javascript"),
 
     /** The engine offers to translate the site's pages; on until "Never translate" (SPEC, "Translate pages"). */
-    Translate("translate");
+    Translate("translate"),
+
+    /**
+     * Okapi hides the site's cookie notice; until set, as Settings → "Hide cookie notices" says
+     * (SPEC, "Cookie notices"). Off for a site whose page needs its notice answered.
+     */
+    CookieNotices("cookie-notices");
 
     /** True for what a site asks the person for: the camera, the microphone, location, notifications and protected content. */
     val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent

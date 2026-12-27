@@ -945,7 +945,7 @@
     <string name="hide_cookie_notices">إخفاء إشعارات ملفات تعريف الارتباط</string>
     <string name="block_fingerprinters">حظر أدوات تحديد البصمة</string>
     <string name="print_private_name">صفحة Okapi</string>
-    <string name="hide_cookie_notices_explanation">يفتح قائمة uBlock Origin لإشعارات ملفات تعريف الارتباط. انقر على اشتراك، فيخفيها على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء.</string>
+    <string name="hide_cookie_notices_explanation">يخفي إشعارات أدوات الموافقة على ملفات تعريف الارتباط الشائعة على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء ولا ترفض شيئًا. إذا انتظر موقع إجابة، فأوقف هذا له في إعدادات الموقع.</string>
     <string name="open_in_okapi">فتح في Okapi</string>
     <string name="custom_tab_full_height">عرض الصفحة بكامل الارتفاع</string>
     <string name="custom_tab_back_to_sheet">عرض الصفحة أصغر</string>
@@ -997,7 +997,7 @@
     <string name="edit_search_engine">تعديل %1$s</string>
     <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل ⁦@bing cats⁩.</string>
     <string name="cookie_offer_title">إخفاء إشعارات ملفات تعريف الارتباط؟</string>
-    <string name="cookie_offer_text">يستطيع uBlock Origin إخفاء إشعارات ملفات تعريف الارتباط على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء. لإخفائها، انقر على اشتراك في الصفحة التي تفتح. يبقى هذا الخيار في الإعدادات تحت الأمان.</string>
+    <string name="cookie_offer_text">يستطيع Okapi إخفاء إشعارات أدوات الموافقة على ملفات تعريف الارتباط الشائعة على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء ولا ترفض شيئًا. يبقى هذا الخيار في الإعدادات تحت الأمان.</string>
     <string name="cookie_offer_keep">إبقاؤها</string>
     <string name="cookie_offer_hide">إخفاؤها</string>
     <string name="reading_copy_note">لم تُحمَّل هذه الصفحة، لذا هذه هي النسخة التي احتفظ بها Okapi عندما أضفتها إلى قائمة القراءة. قد تكون قديمة. أغلق وضع القراءة لتحاول مرة أخرى.</string>

@@ -882,7 +882,7 @@
     <string name="hide_cookie_notices">Masquer les bandeaux de cookies</string>
     <string name="block_fingerprinters">Bloquer les détecteurs d\'empreinte</string>
     <string name="print_private_name">Page Okapi</string>
-    <string name="hide_cookie_notices_explanation">Ouvre la liste des bandeaux de cookies d\'uBlock Origin. Touchez S\'abonner, et il les masque sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien.</string>
+    <string name="hide_cookie_notices_explanation">Masque les bandeaux des outils de consentement aux cookies courants sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien et ne refusez rien. Si un site attend une réponse, désactivez ceci pour lui dans Paramètres du site.</string>
     <string name="open_in_okapi">Ouvrir dans Okapi</string>
     <string name="custom_tab_full_height">Afficher la page en pleine hauteur</string>
     <string name="custom_tab_back_to_sheet">Afficher la page en plus petit</string>
@@ -934,7 +934,7 @@
     <string name="edit_search_engine">Modifier %1$s</string>
     <string name="search_keyword_hint">Saisissez le mot-clé d\'un moteur de recherche et un espace pour l\'utiliser une fois, comme @bing cats.</string>
     <string name="cookie_offer_title">Masquer les bandeaux de cookies ?</string>
-    <string name="cookie_offer_text">uBlock Origin peut masquer les bandeaux de cookies sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien. Pour les masquer, touchez S\'abonner sur la page qui s\'ouvre. Les paramètres gardent ce choix sous Sécurité.</string>
+    <string name="cookie_offer_text">Okapi peut masquer les bandeaux des outils de consentement aux cookies courants sur chaque site, dans tous les profils. Masquer un bandeau ne répond rien, donc vous n\'acceptez rien et ne refusez rien. Les paramètres gardent ce choix sous Sécurité.</string>
     <string name="cookie_offer_keep">Les garder</string>
     <string name="cookie_offer_hide">Les masquer</string>
     <string name="reading_copy_note">Cette page ne s\'est pas chargée : voici la copie qu\'Okapi a gardée quand vous l\'avez ajoutée à la liste de lecture. Elle n\'est peut-être plus à jour. Fermez le mode lecture pour réessayer.</string>

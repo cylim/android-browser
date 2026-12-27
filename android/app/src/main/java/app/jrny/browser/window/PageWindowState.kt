@@ -27,7 +27,9 @@ import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.Tab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoResult
@@ -80,6 +82,7 @@ class PageWindowState(
     private var autoplaySites: Map<SiteOrigin, Boolean> = emptyMap()
     private var popupSites: Set<SiteOrigin> = emptySet()
     private var scriptBlockedSites: Set<SiteOrigin> = emptySet()
+    private var cookieNoticeSites: Map<SiteOrigin, Boolean> = emptyMap()
     private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
 
     private fun deviceDark(): Boolean =
@@ -97,6 +100,15 @@ class PageWindowState(
                 scriptBlockedSites = it[profile.id].orEmpty()
                 tabs.forEach(Tab::scriptChoicesChanged)
             }
+        }
+        scope.launch {
+            repositories.siteSettings.choices(SiteSetting.CookieNotices).collect {
+                cookieNoticeSites = it[profile.id].orEmpty()
+                tabs.forEach(Tab::cookieChoicesChanged)
+            }
+        }
+        scope.launch {
+            settings.map { it.hideCookieNotices }.distinctUntilChanged().drop(1).collect { tabs.forEach(Tab::cookieChoicesChanged) }
         }
         scope.launch {
             repositories.siteSettings.zooms().collect {
@@ -136,6 +148,7 @@ class PageWindowState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[origin], Autoplay.onCellular(context)) },
             popupsFor = { it in popupSites },
             scriptsBlockedFor = { it in scriptBlockedSites },
+            cookieNoticesHiddenFor = { cookieNoticeSites[it] ?: settings.value.hideCookieNotices },
             zoomFor = { zoomedSites[it] },
             dark = settings.value.darkness(deviceDark()),
             colorOf = { profile.color },

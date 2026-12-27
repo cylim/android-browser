@@ -840,7 +840,7 @@
     <string name="hide_cookie_notices">隱藏 Cookie 通知</string>
     <string name="block_fingerprinters">封鎖指紋追蹤</string>
     <string name="print_private_name">Okapi 頁面</string>
-    <string name="hide_cookie_notices_explanation">開啟 uBlock Origin 的 Cookie 通知清單。輕觸「訂閱」，它就會在每個網站、每個設定檔中隱藏這些通知。隱藏通知並不是回應它，因此你不會同意任何事。</string>
+    <string name="hide_cookie_notices_explanation">在每個網站、每個設定檔中隱藏常見 Cookie 同意工具的通知。隱藏通知並不是回應它，因此你既不會同意也不會拒絕任何事。如果某個網站要等你回應，請在網站設定中為它關閉此項。</string>
     <string name="open_in_okapi">在 Okapi 中開啟</string>
     <string name="custom_tab_full_height">以全高顯示頁面</string>
     <string name="custom_tab_back_to_sheet">縮小顯示頁面</string>
@@ -892,7 +892,7 @@
     <string name="edit_search_engine">編輯 %1$s</string>
     <string name="search_keyword_hint">輸入搜尋引擎的關鍵字和一個空格，即可用它搜尋一次，例如 @bing cats。</string>
     <string name="cookie_offer_title">隱藏 Cookie 通知？</string>
-    <string name="cookie_offer_text">uBlock Origin 可以在每個網站、每個設定檔中隱藏 Cookie 通知。隱藏通知並不是回應它，因此你不會同意任何事。要隱藏它們，請在開啟的頁面上輕觸「訂閱」。此選項保留在設定的「安全」中。</string>
+    <string name="cookie_offer_text">Okapi 可以在每個網站、每個設定檔中隱藏常見 Cookie 同意工具的通知。隱藏通知並不是回應它，因此你既不會同意也不會拒絕任何事。此選項保留在設定的「安全」中。</string>
     <string name="cookie_offer_keep">保留</string>
     <string name="cookie_offer_hide">隱藏</string>
     <string name="reading_copy_note">此頁面未能載入，這是你將它加入閱讀清單時 Okapi 保留的副本。內容可能已過時。關閉閱讀檢視即可重試。</string>

@@ -35,7 +35,6 @@ import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 import java.io.File
-import java.net.URLEncoder
 import java.util.WeakHashMap
 
 /**
@@ -358,21 +357,6 @@ object Extensions : ExtensionSwitch {
 
     /** Whether [id] is uBlock Origin, the Content blocker. */
     fun isContentBlocker(id: String): Boolean = id == UBLOCK_ID
-
-    /** uBlock Origin, while it is installed and on: the one that can hide cookie notices. */
-    val cookieNoticeBlocker: WebExtension?
-        get() = installed.firstOrNull { it.id == UBLOCK_ID && it.metaData.enabled }
-
-    /**
-     * Opens uBlock Origin's own page for its "EasyList – Cookie Notices" list, whose Subscribe
-     * button turns the list on (SPEC, "uBlock Origin, installed by default"). GeckoView 162 has no
-     * cookie banner handling, and uBlock Origin takes no settings from an app (ADR 0008).
-     */
-    fun openCookieNotices() {
-        val ublock = cookieNoticeBlocker ?: return
-        opensInFocusedWindow()
-        pages += ExtensionPage(ublock, newSession(ublock).apply { loadUri(cookieNoticesAddress(ublock.metaData.baseUrl)) })
-    }
 
     /** Closes the shown page, which shows the one under it, if any. */
     fun closePage() {
@@ -816,15 +800,6 @@ object Extensions : ExtensionSwitch {
 
     /** The cookie store an extension names in `tabs.create` for a private tab. */
     private const val PRIVATE_STORE = "firefox-private"
-
-    /** The list Brave also uses to hide cookie notices. uBlock Origin knows this address as its stock list. */
-    private const val COOKIE_NOTICE_LIST = "https://ublockorigin.github.io/uAssets/thirdparties/easylist-cookies.txt"
-    private const val COOKIE_NOTICE_LIST_TITLE = "EasyList – Cookie Notices"
-
-    /** uBlock Origin's page that shows a list with a Subscribe button, under its [baseUrl]. */
-    internal fun cookieNoticesAddress(baseUrl: String): String =
-        baseUrl.trimEnd('/') + "/asset-viewer.html?url=" + URLEncoder.encode(COOKIE_NOTICE_LIST, "UTF-8") +
-            "&title=" + URLEncoder.encode(COOKIE_NOTICE_LIST_TITLE, "UTF-8") + "&subscribe=1"
 
     private const val PREFS = "extensions"
     private const val OFFERED = "default-offered:"

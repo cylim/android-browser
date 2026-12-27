@@ -898,7 +898,7 @@
     <string name="block_fingerprinters">Block fingerprinters</string>
     <!-- The print job of a Private Tab's page, which Android shows in its notification (SPEC, "Private Tabs"). -->
     <string name="print_private_name">Okapi page</string>
-    <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
+    <string name="hide_cookie_notices_explanation">Hides the notices of common cookie consent tools on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing and refuse nothing. If a site waits for an answer, turn this off for it in Site settings.</string>
     <!-- Custom Tabs and web apps (SPEC, "Custom Tabs", "Web apps"). -->
     <string name="open_in_okapi">Open in Okapi</string>
     <string name="custom_tab_full_height">Show the page full height</string>
@@ -955,7 +955,7 @@
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
     <string name="cookie_offer_title">Hide cookie notices?</string>
-    <string name="cookie_offer_text">uBlock Origin can hide cookie notices on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing. To hide them, tap Subscribe on the page that opens. Settings keeps this choice under Safety.</string>
+    <string name="cookie_offer_text">Okapi can hide the notices of common cookie consent tools on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing and refuse nothing. Settings keeps this choice under Safety.</string>
     <string name="cookie_offer_keep">Keep them</string>
     <string name="cookie_offer_hide">Hide them</string>
     <string name="reading_copy_note">This page didn\'t load, so this is the copy Okapi kept when you added it to the reading list. It may be out of date. Close Reader view to try again.</string>

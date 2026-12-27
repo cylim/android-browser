@@ -861,7 +861,7 @@
     <string name="hide_cookie_notices">Çerez bildirimlerini gizle</string>
     <string name="block_fingerprinters">Parmak izi toplayıcıları engelle</string>
     <string name="print_private_name">Okapi sayfası</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin\'in çerez bildirimleri listesini açar. Abone ol\'a dokunun; her sitede, her profilde onları gizler. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız.</string>
+    <string name="hide_cookie_notices_explanation">Her sitede, her profilde yaygın çerez onay araçlarının bildirimlerini gizler. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş ya da reddetmiş olmazsınız. Bir site yanıt beklerse, bunu Site ayarları\'nda o site için kapatın.</string>
     <string name="open_in_okapi">Okapi\'de aç</string>
     <string name="custom_tab_full_height">Sayfayı tam yükseklikte göster</string>
     <string name="custom_tab_back_to_sheet">Sayfayı daha küçük göster</string>
@@ -913,7 +913,7 @@
     <string name="edit_search_engine">Düzenle: %1$s</string>
     <string name="search_keyword_hint">Bir arama motoruyla bir kez aramak için anahtar kelimesini ve bir boşluk yazın, örneğin @bing cats.</string>
     <string name="cookie_offer_title">Çerez bildirimleri gizlensin mi?</string>
-    <string name="cookie_offer_text">uBlock Origin her sitede, her profilde çerez bildirimlerini gizleyebilir. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız. Gizlemek için açılan sayfada Abone ol\'a dokunun. Bu seçim Ayarlar\'da Güvenlik altında durur.</string>
+    <string name="cookie_offer_text">Okapi her sitede, her profilde yaygın çerez onay araçlarının bildirimlerini gizleyebilir. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş ya da reddetmiş olmazsınız. Bu seçim Ayarlar\'da Güvenlik altında durur.</string>
     <string name="cookie_offer_keep">Kalsın</string>
     <string name="cookie_offer_hide">Gizle</string>
     <string name="reading_copy_note">Bu sayfa yüklenmedi, bu yüzden bu, sayfayı okuma listesine eklediğinizde Okapi\'nin sakladığı kopyadır. Güncel olmayabilir. Yeniden denemek için okuyucu görünümünü kapatın.</string>

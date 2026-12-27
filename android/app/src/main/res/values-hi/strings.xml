@@ -861,7 +861,7 @@
     <string name="hide_cookie_notices">कुकी सूचनाएं छिपाएं</string>
     <string name="block_fingerprinters">फ़िंगरप्रिंटर ब्लॉक करें</string>
     <string name="print_private_name">Okapi पेज</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin की कुकी सूचना सूची खोलता है। सदस्यता लें पर टैप करें और यह उन्हें हर साइट पर, हर प्रोफ़ाइल में छिपाती है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते।</string>
+    <string name="hide_cookie_notices_explanation">हर साइट पर, हर प्रोफ़ाइल में आम कुकी सहमति टूल की सूचनाएं छिपाता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप न किसी चीज़ पर सहमति देते हैं, न मना करते हैं। अगर कोई साइट जवाब का इंतज़ार करे, तो साइट सेटिंग में उसके लिए इसे बंद करें।</string>
     <string name="open_in_okapi">Okapi में खोलें</string>
     <string name="custom_tab_full_height">पेज को पूरी ऊँचाई में दिखाएँ</string>
     <string name="custom_tab_back_to_sheet">पेज को छोटा दिखाएँ</string>
@@ -913,7 +913,7 @@
     <string name="edit_search_engine">%1$s बदलें</string>
     <string name="search_keyword_hint">किसी सर्च इंजन से एक बार खोजने के लिए उसका कीवर्ड और एक स्पेस लिखें, जैसे @bing cats.</string>
     <string name="cookie_offer_title">कुकी सूचनाएं छिपाएं?</string>
-    <string name="cookie_offer_text">uBlock Origin हर साइट पर, हर प्रोफ़ाइल में कुकी सूचनाएं छिपा सकता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते। उन्हें छिपाने के लिए, खुलने वाले पेज पर सदस्यता लें पर टैप करें। यह विकल्प सेटिंग में सुरक्षा के नीचे रहता है।</string>
+    <string name="cookie_offer_text">Okapi हर साइट पर, हर प्रोफ़ाइल में आम कुकी सहमति टूल की सूचनाएं छिपा सकता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप न किसी चीज़ पर सहमति देते हैं, न मना करते हैं। यह विकल्प सेटिंग में सुरक्षा के नीचे रहता है।</string>
     <string name="cookie_offer_keep">रहने दें</string>
     <string name="cookie_offer_hide">छिपाएं</string>
     <string name="reading_copy_note">यह पेज लोड नहीं हुआ, इसलिए यह वह कॉपी है जो Okapi ने तब रखी थी जब आपने इसे पठन सूची में जोड़ा था। यह पुरानी हो सकती है। फिर से कोशिश करने के लिए रीडर व्यू बंद करें।</string>

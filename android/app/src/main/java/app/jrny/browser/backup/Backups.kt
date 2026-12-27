@@ -284,6 +284,7 @@ class Backups(
         blockedPermissions = blockedPermissions.map { it.key }.sorted(),
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
+        hideCookieNotices = hideCookieNotices,
         trustDeviceCertificates = trustDeviceCertificates,
         dnsProvider = secureDns.provider.name,
         dnsCustomAddress = secureDns.customAddress,

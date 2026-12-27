@@ -882,7 +882,7 @@
     <string name="hide_cookie_notices">Ocultar avisos de cookies</string>
     <string name="block_fingerprinters">Bloquear huellas digitales</string>
     <string name="print_private_name">Página de Okapi</string>
-    <string name="hide_cookie_notices_explanation">Abre la lista de avisos de cookies de uBlock Origin. Toca Suscribirse, y los oculta en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas nada.</string>
+    <string name="hide_cookie_notices_explanation">Oculta los avisos de las herramientas de consentimiento de cookies más comunes en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas ni rechazas nada. Si un sitio espera una respuesta, desactívalo para él en Ajustes del sitio.</string>
     <string name="open_in_okapi">Abrir en Okapi</string>
     <string name="custom_tab_full_height">Mostrar la página a toda altura</string>
     <string name="custom_tab_back_to_sheet">Mostrar la página más pequeña</string>
@@ -934,7 +934,7 @@
     <string name="edit_search_engine">Editar %1$s</string>
     <string name="search_keyword_hint">Escribe la palabra clave de un buscador y un espacio para buscar una vez con él, como @bing cats.</string>
     <string name="cookie_offer_title">¿Ocultar avisos de cookies?</string>
-    <string name="cookie_offer_text">uBlock Origin puede ocultar los avisos de cookies en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas nada. Para ocultarlos, toca Suscribirse en la página que se abre. Ajustes guarda esta opción en Seguridad.</string>
+    <string name="cookie_offer_text">Okapi puede ocultar los avisos de las herramientas de consentimiento de cookies más comunes en todos los sitios, en todos los perfiles. Ocultar un aviso no responde nada, así que no aceptas ni rechazas nada. Ajustes guarda esta opción en Seguridad.</string>
     <string name="cookie_offer_keep">Mantenerlos</string>
     <string name="cookie_offer_hide">Ocultarlos</string>
     <string name="reading_copy_note">Esta página no se cargó, así que esta es la copia que Okapi guardó cuando la añadiste a la lista de lectura. Puede estar desactualizada. Cierra la vista de lectura para volver a intentarlo.</string>

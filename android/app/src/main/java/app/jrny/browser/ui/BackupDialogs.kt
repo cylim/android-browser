@@ -441,6 +441,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
         }
         if (incoming.trustDeviceCertificates != here.trustDeviceCertificates) add(R.string.trust_device_certificates, stringResource(R.string.setting_change, stringResource(R.string.trust_device_certificates), incoming.trustDeviceCertificates.word()))
         if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(R.string.global_privacy_control, stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
+        if (incoming.hideCookieNotices != here.hideCookieNotices) add(R.string.hide_cookie_notices, stringResource(R.string.setting_change, stringResource(R.string.hide_cookie_notices), incoming.hideCookieNotices.word()))
         if (incoming.searchEngine != here.searchEngine) add(R.string.search_engine, stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
         // An engine of the person's own may be asked for suggestions as they type.
         if (incoming.customSearches != here.customSearches) {

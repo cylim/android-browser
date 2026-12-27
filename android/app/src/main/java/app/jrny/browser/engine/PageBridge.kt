@@ -31,6 +31,7 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - copy the page as it is shown, for "Save page" ([savePage]);
  * - hear a link the person middle-clicked or Ctrl+clicked with a mouse ([onOpenBehind]);
  * - hear whether the page has a password field, and the person types in one ([onPasswordField]);
+ * - hide the notices of the common cookie consent tools, answering nothing ([hideCookieNotices]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -43,6 +44,8 @@ class PageBridge(
     private val onOpenBehind: (address: String) -> Unit = {},
     /** The page's password field, as it changes; a new page starts with none. */
     private val onPasswordField: (PasswordField) -> Unit = {},
+    /** Whether the page at an address gets its cookie notices hidden, which each page hears as it starts (SPEC, "Cookie notices"). */
+    private val cookieNoticesFor: (page: String) -> Boolean = { false },
 ) {
     private var port: WebExtension.Port? = null
     /** The session whose pages the bridge listens to, from [attach] until [detach]. */
@@ -85,7 +88,10 @@ class PageBridge(
             port.setDelegate(portDelegate)
             port.postMessage(JSONObject().put("type", "dark").put("on", dark))
             // The engine keeps a session's zoom from page to page, so every page gets its own.
-            port.sender.url.takeIf { it.isNotEmpty() }?.let { zoom(zoomFor(it)) }
+            port.sender.url.takeIf { it.isNotEmpty() }?.let {
+                zoom(zoomFor(it))
+                hideCookieNotices(cookieNoticesFor(it))
+            }
             val waiting = waitingForPort.toList()
             waitingForPort.clear()
             waiting.forEach { it() }
@@ -163,6 +169,11 @@ class PageBridge(
     /** Zooms the page to [percent], as the engine's full zoom. */
     fun zoom(percent: Int) {
         port?.postMessage(JSONObject().put("type", "zoom").put("zoom", percent / 100.0))
+    }
+
+    /** Hides the shown page's cookie notices, or shows them again (`cookies.js`). */
+    fun hideCookieNotices(hide: Boolean) {
+        port?.postMessage(JSONObject().put("type", "cookieNotices").put("hide", hide))
     }
 
     /** Whether the page looks like an article that Reader view can show (`reader.js`). */

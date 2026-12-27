@@ -308,15 +308,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         updateNotice = browser.updateNotice.collectAsState().value,
         releaseCheckedAt = browser.releaseCheckedAt.collectAsState().value,
         siteSearch = browser.siteSearch(current.selected),
-        cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
-            { hide ->
-                browser.answerCookieOffer()
-                if (hide) Extensions.openCookieNotices()
-            }
-        } else {
-            null
-        },
-        updateOffer = if (browser.updateOfferDue(Extensions.cookieNoticeBlocker != null) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
+        cookieOffer = if (browser.cookieOfferDue) browser::answerCookieOffer else null,
+        updateOffer = if (browser.updateOfferDue(browser.cookieOfferDue) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -345,15 +338,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismissPageFileSaved = browser::dismissPageFileSaved,
         update = browser.updateBar.collectAsState().value,
         dismissUpdate = browser::dismissUpdateBar,
-        cookieOffer = if (browser.cookieBarDue && Extensions.cookieNoticeBlocker != null) {
-            { hide ->
-                browser.answerCookieOffer()
-                if (hide) Extensions.openCookieNotices()
-            }
-        } else {
-            null
-        },
-        updateOffer = if (browser.updateBarDue(Extensions.cookieNoticeBlocker != null) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
+        cookieOffer = if (browser.cookieBarDue) browser::answerCookieOffer else null,
+        updateOffer = if (browser.updateBarDue(browser.cookieOfferDue) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
         signInNotice = browser.signInNotice,
         signedInWithoutManager = browser::signedInWithoutManager,
         dismissSignInNotice = browser::dismissSignInNotice,
@@ -394,6 +380,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         resetZoom = { origin -> browser.resetZoom(profile, origin) },
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
         autoplay = appSettings.autoplay,
+        hideCookieNotices = appSettings.hideCookieNotices,
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
@@ -1110,7 +1097,6 @@ fun BrowserWindow(
                                     panel = null
                                     links.openInProfile(profiles.active, it)
                                 },
-                                onCookieNotices = Extensions.cookieNoticeBlocker?.let { { Extensions.openCookieNotices() } },
                             )
                         } else if (open == Panel.Extensions) {
                             ExtensionsPanel(

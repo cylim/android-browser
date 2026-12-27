@@ -882,7 +882,7 @@
     <string name="hide_cookie_notices">Nascondi gli avvisi sui cookie</string>
     <string name="block_fingerprinters">Blocca il fingerprinting</string>
     <string name="print_private_name">Pagina di Okapi</string>
-    <string name="hide_cookie_notices_explanation">Apre l\'elenco degli avvisi sui cookie di uBlock Origin. Tocca Iscriviti, e li nasconde su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti nulla.</string>
+    <string name="hide_cookie_notices_explanation">Nasconde gli avvisi degli strumenti di consenso ai cookie più comuni su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti e non rifiuti nulla. Se un sito aspetta una risposta, disattivalo per quel sito in Impostazioni del sito.</string>
     <string name="open_in_okapi">Apri in Okapi</string>
     <string name="custom_tab_full_height">Mostra la pagina a tutta altezza</string>
     <string name="custom_tab_back_to_sheet">Mostra la pagina più piccola</string>
@@ -934,7 +934,7 @@
     <string name="edit_search_engine">Modifica %1$s</string>
     <string name="search_keyword_hint">Scrivi la parola chiave di un motore di ricerca e uno spazio per cercare una volta con esso, come @bing cats.</string>
     <string name="cookie_offer_title">Nascondere gli avvisi sui cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin può nascondere gli avvisi sui cookie su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti nulla. Per nasconderli, tocca Iscriviti nella pagina che si apre. Le impostazioni tengono questa scelta in Sicurezza.</string>
+    <string name="cookie_offer_text">Okapi può nascondere gli avvisi degli strumenti di consenso ai cookie più comuni su ogni sito, in ogni profilo. Nascondere un avviso non risponde nulla, quindi non accetti e non rifiuti nulla. Le impostazioni tengono questa scelta in Sicurezza.</string>
     <string name="cookie_offer_keep">Lasciali</string>
     <string name="cookie_offer_hide">Nascondili</string>
     <string name="reading_copy_note">Questa pagina non si è caricata, quindi questa è la copia che Okapi ha tenuto quando l\'hai aggiunta all\'elenco di lettura. Potrebbe non essere aggiornata. Chiudi la modalità lettura per riprovare.</string>

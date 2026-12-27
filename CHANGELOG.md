@@ -792,6 +792,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A redirect loop, a proxy that doesn't answer, a damaged page and a secure connection that couldn't be set up each get their own error page. A redirect loop's page offers "Clear cookies and site data".
 - When extension update checks fail, Okapi tries again after an hour, then 6 hours, then once a day, and says so once after 3 days.
 - A photo or video taken for a page whose file field closed meanwhile, as when Android ended Okapi, is deleted at once, and Okapi says so.
+- Okapi hides cookie notices itself, from 21 common consent tools such as OneTrust, Cookiebot and Didomi, and lets a page they held still scroll again. It answers nothing, so a site gets no consent from you. It is on for a new install. An install from before is asked once and not changed, and a site's Site settings can show its notice again. Settings → "Hide cookie notices" no longer opens uBlock Origin's list.
 
 ### Known limits
 
