@@ -12,14 +12,40 @@ import org.mozilla.geckoview.GeckoPreferenceController
  */
 @androidx.annotation.OptIn(markerClass = [ExperimentalGeckoViewApi::class])
 class PurgeBounceTrackersAtOnce : ExternalResource() {
-    override fun before() = onMain {
-        Engine.runtime(InstrumentationRegistry.getInstrumentation().targetContext)
-        PREFS.forEach { (name, value) -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER) }
+    override fun before() {
+        onMain { Engine.runtime(InstrumentationRegistry.getInstrumentation().targetContext) }
+        PREFS.forEach { (name, value) -> setAndWait(name, value) }
     }
 
     override fun after() = onMain { PREFS.keys.forEach { GeckoPreferenceController.clearGeckoUserPref(it) } }
 
-    private companion object {
+    companion object {
+        /**
+         * Sets the engine preference [name] to [value] and returns once the engine reads it back:
+         * the engine sets it on its own thread, and a test that goes on at once may run before it.
+         */
+        fun setAndWait(name: String, value: Any) {
+            val set = onMain {
+                when (value) {
+                    is Int -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
+                    is String -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
+                    is Boolean -> GeckoPreferenceController.setGeckoPref(name, value, GeckoPreferenceController.PREF_BRANCH_USER)
+                    else -> error("no engine preference of $value")
+                }
+            }
+            set.poll(10_000)
+            awaitPref(name, value)
+        }
+
+        /** Returns once the engine reads [value] for the preference [name]. */
+        fun awaitPref(name: String, value: Any) {
+            val deadline = System.currentTimeMillis() + 10_000
+            while (onMain { GeckoPreferenceController.getGeckoPref(name) }.poll(10_000)?.value != value) {
+                check(System.currentTimeMillis() < deadline) { "The engine never read $name = $value" }
+                Thread.sleep(100)
+            }
+        }
+
         val PREFS = mapOf(
             "privacy.bounceTrackingProtection.bounceTrackingGracePeriodSec" to 0,
             "privacy.bounceTrackingProtection.bounceTrackingPurgeTimerPeriodSec" to 1,

@@ -46,9 +46,9 @@ class BounceTrackingTest {
     private lateinit var tab: Tab
 
     @Before
-    fun names() = onMain {
-        GeckoPreferenceController.setGeckoPref("network.dns.localDomains", "$start,$tracker,$destination,$listed", GeckoPreferenceController.PREF_BRANCH_USER)
-        tab = Tab(context, WebProfile.of(ProfileId("test-bounce-$run")))
+    fun names() {
+        PurgeBounceTrackersAtOnce.setAndWait("network.dns.localDomains", "$start,$tracker,$destination,$listed")
+        onMain { tab = Tab(context, WebProfile.of(ProfileId("test-bounce-$run"))) }
     }
 
     @After
@@ -77,6 +77,8 @@ class BounceTrackingTest {
         val mode = onMain { settings.bounceTrackingProtectionMode }
         onMain { settings.setBounceTrackingProtectionMode(ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED) }
         try {
+            // The runtime hands the mode to the engine on its own thread: the bounce must come after it.
+            PurgeBounceTrackersAtOnce.awaitPref(MODE_PREF, ContentBlocking.BounceTrackingProtectionMode.BOUNCE_TRACKING_PROTECTION_MODE_ENABLED)
             bounce()
             var look = 0
             val deadline = System.currentTimeMillis() + 30_000
@@ -86,6 +88,7 @@ class BounceTrackingTest {
             }
         } finally {
             onMain { settings.setBounceTrackingProtectionMode(mode) }
+            PurgeBounceTrackersAtOnce.awaitPref(MODE_PREF, mode)
         }
     }
 
@@ -111,6 +114,10 @@ class BounceTrackingTest {
             // Blocked, the Tab shows uBlock Origin's page that says so instead of the destination.
             await("the redirect", timeoutMs = 20_000) { !tab.isLoading && tab.url?.contains("/go$n") != true }
         } while (server.requests.any { it.first == "/bounce$n" })
+    }
+
+    private companion object {
+        const val MODE_PREF = "privacy.bounceTrackingProtection.mode"
     }
 
     private fun url(host: String, path: String) = server.url(path).replace("127.0.0.1", host)
