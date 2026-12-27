@@ -8,7 +8,8 @@ import java.io.File
 /**
  * The built-in extension comes in two copies: the release one (`src/main/assets/okapi`) and the
  * debug one (`src/debug/assets/okapi`), which also lets tests run scripts in a page, read and
- * remove cookies, and list the Tabs. Only that may differ between them.
+ * remove cookies, list the Tabs, and ask which process shows a page. Only that may differ
+ * between them.
  */
 class BridgeManifestTest {
     // Gradle runs unit tests from the module's folder.
@@ -22,6 +23,7 @@ class BridgeManifestTest {
         assertFalse(release.contains("test-background.js"))
         assertFalse(release.contains("\"cookies\""))
         assertFalse(release.contains("\"tabs\""))
+        assertFalse(release.contains("okapiTest"))
         assertFalse(File("src/main/assets/okapi/page.js").readText().contains("eval("))
     }
 
@@ -32,6 +34,12 @@ class BridgeManifestTest {
             .replace("\"reader.js\"]", "\"reader.js\", \"test.js\"]")
             .replace("\"scripts\": [\"background.js\"]", "\"scripts\": [\"background.js\", \"test-background.js\"]")
             .replace("\"geckoViewAddons\", \"<all_urls>\"]", "\"geckoViewAddons\", \"<all_urls>\", \"cookies\", \"tabs\"]")
+            .replace(
+                "        \"paths\": [[\"okapiEngine\"]]\n      }\n    }\n",
+                "        \"paths\": [[\"okapiEngine\"]]\n      }\n    },\n    \"okapiTest\": {\n      \"schema\": \"test-engine/schema.json\",\n" +
+                    "      \"parent\": {\n        \"scopes\": [\"addon_parent\"],\n        \"script\": \"test-engine/api.js\",\n" +
+                    "        \"paths\": [[\"okapiTest\"]]\n      }\n    }\n",
+            )
         assertEquals(expected, debug)
     }
 

@@ -720,7 +720,9 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Round six, protections and memory, 2026-12-27
 
+- Each page process now runs as an Android isolated process, started from a zygote of Okapi's own. A page that breaks the engine's renderer can no longer read the app's files, where the engine keeps every Profile's cookies, or use the app's camera, microphone and location permissions. Okapi also names site isolation for every site, GeckoView 162's own default, so an engine update can't drop it. `ProcessIsolationTest` shows on the device that no two Profiles, no Private Tab store and no two sites share a page process (ADR 0019).
 - While a file downloads, the Downloads list asks Android each second only about the running downloads, not about every file in the list.
+- `LowMemoryTest` measures what happens when memory runs short with the live-Tab limit reached, on 2, 3 and 4 GB emulators: the memory killer ends the page that takes the memory, Okapi's main process and its sign-ins stay, and each Tab loads again when shown ([live-tab-memory.md](docs/research/live-tab-memory.md)).
 
 ### Known limits
 

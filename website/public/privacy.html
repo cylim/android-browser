@@ -45,7 +45,7 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="pp-title">
       <div class="hero-text">
-        <p class="eyebrow">Effective date: <time datetime="2026-12-26">26 December 2026</time></p>
+        <p class="eyebrow">Effective date: <time datetime="2026-12-27">27 December 2026</time></p>
         <h1 id="pp-title">Privacy policy</h1>
         <p class="lede">This policy covers Okapi by JRNY, the Android app with the application ID <code>app.jrny.browser</code>. It says what the app keeps on your device, what it sends off your device and who receives it, and how you delete it.</p>
         <p class="lede">In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names, and, only if you turn on push, to the push server of the distributor app you choose, which learns which sites notify you but not what they say.</p>
@@ -319,6 +319,7 @@
       <ul class="checks">
         <li><b>No server.</b> We have no copy of your data to lose.</li>
         <li><b>Separate Profiles.</b> Each Profile has its own web data store. A Move to another Profile carries only the page's address.</li>
+        <li><b>Separate page processes.</b> Each site of each Profile loads in page processes of its own, which Android keeps apart from the app's files and permissions. A page that breaks the engine's renderer reaches only its own site's data in its own Profile.</li>
         <li><b>Private storage.</b> App data stays in the app's private storage, and Android's cloud backups and device transfers leave it out.</li>
         <li><b>Encrypted backups.</b> A backup file you export is encrypted with your password unless you choose otherwise.</li>
         <li><b>Suggestions over HTTPS.</b> Search suggestion requests use HTTPS and carry no cookies.</li>

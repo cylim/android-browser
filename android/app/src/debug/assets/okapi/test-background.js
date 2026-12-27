@@ -1,9 +1,10 @@
 "use strict";
 // Debug builds only: lets ExtensionCookiesTest see what an extension with the cookies permission
-// can do to the cookies of a Profile (SPEC, "Extensions"), and LocksUiTest which Tabs an extension
-// with the tabs permission lists (SPEC, "Locks"). The release extension has neither permission
-// and no such script.
-browser.runtime.onMessage.addListener((message) => {
+// can do to the cookies of a Profile (SPEC, "Extensions"), LocksUiTest which Tabs an extension
+// with the tabs permission lists (SPEC, "Locks"), and ProcessIsolationTest which process shows a
+// page (SPEC, "Profiles"). The release extension has neither permission, no such script and no
+// okapiTest API.
+browser.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === "test-cookies") {
     return browser.cookies.getAll({}).then((all) => all.map((c) => `${c.name}=${c.value}`));
   }
@@ -12,6 +13,9 @@ browser.runtime.onMessage.addListener((message) => {
   }
   if (message?.type === "test-remove-cookie") {
     return browser.cookies.remove({ url: message.url, name: message.name }).then(() => true);
+  }
+  if (message?.type === "test-process") {
+    return browser.okapiTest.processOf(sender.tab.id);
   }
   return undefined;
 });

@@ -30,6 +30,10 @@ Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mo
 
 The website also publishes these steps as [security.txt](website/public/.well-known/security.txt) (RFC 9116).
 
+## What a broken page can reach
+
+Okapi's engine loads each site of each Profile, and of each Private Tab store, in page processes of its own. Each page process is an Android isolated process: it has no access to the app's files and none of its Android permissions. A page that breaks its renderer through a bug in the engine can read the pages, cookies and storage of its own site and store only. To reach another Profile, another site or what the app keeps on disk, it needs a second bug, in the engine's main process or its GPU process, which run as the app. [ADR 0019](docs/adr/0019-site-isolation-in-isolated-processes.md) has the details and what Firefox and Chrome ship. Report such a chain to Mozilla, and to us if Okapi's settings make it easier.
+
 ## Supported versions
 
 Only the latest release receives security fixes.

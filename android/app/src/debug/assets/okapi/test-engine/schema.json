@@ -1,0 +1,15 @@
+[
+  {
+    "namespace": "okapiTest",
+    "description": "Debug builds only: what instrumented tests read from the engine.",
+    "functions": [
+      {
+        "name": "processOf",
+        "type": "function",
+        "async": true,
+        "description": "The process that shows a Tab's page: its pid and the engine's name for it.",
+        "parameters": [{ "name": "tabId", "type": "integer" }]
+      }
+    ]
+  }
+]
