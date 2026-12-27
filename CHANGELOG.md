@@ -780,6 +780,7 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Protections, forms and notices, round seven, 2026-12-28
 
 - A frame an extension puts into a page, such as uBlock Origin's element picker or a password manager's menu, loads, when the extension lets pages load it. A page that frames an extension's address itself is still refused.
+- A site notification's icon is fetched in the engine's private store, without keeping a copy or following a redirect, and never from a device on your own network unless that device sent the notification.
 
 ### Known limits
 
