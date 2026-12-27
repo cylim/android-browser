@@ -25,7 +25,12 @@ class FindInPage(private val session: () -> GeckoSession) {
         val finder = session().finder
         if (text.isEmpty()) return finder.clear()
         finder.displayFlags = GeckoSession.FINDER_DISPLAY_HIGHLIGHT_ALL
-        finder.find(text, 0).accept { result -> showFound(text, result) }
+        finder.find(text, 0).accept { result ->
+            // The engine drops the flag while the page's finder has never searched. Once it has
+            // answered, it holds it.
+            if (state?.query == text) finder.displayFlags = GeckoSession.FINDER_DISPLAY_HIGHLIGHT_ALL
+            showFound(text, result)
+        }
     }
 
     /** Moves to the next match, or the one before with [forward] false. */

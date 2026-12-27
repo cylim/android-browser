@@ -1,5 +1,8 @@
 package app.jrny.browser.ui
 
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -137,6 +140,62 @@ class PageToolsUiTest {
         compose.onNodeWithTag("find-close").performClick()
         compose.onNodeWithTag("find-bar").assertDoesNotExist()
         compose.onNodeWithTag("address").assertExists()
+    }
+
+    /**
+     * Every match is marked, not only the current one. The words are white on white, so the
+     * page shows a band of colored rows only where the engine marks a match.
+     */
+    @Test
+    fun findMarksEveryMatchOnThePage() {
+        val words = (0..2).joinToString("") { "<p style='position:absolute;left:16px;top:${40 + it * 200}px;margin:0;font:48px monospace;color:#fff'>okapi</p>" }
+        server = TestServer(mapOf("/marks" to "<meta name=color-scheme content=light><title>marks</title><body style='background:#fff;margin:0'>$words"))
+        loadPage(server!!.url("/marks"), "marks")
+        show(PHONE_PORTRAIT)
+        compose.waitForIdle()
+        assertEquals("marks before any find", 0, markedBands(capture()))
+        openFind()
+        compose.onNodeWithTag("find-field").performTextInput("okapi")
+        compose.waitUntil(10_000) { tab.findInPage.state?.total == 3 }
+        assertEquals("matches marked on the page", 3, bandsOnceSettled())
+        // Moving to the next match keeps the others marked.
+        compose.onNodeWithTag("find-next").performClick()
+        compose.waitUntil(10_000) { tab.findInPage.state?.current == 2 }
+        assertEquals("matches marked after the next one", 3, bandsOnceSettled())
+    }
+
+    /** The marked bands once there are 3, or what shows after 5 seconds. */
+    private fun bandsOnceSettled(): Int {
+        var bands = markedBands(capture())
+        val until = SystemClock.uptimeMillis() + 5_000
+        while (bands != 3 && SystemClock.uptimeMillis() < until) {
+            Thread.sleep(200)
+            bands = markedBands(capture())
+        }
+        return bands
+    }
+
+    private fun capture(): Bitmap {
+        var view: PageGeckoView? = null
+        compose.runOnUiThread { view = SessionViews.viewOf(tab.session) as PageGeckoView }
+        var shot: Bitmap? = null
+        compose.runOnUiThread { view!!.capturePixels().accept { shot = it } }
+        compose.waitUntil(10_000) { shot != null }
+        return shot!!
+    }
+
+    /** How many separate runs of rows of [shot] hold a pixel that isn't white. */
+    private fun markedBands(shot: Bitmap): Int {
+        val row = IntArray(shot.width)
+        var bands = 0
+        var inBand = false
+        for (y in 0 until shot.height) {
+            shot.getPixels(row, 0, shot.width, 0, y, shot.width, 1)
+            val marked = row.any { Color.red(it) < 230 || Color.green(it) < 230 || Color.blue(it) < 230 }
+            if (marked && !inBand) bands++
+            inBand = marked
+        }
+        return bands
     }
 
     @Test

@@ -1,0 +1,101 @@
+package app.jrny.browser.ui
+
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.engine.Engine
+import app.jrny.browser.engine.Extensions
+import app.jrny.browser.ui.theme.JrnyTheme
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/**
+ * An extension's optional permissions and sites (SPEC, "Extensions"): each has a switch in its
+ * panel that gives it and takes it back, with the debug build's own test extension
+ * (`src/debug/assets/optional-test`).
+ */
+@RunWith(AndroidJUnit4::class)
+class ExtensionOptionalPermissionsTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    /** What the person gave the test extension. Call it on the main thread, as [await] does. */
+    private fun granted() =
+        Extensions.installed.first { it.id == ID }.metaData.let { it.grantedOptionalPermissions.toList() + it.grantedOptionalOrigins }
+
+    @Before
+    fun install() {
+        val done = CountDownLatch(1)
+        onMain { Engine.runtime(context).webExtensionController.installBuiltIn(LOCATION).accept({ done.countDown() }, { done.countDown() }) }
+        assertTrue("not installed", done.await(30, TimeUnit.SECONDS))
+        await("listed", 30_000) { Extensions.installed.any { it.id == ID } }
+    }
+
+    @After
+    fun uninstall() {
+        val done = CountDownLatch(1)
+        onMain {
+            Engine.runtime(context).webExtensionController.list().accept({ all ->
+                val found = all.orEmpty().firstOrNull { it.id == ID }
+                if (found == null) done.countDown() else Engine.runtime(context).webExtensionController.uninstall(found).accept({ done.countDown() }, { done.countDown() })
+            }, { done.countDown() })
+        }
+        done.await(30, TimeUnit.SECONDS)
+    }
+
+    @Test
+    fun eachOptionalPermissionAndSiteIsGivenAndTakenBackWithItsSwitch() {
+        compose.setContent {
+            JrnyTheme { ExtensionPanel(ID, listOf(TestProfiles.personal, TestProfiles.work), onWorksIn = { _, _ -> }, onBack = {}, onClose = {}, contentPadding = androidx.compose.foundation.layout.PaddingValues()) }
+        }
+        val navigation = compose.onNodeWithTag("extension-optional-webNavigation")
+        val site = compose.onNodeWithTag("extension-optional-https://example.com/*")
+        navigation.performScrollTo().assertIsOff()
+        site.performScrollTo().assertIsOff()
+
+        navigation.performClick()
+        await("navigation given", 15_000) { "webNavigation" in granted() }
+        navigation.performScrollTo().assertIsOn()
+        site.performClick()
+        await("the site given", 15_000) { "https://example.com/*" in granted() }
+        site.performScrollTo().assertIsOn()
+
+        navigation.performClick()
+        await("navigation taken back", 15_000) { "webNavigation" !in granted() }
+        site.performScrollTo().performClick()
+        await("the site taken back", 15_000) { granted().isEmpty() }
+        navigation.performScrollTo().assertIsOff()
+        site.performScrollTo().assertIsOff()
+
+        // With cookies, the extension reads every Profile's, so it can't be kept to some; taken
+        // back, the boxes come back.
+        compose.onNodeWithTag("extension-profile-${TestProfiles.work.id.value}").performScrollTo()
+        compose.onNodeWithTag("extension-optional-cookies").performScrollTo().performClick()
+        await("cookies given", 15_000) { "cookies" in granted() }
+        compose.onNodeWithTag("extension-cannot-limit").performScrollTo()
+        compose.onNodeWithTag("extension-optional-cookies").performScrollTo().performClick()
+        await("cookies taken back", 15_000) { granted().isEmpty() }
+        compose.onNodeWithTag("extension-profile-${TestProfiles.work.id.value}").performScrollTo()
+    }
+
+    private companion object {
+        const val ID = "optional-test@okapi.jrny.app"
+        const val LOCATION = "resource://android/assets/optional-test/"
+    }
+}

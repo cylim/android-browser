@@ -1042,4 +1042,8 @@
     <string name="in_other_window">Na outra janela</string>
     <string name="opened_in_other_window">Aberto na outra janela</string>
     <string name="extension_paused_other_window">Pausada enquanto %1$s aparece na outra janela</string>
+    <string name="extension_optional_permissions">Só se você permitir</string>
+    <string name="no_window_one_profile">Uma segunda janela mostra outro perfil. Adicione um perfil primeiro.</string>
+    <string name="no_window_memory">Este dispositivo tem pouca memória para uma segunda janela.</string>
+    <string name="no_window_room">Neste celular, uma segunda janela cobriria esta. Ative a tela dividida primeiro.</string>
 </resources>

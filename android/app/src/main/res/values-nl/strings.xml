@@ -1016,4 +1016,8 @@
     <string name="in_other_window">In het andere venster</string>
     <string name="opened_in_other_window">Geopend in het andere venster</string>
     <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>
+    <string name="extension_optional_permissions">Alleen als je het toestaat</string>
+    <string name="no_window_one_profile">Een tweede venster toont een ander profiel. Voeg eerst een profiel toe.</string>
+    <string name="no_window_memory">Dit apparaat heeft te weinig geheugen voor een tweede venster.</string>
+    <string name="no_window_room">Op deze telefoon zou een tweede venster dit venster bedekken. Start eerst het gesplitste scherm.</string>
 </resources>

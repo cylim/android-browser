@@ -113,7 +113,13 @@ class ShortcutKeys(context: Context, private val take: (KeyEvent) -> Boolean) : 
  * [address], read by the address field wherever it is shown; a [panel] in the page's place, which
  * the window opens and clears; and [print], which needs the activity.
  */
-class ShortcutRequests(val print: (Tab) -> Unit = {}) {
+class ShortcutRequests(
+    val print: (Tab) -> Unit = {},
+    /** Whether Android puts a second window beside this one (`roomForSecondWindow`). */
+    val roomForSecondWindow: () -> Boolean = { false },
+    /** Tells the person something, such as why Ctrl+N opened no window. */
+    val say: (Int) -> Unit = {},
+) {
     val address = mutableIntStateOf(0)
     val panel = mutableStateOf<Panel?>(null)
 
@@ -145,7 +151,8 @@ fun BrowserState.run(shortcut: Shortcut, requests: ShortcutRequests): Boolean {
     when (shortcut) {
         Shortcut.NewTab -> openTab(current.profile)
         Shortcut.NewPrivateTab -> openPrivateTab(current.profile)
-        Shortcut.NewWindow -> openAnotherWindow()
+        // Where the Profile menu wouldn't offer a window, nor does Ctrl+N, and it says why.
+        Shortcut.NewWindow -> openAnotherWindow(requests.roomForSecondWindow())?.let { requests.say(it.reason) }
         Shortcut.CloseTab -> closeTab(selected.id)
         // The Tab that just closed, or else the newest on the list of recently closed Tabs.
         Shortcut.ReopenClosedTab -> if (justClosed.isNotEmpty()) {

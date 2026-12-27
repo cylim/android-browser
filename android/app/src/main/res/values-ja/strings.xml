@@ -990,4 +990,8 @@
     <string name="in_other_window">もう一方のウィンドウに表示中</string>
     <string name="opened_in_other_window">もう一方のウィンドウで開きました</string>
     <string name="extension_paused_other_window">%1$s がもう一方のウィンドウに表示されている間は一時停止中</string>
+    <string name="extension_optional_permissions">許可した場合のみ</string>
+    <string name="no_window_one_profile">2 つ目のウィンドウには別のプロファイルを表示します。先にプロファイルを追加してください。</string>
+    <string name="no_window_memory">このデバイスはメモリが少ないため、2 つ目のウィンドウを開けません。</string>
+    <string name="no_window_room">このスマートフォンでは、2 つ目のウィンドウがこのウィンドウを覆います。先に分割画面にしてください。</string>
 </resources>

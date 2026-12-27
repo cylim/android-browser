@@ -718,6 +718,13 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - On Android 12 and before, a closed second window no longer stays in memory. Okapi asks the application, not the window, for the network service, which Android keeps in a static field with the context that first asked.
 
+### Everyday use, round 6, 2026-12-27
+
+- Find in page sets "highlight every match" again once the first search has answered, since the engine drops the setting while the page's finder has never searched.
+- An extension's panel has a switch for each optional permission and site it declared, to give it or take it back. Taking back the cookies permission brings back "Works in".
+- Ctrl+N opens a second window only where the Profile menu offers one. Elsewhere it says why, such as that on this phone the window would cover the first.
+- On Android 12, a link that opens a new Tab just as an empty Tab's address field asks for the keyboard no longer leaves the keyboard over the page.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

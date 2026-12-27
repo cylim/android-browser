@@ -103,6 +103,7 @@ import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.tab.Article
+import app.jrny.browser.window.NoSecondWindow
 import app.jrny.browser.window.ProfileWindow
 import app.jrny.browser.window.OpenWindows
 import kotlinx.coroutines.CoroutineScope
@@ -1713,13 +1714,14 @@ class BrowserState(
 
     /**
      * Ctrl+N (SPEC, "Keyboard shortcuts"): the other browser window comes to the front, or a new
-     * one opens with the first Profile this one doesn't show. Not on a device that keeps fewer
-     * than 3 Tabs live.
+     * one opens with the first Profile this one doesn't show, where the Profile menu would offer
+     * it: with [room] beside this window. Returns why it didn't, or null.
      */
-    fun openAnotherWindow() {
-        if (liveTabLimit < 3) return
-        windows.all.firstOrNull { it !== this }?.let { return it.bringToFront() }
-        profiles.value.firstOrNull { it.id != profile }?.let(::openInNewWindow)
+    fun openAnotherWindow(room: Boolean): NoSecondWindow? {
+        val other = windows.all.firstOrNull { it !== this }
+        NoSecondWindow.of(profiles.value.size, liveTabLimit, room, other != null)?.let { return it }
+        if (other != null) other.bringToFront() else profiles.value.firstOrNull { it.id != profile }?.let(::openInNewWindow)
+        return null
     }
 
     /** The Profile the other browser window shows, or null while there is no other. Compose state. */

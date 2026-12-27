@@ -990,4 +990,8 @@
     <string name="in_other_window">Trong cửa sổ kia</string>
     <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
     <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
+    <string name="extension_optional_permissions">Chỉ khi bạn cho phép</string>
+    <string name="no_window_one_profile">Cửa sổ thứ hai hiện một hồ sơ khác. Hãy thêm hồ sơ trước.</string>
+    <string name="no_window_memory">Thiết bị này không đủ bộ nhớ cho cửa sổ thứ hai.</string>
+    <string name="no_window_room">Trên điện thoại này, cửa sổ thứ hai sẽ che cửa sổ này. Hãy bật chia đôi màn hình trước.</string>
 </resources>

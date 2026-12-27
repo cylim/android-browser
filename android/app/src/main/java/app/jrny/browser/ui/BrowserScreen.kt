@@ -128,7 +128,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         (context as? android.app.Activity)?.isInMultiWindowMode == true,
         android.os.Build.VERSION.SDK_INT,
     )
-    val openInWindow: ((Profile) -> Unit)? = if (all.size > 1 && browser.liveTabLimit >= 3 && (roomForTwo || elsewhere != null)) {
+    val openInWindow: ((Profile) -> Unit)? = if (app.jrny.browser.window.NoSecondWindow.of(all.size, browser.liveTabLimit, roomForTwo, elsewhere != null) == null) {
         { other ->
             browser.openInNewWindow(other)
             @Suppress("DEPRECATION")

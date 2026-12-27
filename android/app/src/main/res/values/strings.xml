@@ -1059,4 +1059,8 @@
     <string name="in_other_window">In the other window</string>
     <string name="opened_in_other_window">Opened in the other window</string>
     <string name="extension_paused_other_window">Paused while %1$s shows in the other window</string>
+    <string name="extension_optional_permissions">Only if you allow it</string>
+    <string name="no_window_one_profile">A second window shows another Profile. Add a Profile first.</string>
+    <string name="no_window_memory">This device has too little memory for a second window.</string>
+    <string name="no_window_room">On this phone, a second window would cover this one. Start split screen first.</string>
 </resources>

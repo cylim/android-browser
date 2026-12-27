@@ -1120,4 +1120,8 @@
     <string name="in_other_window">في النافذة الأخرى</string>
     <string name="opened_in_other_window">فُتح في النافذة الأخرى</string>
     <string name="extension_paused_other_window">متوقفة مؤقتًا ما دام %1$s ظاهرًا في النافذة الأخرى</string>
+    <string name="extension_optional_permissions">فقط إذا سمحت بذلك</string>
+    <string name="no_window_one_profile">تعرض النافذة الثانية ملفًا شخصيًا آخر. أضف ملفًا شخصيًا أولًا.</string>
+    <string name="no_window_memory">ذاكرة هذا الجهاز أقل من أن تكفي لنافذة ثانية.</string>
+    <string name="no_window_room">على هذا الهاتف، ستغطي النافذة الثانية هذه النافذة. ابدأ تقسيم الشاشة أولًا.</string>
 </resources>

@@ -990,4 +990,8 @@
     <string name="in_other_window">在另一个窗口中</string>
     <string name="opened_in_other_window">已在另一个窗口中打开</string>
     <string name="extension_paused_other_window">%1$s 显示在另一个窗口中时暂停</string>
+    <string name="extension_optional_permissions">仅在你允许时</string>
+    <string name="no_window_one_profile">第二个窗口显示另一个个人资料。请先添加个人资料。</string>
+    <string name="no_window_memory">此设备内存不足，无法打开第二个窗口。</string>
+    <string name="no_window_room">在这部手机上，第二个窗口会遮住当前窗口。请先开启分屏。</string>
 </resources>

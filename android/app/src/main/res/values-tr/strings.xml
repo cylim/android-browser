@@ -1016,4 +1016,8 @@
     <string name="in_other_window">Diğer pencerede</string>
     <string name="opened_in_other_window">Diğer pencerede açıldı</string>
     <string name="extension_paused_other_window">%1$s diğer pencerede gösterildiği sürece duraklatıldı</string>
+    <string name="extension_optional_permissions">Yalnızca izin verirseniz</string>
+    <string name="no_window_one_profile">İkinci pencere başka bir profili gösterir. Önce bir profil ekleyin.</string>
+    <string name="no_window_memory">Bu cihazda ikinci bir pencere için yeterli bellek yok.</string>
+    <string name="no_window_room">Bu telefonda ikinci bir pencere bunu kapatır. Önce bölünmüş ekranı başlatın.</string>
 </resources>

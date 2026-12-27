@@ -1042,4 +1042,8 @@
     <string name="in_other_window">Dans l\'autre fenêtre</string>
     <string name="opened_in_other_window">Ouvert dans l\'autre fenêtre</string>
     <string name="extension_paused_other_window">En pause tant que %1$s est affiché dans l\'autre fenêtre</string>
+    <string name="extension_optional_permissions">Seulement si vous l\'autorisez</string>
+    <string name="no_window_one_profile">Une deuxième fenêtre affiche un autre profil. Ajoutez d\'abord un profil.</string>
+    <string name="no_window_memory">Cet appareil n\'a pas assez de mémoire pour une deuxième fenêtre.</string>
+    <string name="no_window_room">Sur ce téléphone, une deuxième fenêtre couvrirait celle-ci. Passez d\'abord en écran partagé.</string>
 </resources>

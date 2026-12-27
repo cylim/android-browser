@@ -31,6 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import android.os.SystemClock
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -75,6 +82,7 @@ class AddressDraft {
  * BrowserScreen moves one instance of this field between the layouts (movableContentOf), and
  * passes the current [layout], so the field takes focus back after a move.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddressField(
     tab: Tab,
@@ -253,6 +261,18 @@ fun AddressField(
     LaunchedEffect(layout) {
         if (tab.url == null && !linked || editing != null) focusRequester.requestFocus()
     }
+    // A Tab shown with a page takes away a keyboard that the field of the Tab before had just
+    // asked for: that field left the screen, and nothing on the page takes typing. On Android 12
+    // the keyboard comes a moment after its field went, so the field watches for it a while.
+    val view = LocalView.current
+    val keyboardShows = WindowInsets.isImeVisible
+    val shownAt = remember { SystemClock.uptimeMillis() }
+    LaunchedEffect(keyboardShows) {
+        if (!keyboardShows || tab.url == null && !linked || editing != null) return@LaunchedEffect
+        if (SystemClock.uptimeMillis() - shownAt > KEYBOARD_LEFT_BEHIND_MS) return@LaunchedEffect
+        val window = view.context.findActivity()?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.ime())
+    }
 
     // A page that comes into the empty Tab while the field waits, empty, for an address, as when
     // a link starts Okapi, ends that edit: the field shows the page's site and its connection.
@@ -347,6 +367,9 @@ private fun SiteOwner(site: String) {
         )
     }
 }
+
+/** How long after it shows a Tab's field puts away a keyboard that the field of the Tab before left behind. */
+private const val KEYBOARD_LEFT_BEHIND_MS = 2_000L
 
 /** The least size of the site's owner in the address field, in dp so that large text can still fit. */
 private val SITE_OWNER_MIN = 12.dp

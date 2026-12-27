@@ -1016,4 +1016,8 @@
     <string name="in_other_window">दूसरी विंडो में</string>
     <string name="opened_in_other_window">दूसरी विंडो में खोला गया</string>
     <string name="extension_paused_other_window">जब तक %1$s दूसरी विंडो में दिख रहा है, तब तक रुका हुआ है</string>
+    <string name="extension_optional_permissions">केवल आपकी अनुमति से</string>
+    <string name="no_window_one_profile">दूसरी विंडो में दूसरी प्रोफ़ाइल दिखती है। पहले एक प्रोफ़ाइल जोड़ें।</string>
+    <string name="no_window_memory">इस डिवाइस में दूसरी विंडो के लिए पर्याप्त मेमोरी नहीं है।</string>
+    <string name="no_window_room">इस फ़ोन पर दूसरी विंडो इस विंडो को ढक देगी। पहले स्प्लिट स्क्रीन शुरू करें।</string>
 </resources>

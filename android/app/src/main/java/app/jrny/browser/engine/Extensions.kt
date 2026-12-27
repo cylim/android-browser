@@ -288,6 +288,24 @@ object Extensions : ExtensionSwitch {
         runtime?.webExtensionController?.setAllowedInPrivateBrowsing(extension, allowed)?.accept({ refresh() }, { refresh() })
     }
 
+    /**
+     * Gives [extension] one of the optional permissions or sites it declared, or takes it back
+     * (SPEC, "Extensions"). Giving a limited extension the cookies permission ends its limit, as
+     * its row says first (ADR 0009).
+     */
+    fun setOptional(extension: WebExtension, permission: String?, origin: String?, granted: Boolean) {
+        val controller = runtime?.webExtensionController ?: return
+        val permissions = listOfNotNull(permission).toTypedArray()
+        val origins = listOfNotNull(origin).toTypedArray()
+        val change = if (granted) {
+            if (limits.isLimited(extension.id) && !ExtensionLimits.canLimit(permissions.toList())) forgetLimit(extension.id)
+            controller.addOptionalPermissions(extension.id, permissions, origins, emptyArray())
+        } else {
+            controller.removeOptionalPermissions(extension.id, permissions, origins, emptyArray())
+        }
+        change.accept({ refresh() }, { refresh() })
+    }
+
     /** Removes [extension] with everything it kept. A default one isn't added again. */
     fun remove(extension: WebExtension) {
         closePagesOf(extension.id)
