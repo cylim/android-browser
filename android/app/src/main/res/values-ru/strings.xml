@@ -391,6 +391,7 @@
     <string name="record_video">Записать видео</string>
     <string name="file_not_handed">Okapi не удалось передать этот файл странице. Возможно, на устройстве закончилось место.</string>
     <string name="files_partly_handed">Файлов передано странице: %1$d из %2$d. Okapi не удалось скопировать остальные. Возможно, на устройстве закончилось место.</string>
+    <string name="folder_upload_unsupported">Эта страница просит целую папку. Okapi может передать ей файлы, но не папки.</string>
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>
@@ -670,6 +671,7 @@
     <string name="notification_download_paused_public">Скачивание приостановлено</string>
     <string name="notification_resume">Возобновить</string>
     <string name="download_so_far">%1$s на данный момент</string>
+    <string name="download_of_size">%1$s из %2$s</string>
     <string name="perm_site_and_subdomains">%1$s и его поддомены</string>
     <string name="extension_from_addons">С addons.mozilla.org</string>
     <string name="extension_from_site">Предлагается сайтом %1$s, а не addons.mozilla.org. Добавляйте, только если доверяете этому сайту.</string>

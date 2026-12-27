@@ -373,6 +373,7 @@
     <string name="record_video">Video kaydet</string>
     <string name="file_not_handed">Okapi bu dosyayı sayfaya veremedi. Cihazda yer kalmamış olabilir.</string>
     <string name="files_partly_handed">Sayfaya verilen dosyalar: %2$d dosyadan %1$d. Okapi diğerlerini kopyalayamadı. Cihazda yer kalmamış olabilir.</string>
+    <string name="folder_upload_unsupported">Bu sayfa bütün bir klasör istiyor. Okapi ona dosya verebilir, klasör veremez.</string>
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
@@ -634,6 +635,7 @@
     <string name="notification_download_paused_public">İndirme duraklatıldı</string>
     <string name="notification_resume">Devam et</string>
     <string name="download_so_far">Şimdiye kadar %1$s</string>
+    <string name="download_of_size">%2$s içinden %1$s</string>
     <string name="perm_site_and_subdomains">%1$s ve alt alan adları</string>
     <string name="extension_from_addons">addons.mozilla.org\'dan</string>
     <string name="extension_from_site">addons.mozilla.org değil, %1$s tarafından sunuluyor. Yalnızca bu siteye güveniyorsanız ekleyin.</string>

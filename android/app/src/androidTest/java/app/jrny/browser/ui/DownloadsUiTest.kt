@@ -231,14 +231,17 @@ class DownloadsUiTest {
     @Test
     fun theListShowsWhereEachDownloadStandsAndOpensFinishedFiles() {
         downloads = listOf(download(3, "running.pdf"), download(2, "done.pdf"), download(1, "failed.pdf"))
-        statuses = mapOf(3L to DownloadStatus.Running(0.4f), 2L to DownloadStatus.Done(2000), 1L to DownloadStatus.Failed())
+        statuses = mapOf(3L to DownloadStatus.Running(400_000, 1_000_000), 2L to DownloadStatus.Done(2000), 1L to DownloadStatus.Failed())
         show(TABLET_LANDSCAPE)
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
 
         compose.onNodeWithText("Downloading · 40%", substring = true).assertExists()
         // The size in the device's own format, which has its own spacing characters.
-        val size = Formatter.formatShortFileSize(InstrumentationRegistry.getInstrumentation().targetContext, 2000)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // A running file says how much of how much it has, as Chrome's row does.
+        compose.onNodeWithText("${Formatter.formatShortFileSize(context, 400_000)} of ${Formatter.formatShortFileSize(context, 1_000_000)}", substring = true).assertExists()
+        val size = Formatter.formatShortFileSize(context, 2000)
         compose.onNodeWithText(size, substring = true).assertExists()
         compose.onNodeWithText("Failed", substring = true).assertExists()
 
@@ -295,7 +298,7 @@ class DownloadsUiTest {
         compose.onNodeWithText("Connection lost", substring = true).assertExists()
 
         // The device is online again and Okapi fetches the file again, with no tap and no new row.
-        statuses = mapOf(1L to DownloadStatus.Running(0.3f))
+        statuses = mapOf(1L to DownloadStatus.Running(30, 100))
         retriedByItself++
         compose.waitUntil(5_000) { compose.onAllNodesWithText("Downloading · 30%", substring = true).fetchSemanticsNodes().isNotEmpty() }
         compose.onNodeWithContentDescription("Retry the download of broken.iso").assertDoesNotExist()
@@ -307,7 +310,7 @@ class DownloadsUiTest {
         fun saved(id: Long, name: String) = download(id, name).copy(fileUri = "content://test/$name", webFile = true)
         downloads = listOf(saved(4, "big.iso"), saved(3, "paused.iso"), saved(2, "full.iso"), saved(1, "done.pdf"))
         statuses = mapOf(
-            4L to DownloadStatus.Running(0.5f),
+            4L to DownloadStatus.Running(50, 100),
             3L to DownloadStatus.Failed(Failure.Paused, written = 12_000_000),
             2L to DownloadStatus.Failed(Failure.NoSpace),
             1L to DownloadStatus.Done(10),

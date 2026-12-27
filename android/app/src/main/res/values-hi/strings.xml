@@ -373,6 +373,7 @@
     <string name="record_video">वीडियो रिकॉर्ड करें</string>
     <string name="file_not_handed">Okapi यह फ़ाइल पेज को नहीं दे सका। डिवाइस में जगह खत्म हो सकती है।</string>
     <string name="files_partly_handed">पेज को दी गई फ़ाइलें: %2$d में से %1$d। Okapi बाकी फ़ाइलें कॉपी नहीं कर सका। डिवाइस में शायद जगह नहीं बची है।</string>
+    <string name="folder_upload_unsupported">यह पेज पूरा फ़ोल्डर मांग रहा है। Okapi इसे फ़ाइलें दे सकता है, फ़ोल्डर नहीं।</string>
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
@@ -634,6 +635,7 @@
     <string name="notification_download_paused_public">डाउनलोड रुका हुआ है</string>
     <string name="notification_resume">जारी रखें</string>
     <string name="download_so_far">अब तक %1$s</string>
+    <string name="download_of_size">%2$s में से %1$s</string>
     <string name="perm_site_and_subdomains">%1$s और उसके सबडोमेन</string>
     <string name="extension_from_addons">addons.mozilla.org से</string>
     <string name="extension_from_site">%1$s ने पेश किया है, addons.mozilla.org ने नहीं। इसे तभी जोड़ें जब आपको इस साइट पर भरोसा हो।</string>

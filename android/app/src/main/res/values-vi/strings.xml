@@ -364,6 +364,7 @@
     <string name="record_video">Quay video</string>
     <string name="file_not_handed">Okapi không thể chuyển tệp này cho trang. Thiết bị có thể đã hết dung lượng.</string>
     <string name="files_partly_handed">Số tệp đã chuyển cho trang: %1$d/%2$d. Okapi không sao chép được các tệp còn lại. Thiết bị có thể đã hết dung lượng.</string>
+    <string name="folder_upload_unsupported">Trang này yêu cầu cả một thư mục. Okapi có thể chuyển tệp, không chuyển thư mục.</string>
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
@@ -616,6 +617,7 @@
     <string name="notification_download_paused_public">Đã tạm dừng tải xuống</string>
     <string name="notification_resume">Tiếp tục</string>
     <string name="download_so_far">Đã tải %1$s</string>
+    <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s và các tên miền con</string>
     <string name="extension_from_addons">Từ addons.mozilla.org</string>
     <string name="extension_from_site">Do %1$s cung cấp, không phải addons.mozilla.org. Chỉ thêm nếu bạn tin trang này.</string>

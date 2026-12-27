@@ -364,6 +364,7 @@
     <string name="record_video">Rekam video</string>
     <string name="file_not_handed">Okapi tidak dapat memberikan file ini ke halaman. Ruang penyimpanan perangkat mungkin penuh.</string>
     <string name="files_partly_handed">File yang diserahkan ke halaman: %1$d dari %2$d. Okapi tidak dapat menyalin sisanya. Penyimpanan perangkat mungkin penuh.</string>
+    <string name="folder_upload_unsupported">Halaman ini meminta seluruh folder. Okapi dapat memberikan file, bukan folder.</string>
     <string name="http_auth_title">Masuk ke %1$s</string>
     <string name="http_auth_realm">Situs menyatakan: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi tidak menyimpan yang Anda ketik di sini. Pengelola sandi dapat mengisinya.</string>
@@ -616,6 +617,7 @@
     <string name="notification_download_paused_public">Unduhan dijeda</string>
     <string name="notification_resume">Lanjutkan</string>
     <string name="download_so_far">%1$s sejauh ini</string>
+    <string name="download_of_size">%1$s dari %2$s</string>
     <string name="perm_site_and_subdomains">%1$s dan subdomainnya</string>
     <string name="extension_from_addons">Dari addons.mozilla.org</string>
     <string name="extension_from_site">Ditawarkan oleh %1$s, bukan addons.mozilla.org. Tambahkan hanya jika Anda memercayai situs ini.</string>

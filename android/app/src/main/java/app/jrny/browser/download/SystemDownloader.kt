@@ -159,7 +159,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 found[rows.getLong(id)] = when (rows.getInt(status)) {
                     DownloadManager.STATUS_SUCCESSFUL -> DownloadStatus.Done(done)
                     DownloadManager.STATUS_FAILED -> DownloadStatus.Failed()
-                    else -> DownloadStatus.Running(if (size > 0) (done.toFloat() / size).coerceIn(0f, 1f) else null)
+                    else -> DownloadStatus.Running(done, size.coerceAtLeast(0))
                 }
             }
         }
@@ -242,7 +242,7 @@ class SystemDownloader(private val context: Context) : Downloader {
 
     override fun savedStatus(fileUri: String): DownloadStatus {
         writing[fileUri]?.let { progress ->
-            return DownloadStatus.Running(if (progress.size > 0) (progress.written.toFloat() / progress.size).coerceIn(0f, 1f) else null)
+            return DownloadStatus.Running(progress.written, progress.size.coerceAtLeast(0))
         }
         val columns = arrayOf(MediaStore.Downloads.SIZE, MediaStore.Downloads.IS_PENDING)
         return runCatching {

@@ -59,6 +59,7 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
 import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.address.AddressInput
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.Recording
@@ -2363,10 +2364,13 @@ class BrowserState(
     /**
      * Opens an Incoming Link, an address another app handed over, as a new Tab, and offers to
      * move it. A Site Rule that covers the address names the Profile, which becomes the Active
-     * Profile; without one the link opens in the Active Profile. The caller checks that [url] is
+     * Profile; without one the link opens in the Active Profile. The caller checks that [link] is
      * a web address.
      */
-    fun openIncomingLink(url: String) {
+    fun openIncomingLink(link: String) {
+        // Without its tracking parameters, as a tapped link loads (SPEC, "Tracking parameters"):
+        // an app that hands Okapi a link has no tap the page could see.
+        val url = TrackingParameters.strip(link)
         scope.launch {
             // The Profile can be deleted between choosing it and opening the Tab. Then nothing is
             // opened there, its rules are gone with it, and the next try chooses again.
@@ -2814,7 +2818,7 @@ class BrowserState(
             val saved = download.fileUri
             download.id to when {
                 // Once the file is written again, its own progress; until then it runs from the tap.
-                download.id in retrying -> saved?.let { downloader.savedStatus(it) as? DownloadStatus.Running } ?: DownloadStatus.Running(null)
+                download.id in retrying -> saved?.let { downloader.savedStatus(it) as? DownloadStatus.Running } ?: DownloadStatus.Running()
                 saved != null -> downloader.savedStatus(saved)
                 else -> byDownloadId[download.downloadId] ?: DownloadStatus.Gone
             }

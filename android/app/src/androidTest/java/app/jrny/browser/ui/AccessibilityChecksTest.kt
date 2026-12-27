@@ -143,7 +143,7 @@ class AccessibilityChecksTest {
             val folder = repositories.bookmarks.addFolder(profile.id, "Work")!!
             val docs = repositories.bookmarks.bookmarks(profile.id).first().first { it.url == "https://docs.example.com/" }
             repositories.bookmarks.move(docs, Folder(folder, "Work"))
-            for ((name, status) in listOf("report.pdf" to DownloadStatus.Running(0.4f), "photos.zip" to DownloadStatus.Failed(Failure.NoSpace))) {
+            for ((name, status) in listOf("report.pdf" to DownloadStatus.Running(400_000, 1_000_000), "photos.zip" to DownloadStatus.Failed(Failure.NoSpace))) {
                 val address = "content://test/accessibility/$name"
                 downloader.status[address] = status
                 repositories.downloads.addSaved(profile.id, address, DownloadRequest("https://files.example.com/$name", name, "application/octet-stream", 2_000_000))

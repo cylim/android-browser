@@ -28,6 +28,10 @@ class LinkWrappersTest {
             "https://www.google.com/url?q=$encoded&sa=D&source=editors",
             "https://www.google.com/url?url=$encoded&sa=t",
             "https://google.com/url?q=$encoded",
+            // Google's country sites, from a result link copied in Germany or Japan.
+            "https://www.google.de/url?q=$encoded&sa=t",
+            "https://www.google.co.jp/url?url=$encoded",
+            "https://www.google.com.br/url?q=$encoded",
             "https://l.facebook.com/l.php?u=$encoded&h=AT0",
             "https://lm.facebook.com/l.php?u=$encoded&h=AT0",
             "https://l.messenger.com/l.php?u=$encoded&h=AT0",

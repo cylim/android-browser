@@ -760,6 +760,20 @@ class BrowserStateTest {
     }
 
     @Test
+    fun anIncomingLinkLoadsWithoutItsTrackingParameters() {
+        TestServer(mapOf("/post?id=7" to "<title>post</title>")).use { server ->
+            val browser = newBrowser()
+            // As a messenger hands over a link a friend shared from Facebook.
+            onMain { browser.openIncomingLink(server.url("/post?fbclid=IwAR0abc&id=7&gclid=x#top")) }
+            await("link opened") { browser.incomingLinkTab != null }
+            assertEquals(server.url("/post?id=7#top"), active(browser).selected.url)
+            show(browser, active(browser).selected.id)
+            await("page asked for") { server.requests.any { it.first.startsWith("/post") } }
+            assertEquals(listOf("/post?id=7"), server.requests.map { it.first }.filter { it.startsWith("/post") })
+        }
+    }
+
+    @Test
     fun aSiteRuleSendsAnIncomingLinkToItsProfileWhichBecomesTheActiveProfile() {
         TestServer(mapOf("/work/board" to "<title>board</title>", "/news" to "<title>news</title>")).use { server ->
             val (personal, work) = personalAndWork()
@@ -1690,7 +1704,7 @@ class BrowserStateTest {
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/b.zip", "b.zip")) }
         await("b listed") { browser.downloads.value.size == 2 }
         val (b, a) = onMain { browser.downloads.value }
-        downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
+        downloader.status[b.fileUri!!] = DownloadStatus.Running(50, 100)
 
         val profile = active(browser).profile
         onMain { browser.clearBrowsingData(profile, setOf(BrowsingData.Downloads)) }
@@ -1788,7 +1802,7 @@ class BrowserStateTest {
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/c.zip", "c.zip")) }
         await("listed") { browser.downloads.value.size == 3 }
         val (c, b, a) = onMain { browser.downloads.value }
-        downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
+        downloader.status[b.fileUri!!] = DownloadStatus.Running(50, 100)
         // Left unfinished when the app ended.
         downloader.status[c.fileUri!!] = DownloadStatus.Failed()
 
@@ -2336,16 +2350,16 @@ class BrowserStateTest {
             downloader.partial[file] = 4
             val profile = active(browser).profile
             // The file written again still runs, so the retry waits on it.
-            downloader.resumedStatus = DownloadStatus.Running(0.4f)
+            downloader.resumedStatus = DownloadStatus.Running(40, 100)
             // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
             onMain {
                 browser.retryDownload(profile, listed)
                 browser.retryDownload(profile, listed)
             }
-            assertEquals(DownloadStatus.Running(null), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            assertEquals(DownloadStatus.Running(), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
             // Once the file is written again, the row shows how far it got.
             await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
-            assertEquals(DownloadStatus.Running(0.4f), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            assertEquals(DownloadStatus.Running(40, 100), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
             downloader.resumedStatus = null
             downloader.status[file] = DownloadStatus.Done(10)
             Thread.sleep(1_000)

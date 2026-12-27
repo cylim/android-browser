@@ -382,6 +382,7 @@
     <string name="record_video">Gravar vídeo</string>
     <string name="file_not_handed">O Okapi não conseguiu passar este arquivo para a página. O dispositivo pode estar sem espaço.</string>
     <string name="files_partly_handed">Arquivos entregues à página: %1$d de %2$d. O Okapi não conseguiu copiar os outros. O dispositivo pode estar sem espaço.</string>
+    <string name="folder_upload_unsupported">Esta página pede uma pasta inteira. O Okapi pode passar arquivos, não pastas.</string>
     <string name="http_auth_title">Fazer login em %1$s</string>
     <string name="http_auth_realm">O site diz: \"%1$s\"</string>
     <string name="http_auth_not_kept">O Okapi não guarda o que você digita aqui. Um gerenciador de senhas pode preencher.</string>
@@ -652,6 +653,7 @@
     <string name="notification_download_paused_public">Download pausado</string>
     <string name="notification_resume">Retomar</string>
     <string name="download_so_far">%1$s até agora</string>
+    <string name="download_of_size">%1$s de %2$s</string>
     <string name="perm_site_and_subdomains">%1$s e seus subdomínios</string>
     <string name="extension_from_addons">De addons.mozilla.org</string>
     <string name="extension_from_site">Oferecida por %1$s, não por addons.mozilla.org. Adicione só se você confia nesse site.</string>

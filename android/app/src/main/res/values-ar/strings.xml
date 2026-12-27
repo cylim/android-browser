@@ -409,6 +409,7 @@
     <string name="record_video">تسجيل فيديو</string>
     <string name="file_not_handed">تعذّر على Okapi تسليم هذا الملف إلى الصفحة. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="files_partly_handed">الملفات التي سُلّمت إلى الصفحة: %1$d من %2$d. تعذّر على Okapi نسخ الباقي. قد تكون مساحة الجهاز ممتلئة.</string>
+    <string name="folder_upload_unsupported">تطلب هذه الصفحة مجلدًا كاملًا. يمكن لـ Okapi تسليمها ملفات، لا مجلدات.</string>
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
@@ -706,6 +707,7 @@
     <string name="notification_download_paused_public">التنزيل متوقف مؤقتًا</string>
     <string name="notification_resume">استئناف</string>
     <string name="download_so_far">%1$s حتى الآن</string>
+    <string name="download_of_size">%1$s من %2$s</string>
     <string name="perm_site_and_subdomains">%1$s ونطاقاته الفرعية</string>
     <string name="extension_from_addons">من addons.mozilla.org</string>
     <string name="extension_from_site">يعرضها %1$s، وليس addons.mozilla.org. أضفها فقط إذا كنت تثق بذلك الموقع.</string>

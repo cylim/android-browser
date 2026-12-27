@@ -373,6 +373,7 @@
     <string name="record_video">Video opnemen</string>
     <string name="file_not_handed">Okapi kon dit bestand niet aan de pagina geven. Het apparaat heeft misschien geen ruimte meer.</string>
     <string name="files_partly_handed">Bestanden doorgegeven aan de pagina: %1$d van %2$d. Okapi kon de rest niet kopiëren. Het apparaat heeft misschien geen ruimte meer.</string>
+    <string name="folder_upload_unsupported">Deze pagina vraagt om een hele map. Okapi kan bestanden geven, geen mappen.</string>
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>
@@ -634,6 +635,7 @@
     <string name="notification_download_paused_public">Download gepauzeerd</string>
     <string name="notification_resume">Hervatten</string>
     <string name="download_so_far">%1$s tot nu toe</string>
+    <string name="download_of_size">%1$s van %2$s</string>
     <string name="perm_site_and_subdomains">%1$s en de subdomeinen ervan</string>
     <string name="extension_from_addons">Van addons.mozilla.org</string>
     <string name="extension_from_site">Aangeboden door %1$s, niet door addons.mozilla.org. Voeg haar alleen toe als je die site vertrouwt.</string>

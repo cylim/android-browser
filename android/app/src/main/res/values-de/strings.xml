@@ -373,6 +373,7 @@
     <string name="record_video">Video aufnehmen</string>
     <string name="file_not_handed">Okapi konnte diese Datei nicht an die Seite übergeben. Der Speicher des Geräts ist vielleicht voll.</string>
     <string name="files_partly_handed">An die Seite übergebene Dateien: %1$d von %2$d. Okapi konnte die übrigen nicht kopieren. Auf dem Gerät ist vielleicht kein Platz mehr.</string>
+    <string name="folder_upload_unsupported">Diese Seite möchte einen ganzen Ordner. Okapi kann ihr Dateien geben, keine Ordner.</string>
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>
@@ -634,6 +635,7 @@
     <string name="notification_download_paused_public">Download pausiert</string>
     <string name="notification_resume">Fortsetzen</string>
     <string name="download_so_far">%1$s bisher</string>
+    <string name="download_of_size">%1$s von %2$s</string>
     <string name="perm_site_and_subdomains">%1$s und seine Subdomains</string>
     <string name="extension_from_addons">Von addons.mozilla.org</string>
     <string name="extension_from_site">Angeboten von %1$s, nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du dieser Website vertraust.</string>

@@ -2176,7 +2176,12 @@ class Tab(
         override fun onFilePrompt(session: GeckoSession, prompt: PromptDelegate.FilePrompt): GeckoResult<PromptResponse> {
             val answer = PromptAnswer(prompt)
             // One at a time, files only (not a folder), and only from a page that is shown.
-            if (asking || prompt.type == PromptDelegate.FilePrompt.Type.FOLDER || !shows(session)) {
+            val folder = prompt.type == PromptDelegate.FilePrompt.Type.FOLDER
+            if (asking || folder || !shows(session)) {
+                // A tap on a folder field would otherwise do nothing at all, so the person hears why.
+                if (folder && !asking && shows(session)) {
+                    android.widget.Toast.makeText(context, app.jrny.browser.R.string.folder_upload_unsupported, android.widget.Toast.LENGTH_LONG).show()
+                }
                 answer.dismiss()
             } else {
                 fileChooser = FileChooserAsk(context, answer, profile)

@@ -467,8 +467,16 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
             DownloadStatus.Gone -> stringResource(R.string.download_gone)
             null -> null
         }
-        // A stopped file says how much of it is kept, which Resume or Retry goes on from.
-        val got = (status as? DownloadStatus.Failed)?.written?.takeIf { it > 0 }?.let { stringResource(R.string.download_so_far, Formatter.formatShortFileSize(context, it)) }
+        // A running file says how much of how much it has, and a stopped one how much it keeps,
+        // which Resume or Retry goes on from.
+        val got = when (status) {
+            is DownloadStatus.Running -> status.written.takeIf { it > 0 }?.let { written ->
+                val so = Formatter.formatShortFileSize(context, written)
+                if (status.size > 0) stringResource(R.string.download_of_size, so, Formatter.formatShortFileSize(context, status.size)) else stringResource(R.string.download_so_far, so)
+            }
+            is DownloadStatus.Failed -> status.written.takeIf { it > 0 }?.let { stringResource(R.string.download_so_far, Formatter.formatShortFileSize(context, it)) }
+            else -> null
+        }
         PanelRow(
             title = download.fileName,
             url = download.url,

@@ -364,6 +364,7 @@
     <string name="record_video">錄製影片</string>
     <string name="file_not_handed">Okapi 無法將這個檔案交給網頁。裝置的儲存空間可能已滿。</string>
     <string name="files_partly_handed">已交給網頁的檔案：%1$d/%2$d。Okapi 無法複製其餘檔案。裝置儲存空間可能已滿。</string>
+    <string name="folder_upload_unsupported">這個網頁要求整個資料夾。Okapi 只能交給它檔案，無法交出資料夾。</string>
     <string name="http_auth_title">登入 %1$s</string>
     <string name="http_auth_realm">網站提示：「%1$s」</string>
     <string name="http_auth_not_kept">Okapi 不會保留你在這裡輸入的內容。密碼管理工具可以幫你填寫。</string>
@@ -616,6 +617,7 @@
     <string name="notification_download_paused_public">下載已暫停</string>
     <string name="notification_resume">繼續</string>
     <string name="download_so_far">已下載 %1$s</string>
+    <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s 及其子網域</string>
     <string name="extension_from_addons">來自 addons.mozilla.org</string>
     <string name="extension_from_site">由 %1$s 提供，而非 addons.mozilla.org。只有在你信任這個網站時才新增。</string>
