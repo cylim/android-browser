@@ -143,8 +143,17 @@ class Tab(
     /** Whether pages are shown dark. It reaches the page that is open at once. */
     var dark: Darkness = dark
         set(value) {
+            val newTheme = value.theme != field.theme
             field = value
             bridge.dark = value.pages
+            // The error page is made in the app's colors: made again in the new ones, here, with
+            // no request to the site. Reload still asks the site (see reload).
+            val failed = url
+            val kind = loadError
+            if (newTheme && loadFailed && kind != null && failed != null) {
+                val page = ErrorPages.page(context, failed, kind, value.theme, colorOf(), certificateDetails = refusedCertificate != null)
+                session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY))
+            }
         }
 
     /** The Desktop site choices a Private Tab made: it keeps them only here. A normal Tab follows its Profile's. */
@@ -676,6 +685,23 @@ class Tab(
     /** Fetches [url] as the page would, with the Tab's Profile, or null when it can't be had. */
     suspend fun fetchFromPage(url: String): PageFile? = bridge.fetch(url)
 
+    /**
+     * The site's own search engine, read from the OpenSearch description its page names, fetched
+     * as the page would, or null when it names none Okapi can search with (SPEC, "Browsing features").
+     */
+    suspend fun ownSearch(): app.jrny.browser.settings.CustomSearch? {
+        val page = url?.takeIf { WebAddress.isWebAddress(it) } ?: return null
+        val described = bridge.searchDescription()?.takeIf { WebAddress.isWebAddress(it) } ?: return null
+        val file = bridge.fetch(described, app.jrny.browser.settings.OpenSearch.MAX_BYTES) ?: return null
+        return app.jrny.browser.settings.OpenSearch.parse(file.bytes, described, page)
+    }
+
+    /** The whole page's width and height in device pixels, or null when there is no page. */
+    suspend fun pageSize(): Pair<Long, Long>? = bridge.pageSize()
+
+    /** Whether the page names a search engine of its own, asking only the page. */
+    suspend fun hasOwnSearch(): Boolean = bridge.searchDescription() != null
+
     /** What the page asked with, so it can withdraw [permissionAsk]. */
     private var permissionSource: Any? = null
 
@@ -1005,7 +1031,28 @@ class Tab(
         }
         onPageChanged(this)
         // A Profile being cleared as Okapi closed loads nothing until the wipe is in the engine.
-        PageHold.after(profile) { if (scope.isActive) go() }
+        PageHold.after(profile) {
+            if (!scope.isActive) return@after
+            if (restoreInFlight) afterRestore = go else go()
+        }
+    }
+
+    /**
+     * True from the moment the engine is asked to bring back kept pages until the first of them
+     * arrives. A load sent in that time can lose to them on Android 12, the Tab then showing the
+     * kept page instead of the one asked for, so it waits in [afterRestore] until they arrive.
+     */
+    private var restoreInFlight = false
+    private var afterRestore: (() -> Unit)? = null
+    private val restoreLanded = Runnable { landRestore() }
+
+    /** The kept pages have arrived, or never will: a load asked for meanwhile goes now. */
+    private fun landRestore() {
+        restoreInFlight = false
+        main.removeCallbacks(restoreLanded)
+        val waiting = afterRestore ?: return
+        afterRestore = null
+        if (scope.isActive) waiting()
     }
 
     /**
@@ -1022,7 +1069,15 @@ class Tab(
     fun restore(address: String, title: String, scrollY: Int, state: GeckoSession.SessionState? = null, scrolls: Boolean = true) {
         this.title = title
         val current = state?.takeIf { it.getOrNull(it.currentIndex)?.uri == address }
-        if (current == null) load(address) else start(address) { session.restoreState(current) }
+        if (current == null) {
+            load(address)
+        } else {
+            start(address) {
+                restoreInFlight = true
+                main.postDelayed(restoreLanded, RESTORE_ARRIVES_MS)
+                session.restoreState(current)
+            }
+        }
         restoring = true
         restoringTitle = title
         restoreScrollY = if (current == null || !scrolls) scrollY else 0
@@ -1190,6 +1245,7 @@ class Tab(
         scope.cancel()
         deleteHandedFiles(all = true)
         pendingSeen?.let(main::removeCallbacks)
+        main.removeCallbacks(restoreLanded)
         endAsks()
         download?.let(::discard)
         download = null
@@ -1446,6 +1502,8 @@ class Tab(
         isLoading = false
         canGoBack = false
         canGoForward = false
+        // The new session brings back nothing: a load that waited for the old one goes there.
+        landRestore()
     }
 
     /**
@@ -1602,7 +1660,9 @@ class Tab(
     }
 
     /** Navigation of the Tab's page. */
-    private inner class PageNavigation : NavigationDelegate {
+    private inner class PageNavigation : NavigationDelegate, ShownPage {
+        override fun shownAddress(): String? = loadedUrl?.takeIf { it == url && !pageStarting && !loadFailed }
+
         override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> =
             decideLoad(session, request)
 
@@ -1611,6 +1671,13 @@ class Tab(
 
         override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
+            // The kept pages have come: a load asked for meanwhile goes now, and this page,
+            // which it replaces, isn't shown.
+            if (restoreInFlight && url != "about:blank") {
+                val replaced = afterRestore != null
+                landRestore()
+                if (replaced) return
+            }
             trackingException = perms.firstOrNull { it.permission == PermissionDelegate.PERMISSION_TRACKING }
             blocksFingerprinters = trackingException?.value != PermissionDelegate.ContentPermission.VALUE_ALLOW
             // A new session starts at an empty page of its own, which no one went to. It can
@@ -2130,7 +2197,12 @@ class Tab(
         override fun onFilePrompt(session: GeckoSession, prompt: PromptDelegate.FilePrompt): GeckoResult<PromptResponse> {
             val answer = PromptAnswer(prompt)
             // One at a time, files only (not a folder), and only from a page that is shown.
-            if (asking || prompt.type == PromptDelegate.FilePrompt.Type.FOLDER || !shows(session)) {
+            val folder = prompt.type == PromptDelegate.FilePrompt.Type.FOLDER
+            if (asking || folder || !shows(session)) {
+                // A tap on a folder field would otherwise do nothing at all, so the person hears why.
+                if (folder && !asking && shows(session)) {
+                    android.widget.Toast.makeText(context, app.jrny.browser.R.string.folder_upload_unsupported, android.widget.Toast.LENGTH_LONG).show()
+                }
                 answer.dismiss()
             } else {
                 fileChooser = FileChooserAsk(context, answer, profile)
@@ -2225,6 +2297,9 @@ class Tab(
 
         /** How long [holdForWipe] waits at most for a page to unload. */
         const val HOLD_MS = 2_000L
+
+        /** How long the engine may take to bring back kept pages before a load asked for meanwhile goes anyway. */
+        const val RESTORE_ARRIVES_MS = 5_000L
         /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
         const val WINDOW_OPEN_POLLS = 100
         const val WINDOW_OPEN_POLL_MS = 20L

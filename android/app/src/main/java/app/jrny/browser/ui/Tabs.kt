@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalViewConfiguration
 import app.jrny.browser.library.Folder
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -113,6 +114,8 @@ class TabsUi(
     val openIn: (Profile) -> Unit = {},
     /** Moves these Tabs together to that Profile, with one "Undo" (SPEC, "Select Tabs"). */
     val moveTabs: (List<SavedTab>, Profile) -> Unit = { _, _ -> },
+    /** The Profile the other browser window shows, where "Move to the other window" sends a Tab, or null without one. */
+    val otherWindow: Profile? = null,
     /** Pins each of these Tabs (SPEC, "Select Tabs"). */
     val pinTabs: (List<SavedTab>) -> Unit = {},
     /** Opens an empty Private Tab and shows it. */
@@ -153,6 +156,30 @@ class TabsUi(
     }
 }
 
+/**
+ * "Move to the other window" for each Tab, or null for one that can't go: a Move to the Profile
+ * the other browser window shows (SPEC, "Two browser windows"). Only a saved Tab with an address
+ * moves (ADR 0003). The Move's question comes first, with that Profile as the only choice.
+ */
+@Composable
+fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> (() -> Unit)? {
+    var asking by remember { mutableStateOf<SavedTab?>(null) }
+    val target = tabs.otherWindow
+    val tab = asking
+    if (tab != null && target != null) {
+        ProfilePickerDialog(
+            ProfilePick.Move,
+            listOf(target),
+            onChoose = {
+                asking = null
+                tabs.moveTabs(listOf(tab), it)
+            },
+            onDismiss = { asking = null },
+        )
+    }
+    return { candidate -> if (target != null && !candidate.isPrivate && candidate.url != null) ({ asking = candidate }) else null }
+}
+
 /** A Tab's name in lists: its title, else its host, else "New Tab" or "New Private Tab". */
 @Composable
 fun tabLabel(tab: SavedTab): String =
@@ -189,6 +216,7 @@ fun TabList(
 ) {
     val pins = tabs.pins
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    val otherWindowMove = rememberOtherWindowMove(tabs)
     val listed = pins.bookmarks.map { it.id }.toSet()
     // A bookmark's open Tab is listed in the bookmark's row, not among the other Tabs.
     val openTabs = tabs.all.filter { it.bookmarkId in listed }.associateBy { it.bookmarkId }
@@ -538,6 +566,7 @@ fun TabList(
             onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ pins.pin(tab) }) else null,
             // An ordinary Tab can be grouped in a Folder; a Private Tab never is.
             onFolder = if (!tab.isPrivate && !tab.isPinned) ({ dialog = PinDialog.MoveTabs(listOf(tab)) }) else null,
+            onOtherWindow = otherWindowMove(tab),
             onMoveUp = onMoveUp,
             onMoveDown = onMoveDown,
             drag = drag.takeIf { checked == null },
@@ -705,6 +734,8 @@ private fun TabRow(
     onPin: (() -> Unit)?,
     /** Opens "Move to Folder…" for an ordinary Tab (SPEC, "Tabs in Folders"). */
     onFolder: (() -> Unit)? = null,
+    /** "Move to the other window", while another browser window is open. */
+    onOtherWindow: (() -> Unit)? = null,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     drag: ((openMenu: () -> Unit) -> Modifier)? = null,
@@ -722,7 +753,7 @@ private fun TabRow(
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
     var menu by remember { mutableStateOf(false) }
     val compact = LocalCompactTabs.current
-    val hasMenu = onPin != null || onFolder != null || onMoveUp != null || onMoveDown != null || onSelectTabs != null
+    val hasMenu = onPin != null || onFolder != null || onOtherWindow != null || onMoveUp != null || onMoveDown != null || onSelectTabs != null
     val moreActions = stringResource(R.string.more_actions)
     Box(drag?.invoke { menu = true } ?: Modifier) {
         Surface(
@@ -813,6 +844,7 @@ private fun TabRow(
                 )
                 if (onPin != null) Item(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, onPin)
                 if (onFolder != null) Item(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, onFolder)
+                if (onOtherWindow != null) Item(R.string.move_to_other_window, "tab-other-window", Icons.AutoMirrored.Filled.ExitToApp, onOtherWindow)
                 if (onMoveUp != null) Item(R.string.move_up, "tab-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
                 if (onMoveDown != null) Item(R.string.move_down, "tab-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
                 if (onSelectTabs != null) Item(R.string.select_tabs, "tab-select", Icons.Filled.Check, onSelectTabs)

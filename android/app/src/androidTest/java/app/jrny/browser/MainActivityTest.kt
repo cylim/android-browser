@@ -25,6 +25,7 @@ import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.Tab
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -261,6 +262,60 @@ class MainActivityTest {
                 browser!!.update(profile.copy(locked = false))
             }
             await("lock off") { browser!!.activeProfile.value?.locked == false }
+        }
+    }
+
+    /**
+     * The "Undo" for an unpinned bookmark outlives a rebuilt window, and brings back its name and
+     * Folder. The removed bookmark is kept on disk only while the offer lasts.
+     */
+    @Test
+    fun theUndoForAnUnpinOutlivesARebuiltWindow() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val repositories = (context.applicationContext as JrnyApplication).repositories
+        fun browser(): BrowserState? {
+            var found: BrowserState? = null
+            compose.activityRule.scenario.onActivity { found = it.browser }
+            return found
+        }
+        compose.waitUntil(15_000) { browser()?.active?.value != null }
+        val profile = TestPages.onMain { browser()!!.active.value!!.profile.id }
+        val url = "https://unpin-undo.example.com/"
+        var folder = 0L
+        val bookmark = kotlinx.coroutines.runBlocking {
+            repositories.bookmarks.add(profile, url, "Named by me")
+            folder = repositories.bookmarks.addFolder(profile, "Trip")!!
+            val added = repositories.bookmarks.bookmarks(profile).first { all -> all.any { it.url == url } }.first { it.url == url }
+            repositories.bookmarks.move(added, app.jrny.browser.library.Folder(folder, "Trip"))
+            added.copy(folderId = folder)
+        }
+        fun kept(): Int = context.getDatabasePath("jrny.db").let { file ->
+            android.database.sqlite.SQLiteDatabase.openDatabase(file.path, null, android.database.sqlite.SQLiteDatabase.OPEN_READONLY).use { db ->
+                db.rawQuery("SELECT COUNT(*) FROM removed_bookmarks", null).use { it.moveToFirst(); it.getInt(0) }
+            }
+        }
+        try {
+            compose.activityRule.scenario.onActivity { it.browser!!.deleteBookmark(bookmark, asPin = true) }
+            compose.waitUntil(10_000) { browser()?.justUnpinned?.row?.id == bookmark.id }
+            assertEquals("kept while the Undo is on offer", 1, kept())
+
+            compose.activityRule.scenario.recreate()
+
+            compose.waitUntil(10_000) { browser()?.justUnpinned?.row?.id == bookmark.id }
+            assertTrue(browser()!!.justUnpinnedAsPin)
+            compose.activityRule.scenario.onActivity { it.browser!!.undoUnpin() }
+            val back = kotlinx.coroutines.runBlocking {
+                kotlinx.coroutines.withTimeout(10_000) { repositories.bookmarks.bookmarks(profile).first { all -> all.any { it.url == url } }.first { it.url == url } }
+            }
+            assertEquals("Named by me", back.title)
+            assertEquals(folder, back.folderId)
+            compose.waitUntil(10_000) { kept() == 0 }
+        } finally {
+            kotlinx.coroutines.runBlocking {
+                repositories.bookmarks.remove(profile, url)
+                repositories.bookmarks.deleteFolder(app.jrny.browser.library.Folder(folder, "Trip"))
+            }
+            compose.activityRule.scenario.onActivity { it.browser!!.endUndo() }
         }
     }
 

@@ -89,7 +89,7 @@
     <string name="delete">Sil</string>
     <string name="delete_profile">Profili sil</string>
     <string name="delete_profile_title">%1$s silinsin mi?</string>
-    <string name="delete_profile_body">%1$s profilinde oturum açılmış her hesaptan çıkış yapılır. Sekmeleri kapanır, çerezleri ve site verileri hemen silinir.</string>
+    <string name="delete_profile_body">%1$s profilinde oturum açılmış her hesaptan çıkış yapılır. Sekmeleri kapanır, çerezleri ve site verileri hemen silinir. Yer işaretleri ve klasörleri, geçmişi, okuma listesi, indirme listesi, site kuralları ve site ayarları da silinir ve hiçbiri geri getirilemez.</string>
     <string name="last_profile_cannot_be_deleted">Son profil silinemez.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">Silinen %d profil, uygulama bir sonraki açılışta temizlenecek.</item>
@@ -182,6 +182,8 @@
     <string name="delete_bookmark">Yer işaretini sil: %1$s</string>
     <string name="close">Kapat</string>
     <string name="settings">Ayarlar</string>
+    <string name="search_settings">Ayarlarda ara</string>
+    <string name="no_matching_settings">Eşleşen ayar yok</string>
     <string name="search_engine">Arama motoru</string>
     <string name="search_suggestions">Arama önerileri</string>
     <string name="search_suggestions_explanation">Adres alanına yazdıklarınız, aramalar önermesi için %1$s hizmetine gönderilir. Adresler gönderilmez ve gizli sekmeden hiçbir şey gönderilmez.</string>
@@ -371,6 +373,7 @@
     <string name="record_video">Video kaydet</string>
     <string name="file_not_handed">Okapi bu dosyayı sayfaya veremedi. Cihazda yer kalmamış olabilir.</string>
     <string name="files_partly_handed">Sayfaya verilen dosyalar: %2$d dosyadan %1$d. Okapi diğerlerini kopyalayamadı. Cihazda yer kalmamış olabilir.</string>
+    <string name="folder_upload_unsupported">Bu sayfa bütün bir klasör istiyor. Okapi ona dosya verebilir, klasör veremez.</string>
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
@@ -385,6 +388,7 @@
     <string name="menu_browser">Tarayıcı</string>
     <string name="share">Paylaş</string>
     <string name="copy_link">Bağlantıyı kopyala</string>
+    <string name="copy_link_to_highlight">Vurgunun bağlantısını kopyala</string>
     <string name="print">Yazdır</string>
     <string name="print_failed">Bu sayfa yazdırılamadı</string>
     <string name="link">Bağlantı</string>
@@ -599,6 +603,9 @@
     <string name="history_today">Bugün</string>
     <string name="history_yesterday">Dün</string>
     <string name="save_as_pdf">PDF olarak kaydet</string>
+    <string name="share_as_image">Resim olarak paylaş</string>
+    <string name="page_too_large_for_image">Bu sayfa tek bir resim için çok uzun. Bunun yerine PDF olarak kaydedin.</string>
+    <string name="page_image_failed">Sayfa resim olarak alınamadı</string>
     <string name="edit_bookmark">Yer işaretini düzenle: %1$s</string>
     <string name="settings_profile_section">Yalnızca %1$s</string>
     <string name="about">Hakkında</string>
@@ -628,6 +635,7 @@
     <string name="notification_download_paused_public">İndirme duraklatıldı</string>
     <string name="notification_resume">Devam et</string>
     <string name="download_so_far">Şimdiye kadar %1$s</string>
+    <string name="download_of_size">%2$s içinden %1$s</string>
     <string name="perm_site_and_subdomains">%1$s ve alt alan adları</string>
     <string name="extension_from_addons">addons.mozilla.org\'dan</string>
     <string name="extension_from_site">addons.mozilla.org değil, %1$s tarafından sunuluyor. Yalnızca bu siteye güveniyorsanız ekleyin.</string>
@@ -849,6 +857,9 @@
     <string name="clear_range_note">Süre yalnızca geçmişe, son kapatılan sekmelere ve indirilenler listesine uygulanır. Motor gerisini tüm zamanlar için siler.</string>
     <string name="remove_visit">Bu ziyareti kaldır</string>
     <string name="remove_page_visits">Bu sayfaya yapılan her ziyareti kaldır</string>
+    <string name="remove_site_visits">Bu sitenin tüm ziyaretlerini kaldır</string>
+    <string name="remove_site_visits_title">%1$s sitesinin tüm ziyaretleri kaldırılsın mı?</string>
+    <string name="remove_site_visits_body">%1$s ve alt alan adlarının tüm ziyaretleri bu profilin geçmişinden kalıcı olarak çıkar. Açık sekmeleri, yer imleri ve çerezleri kalır.</string>
     <string name="download_paused">Duraklatıldı</string>
     <string name="download_no_space">Yeterli depolama alanı yok</string>
     <string name="pause_download">İndirmeyi duraklat: %1$s</string>
@@ -874,6 +885,8 @@
     <string name="custom_suggest_address">Öneri adresi (isteğe bağlı)</string>
     <string name="custom_suggest_explanation" formatted="false">Siz yazarken öneri istenir, metin %s yerine gelir. Arama adresiyle aynı sitede olmalıdır.</string>
     <string name="custom_search_add">Arama motoru ekle…</string>
+    <string name="custom_search_add_site">%1$s aramasını ekle</string>
+    <string name="custom_search_site_failed">%1$s araması eklenemiyor</string>
     <string name="edit_search_engine">Düzenle: %1$s</string>
     <string name="search_keyword_hint">Bir arama motoruyla bir kez aramak için anahtar kelimesini ve bir boşluk yazın, örneğin @bing cats.</string>
     <string name="cookie_offer_title">Çerez bildirimleri gizlensin mi?</string>
@@ -1014,7 +1027,12 @@
     <string name="new_window">Yeni pencere</string>
     <string name="open_in_new_window">Yeni pencerede aç</string>
     <string name="open_in_other_window">Diğer pencerede aç</string>
+    <string name="move_to_other_window">Diğer pencereye taşı</string>
     <string name="in_other_window">Diğer pencerede</string>
     <string name="opened_in_other_window">Diğer pencerede açıldı</string>
     <string name="extension_paused_other_window">%1$s diğer pencerede gösterildiği sürece duraklatıldı</string>
+    <string name="extension_optional_permissions">Yalnızca izin verirseniz</string>
+    <string name="no_window_one_profile">İkinci pencere başka bir profili gösterir. Önce bir profil ekleyin.</string>
+    <string name="no_window_memory">Bu cihazda ikinci bir pencere için yeterli bellek yok.</string>
+    <string name="no_window_room">Bu telefonda ikinci bir pencere bunu kapatır. Önce bölünmüş ekranı başlatın.</string>
 </resources>

@@ -97,7 +97,7 @@
     <string name="delete">حذف</string>
     <string name="delete_profile">حذف الملف الشخصي</string>
     <string name="delete_profile_title">هل تريد حذف %1$s؟</string>
-    <string name="delete_profile_body">سيُسجَّل الخروج من كل حساب مسجّل الدخول في %1$s. تُغلق علامات التبويب فيه وتُمحى ملفات تعريف الارتباط وبيانات المواقع الآن.</string>
+    <string name="delete_profile_body">سيُسجَّل الخروج من كل حساب مسجّل الدخول في %1$s. تُغلق علامات التبويب فيه وتُمحى ملفات تعريف الارتباط وبيانات المواقع الآن. وتُحذف أيضًا الإشارات المرجعية والمجلدات والسجل وقائمة القراءة وقائمة التنزيلات وقواعد المواقع وإعدادات الموقع، ولا شيء يعيدها.</string>
     <string name="last_profile_cannot_be_deleted">لا يمكن حذف آخر ملف شخصي.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="zero">تُمحى %d ملفات شخصية محذوفة عند بدء التطبيق في المرة القادمة.</item>
@@ -202,6 +202,8 @@
     <string name="delete_bookmark">إزالة الإشارة المرجعية %1$s</string>
     <string name="close">إغلاق</string>
     <string name="settings">الإعدادات</string>
+    <string name="search_settings">البحث في الإعدادات</string>
+    <string name="no_matching_settings">لا يطابق أي إعداد</string>
     <string name="search_engine">محرك البحث</string>
     <string name="search_suggestions">اقتراحات البحث</string>
     <string name="search_suggestions_explanation">يُرسَل ما تكتبه في حقل العنوان إلى %1$s لاقتراح عمليات بحث. لا تُرسَل العناوين، ولا يُرسَل شيء من علامة تبويب خاصة.</string>
@@ -407,6 +409,7 @@
     <string name="record_video">تسجيل فيديو</string>
     <string name="file_not_handed">تعذّر على Okapi تسليم هذا الملف إلى الصفحة. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="files_partly_handed">الملفات التي سُلّمت إلى الصفحة: %1$d من %2$d. تعذّر على Okapi نسخ الباقي. قد تكون مساحة الجهاز ممتلئة.</string>
+    <string name="folder_upload_unsupported">تطلب هذه الصفحة مجلدًا كاملًا. يمكن لـ Okapi تسليمها ملفات، لا مجلدات.</string>
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
@@ -421,6 +424,7 @@
     <string name="menu_browser">المتصفح</string>
     <string name="share">مشاركة</string>
     <string name="copy_link">نسخ الرابط</string>
+    <string name="copy_link_to_highlight">نسخ رابط إلى النص المحدد</string>
     <string name="print">طباعة</string>
     <string name="print_failed">تعذّرت طباعة هذه الصفحة</string>
     <string name="link">رابط</string>
@@ -667,6 +671,9 @@
     <string name="history_today">اليوم</string>
     <string name="history_yesterday">أمس</string>
     <string name="save_as_pdf">الحفظ بتنسيق PDF</string>
+    <string name="share_as_image">مشاركة كصورة</string>
+    <string name="page_too_large_for_image">هذه الصفحة أطول من أن تكون صورة واحدة. احفظها بتنسيق PDF بدلًا من ذلك.</string>
+    <string name="page_image_failed">تعذّر حفظ الصفحة كصورة</string>
     <string name="edit_bookmark">تعديل الإشارة المرجعية %1$s</string>
     <string name="settings_profile_section">في %1$s فقط</string>
     <string name="about">حول</string>
@@ -700,6 +707,7 @@
     <string name="notification_download_paused_public">التنزيل متوقف مؤقتًا</string>
     <string name="notification_resume">استئناف</string>
     <string name="download_so_far">%1$s حتى الآن</string>
+    <string name="download_of_size">%1$s من %2$s</string>
     <string name="perm_site_and_subdomains">%1$s ونطاقاته الفرعية</string>
     <string name="extension_from_addons">من addons.mozilla.org</string>
     <string name="extension_from_site">يعرضها %1$s، وليس addons.mozilla.org. أضفها فقط إذا كنت تثق بذلك الموقع.</string>
@@ -933,6 +941,9 @@
     <string name="clear_range_note">تنطبق المدة على السجل وعلامات التبويب المغلقة مؤخرًا وقائمة التنزيلات فقط. يمسح المحرك الباقي منذ البداية.</string>
     <string name="remove_visit">إزالة هذه الزيارة</string>
     <string name="remove_page_visits">إزالة كل زيارة لهذه الصفحة</string>
+    <string name="remove_site_visits">إزالة كل زيارة لهذا الموقع</string>
+    <string name="remove_site_visits_title">إزالة كل زيارة لـ %1$s؟</string>
+    <string name="remove_site_visits_body">تُزال كل زيارة لـ %1$s ونطاقاته الفرعية من سجل هذا الملف الشخصي نهائيًا. تبقى علامات التبويب المفتوحة والإشارات المرجعية وملفات تعريف الارتباط الخاصة به.</string>
     <string name="download_paused">متوقف مؤقتًا</string>
     <string name="download_no_space">لا توجد مساحة تخزين كافية</string>
     <string name="pause_download">إيقاف تنزيل %1$s مؤقتًا</string>
@@ -958,6 +969,8 @@
     <string name="custom_suggest_address">عنوان الاقتراحات (اختياري)</string>
     <string name="custom_suggest_explanation" formatted="false">يُطلب منه تقديم اقتراحات أثناء الكتابة، مع ⁦%s⁩ مكان النص. يجب أن يكون على الموقع نفسه الذي عليه عنوان البحث.</string>
     <string name="custom_search_add">إضافة محرك بحث…</string>
+    <string name="custom_search_add_site">إضافة بحث %1$s</string>
+    <string name="custom_search_site_failed">لا يمكن إضافة بحث %1$s</string>
     <string name="edit_search_engine">تعديل %1$s</string>
     <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل ⁦@bing cats⁩.</string>
     <string name="cookie_offer_title">إخفاء إشعارات ملفات تعريف الارتباط؟</string>
@@ -1118,7 +1131,12 @@
     <string name="new_window">نافذة جديدة</string>
     <string name="open_in_new_window">فتح في نافذة جديدة</string>
     <string name="open_in_other_window">فتح في النافذة الأخرى</string>
+    <string name="move_to_other_window">نقل إلى النافذة الأخرى</string>
     <string name="in_other_window">في النافذة الأخرى</string>
     <string name="opened_in_other_window">فُتح في النافذة الأخرى</string>
     <string name="extension_paused_other_window">متوقفة مؤقتًا ما دام %1$s ظاهرًا في النافذة الأخرى</string>
+    <string name="extension_optional_permissions">فقط إذا سمحت بذلك</string>
+    <string name="no_window_one_profile">تعرض النافذة الثانية ملفًا شخصيًا آخر. أضف ملفًا شخصيًا أولًا.</string>
+    <string name="no_window_memory">ذاكرة هذا الجهاز أقل من أن تكفي لنافذة ثانية.</string>
+    <string name="no_window_room">على هذا الهاتف، ستغطي النافذة الثانية هذه النافذة. ابدأ تقسيم الشاشة أولًا.</string>
 </resources>

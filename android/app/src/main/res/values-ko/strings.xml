@@ -87,7 +87,7 @@
     <string name="delete">삭제</string>
     <string name="delete_profile">프로필 삭제</string>
     <string name="delete_profile_title">%1$s을(를) 삭제할까요?</string>
-    <string name="delete_profile_body">%1$s에 로그인된 모든 계정이 로그아웃됩니다. 이 프로필의 탭이 닫히고 쿠키와 사이트 데이터가 즉시 지워집니다.</string>
+    <string name="delete_profile_body">%1$s에 로그인된 모든 계정이 로그아웃됩니다. 이 프로필의 탭이 닫히고 쿠키와 사이트 데이터가 즉시 지워집니다. 북마크와 폴더, 방문 기록, 읽기 목록, 다운로드 목록, 사이트 규칙, 사이트 설정도 삭제되며 되돌릴 수 없습니다.</string>
     <string name="last_profile_cannot_be_deleted">마지막 프로필은 삭제할 수 없습니다.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">삭제된 프로필 %d개는 다음에 앱을 시작할 때 지워집니다.</item>
@@ -177,6 +177,8 @@
     <string name="delete_bookmark">북마크 %1$s 삭제</string>
     <string name="close">닫기</string>
     <string name="settings">설정</string>
+    <string name="search_settings">설정 검색</string>
+    <string name="no_matching_settings">일치하는 설정 없음</string>
     <string name="search_engine">검색 엔진</string>
     <string name="search_suggestions">검색어 추천</string>
     <string name="search_suggestions_explanation">주소창에 입력한 내용이 검색어 추천을 위해 %1$s(으)로 전송됩니다. 주소는 전송되지 않으며, 비공개 탭에서는 아무것도 전송되지 않습니다.</string>
@@ -362,6 +364,7 @@
     <string name="record_video">동영상 녹화</string>
     <string name="file_not_handed">Okapi가 이 파일을 페이지에 전달하지 못했습니다. 기기 저장공간이 부족할 수 있습니다.</string>
     <string name="files_partly_handed">페이지에 전달된 파일: %2$d개 중 %1$d개. Okapi가 나머지를 복사하지 못했습니다. 기기 저장공간이 부족할 수 있습니다.</string>
+    <string name="folder_upload_unsupported">이 페이지가 폴더 전체를 요청합니다. Okapi는 파일만 전달할 수 있고 폴더는 전달할 수 없습니다.</string>
     <string name="http_auth_title">%1$s에 로그인</string>
     <string name="http_auth_realm">사이트 메시지: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi는 여기에 입력한 내용을 보관하지 않습니다. 비밀번호 관리자가 채워 줄 수 있습니다.</string>
@@ -376,6 +379,7 @@
     <string name="menu_browser">브라우저</string>
     <string name="share">공유</string>
     <string name="copy_link">링크 복사</string>
+    <string name="copy_link_to_highlight">강조 표시 링크 복사</string>
     <string name="print">인쇄</string>
     <string name="print_failed">이 페이지를 인쇄할 수 없습니다</string>
     <string name="link">링크</string>
@@ -582,6 +586,9 @@
     <string name="history_today">오늘</string>
     <string name="history_yesterday">어제</string>
     <string name="save_as_pdf">PDF로 저장</string>
+    <string name="share_as_image">이미지로 공유</string>
+    <string name="page_too_large_for_image">이 페이지는 이미지 한 장으로 만들기에 너무 깁니다. 대신 PDF로 저장하세요.</string>
+    <string name="page_image_failed">페이지를 이미지로 만들 수 없습니다</string>
     <string name="edit_bookmark">북마크 %1$s 편집</string>
     <string name="settings_profile_section">%1$s 전용</string>
     <string name="about">정보</string>
@@ -610,6 +617,7 @@
     <string name="notification_download_paused_public">다운로드 일시중지됨</string>
     <string name="notification_resume">재개</string>
     <string name="download_so_far">지금까지 %1$s</string>
+    <string name="download_of_size">%2$s 중 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s 및 하위 도메인</string>
     <string name="extension_from_addons">addons.mozilla.org에서 제공</string>
     <string name="extension_from_site">addons.mozilla.org가 아닌 %1$s에서 제공합니다. 이 사이트를 신뢰할 때만 추가하세요.</string>
@@ -828,6 +836,9 @@
     <string name="clear_range_note">기간은 방문 기록, 최근 닫은 탭, 다운로드 목록에만 적용됩니다. 나머지는 엔진이 전체 기간을 삭제합니다.</string>
     <string name="remove_visit">이 방문 삭제</string>
     <string name="remove_page_visits">이 페이지의 모든 방문 삭제</string>
+    <string name="remove_site_visits">이 사이트의 모든 방문 삭제</string>
+    <string name="remove_site_visits_title">%1$s의 모든 방문을 삭제할까요?</string>
+    <string name="remove_site_visits_body">%1$s 및 하위 도메인의 모든 방문이 이 프로필의 방문 기록에서 영구히 삭제됩니다. 열린 탭, 북마크, 쿠키는 남습니다.</string>
     <string name="download_paused">일시중지됨</string>
     <string name="download_no_space">저장공간이 부족합니다</string>
     <string name="pause_download">%1$s 다운로드 일시중지</string>
@@ -853,6 +864,8 @@
     <string name="custom_suggest_address">추천 주소(선택)</string>
     <string name="custom_suggest_explanation" formatted="false">입력하는 동안 추천을 요청하는 주소로, %s 자리에 입력한 텍스트가 들어갑니다. 검색 주소와 같은 사이트에 있어야 합니다.</string>
     <string name="custom_search_add">검색 엔진 추가…</string>
+    <string name="custom_search_add_site">%1$s 검색 추가</string>
+    <string name="custom_search_site_failed">%1$s 검색을 추가할 수 없습니다</string>
     <string name="edit_search_engine">%1$s 수정</string>
     <string name="search_keyword_hint">검색 엔진의 키워드와 공백을 입력하면 그 검색 엔진으로 한 번 검색합니다. 예: @bing cats</string>
     <string name="cookie_offer_title">쿠키 안내를 숨길까요?</string>
@@ -988,7 +1001,12 @@
     <string name="new_window">새 창</string>
     <string name="open_in_new_window">새 창에서 열기</string>
     <string name="open_in_other_window">다른 창에서 열기</string>
+    <string name="move_to_other_window">다른 창으로 이동</string>
     <string name="in_other_window">다른 창에 있음</string>
     <string name="opened_in_other_window">다른 창에서 열었습니다</string>
     <string name="extension_paused_other_window">%1$s이(가) 다른 창에 표시되는 동안 일시중지됨</string>
+    <string name="extension_optional_permissions">허용한 경우에만</string>
+    <string name="no_window_one_profile">두 번째 창에는 다른 프로필이 표시됩니다. 먼저 프로필을 추가하세요.</string>
+    <string name="no_window_memory">이 기기는 메모리가 부족해 두 번째 창을 열 수 없습니다.</string>
+    <string name="no_window_room">이 휴대전화에서는 두 번째 창이 이 창을 가립니다. 먼저 화면 분할을 시작하세요.</string>
 </resources>

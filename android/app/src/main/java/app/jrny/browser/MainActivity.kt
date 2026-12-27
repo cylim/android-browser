@@ -31,6 +31,8 @@ import app.jrny.browser.address.WebAddress
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.shortcut.LauncherShortcuts
 import app.jrny.browser.window.OpenInOkapi
+import app.jrny.browser.window.roomForSecondWindow
+import android.os.Build
 import app.jrny.browser.window.SecondWindowActivity
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.filterNotNull
@@ -119,7 +121,11 @@ open class MainActivity : ComponentActivity() {
     }
 
     /** What the shortcuts ask of the window: the address field, a panel, or printing. */
-    private val shortcutRequests = ShortcutRequests(print = { Sharing.print(this, it) })
+    private val shortcutRequests = ShortcutRequests(
+        print = { Sharing.print(this, it) },
+        roomForSecondWindow = { roomForSecondWindow(resources.configuration.screenWidthDp, isInMultiWindowMode, Build.VERSION.SDK_INT) },
+        say = { android.widget.Toast.makeText(this, it, android.widget.Toast.LENGTH_LONG).show() },
+    )
 
     /** Keys whose press a shortcut used, so their release goes no further either. */
     private val taken = mutableSetOf<Int>()

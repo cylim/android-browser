@@ -1,5 +1,8 @@
 package app.jrny.browser.ui
 
+import android.graphics.Bitmap
+import android.graphics.Color
+import android.os.SystemClock
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -104,13 +107,14 @@ class PageToolsUiTest {
     fun thePageMenuOpensAtItsTopEachTime() {
         show(PHONE_PORTRAIT, fontScale = 2f)
         compose.onNodeWithTag("page-menu").performClick()
-        compose.onNodeWithTag("menu-downloads").performScrollTo()
-        compose.onNodeWithTag("menu-find").assertIsNotDisplayed()
+        // The menu's last section, and its first row, which a phone at twice the font size can't show together.
+        compose.onNodeWithTag("menu-reading-list").performScrollTo()
+        compose.onNodeWithTag("menu-history").assertIsNotDisplayed()
         androidx.test.espresso.Espresso.pressBack()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("menu-find").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("menu-history").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("page-menu").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("menu-find").assertIsDisplayed()
+        compose.onNodeWithTag("menu-history").assertIsDisplayed()
     }
 
     @Test
@@ -137,6 +141,62 @@ class PageToolsUiTest {
         compose.onNodeWithTag("find-close").performClick()
         compose.onNodeWithTag("find-bar").assertDoesNotExist()
         compose.onNodeWithTag("address").assertExists()
+    }
+
+    /**
+     * Every match is marked, not only the current one. The words are white on white, so the
+     * page shows a band of colored rows only where the engine marks a match.
+     */
+    @Test
+    fun findMarksEveryMatchOnThePage() {
+        val words = (0..2).joinToString("") { "<p style='position:absolute;left:16px;top:${40 + it * 200}px;margin:0;font:48px monospace;color:#fff'>okapi</p>" }
+        server = TestServer(mapOf("/marks" to "<meta name=color-scheme content=light><title>marks</title><body style='background:#fff;margin:0'>$words"))
+        loadPage(server!!.url("/marks"), "marks")
+        show(PHONE_PORTRAIT)
+        compose.waitForIdle()
+        assertEquals("marks before any find", 0, markedBands(capture()))
+        openFind()
+        compose.onNodeWithTag("find-field").performTextInput("okapi")
+        compose.waitUntil(10_000) { tab.findInPage.state?.total == 3 }
+        assertEquals("matches marked on the page", 3, bandsOnceSettled())
+        // Moving to the next match keeps the others marked.
+        compose.onNodeWithTag("find-next").performClick()
+        compose.waitUntil(10_000) { tab.findInPage.state?.current == 2 }
+        assertEquals("matches marked after the next one", 3, bandsOnceSettled())
+    }
+
+    /** The marked bands once there are 3, or what shows after 5 seconds. */
+    private fun bandsOnceSettled(): Int {
+        var bands = markedBands(capture())
+        val until = SystemClock.uptimeMillis() + 5_000
+        while (bands != 3 && SystemClock.uptimeMillis() < until) {
+            Thread.sleep(200)
+            bands = markedBands(capture())
+        }
+        return bands
+    }
+
+    private fun capture(): Bitmap {
+        var view: PageGeckoView? = null
+        compose.runOnUiThread { view = SessionViews.viewOf(tab.session) as PageGeckoView }
+        var shot: Bitmap? = null
+        compose.runOnUiThread { view!!.capturePixels().accept { shot = it } }
+        compose.waitUntil(10_000) { shot != null }
+        return shot!!
+    }
+
+    /** How many separate runs of rows of [shot] hold a pixel that isn't white. */
+    private fun markedBands(shot: Bitmap): Int {
+        val row = IntArray(shot.width)
+        var bands = 0
+        var inBand = false
+        for (y in 0 until shot.height) {
+            shot.getPixels(row, 0, shot.width, 0, y, shot.width, 1)
+            val marked = row.any { Color.red(it) < 230 || Color.green(it) < 230 || Color.blue(it) < 230 }
+            if (marked && !inBand) bands++
+            inBand = marked
+        }
+        return bands
     }
 
     @Test
@@ -180,10 +240,11 @@ class PageToolsUiTest {
         show(PHONE_PORTRAIT, fontScale = 2f)
         compose.onNodeWithTag("page-menu").performClick()
         val rows = listOf(
-            "menu-copy-link", "menu-find", "menu-reading-list-add", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
+            "menu-history", "menu-downloads", "menu-settings",
+            "menu-copy-link", "menu-find", "menu-reading-list-add", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-share-image", "menu-add-to-home",
             "menu-extensions",
             "menu-move", "menu-open-in",
-            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-reading-list", "menu-history", "menu-downloads", "menu-settings",
+            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-reading-list",
         )
         val shown = compose.onAllNodes(SemanticsMatcher("a page menu row") { it.config.getOrNull(SemanticsProperties.TestTag) in rows })
             .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
@@ -192,6 +253,27 @@ class PageToolsUiTest {
         // Both switches say whether they are on.
         compose.onNodeWithTag("menu-desktop-site").assertIsOff()
         compose.onNodeWithTag("menu-fingerprinters").assertIsOn()
+    }
+
+    /** "Share as image" is in the page menu after Save as PDF, and never in a Private Tab, whose window Android keeps out of screenshots. */
+    @Test
+    fun shareAsImageIsOfferedOutsidePrivateTabsOnly() {
+        var private by mutableStateOf(false)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    val shown = TestTabs.one.copy(isPrivate = private)
+                    BrowserWindow(tab, TestTabs.ui(listOf(shown), shown), TestProfiles.ui())
+                }
+            }
+        }
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-share-image").performScrollTo().assertIsEnabled().assertTextEquals("Share as image")
+        Espresso.pressBack()
+        private = true
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-save-pdf").performScrollTo()
+        compose.onNodeWithTag("menu-share-image").assertDoesNotExist()
     }
 
     @Test

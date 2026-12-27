@@ -268,12 +268,13 @@ fun ExtensionPanel(
             val permissions = meta.requiredPermissions + meta.grantedOptionalPermissions
             PermissionList(
                 ExtensionPermissions.of(
-                    permissions,
-                    meta.requiredOrigins + meta.grantedOptionalOrigins,
+                    meta.requiredPermissions,
+                    meta.requiredOrigins,
                     meta.requiredDataCollectionPermissions + meta.grantedOptionalDataCollectionPermissions,
                 ),
                 Modifier.padding(horizontal = PANEL_TEXT_INSET),
             )
+            OptionalPermissions(extension)
             if ("cookies" in permissions) {
                 Text(
                     stringResource(R.string.extension_cookies_note),
@@ -454,6 +455,59 @@ private fun PermissionList(asked: ExtensionPermissions, modifier: Modifier = Mod
         if (sends.isNotEmpty()) {
             Text(stringResource(R.string.extension_sends, andList(sends)), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
         }
+    }
+}
+
+/**
+ * The optional permissions and sites [extension] declared, each with a switch that gives it or
+ * takes it back. A permission Okapi has no words for, as none of the engine's warnings name it, isn't listed.
+ */
+@Composable
+private fun OptionalPermissions(extension: WebExtension) {
+    val meta = extension.metaData
+    val permissions = meta.optionalPermissions.filter { it in PERMISSION_TEXT }.distinct()
+    val origins = meta.optionalOrigins.filter { pattern ->
+        ExtensionPermissions.of(emptyArray(), arrayOf(pattern), emptyArray()).let { it.allSites || it.sites.isNotEmpty() }
+    }.distinct()
+    if (permissions.isEmpty() && origins.isEmpty()) return
+    Section(R.string.extension_optional_permissions)
+    // Allowing cookies ends a limit to some Profiles: the row says so before.
+    val endsLimit = Extensions.limits.isLimited(extension.id)
+    permissions.forEach { permission ->
+        val note = if (endsLimit && !ExtensionLimits.canLimit(listOf(permission))) stringResource(R.string.extension_allow_ends_limit) else null
+        OptionalRow(stringResource(PERMISSION_TEXT.getValue(permission)), note, permission in meta.grantedOptionalPermissions, "extension-optional-$permission") {
+            Extensions.setOptional(extension, permission, null, it)
+        }
+    }
+    origins.forEach { origin ->
+        val asked = ExtensionPermissions.of(emptyArray(), arrayOf(origin), emptyArray())
+        val text = asked.sites.firstOrNull()?.let { site ->
+            stringResource(R.string.perm_sites, if (site.subdomains) stringResource(R.string.perm_site_and_subdomains, site.host) else site.host)
+        } ?: stringResource(R.string.perm_all_sites)
+        OptionalRow(text, null, origin in meta.grantedOptionalOrigins, "extension-optional-$origin") {
+            Extensions.setOptional(extension, null, origin, it)
+        }
+    }
+}
+
+/** One optional permission or site, [granted] or not. The whole row is the switch. */
+@Composable
+private fun OptionalRow(text: String, note: String?, granted: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .toggleable(value = granted, role = Role.Switch, onValueChange = onChange)
+            .padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp)
+            .testTag(tag),
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(text, style = MaterialTheme.typography.bodyLarge)
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        }
+        Switch(checked = granted, onCheckedChange = null)
     }
 }
 

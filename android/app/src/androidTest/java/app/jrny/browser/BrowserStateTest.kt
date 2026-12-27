@@ -352,6 +352,43 @@ class BrowserStateTest {
             onMain { ClientCertificates.forget(tab.profile.name) }
         }
 
+    /**
+     * A page asked for as an unloaded Tab's kept page comes back is the page it shows: the kept
+     * page, which arrives a moment later, doesn't replace it (SPEC, "Tabs"). On Android 12 the
+     * engine dropped such a load now and then, so each round asks again, a little later.
+     */
+    @Test
+    fun aPageAskedForAsAnUnloadedTabComesBackIsTheOneItShows() =
+        TestServer((1..ROUNDS).flatMap { round -> listOf("a", "b", "c").map { "/$it$round" to "<title>$it</title>" } }.toMap()).use { server ->
+            val browser = newBrowser(liveTabLimit = 2)
+            val personal = active(browser).profile.id
+            val first = runBlocking { tabs.open(personal) }
+            val lost = mutableListOf<String>()
+            for (round in 1..ROUNDS) {
+                val tab = show(browser, first)
+                loadUntil(tab, server.url("/a$round")) { it == "a" }
+                loadUntil(tab, server.url("/b$round")) { it == "b" }
+                await("the pages kept") { tab.sessionState != null }
+                repeat(2) { show(browser, runBlocking { tabs.open(personal) }) }
+                assertFalse(onMain { browser.isLive(first) })
+                runBlocking { tabs.select(first) }
+                await("tab $first selected") { browser.active.value?.selected?.id == first }
+                val asked = server.url("/c$round")
+                val back = onMain {
+                    val back = browser.tabFor(browser.active.value!!.tabs.single { it.id == first })
+                    // Asked for 0 to 40 ms after the Tab comes back: on Android 12 at 20 ms, the
+                    // kept page, which had not arrived yet, took its place.
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ back.load(asked) }, (round - 1) * 10L)
+                    back
+                }
+                runCatching { await("the page asked for", 10_000) { !back.isLoading && back.title == "c" } }
+                Thread.sleep(1_000)
+                val at = runInPage(back, "location.href")
+                if (at != "\"$asked\"") lost += "round $round: the Tab shows $at"
+            }
+            assertEquals(emptyList<String>(), lost)
+        }
+
     @Test
     fun aDeviceWithLessMemoryKeepsFewerTabsLive() {
         val browser = newBrowser(liveTabLimit = 2)
@@ -720,6 +757,20 @@ class BrowserStateTest {
         runBlocking { tabs.select(before) }
         show(browser, before)
         assertEquals(null, onMain { browser.incomingLinkTab })
+    }
+
+    @Test
+    fun anIncomingLinkLoadsWithoutItsTrackingParameters() {
+        TestServer(mapOf("/post?id=7" to "<title>post</title>")).use { server ->
+            val browser = newBrowser()
+            // As a messenger hands over a link a friend shared from Facebook.
+            onMain { browser.openIncomingLink(server.url("/post?fbclid=IwAR0abc&id=7&gclid=x#top")) }
+            await("link opened") { browser.incomingLinkTab != null }
+            assertEquals(server.url("/post?id=7#top"), active(browser).selected.url)
+            show(browser, active(browser).selected.id)
+            await("page asked for") { server.requests.any { it.first.startsWith("/post") } }
+            assertEquals(listOf("/post?id=7"), server.requests.map { it.first }.filter { it.startsWith("/post") })
+        }
     }
 
     @Test
@@ -1653,7 +1704,7 @@ class BrowserStateTest {
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/b.zip", "b.zip")) }
         await("b listed") { browser.downloads.value.size == 2 }
         val (b, a) = onMain { browser.downloads.value }
-        downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
+        downloader.status[b.fileUri!!] = DownloadStatus.Running(50, 100)
 
         val profile = active(browser).profile
         onMain { browser.clearBrowsingData(profile, setOf(BrowsingData.Downloads)) }
@@ -1831,7 +1882,7 @@ class BrowserStateTest {
         onMain { browser.saveDownload(shown, tab, offered("https://example.com/c.zip", "c.zip")) }
         await("listed") { browser.downloads.value.size == 3 }
         val (c, b, a) = onMain { browser.downloads.value }
-        downloader.status[b.fileUri!!] = DownloadStatus.Running(0.5f)
+        downloader.status[b.fileUri!!] = DownloadStatus.Running(50, 100)
         // Left unfinished when the app ended.
         downloader.status[c.fileUri!!] = DownloadStatus.Failed()
 
@@ -2379,16 +2430,16 @@ class BrowserStateTest {
             downloader.partial[file] = 4
             val profile = active(browser).profile
             // The file written again still runs, so the retry waits on it.
-            downloader.resumedStatus = DownloadStatus.Running(0.4f)
+            downloader.resumedStatus = DownloadStatus.Running(40, 100)
             // A second tap while the file is fetched again does nothing, and the row runs meanwhile.
             onMain {
                 browser.retryDownload(profile, listed)
                 browser.retryDownload(profile, listed)
             }
-            assertEquals(DownloadStatus.Running(null), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            assertEquals(DownloadStatus.Running(), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
             // Once the file is written again, the row shows how far it got.
             await("resumed", 20_000) { downloader.resumed.isNotEmpty() }
-            assertEquals(DownloadStatus.Running(0.4f), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
+            assertEquals(DownloadStatus.Running(40, 100), runBlocking { browser.downloadStatuses(listOf(listed)) }[listed.id])
             downloader.resumedStatus = null
             downloader.status[file] = DownloadStatus.Done(10)
             Thread.sleep(1_000)
@@ -3228,6 +3279,9 @@ class BrowserStateTest {
     }
 
     private companion object {
+        /** How many times an unloaded Tab comes back with a page asked for in it. */
+        const val ROUNDS = 5
+
         /** Deriving the backup's key takes the real work factor here: a few seconds on an emulator. */
         const val BACKUP_WAIT_MS = 60_000L
     }

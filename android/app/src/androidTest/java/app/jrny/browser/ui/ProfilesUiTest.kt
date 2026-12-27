@@ -386,6 +386,8 @@ class ProfilesUiTest {
         canDelete = true
         compose.onNodeWithTag("delete-profile").performScrollTo().assertIsEnabled().performClick()
         compose.onNodeWithText("Delete Work?").assertExists()
+        // It names what goes with the Profile, beyond its Accounts and Tabs.
+        compose.onNodeWithText("bookmarks and Folders, history, reading list, list of downloads, Site Rules and Site settings", substring = true).assertExists()
         assertEquals(0, deleted)
         compose.onNodeWithTag("confirm-delete").performClick()
         assertEquals(1, deleted)

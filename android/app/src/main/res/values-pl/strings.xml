@@ -93,7 +93,7 @@
     <string name="delete">Usuń</string>
     <string name="delete_profile">Usuń profil</string>
     <string name="delete_profile_title">Usunąć %1$s?</string>
-    <string name="delete_profile_body">Każde konto zalogowane w %1$s zostanie wylogowane. Jego karty zostaną zamknięte, a pliki cookie i dane witryn wymazane od razu.</string>
+    <string name="delete_profile_body">Każde konto zalogowane w %1$s zostanie wylogowane. Jego karty zostaną zamknięte, a pliki cookie i dane witryn wymazane od razu. Usunięte zostaną też zakładki i foldery, historia, lista czytelnicza, lista pobranych plików, reguły witryn i ustawienia witryn, i nic ich nie przywróci.</string>
     <string name="last_profile_cannot_be_deleted">Nie można usunąć ostatniego profilu.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d usunięty profil zostanie wymazany przy następnym uruchomieniu aplikacji.</item>
@@ -192,6 +192,8 @@
     <string name="delete_bookmark">Usuń zakładkę %1$s</string>
     <string name="close">Zamknij</string>
     <string name="settings">Ustawienia</string>
+    <string name="search_settings">Szukaj w ustawieniach</string>
+    <string name="no_matching_settings">Żadne ustawienie nie pasuje</string>
     <string name="search_engine">Wyszukiwarka</string>
     <string name="search_suggestions">Podpowiedzi wyszukiwania</string>
     <string name="search_suggestions_explanation">To, co wpisujesz w polu adresu, jest wysyłane do %1$s, aby podpowiadać wyszukiwania. Adresy nie są wysyłane, a z karty prywatnej nic nie jest wysyłane.</string>
@@ -389,6 +391,7 @@
     <string name="record_video">Nagraj film</string>
     <string name="file_not_handed">Okapi nie mógł przekazać tego pliku stronie. Na urządzeniu może brakować miejsca.</string>
     <string name="files_partly_handed">Pliki przekazane stronie: %1$d z %2$d. Okapi nie udało się skopiować pozostałych. Na urządzeniu może brakować miejsca.</string>
+    <string name="folder_upload_unsupported">Ta strona prosi o cały folder. Okapi może przekazać jej pliki, ale nie foldery.</string>
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
@@ -403,6 +406,7 @@
     <string name="menu_browser">Przeglądarka</string>
     <string name="share">Udostępnij</string>
     <string name="copy_link">Kopiuj link</string>
+    <string name="copy_link_to_highlight">Kopiuj link do wyróżnienia</string>
     <string name="print">Drukuj</string>
     <string name="print_failed">Nie udało się wydrukować tej strony</string>
     <string name="link">Link</string>
@@ -633,6 +637,9 @@
     <string name="history_today">Dzisiaj</string>
     <string name="history_yesterday">Wczoraj</string>
     <string name="save_as_pdf">Zapisz jako PDF</string>
+    <string name="share_as_image">Udostępnij jako obraz</string>
+    <string name="page_too_large_for_image">Ta strona jest za długa na jeden obraz. Zapisz ją jako PDF.</string>
+    <string name="page_image_failed">Nie udało się zapisać strony jako obrazu</string>
     <string name="edit_bookmark">Edytuj zakładkę %1$s</string>
     <string name="settings_profile_section">Tylko w %1$s</string>
     <string name="about">Informacje</string>
@@ -664,6 +671,7 @@
     <string name="notification_download_paused_public">Pobieranie wstrzymane</string>
     <string name="notification_resume">Wznów</string>
     <string name="download_so_far">%1$s do tej pory</string>
+    <string name="download_of_size">%1$s z %2$s</string>
     <string name="perm_site_and_subdomains">%1$s i jej subdomeny</string>
     <string name="extension_from_addons">Z addons.mozilla.org</string>
     <string name="extension_from_site">Oferowane przez %1$s, nie przez addons.mozilla.org. Dodaj je tylko, jeśli ufasz tej witrynie.</string>
@@ -891,6 +899,9 @@
     <string name="clear_range_note">Okres dotyczy tylko historii, ostatnio zamkniętych kart i listy pobranych plików. Resztę silnik czyści z całego okresu.</string>
     <string name="remove_visit">Usuń tę wizytę</string>
     <string name="remove_page_visits">Usuń każdą wizytę na tej stronie</string>
+    <string name="remove_site_visits">Usuń każdą wizytę na tej witrynie</string>
+    <string name="remove_site_visits_title">Usunąć każdą wizytę na %1$s?</string>
+    <string name="remove_site_visits_body">Każda wizyta na %1$s i jej subdomenach znika na zawsze z historii tego profilu. Jej otwarte karty, zakładki i pliki cookie zostają.</string>
     <string name="download_paused">Wstrzymane</string>
     <string name="download_no_space">Za mało miejsca</string>
     <string name="pause_download">Wstrzymaj pobieranie %1$s</string>
@@ -916,6 +927,8 @@
     <string name="custom_suggest_address">Adres podpowiedzi (opcjonalnie)</string>
     <string name="custom_suggest_explanation" formatted="false">Pytany o podpowiedzi podczas pisania, z %s w miejscu tekstu. Musi być w tej samej witrynie co adres wyszukiwania.</string>
     <string name="custom_search_add">Dodaj wyszukiwarkę…</string>
+    <string name="custom_search_add_site">Dodaj wyszukiwarkę %1$s</string>
+    <string name="custom_search_site_failed">Nie można dodać wyszukiwarki %1$s</string>
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
     <string name="cookie_offer_title">Ukrywać komunikaty o plikach cookie?</string>
@@ -1066,7 +1079,12 @@
     <string name="new_window">Nowe okno</string>
     <string name="open_in_new_window">Otwórz w nowym oknie</string>
     <string name="open_in_other_window">Otwórz w drugim oknie</string>
+    <string name="move_to_other_window">Przenieś do drugiego okna</string>
     <string name="in_other_window">W drugim oknie</string>
     <string name="opened_in_other_window">Otwarto w drugim oknie</string>
     <string name="extension_paused_other_window">Wstrzymane, dopóki %1$s jest w drugim oknie</string>
+    <string name="extension_optional_permissions">Tylko jeśli na to pozwolisz</string>
+    <string name="no_window_one_profile">Drugie okno pokazuje inny profil. Najpierw dodaj profil.</string>
+    <string name="no_window_memory">To urządzenie ma za mało pamięci na drugie okno.</string>
+    <string name="no_window_room">Na tym telefonie drugie okno zasłoniłoby to okno. Najpierw włącz podzielony ekran.</string>
 </resources>

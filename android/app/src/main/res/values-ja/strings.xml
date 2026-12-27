@@ -87,7 +87,7 @@
     <string name="delete">削除</string>
     <string name="delete_profile">プロファイルを削除</string>
     <string name="delete_profile_title">%1$s を削除しますか？</string>
-    <string name="delete_profile_body">%1$s でログインしているすべてのアカウントがログアウトされます。そのタブは閉じられ、Cookie とサイトデータは今すぐ消去されます。</string>
+    <string name="delete_profile_body">%1$s でログインしているすべてのアカウントがログアウトされます。そのタブは閉じられ、Cookie とサイトデータは今すぐ消去されます。ブックマークとフォルダー、履歴、リーディングリスト、ダウンロードの一覧、サイトルール、サイト設定も削除され、元に戻せません。</string>
     <string name="last_profile_cannot_be_deleted">最後のプロファイルは削除できません。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">削除した %d 個のプロファイルは、次回アプリを起動したときに消去されます。</item>
@@ -177,6 +177,8 @@
     <string name="delete_bookmark">ブックマーク %1$s を削除</string>
     <string name="close">閉じる</string>
     <string name="settings">設定</string>
+    <string name="search_settings">設定を検索</string>
+    <string name="no_matching_settings">一致する設定はありません</string>
     <string name="search_engine">検索エンジン</string>
     <string name="search_suggestions">検索候補</string>
     <string name="search_suggestions_explanation">アドレス欄に入力した内容は、検索候補を出すために %1$s に送られます。アドレスは送られず、プライベートタブからは何も送られません。</string>
@@ -362,6 +364,7 @@
     <string name="record_video">動画を撮る</string>
     <string name="file_not_handed">Okapi はこのファイルをページに渡せませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="files_partly_handed">ページに渡したファイル: %2$d 件中 %1$d 件。残りは Okapi がコピーできませんでした。端末の空き容量が不足している可能性があります。</string>
+    <string name="folder_upload_unsupported">このページはフォルダ全体を求めています。Okapi が渡せるのはファイルだけで、フォルダは渡せません。</string>
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
@@ -376,6 +379,7 @@
     <string name="menu_browser">ブラウザ</string>
     <string name="share">共有</string>
     <string name="copy_link">リンクをコピー</string>
+    <string name="copy_link_to_highlight">ハイライトへのリンクをコピー</string>
     <string name="print">印刷</string>
     <string name="print_failed">このページを印刷できませんでした</string>
     <string name="link">リンク</string>
@@ -582,6 +586,9 @@
     <string name="history_today">今日</string>
     <string name="history_yesterday">昨日</string>
     <string name="save_as_pdf">PDF として保存</string>
+    <string name="share_as_image">画像として共有</string>
+    <string name="page_too_large_for_image">このページは 1 枚の画像には長すぎます。代わりに PDF として保存してください。</string>
+    <string name="page_image_failed">ページを画像にできませんでした</string>
     <string name="edit_bookmark">ブックマーク %1$s を編集</string>
     <string name="settings_profile_section">%1$s のみ</string>
     <string name="about">このアプリについて</string>
@@ -610,6 +617,7 @@
     <string name="notification_download_paused_public">ダウンロードを一時停止中</string>
     <string name="notification_resume">再開</string>
     <string name="download_so_far">%1$s まで完了</string>
+    <string name="download_of_size">%2$s 中 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s とそのサブドメイン</string>
     <string name="extension_from_addons">addons.mozilla.org から</string>
     <string name="extension_from_site">addons.mozilla.org ではなく %1$s が提供しています。そのサイトを信頼できる場合にだけ追加してください。</string>
@@ -828,6 +836,9 @@
     <string name="clear_range_note">期間は履歴、最近閉じたタブ、ダウンロードのリストにだけ適用されます。それ以外はエンジンが全期間を削除します。</string>
     <string name="remove_visit">この訪問を削除</string>
     <string name="remove_page_visits">このページへのすべての訪問を削除</string>
+    <string name="remove_site_visits">このサイトへのすべての訪問を削除</string>
+    <string name="remove_site_visits_title">%1$s へのすべての訪問を削除しますか？</string>
+    <string name="remove_site_visits_body">%1$s とそのサブドメインへのすべての訪問が、このプロファイルの履歴から完全に削除されます。開いているタブ、ブックマーク、Cookie は残ります。</string>
     <string name="download_paused">一時停止中</string>
     <string name="download_no_space">ストレージの空きが足りません</string>
     <string name="pause_download">%1$s のダウンロードを一時停止</string>
@@ -853,6 +864,8 @@
     <string name="custom_suggest_address">候補のアドレス（省略可）</string>
     <string name="custom_suggest_explanation" formatted="false">入力中に候補を問い合わせるアドレスで、%s が入力した文字に置き換わります。検索アドレスと同じサイトにある必要があります。</string>
     <string name="custom_search_add">検索エンジンを追加…</string>
+    <string name="custom_search_add_site">%1$s の検索を追加</string>
+    <string name="custom_search_site_failed">%1$s の検索は追加できません</string>
     <string name="edit_search_engine">%1$s を編集</string>
     <string name="search_keyword_hint">検索エンジンのキーワードとスペースを入力すると、その検索エンジンで一度だけ検索します（例: @bing cats）。</string>
     <string name="cookie_offer_title">Cookie の通知を隠しますか？</string>
@@ -988,7 +1001,12 @@
     <string name="new_window">新しいウィンドウ</string>
     <string name="open_in_new_window">新しいウィンドウで開く</string>
     <string name="open_in_other_window">もう一方のウィンドウで開く</string>
+    <string name="move_to_other_window">もう一方のウィンドウに移動</string>
     <string name="in_other_window">もう一方のウィンドウに表示中</string>
     <string name="opened_in_other_window">もう一方のウィンドウで開きました</string>
     <string name="extension_paused_other_window">%1$s がもう一方のウィンドウに表示されている間は一時停止中</string>
+    <string name="extension_optional_permissions">許可した場合のみ</string>
+    <string name="no_window_one_profile">2 つ目のウィンドウには別のプロファイルを表示します。先にプロファイルを追加してください。</string>
+    <string name="no_window_memory">このデバイスはメモリが少ないため、2 つ目のウィンドウを開けません。</string>
+    <string name="no_window_room">このスマートフォンでは、2 つ目のウィンドウがこのウィンドウを覆います。先に分割画面にしてください。</string>
 </resources>

@@ -731,6 +731,29 @@ Everything below is new in 0.1.0, in the order it landed.
 - Clearing cookies and site data, of a Profile or of one site, and deleting a Profile, also forget the sites that asked that Profile to be reached only over HTTPS. A tracker could keep an id there. The warning no longer says they stay.
 - `android/device-authority-test.sh` runs the tests that need a certificate authority installed on the device, with one made for that run and removed after, on an emulator image that allows root.
 
+### Everyday use, round 6, 2026-12-27
+
+- Find in page sets "highlight every match" again once the first search has answered, since the engine drops the setting while the page's finder has never searched.
+- An extension's panel has a switch for each optional permission and site it declared, to give it or take it back. Taking back the cookies permission brings back "Works in".
+- Ctrl+N opens a second window only where the Profile menu offers one. Elsewhere it says why, such as that on this phone the window would cover the first.
+- The "Undo" after an unpin comes back when Android rebuilds the window. The removed bookmark waits in a table of its own until the offer ends.
+- The Profile delete dialog names what goes and can't come back: bookmarks and Folders, history, reading list, list of downloads, Site Rules and Site settings.
+- An error page takes the app's new theme at once, without asking the site again.
+- A test opens 500 Tabs in the Sidebar's list: it composes only the rows on screen, reaches the last, and a drag still moves a row.
+- On Android 12, a link that opens a new Tab just as an empty Tab's address field asks for the keyboard no longer leaves the keyboard over the page.
+  The Tab puts away only a keyboard that came for Okapi's own fields while none of them takes typing, so a page's field and the find bar keep theirs.
+- A page asked for as an unloaded Tab comes back waits until its kept page has arrived, then replaces it. On Android 12 the engine sometimes dropped a load sent before, and the Tab showed the kept page instead.
+- With two windows open, a Tab's menu in the Tab list and the Tab Overview offers "Move to the other window". It is a Move to that window's Profile, so the page loads again there.
+- Settings has a search field at the top. It keeps the rows whose title, explanation or value holds every word typed.
+- A visit's remove menu offers "Remove every visit to this site", which asks once and removes the Profile's visits to the site and its subdomains.
+- While the shown page names its site's own search engine (OpenSearch), the search engine list offers to add it. Only a tap fetches the description, and the person checks it in the usual dialog.
+- Selected text offers "Copy link to highlight", a link that scrolls to the text and marks it.
+- The page menu offers "Share as image", the whole page as one picture, refused for a page of more than 10 million pixels and never in a Private Tab. History, Downloads and Settings now sit at the top of the page menu.
+- A running download says how much of how much it has, such as "12 MB of 30 MB". A file larger than the room left in storage isn't started, and a failed file keeps its reason, such as "Not enough storage", after a restart.
+- A page's folder field says that Okapi can hand it files, not folders, instead of doing nothing.
+- A middle click or Ctrl+click on a link inside a frame opens it in a new Tab behind, as one in the page does.
+- Google's result links from its 18 largest country sites are read as Link Wrappers too.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
@@ -742,6 +765,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
-- Okapi has two browser windows at most, and a Tab can't be dragged from one to the other.
+- Okapi has two browser windows at most, each showing its own Profile. A Tab moves to the other window from its menu, not by dragging, and loads again there.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

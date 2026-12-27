@@ -31,6 +31,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import android.view.inputmethod.InputMethodManager
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -75,6 +82,7 @@ class AddressDraft {
  * BrowserScreen moves one instance of this field between the layouts (movableContentOf), and
  * passes the current [layout], so the field takes focus back after a move.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AddressField(
     tab: Tab,
@@ -263,6 +271,19 @@ fun AddressField(
     // other layout, an unfinished edit takes focus back.
     LaunchedEffect(layout) {
         if (tab.url == null && !linked || editing != null) focusRequester.requestFocus()
+    }
+    // A Tab shown with a page takes away a keyboard that the field of the Tab before asked for:
+    // that field left the screen, and on Android 12 the keyboard can come a moment after. Only a
+    // keyboard that came for the app's own fields, none of which takes typing now, goes: one a
+    // field of the page asked for, or the find bar's, stays.
+    val view = LocalView.current
+    val keyboardShows = WindowInsets.isImeVisible
+    LaunchedEffect(keyboardShows) {
+        if (!keyboardShows || tab.url == null && !linked || editing != null) return@LaunchedEffect
+        val keyboard = view.context.getSystemService(InputMethodManager::class.java)
+        if (keyboard?.isActive(view) != true || view.findFocus()?.onCheckIsTextEditor() == true) return@LaunchedEffect
+        val window = view.context.findActivity()?.window ?: return@LaunchedEffect
+        WindowCompat.getInsetsController(window, view).hide(WindowInsetsCompat.Type.ime())
     }
 
     // A page that comes into the empty Tab while the field waits, empty, for an address, as when

@@ -86,7 +86,7 @@
     <string name="delete">Delete</string>
     <string name="delete_profile">Delete Profile</string>
     <string name="delete_profile_title">Delete %1$s?</string>
-    <string name="delete_profile_body">Every Account signed in within %1$s will be signed out. Its Tabs close and its cookies and site data are erased now.</string>
+    <string name="delete_profile_body">Every Account signed in within %1$s will be signed out. Its Tabs close and its cookies and site data are erased now. Its bookmarks and Folders, history, reading list, list of downloads, Site Rules and Site settings are deleted too, and nothing brings them back.</string>
     <string name="last_profile_cannot_be_deleted">The last Profile can\'t be deleted.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d deleted Profile is erased the next time the app starts.</item>
@@ -181,6 +181,8 @@
     <string name="delete_bookmark">Remove the bookmark %1$s</string>
     <string name="close">Close</string>
     <string name="settings">Settings</string>
+    <string name="search_settings">Search settings</string>
+    <string name="no_matching_settings">No setting matches</string>
     <string name="search_engine">Search engine</string>
     <string name="search_suggestions">Search suggestions</string>
     <string name="search_suggestions_explanation">What you type in the address field is sent to %1$s to suggest searches. Addresses are not sent, and nothing is sent from a Private Tab.</string>
@@ -374,6 +376,7 @@
     <string name="record_video">Record video</string>
     <string name="file_not_handed">Okapi couldn\'t hand this file to the page. The device may be out of space.</string>
     <string name="files_partly_handed">Files handed to the page: %1$d of %2$d. Okapi couldn\'t copy the others. The device may be out of space.</string>
+    <string name="folder_upload_unsupported">This page asks for a whole folder. Okapi can hand it files, not folders.</string>
 
     <!-- HTTP sign-in (SPEC, "HTTP sign-in") -->
     <string name="http_auth_title">Sign in to %1$s</string>
@@ -392,6 +395,7 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Share</string>
     <string name="copy_link">Copy link</string>
+    <string name="copy_link_to_highlight">Copy link to highlight</string>
     <string name="print">Print</string>
     <string name="print_failed">This page couldn\'t be printed</string>
 
@@ -621,6 +625,9 @@
     <string name="history_today">Today</string>
     <string name="history_yesterday">Yesterday</string>
     <string name="save_as_pdf">Save as PDF</string>
+    <string name="share_as_image">Share as image</string>
+    <string name="page_too_large_for_image">This page is too long for one image. Save it as a PDF instead.</string>
+    <string name="page_image_failed">The page couldn\'t be taken as an image</string>
     <string name="edit_bookmark">Edit the bookmark %1$s</string>
     <string name="settings_profile_section">Only in %1$s</string>
     <string name="about">About</string>
@@ -650,6 +657,7 @@
     <string name="notification_download_paused_public">Download paused</string>
     <string name="notification_resume">Resume</string>
     <string name="download_so_far">%1$s so far</string>
+    <string name="download_of_size">%1$s of %2$s</string>
     <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
     <string name="extension_from_addons">From addons.mozilla.org</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>
@@ -891,6 +899,9 @@
     <string name="clear_range_note">The time applies only to history, recently closed Tabs and the list of downloads. The engine clears the rest from all time.</string>
     <string name="remove_visit">Remove this visit</string>
     <string name="remove_page_visits">Remove every visit to this page</string>
+    <string name="remove_site_visits">Remove every visit to this site</string>
+    <string name="remove_site_visits_title">Remove every visit to %1$s?</string>
+    <string name="remove_site_visits_body">Every visit to %1$s and its subdomains leaves this Profile\'s history for good. Its open Tabs, bookmarks and cookies stay.</string>
     <string name="download_paused">Paused</string>
     <string name="download_no_space">Not enough storage</string>
     <string name="pause_download">Pause the download of %1$s</string>
@@ -916,6 +927,8 @@
     <string name="custom_suggest_address">Suggestions address (optional)</string>
     <string name="custom_suggest_explanation" formatted="false">Asked for suggestions as you type, with %s where the text goes. It must be on the same site as the search address.</string>
     <string name="custom_search_add">Add a search engine…</string>
+    <string name="custom_search_add_site">Add the search of %1$s</string>
+    <string name="custom_search_site_failed">The search of %1$s can\'t be added</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
     <string name="cookie_offer_title">Hide cookie notices?</string>
@@ -1057,7 +1070,12 @@
     <string name="new_window">New window</string>
     <string name="open_in_new_window">Open in new window</string>
     <string name="open_in_other_window">Open in the other window</string>
+    <string name="move_to_other_window">Move to the other window</string>
     <string name="in_other_window">In the other window</string>
     <string name="opened_in_other_window">Opened in the other window</string>
     <string name="extension_paused_other_window">Paused while %1$s shows in the other window</string>
+    <string name="extension_optional_permissions">Only if you allow it</string>
+    <string name="no_window_one_profile">A second window shows another Profile. Add a Profile first.</string>
+    <string name="no_window_memory">This device has too little memory for a second window.</string>
+    <string name="no_window_room">On this phone, a second window would cover this one. Start split screen first.</string>
 </resources>

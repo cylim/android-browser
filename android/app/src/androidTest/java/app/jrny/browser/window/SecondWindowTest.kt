@@ -26,6 +26,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import app.jrny.browser.R
+import app.jrny.browser.Shortcut
+import app.jrny.browser.ShortcutRequests
+import app.jrny.browser.run
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import android.os.Build
@@ -108,6 +113,8 @@ class SecondWindowTest {
 
     @Test
     fun ctrlNOpensTheSecondWindowWithAnotherProfile() {
+        // Ctrl+N follows the Profile menu's rule: where Android would open the window over this one, it doesn't.
+        assumeTrue("no room beside a full-screen window on this device", onMain { roomForSecondWindow(first().resources.configuration.screenWidthDp, first().isInMultiWindowMode, Build.VERSION.SDK_INT) })
         // Ctrl+N opens a Profile the window knows of besides its own.
         await("Work known") { first().browser?.profiles?.value?.any { it.id == work.id } == true }
         onMain {
@@ -117,6 +124,38 @@ class SecondWindowTest {
         }
         await("the second window") { second()?.browser?.activeProfile?.value != null }
         assertTrue(onMain { secondBrowser().activeProfile.value!!.id != personal.id })
+        assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
+    }
+
+    @Test
+    fun ctrlNWithoutRoomOpensNoWindowOverTheFirstAndSaysWhy() {
+        await("Work known") { first().browser?.profiles?.value?.any { it.id == work.id } == true }
+        val said = mutableListOf<Int>()
+        onMain { first().browser!!.run(Shortcut.NewWindow, ShortcutRequests(roomForSecondWindow = { false }, say = { said += it })) }
+        assertEquals(listOf(R.string.no_window_room), said)
+        Thread.sleep(1_000)
+        assertNull("a window opened over the first", onMain { second() })
+
+        // With the other window open, Ctrl+N brings it to the front, room or not.
+        openWork()
+        said.clear()
+        onMain { first().browser!!.run(Shortcut.NewWindow, ShortcutRequests(roomForSecondWindow = { false }, say = { said += it })) }
+        assertEquals(emptyList<Int>(), said)
+    }
+
+    @Test
+    fun moveToTheOtherWindowMovesTheTabToItsProfileWhereItLoadsAgain() = TestServer(mapOf("/moving" to "<title>moving</title>")).use { server ->
+        openWork()
+        val link = server.url("/moving")
+        runBlocking { repositories.tabs.openUrl(personal.id, link) }
+        await("the page in the first window") { first().browser?.active?.value?.selected?.url == link }
+        val moving = onMain { first().browser!!.active.value!!.selected }
+        // "Move to the other window" is a Move to the Profile that window shows.
+        onMain { first().browser!!.moveTabs(listOf(moving), work) }
+        // A Move: the Tab is gone from Personal, and Work's window shows its address in a new Tab.
+        await("in Work's window") { secondBrowser().active.value?.selected?.url == link }
+        assertTrue(runBlocking { repositories.tabs.tabs(personal.id).first().none { it.id == moving.id } })
+        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().any { it.url == link && it.id != moving.id } })
         assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
     }
 

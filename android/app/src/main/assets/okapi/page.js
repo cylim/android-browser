@@ -7,7 +7,9 @@
 //   - "measureVideo": the size of the video the page shows fullscreen;
 //   - "scrollTo": scroll a page that comes back to where it was;
 //   - "zoom": zoom the page as the app chose for its site;
-//   - "savePage": the page as it is shown, as one document that loads nothing (save.js).
+//   - "savePage": the page as it is shown, as one document that loads nothing (save.js);
+//   - "searchEngine": the address of the site's own search engine's description, if it names one;
+//   - "pageSize": how large the whole page is, in device pixels, before it is taken as one image.
 // It also tells the app of a link the person middle-clicked or Ctrl+clicked with a mouse
 // ("openBehind"), which opens in a new Tab behind, as in Firefox, and whether the page has a
 // password field and the person types in one ("password"), for the address field's warning on
@@ -49,6 +51,19 @@ var okapiQuestions = {};
   }
 
   okapiQuestions.measureVideo = measureVideo;
+  // [width, height] of the whole page in device pixels, as the engine draws it for one image.
+  okapiQuestions.pageSize = () => {
+    const root = document.documentElement;
+    const width = Math.max(root.scrollWidth, document.body ? document.body.scrollWidth : 0);
+    const height = Math.max(root.scrollHeight, document.body ? document.body.scrollHeight : 0);
+    return [Math.ceil(width * window.devicePixelRatio), Math.ceil(height * window.devicePixelRatio)];
+  };
+  // The page's OpenSearch description, which the person may add as a search engine, or null.
+  okapiQuestions.searchEngine = () => {
+    const link = Array.from(document.querySelectorAll("link[rel][href][type]"))
+      .find((l) => /(^|\s)search(\s|$)/i.test(l.rel) && l.type.trim().toLowerCase() === "application/opensearchdescription+xml");
+    return link ? link.href : null;
+  };
   // A page coming back scrolls to where it was, in CSS pixels.
   okapiQuestions.scrollTo = (message) => {
     window.scrollTo(0, message.y);
@@ -259,6 +274,12 @@ var okapiQuestions = {};
   document.addEventListener("focusin", reportPassword, true);
   // Once the focus has moved on, where it went is known.
   document.addEventListener("focusout", () => setTimeout(reportPassword, 0), true);
+
+  // A frame's link the person opened behind, which the background hands over (frame.js). Only
+  // the extension's own background can send this, never the page.
+  browser.runtime.onMessage.addListener((message) => {
+    if (message && message.type === "openBehind" && typeof message.url === "string") post({ type: "openBehind", url: message.url });
+  });
 
   connect();
   // A page coming back from the back-forward cache needs its port again, and the app hears of

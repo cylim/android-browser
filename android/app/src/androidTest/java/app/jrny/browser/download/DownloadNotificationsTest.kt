@@ -91,7 +91,7 @@ class DownloadNotificationsTest {
             }
         }
         val downloader = SystemDownloader(context)
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, FileNotice.NAMED)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", -1L, endless, FileNotice.NAMED)!!
         val action = DownloadNotifications.progress(context).actions.single()
         assertEquals("Cancel", action.title.toString())
         action.actionIntent.send()
@@ -142,7 +142,7 @@ class DownloadNotificationsTest {
         }
         val downloader = SystemDownloader(context)
         val fileName = "jrny-test-${System.nanoTime()}.bin"
-        val file = downloader.receive(fileName, "application/octet-stream", 1L shl 40, endless, FileNotice(private = false, locked = false, resumable = true))!!
+        val file = downloader.receive(fileName, "application/octet-stream", -1L, endless, FileNotice(private = false, locked = false, resumable = true))!!
         try {
             val actions = DownloadNotifications.progress(context).actions.map { it.title.toString() to it.actionIntent }
             assertEquals(listOf("Pause", "Cancel"), actions.map { it.first })

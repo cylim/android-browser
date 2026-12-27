@@ -167,8 +167,11 @@ data class Download(
 
 /** Where a download stands. */
 sealed interface DownloadStatus {
-    /** Still downloading. [fraction] is 0..1, or null while the size isn't known. */
-    data class Running(val fraction: Float?) : DownloadStatus
+    /** Still downloading: [written] bytes of [size], which is 0 while it isn't known. */
+    data class Running(val written: Long = 0, val size: Long = 0) : DownloadStatus {
+        /** 0..1, or null while the size isn't known. */
+        val fraction: Float? get() = if (size > 0) (written.toFloat() / size).coerceIn(0f, 1f) else null
+    }
     data class Done(val bytes: Long) : DownloadStatus
 
     /**

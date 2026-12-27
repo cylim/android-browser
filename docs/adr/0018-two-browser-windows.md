@@ -40,4 +40,4 @@ Read from the GeckoView 162 AAR with `javap` (`org.mozilla.geckoview.WebExtensio
 - `BrowserState` stays one window's state, and the shared services hold the rest. `TwoWindowsTest` checks the claim, the limit, the locks, the media notification, the private stores, cookie clearing and Profile deletion with two windows on one set of services. `SecondWindowTest` checks the real windows.
 - A window that isn't on screen can lose its shown page while an extension limited to the other window's Profile runs. It loads again when the person comes back.
 - A notification opens the window that shows its Profile, or the first window.
-- No Tab moves between windows by dragging, and no window holds only Private Tabs.
+- No Tab moves between windows by dragging. A Tab's menu offers "Move to the other window", which is a Move to the other window's Profile ([ADR 0003](0003-move-carries-only-the-address.md)), so the page loads again under that Profile's Accounts. No window holds only Private Tabs.

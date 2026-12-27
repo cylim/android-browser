@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.longClick
@@ -126,6 +127,78 @@ class TabsUiTest {
         compose.onNodeWithText("New Tab").assertExists()
         row(mail).assertIsSelected()
         row(news).assertIsNotSelected()
+    }
+
+    /**
+     * Five hundred Tabs: the list composes only the rows on screen, reaches the last one, and a
+     * drag still moves a row past the next.
+     */
+    @Test
+    fun fiveHundredTabsComposeOnlyTheRowsOnScreenAndStillMove() {
+        val many = (1L..500L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.com/", selected = it == 1L) }
+        show(TABLET_LANDSCAPE, many)
+        row(many[0]).assertExists()
+        val rows = SemanticsMatcher("a Tab's row") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("tab-row-") == true }
+        val composed = compose.onAllNodes(rows).fetchSemanticsNodes().size
+        assertTrue("$composed rows composed", composed in 1..60)
+        row(many[499]).assertDoesNotExist()
+        compose.onNodeWithTag("tab-list").performScrollToNode(hasTestTag("tab-row-500"))
+        row(many[499]).assertIsDisplayed()
+        assertTrue(compose.onAllNodes(rows).fetchSemanticsNodes().size <= 60)
+
+        compose.onNodeWithTag("tab-list").performScrollToNode(hasTestTag("tab-row-1"))
+        row(many[1]).performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(10) { moveBy(Offset(0f, 60.dp.toPx() / 10)) }
+            up()
+        }
+        assertEquals(listOf(many[0].id, many[2].id, many[1].id), reordered.last().take(3))
+        assertEquals(500, reordered.last().size)
+    }
+
+    /**
+     * With another browser window open, a row's and a card's menu offers "Move to the other window"
+     * for a Tab with an address. It asks the Move's question, with that window's Profile to choose.
+     */
+    @Test
+    fun aTabsMenuMovesItToTheOtherWindowWhileOneIsOpen() {
+        val work = TestProfiles.work
+        val moved = mutableListOf<Pair<List<TabId>, app.jrny.browser.profile.Profile>>()
+        var other by mutableStateOf<app.jrny.browser.profile.Profile?>(work)
+        var grid by mutableStateOf(false)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(if (grid) PHONE_PORTRAIT else TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), grid = grid, movedTabs = moved, otherWindow = other), TestProfiles.ui())
+                }
+            }
+        }
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to the other window").performClick()
+        compose.onNodeWithTag("profile-picker").assertExists()
+        assertEquals(emptyList<Any>(), moved)
+        compose.onNodeWithTag("pick-profile-test-2").performClick()
+        assertEquals(listOf(listOf(news.id) to work), moved)
+        compose.onNodeWithTag("profile-picker").assertDoesNotExist()
+        // A New Tab has no address to carry.
+        row(empty).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
+        compose.onNodeWithTag("tab-close").assertExists()
+        Espresso.pressBack()
+
+        other = null
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
+        Espresso.pressBack()
+
+        other = work
+        grid = true
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("tab-card-${mail.id.value}").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").performClick()
+        compose.onNodeWithTag("pick-profile-test-2").performClick()
+        assertEquals(listOf(mail.id) to work, moved.last())
     }
 
     @Test

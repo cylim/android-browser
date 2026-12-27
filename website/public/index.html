@@ -69,7 +69,7 @@
         </fieldset>
 
         <div class="actions">
-          <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">100 MB</span></a>
+          <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">105 MB</span></a>
           <a class="btn btn-quiet" href="#download">How to install</a>
         </div>
         <p class="fine">Free and open source. For Android 10 or later on 64-bit ARM. Not on Google Play yet. The first release isn't out yet. Follow <a href="https://github.com/cylim/android-browser/issues/31">issue #31</a> to hear when it is.</p>
@@ -357,7 +357,7 @@
       <dl class="reqs">
         <div><dt>Android</dt><dd>10 or later</dd></div>
         <div><dt>Processor</dt><dd>64-bit ARM (arm64-v8a)</dd></div>
-        <div><dt>Size</dt><dd>About 100 MB, 250 MB installed</dd></div>
+        <div><dt>Size</dt><dd>About 105 MB, 250 MB installed</dd></div>
         <div><dt>Google Play Services</dt><dd>Not needed</dd></div>
       </dl>
       <ol class="steps">
@@ -369,7 +369,7 @@
       <p class="note">Okapi doesn't update itself yet. Each new version goes on <a href="https://github.com/cylim/android-browser/releases">GitHub Releases</a>. Install it over the old one, and your Profiles, Tabs and sign-ins stay. Okapi ships each security fix of its engine in a new version, so keep it up to date. Once its engine is more than three weeks old, Okapi says so at start and in Settings → About, without asking any server. Turn on Settings → About → "Check for new versions", which the Start Page offers once, to hear of each new version within a day: Okapi then asks GitHub once a day, with no cookies.</p>
       <p class="note">To hear of each new version: on GitHub, choose <b>Watch</b>, then <b>Custom</b>, then <b>Releases</b>. Or follow the feed <a href="https://github.com/cylim/android-browser/releases.atom">releases.atom</a>. Or add the repository to the Obtainium app, which installs each release's <code>okapi-arm64-v8a.apk</code>.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">100 MB</span></a>
+        <a class="btn btn-primary" href="https://github.com/cylim/android-browser/releases/latest">Download the APK <span class="soon">105 MB</span></a>
         <a class="btn btn-quiet" href="https://github.com/cylim/android-browser/releases">All releases</a>
       </div>
     </section>
@@ -389,7 +389,7 @@
         <li><b>Large, and heavy on memory.</b> Up to 5 Tabs stay loaded, fewer on a phone with less memory, and the others reload when you open them. Memory use is measured on emulators with 2 to 4 GB, not yet on real phones. <a href="https://github.com/cylim/android-browser/issues/45">#45</a></li>
         <li><b>Sign-in is still being checked</b> on the new engine, with two Accounts each on Google, Microsoft, GitHub and Apple. <a href="https://github.com/cylim/android-browser/issues/33">#33</a></li>
         <li><b>A download waits for Retry</b> if Android ends the app while it runs, or after the six hours a day Android lets it run in the background. It goes on where it stopped when the site allows it. <a href="https://github.com/cylim/android-browser/issues/48">#48</a></li>
-        <li><b>Two browser windows at most.</b> Two Profiles can sit side by side in split screen, but each window shows one Profile, and a Tab can't be dragged between them. A device with too little memory for 3 live Tabs gets one window. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0018-two-browser-windows.md">Decision</a></li>
+        <li><b>Two browser windows at most.</b> Two Profiles can sit side by side in split screen, but each window shows one Profile. A Tab moves to the other window from its menu, not by dragging, and loads again there. A device with too little memory for 3 live Tabs gets one window. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0018-two-browser-windows.md">Decision</a></li>
         <li><b>A Move reloads the page.</b> Unsaved form input stays behind, and Okapi warns you first. <a href="https://github.com/cylim/android-browser/blob/main/docs/adr/0003-move-carries-only-the-address.md">ADR 0003</a></li>
       </ul>
       <div class="actions">

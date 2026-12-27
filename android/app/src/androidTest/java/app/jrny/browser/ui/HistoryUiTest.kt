@@ -44,6 +44,7 @@ class HistoryUiTest {
     private val asked = mutableListOf<Pair<String, Int>>()
 
     private val removed = mutableListOf<List<Visit>>()
+    private val removedSites = mutableListOf<String>()
     private lateinit var inputMode: androidx.compose.ui.input.InputModeManager
 
     private fun show(visits: List<Visit>) = compose.setContent {
@@ -57,12 +58,31 @@ class HistoryUiTest {
                         flowOf(visits.filter { it.title.contains(query, ignoreCase = true) }.take(limit))
                     },
                     deleteVisits = { removed += it },
+                    deleteSite = { removedSites += it },
                 ),
                 profileName = "Personal",
                 onOpen = {},
                 onClose = {},
             )
         }
+    }
+
+    @Test
+    fun everyVisitToASiteGoesAfterOneQuestion() {
+        show(listOf(Visit(2, "https://www.news.example/today", "News", 2 * hour), Visit(1, "https://maps.example/", "Maps", hour)))
+        compose.onNodeWithContentDescription("Remove News from history").performClick()
+        compose.onNodeWithTag("remove-site-visits").assertTextEquals("Remove every visit to this site").performClick()
+        // The site without its www., as the Tab list names it.
+        compose.onNodeWithText("Remove every visit to news.example?").assertExists()
+        compose.onNodeWithText("Every visit to news.example and its subdomains leaves this Profile's history for good. Its open Tabs, bookmarks and cookies stay.").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        assertEquals(emptyList<String>(), removedSites)
+        compose.onNodeWithContentDescription("Remove News from history").performClick()
+        compose.onNodeWithTag("remove-site-visits").performClick()
+        compose.onNodeWithTag("confirm-remove-site").performClick()
+        assertEquals(listOf("news.example"), removedSites)
+        compose.onNodeWithTag("remove-site-dialog").assertDoesNotExist()
+        assertEquals(emptyList<List<Visit>>(), removed)
     }
 
     @Test

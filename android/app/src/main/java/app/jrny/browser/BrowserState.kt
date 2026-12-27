@@ -104,6 +104,7 @@ import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
 import app.jrny.browser.tab.Article
+import app.jrny.browser.window.NoSecondWindow
 import app.jrny.browser.window.ProfileWindow
 import app.jrny.browser.window.OpenWindows
 import kotlinx.coroutines.CoroutineScope
@@ -343,8 +344,17 @@ class BrowserState(
     var justUnpinnedAsPin by mutableStateOf(false)
         private set
 
-    fun dismissJustUnpinned() {
+    /** The row that keeps [justUnpinned] on disk while its "Undo" is on offer, so a rebuilt window offers it again. */
+    private var justUnpinnedRow: Long? = null
+
+    fun dismissJustUnpinned() = endJustUnpinned()
+
+    /** Ends the "Undo" offer for an unpin, and forgets the bookmark it would have put back. */
+    private fun endJustUnpinned() {
+        val row = justUnpinnedRow
         justUnpinned = null
+        justUnpinnedRow = null
+        row?.let { scope.launch { bookmarkRepository.forgetRemoved(it) } }
     }
 
     /** The Tabs a Move just took to another Profile, while the window offers "Undo" for it (SPEC, "Tabs"). */
@@ -361,7 +371,7 @@ class BrowserState(
     }
 
     private fun offerUndo(moved: MovedTabs) {
-        justUnpinned = null
+        endJustUnpinned()
         endJustClosed()
         endJustMoved()
         justMoved = moved
@@ -385,7 +395,7 @@ class BrowserState(
     }
 
     private fun offerUndo(closed: List<ClosedTab>, shown: TabId?) {
-        justUnpinned = null
+        endJustUnpinned()
         endJustMoved()
         endJustClosed(closingIn = closed.first().profileId)
         justClosed = closed
@@ -393,12 +403,14 @@ class BrowserState(
         endUndoLater { if (justClosed === closed) endJustClosed() }
     }
 
-    private fun offerUndo(unpinned: RemovedBookmark, asPin: Boolean = false) {
+    private fun offerUndo(unpinned: RemovedBookmark, row: Long, asPin: Boolean = false) {
         endJustClosed()
         endJustMoved()
+        endJustUnpinned()
         justUnpinnedAsPin = asPin
         justUnpinned = unpinned
-        endUndoLater { if (justUnpinned == unpinned) justUnpinned = null }
+        justUnpinnedRow = row
+        endUndoLater { if (justUnpinned === unpinned) endJustUnpinned() }
     }
 
     private fun undoTime(): Long = context.getSystemService(AccessibilityManager::class.java)
@@ -421,7 +433,7 @@ class BrowserState(
 
     /** Ends every "Undo" offer, for a newer action that offers its own. */
     fun endUndo() {
-        justUnpinned = null
+        endJustUnpinned()
         endJustClosed()
         endJustMoved()
     }
@@ -444,7 +456,8 @@ class BrowserState(
      * Keeps the "Undo" offer for closed or moved Tabs in [out] when Android rebuilds the window
      * while the app runs, as with "Don't keep activities": only ids of rows the database keeps
      * (Recently closed, Tabs, bookmarks, Profiles), the Tab that was on screen and when the offer
-     * ends, never an address or a title. An unpin's Undo isn't kept: its bookmark has no row left.
+     * ends, never an address or a title. An unpin's Undo names the row that keeps the removed
+     * bookmark until the offer ends (removed_bookmarks).
      */
     fun saveUndo(out: Bundle) {
         val moved = justMoved
@@ -462,6 +475,10 @@ class BrowserState(
                 out.putLongArray(KEY_MOVED_BOOKMARKS, moved.undoable.map { it.bookmarkId ?: NO_ROW }.toLongArray())
                 moved.shown?.let { out.putLong(KEY_UNDO_SHOWN, it.value) }
             }
+            justUnpinnedRow != null -> {
+                out.putLong(KEY_UNPINNED, justUnpinnedRow!!)
+                out.putBoolean(KEY_UNPINNED_AS_PIN, justUnpinnedAsPin)
+            }
             else -> return
         }
         out.putLong(KEY_UNDO_UNTIL, undoUntil)
@@ -472,6 +489,7 @@ class BrowserState(
         val left = saved.getLong(KEY_UNDO_UNTIL) - SystemClock.elapsedRealtime()
         val shown = saved.getLong(KEY_UNDO_SHOWN, 0L).takeIf { saved.containsKey(KEY_UNDO_SHOWN) }?.let(::TabId)
         saved.getLongArray(KEY_MOVED_TABS)?.let { return restoreMove(saved, it, left, shown) }
+        if (saved.containsKey(KEY_UNPINNED)) return restoreUnpin(saved.getLong(KEY_UNPINNED), saved.getBoolean(KEY_UNPINNED_AS_PIN), left)
         val ids = saved.getLongArray(KEY_UNDO_CLOSED)?.toList() ?: return
         scope.launch {
             val closed = closedTabRepository.find(ids)
@@ -482,6 +500,18 @@ class BrowserState(
             justClosed = closed
             justClosedShown = shown
             endUndoLater(left, seen = true) { if (justClosed === closed) endJustClosed() }
+        }
+    }
+
+    /** An unpin's "Undo", from the row [saveUndo] named; that row goes once the offer is over. */
+    private fun restoreUnpin(row: Long, asPin: Boolean, left: Long) {
+        scope.launch {
+            val removed = bookmarkRepository.removed(row) ?: return@launch
+            if (left <= 0 || justClosed.isNotEmpty() || justMoved != null || justUnpinned != null) return@launch bookmarkRepository.forgetRemoved(row)
+            justUnpinnedAsPin = asPin
+            justUnpinned = removed
+            justUnpinnedRow = row
+            endUndoLater(left, seen = true) { if (justUnpinned === removed) endJustUnpinned() }
         }
     }
 
@@ -1002,6 +1032,16 @@ class BrowserState(
      * unloaded. Call [shown] once it's on screen.
      */
     fun tabFor(saved: SavedTab): Tab = live[saved.id]?.tab ?: liveTab(saved)
+
+    /**
+     * The search engine of [saved]'s page, which Settings offers to add (SPEC, "Browsing
+     * features"), while it is live. Never a Private Tab's: what Settings keeps reaches the disk.
+     */
+    fun siteSearch(saved: SavedTab): app.jrny.browser.settings.SiteSearch? {
+        val page = live[saved.id]?.tab?.takeIf { !saved.isPrivate } ?: return null
+        val site = app.jrny.browser.tab.displayHost(page.url).ifEmpty { return null }
+        return app.jrny.browser.settings.SiteSearch(site, page::hasOwnSearch, page::ownSearch)
+    }
 
     /**
      * Makes [saved] live. For a [window] its [opener]'s page opened, the engine opens the session
@@ -1714,13 +1754,14 @@ class BrowserState(
 
     /**
      * Ctrl+N (SPEC, "Keyboard shortcuts"): the other browser window comes to the front, or a new
-     * one opens with the first Profile this one doesn't show. Not on a device that keeps fewer
-     * than 3 Tabs live.
+     * one opens with the first Profile this one doesn't show, where the Profile menu would offer
+     * it: with [room] beside this window. Returns why it didn't, or null.
      */
-    fun openAnotherWindow() {
-        if (liveTabLimit < 3) return
-        windows.all.firstOrNull { it !== this }?.let { return it.bringToFront() }
-        profiles.value.firstOrNull { it.id != profile }?.let(::openInNewWindow)
+    fun openAnotherWindow(room: Boolean): NoSecondWindow? {
+        val other = windows.all.firstOrNull { it !== this }
+        NoSecondWindow.of(profiles.value.size, liveTabLimit, room, other != null)?.let { return it }
+        if (other != null) other.bringToFront() else profiles.value.firstOrNull { it.id != profile }?.let(::openInNewWindow)
+        return null
     }
 
     /** The Profile the other browser window shows, or null while there is no other. Compose state. */
@@ -2323,7 +2364,7 @@ class BrowserState(
     /**
      * Opens an Incoming Link, an address another app handed over, as a new Tab, and offers to
      * move it. A Site Rule that covers the address names the Profile, which becomes the Active
-     * Profile; without one the link opens in the Active Profile. The caller checks that [url] is
+     * Profile; without one the link opens in the Active Profile. The caller checks that [link] is
      * a web address.
      */
     fun openIncomingLink(link: String) {
@@ -2461,7 +2502,11 @@ class BrowserState(
      * back with its name, Folder and place, as [deleteBookmark] does.
      */
     fun toggleBookmark(tab: SavedTab, url: String, title: String) {
-        scope.launch { bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) { offerUndo(it) } }
+        scope.launch {
+            var removed: RemovedBookmark? = null
+            bookmarkRepository.toggle(tab.profileId, url, title, pinTab = tab.id.takeUnless { tab.isPrivate }) { removed = it }
+            removed?.let { offerUndo(it, bookmarkRepository.keepRemoved(it)) }
+        }
     }
 
     /** "Undo" for a page just bookmarked: the bookmark goes again, with nothing to undo in turn. */
@@ -2519,14 +2564,19 @@ class BrowserState(
      * (SPEC, "Pinned Tabs").
      */
     fun deleteBookmark(bookmark: Bookmark, asPin: Boolean = false) {
-        scope.launch { bookmarkRepository.delete(bookmark)?.let { offerUndo(it, asPin) } }
+        scope.launch { bookmarkRepository.delete(bookmark)?.let { offerUndo(it, bookmarkRepository.keepRemoved(it), asPin) } }
     }
 
     /** Undo: puts the bookmark just unpinned back in its place, with its Pinned Tab. */
     fun undoUnpin() {
         val unpinned = justUnpinned ?: return
+        val row = justUnpinnedRow
         justUnpinned = null
-        scope.launch { bookmarkRepository.restore(unpinned) }
+        justUnpinnedRow = null
+        scope.launch {
+            bookmarkRepository.restore(unpinned)
+            row?.let { bookmarkRepository.forgetRemoved(it) }
+        }
     }
 
     fun renameBookmark(bookmark: Bookmark, title: String) {
@@ -2611,6 +2661,12 @@ class BrowserState(
     fun deletePage(visit: Visit) {
         val profile = active.value?.profile?.id ?: return
         scope.launch { history.deletePage(profile, visit.url) }
+    }
+
+    /** Deletes every visit the Active Profile made to [site] and its subdomains, once the person said so. */
+    fun deleteSite(site: String) {
+        val profile = active.value?.profile?.id ?: return
+        scope.launch { history.deleteSite(profile, site) }
     }
 
     /** Removes every visit [tab]'s Profile made to the page at [url], as a long press on a suggestion from its history does. Never from a Private Tab. */
@@ -2777,7 +2833,7 @@ class BrowserState(
             val saved = download.fileUri
             download.id to when {
                 // Once the file is written again, its own progress; until then it runs from the tap.
-                download.id in retrying -> saved?.let { downloader.savedStatus(it) as? DownloadStatus.Running } ?: DownloadStatus.Running(null)
+                download.id in retrying -> saved?.let { downloader.savedStatus(it) as? DownloadStatus.Running } ?: DownloadStatus.Running()
                 saved != null -> downloader.savedStatus(saved)
                 else -> byDownloadId[download.downloadId] ?: DownloadStatus.Gone
             }
@@ -3048,6 +3104,8 @@ class BrowserState(
         private const val KEY_UNDO_CLOSED = "undo-closed"
         private const val KEY_UNDO_SHOWN = "undo-shown"
         private const val KEY_UNDO_UNTIL = "undo-until"
+        private const val KEY_UNPINNED = "undo-unpinned"
+        private const val KEY_UNPINNED_AS_PIN = "undo-unpinned-as-pin"
         private const val KEY_MOVED_FROM = "undo-moved-from"
         private const val KEY_MOVED_TO = "undo-moved-to"
         private const val KEY_MOVED_COUNT = "undo-moved-count"

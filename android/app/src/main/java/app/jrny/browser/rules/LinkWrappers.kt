@@ -204,12 +204,31 @@ class LinkWrappers(val all: List<LinkWrapper>) {
         /**
          * The wrappers of the common mail and chat apps, each of which passes the person on to the
          * address in its parameter. Each one is a site whose links say where they go; trackers
-         * whose links don't, such as `t.co`, can't be listed.
+         * whose links don't, such as `t.co`, can't be listed. A pattern names one site, so
+         * Google's result links are listed for each of its largest country sites.
          */
         val DEFAULT: List<LinkWrapper> = listOf(
             "safelinks.protection.outlook.com" to "url",
             "safelinks.protection.office365.us" to "url",
             "google.com/url" to "q url",
+            "google.co.uk/url" to "q url",
+            "google.ca/url" to "q url",
+            "google.com.au/url" to "q url",
+            "google.co.in/url" to "q url",
+            "google.de/url" to "q url",
+            "google.fr/url" to "q url",
+            "google.es/url" to "q url",
+            "google.com.mx/url" to "q url",
+            "google.it/url" to "q url",
+            "google.nl/url" to "q url",
+            "google.pl/url" to "q url",
+            "google.ru/url" to "q url",
+            "google.com.tr/url" to "q url",
+            "google.com.br/url" to "q url",
+            "google.co.jp/url" to "q url",
+            "google.co.kr/url" to "q url",
+            "google.co.id/url" to "q url",
+            "google.com.vn/url" to "q url",
             "l.facebook.com/l.php" to "u",
             "lm.facebook.com/l.php" to "u",
             "l.messenger.com/l.php" to "u",

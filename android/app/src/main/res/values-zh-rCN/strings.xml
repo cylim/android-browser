@@ -87,7 +87,7 @@
     <string name="delete">删除</string>
     <string name="delete_profile">删除个人资料</string>
     <string name="delete_profile_title">要删除 %1$s 吗？</string>
-    <string name="delete_profile_body">在 %1$s 中登录的每个账号都会退出登录。它的标签页会关闭，Cookie 和网站数据会立即清除。</string>
+    <string name="delete_profile_body">在 %1$s 中登录的每个账号都会退出登录。它的标签页会关闭，Cookie 和网站数据会立即清除。书签和文件夹、历史记录、阅读列表、下载列表、网站规则和网站设置也会删除，且无法恢复。</string>
     <string name="last_profile_cannot_be_deleted">无法删除最后一个个人资料。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d 个已删除的个人资料将在应用下次启动时清除。</item>
@@ -177,6 +177,8 @@
     <string name="delete_bookmark">删除书签 %1$s</string>
     <string name="close">关闭</string>
     <string name="settings">设置</string>
+    <string name="search_settings">搜索设置</string>
+    <string name="no_matching_settings">没有匹配的设置</string>
     <string name="search_engine">搜索引擎</string>
     <string name="search_suggestions">搜索建议</string>
     <string name="search_suggestions_explanation">你在地址栏中输入的内容会发送给 %1$s 以提供搜索建议。网址不会发送，隐私标签页中的内容也不会发送。</string>
@@ -362,6 +364,7 @@
     <string name="record_video">录制视频</string>
     <string name="file_not_handed">Okapi 无法将此文件交给网页。设备的存储空间可能已满。</string>
     <string name="files_partly_handed">已交给网页的文件：%1$d/%2$d。Okapi 无法复制其余文件。设备存储空间可能已满。</string>
+    <string name="folder_upload_unsupported">此网页要求提供整个文件夹。Okapi 只能交给它文件，不能交文件夹。</string>
     <string name="http_auth_title">登录 %1$s</string>
     <string name="http_auth_realm">网站提示：“%1$s”</string>
     <string name="http_auth_not_kept">Okapi 不会保存你在这里输入的内容。密码管理器可以帮你填写。</string>
@@ -376,6 +379,7 @@
     <string name="menu_browser">浏览器</string>
     <string name="share">分享</string>
     <string name="copy_link">复制链接</string>
+    <string name="copy_link_to_highlight">复制指向高亮内容的链接</string>
     <string name="print">打印</string>
     <string name="print_failed">无法打印此页面</string>
     <string name="link">链接</string>
@@ -582,6 +586,9 @@
     <string name="history_today">今天</string>
     <string name="history_yesterday">昨天</string>
     <string name="save_as_pdf">另存为 PDF</string>
+    <string name="share_as_image">以图片分享</string>
+    <string name="page_too_large_for_image">此页面太长，无法生成一张图片。请改为另存为 PDF。</string>
+    <string name="page_image_failed">无法将页面生成图片</string>
     <string name="edit_bookmark">编辑书签 %1$s</string>
     <string name="settings_profile_section">仅限 %1$s</string>
     <string name="about">关于</string>
@@ -610,6 +617,7 @@
     <string name="notification_download_paused_public">下载已暂停</string>
     <string name="notification_resume">继续</string>
     <string name="download_so_far">已下载 %1$s</string>
+    <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s 及其子域名</string>
     <string name="extension_from_addons">来自 addons.mozilla.org</string>
     <string name="extension_from_site">由 %1$s 提供，而非 addons.mozilla.org。只有在你信任此网站时才添加。</string>
@@ -828,6 +836,9 @@
     <string name="clear_range_note">时间范围只适用于历史记录、最近关闭的标签页和下载列表。其余内容由引擎按全部时间清除。</string>
     <string name="remove_visit">删除这次访问</string>
     <string name="remove_page_visits">删除对此页面的所有访问</string>
+    <string name="remove_site_visits">移除对此网站的所有访问</string>
+    <string name="remove_site_visits_title">移除对 %1$s 的所有访问？</string>
+    <string name="remove_site_visits_body">对 %1$s 及其子域名的所有访问将从此个人资料的历史记录中永久移除。它的已打开标签页、书签和 Cookie 会保留。</string>
     <string name="download_paused">已暂停</string>
     <string name="download_no_space">存储空间不足</string>
     <string name="pause_download">暂停下载 %1$s</string>
@@ -853,6 +864,8 @@
     <string name="custom_suggest_address">建议网址（可选）</string>
     <string name="custom_suggest_explanation" formatted="false">输入时会向它请求建议，%s 处换成输入的文字。它必须与搜索网址在同一网站上。</string>
     <string name="custom_search_add">添加搜索引擎…</string>
+    <string name="custom_search_add_site">添加 %1$s 的搜索</string>
+    <string name="custom_search_site_failed">无法添加 %1$s 的搜索</string>
     <string name="edit_search_engine">编辑 %1$s</string>
     <string name="search_keyword_hint">输入搜索引擎的关键字和一个空格，即可用它搜索一次，例如 @bing cats。</string>
     <string name="cookie_offer_title">隐藏 Cookie 提示？</string>
@@ -988,7 +1001,12 @@
     <string name="new_window">新建窗口</string>
     <string name="open_in_new_window">在新窗口中打开</string>
     <string name="open_in_other_window">在另一个窗口中打开</string>
+    <string name="move_to_other_window">移到另一个窗口</string>
     <string name="in_other_window">在另一个窗口中</string>
     <string name="opened_in_other_window">已在另一个窗口中打开</string>
     <string name="extension_paused_other_window">%1$s 显示在另一个窗口中时暂停</string>
+    <string name="extension_optional_permissions">仅在你允许时</string>
+    <string name="no_window_one_profile">第二个窗口显示另一个个人资料。请先添加个人资料。</string>
+    <string name="no_window_memory">此设备内存不足，无法打开第二个窗口。</string>
+    <string name="no_window_room">在这部手机上，第二个窗口会遮住当前窗口。请先开启分屏。</string>
 </resources>

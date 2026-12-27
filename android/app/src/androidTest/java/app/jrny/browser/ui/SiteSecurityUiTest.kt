@@ -23,6 +23,7 @@ import app.jrny.browser.TestServer
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.tab.PageSecurity.Connection
+import app.jrny.browser.tab.PasswordField
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
@@ -41,7 +42,7 @@ class SiteSecurityUiTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val server = TestServer(mapOf("/form" to "<title>form</title><input type=password>"))
+    private val server = TestServer(mapOf("/form" to "<title>form</title><input type=password>", "/plain" to "<title>plain</title>"))
     private lateinit var tab: Tab
     private val opened = mutableListOf<Unit>()
 
@@ -94,6 +95,36 @@ class SiteSecurityUiTest {
         // The way to the site's settings.
         compose.onNodeWithTag("site-security-settings").performClick()
         compose.onNodeWithTag("panel-SiteSettings").assertExists()
+    }
+
+    /**
+     * While an http page has a password field, the address field warns, and the next page starts
+     * without the warning (SPEC, "Connection security"). The Bottom Bar may have no room for the
+     * label, so there only the field's state is asserted.
+     */
+    @Test
+    fun inTheBottomBarAPasswordFieldOnAnHttpPageWarnsUntilTheNextPage() = aPasswordFieldWarns(PHONE_PORTRAIT, label = false)
+
+    @Test
+    fun inTheSidebarAPasswordFieldOnAnHttpPageWarnsUntilTheNextPage() = aPasswordFieldWarns(TABLET_LANDSCAPE, label = true)
+
+    private fun aPasswordFieldWarns(size: DpSize, label: Boolean) {
+        val warning = { compose.onNodeWithTag("not-secure-label", useUnmergedTree = true) }
+        loadHttpPage(private = false)
+        show(size, private = false)
+        compose.runOnUiThread { tab.load(server.url("/plain")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "plain" && tab.passwordField == PasswordField.None }
+        compose.waitForIdle()
+        warning().assertDoesNotExist()
+        compose.onNodeWithTag("site-security").assertContentDescriptionEquals("Connection is not secure")
+        compose.runOnUiThread { tab.load(server.url("/form")) }
+        compose.waitUntil(15_000) { tab.title == "form" && tab.passwordField == PasswordField.Present }
+        if (label) compose.waitUntil(5_000) { runCatching { warning().assertIsDisplayed() }.isSuccess }
+        // Another page starts without it.
+        compose.runOnUiThread { tab.load(server.url("/plain")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "plain" && tab.passwordField == PasswordField.None }
+        compose.waitForIdle()
+        warning().assertDoesNotExist()
     }
 
     /** The Rail has no address field, so its own mark names the site and warns (SPEC, "Sidebar"). */

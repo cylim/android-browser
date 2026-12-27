@@ -8,6 +8,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ExitToApp
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
@@ -110,6 +111,7 @@ internal fun TabGrid(
     val searching = searchable && search.isNotBlank()
     val shown = if (searching) TabSearch.filter(search, order.filter { !it.isPrivate || tabs.selected.isPrivate }) else arranged
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
+    val otherWindowMove = rememberOtherWindowMove(tabs)
     val slop = LocalViewConfiguration.current.touchSlop
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     fun cardKey(tab: SavedTab) = "tab-${tab.id.value}"
@@ -164,6 +166,7 @@ internal fun TabGrid(
                     onClose = { tabs.close(tab.id) },
                     onPin = if (!tab.isPrivate && !tab.isPinned && WebAddress.isWebAddress(tab.url)) ({ tabs.pins.pin(tab) }) else null,
                     onFolder = if (!tab.isPrivate && !tab.isPinned) ({ dialog = PinDialog.MoveTabs(listOf(tab)) }) else null,
+                    onOtherWindow = otherWindowMove(tab),
                     onMoveLeft = mover(toLeft = true),
                     onMoveRight = mover(toLeft = false),
                     onSelectTabs = { selection.start(tab.id) },
@@ -212,6 +215,7 @@ private fun TabCard(
     onClose: () -> Unit,
     onPin: (() -> Unit)?,
     onFolder: (() -> Unit)?,
+    onOtherWindow: (() -> Unit)?,
     onMoveLeft: (() -> Unit)?,
     onMoveRight: (() -> Unit)?,
     onSelectTabs: () -> Unit,
@@ -225,7 +229,7 @@ private fun TabCard(
     val label = if (named) tabLabel(tab) else stringResource(R.string.private_tab)
     // A screen reader hears the page's title, its site and where the card is, as "3 of 12".
     val site = tab.displayHost.takeIf { named && it.isNotEmpty() && it != label }
-    val spoken = listOfNotNull(label, site, stringResource(R.string.find_count, position.first, position.second)).joinToString(", ")
+    val spoken = details(label, site, stringResource(R.string.find_count, position.first, position.second))
     var menu by remember { mutableStateOf(false) }
     val moreActions = stringResource(R.string.more_actions)
     Box(drag?.invoke { menu = true } ?: Modifier) {
@@ -303,6 +307,7 @@ private fun TabCard(
             val close = { menu = false }
             onPin?.let { HoldMenuItem(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, close, it) }
             onFolder?.let { HoldMenuItem(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, close, it) }
+            onOtherWindow?.let { HoldMenuItem(R.string.move_to_other_window, "tab-other-window", Icons.AutoMirrored.Filled.ExitToApp, close, it) }
             // The arrows point where the card goes on screen, in either direction of writing.
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val left = if (rtl) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft

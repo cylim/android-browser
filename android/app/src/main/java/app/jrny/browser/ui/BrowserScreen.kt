@@ -128,7 +128,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         (context as? android.app.Activity)?.isInMultiWindowMode == true,
         android.os.Build.VERSION.SDK_INT,
     )
-    val openInWindow: ((Profile) -> Unit)? = if (all.size > 1 && browser.liveTabLimit >= 3 && (roomForTwo || elsewhere != null)) {
+    val openInWindow: ((Profile) -> Unit)? = if (app.jrny.browser.window.NoSecondWindow.of(all.size, browser.liveTabLimit, roomForTwo, elsewhere != null) == null) {
         { other ->
             browser.openInNewWindow(other)
             @Suppress("DEPRECATION")
@@ -161,6 +161,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openPrivate = { browser.openPrivateTab(profile) },
         move = { browser.moveTab(current.selected, it) },
         moveTabs = browser::moveTabs,
+        otherWindow = all.firstOrNull { it.id == elsewhere },
         pinTabs = browser::pinTabs,
         openIn = { browser.openInProfile(current.selected, it) },
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
@@ -219,6 +220,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         deleteBookmark = browser::deleteBookmark,
         deleteVisits = browser::deleteVisits,
         deletePage = browser::deletePage,
+        deleteSite = browser::deleteSite,
         clearHistory = { browser.clearHistory(profile, it) },
         downloads = downloads,
         startDownload = {
@@ -305,6 +307,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         countOldTabs = browser::oldTabCount,
         updateNotice = browser.updateNotice.collectAsState().value,
         releaseCheckedAt = browser.releaseCheckedAt.collectAsState().value,
+        siteSearch = browser.siteSearch(current.selected),
         cookieOffer = if (browser.cookieOfferDue && Extensions.cookieNoticeBlocker != null) {
             { hide ->
                 browser.answerCookieOffer()

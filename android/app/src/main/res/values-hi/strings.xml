@@ -89,7 +89,7 @@
     <string name="delete">मिटाएं</string>
     <string name="delete_profile">प्रोफ़ाइल मिटाएं</string>
     <string name="delete_profile_title">%1$s मिटाएं?</string>
-    <string name="delete_profile_body">%1$s में साइन इन हर खाता साइन आउट हो जाएगा। इसके टैब बंद हो जाते हैं, और इसकी कुकी और साइट डेटा तुरंत मिटा दिए जाते हैं।</string>
+    <string name="delete_profile_body">%1$s में साइन इन हर खाता साइन आउट हो जाएगा। इसके टैब बंद हो जाते हैं, और इसकी कुकी और साइट डेटा तुरंत मिटा दिए जाते हैं। इसके बुकमार्क और फ़ोल्डर, इतिहास, पठन सूची, डाउनलोड की सूची, साइट नियम और साइट सेटिंग भी हट जाते हैं, और इन्हें वापस नहीं लाया जा सकता।</string>
     <string name="last_profile_cannot_be_deleted">आखिरी प्रोफ़ाइल मिटाई नहीं जा सकती।</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">मिटाई गई %d प्रोफ़ाइल अगली बार ऐप शुरू होने पर साफ़ की जाएगी।</item>
@@ -182,6 +182,8 @@
     <string name="delete_bookmark">बुकमार्क %1$s मिटाएं</string>
     <string name="close">बंद करें</string>
     <string name="settings">सेटिंग</string>
+    <string name="search_settings">सेटिंग में खोजें</string>
+    <string name="no_matching_settings">कोई सेटिंग मेल नहीं खाती</string>
     <string name="search_engine">सर्च इंजन</string>
     <string name="search_suggestions">खोज सुझाव</string>
     <string name="search_suggestions_explanation">पता फ़ील्ड में आप जो लिखते हैं वह खोज सुझाने के लिए %1$s को भेजा जाता है। पते नहीं भेजे जाते, और निजी टैब से कुछ नहीं भेजा जाता।</string>
@@ -371,6 +373,7 @@
     <string name="record_video">वीडियो रिकॉर्ड करें</string>
     <string name="file_not_handed">Okapi यह फ़ाइल पेज को नहीं दे सका। डिवाइस में जगह खत्म हो सकती है।</string>
     <string name="files_partly_handed">पेज को दी गई फ़ाइलें: %2$d में से %1$d। Okapi बाकी फ़ाइलें कॉपी नहीं कर सका। डिवाइस में शायद जगह नहीं बची है।</string>
+    <string name="folder_upload_unsupported">यह पेज पूरा फ़ोल्डर मांग रहा है। Okapi इसे फ़ाइलें दे सकता है, फ़ोल्डर नहीं।</string>
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
@@ -385,6 +388,7 @@
     <string name="menu_browser">ब्राउज़र</string>
     <string name="share">शेयर करें</string>
     <string name="copy_link">लिंक कॉपी करें</string>
+    <string name="copy_link_to_highlight">हाइलाइट का लिंक कॉपी करें</string>
     <string name="print">प्रिंट करें</string>
     <string name="print_failed">यह पेज प्रिंट नहीं किया जा सका</string>
     <string name="link">लिंक</string>
@@ -599,6 +603,9 @@
     <string name="history_today">आज</string>
     <string name="history_yesterday">कल</string>
     <string name="save_as_pdf">PDF के रूप में सेव करें</string>
+    <string name="share_as_image">छवि के रूप में शेयर करें</string>
+    <string name="page_too_large_for_image">यह पेज एक छवि के लिए बहुत लंबा है। इसके बजाय इसे PDF के रूप में सहेजें।</string>
+    <string name="page_image_failed">पेज को छवि के रूप में नहीं लिया जा सका</string>
     <string name="edit_bookmark">बुकमार्क %1$s बदलें</string>
     <string name="settings_profile_section">केवल %1$s में</string>
     <string name="about">जानकारी</string>
@@ -628,6 +635,7 @@
     <string name="notification_download_paused_public">डाउनलोड रुका हुआ है</string>
     <string name="notification_resume">जारी रखें</string>
     <string name="download_so_far">अब तक %1$s</string>
+    <string name="download_of_size">%2$s में से %1$s</string>
     <string name="perm_site_and_subdomains">%1$s और उसके सबडोमेन</string>
     <string name="extension_from_addons">addons.mozilla.org से</string>
     <string name="extension_from_site">%1$s ने पेश किया है, addons.mozilla.org ने नहीं। इसे तभी जोड़ें जब आपको इस साइट पर भरोसा हो।</string>
@@ -849,6 +857,9 @@
     <string name="clear_range_note">यह समय सिर्फ़ इतिहास, हाल में बंद किए गए टैब और डाउनलोड की सूची पर लागू होता है। इंजन बाकी सब शुरू से अब तक का मिटाता है।</string>
     <string name="remove_visit">यह विज़िट हटाएँ</string>
     <string name="remove_page_visits">इस पेज की हर विज़िट हटाएँ</string>
+    <string name="remove_site_visits">इस साइट की हर विज़िट हटाएं</string>
+    <string name="remove_site_visits_title">%1$s की हर विज़िट हटाएं?</string>
+    <string name="remove_site_visits_body">%1$s और उसके सबडोमेन की हर विज़िट इस प्रोफ़ाइल के इतिहास से हमेशा के लिए हट जाती है। उसके खुले टैब, बुकमार्क और कुकी बने रहते हैं।</string>
     <string name="download_paused">रुका हुआ</string>
     <string name="download_no_space">पर्याप्त स्टोरेज नहीं है</string>
     <string name="pause_download">%1$s का डाउनलोड रोकें</string>
@@ -874,6 +885,8 @@
     <string name="custom_suggest_address">सुझावों का पता (वैकल्पिक)</string>
     <string name="custom_suggest_explanation" formatted="false">लिखते समय इससे सुझाव मांगे जाते हैं, टेक्स्ट की जगह %s के साथ। यह खोज पते वाली साइट पर ही होना चाहिए।</string>
     <string name="custom_search_add">सर्च इंजन जोड़ें…</string>
+    <string name="custom_search_add_site">%1$s की खोज जोड़ें</string>
+    <string name="custom_search_site_failed">%1$s की खोज नहीं जोड़ी जा सकती</string>
     <string name="edit_search_engine">%1$s बदलें</string>
     <string name="search_keyword_hint">किसी सर्च इंजन से एक बार खोजने के लिए उसका कीवर्ड और एक स्पेस लिखें, जैसे @bing cats.</string>
     <string name="cookie_offer_title">कुकी सूचनाएं छिपाएं?</string>
@@ -1014,7 +1027,12 @@
     <string name="new_window">नई विंडो</string>
     <string name="open_in_new_window">नई विंडो में खोलें</string>
     <string name="open_in_other_window">दूसरी विंडो में खोलें</string>
+    <string name="move_to_other_window">दूसरी विंडो में ले जाएं</string>
     <string name="in_other_window">दूसरी विंडो में</string>
     <string name="opened_in_other_window">दूसरी विंडो में खोला गया</string>
     <string name="extension_paused_other_window">जब तक %1$s दूसरी विंडो में दिख रहा है, तब तक रुका हुआ है</string>
+    <string name="extension_optional_permissions">केवल आपकी अनुमति से</string>
+    <string name="no_window_one_profile">दूसरी विंडो में दूसरी प्रोफ़ाइल दिखती है। पहले एक प्रोफ़ाइल जोड़ें।</string>
+    <string name="no_window_memory">इस डिवाइस में दूसरी विंडो के लिए पर्याप्त मेमोरी नहीं है।</string>
+    <string name="no_window_room">इस फ़ोन पर दूसरी विंडो इस विंडो को ढक देगी। पहले स्प्लिट स्क्रीन शुरू करें।</string>
 </resources>

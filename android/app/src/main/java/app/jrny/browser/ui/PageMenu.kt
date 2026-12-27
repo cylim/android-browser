@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.text.format.Formatter
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Refresh
@@ -74,6 +75,8 @@ import app.jrny.browser.address.WebAddress
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.tab.Tab
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 
 /** Which action the Profile picker is choosing a Profile for (SPEC, "Tabs"). */
 enum class ProfilePick { Move, OpenIn }
@@ -120,6 +123,7 @@ fun PageMenu(
     var qrCodeOf by remember { mutableStateOf<String?>(null) }
     qrCodeOf?.let { QrCodeDialog(it, onDismiss = { qrCodeOf = null }) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val private = tabs.selected.isPrivate
     // Move and Open in Profile need an address to carry and another Profile to carry it to. A
     // Private Tab stays private, so it offers neither.
@@ -219,6 +223,10 @@ fun PageMenu(
                 }
                 RowIcon(stringResource(R.string.reload), Icons.Filled.Refresh, "menu-reload", onClick = tab::reload)
             }
+            // What a person opens the menu for most, above the page tools, so a phone shows it unscrolled.
+            Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
+            Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
+            Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }
 
             Section(R.string.menu_page)
             Item(R.string.copy_link, JrnyIcons.ContentCopy, "menu-copy-link", enabled = url != null) {
@@ -263,6 +271,18 @@ fun PageMenu(
                 Sharing.print(context, tab)
             }
             Item(R.string.save_as_pdf, JrnyIcons.PictureAsPdf, "menu-save-pdf", enabled = url != null, onClick = onSavePdf)
+            // Never in a Private Tab, whose window Android keeps out of screenshots too.
+            if (!private) {
+                Item(R.string.share_as_image, JrnyIcons.PhotoCamera, "menu-share-image", enabled = url != null && tab.reader == null) {
+                    scope.launch {
+                        when (PageImage.share(context, tab)) {
+                            PageImage.Failure.TooLarge -> Toast.makeText(context, R.string.page_too_large_for_image, Toast.LENGTH_LONG).show()
+                            PageImage.Failure.Failed -> Toast.makeText(context, R.string.page_image_failed, Toast.LENGTH_LONG).show()
+                            null -> Unit
+                        }
+                    }
+                }
+            }
             if (onSendToDevice != null) Item(R.string.send_to_device, JrnyIcons.Devices, "menu-send-to-device", enabled = url != null, onClick = onSendToDevice)
             if (onAddToHome != null) {
                 // A page whose manifest asks for a window of its own is installed as a web app (SPEC, "Web apps").
@@ -301,9 +321,6 @@ fun PageMenu(
             Item(R.string.new_private_tab, JrnyIcons.Private, "menu-new-private-tab", onClick = tabs.openPrivate)
             Item(R.string.bookmarks, Icons.Filled.Star, "menu-bookmarks") { onPanel(Panel.Bookmarks) }
             Item(R.string.reading_list, JrnyIcons.ReadingList, "menu-reading-list") { onPanel(Panel.ReadingList) }
-            Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
-            Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
-            Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }
             if (onSetDefaultBrowser != null) {
                 Item(R.string.set_default_browser, Icons.Filled.CheckCircle, "menu-default-browser", onClick = onSetDefaultBrowser)
             }

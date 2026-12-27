@@ -87,7 +87,7 @@
     <string name="delete">Xóa</string>
     <string name="delete_profile">Xóa hồ sơ</string>
     <string name="delete_profile_title">Xóa %1$s?</string>
-    <string name="delete_profile_body">Mọi tài khoản đã đăng nhập trong %1$s sẽ bị đăng xuất. Các thẻ của hồ sơ đóng lại, cookie và dữ liệu trang bị xóa ngay.</string>
+    <string name="delete_profile_body">Mọi tài khoản đã đăng nhập trong %1$s sẽ bị đăng xuất. Các thẻ của hồ sơ đóng lại, cookie và dữ liệu trang bị xóa ngay. Dấu trang và thư mục, lịch sử, danh sách đọc, danh sách tải xuống, quy tắc trang và cài đặt trang cũng bị xóa, và không có cách nào lấy lại.</string>
     <string name="last_profile_cannot_be_deleted">Không thể xóa hồ sơ cuối cùng.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d hồ sơ đã xóa sẽ được dọn sạch vào lần tới ứng dụng khởi động.</item>
@@ -177,6 +177,8 @@
     <string name="delete_bookmark">Xóa dấu trang %1$s</string>
     <string name="close">Đóng</string>
     <string name="settings">Cài đặt</string>
+    <string name="search_settings">Tìm trong cài đặt</string>
+    <string name="no_matching_settings">Không có cài đặt nào khớp</string>
     <string name="search_engine">Công cụ tìm kiếm</string>
     <string name="search_suggestions">Gợi ý tìm kiếm</string>
     <string name="search_suggestions_explanation">Những gì bạn nhập vào ô địa chỉ được gửi đến %1$s để gợi ý tìm kiếm. Địa chỉ không được gửi, và không có gì được gửi từ thẻ riêng tư.</string>
@@ -362,6 +364,7 @@
     <string name="record_video">Quay video</string>
     <string name="file_not_handed">Okapi không thể chuyển tệp này cho trang. Thiết bị có thể đã hết dung lượng.</string>
     <string name="files_partly_handed">Số tệp đã chuyển cho trang: %1$d/%2$d. Okapi không sao chép được các tệp còn lại. Thiết bị có thể đã hết dung lượng.</string>
+    <string name="folder_upload_unsupported">Trang này yêu cầu cả một thư mục. Okapi có thể chuyển tệp, không chuyển thư mục.</string>
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
@@ -376,6 +379,7 @@
     <string name="menu_browser">Trình duyệt</string>
     <string name="share">Chia sẻ</string>
     <string name="copy_link">Sao chép liên kết</string>
+    <string name="copy_link_to_highlight">Sao chép liên kết tới đoạn đánh dấu</string>
     <string name="print">In</string>
     <string name="print_failed">Không thể in trang này</string>
     <string name="link">Liên kết</string>
@@ -582,6 +586,9 @@
     <string name="history_today">Hôm nay</string>
     <string name="history_yesterday">Hôm qua</string>
     <string name="save_as_pdf">Lưu dưới dạng PDF</string>
+    <string name="share_as_image">Chia sẻ dưới dạng ảnh</string>
+    <string name="page_too_large_for_image">Trang này quá dài để làm một ảnh. Hãy lưu dưới dạng PDF.</string>
+    <string name="page_image_failed">Không thể chụp trang thành ảnh</string>
     <string name="edit_bookmark">Sửa dấu trang %1$s</string>
     <string name="settings_profile_section">Chỉ trong %1$s</string>
     <string name="about">Giới thiệu</string>
@@ -610,6 +617,7 @@
     <string name="notification_download_paused_public">Đã tạm dừng tải xuống</string>
     <string name="notification_resume">Tiếp tục</string>
     <string name="download_so_far">Đã tải %1$s</string>
+    <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s và các tên miền con</string>
     <string name="extension_from_addons">Từ addons.mozilla.org</string>
     <string name="extension_from_site">Do %1$s cung cấp, không phải addons.mozilla.org. Chỉ thêm nếu bạn tin trang này.</string>
@@ -828,6 +836,9 @@
     <string name="clear_range_note">Khoảng thời gian chỉ áp dụng cho lịch sử, thẻ đóng gần đây và danh sách tải xuống. Công cụ xóa phần còn lại từ trước đến nay.</string>
     <string name="remove_visit">Xóa lượt truy cập này</string>
     <string name="remove_page_visits">Xóa mọi lượt truy cập trang này</string>
+    <string name="remove_site_visits">Xóa mọi lượt truy cập trang này</string>
+    <string name="remove_site_visits_title">Xóa mọi lượt truy cập %1$s?</string>
+    <string name="remove_site_visits_body">Mọi lượt truy cập %1$s và tên miền con của nó rời khỏi lịch sử của hồ sơ này vĩnh viễn. Các thẻ đang mở, dấu trang và cookie của nó vẫn giữ nguyên.</string>
     <string name="download_paused">Đã tạm dừng</string>
     <string name="download_no_space">Không đủ bộ nhớ</string>
     <string name="pause_download">Tạm dừng tải xuống %1$s</string>
@@ -853,6 +864,8 @@
     <string name="custom_suggest_address">Địa chỉ gợi ý (không bắt buộc)</string>
     <string name="custom_suggest_explanation" formatted="false">Được hỏi để gợi ý khi bạn gõ, với %s ở chỗ của văn bản. Địa chỉ này phải cùng trang web với địa chỉ tìm kiếm.</string>
     <string name="custom_search_add">Thêm công cụ tìm kiếm…</string>
+    <string name="custom_search_add_site">Thêm tìm kiếm của %1$s</string>
+    <string name="custom_search_site_failed">Không thể thêm tìm kiếm của %1$s</string>
     <string name="edit_search_engine">Sửa %1$s</string>
     <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
     <string name="cookie_offer_title">Ẩn thông báo cookie?</string>
@@ -988,7 +1001,12 @@
     <string name="new_window">Cửa sổ mới</string>
     <string name="open_in_new_window">Mở trong cửa sổ mới</string>
     <string name="open_in_other_window">Mở trong cửa sổ kia</string>
+    <string name="move_to_other_window">Chuyển sang cửa sổ kia</string>
     <string name="in_other_window">Trong cửa sổ kia</string>
     <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
     <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
+    <string name="extension_optional_permissions">Chỉ khi bạn cho phép</string>
+    <string name="no_window_one_profile">Cửa sổ thứ hai hiện một hồ sơ khác. Hãy thêm hồ sơ trước.</string>
+    <string name="no_window_memory">Thiết bị này không đủ bộ nhớ cho cửa sổ thứ hai.</string>
+    <string name="no_window_room">Trên điện thoại này, cửa sổ thứ hai sẽ che cửa sổ này. Hãy bật chia đôi màn hình trước.</string>
 </resources>

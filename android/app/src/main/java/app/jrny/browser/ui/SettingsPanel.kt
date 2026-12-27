@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.CompositionLocalProvider
 import app.jrny.browser.R
 import app.jrny.browser.library.HistoryRange
 import kotlin.math.roundToInt
@@ -88,6 +89,8 @@ class SettingsUi(
     val updateNotice: app.jrny.browser.engine.UpdateNotice = app.jrny.browser.engine.UpdateNotice.None,
     /** When the check for new versions last had GitHub's answer, in milliseconds since 1970, or null. */
     val releaseCheckedAt: Long? = null,
+    /** The shown page's site, whose own search engine Settings may offer to add, or null. */
+    val siteSearch: app.jrny.browser.settings.SiteSearch? = null,
 )
 
 /**
@@ -246,13 +249,17 @@ fun SettingsPanel(
     ) {
         // App settings first, each section for one thing; then what belongs to the Active
         // Profile alone, under its name; then backups and About.
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
+        var query by rememberSaveable { mutableStateOf("") }
+        val filter = remember(query) { SettingsFilter(query) }
+        // The rows follow the search typed at their top (SettingsSearch.kt).
+        CompositionLocalProvider(LocalSettingsFilter provides filter) { Column(Modifier.verticalScroll(rememberScrollState()).padding(contentPadding)) {
+            PanelSearchField(query, { query = it }, R.string.search_settings, "settings-search")
             Section(R.string.general)
             DefaultBrowserRow()
             LanguageRow()
 
             Section(R.string.search_engine)
-            SearchEngineChoices(settings, ui.update)
+            Searchable(stringResource(R.string.search_engine), stringResource(R.string.custom_search_add)) { SearchEngineChoices(settings, ui.update, ui.siteSearch) }
             Toggle(
                 title = R.string.search_suggestions,
                 explanation = if (settings.searchEngine.suggestTemplate == null) {
@@ -322,7 +329,7 @@ fun SettingsPanel(
             PasswordManagerRow()
 
             Section(R.string.theme)
-            Column(Modifier.selectableGroup()) {
+            Searchable(stringResource(R.string.theme), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {
                 ThemeChoice.entries.forEach { theme ->
                     val label = when (theme) {
                         ThemeChoice.System -> R.string.theme_system
@@ -333,7 +340,7 @@ fun SettingsPanel(
                         ui.update { it.copy(theme = theme) }
                     }
                 }
-            }
+            } }
             // Where a person looking for a Profile's colors under Theme finds them.
             Note(stringResource(R.string.theme_profile_colors), "theme-profile-colors")
 
@@ -380,7 +387,7 @@ fun SettingsPanel(
                 checked = settings.textFollowsDevice,
                 tag = "setting-text-follows-device",
             ) { on -> ui.update { it.copy(textFollowsDevice = on) } }
-            if (!settings.textFollowsDevice) TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } }
+            if (!settings.textFollowsDevice) Searchable(stringResource(R.string.text_size)) { TextSize(settings.textZoom) { zoom -> ui.update { it.copy(textZoom = zoom) } } }
             Toggle(
                 title = R.string.darken_pages,
                 explanation = stringResource(R.string.darken_pages_explanation),
@@ -479,7 +486,9 @@ fun SettingsPanel(
             }
 
             AboutSection(ui.version, onOpenWeb, ui.updateNotice, settings.checkForUpdates, ui.releaseCheckedAt) { on -> ui.update { it.copy(checkForUpdates = on) } }
-        }
+            // After the rows, so each has been counted.
+            if (filter.searching && filter.found == 0) NoMatch()
+        } }
     }
 }
 
@@ -494,6 +503,8 @@ internal fun Section(title: Int) = Section(stringResource(title))
 
 @Composable
 internal fun Section(title: String) {
+    // The rows found by a Settings search are listed without their headings.
+    if (LocalSettingsFilter.current.searching) return
     Text(
         title,
         style = MaterialTheme.typography.labelLarge,
@@ -502,8 +513,20 @@ internal fun Section(title: String) {
     )
 }
 
+/** What the Settings search says when it finds no row. */
+@Composable
+private fun NoMatch() {
+    Text(
+        stringResource(R.string.no_matching_settings),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 12.dp).testTag("settings-no-match"),
+    )
+}
+
 @Composable
 private fun Note(text: String, tag: String) {
+    if (!LocalSettingsFilter.current.matches(text)) return
     Text(
         text,
         style = MaterialTheme.typography.bodySmall,
@@ -536,6 +559,7 @@ private fun Choice(label: String, selected: Boolean, tag: String, onChoose: () -
  */
 @Composable
 internal fun Link(title: Int, explanation: String, value: String, tag: String, onClick: () -> Unit) {
+    if (!LocalSettingsFilter.current.matches(stringResource(title), explanation, value)) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -668,6 +692,7 @@ private fun ClearBrowsingDataDialog(profileName: String, onClear: (Set<BrowsingD
 /** An on/off setting with what it means underneath. The whole row is the target. */
 @Composable
 internal fun Toggle(title: Int, explanation: String, checked: Boolean, tag: String, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
+    if (!LocalSettingsFilter.current.matches(stringResource(title), explanation)) return
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier

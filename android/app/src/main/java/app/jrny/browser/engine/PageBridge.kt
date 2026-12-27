@@ -174,6 +174,16 @@ class PageBridge(
      */
     suspend fun article(): String? = ask(JSONObject().put("type", "article"))?.takeIf { it != "null" }
 
+    /** The whole page's width and height in device pixels, or null when there is no page. */
+    suspend fun pageSize(): Pair<Long, Long>? {
+        val size = ask(JSONObject().put("type", "pageSize"))?.let { runCatching { JSONArray(it) }.getOrNull() } ?: return null
+        return (size.optLong(0) to size.optLong(1)).takeIf { size.length() == 2 && it.first > 0 && it.second > 0 }
+    }
+
+    /** The address of the OpenSearch description the page names, or null when it names none or is gone. */
+    suspend fun searchDescription(): String? =
+        ask(JSONObject().put("type", "searchEngine"))?.let { runCatching { org.json.JSONTokener(it).nextValue() as? String }.getOrNull() }
+
     /** Scrolls the page to [y] CSS pixels from its top. False when there is no page to scroll. */
     suspend fun scrollTo(y: Int): Boolean = ask(JSONObject().put("type", "scrollTo").put("y", y)) != null
 

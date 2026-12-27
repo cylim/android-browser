@@ -74,6 +74,8 @@ class JrnyApplication : Application() {
         app.jrny.browser.sync.SyncJob.follow(this, services.sync)
         MainScope().launch {
             repositories.profiles.ensureFirstProfile(getString(R.string.first_profile_name))
+            // A bookmark's address kept for an "Undo" that the end of the app cut short (SPEC, "Pinned Tabs").
+            repositories.bookmarks.forgetAllRemoved()
             // Icons of a Profile deleted just before Android ended the app (SPEC, "Site icons").
             services.siteIcons.keepProfiles(repositories.profiles.liveIds())
             ProfileCleanup(repositories.profiles) { id ->

@@ -87,7 +87,7 @@
     <string name="delete">刪除</string>
     <string name="delete_profile">刪除設定檔</string>
     <string name="delete_profile_title">要刪除 %1$s 嗎？</string>
-    <string name="delete_profile_body">在 %1$s 中登入的每個帳號都會被登出。它的分頁會關閉，Cookie 和網站資料會立即清除。</string>
+    <string name="delete_profile_body">在 %1$s 中登入的每個帳號都會被登出。它的分頁會關閉，Cookie 和網站資料會立即清除。書籤和資料夾、瀏覽記錄、閱讀清單、下載清單、網站規則和網站設定也會刪除，而且無法復原。</string>
     <string name="last_profile_cannot_be_deleted">無法刪除最後一個設定檔。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d 個已刪除的設定檔將在應用程式下次啟動時清除。</item>
@@ -177,6 +177,8 @@
     <string name="delete_bookmark">刪除書籤 %1$s</string>
     <string name="close">關閉</string>
     <string name="settings">設定</string>
+    <string name="search_settings">搜尋設定</string>
+    <string name="no_matching_settings">沒有相符的設定</string>
     <string name="search_engine">搜尋引擎</string>
     <string name="search_suggestions">搜尋建議</string>
     <string name="search_suggestions_explanation">你在網址列中輸入的內容會傳送給 %1$s 以提供搜尋建議。網址不會傳送，私密分頁中的內容也不會傳送。</string>
@@ -362,6 +364,7 @@
     <string name="record_video">錄製影片</string>
     <string name="file_not_handed">Okapi 無法將這個檔案交給網頁。裝置的儲存空間可能已滿。</string>
     <string name="files_partly_handed">已交給網頁的檔案：%1$d/%2$d。Okapi 無法複製其餘檔案。裝置儲存空間可能已滿。</string>
+    <string name="folder_upload_unsupported">這個網頁要求整個資料夾。Okapi 只能交給它檔案，無法交出資料夾。</string>
     <string name="http_auth_title">登入 %1$s</string>
     <string name="http_auth_realm">網站提示：「%1$s」</string>
     <string name="http_auth_not_kept">Okapi 不會保留你在這裡輸入的內容。密碼管理工具可以幫你填寫。</string>
@@ -376,6 +379,7 @@
     <string name="menu_browser">瀏覽器</string>
     <string name="share">分享</string>
     <string name="copy_link">複製連結</string>
+    <string name="copy_link_to_highlight">複製醒目顯示內容的連結</string>
     <string name="print">列印</string>
     <string name="print_failed">無法列印這個頁面</string>
     <string name="link">連結</string>
@@ -582,6 +586,9 @@
     <string name="history_today">今天</string>
     <string name="history_yesterday">昨天</string>
     <string name="save_as_pdf">另存為 PDF</string>
+    <string name="share_as_image">以圖片分享</string>
+    <string name="page_too_large_for_image">此頁面太長，無法製成一張圖片。請改為儲存為 PDF。</string>
+    <string name="page_image_failed">無法將頁面製成圖片</string>
     <string name="edit_bookmark">編輯書籤 %1$s</string>
     <string name="settings_profile_section">僅限 %1$s</string>
     <string name="about">關於</string>
@@ -610,6 +617,7 @@
     <string name="notification_download_paused_public">下載已暫停</string>
     <string name="notification_resume">繼續</string>
     <string name="download_so_far">已下載 %1$s</string>
+    <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s 及其子網域</string>
     <string name="extension_from_addons">來自 addons.mozilla.org</string>
     <string name="extension_from_site">由 %1$s 提供，而非 addons.mozilla.org。只有在你信任這個網站時才新增。</string>
@@ -828,6 +836,9 @@
     <string name="clear_range_note">時間範圍只適用於歷史紀錄、最近關閉的分頁和下載清單。其餘內容由引擎按全部時間清除。</string>
     <string name="remove_visit">刪除這次造訪</string>
     <string name="remove_page_visits">刪除這個頁面的所有造訪</string>
+    <string name="remove_site_visits">移除此網站的所有造訪</string>
+    <string name="remove_site_visits_title">要移除 %1$s 的所有造訪嗎？</string>
+    <string name="remove_site_visits_body">%1$s 及其子網域的所有造訪將從此設定檔的歷史紀錄中永久移除。它已開啟的分頁、書籤和 Cookie 會保留。</string>
     <string name="download_paused">已暫停</string>
     <string name="download_no_space">儲存空間不足</string>
     <string name="pause_download">暫停下載 %1$s</string>
@@ -853,6 +864,8 @@
     <string name="custom_suggest_address">建議網址（選填）</string>
     <string name="custom_suggest_explanation" formatted="false">輸入時會向它要求建議，%s 處換成輸入的文字。它必須和搜尋網址在同一個網站上。</string>
     <string name="custom_search_add">新增搜尋引擎…</string>
+    <string name="custom_search_add_site">新增 %1$s 的搜尋</string>
+    <string name="custom_search_site_failed">無法新增 %1$s 的搜尋</string>
     <string name="edit_search_engine">編輯 %1$s</string>
     <string name="search_keyword_hint">輸入搜尋引擎的關鍵字和一個空格，即可用它搜尋一次，例如 @bing cats。</string>
     <string name="cookie_offer_title">隱藏 Cookie 通知？</string>
@@ -988,7 +1001,12 @@
     <string name="new_window">新增視窗</string>
     <string name="open_in_new_window">在新視窗中開啟</string>
     <string name="open_in_other_window">在另一個視窗中開啟</string>
+    <string name="move_to_other_window">移至另一個視窗</string>
     <string name="in_other_window">在另一個視窗中</string>
     <string name="opened_in_other_window">已在另一個視窗中開啟</string>
     <string name="extension_paused_other_window">%1$s 顯示在另一個視窗時暫停</string>
+    <string name="extension_optional_permissions">僅在你允許時</string>
+    <string name="no_window_one_profile">第二個視窗會顯示另一個設定檔。請先新增設定檔。</string>
+    <string name="no_window_memory">此裝置記憶體不足，無法開啟第二個視窗。</string>
+    <string name="no_window_room">在這支手機上，第二個視窗會蓋住目前的視窗。請先開啟分割畫面。</string>
 </resources>

@@ -122,4 +122,43 @@ class ErrorPagesTest {
             }
         }
     }
+
+    @Test
+    fun anErrorPageTakesTheAppsNewThemeWithoutAskingTheSiteAgain() {
+        val server = app.jrny.browser.TestServer(mapOf("/" to "<title>gone</title>"))
+        val address = server.url("/")
+        server.close()
+        val shown = mutableListOf<String>()
+        val tab = app.jrny.browser.TestPages.onMain {
+            Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-theme")), dark = app.jrny.browser.engine.Darkness(theme = true)).also { tab ->
+                val pages = tab.session.navigationDelegate!!
+                // A proxy passes every call on, and keeps each error page the Tab shows.
+                tab.session.navigationDelegate = java.lang.reflect.Proxy.newProxyInstance(
+                    org.mozilla.geckoview.GeckoSession.NavigationDelegate::class.java.classLoader,
+                    arrayOf(org.mozilla.geckoview.GeckoSession.NavigationDelegate::class.java),
+                ) { _, method, args ->
+                    // The engine's error page is what the Tab answers a failed load; a page the Tab loads itself asks to load.
+                    if (method.name == "onLoadRequest") (args!![1] as org.mozilla.geckoview.GeckoSession.NavigationDelegate.LoadRequest).uri.takeIf(ErrorPages::isErrorPage)?.let { shown += it }
+                    val result = method.invoke(pages, *(args ?: emptyArray()))
+                    if (method.name == "onLoadError") (result as org.mozilla.geckoview.GeckoResult<*>?)?.poll(0)?.let { shown += it as String }
+                    result
+                } as org.mozilla.geckoview.GeckoSession.NavigationDelegate
+                tab.load(address)
+            }
+        }
+        try {
+            app.jrny.browser.TestPages.await("the error page", 30_000) { shown.isNotEmpty() }
+            fun background() = cssColor(html(shown.last()), "html,body", "background").toArgb()
+            assertEquals(appColors(context, true).surface.toArgb(), app.jrny.browser.TestPages.onMain { background() })
+            val errors = app.jrny.browser.TestPages.onMain { shown.size }
+
+            app.jrny.browser.TestPages.onMain { tab.dark = app.jrny.browser.engine.Darkness(theme = false) }
+            app.jrny.browser.TestPages.await("the page in the light theme", 15_000) { shown.size > errors && background() == appColors(context, false).surface.toArgb() }
+            // It still stands for the failed page, which Reload asks for again.
+            assertEquals(address, app.jrny.browser.TestPages.onMain { tab.url })
+            assertEquals(ErrorPages.Kind.Refused, app.jrny.browser.TestPages.onMain { tab.loadError })
+        } finally {
+            app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
+    }
 }

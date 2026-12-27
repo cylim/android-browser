@@ -89,7 +89,7 @@
     <string name="delete">Löschen</string>
     <string name="delete_profile">Profil löschen</string>
     <string name="delete_profile_title">%1$s löschen?</string>
-    <string name="delete_profile_body">Jedes in %1$s angemeldete Konto wird abgemeldet. Seine Tabs werden geschlossen und seine Cookies und Website-Daten jetzt gelöscht.</string>
+    <string name="delete_profile_body">Jedes in %1$s angemeldete Konto wird abgemeldet. Seine Tabs werden geschlossen und seine Cookies und Website-Daten jetzt gelöscht. Auch seine Lesezeichen und Ordner, der Verlauf, die Leseliste, die Liste der Downloads, die Website-Regeln und die Website-Einstellungen werden gelöscht, und nichts holt sie zurück.</string>
     <string name="last_profile_cannot_be_deleted">Das letzte Profil kann nicht gelöscht werden.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d gelöschtes Profil wird beim nächsten Start der App entfernt.</item>
@@ -182,6 +182,8 @@
     <string name="delete_bookmark">Lesezeichen %1$s entfernen</string>
     <string name="close">Schließen</string>
     <string name="settings">Einstellungen</string>
+    <string name="search_settings">Einstellungen durchsuchen</string>
+    <string name="no_matching_settings">Keine Einstellung passt</string>
     <string name="search_engine">Suchmaschine</string>
     <string name="search_suggestions">Suchvorschläge</string>
     <string name="search_suggestions_explanation">Was du ins Adressfeld tippst, wird an %1$s gesendet, um Suchen vorzuschlagen. Adressen werden nicht gesendet, und aus einem privaten Tab wird nichts gesendet.</string>
@@ -371,6 +373,7 @@
     <string name="record_video">Video aufnehmen</string>
     <string name="file_not_handed">Okapi konnte diese Datei nicht an die Seite übergeben. Der Speicher des Geräts ist vielleicht voll.</string>
     <string name="files_partly_handed">An die Seite übergebene Dateien: %1$d von %2$d. Okapi konnte die übrigen nicht kopieren. Auf dem Gerät ist vielleicht kein Platz mehr.</string>
+    <string name="folder_upload_unsupported">Diese Seite möchte einen ganzen Ordner. Okapi kann ihr Dateien geben, keine Ordner.</string>
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>
@@ -385,6 +388,7 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Teilen</string>
     <string name="copy_link">Link kopieren</string>
+    <string name="copy_link_to_highlight">Link zur Markierung kopieren</string>
     <string name="print">Drucken</string>
     <string name="print_failed">Diese Seite konnte nicht gedruckt werden</string>
     <string name="link">Link</string>
@@ -599,6 +603,9 @@
     <string name="history_today">Heute</string>
     <string name="history_yesterday">Gestern</string>
     <string name="save_as_pdf">Als PDF speichern</string>
+    <string name="share_as_image">Als Bild teilen</string>
+    <string name="page_too_large_for_image">Diese Seite ist für ein Bild zu lang. Speichere sie stattdessen als PDF.</string>
+    <string name="page_image_failed">Die Seite konnte nicht als Bild aufgenommen werden</string>
     <string name="edit_bookmark">Lesezeichen %1$s bearbeiten</string>
     <string name="settings_profile_section">Nur in %1$s</string>
     <string name="about">Über</string>
@@ -628,6 +635,7 @@
     <string name="notification_download_paused_public">Download pausiert</string>
     <string name="notification_resume">Fortsetzen</string>
     <string name="download_so_far">%1$s bisher</string>
+    <string name="download_of_size">%1$s von %2$s</string>
     <string name="perm_site_and_subdomains">%1$s und seine Subdomains</string>
     <string name="extension_from_addons">Von addons.mozilla.org</string>
     <string name="extension_from_site">Angeboten von %1$s, nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du dieser Website vertraust.</string>
@@ -849,6 +857,9 @@
     <string name="clear_range_note">Der Zeitraum gilt nur für den Verlauf, zuletzt geschlossene Tabs und die Liste der Downloads. Den Rest löscht die Engine für den gesamten Zeitraum.</string>
     <string name="remove_visit">Diesen Besuch entfernen</string>
     <string name="remove_page_visits">Jeden Besuch dieser Seite entfernen</string>
+    <string name="remove_site_visits">Jeden Besuch dieser Website entfernen</string>
+    <string name="remove_site_visits_title">Jeden Besuch von %1$s entfernen?</string>
+    <string name="remove_site_visits_body">Jeder Besuch von %1$s und seinen Subdomains verschwindet endgültig aus dem Verlauf dieses Profils. Seine offenen Tabs, Lesezeichen und Cookies bleiben.</string>
     <string name="download_paused">Pausiert</string>
     <string name="download_no_space">Nicht genug Speicher</string>
     <string name="pause_download">Download von %1$s pausieren</string>
@@ -874,6 +885,8 @@
     <string name="custom_suggest_address">Adresse für Vorschläge (optional)</string>
     <string name="custom_suggest_explanation" formatted="false">Wird beim Tippen nach Vorschlägen gefragt, mit %s an der Stelle des Texts. Sie muss auf derselben Website liegen wie die Suchadresse.</string>
     <string name="custom_search_add">Suchmaschine hinzufügen…</string>
+    <string name="custom_search_add_site">Suche von %1$s hinzufügen</string>
+    <string name="custom_search_site_failed">Die Suche von %1$s kann nicht hinzugefügt werden</string>
     <string name="edit_search_engine">%1$s bearbeiten</string>
     <string name="search_keyword_hint">Tippe das Stichwort einer Suchmaschine und ein Leerzeichen, um einmal mit ihr zu suchen, etwa @bing cats.</string>
     <string name="cookie_offer_title">Cookie-Hinweise ausblenden?</string>
@@ -1014,7 +1027,12 @@
     <string name="new_window">Neues Fenster</string>
     <string name="open_in_new_window">In neuem Fenster öffnen</string>
     <string name="open_in_other_window">Im anderen Fenster öffnen</string>
+    <string name="move_to_other_window">In das andere Fenster verschieben</string>
     <string name="in_other_window">Im anderen Fenster</string>
     <string name="opened_in_other_window">Im anderen Fenster geöffnet</string>
     <string name="extension_paused_other_window">Pausiert, solange %1$s im anderen Fenster angezeigt wird</string>
+    <string name="extension_optional_permissions">Nur wenn du es erlaubst</string>
+    <string name="no_window_one_profile">Ein zweites Fenster zeigt ein anderes Profil. Füge zuerst ein Profil hinzu.</string>
+    <string name="no_window_memory">Dieses Gerät hat zu wenig Speicher für ein zweites Fenster.</string>
+    <string name="no_window_room">Auf diesem Smartphone würde ein zweites Fenster dieses verdecken. Starte zuerst den geteilten Bildschirm.</string>
 </resources>

@@ -87,7 +87,7 @@
     <string name="delete">Hapus</string>
     <string name="delete_profile">Hapus profil</string>
     <string name="delete_profile_title">Hapus %1$s?</string>
-    <string name="delete_profile_body">Setiap akun yang masuk di %1$s akan dikeluarkan. Tab-tabnya ditutup, dan cookie serta data situsnya langsung dihapus.</string>
+    <string name="delete_profile_body">Setiap akun yang masuk di %1$s akan dikeluarkan. Tab-tabnya ditutup, dan cookie serta data situsnya langsung dihapus. Bookmark dan folder, riwayat, daftar bacaan, daftar unduhan, aturan situs, dan pengaturan situsnya juga dihapus, dan tidak ada yang bisa mengembalikannya.</string>
     <string name="last_profile_cannot_be_deleted">Profil terakhir tidak dapat dihapus.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d profil yang dihapus akan dibersihkan saat aplikasi dibuka berikutnya.</item>
@@ -177,6 +177,8 @@
     <string name="delete_bookmark">Hapus bookmark %1$s</string>
     <string name="close">Tutup</string>
     <string name="settings">Pengaturan</string>
+    <string name="search_settings">Cari di pengaturan</string>
+    <string name="no_matching_settings">Tidak ada pengaturan yang cocok</string>
     <string name="search_engine">Mesin pencari</string>
     <string name="search_suggestions">Saran penelusuran</string>
     <string name="search_suggestions_explanation">Yang Anda ketik di kolom alamat dikirim ke %1$s untuk menyarankan penelusuran. Alamat tidak dikirim, dan tidak ada yang dikirim dari tab pribadi.</string>
@@ -362,6 +364,7 @@
     <string name="record_video">Rekam video</string>
     <string name="file_not_handed">Okapi tidak dapat memberikan file ini ke halaman. Ruang penyimpanan perangkat mungkin penuh.</string>
     <string name="files_partly_handed">File yang diserahkan ke halaman: %1$d dari %2$d. Okapi tidak dapat menyalin sisanya. Penyimpanan perangkat mungkin penuh.</string>
+    <string name="folder_upload_unsupported">Halaman ini meminta seluruh folder. Okapi dapat memberikan file, bukan folder.</string>
     <string name="http_auth_title">Masuk ke %1$s</string>
     <string name="http_auth_realm">Situs menyatakan: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi tidak menyimpan yang Anda ketik di sini. Pengelola sandi dapat mengisinya.</string>
@@ -376,6 +379,7 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Bagikan</string>
     <string name="copy_link">Salin tautan</string>
+    <string name="copy_link_to_highlight">Salin link ke sorotan</string>
     <string name="print">Cetak</string>
     <string name="print_failed">Halaman ini tidak dapat dicetak</string>
     <string name="link">Tautan</string>
@@ -582,6 +586,9 @@
     <string name="history_today">Hari ini</string>
     <string name="history_yesterday">Kemarin</string>
     <string name="save_as_pdf">Simpan sebagai PDF</string>
+    <string name="share_as_image">Bagikan sebagai gambar</string>
+    <string name="page_too_large_for_image">Halaman ini terlalu panjang untuk satu gambar. Simpan sebagai PDF saja.</string>
+    <string name="page_image_failed">Halaman tidak dapat diambil sebagai gambar</string>
     <string name="edit_bookmark">Edit bookmark %1$s</string>
     <string name="settings_profile_section">Hanya di %1$s</string>
     <string name="about">Tentang</string>
@@ -610,6 +617,7 @@
     <string name="notification_download_paused_public">Unduhan dijeda</string>
     <string name="notification_resume">Lanjutkan</string>
     <string name="download_so_far">%1$s sejauh ini</string>
+    <string name="download_of_size">%1$s dari %2$s</string>
     <string name="perm_site_and_subdomains">%1$s dan subdomainnya</string>
     <string name="extension_from_addons">Dari addons.mozilla.org</string>
     <string name="extension_from_site">Ditawarkan oleh %1$s, bukan addons.mozilla.org. Tambahkan hanya jika Anda memercayai situs ini.</string>
@@ -828,6 +836,9 @@
     <string name="clear_range_note">Rentang waktu hanya berlaku untuk riwayat, tab yang baru ditutup, dan daftar unduhan. Mesin menghapus sisanya dari semua waktu.</string>
     <string name="remove_visit">Hapus kunjungan ini</string>
     <string name="remove_page_visits">Hapus setiap kunjungan ke halaman ini</string>
+    <string name="remove_site_visits">Hapus setiap kunjungan ke situs ini</string>
+    <string name="remove_site_visits_title">Hapus setiap kunjungan ke %1$s?</string>
+    <string name="remove_site_visits_body">Setiap kunjungan ke %1$s dan subdomainnya keluar dari riwayat profil ini untuk selamanya. Tab yang terbuka, bookmark, dan cookie-nya tetap ada.</string>
     <string name="download_paused">Dijeda</string>
     <string name="download_no_space">Penyimpanan tidak cukup</string>
     <string name="pause_download">Jeda download %1$s</string>
@@ -853,6 +864,8 @@
     <string name="custom_suggest_address">Alamat saran (opsional)</string>
     <string name="custom_suggest_explanation" formatted="false">Dimintai saran saat Anda mengetik, dengan %s di tempat teks. Alamat ini harus berada di situs yang sama dengan alamat penelusuran.</string>
     <string name="custom_search_add">Tambahkan mesin pencari…</string>
+    <string name="custom_search_add_site">Tambahkan pencarian %1$s</string>
+    <string name="custom_search_site_failed">Pencarian %1$s tidak dapat ditambahkan</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Ketik kata kunci mesin pencari dan spasi untuk menelusuri dengannya sekali, seperti @bing cats.</string>
     <string name="cookie_offer_title">Sembunyikan pemberitahuan cookie?</string>
@@ -988,7 +1001,12 @@
     <string name="new_window">Jendela baru</string>
     <string name="open_in_new_window">Buka di jendela baru</string>
     <string name="open_in_other_window">Buka di jendela lain</string>
+    <string name="move_to_other_window">Pindahkan ke jendela lain</string>
     <string name="in_other_window">Di jendela lain</string>
     <string name="opened_in_other_window">Dibuka di jendela lain</string>
     <string name="extension_paused_other_window">Dijeda selama %1$s tampil di jendela lain</string>
+    <string name="extension_optional_permissions">Hanya jika Anda izinkan</string>
+    <string name="no_window_one_profile">Jendela kedua menampilkan profil lain. Tambahkan profil terlebih dahulu.</string>
+    <string name="no_window_memory">Memori perangkat ini terlalu kecil untuk jendela kedua.</string>
+    <string name="no_window_room">Di ponsel ini, jendela kedua akan menutupi jendela ini. Mulai layar terpisah terlebih dahulu.</string>
 </resources>
