@@ -2787,13 +2787,14 @@ class BrowserState(
     /**
      * Pins a shortcut to the page [live] shows to the launcher, which opens it in [tab]'s Profile
      * (SPEC, "Add to Home screen"). A page whose manifest asks for a window of its own pins its
-     * web app, with the manifest's start, name and icon (SPEC, "Web apps"). Never for a Private Tab.
+     * web app, with the manifest's start and icon (SPEC, "Web apps"). Either goes by [name], which
+     * the person may have changed. Never for a Private Tab.
      */
-    fun addToHomeScreen(tab: SavedTab, live: Tab, profile: Profile) {
+    fun addToHomeScreen(tab: SavedTab, live: Tab, profile: Profile, name: String) {
         if (tab.isPrivate) return
         val url = live.url?.takeIf(WebAddress::isWebAddress) ?: return
-        val title = live.pageTitle ?: live.displayHost
-        val webApp = live.webApp
+        val title = name.trim().take(app.jrny.browser.window.WebApp.MAX_NAME).ifEmpty { live.pageTitle ?: live.displayHost }
+        val webApp = live.webApp?.copy(name = title)
         scope.launch {
             val shortcut = shortcutRepository.add(tab.profileId, url, title, webApp) ?: return@launch
             // Android takes a pin request only from an app in the foreground. If the person left

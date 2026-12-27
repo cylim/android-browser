@@ -61,8 +61,8 @@ class LinksUi(
     val allowPopups: (() -> Unit)? = null,
     /** Zooms the shown page's site (SPEC, "Zoom"). */
     val setZoom: ((Int) -> Unit)? = null,
-    /** Pins a shortcut to the shown page, in its Profile, or null where there can be none (a Private Tab). */
-    val addToHomeScreen: (() -> Unit)? = null,
+    /** Pins a shortcut with the name given to the shown page, in its Profile, or null where there can be none (a Private Tab). */
+    val addToHomeScreen: ((String) -> Unit)? = null,
     /** Saves the shown page as a PDF in Downloads (SPEC, "Share, Copy link and Print"). */
     val savePdf: () -> Unit = {},
     /** The devices the shown page can be sent to as a Tab, none where it can't (SPEC, "Sync"). */

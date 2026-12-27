@@ -196,12 +196,13 @@ class BackupsTest {
     @Test
     fun readerViewsStyleAndTheLanguagesAlwaysTranslatedGoWithTheBackup() = runBlocking {
         val reader = app.jrny.browser.settings.ReaderStyle(app.jrny.browser.settings.ReaderFont.Sans, 130, app.jrny.browser.settings.ReaderBackground.Dark)
-        val source = filledDevice().apply { settings.update { it.copy(reader = reader, alwaysTranslate = setOf("es")) } }.backups.snapshot()
+        val source = filledDevice().apply { settings.update { it.copy(reader = reader, alwaysTranslate = setOf("es"), websiteLanguages = listOf("de", "en")) } }.backups.snapshot()
         val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
         val target = freshDevice()
         target.backups.restore(carried, ImportMode.Replace, allows = false)
         assertEquals(reader, target.settings.settings.value.reader)
         assertEquals(setOf("es"), target.settings.settings.value.alwaysTranslate)
+        assertEquals(listOf("de", "en"), target.settings.settings.value.websiteLanguages)
     }
 
     @Test

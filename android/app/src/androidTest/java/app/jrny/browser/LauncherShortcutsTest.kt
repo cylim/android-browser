@@ -106,6 +106,45 @@ class LauncherShortcutsTest {
         compose.waitUntil(10_000) { browser().let { b -> b.active.value!!.tabs.count { it.isPrivate } == 2 } }
     }
 
+    /** The widget's own buttons: a New Private Tab, and voice search only where a recognizer is. */
+    @Test
+    fun theSearchWidgetsButtonsOpenAPrivateTabAndVoiceSearch() {
+        browser()
+        var widget: android.view.View? = null
+        compose.runOnUiThread { widget = SearchWidget.views(context).apply(context, android.widget.FrameLayout(context)) }
+        val voice = widget!!.findViewById<android.view.View>(R.id.widget_voice)
+        assertEquals(app.jrny.browser.ui.VoiceSearch.available(context), voice.visibility == android.view.View.VISIBLE)
+        assertEquals("Voice search", voice.contentDescription)
+        val private = widget!!.findViewById<android.view.View>(R.id.widget_private)
+        assertEquals("New Private Tab", private.contentDescription)
+        compose.runOnUiThread { private.performClick() }
+        compose.waitUntil(10_000) { browser().active.value!!.selected.isPrivate }
+    }
+
+    /** What the recognizer heard is searched for in a new Tab, as typed into the address field. */
+    @Test
+    fun theSearchWidgetsVoiceSearchSearchesTheWordsInANewTab() {
+        val before = tabs().map { it.id }
+        val heard = Intent().putStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS, arrayListOf("okapi walk"))
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        // Stands in for the device's recognizer, which a test can't speak to.
+        val recognizer = instrumentation.addMonitor(
+            android.content.IntentFilter(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH),
+            android.app.Instrumentation.ActivityResult(android.app.Activity.RESULT_OK, heard),
+            true,
+        )
+        try {
+            send(LauncherShortcuts.ACTION_VOICE_SEARCH)
+            compose.waitUntil(10_000) { tabs().any { it.id !in before } }
+            assertEquals(1, recognizer.hits)
+            val opened = tabs().single { it.id !in before }.url.orEmpty()
+            assertTrue(opened, opened.contains("okapi") && opened.contains("walk"))
+            assertFalse(browser().active.value!!.selected.isPrivate)
+        } finally {
+            instrumentation.removeMonitor(recognizer)
+        }
+    }
+
     @Test
     fun theLauncherOffersBothShortcutsAndTheSearchWidget() {
         val shortcuts = context.getSystemService(ShortcutManager::class.java).manifestShortcuts

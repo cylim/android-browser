@@ -831,6 +831,13 @@
     <string name="setting_change">%1$s：%2$s</string>
     <string name="with_note">%1$s（%2$s）</string>
     <string name="language">语言</string>
+    <string name="website_languages">网站语言</string>
+    <string name="website_languages_explanation">会按顺序向网站请求这些语言的页面，先请求第一种。与大多数人不同的列表会让你更容易被与他人区分开。</string>
+    <string name="website_languages_device">设备语言</string>
+    <string name="website_languages_add">添加语言</string>
+    <string name="website_languages_reset">使用设备语言</string>
+    <string name="website_language_up">上移%1$s</string>
+    <string name="website_language_remove">移除%1$s</string>
     <string name="language_explanation">Okapi 的语言，可以与设备的语言不同</string>
     <string name="history_range_hour">过去 1 小时</string>
     <string name="history_range_days">今天和昨天</string>

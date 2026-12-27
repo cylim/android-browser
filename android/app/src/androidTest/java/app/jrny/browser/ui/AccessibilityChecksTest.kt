@@ -330,6 +330,7 @@ class AccessibilityChecksTest {
         checkThrough("Settings", "panel-Settings")
         for ((row, opens) in listOf(
             "setting-secure-dns" to "secure-dns-dialog",
+            "setting-website-languages" to "website-languages-dialog",
             "setting-push" to "push-dialog",
             "setting-sync" to "sync-dialog",
             "setting-export-backup" to "export-backup-dialog",

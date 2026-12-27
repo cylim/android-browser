@@ -894,6 +894,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Język</string>
+    <string name="website_languages">Języki stron internetowych</string>
+    <string name="website_languages_explanation">Strony są proszone o treści w tych językach, najpierw w pierwszym. Lista inna niż u większości osób sprawia, że łatwiej odróżnić cię od innych.</string>
+    <string name="website_languages_device">Języki urządzenia</string>
+    <string name="website_languages_add">Dodaj język</string>
+    <string name="website_languages_reset">Użyj języków urządzenia</string>
+    <string name="website_language_up">Przenieś %1$s w górę</string>
+    <string name="website_language_remove">Usuń %1$s</string>
     <string name="language_explanation">Język Okapi, który może się różnić od języka urządzenia</string>
     <string name="history_range_hour">Ostatnia godzina</string>
     <string name="history_range_days">Dziś i wczoraj</string>

@@ -22,12 +22,14 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToKey
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.getBoundsInRoot
@@ -246,6 +248,7 @@ class SettingsUiTest {
         }.toMap()
         val expected = mapOf(
             "setting-default-browser" to "General",
+            "setting-website-languages" to "General",
             "setting-safe-browsing" to "Safety",
             "setting-https-only" to "Safety",
             "setting-secure-dns" to "Safety",
@@ -279,6 +282,29 @@ class SettingsUiTest {
         compose.onNodeWithText("Bring back a backup file. You choose whether it joins what is here or replaces it.").assertExists()
         compose.onNodeWithTag("setting-export-backup").performScrollTo().performClick()
         compose.onNodeWithTag("export-backup-dialog").assertExists()
+    }
+
+    /** The list starts as the device's, each change is kept at once, and one button goes back to the device's. */
+    @Test
+    fun theLanguagesForWebsitesStartAsTheDevicesAndKeepTheirOrder() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-website-languages").performScrollTo().assert(hasText("Device languages", substring = true)).performClick()
+        compose.onNode(hasText("easier to tell apart", substring = true) and hasAnyAncestor(hasTestTag("website-languages-dialog"))).assertExists()
+        val device = app.jrny.browser.ui.deviceLanguages()
+        assertEquals(device.size, compose.onAllNodesWithTag("website-language-row").fetchSemanticsNodes().size)
+        compose.onNodeWithTag("website-languages-reset").assertDoesNotExist()
+        compose.onNodeWithTag("website-language-add").performClick()
+        val added = if ("de" in device) "fr" else "de"
+        compose.onNodeWithTag("website-language-choices").performScrollToKey(added)
+        compose.onNodeWithTag("website-language-$added").performClick()
+        assertEquals(device + added, settings.websiteLanguages)
+        compose.onNodeWithTag("website-language-up-$added").performClick()
+        assertEquals(added, settings.websiteLanguages.first())
+        compose.onNodeWithTag("website-languages-reset").performClick()
+        assertEquals(emptyList<String>(), settings.websiteLanguages)
+        compose.onNodeWithTag("website-languages-done").performClick()
+        compose.onNodeWithTag("setting-website-languages").assert(hasText("Device languages", substring = true))
     }
 
     @Test

@@ -107,6 +107,12 @@ object Engine {
     /** Whether the engine downloads Google's Safe Browsing lists, as last set in this process. */
     private var googleLists: Boolean? = null
 
+    /** The languages sites were last asked for in this process, empty for the device's. */
+    private var appliedLanguages: List<String>? = null
+
+    /** The engine preference that the Accept-Language header and navigator.languages come from. */
+    private const val ACCEPT_LANGUAGES = "intl.accept_languages"
+
     /** The languages last given to the engine to translate always, in this process. */
     private var appliedAlways: Set<String>? = null
 
@@ -144,6 +150,17 @@ object Engine {
         if (appliedAlways != pages.alwaysTranslate) {
             appliedAlways = pages.alwaysTranslate
             Translations.translateAlways(pages.alwaysTranslate)
+        }
+        // Sites are asked for these languages in the Accept-Language header and navigator.languages.
+        // The engine's own language, for its dates and numbers in pages, stays the app's.
+        if (appliedLanguages != pages.websiteLanguages) {
+            val first = appliedLanguages == null
+            appliedLanguages = pages.websiteLanguages
+            when {
+                pages.websiteLanguages.isNotEmpty() -> GeckoPreferenceController.setGeckoPref(ACCEPT_LANGUAGES, pages.websiteLanguages.joinToString(","), GeckoPreferenceController.PREF_BRANCH_USER)
+                // Giving the engine its locales again makes it work out the device's list, as it does as it starts.
+                !first -> settings.setLocales(settings.locales)
+            }
         }
         // Global Privacy Control: pages are told the person doesn't want their data sold or shared.
         if (settings.globalPrivacyControl != pages.globalPrivacyControl) settings.setGlobalPrivacyControl(pages.globalPrivacyControl)
@@ -355,6 +372,8 @@ data class PageSettings(
     val alwaysTranslate: Set<String> = emptySet(),
     /** Whether certificate authorities installed in Android's settings are trusted (SPEC, "Connection security"). */
     val deviceCertificates: Boolean = false,
+    /** The languages sites are asked for, or empty for the device's (SPEC, "Languages for websites"). */
+    val websiteLanguages: List<String> = emptyList(),
 )
 
 /**
@@ -375,4 +394,4 @@ fun app.jrny.browser.settings.Settings.darkness(deviceDark: Boolean): Darkness {
 
 /** The engine's part of these settings, which every window that shows pages gives it. */
 fun app.jrny.browser.settings.Settings.pageSettings(deviceDark: Boolean): PageSettings =
-    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, darkness(deviceDark).pages, httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate, trustDeviceCertificates)
+    PageSettings(textZoom.takeUnless { textFollowsDevice }, safeBrowsing, darkness(deviceDark).pages, httpsOnly, globalPrivacyControl, secureDns.address, secureDns.strict, alwaysTranslate, trustDeviceCertificates, websiteLanguages)

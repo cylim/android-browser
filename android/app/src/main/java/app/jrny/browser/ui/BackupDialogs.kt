@@ -439,6 +439,9 @@ private fun changedSettings(here: Settings, incoming: Settings): List<String> {
         if (incoming.alwaysTranslate != here.alwaysTranslate) {
             add(stringResource(R.string.setting_change, stringResource(R.string.translations_always), incoming.alwaysTranslate.map(::languageName).sorted().joinToString().ifEmpty { off }))
         }
+        if (incoming.websiteLanguages != here.websiteLanguages) {
+            add(stringResource(R.string.setting_change, stringResource(R.string.website_languages), websiteLanguagesLabel(incoming.websiteLanguages)))
+        }
         if (incoming.reader != here.reader) {
             val reader = incoming.reader
             val font = stringResource(if (reader.font == app.jrny.browser.settings.ReaderFont.Sans) R.string.reader_font_sans else R.string.reader_font_serif)

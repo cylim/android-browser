@@ -399,8 +399,16 @@ object Extensions : ExtensionSwitch {
         fun done() {
             if (--left > 0) return
             checkingUpdates = false
-            // Only a check that reached every server counts: one that failed is tried again.
-            if (failed == 0) prefs?.edit { putLong(LAST_UPDATE_CHECK, System.currentTimeMillis()) }
+            // Only a check that reached every server counts. One that failed is tried again, later each time (UpdateChecks).
+            prefs?.edit {
+                if (failed == 0) {
+                    putLong(LAST_UPDATE_CHECK, System.currentTimeMillis())
+                    putInt(FAILED_UPDATE_CHECKS, 0)
+                } else {
+                    putLong(LAST_FAILED_UPDATE_CHECK, System.currentTimeMillis())
+                    putInt(FAILED_UPDATE_CHECKS, (prefs?.getInt(FAILED_UPDATE_CHECKS, 0) ?: 0) + 1)
+                }
+            }
             refresh()
             if (!quiet) notice = if (failed > 0) ExtensionNotice.UpdateCheckFailed else ExtensionNotice.Updated(updated, waiting)
         }
@@ -513,8 +521,14 @@ object Extensions : ExtensionSwitch {
         }
     }
 
-    private fun dueForUpdates(): Boolean =
-        System.currentTimeMillis() - (prefs?.getLong(LAST_UPDATE_CHECK, 0) ?: 0) > UPDATE_EVERY_MS
+    private fun dueForUpdates(): Boolean = prefs.let { prefs ->
+        UpdateChecks.due(
+            System.currentTimeMillis(),
+            lastReached = prefs?.getLong(LAST_UPDATE_CHECK, 0) ?: 0,
+            lastFailed = prefs?.getLong(LAST_FAILED_UPDATE_CHECK, 0) ?: 0,
+            failures = prefs?.getInt(FAILED_UPDATE_CHECKS, 0) ?: 0,
+        )
+    }
 
     private fun refresh() {
         runtime?.webExtensionController?.list()?.accept({ show(it.orEmpty()) }, {})
@@ -803,7 +817,8 @@ object Extensions : ExtensionSwitch {
     private const val PREFS = "extensions"
     private const val OFFERED = "default-offered:"
     private const val LAST_UPDATE_CHECK = "last-update-check"
-    private const val UPDATE_EVERY_MS = 24L * 60 * 60 * 1000
+    private const val LAST_FAILED_UPDATE_CHECK = "last-failed-update-check"
+    private const val FAILED_UPDATE_CHECKS = "failed-update-checks"
     private const val EXTENSION_SCHEME = "moz-extension"
     private const val XPI_TYPE = "application/x-xpinstall"
 

@@ -831,6 +831,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Bahasa</string>
+    <string name="website_languages">Bahasa untuk situs web</string>
+    <string name="website_languages_explanation">Situs diminta halaman dalam bahasa-bahasa ini, yang pertama lebih dulu. Daftar yang berbeda dari milik kebanyakan orang membuat Anda lebih mudah dibedakan dari orang lain.</string>
+    <string name="website_languages_device">Bahasa perangkat</string>
+    <string name="website_languages_add">Tambahkan bahasa</string>
+    <string name="website_languages_reset">Gunakan bahasa perangkat</string>
+    <string name="website_language_up">Pindahkan %1$s ke atas</string>
+    <string name="website_language_remove">Hapus %1$s</string>
     <string name="language_explanation">Bahasa Okapi, yang dapat berbeda dari bahasa perangkat</string>
     <string name="history_range_hour">Satu jam terakhir</string>
     <string name="history_range_days">Hari ini dan kemarin</string>

@@ -852,6 +852,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Dil</string>
+    <string name="website_languages">Web siteleri için diller</string>
+    <string name="website_languages_explanation">Sitelerden bu dillerde sayfa istenir, önce ilki. Çoğu insanınkinden farklı bir liste, sizi başkalarından ayırt etmeyi kolaylaştırır.</string>
+    <string name="website_languages_device">Cihaz dilleri</string>
+    <string name="website_languages_add">Dil ekle</string>
+    <string name="website_languages_reset">Cihaz dillerini kullan</string>
+    <string name="website_language_up">%1$s dilini yukarı taşı</string>
+    <string name="website_language_remove">%1$s dilini kaldır</string>
     <string name="language_explanation">Okapi\'nin dili, cihazın dilinden farklı olabilir</string>
     <string name="history_range_hour">Son bir saat</string>
     <string name="history_range_days">Bugün ve dün</string>

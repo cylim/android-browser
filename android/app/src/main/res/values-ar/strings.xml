@@ -936,6 +936,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">اللغة</string>
+    <string name="website_languages">لغات المواقع</string>
+    <string name="website_languages_explanation">تُطلب من المواقع صفحات بهذه اللغات، الأولى أولًا. قائمة تختلف عن قوائم معظم الناس تجعل تمييزك عن الآخرين أسهل.</string>
+    <string name="website_languages_device">لغات الجهاز</string>
+    <string name="website_languages_add">إضافة لغة</string>
+    <string name="website_languages_reset">استخدام لغات الجهاز</string>
+    <string name="website_language_up">نقل %1$s لأعلى</string>
+    <string name="website_language_remove">إزالة %1$s</string>
     <string name="language_explanation">لغة Okapi، ويمكن أن تختلف عن لغة الجهاز</string>
     <string name="history_range_hour">آخر ساعة</string>
     <string name="history_range_days">اليوم وأمس</string>

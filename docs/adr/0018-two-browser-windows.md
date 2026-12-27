@@ -41,3 +41,35 @@ Read from the GeckoView 162 AAR with `javap` (`org.mozilla.geckoview.WebExtensio
 - A window that isn't on screen can lose its shown page while an extension limited to the other window's Profile runs. It loads again when the person comes back.
 - A notification opens the window that shows its Profile, or the first window.
 - No Tab moves between windows by dragging. A Tab's menu offers "Move to the other window", which is a Move to the other window's Profile ([ADR 0003](0003-move-carries-only-the-address.md)), so the page loads again under that Profile's Accounts. No window holds only Private Tabs.
+
+## Proposed amendment: two windows of one Profile
+
+Status: proposed. Nothing of it is built yet. Chrome on a tablet opens several windows of one Profile, and a person with only one Profile can't open a second window in Okapi at all. This section designs who owns what, so the change can be built and proven in steps. Until it is, the decision above stands: a Profile shows in one window only, and SPEC says so.
+
+### Who owns what
+
+- **A Tab belongs to one window at a time.** The `tabs` table gets a `window` column: 0 for the first window (`MainActivity`) and 1 for the second (`SecondWindowActivity`). There are two window classes and at most two windows, so the class is the window's name, and Android's saved state needs nothing more than today.
+- **The column counts only while both windows show the Profile.** A window that is the only one showing a Profile lists all of that Profile's Tabs, whatever their column says, so switching Profiles in one window works as today. While both windows show it, each lists only its own Tabs.
+- **Each window has its own selected Tab.** A window's selected Tab is the one with the highest `lastUsed` among the Tabs it lists. Selecting a Tab writes only that Tab's `lastUsed`, so the two windows never write the same row, and each Tab has one writer: the window that lists it.
+- **Starting to share takes no Tab from anyone.** When a window starts to show a Profile the other window already shows, one database step sets every Tab of that Profile to the other window, and the new window opens a new empty Tab of its own, as Chrome's new window does. The person in the other window sees no change.
+- **Closing a window gives its Tabs to the other.** One database step sets the closing window's Tabs of a shared Profile to the other window. Nothing closes.
+- **Private Tabs.** The private store keeps one selected Private Tab for each Profile and window pair, keyed by both, and the Private Tabs belong to the window that opened them, as saved Tabs do. "Clear when Okapi closes" and the end of Private Tabs still wait for the last window of that Profile.
+- **Pinned Tabs** are bookmarks shown as Tabs. A Pinned Tab's open Tab belongs to one window like any Tab. Tapping a Pinned Tab whose open Tab the other window lists brings that window to the front, so no page is live in two views.
+
+### What doesn't change
+
+- No live page in two views: a Tab is live only in the window that lists it, and `release(profile)` becomes "unload the Tabs you no longer list". `TwoWindowsTest` keeps its claim checks for two Profiles and gets the same checks for one.
+- The live-Tab limit counts the live Tabs of both windows, as `BrowserWindows.keepToLimit` already does across windows.
+- The locks, the extension gate and the Tab previews belong to the Profile and the services, not to a window, so they need nothing new.
+- After Android ends the app, each window comes back with its Profile from its saved state, and its Tabs from the `window` column.
+- "Move to the other window" for a Tab of a shared Profile changes its `window` column and keeps its live page and its Back history, since the Profile and its Accounts stay the same.
+
+### Steps, each proven before the next
+
+1. The `window` column, with an auto-migration that sets 0, an exported schema and `MigrationTest`. A backup and Sync leave it out: it is the device's own layout.
+2. `TabRepository` takes a window filter for listing, selecting, opening and closing. `BrowserStateTest` with two windows of one Profile on one set of services: separate selections, no Tab in both lists, closing a window hands its Tabs over, Undo and Close all Tabs stay in their own window.
+3. `NoSecondWindow.OneProfile` goes, and the Profile sheet offers "Open in new window" for the Profile on screen. `SecondWindowTest` opens two windows of one Profile on the tablet and restores both after the process ends.
+
+### Why it isn't built in round seven
+
+`TabRepository` has 26 calls keyed only by Profile, and `BrowserState` calls them in 39 places, from Undo and Close all Tabs to Folders, Inactive Tabs and Pinned Tabs. The private store has one selection for each Profile. Each needs the window, and a mistake shows a Tab in two windows or none. A broken Tab list costs a person far more than the missing window, so this round records the design and leaves the gap open, and SPEC keeps its limit.

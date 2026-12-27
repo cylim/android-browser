@@ -894,6 +894,13 @@
     <!-- A value with a note on it: "Quad9 (Only use secure DNS)". -->
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Language</string>
+    <string name="website_languages">Languages for websites</string>
+    <string name="website_languages_explanation">Sites are asked for pages in these languages, the first one first. A list unlike most people\'s makes you easier to tell apart from others.</string>
+    <string name="website_languages_device">Device languages</string>
+    <string name="website_languages_add">Add language</string>
+    <string name="website_languages_reset">Use device languages</string>
+    <string name="website_language_up">Move %1$s up</string>
+    <string name="website_language_remove">Remove %1$s</string>
     <string name="language_explanation">Okapi\'s language, which can differ from the device\'s</string>
     <string name="history_range_hour">Last hour</string>
     <string name="history_range_days">Today and yesterday</string>

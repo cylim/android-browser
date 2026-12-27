@@ -288,6 +288,7 @@ class Backups(
         dnsCustomAddress = secureDns.customAddress,
         dnsStrict = secureDns.strict,
         alwaysTranslate = alwaysTranslate.sorted(),
+        websiteLanguages = websiteLanguages,
         readerFont = reader.font.name,
         readerSize = reader.size,
         readerBackground = reader.background.name,

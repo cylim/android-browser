@@ -121,9 +121,10 @@ class DownloadNotificationsTest {
 
     @Test
     fun aFailedFileFromTheWebOffersRetryAndNoOtherDoes() {
-        assertEquals(listOf("Retry"), failed(FileNotice(private = false, locked = false, resumable = true)).actions.orEmpty().map { it.title.toString() })
-        // A page's own file, a Private Tab's and a locked Profile's offer none: nothing could retry them from there.
-        assertTrue(failed(FileNotice.NAMED).actions.isNullOrEmpty())
+        assertEquals(listOf("Retry", "Cancel"), failed(FileNotice(private = false, locked = false, resumable = true)).actions.orEmpty().map { it.title.toString() })
+        // A page's own file offers only Cancel: nothing could retry it. A Private Tab's and a
+        // locked Profile's offer none, since their notifications name no file.
+        assertEquals(listOf("Cancel"), failed(FileNotice.NAMED).actions.orEmpty().map { it.title.toString() })
         assertTrue(failed(FileNotice(private = true, locked = false, resumable = true)).actions.isNullOrEmpty())
         assertTrue(failed(FileNotice(private = false, locked = true, resumable = true)).actions.isNullOrEmpty())
         // A whole file offers none.
@@ -160,7 +161,7 @@ class DownloadNotificationsTest {
                 Thread.sleep(50)
             }
             assertTrue(title(paused), title(paused).startsWith(fileName) && title(paused).endsWith("is paused"))
-            assertEquals(listOf("Resume"), paused.actions.orEmpty().map { it.title.toString() })
+            assertEquals(listOf("Resume", "Cancel"), paused.actions.orEmpty().map { it.title.toString() })
         } finally {
             DownloadNotifications.cancel(context, file)
             context.contentResolver.delete(android.net.Uri.parse(file), null, null)

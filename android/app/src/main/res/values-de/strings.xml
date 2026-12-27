@@ -852,6 +852,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Sprache</string>
+    <string name="website_languages">Sprachen für Websites</string>
+    <string name="website_languages_explanation">Websites werden nach Seiten in diesen Sprachen gefragt, die erste zuerst. Eine Liste, die kaum jemand hat, macht dich leichter von anderen unterscheidbar.</string>
+    <string name="website_languages_device">Sprachen des Geräts</string>
+    <string name="website_languages_add">Sprache hinzufügen</string>
+    <string name="website_languages_reset">Sprachen des Geräts verwenden</string>
+    <string name="website_language_up">%1$s nach oben</string>
+    <string name="website_language_remove">%1$s entfernen</string>
     <string name="language_explanation">Okapis Sprache, die von der des Geräts abweichen kann</string>
     <string name="history_range_hour">Letzte Stunde</string>
     <string name="history_range_days">Heute und gestern</string>

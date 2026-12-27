@@ -20,7 +20,7 @@ import app.jrny.browser.R
  * features"). Okapi hears nothing itself: it gets back the recognizer's text.
  */
 object VoiceSearch {
-    private fun intent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+    fun intent(): Intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
         .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_WEB_SEARCH)
         .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
 

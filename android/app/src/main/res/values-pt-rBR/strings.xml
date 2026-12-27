@@ -873,6 +873,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Idioma</string>
+    <string name="website_languages">Idiomas dos sites</string>
+    <string name="website_languages_explanation">Os sites recebem pedidos de páginas nestes idiomas, o primeiro antes. Uma lista diferente da da maioria das pessoas torna mais fácil distinguir você dos outros.</string>
+    <string name="website_languages_device">Idiomas do dispositivo</string>
+    <string name="website_languages_add">Adicionar idioma</string>
+    <string name="website_languages_reset">Usar idiomas do dispositivo</string>
+    <string name="website_language_up">Mover %1$s para cima</string>
+    <string name="website_language_remove">Remover %1$s</string>
     <string name="language_explanation">O idioma do Okapi, que pode ser diferente do idioma do dispositivo</string>
     <string name="history_range_hour">Última hora</string>
     <string name="history_range_days">Hoje e ontem</string>

@@ -831,6 +831,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">言語</string>
+    <string name="website_languages">ウェブサイトの言語</string>
+    <string name="website_languages_explanation">サイトにはこれらの言語のページを、先頭の言語から順に求めます。多くの人と違うリストにすると、ほかの人と見分けられやすくなります。</string>
+    <string name="website_languages_device">デバイスの言語</string>
+    <string name="website_languages_add">言語を追加</string>
+    <string name="website_languages_reset">デバイスの言語を使う</string>
+    <string name="website_language_up">%1$sを上へ移動</string>
+    <string name="website_language_remove">%1$sを削除</string>
     <string name="language_explanation">Okapi の言語。端末の言語と変えられます</string>
     <string name="history_range_hour">過去 1 時間</string>
     <string name="history_range_days">今日と昨日</string>

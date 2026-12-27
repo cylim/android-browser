@@ -74,6 +74,17 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun theLanguagesForWebsitesKeepTheirOrderAndDropWhatIsNoLanguage() {
+        val repository = SettingsRepository(preferences)
+        assertEquals(emptyList<String>(), repository.settings.value.websiteLanguages)
+        repository.update { it.copy(websiteLanguages = listOf("es", "en", "zh-Hant")) }
+        assertEquals(listOf("es", "en", "zh-Hant"), SettingsRepository(preferences).settings.value.websiteLanguages)
+        // A comma or a header's own syntax can't get in, and a language counts once.
+        preferences.edit().putString("website_languages", "fr,q=0.9,de;x,FR,it").commit()
+        assertEquals(listOf("fr", "it"), SettingsRepository(preferences).settings.value.websiteLanguages)
+    }
+
+    @Test
     fun theOfferToHideCookieNoticesIsAnsweredOnceForGood() {
         assertEquals(false, SettingsRepository(preferences).cookieOfferAnswered)
         SettingsRepository(preferences).cookieOfferAnswered = true

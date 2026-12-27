@@ -831,6 +831,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Ngôn ngữ</string>
+    <string name="website_languages">Ngôn ngữ cho trang web</string>
+    <string name="website_languages_explanation">Các trang web được yêu cầu trang bằng những ngôn ngữ này, ngôn ngữ đầu tiên trước. Một danh sách khác với của hầu hết mọi người khiến bạn dễ bị phân biệt với người khác hơn.</string>
+    <string name="website_languages_device">Ngôn ngữ của thiết bị</string>
+    <string name="website_languages_add">Thêm ngôn ngữ</string>
+    <string name="website_languages_reset">Dùng ngôn ngữ của thiết bị</string>
+    <string name="website_language_up">Chuyển %1$s lên</string>
+    <string name="website_language_remove">Xóa %1$s</string>
     <string name="language_explanation">Ngôn ngữ của Okapi, có thể khác với ngôn ngữ của thiết bị</string>
     <string name="history_range_hour">Một giờ qua</string>
     <string name="history_range_days">Hôm nay và hôm qua</string>

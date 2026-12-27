@@ -852,6 +852,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Taal</string>
+    <string name="website_languages">Talen voor websites</string>
+    <string name="website_languages_explanation">Sites wordt gevraagd om pagina\'s in deze talen, de eerste eerst. Een lijst die weinig mensen hebben, maakt je makkelijker van anderen te onderscheiden.</string>
+    <string name="website_languages_device">Talen van het apparaat</string>
+    <string name="website_languages_add">Taal toevoegen</string>
+    <string name="website_languages_reset">Talen van het apparaat gebruiken</string>
+    <string name="website_language_up">%1$s omhoog</string>
+    <string name="website_language_remove">%1$s verwijderen</string>
     <string name="language_explanation">De taal van Okapi, die kan verschillen van die van het apparaat</string>
     <string name="history_range_hour">Afgelopen uur</string>
     <string name="history_range_days">Vandaag en gisteren</string>

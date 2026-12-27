@@ -363,7 +363,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         addToHomeScreen = if (current.selected.isPrivate || !HomeShortcuts.supported(LocalContext.current)) {
             null
         } else {
-            { browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile) }
+            { name -> browser.addToHomeScreen(current.selected, browser.tabFor(current.selected), profile, name) }
         },
         savePdf = { browser.savePageAsPdf(current.selected, browser.tabFor(current.selected)) },
         sendToDevice = browser.sync.devices.collectAsState().value.takeUnless { current.selected.isPrivate || profile.locked || profile.clearOnClose }.orEmpty(),
@@ -550,6 +550,7 @@ fun BrowserWindow(
     var downloading by remember(tab) { mutableStateOf<String?>(null) }
     // Translate page's dialog is open for the shown Tab (SPEC, "Translate pages").
     var askTranslate by remember(tab) { mutableStateOf(false) }
+    var namingShortcut by remember(tab) { mutableStateOf(false) }
     var sendingToDevice by remember(tab) { mutableStateOf(false) }
     // The site just allowed notifications that push doesn't reach, for the note that offers to turn it on.
     var pushHint by remember(tab) { mutableStateOf<String?>(null) }
@@ -828,7 +829,7 @@ fun BrowserWindow(
                         onDesktopSite = links.setDesktopSite,
                         onZoom = links.setZoom,
                         onTranslate = { askTranslate = true },
-                        onAddToHome = links.addToHomeScreen,
+                        onAddToHome = links.addToHomeScreen?.let { { namingShortcut = true } },
                         onSavePdf = links.savePdf,
                         onSendToDevice = if (links.sendToDevice.isNotEmpty()) ({ sendingToDevice = true }) else null,
                         onListen = if (private || profiles.active.locked) {
@@ -1281,6 +1282,15 @@ fun BrowserWindow(
                 }
             },
             onDismiss = { sendingToDevice = false },
+        )
+    }
+    val addToHome = links.addToHomeScreen
+    if (namingShortcut && addToHome != null) {
+        ShortcutNameDialog(
+            initial = tab.webApp?.name ?: tab.pageTitle ?: tab.displayHost,
+            webApp = tab.webApp != null,
+            onAdd = { namingShortcut = false; addToHome(it) },
+            onDismiss = { namingShortcut = false },
         )
     }
     if (askTranslate) {

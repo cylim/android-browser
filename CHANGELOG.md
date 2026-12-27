@@ -788,6 +788,13 @@ Everything below is new in 0.1.0, in the order it landed.
 - The offer to add a site's search uses the name its page gives it: "Add Wiki, the search of wiki.example".
 - The Sidebar widens with Android's text size, up to 403dp at 200%, and the page keeps at least 552dp beside it.
 - On a phone, typing a password on a page that isn't secure shows "Not secure for passwords" on a line above the bar, and the field keeps the site's name.
+- Tapping a finished download's notification opens the file, or, when no app opens its type, opens Downloads and says so, where the tap did nothing before.
+- A paused or failed download's notification has Cancel, which deletes what the file got and takes it off the list.
+- Add to Home screen and Install app ask for the name first, filled in with the page's title.
+- The search widget has a voice search button, where the device has a speech recognizer, and a New Private Tab button.
+- ADR 0018 proposes how two windows of one Profile would share its Tabs. It isn't built yet: each window still shows its own Profile.
+- An extension update check that fails waits an hour, then 6 hours, then a day before it tries again, where it tried each time Okapi came to the front.
+- Settings → General → Languages for websites chooses the languages sites are asked for, in order. The device's stay the default, and the setting says that an unusual list makes you easier to tell apart.
 
 ### Known limits
 
