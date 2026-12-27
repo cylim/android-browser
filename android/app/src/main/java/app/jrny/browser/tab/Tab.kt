@@ -1679,8 +1679,26 @@ class Tab(
         override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> =
             decideLoad(session, request)
 
-        override fun onSubframeLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> =
-            if (loadsHere(request.uri) || request.uri.startsWith("about:")) GeckoResult.allow() else GeckoResult.deny()
+        override fun onSubframeLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> = when {
+            loadsHere(request.uri) || request.uri.startsWith("about:") -> GeckoResult.allow()
+            schemeOf(request.uri) == "moz-extension" -> extensionFrame(request)
+            else -> GeckoResult.deny()
+        }
+
+        /**
+         * A frame of an extension's page, as a password manager draws its menu in a page: only an
+         * extension's script may put it there, and only a page its `web_accessible_resources` let
+         * the page load (SPEC, "Extensions"). The engine names a page that asks for one itself,
+         * and none for an extension's script.
+         */
+        private fun extensionFrame(request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
+            val trigger = request.triggerUri
+            if (trigger != null && schemeOf(trigger) != "moz-extension") return GeckoResult.deny()
+            val source = trigger ?: url?.takeIf(WebAddress::isWebAddress) ?: return GeckoResult.deny()
+            val answer = GeckoResult<AllowOrDeny>()
+            InsecureSites.webAccessible(request.uri, source) { answer.complete(if (it) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }
+            return answer
+        }
 
         override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
             if (session != this@Tab.session || url == null || !loadsHere(url)) return

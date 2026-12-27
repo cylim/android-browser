@@ -321,6 +321,16 @@ this.okapiEngine = class extends ExtensionAPI {
           await dropPrivateCache(contextId);
           await forgetHttpsOnlySites(contextId);
         },
+        // Whether the extension page at url may be put into the page at source as a frame its
+        // extension's script asked for: only what its web_accessible_resources let that page
+        // load, as for the page's own frame, or any page of the extension into one of its own
+        // (SPEC, "Extensions"). The engine itself lets an extension's script frame any of its pages.
+        async webAccessible(url, source) {
+          const uri = Services.io.newURI(url);
+          const policy = uri.schemeIs("moz-extension") && WebExtensionPolicy.getByHostname(uri.host);
+          if (!policy) return false;
+          return policy.sourceMayAccessPath(Services.io.newURI(source), uri.filePath);
+        },
         // Whether the extension with this id has started its background page, waiting while it
         // starts: from then on, uBlock Origin holds a page's requests until its lists are ready
         // (ContentBlockerStart.kt).

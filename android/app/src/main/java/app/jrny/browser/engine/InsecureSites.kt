@@ -10,7 +10,8 @@ import java.util.Locale
  * Engine calls for one Profile's store that GeckoView 162 has none for, made by the built-in
  * extension's background script with a privileged API of its own (`assets/okapi/engine`): an
  * http site while "Only secure connections" is on (SPEC, "Secure connections"), a refused
- * certificate ([CertificateExceptions]), and clearing one site's data (SPEC, "Connection security").
+ * certificate ([CertificateExceptions]), clearing one site's data (SPEC, "Connection security"),
+ * and an extension's frame in a page (SPEC, "Extensions").
  *
  * Use it on the main thread, where GeckoView calls it too.
  */
@@ -116,6 +117,18 @@ object InsecureSites {
         val reply = nextId++
         pending[reply] = { then(it?.optBoolean("ok") == true && it.optBoolean("result")) }
         line.postMessage(JSONObject().put("type", "backgroundStarted").put("id", reply).put("extension", id))
+    }
+
+    /**
+     * Gives [then] true when an extension's script may put the extension's page at [url] into the
+     * page at [source] as a frame: only a page its `web_accessible_resources` let that page load,
+     * or any of its pages into one of its own. False when the engine couldn't be asked.
+     */
+    fun webAccessible(url: String, source: String, then: (Boolean) -> Unit) {
+        val line = port ?: return then(false)
+        val reply = nextId++
+        pending[reply] = { then(it?.optBoolean("ok") == true && it.optBoolean("result")) }
+        line.postMessage(JSONObject().put("type", "webAccessible").put("id", reply).put("url", url).put("source", source))
     }
 
     /**

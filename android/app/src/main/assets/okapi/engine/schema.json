@@ -57,6 +57,16 @@
         ]
       },
       {
+        "name": "webAccessible",
+        "type": "function",
+        "async": true,
+        "description": "Says whether an extension's script may put the extension's page at url into the page at source.",
+        "parameters": [
+          { "name": "url", "type": "string" },
+          { "name": "source", "type": "string" }
+        ]
+      },
+      {
         "name": "backgroundStarted",
         "type": "function",
         "async": true,

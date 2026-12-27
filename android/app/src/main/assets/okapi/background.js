@@ -39,9 +39,9 @@ browser.runtime.onMessage.addListener((message, sender) => {
 
 // The engine calls the app asks for (InsecureSites.kt): a site over http while "Only secure
 // connections" is on, a refused certificate for a device of the person's own
-// (CertificateExceptions.kt), clearing one site's data in one Profile, and whether uBlock Origin
-// runs yet at the first start (ContentBlockerStart.kt). Each request gets its id back, with
-// whether it worked.
+// (CertificateExceptions.kt), clearing one site's data in one Profile, whether uBlock Origin
+// runs yet at the first start (ContentBlockerStart.kt), and whether an extension may frame one
+// of its pages into a page (Tab.kt). Each request gets its id back, with whether it worked.
 const engine = browser.runtime.connectNative("okapi_engine");
 engine.onMessage.addListener(async message => {
   if (!message) return;
@@ -56,6 +56,8 @@ engine.onMessage.addListener(async message => {
       await browser.okapiEngine.clearSiteData(message.host, message.contextId, message.private);
     } else if (message.type === "backgroundStarted") {
       result = await browser.okapiEngine.backgroundStarted(message.extension);
+    } else if (message.type === "webAccessible") {
+      result = await browser.okapiEngine.webAccessible(message.url, message.source);
     } else if (message.type === "cookieCount") {
       result = await browser.okapiEngine.cookieCount(message.contextId, message.private);
     } else if (message.type === "clearContext") {

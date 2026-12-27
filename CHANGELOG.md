@@ -777,6 +777,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The Data safety notes, the App content answers and the store listing name the local network permission that Android 17 asks for when you open a router or a printer by its address.
 
+### Protections, forms and notices, round seven, 2026-12-28
+
+- A frame an extension puts into a page, such as uBlock Origin's element picker or a password manager's menu, loads, when the extension lets pages load it. A page that frames an extension's address itself is still refused.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
