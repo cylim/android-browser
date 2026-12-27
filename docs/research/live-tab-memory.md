@@ -78,6 +78,17 @@ In every run on 2 GB and 3 GB, and with every setting:
 
 With the repeated number, the growing page reached 1,344 to 1,808 MB on 2 GB before it ended, and 3,152 MB on 3 GB. On 4 GB it reached the 4 GB cap and nothing ended. With random bytes on 2 GB it ended at 944 MB.
 
+### The app in the background
+
+Observed by hand on 2026-12-27 on `okapi-score-api31` with 2 GB (Android 12), with the release settings of ADR 0019 in a debug build:
+
+1. Okapi opened two Tabs on one site, each with a page of 128 MB of random bytes, from a server on the host. The site's one page process took 318 MB of PSS, the main process 337 MB, and 258 MB stayed available.
+2. Home. Android put Okapi at `oom_score_adj` 700, the app used last, and Okapi unloaded its hidden live Tabs, as SPEC "Tabs" says for an app in the background.
+3. Chrome opened a page that takes 16 MB more each quarter second. Within 16 seconds `lowmemorykiller` ended Okapi's GPU process, its crash helper and then its main process, after the cached apps.
+4. Okapi, opened again, showed all 3 Tabs and loaded the shown one again, at the same address.
+
+So on 2 GB, an app that takes memory in front can end Okapi in the background, as it can end any app there. The normal Tabs come back with their addresses and Back pages. Private Tabs live only in the main process, so they would be gone, by design (SPEC, "Private Tabs").
+
 ## What these numbers are not
 
 - Not a real phone. The emulator is x86_64 with a desktop GPU behind it, and an arm64 phone's engine, graphics drivers and memory accounting differ. Measuring on real arm64 phones with 4, 6 and 8 GB is still open in #45.
