@@ -192,7 +192,7 @@ If the output names `AD_ID`, find the dependency that adds it before you answer.
 
 ## Sensitive permissions
 
-**Answer:** No permission declaration applies today. Play Console shows these forms only for restricted permissions, and Okapi requests none. From 27 January 2027, `ACCESS_FINE_LOCATION` needs one (see below).
+**Answer:** No permission declaration applies today. Play Console shows these forms only for restricted permissions, and Okapi requests none. From 27 January 2027, `ACCESS_FINE_LOCATION` needs one, and from 25 August 2027 the Local Network permission does (see below).
 
 **Why:** Play's declaration forms cover SMS and Call Log, `QUERY_ALL_PACKAGES`, background location, `READ_MEDIA_IMAGES` and `READ_MEDIA_VIDEO`, `MANAGE_EXTERNAL_STORAGE`, Accessibility services, `REQUEST_INSTALL_PACKAGES`, `USE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT` and Health Connect. Okapi requests the permissions listed under "Advertising ID". None of them is on the list: the location permissions are foreground only, with no `ACCESS_BACKGROUND_LOCATION`. The AndroidX permission above is Okapi's own signature permission and isn't on it either.
 
@@ -203,7 +203,7 @@ Okapi holds the camera, microphone and location permissions only for sites. A si
 - `ACCESS_FINE_LOCATION` needs a declaration from 27 January 2027.
 - The Local Network permission needs a declaration from 25 August 2027, and only for core functionality where device pickers aren't enough.
 
-Okapi requests `ACCESS_FINE_LOCATION`, so its declaration applies: sites such as maps ask for a precise location, and the person can choose approximate in Android's dialog. Okapi doesn't request the Local Network permission today. `android/app/src/main/res/xml/network_security_config.xml` allows `http` pages so people can reach a router, a NAS or an intranet site. If Android 17 requires the Local Network permission for those pages, adding it brings in the declaration. The policy page doesn't name the permission constant or say whether browsers get an exception. Check again before release.
+Okapi requests `ACCESS_FINE_LOCATION`, so its declaration applies: sites such as maps ask for a precise location, and the person can choose approximate in Android's dialog. Okapi requests the Local Network permission, `ACCESS_LOCAL_NETWORK`, so that declaration applies too. Android 17 lets an app reach a device on the person's network only with it, and Okapi asks for it the first time the person opens a router, a printer or a NAS by its address (`tab/LocalNetwork.kt`, SPEC, "Data protection"). A device picker isn't enough: the person types the address, and no picker lists a router's admin page. Pages still can't reach these devices with it. The policy page doesn't say whether browsers get an exception. Check again before release.
 
 **Label:** Verified for today's manifest. The API 37 items are announcements.
 

@@ -773,6 +773,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A notification's sound no longer pauses a page's sound or video. Android 12 can't lower the engine's sound under it and leaves that to the app, and the page now plays on, as in Firefox for Android.
 
+### Store papers, round six, 2026-12-28
+
+- The Data safety notes, the App content answers and the store listing name the local network permission that Android 17 asks for when you open a router or a printer by its address.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

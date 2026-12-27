@@ -2,7 +2,7 @@ Okapi, a browser by JRNY, signs you in to the same site with two different accou
 
 Profiles
 - Give each Profile a name, a color and an icon or an emoji. The browser takes the color of the Profile you are in.
-- Move a Tab to another Profile to open the same page under that Profile's accounts. Only the address goes along, and the page reloads there.
+- Move a Tab to another Profile to open the page under its accounts. Only the address goes along.
 - Open in Profile opens the page in another Profile and keeps the Tab.
 - Lock a Profile, or your Private Tabs, behind your fingerprint, face or screen lock when you leave.
 
@@ -11,7 +11,7 @@ Links from other apps
 - Site Rules send links for a site, or for part of a site, to the Profile you chose.
 
 Tabs
-- Tabs come back after Android closes the app, with their address and scroll position.
+- Tabs come back after Android closes the app, scrolled where you left them.
 - Drag Tabs into any order. Tabs you haven't looked at for two weeks fold away under "Inactive".
 - Pinned Tabs: a Profile's bookmarks sit atop its Tab list, in Folders, in your order.
 - Private Tabs never write to history and block screenshots. When the last one in a Profile closes, its cookies and site data are cleared.
@@ -32,10 +32,10 @@ Settings
 - Sync through an encrypted file in a folder that an app such as Syncthing carries.
 
 Privacy
-Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Mozilla's GeckoView engine ships inside the app with telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out. Sync, when on, writes bookmarks, Tabs and, if you choose, history, encrypted, to your folder.
+Okapi has no ads of its own, no telemetry, no crash-reporting SDK and no Google Play Services libraries. It has no accounts of its own and no server. Its engine, Mozilla's GeckoView, has telemetry and crash reports off. History, bookmarks, downloads, cookies, site data and site icons stay on your device, in their Profile, and Android backup leaves them out. Sync, when on, writes bookmarks, Tabs and, if you choose, history, encrypted, to your folder.
 
 Besides the pages you open, these requests leave your device:
-- Search suggestions: while you type, the text goes to your search engine, without cookies. You can turn suggestions off.
+- Search suggestions: while you type, the text goes to your search engine without cookies. You can turn them off.
 - Safe Browsing: the engine checks pages against Google's lists on your device. You can turn it off.
 - Filter lists: uBlock Origin updates its lists from each list's own server.
 - Extensions: Okapi checks addons.mozilla.org for updates once a day.
@@ -43,7 +43,7 @@ Besides the pages you open, these requests leave your device:
 - Off until you turn them on: Secure DNS, push through a UnifiedPush app and translation.
 The privacy policy names every server.
 
-Okapi asks for the camera, the microphone or your location only when a site you allowed wants them, and for notifications of downloads, media and sites you allow.
+Okapi asks for the camera, microphone or your location only when a site you allowed wants them, for notifications of downloads, media and sites you allow, and on Android 17 for the local network when you open a router's address.
 
 Requirements
 Android 10 or later.
