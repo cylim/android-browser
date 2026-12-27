@@ -57,6 +57,7 @@
     <string name="start_page_private_end">最后一个隐私标签页关闭后，它们的 Cookie 和网站存储会被清除。应用关闭后，隐私标签页不会恢复。</string>
     <string name="start_page_private_downloads">下载的文件会保存到设备，但不会进入该个人资料的下载列表。</string>
     <string name="start_page_private_passwords">你的密码管理器不会在这里填写或保存密码，因此它永远不会知道你在隐私标签页中打开了哪些网站。要登录，请从密码管理器中复制密码。</string>
+    <string name="start_page_private_passwords_filled">按你在设置中的选择，你的密码管理器可以在这里填写密码，因此它会知道你登录了哪些网站。它永远拿不到你在这里输入的内容，也不会保存任何东西。</string>
     <string name="start_page_first_run_title">固定标签页和最近的页面会显示在这里</string>
     <string name="start_page_first_run_pin">要固定一个页面，请在标签页列表中长按它的标签页，然后选择“固定标签页”。从页面菜单添加书签也会固定它的标签页。</string>
     <string name="start_page_first_run_profiles">%1$s 是一个个人资料。它的登录信息、历史记录和书签都留在其中。要在同一网站上使用第二个账号，请点按头像并添加另一个个人资料。</string>
@@ -370,6 +371,7 @@
     <string name="http_auth_title">登录 %1$s</string>
     <string name="http_auth_realm">网站提示：“%1$s”</string>
     <string name="http_auth_not_kept">Okapi 不会保存你在这里输入的内容。密码管理器可以帮你填写。</string>
+    <string name="http_auth_not_kept_private">Okapi 不会保存你在这里输入的内容。在隐私标签页中，密码管理器不会填写。</string>
     <string name="http_auth_failed">该用户名或密码无效。请重试。</string>
     <string name="http_auth_other_site">%1$s 从 %2$s 上的网页内部发出请求。</string>
     <string name="http_auth_unencrypted">此登录信息以未加密方式发送。网络上的其他人可以读取。</string>
@@ -650,6 +652,8 @@
     <string name="password_manager_explanation">Okapi 不保存任何密码。此应用通过 Android 自动填充保存并填写密码。</string>
     <string name="password_manager_none_explanation">未选择密码管理器，因此不会保存登录信息。Okapi 不保存任何密码。点按即可在 Android 设置中选择一个。</string>
     <string name="password_manager_none">无</string>
+    <string name="private_password_fill">隐私标签页中的密码管理器</string>
+    <string name="private_password_fill_explanation">允许你的密码管理器在隐私标签页中填写密码。它会因此知道你在那里登录了哪些网站，但永远拿不到你输入的内容，也永远不会被提示保存。</string>
     <string name="lock_needs_screen_lock">请先在 Android 设置中设置屏幕锁定</string>
     <string name="profile_locked">%1$s 已锁定</string>
     <string name="private_tabs_locked">隐私标签页已锁定</string>

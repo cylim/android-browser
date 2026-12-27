@@ -793,6 +793,9 @@ Everything below is new in 0.1.0, in the order it landed.
 - When extension update checks fail, Okapi tries again after an hour, then 6 hours, then once a day, and says so once after 3 days.
 - A photo or video taken for a page whose file field closed meanwhile, as when Android ended Okapi, is deleted at once, and Okapi says so.
 - Okapi hides cookie notices itself, from 21 common consent tools such as OneTrust, Cookiebot and Didomi, and lets a page they held still scroll again. It answers nothing, so a site gets no consent from you. It is on for a new install. An install from before is asked once and not changed, and a site's Site settings can show its notice again. Settings → "Hide cookie notices" no longer opens uBlock Origin's list.
+- A password manager can fill a checkout's name, address, phone number, card and one-time code fields, in a Tab and a Custom Tab. The engine hands Android only forms with a password field, so Okapi describes the others itself, from their autocomplete attributes, and never hands over what is typed in them. Fields the person can't see are left out.
+- Settings → Safety → "Password manager in Private Tabs", off by default, lets the password manager fill a Private Tab's sign-ins. It learns their sites, never what is typed there, and is never offered to save it.
+- A Private Tab's site sign-in dialog no longer says a password manager can fill it.
 
 ### Known limits
 

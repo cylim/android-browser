@@ -75,6 +75,8 @@ data class BackupSettings(
     val globalPrivacyControl: Boolean? = null,
     /** "Hide cookie notices", absent from backups of versions without it: those leave it as it is. */
     val hideCookieNotices: Boolean? = null,
+    /** "Password manager in Private Tabs", absent from backups of versions without it: off then. */
+    val privatePasswordFill: Boolean? = null,
     val trustDeviceCertificates: Boolean? = null,
     /** A `DnsProvider` name. */
     val dnsProvider: String? = null,
@@ -114,6 +116,7 @@ data class BackupSettings(
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
             hideCookieNotices = hideCookieNotices ?: here.hideCookieNotices,
+            privatePasswordFill = privatePasswordFill ?: defaults.privatePasswordFill,
             trustDeviceCertificates = trustDeviceCertificates ?: defaults.trustDeviceCertificates,
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,

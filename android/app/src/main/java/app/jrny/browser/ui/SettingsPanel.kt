@@ -337,6 +337,12 @@ fun SettingsPanel(
                 enabled = ui.canLock || settings.lockPrivateTabs,
             ) { on -> ui.lockPrivateTabs(on) }
             PasswordManagerRow()
+            Toggle(
+                title = R.string.private_password_fill,
+                explanation = stringResource(R.string.private_password_fill_explanation),
+                checked = settings.privatePasswordFill,
+                tag = "setting-private-password-fill",
+            ) { on -> ui.update { it.copy(privatePasswordFill = on) } }
 
             Section(R.string.theme)
             Searchable(stringResource(R.string.theme), stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {

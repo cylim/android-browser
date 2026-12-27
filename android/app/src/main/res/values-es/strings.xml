@@ -61,6 +61,7 @@
     <string name="start_page_private_end">Cuando se cierra la última pestaña privada, sus cookies y almacenamiento de sitios se borran. Las pestañas privadas no vuelven después de cerrar la app.</string>
     <string name="start_page_private_downloads">Los archivos que descargues se guardan en el dispositivo, pero no aparecen en la lista de descargas del perfil.</string>
     <string name="start_page_private_passwords">Tu gestor de contraseñas no rellena ni guarda contraseñas aquí, así nunca sabe qué sitios abres en pestañas privadas. Para iniciar sesión, copia la contraseña desde él.</string>
+    <string name="start_page_private_passwords_filled">Tu gestor de contraseñas puede rellenar contraseñas aquí, como elegiste en Ajustes, así que sabe en qué sitios inicias sesión. Nunca recibe lo que escribes aquí y no guarda nada.</string>
     <string name="start_page_first_run_title">Tus pestañas fijadas y páginas recientes aparecerán aquí</string>
     <string name="start_page_first_run_pin">Para fijar una página, mantén pulsada su pestaña en la lista de pestañas y elige \"Fijar pestaña\". Añadir un marcador desde el menú de la página también fija su pestaña.</string>
     <string name="start_page_first_run_profiles">%1$s es un perfil. Sus inicios de sesión, historial y marcadores se quedan dentro de él. Para usar una segunda cuenta en los mismos sitios, toca el avatar y añade otro perfil.</string>
@@ -388,6 +389,7 @@
     <string name="http_auth_title">Iniciar sesión en %1$s</string>
     <string name="http_auth_realm">El sitio dice: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi no guarda lo que escribes aquí. Un gestor de contraseñas puede rellenarlo.</string>
+    <string name="http_auth_not_kept_private">Okapi no guarda lo que escribes aquí. En una pestaña privada, un gestor de contraseñas no lo rellena.</string>
     <string name="http_auth_failed">Ese nombre de usuario o contraseña no ha funcionado. Inténtalo de nuevo.</string>
     <string name="http_auth_other_site">%1$s lo pide desde dentro de una página de %2$s.</string>
     <string name="http_auth_unencrypted">Este inicio de sesión se envía sin cifrar. Otras personas de la red pueden leerlo.</string>
@@ -686,6 +688,8 @@
     <string name="password_manager_explanation">Okapi no guarda contraseñas. Esta app las guarda y las rellena mediante el autocompletado de Android.</string>
     <string name="password_manager_none_explanation">No hay ninguno elegido, así que los inicios de sesión no se guardan. Okapi no guarda contraseñas. Toca para elegir uno en los ajustes de Android.</string>
     <string name="password_manager_none">Ninguno</string>
+    <string name="private_password_fill">Gestor de contraseñas en pestañas privadas</string>
+    <string name="private_password_fill_explanation">Permite que tu gestor de contraseñas rellene contraseñas en pestañas privadas. Entonces sabe en qué sitios inicias sesión allí, pero nunca recibe lo que escribes ni se le ofrece guardarlo.</string>
     <string name="lock_needs_screen_lock">Primero configura un bloqueo de pantalla en los ajustes de Android</string>
     <string name="profile_locked">%1$s está bloqueado</string>
     <string name="private_tabs_locked">Las pestañas privadas están bloqueadas</string>

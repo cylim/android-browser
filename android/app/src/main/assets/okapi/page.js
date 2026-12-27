@@ -10,7 +10,8 @@
 //   - "savePage": the page as it is shown, as one document that loads nothing (save.js);
 //   - "searchEngine": the address of the site's own search engine's description, if it names one;
 //   - "pageSize": how large the whole page is, in device pixels, before it is taken as one image;
-//   - "cookieNotices": hide the notices of the common cookie consent tools, or show them (cookies.js).
+//   - "cookieNotices": hide the notices of the common cookie consent tools, or show them (cookies.js);
+//   - "fill": fill the fields of the form the person is in with what they picked (fields.js).
 // It also tells the app of a link the person middle-clicked or Ctrl+clicked with a mouse
 // ("openBehind"), which opens in a new Tab behind, as in Firefox, and whether the page has a
 // password field and the person types in one ("password"), for the address field's warning on
@@ -41,6 +42,8 @@ var okapiQuestions = {};
       browser.runtime.sendMessage({ type: "dark", on: !!message.on }).catch(() => {});
     } else if (message.type === "cookieNotices") {
       okapiCookieNotices.set(message.hide);
+    } else if (message.type === "fill") {
+      okapiFields.fill(message.values);
     } else if (message.type === "zoom") {
       browser.runtime.sendMessage({ type: "zoom", zoom: message.zoom }).catch(() => {});
     } else if (message.type === "fetch") {
@@ -285,6 +288,7 @@ var okapiQuestions = {};
   });
 
   connect();
+  okapiFields.setPost(post);
   // A page coming back from the back-forward cache needs its port again, and the app hears of
   // its password field anew.
   window.addEventListener("pageshow", (event) => {

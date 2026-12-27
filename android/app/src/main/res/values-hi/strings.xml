@@ -59,6 +59,7 @@
     <string name="start_page_private_end">आखिरी निजी टैब बंद होने पर उनकी कुकी और साइट स्टोरेज मिटा दिए जाते हैं। ऐप बंद होने के बाद निजी टैब वापस नहीं आते।</string>
     <string name="start_page_private_downloads">डाउनलोड डिवाइस पर सेव होते हैं, लेकिन प्रोफ़ाइल की डाउनलोड सूची में नहीं जाते।</string>
     <string name="start_page_private_passwords">आपका पासवर्ड मैनेजर यहाँ पासवर्ड न भरता है न सहेजता है, इसलिए उसे कभी पता नहीं चलता कि आप निजी टैब में कौन-सी साइटें खोलते हैं। साइन इन करने के लिए उससे पासवर्ड कॉपी करें।</string>
+    <string name="start_page_private_passwords_filled">आपका पासवर्ड मैनेजर यहाँ पासवर्ड भर सकता है, जैसा आपने सेटिंग में चुना, इसलिए उसे पता चलता है कि आप किन साइटों में साइन इन करते हैं। आप यहाँ जो लिखते हैं वह उसे कभी नहीं मिलता, और वह कुछ नहीं सहेजता।</string>
     <string name="start_page_first_run_title">पिन किए गए टैब और हाल के पेज यहां दिखते हैं</string>
     <string name="start_page_first_run_pin">किसी पेज को पिन करने के लिए, टैब सूची में उसके टैब को दबाकर रखें और \"टैब पिन करें\" चुनें। पेज मेन्यू से बुकमार्क करने पर भी उसका टैब पिन हो जाता है।</string>
     <string name="start_page_first_run_profiles">%1$s एक प्रोफ़ाइल है। इसके साइन-इन, इतिहास और बुकमार्क इसी में रहते हैं। उन्हीं साइटों पर दूसरा खाता इस्तेमाल करने के लिए, अवतार पर टैप करें और दूसरी प्रोफ़ाइल जोड़ें।</string>
@@ -379,6 +380,7 @@
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
+    <string name="http_auth_not_kept_private">Okapi यहां लिखी चीज़ें नहीं रखता। निजी टैब में पासवर्ड मैनेजर इसे नहीं भरता।</string>
     <string name="http_auth_failed">वह यूज़रनेम या पासवर्ड काम नहीं किया। फिर से कोशिश करें।</string>
     <string name="http_auth_other_site">%1$s, %2$s के एक पेज के अंदर से पूछ रहा है।</string>
     <string name="http_auth_unencrypted">यह साइन-इन बिना एन्क्रिप्शन के भेजा जाता है। नेटवर्क पर दूसरे लोग इसे पढ़ सकते हैं।</string>
@@ -668,6 +670,8 @@
     <string name="password_manager_explanation">Okapi कोई पासवर्ड नहीं रखता। यह ऐप Android ऑटोफ़िल से उन्हें सेव करता और भरता है।</string>
     <string name="password_manager_none_explanation">कोई नहीं चुना गया है, इसलिए साइन-इन सेव नहीं होते। Okapi कोई पासवर्ड नहीं रखता। Android की सेटिंग में एक चुनने के लिए टैप करें।</string>
     <string name="password_manager_none">कोई नहीं</string>
+    <string name="private_password_fill">निजी टैब में पासवर्ड मैनेजर</string>
+    <string name="private_password_fill_explanation">आपके पासवर्ड मैनेजर को निजी टैब में पासवर्ड भरने देता है। तब उसे पता चलता है कि आप वहाँ किन साइटों में साइन इन करते हैं, पर आप जो लिखते हैं वह उसे कभी नहीं मिलता, और उसे सहेजने का प्रस्ताव कभी नहीं दिया जाता।</string>
     <string name="lock_needs_screen_lock">पहले Android सेटिंग में स्क्रीन लॉक सेट करें</string>
     <string name="profile_locked">%1$s लॉक है</string>
     <string name="private_tabs_locked">निजी टैब लॉक हैं</string>

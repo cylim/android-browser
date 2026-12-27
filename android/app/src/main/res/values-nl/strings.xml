@@ -59,6 +59,7 @@
     <string name="start_page_private_end">Als het laatste privétabblad sluit, worden hun cookies en siteopslag gewist. Privétabbladen komen niet terug nadat de app is gesloten.</string>
     <string name="start_page_private_downloads">Bestanden die je downloadt, worden op het apparaat opgeslagen, maar komen niet in de downloadlijst van het profiel.</string>
     <string name="start_page_private_passwords">Je wachtwoordbeheerder vult hier geen wachtwoorden in en slaat er geen op, dus hij weet nooit welke websites je in privétabbladen opent. Kopieer het wachtwoord eruit om in te loggen.</string>
+    <string name="start_page_private_passwords_filled">Je wachtwoordbeheerder kan hier wachtwoorden invullen, zoals je in Instellingen koos, dus hij weet bij welke websites je inlogt. Wat je hier typt, krijgt hij nooit, en hij slaat niets op.</string>
     <string name="start_page_first_run_title">Je vastgezette tabbladen en recente pagina\'s verschijnen hier</string>
     <string name="start_page_first_run_pin">Houd een tabblad in de tabbladlijst ingedrukt en kies \"Tabblad vastzetten\" om de pagina vast te zetten. Een bladwijzer maken vanuit het paginamenu zet het tabblad ook vast.</string>
     <string name="start_page_first_run_profiles">%1$s is een profiel. De aanmeldingen, geschiedenis en bladwijzers ervan blijven erin. Tik op de avatar en voeg nog een profiel toe om een tweede account op dezelfde sites te gebruiken.</string>
@@ -379,6 +380,7 @@
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>
+    <string name="http_auth_not_kept_private">Okapi bewaart niet wat je hier typt. In een privétabblad vult een wachtwoordbeheerder het niet in.</string>
     <string name="http_auth_failed">Die gebruikersnaam of dat wachtwoord werkte niet. Probeer het opnieuw.</string>
     <string name="http_auth_other_site">%1$s vraagt dit vanuit een pagina op %2$s.</string>
     <string name="http_auth_unencrypted">Deze aanmelding wordt zonder versleuteling verzonden. Anderen op het netwerk kunnen hem lezen.</string>
@@ -668,6 +670,8 @@
     <string name="password_manager_explanation">Okapi bewaart geen wachtwoorden. Deze app slaat ze op en vult ze in via Android Autofill.</string>
     <string name="password_manager_none_explanation">Er is er geen gekozen, dus inloggegevens worden niet opgeslagen. Okapi bewaart geen wachtwoorden. Tik om er een te kiezen in de instellingen van Android.</string>
     <string name="password_manager_none">Geen</string>
+    <string name="private_password_fill">Wachtwoordbeheerder in privétabbladen</string>
+    <string name="private_password_fill_explanation">Laat je wachtwoordbeheerder wachtwoorden invullen in privétabbladen. Hij weet dan bij welke websites je daar inlogt, maar krijgt nooit wat je typt, en het wordt hem nooit aangeboden om op te slaan.</string>
     <string name="lock_needs_screen_lock">Stel eerst een schermvergrendeling in bij de instellingen van Android</string>
     <string name="profile_locked">%1$s is vergrendeld</string>
     <string name="private_tabs_locked">Privétabbladen zijn vergrendeld</string>

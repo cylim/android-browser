@@ -63,6 +63,7 @@
     <string name="start_page_private_end">Gdy zamknie się ostatnia karta prywatna, ich pliki cookie i pamięć witryn zostaną wymazane. Karty prywatne nie wracają po zamknięciu aplikacji.</string>
     <string name="start_page_private_downloads">Pobrane pliki są zapisywane na urządzeniu, ale nie trafiają na listę pobranych plików profilu.</string>
     <string name="start_page_private_passwords">Menedżer haseł nie wypełnia tu ani nie zapisuje haseł, więc nigdy nie wie, jakie witryny otwierasz w kartach prywatnych. Aby się zalogować, skopiuj z niego hasło.</string>
+    <string name="start_page_private_passwords_filled">Menedżer haseł może tu wypełniać hasła, tak jak wybrano w ustawieniach, więc wie, na których witrynach się logujesz. Nigdy nie dostaje tego, co tu wpisujesz, i niczego nie zapisuje.</string>
     <string name="start_page_first_run_title">Tu pojawią się przypięte karty i ostatnie strony</string>
     <string name="start_page_first_run_pin">Aby przypiąć stronę, przytrzymaj jej kartę na liście kart i wybierz „Przypnij kartę”. Dodanie zakładki z menu strony też przypina jej kartę.</string>
     <string name="start_page_first_run_profiles">%1$s to profil. Jego logowania, historia i zakładki zostają w nim. Aby użyć drugiego konta w tych samych witrynach, kliknij awatar i dodaj kolejny profil.</string>
@@ -397,6 +398,7 @@
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
+    <string name="http_auth_not_kept_private">Okapi nie przechowuje tego, co tu wpisujesz. W karcie prywatnej menedżer haseł tego nie uzupełnia.</string>
     <string name="http_auth_failed">Ta nazwa użytkownika lub hasło nie zadziałały. Spróbuj ponownie.</string>
     <string name="http_auth_other_site">%1$s prosi o to z wnętrza strony w %2$s.</string>
     <string name="http_auth_unencrypted">Te dane logowania są wysyłane bez szyfrowania. Inni w sieci mogą je odczytać.</string>
@@ -704,6 +706,8 @@
     <string name="password_manager_explanation">Okapi nie przechowuje haseł. Ta aplikacja zapisuje je i wypełnia przez autouzupełnianie Androida.</string>
     <string name="password_manager_none_explanation">Nie wybrano żadnego, więc dane logowania nie są zapisywane. Okapi nie przechowuje haseł. Kliknij, aby wybrać menedżer w ustawieniach Androida.</string>
     <string name="password_manager_none">Brak</string>
+    <string name="private_password_fill">Menedżer haseł w kartach prywatnych</string>
+    <string name="private_password_fill_explanation">Pozwala menedżerowi haseł wypełniać hasła w kartach prywatnych. Wie wtedy, na których witrynach się tam logujesz, ale nigdy nie dostaje tego, co wpisujesz, i nigdy nie proponuje mu się zapisania tego.</string>
     <string name="lock_needs_screen_lock">Najpierw ustaw blokadę ekranu w ustawieniach Androida</string>
     <string name="profile_locked">%1$s jest zablokowany</string>
     <string name="private_tabs_locked">Karty prywatne są zablokowane</string>

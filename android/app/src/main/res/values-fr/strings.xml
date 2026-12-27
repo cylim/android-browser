@@ -61,6 +61,7 @@
     <string name="start_page_private_end">Quand le dernier onglet privé se ferme, leurs cookies et leur stockage de sites sont effacés. Les onglets privés ne reviennent pas après la fermeture de l\'appli.</string>
     <string name="start_page_private_downloads">Les fichiers que vous téléchargez sont enregistrés sur l\'appareil, mais restent hors de la liste des téléchargements du profil.</string>
     <string name="start_page_private_passwords">Votre gestionnaire de mots de passe ne remplit ni n\'enregistre de mots de passe ici, il ne sait donc jamais quels sites vous ouvrez dans les onglets privés. Pour vous connecter, copiez le mot de passe depuis celui-ci.</string>
+    <string name="start_page_private_passwords_filled">Votre gestionnaire de mots de passe peut remplir les mots de passe ici, comme vous l\'avez choisi dans les paramètres, il apprend donc sur quels sites vous vous connectez. Il ne reçoit jamais ce que vous saisissez ici et n\'enregistre rien.</string>
     <string name="start_page_first_run_title">Vos onglets épinglés et vos pages récentes s\'afficheront ici</string>
     <string name="start_page_first_run_pin">Pour épingler une page, appuyez longuement sur son onglet dans la liste des onglets et choisissez « Épingler l\'onglet ». Ajouter un marque-page depuis le menu de la page épingle aussi son onglet.</string>
     <string name="start_page_first_run_profiles">%1$s est un profil. Ses connexions, son historique et ses marque-pages restent à l\'intérieur. Pour utiliser un deuxième compte sur les mêmes sites, touchez l\'avatar et ajoutez un autre profil.</string>
@@ -388,6 +389,7 @@
     <string name="http_auth_title">Se connecter à %1$s</string>
     <string name="http_auth_realm">Le site indique : « %1$s »</string>
     <string name="http_auth_not_kept">Okapi ne garde pas ce que vous saisissez ici. Un gestionnaire de mots de passe peut le remplir.</string>
+    <string name="http_auth_not_kept_private">Okapi ne garde pas ce que vous saisissez ici. Dans un onglet privé, un gestionnaire de mots de passe ne le remplit pas.</string>
     <string name="http_auth_failed">Ce nom d\'utilisateur ou ce mot de passe n\'a pas fonctionné. Réessayez.</string>
     <string name="http_auth_other_site">%1$s le demande depuis une page de %2$s.</string>
     <string name="http_auth_unencrypted">Cette connexion est envoyée sans chiffrement. D\'autres personnes sur le réseau peuvent la lire.</string>
@@ -686,6 +688,8 @@
     <string name="password_manager_explanation">Okapi ne garde aucun mot de passe. Cette app les enregistre et les remplit via la saisie automatique d\'Android.</string>
     <string name="password_manager_none_explanation">Aucun n\'est choisi, donc les identifiants ne sont pas enregistrés. Okapi ne garde aucun mot de passe. Appuyez pour en choisir un dans les paramètres d\'Android.</string>
     <string name="password_manager_none">Aucun</string>
+    <string name="private_password_fill">Gestionnaire de mots de passe dans les onglets privés</string>
+    <string name="private_password_fill_explanation">Permet à votre gestionnaire de mots de passe de remplir les mots de passe dans les onglets privés. Il apprend alors sur quels sites vous vous connectez, mais ne reçoit jamais ce que vous saisissez, et on ne lui propose jamais de l\'enregistrer.</string>
     <string name="lock_needs_screen_lock">Définissez d\'abord un verrouillage de l\'écran dans les paramètres d\'Android</string>
     <string name="profile_locked">%1$s est verrouillé</string>
     <string name="private_tabs_locked">Les onglets privés sont verrouillés</string>

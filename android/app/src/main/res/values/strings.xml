@@ -55,6 +55,7 @@
     <string name="start_page_private_end">When the last Private Tab closes, their cookies and site storage are erased. Private Tabs don\'t come back after the app is closed.</string>
     <string name="start_page_private_downloads">Files you download are saved to the device but left off the Profile\'s list of downloads.</string>
     <string name="start_page_private_passwords">Your password manager doesn\'t fill or save passwords here, so it never learns which sites you open in Private Tabs. To sign in, copy the password from it.</string>
+    <string name="start_page_private_passwords_filled">Your password manager can fill passwords here, as you chose in Settings, so it learns the sites you sign in to. It never gets what you type here, and saves nothing.</string>
     <string name="start_page_first_run_title">Your Pinned Tabs and recent pages will show here</string>
     <string name="start_page_first_run_pin">To pin a page, hold its Tab in the Tab list and choose \"Pin Tab\". Bookmarking a page from the page menu pins its Tab too.</string>
     <string name="start_page_first_run_profiles">%1$s is a Profile. Its sign-ins, history and bookmarks stay inside it. To use a second account on the same sites, tap the avatar and add another Profile.</string>
@@ -384,6 +385,7 @@
     <string name="http_auth_title">Sign in to %1$s</string>
     <string name="http_auth_realm">The site says: “%1$s”</string>
     <string name="http_auth_not_kept">Okapi doesn\'t keep what you type here. A password manager can fill it in.</string>
+    <string name="http_auth_not_kept_private">Okapi doesn\'t keep what you type here. In a Private Tab, a password manager doesn\'t fill it.</string>
     <string name="http_auth_failed">That username or password didn\'t work. Try again.</string>
     <string name="http_auth_other_site">%1$s asks from inside a page on %2$s.</string>
     <string name="http_auth_unencrypted">This sign-in is sent without encryption. Others on the network can read it.</string>
@@ -691,6 +693,8 @@
     <string name="password_manager_explanation">Okapi keeps no passwords. This app saves and fills them through Android Autofill.</string>
     <string name="password_manager_none_explanation">None is chosen, so sign-ins aren\'t saved. Okapi keeps no passwords. Tap to choose one in Android\'s settings.</string>
     <string name="password_manager_none">None</string>
+    <string name="private_password_fill">Password manager in Private Tabs</string>
+    <string name="private_password_fill_explanation">Lets your password manager fill passwords in Private Tabs. It then learns the sites you sign in to there, but never gets what you type, and is never offered to save it.</string>
     <string name="lock_needs_screen_lock">Set a screen lock in Android\'s settings first</string>
     <string name="profile_locked">%1$s is locked</string>
     <string name="private_tabs_locked">Private Tabs are locked</string>

@@ -57,6 +57,7 @@
     <string name="start_page_private_end">最後のプライベートタブを閉じると、その Cookie とサイトのストレージは消去されます。アプリを閉じると、プライベートタブは戻りません。</string>
     <string name="start_page_private_downloads">ダウンロードしたファイルは端末に保存されますが、プロファイルのダウンロード一覧には載りません。</string>
     <string name="start_page_private_passwords">パスワードマネージャーはここでパスワードを入力も保存もしないため、プライベートタブで開くサイトを知ることはありません。ログインするには、パスワードマネージャーからパスワードをコピーしてください。</string>
+    <string name="start_page_private_passwords_filled">設定で選んだとおり、パスワード マネージャーはここでパスワードを入力できるため、ログインするサイトを知ります。ここで入力した内容は受け取らず、何も保存しません。</string>
     <string name="start_page_first_run_title">固定タブと最近のページがここに表示されます</string>
     <string name="start_page_first_run_pin">ページを固定するには、タブリストでそのタブを長押しして「タブを固定」を選びます。ページメニューからブックマークしても、そのタブが固定されます。</string>
     <string name="start_page_first_run_profiles">%1$s はプロファイルです。ログイン、履歴、ブックマークはその中だけに保たれます。同じサイトで別のアカウントを使うには、アバターをタップしてプロファイルを追加してください。</string>
@@ -370,6 +371,7 @@
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
+    <string name="http_auth_not_kept_private">ここに入力した内容を Okapi は保存しません。プライベートタブでは、パスワード マネージャーは入力しません。</string>
     <string name="http_auth_failed">ユーザー名またはパスワードが正しくありませんでした。もう一度お試しください。</string>
     <string name="http_auth_other_site">%1$s が %2$s のページ内から求めています。</string>
     <string name="http_auth_unencrypted">このログイン情報は暗号化されずに送信されます。同じネットワークの他の人が読み取れます。</string>
@@ -650,6 +652,8 @@
     <string name="password_manager_explanation">Okapi はパスワードを保存しません。このアプリが Android の自動入力でパスワードを保存し、入力します。</string>
     <string name="password_manager_none_explanation">選択されていないため、ログイン情報は保存されません。Okapi はパスワードを保存しません。タップして Android の設定で選択します。</string>
     <string name="password_manager_none">なし</string>
+    <string name="private_password_fill">プライベートタブでのパスワード マネージャー</string>
+    <string name="private_password_fill_explanation">プライベートタブでパスワード マネージャーがパスワードを入力できるようにします。パスワード マネージャーはそこでログインするサイトを知りますが、入力した内容は受け取らず、保存を勧められることもありません。</string>
     <string name="lock_needs_screen_lock">先に Android の設定で画面ロックを設定してください</string>
     <string name="profile_locked">%1$s はロックされています</string>
     <string name="private_tabs_locked">プライベートタブはロックされています</string>

@@ -57,6 +57,7 @@
     <string name="start_page_private_end">最後一個私密分頁關閉後，它們的 Cookie 和網站儲存空間會被清除。應用程式關閉後，私密分頁不會恢復。</string>
     <string name="start_page_private_downloads">下載的檔案會儲存到裝置，但不會進入該設定檔的下載清單。</string>
     <string name="start_page_private_passwords">你的密碼管理工具不會在這裡填入或儲存密碼，因此它永遠不會知道你在私密分頁中開啟了哪些網站。要登入，請從密碼管理工具複製密碼。</string>
+    <string name="start_page_private_passwords_filled">依你在設定中的選擇，你的密碼管理工具可以在這裡填入密碼，因此它會知道你登入了哪些網站。它永遠拿不到你在這裡輸入的內容，也不會儲存任何東西。</string>
     <string name="start_page_first_run_title">固定分頁和最近的頁面會顯示在這裡</string>
     <string name="start_page_first_run_pin">要固定一個頁面，請在分頁清單中長按它的分頁，然後選擇「固定分頁」。從頁面選單加入書籤也會固定它的分頁。</string>
     <string name="start_page_first_run_profiles">%1$s 是一個設定檔。它的登入資訊、歷史紀錄和書籤都留在其中。要在同一網站使用第二個帳號，請輕觸頭像並新增另一個設定檔。</string>
@@ -370,6 +371,7 @@
     <string name="http_auth_title">登入 %1$s</string>
     <string name="http_auth_realm">網站提示：「%1$s」</string>
     <string name="http_auth_not_kept">Okapi 不會保留你在這裡輸入的內容。密碼管理工具可以幫你填寫。</string>
+    <string name="http_auth_not_kept_private">Okapi 不會保留你在這裡輸入的內容。在私密分頁中，密碼管理工具不會填寫。</string>
     <string name="http_auth_failed">這組使用者名稱或密碼無效。請再試一次。</string>
     <string name="http_auth_other_site">%1$s 從 %2$s 上的網頁內部提出要求。</string>
     <string name="http_auth_unencrypted">這項登入資訊會以未加密方式傳送。網路上的其他人可以讀取。</string>
@@ -650,6 +652,8 @@
     <string name="password_manager_explanation">Okapi 不會保存任何密碼。這個應用程式會透過 Android 自動填入功能儲存及填入密碼。</string>
     <string name="password_manager_none_explanation">尚未選擇密碼管理工具，因此不會儲存登入資訊。Okapi 不會保存任何密碼。輕觸即可在 Android 設定中選擇一個。</string>
     <string name="password_manager_none">無</string>
+    <string name="private_password_fill">私密分頁中的密碼管理工具</string>
+    <string name="private_password_fill_explanation">讓你的密碼管理工具在私密分頁中填入密碼。它會因此知道你在那裡登入了哪些網站，但永遠拿不到你輸入的內容，也永遠不會被提示儲存。</string>
     <string name="lock_needs_screen_lock">請先在 Android 設定中設定螢幕鎖定</string>
     <string name="profile_locked">%1$s 已鎖定</string>
     <string name="private_tabs_locked">私密分頁已鎖定</string>

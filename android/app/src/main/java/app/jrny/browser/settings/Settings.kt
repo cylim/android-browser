@@ -268,6 +268,11 @@ data class Settings(
      */
     val hideCookieNotices: Boolean = true,
     /**
+     * Whether the password manager may fill a Private Tab's sign-ins. Off by default: it learns
+     * the site and its fields, though never what is typed there (SPEC, "Private Tabs").
+     */
+    val privatePasswordFill: Boolean = false,
+    /**
      * Whether certificate authorities installed in Android's settings vouch for sites as the public
      * ones do. Off by default, as in Firefox (SPEC, "Connection security").
      */
@@ -366,6 +371,7 @@ class SettingsRepository(
             putBoolean(HTTPS_ONLY, changed.httpsOnly)
             putBoolean(GLOBAL_PRIVACY_CONTROL, changed.globalPrivacyControl)
             putBoolean(HIDE_COOKIE_NOTICES, changed.hideCookieNotices)
+            putBoolean(PRIVATE_PASSWORD_FILL, changed.privatePasswordFill)
             // Once the person sets it, the offer to turn it on has nothing left to ask.
             if (changed.hideCookieNotices != before.hideCookieNotices) putBoolean(COOKIE_OFFER_ANSWERED, true)
             putBoolean(TRUST_DEVICE_CERTIFICATES, changed.trustDeviceCertificates)
@@ -461,6 +467,7 @@ class SettingsRepository(
             httpsOnly = preferences.getBoolean(HTTPS_ONLY, defaults.httpsOnly),
             globalPrivacyControl = preferences.getBoolean(GLOBAL_PRIVACY_CONTROL, defaults.globalPrivacyControl),
             hideCookieNotices = preferences.getBoolean(HIDE_COOKIE_NOTICES, defaults.hideCookieNotices),
+            privatePasswordFill = preferences.getBoolean(PRIVATE_PASSWORD_FILL, defaults.privatePasswordFill),
             trustDeviceCertificates = preferences.getBoolean(TRUST_DEVICE_CERTIFICATES, defaults.trustDeviceCertificates),
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == preferences.getString(DNS_PROVIDER, null) } ?: defaults.secureDns.provider,
@@ -504,6 +511,7 @@ class SettingsRepository(
         // answered it hasn't been asked about Okapi's own hiding.
         const val COOKIE_OFFER_ANSWERED = "cookie_notices_offer_answered"
         const val HIDE_COOKIE_NOTICES = "hide_cookie_notices"
+        const val PRIVATE_PASSWORD_FILL = "private_password_fill"
         const val UPDATE_OFFER_ANSWERED = "update_offer_answered"
         const val SIGN_IN_NOTICE_SHOWN = "sign_in_notice_shown"
         const val RECORDING_NOTICE_ASKED = "recording_notice_asked"

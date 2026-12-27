@@ -67,6 +67,7 @@
     <string name="start_page_private_end">عند إغلاق آخر علامة تبويب خاصة، تُمحى ملفات تعريف الارتباط ومساحة تخزين المواقع الخاصة بها. لا تعود علامات التبويب الخاصة بعد إغلاق التطبيق.</string>
     <string name="start_page_private_downloads">تُحفظ الملفات التي تنزّلها على الجهاز، لكنها لا تُضاف إلى قائمة تنزيلات الملف الشخصي.</string>
     <string name="start_page_private_passwords">لا يملأ مدير كلمات المرور كلمات المرور هنا ولا يحفظها، فلا يعرف أبدًا المواقع التي تفتحها في علامات التبويب الخاصة. لتسجيل الدخول، انسخ كلمة المرور منه.</string>
+    <string name="start_page_private_passwords_filled">يستطيع مدير كلمات المرور ملء كلمات المرور هنا كما اخترت في الإعدادات، فيعرف المواقع التي تسجّل الدخول إليها. لا يحصل أبدًا على ما تكتبه هنا، ولا يحفظ شيئًا.</string>
     <string name="start_page_first_run_title">ستظهر هنا علامات التبويب المثبّتة والصفحات الأخيرة</string>
     <string name="start_page_first_run_pin">لتثبيت صفحة، المس علامة التبويب الخاصة بها في قائمة علامات التبويب مع الاستمرار واختر \"تثبيت علامة التبويب\". إضافة إشارة مرجعية من قائمة الصفحة تثبّت علامة التبويب أيضًا.</string>
     <string name="start_page_first_run_profiles">%1$s ملف شخصي. تبقى تسجيلات الدخول والسجل والإشارات المرجعية بداخله. لاستخدام حساب ثانٍ على المواقع نفسها، انقر على الصورة الرمزية وأضف ملفًا شخصيًا آخر.</string>
@@ -415,6 +416,7 @@
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
+    <string name="http_auth_not_kept_private">لا يحتفظ Okapi بما تكتبه هنا. في علامة التبويب الخاصة، لا يملأه مدير كلمات المرور.</string>
     <string name="http_auth_failed">لم ينجح اسم المستخدم أو كلمة المرور. حاول مرة أخرى.</string>
     <string name="http_auth_other_site">يطلب %1$s ذلك من داخل صفحة على %2$s.</string>
     <string name="http_auth_unencrypted">يُرسَل تسجيل الدخول هذا دون تشفير. يمكن للآخرين على الشبكة قراءته.</string>
@@ -740,6 +742,8 @@
     <string name="password_manager_explanation">لا يحتفظ Okapi بأي كلمات مرور. هذا التطبيق يحفظها ويملؤها من خلال الملء التلقائي في Android.</string>
     <string name="password_manager_none_explanation">لم يتم اختيار أي مدير، لذلك لا تُحفظ بيانات تسجيل الدخول. لا يحتفظ Okapi بأي كلمات مرور. انقر لاختيار مدير في إعدادات Android.</string>
     <string name="password_manager_none">لا يوجد</string>
+    <string name="private_password_fill">مدير كلمات المرور في علامات التبويب الخاصة</string>
+    <string name="private_password_fill_explanation">يسمح لمدير كلمات المرور بملء كلمات المرور في علامات التبويب الخاصة. عندها يعرف المواقع التي تسجّل الدخول إليها هناك، لكنه لا يحصل أبدًا على ما تكتبه، ولا يُعرض عليه حفظه أبدًا.</string>
     <string name="lock_needs_screen_lock">اضبط قفل الشاشة في إعدادات Android أولًا</string>
     <string name="profile_locked">%1$s مقفل</string>
     <string name="private_tabs_locked">علامات التبويب الخاصة مقفلة</string>

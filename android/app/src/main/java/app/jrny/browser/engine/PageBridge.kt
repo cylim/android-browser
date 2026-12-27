@@ -32,6 +32,7 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - hear a link the person middle-clicked or Ctrl+clicked with a mouse ([onOpenBehind]);
  * - hear whether the page has a password field, and the person types in one ([onPasswordField]);
  * - hide the notices of the common cookie consent tools, answering nothing ([hideCookieNotices]);
+ * - hear the checkout fields of the form the person is in, and fill them, for Android Autofill ([PageFields]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -84,6 +85,7 @@ class PageBridge(
             // closed from here). Its messages are ignored from now on.
             if (this@PageBridge.port != null) endAll()
             this@PageBridge.port = port
+            attached?.let { PageFields.report(it, null) }
             onPasswordField(PasswordField.None)
             port.setDelegate(portDelegate)
             port.postMessage(JSONObject().put("type", "dark").put("on", dark))
@@ -116,6 +118,7 @@ class PageBridge(
         // GeckoView 162 keeps a closed session that a page view showed for good (closeShown), so
         // the session lets go of the bridge, and the bridge's Tab with it.
         attached?.let { session -> Engine.withBridge { session.webExtensionController.setMessageDelegate(it, null, NATIVE_APP) } }
+        attached?.let { PageFields.report(it, null) }
         attached = null
         port = null
         endAll()
@@ -255,8 +258,23 @@ class PageBridge(
             }
             "openBehind" -> onOpenBehind(message.optString("url"))
             "password" -> PasswordField.of(message.optString("state"))?.let(onPasswordField)
+            "fields" -> fields(message)
             "fetched", "answer", "saved" -> pending[message.optInt("id")]?.invoke(message)
         }
+    }
+
+    /** The page's fields, for Android Autofill, filled only while the page that sent them is shown. */
+    private fun fields(message: JSONObject) {
+        val session = attached ?: return
+        val from = port ?: return
+        val site = android.net.Uri.parse(from.sender.url).host.orEmpty()
+        PageFields.report(session, PageFields.parse(message, site) { values ->
+            if (port == from && values.isNotEmpty()) {
+                val fill = JSONObject()
+                values.forEach { (index, value) -> fill.put(index.toString(), value) }
+                from.postMessage(JSONObject().put("type", "fill").put("values", fill))
+            }
+        })
     }
 
     private fun endAll() {

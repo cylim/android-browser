@@ -55,11 +55,12 @@ class AutofillTest {
         shell("settings put secure autofill_service app.jrny.browser.test/${TestPasswordManager::class.java.name}")
         // It may still run from an earlier test and remember what it was handed then.
         shell("dumpsys activity service app.jrny.browser.test/${TestPasswordManager::class.java.name} reset")
-        shell("run-as app.jrny.browser.test rm -f files/described files/saved files/signin")
+        shell("run-as app.jrny.browser.test rm -f files/described files/saved files/signin files/checkout files/held")
     }
 
     @After
     fun restore() {
+        compose.activityRule.scenario.onActivity { activity -> activity.browser?.updateSettings { it.copy(privatePasswordFill = false) } }
         shell(if (before.isEmpty() || before == "null") "settings delete secure autofill_service" else "settings put secure autofill_service $before")
         server?.close()
     }
@@ -83,20 +84,23 @@ class AutofillTest {
         "a={app.jrny.browser/app.jrny.browser.MainActivity}" in it && "s=app.jrny.browser.test " in it
     }
 
-    /** A sign-in page. The username field fills the top of the page, down to 80% of its height. */
-    private fun signIn(): String = TestServer(
+    /**
+     * A sign-in page. The username field fills the top of the page, down to 80% of its height.
+     * It holds [username] as the page loads, as when the person typed it before.
+     */
+    private fun signIn(username: String = ""): String = TestServer(
         mapOf(
             "/sign-in" to "<title>sign in</title><body style='margin:0'><form id=f action='/done'>" +
-                "<input id=u name=u autocomplete=username style='display:block;width:100%;height:80vh;font-size:32px'>" +
+                "<input id=u name=u value='$username' autocomplete=username style='display:block;width:100%;height:80vh;font-size:32px'>" +
                 "<input id=p name=p type=password autocomplete=current-password style='display:block;width:100%;height:10vh'></form>",
         ),
     ).also { server = it }.url("/sign-in")
 
-    /** Waits until [tab] shows the sign-in page, with the keyboard down. */
-    private fun shown(tab: Tab) {
+    /** Waits until [tab] shows the page titled [title], with the keyboard down. */
+    private fun shown(tab: Tab, title: String = "sign in") {
         // The first Tab opens with the keyboard up for an address, over the page.
         Espresso.closeSoftKeyboard()
-        TestPages.await("loaded") { tab.title == "sign in" && !tab.isLoading }
+        TestPages.await("loaded") { tab.title == title && !tab.isLoading }
         TestPages.await("page on screen") { SessionViews.viewOf(tab.session) != null }
     }
 
@@ -176,6 +180,124 @@ class AutofillTest {
         val asked = (fillRequests() - earlier).filter { asksForUsername(page, it) }
         assertEquals("fill requests for a Private Tab's page", emptyList<String>(), asked)
         assertTrue("the page's fields were described", "fields=u,p" !in passwordManager())
+    }
+
+    /**
+     * The engine hands Android only a form with a password field. Okapi describes a checkout
+     * form's address, phone, card and one-time code fields itself, with Android's hints, and
+     * fills what the person picks. Fields the person can't see are left out.
+     */
+    @Test
+    fun aCheckoutFormIsHandedToThePasswordManagerWhichFillsIt() {
+        val url = CheckoutForms.server().also { server = it }.url("/checkout")
+        val tab = open(url)
+        shown(tab, "checkout")
+        assertEquals(CheckoutForms.expected(android.net.Uri.parse(url).host!!), CheckoutForms.tapName(tab) { compose.waitForIdle() })
+        CheckoutForms.pickTestAddress()
+        CheckoutForms.assertFilled(tab)
+    }
+
+    @Test
+    fun aPrivateTabsCheckoutFormIsNotHandedToThePasswordManager() {
+        val url = CheckoutForms.server().also { server = it }.url("/checkout")
+        compose.activityRule.scenario.onActivity { it.browser!!.run { openInPrivateTab(active.value!!.profile, url) } }
+        var tab: Tab? = null
+        compose.waitUntil(15_000) {
+            compose.activityRule.scenario.onActivity { activity ->
+                val browser = activity.browser!!
+                tab = browser.active.value?.selected?.takeIf { it.isPrivate && it.url == url }?.let(browser::tabFor)
+            }
+            tab != null
+        }
+        shown(tab!!, "checkout")
+        repeat(3) {
+            compose.waitForIdle()
+            TestPages.tapPage(tab!!)
+            Thread.sleep(1_000)
+        }
+        assertEquals("\"n\"", TestPages.runInPage(tab!!, "document.activeElement.id"))
+        // Android would have asked by now, as it does within a second for a Tab.
+        Thread.sleep(3_000)
+        assertEquals("", CheckoutForms.handed())
+    }
+
+    /**
+     * A form for a new account has a password field, so the engine describes it itself, and
+     * Okapi doesn't: GeckoView 162 hands over its username, password, email and fields that
+     * aren't text, with its own hints, and leaves out its other text fields, here the name and
+     * the street.
+     */
+    @Test
+    fun aNewAccountFormIsHandedAsTheEngineDescribesIt() {
+        val url = TestServer(
+            mapOf(
+                "/new" to "<title>new</title><body style='margin:0'><form action='/made'>" +
+                    "<input id=n autocomplete=name style='display:block;width:100%;height:60vh;font-size:32px'>" +
+                    "<input id=t type=tel autocomplete=tel><input id=a autocomplete=address-line1>" +
+                    "<input id=e type=email autocomplete=email><input id=pw type=password autocomplete=new-password></form>",
+            ),
+        ).also { server = it }.url("/new")
+        val tab = open(url)
+        shown(tab, "new")
+        // The engine asks Android to fill only a field it described: the email field.
+        repeat(5) {
+            if (CheckoutForms.handed().isEmpty()) {
+                TestPages.runInPage(tab, "var e = document.getElementById('e'); e.blur(); e.focus()")
+                runCatching { TestPages.await("handed the form", 5_000) { CheckoutForms.handed().isNotEmpty() } }
+            }
+        }
+        val site = android.net.Uri.parse(url).host!!
+        // In the order the engine lists them, which varies.
+        assertEquals(setOf("new-password=password@$site", "email=username@$site", "tel=phone@$site"), CheckoutForms.handed().split(",").toSet())
+    }
+
+    /**
+     * With "Password manager in Private Tabs" on, a Private Tab's sign-in is handed to the
+     * password manager, but not what its fields hold, and what the person types is never
+     * offered to it to save, even when Android ends the Autofill session as a closing window does.
+     */
+    @Test
+    fun withThePasswordManagerInPrivateTabsItFillsButIsHandedNothingTyped() {
+        compose.activityRule.scenario.onActivity { activity -> activity.browser!!.updateSettings { it.copy(privatePasswordFill = true) } }
+        // Something the person typed before, which a Tab's page would hand over.
+        val url = signIn(username = "alice")
+        compose.activityRule.scenario.onActivity { it.browser!!.run { openInPrivateTab(active.value!!.profile, url) } }
+        var found: Tab? = null
+        compose.waitUntil(15_000) {
+            compose.activityRule.scenario.onActivity { activity ->
+                val browser = activity.browser!!
+                found = browser.active.value?.selected?.takeIf { it.isPrivate && it.url == url }?.let(browser::tabFor)
+            }
+            found != null
+        }
+        val tab = found!!
+        shown(tab)
+        repeat(5) {
+            if ("fields=u,p" !in passwordManager()) {
+                compose.waitForIdle()
+                TestPages.tapPage(tab)
+                runCatching { TestPages.await("asked to fill", 5_000) { "fields=u,p" in passwordManager() } }
+            }
+        }
+        assertTrue("the password manager wasn't asked to fill: " + passwordManager(), "fields=u,p" in passwordManager())
+        // Android withholds what a page's fields hold from a fill request, Private Tab or not.
+        assertEquals("what the username field held", "", kept("held"))
+        type(tab, "p", "correct-horse")
+        fun noSaveOffered(after: String) {
+            // Android would show its save dialog within a second or two.
+            val deadline = System.currentTimeMillis() + 5_000
+            while (System.currentTimeMillis() < deadline) {
+                assertTrue("Android offered to save a Private Tab's sign-in $after", !tapSave())
+                Thread.sleep(200)
+            }
+        }
+        // As when the window closes: Android offers to save what it saw change.
+        compose.activityRule.scenario.onActivity { it.getSystemService(android.view.autofill.AutofillManager::class.java).commit() }
+        noSaveOffered("when its Autofill session ended")
+        TestPages.runInPage(tab, "document.getElementById('f').requestSubmit()")
+        TestPages.await("the form sent") { tab.url?.contains("/done") == true }
+        noSaveOffered("once sent")
+        assertEquals("", kept("saved"))
     }
 
     /**

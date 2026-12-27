@@ -444,7 +444,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         )
     }
     // The browser wears the Active Profile's color: its accents here, its tint in the layouts.
-    CompositionLocalProvider(LocalSiteIcons provides siteIcons) {
+    CompositionLocalProvider(LocalSiteIcons provides siteIcons, LocalPrivatePasswordFill provides appSettings.privatePasswordFill) {
     ProfileTheme(profile.color.color) {
         PrivateTextInput(current.selected.isPrivate) {
         BrowserWindow(

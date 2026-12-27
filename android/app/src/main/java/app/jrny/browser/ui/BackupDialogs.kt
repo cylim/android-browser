@@ -409,8 +409,8 @@ private class Change(val text: String, val weakens: Boolean = false)
  * Each app setting that [incoming] sets otherwise than [here], with the value it gets: "Safe
  * Browsing: Off". A change weakens a protection when it turns Safe Browsing or Only secure
  * connections off, turns Secure DNS off or sends lookups to a resolver the backup names, trusts
- * the certificates installed on the device, or adds a search engine of its own that is asked for
- * suggestions as the person types.
+ * the certificates installed on the device, lets the password manager fill in Private Tabs, or
+ * adds a search engine of its own that is asked for suggestions as the person types.
  */
 @Composable
 private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
@@ -426,6 +426,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
             add(R.string.secure_dns)
         }
         if (incoming.trustDeviceCertificates && !here.trustDeviceCertificates) add(R.string.trust_device_certificates)
+        if (incoming.privatePasswordFill && !here.privatePasswordFill) add(R.string.private_password_fill)
         if (incoming.customSearches.any { it.suggestTemplate != null && it !in here.customSearches }) add(R.string.custom_search_title)
     }
     val lines = mutableListOf<Pair<Int, String>>()
@@ -442,6 +443,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
         if (incoming.trustDeviceCertificates != here.trustDeviceCertificates) add(R.string.trust_device_certificates, stringResource(R.string.setting_change, stringResource(R.string.trust_device_certificates), incoming.trustDeviceCertificates.word()))
         if (incoming.globalPrivacyControl != here.globalPrivacyControl) add(R.string.global_privacy_control, stringResource(R.string.setting_change, stringResource(R.string.global_privacy_control), incoming.globalPrivacyControl.word()))
         if (incoming.hideCookieNotices != here.hideCookieNotices) add(R.string.hide_cookie_notices, stringResource(R.string.setting_change, stringResource(R.string.hide_cookie_notices), incoming.hideCookieNotices.word()))
+        if (incoming.privatePasswordFill != here.privatePasswordFill) add(R.string.private_password_fill, stringResource(R.string.setting_change, stringResource(R.string.private_password_fill), incoming.privatePasswordFill.word()))
         if (incoming.searchEngine != here.searchEngine) add(R.string.search_engine, stringResource(R.string.setting_change, stringResource(R.string.search_engine), incoming.searchEngine.label))
         // An engine of the person's own may be asked for suggestions as they type.
         if (incoming.customSearches != here.customSearches) {

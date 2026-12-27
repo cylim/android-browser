@@ -59,6 +59,7 @@
     <string name="start_page_private_end">Wenn der letzte private Tab geschlossen wird, werden ihre Cookies und ihr Website-Speicher gelöscht. Private Tabs kommen nach dem Schließen der App nicht zurück.</string>
     <string name="start_page_private_downloads">Heruntergeladene Dateien werden auf dem Gerät gespeichert, aber nicht in die Download-Liste des Profils aufgenommen.</string>
     <string name="start_page_private_passwords">Dein Passwortmanager füllt hier keine Passwörter aus und speichert keine, so erfährt er nie, welche Websites du in privaten Tabs öffnest. Kopiere zum Anmelden das Passwort aus ihm.</string>
+    <string name="start_page_private_passwords_filled">Dein Passwortmanager kann hier Passwörter ausfüllen, wie du es in den Einstellungen gewählt hast, und erfährt so, bei welchen Websites du dich anmeldest. Was du hier eingibst, bekommt er nie, und er speichert nichts.</string>
     <string name="start_page_first_run_title">Hier erscheinen deine angehefteten Tabs und zuletzt besuchten Seiten</string>
     <string name="start_page_first_run_pin">Um eine Seite anzuheften, halte ihren Tab in der Tab-Liste gedrückt und wähle \"Tab anheften\". Ein Lesezeichen im Seitenmenü heftet ihren Tab ebenfalls an.</string>
     <string name="start_page_first_run_profiles">%1$s ist ein Profil. Seine Anmeldungen, sein Verlauf und seine Lesezeichen bleiben darin. Für ein zweites Konto auf denselben Websites tippe auf den Avatar und füge ein weiteres Profil hinzu.</string>
@@ -379,6 +380,7 @@
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>
+    <string name="http_auth_not_kept_private">Okapi behält nicht, was du hier eingibst. In einem privaten Tab füllt ein Passwortmanager es nicht aus.</string>
     <string name="http_auth_failed">Benutzername oder Passwort hat nicht funktioniert. Versuche es noch einmal.</string>
     <string name="http_auth_other_site">%1$s fragt aus einer Seite auf %2$s heraus.</string>
     <string name="http_auth_unencrypted">Diese Anmeldung wird unverschlüsselt gesendet. Andere im Netzwerk können sie lesen.</string>
@@ -668,6 +670,8 @@
     <string name="password_manager_explanation">Okapi speichert keine Passwörter. Diese App speichert und füllt sie über Android Autofill aus.</string>
     <string name="password_manager_none_explanation">Keiner ist ausgewählt, daher werden Anmeldungen nicht gespeichert. Okapi speichert keine Passwörter. Tippe, um einen in den Android-Einstellungen auszuwählen.</string>
     <string name="password_manager_none">Keiner</string>
+    <string name="private_password_fill">Passwortmanager in privaten Tabs</string>
+    <string name="private_password_fill_explanation">Lässt deinen Passwortmanager Passwörter in privaten Tabs ausfüllen. Er erfährt dann, bei welchen Websites du dich dort anmeldest, bekommt aber nie, was du eingibst, und es wird ihm nie zum Speichern angeboten.</string>
     <string name="lock_needs_screen_lock">Richte zuerst in den Android-Einstellungen eine Displaysperre ein</string>
     <string name="profile_locked">%1$s ist gesperrt</string>
     <string name="private_tabs_locked">Private Tabs sind gesperrt</string>

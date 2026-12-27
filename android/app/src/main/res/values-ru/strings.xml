@@ -63,6 +63,7 @@
     <string name="start_page_private_end">Когда закрывается последняя приватная вкладка, их куки и хранилище сайтов стираются. После закрытия приложения приватные вкладки не возвращаются.</string>
     <string name="start_page_private_downloads">Загрузки сохраняются на устройстве, но не попадают в список загрузок профиля.</string>
     <string name="start_page_private_passwords">Менеджер паролей не подставляет и не сохраняет здесь пароли, поэтому никогда не узнаёт, какие сайты вы открываете в приватных вкладках. Чтобы войти, скопируйте пароль из него.</string>
+    <string name="start_page_private_passwords_filled">Менеджер паролей может подставлять здесь пароли, как вы выбрали в настройках, поэтому узнаёт, на каких сайтах вы входите. То, что вы здесь вводите, он никогда не получает и ничего не сохраняет.</string>
     <string name="start_page_first_run_title">Здесь появятся закреплённые вкладки и недавние страницы</string>
     <string name="start_page_first_run_pin">Чтобы закрепить страницу, нажмите и удерживайте её вкладку в списке вкладок и выберите «Закрепить вкладку». Добавление закладки из меню страницы тоже закрепляет её вкладку.</string>
     <string name="start_page_first_run_profiles">%1$s — это профиль. Его входы в аккаунты, история и закладки остаются в нём. Чтобы использовать второй аккаунт на тех же сайтах, нажмите на аватар и добавьте ещё один профиль.</string>
@@ -397,6 +398,7 @@
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>
+    <string name="http_auth_not_kept_private">Okapi не хранит то, что вы здесь вводите. В приватной вкладке менеджер паролей это не заполняет.</string>
     <string name="http_auth_failed">Это имя пользователя или пароль не подошли. Попробуйте ещё раз.</string>
     <string name="http_auth_other_site">%1$s запрашивает это изнутри страницы на %2$s.</string>
     <string name="http_auth_unencrypted">Эти данные для входа отправляются без шифрования. Другие в сети могут их прочитать.</string>
@@ -704,6 +706,8 @@
     <string name="password_manager_explanation">Okapi не хранит пароли. Это приложение сохраняет и вводит их через автозаполнение Android.</string>
     <string name="password_manager_none_explanation">Менеджер не выбран, поэтому данные для входа не сохраняются. Okapi не хранит пароли. Нажмите, чтобы выбрать его в настройках Android.</string>
     <string name="password_manager_none">Нет</string>
+    <string name="private_password_fill">Менеджер паролей в приватных вкладках</string>
+    <string name="private_password_fill_explanation">Позволяет менеджеру паролей подставлять пароли в приватных вкладках. Тогда он узнаёт, на каких сайтах вы там входите, но никогда не получает то, что вы вводите, и ему никогда не предлагают это сохранить.</string>
     <string name="lock_needs_screen_lock">Сначала настройте блокировку экрана в настройках Android</string>
     <string name="profile_locked">%1$s заблокирован</string>
     <string name="private_tabs_locked">Приватные вкладки заблокированы</string>

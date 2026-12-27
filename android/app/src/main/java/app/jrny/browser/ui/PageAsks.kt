@@ -606,7 +606,8 @@ private fun HttpAuthDialog(ask: HttpAuthAsk, onSignIn: (String, String) -> Unit,
                     )
                 }
                 Text(
-                    stringResource(R.string.http_auth_not_kept),
+                    // A Private Tab's sign-in dialog takes no part in Android Autofill.
+                    stringResource(if (ask.private) R.string.http_auth_not_kept_private else R.string.http_auth_not_kept),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),

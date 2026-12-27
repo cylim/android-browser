@@ -59,6 +59,7 @@
     <string name="start_page_private_end">Son gizli sekme kapandığında çerezleri ve site depolaması silinir. Gizli sekmeler uygulama kapandıktan sonra geri gelmez.</string>
     <string name="start_page_private_downloads">İndirmeler cihaza kaydedilir ama profilin indirmeler listesine girmez.</string>
     <string name="start_page_private_passwords">Parola yöneticiniz burada parola doldurmaz veya kaydetmez, böylece gizli sekmelerde hangi siteleri açtığınızı hiç öğrenmez. Oturum açmak için parolayı ondan kopyalayın.</string>
+    <string name="start_page_private_passwords_filled">Ayarlarda seçtiğiniz gibi parola yöneticiniz burada parolaları doldurabilir, bu yüzden hangi sitelerde oturum açtığınızı öğrenir. Burada yazdıklarınızı hiç almaz ve hiçbir şey kaydetmez.</string>
     <string name="start_page_first_run_title">Sabitlenmiş sekmeler ve son sayfalar burada görünür</string>
     <string name="start_page_first_run_pin">Bir sayfayı sabitlemek için sekme listesinde sekmesine basılı tutun ve \"Sekmeyi sabitle\"yi seçin. Sayfa menüsünden yer işareti eklemek de sekmesini sabitler.</string>
     <string name="start_page_first_run_profiles">%1$s bir profildir. Oturumları, geçmişi ve yer işaretleri onda kalır. Aynı sitelerde ikinci bir hesap kullanmak için avatara dokunun ve başka bir profil ekleyin.</string>
@@ -379,6 +380,7 @@
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
+    <string name="http_auth_not_kept_private">Okapi buraya yazdıklarınızı saklamaz. Gizli sekmede şifre yöneticisi bunu doldurmaz.</string>
     <string name="http_auth_failed">Bu kullanıcı adı veya şifre işe yaramadı. Tekrar deneyin.</string>
     <string name="http_auth_other_site">%1$s bunu %2$s üzerindeki bir sayfanın içinden istiyor.</string>
     <string name="http_auth_unencrypted">Bu oturum açma bilgisi şifrelenmeden gönderilir. Ağdaki başkaları okuyabilir.</string>
@@ -668,6 +670,8 @@
     <string name="password_manager_explanation">Okapi hiçbir şifre saklamaz. Bu uygulama şifreleri Android Otomatik Doldurma ile kaydeder ve doldurur.</string>
     <string name="password_manager_none_explanation">Hiçbiri seçilmedi, bu yüzden girişler kaydedilmiyor. Okapi hiçbir şifre saklamaz. Android ayarlarında bir tane seçmek için dokunun.</string>
     <string name="password_manager_none">Yok</string>
+    <string name="private_password_fill">Gizli sekmelerde şifre yöneticisi</string>
+    <string name="private_password_fill_explanation">Şifre yöneticinizin gizli sekmelerde parolaları doldurmasına izin verir. O zaman orada hangi sitelerde oturum açtığınızı öğrenir, ama yazdıklarınızı hiç almaz ve ona bunları kaydetmesi hiç önerilmez.</string>
     <string name="lock_needs_screen_lock">Önce Android ayarlarında bir ekran kilidi ayarlayın</string>
     <string name="profile_locked">%1$s kilitli</string>
     <string name="private_tabs_locked">Gizli sekmeler kilitli</string>

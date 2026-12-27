@@ -285,6 +285,7 @@ class Backups(
         httpsOnly = httpsOnly,
         globalPrivacyControl = globalPrivacyControl,
         hideCookieNotices = hideCookieNotices,
+        privatePasswordFill = privatePasswordFill,
         trustDeviceCertificates = trustDeviceCertificates,
         dnsProvider = secureDns.provider.name,
         dnsCustomAddress = secureDns.customAddress,

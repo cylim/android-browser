@@ -57,6 +57,7 @@
     <string name="start_page_private_end">Khi thẻ riêng tư cuối cùng đóng, cookie và bộ nhớ trang của chúng bị xóa. Thẻ riêng tư không trở lại sau khi ứng dụng đóng.</string>
     <string name="start_page_private_downloads">Tệp tải xuống được lưu vào thiết bị nhưng không vào danh sách tệp tải xuống của hồ sơ.</string>
     <string name="start_page_private_passwords">Trình quản lý mật khẩu không điền hay lưu mật khẩu ở đây, nên không bao giờ biết bạn mở trang nào trong thẻ riêng tư. Để đăng nhập, hãy sao chép mật khẩu từ trình quản lý đó.</string>
+    <string name="start_page_private_passwords_filled">Trình quản lý mật khẩu có thể điền mật khẩu ở đây như bạn đã chọn trong Cài đặt, nên nó biết bạn đăng nhập vào những trang nào. Nó không bao giờ nhận được những gì bạn nhập ở đây và không lưu gì cả.</string>
     <string name="start_page_first_run_title">Thẻ đã ghim và trang gần đây hiện ở đây</string>
     <string name="start_page_first_run_pin">Để ghim một trang, nhấn giữ thẻ của trang trong danh sách thẻ và chọn \"Ghim thẻ\". Đánh dấu trang từ menu trang cũng ghim thẻ của trang.</string>
     <string name="start_page_first_run_profiles">%1$s là một hồ sơ. Thông tin đăng nhập, lịch sử và dấu trang của hồ sơ ở lại trong đó. Để dùng tài khoản thứ hai trên cùng các trang, hãy nhấn vào ảnh đại diện và thêm hồ sơ khác.</string>
@@ -370,6 +371,7 @@
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
+    <string name="http_auth_not_kept_private">Okapi không lưu những gì bạn nhập ở đây. Trong thẻ riêng tư, trình quản lý mật khẩu không điền vào.</string>
     <string name="http_auth_failed">Tên người dùng hoặc mật khẩu đó không đúng. Hãy thử lại.</string>
     <string name="http_auth_other_site">%1$s yêu cầu từ bên trong một trang trên %2$s.</string>
     <string name="http_auth_unencrypted">Thông tin đăng nhập này được gửi đi mà không mã hóa. Người khác trên mạng có thể đọc được.</string>
@@ -650,6 +652,8 @@
     <string name="password_manager_explanation">Okapi không lưu mật khẩu nào. Ứng dụng này lưu và điền mật khẩu qua tính năng Tự động điền của Android.</string>
     <string name="password_manager_none_explanation">Chưa chọn trình nào nên thông tin đăng nhập không được lưu. Okapi không lưu mật khẩu nào. Nhấn để chọn một trình trong phần cài đặt của Android.</string>
     <string name="password_manager_none">Không có</string>
+    <string name="private_password_fill">Trình quản lý mật khẩu trong thẻ riêng tư</string>
+    <string name="private_password_fill_explanation">Cho phép trình quản lý mật khẩu điền mật khẩu trong thẻ riêng tư. Khi đó nó biết bạn đăng nhập vào những trang nào ở đó, nhưng không bao giờ nhận được những gì bạn nhập, và không bao giờ được đề nghị lưu chúng.</string>
     <string name="lock_needs_screen_lock">Trước tiên hãy đặt khóa màn hình trong cài đặt Android</string>
     <string name="profile_locked">%1$s đã bị khóa</string>
     <string name="private_tabs_locked">Thẻ riêng tư đã bị khóa</string>
