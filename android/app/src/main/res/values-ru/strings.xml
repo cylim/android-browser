@@ -993,6 +993,7 @@
     <string name="recording_locked">В заблокированном профиле</string>
     <string name="recording_stop">Остановить</string>
     <string name="popup_blocked">Всплывающее окно с %1$s заблокировано</string>
+    <string name="passkey_notice">%1$s предлагает ключ доступа, который Okapi пока не умеет использовать. Войдите с паролем или другим способом, который предлагает сайт, или используйте для ключа доступа другой браузер.</string>
     <string name="site_setting_popups">Всплывающие окна</string>
     <string name="error_certificate_details">Подробнее</string>
     <string name="certificate_problem_title">У %1$s сертификат, которому Okapi не доверяет</string>

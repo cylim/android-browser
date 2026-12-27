@@ -1035,6 +1035,7 @@
     <string name="recording_locked">في ملف شخصي مقفل</string>
     <string name="recording_stop">إيقاف</string>
     <string name="popup_blocked">تم حظر نافذة منبثقة من %1$s</string>
+    <string name="passkey_notice">يعرض %1$s مفتاح مرور، ولا يستطيع Okapi استخدامه بعد. سجّل الدخول بكلمة المرور أو بطريقة أخرى يعرضها الموقع، أو استخدم متصفحًا آخر لمفتاح المرور.</string>
     <string name="site_setting_popups">النوافذ المنبثقة</string>
     <string name="error_certificate_details">التفاصيل</string>
     <string name="certificate_problem_title">لدى %1$s شهادة لا يثق بها Okapi</string>

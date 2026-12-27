@@ -20,6 +20,8 @@ var okapiFields = (() => {
   const MAX_OPTIONS = 300;
 
   let post = () => {};
+  // Whether the app heard that this page offers a passkey sign-in (SPEC, "Passkeys").
+  let passkeyTold = false;
   // The fields the app heard of last, by the index it knows them by.
   let shown = [];
 
@@ -65,8 +67,18 @@ var okapiFields = (() => {
     return field;
   }
 
+  // A sign-in field that offers the person's passkeys names "webauthn" among its autocomplete
+  // words. Okapi has no passkeys, so the app says why that sign-in won't come and what works.
+  function reportPasskey(element) {
+    if (passkeyTold || !element || element.localName !== "input") return;
+    if (!(element.getAttribute("autocomplete") || "").toLowerCase().split(/\s+/).includes("webauthn")) return;
+    passkeyTold = true;
+    post({ type: "passkey" });
+  }
+
   function report() {
     const focused = focusedElement();
+    reportPasskey(focused);
     if (!fillable(focused) || !visible(focused)) {
       if (shown.length) post({ type: "fields", fields: [], focused: -1 });
       shown = [];

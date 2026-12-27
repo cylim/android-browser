@@ -930,6 +930,7 @@
     <string name="recording_locked">在已锁定的个人资料中</string>
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">已阻止来自 %1$s 的弹出窗口</string>
+    <string name="passkey_notice">%1$s 提供通行密钥登录，但 Okapi 暂时无法使用通行密钥。请用密码或该网站提供的其他方式登录，或在其他浏览器中使用通行密钥。</string>
     <string name="site_setting_popups">弹出窗口</string>
     <string name="error_certificate_details">详细信息</string>
     <string name="certificate_problem_title">%1$s 的证书不受 Okapi 信任</string>

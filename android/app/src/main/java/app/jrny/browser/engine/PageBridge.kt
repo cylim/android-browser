@@ -33,6 +33,7 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - hear whether the page has a password field, and the person types in one ([onPasswordField]);
  * - hide the notices of the common cookie consent tools, answering nothing ([hideCookieNotices]);
  * - hear the checkout fields of the form the person is in, and fill them, for Android Autofill ([PageFields]);
+ * - hear that the person entered a sign-in field that offers a passkey ([onPasskeyField]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -47,6 +48,8 @@ class PageBridge(
     private val onPasswordField: (PasswordField) -> Unit = {},
     /** Whether the page at an address gets its cookie notices hidden, which each page hears as it starts (SPEC, "Cookie notices"). */
     private val cookieNoticesFor: (page: String) -> Boolean = { false },
+    /** The person entered a sign-in field that offers a passkey, which Okapi can't use (SPEC, "Passkeys"). */
+    private val onPasskeyField: () -> Unit = {},
 ) {
     private var port: WebExtension.Port? = null
     /** The session whose pages the bridge listens to, from [attach] until [detach]. */
@@ -259,6 +262,7 @@ class PageBridge(
             "openBehind" -> onOpenBehind(message.optString("url"))
             "password" -> PasswordField.of(message.optString("state"))?.let(onPasswordField)
             "fields" -> fields(message)
+            "passkey" -> onPasskeyField()
             "fetched", "answer", "saved" -> pending[message.optInt("id")]?.invoke(message)
         }
     }

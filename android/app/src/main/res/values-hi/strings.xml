@@ -951,6 +951,7 @@
     <string name="recording_locked">लॉक की गई प्रोफ़ाइल में</string>
     <string name="recording_stop">रोकें</string>
     <string name="popup_blocked">%1$s का पॉप-अप ब्लॉक किया गया</string>
+    <string name="passkey_notice">%1$s पासकी देता है, जिसे Okapi अभी इस्तेमाल नहीं कर सकता। अपने पासवर्ड से या साइट के दिए किसी और तरीके से साइन इन करें, या पासकी के लिए कोई और ब्राउज़र इस्तेमाल करें।</string>
     <string name="site_setting_popups">पॉप-अप</string>
     <string name="error_certificate_details">विवरण</string>
     <string name="certificate_problem_title">%1$s का प्रमाणपत्र ऐसा है जिस पर Okapi भरोसा नहीं करता</string>

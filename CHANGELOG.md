@@ -796,6 +796,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A password manager can fill a checkout's name, address, phone number, card and one-time code fields, in a Tab and a Custom Tab. The engine hands Android only forms with a password field, so Okapi describes the others itself, from their autocomplete attributes, and never hands over what is typed in them. Fields the person can't see are left out.
 - Settings → Safety → "Password manager in Private Tabs", off by default, lets the password manager fill a Private Tab's sign-ins. It learns their sites, never what is typed there, and is never offered to save it.
 - A Private Tab's site sign-in dialog no longer says a password manager can fill it.
+- A sign-in field that offers a passkey gets a bar under the page: Okapi can't use passkeys yet, and the person can sign in with a password, another way the site offers, or another browser. The page can't tell the bar showed.
 
 ### Known limits
 

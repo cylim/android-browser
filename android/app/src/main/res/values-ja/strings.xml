@@ -930,6 +930,7 @@
     <string name="recording_locked">ロックされたプロファイルで</string>
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">%1$s のポップアップをブロックしました</string>
+    <string name="passkey_notice">%1$s はパスキーでのログインを提供していますが、Okapi はまだパスキーを使えません。パスワードかサイトが提供する別の方法でログインするか、パスキーには別のブラウザーを使ってください。</string>
     <string name="site_setting_popups">ポップアップ</string>
     <string name="error_certificate_details">詳細</string>
     <string name="certificate_problem_title">%1$s の証明書は Okapi が信頼していないものです</string>

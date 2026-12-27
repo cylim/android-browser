@@ -951,6 +951,7 @@
     <string name="recording_locked">Kilitli bir profilde</string>
     <string name="recording_stop">Durdur</string>
     <string name="popup_blocked">%1$s açılır penceresi engellendi</string>
+    <string name="passkey_notice">%1$s bir geçiş anahtarı sunuyor, ancak Okapi bunu henüz kullanamıyor. Parolanızla veya sitenin sunduğu başka bir yolla oturum açın ya da geçiş anahtarı için başka bir tarayıcı kullanın.</string>
     <string name="site_setting_popups">Açılır pencereler</string>
     <string name="error_certificate_details">Ayrıntılar</string>
     <string name="certificate_problem_title">%1$s, Okapi\'nin güvenmediği bir sertifikaya sahip</string>

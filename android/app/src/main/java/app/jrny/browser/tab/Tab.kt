@@ -614,6 +614,27 @@ class Tab(
     /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
     private var popupNoticeDismissed = false
 
+    /**
+     * The site of the shown page while its sign-in field offers a passkey, which Okapi can't use:
+     * told under the page until the person dismisses it or the page goes (SPEC, "Passkeys").
+     * The site is the one the engine shows, never one the page names.
+     */
+    var passkeyNotice: SiteOrigin? by mutableStateOf(null)
+        private set
+
+    /** The sites whose passkey notice the person dismissed in this Tab, kept in memory only. */
+    private val passkeyNoticeDismissed = mutableSetOf<SiteOrigin>()
+
+    fun dismissPasskeyNotice() {
+        passkeyNotice?.let(passkeyNoticeDismissed::add)
+        passkeyNotice = null
+    }
+
+    private fun passkeyFieldEntered() {
+        val origin = SiteOrigin.of(loadedUrl ?: return) ?: return
+        if (origin !in passkeyNoticeDismissed) passkeyNotice = origin
+    }
+
     /** The person dismissed [blockedPopup]: it stays blocked. */
     fun dismissBlockedPopup() = answerBlockedPopup(open = false)
 
@@ -1386,6 +1407,7 @@ class Tab(
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
         onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
         onPasswordField = { field -> reportedPasswordField = field },
+        onPasskeyField = ::passkeyFieldEntered,
         cookieNoticesFor = { page -> WebAddress.isWebAddress(page) && SiteOrigin.of(page)?.let(cookieNoticesHiddenFor) == true },
     ).also { it.dark = dark.pages }
 
@@ -1961,6 +1983,7 @@ class Tab(
             // So does a blocked pop-up's notice, and its dismissal.
             dismissBlockedPopup()
             popupNoticeDismissed = false
+            passkeyNotice = null
             // A grant for once ends when the page leaves its site.
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()

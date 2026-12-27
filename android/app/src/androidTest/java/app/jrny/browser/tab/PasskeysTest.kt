@@ -4,10 +4,13 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestPages.runInPage
 import app.jrny.browser.TestServer
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.site.SiteOrigin
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -56,6 +59,43 @@ class PasskeysTest {
                 // The app, and the engine in it, are still there for the next page.
                 onMain { tab.load(server.url("/after")) }
                 await("the next page") { tab.title == "after" }
+            } finally {
+                onMain { tab.destroy() }
+            }
+        }
+    }
+
+    /**
+     * A sign-in field that offers a passkey ("webauthn" among its autocomplete words) gets the
+     * notice once the person enters it, for the site the engine shows, and the page still finds
+     * no Web Authentication: nothing in it changes. Dismissed, it stays away for the site in this
+     * Tab; the next page starts without it.
+     */
+    @Test
+    fun aSignInThatOffersAPasskeyIsToldWhyItWontCome() {
+        val signIn = "<title>sign in</title><input id=plain autocomplete=username><input id=passkey autocomplete='username webauthn'>" +
+            "<script>document.title = 'sign in ' + typeof PublicKeyCredential + ' ' + ('credentials' in navigator)</script>"
+        TestServer(mapOf("/sign-in" to signIn, "/next" to "<title>next</title>")).use { server ->
+            val tab = onMain { Tab(context, WebProfile.of(ProfileId("test-passkey-notice"))) }
+            try {
+                onMain { tab.load(server.url("/sign-in")) }
+                await("loaded") { tab.title.startsWith("sign in ") && !tab.isLoading }
+                assertEquals("sign in undefined false", onMain { tab.title })
+                // A sign-in field that offers no passkey raises nothing.
+                runInPage(tab, "document.getElementById('plain').focus()")
+                Thread.sleep(1_000)
+                assertNull(onMain { tab.passkeyNotice })
+                runInPage(tab, "document.getElementById('passkey').focus()")
+                await("told") { tab.passkeyNotice != null }
+                assertEquals(SiteOrigin.of(server.url("/")), onMain { tab.passkeyNotice })
+                assertEquals("the page learns nothing new", "sign in undefined false", onMain { tab.title })
+                onMain { tab.dismissPasskeyNotice() }
+                runInPage(tab, "document.getElementById('plain').focus(); document.getElementById('passkey').focus()")
+                Thread.sleep(1_000)
+                assertNull(onMain { tab.passkeyNotice })
+                onMain { tab.load(server.url("/next")) }
+                await("the next page") { tab.title == "next" }
+                assertNull(onMain { tab.passkeyNotice })
             } finally {
                 onMain { tab.destroy() }
             }

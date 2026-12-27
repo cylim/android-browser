@@ -972,6 +972,7 @@
     <string name="recording_locked">En un perfil bloqueado</string>
     <string name="recording_stop">Detener</string>
     <string name="popup_blocked">Se bloqueó una ventana emergente de %1$s</string>
+    <string name="passkey_notice">%1$s ofrece una llave de acceso, que Okapi aún no puede usar. Inicia sesión con tu contraseña o de otra forma que ofrezca el sitio, o usa otro navegador para la llave de acceso.</string>
     <string name="site_setting_popups">Ventanas emergentes</string>
     <string name="error_certificate_details">Detalles</string>
     <string name="certificate_problem_title">%1$s tiene un certificado en el que Okapi no confía</string>

@@ -19,6 +19,9 @@ enum class PageBar(val undo: Boolean = false) {
     Handoff,
     BlockedPopup,
 
+    /** The page's sign-in offers a passkey, which Okapi can't use. */
+    PasskeyNotice,
+
     /** Nothing saves the sign-in the page sent: Android has no password manager. */
     SignInNotice,
 

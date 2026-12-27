@@ -993,6 +993,7 @@
     <string name="recording_locked">W zablokowanym profilu</string>
     <string name="recording_stop">Zatrzymaj</string>
     <string name="popup_blocked">Zablokowano wyskakujące okno z %1$s</string>
+    <string name="passkey_notice">%1$s oferuje klucz dostępu, którego Okapi jeszcze nie obsługuje. Zaloguj się hasłem lub w inny sposób, który oferuje witryna, albo użyj innej przeglądarki do klucza dostępu.</string>
     <string name="site_setting_popups">Wyskakujące okna</string>
     <string name="error_certificate_details">Szczegóły</string>
     <string name="certificate_problem_title">%1$s ma certyfikat, któremu Okapi nie ufa</string>

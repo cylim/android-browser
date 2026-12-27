@@ -857,6 +857,7 @@ fun BrowserWindow(
                         if (savedFile != null) add(PageBar.FileSaved)
                         if (handoff != null) add(PageBar.Handoff)
                         if (popup != null) add(PageBar.BlockedPopup)
+                        if (tab.passkeyNotice != null) add(PageBar.PasskeyNotice)
                         if (links.signInNotice && !private) add(PageBar.SignInNotice)
                         if (behind != null) add(PageBar.OpenedBehind)
                         // With one Profile there's nowhere to move the page to, so nothing to offer.
@@ -955,6 +956,7 @@ fun BrowserWindow(
                             onAlways = links.allowPopups?.takeIf { !private },
                             onDismiss = tab::dismissBlockedPopup,
                         )
+                        PageBar.PasskeyNotice -> tab.passkeyNotice?.let { PasskeyNoticePrompt(it, onDismiss = tab::dismissPasskeyNotice) }
                         PageBar.OpenedBehind -> {
                             // A note, not a question: it goes by itself.
                             val accessibility = LocalAccessibilityManager.current

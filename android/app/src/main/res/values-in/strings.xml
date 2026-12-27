@@ -930,6 +930,7 @@
     <string name="recording_locked">Di profil yang terkunci</string>
     <string name="recording_stop">Hentikan</string>
     <string name="popup_blocked">Pop-up dari %1$s diblokir</string>
+    <string name="passkey_notice">%1$s menawarkan kunci sandi, yang belum dapat digunakan Okapi. Masuk dengan sandi Anda atau cara lain yang ditawarkan situs, atau gunakan browser lain untuk kunci sandi itu.</string>
     <string name="site_setting_popups">Pop-up</string>
     <string name="error_certificate_details">Detail</string>
     <string name="certificate_problem_title">%1$s memiliki sertifikat yang tidak dipercaya Okapi</string>
