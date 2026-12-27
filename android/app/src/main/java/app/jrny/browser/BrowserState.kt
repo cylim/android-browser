@@ -2660,7 +2660,20 @@ class BrowserState(
             // An open page keeps its sign-in and a tracker its id in memory, and would write them
             // back: the Profile's open pages end first, and load again once the wipe is done.
             // A wipe the extension never answers for still answers (Engine.clearContext).
-            holdOpenPages(profile.id) { WebProfile.of(profile.id).clear(context) { reloadOpenPages(profile.id) } }
+            // A second clear while the first runs: the pages load again only after the last wipe,
+            // or a page loaded after the first could write back during the second.
+            wipesRunning[profile.id] = (wipesRunning[profile.id] ?: 0) + 1
+            holdOpenPages(profile.id) {
+                WebProfile.of(profile.id).clear(context) {
+                    val left = (wipesRunning[profile.id] ?: 1) - 1
+                    if (left > 0) {
+                        wipesRunning[profile.id] = left
+                    } else {
+                        wipesRunning.remove(profile.id)
+                        reloadOpenPages(profile.id)
+                    }
+                }
+            }
         }
         if (BrowsingData.Cache in choices) Engine.clearCaches(context)
         val since = range.since(System.currentTimeMillis(), ZoneId.systemDefault())
@@ -2688,6 +2701,9 @@ class BrowserState(
             if (BrowsingData.SavedPages in choices) savedPages.delete(readingListRepository.idsOf(profile.id))
         }
     }
+
+    /** How many wipes of each Profile's store "Cookies and site data" started that haven't answered. */
+    private val wipesRunning = mutableMapOf<ProfileId, Int>()
 
     /**
      * Ends the pages of the live normal Tabs and windows of [profile], so none can write back what

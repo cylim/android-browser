@@ -30,6 +30,60 @@ const refuseOtherContexts = {
   },
 };
 
+// Stops every service worker of the session context contextId, private or not: the active one,
+// and one waiting or installing.
+function stopServiceWorkers(contextId) {
+  const manager = Cc["@mozilla.org/serviceworkers/manager;1"].getService(Ci.nsIServiceWorkerManager);
+  const registrations = manager.getAllRegistrations();
+  for (let i = 0; i < registrations.length; i++) {
+    const registration = registrations.queryElementAt(i, Ci.nsIServiceWorkerRegistrationInfo);
+    if (registration.principal.originAttributes.geckoViewSessionContextId !== contextId) continue;
+    for (const worker of [registration.activeWorker, registration.waitingWorker, registration.installingWorker]) {
+      try {
+        worker?.terminateWorker();
+      } catch (e) {
+        // Not running.
+      }
+    }
+    try {
+      registration.forceShutdown();
+    } catch (e) {
+      // Already shut down.
+    }
+  }
+}
+
+// Drops the entries a private session context keeps in the network cache's memory (SPEC,
+// "Private Tabs"). The engine's cleaner matches an entry only by origin attributes without a
+// partition key, and every entry has one, so it leaves them all: each one goes by its own key.
+// The private cache is one pool, whatever the context a visit asks for, so the context is
+// checked entry by entry.
+async function dropPrivateCache(contextId) {
+  const entries = new Map();
+  for (const anonymous of [false, true]) {
+    const storage = Services.cache2.diskCacheStorage(Services.loadContextInfo.custom(anonymous, { geckoViewSessionContextId: contextId, privateBrowsingId: 1 }));
+    await new Promise(resolve => {
+      storage.asyncVisitStorage({
+        QueryInterface: ChromeUtils.generateQI(["nsICacheStorageVisitor"]),
+        onCacheStorageInfo() {},
+        onCacheEntryInfo(uri, idEnhance, size, altSize, fetches, modified, expires, pinned, info) {
+          if (info.originAttributes.geckoViewSessionContextId !== contextId) return;
+          entries.set(`${info.isAnonymous} ${JSON.stringify(info.originAttributes)} ${idEnhance} ${uri.spec}`, { uri, idEnhance, info });
+        },
+        onCacheEntryVisitCompleted: resolve,
+      }, true);
+    });
+  }
+  for (const { uri, idEnhance, info } of entries.values()) {
+    await new Promise(resolve => {
+      Services.cache2.diskCacheStorage(info).asyncDoomURI(uri, idEnhance, {
+        QueryInterface: ChromeUtils.generateQI(["nsICacheEntryDoomCallback"]),
+        onCacheEntryDoomed: resolve,
+      });
+    });
+  }
+}
+
 this.okapiEngine = class extends ExtensionAPI {
   // An exception without the guard would reach every Profile: the engine forgets it with the guard.
   onShutdown() {
@@ -181,6 +235,10 @@ this.okapiEngine = class extends ExtensionAPI {
         // data"). GeckoView's own call passes no callback.
         async clearContext(contextId) {
           const pattern = { geckoViewSessionContextId: contextId };
+          // The engine's wipe unregisters the context's service workers, and a worker still
+          // running, kept alive by a task it waits for, goes on and writes back, as its site's
+          // answers set cookies again. So each of them stops first.
+          stopServiceWorkers(contextId);
           // The cookie service keeps a private store's cookies apart, in memory, and reaches them
           // only with privateBrowsingId set: the pattern without it, GeckoView's own, leaves them.
           for (const each of [pattern, { ...pattern, privateBrowsingId: 1 }]) {
@@ -194,6 +252,7 @@ this.okapiEngine = class extends ExtensionAPI {
             const request = Services.qms.clearStoragesForOriginAttributesPattern(JSON.stringify(pattern));
             request.callback = () => (request.resultCode === Cr.NS_OK ? resolve() : reject(new Error("quota")));
           });
+          await dropPrivateCache(contextId);
         },
         // Whether the extension with this id has started its background page, waiting while it
         // starts: from then on, uBlock Origin holds a page's requests until its lists are ready

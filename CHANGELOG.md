@@ -726,6 +726,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - A link from another app opens without its tracking parameters, such as `fbclid` or Instagram's `igsh`: an Incoming Link, shared text, a Custom Tab, a Web app, a Home Screen Shortcut and a Tab sent from another device. A link through a Link Wrapper stays as it came.
 - A page over plain http with a password field says "Not secure" before its site, and "Not secure for passwords" while you type in that field.
 - At the first start after the install, a page waits until uBlock Origin holds its requests, 5 seconds at most, with its progress bar running, so the first page a link opens is blocked too.
+- Clearing cookies and site data stops a service worker its page left running, which went on writing its cookie back through the site's answers. A second clear while one runs holds the pages until both have finished.
+- An ended Private Tab store's pages and files go from the engine's memory cache too, which the engine's own cleaner left there.
 
 ### Known limits
 

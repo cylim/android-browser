@@ -83,6 +83,8 @@ A test proves a protection only if it fails without it. Each row names the prote
 
 | Protection | Taken out | Test and how it failed | Date |
 | --- | --- | --- | --- |
+| An ended private store's entries in the memory cache go (`dropPrivateCache` in `engine/api.js`) | The call in `clearContext` | `PrivateStorageTest#anEndedPrivateStoresCacheGoesFromMemoryWhileAnotherPrivateTabStaysOpen`: the store's page, picture and icon were still in the cache | 2026-12-27 |
+| A running service worker stops before a wipe (`stopServiceWorkers` in `engine/api.js`) | The call in `clearContext` | `BrowserStateTest#aServiceWorkerThatKeepsWritingLeavesNothingOnceTheProfileIsCleared`: the worker sent 49 more requests in the second after the clear | 2026-12-27 |
 | A page's `intent:` link with `file:` or `content:` data opens in no app (`AppLink.of`) | The check, by making its condition false | `AppLinkTest#anIntentForAFileOpensInNoApp`: the link was openable | 2026-12-24 |
 | Each Profile has its own session context (`Tab`, `.contextId(profile.name)`) | One context for every Tab | `ProfileNetworkTest`: both Profiles came on the same connection, and the second Profile got no sign-in dialog because the engine sent the first Profile's sign-in | 2026-12-24 |
 | A device takes nothing it hasn't seen that is no newer than the tombstones it let go (`SyncMerge`, `Ledger.forgotten`) | The check, made a no-op | `SyncMergeTest#anOlderCopyOfAFileBringsNoDeletedThingBack`: an old copy of a file put back after 90 days brought the deleted bookmark back | 2026-12-24 |

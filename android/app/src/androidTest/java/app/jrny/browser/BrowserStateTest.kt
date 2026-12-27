@@ -1739,6 +1739,86 @@ class BrowserStateTest {
         }
     }
 
+    /**
+     * A service worker keeps writing a cookie, through its site's answers, after its page has
+     * gone: clearing the Profile's cookies and site data ends it, and nothing it wrote stays.
+     */
+    @Test
+    fun aServiceWorkerThatKeepsWritingLeavesNothingOnceTheProfileIsCleared() {
+        // It writes every 20 ms and keeps itself running for a minute, past its idle time.
+        val worker = "script:self.addEventListener('install', e => self.skipWaiting());" +
+            "self.addEventListener('activate', e => { e.waitUntil(clients.claim()); e.waitUntil(new Promise(r => setTimeout(r, 60000))) });" +
+            "setInterval(() => fetch('/worker-cookie', { cache: 'no-store' }).catch(() => {}), 20);"
+        val pages = mapOf(
+            "/worker-page" to "<title>registering</title><script>navigator.serviceWorker.register('/worker.js')" +
+                ".then(() => navigator.serviceWorker.ready).then(() => { document.title = 'registered' }, e => { document.title = 'failed ' + e })</script>",
+            "/worker.js" to worker,
+            "/worker-cookie" to "set-cookie:worker=1",
+            "/echo" to "echo-cookies",
+        )
+        TestServer(pages, loopback = true).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            onMain { mine.load(server.url("/worker-page")) }
+            await("the worker runs") { mine.title == "registered" || mine.title.startsWith("failed") }
+            assertEquals("registered", onMain { mine.title })
+            // The worker's requests are answered with a cookie for the page's paths.
+            await("the worker writes") { server.requests.count { it.first.startsWith("/worker-cookie") } > 5 }
+            // Its page has gone; the worker goes on.
+            load(mine, TestPages.page("<title>away</title>"), "away")
+            val before = server.requests.count { it.first.startsWith("/worker-cookie") }
+            await("the worker still writes") { server.requests.count { it.first.startsWith("/worker-cookie") } > before + 5 }
+
+            val cleared = java.util.concurrent.CountDownLatch(1)
+            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+            // The same wipe again, to hear when it has finished: the engine runs them in turn.
+            onMain { WebProfile.of(personal.id).clear(context) { cleared.countDown() } }
+            assertTrue(cleared.await(20, java.util.concurrent.TimeUnit.SECONDS))
+            Thread.sleep(1_000)
+            val after = server.requests.count { it.first.startsWith("/worker-cookie") }
+            Thread.sleep(1_000)
+            assertEquals("the worker still sent requests after the clear", after, server.requests.count { it.first.startsWith("/worker-cookie") })
+            onMain { mine.load(server.url("/echo")) }
+            await("the cookies page") { !mine.isLoading && mine.title.startsWith("cookies:") }
+            assertEquals("cookies:", onMain { mine.title.trim() })
+        }
+    }
+
+    /**
+     * Two clears of cookies and site data in a row: the page held for the first loads again only
+     * once the second has finished, and finds nothing either wrote back.
+     */
+    @Test
+    fun twoClearsInARowLoadThePageOnlyOnceBothAreDone() {
+        val writer = "<title>loading</title><script>" +
+            "document.title = 'found ' + (document.cookie.indexOf('back=') >= 0) + ' at ' + Date.now();" +
+            "setInterval(function () { document.cookie = 'back=' + Date.now() + '; max-age=600' }, 2);" +
+            "</script>"
+        TestServer(mapOf("/writer" to writer), loopback = true).use { server ->
+            val (personal, _) = personalAndWork()
+            val browser = newBrowser()
+            val mine = show(browser, active(browser).selected.id)
+            onMain { mine.load(server.url("/writer")) }
+            await("first load") { mine.title.startsWith("found false") }
+            onMain { mine.reload() }
+            await("it wrote") { mine.title.startsWith("found true") }
+            val first = onMain { mine.title }
+            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+            Thread.sleep(200)
+            onMain { browser.clearBrowsingData(personal, setOf(BrowsingData.Cookies)) }
+            await("the page loads again") { mine.title != first && mine.title.startsWith("found") }
+            assertTrue(onMain { mine.title }, onMain { mine.title }.startsWith("found false"))
+            val loads = server.requests.count { it.first == "/writer" }
+            Thread.sleep(2_000)
+            assertEquals("the page loaded once after both", loads, server.requests.count { it.first == "/writer" })
+            load(mine, TestPages.page("<title>done</title>"), "done")
+            val cleared = java.util.concurrent.CountDownLatch(1)
+            onMain { WebProfile.of(personal.id).clear(context) { cleared.countDown() } }
+            assertTrue(cleared.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        }
+    }
+
     @Test
     fun removingADownloadStopsItIfItIsStillRunningWhateverTheListLastShowed() {
         val browser = newBrowser()
