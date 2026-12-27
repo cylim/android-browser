@@ -967,6 +967,7 @@
     <string name="certificate_continue_warning">Kontynuuj tylko, jeśli to Twoje własne urządzenie w Twojej sieci, takie jak router lub NAS: ktoś inny może się pod nie podszywać. Okapi przepuści wtedy ten certyfikat dla %1$s tylko w tym profilu, dopóki nie zamkniesz aplikacji, a czerwona przekreślona kłódka w polu adresu oznaczy witrynę jako Niezabezpieczone.</string>
     <string name="certificate_continue">Przejdź do %1$s</string>
     <string name="not_secure">Niezabezpieczone</string>
+    <string name="password_not_secure">Niezabezpieczone dla haseł</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Wyczyść pliki cookie i dane witryny</string>
     <string name="site_data_cleared">Wyczyszczono pliki cookie i dane witryny</string>

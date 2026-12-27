@@ -904,6 +904,7 @@
     <string name="certificate_continue_warning">공유기나 NAS처럼 내 네트워크에 있는 내 기기인 경우에만 계속하세요. 다른 사람이 이 기기로 위장하고 있을 수 있습니다. 계속하면 Okapi는 앱을 닫을 때까지 이 프로필에서만 %1$s의 이 인증서를 허용하며, 주소 입력란의 빨간색 사선 자물쇠가 사이트를 안전하지 않음으로 표시합니다.</string>
     <string name="certificate_continue">%1$s(으)로 계속</string>
     <string name="not_secure">안전하지 않음</string>
+    <string name="password_not_secure">비밀번호에 안전하지 않음</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">쿠키 및 사이트 데이터 삭제</string>
     <string name="site_data_cleared">쿠키 및 사이트 데이터를 삭제했습니다</string>

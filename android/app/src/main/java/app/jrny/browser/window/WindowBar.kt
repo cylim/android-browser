@@ -104,7 +104,7 @@ fun WindowBar(
                 IconButton(onClick = onClose, modifier = Modifier.testTag("window-close")) {
                     Icon(Icons.Filled.Close, stringResource(R.string.close))
                 }
-                SiteSecurityButton(tab.url, tab.security, private = window.private, onSiteSettings = null, onClearSiteData = { tab.clearSiteData() })
+                SiteSecurityButton(tab.url, tab.security, private = window.private, onSiteSettings = null, onClearSiteData = { tab.clearSiteData() }, passwordField = tab.passwordField)
                 Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
                     val title = tab.pageTitle
                     if (showTitle && title != null) {

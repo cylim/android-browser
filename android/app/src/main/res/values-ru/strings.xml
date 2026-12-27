@@ -967,6 +967,7 @@
     <string name="certificate_continue_warning">Продолжайте, только если это ваше собственное устройство в вашей сети, например роутер или NAS: кто-то другой может выдавать себя за него. Тогда Okapi пропустит этот сертификат для %1$s только в этом профиле, пока вы не закроете приложение, а красный перечёркнутый замок в адресной строке пометит сайт как «Небезопасно».</string>
     <string name="certificate_continue">Перейти на %1$s</string>
     <string name="not_secure">Небезопасно</string>
+    <string name="password_not_secure">Небезопасно для паролей</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Удалить куки и данные сайта</string>
     <string name="site_data_cleared">Куки и данные сайта удалены</string>

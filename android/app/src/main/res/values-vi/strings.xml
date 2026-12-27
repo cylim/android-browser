@@ -904,6 +904,7 @@
     <string name="certificate_continue_warning">Chỉ tiếp tục nếu đây là thiết bị của chính bạn trong mạng của bạn, như bộ định tuyến hoặc NAS: người khác có thể đang giả mạo nó. Sau đó Okapi chấp nhận chứng chỉ này cho %1$s chỉ trong hồ sơ này, cho đến khi bạn đóng ứng dụng, và ổ khóa đỏ bị gạch chéo trong ô địa chỉ đánh dấu trang là Không an toàn.</string>
     <string name="certificate_continue">Tiếp tục đến %1$s</string>
     <string name="not_secure">Không an toàn</string>
+    <string name="password_not_secure">Không an toàn cho mật khẩu</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Xóa cookie và dữ liệu trang</string>
     <string name="site_data_cleared">Đã xóa cookie và dữ liệu trang</string>

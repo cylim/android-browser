@@ -825,6 +825,15 @@ class Tab(
     var typing by mutableStateOf(false)
         private set
 
+    /**
+     * The shown page's password field, for the warning on a page that isn't secure (SPEC,
+     * "Connection security"). The page's focused field stays focused when the page loses the
+     * keyboard, so it is typed in only while the page has the keyboard too.
+     */
+    val passwordField: PasswordField
+        get() = reportedPasswordField.let { if (it == PasswordField.Typing && !typing) PasswordField.Present else it }
+    private var reportedPasswordField by mutableStateOf(PasswordField.None)
+
     /** The web app the page's manifest describes, when it asks for a window of its own, or null (SPEC, "Web apps"). */
     var webApp: app.jrny.browser.window.WebApp? by mutableStateOf(null)
         private set
@@ -1249,6 +1258,7 @@ class Tab(
         },
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
         onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
+        onPasswordField = { field -> reportedPasswordField = field },
     ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
@@ -1680,6 +1690,7 @@ class Tab(
             readerable = false
             webApp = null
             autoplayBlocked = false
+            reportedPasswordField = PasswordField.None
             translation.reset()
             isLoading = true
             progress = 0

@@ -724,6 +724,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - While a file downloads, the Downloads list asks Android each second only about the running downloads, not about every file in the list.
 - `LowMemoryTest` measures what happens when memory runs short with the live-Tab limit reached, on 2, 3 and 4 GB emulators: the memory killer ends the page that takes the memory, Okapi's main process and its sign-ins stay, and each Tab loads again when shown ([live-tab-memory.md](docs/research/live-tab-memory.md)).
 - A link from another app opens without its tracking parameters, such as `fbclid` or Instagram's `igsh`: an Incoming Link, shared text, a Custom Tab, a Web app, a Home Screen Shortcut and a Tab sent from another device. A link through a Link Wrapper stays as it came.
+- A page over plain http with a password field says "Not secure" before its site, and "Not secure for passwords" while you type in that field.
 
 ### Known limits
 

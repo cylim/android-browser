@@ -18,6 +18,7 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -179,6 +180,94 @@ class AddressSiteUiTest {
      * A certificate let through says "Not secure" before the site only while the whole host fits
      * beside it. On a phone's Bottom Bar it doesn't, and the host stays whole rather than "….1".
      */
+    /** A sign-in form whose password field takes the middle of the page, where a tap lands. */
+    private val signInForm = "<title>sign in</title><input id=name style='width:100%;height:20vh'>" +
+        "<input id=secret type=password style='width:100%;height:60vh'>"
+
+    /** Shows the browser window at [size], with [tab] on [server]'s sign-in form, after a page without a password field. */
+    private fun showForm(server: TestServer, size: DpSize) {
+        newTab()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size)) {
+                JrnyTheme {
+                    val saved = app.jrny.browser.tab.SavedTab(app.jrny.browser.tab.TabId(1), TestProfiles.personal.id, null, "", 0, selected = true)
+                    BrowserWindow(tab, TestTabs.ui(listOf(saved)), TestProfiles.ui())
+                }
+            }
+        }
+        // A page with no password field: no label.
+        compose.runOnUiThread { tab.load(server.url("/plain")) }
+        compose.waitUntil(15_000) { tab.title == "plain" && !tab.isLoading }
+        compose.waitForIdle()
+        notSecureLabel().assertDoesNotExist()
+        compose.runOnUiThread { tab.load(server.url("/form")) }
+        app.jrny.browser.TestPages.await("the page tells of its password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Present }
+    }
+
+    private fun notSecureLabel() = compose.onNodeWithTag("not-secure-label", useUnmergedTree = true)
+
+    private fun awaitLabel(text: String) {
+        runCatching { compose.waitUntil(10_000) { runCatching { notSecureLabel().assertTextEquals(text) }.isSuccess } }
+        notSecureLabel().assertTextEquals(text)
+    }
+
+    private fun string(id: Int) = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
+
+    /**
+     * A page over http with a password field says "Not secure" before its site, and more plainly
+     * while the person types in that field, which a screen reader hears (SPEC, "Connection
+     * security"). Where the window is that wide for real: a forced tablet-sized window loses the
+     * page's keyboard on a phone.
+     */
+    @Test
+    fun anHttpPageWithAPasswordFieldSaysSoAndMorePlainlyWhileThePersonTypesThere() {
+        val size = DpSize(1280.dp, 800.dp)
+        val metrics = InstrumentationRegistry.getInstrumentation().targetContext.resources.displayMetrics
+        org.junit.Assume.assumeTrue(size.width.value <= metrics.widthPixels / metrics.density && size.height.value <= metrics.heightPixels / metrics.density)
+        TestServer(mapOf("/plain" to "<title>plain</title>", "/form" to signInForm)).use { server ->
+            showForm(server, size)
+            val mark = { compose.onNodeWithTag("site-security") }
+            awaitLabel(string(app.jrny.browser.R.string.not_secure))
+            compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).assertExists()
+            mark().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.LiveRegion))
+
+            val plainly = string(app.jrny.browser.R.string.password_not_secure)
+            app.jrny.browser.TestPages.tapPage(tab)
+            app.jrny.browser.TestPages.await("the person types in the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Typing }
+            awaitLabel(plainly)
+            compose.onNodeWithTag("address-site-owner", useUnmergedTree = true).assertExists()
+            mark().assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(plainly)))
+            mark().assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+
+            // In another field, the page still has the password field.
+            app.jrny.browser.TestPages.runInPage(tab, "document.getElementById('name').focus(); true")
+            compose.waitUntil(10_000) { tab.passwordField == app.jrny.browser.tab.PasswordField.Present }
+            awaitLabel(string(app.jrny.browser.R.string.not_secure))
+        }
+    }
+
+    /** A phone's field has no room for the site and the warning: while the person types a password, the warning takes the site's place. */
+    @Test
+    fun onAPhoneTheWarningTakesTheSitesPlaceWhileThePersonTypesAPassword() {
+        TestServer(mapOf("/plain" to "<title>plain</title>", "/form" to signInForm)).use { server ->
+            showForm(server, DpSize(411.dp, 891.dp))
+            val owner = { compose.onNodeWithTag("address-site-owner", useUnmergedTree = true) }
+            app.jrny.browser.TestPages.tapPage(tab)
+            app.jrny.browser.TestPages.await("the person types in the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Typing }
+            compose.waitUntil(10_000) { runCatching { owner().assertDoesNotExist() }.isSuccess }
+            val shown = notSecureLabel().fetchSemanticsNode().config[SemanticsProperties.Text].single().text
+            assertTrue(shown, shown == string(app.jrny.browser.R.string.password_not_secure) || shown == string(app.jrny.browser.R.string.not_secure))
+            assertFalse(notSecureLabel().textLayout().isCutOnOneLine())
+            compose.onNodeWithTag("site-security").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+
+            // Once the page lets go of the keyboard, the site comes back.
+            app.jrny.browser.TestPages.runInPage(tab, "document.activeElement.blur(); true")
+            compose.waitUntil(10_000) { tab.passwordField == app.jrny.browser.tab.PasswordField.Present }
+            compose.waitForIdle()
+            owner().assertExists()
+        }
+    }
+
     @Test
     fun notSecureGivesWayToTheWholeHost() {
         var width by mutableStateOf(110.dp)

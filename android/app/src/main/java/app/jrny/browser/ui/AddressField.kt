@@ -150,7 +150,7 @@ fun AddressField(
                     if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, onClearSiteData = {
                         // The page loads again either way; this says the data went.
                         tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
-                    })
+                    }, passwordField = tab.passwordField)
                     // Autoplay kept the page quiet: the way to the site's own choice, as Firefox marks it.
                     if (showsConnection && tab.autoplayBlocked && onSiteSettings != null) AutoplayBlockedMark(onSiteSettings)
                 }
@@ -161,8 +161,19 @@ fun AddressField(
         // While not typing, a web page's site in the address's place, its owner never cut
         // (SPEC, "Bottom Bar"). The address itself stays the field's text, for a screen reader,
         // and takes no room.
-        // A site whose untrusted certificate the person let through says so before its name (SPEC, "Error pages").
-        prefix = site?.let { { SiteWithWarning(it, notSecure = tab.security?.exception == true) } },
+        // A site whose untrusted certificate the person let through says so before its name (SPEC, "Error pages"),
+        // as does a page that isn't secure and has a password field (SPEC, "Connection security").
+        prefix = site?.let {
+            {
+                val password = passwordWarningOf(connectionOf(tab.url, tab.security), tab.passwordField)
+                SiteWithWarning(
+                    it,
+                    notSecure = tab.security?.exception == true || password != null,
+                    label = password ?: R.string.not_secure,
+                    insist = password == R.string.password_not_secure,
+                )
+            }
+        },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
         // While typing, the QR code scanner where there is a camera, and voice search where the
@@ -270,30 +281,37 @@ fun AddressField(
 }
 
 /**
- * [host] as [SiteName] shows it, after "Not secure" in the error color when [notSecure]. The label
- * shows only when the whole host fits beside it: the site's name comes first, and the crossed
- * lock before the field still marks the page (SPEC, "Error pages").
+ * [host] as [SiteName] shows it, after [label] ("Not secure" unless said) in the error color when
+ * [notSecure]. The label shows only when the whole host fits beside it, or else "Not secure" when
+ * that fits: the site's name comes first, and the crossed lock before the field still marks the
+ * page (SPEC, "Error pages"). With [insist], as while the person types a password on a page that
+ * isn't secure, [label] that doesn't fit beside the host shows in its place, or "Not secure" when
+ * even that is too long.
  */
 @Composable
-internal fun SiteWithWarning(host: String, notSecure: Boolean) {
+internal fun SiteWithWarning(host: String, notSecure: Boolean, label: Int = R.string.not_secure, insist: Boolean = false) {
     if (!notSecure) return SiteName(host)
-    val label = stringResource(R.string.not_secure)
+    val labels = listOf(stringResource(label), stringResource(R.string.not_secure)).distinct()
     val style = LocalTextStyle.current
     val measurer = rememberTextMeasurer()
     val gap = 8.dp
     BoxWithConstraints {
         val width = { text: String -> measurer.measure(text, style, maxLines = 1, softWrap = false).size.width }
-        val fits = width(label) + with(LocalDensity.current) { gap.roundToPx() } + width(host) <= constraints.maxWidth
+        val room = constraints.maxWidth - with(LocalDensity.current) { gap.roundToPx() } - width(host)
+        // Insisting, the label's own words come first, beside the host or in its place.
+        val beside = (if (insist) labels.take(1) else labels).firstOrNull { width(it) <= room }
+        val alone = if (beside == null && insist) labels.firstOrNull { width(it) <= constraints.maxWidth } ?: labels.last() else null
         Row(verticalAlignment = Alignment.CenterVertically) {
-            if (fits) {
+            (beside ?: alone)?.let { text ->
                 Text(
-                    label,
+                    text,
                     color = MaterialTheme.colorScheme.error,
                     maxLines = 1,
-                    modifier = Modifier.padding(end = gap).testTag("not-secure-label"),
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(end = if (alone != null) 0.dp else gap).testTag("not-secure-label"),
                 )
             }
-            SiteName(host)
+            if (alone == null) SiteName(host)
         }
     }
 }

@@ -946,6 +946,7 @@
     <string name="certificate_continue_warning">Continue apenas se for um dispositivo seu na sua rede, como seu roteador ou NAS: outra pessoa pode estar se passando por ele. O Okapi então aceita este certificado para %1$s somente neste perfil, até você fechar o app, e um cadeado vermelho riscado no campo de endereço marca o site como Não seguro.</string>
     <string name="certificate_continue">Continuar para %1$s</string>
     <string name="not_secure">Não seguro</string>
+    <string name="password_not_secure">Não seguro para senhas</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Limpar cookies e dados do site</string>
     <string name="site_data_cleared">Cookies e dados do site limpos</string>

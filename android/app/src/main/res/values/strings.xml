@@ -967,6 +967,7 @@
     <string name="certificate_continue_warning">Continue only if this is a device of your own on your network, such as your router or NAS: someone else could be posing as it. Okapi then lets this certificate through for %1$s in this Profile only, until you close the app, and a red crossed-out lock in the address field marks the site Not secure.</string>
     <string name="certificate_continue">Continue to %1$s</string>
     <string name="not_secure">Not secure</string>
+    <string name="password_not_secure">Not secure for passwords</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Clear cookies and site data</string>
     <string name="site_data_cleared">Cookies and site data cleared</string>

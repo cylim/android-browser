@@ -925,6 +925,7 @@
     <string name="certificate_continue_warning">Yalnızca bu, ağınızdaki kendi cihazınızsa devam edin, örneğin yönlendiriciniz veya NAS\'ınız: başka biri onun kılığına giriyor olabilir. Okapi bundan sonra uygulamayı kapatana kadar bu sertifikayı %1$s için yalnızca bu profilde kabul eder ve adres alanındaki kırmızı, üstü çizili kilit siteyi Güvenli değil olarak işaretler.</string>
     <string name="certificate_continue">%1$s adresine devam et</string>
     <string name="not_secure">Güvenli değil</string>
+    <string name="password_not_secure">Şifreler için güvenli değil</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Çerezleri ve site verilerini temizle</string>
     <string name="site_data_cleared">Çerezler ve site verileri temizlendi</string>

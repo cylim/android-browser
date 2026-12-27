@@ -904,6 +904,7 @@
     <string name="certificate_continue_warning">Lanjutkan hanya jika ini perangkat milik Anda di jaringan Anda, seperti router atau NAS Anda: orang lain bisa menyamar sebagai perangkat ini. Okapi lalu menerima sertifikat ini untuk %1$s hanya di profil ini, sampai Anda menutup aplikasi, dan gembok merah yang dicoret di kolom alamat menandai situs ini Tidak aman.</string>
     <string name="certificate_continue">Lanjutkan ke %1$s</string>
     <string name="not_secure">Tidak aman</string>
+    <string name="password_not_secure">Tidak aman untuk sandi</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Hapus cookie dan data situs</string>
     <string name="site_data_cleared">Cookie dan data situs dihapus</string>

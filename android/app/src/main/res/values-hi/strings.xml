@@ -925,6 +925,7 @@
     <string name="certificate_continue_warning">आगे तभी बढ़ें जब यह आपके नेटवर्क पर आपका अपना डिवाइस हो, जैसे आपका राउटर या NAS: कोई और इसका रूप धारण कर सकता है। इसके बाद Okapi यह प्रमाणपत्र %1$s के लिए केवल इसी प्रोफ़ाइल में स्वीकार करेगा, जब तक आप ऐप बंद नहीं करते, और पता फ़ील्ड में लाल, कटा हुआ ताला साइट को असुरक्षित बताएगा।</string>
     <string name="certificate_continue">%1$s पर जारी रखें</string>
     <string name="not_secure">असुरक्षित</string>
+    <string name="password_not_secure">पासवर्ड के लिए असुरक्षित</string>
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">कुकी और साइट डेटा साफ़ करें</string>
     <string name="site_data_cleared">कुकी और साइट डेटा साफ़ किया गया</string>
