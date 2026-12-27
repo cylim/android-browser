@@ -141,6 +141,20 @@ async function forgetHttpsOnlySites(contextId, site) {
   }
 }
 
+// A private store's HSTS entries are in memory only, where nothing lists them, so a site's clear
+// in a Private Tab resets the hosts it knows: the one the person cleared and its site, each as
+// its own page and as a page of the site, whose partition the engine names "(https,<site>)".
+// Other hosts that asked on the site's pages stay until the last Private Tab closes.
+function forgetPrivateHttpsOnlySite(contextId, host, site) {
+  const sss = Cc["@mozilla.org/ssservice;1"].getService(Ci.nsISiteSecurityService);
+  for (const name of new Set([host, site])) {
+    for (const partitionKey of ["", `(https,${site})`]) {
+      const attributes = { geckoViewSessionContextId: contextId, privateBrowsingId: 1, partitionKey };
+      sss.resetState(Services.io.newURI(`https://${name}`), attributes, Ci.nsISiteSecurityService.ExactDomain);
+    }
+  }
+}
+
 this.okapiEngine = class extends ExtensionAPI {
   // An exception without the guard would reach every Profile: the engine forgets it with the guard.
   onShutdown() {
@@ -346,7 +360,8 @@ this.okapiEngine = class extends ExtensionAPI {
               { onDataDeleted: failed => (failed ? reject(new Error(`failed ${failed}`)) : resolve()) },
             );
           });
-          if (!privateMode) await forgetHttpsOnlySites(contextId, site);
+          if (privateMode) forgetPrivateHttpsOnlySite(contextId, host, site);
+          else await forgetHttpsOnlySites(contextId, site);
         },
       },
     };

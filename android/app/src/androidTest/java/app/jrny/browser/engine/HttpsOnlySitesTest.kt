@@ -73,6 +73,18 @@ class HttpsOnlySitesTest {
         assertEquals(HOSTS, sites(other))
     }
 
+    @Test
+    fun clearingOneSitesDataInAPrivateTabForgetsTheSitesOwnHosts() {
+        val finished = AtomicReference<Boolean>()
+        onMain { InsecureSites.clearSiteData("sub.$SITE", clearedPrivate) { finished.set(it) } }
+        await("cleared", timeoutMs = 20_000) { finished.get() != null }
+        assertEquals(true, finished.get())
+        // Nothing lists a private store's entries, so a host that asked on the site's pages stays.
+        assertEquals("the site and the host cleared go", listOf(OTHER_SITE, "a1.okapi-hsts-tracker.example $SITE"), sites(clearedPrivate))
+        assertEquals(HOSTS, sites(cleared))
+        assertEquals(HOSTS, sites(other))
+    }
+
     private fun contextOf(store: WebProfile) = InsecureSites.engineContextId(store.name)
 
     private fun mark(store: WebProfile, host: String) {
