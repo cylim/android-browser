@@ -514,6 +514,8 @@
     <string name="error_dangerous_body">Safe Browsing에서 %1$s을(를) 정보를 훔치거나 기기에 해를 끼치는 사이트로 보고합니다. Okapi에서 열지 않았습니다.</string>
     <string name="error_refused_title">사이트에서 연결을 거부함</string>
     <string name="error_refused_body">%1$s에서 Okapi의 연결을 허용하지 않았습니다. 일시적으로 작동하지 않을 수 있습니다.</string>
+    <string name="error_local_network_title">Okapi가 아직 네트워크에 연결할 수 없습니다</string>
+    <string name="error_local_network_body">%1$s은(는) 라우터나 프린터 같은 네트워크의 기기입니다. Android의 Okapi 설정에서 Okapi가 로컬 네트워크의 기기에 연결하도록 허용한 다음 다시 시도하세요.</string>
     <string name="error_other_title">페이지를 로드할 수 없음</string>
     <string name="error_other_body">%1$s을(를) 로드하는 중 문제가 발생했습니다.</string>
     <string name="error_try_again">다시 시도</string>

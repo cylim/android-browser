@@ -514,6 +514,8 @@
     <string name="error_dangerous_body">Safe Browsing 报告 %1$s 是会窃取信息或损害设备的网站。Okapi 没有打开它。</string>
     <string name="error_refused_title">网站拒绝了连接</string>
     <string name="error_refused_body">%1$s 不允许 Okapi 连接。它可能暂时无法访问。</string>
+    <string name="error_local_network_title">Okapi 暂时无法访问你的网络</string>
+    <string name="error_local_network_body">%1$s 是你网络中的设备，例如路由器或打印机。请在 Android 的 Okapi 设置中允许 Okapi 访问本地网络中的设备，然后重试。</string>
     <string name="error_other_title">无法加载页面</string>
     <string name="error_other_body">加载 %1$s 时出了问题。</string>
     <string name="error_try_again">重试</string>

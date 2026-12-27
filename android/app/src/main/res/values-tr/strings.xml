@@ -525,6 +525,8 @@
     <string name="error_dangerous_body">Safe Browsing, %1$s sitesini bilgi çalan veya cihazlara zarar veren bir site olarak bildiriyor. Okapi açmadı.</string>
     <string name="error_refused_title">Site bağlantıyı reddetti</string>
     <string name="error_refused_body">%1$s, Okapi\'nin bağlanmasına izin vermedi. Geçici olarak çalışmıyor olabilir.</string>
+    <string name="error_local_network_title">Okapi henüz ağınıza ulaşamıyor</string>
+    <string name="error_local_network_body">%1$s ağınızdaki bir cihaz, örneğin bir yönlendirici veya yazıcı. Android\'in Okapi ayarlarında Okapi\'nin yerel ağınızdaki cihazlara ulaşmasına izin verin, sonra tekrar deneyin.</string>
     <string name="error_other_title">Sayfa yüklenemedi</string>
     <string name="error_other_body">%1$s yüklenirken bir sorun oluştu.</string>
     <string name="error_try_again">Yeniden dene</string>

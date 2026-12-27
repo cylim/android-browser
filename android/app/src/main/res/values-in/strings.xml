@@ -514,6 +514,8 @@
     <string name="error_dangerous_body">Safe Browsing melaporkan %1$s sebagai situs yang mencuri informasi atau merusak perangkat. Okapi tidak membukanya.</string>
     <string name="error_refused_title">Situs menolak koneksi</string>
     <string name="error_refused_body">%1$s tidak mengizinkan Okapi terhubung. Mungkin sedang tidak aktif.</string>
+    <string name="error_local_network_title">Okapi belum bisa menjangkau jaringan Anda</string>
+    <string name="error_local_network_body">%1$s adalah perangkat di jaringan Anda, seperti router atau printer. Izinkan Okapi menjangkau perangkat di jaringan lokal Anda di setelan Android untuk Okapi, lalu coba lagi.</string>
     <string name="error_other_title">Halaman tidak dapat dimuat</string>
     <string name="error_other_body">Terjadi kesalahan saat memuat %1$s.</string>
     <string name="error_try_again">Coba lagi</string>

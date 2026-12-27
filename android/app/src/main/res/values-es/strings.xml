@@ -536,6 +536,8 @@
     <string name="error_dangerous_body">Safe Browsing señala %1$s por robar información o dañar dispositivos. Okapi no lo abrió.</string>
     <string name="error_refused_title">El sitio rechazó la conexión</string>
     <string name="error_refused_body">%1$s no dejó que Okapi se conectara. Puede que esté caído por ahora.</string>
+    <string name="error_local_network_title">Okapi aún no puede llegar a tu red</string>
+    <string name="error_local_network_body">%1$s es un dispositivo de tu red, como un router o una impresora. Permite que Okapi llegue a los dispositivos de tu red local en los ajustes de Android para Okapi y vuelve a intentarlo.</string>
     <string name="error_other_title">No se pudo cargar la página</string>
     <string name="error_other_body">Algo salió mal al cargar %1$s.</string>
     <string name="error_try_again">Reintentar</string>

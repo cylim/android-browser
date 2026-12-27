@@ -18,6 +18,12 @@
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <!--
+        From Android 17, the router, printer or NAS whose address the person opens (SPEC, "Data
+        protection"). Asked for only then. Pages still can't reach these devices by themselves.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+
+    <!--
         Passed on to sites only, after the person allowed the site (SPEC, "Site permissions and
         Site settings"). The app itself uses only the camera, for the QR code scanner while it is
         open (SPEC, "Scan a QR code"). MODIFY_AUDIO_SETTINGS lets a video call route its sound.

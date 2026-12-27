@@ -547,6 +547,8 @@
     <string name="error_dangerous_body">Safe Browsing zgłasza %1$s jako kradnącą informacje lub szkodzącą urządzeniom. Okapi jej nie otworzył.</string>
     <string name="error_refused_title">Witryna odrzuciła połączenie</string>
     <string name="error_refused_body">%1$s nie pozwoliła Okapi się połączyć. Może chwilowo nie działać.</string>
+    <string name="error_local_network_title">Okapi nie może jeszcze połączyć się z Twoją siecią</string>
+    <string name="error_local_network_body">%1$s to urządzenie w Twojej sieci, na przykład router lub drukarka. Pozwól Okapi łączyć się z urządzeniami w sieci lokalnej w ustawieniach Androida dla Okapi, a potem spróbuj ponownie.</string>
     <string name="error_other_title">Nie udało się wczytać strony</string>
     <string name="error_other_body">Coś poszło nie tak podczas wczytywania %1$s.</string>
     <string name="error_try_again">Spróbuj ponownie</string>

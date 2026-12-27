@@ -544,6 +544,8 @@
     <string name="error_dangerous_body">Safe Browsing reports %1$s for stealing information or harming devices. Okapi didn\'t open it.</string>
     <string name="error_refused_title">Site refused the connection</string>
     <string name="error_refused_body">%1$s didn\'t let Okapi connect. It may be down for now.</string>
+    <string name="error_local_network_title">Okapi can\'t reach your network yet</string>
+    <string name="error_local_network_body">%1$s is a device on your network, such as a router or a printer. Allow Okapi to reach devices on your local network in Android\'s settings for Okapi, then try again.</string>
     <string name="error_other_title">Page couldn\'t be loaded</string>
     <string name="error_other_body">Something went wrong while loading %1$s.</string>
     <string name="error_try_again">Try again</string>

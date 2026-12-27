@@ -514,6 +514,8 @@
     <string name="error_dangerous_body">Safe Browsing báo cáo %1$s là trang đánh cắp thông tin hoặc gây hại cho thiết bị. Okapi đã không mở trang.</string>
     <string name="error_refused_title">Trang từ chối kết nối</string>
     <string name="error_refused_body">%1$s không cho Okapi kết nối. Trang có thể đang tạm ngừng hoạt động.</string>
+    <string name="error_local_network_title">Okapi chưa thể truy cập mạng của bạn</string>
+    <string name="error_local_network_body">%1$s là một thiết bị trong mạng của bạn, như bộ định tuyến hoặc máy in. Hãy cho phép Okapi truy cập các thiết bị trong mạng cục bộ trong phần cài đặt Android cho Okapi, rồi thử lại.</string>
     <string name="error_other_title">Không tải được trang</string>
     <string name="error_other_body">Đã xảy ra lỗi khi tải %1$s.</string>
     <string name="error_try_again">Thử lại</string>

@@ -514,6 +514,8 @@
     <string name="error_dangerous_body">Safe Browsing は %1$s を、情報を盗んだり端末に害を与えたりするサイトとして報告しています。Okapi は開きませんでした。</string>
     <string name="error_refused_title">サイトが接続を拒否しました</string>
     <string name="error_refused_body">%1$s は Okapi の接続を許可しませんでした。一時的に停止している可能性があります。</string>
+    <string name="error_local_network_title">Okapi はまだネットワークに接続できません</string>
+    <string name="error_local_network_body">%1$s はルーターやプリンターなど、ネットワーク上のデバイスです。Android の Okapi の設定で、ローカル ネットワーク上のデバイスへのアクセスを Okapi に許可してから、もう一度お試しください。</string>
     <string name="error_other_title">ページを読み込めませんでした</string>
     <string name="error_other_body">%1$s の読み込み中に問題が発生しました。</string>
     <string name="error_try_again">再試行</string>

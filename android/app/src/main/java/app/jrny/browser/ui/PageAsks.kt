@@ -98,6 +98,7 @@ fun PageAsks(
     onNotificationsAllowed: (SiteOrigin) -> Unit = {},
 ) {
     PermissionAskHost(tab, profileName, private, onRemember, onNotificationsAllowed)
+    LocalNetworkAskHost(tab)
     tab.storageAccess?.let { ask ->
         StorageAccessDialog(ask, onAnswer = { allow ->
             ask.answer(allow)
@@ -129,6 +130,22 @@ fun PageAsks(
         })
     }
     tab.clientCertificate?.takeUnless { tab.otherAsk }?.let { ClientCertificateChooser(tab, it) }
+}
+
+/**
+ * Asks Android whether Okapi may reach the devices on the person's network, once the person opened
+ * one ([app.jrny.browser.tab.LocalNetwork]), and loads the page again when Android allows it. A
+ * refusal leaves the error page, which says where to allow it.
+ */
+@Composable
+private fun LocalNetworkAskHost(tab: Tab) {
+    val androidAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        tab.localNetworkAsk = false
+        if (granted) tab.reload()
+    }
+    LaunchedEffect(tab, tab.localNetworkAsk) {
+        if (tab.localNetworkAsk) androidAsk.launch(app.jrny.browser.tab.LocalNetwork.PERMISSION)
+    }
 }
 
 /**

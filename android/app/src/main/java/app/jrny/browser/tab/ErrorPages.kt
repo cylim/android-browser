@@ -18,7 +18,7 @@ import org.mozilla.geckoview.WebRequestError
  */
 object ErrorPages {
     /** Why a page didn't load, as the error page says it. */
-    enum class Kind { Offline, TimedOut, NotFound, Insecure, HttpOnly, Dangerous, Refused, Other }
+    enum class Kind { Offline, TimedOut, NotFound, Insecure, HttpOnly, Dangerous, Refused, LocalNetwork, Other }
 
     /**
      * Why [error] stopped a page. Without a network the engine reports an unknown host, or a
@@ -61,6 +61,7 @@ object ErrorPages {
             Kind.HttpOnly -> R.string.error_http_only_title to R.string.error_http_only_body
             Kind.Dangerous -> R.string.error_dangerous_title to R.string.error_dangerous_body
             Kind.Refused -> R.string.error_refused_title to R.string.error_refused_body
+            Kind.LocalNetwork -> R.string.error_local_network_title to R.string.error_local_network_body
             Kind.Other -> R.string.error_other_title to R.string.error_other_body
         }
         val host = failed.toUri().host.orEmpty()

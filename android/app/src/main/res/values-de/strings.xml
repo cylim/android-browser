@@ -525,6 +525,8 @@
     <string name="error_dangerous_body">Safe Browsing meldet %1$s, weil sie Daten stiehlt oder Geräten schadet. Okapi hat sie nicht geöffnet.</string>
     <string name="error_refused_title">Website hat die Verbindung abgelehnt</string>
     <string name="error_refused_body">%1$s hat Okapi keine Verbindung erlaubt. Sie ist vielleicht gerade nicht erreichbar.</string>
+    <string name="error_local_network_title">Okapi kann dein Netzwerk noch nicht erreichen</string>
+    <string name="error_local_network_body">%1$s ist ein Gerät in deinem Netzwerk, etwa ein Router oder ein Drucker. Erlaube Okapi in den Android-Einstellungen für Okapi, Geräte in deinem lokalen Netzwerk zu erreichen, und versuche es dann noch einmal.</string>
     <string name="error_other_title">Seite konnte nicht geladen werden</string>
     <string name="error_other_body">Beim Laden von %1$s ist etwas schiefgegangen.</string>
     <string name="error_try_again">Erneut versuchen</string>

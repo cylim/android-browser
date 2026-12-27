@@ -479,6 +479,12 @@ class Tab(
     var permissionAsk: PermissionAsk? by mutableStateOf(null)
         private set
 
+    /**
+     * True when the person opened a device on their own network that Android doesn't let Okapi
+     * reach yet ([LocalNetwork]): the owner asks Android, then loads the page again.
+     */
+    var localNetworkAsk by mutableStateOf(false)
+
     /** The page's file field waits for files, until [answerFileChooser]. */
     var fileChooser: FileChooserAsk? by mutableStateOf(null)
         private set
@@ -1022,6 +1028,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        if (byPerson && LocalNetwork.blocked(context, address)) localNetworkAsk = true
         started = true
         tappedLoad = false
         if (shown) {
@@ -1606,6 +1613,12 @@ class Tab(
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
             // A device whose certificate another Profile let through is refused here, before
             // anything is sent to it: the engine's exception isn't kept to one Profile.
+            // A tapped link to a device on the person's network, or "Try again" on its error page.
+            if (from == session && request.hasUserGesture && request.target == NavigationDelegate.TARGET_WINDOW_CURRENT &&
+                LocalNetwork.blocked(context, request.uri)
+            ) {
+                main.post { localNetworkAsk = true }
+            }
             if (from == session) {
                 RefusedPage.ifHeldElsewhere(profile, request.uri)?.let { refused ->
                     main.post { if (from == session) refuseCertificate(refused) }
@@ -1741,7 +1754,7 @@ class Tab(
             if (session != this@Tab.session || uri == null) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
-            loadError = ErrorPages.kindOf(error, ErrorPages.online(context))
+            loadError = if (LocalNetwork.blocked(context, uri)) ErrorPages.Kind.LocalNetwork else ErrorPages.kindOf(error, ErrorPages.online(context))
             refusedCertificate = RefusedPage.of(uri, error)
             certificateAsk = null
             title = restoringTitle.orEmpty()

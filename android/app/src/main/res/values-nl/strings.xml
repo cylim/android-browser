@@ -525,6 +525,8 @@
     <string name="error_dangerous_body">Safe Browsing meldt %1$s wegens het stelen van gegevens of het beschadigen van apparaten. Okapi heeft de site niet geopend.</string>
     <string name="error_refused_title">Site weigerde de verbinding</string>
     <string name="error_refused_body">%1$s liet Okapi niet verbinden. De site is misschien even onbereikbaar.</string>
+    <string name="error_local_network_title">Okapi kan je netwerk nog niet bereiken</string>
+    <string name="error_local_network_body">%1$s is een apparaat in je netwerk, zoals een router of een printer. Sta Okapi in de Android-instellingen voor Okapi toe apparaten in je lokale netwerk te bereiken en probeer het dan opnieuw.</string>
     <string name="error_other_title">Pagina kon niet worden geladen</string>
     <string name="error_other_body">Er ging iets mis bij het laden van %1$s.</string>
     <string name="error_try_again">Opnieuw proberen</string>

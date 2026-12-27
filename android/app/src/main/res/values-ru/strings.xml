@@ -547,6 +547,8 @@
     <string name="error_dangerous_body">Safe Browsing сообщает, что %1$s крадёт информацию или вредит устройствам. Okapi его не открыл.</string>
     <string name="error_refused_title">Сайт отклонил подключение</string>
     <string name="error_refused_body">%1$s не разрешил Okapi подключиться. Возможно, сайт временно не работает.</string>
+    <string name="error_local_network_title">Okapi пока не может подключиться к вашей сети</string>
+    <string name="error_local_network_body">%1$s — устройство в вашей сети, например роутер или принтер. Разрешите Okapi доступ к устройствам в локальной сети в настройках Android для Okapi и попробуйте снова.</string>
     <string name="error_other_title">Не удалось загрузить страницу</string>
     <string name="error_other_body">При загрузке %1$s что-то пошло не так.</string>
     <string name="error_try_again">Повторить</string>

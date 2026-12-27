@@ -525,6 +525,8 @@
     <string name="error_dangerous_body">Safe Browsing बताता है कि %1$s जानकारी चुराने या डिवाइस को नुकसान पहुंचाने वाली साइट है। Okapi ने इसे नहीं खोला।</string>
     <string name="error_refused_title">साइट ने कनेक्शन मना कर दिया</string>
     <string name="error_refused_body">%1$s ने Okapi को कनेक्ट नहीं होने दिया। यह कुछ देर के लिए बंद हो सकती है।</string>
+    <string name="error_local_network_title">Okapi अभी आपके नेटवर्क तक नहीं पहुँच सकता</string>
+    <string name="error_local_network_body">%1$s आपके नेटवर्क का एक डिवाइस है, जैसे राउटर या प्रिंटर। Okapi के लिए Android की सेटिंग में Okapi को आपके लोकल नेटवर्क के डिवाइस तक पहुँचने दें, फिर दोबारा कोशिश करें।</string>
     <string name="error_other_title">पेज लोड नहीं हो सका</string>
     <string name="error_other_body">%1$s लोड करते समय कुछ गड़बड़ हो गई।</string>
     <string name="error_try_again">फिर कोशिश करें</string>
