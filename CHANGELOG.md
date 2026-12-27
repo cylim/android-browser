@@ -754,6 +754,21 @@ Everything below is new in 0.1.0, in the order it landed.
 - A middle click or Ctrl+click on a link inside a frame opens it in a new Tab behind, as one in the page does.
 - Google's result links from its 18 largest country sites are read as Link Wrappers too.
 
+### Round six, readers and walk, 2026-12-27
+
+- In a Private Tab, "Clear cookies and site data" also forgets the HSTS marks of the host cleared and its site, as its own page and as a page of the site. Nothing lists a private store's marks, so other hosts that asked on the site's pages stay until the last Private Tab closes. `HttpsOnlySitesTest` fails without the reset.
+- The canonical privacy policy says what the website's says: Settings fetches a site's OpenSearch description only on a tap, and a removed bookmark stays on disk while its Undo is offered.
+- A router, printer or NAS opened by its address loads on Android 17. Android there lets an app reach the local network only with its local network permission, and without it the connection got no answer for 30 seconds. Okapi now asks Android the first time the person opens such an address or taps a link to one, and loads the page again once allowed. Refused, the error page says that Android keeps Okapi off the network and where to allow it. Pages still can't reach these devices. `LocalNetworkTest` checks which addresses count; the ask and both outcomes were observed on the Android 17 phone emulator.
+- On a page over http with a password field, the site stays whole in the address field while the person types the password. The warning is cut short to the room the site leaves, and where even that is too narrow, as on a phone, the red crossed lock is the warning and says "Not secure for passwords" out loud. `AddressSiteUiTest` checks both layouts.
+- Settings search finds the search engines by name or keyword, and "Same as the device" under Theme. "No setting matches" is read out by TalkBack.
+- "Add the search of <site>" goes once an engine of yours searches on any host of that site, not only on the page's own host.
+- Share as image shows the picture in Android's share sheet before it goes.
+- A paused or stopped download says how much of how much it has, in its row and in its notification, also after the app's process ended.
+- Giving cookies to an extension limited to some Profiles ends its limit, and `ExtensionOptionalPermissionsTest` now checks it.
+- The Translate dialog's check rows no longer cut the first letter of a line, and its two language pickers keep 8dp apart at large text. The one-time offer bars keep 16dp on both sides of their text.
+- History's question before removing picked visits is the dialog's title, as the site's question is, and the site's question names no subdomains for an IP address.
+- "Move to the other window" asks "Move to <Profile>?" with the Move's warning and a Move button, instead of a Profile picker with one choice.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
