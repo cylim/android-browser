@@ -37,12 +37,15 @@ open class CustomTabActivity : PageWindowActivity() {
         this.request = request
         val app = application as JrnyApplication
         val repositories = app.repositories
-        val rule = repositories.siteRules.ruleFor(request.url, app.services.linkWrappers.list.value.wrappers)
+        val wrappers = app.services.linkWrappers.list.value.wrappers
+        // Without its tracking parameters, as any link from another app (SPEC, "Tracking parameters").
+        val url = wrappers.withoutTracking(request.url)
+        val rule = repositories.siteRules.ruleFor(url, wrappers)
         // Else the Active Profile: the Profile of the browser window used last (SPEC, "Two browser windows").
         val shown = rule?.profileId ?: app.services.windows.focusedLast?.profile
         val profile = shown?.let { id -> repositories.profiles.profiles.first().firstOrNull { it.id == id } }
             ?: repositories.profiles.activeProfile.filterNotNull().first()
-        return profile to request.url
+        return profile to url
     }
 
     @Composable

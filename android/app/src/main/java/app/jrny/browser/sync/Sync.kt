@@ -357,7 +357,8 @@ class Sync(
         val time = now()
         devices.flatMap { it.sent }.filter { it.to in me && it.id !in opened && abs(time - it.sentAt) < SyncSends.KEEP_MS }.distinctBy { it.id }.sortedBy { it.sentAt }.forEach { tab ->
             val profile = here[aliases[tab.profile] ?: tab.profile] ?: return@forEach
-            if (openTab(profile, tab.url, tab.title)) opened[tab.id] = now()
+            // The sending device may be older, and send them (SPEC, "Tracking parameters").
+            if (openTab(profile, app.jrny.browser.address.TrackingParameters.strip(tab.url), tab.title)) opened[tab.id] = now()
         }
         return sends.copy(opened = opened)
     }

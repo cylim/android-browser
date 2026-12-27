@@ -59,6 +59,7 @@ import app.jrny.browser.library.ProfilePages
 import app.jrny.browser.library.Visit
 import app.jrny.browser.library.VisitRecorder
 import app.jrny.browser.address.AddressInput
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.media.MediaPlayback
 import app.jrny.browser.media.Recording
@@ -2325,8 +2326,10 @@ class BrowserState(
      * Profile; without one the link opens in the Active Profile. The caller checks that [url] is
      * a web address.
      */
-    fun openIncomingLink(url: String) {
+    fun openIncomingLink(link: String) {
         scope.launch {
+            // Before the rule is chosen, so it judges the address the Tab loads.
+            val url = linkWrappers.value.wrappers.withoutTracking(link)
             // The Profile can be deleted between choosing it and opening the Tab. Then nothing is
             // opened there, its rules are gone with it, and the next try chooses again.
             repeat(INCOMING_LINK_ATTEMPTS) {
@@ -2745,7 +2748,7 @@ class BrowserState(
      */
     suspend fun openShortcut(id: String): Boolean {
         val shortcut = shortcutRepository.find(id) ?: return false
-        val opened = tabRepository.openIn(shortcut.profileId, shortcut.url) ?: return false
+        val opened = tabRepository.openIn(shortcut.profileId, TrackingParameters.strip(shortcut.url)) ?: return false
         privateTabs.select(shortcut.profileId, null)
         visitFirstPage(opened)
         return true

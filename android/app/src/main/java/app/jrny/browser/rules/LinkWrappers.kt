@@ -1,5 +1,6 @@
 package app.jrny.browser.rules
 
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.address.WebAddress
 import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
@@ -156,6 +157,14 @@ class LinkWrappers(val all: List<LinkWrapper>) {
      * inside a wrapper is read through too, [MAX_DEPTH] deep.
      */
     fun unwrap(url: String): String? = layers(url).drop(1).lastOrNull()
+
+    /**
+     * [url] without its tracking parameters, as a link from another app opens (SPEC, "Tracking
+     * parameters"), unless a wrapper covers it: the wrapper's site may check every parameter of
+     * its own link, as Safe Links signs its query, so that link stays as it came. The address it
+     * carries loses them when the wrapper redirects the Tab there.
+     */
+    fun withoutTracking(url: String): String = if (all.any { it.pattern.matches(url) }) url else TrackingParameters.strip(url)
 
     /** [url], then each address it carries, outermost first, as far as [unwrap] reads. */
     fun layers(url: String): List<String> {

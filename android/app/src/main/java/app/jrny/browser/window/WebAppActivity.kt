@@ -12,6 +12,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import app.jrny.browser.JrnyApplication
 import app.jrny.browser.R
+import app.jrny.browser.address.TrackingParameters
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.shortcut.HomeShortcuts
 import app.jrny.browser.ui.SystemBarsFollowTheme
@@ -55,7 +56,7 @@ class WebAppActivity : PageWindowActivity() {
         )
         app.backgroundColor?.let { window.decorView.setBackgroundColor(it) }
         app.orientation?.let { requestedOrientation = it.requested }
-        return profile to shortcut.url
+        return profile to TrackingParameters.strip(shortcut.url)
     }
 
     @Composable
