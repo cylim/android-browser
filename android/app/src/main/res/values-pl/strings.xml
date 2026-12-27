@@ -725,6 +725,7 @@
     <string name="connection_secure_body">To, co wysyłasz do tej witryny, na przykład hasła czy numery kart, jest szyfrowane w drodze, więc inni w sieci nie mogą tego odczytać.</string>
     <string name="connection_partly_secure_body">Części tej strony, na przykład obrazy, przychodzą przez połączenie, które inni w sieci mogą odczytać lub zmienić.</string>
     <string name="connection_not_secure_body">Inni w sieci mogą odczytać lub zmienić to, co wysyłasz do tej witryny, i to, co ona Ci pokazuje. Nie wpisuj tu haseł ani numerów kart.</string>
+    <string name="connection_fell_back">Okapi najpierw prosi każdą witrynę o bezpieczne połączenie. %1$s go nie miała, więc strona otworzyła się przez http.</string>
     <string name="certificate">Certyfikat</string>
     <string name="certificate_issued_to">Wystawiony dla</string>
     <string name="certificate_issued_by">Wystawiony przez</string>
@@ -806,6 +807,7 @@
     <string name="trust_device_certificates_explanation">Wyłączone, dopóki tego nie włączysz. Urząd certyfikacji zainstalowany w ustawieniach Androida, przez Ciebie, pracę lub szkołę, może wtedy poręczyć za każdą witrynę, a kto ma jego klucz, może czytać i zmieniać Twoje bezpieczne strony. Włącz tylko wtedy, gdy potrzebuje tego sieć, której ufasz.</string>
     <string name="error_http_only_title">Brak bezpiecznego połączenia</string>
     <string name="error_http_only_body">%1$s nie oferuje bezpiecznego połączenia, więc Okapi jej nie otworzył. Przez http każdy w sieci może odczytać i zmienić stronę oraz to, co wysyłasz.</string>
+    <string name="error_was_secure_body">%1$s otwierała się wcześniej w tym profilu przez bezpieczne połączenie, ale teraz go nie ma, więc Okapi jej nie otworzył. Ktoś w tej sieci może ją blokować. Przez http każdy w sieci może czytać i zmieniać stronę i to, co wysyłasz.</string>
     <string name="error_open_insecure">Kontynuuj przez http</string>
     <string name="global_privacy_control">Proś witryny, by nie sprzedawały ani nie udostępniały moich danych</string>
     <string name="global_privacy_control_explanation">Wysyła Global Privacy Control z każdą stroną. W niektórych miejscach, na przykład w Kalifornii, prawo nakazuje witrynom go przestrzegać. Karty prywatne zawsze go wysyłają.</string>

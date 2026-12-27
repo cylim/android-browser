@@ -713,6 +713,13 @@ abstract class HistoryDao {
     @Query("DELETE FROM history WHERE profileId = :profileId AND visitedAt >= :since")
     abstract suspend fun clear(profileId: Long, since: Long)
 
+    /** Whether [profileId] visited a page at [origin], such as `https://example.com`: its scheme, host and port. */
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM history WHERE profileId = :profileId AND (url = :origin OR " +
+            "substr(url, 1, length(:origin) + 1) IN (:origin || '/', :origin || '?', :origin || '#')))",
+    )
+    abstract suspend fun visited(profileId: Long, origin: String): Boolean
+
     /** The address of each of [profileId]'s visits, to find a site's in Kotlin, which knows its subdomains. */
     @Query("SELECT id, url FROM history WHERE profileId = :profileId")
     abstract suspend fun addresses(profileId: Long): List<VisitAddress>

@@ -668,6 +668,7 @@
     <string name="connection_secure_body">パスワードやカード番号など、このサイトに送る内容は途中で暗号化されるため、ネットワーク上のほかの人には読めません。</string>
     <string name="connection_partly_secure_body">画像など、このページの一部は、ネットワーク上のほかの人が読んだり変更したりできる接続で届いています。</string>
     <string name="connection_not_secure_body">このサイトに送る内容とサイトが表示する内容は、ネットワーク上のほかの人が読んだり変更したりできます。ここにパスワードやカード番号を入力しないでください。</string>
+    <string name="connection_fell_back">Okapi はまずすべてのサイトに安全な接続を求めます。%1$s には安全な接続がなかったため、ページは http で開きました。</string>
     <string name="certificate">証明書</string>
     <string name="certificate_issued_to">発行先</string>
     <string name="certificate_issued_by">発行元</string>
@@ -746,6 +747,7 @@
     <string name="trust_device_certificates_explanation">オンにするまではオフです。オンにすると、あなたや職場、学校が Android の設定にインストールした認証局がどのサイトでも保証でき、その鍵を持つ人は安全なページを読んだり変えたりできます。信頼できるネットワークで必要なときだけオンにしてください。</string>
     <string name="error_http_only_title">安全な接続がありません</string>
     <string name="error_http_only_body">%1$s は安全な接続を提供していないため、Okapi は開きませんでした。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>
+    <string name="error_was_secure_body">%1$s はこのプロファイルで以前は安全な接続で開きましたが、今は安全な接続がないため、Okapi は開きませんでした。このネットワーク上の誰かがブロックしている可能性があります。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>
     <string name="error_open_insecure">http で続行</string>
     <string name="global_privacy_control">データを販売・共有しないようサイトに伝える</string>
     <string name="global_privacy_control_explanation">すべてのページに Global Privacy Control を送ります。カリフォルニアなど一部の地域では、法律でサイトにこれに従う義務があります。プライベートタブは常に送ります。</string>

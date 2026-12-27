@@ -763,6 +763,7 @@
     <string name="connection_secure_body">ما ترسله إلى هذا الموقع، مثل كلمات المرور أو أرقام البطاقات، مشفّر في طريقه، فلا يستطيع الآخرون على الشبكة قراءته.</string>
     <string name="connection_partly_secure_body">أجزاء من هذه الصفحة، مثل الصور، تأتي عبر اتصال يمكن للآخرين على الشبكة قراءته أو تغييره.</string>
     <string name="connection_not_secure_body">يمكن للآخرين على الشبكة قراءة ما ترسله إلى هذا الموقع وما يعرضه لك أو تغييره. لا تكتب كلمات مرور أو أرقام بطاقات هنا.</string>
+    <string name="connection_fell_back">يطلب Okapi من كل موقع اتصالًا آمنًا أولًا. لم يكن لدى %1$s اتصال آمن، لذا فُتحت الصفحة عبر http.</string>
     <string name="certificate">الشهادة</string>
     <string name="certificate_issued_to">صادرة إلى</string>
     <string name="certificate_issued_by">صادرة من</string>
@@ -846,6 +847,7 @@
     <string name="trust_device_certificates_explanation">متوقف ما لم تشغّله. عندها يمكن لجهة إصدار شهادات مثبتة في إعدادات Android، ثبّتها أنت أو عملك أو مدرستك، أن تضمن أي موقع، ويستطيع من يملك مفتاحها قراءة صفحاتك الآمنة وتغييرها. شغّله فقط عندما تحتاجه شبكة تثق بها.</string>
     <string name="error_http_only_title">لا يوجد اتصال آمن</string>
     <string name="error_http_only_body">لا يوفّر %1$s اتصالًا آمنًا، لذا لم يفتحه Okapi. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>
+    <string name="error_was_secure_body">فُتح %1$s عبر اتصال آمن من قبل في هذا الملف الشخصي، لكنه بلا اتصال آمن الآن، لذا لم يفتحه Okapi. ربما يحجبه أحد على هذه الشبكة. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>
     <string name="error_open_insecure">المتابعة عبر http</string>
     <string name="global_privacy_control">أخبر المواقع بعدم بيع بياناتي أو مشاركتها</string>
     <string name="global_privacy_control_explanation">يرسل Global Privacy Control مع كل صفحة. في بعض الأماكن، مثل كاليفورنيا، يُلزم القانون المواقع باتباعه. ترسله علامات التبويب الخاصة دائمًا.</string>

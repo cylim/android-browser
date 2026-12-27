@@ -706,6 +706,7 @@
     <string name="connection_secure_body">Ce que vous envoyez à ce site, comme des mots de passe ou des numéros de carte, est chiffré en chemin, donc les autres sur le réseau ne peuvent pas le lire.</string>
     <string name="connection_partly_secure_body">Des parties de cette page, comme des images, arrivent par une connexion que les autres sur le réseau peuvent lire ou modifier.</string>
     <string name="connection_not_secure_body">Les autres sur le réseau peuvent lire ou modifier ce que vous envoyez à ce site et ce qu\'il vous montre. Ne saisissez pas de mots de passe ni de numéros de carte ici.</string>
+    <string name="connection_fell_back">Okapi demande d’abord une connexion sécurisée à chaque site. %1$s n’en avait pas, donc la page s’est ouverte en http.</string>
     <string name="certificate">Certificat</string>
     <string name="certificate_issued_to">Délivré à</string>
     <string name="certificate_issued_by">Délivré par</string>
@@ -786,6 +787,7 @@
     <string name="trust_device_certificates_explanation">Désactivé tant que vous ne l\'activez pas. Une autorité de certification installée dans les paramètres d\'Android, par vous, votre travail ou votre école, peut alors se porter garante de n\'importe quel site, et qui détient sa clé peut lire et modifier vos pages sécurisées. Activez-le seulement quand un réseau de confiance en a besoin.</string>
     <string name="error_http_only_title">Pas de connexion sécurisée</string>
     <string name="error_http_only_body">%1$s n\'offre pas de connexion sécurisée, donc Okapi ne l\'a pas ouvert. En http, n\'importe qui sur le réseau peut lire et modifier la page et ce que vous envoyez.</string>
+    <string name="error_was_secure_body">%1$s s’est déjà ouvert avec une connexion sécurisée dans ce profil, mais il n’en a plus, donc Okapi ne l’a pas ouvert. Quelqu’un sur ce réseau le bloque peut-être. En http, n’importe qui sur le réseau peut lire et modifier la page et ce que vous envoyez.</string>
     <string name="error_open_insecure">Continuer en http</string>
     <string name="global_privacy_control">Demander aux sites de ne pas vendre ni partager mes données</string>
     <string name="global_privacy_control_explanation">Envoie Global Privacy Control avec chaque page. Dans certains endroits, comme la Californie, la loi oblige les sites à le respecter. Les onglets privés l\'envoient toujours.</string>

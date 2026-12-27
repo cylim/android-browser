@@ -687,6 +687,7 @@
     <string name="connection_secure_body">Wat je naar deze site stuurt, zoals wachtwoorden of kaartnummers, wordt onderweg versleuteld, zodat anderen op het netwerk het niet kunnen lezen.</string>
     <string name="connection_partly_secure_body">Delen van deze pagina, zoals afbeeldingen, komen via een verbinding die anderen op het netwerk kunnen lezen of wijzigen.</string>
     <string name="connection_not_secure_body">Anderen op het netwerk kunnen lezen of wijzigen wat je naar deze site stuurt en wat die je toont. Typ hier geen wachtwoorden of kaartnummers.</string>
+    <string name="connection_fell_back">Okapi vraagt elke website eerst om een beveiligde verbinding. %1$s had er geen, dus de pagina is via http geopend.</string>
     <string name="certificate">Certificaat</string>
     <string name="certificate_issued_to">Uitgegeven aan</string>
     <string name="certificate_issued_by">Uitgegeven door</string>
@@ -766,6 +767,7 @@
     <string name="trust_device_certificates_explanation">Uit tot je het aanzet. Een certificaatautoriteit die jij, je werk of je school in de Android-instellingen heeft geïnstalleerd, kan dan voor elke site instaan, en wie de sleutel ervan heeft, kan je beveiligde pagina\'s lezen en wijzigen. Zet het alleen aan als een netwerk dat je vertrouwt het nodig heeft.</string>
     <string name="error_http_only_title">Geen beveiligde verbinding</string>
     <string name="error_http_only_body">%1$s biedt geen beveiligde verbinding, dus Okapi heeft de site niet geopend. Via http kan iedereen op het netwerk de pagina en wat je verstuurt lezen en wijzigen.</string>
+    <string name="error_was_secure_body">%1$s is in dit profiel eerder via een beveiligde verbinding geopend, maar heeft er nu geen, dus Okapi heeft de website niet geopend. Misschien blokkeert iemand op dit netwerk hem. Via http kan iedereen op het netwerk de pagina en wat je verstuurt lezen en wijzigen.</string>
     <string name="error_open_insecure">Doorgaan via http</string>
     <string name="global_privacy_control">Sites vragen mijn gegevens niet te verkopen of te delen</string>
     <string name="global_privacy_control_explanation">Stuurt Global Privacy Control mee met elke pagina. Op sommige plaatsen, zoals Californië, verplicht de wet sites zich eraan te houden. Privétabbladen sturen het altijd.</string>

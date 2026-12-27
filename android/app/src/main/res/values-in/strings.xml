@@ -668,6 +668,7 @@
     <string name="connection_secure_body">Yang Anda kirim ke situs ini, seperti sandi atau nomor kartu, dienkripsi selama perjalanan, sehingga orang lain di jaringan tidak dapat membacanya.</string>
     <string name="connection_partly_secure_body">Sebagian halaman ini, seperti gambar, datang melalui koneksi yang dapat dibaca atau diubah orang lain di jaringan.</string>
     <string name="connection_not_secure_body">Orang lain di jaringan dapat membaca atau mengubah yang Anda kirim ke situs ini dan yang ditampilkannya kepada Anda. Jangan masukkan sandi atau nomor kartu di sini.</string>
+    <string name="connection_fell_back">Okapi meminta koneksi aman ke setiap situs terlebih dahulu. %1$s tidak memilikinya, jadi halaman dibuka lewat http.</string>
     <string name="certificate">Sertifikat</string>
     <string name="certificate_issued_to">Diterbitkan untuk</string>
     <string name="certificate_issued_by">Diterbitkan oleh</string>
@@ -746,6 +747,7 @@
     <string name="trust_device_certificates_explanation">Nonaktif kecuali Anda mengaktifkannya. Otoritas sertifikat yang dipasang di setelan Android, oleh Anda, kantor, atau sekolah Anda, lalu dapat menjamin situs apa pun, dan siapa pun yang memegang kuncinya dapat membaca dan mengubah halaman aman Anda. Aktifkan hanya saat jaringan yang Anda percayai memerlukannya.</string>
     <string name="error_http_only_title">Tidak ada koneksi aman</string>
     <string name="error_http_only_body">%1$s tidak menawarkan koneksi aman, jadi Okapi tidak membukanya. Melalui http, siapa pun di jaringan dapat membaca dan mengubah halaman serta yang Anda kirim.</string>
+    <string name="error_was_secure_body">%1$s pernah dibuka lewat koneksi aman di profil ini, tetapi sekarang tidak memilikinya, jadi Okapi tidak membukanya. Mungkin ada yang memblokirnya di jaringan ini. Lewat http, siapa pun di jaringan dapat membaca dan mengubah halaman dan apa yang Anda kirim.</string>
     <string name="error_open_insecure">Lanjutkan melalui http</string>
     <string name="global_privacy_control">Minta situs untuk tidak menjual atau membagikan data saya</string>
     <string name="global_privacy_control_explanation">Mengirim Global Privacy Control dengan setiap halaman. Di beberapa tempat, seperti California, hukum mewajibkan situs mematuhinya. Tab pribadi selalu mengirimnya.</string>

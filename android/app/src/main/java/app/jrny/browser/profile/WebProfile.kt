@@ -57,6 +57,11 @@ class WebProfile private constructor(
         fun idOf(store: WebProfile): ProfileId? =
             store.name.takeIf { !store.isPrivate && it.startsWith(PREFIX) }?.removePrefix(PREFIX)?.let(::ProfileId)
 
+        /** The Profile [store] belongs to: its own store, or one of its private or ephemeral stores. */
+        fun ownerOf(store: WebProfile): ProfileId? = idOf(store)
+            ?: OWNED.matchEntire(store.name)?.groupValues?.get(1)?.let(::ProfileId)
+
         private const val PREFIX = "jrny-profile-"
+        private val OWNED = Regex("jrny-(?:private|ephemeral)-(.+)-[0-9]+")
     }
 }

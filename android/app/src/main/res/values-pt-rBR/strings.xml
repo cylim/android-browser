@@ -706,6 +706,7 @@
     <string name="connection_secure_body">O que você envia a este site, como senhas ou números de cartão, é criptografado no caminho, então outras pessoas na rede não conseguem ler.</string>
     <string name="connection_partly_secure_body">Partes desta página, como imagens, chegam por uma conexão que outras pessoas na rede podem ler ou mudar.</string>
     <string name="connection_not_secure_body">Outras pessoas na rede podem ler ou mudar o que você envia a este site e o que ele mostra. Não digite senhas nem números de cartão aqui.</string>
+    <string name="connection_fell_back">O Okapi pede primeiro uma conexão segura a cada site. %1$s não tinha nenhuma, então a página abriu por http.</string>
     <string name="certificate">Certificado</string>
     <string name="certificate_issued_to">Emitido para</string>
     <string name="certificate_issued_by">Emitido por</string>
@@ -786,6 +787,7 @@
     <string name="trust_device_certificates_explanation">Desativado até você ativar. Uma autoridade certificadora instalada nas configurações do Android, por você, seu trabalho ou sua escola, pode então garantir qualquer site, e quem tem a chave dela pode ler e alterar suas páginas seguras. Ative só quando uma rede em que você confia precisar.</string>
     <string name="error_http_only_title">Sem conexão segura</string>
     <string name="error_http_only_body">%1$s não oferece uma conexão segura, então o Okapi não o abriu. Por http, qualquer pessoa na rede pode ler e mudar a página e o que você envia.</string>
+    <string name="error_was_secure_body">%1$s já abriu com uma conexão segura neste perfil, mas agora não tem nenhuma, então o Okapi não o abriu. Alguém nesta rede pode estar bloqueando. Por http, qualquer pessoa na rede pode ler e alterar a página e o que você envia.</string>
     <string name="error_open_insecure">Continuar por http</string>
     <string name="global_privacy_control">Pedir aos sites que não vendam nem compartilhem meus dados</string>
     <string name="global_privacy_control_explanation">Envia o Global Privacy Control com cada página. Em alguns lugares, como a Califórnia, a lei obriga os sites a segui-lo. As abas privadas sempre o enviam.</string>

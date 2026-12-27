@@ -687,6 +687,7 @@
     <string name="connection_secure_body">इस साइट को आप जो भेजते हैं, जैसे पासवर्ड या कार्ड नंबर, वह रास्ते में एन्क्रिप्ट रहता है, इसलिए नेटवर्क पर दूसरे उसे पढ़ नहीं सकते।</string>
     <string name="connection_partly_secure_body">इस पेज के कुछ हिस्से, जैसे इमेज, ऐसे कनेक्शन से आते हैं जिसे नेटवर्क पर दूसरे पढ़ या बदल सकते हैं।</string>
     <string name="connection_not_secure_body">नेटवर्क पर दूसरे वह पढ़ या बदल सकते हैं जो आप इस साइट को भेजते हैं और जो यह आपको दिखाती है। यहां पासवर्ड या कार्ड नंबर न डालें।</string>
+    <string name="connection_fell_back">Okapi हर साइट से पहले सुरक्षित कनेक्शन माँगता है। %1$s के पास कोई नहीं था, इसलिए पेज http पर खुला।</string>
     <string name="certificate">सर्टिफ़िकेट</string>
     <string name="certificate_issued_to">किसे जारी हुआ</string>
     <string name="certificate_issued_by">किसने जारी किया</string>
@@ -766,6 +767,7 @@
     <string name="trust_device_certificates_explanation">जब तक आप इसे चालू न करें, यह बंद रहता है। तब Android की सेटिंग में आपके, आपके दफ़्तर या स्कूल द्वारा इंस्टॉल की गई सर्टिफ़िकेट अथॉरिटी किसी भी साइट की पुष्टि कर सकती है, और जिसके पास उसकी कुंजी है वह आपके सुरक्षित पेज पढ़ और बदल सकता है। इसे तभी चालू करें जब किसी भरोसेमंद नेटवर्क को इसकी ज़रूरत हो।</string>
     <string name="error_http_only_title">कोई सुरक्षित कनेक्शन नहीं</string>
     <string name="error_http_only_body">%1$s सुरक्षित कनेक्शन नहीं देती, इसलिए Okapi ने इसे नहीं खोला। http पर नेटवर्क का कोई भी व्यक्ति पेज और आपकी भेजी चीज़ें पढ़ और बदल सकता है।</string>
+    <string name="error_was_secure_body">%1$s इस प्रोफ़ाइल में पहले सुरक्षित कनेक्शन पर खुला था, पर अब उसके पास कोई नहीं है, इसलिए Okapi ने उसे नहीं खोला। हो सकता है इस नेटवर्क पर कोई उसे रोक रहा हो। http पर, नेटवर्क पर कोई भी पेज और आपके भेजे गए डेटा को पढ़ और बदल सकता है।</string>
     <string name="error_open_insecure">http पर जारी रखें</string>
     <string name="global_privacy_control">साइटों से कहें कि मेरा डेटा न बेचें या शेयर न करें</string>
     <string name="global_privacy_control_explanation">हर पेज के साथ Global Privacy Control भेजता है। कुछ जगहों पर, जैसे कैलिफ़ोर्निया में, कानून साइटों से इसका पालन करवाता है। निजी टैब इसे हमेशा भेजते हैं।</string>

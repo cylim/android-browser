@@ -706,6 +706,7 @@
     <string name="connection_secure_body">Lo que envías a este sitio, como contraseñas o números de tarjeta, va cifrado por el camino, así que otros en la red no pueden leerlo.</string>
     <string name="connection_partly_secure_body">Partes de esta página, como imágenes, llegan por una conexión que otros en la red pueden leer o cambiar.</string>
     <string name="connection_not_secure_body">Otros en la red pueden leer o cambiar lo que envías a este sitio y lo que te muestra. No escribas contraseñas ni números de tarjeta aquí.</string>
+    <string name="connection_fell_back">Okapi pide primero una conexión segura a cada sitio. %1$s no tenía ninguna, así que la página se abrió por http.</string>
     <string name="certificate">Certificado</string>
     <string name="certificate_issued_to">Emitido para</string>
     <string name="certificate_issued_by">Emitido por</string>
@@ -786,6 +787,7 @@
     <string name="trust_device_certificates_explanation">Desactivado salvo que lo actives. Una autoridad de certificación instalada en los ajustes de Android, por ti, tu trabajo o tu centro de estudios, puede entonces avalar cualquier sitio, y quien tenga su clave puede leer y cambiar tus páginas seguras. Actívalo solo cuando lo necesite una red en la que confías.</string>
     <string name="error_http_only_title">Sin conexión segura</string>
     <string name="error_http_only_body">%1$s no ofrece una conexión segura, así que Okapi no lo abrió. Por http, cualquiera en la red puede leer y cambiar la página y lo que envías.</string>
+    <string name="error_was_secure_body">%1$s se abrió antes con una conexión segura en este perfil, pero ahora no tiene ninguna, así que Okapi no lo abrió. Puede que alguien en esta red lo esté bloqueando. Por http, cualquiera en la red puede leer y cambiar la página y lo que envías.</string>
     <string name="error_open_insecure">Continuar por http</string>
     <string name="global_privacy_control">Pedir a los sitios que no vendan ni compartan mis datos</string>
     <string name="global_privacy_control_explanation">Envía Global Privacy Control con cada página. En algunos lugares, como California, la ley obliga a los sitios a respetarlo. Las pestañas privadas siempre lo envían.</string>

@@ -706,6 +706,7 @@
     <string name="connection_secure_body">Ciò che invii a questo sito, come password o numeri di carta, viene crittografato lungo il percorso, quindi altri sulla rete non possono leggerlo.</string>
     <string name="connection_partly_secure_body">Parti di questa pagina, come le immagini, arrivano tramite una connessione che altri sulla rete possono leggere o modificare.</string>
     <string name="connection_not_secure_body">Altri sulla rete possono leggere o modificare ciò che invii a questo sito e ciò che ti mostra. Non digitare qui password o numeri di carta.</string>
+    <string name="connection_fell_back">Okapi chiede prima a ogni sito una connessione sicura. %1$s non ne aveva, quindi la pagina si è aperta in http.</string>
     <string name="certificate">Certificato</string>
     <string name="certificate_issued_to">Rilasciato a</string>
     <string name="certificate_issued_by">Rilasciato da</string>
@@ -786,6 +787,7 @@
     <string name="trust_device_certificates_explanation">Disattivata finché non la attivi. Un\'autorità di certificazione installata nelle impostazioni di Android, da te, dal lavoro o dalla scuola, può allora garantire per qualsiasi sito, e chi ne ha la chiave può leggere e modificare le tue pagine sicure. Attivala solo quando serve a una rete di cui ti fidi.</string>
     <string name="error_http_only_title">Nessuna connessione sicura</string>
     <string name="error_http_only_body">%1$s non offre una connessione sicura, quindi Okapi non l\'ha aperto. Tramite http, chiunque sulla rete può leggere e modificare la pagina e ciò che invii.</string>
+    <string name="error_was_secure_body">%1$s si è già aperto con una connessione sicura in questo profilo, ma ora non ne ha, quindi Okapi non l’ha aperto. Qualcuno su questa rete potrebbe bloccarlo. In http, chiunque sulla rete può leggere e modificare la pagina e ciò che invii.</string>
     <string name="error_open_insecure">Continua tramite http</string>
     <string name="global_privacy_control">Chiedi ai siti di non vendere né condividere i miei dati</string>
     <string name="global_privacy_control_explanation">Invia Global Privacy Control con ogni pagina. In alcuni luoghi, come la California, la legge obbliga i siti a rispettarlo. Le schede private lo inviano sempre.</string>

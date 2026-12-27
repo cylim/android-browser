@@ -52,13 +52,13 @@ object ErrorPages {
      * the app's own background and text, and its button and link take the accent of the Tab's
      * Profile [color], as the browser's do (SPEC, "Styling"), or the app's own without one.
      */
-    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, color: ProfileColor? = null, certificateDetails: Boolean = false): String {
+    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, color: ProfileColor? = null, certificateDetails: Boolean = false, wasSecure: Boolean = false): String {
         val (title, body) = when (kind) {
             Kind.Offline -> R.string.error_offline_title to R.string.error_offline_body
             Kind.TimedOut -> R.string.error_timed_out_title to R.string.error_timed_out_body
             Kind.NotFound -> R.string.error_not_found_title to R.string.error_not_found_body
             Kind.Insecure -> R.string.error_insecure_title to R.string.error_insecure_body
-            Kind.HttpOnly -> R.string.error_http_only_title to R.string.error_http_only_body
+            Kind.HttpOnly -> R.string.error_http_only_title to if (wasSecure) R.string.error_was_secure_body else R.string.error_http_only_body
             Kind.Dangerous -> R.string.error_dangerous_title to R.string.error_dangerous_body
             Kind.Refused -> R.string.error_refused_title to R.string.error_refused_body
             Kind.LocalNetwork -> R.string.error_local_network_title to R.string.error_local_network_body

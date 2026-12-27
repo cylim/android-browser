@@ -687,6 +687,7 @@
     <string name="connection_secure_body">Was du an diese Website sendest, etwa Passwörter oder Kartennummern, wird unterwegs verschlüsselt, sodass andere im Netzwerk es nicht lesen können.</string>
     <string name="connection_partly_secure_body">Teile dieser Seite, etwa Bilder, kommen über eine Verbindung, die andere im Netzwerk lesen oder ändern können.</string>
     <string name="connection_not_secure_body">Andere im Netzwerk können lesen oder ändern, was du an diese Website sendest und was sie dir zeigt. Gib hier keine Passwörter oder Kartennummern ein.</string>
+    <string name="connection_fell_back">Okapi fragt jede Website zuerst nach einer sicheren Verbindung. %1$s hatte keine, daher wurde die Seite über http geöffnet.</string>
     <string name="certificate">Zertifikat</string>
     <string name="certificate_issued_to">Ausgestellt für</string>
     <string name="certificate_issued_by">Ausgestellt von</string>
@@ -766,6 +767,7 @@
     <string name="trust_device_certificates_explanation">Aus, bis du es einschaltest. Eine Zertifizierungsstelle, die du, deine Arbeit oder deine Schule in den Android-Einstellungen installiert hat, kann dann für jede Website bürgen, und wer ihren Schlüssel hat, kann deine sicheren Seiten lesen und ändern. Schalte es nur ein, wenn ein Netzwerk, dem du vertraust, es braucht.</string>
     <string name="error_http_only_title">Keine sichere Verbindung</string>
     <string name="error_http_only_body">%1$s bietet keine sichere Verbindung, daher hat Okapi die Website nicht geöffnet. Über http kann jeder im Netzwerk die Seite und was du sendest lesen und ändern.</string>
+    <string name="error_was_secure_body">%1$s wurde in diesem Profil schon über eine sichere Verbindung geöffnet, hat jetzt aber keine, daher hat Okapi die Website nicht geöffnet. Vielleicht blockiert sie jemand in diesem Netzwerk. Über http kann jeder im Netzwerk die Seite und was du sendest lesen und ändern.</string>
     <string name="error_open_insecure">Über http fortfahren</string>
     <string name="global_privacy_control">Websites sagen, meine Daten nicht zu verkaufen oder weiterzugeben</string>
     <string name="global_privacy_control_explanation">Sendet Global Privacy Control mit jeder Seite. An manchen Orten, etwa in Kalifornien, verpflichtet das Gesetz Websites, sich daran zu halten. Private Tabs senden es immer.</string>

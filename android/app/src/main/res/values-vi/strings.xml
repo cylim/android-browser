@@ -668,6 +668,7 @@
     <string name="connection_secure_body">Những gì bạn gửi đến trang này, như mật khẩu hay số thẻ, được mã hóa trên đường truyền nên người khác trong mạng không đọc được.</string>
     <string name="connection_partly_secure_body">Một số phần của trang này, như hình ảnh, đến qua kết nối mà người khác trong mạng có thể đọc hoặc thay đổi.</string>
     <string name="connection_not_secure_body">Người khác trong mạng có thể đọc hoặc thay đổi những gì bạn gửi đến trang này và những gì trang hiện cho bạn. Đừng nhập mật khẩu hay số thẻ ở đây.</string>
+    <string name="connection_fell_back">Okapi luôn yêu cầu kết nối an toàn với mỗi trang trước. %1$s không có, nên trang đã mở qua http.</string>
     <string name="certificate">Chứng chỉ</string>
     <string name="certificate_issued_to">Cấp cho</string>
     <string name="certificate_issued_by">Cấp bởi</string>
@@ -746,6 +747,7 @@
     <string name="trust_device_certificates_explanation">Tắt cho đến khi bạn bật. Khi bật, một tổ chức chứng nhận được bạn, nơi làm việc hoặc trường học cài trong cài đặt Android có thể bảo đảm cho bất kỳ trang web nào, và ai giữ khóa của nó có thể đọc và thay đổi các trang bảo mật của bạn. Chỉ bật khi một mạng bạn tin cậy cần đến.</string>
     <string name="error_http_only_title">Không có kết nối an toàn</string>
     <string name="error_http_only_body">%1$s không có kết nối an toàn nên Okapi đã không mở. Qua http, bất kỳ ai trong mạng đều có thể đọc và thay đổi trang cùng những gì bạn gửi.</string>
+    <string name="error_was_secure_body">%1$s trước đây đã mở qua kết nối an toàn trong hồ sơ này, nhưng giờ không có, nên Okapi không mở. Có thể ai đó trên mạng này đang chặn nó. Qua http, bất kỳ ai trên mạng đều có thể đọc và thay đổi trang và những gì bạn gửi.</string>
     <string name="error_open_insecure">Tiếp tục qua http</string>
     <string name="global_privacy_control">Yêu cầu các trang không bán hoặc chia sẻ dữ liệu của tôi</string>
     <string name="global_privacy_control_explanation">Gửi Global Privacy Control cùng mọi trang. Ở một số nơi, như California, luật buộc các trang phải tuân theo. Thẻ riêng tư luôn gửi tín hiệu này.</string>

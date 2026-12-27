@@ -687,6 +687,7 @@
     <string name="connection_secure_body">Bu siteye gönderdikleriniz, örneğin parolalar veya kart numaraları, yolda şifrelenir, bu yüzden ağdaki diğerleri bunları okuyamaz.</string>
     <string name="connection_partly_secure_body">Bu sayfanın görseller gibi bazı kısımları, ağdaki diğerlerinin okuyabileceği veya değiştirebileceği bir bağlantı üzerinden gelir.</string>
     <string name="connection_not_secure_body">Ağdaki diğerleri bu siteye gönderdiklerinizi ve sitenin size gösterdiklerini okuyabilir veya değiştirebilir. Buraya parola veya kart numarası girmeyin.</string>
+    <string name="connection_fell_back">Okapi her siteden önce güvenli bağlantı ister. %1$s sitesinde yoktu, bu yüzden sayfa http üzerinden açıldı.</string>
     <string name="certificate">Sertifika</string>
     <string name="certificate_issued_to">Verildiği taraf</string>
     <string name="certificate_issued_by">Veren</string>
@@ -766,6 +767,7 @@
     <string name="trust_device_certificates_explanation">Siz açana kadar kapalıdır. Açıkken sizin, işyerinizin veya okulunuzun Android ayarlarına yüklediği bir sertifika yetkilisi her siteye kefil olabilir ve anahtarına sahip olan kişi güvenli sayfalarınızı okuyup değiştirebilir. Yalnızca güvendiğiniz bir ağ gerektirdiğinde açın.</string>
     <string name="error_http_only_title">Güvenli bağlantı yok</string>
     <string name="error_http_only_body">%1$s güvenli bağlantı sunmuyor, bu yüzden Okapi açmadı. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyabilir ve değiştirebilir.</string>
+    <string name="error_was_secure_body">%1$s bu profilde daha önce güvenli bağlantıyla açıldı, ancak şimdi güvenli bağlantısı yok, bu yüzden Okapi siteyi açmadı. Bu ağdaki biri onu engelliyor olabilir. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyup değiştirebilir.</string>
     <string name="error_open_insecure">http ile devam et</string>
     <string name="global_privacy_control">Sitelerden verilerimi satmamalarını veya paylaşmamalarını iste</string>
     <string name="global_privacy_control_explanation">Her sayfayla Global Privacy Control gönderir. Kaliforniya gibi bazı yerlerde yasa sitelerin buna uymasını zorunlu kılar. Gizli sekmeler bunu her zaman gönderir.</string>

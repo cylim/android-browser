@@ -138,6 +138,8 @@ fun SiteSecurityButton(
         SiteSecuritySheet(
             host = host,
             connection = connection,
+            // An http page of a site on the web: the engine asked for https first, and had to fall back.
+            fellBack = connection == Connection.NotSecure && app.jrny.browser.tab.SecureBefore.httpsOriginOf(url.orEmpty()) != null,
             certificate = security?.certificate,
             private = private,
             onSiteSettings = onSiteSettings?.let { { open = false; it() } },
@@ -152,6 +154,7 @@ fun SiteSecurityButton(
 private fun SiteSecuritySheet(
     host: String,
     connection: Connection,
+    fellBack: Boolean,
     certificate: java.security.cert.X509Certificate?,
     private: Boolean,
     onSiteSettings: (() -> Unit)?,
@@ -187,6 +190,14 @@ private fun SiteSecuritySheet(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp),
             )
+            if (fellBack) {
+                Text(
+                    stringResource(R.string.connection_fell_back, host),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 8.dp).testTag("site-security-fell-back"),
+                )
+            }
             certificate?.let { CertificateDetails(it, private) }
             if (onSiteSettings != null) {
                 // Its text lines up with the text above: the button's own padding reaches past it.

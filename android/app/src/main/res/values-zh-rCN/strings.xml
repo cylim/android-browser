@@ -668,6 +668,7 @@
     <string name="connection_secure_body">你发送到此网站的内容，例如密码或卡号，在传输途中是加密的，因此网络上的其他人无法读取。</string>
     <string name="connection_partly_secure_body">此页面的部分内容，例如图片，通过网络上其他人可以读取或更改的连接传来。</string>
     <string name="connection_not_secure_body">网络上的其他人可以读取或更改你发送到此网站的内容，以及它向你显示的内容。请不要在这里输入密码或卡号。</string>
+    <string name="connection_fell_back">Okapi 会先向每个网站请求安全连接。%1$s 没有安全连接，因此页面通过 http 打开。</string>
     <string name="certificate">证书</string>
     <string name="certificate_issued_to">颁发给</string>
     <string name="certificate_issued_by">颁发者</string>
@@ -746,6 +747,7 @@
     <string name="trust_device_certificates_explanation">除非你开启，否则保持关闭。开启后，你、你的工作单位或学校在 Android 设置中安装的证书颁发机构可以为任何网站担保，持有其密钥的人可以读取和更改你的安全页面。只有在你信任的网络需要时才开启。</string>
     <string name="error_http_only_title">没有安全连接</string>
     <string name="error_http_only_body">%1$s 不提供安全连接，因此 Okapi 没有打开它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>
+    <string name="error_was_secure_body">%1$s 以前在此个人资料中通过安全连接打开过，但现在没有安全连接，因此 Okapi 没有打开它。可能有人在此网络上拦截它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>
     <string name="error_open_insecure">通过 http 继续</string>
     <string name="global_privacy_control">要求网站不出售或分享我的数据</string>
     <string name="global_privacy_control_explanation">随每个页面发送 Global Privacy Control。在某些地方，例如加利福尼亚州，法律要求网站遵守。隐私标签页始终发送。</string>

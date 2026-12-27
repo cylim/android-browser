@@ -214,6 +214,23 @@ class SiteSecurityUiTest {
             .assertTextEquals("Vouched for by a certificate installed on this device, not by a public authority: Okapi Test Authority")
     }
 
+    /**
+     * An http page of a site on the web says that Okapi asked for a secure connection first, and
+     * one on the person's own network, which the engine doesn't ask, doesn't (SPEC, "Secure connections").
+     */
+    @Test
+    fun theSheetOfASiteOnTheWebSaysItHadNoSecureConnection() {
+        val url = androidx.compose.runtime.mutableStateOf("http://news.example/")
+        compose.setContent { JrnyTheme { SiteSecurityButton(url.value, null, private = false, onSiteSettings = null) } }
+        compose.onNodeWithTag("site-security").performClick()
+        compose.onNodeWithTag("site-security-fell-back")
+            .assertTextEquals("Okapi asks every site for a secure connection first. news.example had none, so the page opened over http.")
+        url.value = "http://192.168.1.1/"
+        compose.waitForIdle()
+        compose.onNodeWithTag("site-security-fell-back").assertDoesNotExist()
+        compose.onNodeWithTag("site-security-connection").assertTextEquals("Connection is not secure")
+    }
+
     /** A certificate the person let through is read out as "Not secure", as the certificate dialog says (SPEC, "Error pages"). */
     @Test
     fun aCertificateLetThroughIsReadOutAsNotSecure() {

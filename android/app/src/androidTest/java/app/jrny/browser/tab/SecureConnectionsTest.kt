@@ -66,6 +66,39 @@ class SecureConnectionsTest {
         }
     }
 
+    /**
+     * A site the Profile reached over https before isn't opened over http when its https doesn't
+     * answer, as when someone on the network blocks it: the error page says so, with "Continue
+     * over http". Another Profile, which never reached it, still falls back.
+     */
+    @Test
+    fun aSiteReachedOverHttpsBeforeIsntQuietlyOpenedOverHttp() {
+        TestServer(mapOf("/page" to "<title>plain http</title>"), loopback = true).use { server ->
+            val address = named(server.url("/page"))
+            val origin = "https://" + address.removePrefix("http://").substringBefore('/')
+            val secured = ProfileId("test-secure-before-a")
+            val before = SecureBefore.inHistory
+            SecureBefore.inHistory = { id, asked -> id == secured && asked == origin }
+            try {
+                val tab = newTab(secured.value)
+                assertRefused(tab, address)
+                assertEquals(ErrorPages.Kind.HttpOnly, onMain { tab.loadError })
+
+                // Its Private Tabs ask the Profile's history too.
+                assertRefused(onMain { Tab(context, WebProfile.privateOf(secured, 1)).also { tabs += it } }, address)
+
+                onMain { tab.continueOverHttp() }
+                await("opened over http", timeoutMs = 30_000) { !tab.isLoading && tab.url == address && tab.title == "plain http" }
+
+                val other = newTab("test-secure-before-b")
+                onMain { other.load(address) }
+                await("fell back", timeoutMs = 30_000) { !other.isLoading && other.url == address && other.title == "plain http" }
+            } finally {
+                SecureBefore.inHistory = before
+            }
+        }
+    }
+
     @Test
     fun onlySecureConnectionsRefusesHttpUntilThePersonContinuesForThatSiteInThatProfile() {
         TestServer(mapOf("/page" to "<title>plain http</title>"), loopback = true).use { server ->
