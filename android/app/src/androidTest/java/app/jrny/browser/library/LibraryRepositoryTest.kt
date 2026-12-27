@@ -140,6 +140,17 @@ class LibraryRepositoryTest {
     }
 
     @Test
+    fun everyVisitToASiteAndItsSubdomainsGoesAndNoOtherSite() = runBlocking {
+        listOf("https://example.com/a", "https://www.example.com/b", "http://mail.example.com:8080/c", "https://user@example.com/d", "https://notexample.com/e", "https://example.org/f")
+            .forEach { history.record(personal, it) }
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        history.record(work, "https://example.com/a")
+        history.deleteSite(personal, "example.com")
+        assertEquals(listOf("f", "e"), visited().map { it.url.substringAfterLast('/') })
+        assertEquals(1, visited(work).size)
+    }
+
+    @Test
     fun theStartPageReadsOnlyItsLatestPages() = runBlocking {
         listOf("a", "b", "a#top", "c", "d", "e", "f", "g").forEach { history.record(personal, "https://example.com/$it") }
         val read = history.recentPages(personal, pages = 6).first()

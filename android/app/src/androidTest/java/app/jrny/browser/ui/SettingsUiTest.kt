@@ -65,6 +65,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -159,6 +161,32 @@ class SettingsUiTest {
         // With the keyboard up the menu is short, and Settings is further down it.
         compose.onNodeWithTag("menu-settings").performScrollTo().performClick()
         compose.onNodeWithTag("panel-Settings").assertExists()
+    }
+
+    @Test
+    fun theSearchShowsOnlyTheRowsWhoseTitleOrExplanationHasEveryWord() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-secure-dns").assertExists()
+        compose.onNodeWithTag("settings-search").performTextReplacement("dns")
+        compose.onNodeWithTag("setting-secure-dns").assertIsDisplayed()
+        compose.onNodeWithTag("setting-autoplay").assertDoesNotExist()
+        // Headings go while searching: the rows found stand alone.
+        compose.onNodeWithText("Safety").assertDoesNotExist()
+        // Words of the explanation count too, in any order and case.
+        compose.onNodeWithTag("settings-search").performTextReplacement("RESOLVER looks")
+        compose.onNodeWithTag("setting-secure-dns").assertIsDisplayed()
+        compose.onNodeWithTag("settings-search").performTextReplacement("dark")
+        compose.onNodeWithTag("theme-Dark").assertIsDisplayed().performClick()
+        compose.waitUntil(5_000) { settings.theme == app.jrny.browser.settings.ThemeChoice.Dark }
+        compose.onNodeWithTag("setting-darken-pages").assertExists()
+        compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
+        compose.onNodeWithTag("settings-search").performTextReplacement("zzqx")
+        compose.onNodeWithTag("settings-no-match").assertTextEquals("No setting matches")
+        compose.onNodeWithTag("settings-search-clear").performClick()
+        compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
+        compose.onNodeWithTag("setting-autoplay").assertExists()
+        compose.onNodeWithText("Safety").assertExists()
     }
 
     @Test

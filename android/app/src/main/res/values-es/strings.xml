@@ -187,6 +187,8 @@
     <string name="delete_bookmark">Quitar el marcador %1$s</string>
     <string name="close">Cerrar</string>
     <string name="settings">Ajustes</string>
+    <string name="search_settings">Buscar en los ajustes</string>
+    <string name="no_matching_settings">Ningún ajuste coincide</string>
     <string name="search_engine">Buscador</string>
     <string name="search_suggestions">Sugerencias de búsqueda</string>
     <string name="search_suggestions_explanation">Lo que escribes en el campo de dirección se envía a %1$s para sugerir búsquedas. Las direcciones no se envían, y desde una pestaña privada no se envía nada.</string>
@@ -394,6 +396,7 @@
     <string name="menu_browser">Navegador</string>
     <string name="share">Compartir</string>
     <string name="copy_link">Copiar enlace</string>
+    <string name="copy_link_to_highlight">Copiar enlace al texto destacado</string>
     <string name="print">Imprimir</string>
     <string name="print_failed">No se pudo imprimir esta página</string>
     <string name="link">Enlace</string>
@@ -616,6 +619,9 @@
     <string name="history_today">Hoy</string>
     <string name="history_yesterday">Ayer</string>
     <string name="save_as_pdf">Guardar como PDF</string>
+    <string name="share_as_image">Compartir como imagen</string>
+    <string name="page_too_large_for_image">Esta página es demasiado larga para una imagen. Guárdala como PDF.</string>
+    <string name="page_image_failed">No se pudo capturar la página como imagen</string>
     <string name="edit_bookmark">Editar el marcador %1$s</string>
     <string name="settings_profile_section">Solo en %1$s</string>
     <string name="about">Acerca de</string>
@@ -870,6 +876,9 @@
     <string name="clear_range_note">El periodo solo se aplica al historial, a las pestañas cerradas recientemente y a la lista de descargas. El motor borra lo demás desde siempre.</string>
     <string name="remove_visit">Quitar esta visita</string>
     <string name="remove_page_visits">Quitar todas las visitas a esta página</string>
+    <string name="remove_site_visits">Quitar todas las visitas a este sitio</string>
+    <string name="remove_site_visits_title">¿Quitar todas las visitas a %1$s?</string>
+    <string name="remove_site_visits_body">Todas las visitas a %1$s y sus subdominios salen para siempre del historial de este perfil. Sus pestañas abiertas, marcadores y cookies se quedan.</string>
     <string name="download_paused">En pausa</string>
     <string name="download_no_space">No hay suficiente almacenamiento</string>
     <string name="pause_download">Pausar la descarga de %1$s</string>
@@ -895,6 +904,8 @@
     <string name="custom_suggest_address">Dirección de sugerencias (opcional)</string>
     <string name="custom_suggest_explanation" formatted="false">Se le piden sugerencias mientras escribes, con %s donde va el texto. Debe estar en el mismo sitio que la dirección de búsqueda.</string>
     <string name="custom_search_add">Añadir un buscador…</string>
+    <string name="custom_search_add_site">Añadir la búsqueda de %1$s</string>
+    <string name="custom_search_site_failed">No se puede añadir la búsqueda de %1$s</string>
     <string name="edit_search_engine">Editar %1$s</string>
     <string name="search_keyword_hint">Escribe la palabra clave de un buscador y un espacio para buscar una vez con él, como @bing cats.</string>
     <string name="cookie_offer_title">¿Ocultar avisos de cookies?</string>
@@ -1039,6 +1050,7 @@
     <string name="new_window">Nueva ventana</string>
     <string name="open_in_new_window">Abrir en una ventana nueva</string>
     <string name="open_in_other_window">Abrir en la otra ventana</string>
+    <string name="move_to_other_window">Mover a la otra ventana</string>
     <string name="in_other_window">En la otra ventana</string>
     <string name="opened_in_other_window">Abierto en la otra ventana</string>
     <string name="extension_paused_other_window">En pausa mientras %1$s se muestra en la otra ventana</string>

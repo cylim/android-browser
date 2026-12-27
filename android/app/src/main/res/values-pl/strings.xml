@@ -192,6 +192,8 @@
     <string name="delete_bookmark">Usuń zakładkę %1$s</string>
     <string name="close">Zamknij</string>
     <string name="settings">Ustawienia</string>
+    <string name="search_settings">Szukaj w ustawieniach</string>
+    <string name="no_matching_settings">Żadne ustawienie nie pasuje</string>
     <string name="search_engine">Wyszukiwarka</string>
     <string name="search_suggestions">Podpowiedzi wyszukiwania</string>
     <string name="search_suggestions_explanation">To, co wpisujesz w polu adresu, jest wysyłane do %1$s, aby podpowiadać wyszukiwania. Adresy nie są wysyłane, a z karty prywatnej nic nie jest wysyłane.</string>
@@ -403,6 +405,7 @@
     <string name="menu_browser">Przeglądarka</string>
     <string name="share">Udostępnij</string>
     <string name="copy_link">Kopiuj link</string>
+    <string name="copy_link_to_highlight">Kopiuj link do wyróżnienia</string>
     <string name="print">Drukuj</string>
     <string name="print_failed">Nie udało się wydrukować tej strony</string>
     <string name="link">Link</string>
@@ -633,6 +636,9 @@
     <string name="history_today">Dzisiaj</string>
     <string name="history_yesterday">Wczoraj</string>
     <string name="save_as_pdf">Zapisz jako PDF</string>
+    <string name="share_as_image">Udostępnij jako obraz</string>
+    <string name="page_too_large_for_image">Ta strona jest za długa na jeden obraz. Zapisz ją jako PDF.</string>
+    <string name="page_image_failed">Nie udało się zapisać strony jako obrazu</string>
     <string name="edit_bookmark">Edytuj zakładkę %1$s</string>
     <string name="settings_profile_section">Tylko w %1$s</string>
     <string name="about">Informacje</string>
@@ -891,6 +897,9 @@
     <string name="clear_range_note">Okres dotyczy tylko historii, ostatnio zamkniętych kart i listy pobranych plików. Resztę silnik czyści z całego okresu.</string>
     <string name="remove_visit">Usuń tę wizytę</string>
     <string name="remove_page_visits">Usuń każdą wizytę na tej stronie</string>
+    <string name="remove_site_visits">Usuń każdą wizytę na tej witrynie</string>
+    <string name="remove_site_visits_title">Usunąć każdą wizytę na %1$s?</string>
+    <string name="remove_site_visits_body">Każda wizyta na %1$s i jej subdomenach znika na zawsze z historii tego profilu. Jej otwarte karty, zakładki i pliki cookie zostają.</string>
     <string name="download_paused">Wstrzymane</string>
     <string name="download_no_space">Za mało miejsca</string>
     <string name="pause_download">Wstrzymaj pobieranie %1$s</string>
@@ -916,6 +925,8 @@
     <string name="custom_suggest_address">Adres podpowiedzi (opcjonalnie)</string>
     <string name="custom_suggest_explanation" formatted="false">Pytany o podpowiedzi podczas pisania, z %s w miejscu tekstu. Musi być w tej samej witrynie co adres wyszukiwania.</string>
     <string name="custom_search_add">Dodaj wyszukiwarkę…</string>
+    <string name="custom_search_add_site">Dodaj wyszukiwarkę %1$s</string>
+    <string name="custom_search_site_failed">Nie można dodać wyszukiwarki %1$s</string>
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
     <string name="cookie_offer_title">Ukrywać komunikaty o plikach cookie?</string>
@@ -1065,6 +1076,7 @@
     <string name="new_window">Nowe okno</string>
     <string name="open_in_new_window">Otwórz w nowym oknie</string>
     <string name="open_in_other_window">Otwórz w drugim oknie</string>
+    <string name="move_to_other_window">Przenieś do drugiego okna</string>
     <string name="in_other_window">W drugim oknie</string>
     <string name="opened_in_other_window">Otwarto w drugim oknie</string>
     <string name="extension_paused_other_window">Wstrzymane, dopóki %1$s jest w drugim oknie</string>

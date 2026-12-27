@@ -8,6 +8,8 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.Tab
 import org.junit.After
 import org.junit.Assert.assertEquals
+import kotlinx.coroutines.launch
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -47,6 +49,59 @@ class PageShareTest {
         var tab: Tab? = null
         compose.runOnUiThread { tab = browser!!.tabFor(saved) }
         return tab!!
+    }
+
+    /** "Copy link to highlight" makes a link that the engine scrolls to its text (SPEC, "Share, Copy link and Print"). */
+    @Test
+    fun aLinkToHighlightScrollsToItsText() = TestServer(
+        mapOf("/long" to "<title>long</title><div style='height:4000px'>top</div><p>The okapi, a giraffe-like animal, lives in the forest.</p><div style='height:4000px'></div>"),
+    ).use { server ->
+        val tab = shownTab()
+        compose.runOnUiThread { tab.load(server.url("/long")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "long" }
+        assertEquals("0", TestPages.runInPage(tab, "Math.round(window.scrollY)"))
+        val link = app.jrny.browser.ui.TextFragment.link(server.url("/long"), "The okapi, a giraffe-like animal,")!!
+        compose.runOnUiThread { tab.load(link) }
+        compose.waitUntil(15_000) {
+            (TestPages.runInPage(tab, "Math.round(window.scrollY)")?.toIntOrNull() ?: 0) > 3000
+        }
+    }
+
+    /** "Share as image" hands the whole page, not only the screen, to the share sheet, and refuses a page too large for memory. */
+    @Test
+    fun shareAsImageHandsTheWholePageAndRefusesOneTooLarge() = TestServer(
+        mapOf(
+            "/tall" to "<title>tall</title><meta name=viewport content='width=device-width'><div style='height:3000px;background:#08f'>top</div>",
+            "/huge" to "<title>huge</title><meta name=viewport content='width=device-width'><div style='height:200000px'>top</div>",
+        ),
+    ).use { server ->
+        instrumentation.addMonitor(shareSheet)
+        val tab = shownTab()
+        compose.runOnUiThread { tab.load(server.url("/tall")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "tall" }
+        compose.waitForIdle()
+        val context = instrumentation.targetContext
+        val screen = compose.activity.window.decorView.height
+        var failure: app.jrny.browser.ui.PageImage.Failure? = null
+        var done = false
+        compose.runOnUiThread { kotlinx.coroutines.MainScope().launch { failure = app.jrny.browser.ui.PageImage.share(context, tab); done = true } }
+        compose.waitUntil(30_000) { done }
+        assertEquals(null, failure)
+        compose.waitUntil(10_000) { shared != null }
+        @Suppress("DEPRECATION")
+        val send = shared!!.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals("image/png", send.type)
+        @Suppress("DEPRECATION")
+        val stream = send.getParcelableExtra<android.net.Uri>(Intent.EXTRA_STREAM)!!
+        val image = context.contentResolver.openInputStream(stream)!!.use(android.graphics.BitmapFactory::decodeStream)
+        assertTrue("${image.width}x${image.height} is no taller than the screen's $screen", image.height > screen)
+
+        compose.runOnUiThread { tab.load(server.url("/huge")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "huge" }
+        done = false
+        compose.runOnUiThread { kotlinx.coroutines.MainScope().launch { failure = app.jrny.browser.ui.PageImage.share(context, tab); done = true } }
+        compose.waitUntil(30_000) { done }
+        assertEquals(app.jrny.browser.ui.PageImage.Failure.TooLarge, failure)
     }
 
     @Test

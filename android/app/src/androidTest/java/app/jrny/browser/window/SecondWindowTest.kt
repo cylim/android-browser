@@ -144,6 +144,22 @@ class SecondWindowTest {
     }
 
     @Test
+    fun moveToTheOtherWindowMovesTheTabToItsProfileWhereItLoadsAgain() = TestServer(mapOf("/moving" to "<title>moving</title>")).use { server ->
+        openWork()
+        val link = server.url("/moving")
+        runBlocking { repositories.tabs.openUrl(personal.id, link) }
+        await("the page in the first window") { first().browser?.active?.value?.selected?.url == link }
+        val moving = onMain { first().browser!!.active.value!!.selected }
+        // "Move to the other window" is a Move to the Profile that window shows.
+        onMain { first().browser!!.moveTabs(listOf(moving), work) }
+        // A Move: the Tab is gone from Personal, and Work's window shows its address in a new Tab.
+        await("in Work's window") { secondBrowser().active.value?.selected?.url == link }
+        assertTrue(runBlocking { repositories.tabs.tabs(personal.id).first().none { it.id == moving.id } })
+        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().any { it.url == link && it.id != moving.id } })
+        assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
+    }
+
+    @Test
     fun aClosedSecondWindowLeavesNothingOfItselfInMemory() {
         openWork()
         // The second window opened last, so it is the one a process-wide hook would keep.

@@ -239,10 +239,11 @@ class PageToolsUiTest {
         show(PHONE_PORTRAIT, fontScale = 2f)
         compose.onNodeWithTag("page-menu").performClick()
         val rows = listOf(
-            "menu-copy-link", "menu-find", "menu-reading-list-add", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-add-to-home",
+            "menu-history", "menu-downloads", "menu-settings",
+            "menu-copy-link", "menu-find", "menu-reading-list-add", "menu-desktop-site", "menu-zoom", "menu-fingerprinters", "menu-print", "menu-save-pdf", "menu-share-image", "menu-add-to-home",
             "menu-extensions",
             "menu-move", "menu-open-in",
-            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-reading-list", "menu-history", "menu-downloads", "menu-settings",
+            "menu-new-tab", "menu-new-private-tab", "menu-bookmarks", "menu-reading-list",
         )
         val shown = compose.onAllNodes(SemanticsMatcher("a page menu row") { it.config.getOrNull(SemanticsProperties.TestTag) in rows })
             .fetchSemanticsNodes().map { it.config[SemanticsProperties.TestTag] }
@@ -251,6 +252,27 @@ class PageToolsUiTest {
         // Both switches say whether they are on.
         compose.onNodeWithTag("menu-desktop-site").assertIsOff()
         compose.onNodeWithTag("menu-fingerprinters").assertIsOn()
+    }
+
+    /** "Share as image" is in the page menu after Save as PDF, and never in a Private Tab, whose window Android keeps out of screenshots. */
+    @Test
+    fun shareAsImageIsOfferedOutsidePrivateTabsOnly() {
+        var private by mutableStateOf(false)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    val shown = TestTabs.one.copy(isPrivate = private)
+                    BrowserWindow(tab, TestTabs.ui(listOf(shown), shown), TestProfiles.ui())
+                }
+            }
+        }
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-share-image").performScrollTo().assertIsEnabled().assertTextEquals("Share as image")
+        Espresso.pressBack()
+        private = true
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-save-pdf").performScrollTo()
+        compose.onNodeWithTag("menu-share-image").assertDoesNotExist()
     }
 
     @Test

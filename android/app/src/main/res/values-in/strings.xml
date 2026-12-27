@@ -177,6 +177,8 @@
     <string name="delete_bookmark">Hapus bookmark %1$s</string>
     <string name="close">Tutup</string>
     <string name="settings">Pengaturan</string>
+    <string name="search_settings">Cari di pengaturan</string>
+    <string name="no_matching_settings">Tidak ada pengaturan yang cocok</string>
     <string name="search_engine">Mesin pencari</string>
     <string name="search_suggestions">Saran penelusuran</string>
     <string name="search_suggestions_explanation">Yang Anda ketik di kolom alamat dikirim ke %1$s untuk menyarankan penelusuran. Alamat tidak dikirim, dan tidak ada yang dikirim dari tab pribadi.</string>
@@ -376,6 +378,7 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Bagikan</string>
     <string name="copy_link">Salin tautan</string>
+    <string name="copy_link_to_highlight">Salin link ke sorotan</string>
     <string name="print">Cetak</string>
     <string name="print_failed">Halaman ini tidak dapat dicetak</string>
     <string name="link">Tautan</string>
@@ -582,6 +585,9 @@
     <string name="history_today">Hari ini</string>
     <string name="history_yesterday">Kemarin</string>
     <string name="save_as_pdf">Simpan sebagai PDF</string>
+    <string name="share_as_image">Bagikan sebagai gambar</string>
+    <string name="page_too_large_for_image">Halaman ini terlalu panjang untuk satu gambar. Simpan sebagai PDF saja.</string>
+    <string name="page_image_failed">Halaman tidak dapat diambil sebagai gambar</string>
     <string name="edit_bookmark">Edit bookmark %1$s</string>
     <string name="settings_profile_section">Hanya di %1$s</string>
     <string name="about">Tentang</string>
@@ -828,6 +834,9 @@
     <string name="clear_range_note">Rentang waktu hanya berlaku untuk riwayat, tab yang baru ditutup, dan daftar unduhan. Mesin menghapus sisanya dari semua waktu.</string>
     <string name="remove_visit">Hapus kunjungan ini</string>
     <string name="remove_page_visits">Hapus setiap kunjungan ke halaman ini</string>
+    <string name="remove_site_visits">Hapus setiap kunjungan ke situs ini</string>
+    <string name="remove_site_visits_title">Hapus setiap kunjungan ke %1$s?</string>
+    <string name="remove_site_visits_body">Setiap kunjungan ke %1$s dan subdomainnya keluar dari riwayat profil ini untuk selamanya. Tab yang terbuka, bookmark, dan cookie-nya tetap ada.</string>
     <string name="download_paused">Dijeda</string>
     <string name="download_no_space">Penyimpanan tidak cukup</string>
     <string name="pause_download">Jeda download %1$s</string>
@@ -853,6 +862,8 @@
     <string name="custom_suggest_address">Alamat saran (opsional)</string>
     <string name="custom_suggest_explanation" formatted="false">Dimintai saran saat Anda mengetik, dengan %s di tempat teks. Alamat ini harus berada di situs yang sama dengan alamat penelusuran.</string>
     <string name="custom_search_add">Tambahkan mesin pencari…</string>
+    <string name="custom_search_add_site">Tambahkan pencarian %1$s</string>
+    <string name="custom_search_site_failed">Pencarian %1$s tidak dapat ditambahkan</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Ketik kata kunci mesin pencari dan spasi untuk menelusuri dengannya sekali, seperti @bing cats.</string>
     <string name="cookie_offer_title">Sembunyikan pemberitahuan cookie?</string>
@@ -987,6 +998,7 @@
     <string name="new_window">Jendela baru</string>
     <string name="open_in_new_window">Buka di jendela baru</string>
     <string name="open_in_other_window">Buka di jendela lain</string>
+    <string name="move_to_other_window">Pindahkan ke jendela lain</string>
     <string name="in_other_window">Di jendela lain</string>
     <string name="opened_in_other_window">Dibuka di jendela lain</string>
     <string name="extension_paused_other_window">Dijeda selama %1$s tampil di jendela lain</string>

@@ -31,7 +31,7 @@ import app.jrny.browser.settings.SearchChoice
  * [current], or a new one when it is null: its search address, its keyword, and, if they want
  * suggestions from it, its suggestions address on the same site (ADR 0015). "Use" takes only an
  * engine [CustomSearch.of] takes, under a keyword none of [others] has. [onDelete] is null for a
- * new engine.
+ * new engine. A new engine can [start] filled in, from a site's own description.
  */
 @Composable
 fun CustomSearchDialog(
@@ -40,10 +40,12 @@ fun CustomSearchDialog(
     onUse: (CustomSearch) -> Unit,
     onDelete: (() -> Unit)?,
     onDismiss: () -> Unit,
+    start: CustomSearch? = null,
 ) {
-    var address by rememberSaveable { mutableStateOf(current?.searchTemplate.orEmpty()) }
-    var keyword by rememberSaveable { mutableStateOf(current?.keyword.orEmpty()) }
-    var suggest by rememberSaveable { mutableStateOf(current?.suggestTemplate.orEmpty()) }
+    val filled = current ?: start
+    var address by rememberSaveable { mutableStateOf(filled?.searchTemplate.orEmpty()) }
+    var keyword by rememberSaveable { mutableStateOf(filled?.keyword.orEmpty()) }
+    var suggest by rememberSaveable { mutableStateOf(filled?.suggestTemplate.orEmpty()) }
     val plain = CustomSearch.parse(address)
     // A blank keyword is the first word of the site's name.
     val word = keyword.trim().ifEmpty { plain?.keyword.orEmpty() }

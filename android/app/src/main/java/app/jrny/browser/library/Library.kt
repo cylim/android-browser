@@ -11,6 +11,7 @@ import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -118,6 +119,15 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
 
     /** Every visit to the page at [url], under any fragment, goes. */
     suspend fun deletePage(profile: ProfileId, url: String) = dao.deletePage(profile.toLong(), url.substringBefore('#'))
+
+    /**
+     * Every visit [profile] made to [site], a site's name such as `example.com`, and to its
+     * subdomains goes, in one transaction, as a Site Rule for it would cover them (SPEC, "History").
+     */
+    suspend fun deleteSite(profile: ProfileId, site: String) {
+        val pattern = SitePattern.forSiteOf("https://$site/") ?: return
+        dao.delete(dao.addresses(profile.toLong()).filter { pattern.matches(it.url) }.map { it.id })
+    }
 
     /** Deletes [profile]'s visits since [since], or all of them. */
     suspend fun clear(profile: ProfileId, since: Long = Long.MIN_VALUE) = dao.clear(profile.toLong(), since)

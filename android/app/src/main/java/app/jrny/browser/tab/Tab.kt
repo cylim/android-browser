@@ -684,6 +684,23 @@ class Tab(
     /** Fetches [url] as the page would, with the Tab's Profile, or null when it can't be had. */
     suspend fun fetchFromPage(url: String): PageFile? = bridge.fetch(url)
 
+    /**
+     * The site's own search engine, read from the OpenSearch description its page names, fetched
+     * as the page would, or null when it names none Okapi can search with (SPEC, "Browsing features").
+     */
+    suspend fun ownSearch(): app.jrny.browser.settings.CustomSearch? {
+        val page = url?.takeIf { WebAddress.isWebAddress(it) } ?: return null
+        val described = bridge.searchDescription()?.takeIf { WebAddress.isWebAddress(it) } ?: return null
+        val file = bridge.fetch(described, app.jrny.browser.settings.OpenSearch.MAX_BYTES) ?: return null
+        return app.jrny.browser.settings.OpenSearch.parse(file.bytes, described, page)
+    }
+
+    /** The whole page's width and height in device pixels, or null when there is no page. */
+    suspend fun pageSize(): Pair<Long, Long>? = bridge.pageSize()
+
+    /** Whether the page names a search engine of its own, asking only the page. */
+    suspend fun hasOwnSearch(): Boolean = bridge.searchDescription() != null
+
     /** What the page asked with, so it can withdraw [permissionAsk]. */
     private var permissionSource: Any? = null
 
@@ -1623,7 +1640,9 @@ class Tab(
     }
 
     /** Navigation of the Tab's page. */
-    private inner class PageNavigation : NavigationDelegate {
+    private inner class PageNavigation : NavigationDelegate, ShownPage {
+        override fun shownAddress(): String? = loadedUrl?.takeIf { it == url && !pageStarting && !loadFailed }
+
         override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> =
             decideLoad(session, request)
 

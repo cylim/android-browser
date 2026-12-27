@@ -1033,6 +1033,16 @@ class BrowserState(
     fun tabFor(saved: SavedTab): Tab = live[saved.id]?.tab ?: liveTab(saved)
 
     /**
+     * The search engine of [saved]'s page, which Settings offers to add (SPEC, "Browsing
+     * features"), while it is live. Never a Private Tab's: what Settings keeps reaches the disk.
+     */
+    fun siteSearch(saved: SavedTab): app.jrny.browser.settings.SiteSearch? {
+        val page = live[saved.id]?.tab?.takeIf { !saved.isPrivate } ?: return null
+        val site = app.jrny.browser.tab.displayHost(page.url).ifEmpty { return null }
+        return app.jrny.browser.settings.SiteSearch(site, page::hasOwnSearch, page::ownSearch)
+    }
+
+    /**
      * Makes [saved] live. For a [window] its [opener]'s page opened, the engine opens the session
      * and loads the page; otherwise the saved page loads again.
      */
@@ -2648,6 +2658,12 @@ class BrowserState(
     fun deletePage(visit: Visit) {
         val profile = active.value?.profile?.id ?: return
         scope.launch { history.deletePage(profile, visit.url) }
+    }
+
+    /** Deletes every visit the Active Profile made to [site] and its subdomains, once the person said so. */
+    fun deleteSite(site: String) {
+        val profile = active.value?.profile?.id ?: return
+        scope.launch { history.deleteSite(profile, site) }
     }
 
     /** Removes every visit [tab]'s Profile made to the page at [url], as a long press on a suggestion from its history does. Never from a Private Tab. */

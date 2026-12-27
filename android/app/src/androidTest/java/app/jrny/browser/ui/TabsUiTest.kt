@@ -157,6 +157,50 @@ class TabsUiTest {
         assertEquals(500, reordered.last().size)
     }
 
+    /**
+     * With another browser window open, a row's and a card's menu offers "Move to the other window"
+     * for a Tab with an address. It asks the Move's question, with that window's Profile to choose.
+     */
+    @Test
+    fun aTabsMenuMovesItToTheOtherWindowWhileOneIsOpen() {
+        val work = TestProfiles.work
+        val moved = mutableListOf<Pair<List<TabId>, app.jrny.browser.profile.Profile>>()
+        var other by mutableStateOf<app.jrny.browser.profile.Profile?>(work)
+        var grid by mutableStateOf(false)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(if (grid) PHONE_PORTRAIT else TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), grid = grid, movedTabs = moved, otherWindow = other), TestProfiles.ui())
+                }
+            }
+        }
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to the other window").performClick()
+        compose.onNodeWithTag("profile-picker").assertExists()
+        assertEquals(emptyList<Any>(), moved)
+        compose.onNodeWithTag("pick-profile-test-2").performClick()
+        assertEquals(listOf(listOf(news.id) to work), moved)
+        compose.onNodeWithTag("profile-picker").assertDoesNotExist()
+        // A New Tab has no address to carry.
+        row(empty).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
+        compose.onNodeWithTag("tab-close").assertExists()
+        Espresso.pressBack()
+
+        other = null
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").assertDoesNotExist()
+        Espresso.pressBack()
+
+        other = work
+        grid = true
+        compose.onNodeWithTag("tab-count").performClick()
+        compose.onNodeWithTag("tab-card-${mail.id.value}").performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").performClick()
+        compose.onNodeWithTag("pick-profile-test-2").performClick()
+        assertEquals(listOf(mail.id) to work, moved.last())
+    }
+
     @Test
     fun aTabMovesDownFromItsMenuOrWhenDraggedPastTheNextOne() {
         show(TABLET_LANDSCAPE)

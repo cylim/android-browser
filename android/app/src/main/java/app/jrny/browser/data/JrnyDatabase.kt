@@ -610,6 +610,9 @@ abstract class TabDao {
     }
 }
 
+/** One visit's id and address. */
+data class VisitAddress(val id: Long, val url: String)
+
 /** One row per page visit, kept per Profile (SPEC, "Browsing features"). */
 @Entity(
     tableName = "history",
@@ -709,6 +712,10 @@ abstract class HistoryDao {
     /** Deletes [profileId]'s visits since [since], in milliseconds since the epoch. */
     @Query("DELETE FROM history WHERE profileId = :profileId AND visitedAt >= :since")
     abstract suspend fun clear(profileId: Long, since: Long)
+
+    /** The address of each of [profileId]'s visits, to find a site's in Kotlin, which knows its subdomains. */
+    @Query("SELECT id, url FROM history WHERE profileId = :profileId")
+    abstract suspend fun addresses(profileId: Long): List<VisitAddress>
 
     /** Deletes every visit [profileId] made to [page], an address without its fragment, under any fragment. */
     @Query("DELETE FROM history WHERE profileId = :profileId AND $PAGE = :page")

@@ -1,5 +1,6 @@
 package app.jrny.browser.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,11 +21,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -33,19 +37,22 @@ import app.jrny.browser.R
 import app.jrny.browser.settings.CustomSearch
 import app.jrny.browser.settings.SearchEngine
 import app.jrny.browser.settings.Settings
+import app.jrny.browser.settings.SiteSearch
+import kotlinx.coroutines.launch
 
 /**
  * The search engines to choose from in Settings: the built-in ones, then the person's own, each
- * with its keyword and an edit button, then a way to add one (ADR 0015). Deleting the chosen
- * engine chooses Google.
+ * with its keyword and an edit button, then a way to add one (ADR 0015), and the shown page's
+ * own engine when its page names one ([siteSearch]). Deleting the chosen engine chooses Google.
  */
 @Composable
-fun SearchEngineChoices(settings: Settings, update: ((Settings) -> Settings) -> Unit) {
+fun SearchEngineChoices(settings: Settings, update: ((Settings) -> Settings) -> Unit, siteSearch: SiteSearch? = null) {
     // Null while no engine is being edited; [Editing.engine] is null for a new one.
     var editing by remember { mutableStateOf<Editing?>(null) }
-    editing?.let { (current) ->
+    editing?.let { (current, start) ->
         CustomSearchDialog(
             current = current,
+            start = start,
             others = (SearchEngine.entries + settings.customSearches).filter { it.key != current?.key },
             onUse = { engine ->
                 update { it.withOwnSearch(current, engine) }
@@ -94,6 +101,7 @@ fun SearchEngineChoices(settings: Settings, update: ((Settings) -> Settings) -> 
         Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         Text(stringResource(R.string.custom_search_add), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
     }
+    if (siteSearch != null) SiteSearchRow(siteSearch, settings) { editing = Editing(null, start = it) }
     Text(
         stringResource(R.string.search_keyword_hint),
         style = MaterialTheme.typography.bodySmall,
@@ -102,7 +110,42 @@ fun SearchEngineChoices(settings: Settings, update: ((Settings) -> Settings) -> 
     )
 }
 
-private data class Editing(val engine: CustomSearch?)
+/** [engine] being edited, or a new one, filled in from [start] when the person adds a site's own. */
+private data class Editing(val engine: CustomSearch?, val start: CustomSearch? = null)
+
+/**
+ * "Add the search of example.com", while the shown page names its own engine and the person has
+ * none for that site yet. Only a tap fetches the engine, which then opens in the dialog to check.
+ */
+@Composable
+private fun SiteSearchRow(search: SiteSearch, settings: Settings, onFound: (CustomSearch) -> Unit) {
+    val named by produceState(false, search.site) { value = search.find() }
+    if (!named || settings.customSearches.any { it.label == search.site }) return
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val failed = stringResource(R.string.custom_search_site_failed, search.site)
+    var loading by remember { mutableStateOf(false) }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(role = Role.Button, enabled = !loading) {
+                loading = true
+                scope.launch {
+                    val engine = search.load()
+                    loading = false
+                    if (engine != null) onFound(engine) else Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                }
+            }
+            .padding(horizontal = PANEL_TEXT_INSET)
+            .testTag("engine-add-site"),
+    ) {
+        Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Text(stringResource(R.string.custom_search_add_site, search.site), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
+    }
+}
 
 /** These settings with [engine] in [replaced]'s place, or added when [replaced] is null, and chosen in its place if that was. */
 private fun Settings.withOwnSearch(replaced: CustomSearch?, engine: CustomSearch): Settings {

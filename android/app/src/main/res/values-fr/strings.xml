@@ -187,6 +187,8 @@
     <string name="delete_bookmark">Retirer le marque-page %1$s</string>
     <string name="close">Fermer</string>
     <string name="settings">Paramètres</string>
+    <string name="search_settings">Rechercher dans les paramètres</string>
+    <string name="no_matching_settings">Aucun paramètre ne correspond</string>
     <string name="search_engine">Moteur de recherche</string>
     <string name="search_suggestions">Suggestions de recherche</string>
     <string name="search_suggestions_explanation">Ce que vous tapez dans le champ d\'adresse est envoyé à %1$s pour suggérer des recherches. Les adresses ne sont pas envoyées, et rien n\'est envoyé depuis un onglet privé.</string>
@@ -394,6 +396,7 @@
     <string name="menu_browser">Navigateur</string>
     <string name="share">Partager</string>
     <string name="copy_link">Copier le lien</string>
+    <string name="copy_link_to_highlight">Copier le lien vers le passage</string>
     <string name="print">Imprimer</string>
     <string name="print_failed">Impossible d\'imprimer cette page</string>
     <string name="link">Lien</string>
@@ -616,6 +619,9 @@
     <string name="history_today">Aujourd\'hui</string>
     <string name="history_yesterday">Hier</string>
     <string name="save_as_pdf">Enregistrer en PDF</string>
+    <string name="share_as_image">Partager en image</string>
+    <string name="page_too_large_for_image">Cette page est trop longue pour une seule image. Enregistrez-la plutôt en PDF.</string>
+    <string name="page_image_failed">Impossible de capturer la page en image</string>
     <string name="edit_bookmark">Modifier le marque-page %1$s</string>
     <string name="settings_profile_section">Seulement dans %1$s</string>
     <string name="about">À propos</string>
@@ -870,6 +876,9 @@
     <string name="clear_range_note">La période ne s\'applique qu\'à l\'historique, aux onglets fermés récemment et à la liste des téléchargements. Le moteur efface le reste depuis toujours.</string>
     <string name="remove_visit">Retirer cette visite</string>
     <string name="remove_page_visits">Retirer toutes les visites de cette page</string>
+    <string name="remove_site_visits">Supprimer toutes les visites de ce site</string>
+    <string name="remove_site_visits_title">Supprimer toutes les visites de %1$s ?</string>
+    <string name="remove_site_visits_body">Chaque visite de %1$s et de ses sous-domaines quitte définitivement l\'historique de ce profil. Ses onglets ouverts, marque-pages et cookies restent.</string>
     <string name="download_paused">En pause</string>
     <string name="download_no_space">Espace de stockage insuffisant</string>
     <string name="pause_download">Mettre en pause le téléchargement de %1$s</string>
@@ -895,6 +904,8 @@
     <string name="custom_suggest_address">Adresse des suggestions (facultatif)</string>
     <string name="custom_suggest_explanation" formatted="false">Sollicitée pour des suggestions pendant la saisie, avec %s à la place du texte. Elle doit être sur le même site que l\'adresse de recherche.</string>
     <string name="custom_search_add">Ajouter un moteur de recherche…</string>
+    <string name="custom_search_add_site">Ajouter la recherche de %1$s</string>
+    <string name="custom_search_site_failed">Impossible d\'ajouter la recherche de %1$s</string>
     <string name="edit_search_engine">Modifier %1$s</string>
     <string name="search_keyword_hint">Saisissez le mot-clé d\'un moteur de recherche et un espace pour l\'utiliser une fois, comme @bing cats.</string>
     <string name="cookie_offer_title">Masquer les bandeaux de cookies ?</string>
@@ -1039,6 +1050,7 @@
     <string name="new_window">Nouvelle fenêtre</string>
     <string name="open_in_new_window">Ouvrir dans une nouvelle fenêtre</string>
     <string name="open_in_other_window">Ouvrir dans l\'autre fenêtre</string>
+    <string name="move_to_other_window">Déplacer vers l\'autre fenêtre</string>
     <string name="in_other_window">Dans l\'autre fenêtre</string>
     <string name="opened_in_other_window">Ouvert dans l\'autre fenêtre</string>
     <string name="extension_paused_other_window">En pause tant que %1$s est affiché dans l\'autre fenêtre</string>

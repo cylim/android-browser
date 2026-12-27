@@ -20,6 +20,10 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.saveable.rememberSaveable
+import app.jrny.browser.tab.displayHost
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -132,6 +136,8 @@ fun HistoryList(
     /** Removes visits, one or several picked together. */
     onDeleteVisits: (List<Visit>) -> Unit,
     onDeletePage: (Visit) -> Unit,
+    /** Removes every visit to a site and its subdomains, once the person has said so. */
+    onDeleteSite: (String) -> Unit = {},
     onReopen: (ClosedTab) -> Unit,
     contentPadding: PaddingValues,
     /** What a held visit or other device's Tab offers. */
@@ -142,6 +148,10 @@ fun HistoryList(
     val visits = state.visits ?: return
     val zone = ZoneId.systemDefault()
     val selection = remember { VisitSelection() }
+    var removingSite by rememberSaveable { mutableStateOf<String?>(null) }
+    removingSite?.let { site ->
+        RemoveSiteDialog(site, onRemove = { removingSite = null; onDeleteSite(site) }, onDismiss = { removingSite = null })
+    }
     // While it selects, only visits are listed: they are what can be picked.
     val closed = recentlyClosed.takeIf { state.query.isEmpty() && !selection.active }.orEmpty()
     val others = otherTabs.takeIf { state.query.isEmpty() && !selection.active }.orEmpty()
@@ -234,6 +244,13 @@ fun HistoryList(
                             onClick = { close(); onDeletePage(row.item) },
                             modifier = Modifier.testTag("remove-page-visits"),
                         )
+                        displayHost(row.item.url).takeIf { it.isNotEmpty() }?.let { site ->
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.remove_site_visits)) },
+                                onClick = { close(); removingSite = site },
+                                modifier = Modifier.testTag("remove-site-visits"),
+                            )
+                        }
                         // The keyboard reaches this button, and picks several visits from here.
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.select_visits)) },
@@ -247,6 +264,21 @@ fun HistoryList(
             }
         }
     }
+}
+
+/** The one question before every visit to [site] goes: it can't be undone. */
+@Composable
+private fun RemoveSiteDialog(site: String, onRemove: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.testTag("remove-site-dialog"),
+        title = { Text(stringResource(R.string.remove_site_visits_title, site)) },
+        text = { Text(stringResource(R.string.remove_site_visits_body, site)) },
+        confirmButton = {
+            TextButton(onClick = onRemove, modifier = Modifier.testTag("confirm-remove-site")) { Text(stringResource(R.string.remove_selected)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }
 
 /** "Today", "Yesterday", or the date with its weekday, and its year when it isn't this year. */

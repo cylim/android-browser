@@ -101,6 +101,8 @@ class LibraryUi(
     val deleteVisits: (List<Visit>) -> Unit = {},
     /** Deletes every visit to the visit's page. */
     val deletePage: (Visit) -> Unit = {},
+    /** Deletes every visit to a site, such as `example.com`, and its subdomains. */
+    val deleteSite: (String) -> Unit = {},
     /** Clears the Profile's history and recently closed Tabs over the time chosen. */
     val clearHistory: (HistoryRange) -> Unit = {},
     val downloads: List<Download> = emptyList(),
@@ -208,6 +210,7 @@ fun LibraryPanel(
                         onOpen = onOpen,
                         onDeleteVisits = library.deleteVisits,
                         onDeletePage = library.deletePage,
+                        onDeleteSite = library.deleteSite,
                         onReopen = {
                             library.reopenClosed(it)
                             onClose()

@@ -52,6 +52,7 @@ object TestTabs {
         pinnedTabs: MutableList<List<TabId>> = mutableListOf(),
         sidebarCollapsed: Boolean = false,
         setSidebarCollapsed: (Boolean) -> Unit = {},
+        otherWindow: Profile? = null,
     ) = TabsUi(
         all,
         selected,
@@ -75,5 +76,6 @@ object TestTabs {
         keepPreview = keepPreview,
         sidebarCollapsed = sidebarCollapsed,
         setSidebarCollapsed = setSidebarCollapsed,
+        otherWindow = otherWindow,
     )
 }

@@ -187,6 +187,8 @@
     <string name="delete_bookmark">Rimuovi il segnalibro %1$s</string>
     <string name="close">Chiudi</string>
     <string name="settings">Impostazioni</string>
+    <string name="search_settings">Cerca nelle impostazioni</string>
+    <string name="no_matching_settings">Nessuna impostazione corrisponde</string>
     <string name="search_engine">Motore di ricerca</string>
     <string name="search_suggestions">Suggerimenti di ricerca</string>
     <string name="search_suggestions_explanation">Ciò che digiti nel campo dell\'indirizzo viene inviato a %1$s per suggerire ricerche. Gli indirizzi non vengono inviati, e da una scheda privata non viene inviato nulla.</string>
@@ -394,6 +396,7 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Condividi</string>
     <string name="copy_link">Copia link</string>
+    <string name="copy_link_to_highlight">Copia link all\'evidenziazione</string>
     <string name="print">Stampa</string>
     <string name="print_failed">Impossibile stampare questa pagina</string>
     <string name="link">Link</string>
@@ -616,6 +619,9 @@
     <string name="history_today">Oggi</string>
     <string name="history_yesterday">Ieri</string>
     <string name="save_as_pdf">Salva come PDF</string>
+    <string name="share_as_image">Condividi come immagine</string>
+    <string name="page_too_large_for_image">Questa pagina è troppo lunga per un\'immagine. Salvala invece come PDF.</string>
+    <string name="page_image_failed">Impossibile acquisire la pagina come immagine</string>
     <string name="edit_bookmark">Modifica il segnalibro %1$s</string>
     <string name="settings_profile_section">Solo in %1$s</string>
     <string name="about">Informazioni</string>
@@ -870,6 +876,9 @@
     <string name="clear_range_note">Il periodo vale solo per la cronologia, le schede chiuse di recente e l\'elenco dei download. Il motore cancella il resto da sempre.</string>
     <string name="remove_visit">Rimuovi questa visita</string>
     <string name="remove_page_visits">Rimuovi ogni visita a questa pagina</string>
+    <string name="remove_site_visits">Rimuovi ogni visita a questo sito</string>
+    <string name="remove_site_visits_title">Rimuovere ogni visita a %1$s?</string>
+    <string name="remove_site_visits_body">Ogni visita a %1$s e ai suoi sottodomini esce per sempre dalla cronologia di questo profilo. Le sue schede aperte, i segnalibri e i cookie restano.</string>
     <string name="download_paused">In pausa</string>
     <string name="download_no_space">Spazio di archiviazione insufficiente</string>
     <string name="pause_download">Metti in pausa il download di %1$s</string>
@@ -895,6 +904,8 @@
     <string name="custom_suggest_address">Indirizzo dei suggerimenti (facoltativo)</string>
     <string name="custom_suggest_explanation" formatted="false">Gli vengono chiesti suggerimenti mentre scrivi, con %s al posto del testo. Deve essere sullo stesso sito dell\'indirizzo di ricerca.</string>
     <string name="custom_search_add">Aggiungi un motore di ricerca…</string>
+    <string name="custom_search_add_site">Aggiungi la ricerca di %1$s</string>
+    <string name="custom_search_site_failed">Impossibile aggiungere la ricerca di %1$s</string>
     <string name="edit_search_engine">Modifica %1$s</string>
     <string name="search_keyword_hint">Scrivi la parola chiave di un motore di ricerca e uno spazio per cercare una volta con esso, come @bing cats.</string>
     <string name="cookie_offer_title">Nascondere gli avvisi sui cookie?</string>
@@ -1039,6 +1050,7 @@
     <string name="new_window">Nuova finestra</string>
     <string name="open_in_new_window">Apri in una nuova finestra</string>
     <string name="open_in_other_window">Apri nell\'altra finestra</string>
+    <string name="move_to_other_window">Sposta nell\'altra finestra</string>
     <string name="in_other_window">Nell\'altra finestra</string>
     <string name="opened_in_other_window">Aperto nell\'altra finestra</string>
     <string name="extension_paused_other_window">In pausa finché %1$s è mostrato nell\'altra finestra</string>

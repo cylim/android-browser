@@ -182,6 +182,8 @@
     <string name="delete_bookmark">De bladwijzer %1$s verwijderen</string>
     <string name="close">Sluiten</string>
     <string name="settings">Instellingen</string>
+    <string name="search_settings">Instellingen doorzoeken</string>
+    <string name="no_matching_settings">Geen instelling komt overeen</string>
     <string name="search_engine">Zoekmachine</string>
     <string name="search_suggestions">Zoeksuggesties</string>
     <string name="search_suggestions_explanation">Wat je in het adresveld typt, wordt naar %1$s gestuurd om zoekopdrachten voor te stellen. Adressen worden niet gestuurd, en vanuit een privétabblad wordt niets gestuurd.</string>
@@ -385,6 +387,7 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Delen</string>
     <string name="copy_link">Link kopiëren</string>
+    <string name="copy_link_to_highlight">Link naar markering kopiëren</string>
     <string name="print">Afdrukken</string>
     <string name="print_failed">Deze pagina kon niet worden afgedrukt</string>
     <string name="link">Link</string>
@@ -599,6 +602,9 @@
     <string name="history_today">Vandaag</string>
     <string name="history_yesterday">Gisteren</string>
     <string name="save_as_pdf">Opslaan als pdf</string>
+    <string name="share_as_image">Delen als afbeelding</string>
+    <string name="page_too_large_for_image">Deze pagina is te lang voor één afbeelding. Sla haar op als pdf.</string>
+    <string name="page_image_failed">De pagina kon niet als afbeelding worden vastgelegd</string>
     <string name="edit_bookmark">De bladwijzer %1$s bewerken</string>
     <string name="settings_profile_section">Alleen in %1$s</string>
     <string name="about">Over</string>
@@ -849,6 +855,9 @@
     <string name="clear_range_note">De periode geldt alleen voor de geschiedenis, onlangs gesloten tabbladen en de lijst met downloads. De engine wist de rest van alle tijd.</string>
     <string name="remove_visit">Dit bezoek verwijderen</string>
     <string name="remove_page_visits">Elk bezoek aan deze pagina verwijderen</string>
+    <string name="remove_site_visits">Elk bezoek aan deze website verwijderen</string>
+    <string name="remove_site_visits_title">Elk bezoek aan %1$s verwijderen?</string>
+    <string name="remove_site_visits_body">Elk bezoek aan %1$s en zijn subdomeinen verdwijnt voorgoed uit de geschiedenis van dit profiel. Open tabbladen, bladwijzers en cookies blijven.</string>
     <string name="download_paused">Gepauzeerd</string>
     <string name="download_no_space">Niet genoeg opslag</string>
     <string name="pause_download">Download van %1$s pauzeren</string>
@@ -874,6 +883,8 @@
     <string name="custom_suggest_address">Adres voor suggesties (optioneel)</string>
     <string name="custom_suggest_explanation" formatted="false">Wordt tijdens het typen om suggesties gevraagd, met %s op de plek van de tekst. Het moet op dezelfde website staan als het zoekadres.</string>
     <string name="custom_search_add">Zoekmachine toevoegen…</string>
+    <string name="custom_search_add_site">Zoekfunctie van %1$s toevoegen</string>
+    <string name="custom_search_site_failed">De zoekfunctie van %1$s kan niet worden toegevoegd</string>
     <string name="edit_search_engine">%1$s bewerken</string>
     <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
     <string name="cookie_offer_title">Cookiemeldingen verbergen?</string>
@@ -1013,6 +1024,7 @@
     <string name="new_window">Nieuw venster</string>
     <string name="open_in_new_window">Openen in nieuw venster</string>
     <string name="open_in_other_window">Openen in het andere venster</string>
+    <string name="move_to_other_window">Naar het andere venster verplaatsen</string>
     <string name="in_other_window">In het andere venster</string>
     <string name="opened_in_other_window">Geopend in het andere venster</string>
     <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>

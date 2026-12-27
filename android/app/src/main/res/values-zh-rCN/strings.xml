@@ -177,6 +177,8 @@
     <string name="delete_bookmark">删除书签 %1$s</string>
     <string name="close">关闭</string>
     <string name="settings">设置</string>
+    <string name="search_settings">搜索设置</string>
+    <string name="no_matching_settings">没有匹配的设置</string>
     <string name="search_engine">搜索引擎</string>
     <string name="search_suggestions">搜索建议</string>
     <string name="search_suggestions_explanation">你在地址栏中输入的内容会发送给 %1$s 以提供搜索建议。网址不会发送，隐私标签页中的内容也不会发送。</string>
@@ -376,6 +378,7 @@
     <string name="menu_browser">浏览器</string>
     <string name="share">分享</string>
     <string name="copy_link">复制链接</string>
+    <string name="copy_link_to_highlight">复制指向高亮内容的链接</string>
     <string name="print">打印</string>
     <string name="print_failed">无法打印此页面</string>
     <string name="link">链接</string>
@@ -582,6 +585,9 @@
     <string name="history_today">今天</string>
     <string name="history_yesterday">昨天</string>
     <string name="save_as_pdf">另存为 PDF</string>
+    <string name="share_as_image">以图片分享</string>
+    <string name="page_too_large_for_image">此页面太长，无法生成一张图片。请改为另存为 PDF。</string>
+    <string name="page_image_failed">无法将页面生成图片</string>
     <string name="edit_bookmark">编辑书签 %1$s</string>
     <string name="settings_profile_section">仅限 %1$s</string>
     <string name="about">关于</string>
@@ -828,6 +834,9 @@
     <string name="clear_range_note">时间范围只适用于历史记录、最近关闭的标签页和下载列表。其余内容由引擎按全部时间清除。</string>
     <string name="remove_visit">删除这次访问</string>
     <string name="remove_page_visits">删除对此页面的所有访问</string>
+    <string name="remove_site_visits">移除对此网站的所有访问</string>
+    <string name="remove_site_visits_title">移除对 %1$s 的所有访问？</string>
+    <string name="remove_site_visits_body">对 %1$s 及其子域名的所有访问将从此个人资料的历史记录中永久移除。它的已打开标签页、书签和 Cookie 会保留。</string>
     <string name="download_paused">已暂停</string>
     <string name="download_no_space">存储空间不足</string>
     <string name="pause_download">暂停下载 %1$s</string>
@@ -853,6 +862,8 @@
     <string name="custom_suggest_address">建议网址（可选）</string>
     <string name="custom_suggest_explanation" formatted="false">输入时会向它请求建议，%s 处换成输入的文字。它必须与搜索网址在同一网站上。</string>
     <string name="custom_search_add">添加搜索引擎…</string>
+    <string name="custom_search_add_site">添加 %1$s 的搜索</string>
+    <string name="custom_search_site_failed">无法添加 %1$s 的搜索</string>
     <string name="edit_search_engine">编辑 %1$s</string>
     <string name="search_keyword_hint">输入搜索引擎的关键字和一个空格，即可用它搜索一次，例如 @bing cats。</string>
     <string name="cookie_offer_title">隐藏 Cookie 提示？</string>
@@ -987,6 +998,7 @@
     <string name="new_window">新建窗口</string>
     <string name="open_in_new_window">在新窗口中打开</string>
     <string name="open_in_other_window">在另一个窗口中打开</string>
+    <string name="move_to_other_window">移到另一个窗口</string>
     <string name="in_other_window">在另一个窗口中</string>
     <string name="opened_in_other_window">已在另一个窗口中打开</string>
     <string name="extension_paused_other_window">%1$s 显示在另一个窗口中时暂停</string>
