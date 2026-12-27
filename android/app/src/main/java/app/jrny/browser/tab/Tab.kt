@@ -152,7 +152,7 @@ class Tab(
             val failed = url
             val kind = loadError
             if (newTheme && loadFailed && kind != null && failed != null) {
-                val page = ErrorPages.page(context, failed, kind, value.theme, colorOf(), certificateDetails = refusedCertificate != null)
+                val page = ErrorPages.page(context, failed, kind, value.theme, colorOf(), certificateDetails = refusedCertificate != null, wasSecure = failedWasSecure)
                 session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY))
             }
         }
@@ -982,6 +982,9 @@ class Tab(
     fun closeClearDataAsk() {
         clearDataAsk = false
     }
+
+    /** Whether the failed page's error page says the site was reached securely before, so a new theme keeps that text. */
+    private var failedWasSecure = false
 
     /** The site Safe Browsing stopped, while its error page shows, or null. */
     private var dangerousSite: DangerousSite? = null
@@ -1872,6 +1875,7 @@ class Tab(
             loadFailed = true
             // The https address Okapi sent an http one of a site reached securely before to.
             val wasSecure = upgradedFrom?.let { "https:" + it.substringAfter(':') == uri } == true
+            failedWasSecure = wasSecure
             loadError = when {
                 LocalNetwork.blocked(context, uri) -> ErrorPages.Kind.LocalNetwork
                 // A certificate that isn't trusted is told as that; a connection that isn't secure at all as none.
