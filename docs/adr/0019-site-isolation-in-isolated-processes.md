@@ -51,7 +51,7 @@ So the scorers' premise, that Profiles share page processes, was wrong for Gecko
 
 ## Cost
 
-`LowMemoryTest` measured each choice on emulators with 2 GB and 4 GB of memory and the live-Tab limit reached ([live-tab-memory.md](../research/live-tab-memory.md)):
+`LowMemoryTest` measured each choice on emulators with 2, 3 and 4 GB of memory and the live-Tab limit reached ([live-tab-memory.md](../research/live-tab-memory.md)):
 
 - A page process from the app's zygote took about 15 MB less than a plain one, and the zygote itself took 5 to 18 MB.
 - With the strategy at `0`, two sites of a Profile shared one process, so the same Tabs needed fewer processes.
@@ -60,6 +60,6 @@ So the scorers' premise, that Profiles share page processes, was wrong for Gecko
 
 ## Consequences
 
-- The device suite runs with these settings, on the phone and on Android 10.
+- The whole device suite passed with these settings on the phone (Android 17), and 425 tests that load pages, download, play media, push, use extensions, Custom Tabs and two windows ran on Android 10. All passed except `DownloadNotificationActionsTest#pauseAndThenResumeOnTheNotificationFinishTheFile`, which fails on Android 10 with and without this change.
 - Mozilla's open crash may reach Okapi on real phones, which the emulators don't show. When a page process ends, its Tab loads the page again by itself. A page whose process ends again within 30 seconds says "This page stopped working." (SPEC, "Tabs"). If people report Tabs that go back by themselves, set the strategy to `0` and keep the isolated processes, which Mozilla doesn't blame.
 - `ProcessIsolationTest` must pass for each engine update ([engine-releases.md](../engine-releases.md)).
