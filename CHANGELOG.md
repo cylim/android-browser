@@ -729,6 +729,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Clearing cookies and site data stops a service worker its page left running, which went on writing its cookie back through the site's answers. A second clear while one runs holds the pages until both have finished.
 - An ended Private Tab store's pages and files go from the engine's memory cache too, which the engine's own cleaner left there.
 - Clearing cookies and site data, of a Profile or of one site, and deleting a Profile, also forget the sites that asked that Profile to be reached only over HTTPS. A tracker could keep an id there. The warning no longer says they stay.
+- `android/device-authority-test.sh` runs the tests that need a certificate authority installed on the device, with one made for that run and removed after, on an emulator image that allows root.
 
 ### Known limits
 
