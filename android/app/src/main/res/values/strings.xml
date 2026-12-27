@@ -624,7 +624,7 @@
         <item quantity="other">The backup lets %1$d sites use the camera, microphone or location without asking: %2$s</item>
     </plurals>
     <!-- %1$s is the changed settings, one per line. -->
-    <string name="backup_replace_settings">These settings change:\n%1$s</string>
+    <string name="backup_replace_settings_title">These settings change:</string>
     <string name="search_history">Search history</string>
     <string name="search_bookmarks">Search bookmarks</string>
     <string name="clear_search">Clear search</string>
@@ -668,6 +668,8 @@
     <string name="download_of_size">%1$s of %2$s</string>
     <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
     <string name="extension_from_addons">From addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla doesn\'t review this extension\'s updates.</string>
+    <string name="content_blocker_trust_shared">Sites you trust here are trusted in every Profile it works in.</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>
     <string name="extension_from_file">Not from addons.mozilla.org. Add it only if you trust where the file came from.</string>
     <!-- Locks (SPEC, "Locks") -->

@@ -585,7 +585,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">このバックアップは %1$d 個のサイトに、確認なしでカメラ、マイク、現在地の使用を許可します: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">次の設定が変わります:\n%1$s</string>
+    <string name="backup_replace_settings_title">次の設定が変わります:</string>
     <string name="search_history">履歴を検索</string>
     <string name="search_bookmarks">ブックマークを検索</string>
     <string name="clear_search">検索を消去</string>
@@ -628,6 +628,8 @@
     <string name="download_of_size">%2$s 中 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s とそのサブドメイン</string>
     <string name="extension_from_addons">addons.mozilla.org から</string>
+    <string name="extension_not_reviewed">Mozilla はこの拡張機能の更新を審査していません。</string>
+    <string name="content_blocker_trust_shared">ここで信頼したサイトは、これが動作するすべてのプロファイルで信頼されます。</string>
     <string name="extension_from_site">addons.mozilla.org ではなく %1$s が提供しています。そのサイトを信頼できる場合にだけ追加してください。</string>
     <string name="extension_from_file">addons.mozilla.org のものではありません。ファイルの入手元を信頼できる場合にだけ追加してください。</string>
     <string name="lock_profile">このプロファイルをロック</string>

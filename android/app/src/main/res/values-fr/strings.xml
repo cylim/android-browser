@@ -619,7 +619,7 @@
         <item quantity="many">La sauvegarde laisse %1$d sites utiliser la caméra, le micro ou la position sans demander : %2$s</item>
         <item quantity="other">La sauvegarde laisse %1$d sites utiliser la caméra, le micro ou la position sans demander : %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Ces paramètres changent :\n%1$s</string>
+    <string name="backup_replace_settings_title">Ces paramètres changent :</string>
     <string name="search_history">Rechercher dans l\'historique</string>
     <string name="search_bookmarks">Rechercher dans les marque-pages</string>
     <string name="clear_search">Effacer la recherche</string>
@@ -664,6 +664,8 @@
     <string name="download_of_size">%1$s sur %2$s</string>
     <string name="perm_site_and_subdomains">%1$s et ses sous-domaines</string>
     <string name="extension_from_addons">De addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla ne vérifie pas les mises à jour de cette extension.</string>
+    <string name="content_blocker_trust_shared">Les sites auxquels vous faites confiance ici le sont dans chaque profil où elle fonctionne.</string>
     <string name="extension_from_site">Proposée par %1$s, pas par addons.mozilla.org. Ajoutez-la seulement si vous faites confiance à ce site.</string>
     <string name="extension_from_file">Pas de addons.mozilla.org. Ajoutez-la seulement si vous faites confiance à la provenance du fichier.</string>
     <string name="lock_profile">Verrouiller ce profil</string>

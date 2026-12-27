@@ -785,6 +785,9 @@ Everything below is new in 0.1.0, in the order it landed.
 - Settings → Pages → Site permissions refuses notifications, location, the camera or the microphone to every site you haven't answered, without asking. A site's own choice comes first, and backups carry it.
 - A dangerous site's page has "Details", which says what Safe Browsing reports the site for, and "Visit anyway" there opens it this once. The next visit is stopped again.
 - A page that sends you on by itself, from a timer or a script, loses tracking parameters too, as a tapped link does.
+- A backup's Replace shows in red each setting that weakens a protection, such as a Secure DNS resolver it names or trusting the device's certificates, and only those.
+- Adding an extension outside Mozilla's Recommended program says that Mozilla doesn't review its updates.
+- uBlock Origin's popup says that a site you trust there is trusted in every Profile it works in.
 
 ### Known limits
 

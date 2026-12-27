@@ -585,7 +585,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">백업에서 사이트 %1$d개가 묻지 않고 카메라, 마이크, 위치를 사용하도록 허용합니다: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">다음 설정이 변경됩니다:\n%1$s</string>
+    <string name="backup_replace_settings_title">다음 설정이 변경됩니다:</string>
     <string name="search_history">방문 기록 검색</string>
     <string name="search_bookmarks">북마크 검색</string>
     <string name="clear_search">검색어 지우기</string>
@@ -628,6 +628,8 @@
     <string name="download_of_size">%2$s 중 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s 및 하위 도메인</string>
     <string name="extension_from_addons">addons.mozilla.org에서 제공</string>
+    <string name="extension_not_reviewed">Mozilla는 이 확장 프로그램의 업데이트를 검토하지 않습니다.</string>
+    <string name="content_blocker_trust_shared">여기에서 신뢰한 사이트는 이 확장 프로그램이 작동하는 모든 프로필에서 신뢰됩니다.</string>
     <string name="extension_from_site">addons.mozilla.org가 아닌 %1$s에서 제공합니다. 이 사이트를 신뢰할 때만 추가하세요.</string>
     <string name="extension_from_file">addons.mozilla.org에서 받은 것이 아닙니다. 파일 출처를 신뢰할 때만 추가하세요.</string>
     <string name="lock_profile">이 프로필 잠그기</string>

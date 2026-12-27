@@ -89,6 +89,15 @@ fun ExtensionPopup(window: Any?, private: Boolean, profiles: List<Profile>) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
+            // uBlock Origin keeps one list of trusted sites for all the Profiles it works in (SPEC, "uBlock Origin").
+            if (Extensions.isContentBlocker(popup.extension.id)) {
+                Text(
+                    stringResource(R.string.content_blocker_trust_shared),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp).testTag("extension-popup-trust-shared"),
+                )
+            }
         }
         SessionHost(popup.session, Modifier.fillMaxWidth().fillMaxHeight(POPUP_HEIGHT))
     }
@@ -333,7 +342,7 @@ fun ExtensionAsks() {
 }
 
 @Composable
-private fun AddDialog(ask: ExtensionAsk.Add) {
+internal fun AddDialog(ask: ExtensionAsk.Add) {
     var privateTabs by remember(ask) { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = { ask.answer(false, false) },
@@ -343,6 +352,14 @@ private fun AddDialog(ask: ExtensionAsk.Add) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 ExtensionSource(ask.source)
+                if (!ask.recommended) {
+                    Text(
+                        stringResource(R.string.extension_not_reviewed),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("extension-not-reviewed"),
+                    )
+                }
                 PermissionList(ask.permissions)
                 val note = if (ask.permissions.permissions.contains(ExtensionLimits.COOKIES)) R.string.extension_every_profile_cookies else R.string.extension_every_profile
                 Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))

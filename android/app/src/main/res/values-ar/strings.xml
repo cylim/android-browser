@@ -670,7 +670,7 @@
         <item quantity="many">تسمح النسخة الاحتياطية لـ %1$d موقعًا باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
         <item quantity="other">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">تتغير هذه الإعدادات:\n%1$s</string>
+    <string name="backup_replace_settings_title">تتغير هذه الإعدادات:</string>
     <string name="search_history">البحث في السجل</string>
     <string name="search_bookmarks">البحث في الإشارات المرجعية</string>
     <string name="clear_search">محو البحث</string>
@@ -718,6 +718,8 @@
     <string name="download_of_size">%1$s من %2$s</string>
     <string name="perm_site_and_subdomains">%1$s ونطاقاته الفرعية</string>
     <string name="extension_from_addons">من addons.mozilla.org</string>
+    <string name="extension_not_reviewed">لا تراجع Mozilla تحديثات هذه الإضافة.</string>
+    <string name="content_blocker_trust_shared">المواقع التي تثق بها هنا موثوقة في كل ملف شخصي تعمل فيه.</string>
     <string name="extension_from_site">يعرضها %1$s، وليس addons.mozilla.org. أضفها فقط إذا كنت تثق بذلك الموقع.</string>
     <string name="extension_from_file">ليست من addons.mozilla.org. أضفها فقط إذا كنت تثق بمصدر الملف.</string>
     <string name="lock_profile">قفل هذا الملف الشخصي</string>

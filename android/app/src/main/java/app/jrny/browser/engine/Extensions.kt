@@ -729,7 +729,9 @@ object Extensions : ExtensionSwitch {
             }
             // The engine names the address it installs from; with one install under way, it is that one.
             val source = if (extension.location in sources) sources[extension.location] else sources.values.singleOrNull()
-            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source) { add, privateTabs ->
+            // Whether Mozilla's Recommended program reviews it, from the signature of its file.
+            val recommended = extension.metaData.isRecommended
+            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source, recommended) { add, privateTabs ->
                 ask = null
                 answer.complete(WebExtension.PermissionPromptResponse(add, privateTabs, false))
             }
@@ -830,6 +832,8 @@ sealed class ExtensionAsk {
         override val extension: WebExtension,
         override val permissions: ExtensionPermissions,
         val source: String?,
+        /** In Mozilla's Recommended program, whose reviewers check each of its updates. */
+        val recommended: Boolean,
         val answer: (add: Boolean, privateTabs: Boolean) -> Unit,
     ) : ExtensionAsk()
 

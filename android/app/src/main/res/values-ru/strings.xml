@@ -636,7 +636,7 @@
         <item quantity="many">Резервная копия разрешает %1$d сайтам использовать камеру, микрофон или местоположение без запроса: %2$s</item>
         <item quantity="other">Резервная копия разрешает %1$d сайта использовать камеру, микрофон или местоположение без запроса: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Эти настройки изменятся:\n%1$s</string>
+    <string name="backup_replace_settings_title">Эти настройки изменятся:</string>
     <string name="search_history">Поиск в истории</string>
     <string name="search_bookmarks">Поиск в закладках</string>
     <string name="clear_search">Очистить поиск</string>
@@ -682,6 +682,8 @@
     <string name="download_of_size">%1$s из %2$s</string>
     <string name="perm_site_and_subdomains">%1$s и его поддомены</string>
     <string name="extension_from_addons">С addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla не проверяет обновления этого расширения.</string>
+    <string name="content_blocker_trust_shared">Сайты, которым вы доверяете здесь, считаются доверенными в каждом профиле, где оно работает.</string>
     <string name="extension_from_site">Предлагается сайтом %1$s, а не addons.mozilla.org. Добавляйте, только если доверяете этому сайту.</string>
     <string name="extension_from_file">Не с addons.mozilla.org. Добавляйте, только если доверяете источнику файла.</string>
     <string name="lock_profile">Блокировать этот профиль</string>

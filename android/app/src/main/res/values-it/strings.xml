@@ -619,7 +619,7 @@
         <item quantity="many">Il backup lascia che %1$d siti usino fotocamera, microfono o posizione senza chiedere: %2$s</item>
         <item quantity="other">Il backup lascia che %1$d siti usino fotocamera, microfono o posizione senza chiedere: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Queste impostazioni cambiano:\n%1$s</string>
+    <string name="backup_replace_settings_title">Queste impostazioni cambiano:</string>
     <string name="search_history">Cerca nella cronologia</string>
     <string name="search_bookmarks">Cerca nei segnalibri</string>
     <string name="clear_search">Cancella ricerca</string>
@@ -664,6 +664,8 @@
     <string name="download_of_size">%1$s di %2$s</string>
     <string name="perm_site_and_subdomains">%1$s e i suoi sottodomini</string>
     <string name="extension_from_addons">Da addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla non controlla gli aggiornamenti di questa estensione.</string>
+    <string name="content_blocker_trust_shared">I siti di cui ti fidi qui sono attendibili in ogni profilo in cui funziona.</string>
     <string name="extension_from_site">Offerta da %1$s, non da addons.mozilla.org. Aggiungila solo se ti fidi di quel sito.</string>
     <string name="extension_from_file">Non viene da addons.mozilla.org. Aggiungila solo se ti fidi della provenienza del file.</string>
     <string name="lock_profile">Blocca questo profilo</string>

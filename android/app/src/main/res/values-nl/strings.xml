@@ -602,7 +602,7 @@
         <item quantity="one">De back-up laat %1$d site de camera, microfoon of locatie gebruiken zonder te vragen: %2$s</item>
         <item quantity="other">De back-up laat %1$d sites de camera, microfoon of locatie gebruiken zonder te vragen: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Deze instellingen veranderen:\n%1$s</string>
+    <string name="backup_replace_settings_title">Deze instellingen veranderen:</string>
     <string name="search_history">Geschiedenis doorzoeken</string>
     <string name="search_bookmarks">Bladwijzers doorzoeken</string>
     <string name="clear_search">Zoekopdracht wissen</string>
@@ -646,6 +646,8 @@
     <string name="download_of_size">%1$s van %2$s</string>
     <string name="perm_site_and_subdomains">%1$s en de subdomeinen ervan</string>
     <string name="extension_from_addons">Van addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla controleert de updates van deze extensie niet.</string>
+    <string name="content_blocker_trust_shared">Sites die je hier vertrouwt, worden vertrouwd in elk profiel waarin deze werkt.</string>
     <string name="extension_from_site">Aangeboden door %1$s, niet door addons.mozilla.org. Voeg haar alleen toe als je die site vertrouwt.</string>
     <string name="extension_from_file">Niet van addons.mozilla.org. Voeg haar alleen toe als je vertrouwt waar het bestand vandaan komt.</string>
     <string name="lock_profile">Dit profiel vergrendelen</string>

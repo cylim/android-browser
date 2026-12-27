@@ -585,7 +585,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">備份允許 %1$d 個網站不經詢問使用相機、麥克風或位置：%2$s</item>
     </plurals>
-    <string name="backup_replace_settings">以下設定會變更：\n%1$s</string>
+    <string name="backup_replace_settings_title">以下設定會變更：</string>
     <string name="search_history">搜尋歷史紀錄</string>
     <string name="search_bookmarks">搜尋書籤</string>
     <string name="clear_search">清除搜尋</string>
@@ -628,6 +628,8 @@
     <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s 及其子網域</string>
     <string name="extension_from_addons">來自 addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla 不審查此擴充功能的更新。</string>
+    <string name="content_blocker_trust_shared">你在這裡信任的網站,在它執行的每個設定檔中都受信任。</string>
     <string name="extension_from_site">由 %1$s 提供，而非 addons.mozilla.org。只有在你信任這個網站時才新增。</string>
     <string name="extension_from_file">不是來自 addons.mozilla.org。只有在你信任檔案來源時才新增。</string>
     <string name="lock_profile">鎖定這個設定檔</string>

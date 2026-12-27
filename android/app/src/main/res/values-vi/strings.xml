@@ -585,7 +585,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">Bản sao lưu cho phép %1$d trang dùng camera, micrô hoặc vị trí mà không hỏi: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Các cài đặt này thay đổi:\n%1$s</string>
+    <string name="backup_replace_settings_title">Các cài đặt này thay đổi:</string>
     <string name="search_history">Tìm trong lịch sử</string>
     <string name="search_bookmarks">Tìm trong dấu trang</string>
     <string name="clear_search">Xóa tìm kiếm</string>
@@ -628,6 +628,8 @@
     <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s và các tên miền con</string>
     <string name="extension_from_addons">Từ addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla không xem xét các bản cập nhật của tiện ích này.</string>
+    <string name="content_blocker_trust_shared">Các trang bạn tin cậy ở đây được tin cậy trong mọi hồ sơ mà tiện ích này hoạt động.</string>
     <string name="extension_from_site">Do %1$s cung cấp, không phải addons.mozilla.org. Chỉ thêm nếu bạn tin trang này.</string>
     <string name="extension_from_file">Không phải từ addons.mozilla.org. Chỉ thêm nếu bạn tin nguồn của tệp.</string>
     <string name="lock_profile">Khóa hồ sơ này</string>

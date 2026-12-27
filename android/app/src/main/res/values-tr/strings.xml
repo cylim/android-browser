@@ -602,7 +602,7 @@
         <item quantity="one">Yedek, %1$d sitenin sormadan kamera, mikrofon veya konum kullanmasına izin veriyor: %2$s</item>
         <item quantity="other">Yedek, %1$d sitenin sormadan kamera, mikrofon veya konum kullanmasına izin veriyor: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Şu ayarlar değişir:\n%1$s</string>
+    <string name="backup_replace_settings_title">Şu ayarlar değişir:</string>
     <string name="search_history">Geçmişte ara</string>
     <string name="search_bookmarks">Yer işaretlerinde ara</string>
     <string name="clear_search">Aramayı temizle</string>
@@ -646,6 +646,8 @@
     <string name="download_of_size">%2$s içinden %1$s</string>
     <string name="perm_site_and_subdomains">%1$s ve alt alan adları</string>
     <string name="extension_from_addons">addons.mozilla.org\'dan</string>
+    <string name="extension_not_reviewed">Mozilla bu uzantının güncellemelerini incelemiyor.</string>
+    <string name="content_blocker_trust_shared">Burada güvendiğiniz siteler, çalıştığı her profilde güvenilir sayılır.</string>
     <string name="extension_from_site">addons.mozilla.org değil, %1$s tarafından sunuluyor. Yalnızca bu siteye güveniyorsanız ekleyin.</string>
     <string name="extension_from_file">addons.mozilla.org\'dan değil. Yalnızca dosyanın geldiği yere güveniyorsanız ekleyin.</string>
     <string name="lock_profile">Bu profili kilitle</string>

@@ -619,7 +619,7 @@
         <item quantity="many">La copia de seguridad deja que %1$d sitios usen la cámara, el micrófono o la ubicación sin preguntar: %2$s</item>
         <item quantity="other">La copia de seguridad deja que %1$d sitios usen la cámara, el micrófono o la ubicación sin preguntar: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Cambian estos ajustes:\n%1$s</string>
+    <string name="backup_replace_settings_title">Cambian estos ajustes:</string>
     <string name="search_history">Buscar en el historial</string>
     <string name="search_bookmarks">Buscar en los marcadores</string>
     <string name="clear_search">Borrar búsqueda</string>
@@ -664,6 +664,8 @@
     <string name="download_of_size">%1$s de %2$s</string>
     <string name="perm_site_and_subdomains">%1$s y sus subdominios</string>
     <string name="extension_from_addons">De addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla no revisa las actualizaciones de esta extensión.</string>
+    <string name="content_blocker_trust_shared">Los sitios en los que confías aquí son de confianza en cada perfil en el que funciona.</string>
     <string name="extension_from_site">Ofrecida por %1$s, no por addons.mozilla.org. Añádela solo si confías en ese sitio.</string>
     <string name="extension_from_file">No es de addons.mozilla.org. Añádela solo si confías en el origen del archivo.</string>
     <string name="lock_profile">Bloquear este perfil</string>

@@ -602,7 +602,7 @@
         <item quantity="one">Die Sicherung lässt %1$d Website ohne Nachfrage Kamera, Mikrofon oder Standort verwenden: %2$s</item>
         <item quantity="other">Die Sicherung lässt %1$d Websites ohne Nachfrage Kamera, Mikrofon oder Standort verwenden: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Diese Einstellungen ändern sich:\n%1$s</string>
+    <string name="backup_replace_settings_title">Diese Einstellungen ändern sich:</string>
     <string name="search_history">Verlauf durchsuchen</string>
     <string name="search_bookmarks">Lesezeichen durchsuchen</string>
     <string name="clear_search">Suche leeren</string>
@@ -646,6 +646,8 @@
     <string name="download_of_size">%1$s von %2$s</string>
     <string name="perm_site_and_subdomains">%1$s und seine Subdomains</string>
     <string name="extension_from_addons">Von addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla prüft die Updates dieser Erweiterung nicht.</string>
+    <string name="content_blocker_trust_shared">Websites, denen du hier vertraust, gelten in jedem Profil als vertrauenswürdig, in dem sie läuft.</string>
     <string name="extension_from_site">Angeboten von %1$s, nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du dieser Website vertraust.</string>
     <string name="extension_from_file">Nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du der Herkunft der Datei vertraust.</string>
     <string name="lock_profile">Dieses Profil sperren</string>

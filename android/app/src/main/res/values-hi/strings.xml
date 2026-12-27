@@ -602,7 +602,7 @@
         <item quantity="one">बैकअप %1$d साइट को बिना पूछे कैमरा, माइक्रोफ़ोन या जगह इस्तेमाल करने देता है: %2$s</item>
         <item quantity="other">बैकअप %1$d साइटों को बिना पूछे कैमरा, माइक्रोफ़ोन या जगह इस्तेमाल करने देता है: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">ये सेटिंग बदलती हैं:\n%1$s</string>
+    <string name="backup_replace_settings_title">ये सेटिंग बदलती हैं:</string>
     <string name="search_history">इतिहास में खोजें</string>
     <string name="search_bookmarks">बुकमार्क में खोजें</string>
     <string name="clear_search">खोज साफ़ करें</string>
@@ -646,6 +646,8 @@
     <string name="download_of_size">%2$s में से %1$s</string>
     <string name="perm_site_and_subdomains">%1$s और उसके सबडोमेन</string>
     <string name="extension_from_addons">addons.mozilla.org से</string>
+    <string name="extension_not_reviewed">Mozilla इस एक्सटेंशन के अपडेट की जांच नहीं करता।</string>
+    <string name="content_blocker_trust_shared">यहां आप जिन साइटों पर भरोसा करते हैं, उन पर हर उस प्रोफ़ाइल में भरोसा होता है जिसमें यह काम करता है।</string>
     <string name="extension_from_site">%1$s ने पेश किया है, addons.mozilla.org ने नहीं। इसे तभी जोड़ें जब आपको इस साइट पर भरोसा हो।</string>
     <string name="extension_from_file">addons.mozilla.org से नहीं। इसे तभी जोड़ें जब आपको फ़ाइल के स्रोत पर भरोसा हो।</string>
     <string name="lock_profile">यह प्रोफ़ाइल लॉक करें</string>
