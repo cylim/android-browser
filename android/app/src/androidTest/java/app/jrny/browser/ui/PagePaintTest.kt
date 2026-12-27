@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.os.SystemClock
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -21,6 +22,10 @@ import org.junit.runner.RunWith
  * stay black for seconds. Each page here animates for a moment, then stands still, as a loading
  * page does. The engine must start drawing into a page's view once, not once a frame, and the
  * screen, read the way a person sees it, never loses the page.
+ *
+ * The screenshot is read in the page's own upper area, under the moving box. A bar over the page,
+ * such as the cookie notice offer after three pages, and a keyboard still up from the empty Tab,
+ * sit over its lower part and are no loss of the page.
  */
 @RunWith(AndroidJUnit4::class)
 class PagePaintTest {
@@ -29,7 +34,7 @@ class PagePaintTest {
     private val page = """
         <html><head><title>paint</title><style>
         body { margin: 0; background: #2e7d32; }
-        #box { width: 40vw; height: 40vw; background: #fdd835; animation: move 0.3s linear 8; }
+        #box { width: 40vw; height: 20vh; background: #fdd835; animation: move 0.3s linear 8; }
         @keyframes move { from { margin-left: 0 } to { margin-left: 50vw } }
         </style></head><body><div id=box></div></body></html>
     """.trimIndent()
@@ -69,8 +74,9 @@ class PagePaintTest {
                     var greenSeen = false
                     var lastSeen = ""
                     while (SystemClock.elapsedRealtime() - start < WATCH_MS) {
+                        val area = onMain { SessionViews.viewOf(tab.session)?.let { view -> IntArray(2).also(view::getLocationOnScreen).let { Rect(it[0], it[1], it[0] + view.width, it[1] + view.height) } } }
                         val shot = instrumentation.uiAutomation.takeScreenshot() ?: continue
-                        val (black, green) = shares(shot)
+                        val (black, green) = shares(shot, area ?: Rect(0, 0, shot.width, shot.height))
                         val middle = Integer.toHexString(shot.getPixel(shot.width / 2, shot.height / 2))
                         lastSeen = "${shot.width}x${shot.height} black $black green $green middle $middle"
                         shot.recycle()
@@ -88,13 +94,14 @@ class PagePaintTest {
         }
     }
 
-    /** Percentages of near-black and of the page's green in the middle band of the screen. */
-    private fun shares(shot: Bitmap): Pair<Int, Int> {
+    /** Percentages of near-black and of the page's green in a band of the page's [area], from a quarter of its height to under a half: below the box, above any bar. */
+    private fun shares(shot: Bitmap, area: Rect): Pair<Int, Int> {
         var black = 0
         var green = 0
         var all = 0
-        for (y in shot.height * 2 / 5 until shot.height * 3 / 5 step 16) {
-            for (x in 0 until shot.width step 16) {
+        val band = Rect(area.left.coerceAtLeast(0), area.top + area.height() / 4, area.right.coerceAtMost(shot.width), (area.top + area.height() * 9 / 20).coerceAtMost(shot.height))
+        for (y in band.top until band.bottom step 16) {
+            for (x in band.left until band.right step 16) {
                 val c = shot.getPixel(x, y)
                 val r = c shr 16 and 0xff
                 val g = c shr 8 and 0xff
