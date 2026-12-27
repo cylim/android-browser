@@ -201,6 +201,18 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     /** Puts back a bookmark [delete] removed, in its place, with its Pinned Tab (SPEC, "Pinned Tabs"). */
     suspend fun restore(removed: RemovedBookmark): Boolean = dao.restore(removed)
 
+    /** Keeps [removed] on disk while its "Undo" is on offer, so the offer outlives a rebuilt window. Returns its row's id. */
+    suspend fun keepRemoved(removed: RemovedBookmark): Long = dao.keepRemoved(removed)
+
+    /** The bookmark kept as [id] by [keepRemoved], or null once forgotten. */
+    suspend fun removed(id: Long): RemovedBookmark? = dao.removed(id)
+
+    /** Forgets the bookmark kept as [id]: its "Undo" ended. */
+    suspend fun forgetRemoved(id: Long) = dao.forgetRemoved(id)
+
+    /** Forgets every removed bookmark, at Okapi's start: no "Undo" outlives the app. */
+    suspend fun forgetAllRemoved() = dao.forgetAllRemoved()
+
     /**
      * Gives [bookmark] the address [typed], as the address field would read it: `example.com/new`
      * is `http://example.com/new`. Its name, place and Pinned Tab stay.

@@ -93,7 +93,7 @@
     <string name="delete">Usuń</string>
     <string name="delete_profile">Usuń profil</string>
     <string name="delete_profile_title">Usunąć %1$s?</string>
-    <string name="delete_profile_body">Każde konto zalogowane w %1$s zostanie wylogowane. Jego karty zostaną zamknięte, a pliki cookie i dane witryn wymazane od razu. Silnik nadal przechowuje nazwy witryn, które poprosiły o łączenie tylko przez HTTPS, dopóki pamięć Okapi nie zostanie wyczyszczona w ustawieniach Androida.</string>
+    <string name="delete_profile_body">Każde konto zalogowane w %1$s zostanie wylogowane. Jego karty zostaną zamknięte, a pliki cookie i dane witryn wymazane od razu. Usunięte zostaną też zakładki i foldery, historia, lista czytelnicza, lista pobranych plików, reguły witryn i ustawienia witryn, i nic ich nie przywróci. Silnik nadal przechowuje nazwy witryn, które poprosiły o łączenie tylko przez HTTPS, dopóki pamięć Okapi nie zostanie wyczyszczona w ustawieniach Androida.</string>
     <string name="last_profile_cannot_be_deleted">Nie można usunąć ostatniego profilu.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d usunięty profil zostanie wymazany przy następnym uruchomieniu aplikacji.</item>

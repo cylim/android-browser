@@ -91,7 +91,7 @@
     <string name="delete">Elimina</string>
     <string name="delete_profile">Elimina profilo</string>
     <string name="delete_profile_title">Eliminare %1$s?</string>
-    <string name="delete_profile_body">Verrà eseguita la disconnessione da ogni account connesso in %1$s. Le sue schede si chiudono e i suoi cookie e dati dei siti vengono cancellati subito. Il motore conserva ancora i nomi dei siti che hanno chiesto di essere raggiunti solo tramite HTTPS, finché lo spazio di Okapi non viene cancellato nelle impostazioni di Android.</string>
+    <string name="delete_profile_body">Verrà eseguita la disconnessione da ogni account connesso in %1$s. Le sue schede si chiudono e i suoi cookie e dati dei siti vengono cancellati subito. Vengono eliminati anche i segnalibri e le cartelle, la cronologia, l\'elenco di lettura, l\'elenco dei download, le regole del sito e le impostazioni del sito, e nulla li riporta indietro. Il motore conserva ancora i nomi dei siti che hanno chiesto di essere raggiunti solo tramite HTTPS, finché lo spazio di Okapi non viene cancellato nelle impostazioni di Android.</string>
     <string name="last_profile_cannot_be_deleted">L\'ultimo profilo non può essere eliminato.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d profilo eliminato viene cancellato al prossimo avvio dell\'app.</item>

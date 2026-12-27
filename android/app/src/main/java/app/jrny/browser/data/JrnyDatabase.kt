@@ -135,6 +135,9 @@ abstract class ProfileDao {
     @Query("DELETE FROM shortcuts WHERE profileId = :id")
     protected abstract suspend fun deleteShortcuts(id: Long)
 
+    @Query("DELETE FROM removed_bookmarks WHERE profileId = :id")
+    protected abstract suspend fun deleteRemovedBookmarks(id: Long)
+
     @Query("DELETE FROM reading_list WHERE profileId = :id")
     protected abstract suspend fun deleteReadingList(id: Long)
 
@@ -176,6 +179,7 @@ abstract class ProfileDao {
         deleteReadingList(id)
         deleteClosedTabs(id)
         deleteShortcuts(id)
+        deleteRemovedBookmarks(id)
         return true
     }
 }
@@ -800,6 +804,31 @@ data class FolderEntity(
 /** A bookmark as it was when it was removed, with the Tab that showed it as its Pinned Tab: what "Undo" puts back. */
 data class RemovedBookmark(val row: BookmarkEntity, val pinnedTab: Long?)
 
+/**
+ * A bookmark just removed, kept only while its "Undo" is on offer, so the offer outlives a window
+ * Android rebuilds (SPEC, "Pinned Tabs"). The row goes when the offer ends, and every row goes
+ * when Okapi starts, as Recently closed keeps a closed Tab's address for its own Undo.
+ */
+@Entity(
+    tableName = "removed_bookmarks",
+    foreignKeys = [
+        ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
+    ],
+    indices = [Index(value = ["profileId"])],
+)
+data class RemovedBookmarkEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val bookmarkId: Long,
+    val profileId: Long,
+    val url: String,
+    val title: String,
+    val createdAt: Long,
+    val folderId: Long?,
+    val position: Long,
+    /** The Tab that showed it as its Pinned Tab, if one did. */
+    val pinnedTab: Long?,
+)
+
 @Dao
 abstract class BookmarkDao {
     /** A Profile's bookmarks, in their order. */
@@ -928,6 +957,28 @@ abstract class BookmarkDao {
         removed.pinnedTab?.let { tab(it) }?.takeIf { it.profileId == row.profileId && it.bookmarkId == null }?.let { setTabBookmark(it.id, row.id) }
         return true
     }
+
+    @Insert
+    protected abstract suspend fun insertRemoved(row: RemovedBookmarkEntity): Long
+
+    @Query("SELECT * FROM removed_bookmarks WHERE id = :id")
+    protected abstract suspend fun removedRow(id: Long): RemovedBookmarkEntity?
+
+    /** Keeps [removed] while its "Undo" is on offer. Returns the row's id. */
+    open suspend fun keepRemoved(removed: RemovedBookmark): Long = removed.row.let { row ->
+        insertRemoved(RemovedBookmarkEntity(0, row.id, row.profileId, row.url, row.title, row.createdAt, row.folderId, row.position, removed.pinnedTab))
+    }
+
+    /** The bookmark [keepRemoved] kept as [id], or null once it is forgotten. */
+    open suspend fun removed(id: Long): RemovedBookmark? = removedRow(id)?.let {
+        RemovedBookmark(BookmarkEntity(it.bookmarkId, it.profileId, it.url, it.title, it.createdAt, it.folderId, it.position), it.pinnedTab)
+    }
+
+    @Query("DELETE FROM removed_bookmarks WHERE id = :id")
+    abstract suspend fun forgetRemoved(id: Long)
+
+    @Query("DELETE FROM removed_bookmarks")
+    abstract suspend fun forgetAllRemoved()
 
     /** Removes the Profile's bookmark of [url], and returns what [restore] needs, or null when it had none. */
     @Transaction
@@ -1298,8 +1349,9 @@ abstract class ShortcutDao {
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
+        RemovedBookmarkEntity::class,
     ],
-    version = 27,
+    version = 28,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1328,6 +1380,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 24, to = 25),
         AutoMigration(from = 25, to = 26),
         AutoMigration(from = 26, to = 27),
+        AutoMigration(from = 27, to = 28),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

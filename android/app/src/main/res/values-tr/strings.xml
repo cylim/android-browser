@@ -89,7 +89,7 @@
     <string name="delete">Sil</string>
     <string name="delete_profile">Profili sil</string>
     <string name="delete_profile_title">%1$s silinsin mi?</string>
-    <string name="delete_profile_body">%1$s profilinde oturum açılmış her hesaptan çıkış yapılır. Sekmeleri kapanır, çerezleri ve site verileri hemen silinir. Motor, yalnızca HTTPS üzerinden bağlanmayı isteyen sitelerin adlarını Android ayarlarında Okapi depolaması temizlenene kadar saklamaya devam eder.</string>
+    <string name="delete_profile_body">%1$s profilinde oturum açılmış her hesaptan çıkış yapılır. Sekmeleri kapanır, çerezleri ve site verileri hemen silinir. Yer işaretleri ve klasörleri, geçmişi, okuma listesi, indirme listesi, site kuralları ve site ayarları da silinir ve hiçbiri geri getirilemez. Motor, yalnızca HTTPS üzerinden bağlanmayı isteyen sitelerin adlarını Android ayarlarında Okapi depolaması temizlenene kadar saklamaya devam eder.</string>
     <string name="last_profile_cannot_be_deleted">Son profil silinemez.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">Silinen %d profil, uygulama bir sonraki açılışta temizlenecek.</item>

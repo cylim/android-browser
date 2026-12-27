@@ -91,7 +91,7 @@
     <string name="delete">Excluir</string>
     <string name="delete_profile">Excluir perfil</string>
     <string name="delete_profile_title">Excluir %1$s?</string>
-    <string name="delete_profile_body">Todas as contas conectadas em %1$s serão desconectadas. As abas dele fecham e os cookies e dados de sites dele são apagados agora. O mecanismo ainda guarda os nomes dos sites que pediram para ser acessados só por HTTPS, até que o armazenamento do Okapi seja limpo nas configurações do Android.</string>
+    <string name="delete_profile_body">Todas as contas conectadas em %1$s serão desconectadas. As abas dele fecham e os cookies e dados de sites dele são apagados agora. Os favoritos e pastas, o histórico, a lista de leitura, a lista de downloads, as regras de site e as configurações do site dele também são excluídos, e nada os traz de volta. O mecanismo ainda guarda os nomes dos sites que pediram para ser acessados só por HTTPS, até que o armazenamento do Okapi seja limpo nas configurações do Android.</string>
     <string name="last_profile_cannot_be_deleted">O último perfil não pode ser excluído.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d perfil excluído é apagado na próxima vez que o app iniciar.</item>

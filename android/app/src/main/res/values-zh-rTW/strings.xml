@@ -87,7 +87,7 @@
     <string name="delete">刪除</string>
     <string name="delete_profile">刪除設定檔</string>
     <string name="delete_profile_title">要刪除 %1$s 嗎？</string>
-    <string name="delete_profile_body">在 %1$s 中登入的每個帳號都會被登出。它的分頁會關閉，Cookie 和網站資料會立即清除。引擎仍會保留曾要求只透過 HTTPS 連線的網站名稱，直到在 Android 設定中清除 Okapi 的儲存空間。</string>
+    <string name="delete_profile_body">在 %1$s 中登入的每個帳號都會被登出。它的分頁會關閉，Cookie 和網站資料會立即清除。書籤和資料夾、瀏覽記錄、閱讀清單、下載清單、網站規則和網站設定也會刪除，而且無法復原。引擎仍會保留曾要求只透過 HTTPS 連線的網站名稱，直到在 Android 設定中清除 Okapi 的儲存空間。</string>
     <string name="last_profile_cannot_be_deleted">無法刪除最後一個設定檔。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d 個已刪除的設定檔將在應用程式下次啟動時清除。</item>

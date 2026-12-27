@@ -142,8 +142,17 @@ class Tab(
     /** Whether pages are shown dark. It reaches the page that is open at once. */
     var dark: Darkness = dark
         set(value) {
+            val newTheme = value.theme != field.theme
             field = value
             bridge.dark = value.pages
+            // The error page is made in the app's colors: made again in the new ones, here, with
+            // no request to the site. Reload still asks the site (see reload).
+            val failed = url
+            val kind = loadError
+            if (newTheme && loadFailed && kind != null && failed != null) {
+                val page = ErrorPages.page(context, failed, kind, value.theme, colorOf(), certificateDetails = refusedCertificate != null)
+                session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY))
+            }
         }
 
     /** The Desktop site choices a Private Tab made: it keeps them only here. A normal Tab follows its Profile's. */

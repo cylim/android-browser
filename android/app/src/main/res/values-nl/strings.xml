@@ -89,7 +89,7 @@
     <string name="delete">Verwijderen</string>
     <string name="delete_profile">Profiel verwijderen</string>
     <string name="delete_profile_title">%1$s verwijderen?</string>
-    <string name="delete_profile_body">Elk account dat in %1$s is aangemeld, wordt afgemeld. De tabbladen ervan sluiten en de cookies en sitegegevens worden nu gewist. De engine bewaart nog de namen van sites die vroegen alleen via HTTPS bereikt te worden, tot de opslag van Okapi in de instellingen van Android wordt gewist.</string>
+    <string name="delete_profile_body">Elk account dat in %1$s is aangemeld, wordt afgemeld. De tabbladen ervan sluiten en de cookies en sitegegevens worden nu gewist. Ook de bladwijzers en mappen, de geschiedenis, de leeslijst, de lijst met downloads, de siteregels en de website-instellingen worden verwijderd, en niets brengt ze terug. De engine bewaart nog de namen van sites die vroegen alleen via HTTPS bereikt te worden, tot de opslag van Okapi in de instellingen van Android wordt gewist.</string>
     <string name="last_profile_cannot_be_deleted">Het laatste profiel kan niet worden verwijderd.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="one">%d verwijderd profiel wordt gewist als de app de volgende keer start.</item>

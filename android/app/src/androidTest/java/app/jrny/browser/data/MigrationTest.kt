@@ -512,6 +512,24 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version28AddsAnEmptyTableForRemovedBookmarks() {
+        helper.createDatabase(DB, 27).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO bookmarks (id, profileId, url, title, createdAt, position) VALUES (2, 1, 'https://example.com/', 'Example', 9, 0)")
+        }
+        helper.runMigrationsAndValidate(DB, 28, true).use { db ->
+            db.query("SELECT COUNT(*) FROM removed_bookmarks").use { rows ->
+                rows.moveToFirst()
+                assertEquals(0, rows.getInt(0))
+            }
+            db.query("SELECT title FROM bookmarks WHERE id = 2").use { rows ->
+                rows.moveToFirst()
+                assertEquals("Example", rows.getString(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

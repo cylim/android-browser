@@ -87,7 +87,7 @@
     <string name="delete">削除</string>
     <string name="delete_profile">プロファイルを削除</string>
     <string name="delete_profile_title">%1$s を削除しますか？</string>
-    <string name="delete_profile_body">%1$s でログインしているすべてのアカウントがログアウトされます。そのタブは閉じられ、Cookie とサイトデータは今すぐ消去されます。HTTPS だけで接続するよう求めたサイトの名前は、Android の設定で Okapi のストレージを消去するまでエンジンに残ります。</string>
+    <string name="delete_profile_body">%1$s でログインしているすべてのアカウントがログアウトされます。そのタブは閉じられ、Cookie とサイトデータは今すぐ消去されます。ブックマークとフォルダー、履歴、リーディングリスト、ダウンロードの一覧、サイトルール、サイト設定も削除され、元に戻せません。HTTPS だけで接続するよう求めたサイトの名前は、Android の設定で Okapi のストレージを消去するまでエンジンに残ります。</string>
     <string name="last_profile_cannot_be_deleted">最後のプロファイルは削除できません。</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">削除した %d 個のプロファイルは、次回アプリを起動したときに消去されます。</item>

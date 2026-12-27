@@ -723,6 +723,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Find in page sets "highlight every match" again once the first search has answered, since the engine drops the setting while the page's finder has never searched.
 - An extension's panel has a switch for each optional permission and site it declared, to give it or take it back. Taking back the cookies permission brings back "Works in".
 - Ctrl+N opens a second window only where the Profile menu offers one. Elsewhere it says why, such as that on this phone the window would cover the first.
+- The "Undo" after an unpin comes back when Android rebuilds the window. The removed bookmark waits in a table of its own until the offer ends.
+- The Profile delete dialog names what goes and can't come back: bookmarks and Folders, history, reading list, list of downloads, Site Rules and Site settings.
+- An error page takes the app's new theme at once, without asking the site again.
+- A test opens 500 Tabs in the Sidebar's list: it composes only the rows on screen, reaches the last, and a drag still moves a row.
 - On Android 12, a link that opens a new Tab just as an empty Tab's address field asks for the keyboard no longer leaves the keyboard over the page.
 
 ### Known limits

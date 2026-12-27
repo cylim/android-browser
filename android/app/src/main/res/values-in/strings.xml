@@ -87,7 +87,7 @@
     <string name="delete">Hapus</string>
     <string name="delete_profile">Hapus profil</string>
     <string name="delete_profile_title">Hapus %1$s?</string>
-    <string name="delete_profile_body">Setiap akun yang masuk di %1$s akan dikeluarkan. Tab-tabnya ditutup, dan cookie serta data situsnya langsung dihapus. Mesin tetap menyimpan nama situs yang meminta koneksi hanya melalui HTTPS sampai penyimpanan Okapi dihapus di pengaturan Android.</string>
+    <string name="delete_profile_body">Setiap akun yang masuk di %1$s akan dikeluarkan. Tab-tabnya ditutup, dan cookie serta data situsnya langsung dihapus. Bookmark dan folder, riwayat, daftar bacaan, daftar unduhan, aturan situs, dan pengaturan situsnya juga dihapus, dan tidak ada yang bisa mengembalikannya. Mesin tetap menyimpan nama situs yang meminta koneksi hanya melalui HTTPS sampai penyimpanan Okapi dihapus di pengaturan Android.</string>
     <string name="last_profile_cannot_be_deleted">Profil terakhir tidak dapat dihapus.</string>
     <plurals name="profiles_pending_removal">
         <item quantity="other">%d profil yang dihapus akan dibersihkan saat aplikasi dibuka berikutnya.</item>

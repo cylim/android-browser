@@ -24,6 +24,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.longClick
@@ -126,6 +127,34 @@ class TabsUiTest {
         compose.onNodeWithText("New Tab").assertExists()
         row(mail).assertIsSelected()
         row(news).assertIsNotSelected()
+    }
+
+    /**
+     * Five hundred Tabs: the list composes only the rows on screen, reaches the last one, and a
+     * drag still moves a row past the next.
+     */
+    @Test
+    fun fiveHundredTabsComposeOnlyTheRowsOnScreenAndStillMove() {
+        val many = (1L..500L).map { TestTabs.tab(it, "Page $it", "https://site$it.example.com/", selected = it == 1L) }
+        show(TABLET_LANDSCAPE, many)
+        row(many[0]).assertExists()
+        val rows = SemanticsMatcher("a Tab's row") { it.config.getOrElseNullable(SemanticsProperties.TestTag) { null }?.startsWith("tab-row-") == true }
+        val composed = compose.onAllNodes(rows).fetchSemanticsNodes().size
+        assertTrue("$composed rows composed", composed in 1..60)
+        row(many[499]).assertDoesNotExist()
+        compose.onNodeWithTag("tab-list").performScrollToNode(hasTestTag("tab-row-500"))
+        row(many[499]).assertIsDisplayed()
+        assertTrue(compose.onAllNodes(rows).fetchSemanticsNodes().size <= 60)
+
+        compose.onNodeWithTag("tab-list").performScrollToNode(hasTestTag("tab-row-1"))
+        row(many[1]).performTouchInput {
+            down(center)
+            advanceEventTime(viewConfiguration.longPressTimeoutMillis + 100)
+            repeat(10) { moveBy(Offset(0f, 60.dp.toPx() / 10)) }
+            up()
+        }
+        assertEquals(listOf(many[0].id, many[2].id, many[1].id), reordered.last().take(3))
+        assertEquals(500, reordered.last().size)
     }
 
     @Test
