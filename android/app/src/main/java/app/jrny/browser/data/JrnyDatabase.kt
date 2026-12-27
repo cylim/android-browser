@@ -221,6 +221,12 @@ data class TabEntity(
      * key: deleting the Folder clears it, and its Tabs stay open.
      */
     val folderId: Long? = null,
+    /**
+     * The browser window this Tab belongs to, as a [app.jrny.browser.tab.WindowSlot.column]: 0 for
+     * the first, 1 for the second. It counts only while both windows show the Profile (ADR 0018).
+     * The device's own layout, so a backup and sync leave it out.
+     */
+    @ColumnInfo(defaultValue = "0") val windowSlot: Int = 0,
 )
 
 /** A Tab closed together with others ([TabDao.closeAllRemembering]): the page it is remembered by, or a null [url] for none. */
@@ -1385,7 +1391,7 @@ abstract class ShortcutDao {
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
         RemovedBookmarkEntity::class, HistoryPageEntity::class,
     ],
-    version = 29,
+    version = 30,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1416,6 +1422,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 28, to = 29, spec = HistoryPages.Fill::class),
+        AutoMigration(from = 29, to = 30),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

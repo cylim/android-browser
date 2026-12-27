@@ -555,6 +555,20 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version30PutsEveryTabInTheFirstWindow() {
+        helper.createDatabase(DB, 29).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position, shownAt) VALUES (7, 1, 'https://example.com/', 'Example', 120, 3, 1, 9)")
+        }
+        helper.runMigrationsAndValidate(DB, 30, true).use { db ->
+            db.query("SELECT url, lastUsed, windowSlot FROM tabs WHERE id = 7").use { rows ->
+                rows.moveToFirst()
+                assertEquals(listOf("https://example.com/", "3", "0"), listOf(rows.getString(0), rows.getLong(1).toString(), rows.getInt(2).toString()))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }
