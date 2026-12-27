@@ -194,6 +194,29 @@ class BackgroundPlaybackTest {
         assertTrue(onMain { tab.media?.playing == true })
     }
 
+    /**
+     * A notification's sound asks only to lower other sound for a moment. Android 12 can't lower
+     * the engine's sound by itself and tells Okapi instead, which plays on: the screen going off
+     * played such a sound on Android 12 and paused the page (g20 at f71773c6).
+     */
+    @Test
+    fun aNotificationsSoundLetsThePagePlayOn() {
+        play()
+        val audio = context.getSystemService(AudioManager::class.java)
+        val ding = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+            .setOnAudioFocusChangeListener { }
+            .build()
+        assertEquals(AudioManager.AUDIOFOCUS_REQUEST_GRANTED, audio.requestAudioFocus(ding))
+        try {
+            Thread.sleep(2_000)
+            assertTrue("the page paused for a notification's sound", onMain { tab.media?.playing == true })
+            assertTrue("the tone stood still", goesOn())
+        } finally {
+            audio.abandonAudioFocusRequest(ding)
+        }
+    }
+
     @Test
     fun unpluggingHeadphonesPausesThePage() {
         play()

@@ -769,6 +769,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - History's question before removing picked visits is the dialog's title, as the site's question is, and the site's question names no subdomains for an IP address.
 - "Move to the other window" asks "Move to <Profile>?" with the Move's warning and a Move button, instead of a Profile picker with one choice.
 
+### Android 12 suite run, round six, 2026-12-28
+
+- A notification's sound no longer pauses a page's sound or video. Android 12 can't lower the engine's sound under it and leaves that to the app, and the page now plays on, as in Firefox for Android.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

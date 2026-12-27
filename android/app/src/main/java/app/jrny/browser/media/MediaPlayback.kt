@@ -199,13 +199,15 @@ object MediaPlayback {
 
     /**
      * Asks Android for the sound, so other apps pause, and passes on when another app takes it:
-     * a call pauses the page, which plays on after it.
+     * a call pauses the page, which plays on after it. A notification's sound doesn't pause it.
      */
     private fun holdFocus(app: Context) {
         if (focus != null) return
         val request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build())
             .setOnAudioFocusChangeListener { change ->
+                // A notification's sound only asks to be heard over the page, which plays on, as in Firefox.
+                if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) return@setOnAudioFocusChangeListener
                 val controls = tab?.media?.controls ?: return@setOnAudioFocusChangeListener
                 controls.focusChanged(change)
                 // Gone for good: a later play asks again.
