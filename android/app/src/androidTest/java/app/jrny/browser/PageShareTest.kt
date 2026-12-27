@@ -75,7 +75,8 @@ class PageShareTest {
     @Test
     fun shareAsImageHandsTheWholePageAndRefusesOneTooLarge() = TestServer(
         mapOf(
-            "/tall" to "<title>tall</title><meta name=viewport content='width=device-width'><div style='height:3000px;background:#08f'>top</div>",
+                        // One and a half screens, which fits the limit on a phone and on a tablet alike.
+            "/tall" to "<title>tall</title><meta name=viewport content='width=device-width'><style>body{margin:0}</style><div style='height:150vh;background:#08f'>top</div>",
             "/huge" to "<title>huge</title><meta name=viewport content='width=device-width'><div style='height:200000px'>top</div>",
         ),
     ).use { server ->
