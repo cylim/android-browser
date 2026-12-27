@@ -62,6 +62,9 @@ class DownloadsUiTest {
     private var pageFileSaved by mutableStateOf<Pair<String, Boolean>?>(null)
     private var retriedByItself by mutableStateOf(0)
 
+    /** Every download the list asked about, in order, one entry per ask. */
+    private val askedFor = java.util.concurrent.CopyOnWriteArrayList<Long>()
+
     @Before
     fun createTab() {
         compose.runOnUiThread {
@@ -87,7 +90,10 @@ class DownloadsUiTest {
                     LibraryUi(
                         downloads = downloads,
                         startDownload = { started += it },
-                        downloadStatuses = { asked -> asked.associate { it.id to (statuses[it.id] ?: DownloadStatus.Gone) } },
+                        downloadStatuses = { asked ->
+                            askedFor += asked.map(Download::id)
+                            asked.associate { it.id to (statuses[it.id] ?: DownloadStatus.Gone) }
+                        },
                         openDownload = {
                             opened += it
                             canOpen
@@ -258,6 +264,32 @@ class DownloadsUiTest {
         compose.onNodeWithContentDescription("Retry the download of done.pdf").assertDoesNotExist()
         compose.onNodeWithContentDescription("Retry the download of failed.pdf").performClick()
         assertEquals(listOf(downloads[2]), retried)
+    }
+
+    /** A finished, failed or gone file can't change by itself, so a running one doesn't make the list ask about them each second. */
+    @Test
+    fun whileOneFileDownloadsTheListAsksAgainOnlyAboutThatOne() {
+        downloads = listOf(download(4, "running.pdf"), download(3, "done.pdf"), download(2, "failed.pdf"), download(1, "gone.pdf"))
+        statuses = mapOf(4L to DownloadStatus.Running(0.4f), 3L to DownloadStatus.Done(2000), 2L to DownloadStatus.Failed())
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
+        compose.onNodeWithText("Downloading · 40%", substring = true).assertExists()
+
+        statuses = statuses + (4L to DownloadStatus.Running(0.7f))
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Downloading · 70%", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        assertEquals("each file once, then only the running one", listOf(4L, 3L, 2L, 1L), askedFor.take(4))
+        assertEquals(setOf(4L), askedFor.drop(4).toSet())
+        // The other rows still show where they stand.
+        compose.onNodeWithText("Failed", substring = true).assertExists()
+
+        statuses = statuses + (4L to DownloadStatus.Done(5000))
+        val size = Formatter.formatShortFileSize(InstrumentationRegistry.getInstrumentation().targetContext, 5000)
+        compose.waitUntil(5_000) { compose.onAllNodesWithText(size, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        val asks = askedFor.size
+        Thread.sleep(2_500)
+        compose.waitForIdle()
+        assertEquals("the list stops asking once nothing runs", asks, askedFor.size)
     }
 
     @Test

@@ -718,6 +718,10 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - On Android 12 and before, a closed second window no longer stays in memory. Okapi asks the application, not the window, for the network service, which Android keeps in a static field with the context that first asked.
 
+### Round six, protections and memory, 2026-12-27
+
+- While a file downloads, the Downloads list asks Android each second only about the running downloads, not about every file in the list.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
