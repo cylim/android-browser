@@ -183,6 +183,8 @@ class SettingsUiTest {
         compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
         compose.onNodeWithTag("settings-search").performTextReplacement("zzqx")
         compose.onNodeWithTag("settings-no-match").assertTextEquals("No setting matches")
+        // Every row follows the search, the version's too.
+        compose.onNodeWithTag("about-version").assertDoesNotExist()
         compose.onNodeWithTag("settings-search-clear").performClick()
         compose.onNodeWithTag("settings-no-match").assertDoesNotExist()
         compose.onNodeWithTag("setting-autoplay").assertExists()

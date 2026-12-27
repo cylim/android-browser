@@ -730,6 +730,18 @@ Everything below is new in 0.1.0, in the order it landed.
 - On Android 12, a link that opens a new Tab just as an empty Tab's address field asks for the keyboard no longer leaves the keyboard over the page.
   The Tab puts away only a keyboard that came for Okapi's own fields while none of them takes typing, so a page's field and the find bar keep theirs.
 - A page asked for as an unloaded Tab comes back waits until its kept page has arrived, then replaces it. On Android 12 the engine sometimes dropped a load sent before, and the Tab showed the kept page instead.
+- With two windows open, a Tab's menu in the Tab list and the Tab Overview offers "Move to the other window". It is a Move to that window's Profile, so the page loads again there.
+- Settings has a search field at the top. It keeps the rows whose title, explanation or value holds every word typed.
+- A visit's remove menu offers "Remove every visit to this site", which asks once and removes the Profile's visits to the site and its subdomains.
+- While the shown page names its site's own search engine (OpenSearch), the search engine list offers to add it. Only a tap fetches the description, and the person checks it in the usual dialog.
+- Selected text offers "Copy link to highlight", a link that scrolls to the text and marks it.
+- The page menu offers "Share as image", the whole page as one picture, refused for a page of more than 10 million pixels and never in a Private Tab. History, Downloads and Settings now sit at the top of the page menu.
+- A link from another app, or one shared to Okapi, loads without its tracking parameters, as a tapped link does.
+- A running download says how much of how much it has, such as "12 MB of 30 MB". The list asks again only for the files still running. A file larger than the room left in storage isn't started, and a failed file keeps its reason, such as "Not enough storage", after a restart.
+- A page's folder field says that Okapi can hand it files, not folders, instead of doing nothing.
+- A password field on a page without a secure connection turns the address field's "Not secure" red, as Chrome does.
+- A middle click or Ctrl+click on a link inside a frame opens it in a new Tab behind, as one in the page does.
+- Google's result links from its 18 largest country sites are read as Link Wrappers too.
 
 ### Known limits
 
@@ -742,6 +754,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
-- Okapi has two browser windows at most, and a Tab can't be dragged from one to the other.
+- Okapi has two browser windows at most, each showing its own Profile. A Tab moves to the other window from its menu, not by dragging, and loads again there.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

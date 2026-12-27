@@ -88,6 +88,8 @@ fun SiteSecurityButton(
     security: PageSecurity?,
     private: Boolean,
     onSiteSettings: (() -> Unit)?,
+    /** A password field of this page without a secure connection had the focus, so it warns. */
+    passwordInClear: Boolean = false,
     onClearSiteData: (() -> Unit)? = null,
     named: Boolean = false,
 ) {
@@ -97,8 +99,9 @@ fun SiteSecurityButton(
     // A certificate the person let through is marked apart from plain http, also when the
     // field has no room for "Not secure", and a screen reader reads it as that (SPEC, "Error pages").
     val exception = security?.exception == true
-    val title = stringResource(if (exception) R.string.not_secure else titleOf(connection))
-    val warns = exception || (named && connection == Connection.NotSecure)
+    val warnsOfPassword = passwordInClear && connection == Connection.NotSecure
+    val title = stringResource(if (exception || warnsOfPassword) R.string.not_secure else titleOf(connection))
+    val warns = exception || warnsOfPassword || (named && connection == Connection.NotSecure)
     val mark = @Composable {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("site-security")) {
             Icon(

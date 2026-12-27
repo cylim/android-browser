@@ -96,6 +96,33 @@ class SiteSecurityUiTest {
         compose.onNodeWithTag("panel-SiteSettings").assertExists()
     }
 
+    /**
+     * Once a password field of an http page has the focus, the crossed lock turns the error color and
+     * is read as "Not secure", and the Sidebar's field says "Not secure" before the site, as Chrome does.
+     */
+    @Test
+    fun inTheBottomBarAPasswordFieldOnAnHttpPageMakesTheMarkWarn() = aPasswordFieldWarns(PHONE_PORTRAIT, label = false)
+
+    @Test
+    fun inTheSidebarAPasswordFieldOnAnHttpPageMakesTheFieldWarn() = aPasswordFieldWarns(TABLET_LANDSCAPE, label = true)
+
+    private fun aPasswordFieldWarns(size: DpSize, label: Boolean) {
+        loadHttpPage(private = false)
+        show(size, private = false)
+        compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("site-security").assertContentDescriptionEquals("Connection is not secure")
+        TestPages.runInPage(tab, "document.querySelector('input').focus(); 'focused'")
+        compose.waitUntil(5_000) { tab.passwordInClear }
+        // The warning stays once the field lets go.
+        TestPages.runInPage(tab, "document.activeElement.blur(); 'left'")
+        compose.waitForIdle()
+        compose.onNodeWithTag("site-security").assertContentDescriptionEquals("Not secure")
+        if (label) compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertIsDisplayed()
+        // Another page starts without it.
+        compose.runOnUiThread { tab.load(server.url("/form")) }
+        compose.waitUntil(15_000) { !tab.passwordInClear }
+    }
+
     /** The Rail has no address field, so its own mark names the site and warns (SPEC, "Sidebar"). */
     @Test
     fun inTheRailTheMarkNamesTheSite() {

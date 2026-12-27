@@ -107,13 +107,14 @@ class PageToolsUiTest {
     fun thePageMenuOpensAtItsTopEachTime() {
         show(PHONE_PORTRAIT, fontScale = 2f)
         compose.onNodeWithTag("page-menu").performClick()
-        compose.onNodeWithTag("menu-downloads").performScrollTo()
-        compose.onNodeWithTag("menu-find").assertIsNotDisplayed()
+        // The menu's last section, and its first row, which a phone at twice the font size can't show together.
+        compose.onNodeWithTag("menu-reading-list").performScrollTo()
+        compose.onNodeWithTag("menu-history").assertIsNotDisplayed()
         androidx.test.espresso.Espresso.pressBack()
-        compose.waitUntil(5_000) { compose.onAllNodesWithTag("menu-find").fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(5_000) { compose.onAllNodesWithTag("menu-history").fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithTag("page-menu").performClick()
         compose.waitForIdle()
-        compose.onNodeWithTag("menu-find").assertIsDisplayed()
+        compose.onNodeWithTag("menu-history").assertIsDisplayed()
     }
 
     @Test

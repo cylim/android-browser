@@ -585,6 +585,13 @@ class Tab(
         private set
 
     /**
+     * True once a password field had the focus on the shown page, which has no secure connection,
+     * until another page starts: the address field then says "Not secure" in the error color.
+     */
+    var passwordInClear by mutableStateOf(false)
+        private set
+
+    /**
      * True once the shown page sent a sign-in form, as the engine saw it, until the window reads
      * it ([takeSignIn]). Okapi keeps no passwords, so the window may say that nothing saves it.
      * Nothing of the sign-in or its site is kept. Never in a Private Tab.
@@ -1305,6 +1312,8 @@ class Tab(
         },
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
         onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
+        // The page's own word isn't enough: only a page that really has no secure connection.
+        onPasswordField = { if (!loadFailed && security?.connection == PageSecurity.Connection.NotSecure) passwordInClear = true },
     ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
@@ -1747,6 +1756,7 @@ class Tab(
             readerable = false
             webApp = null
             autoplayBlocked = false
+            passwordInClear = false
             translation.reset()
             isLoading = true
             progress = 0

@@ -155,7 +155,7 @@ fun AddressField(
                             modifier = Modifier.padding(start = 12.dp, end = if (showsConnection) 0.dp else 12.dp).testTag("private-mark"),
                         )
                     }
-                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, onClearSiteData = {
+                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, passwordInClear = tab.passwordInClear, onClearSiteData = {
                         // The page loads again either way; this says the data went.
                         tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
                     })
@@ -170,7 +170,7 @@ fun AddressField(
         // (SPEC, "Bottom Bar"). The address itself stays the field's text, for a screen reader,
         // and takes no room.
         // A site whose untrusted certificate the person let through says so before its name (SPEC, "Error pages").
-        prefix = site?.let { { SiteWithWarning(it, notSecure = tab.security?.exception == true) } },
+        prefix = site?.let { { SiteWithWarning(it, notSecure = tab.security?.exception == true || tab.passwordInClear) } },
         // In the Bottom Bar, reload sits inside the field, which leaves room for the Tab count.
         // The Sidebar has it above, with back and forward. Hidden while typing.
         // While typing, the QR code scanner where there is a camera, and voice search where the

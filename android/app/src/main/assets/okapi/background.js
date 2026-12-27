@@ -27,6 +27,10 @@ browser.runtime.onMessage.addListener((message, sender) => {
     return browser.tabs.sendMessage(sender.tab.id, { type: "dark", on: !!message.on }).catch(() => {});
   }
   if (message.type === "isDark") return Promise.resolve(darkTabs.get(sender.tab.id) === true);
+  // A frame's link the person opens behind, for the top frame, which alone talks to the app (frame.js).
+  if (message.type === "openBehind" && sender.frameId && typeof message.url === "string") {
+    return browser.tabs.sendMessage(sender.tab.id, { type: "openBehind", url: message.url }, { frameId: 0 }).catch(() => {});
+  }
   // The zoom the app chose for the page's site (SPEC, "Zoom"), which the engine keeps for the
   // session until it is set again.
   if (message.type === "zoom") return browser.okapiEngine.setZoom(sender.tab.id, message.zoom).catch(() => {});

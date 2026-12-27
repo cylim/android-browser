@@ -52,6 +52,9 @@ class DownloadsUiTest {
     )
     private var downloads by mutableStateOf(emptyList<Download>())
     private var statuses by mutableStateOf(emptyMap<Long, DownloadStatus>())
+
+    /** The list id of each download the panel asked the status of, once per ask. */
+    private val askedFor = java.util.concurrent.CopyOnWriteArrayList<Long>()
     private val started = mutableListOf<DownloadRequest>()
     private val opened = mutableListOf<Download>()
     private val removed = mutableListOf<Download>()
@@ -87,7 +90,10 @@ class DownloadsUiTest {
                     LibraryUi(
                         downloads = downloads,
                         startDownload = { started += it },
-                        downloadStatuses = { asked -> asked.associate { it.id to (statuses[it.id] ?: DownloadStatus.Gone) } },
+                        downloadStatuses = { asked ->
+                            askedFor += asked.map { it.id }
+                            asked.associate { it.id to (statuses[it.id] ?: DownloadStatus.Gone) }
+                        },
                         openDownload = {
                             opened += it
                             canOpen
@@ -338,6 +344,22 @@ class DownloadsUiTest {
         compose.waitUntil(5_000) { deleted.isNotEmpty() }
         assertEquals(listOf(downloads[3]), deleted)
         compose.onNodeWithText("This file couldn't be deleted. A file manager app can still delete it.").assertExists()
+    }
+
+    /** While one file runs, the panel asks only for it again: a list of 300 files isn't read each second. */
+    @Test
+    fun onlyARunningFileIsAskedAgain() {
+        downloads = listOf(download(3, "running.iso"), download(2, "done.pdf"), download(1, "failed.zip"))
+        statuses = mapOf(3L to DownloadStatus.Running(10, 100), 2L to DownloadStatus.Done(10), 1L to DownloadStatus.Failed())
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-downloads").performScrollTo().performClick()
+        compose.waitUntil(5_000) { askedFor.count { it == 3L } >= 3 }
+        assertEquals(1, askedFor.count { it == 2L })
+        assertEquals(1, askedFor.count { it == 1L })
+        // It still sees the running one end.
+        statuses = statuses + (3L to DownloadStatus.Done(100))
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Downloading", substring = true).fetchSemanticsNodes().isEmpty() }
     }
 
     @Test

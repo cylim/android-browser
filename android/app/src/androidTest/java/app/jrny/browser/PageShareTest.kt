@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.tab.Tab
 import org.junit.After
+import org.junit.Before
 import org.junit.Assert.assertEquals
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertTrue
@@ -37,6 +38,9 @@ class PageShareTest {
             return Instrumentation.ActivityResult(0, null)
         }
     }
+
+    @Before
+    fun catchShareSheet() = instrumentation.addMonitor(shareSheet)
 
     @After
     fun stopCatching() = instrumentation.removeMonitor(shareSheet)
@@ -75,12 +79,12 @@ class PageShareTest {
             "/huge" to "<title>huge</title><meta name=viewport content='width=device-width'><div style='height:200000px'>top</div>",
         ),
     ).use { server ->
-        instrumentation.addMonitor(shareSheet)
         val tab = shownTab()
         compose.runOnUiThread { tab.load(server.url("/tall")) }
         compose.waitUntil(15_000) { !tab.isLoading && tab.title == "tall" }
         compose.waitForIdle()
-        val context = instrumentation.targetContext
+        // The window's own context, as the page menu passes: the share sheet starts from an Activity.
+        val context = compose.activity
         val screen = compose.activity.window.decorView.height
         var failure: app.jrny.browser.ui.PageImage.Failure? = null
         var done = false
@@ -106,7 +110,6 @@ class PageShareTest {
 
     @Test
     fun aPagesShareButtonHandsWhatItSharesToTheShareSheet() {
-        instrumentation.addMonitor(shareSheet)
         TestServer(
             mapOf(
                 "/page" to "<title>article</title><button style='position:fixed;inset:0;width:100%;height:100%' " +

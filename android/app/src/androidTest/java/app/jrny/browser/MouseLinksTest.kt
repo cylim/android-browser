@@ -139,6 +139,27 @@ class MouseLinksTest {
         compose.runOnUiThread { browser().closeTab(opened.id) }
     }
 
+    /** A link inside a frame, as a web mail app shows a message, opens behind as well. */
+    @Test
+    fun aMiddleClickOnALinkInAFrameOpensItInANewTabBehind() {
+        val server = serve(
+            mapOf(
+                "/framed" to "<title>framed</title><body style='margin:0'><iframe src='/links' style='position:fixed;inset:0;border:0;width:100%;height:100%'></iframe>",
+                "/links" to "<title>links</title><body style='margin:0'><a href='/target' style='position:fixed;inset:0'>target</a>",
+                "/target" to "<title>target</title>",
+            ),
+        )
+        val opener = selected()
+        val tab = shownTab()
+        load(tab, server.url("/framed"), "framed")
+        val opened = openBehind(tab, MotionEvent.BUTTON_TERTIARY)
+        assertEquals(server.url("/target"), opened.url)
+        assertEquals(opener.profileId, opened.profileId)
+        assertEquals(opener.id, selected().id)
+        assertEquals(server.url("/framed"), tab.url)
+        compose.runOnUiThread { browser().closeTab(opened.id) }
+    }
+
     @Test
     fun aPrivateTabsLinkOpensInAPrivateTabBehind() {
         val server = linkPage()

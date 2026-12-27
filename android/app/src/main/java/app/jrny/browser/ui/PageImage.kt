@@ -31,6 +31,11 @@ object PageImage {
         val (width, height) = tab.pageSize() ?: return Failure.Failed
         if (width * height > MAX_PIXELS) return Failure.TooLarge
         val bitmap = view.captureFullPage().await() ?: return Failure.Failed
+        // A page that grew between the two is refused too: a long image would only get longer.
+        if (bitmap.width.toLong() * bitmap.height > MAX_PIXELS) {
+            bitmap.recycle()
+            return Failure.TooLarge
+        }
         val png = try {
             withContext(Dispatchers.Default) { png(bitmap) }
         } finally {

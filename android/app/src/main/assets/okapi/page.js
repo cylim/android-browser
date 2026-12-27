@@ -11,7 +11,8 @@
 //   - "searchEngine": the address of the site's own search engine's description, if it names one;
 //   - "pageSize": how large the whole page is, in device pixels, before it is taken as one image.
 // It also tells the app of a link the person middle-clicked or Ctrl+clicked with a mouse
-// ("openBehind"), which opens in a new Tab behind, as in Firefox.
+// ("openBehind"), which opens in a new Tab behind, as in Firefox, and of a password field focused
+// on a page without a secure connection ("passwordField").
 // The page itself can't reach the port, so nothing on the page can send the app anything.
 //
 // The questions the app may ask, by type. Each gets the message and gives its answer, or a
@@ -246,6 +247,21 @@ var okapiQuestions = {};
   });
   window.addEventListener("click", (event) => {
     if (event.button === 0 && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey) openBehind(event);
+  });
+
+  // --- A password field without a secure connection ----------------------------------------
+  // The address field marks the page "Not secure" in the error color once the person is at a
+  // password field of a page with no secure connection, as Chrome does (SPEC, "Connection security").
+  window.addEventListener("focusin", (event) => {
+    const field = event.target;
+    if (window.isSecureContext || !(field instanceof HTMLInputElement) || field.type !== "password") return;
+    post({ type: "passwordField" });
+  });
+
+  // A frame's link the person opened behind, which the background hands over (frame.js). Only
+  // the extension's own background can send this, never the page.
+  browser.runtime.onMessage.addListener((message) => {
+    if (message && message.type === "openBehind" && typeof message.url === "string") post({ type: "openBehind", url: message.url });
   });
 
   connect();

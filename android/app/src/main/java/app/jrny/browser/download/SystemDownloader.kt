@@ -37,8 +37,23 @@ class SystemDownloader(private val context: Context) : Downloader {
 
     private val manager: DownloadManager get() = context.getSystemService(DownloadManager::class.java)
 
+    /**
+     * Why each file that failed or was paused stopped, by its address, so its row still says
+     * "Not enough storage" or "Connection lost" after Android ends the app, and a file whose
+     * connection broke still goes on by itself once the device is online. A Private Tab's failed
+     * file is deleted, so it is never here; the address names no Profile and no page.
+     */
+    private val failures get() = context.getSharedPreferences(FAILURES, Context.MODE_PRIVATE)
+
+    private fun failureOf(fileUri: String): Failure =
+        failures.getString(fileUri, null)?.let { name -> Failure.entries.firstOrNull { it.name == name } } ?: Failure.Unknown
+
+    private fun forgetFailure(fileUri: String) = failures.edit().remove(fileUri).apply()
+
     override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream, notice: FileNotice): String? {
-        val file = newPendingFile(fileName, mimeType)
+        // A file larger than the room left isn't started: it would fail at the end of that room
+        // and keep it all, pending, from the camera and every other app until it is removed.
+        val file = if (size > 0 && size > room()) null else newPendingFile(fileName, mimeType)
         if (file == null) {
             runCatching { body.close() }
             return null
@@ -61,7 +76,7 @@ class SystemDownloader(private val context: Context) : Downloader {
      */
     private fun write(file: Uri, progress: Writing, append: Boolean) {
         val address = file.toString()
-        failures.remove(address)
+        forgetFailure(address)
         // What was said of it when it failed or paused no longer holds.
         DownloadNotifications.cancel(context, address)
         writing[address] = progress
@@ -106,7 +121,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 if (progress.cancelled || (ended is DownloadStatus.Failed && progress.notice.private)) {
                     runCatching { resolver.delete(file, null, null) }
                 } else if (ended is DownloadStatus.Failed) {
-                    failures[address] = ended.why
+                    failures.edit().putString(address, ended.why.name).apply()
                 }
             } finally {
                 writing.remove(address)
@@ -118,7 +133,7 @@ class SystemDownloader(private val context: Context) : Downloader {
     }
 
     override fun cancelSaved(fileUri: String) {
-        failures.remove(fileUri)
+        forgetFailure(fileUri)
         val progress = writing[fileUri]
         if (progress != null) {
             progress.stopWith(Stop.Cancelled)
@@ -185,6 +200,11 @@ class SystemDownloader(private val context: Context) : Downloader {
         }
     }.getOrNull()
 
+    /** The bytes Android can give the shared storage Downloads is on, counting the caches it would clear. */
+    private fun room(): Long = runCatching {
+        context.getSystemService(android.os.storage.StorageManager::class.java).getAllocatableBytes(android.os.storage.StorageManager.UUID_DEFAULT)
+    }.getOrDefault(Long.MAX_VALUE)
+
     /**
      * A new file in Downloads, marked pending so no other app sees it until [finish], or null.
      * It gets a name none of Okapi's other files there has, finished or not ([freeName]).
@@ -250,7 +270,7 @@ class SystemDownloader(private val context: Context) : Downloader {
                 when {
                     !rows.moveToFirst() -> null
                     // It failed, or the app's process ended while it was written, which no one knows the reason of.
-                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failures[fileUri] ?: Failure.Unknown, written(fileUri))
+                    rows.getInt(1) == 1 -> DownloadStatus.Failed(failureOf(fileUri), written(fileUri))
                     else -> DownloadStatus.Done(rows.getLong(0))
                 }
             }
@@ -317,11 +337,11 @@ class SystemDownloader(private val context: Context) : Downloader {
     companion object {
         private const val BUFFER = 64 * 1024
 
+        /** The preferences file of [failures]. */
+        private const val FAILURES = "download_failures"
+
         /** Every file being written in this process, by its address. One app has one Downloads folder. */
         val writing = ConcurrentHashMap<String, Writing>()
-
-        /** Why each file that failed or was paused in this process stopped, by its address. A restart forgets it. */
-        private val failures = ConcurrentHashMap<String, Failure>()
 
         /** Why writing a file failed: the device's storage was full, the connection broke, or something else. */
         internal fun failureOf(error: Throwable): Failure {

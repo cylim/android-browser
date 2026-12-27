@@ -441,11 +441,12 @@ private fun DownloadList(library: LibraryUi, contentPadding: PaddingValues) {
     // Counts the retries and pauses, so the list is asked again after one.
     var retries by remember { mutableIntStateOf(0) }
     LaunchedEffect(library.downloads, retries, library.downloadsRetried) {
-        while (true) {
-            statuses = library.downloadStatuses(library.downloads)
-            // Nothing changes any more once every download has ended.
-            if (statuses.values.none { it is DownloadStatus.Running }) break
+        statuses = library.downloadStatuses(library.downloads)
+        // Nothing changes any more once every download has ended. Until then only a running
+        // file is asked again: an ended one changes only by an action, which reads the list again.
+        while (statuses.values.any { it is DownloadStatus.Running }) {
             delay(1_000)
+            statuses = statuses + library.downloadStatuses(library.downloads.filter { statuses[it.id] is DownloadStatus.Running })
         }
     }
     PanelList(items = library.downloads, key = { it.id }, dayOf = Download::startedAt, emptyText = R.string.downloads_empty, contentPadding = contentPadding) { download ->

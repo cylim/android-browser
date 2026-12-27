@@ -38,6 +38,27 @@ class SystemDownloaderTest {
         }
     }
 
+    /** A file larger than the room left isn't started, so no partial file takes that room. */
+    @Test
+    fun aFileLargerThanTheRoomLeftIsNotStarted() {
+        val name = "jrny-test-${System.nanoTime()}.iso"
+        var closed = false
+        val body = object : InputStream() {
+            override fun read(): Int = 'x'.code
+            override fun close() { closed = true }
+        }
+        assertEquals(null, downloader.receive(name, "application/octet-stream", 1L shl 50, body, notice = FileNotice.NAMED))
+        assertTrue("the body is closed", closed)
+        // Pending files too, which a plain query leaves out.
+        @Suppress("DEPRECATION")
+        val downloads = android.provider.MediaStore.setIncludePending(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI)
+        val files = context.contentResolver.query(
+            downloads, arrayOf(android.provider.MediaStore.Downloads._ID),
+            "${android.provider.MediaStore.Downloads.DISPLAY_NAME} = ?", arrayOf(name), null,
+        )!!.use { it.count }
+        assertEquals(0, files)
+    }
+
     @Test
     fun aFileStoppedHalfwayIsGone() {
         // A body that never ends, as a large file still on its way.
@@ -49,7 +70,7 @@ class SystemDownloaderTest {
                 return len
             }
         }
-        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", 1L shl 40, endless, notice = FileNotice.NAMED)!!
+        val file = downloader.receive("jrny-test-${System.nanoTime()}.bin", "application/octet-stream", -1L, endless, notice = FileNotice.NAMED)!!
         assertTrue(awaitStatus(file) { it is DownloadStatus.Running } is DownloadStatus.Running)
         downloader.cancelSaved(file)
         assertEquals(DownloadStatus.Gone, awaitStatus(file) { it == DownloadStatus.Gone })

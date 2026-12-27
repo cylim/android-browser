@@ -29,6 +29,7 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - tell whether the page has an article, and hand it over cleaned, for Reader view ([readerable], [article]);
  * - copy the page as it is shown, for "Save page" ([savePage]);
  * - hear a link the person middle-clicked or Ctrl+clicked with a mouse ([onOpenBehind]);
+ * - hear of a password field focused on a page without a secure connection ([onPasswordField]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -39,6 +40,8 @@ class PageBridge(
     private val zoomFor: (page: String) -> Int = { 100 },
     /** The person middle-clicked or Ctrl+clicked a link to this address with a mouse, to open it behind. */
     private val onOpenBehind: (address: String) -> Unit = {},
+    /** A password field of a page without a secure connection has the focus. */
+    private val onPasswordField: () -> Unit = {},
 ) {
     private var port: WebExtension.Port? = null
     /** The session whose pages the bridge listens to, from [attach] until [detach]. */
@@ -238,6 +241,7 @@ class PageBridge(
                 onIcon(page, icon)
             }
             "openBehind" -> onOpenBehind(message.optString("url"))
+            "passwordField" -> onPasswordField()
             "fetched", "answer", "saved" -> pending[message.optInt("id")]?.invoke(message)
         }
     }

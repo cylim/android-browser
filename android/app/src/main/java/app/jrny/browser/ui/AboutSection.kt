@@ -73,13 +73,17 @@ fun AboutSection(
     var licenses by remember { mutableStateOf(false) }
     if (licenses) LicensesDialog(onOpenWeb, onDismiss = { licenses = false })
     Section(R.string.about)
-    Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("about-version")) {
-        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.bodyLarge)
-        Text(
-            stringResource(R.string.about_versions, version, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
+    val versions = stringResource(R.string.about_versions, version, org.mozilla.geckoview.BuildConfig.MOZ_APP_VERSION)
+    // A Settings search for "version" finds it, as it finds any other row.
+    Searchable(stringResource(R.string.about), stringResource(R.string.app_name), versions) {
+        Column(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("about-version")) {
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.bodyLarge)
+            Text(
+                versions,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
     val built = EngineAge.builtAt
     when (notice) {
