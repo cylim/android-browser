@@ -201,9 +201,13 @@ private fun CrashedPage(tab: Tab) {
     }
 }
 
-/** A thin bar showing load progress, shown only while the page loads. */
+/**
+ * A thin bar showing load progress, shown only while the page loads, or waits for uBlock Origin
+ * at the first start (SPEC, "uBlock Origin, installed by default").
+ */
 @Composable
-fun LoadProgress(tab: Tab, modifier: Modifier = Modifier) = LoadProgress(tab.isLoading, tab.progress, modifier)
+fun LoadProgress(tab: Tab, modifier: Modifier = Modifier) =
+    if (tab.waitsForContentBlocker) LoadProgress(true, 0, modifier) else LoadProgress(tab.isLoading, tab.progress, modifier)
 
 /**
  * The load's [progress] while [loading]. Until the site answers, the engine reports 15% at most

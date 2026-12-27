@@ -725,6 +725,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - `LowMemoryTest` measures what happens when memory runs short with the live-Tab limit reached, on 2, 3 and 4 GB emulators: the memory killer ends the page that takes the memory, Okapi's main process and its sign-ins stay, and each Tab loads again when shown ([live-tab-memory.md](docs/research/live-tab-memory.md)).
 - A link from another app opens without its tracking parameters, such as `fbclid` or Instagram's `igsh`: an Incoming Link, shared text, a Custom Tab, a Web app, a Home Screen Shortcut and a Tab sent from another device. A link through a Link Wrapper stays as it came.
 - A page over plain http with a password field says "Not secure" before its site, and "Not secure for passwords" while you type in that field.
+- At the first start after the install, a page waits until uBlock Origin holds its requests, 5 seconds at most, with its progress bar running, so the first page a link opens is blocked too.
 
 ### Known limits
 
@@ -734,7 +735,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
 - Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
-- In the first seconds after the first install, a page can load before uBlock Origin is ready, unblocked.
+- On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most, and a Tab can't be dragged from one to the other.

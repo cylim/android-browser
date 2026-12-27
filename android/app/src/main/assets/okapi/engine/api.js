@@ -195,6 +195,23 @@ this.okapiEngine = class extends ExtensionAPI {
             request.callback = () => (request.resultCode === Cr.NS_OK ? resolve() : reject(new Error("quota")));
           });
         },
+        // Whether the extension with this id has started its background page, waiting while it
+        // starts: from then on, uBlock Origin holds a page's requests until its lists are ready
+        // (ContentBlockerStart.kt).
+        async backgroundStarted(id) {
+          const started = WebExtensionPolicy.getByID(id)?.extension;
+          if (!started) return false;
+          if (started.backgroundState !== "running") {
+            await new Promise(resolve => {
+              const done = () => {
+                for (const event of ["background-script-started", "background-script-aborted", "shutdown"]) started.off(event, done);
+                resolve();
+              };
+              for (const event of ["background-script-started", "background-script-aborted", "shutdown"]) started.on(event, done);
+            });
+          }
+          return started.backgroundState === "running";
+        },
         async cookieCount(contextId, privateMode) {
           const pattern = { geckoViewSessionContextId: contextId, privateBrowsingId: privateMode ? 1 : 0 };
           return Services.cookies.getCookiesWithOriginAttributes(JSON.stringify(pattern)).length;

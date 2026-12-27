@@ -192,6 +192,8 @@ object Extensions : ExtensionSwitch {
         val controller = runtime.webExtensionController
         controller.promptDelegate = Asks
         controller.setAddonManagerDelegate(Changes)
+        // At the first start uBlock Origin isn't there to hold the first pages' requests yet.
+        if (prefs?.getBoolean(OFFERED + UBLOCK_ID, false) != true) ContentBlockerStart.hold()
         controller.list().accept({ all ->
             show(all.orEmpty())
             addDefaults(all.orEmpty())
@@ -472,6 +474,7 @@ object Extensions : ExtensionSwitch {
             if (prefs?.getBoolean(OFFERED + default.id, false) == true) continue
             if (present.any { it.id == default.id }) {
                 prefs?.edit { putBoolean(OFFERED + default.id, true) }
+                if (default.id == UBLOCK_ID) InsecureSites.backgroundStarted(UBLOCK_ID) { ContentBlockerStart.release() }
                 continue
             }
             addingByDefault += default.id
@@ -482,9 +485,12 @@ object Extensions : ExtensionSwitch {
                     controller.setAllowedInPrivateBrowsing(added, true).accept({ refresh() }, { refresh() })
                 }
                 refresh()
+                // Pages wait until it holds their requests itself.
+                if (default.id == UBLOCK_ID) InsecureSites.backgroundStarted(UBLOCK_ID) { ContentBlockerStart.release() }
             }, {
                 // Tried again at the next start.
                 addingByDefault -= default.id
+                if (default.id == UBLOCK_ID) ContentBlockerStart.release()
             })
         }
     }

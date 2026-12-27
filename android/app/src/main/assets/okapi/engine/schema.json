@@ -57,6 +57,15 @@
         ]
       },
       {
+        "name": "backgroundStarted",
+        "type": "function",
+        "async": true,
+        "description": "Waits until an extension's background page runs, and says whether it does.",
+        "parameters": [
+          { "name": "id", "type": "string" }
+        ]
+      },
+      {
         "name": "cookieCount",
         "type": "function",
         "async": true,
