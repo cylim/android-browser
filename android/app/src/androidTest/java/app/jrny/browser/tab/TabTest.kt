@@ -659,6 +659,17 @@ class TabTest {
         await("stopped again", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous }
     }
 
+    /** A site that sends the Tab around in a loop is told as that, with a way to clear its cookies (SPEC, "Error pages"). */
+    @Test
+    fun aSiteThatRedirectsInALoopIsToldSo() {
+        TestServer(mapOf("/loop" to "redirect:/loop")).use { server ->
+            val tab = newTab("test-redirect-loop")
+            onMain { tab.load(server.url("/loop")) }
+            await("the error page", 30_000) { tab.loadError != null && !tab.isLoading }
+            assertEquals(ErrorPages.Kind.RedirectLoop, onMain { tab.loadError })
+        }
+    }
+
     @Test
     fun pageAddressesStayOutOfTheSystemLog() {
         val nonce = System.nanoTime().toString()

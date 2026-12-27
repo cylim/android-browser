@@ -972,6 +972,17 @@ class Tab(
         certificateAsk = null
     }
 
+    /**
+     * True while "Clear cookies and site data", tapped on the page of a site that redirects in a
+     * loop, asks the person to confirm (SPEC, "Error pages").
+     */
+    var clearDataAsk by mutableStateOf(false)
+        private set
+
+    fun closeClearDataAsk() {
+        clearDataAsk = false
+    }
+
     /** The site Safe Browsing stopped, while its error page shows, or null. */
     private var dangerousSite: DangerousSite? = null
 
@@ -1648,6 +1659,11 @@ class Tab(
             if (from == session && request.hasUserGesture) main.post(::showDangerDetails)
             return GeckoResult.deny()
         }
+        // Only asks: the dialog's "Clear" is the person's second step.
+        if (request.uri == ErrorPages.CLEAR_SITE_DATA) {
+            if (from == session && request.hasUserGesture) main.post { clearDataAsk = loadFailed && loadError == ErrorPages.Kind.RedirectLoop }
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
@@ -1901,6 +1917,7 @@ class Tab(
             certificateAsk = null
             dangerousSite = null
             dangerAsk = null
+            clearDataAsk = false
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -2165,8 +2182,16 @@ class Tab(
                     if (!allowed) autoplayBlocked = true
                     answer.complete(if (allowed) allow else deny)
                 }
-                // Protected video (DRM), as on streaming sites.
-                PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
+                // Protected video (DRM), as on streaming sites: asked, as Firefox does, and kept in
+                // the site's settings like the camera's answer (SPEC, "Site permissions and Site settings").
+                PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> {
+                    val site = SiteOrigin.of(perm.uri)
+                    if (site == null || !shows(session)) {
+                        answer.complete(deny)
+                    } else {
+                        raise(PermissionAsk(site, setOf(SiteSetting.ProtectedContent), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
+                    }
+                }
                 // A site embedded in the page asks for its own cookies there, under Total Cookie
                 // Protection: the person decides (SPEC, "Data protection"). Sign-in popups get
                 // them from the engine without asking.

@@ -19,6 +19,12 @@ enum class SiteSetting(val key: String) {
     /** The site may show notifications while one of its pages is open (SPEC, "Web notifications"). */
     Notifications("notifications"),
 
+    /**
+     * The site may play protected content: video locked with DRM, as on streaming sites, through
+     * the device's Widevine module (SPEC, "Site permissions and Site settings"). Asked, as Firefox does.
+     */
+    ProtectedContent("drm"),
+
     /** The site gets its desktop version (SPEC, "Desktop site"). */
     DesktopSite("desktop"),
 
@@ -34,8 +40,8 @@ enum class SiteSetting(val key: String) {
     /** The engine offers to translate the site's pages; on until "Never translate" (SPEC, "Translate pages"). */
     Translate("translate");
 
-    /** True for what a site asks the person for: the camera, the microphone, location and notifications. */
-    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications
+    /** True for what a site asks the person for: the camera, the microphone, location, notifications and protected content. */
+    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent
 
     /** True for what a site gets until the Profile blocks it, false for what it lacks until allowed. */
     val allowedUntilSet: Boolean get() = this == JavaScript || this == Translate

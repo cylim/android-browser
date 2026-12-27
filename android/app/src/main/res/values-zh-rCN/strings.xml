@@ -343,6 +343,8 @@
     <string name="site_setting_microphone">麦克风</string>
     <string name="site_setting_location">位置</string>
     <string name="site_setting_notifications">通知</string>
+    <string name="site_setting_protected_content">受保护的内容 (DRM)</string>
+    <string name="permission_ask_protected_content">允许 %1$s 播放受保护的内容 (DRM),例如流媒体网站上的影片?</string>
     <string name="web_notification_channel">网站通知</string>
     <string name="web_notification_public">有网站发送了通知</string>
     <string name="web_notification_locked">已锁定个人资料中的网站有一条通知</string>
@@ -524,6 +526,14 @@
     <string name="error_local_network_body">%1$s 是你网络中的设备，例如路由器或打印机。请在 Android 的 Okapi 设置中允许 Okapi 访问本地网络中的设备，然后重试。</string>
     <string name="error_other_title">无法加载页面</string>
     <string name="error_other_body">加载 %1$s 时出了问题。</string>
+    <string name="error_redirect_loop_title">页面重定向不正确</string>
+    <string name="error_redirect_loop_body">%1$s 不断把 Okapi 从一个地址转到另一个地址,页面因此一直无法加载。清除该网站的 Cookie 和网站数据通常可以解决。</string>
+    <string name="error_proxy_title">代理服务器没有响应</string>
+    <string name="error_proxy_body">Okapi 无法连接此设备网络使用的代理服务器,因此无法打开 %1$s。请在 Android 的 Wi-Fi 或 VPN 设置中检查代理。</string>
+    <string name="error_bad_content_title">无法显示页面</string>
+    <string name="error_bad_content_body">%1$s 发送了损坏的页面,或不允许发送的文件类型,因此 Okapi 没有显示。请稍后再试。</string>
+    <string name="error_secure_failed_title">安全连接失败</string>
+    <string name="error_secure_failed_body">Okapi 无法与 %1$s 建立安全连接,因此没有打开页面。该网站可能使用了过时或有问题的加密方式。</string>
     <string name="error_try_again">重试</string>
     <string name="error_go_back">返回</string>
     <string name="backup">备份</string>
@@ -934,6 +944,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 和网站数据</string>
     <string name="site_data_cleared">已清除 Cookie 和网站数据</string>
+    <string name="capture_lost">相机打开期间页面的文件栏已关闭,因此 Okapi 删除了这张照片或这段视频。请在页面上重新选择文件。</string>
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 和网站数据吗？</string>
     <string name="clear_site_data_body">你将在此个人资料中退出 %1$s，它在这里保存的数据会被删除。其他个人资料保留各自的数据。</string>
     <string name="clear_site_data_body_private">你将在隐私标签页中退出 %1$s，它在那里保存的数据会被删除。</string>

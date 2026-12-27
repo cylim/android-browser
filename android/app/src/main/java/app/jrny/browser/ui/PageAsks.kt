@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -121,6 +122,7 @@ fun PageAsks(
     }
     tab.certificateAsk?.let { CertificateDialog(it, onContinue = tab::acceptCertificate, onDismiss = tab::closeCertificateAsk) }
     tab.dangerAsk?.let { DangerDialog(it, onVisit = tab::visitDangerousOnce, onDismiss = tab::closeDangerAsk) }
+    if (tab.clearDataAsk) ClearSiteDataDialog(tab, private)
     tab.slowScript?.let { ask ->
         SlowScriptDialog(ask, onWait = {
             ask.keepWaiting()
@@ -254,6 +256,7 @@ private fun PermissionDialog(
     val notifications = SiteSetting.Notifications in ask.wanted
     val title = when {
         notifications -> R.string.permission_ask_notifications
+        SiteSetting.ProtectedContent in ask.wanted -> R.string.permission_ask_protected_content
         SiteSetting.Location in ask.wanted -> R.string.permission_ask_location
         ask.wanted.containsAll(listOf(SiteSetting.Camera, SiteSetting.Microphone)) -> R.string.permission_ask_camera_microphone
         SiteSetting.Camera in ask.wanted -> R.string.permission_ask_camera
@@ -367,7 +370,7 @@ private fun androidPermissions(settings: Set<SiteSetting>, notice: Boolean): Lis
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate -> emptyList()
+        SiteSetting.ProtectedContent, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate -> emptyList()
     }
 }
 
@@ -383,7 +386,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
             SiteSetting.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
-            SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate -> true
+            SiteSetting.ProtectedContent, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate -> true
         }
     }
 }
@@ -404,7 +407,9 @@ private fun FileChooserHost(tab: Tab) {
     // isn't offered again meanwhile, and the files go to that Tab even if another one is shown
     // by the time they come back.
     var started by remember { mutableStateOf<Pair<Tab, FileChooserAsk>?>(null) }
-    var capture by remember { mutableStateOf<File?>(null) }
+    // The camera app's file outlives the activity, so a result that comes back to a new one, as
+    // after Android ended Okapi meanwhile, still finds the file to delete.
+    var capturePath by rememberSaveable { mutableStateOf<String?>(null) }
     // Only to the file field that asked: one the page has given up on gets nothing.
     val answer: (List<Uri>?) -> Unit = { files ->
         val (owner, asked) = started ?: (null to null)
@@ -414,22 +419,30 @@ private fun FileChooserHost(tab: Tab) {
         answer(if (result.resultCode == Activity.RESULT_OK) pickedFiles(result.data) else null)
     }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-        val made = capture
-        capture = null
+        val made = capturePath?.let(::File)
+        capturePath = null
+        val (owner, asked) = started ?: (null to null)
+        if (made != null && (owner == null || owner.fileChooser !== asked)) {
+            // No file field waits for it any more: the page gave up, or Android ended Okapi while
+            // the camera app was open and the page's question went with it. The file goes at once.
+            made.delete()
+            if (result.resultCode == Activity.RESULT_OK) android.widget.Toast.makeText(context, R.string.capture_lost, android.widget.Toast.LENGTH_LONG).show()
+            return@rememberLauncherForActivityResult
+        }
         // Handed to the page as the file it is: GeckoView can't read the address the camera app wrote to.
         answer(if (result.resultCode == Activity.RESULT_OK && made != null && made.length() > 0) listOf(Uri.fromFile(made)) else null)
     }
     val startCamera: (Capture) -> Unit = { kind ->
         val file = captureFile(context, kind)
         val uri = FileProvider.getUriForFile(context, "${context.packageName}.files", file)
-        capture = file
+        capturePath = file.path
         val intent = Intent(if (kind == Capture.Photo) MediaStore.ACTION_IMAGE_CAPTURE else MediaStore.ACTION_VIDEO_CAPTURE)
             .putExtra(MediaStore.EXTRA_OUTPUT, uri)
             .addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION)
         try {
             camera.launch(intent)
         } catch (_: ActivityNotFoundException) {
-            capture = null
+            capturePath = null
             answer(null)
         }
     }
@@ -737,3 +750,32 @@ private const val NOTICE_MS = 4_000L
 
 private const val MEASURE_ATTEMPTS = 4
 private const val MEASURE_INTERVAL_MS = 250L
+
+/**
+ * "Clear cookies and site data" from the page of a site that redirects in a loop: the same
+ * question as the connection sheet's, then the same clearing, which loads the page again.
+ */
+@Composable
+private fun ClearSiteDataDialog(tab: Tab, private: Boolean) {
+    val context = LocalContext.current
+    val site = remember(tab.url) { WebAddress.splitAtRegistrableDomain(WebAddress.hostOf(tab.url.orEmpty())).second }
+    AlertDialog(
+        onDismissRequest = tab::closeClearDataAsk,
+        modifier = Modifier.testTag("error-clear-site-data"),
+        title = { Text(stringResource(R.string.clear_site_data_title, site)) },
+        text = { Text(stringResource(if (private) R.string.clear_site_data_body_private else R.string.clear_site_data_body, site)) },
+        confirmButton = {
+            TextButton(onClick = {
+                tab.closeClearDataAsk()
+                tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
+            }, modifier = Modifier.testTag("error-clear-site-data-confirm")) {
+                Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = tab::closeClearDataAsk) { Text(stringResource(R.string.cancel)) } },
+        // Over a Private Tab the dialog's window can't be captured either.
+        properties = androidx.compose.ui.window.DialogProperties(
+            securePolicy = if (private) androidx.compose.ui.window.SecureFlagPolicy.SecureOn else androidx.compose.ui.window.SecureFlagPolicy.Inherit,
+        ),
+    )
+}

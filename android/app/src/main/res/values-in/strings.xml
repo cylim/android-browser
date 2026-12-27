@@ -343,6 +343,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Lokasi</string>
     <string name="site_setting_notifications">Notifikasi</string>
+    <string name="site_setting_protected_content">Konten terlindungi (DRM)</string>
+    <string name="permission_ask_protected_content">Izinkan %1$s memutar konten terlindungi (DRM), seperti film di situs streaming?</string>
     <string name="web_notification_channel">Notifikasi situs</string>
     <string name="web_notification_public">Sebuah situs mengirim notifikasi</string>
     <string name="web_notification_locked">Situs di profil yang terkunci punya notifikasi</string>
@@ -524,6 +526,14 @@
     <string name="error_local_network_body">%1$s adalah perangkat di jaringan Anda, seperti router atau printer. Izinkan Okapi menjangkau perangkat di jaringan lokal Anda di setelan Android untuk Okapi, lalu coba lagi.</string>
     <string name="error_other_title">Halaman tidak dapat dimuat</string>
     <string name="error_other_body">Terjadi kesalahan saat memuat %1$s.</string>
+    <string name="error_redirect_loop_title">Halaman tidak dialihkan dengan benar</string>
+    <string name="error_redirect_loop_body">%1$s terus mengirim Okapi dari satu alamat ke alamat lain, sehingga halaman tidak pernah dimuat. Menghapus cookie dan data situs sering kali memperbaikinya.</string>
+    <string name="error_proxy_title">Server proxy tidak merespons</string>
+    <string name="error_proxy_body">Okapi tidak dapat menjangkau server proxy yang digunakan jaringan perangkat ini, sehingga tidak dapat membuka %1$s. Periksa proxy di setelan Wi-Fi atau VPN Android.</string>
+    <string name="error_bad_content_title">Halaman tidak dapat ditampilkan</string>
+    <string name="error_bad_content_body">%1$s mengirim halaman yang rusak, atau jenis file yang tidak boleh dikirimnya, sehingga Okapi tidak menampilkannya. Coba lagi nanti.</string>
+    <string name="error_secure_failed_title">Koneksi aman gagal</string>
+    <string name="error_secure_failed_body">Okapi tidak dapat membuat koneksi aman dengan %1$s, sehingga tidak membuka halaman. Situs mungkin menggunakan enkripsi yang usang atau rusak.</string>
     <string name="error_try_again">Coba lagi</string>
     <string name="error_go_back">Kembali</string>
     <string name="backup">Cadangan</string>
@@ -934,6 +944,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Hapus cookie dan data situs</string>
     <string name="site_data_cleared">Cookie dan data situs dihapus</string>
+    <string name="capture_lost">Kolom file di halaman tertutup saat kamera terbuka, sehingga Okapi menghapus foto atau video itu. Pilih file lagi di halaman.</string>
     <string name="clear_site_data_title">Hapus cookie dan data situs %1$s?</string>
     <string name="clear_site_data_body">Anda akan keluar dari %1$s di profil ini, dan yang disimpannya di sini akan dihapus. Profil lain tetap menyimpan datanya.</string>
     <string name="clear_site_data_body_private">Anda akan keluar dari %1$s di tab pribadi Anda, dan yang disimpannya di sana akan dihapus.</string>

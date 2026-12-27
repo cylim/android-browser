@@ -343,6 +343,8 @@
     <string name="site_setting_microphone">마이크</string>
     <string name="site_setting_location">위치</string>
     <string name="site_setting_notifications">알림</string>
+    <string name="site_setting_protected_content">보호된 콘텐츠(DRM)</string>
+    <string name="permission_ask_protected_content">%1$s에서 스트리밍 사이트의 영화 같은 보호된 콘텐츠(DRM)를 재생하도록 허용할까요?</string>
     <string name="web_notification_channel">사이트 알림</string>
     <string name="web_notification_public">사이트에서 알림을 보냈습니다</string>
     <string name="web_notification_locked">잠긴 프로필의 사이트에 알림이 있습니다</string>
@@ -524,6 +526,14 @@
     <string name="error_local_network_body">%1$s은(는) 라우터나 프린터 같은 네트워크의 기기입니다. Android의 Okapi 설정에서 Okapi가 로컬 네트워크의 기기에 연결하도록 허용한 다음 다시 시도하세요.</string>
     <string name="error_other_title">페이지를 로드할 수 없음</string>
     <string name="error_other_body">%1$s을(를) 로드하는 중 문제가 발생했습니다.</string>
+    <string name="error_redirect_loop_title">페이지가 제대로 리디렉션되지 않습니다</string>
+    <string name="error_redirect_loop_body">%1$s이(가) Okapi를 한 주소에서 다른 주소로 계속 보내서 페이지가 로드되지 않습니다. 사이트의 쿠키 및 사이트 데이터를 지우면 해결되는 경우가 많습니다.</string>
+    <string name="error_proxy_title">프록시 서버가 응답하지 않습니다</string>
+    <string name="error_proxy_body">Okapi에서 이 기기의 네트워크가 사용하는 프록시 서버에 연결하지 못해 %1$s을(를) 열 수 없었습니다. Android의 Wi-Fi 또는 VPN 설정에서 프록시를 확인하세요.</string>
+    <string name="error_bad_content_title">페이지를 표시할 수 없습니다</string>
+    <string name="error_bad_content_body">%1$s에서 손상된 페이지나 보낼 수 없는 종류의 파일을 보내서 Okapi에서 표시하지 않았습니다. 나중에 다시 시도하세요.</string>
+    <string name="error_secure_failed_title">보안 연결에 실패했습니다</string>
+    <string name="error_secure_failed_body">Okapi에서 %1$s과(와) 보안 연결을 설정하지 못해 페이지를 열지 않았습니다. 사이트에서 오래되었거나 손상된 암호화 방식을 사용하는 것일 수 있습니다.</string>
     <string name="error_try_again">다시 시도</string>
     <string name="error_go_back">뒤로 가기</string>
     <string name="backup">백업</string>
@@ -934,6 +944,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">쿠키 및 사이트 데이터 삭제</string>
     <string name="site_data_cleared">쿠키 및 사이트 데이터를 삭제했습니다</string>
+    <string name="capture_lost">카메라가 열려 있는 동안 페이지의 파일 필드가 닫혀서 Okapi에서 사진 또는 동영상을 삭제했습니다. 페이지에서 파일을 다시 선택하세요.</string>
     <string name="clear_site_data_title">%1$s의 쿠키 및 사이트 데이터를 삭제할까요?</string>
     <string name="clear_site_data_body">이 프로필에서 %1$s 로그아웃되며, 사이트가 여기에 저장한 데이터가 삭제됩니다. 다른 프로필의 데이터는 그대로 유지됩니다.</string>
     <string name="clear_site_data_body_private">비공개 탭에서 %1$s 로그아웃되며, 사이트가 그곳에 저장한 데이터가 삭제됩니다.</string>

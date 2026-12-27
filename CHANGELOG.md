@@ -788,6 +788,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - A backup's Replace shows in red each setting that weakens a protection, such as a Secure DNS resolver it names or trusting the device's certificates, and only those.
 - Adding an extension outside Mozilla's Recommended program says that Mozilla doesn't review its updates.
 - uBlock Origin's popup says that a site you trust there is trusted in every Profile it works in.
+- A site asks before it plays protected video (DRM), as in Firefox, and Site settings keep the answer.
+- A redirect loop, a proxy that doesn't answer, a damaged page and a secure connection that couldn't be set up each get their own error page. A redirect loop's page offers "Clear cookies and site data".
+- When extension update checks fail, Okapi tries again after an hour, then 6 hours, then once a day, and says so once after 3 days.
+- A photo or video taken for a page whose file field closed meanwhile, as when Android ended Okapi, is deleted at once, and Okapi says so.
 
 ### Known limits
 

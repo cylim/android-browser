@@ -352,6 +352,8 @@
     <string name="site_setting_microphone">Microfoon</string>
     <string name="site_setting_location">Locatie</string>
     <string name="site_setting_notifications">Meldingen</string>
+    <string name="site_setting_protected_content">Beschermde inhoud (DRM)</string>
+    <string name="permission_ask_protected_content">Mag %1$s beschermde inhoud (DRM) afspelen, zoals films op een streamingsite?</string>
     <string name="web_notification_channel">Meldingen van sites</string>
     <string name="web_notification_public">Een site heeft een melding gestuurd</string>
     <string name="web_notification_locked">Een site in een vergrendeld profiel heeft een melding</string>
@@ -535,6 +537,14 @@
     <string name="error_local_network_body">%1$s is een apparaat in je netwerk, zoals een router of een printer. Sta Okapi in de Android-instellingen voor Okapi toe apparaten in je lokale netwerk te bereiken en probeer het dan opnieuw.</string>
     <string name="error_other_title">Pagina kon niet worden geladen</string>
     <string name="error_other_body">Er ging iets mis bij het laden van %1$s.</string>
+    <string name="error_redirect_loop_title">De pagina wordt niet goed doorgestuurd</string>
+    <string name="error_redirect_loop_body">%1$s blijft Okapi van het ene adres naar het andere sturen, dus de pagina laadt nooit. Het wissen van de cookies en sitegegevens lost dit vaak op.</string>
+    <string name="error_proxy_title">De proxyserver reageert niet</string>
+    <string name="error_proxy_body">Okapi kon de proxyserver die het netwerk van dit apparaat gebruikt niet bereiken en kon %1$s dus niet openen. Controleer de proxy in de wifi- of vpn-instellingen van Android.</string>
+    <string name="error_bad_content_title">Pagina kan niet worden getoond</string>
+    <string name="error_bad_content_body">%1$s stuurde een beschadigde pagina, of een soort bestand dat de site niet mag sturen, dus Okapi heeft het niet getoond. Probeer het later opnieuw.</string>
+    <string name="error_secure_failed_title">Beveiligde verbinding mislukt</string>
+    <string name="error_secure_failed_body">Okapi kon geen beveiligde verbinding met %1$s opzetten en heeft de pagina dus niet geopend. De site gebruikt mogelijk verouderde of defecte versleuteling.</string>
     <string name="error_try_again">Opnieuw proberen</string>
     <string name="error_go_back">Teruggaan</string>
     <string name="backup">Back-up</string>
@@ -955,6 +965,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies en websitegegevens wissen</string>
     <string name="site_data_cleared">Cookies en websitegegevens gewist</string>
+    <string name="capture_lost">Het bestandsveld van de pagina is gesloten terwijl de camera open was, dus Okapi heeft de foto of video verwijderd. Kies het bestand opnieuw op de pagina.</string>
     <string name="clear_site_data_title">Cookies en websitegegevens van %1$s wissen?</string>
     <string name="clear_site_data_body">Je wordt in dit profiel uitgelogd bij %1$s, en wat de website hier heeft opgeslagen, wordt gewist. Andere profielen houden hun gegevens.</string>
     <string name="clear_site_data_body_private">Je wordt in je privétabbladen uitgelogd bij %1$s, en wat de website daar heeft opgeslagen, wordt gewist.</string>

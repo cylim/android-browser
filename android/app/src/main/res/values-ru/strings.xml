@@ -370,6 +370,8 @@
     <string name="site_setting_microphone">Микрофон</string>
     <string name="site_setting_location">Местоположение</string>
     <string name="site_setting_notifications">Уведомления</string>
+    <string name="site_setting_protected_content">Защищённый контент (DRM)</string>
+    <string name="permission_ask_protected_content">Разрешить %1$s воспроизводить защищённый контент (DRM), например фильмы на стриминговом сайте?</string>
     <string name="web_notification_channel">Уведомления сайтов</string>
     <string name="web_notification_public">Сайт отправил уведомление</string>
     <string name="web_notification_locked">У сайта в заблокированном профиле есть уведомление</string>
@@ -557,6 +559,14 @@
     <string name="error_local_network_body">%1$s — устройство в вашей сети, например роутер или принтер. Разрешите Okapi доступ к устройствам в локальной сети в настройках Android для Okapi и попробуйте снова.</string>
     <string name="error_other_title">Не удалось загрузить страницу</string>
     <string name="error_other_body">При загрузке %1$s что-то пошло не так.</string>
+    <string name="error_redirect_loop_title">Страница перенаправляет неправильно</string>
+    <string name="error_redirect_loop_body">%1$s без конца отправляет Okapi с одного адреса на другой, поэтому страница не загружается. Часто помогает очистка куки и данных сайта.</string>
+    <string name="error_proxy_title">Прокси-сервер не отвечает</string>
+    <string name="error_proxy_body">Okapi не смог связаться с прокси-сервером, который использует сеть этого устройства, поэтому не открыл %1$s. Проверьте прокси в настройках Wi-Fi или VPN Android.</string>
+    <string name="error_bad_content_title">Не удаётся показать страницу</string>
+    <string name="error_bad_content_body">%1$s прислал повреждённую страницу или файл такого типа, который ему нельзя присылать, поэтому Okapi его не показал. Повторите попытку позже.</string>
+    <string name="error_secure_failed_title">Не удалось установить защищённое соединение</string>
+    <string name="error_secure_failed_body">Okapi не смог установить защищённое соединение с %1$s, поэтому не открыл страницу. Возможно, сайт использует устаревшее или неисправное шифрование.</string>
     <string name="error_try_again">Повторить</string>
     <string name="error_go_back">Вернуться</string>
     <string name="backup">Резервная копия</string>
@@ -997,6 +1007,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Удалить куки и данные сайта</string>
     <string name="site_data_cleared">Куки и данные сайта удалены</string>
+    <string name="capture_lost">Поле выбора файла на странице закрылось, пока была открыта камера, поэтому Okapi удалил фото или видео. Выберите файл на странице снова.</string>
     <string name="clear_site_data_title">Удалить куки и данные сайта %1$s?</string>
     <string name="clear_site_data_body">Вы выйдете из %1$s в этом профиле, а то, что сайт здесь сохранил, будет удалено. Другие профили сохранят свои данные.</string>
     <string name="clear_site_data_body_private">Вы выйдете из %1$s в приватных вкладках, а то, что сайт в них сохранил, будет удалено.</string>

@@ -353,6 +353,8 @@
     <string name="site_setting_microphone">Microphone</string>
     <string name="site_setting_location">Location</string>
     <string name="site_setting_notifications">Notifications</string>
+    <string name="site_setting_protected_content">Protected content (DRM)</string>
+    <string name="permission_ask_protected_content">Let %1$s play protected content (DRM), such as films on a streaming site?</string>
     <string name="web_notification_channel">Notifications from sites</string>
     <string name="web_notification_public">A site sent a notification</string>
     <string name="web_notification_locked">A site in a locked Profile has a notification</string>
@@ -554,6 +556,14 @@
     <string name="error_local_network_body">%1$s is a device on your network, such as a router or a printer. Allow Okapi to reach devices on your local network in Android\'s settings for Okapi, then try again.</string>
     <string name="error_other_title">Page couldn\'t be loaded</string>
     <string name="error_other_body">Something went wrong while loading %1$s.</string>
+    <string name="error_redirect_loop_title">Page isn\'t redirecting properly</string>
+    <string name="error_redirect_loop_body">%1$s keeps sending Okapi from one address to another, so the page never loads. Clearing the site\'s cookies and site data often fixes this.</string>
+    <string name="error_proxy_title">Proxy server isn\'t answering</string>
+    <string name="error_proxy_body">Okapi couldn\'t reach the proxy server this device\'s network uses, so it couldn\'t open %1$s. Check the proxy in Android\'s Wi-Fi or VPN settings.</string>
+    <string name="error_bad_content_title">Page can\'t be shown</string>
+    <string name="error_bad_content_body">%1$s sent a damaged page, or a kind of file it isn\'t allowed to send, so Okapi didn\'t show it. Try again later.</string>
+    <string name="error_secure_failed_title">Secure connection failed</string>
+    <string name="error_secure_failed_body">Okapi couldn\'t set up a secure connection with %1$s, so it didn\'t open the page. The site may use an outdated or broken kind of encryption.</string>
     <string name="error_try_again">Try again</string>
     <string name="error_go_back">Go back</string>
     <string name="backup">Backup</string>
@@ -997,6 +1007,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Clear cookies and site data</string>
     <string name="site_data_cleared">Cookies and site data cleared</string>
+    <string name="capture_lost">The page\'s file field closed while the camera was open, so Okapi deleted the photo or video. Choose the file again on the page.</string>
     <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>
     <string name="clear_site_data_body">You\'ll be signed out of %1$s in this Profile, and what it saved here is deleted. Other Profiles keep theirs.</string>
     <string name="clear_site_data_body_private">You\'ll be signed out of %1$s in your Private Tabs, and what it saved there is deleted.</string>

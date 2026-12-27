@@ -388,6 +388,8 @@
     <string name="site_setting_microphone">الميكروفون</string>
     <string name="site_setting_location">الموقع</string>
     <string name="site_setting_notifications">الإشعارات</string>
+    <string name="site_setting_protected_content">المحتوى المحمي (DRM)</string>
+    <string name="permission_ask_protected_content">هل تسمح لـ %1$s بتشغيل المحتوى المحمي (DRM)، مثل الأفلام على موقع بث؟</string>
     <string name="web_notification_channel">إشعارات من المواقع</string>
     <string name="web_notification_public">أرسل موقع إشعارًا</string>
     <string name="web_notification_locked">لدى موقع في ملف شخصي مقفل إشعار</string>
@@ -579,6 +581,14 @@
     <string name="error_local_network_body">%1$s جهاز على شبكتك، مثل جهاز توجيه أو طابعة. اسمح لـ Okapi بالوصول إلى الأجهزة على شبكتك المحلية في إعدادات Android الخاصة بـ Okapi، ثم أعد المحاولة.</string>
     <string name="error_other_title">تعذّر تحميل الصفحة</string>
     <string name="error_other_body">حدث خطأ أثناء تحميل %1$s.</string>
+    <string name="error_redirect_loop_title">الصفحة لا تعيد التوجيه بشكل صحيح</string>
+    <string name="error_redirect_loop_body">يواصل %1$s إرسال Okapi من عنوان إلى آخر، لذا لا تُحمَّل الصفحة أبدًا. غالبًا ما يحل مسح ملفات تعريف الارتباط وبيانات الموقع هذه المشكلة.</string>
+    <string name="error_proxy_title">خادم الوكيل لا يستجيب</string>
+    <string name="error_proxy_body">تعذّر على Okapi الوصول إلى خادم الوكيل الذي تستخدمه شبكة هذا الجهاز، لذا لم يتمكن من فتح %1$s. تحقق من الوكيل في إعدادات Wi-Fi أو VPN في Android.</string>
+    <string name="error_bad_content_title">تعذّر عرض الصفحة</string>
+    <string name="error_bad_content_body">أرسل %1$s صفحة تالفة أو نوع ملف لا يُسمح له بإرساله، لذا لم يعرضه Okapi. حاول مرة أخرى لاحقًا.</string>
+    <string name="error_secure_failed_title">فشل الاتصال الآمن</string>
+    <string name="error_secure_failed_body">تعذّر على Okapi إنشاء اتصال آمن مع %1$s، لذا لم يفتح الصفحة. قد يستخدم الموقع نوع تشفير قديمًا أو معطّلًا.</string>
     <string name="error_try_again">إعادة المحاولة</string>
     <string name="error_go_back">رجوع</string>
     <string name="backup">النسخ الاحتياطي</string>
@@ -1039,6 +1049,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">مسح ملفات تعريف الارتباط وبيانات الموقع</string>
     <string name="site_data_cleared">تم مسح ملفات تعريف الارتباط وبيانات الموقع</string>
+    <string name="capture_lost">أُغلق حقل الملفات في الصفحة بينما كانت الكاميرا مفتوحة، لذا حذف Okapi الصورة أو الفيديو. اختر الملف مرة أخرى في الصفحة.</string>
     <string name="clear_site_data_title">هل تريد مسح ملفات تعريف الارتباط وبيانات الموقع لـ %1$s؟</string>
     <string name="clear_site_data_body">سيتم تسجيل خروجك من %1$s في هذا الملف الشخصي، وسيُحذف ما حفظه هنا. تحتفظ الملفات الشخصية الأخرى ببياناتها.</string>
     <string name="clear_site_data_body_private">سيتم تسجيل خروجك من %1$s في علامات التبويب الخاصة، وسيُحذف ما حفظه فيها.</string>

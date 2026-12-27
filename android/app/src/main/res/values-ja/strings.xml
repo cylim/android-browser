@@ -343,6 +343,8 @@
     <string name="site_setting_microphone">マイク</string>
     <string name="site_setting_location">現在地</string>
     <string name="site_setting_notifications">通知</string>
+    <string name="site_setting_protected_content">保護されたコンテンツ (DRM)</string>
+    <string name="permission_ask_protected_content">%1$s に保護されたコンテンツ (DRM)、たとえばストリーミングサイトの映画の再生を許可しますか?</string>
     <string name="web_notification_channel">サイトからの通知</string>
     <string name="web_notification_public">サイトが通知を送りました</string>
     <string name="web_notification_locked">ロックされたプロファイルのサイトに通知があります</string>
@@ -524,6 +526,14 @@
     <string name="error_local_network_body">%1$s はルーターやプリンターなど、ネットワーク上のデバイスです。Android の Okapi の設定で、ローカル ネットワーク上のデバイスへのアクセスを Okapi に許可してから、もう一度お試しください。</string>
     <string name="error_other_title">ページを読み込めませんでした</string>
     <string name="error_other_body">%1$s の読み込み中に問題が発生しました。</string>
+    <string name="error_redirect_loop_title">ページが正しくリダイレクトされません</string>
+    <string name="error_redirect_loop_body">%1$s が Okapi をアドレスからアドレスへ送り続けるため、ページが読み込まれません。サイトの Cookie とサイトデータを消去すると直ることがよくあります。</string>
+    <string name="error_proxy_title">プロキシサーバーが応答しません</string>
+    <string name="error_proxy_body">Okapi はこの端末のネットワークが使うプロキシサーバーに接続できなかったため、%1$s を開けませんでした。Android の Wi-Fi または VPN の設定でプロキシを確認してください。</string>
+    <string name="error_bad_content_title">ページを表示できません</string>
+    <string name="error_bad_content_body">%1$s が壊れたページか、送ることが許されていない種類のファイルを送ってきたため、Okapi は表示しませんでした。後でもう一度お試しください。</string>
+    <string name="error_secure_failed_title">安全な接続に失敗しました</string>
+    <string name="error_secure_failed_body">Okapi は %1$s との安全な接続を確立できなかったため、ページを開きませんでした。サイトが古いか壊れた暗号化方式を使っている可能性があります。</string>
     <string name="error_try_again">再試行</string>
     <string name="error_go_back">戻る</string>
     <string name="backup">バックアップ</string>
@@ -934,6 +944,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookie とサイトデータを消去</string>
     <string name="site_data_cleared">Cookie とサイトデータを消去しました</string>
+    <string name="capture_lost">カメラを開いている間にページのファイル欄が閉じたため、Okapi は写真または動画を削除しました。ページでもう一度ファイルを選んでください。</string>
     <string name="clear_site_data_title">%1$s の Cookie とサイトデータを消去しますか？</string>
     <string name="clear_site_data_body">このプロファイルで %1$s からログアウトし、サイトがここに保存したデータは削除されます。ほかのプロファイルのデータはそのまま残ります。</string>
     <string name="clear_site_data_body_private">プライベートタブで %1$s からログアウトし、サイトがそこに保存したデータは削除されます。</string>

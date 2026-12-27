@@ -35,6 +35,7 @@ private fun permissionLabel(setting: SiteSetting): String = stringResource(
         SiteSetting.Notifications -> R.string.site_setting_notifications
         SiteSetting.Location -> R.string.site_setting_location
         SiteSetting.Camera -> R.string.site_setting_camera
+        SiteSetting.ProtectedContent -> R.string.site_setting_protected_content
         else -> R.string.site_setting_microphone
     },
 )

@@ -352,6 +352,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Konum</string>
     <string name="site_setting_notifications">Bildirimler</string>
+    <string name="site_setting_protected_content">Korumalı içerik (DRM)</string>
+    <string name="permission_ask_protected_content">%1$s, bir yayın sitesindeki filmler gibi korumalı içerikleri (DRM) oynatabilsin mi?</string>
     <string name="web_notification_channel">Site bildirimleri</string>
     <string name="web_notification_public">Bir site bildirim gönderdi</string>
     <string name="web_notification_locked">Kilitli bir profildeki bir sitenin bildirimi var</string>
@@ -535,6 +537,14 @@
     <string name="error_local_network_body">%1$s ağınızdaki bir cihaz, örneğin bir yönlendirici veya yazıcı. Android\'in Okapi ayarlarında Okapi\'nin yerel ağınızdaki cihazlara ulaşmasına izin verin, sonra tekrar deneyin.</string>
     <string name="error_other_title">Sayfa yüklenemedi</string>
     <string name="error_other_body">%1$s yüklenirken bir sorun oluştu.</string>
+    <string name="error_redirect_loop_title">Sayfa düzgün yönlendirmiyor</string>
+    <string name="error_redirect_loop_body">%1$s, Okapi\'yi sürekli bir adresten diğerine gönderiyor, bu yüzden sayfa hiç yüklenmiyor. Sitenin çerezlerini ve site verilerini temizlemek çoğu zaman bunu düzeltir.</string>
+    <string name="error_proxy_title">Proxy sunucusu yanıt vermiyor</string>
+    <string name="error_proxy_body">Okapi bu cihazın ağının kullandığı proxy sunucusuna ulaşamadığı için %1$s sitesini açamadı. Android\'in Wi-Fi veya VPN ayarlarında proxy\'yi kontrol edin.</string>
+    <string name="error_bad_content_title">Sayfa gösterilemiyor</string>
+    <string name="error_bad_content_body">%1$s bozuk bir sayfa veya göndermesine izin verilmeyen türde bir dosya gönderdi, bu yüzden Okapi onu göstermedi. Daha sonra tekrar deneyin.</string>
+    <string name="error_secure_failed_title">Güvenli bağlantı kurulamadı</string>
+    <string name="error_secure_failed_body">Okapi, %1$s ile güvenli bir bağlantı kuramadığı için sayfayı açmadı. Site eski veya bozuk bir şifreleme kullanıyor olabilir.</string>
     <string name="error_try_again">Yeniden dene</string>
     <string name="error_go_back">Geri dön</string>
     <string name="backup">Yedek</string>
@@ -955,6 +965,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Çerezleri ve site verilerini temizle</string>
     <string name="site_data_cleared">Çerezler ve site verileri temizlendi</string>
+    <string name="capture_lost">Kamera açıkken sayfanın dosya alanı kapandı, bu yüzden Okapi fotoğrafı veya videoyu sildi. Dosyayı sayfada yeniden seçin.</string>
     <string name="clear_site_data_title">%1$s için çerezler ve site verileri temizlensin mi?</string>
     <string name="clear_site_data_body">Bu profilde %1$s oturumunuz kapanır ve sitenin burada kaydettikleri silinir. Diğer profiller kendi verilerini korur.</string>
     <string name="clear_site_data_body_private">Gizli sekmelerinizde %1$s oturumunuz kapanır ve sitenin orada kaydettikleri silinir.</string>

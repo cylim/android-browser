@@ -42,7 +42,27 @@ class ErrorPagesTest {
         assertEquals(ErrorPages.Kind.TimedOut, kind(WebRequestError.ERROR_NET_RESET))
         assertEquals(ErrorPages.Kind.Offline, ErrorPages.kindOf(WebRequestError(WebRequestError.ERROR_NET_TIMEOUT, WebRequestError.ERROR_CATEGORY_NETWORK), online = false))
         assertEquals(ErrorPages.Kind.Refused, kind(WebRequestError.ERROR_CONNECTION_REFUSED))
-        assertEquals(ErrorPages.Kind.Other, kind(WebRequestError.ERROR_REDIRECT_LOOP))
+        // A secure connection that couldn't be set up isn't told as someone posing as the site.
+        assertEquals(ErrorPages.Kind.SecureFailed, kind(WebRequestError.ERROR_SECURITY_SSL, WebRequestError.ERROR_CATEGORY_SECURITY))
+        assertEquals(ErrorPages.Kind.Insecure, kind(WebRequestError.ERROR_BAD_HSTS_CERT, WebRequestError.ERROR_CATEGORY_SECURITY))
+        assertEquals(ErrorPages.Kind.RedirectLoop, kind(WebRequestError.ERROR_REDIRECT_LOOP))
+        assertEquals(ErrorPages.Kind.Proxy, kind(WebRequestError.ERROR_PROXY_CONNECTION_REFUSED))
+        assertEquals(ErrorPages.Kind.Proxy, kind(WebRequestError.ERROR_UNKNOWN_PROXY_HOST))
+        assertEquals(ErrorPages.Kind.BadContent, kind(WebRequestError.ERROR_CORRUPTED_CONTENT, WebRequestError.ERROR_CATEGORY_CONTENT))
+        assertEquals(ErrorPages.Kind.BadContent, kind(WebRequestError.ERROR_UNSAFE_CONTENT_TYPE, WebRequestError.ERROR_CATEGORY_CONTENT))
+        // A content crash reaches the Tab as its process ending, not as an error page.
+        assertEquals(ErrorPages.Kind.Other, kind(WebRequestError.ERROR_CONTENT_CRASHED, WebRequestError.ERROR_CATEGORY_CONTENT))
+        // Each kind has its own words.
+        val titles = ErrorPages.Kind.entries.map { kind -> html(ErrorPages.page(context, "https://example.com/", kind, dark = false)).substringAfter("<h1>").substringBefore("</h1>") }
+        assertEquals(titles.toString(), titles.size, titles.toSet().size)
+    }
+
+    @Test
+    fun aSiteThatRedirectsInALoopOffersClearingItsCookies() {
+        val page = html(ErrorPages.page(context, "https://loop.example/", ErrorPages.Kind.RedirectLoop, dark = false))
+        assertTrue(page, "href=\"https://loop.example/\"" in page)
+        assertTrue(page, "href=\"${ErrorPages.CLEAR_SITE_DATA}\"" in page)
+        assertTrue(page, context.getString(app.jrny.browser.R.string.clear_site_data) in page)
     }
 
     @Test

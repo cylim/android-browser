@@ -352,6 +352,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Standort</string>
     <string name="site_setting_notifications">Benachrichtigungen</string>
+    <string name="site_setting_protected_content">Geschützte Inhalte (DRM)</string>
+    <string name="permission_ask_protected_content">Darf %1$s geschützte Inhalte (DRM) abspielen, etwa Filme auf einer Streaming-Website?</string>
     <string name="web_notification_channel">Benachrichtigungen von Websites</string>
     <string name="web_notification_public">Eine Website hat eine Benachrichtigung gesendet</string>
     <string name="web_notification_locked">Eine Website in einem gesperrten Profil hat eine Benachrichtigung</string>
@@ -535,6 +537,14 @@
     <string name="error_local_network_body">%1$s ist ein Gerät in deinem Netzwerk, etwa ein Router oder ein Drucker. Erlaube Okapi in den Android-Einstellungen für Okapi, Geräte in deinem lokalen Netzwerk zu erreichen, und versuche es dann noch einmal.</string>
     <string name="error_other_title">Seite konnte nicht geladen werden</string>
     <string name="error_other_body">Beim Laden von %1$s ist etwas schiefgegangen.</string>
+    <string name="error_redirect_loop_title">Die Seite leitet nicht richtig weiter</string>
+    <string name="error_redirect_loop_body">%1$s schickt Okapi immer wieder von einer Adresse zur nächsten, deshalb lädt die Seite nie. Oft hilft es, die Cookies und Website-Daten der Website zu löschen.</string>
+    <string name="error_proxy_title">Der Proxyserver antwortet nicht</string>
+    <string name="error_proxy_body">Okapi hat den Proxyserver nicht erreicht, den das Netzwerk dieses Geräts nutzt, und konnte %1$s daher nicht öffnen. Prüfe den Proxy in den WLAN- oder VPN-Einstellungen von Android.</string>
+    <string name="error_bad_content_title">Seite kann nicht angezeigt werden</string>
+    <string name="error_bad_content_body">%1$s hat eine beschädigte Seite oder eine Dateiart geschickt, die sie nicht schicken darf, deshalb hat Okapi sie nicht angezeigt. Versuche es später noch einmal.</string>
+    <string name="error_secure_failed_title">Sichere Verbindung fehlgeschlagen</string>
+    <string name="error_secure_failed_body">Okapi konnte keine sichere Verbindung mit %1$s aufbauen und hat die Seite daher nicht geöffnet. Die Website nutzt womöglich eine veraltete oder fehlerhafte Verschlüsselung.</string>
     <string name="error_try_again">Erneut versuchen</string>
     <string name="error_go_back">Zurück</string>
     <string name="backup">Sicherung</string>
@@ -955,6 +965,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies und Website-Daten löschen</string>
     <string name="site_data_cleared">Cookies und Website-Daten gelöscht</string>
+    <string name="capture_lost">Das Dateifeld der Seite wurde geschlossen, während die Kamera offen war, deshalb hat Okapi das Foto oder Video gelöscht. Wähle die Datei auf der Seite noch einmal aus.</string>
     <string name="clear_site_data_title">Cookies und Website-Daten von %1$s löschen?</string>
     <string name="clear_site_data_body">Du wirst in diesem Profil von %1$s abgemeldet, und was die Website hier gespeichert hat, wird gelöscht. Andere Profile behalten ihre Daten.</string>
     <string name="clear_site_data_body_private">Du wirst in deinen privaten Tabs von %1$s abgemeldet, und was die Website dort gespeichert hat, wird gelöscht.</string>

@@ -343,6 +343,8 @@
     <string name="site_setting_microphone">Micrô</string>
     <string name="site_setting_location">Vị trí</string>
     <string name="site_setting_notifications">Thông báo</string>
+    <string name="site_setting_protected_content">Nội dung được bảo vệ (DRM)</string>
+    <string name="permission_ask_protected_content">Cho phép %1$s phát nội dung được bảo vệ (DRM), như phim trên trang phát trực tuyến?</string>
     <string name="web_notification_channel">Thông báo từ trang</string>
     <string name="web_notification_public">Một trang đã gửi thông báo</string>
     <string name="web_notification_locked">Một trang trong hồ sơ bị khóa có thông báo</string>
@@ -524,6 +526,14 @@
     <string name="error_local_network_body">%1$s là một thiết bị trong mạng của bạn, như bộ định tuyến hoặc máy in. Hãy cho phép Okapi truy cập các thiết bị trong mạng cục bộ trong phần cài đặt Android cho Okapi, rồi thử lại.</string>
     <string name="error_other_title">Không tải được trang</string>
     <string name="error_other_body">Đã xảy ra lỗi khi tải %1$s.</string>
+    <string name="error_redirect_loop_title">Trang không chuyển hướng đúng cách</string>
+    <string name="error_redirect_loop_body">%1$s liên tục chuyển Okapi từ địa chỉ này sang địa chỉ khác, nên trang không bao giờ tải xong. Xóa cookie và dữ liệu trang thường khắc phục được việc này.</string>
+    <string name="error_proxy_title">Máy chủ proxy không phản hồi</string>
+    <string name="error_proxy_body">Okapi không kết nối được máy chủ proxy mà mạng của thiết bị này dùng, nên không mở được %1$s. Hãy kiểm tra proxy trong cài đặt Wi-Fi hoặc VPN của Android.</string>
+    <string name="error_bad_content_title">Không thể hiển thị trang</string>
+    <string name="error_bad_content_body">%1$s đã gửi một trang bị hỏng hoặc một loại tệp không được phép gửi, nên Okapi không hiển thị. Hãy thử lại sau.</string>
+    <string name="error_secure_failed_title">Kết nối bảo mật thất bại</string>
+    <string name="error_secure_failed_body">Okapi không thiết lập được kết nối bảo mật với %1$s, nên không mở trang. Trang có thể dùng kiểu mã hóa đã lỗi thời hoặc bị hỏng.</string>
     <string name="error_try_again">Thử lại</string>
     <string name="error_go_back">Quay lại</string>
     <string name="backup">Sao lưu</string>
@@ -934,6 +944,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Xóa cookie và dữ liệu trang</string>
     <string name="site_data_cleared">Đã xóa cookie và dữ liệu trang</string>
+    <string name="capture_lost">Trường tệp của trang đã đóng khi máy ảnh đang mở, nên Okapi đã xóa ảnh hoặc video. Hãy chọn lại tệp trên trang.</string>
     <string name="clear_site_data_title">Xóa cookie và dữ liệu trang của %1$s?</string>
     <string name="clear_site_data_body">Bạn sẽ bị đăng xuất khỏi %1$s trong hồ sơ này, và những gì trang đã lưu ở đây sẽ bị xóa. Các hồ sơ khác giữ nguyên dữ liệu của chúng.</string>
     <string name="clear_site_data_body_private">Bạn sẽ bị đăng xuất khỏi %1$s trong các thẻ riêng tư, và những gì trang đã lưu ở đó sẽ bị xóa.</string>

@@ -361,6 +361,8 @@
     <string name="site_setting_microphone">Microfono</string>
     <string name="site_setting_location">Posizione</string>
     <string name="site_setting_notifications">Notifiche</string>
+    <string name="site_setting_protected_content">Contenuti protetti (DRM)</string>
+    <string name="permission_ask_protected_content">Consentire a %1$s di riprodurre contenuti protetti (DRM), come i film di un sito di streaming?</string>
     <string name="web_notification_channel">Notifiche dai siti</string>
     <string name="web_notification_public">Un sito ha inviato una notifica</string>
     <string name="web_notification_locked">Un sito in un profilo bloccato ha una notifica</string>
@@ -546,6 +548,14 @@
     <string name="error_local_network_body">%1$s è un dispositivo della tua rete, come un router o una stampante. Consenti a Okapi di raggiungere i dispositivi della tua rete locale nelle impostazioni di Android per Okapi, poi riprova.</string>
     <string name="error_other_title">Impossibile caricare la pagina</string>
     <string name="error_other_body">Si è verificato un problema durante il caricamento di %1$s.</string>
+    <string name="error_redirect_loop_title">La pagina non reindirizza correttamente</string>
+    <string name="error_redirect_loop_body">%1$s continua a mandare Okapi da un indirizzo all\'altro, quindi la pagina non si carica mai. Cancellare i cookie e i dati del sito spesso risolve il problema.</string>
+    <string name="error_proxy_title">Il server proxy non risponde</string>
+    <string name="error_proxy_body">Okapi non ha raggiunto il server proxy usato dalla rete di questo dispositivo, quindi non ha potuto aprire %1$s. Controlla il proxy nelle impostazioni Wi-Fi o VPN di Android.</string>
+    <string name="error_bad_content_title">Impossibile mostrare la pagina</string>
+    <string name="error_bad_content_body">%1$s ha inviato una pagina danneggiata o un tipo di file che non può inviare, quindi Okapi non l\'ha mostrata. Riprova più tardi.</string>
+    <string name="error_secure_failed_title">Connessione sicura non riuscita</string>
+    <string name="error_secure_failed_body">Okapi non è riuscito a stabilire una connessione sicura con %1$s, quindi non ha aperto la pagina. Il sito potrebbe usare una crittografia obsoleta o difettosa.</string>
     <string name="error_try_again">Riprova</string>
     <string name="error_go_back">Torna indietro</string>
     <string name="backup">Backup</string>
@@ -976,6 +986,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cancella cookie e dati del sito</string>
     <string name="site_data_cleared">Cookie e dati del sito cancellati</string>
+    <string name="capture_lost">Il campo file della pagina si è chiuso mentre la fotocamera era aperta, quindi Okapi ha eliminato la foto o il video. Scegli di nuovo il file nella pagina.</string>
     <string name="clear_site_data_title">Cancellare cookie e dati del sito di %1$s?</string>
     <string name="clear_site_data_body">Uscirai da %1$s in questo profilo e ciò che il sito ha salvato qui verrà eliminato. Gli altri profili conservano i propri dati.</string>
     <string name="clear_site_data_body_private">Uscirai da %1$s nelle tue schede private e ciò che il sito ha salvato lì verrà eliminato.</string>

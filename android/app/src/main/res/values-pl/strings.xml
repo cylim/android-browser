@@ -370,6 +370,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Lokalizacja</string>
     <string name="site_setting_notifications">Powiadomienia</string>
+    <string name="site_setting_protected_content">Treści chronione (DRM)</string>
+    <string name="permission_ask_protected_content">Pozwolić %1$s odtwarzać treści chronione (DRM), na przykład filmy w serwisie streamingowym?</string>
     <string name="web_notification_channel">Powiadomienia z witryn</string>
     <string name="web_notification_public">Witryna wysłała powiadomienie</string>
     <string name="web_notification_locked">Witryna w zablokowanym profilu ma powiadomienie</string>
@@ -557,6 +559,14 @@
     <string name="error_local_network_body">%1$s to urządzenie w Twojej sieci, na przykład router lub drukarka. Pozwól Okapi łączyć się z urządzeniami w sieci lokalnej w ustawieniach Androida dla Okapi, a potem spróbuj ponownie.</string>
     <string name="error_other_title">Nie udało się wczytać strony</string>
     <string name="error_other_body">Coś poszło nie tak podczas wczytywania %1$s.</string>
+    <string name="error_redirect_loop_title">Strona nie przekierowuje prawidłowo</string>
+    <string name="error_redirect_loop_body">%1$s ciągle odsyła Okapi z jednego adresu na inny, więc strona nigdy się nie wczytuje. Często pomaga wyczyszczenie plików cookie i danych witryny.</string>
+    <string name="error_proxy_title">Serwer proxy nie odpowiada</string>
+    <string name="error_proxy_body">Okapi nie mógł połączyć się z serwerem proxy, którego używa sieć tego urządzenia, więc nie otworzył %1$s. Sprawdź proxy w ustawieniach Wi-Fi lub VPN Androida.</string>
+    <string name="error_bad_content_title">Nie można wyświetlić strony</string>
+    <string name="error_bad_content_body">%1$s wysłała uszkodzoną stronę lub rodzaj pliku, którego nie może wysyłać, więc Okapi jej nie wyświetlił. Spróbuj ponownie później.</string>
+    <string name="error_secure_failed_title">Nie udało się nawiązać bezpiecznego połączenia</string>
+    <string name="error_secure_failed_body">Okapi nie mógł nawiązać bezpiecznego połączenia z %1$s, więc nie otworzył strony. Witryna może używać przestarzałego lub wadliwego szyfrowania.</string>
     <string name="error_try_again">Spróbuj ponownie</string>
     <string name="error_go_back">Wróć</string>
     <string name="backup">Kopia zapasowa</string>
@@ -997,6 +1007,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Wyczyść pliki cookie i dane witryny</string>
     <string name="site_data_cleared">Wyczyszczono pliki cookie i dane witryny</string>
+    <string name="capture_lost">Pole pliku na stronie zamknęło się, gdy aparat był otwarty, więc Okapi usunął zdjęcie lub film. Wybierz plik ponownie na stronie.</string>
     <string name="clear_site_data_title">Wyczyścić pliki cookie i dane witryny %1$s?</string>
     <string name="clear_site_data_body">Zostaniesz wylogowany z %1$s w tym profilu, a to, co witryna tu zapisała, zostanie usunięte. Inne profile zachowają swoje dane.</string>
     <string name="clear_site_data_body_private">Zostaniesz wylogowany z %1$s w kartach prywatnych, a to, co witryna w nich zapisała, zostanie usunięte.</string>

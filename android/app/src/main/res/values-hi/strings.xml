@@ -352,6 +352,8 @@
     <string name="site_setting_microphone">माइक्रोफ़ोन</string>
     <string name="site_setting_location">जगह</string>
     <string name="site_setting_notifications">सूचनाएं</string>
+    <string name="site_setting_protected_content">सुरक्षित सामग्री (DRM)</string>
+    <string name="permission_ask_protected_content">क्या %1$s को सुरक्षित सामग्री (DRM), जैसे स्ट्रीमिंग साइट की फ़िल्में, चलाने दें?</string>
     <string name="web_notification_channel">साइट सूचनाएं</string>
     <string name="web_notification_public">एक साइट ने सूचना भेजी</string>
     <string name="web_notification_locked">लॉक की गई प्रोफ़ाइल की एक साइट की सूचना है</string>
@@ -535,6 +537,14 @@
     <string name="error_local_network_body">%1$s आपके नेटवर्क का एक डिवाइस है, जैसे राउटर या प्रिंटर। Okapi के लिए Android की सेटिंग में Okapi को आपके लोकल नेटवर्क के डिवाइस तक पहुँचने दें, फिर दोबारा कोशिश करें।</string>
     <string name="error_other_title">पेज लोड नहीं हो सका</string>
     <string name="error_other_body">%1$s लोड करते समय कुछ गड़बड़ हो गई।</string>
+    <string name="error_redirect_loop_title">पेज ठीक से रीडायरेक्ट नहीं हो रहा है</string>
+    <string name="error_redirect_loop_body">%1$s Okapi को बार-बार एक पते से दूसरे पते पर भेजती है, इसलिए पेज कभी लोड नहीं होता। साइट की कुकी और साइट डेटा मिटाने से अक्सर यह ठीक हो जाता है।</string>
+    <string name="error_proxy_title">प्रॉक्सी सर्वर जवाब नहीं दे रहा है</string>
+    <string name="error_proxy_body">Okapi इस डिवाइस के नेटवर्क के प्रॉक्सी सर्वर तक नहीं पहुंच सका, इसलिए %1$s नहीं खोल सका। Android की Wi-Fi या VPN सेटिंग में प्रॉक्सी जांचें।</string>
+    <string name="error_bad_content_title">पेज नहीं दिखाया जा सकता</string>
+    <string name="error_bad_content_body">%1$s ने खराब पेज या ऐसी फ़ाइल भेजी जिसे भेजने की उसे अनुमति नहीं है, इसलिए Okapi ने उसे नहीं दिखाया। बाद में फिर से कोशिश करें।</string>
+    <string name="error_secure_failed_title">सुरक्षित कनेक्शन नहीं बन सका</string>
+    <string name="error_secure_failed_body">Okapi %1$s के साथ सुरक्षित कनेक्शन नहीं बना सका, इसलिए उसने पेज नहीं खोला। साइट शायद पुराना या खराब एन्क्रिप्शन इस्तेमाल करती है।</string>
     <string name="error_try_again">फिर कोशिश करें</string>
     <string name="error_go_back">वापस जाएं</string>
     <string name="backup">बैकअप</string>
@@ -955,6 +965,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">कुकी और साइट डेटा साफ़ करें</string>
     <string name="site_data_cleared">कुकी और साइट डेटा साफ़ किया गया</string>
+    <string name="capture_lost">कैमरा खुला रहते हुए पेज का फ़ाइल फ़ील्ड बंद हो गया, इसलिए Okapi ने फ़ोटो या वीडियो मिटा दिया। पेज पर फ़ाइल फिर से चुनें।</string>
     <string name="clear_site_data_title">%1$s की कुकी और साइट डेटा साफ़ करें?</string>
     <string name="clear_site_data_body">इस प्रोफ़ाइल में आप %1$s से साइन आउट हो जाएंगे, और उसने यहां जो सहेजा है वह मिट जाएगा। दूसरी प्रोफ़ाइल का डेटा बना रहेगा।</string>
     <string name="clear_site_data_body_private">आपके निजी टैब में आप %1$s से साइन आउट हो जाएंगे, और उसने वहां जो सहेजा है वह मिट जाएगा।</string>

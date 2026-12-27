@@ -343,6 +343,8 @@
     <string name="site_setting_microphone">麥克風</string>
     <string name="site_setting_location">位置</string>
     <string name="site_setting_notifications">通知</string>
+    <string name="site_setting_protected_content">受保護的內容 (DRM)</string>
+    <string name="permission_ask_protected_content">允許 %1$s 播放受保護的內容 (DRM),例如串流網站上的影片?</string>
     <string name="web_notification_channel">網站通知</string>
     <string name="web_notification_public">有網站傳送了通知</string>
     <string name="web_notification_locked">已鎖定設定檔中的網站有一則通知</string>
@@ -524,6 +526,14 @@
     <string name="error_local_network_body">%1$s 是你網路中的裝置，例如路由器或印表機。請在 Android 的 Okapi 設定中允許 Okapi 存取區域網路中的裝置，然後再試一次。</string>
     <string name="error_other_title">無法載入頁面</string>
     <string name="error_other_body">載入 %1$s 時發生問題。</string>
+    <string name="error_redirect_loop_title">頁面重新導向不正確</string>
+    <string name="error_redirect_loop_body">%1$s 不斷把 Okapi 從一個網址轉到另一個網址,頁面因此一直無法載入。清除該網站的 Cookie 和網站資料通常可以解決。</string>
+    <string name="error_proxy_title">代理伺服器沒有回應</string>
+    <string name="error_proxy_body">Okapi 無法連上此裝置網路使用的代理伺服器,因此無法開啟 %1$s。請在 Android 的 Wi-Fi 或 VPN 設定中檢查代理。</string>
+    <string name="error_bad_content_title">無法顯示頁面</string>
+    <string name="error_bad_content_body">%1$s 傳送了損壞的頁面,或不允許傳送的檔案類型,因此 Okapi 沒有顯示。請稍後再試。</string>
+    <string name="error_secure_failed_title">安全連線失敗</string>
+    <string name="error_secure_failed_body">Okapi 無法與 %1$s 建立安全連線,因此沒有開啟頁面。該網站可能使用了過時或有問題的加密方式。</string>
     <string name="error_try_again">重試</string>
     <string name="error_go_back">返回</string>
     <string name="backup">備份</string>
@@ -934,6 +944,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 與網站資料</string>
     <string name="site_data_cleared">已清除 Cookie 與網站資料</string>
+    <string name="capture_lost">相機開啟期間頁面的檔案欄位已關閉,因此 Okapi 刪除了這張照片或這段影片。請在頁面上重新選擇檔案。</string>
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 與網站資料嗎？</string>
     <string name="clear_site_data_body">你將在此設定檔中登出 %1$s，它在這裡儲存的資料會被刪除。其他設定檔保留各自的資料。</string>
     <string name="clear_site_data_body_private">你將在私密分頁中登出 %1$s，它在那裡儲存的資料會被刪除。</string>
