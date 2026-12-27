@@ -1,5 +1,7 @@
 package app.jrny.browser
 
+import app.jrny.browser.tab.firstWindow
+
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.TestPages.await
@@ -19,7 +21,7 @@ class LeavesTabsAsFound(private val scenario: () -> ActivityScenario<MainActivit
     private var found: Set<TabId> = emptySet()
 
     private fun open(): Set<TabId> = runBlocking {
-        repositories.profiles.profiles.first().flatMap { repositories.tabs.tabs(it.id).first() }.mapTo(mutableSetOf()) { it.id }
+        repositories.profiles.profiles.first().flatMap { repositories.tabs.tabs(firstWindow(it.id)).first() }.mapTo(mutableSetOf()) { it.id }
     }
 
     override fun before() {

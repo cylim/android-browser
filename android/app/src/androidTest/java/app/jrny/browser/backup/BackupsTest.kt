@@ -70,10 +70,10 @@ class BackupsTest {
         db.bookmarks().move(manual, docs)
         db.bookmarks().setCollapsed(docs, true)
         db.bookmarks().setFolderColor(docs, "Teal")
-        db.tabs().open(personal, null)
-        val pinned = db.tabs().openPinned(manual)!!
+        db.tabs().open(personal, null, 0)
+        val pinned = db.tabs().openPinned(manual, 0, shared = false)!!.id
         db.tabs().saveScroll(pinned, 640)
-        val shop = db.tabs().open(personal, "https://shop.example/cart")
+        val shop = db.tabs().open(personal, "https://shop.example/cart", 0)
         db.tabs().setFolder(shop, docs)
         db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", title = "News", visitedAt = 10), HistoryBound(most = 100))
         db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), HistoryBound(most = 100))
@@ -83,7 +83,7 @@ class BackupsTest {
         db.readingList().add(app.jrny.browser.library.ReadingEntity(profileId = personal, url = "https://long.example/read", title = "Long read", addedAt = 5, readAt = 6))
 
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
-        db.tabs().open(work, "https://mail.work.example/")
+        db.tabs().open(work, "https://mail.work.example/", 0)
         db.siteRules().save(null, "work.example", work, createdAt = 7)
         // Work's sites push, and one has a subscription, whose keys stay on the device.
         db.profiles().setPush(work, true)
@@ -229,7 +229,7 @@ class BackupsTest {
         val personal = target.profile("Personal", color = "Red")
         db.bookmarks().add(BookmarkEntity(profileId = personal, url = "https://news.example/", title = "My news", createdAt = 1))
         val docs = db.bookmarks().addFolder(personal, "docs", createdAt = 1)!!
-        db.tabs().open(personal, "https://shop.example/cart")
+        db.tabs().open(personal, "https://shop.example/cart", 0)
         db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", visitedAt = 10), HistoryBound(most = 100))
         db.siteRules().save(null, "work.example", personal, createdAt = 1)
         target.settings.update { it.copy(searchEngine = SearchEngine.Bing) }
@@ -289,7 +289,7 @@ class BackupsTest {
         val target = Device()
         val personal = target.profile("Personal")
         target.database.bookmarks().add(BookmarkEntity(profileId = personal, url = "https://docs.example/manual", title = "Mine", createdAt = 1))
-        target.database.tabs().open(personal, "https://shop.example/cart")
+        target.database.tabs().open(personal, "https://shop.example/cart", 0)
         val source = filledDevice().backups.snapshot()
 
         target.backups.restore(source, ImportMode.Merge, allows = true)
@@ -530,7 +530,7 @@ class BackupsTest {
 
         // Merged, the Tabs that come in go after the ones here, in the backup's order.
         val here = freshDevice()
-        here.database.tabs().open(1, "https://here.example/")
+        here.database.tabs().open(1, "https://here.example/", 0)
         here.backups.restore(source, ImportMode.Merge, allows = true)
         val personalHere = here.backups.snapshot().profiles.first { it.name == "Personal" }
         val incoming = source.profiles.first { it.name == "Personal" }.tabs.mapNotNull { it.url }

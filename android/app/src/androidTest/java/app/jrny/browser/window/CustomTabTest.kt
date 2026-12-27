@@ -1,5 +1,7 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.tab.firstWindow
+
 import app.jrny.browser.TestPages.settle
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -231,7 +233,7 @@ class CustomTabTest {
             compose.onNodeWithTag("window-menu").performClick()
             compose.onNodeWithTag("window-open-in-okapi").performClick()
             await("a Tab of Personal opens the address", 20_000) {
-                runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/o") && it.selected }
+                runBlocking { app.repositories.tabs.tabs(firstWindow(personal.id)).first() }.any { it.url == server.url("/o") && it.selected }
             }
             await("the Custom Tab closed") { customTab() == null }
         }
@@ -355,7 +357,7 @@ class CustomTabTest {
 
     @Test
     fun aCustomTabOfAnythingButAWebPageOpensNothing() {
-        val before = runBlocking { app.repositories.tabs.tabs(personal.id).first() }.map { it.id }
+        val before = runBlocking { app.repositories.tabs.tabs(firstWindow(personal.id)).first() }.map { it.id }
         val hostile = listOf(
             "javascript:alert(document.cookie)",
             "file:///data/data/${context.packageName}/databases/jrny.db",
@@ -373,7 +375,7 @@ class CustomTabTest {
         }
         settle(compose, 3_000)
         assertNull(onMain { customTab() })
-        assertEquals(before, runBlocking { app.repositories.tabs.tabs(personal.id).first() }.map { it.id })
+        assertEquals(before, runBlocking { app.repositories.tabs.tabs(firstWindow(personal.id)).first() }.map { it.id })
     }
 
     @Test
@@ -382,7 +384,7 @@ class CustomTabTest {
             // As another app sends a link without asking for a Custom Tab.
             context.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(server.url("/plain"))).setPackage(context.packageName).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             await("a Tab of Personal opens the link", 20_000) {
-                runBlocking { app.repositories.tabs.tabs(personal.id).first() }.any { it.url == server.url("/plain") && it.selected }
+                runBlocking { app.repositories.tabs.tabs(firstWindow(personal.id)).first() }.any { it.url == server.url("/plain") && it.selected }
             }
             assertNull(onMain { customTab() })
         }

@@ -99,6 +99,9 @@ import app.jrny.browser.tab.PrivateSession
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.tab.TabSearch
+import app.jrny.browser.tab.TabList
+import app.jrny.browser.tab.WindowSlot
+import app.jrny.browser.tab.WindowChange
 import app.jrny.browser.tab.UploadFiles
 import app.jrny.browser.tab.Zoom
 import app.jrny.browser.library.ReadingItem
@@ -111,6 +114,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -177,8 +182,16 @@ class BrowserState(
     private val context: Context,
     services: BrowserServices,
     private val scope: CoroutineScope,
-    /** The Profile this window showed before Android rebuilt it, from its saved state. */
+    /** The Profile this window showed before Android rebuilt it, from its saved state, or the one it was opened for. */
     private val restoredProfile: ProfileId? = null,
+    /** Which browser window this is: its activity's (ADR 0018). */
+    override val slot: WindowSlot = WindowSlot.First,
+    /**
+     * True for a window just opened for [restoredProfile]: should the other window show it, every
+     * Tab stays there and this one starts with an empty Tab. False for a rebuilt one, which keeps
+     * its own Tabs.
+     */
+    private val opensNew: Boolean = false,
 ) : ProfileWindow {
     private val repositories = services.repositories
     private val downloader = services.downloader
@@ -216,6 +229,21 @@ class BrowserState(
     /** The Active Profile of this window: the one it shows. */
     val activeProfile: StateFlow<Profile?> = combine(profiles, windowProfile) { all, id -> all.firstOrNull { it.id == id } }
         .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** This window's Tab list of the Profile it shows: its own Tabs only, while the other window shows it too (ADR 0018). */
+    private val tabList: StateFlow<TabList?> = combine(windowProfile, windows.layout) { id, _ -> id?.let(::listFor) }
+        .distinctUntilChanged()
+        .stateIn(scope, SharingStarted.Eagerly, null)
+
+    /** What this window's last [WindowChange] writes, until it is written: both windows' Tab lists wait for it. */
+    var joining: Job? = null
+        private set
+
+    /**
+     * This window's Tab list of [profile] while it shows it, else the list where a Tab of
+     * [profile] goes ([BrowserWindows.listFor]).
+     */
+    private fun listFor(profile: ProfileId): TabList = windows.listFor(profile, this)
     val pendingDeletionCount: StateFlow<Int> = profileRepository.pendingDeletionCount.stateIn(scope, SharingStarted.Eagerly, 0)
 
     /**
@@ -223,17 +251,22 @@ class BrowserState(
      * Tabs gets an empty one first. While one of its Private Tabs is selected, that is the Tab
      * the Profile shows, and none of the saved ones is.
      */
-    val active: StateFlow<ActiveProfileTabs?> = activeProfile
-        .filterNotNull()
-        .flatMapLatest { profile ->
-            val saved = tabRepository.tabs(profile.id)
-                .onEach { if (it.isEmpty()) tabRepository.ensureOne(profile.id) }
+    val active: StateFlow<ActiveProfileTabs?> = combine(activeProfile.filterNotNull(), tabList.filterNotNull(), ::Pair)
+        .filter { (profile, list) -> profile.id == list.profile }
+        .flatMapLatest { (profile, list) ->
+            val saved = flow {
+                windows.all.forEach { it.joining?.join() }
+                emitAll(tabRepository.tabs(list))
+            }
+                .onEach { if (it.isEmpty()) tabRepository.ensureOne(list) }
                 .filter { it.isNotEmpty() }
             combine(saved, privateTabs.session(profile.id)) { normal, session ->
-                val private = session?.tabs.orEmpty()
-                val privateShown = private.any { it.selected }
-                ActiveProfileTabs(profile, normal.map { if (privateShown) it.copy(selected = false) else it } + private)
-            }
+                val listed = session?.tabs.orEmpty().filter(list::has)
+                // One shown at most: this window's own, after the other window let go of the Profile.
+                val chosen = listed.filter { it.selected }.let { shown -> shown.firstOrNull { it.slot == slot } ?: shown.firstOrNull() }
+                val private = listed.map { it.copy(selected = it === chosen) }
+                ActiveProfileTabs(profile, normal.map { if (chosen != null) it.copy(selected = false) else it } + private)
+            }.onEach { if (list.shared) unloadUnlisted(it) }
         }
         .stateIn(scope, SharingStarted.Eagerly, null)
 
@@ -387,8 +420,8 @@ class BrowserState(
         moved.undoable.forEach { retire(it.tab) }
         val choice = ++tabChoices
         scope.launch {
-            val back = tabRepository.undoMove(moved.from, moved.undoable, moved.shown)
-            if (back.isNotEmpty() && choice == tabChoices) privateTabs.select(moved.from, null)
+            val back = tabRepository.undoMove(listFor(moved.from), moved.undoable, moved.shown)
+            if (back.isNotEmpty() && choice == tabChoices) privateTabs.select(listFor(moved.from), null)
             closedTabRepository.trim(moved.from)
         }
     }
@@ -544,8 +577,8 @@ class BrowserState(
             closed.isNotEmpty() -> {
                 val choice = ++tabChoices
                 scope.launch {
-                    val reopened = tabRepository.reopenAll(closed, shown)
-                    if (shown != null && choice == tabChoices && reopened.isNotEmpty()) privateTabs.select(closed.first().profileId, null)
+                    val reopened = tabRepository.reopenAll(closed, shown, listFor(closed.first().profileId))
+                    if (shown != null && choice == tabChoices && reopened.isNotEmpty()) privateTabs.select(listFor(closed.first().profileId), null)
                     closedTabRepository.trim(closed.first().profileId)
                 }
             }
@@ -560,9 +593,9 @@ class BrowserState(
         scope.launch {
             // Opened and taken off the list in one step. Gone already (reopened from the other
             // place, or cleared): nothing opens twice.
-            tabRepository.reopen(closed, atEnd) ?: return@launch
+            tabRepository.reopen(closed, atEnd, listFor(closed.profileId)) ?: return@launch
             if (justClosed.any { it.id == closed.id }) justClosed = justClosed.filterNot { it.id == closed.id }
-            if (choice == tabChoices) privateTabs.select(closed.profileId, null)
+            if (choice == tabChoices) privateTabs.select(listFor(closed.profileId), null)
         }
     }
 
@@ -1047,6 +1080,8 @@ class BrowserState(
      * and loads the page; otherwise the saved page loads again.
      */
     private fun liveTab(saved: SavedTab, window: String? = null, opener: TabId? = null): Tab {
+        // No page is live in two windows (ADR 0018).
+        windows.goingLive(this, saved.id)
         if (saved.isPrivate) return privateTabFor(saved, window, opener)
         // Keep the saved address and title current, so a kill loses at most the scroll position.
         // Saved one at a time, latest first: a burst of changes during a load writes only the last.
@@ -1174,7 +1209,7 @@ class BrowserState(
         val address = uri.takeIf { WebAddress.isWebAddress(it) }
         if (opener.isPrivate) {
             tabChoices++
-            val id = privateTabs.open(opener.profileId, address, after = opener.id)
+            val id = privateTabs.open(listFor(opener.profileId), address, after = opener.id)
             val saved = privateTabs.find(id) ?: return GeckoResult.fromValue(null)
             return GeckoResult.fromValue(liveTab(saved, window = uri, opener = opener.id).session)
         }
@@ -1182,7 +1217,7 @@ class BrowserState(
         val session = GeckoResult<GeckoSession>()
         scope.launch {
             val id = tabRepository.openNextTo(opener.id, address) ?: return@launch session.complete(null)
-            if (choice == tabChoices) privateTabs.select(opener.profileId, null)
+            if (choice == tabChoices) privateTabs.select(listFor(opener.profileId), null)
             val saved = SavedTab(id, opener.profileId, address, "", 0, selected = true)
             session.complete(liveTab(saved, window = uri, opener = opener.id).session)
         }
@@ -1263,12 +1298,12 @@ class BrowserState(
      */
     fun openInNewTab(from: SavedTab, url: String, opened: Boolean = true) {
         if (from.isPrivate) {
-            val id = privateTabs.open(from.profileId, url, select = false)
+            val id = privateTabs.open(listFor(from.profileId), url, select = false)
             openedBehind = privateTabs.find(id)
             return
         }
         scope.launch {
-            val id = tabRepository.openBehind(from.profileId, url, opener = from.id.takeIf { opened }) ?: return@launch
+            val id = tabRepository.openBehind(listFor(from.profileId), url, opener = from.id.takeIf { opened }) ?: return@launch
             // Its page loads once the Tab shows, and that load is a visit, not a restored page.
             visitFirstPage(id)
             openedBehind = SavedTab(id, from.profileId, url, "", 0, selected = false)
@@ -1308,7 +1343,7 @@ class BrowserState(
     /** Opens [url] in a new Private Tab of [profile] and shows it. */
     fun openInPrivateTab(profile: Profile, url: String) {
         tabChoices++
-        privateTabs.open(profile.id, url)
+        privateTabs.open(listFor(profile.id), url)
     }
 
     /**
@@ -1322,8 +1357,8 @@ class BrowserState(
     /** Opens [url] as a new Tab in [profile], which becomes the Active Profile: Open in Profile for a link. */
     fun openLinkInProfile(profile: Profile, url: String) {
         scope.launch {
-            val opened = tabRepository.openIn(profile.id, url) ?: return@launch
-            privateTabs.select(profile.id, null)
+            val opened = tabRepository.openIn(listFor(profile.id), url) ?: return@launch
+            privateTabs.select(listFor(profile.id), null)
             visitFirstPage(opened)
         }
     }
@@ -1439,15 +1474,15 @@ class BrowserState(
             // A Profile deleted meanwhile opens nothing.
             if (profileRepository.profiles.first().none { it.id == profile }) return@launch
             tabChoices++
-            privateTabs.open(profile, url)
+            privateTabs.open(listFor(profile), url)
             profileRepository.activate(profile)
         }
     }
 
     /** Opens [url] as a new Tab in the Profile [profile], which becomes the Active Profile. */
     private suspend fun openLinkInProfileId(profile: ProfileId, url: String) {
-        val opened = tabRepository.openIn(profile, url) ?: return
-        privateTabs.select(profile, null)
+        val opened = tabRepository.openIn(listFor(profile), url) ?: return
+        privateTabs.select(listFor(profile), null)
         visitFirstPage(opened)
     }
 
@@ -1485,13 +1520,15 @@ class BrowserState(
             // A service worker may open its own page on the click: then that shows, and no other Tab.
             if (tapped.page == null) delay(WORKER_WINDOW_WAIT_MS)
             // The Tab at the page that sent it, else another of the site's.
-            val tabs = tabRepository.tabs(profile).first()
+            val tabs = tabRepository.tabsOfProfile(profile).first()
             val tab = tabs.firstOrNull { tapped.page != null && currentUrl(it) == tapped.page }
                 ?: tabs.firstOrNull { SiteOrigin.of(currentUrl(it)) == tapped.source.site }
             if (tab != null) {
                 profileRepository.activate(profile)
-                tabRepository.select(tab.id)
-                privateTabs.select(profile, null)
+                // The window that lists it shows it, while both windows show the Profile.
+                windows.lister(tab)?.takeIf { it !== this@BrowserState }?.let { return@launch it.showListed(tab.id) }
+                tabRepository.select(tab.id, listFor(profile).slot)
+                privateTabs.select(listFor(profile), null)
             } else {
                 openLinkInProfileId(profile, tapped.page ?: tapped.source.site.text)
             }
@@ -1531,8 +1568,8 @@ class BrowserState(
         val session = GeckoResult<GeckoSession>()
         scope.launch {
             tap?.join()
-            val id = tabRepository.openIn(source.profile, address) ?: return@launch session.complete(null)
-            privateTabs.select(source.profile, null)
+            val id = tabRepository.openIn(listFor(source.profile), address) ?: return@launch session.complete(null)
+            privateTabs.select(listFor(source.profile), null)
             session.complete(liveTab(SavedTab(id, source.profile, address, "", 0, selected = true), window = url).session)
         }
         return session
@@ -1553,10 +1590,10 @@ class BrowserState(
         scope.launch {
             profileRepository.activate(saved.profileId)
             if (saved.isPrivate) {
-                privateTabs.select(saved.profileId, saved.id)
+                privateTabs.select(listFor(saved.profileId), saved.id)
             } else {
-                tabRepository.select(saved.id)
-                privateTabs.select(saved.profileId, null)
+                tabRepository.select(saved.id, listFor(saved.profileId).slot)
+                privateTabs.select(listFor(saved.profileId), null)
             }
         }
     }
@@ -1732,9 +1769,64 @@ class BrowserState(
         live.values.filter { it.saved.profileId == profile }.map { it.saved.id }.forEach(::unload)
     }
 
+    override fun unloadForOther(id: TabId) = unload(id)
+
+    /**
+     * While both windows show the Profile: its live Tabs this window no longer lists, as after a
+     * "Move to the other window", unload, keeping their pages for the other window. A closed Tab
+     * still on screen waits for the Tab that replaces it.
+     */
+    private fun unloadUnlisted(tabs: ActiveProfileTabs) {
+        val listed = tabs.tabs.mapTo(mutableSetOf()) { it.id }
+        live.values.filter { it.saved.profileId == tabs.profile.id && it.saved.id !in listed && it.saved.id !in retired && it.saved.id != shownId }
+            .map { it.saved.id }.forEach(::unload)
+    }
+
+    /**
+     * Shows [profile]. Should the other window show the Profile this one leaves, it gets this
+     * window's Tabs of it, and the live ones unload here. Should it show [profile], this window
+     * leaves every Tab there and starts with an empty one, unless Android rebuilt it: then it keeps
+     * its own (ADR 0018).
+     */
     override fun show(profile: ProfileId) {
+        val left = windowProfile.value
+        val change = WindowChange(slot, left, profile, windows.all.firstOrNull { it !== this }?.profile, fresh = opensNew || left != null)
+        change.handsOver?.let(::release)
+        privateTabs.apply(change)
+        // Both windows' Tab lists wait for it, so neither reads a list half written.
+        if (change.handsOver != null || change.joins != null) joining = scope.launch { tabRepository.apply(change) }
         windowProfile.value = profile
         windows.claim(this, profile)
+    }
+
+    /**
+     * "Move to the other window" for [tab], while both windows show its Profile: it belongs to the
+     * other window now, and shows there with its page and its Back history (ADR 0018).
+     */
+    fun moveToOtherWindow(tab: SavedTab) {
+        val other = windows.all.firstOrNull { it !== this && it.profile == tab.profileId } ?: return
+        val to = windows.listOf(other, tab.profileId)
+        // Its page unloads here as the other window makes it live (BrowserWindows.goingLive).
+        other.bringToFront()
+        if (tab.isPrivate) {
+            privateTabs.moveToWindow(tab.id, to)
+        } else {
+            scope.launch {
+                tabRepository.moveToWindow(tab.id, to)
+                privateTabs.select(to, null)
+            }
+        }
+    }
+
+    /**
+     * The person closed this window (SPEC, "Two browser windows"): while the other window shows
+     * its Profile, every Tab of it is that window's now. Written past this window's end.
+     */
+    fun handOverOnClose(services: BrowserServices) {
+        val change = WindowChange(slot, profile, null, windows.all.firstOrNull { it !== this }?.profile, fresh = false)
+        if (change.handsOver == null) return
+        privateTabs.apply(change)
+        services.outliving { tabRepository.apply(change) }
     }
 
     override fun bringToFront() = onBringToFront()
@@ -1743,24 +1835,29 @@ class BrowserState(
 
     /**
      * "Open in new window" (SPEC, "Two browser windows"): [profile] in a new browser window beside
-     * this one, or in the other window while two are open, which comes to the front.
+     * this one, the Profile on screen too, or in the other window while two are open, which comes
+     * to the front. A Profile one of the two shows already just brings the other to the front.
      */
     fun openInNewWindow(profile: Profile) {
-        if (profile.id == this.profile) return
-        val other = windows.all.firstOrNull { it !== this } ?: return onOpenWindow(profile.id)
+        val other = windows.all.firstOrNull { it !== this }
+        // The Profile on screen too: the new window starts with an empty Tab of its own (ADR 0018).
+        if (other == null) return onOpenWindow(profile.id)
+        if (profile.id == this.profile || profile.id == other.profile) return other.bringToFront()
         other.show(profile.id)
         other.bringToFront()
     }
 
     /**
      * Ctrl+N (SPEC, "Keyboard shortcuts"): the other browser window comes to the front, or a new
-     * one opens with the first Profile this one doesn't show, where the Profile menu would offer
-     * it: with [room] beside this window. Returns why it didn't, or null.
+     * one opens with the first Profile this one doesn't show, or with this one's when it is the
+     * only Profile, where the Profile menu would offer it: with [room] beside this window. Returns
+     * why it didn't, or null.
      */
     fun openAnotherWindow(room: Boolean): NoSecondWindow? {
         val other = windows.all.firstOrNull { it !== this }
         NoSecondWindow.of(profiles.value.size, liveTabLimit, room, other != null)?.let { return it }
-        if (other != null) other.bringToFront() else profiles.value.firstOrNull { it.id != profile }?.let(::openInNewWindow)
+        // With one Profile, the new window shows it too.
+        if (other != null) other.bringToFront() else (profiles.value.firstOrNull { it.id != profile } ?: activeProfile.value)?.let(::openInNewWindow)
         return null
     }
 
@@ -1820,7 +1917,7 @@ class BrowserState(
         if (!settings.value.closeOldTabs) return
         scope.launch {
             for (profile in profileRepository.profiles.first()) {
-                val old = tabRepository.tabs(profile.id).first().filter { it.isOld(now) }.ifEmpty { continue }
+                val old = tabRepository.tabsOfProfile(profile.id).first().filter { it.isOld(now) }.ifEmpty { continue }
                 val pages = old.map { it.id to closedPage(it) }
                 old.forEach { retire(it.id) }
                 // In one step, then Recently closed keeps its 10, unless an "Undo" of the Profile's holds more.
@@ -1832,7 +1929,7 @@ class BrowserState(
 
     /** How many Tabs "Close Tabs after 30 days" would close at [now], in every Profile. */
     suspend fun oldTabCount(now: Long = System.currentTimeMillis()): Int =
-        profileRepository.profiles.first().sumOf { profile -> tabRepository.tabs(profile.id).first().count { it.isOld(now) } }
+        profileRepository.profiles.first().sumOf { profile -> tabRepository.tabsOfProfile(profile.id).first().count { it.isOld(now) } }
 
     /**
      * Closes the Tabs [ids] together, as one action: the Inactive Tabs' "Close all" (SPEC,
@@ -1939,7 +2036,7 @@ class BrowserState(
     fun locksBeforePrivateLockOff(): Set<Lock> = if (settings.value.lockPrivateTabs) setOf(Lock.PrivateTabs) - unlocked.locks else emptySet()
 
     /** Shows [profile]'s selected saved Tab in place of its Private Tab, as from a locked Private Tab. */
-    fun leavePrivateTabs(profile: Profile) = privateTabs.select(profile.id, null)
+    fun leavePrivateTabs(profile: Profile) = privateTabs.select(listFor(profile.id), null)
 
     /** What must be unlocked before a backup reads or replaces every Profile: each one with its lock on. */
     fun locksBeforeBackup(): Set<Lock> = unlocked.before(profiles.value.filter { it.locked }.map { it.id })
@@ -2176,15 +2273,15 @@ class BrowserState(
     fun openTab(profile: Profile) {
         val choice = ++tabChoices
         scope.launch {
-            tabRepository.open(profile.id)
-            if (choice == tabChoices) privateTabs.select(profile.id, null)
+            tabRepository.open(listFor(profile.id))
+            if (choice == tabChoices) privateTabs.select(listFor(profile.id), null)
         }
     }
 
     /** Opens an empty Private Tab in [profile] and shows it (SPEC, "Private Tabs"). */
     fun openPrivateTab(profile: Profile) {
         tabChoices++
-        privateTabs.open(profile.id)
+        privateTabs.open(listFor(profile.id))
     }
 
     /**
@@ -2196,8 +2293,8 @@ class BrowserState(
         val choice = ++tabChoices
         val empty = !from.isPrivate && !from.isPinned && currentUrl(from).let { it.isNullOrEmpty() || it == "about:blank" }
         scope.launch {
-            tabRepository.select(to)
-            if (choice == tabChoices) privateTabs.select(profile.id, null)
+            tabRepository.select(to, listFor(profile.id).slot)
+            if (choice == tabChoices) privateTabs.select(listFor(profile.id), null)
             if (empty && from.id != to) {
                 retire(from.id)
                 tabRepository.close(from.id)
@@ -2209,11 +2306,11 @@ class BrowserState(
     fun selectTab(profile: Profile, id: TabId) {
         val choice = ++tabChoices
         if (id.isPrivate) {
-            privateTabs.select(profile.id, id)
+            privateTabs.select(listFor(profile.id), id)
         } else {
             scope.launch {
-                tabRepository.select(id)
-                if (choice == tabChoices) privateTabs.select(profile.id, null)
+                tabRepository.select(id, listFor(profile.id).slot)
+                if (choice == tabChoices) privateTabs.select(listFor(profile.id), null)
             }
         }
     }
@@ -2294,7 +2391,7 @@ class BrowserState(
         val from = moving.firstOrNull()?.first?.profileId ?: return
         val shown = shownId
         scope.launch {
-            val moved = tabRepository.move(moving.map { it.second }, profile.id)
+            val moved = tabRepository.move(moving.map { it.second }, listFor(profile.id))
             if (moved.isEmpty()) return@launch
             val single = moving.singleOrNull()?.takeIf { moved.size == 1 }
             val wasIncomingLink = single != null && incomingLinkTab == single.first.id
@@ -2302,7 +2399,7 @@ class BrowserState(
                 if (linkOffer?.tab == tab.id) dismissIncomingLink()
                 retire(tab.id)
             }
-            privateTabs.select(profile.id, null)
+            privateTabs.select(listFor(profile.id), null)
             moved.forEach { visitFirstPage(it.tab) }
             val undoable = moved.filter { it.undoable }
             if (undoable.isNotEmpty()) offerUndo(MovedTabs(from, profile, moved.size, undoable, shown))
@@ -2360,8 +2457,8 @@ class BrowserState(
         if (tab.isPrivate) return
         val url = currentUrl(tab) ?: return
         scope.launch {
-            val opened = tabRepository.openIn(profile.id, url) ?: return@launch
-            privateTabs.select(profile.id, null)
+            val opened = tabRepository.openIn(listFor(profile.id), url) ?: return@launch
+            privateTabs.select(listFor(profile.id), null)
             visitFirstPage(opened)
         }
     }
@@ -2381,12 +2478,12 @@ class BrowserState(
             repeat(INCOMING_LINK_ATTEMPTS) {
                 val rule = siteRuleRepository.ruleFor(url, linkWrappers.value.wrappers)
                 val target = rule?.profileId ?: activeProfile.filterNotNull().first().id
-                val opened = if (rule != null) tabRepository.openIn(target, url) else tabRepository.openUrl(target, url)
+                val opened = if (rule != null) tabRepository.openIn(listFor(target), url) else tabRepository.openUrl(listFor(target), url)
                 if (opened != null) {
-                    // In the window that will show the Tab.
-                    (windows.windowFor(target) ?: this@BrowserState).offer(LinkOffer.Opened(opened, rule))
+                    // In the window that will show the Tab: this one, while it shows the Profile too.
+                    (windows.windowFor(target)?.takeIf { profile != target } ?: this@BrowserState).offer(LinkOffer.Opened(opened, rule))
                     // Never in a Private Tab, even if that is what the person left the app from.
-                    privateTabs.select(target, null)
+                    privateTabs.select(listFor(target), null)
                     visitFirstPage(opened)
                     return@launch
                 }
@@ -2538,7 +2635,31 @@ class BrowserState(
     fun openPinned(profile: Profile, bookmark: Bookmark) {
         val choice = ++tabChoices
         scope.launch {
-            if (tabRepository.openPinned(bookmark.id) != null && choice == tabChoices) privateTabs.select(profile.id, null)
+            val list = listFor(profile.id)
+            val shown = tabRepository.openPinned(bookmark.id, list) ?: return@launch
+            // Open in the other window, it shows there (ADR 0018).
+            if (shown.slot != list.slot) return@launch otherWindowShows(shown.id)
+            if (choice == tabChoices) privateTabs.select(list, null)
+        }
+    }
+
+    /** [id] is the other window's Tab: that window shows it and comes to the front. */
+    private fun otherWindowShows(id: TabId) {
+        windows.all.firstOrNull { it !== this }?.showListed(id)
+    }
+
+    /**
+     * Shows [id], one of this window's Tabs that the other window was asked for, and comes to the
+     * front (ADR 0018). It never takes a Tab from the other window's list.
+     */
+    fun showListed(id: TabId) {
+        val list = profile?.let(::listFor) ?: return
+        val choice = ++tabChoices
+        bringToFront()
+        scope.launch {
+            if (id.isPrivate) return@launch privateTabs.select(list, id)
+            tabRepository.select(id, list.slot)
+            if (choice == tabChoices) privateTabs.select(list, null)
         }
     }
 
@@ -2553,13 +2674,14 @@ class BrowserState(
         if (tab.isPrivate) return openPinned(profile, bookmark)
         val choice = ++tabChoices
         scope.launch {
-            val shown = tabRepository.openPinnedIn(tab.id, bookmark.id) ?: return@launch
-            if (shown == tab.id) {
-                live[tab.id]?.tab?.restore(bookmark.url, bookmark.title, scrollY = 0)
-            } else {
-                retire(tab.id)
+            val list = listFor(profile.id)
+            val shown = tabRepository.openPinnedIn(tab.id, bookmark.id, list) ?: return@launch
+            when {
+                shown.slot != list.slot -> return@launch otherWindowShows(shown.id)
+                shown.id == tab.id -> live[tab.id]?.tab?.restore(bookmark.url, bookmark.title, scrollY = 0)
+                else -> retire(tab.id)
             }
-            if (choice == tabChoices) privateTabs.select(profile.id, null)
+            if (choice == tabChoices) privateTabs.select(listFor(profile.id), null)
         }
     }
 
@@ -2692,7 +2814,7 @@ class BrowserState(
             .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
             .mapNotNull { it.value.tab.url }
         val pages = if (visited) history.pageAddresses(profile.id) else emptyList()
-        val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing + pages
+        val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabsOfProfile(profile.id).first().mapNotNull { it.url } + showing + pages
         siteIcons.keepOnly(profile.id, kept)
     }
 
@@ -2826,8 +2948,8 @@ class BrowserState(
      */
     suspend fun openShortcut(id: String): Boolean {
         val shortcut = shortcutRepository.find(id) ?: return false
-        val opened = tabRepository.openIn(shortcut.profileId, TrackingParameters.strip(shortcut.url)) ?: return false
-        privateTabs.select(shortcut.profileId, null)
+        val opened = tabRepository.openIn(listFor(shortcut.profileId), TrackingParameters.strip(shortcut.url)) ?: return false
+        privateTabs.select(listFor(shortcut.profileId), null)
         visitFirstPage(opened)
         return true
     }
@@ -2915,7 +3037,7 @@ class BrowserState(
             fetched?.close()
             // A Tab would show only the engine's error page, or open with no tap.
             if (refetch == Refetch.Unreached || !byTap) return
-            val id = tabRepository.openBehind(profile.id, download.url) ?: return
+            val id = tabRepository.openBehind(listFor(profile.id), download.url) ?: return
             openedBehind = SavedTab(id, profile.id, download.url, "", 0, selected = false)
             return
         }

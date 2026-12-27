@@ -126,6 +126,11 @@ class BrowserServices(
     /** It lives as long as the services do: as long as the process, for the app's. */
     private val scope = kotlinx.coroutines.MainScope()
 
+    /** Runs [work] past the end of the window that asks, as a closing window's last write. */
+    fun outliving(work: suspend () -> Unit) {
+        scope.launch { work() }
+    }
+
     init {
         // A link, a notification or a moved Tab goes to the window that shows its Profile, and a
         // deleted Profile's window shows another (SPEC, "Two browser windows").
@@ -151,7 +156,7 @@ class BrowserServices(
             backups,
             folderOf = { app.jrny.browser.sync.DocumentFolder(context.contentResolver, android.net.Uri.parse(it)) },
             scope,
-            openTab = { profile, url, title -> repositories.tabs.openBehind(profile, url, title = title) != null },
+            openTab = { profile, url, title -> repositories.tabs.openBehind(windows.listFor(profile), url, title = title) != null },
             machine = app.jrny.browser.sync.SyncFile.machineOf(
                 android.provider.Settings.Secure.getString(context.contentResolver, android.provider.Settings.Secure.ANDROID_ID),
                 context.packageName,

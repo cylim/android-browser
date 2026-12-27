@@ -27,6 +27,8 @@ data class SavedTab(
     val shownAt: Long = 0,
     /** The Folder this ordinary Tab is grouped in, or null (SPEC, "Tabs in Folders"). */
     val folderId: Long? = null,
+    /** The browser window it belongs to, which counts while both windows show its Profile (ADR 0018). */
+    val slot: WindowSlot = WindowSlot.First,
 ) {
     /** True for a bookmark's open Pinned Tab, which the Sidebar lists under "Pinned". */
     val isPinned: Boolean get() = bookmarkId != null

@@ -34,6 +34,7 @@ import app.jrny.browser.window.OpenInOkapi
 import app.jrny.browser.window.roomForSecondWindow
 import android.os.Build
 import app.jrny.browser.window.SecondWindowActivity
+import app.jrny.browser.tab.WindowSlot
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -83,7 +84,9 @@ open class MainActivity : ComponentActivity() {
         }
         // Only the Profile's id is kept, never a Tab or anything private.
         val restored = (savedInstanceState?.getString(KEY_PROFILE) ?: requested)?.let(::ProfileId)
-        val browser = BrowserState(this, app.services, lifecycleScope, restored)
+        // A window opened for a Profile the other window shows starts with an empty Tab; a rebuilt one keeps its own (ADR 0018).
+        val slot = if (this is SecondWindowActivity) WindowSlot.Second else WindowSlot.First
+        val browser = BrowserState(this, app.services, lifecycleScope, restored, slot, opensNew = savedInstanceState == null && requested != null)
         this.browser = browser
         browser.activityClass = javaClass
         browser.onBringToFront = { startActivity(Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -455,6 +458,8 @@ open class MainActivity : ComponentActivity() {
         // Finishing means the person closed the window (it left Recents, or the task ended), not
         // that Android is rebuilding it. Private Tabs end with it (SPEC, "Private Tabs").
         if (isFinishing) {
+            // While the other window shows this one's Profile, it gets this one's Tabs (ADR 0018).
+            browser?.handOverOnClose((application as JrnyApplication).services)
             browser?.closeAllPrivateTabs()
             browser?.clearProfilesOnClose()
         }

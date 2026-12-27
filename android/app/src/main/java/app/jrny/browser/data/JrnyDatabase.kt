@@ -229,6 +229,12 @@ data class TabEntity(
     @ColumnInfo(defaultValue = "0") val windowSlot: Int = 0,
 )
 
+/** A Tab shown, and the window it belongs to, as a [TabEntity.windowSlot]. */
+data class ShownTab(val id: Long, val slot: Int)
+
+/** The first window's [TabEntity.windowSlot], where a Tab goes when no window asked for it. */
+const val WINDOW_FIRST = 0
+
 /** A Tab closed together with others ([TabDao.closeAllRemembering]): the page it is remembered by, or a null [url] for none. */
 data class ClosingTab(val id: Long, val url: String?, val title: String)
 
@@ -246,6 +252,10 @@ abstract class TabDao {
     /** A Profile's Tabs in the order the Tab list shows them in, which the person can change. */
     @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY position, id")
     abstract fun observe(profileId: Long): Flow<List<TabEntity>>
+
+    /** A Profile's Tabs that belong to the window [slot], in the Tab list's order (ADR 0018). */
+    @Query("SELECT * FROM tabs WHERE profileId = :profileId AND windowSlot = :slot ORDER BY position, id")
+    abstract fun observeIn(profileId: Long, slot: Int): Flow<List<TabEntity>>
 
     @Query("SELECT * FROM tabs WHERE id = :id")
     abstract suspend fun get(id: Long): TabEntity?
@@ -268,6 +278,9 @@ abstract class TabDao {
 
     @Query("SELECT COUNT(*) FROM tabs WHERE profileId = :profileId")
     protected abstract suspend fun count(profileId: Long): Int
+
+    @Query("SELECT COUNT(*) FROM tabs WHERE profileId = :profileId AND windowSlot = :slot")
+    protected abstract suspend fun countIn(profileId: Long, slot: Int): Int
 
     /** The place after every Tab [profileId] has. */
     @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM tabs WHERE profileId = :profileId")
@@ -299,6 +312,9 @@ abstract class TabDao {
     @Query("UPDATE tabs SET lastUsed = :lastUsed WHERE id = :id")
     protected abstract suspend fun setLastUsed(id: Long, lastUsed: Long)
 
+    @Query("UPDATE tabs SET lastUsed = :lastUsed, windowSlot = :slot WHERE id = :id")
+    protected abstract suspend fun setLastUsedIn(id: Long, lastUsed: Long, slot: Int)
+
     @Query("DELETE FROM tabs WHERE id = :id")
     protected abstract suspend fun deleteRow(id: Long)
 
@@ -309,18 +325,21 @@ abstract class TabDao {
     protected abstract suspend fun tabOf(bookmarkId: Long): Long?
 
     /**
-     * Shows the bookmark [bookmarkId] as a Pinned Tab: its open Tab is selected, and a closed one
-     * gets a new Tab that loads the bookmark's address. Returns the Tab's id, or null when the
+     * Shows the bookmark [bookmarkId] as a Pinned Tab in the window [slot]: its open Tab is
+     * selected, and a closed one gets a new Tab that loads the bookmark's address. While both
+     * windows show the Profile ([shared]) and the open Tab is the other window's, it stays there,
+     * and the other window is to show it. Returns the Tab and its window, or null when the
      * bookmark is gone.
      */
     @Transaction
-    open suspend fun openPinned(bookmarkId: Long): Long? {
+    open suspend fun openPinned(bookmarkId: Long, slot: Int, shared: Boolean): ShownTab? {
         val pinned = bookmark(bookmarkId) ?: return null
         tabOf(bookmarkId)?.let { open ->
-            select(open)
-            return open
+            listedElsewhere(open, slot, shared)?.let { return it }
+            selectIn(open, slot)
+            return ShownTab(open, slot)
         }
-        return insertRow(
+        val id = insertRow(
             TabEntity(
                 profileId = pinned.profileId,
                 url = pinned.url,
@@ -328,9 +347,15 @@ abstract class TabDao {
                 lastUsed = maxLastUsed() + 1,
                 bookmarkId = bookmarkId,
                 position = nextPosition(pinned.profileId),
+                windowSlot = slot,
             ),
         )
+        return ShownTab(id, slot)
     }
+
+    /** [id] as the other window lists it, while both windows show its Profile and it is that window's; else null. */
+    private suspend fun listedElsewhere(id: Long, slot: Int, shared: Boolean): ShownTab? =
+        get(id)?.takeIf { shared && it.windowSlot != slot }?.let { ShownTab(id, it.windowSlot) }
 
     @Query("UPDATE tabs SET url = :url, title = :title, scrollY = 0, bookmarkId = :bookmarkId WHERE id = :id")
     protected abstract suspend fun becomePinned(id: Long, url: String, title: String, bookmarkId: Long)
@@ -338,24 +363,28 @@ abstract class TabDao {
     /**
      * Shows the bookmark [bookmarkId] as a Pinned Tab from the Start Page of the Tab [tabId]: a
      * closed one takes that Tab, which loads the bookmark's address, so no empty Tab is left
-     * behind. An open one is selected, and [tabId] closes. Returns the Tab that shows the
-     * bookmark, or null when the bookmark is gone or belongs to another Profile. When [tabId] is
-     * gone, the bookmark opens as [openPinned] opens it.
+     * behind. An open one is selected, and [tabId] closes, unless the other window lists it
+     * while both show the Profile ([shared]): then [tabId] stays and the other window is to show
+     * it. Returns the Tab that shows the bookmark and its window, or null when the bookmark is
+     * gone or belongs to another Profile. When [tabId] is gone, the bookmark opens as
+     * [openPinned] opens it in [slot].
      */
     @Transaction
-    open suspend fun openPinnedIn(tabId: Long, bookmarkId: Long): Long? {
+    open suspend fun openPinnedIn(tabId: Long, bookmarkId: Long, slot: Int, shared: Boolean): ShownTab? {
         val pinned = bookmark(bookmarkId) ?: return null
-        val here = get(tabId) ?: return openPinned(bookmarkId)
+        val here = get(tabId) ?: return openPinned(bookmarkId, slot, shared)
         if (here.profileId != pinned.profileId) return null
         val open = tabOf(bookmarkId)
         if (open != null && open != tabId) {
-            select(open)
+            // The other window shows it, and this Tab stays.
+            listedElsewhere(open, here.windowSlot, shared)?.let { return it }
+            selectIn(open, here.windowSlot)
             deleteRow(tabId)
-            return open
+            return ShownTab(open, here.windowSlot)
         }
         becomePinned(tabId, pinned.url, pinned.title, bookmarkId)
-        select(tabId)
-        return tabId
+        selectIn(tabId, here.windowSlot)
+        return ShownTab(tabId, here.windowSlot)
     }
 
     @Query(
@@ -431,7 +460,7 @@ abstract class TabDao {
      * Tab's id, or null when the row is gone (already reopened or cleared) or its Profile is.
      */
     @Transaction
-    open suspend fun reopenClosed(closedId: Long, atEnd: Boolean): Long? = reopen(closedId, atEnd, select = true)
+    open suspend fun reopenClosed(closedId: Long, atEnd: Boolean, slot: Int): Long? = reopen(closedId, atEnd, select = true, slot)
 
     /**
      * "Undo" for Tabs closed together: opens every one of [closedIds] again in its old place and
@@ -439,18 +468,19 @@ abstract class TabDao {
      * with none, the Tab shown now stays. Returns the reopened Tabs' ids.
      */
     @Transaction
-    open suspend fun reopenAllClosed(closedIds: List<Long>, shown: Long?): List<Long> =
-        closedIds.mapNotNull { reopen(it, atEnd = false, select = it == shown) }
+    open suspend fun reopenAllClosed(closedIds: List<Long>, shown: Long?, slot: Int): List<Long> =
+        closedIds.mapNotNull { reopen(it, atEnd = false, select = it == shown, slot) }
 
-    private suspend fun reopen(closedId: Long, atEnd: Boolean, select: Boolean): Long? {
+    /** Reopens [closedId] in the window [slot], the one that asked. */
+    private suspend fun reopen(closedId: Long, atEnd: Boolean, select: Boolean, slot: Int): Long? {
         val closed = closedRow(closedId) ?: return null
         if (!profileIsLive(closed.profileId)) return null
         // Back in its Folder, if that is still there (SPEC, "Tabs in Folders").
         val folderId = closed.folderId?.takeIf { hasFolder(closed.profileId, it) }
         // The empty Tab a Profile's last close left gives its place back (SPEC, "Reopen closed Tab").
-        val emptyOne = onlyEmptyTab(closed.profileId, after = closed.tabId)
+        val emptyOne = onlyEmptyTab(closed.profileId, after = closed.tabId, slot)
         // Unselected, it counts as the least recently used.
-        val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = if (select) maxLastUsed() + 1 else 0, folderId = folderId)
+        val row = TabEntity(profileId = closed.profileId, url = closed.url, title = closed.title, lastUsed = if (select) maxLastUsed() + 1 else 0, folderId = folderId, windowSlot = slot)
         val id = insertRow(
             when {
                 atEnd -> row.copy(position = nextPosition(closed.profileId))
@@ -464,19 +494,73 @@ abstract class TabDao {
     }
 
     /**
-     * [profileId]'s Tab when it has only one, that one shows no page and no bookmark, and it opened
-     * after the Tab [after]: the empty Tab that Tab's close or Move left, not one the person had.
+     * [profileId]'s Tab in the window [slot] when that window has only one, that one shows no page
+     * and no bookmark, and it opened after the Tab [after]: the empty Tab that Tab's close or Move
+     * left, not one the person had.
      */
-    @Query("SELECT id FROM tabs WHERE profileId = :profileId AND id > :after AND url IS NULL AND bookmarkId IS NULL AND (SELECT COUNT(*) FROM tabs WHERE profileId = :profileId) = 1")
-    protected abstract suspend fun onlyEmptyTab(profileId: Long, after: Long): Long?
+    @Query(
+        "SELECT id FROM tabs WHERE profileId = :profileId AND windowSlot = :slot AND id > :after AND url IS NULL AND bookmarkId IS NULL " +
+            "AND (SELECT COUNT(*) FROM tabs WHERE profileId = :profileId AND windowSlot = :slot) = 1",
+    )
+    protected abstract suspend fun onlyEmptyTab(profileId: Long, after: Long, slot: Int): Long?
 
-    /** Opens a Tab at the end of [profileId]'s list, selects it, and returns its id. */
+    /** Opens a Tab at the end of [profileId]'s list, in the window [slot], selects it, and returns its id. */
     @Transaction
-    open suspend fun open(profileId: Long, url: String?): Long =
-        insertRow(TabEntity(profileId = profileId, url = url, lastUsed = maxLastUsed() + 1, position = nextPosition(profileId)))
+    open suspend fun open(profileId: Long, url: String?, slot: Int): Long =
+        insertRow(TabEntity(profileId = profileId, url = url, lastUsed = maxLastUsed() + 1, position = nextPosition(profileId), windowSlot = slot))
 
+    /** Selects [id] without changing its window, for a restored backup. */
     @Transaction
     open suspend fun select(id: Long) = setLastUsed(id, maxLastUsed() + 1)
+
+    /** Selects [id] in the window [slot], which it belongs to from now on (ADR 0018). */
+    @Transaction
+    open suspend fun selectIn(id: Long, slot: Int) = setLastUsedIn(id, maxLastUsed() + 1, slot)
+
+    @Query("UPDATE tabs SET windowSlot = :to WHERE profileId = :profileId AND windowSlot != :to")
+    protected abstract suspend fun moveAllTo(profileId: Long, to: Int)
+
+    @Query("UPDATE tabs SET windowSlot = :to WHERE profileId = :profileId AND windowSlot = :from")
+    protected abstract suspend fun moveSlot(profileId: Long, from: Int, to: Int)
+
+    @Query("SELECT id FROM tabs WHERE profileId = :profileId AND windowSlot = :slot ORDER BY lastUsed DESC LIMIT 1")
+    protected abstract suspend fun selectedIn(profileId: Long, slot: Int): Long?
+
+    /**
+     * The window [slot] starts to show [profileId], which the other window shows, in one step:
+     * every Tab of the Profile belongs to the other window, whose selected Tab stays selected, so
+     * the person there sees no change, and this window gets a new empty Tab of its own, selected
+     * (ADR 0018). Returns that Tab, or null when the Profile is gone.
+     */
+    @Transaction
+    open suspend fun join(profileId: Long, slot: Int, other: Int): Long? {
+        if (!profileIsLive(profileId)) return null
+        // The other window shows its own Tab used last, or the Profile's while it has none of its own.
+        val kept = selectedIn(profileId, other) ?: selectedOf(profileId)
+        moveAllTo(profileId, other)
+        kept?.let { selectIn(it, other) }
+        return open(profileId, null, slot)
+    }
+
+    @Query("SELECT id FROM tabs WHERE profileId = :profileId ORDER BY lastUsed DESC LIMIT 1")
+    protected abstract suspend fun selectedOf(profileId: Long): Long?
+
+    /**
+     * The window [from] no longer shows [profileId], which the window [to] goes on showing: [from]'s
+     * Tabs belong to [to] now, in one step, and [to]'s selected Tab stays selected. Nothing closes.
+     */
+    @Transaction
+    open suspend fun handOver(profileId: Long, from: Int, to: Int) {
+        val kept = selectedIn(profileId, to)
+        moveSlot(profileId, from, to)
+        kept?.let { selectIn(it, to) }
+    }
+
+    /** Opens an empty Tab in the window [slot] if [profileId] has none there, while the Profile is live. */
+    @Transaction
+    open suspend fun ensureOneIn(profileId: Long, slot: Int) {
+        if (profileIsLive(profileId) && countIn(profileId, slot) == 0) open(profileId, null, slot)
+    }
 
     /**
      * Opens [url] as a new Tab at the end of [profileId]'s list without selecting it: the shown
@@ -485,10 +569,11 @@ abstract class TabDao {
      * recently used. Returns its id, or null when the Profile is gone.
      */
     @Transaction
-    open suspend fun openBehind(profileId: Long, url: String, openerId: Long? = null, title: String = ""): Long? {
+    open suspend fun openBehind(profileId: Long, url: String, slot: Int, openerId: Long? = null, title: String = ""): Long? {
         if (!profileIsLive(profileId)) return null
-        val folderId = openerId?.let { get(it) }?.takeIf { it.profileId == profileId }?.let { folderOf(it) }
-        return insertRow(TabEntity(profileId = profileId, url = url, title = title, lastUsed = 0, position = nextPosition(profileId), folderId = folderId))
+        val opener = openerId?.let { get(it) }?.takeIf { it.profileId == profileId }
+        // In the opener's window, which shows it.
+        return insertRow(TabEntity(profileId = profileId, url = url, title = title, lastUsed = 0, position = nextPosition(profileId), folderId = opener?.let { folderOf(it) }, windowSlot = opener?.windowSlot ?: slot))
     }
 
     /** The Folder [tab] is listed in: its own, or its bookmark's for a Pinned Tab. */
@@ -509,7 +594,7 @@ abstract class TabDao {
         val opener = get(openerId) ?: return null
         if (!profileIsLive(opener.profileId)) return null
         val folderId = folderOf(opener)
-        val id = insertRow(TabEntity(profileId = opener.profileId, url = url, lastUsed = maxLastUsed() + 1, folderId = folderId))
+        val id = insertRow(TabEntity(profileId = opener.profileId, url = url, lastUsed = maxLastUsed() + 1, folderId = folderId, windowSlot = opener.windowSlot))
         val ids = orderedIds(opener.profileId) - id
         val after = ids.indexOf(openerId) + 1
         reorder(opener.profileId, ids.take(after) + id + ids.drop(after))
@@ -522,8 +607,8 @@ abstract class TabDao {
      * behind until the next cold start.
      */
     @Transaction
-    open suspend fun ensureOne(profileId: Long) {
-        if (profileIsLive(profileId) && count(profileId) == 0) open(profileId, null)
+    open suspend fun ensureOne(profileId: Long, slot: Int = WINDOW_FIRST) {
+        if (profileIsLive(profileId) && count(profileId) == 0) open(profileId, null, slot)
     }
 
     @Query("SELECT EXISTS(SELECT 1 FROM profiles WHERE id = :profileId AND pendingDeletion = 0)")
@@ -535,8 +620,8 @@ abstract class TabDao {
      * id, or null when the Profile is gone.
      */
     @Transaction
-    open suspend fun openInLive(profileId: Long, url: String): Long? =
-        if (profileIsLive(profileId)) open(profileId, url) else null
+    open suspend fun openInLive(profileId: Long, url: String, slot: Int): Long? =
+        if (profileIsLive(profileId)) open(profileId, url, slot) else null
 
     /**
      * Opens [url] as a new Tab in [profileId] and makes that Profile the Active Profile, in one
@@ -544,9 +629,9 @@ abstract class TabDao {
      * the Profile is gone.
      */
     @Transaction
-    open suspend fun openAndActivate(profileId: Long, url: String): Long? {
+    open suspend fun openAndActivate(profileId: Long, url: String, slot: Int): Long? {
         if (activateProfile(profileId) == 0) return null
-        return open(profileId, url)
+        return open(profileId, url, slot)
     }
 
     /**
@@ -558,11 +643,11 @@ abstract class TabDao {
      * over, and nothing moves when the Profile is gone. Returns what moved, in the order of [tabs].
      */
     @Transaction
-    open suspend fun move(tabs: List<MovingTab>, profileId: Long, closedAt: Long): List<MovedTab> {
+    open suspend fun move(tabs: List<MovingTab>, profileId: Long, closedAt: Long, slot: Int): List<MovedTab> {
         val moved = tabs.mapNotNull { tab ->
             val row = get(tab.id) ?: return@mapNotNull null
             if (row.profileId == profileId) return@mapNotNull null
-            val to = openAndActivate(profileId, tab.url) ?: return@mapNotNull null
+            val to = openAndActivate(profileId, tab.url, slot) ?: return@mapNotNull null
             val closed = if (tab.title != null) {
                 remember(tab.id, tab.url, tab.title, closedAt)
             } else {
@@ -586,11 +671,11 @@ abstract class TabDao {
      * close while the bookmark is still there to keep the page, as a Pinned Tab closes.
      */
     @Transaction
-    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?, pinnedCopies: List<Pair<Long, Long>> = emptyList()): List<Long> {
+    open suspend fun undoMove(profileId: Long, movedIds: List<Long>, closedIds: List<Long>, shownClosed: Long?, slot: Int, pinnedCopies: List<Pair<Long, Long>> = emptyList()): List<Long> {
         if (activateProfile(profileId) == 0) return emptyList()
         pinnedCopies.forEach { (moved, bookmarkId) -> if (bookmark(bookmarkId) != null) close(moved) }
         return movedIds.zip(closedIds).mapNotNull { (moved, closed) ->
-            reopen(closed, atEnd = false, select = closed == shownClosed)?.also { close(moved) }
+            reopen(closed, atEnd = false, select = closed == shownClosed, slot)?.also { close(moved) }
         }
     }
 
@@ -602,7 +687,7 @@ abstract class TabDao {
     open suspend fun close(id: Long) {
         val row = get(id) ?: return
         deleteRow(id)
-        ensureOne(row.profileId)
+        ensureOne(row.profileId, row.windowSlot)
     }
 
     @Query("DELETE FROM tabs WHERE profileId = :profileId")

@@ -1,5 +1,9 @@
 package app.jrny.browser
 
+import app.jrny.browser.tab.WindowSlot
+
+import app.jrny.browser.tab.firstWindow
+
 import app.jrny.browser.engine.UpdateNotice
 import android.content.ComponentCallbacks2
 import android.content.Context
@@ -270,7 +274,7 @@ class BrowserStateTest {
         val browser = newBrowser()
         val personal = active(browser).profile.id
         val opened = (1..7).map { n ->
-            val id = runBlocking { tabs.open(personal) }
+            val id = runBlocking { tabs.open(firstWindow(personal)) }
             val tab = show(browser, id)
             load(tab, titled("page$n"), "page$n navigate")
             awaitSaved(browser, id, titled("page$n"), "page$n navigate")
@@ -282,7 +286,7 @@ class BrowserStateTest {
         (2..6).forEach { assertTrue(onMain { browser.isLive(opened[it]) }) }
 
         // Showing the first Tab again loads its saved address, and the least recently shown goes.
-        runBlocking { tabs.select(opened[0]) }
+        runBlocking { tabs.select(opened[0], WindowSlot.First) }
         val reloaded = show(browser, opened[0])
         await("first page back") { !reloaded.isLoading && reloaded.url == titled("page1") && reloaded.title == "page1 navigate" }
         assertEquals(onMain { browser.liveTabLimit }, onMain { browser.liveTabCount })
@@ -293,13 +297,13 @@ class BrowserStateTest {
     fun aTabTheTabListReadsIsNotShownMoreRecentlyForIt() {
         val browser = newBrowser(liveTabLimit = 3)
         val personal = active(browser).profile.id
-        val opened = (1..3).map { show(browser, runBlocking { tabs.open(personal) }); active(browser).selected }
+        val opened = (1..3).map { show(browser, runBlocking { tabs.open(firstWindow(personal)) }); active(browser).selected }
         // The first Tab again: the second is now the least recently shown.
-        runBlocking { tabs.select(opened[0].id) }
+        runBlocking { tabs.select(opened[0].id, WindowSlot.First) }
         show(browser, opened[0].id)
         // A list of Tabs, as the Sidebar shows, reads each Tab's page in the list's order.
         onMain { opened.forEach { browser.currentUrl(it); browser.tabFor(it) } }
-        show(browser, runBlocking { tabs.open(personal) })
+        show(browser, runBlocking { tabs.open(firstWindow(personal)) })
         assertFalse(onMain { browser.isLive(opened[1].id) })
         assertTrue(onMain { browser.isLive(opened[0].id) })
         assertTrue(onMain { browser.isLive(opened[2].id) })
@@ -338,7 +342,7 @@ class BrowserStateTest {
             assertEquals("corp.example", onMain { tab.clientCertificate?.host })
 
             // Other Tabs push it past the limit, and memory runs short: it stays live.
-            repeat(3) { show(browser, runBlocking { tabs.open(personal) }) }
+            repeat(3) { show(browser, runBlocking { tabs.open(firstWindow(personal)) }) }
             onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
             assertTrue(onMain { browser.isLive(first) })
             assertEquals(0, answered.get())
@@ -365,16 +369,16 @@ class BrowserStateTest {
         TestServer((1..ROUNDS).flatMap { round -> listOf("a", "b", "c").map { "/$it$round" to "<title>$it</title>" } }.toMap()).use { server ->
             val browser = newBrowser(liveTabLimit = 2)
             val personal = active(browser).profile.id
-            val first = runBlocking { tabs.open(personal) }
+            val first = runBlocking { tabs.open(firstWindow(personal)) }
             val lost = mutableListOf<String>()
             for (round in 1..ROUNDS) {
                 val tab = show(browser, first)
                 loadUntil(tab, server.url("/a$round")) { it == "a" }
                 loadUntil(tab, server.url("/b$round")) { it == "b" }
                 await("the pages kept") { tab.sessionState != null }
-                repeat(2) { show(browser, runBlocking { tabs.open(personal) }) }
+                repeat(2) { show(browser, runBlocking { tabs.open(firstWindow(personal)) }) }
                 assertFalse(onMain { browser.isLive(first) })
-                runBlocking { tabs.select(first) }
+                runBlocking { tabs.select(first, WindowSlot.First) }
                 await("tab $first selected") { browser.active.value?.selected?.id == first }
                 val asked = server.url("/c$round")
                 val back = onMain {
@@ -396,7 +400,7 @@ class BrowserStateTest {
     fun aDeviceWithLessMemoryKeepsFewerTabsLive() {
         val browser = newBrowser(liveTabLimit = 2)
         val personal = active(browser).profile.id
-        val opened = (1..3).map { show(browser, runBlocking { tabs.open(personal) }); active(browser).selected.id }
+        val opened = (1..3).map { show(browser, runBlocking { tabs.open(firstWindow(personal)) }); active(browser).selected.id }
         assertEquals(2, onMain { browser.liveTabCount })
         assertFalse(onMain { browser.isLive(opened[0]) })
     }
@@ -415,7 +419,7 @@ class BrowserStateTest {
             loadUntil(private, server.url("/set")) { it == "cookie set" }
             val profile = active(browser).profile
             repeat(3) {
-                val id = runBlocking { tabs.open(personal) }
+                val id = runBlocking { tabs.open(firstWindow(personal)) }
                 onMain { browser.selectTab(profile, id) }
                 show(browser, id)
             }
@@ -507,13 +511,13 @@ class BrowserStateTest {
     fun androidsMemoryWarningsUnloadTheTabsNotOnScreenAndTheyComeBackWithTheirPages() {
         val browser = newBrowser()
         val personal = active(browser).profile.id
-        val first = runBlocking { tabs.open(personal) }
+        val first = runBlocking { tabs.open(firstWindow(personal)) }
         val firstTab = show(browser, first)
         load(firstTab, titled("one"), "one navigate")
         load(firstTab, titled("two"), "two navigate")
         await("both pages described") { firstTab.sessionState?.size == 2 }
         val opened = listOf(first) + (2..4).map { n ->
-            val id = runBlocking { tabs.open(personal) }
+            val id = runBlocking { tabs.open(firstWindow(personal)) }
             load(show(browser, id), titled("page$n"), "page$n navigate")
             id
         }
@@ -527,7 +531,7 @@ class BrowserStateTest {
         onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_BACKGROUND) }
         assertEquals(listOf(false, false, false, true), opened.map { onMain { browser.isLive(it) } })
 
-        runBlocking { tabs.select(first) }
+        runBlocking { tabs.select(first, WindowSlot.First) }
         val back = show(browser, first)
         await("page two back") { !back.isLoading && back.url == titled("two") && back.title.startsWith("two") }
         await("Back works") { back.canGoBack }
@@ -544,7 +548,7 @@ class BrowserStateTest {
         val playing = show(browser, song)
         onMain { playing.load(server.url("/page")) }
         await("playing") { playing.media?.playing == true }
-        val other = runBlocking { tabs.open(profile.id) }
+        val other = runBlocking { tabs.open(firstWindow(profile.id)) }
         show(browser, other)
 
         onMain { browser.memoryWarning(ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL) }
@@ -556,7 +560,7 @@ class BrowserStateTest {
     fun anUnloadedTabKeepsItsBackPagesUntilTheAppEnds() {
         val browser = newBrowser()
         val personal = active(browser).profile.id
-        val first = runBlocking { tabs.open(personal) }
+        val first = runBlocking { tabs.open(firstWindow(personal)) }
         val tab = show(browser, first)
         load(tab, titled("one"), "one navigate")
         load(tab, titled("two"), "two navigate")
@@ -564,10 +568,10 @@ class BrowserStateTest {
         // The engine describes the Tab's pages a moment after they load.
         await("both pages described") { tab.sessionState?.size == 2 }
         // Five other Tabs shown: the first one unloads.
-        repeat(onMain { browser.liveTabLimit }) { show(browser, runBlocking { tabs.open(personal) }) }
+        repeat(onMain { browser.liveTabLimit }) { show(browser, runBlocking { tabs.open(firstWindow(personal)) }) }
         assertFalse(onMain { browser.isLive(first) })
 
-        runBlocking { tabs.select(first) }
+        runBlocking { tabs.select(first, WindowSlot.First) }
         val back = show(browser, first)
         await("page two back") { !back.isLoading && back.url == titled("two") && back.title.startsWith("two") }
         await("Back works") { back.canGoBack }
@@ -576,8 +580,8 @@ class BrowserStateTest {
 
         // A new run of the app has only the saved address: page content never reaches the disk.
         val restarted = newBrowser()
-        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(personal) }) }
-        runBlocking { tabs.select(first) }
+        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(firstWindow(personal)) }) }
+        runBlocking { tabs.select(first, WindowSlot.First) }
         val fresh = show(restarted, first)
         await("restored") { !fresh.isLoading && fresh.url == titled("one") }
         assertFalse(onMain { fresh.canGoBack })
@@ -592,7 +596,7 @@ class BrowserStateTest {
     ).use { server ->
         val browser = newBrowser()
         val personal = active(browser).profile
-        val first = runBlocking { tabs.open(personal.id) }
+        val first = runBlocking { tabs.open(firstWindow(personal.id)) }
         val tab = show(browser, first)
         load(tab, server.url("/one"), "one")
         load(tab, server.url("/two"), "two")
@@ -608,8 +612,8 @@ class BrowserStateTest {
         assertFalse(kept, kept.contains("formdata"))
 
         val restarted = newBrowser()
-        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(personal.id) }) }
-        runBlocking { tabs.select(first) }
+        repeat(onMain { restarted.liveTabLimit }) { show(restarted, runBlocking { tabs.open(firstWindow(personal.id)) }) }
+        runBlocking { tabs.select(first, WindowSlot.First) }
         val fresh = show(restarted, first)
         await("restored") { !fresh.isLoading && fresh.url == server.url("/two") }
         await("Back works after the kill") { fresh.canGoBack }
@@ -677,13 +681,13 @@ class BrowserStateTest {
         val personal = active(browser).profile.id
         val ids = mutableListOf<TabId>()
         repeat(3) {
-            val id = runBlocking { tabs.open(personal) }
+            val id = runBlocking { tabs.open(firstWindow(personal)) }
             show(browser, id)
             ids += id
         }
         val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
         repeat(3) {
-            val id = runBlocking { tabs.open(work.id) }
+            val id = runBlocking { tabs.open(firstWindow(work.id)) }
             await("work active") { browser.active.value?.profile?.id == work.id }
             show(browser, id)
             ids += id
@@ -696,12 +700,12 @@ class BrowserStateTest {
     fun tabsComeBackWithTheirAddressesAndSelectionAfterAKill() {
         val first = newBrowser()
         val personal = active(first).profile.id
-        val a = runBlocking { tabs.open(personal) }
+        val a = runBlocking { tabs.open(firstWindow(personal)) }
         load(show(first, a), titled("a"), "a navigate")
-        val b = runBlocking { tabs.open(personal) }
+        val b = runBlocking { tabs.open(firstWindow(personal)) }
         load(show(first, b), titled("b"), "b navigate")
         awaitSaved(first, b, titled("b"), "b navigate")
-        runBlocking { tabs.select(a) }
+        runBlocking { tabs.select(a, WindowSlot.First) }
         await("a selected") { first.active.value?.selected?.id == a }
 
         // A fresh BrowserState on the same database is what the app starts with after a kill.
@@ -720,7 +724,7 @@ class BrowserStateTest {
         val personal = active(browser).profile.id
         // Nothing listens on this port, so the page fails to load and reports no title.
         val unreachable = "http://127.0.0.1:9/"
-        val id = runBlocking { tabs.open(personal, unreachable) }
+        val id = runBlocking { tabs.open(firstWindow(personal), unreachable) }
         runBlocking { tabs.savePage(id, unreachable, "Saved title") }
         // The Tab must be created from the row that already has the title.
         awaitSaved(browser, id, unreachable, "Saved title")
@@ -732,14 +736,14 @@ class BrowserStateTest {
         await("load failed") { !tab.isLoading }
         Thread.sleep(500)
         assertEquals("Saved title", onMain { tab.title })
-        assertEquals("Saved title", runBlocking { tabs.tabs(personal).first() }.single { it.id == id }.title)
+        assertEquals("Saved title", runBlocking { tabs.tabs(firstWindow(personal)).first() }.single { it.id == id }.title)
     }
 
     @Test
     fun anIncomingLinkOpensInTheActiveProfileAndOffersAMoveUntilAnotherTabShows() {
         val browser = newBrowser()
         val personal = active(browser).profile.id
-        val before = runBlocking { tabs.open(personal) }
+        val before = runBlocking { tabs.open(firstWindow(personal)) }
         show(browser, before)
 
         onMain { browser.openIncomingLink(titled("link")) }
@@ -757,7 +761,7 @@ class BrowserStateTest {
         assertEquals(link, onMain { browser.incomingLinkTab })
 
         // Going on to another Tab does.
-        runBlocking { tabs.select(before) }
+        runBlocking { tabs.select(before, WindowSlot.First) }
         show(browser, before)
         assertEquals(null, onMain { browser.incomingLinkTab })
     }
@@ -1016,7 +1020,7 @@ class BrowserStateTest {
             val browser = newBrowser()
 
             // An ordinary Tab, moved from the page menu.
-            val id = runBlocking { tabs.open(personal.id, server.url("/a")) }
+            val id = runBlocking { tabs.open(firstWindow(personal.id), server.url("/a")) }
             show(browser, id)
             val moving3 = active(browser).selected
             onMain { browser.moveTab(moving3, work) }
@@ -1067,9 +1071,9 @@ class BrowserStateTest {
             val (personalProfile, work) = personalAndWork()
             val personal = personalProfile.id
             val browser = newBrowser()
-            val a = runBlocking { tabs.open(personal, server.url("/a")) }
-            val b = runBlocking { tabs.open(personal, server.url("/b")) }
-            val keep = runBlocking { tabs.open(personal, server.url("/keep")) }
+            val a = runBlocking { tabs.open(firstWindow(personal), server.url("/a")) }
+            val b = runBlocking { tabs.open(firstWindow(personal), server.url("/b")) }
+            val keep = runBlocking { tabs.open(firstWindow(personal), server.url("/keep")) }
             onMain { browser.selectTab(personalProfile, b) }
             load(show(browser, b), server.url("/b"), "b")
             awaitSaved(browser, b, server.url("/b"), "b")
@@ -1083,7 +1087,7 @@ class BrowserStateTest {
             assertEquals(2, moved.count)
             assertEquals(work.id, moved.to.id)
             await("both arrived") { browser.active.value!!.tabs.map { it.url }.containsAll(listOf(server.url("/a"), server.url("/b"))) }
-            assertEquals(listOf(keep), runBlocking { tabs.tabs(personal).first() }.map { it.id })
+            assertEquals(listOf(keep), runBlocking { tabs.tabs(firstWindow(personal)).first() }.map { it.id })
 
             // Android rebuilds the window: its "Undo" comes back from row ids alone, no address or title.
             val saved = android.os.Bundle().also { onMain { browser.saveUndo(it) } }
@@ -1103,7 +1107,7 @@ class BrowserStateTest {
             assertEquals(listOf(server.url("/a"), server.url("/b"), server.url("/keep")), active(rebuilt).tabs.map { it.url })
             // The one that was on screen shows again, and nothing of the Move is left in Work.
             assertEquals(server.url("/b"), active(rebuilt).selected.url)
-            assertTrue(runBlocking { tabs.tabs(work.id).first() }.none { it.url == server.url("/a") || it.url == server.url("/b") })
+            assertTrue(runBlocking { tabs.tabs(firstWindow(work.id)).first() }.none { it.url == server.url("/a") || it.url == server.url("/b") })
             assertEquals(null, onMain { rebuilt.justMoved })
             await("off Recently closed") { rebuilt.recentlyClosed.value?.let { it.first == personal && it.second.isEmpty() } == true }
         }
@@ -1114,7 +1118,7 @@ class BrowserStateTest {
         TestServer(mapOf("/a" to "<title>a</title>")).use { server ->
             val (personalProfile, work) = personalAndWork()
             val browser = newBrowser()
-            val a = runBlocking { tabs.open(personalProfile.id, server.url("/a")) }
+            val a = runBlocking { tabs.open(firstWindow(personalProfile.id), server.url("/a")) }
             onMain { browser.selectTab(personalProfile, a) }
             load(show(browser, a), server.url("/a"), "a")
             awaitSaved(browser, a, server.url("/a"), "a")
@@ -1139,7 +1143,7 @@ class BrowserStateTest {
         val (personalProfile, work) = personalAndWork()
         val personal = personalProfile.id
         val browser = newBrowser()
-        val id = runBlocking { tabs.open(personal) }
+        val id = runBlocking { tabs.open(firstWindow(personal)) }
         val tab = show(browser, id)
         load(tab, titled("moved"), "moved navigate")
         awaitSaved(browser, id, titled("moved"), "moved navigate")
@@ -1155,7 +1159,7 @@ class BrowserStateTest {
         await("reloaded there") { !shown.isLoading && shown.title == "moved navigate" }
         assertNotSame(tab, shown)
         assertFalse(onMain { browser.isLive(id) })
-        assertTrue(runBlocking { tabs.tabs(personal).first() }.none { it.id == id })
+        assertTrue(runBlocking { tabs.tabs(firstWindow(personal)).first() }.none { it.id == id })
     }
 
     @Test
@@ -1168,8 +1172,8 @@ class BrowserStateTest {
                 val id = profile.id.value.toLong()
                 database.history().record(HistoryEntity(profileId = id, url = "https://old.example/", visitedAt = earlier), HistoryBound(most = HistoryRepository.MAX_VISITS))
                 database.history().record(HistoryEntity(profileId = id, url = "https://new.example/", visitedAt = now - 60_000), HistoryBound(most = HistoryRepository.MAX_VISITS))
-                tabs.closeRemembering(tabs.open(profile.id), "https://old-tab.example/", "Old", earlier)
-                tabs.closeRemembering(tabs.open(profile.id), "https://new-tab.example/", "New", now - 60_000)
+                tabs.closeRemembering(tabs.open(firstWindow(profile.id)), "https://old-tab.example/", "Old", earlier)
+                tabs.closeRemembering(tabs.open(firstWindow(profile.id)), "https://new-tab.example/", "New", now - 60_000)
             }
         }
         val browser = newBrowser()
@@ -1194,7 +1198,7 @@ class BrowserStateTest {
         val now = System.currentTimeMillis()
         val day = 24L * 60 * 60 * 1000
         fun openTab(profile: Profile, url: String, shownDaysAgo: Long) = runBlocking {
-            tabs.open(profile.id, url).also { tabs.markShown(it, now - shownDaysAgo * day) }
+            tabs.open(firstWindow(profile.id), url).also { tabs.markShown(it, now - shownDaysAgo * day) }
         }
         openTab(personal, "https://old.example/", shownDaysAgo = 31)
         openTab(personal, "https://recent.example/", shownDaysAgo = 20)
@@ -1202,7 +1206,7 @@ class BrowserStateTest {
         // Opened last, so each Profile shows it: a shown Tab never closes, however old.
         openTab(personal, "https://shown.example/", shownDaysAgo = 90)
         openTab(work, "https://work-shown.example/", shownDaysAgo = 90)
-        fun urls(profile: Profile) = runBlocking { tabs.tabs(profile.id).first() }.map { it.url }
+        fun urls(profile: Profile) = runBlocking { tabs.tabs(firstWindow(profile.id)).first() }.map { it.url }
         fun closed(profile: Profile) = runBlocking { repositories.closedTabs.closed(profile.id).first() }.map { it.url }
         val browser = newBrowser()
         active(browser)
@@ -1239,14 +1243,14 @@ class BrowserStateTest {
         val start = System.currentTimeMillis()
         show(browser, first)
         // The person kept this Tab on screen for 40 days: it was first shown then.
-        await("first shown") { runBlocking { tabs.tabs(profile.id).first() }.single { it.id == first }.shownAt >= start }
+        await("first shown") { runBlocking { tabs.tabs(firstWindow(profile.id)).first() }.single { it.id == first }.shownAt >= start }
         runBlocking { tabs.markShown(first, System.currentTimeMillis() - 40L * 24 * 60 * 60 * 1000) }
-        val next = runBlocking { tabs.open(profile.id, "https://next.example/") }
+        val next = runBlocking { tabs.open(firstWindow(profile.id), "https://next.example/") }
         onMain { browser.selectTab(profile, next) }
         show(browser, next)
         onMain { browser.foreground() }
         Thread.sleep(1_000)
-        val left = runBlocking { tabs.tabs(profile.id).first() }.singleOrNull { it.id == first }
+        val left = runBlocking { tabs.tabs(firstWindow(profile.id)).first() }.singleOrNull { it.id == first }
         assertTrue("the Tab closed as not shown for 30 days", left != null)
         assertFalse("the Tab counts as Inactive", left!!.isInactive(System.currentTimeMillis()))
     }
@@ -1265,7 +1269,7 @@ class BrowserStateTest {
             val personal = personalProfile.id
             val browser = newBrowser()
 
-            val id = runBlocking { tabs.open(personal) }
+            val id = runBlocking { tabs.open(firstWindow(personal)) }
             val tab = show(browser, id)
             // A page without a title is still a page the person saw: it stays when the next one loads.
             onMain { tab.load(server.url("/untitled")) }
@@ -1361,7 +1365,7 @@ class BrowserStateTest {
         TestServer(mapOf("/pin" to "<title>Pinned page</title>", "/other" to "<title>Other page</title>")).use { server ->
             val browser = newBrowser()
             val personal = active(browser).profile
-            val id = runBlocking { tabs.open(personal.id) }
+            val id = runBlocking { tabs.open(firstWindow(personal.id)) }
             val tab = show(browser, id)
             load(tab, server.url("/pin"), "Pinned page")
 
@@ -1388,7 +1392,7 @@ class BrowserStateTest {
             await("loaded") { !page.isLoading && page.title == "Pinned page" }
 
             // Opening it again only shows that Tab.
-            val other = runBlocking { tabs.open(personal.id) }
+            val other = runBlocking { tabs.open(firstWindow(personal.id)) }
             show(browser, other)
             onMain { browser.openPinned(personal, bookmark) }
             await("shown again") { browser.active.value?.selected?.id == reopened.id }
@@ -1409,7 +1413,7 @@ class BrowserStateTest {
         TestServer(mapOf("/icon" to page)).use { server ->
             val (personal, work) = personalAndWork()
             val browser = newBrowser()
-            val id = runBlocking { tabs.open(personal.id) }
+            val id = runBlocking { tabs.open(firstWindow(personal.id)) }
             val tab = show(browser, id)
             // WebView reports a page's icon some time after the page, and on a slow device not
             // on every load of a page nobody is looking at. Loading it again asks again.
@@ -1447,7 +1451,7 @@ class BrowserStateTest {
         TestServer(mapOf("/svg" to page)).use { server ->
             val browser = newBrowser()
             val personal = active(browser).profile
-            val tab = show(browser, runBlocking { tabs.open(personal.id) })
+            val tab = show(browser, runBlocking { tabs.open(firstWindow(personal.id)) })
             var icon: android.graphics.Bitmap? = null
             repeat(4) {
                 if (icon == null) {
@@ -1626,7 +1630,7 @@ class BrowserStateTest {
 
                 // As MainActivity does when its window is closed.
                 onMain { browser.clearProfilesOnClose() }
-                awaitTrue("Tabs closed") { runBlocking { repositories.tabs.tabs(personal.id).first() }.single().url == null }
+                awaitTrue("Tabs closed") { runBlocking { repositories.tabs.tabs(firstWindow(personal.id)).first() }.single().url == null }
                 awaitTrue("history cleared") { runBlocking { repositories.history.visits(personal.id).first() }.isEmpty() }
                 load(again, server.url("/echo"), "cookies:")
                 load(theirs, server.url("/echo"), "cookies: a=1")
@@ -2099,7 +2103,7 @@ class BrowserStateTest {
             assertEquals(listOf(false, true), listed.map { it.isPrivate })
             assertEquals(listOf(false, true), listed.map { it.selected })
             // Nothing of it is in the database or in the history.
-            assertEquals(listOf(normal), runBlocking { tabs.tabs(personal).first() }.map { it.id })
+            assertEquals(listOf(normal), runBlocking { tabs.tabs(firstWindow(personal)).first() }.map { it.id })
             Thread.sleep(300)
             assertEquals(emptyList<Visit>(), onMain { browser.visits.value })
 
@@ -2118,7 +2122,7 @@ class BrowserStateTest {
         val normal = active(browser).selected.id
         show(browser, normal)
         val (private, _) = openPrivate(browser)
-        val other = runBlocking { tabs.open(profile.id) }
+        val other = runBlocking { tabs.open(firstWindow(profile.id)) }
         await("other listed") { browser.active.value?.tabs?.any { it.id == other } == true }
 
         // The saved Tab's choice is still being written when the Private Tab is chosen.
@@ -2161,7 +2165,7 @@ class BrowserStateTest {
         await("opened as a Private Tab") { browser.active.value?.selected?.let { it.isPrivate && it.url == reported } == true }
         Thread.sleep(300)
         assertEquals(saved, active(browser).tabs.count { !it.isPrivate })
-        assertEquals(listOf(normal), runBlocking { tabs.tabs(profile.id).first() }.map { it.id })
+        assertEquals(listOf(normal), runBlocking { tabs.tabs(firstWindow(profile.id)).first() }.map { it.id })
         assertEquals(emptyList<Visit>(), runBlocking { repositories.history.visits(profile.id).first() })
     }
 
@@ -2357,7 +2361,7 @@ class BrowserStateTest {
         onMain { browser.openInProfile(private, work) }
         Thread.sleep(400)
         assertEquals(personal.id, active(browser).profile.id)
-        assertTrue(runBlocking { tabs.tabs(work.id).first() }.none { it.url == titled("private") })
+        assertTrue(runBlocking { tabs.tabs(firstWindow(work.id)).first() }.none { it.url == titled("private") })
 
         // Its download is kept, but isn't put on the Profile's list.
         onMain { browser.saveDownload(private, tab, offered("https://example.com/file.zip", "file.zip")) }
@@ -2733,10 +2737,10 @@ class BrowserStateTest {
         val browser = newBrowser()
         val personal = active(browser).profile
         val invoice = runBlocking {
-            tabs.open(personal.id, "https://billing.example.com/invoices/42").also { tabs.savePage(it, "https://billing.example.com/invoices/42", "Invoice 42") }
+            tabs.open(firstWindow(personal.id), "https://billing.example.com/invoices/42").also { tabs.savePage(it, "https://billing.example.com/invoices/42", "Invoice 42") }
         }
         runBlocking { repositories.history.record(personal.id, "https://billing.example.com/invoices/42") }
-        val empty = runBlocking { tabs.open(personal.id) }
+        val empty = runBlocking { tabs.open(firstWindow(personal.id)) }
         show(browser, empty)
         openPrivate(browser)
         val private = active(browser).selected
@@ -2832,9 +2836,9 @@ class BrowserStateTest {
     fun closingTheShownTabShowsAnotherAndFreesItsSession() {
         val browser = newBrowser()
         val personal = active(browser).profile.id
-        val keep = runBlocking { tabs.open(personal) }
+        val keep = runBlocking { tabs.open(firstWindow(personal)) }
         show(browser, keep)
-        val close = runBlocking { tabs.open(personal) }
+        val close = runBlocking { tabs.open(firstWindow(personal)) }
         show(browser, close)
 
         onMain { browser.closeTab(close) }
@@ -3086,7 +3090,7 @@ class BrowserStateTest {
             val first = active(browser).selected
             load(show(browser, first.id), server.url("/p0"), "p0")
             awaitSaved(browser, first.id, server.url("/p0"), "p0")
-            (1 until count).forEach { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            (1 until count).forEach { n -> runBlocking { tabs.openBehind(firstWindow(profile.id), server.url("/p$n"))!! } }
             await("all listed") { browser.active.value?.tabs?.size == count }
             val order = active(browser).tabs.map { it.id }
             onMain { browser.openPrivateTab(profile) }
@@ -3095,7 +3099,7 @@ class BrowserStateTest {
             show(browser, first.id)
             // The Tab list changes once for the whole close, not once for each Tab.
             val lists = java.util.concurrent.atomic.AtomicInteger()
-            val watching = CoroutineScope(Dispatchers.Default).launch { tabs.tabs(profile.id).drop(1).collect { lists.incrementAndGet() } }
+            val watching = CoroutineScope(Dispatchers.Default).launch { tabs.tabs(firstWindow(profile.id)).drop(1).collect { lists.incrementAndGet() } }
             Thread.sleep(500)
 
             onMain { browser.closeAllTabs() }
@@ -3134,7 +3138,7 @@ class BrowserStateTest {
             val browser = newBrowser()
             val profile = active(browser).profile
             val kept = active(browser).selected
-            val ids = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            val ids = (0 until count).map { n -> runBlocking { tabs.openBehind(firstWindow(profile.id), server.url("/p$n"))!! } }
             await("all listed") { browser.active.value?.tabs?.size == count + 1 }
             val order = active(browser).tabs.map { it.id }
             show(browser, kept.id)
@@ -3159,7 +3163,7 @@ class BrowserStateTest {
 
             // Closed together once more, and then a Tab of another Profile closes while "Undo"
             // shows: this Profile's list keeps its latest 10 all the same.
-            val more = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            val more = (0 until count).map { n -> runBlocking { tabs.openBehind(firstWindow(profile.id), server.url("/p$n"))!! } }
             await("listed again") { browser.active.value?.tabs?.size == count + 1 }
             onMain { browser.closeTabs(more) }
             await("offered once more") { browser.justClosed.size == count }
@@ -3167,7 +3171,7 @@ class BrowserStateTest {
             val work = runBlocking { profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build) }
             runBlocking { profiles.activate(work.id) }
             await("in Work") { browser.active.value?.profile?.id == work.id }
-            val workTab = runBlocking { tabs.open(work.id, server.url("/p0")) }
+            val workTab = runBlocking { tabs.open(firstWindow(work.id), server.url("/p0")) }
             await("Work's Tab listed") { browser.active.value?.tabs?.any { it.id == workTab } == true }
             onMain { browser.closeTab(workTab) }
             await("Work's offer") { browser.justClosed.singleOrNull()?.profileId == work.id }
@@ -3176,7 +3180,7 @@ class BrowserStateTest {
             // Android ends the app while "Undo" shows: the next start keeps the latest 10.
             runBlocking { profiles.activate(profile.id) }
             await("back in the first Profile") { browser.active.value?.profile?.id == profile.id }
-            val last = (0 until count).map { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            val last = (0 until count).map { n -> runBlocking { tabs.openBehind(firstWindow(profile.id), server.url("/p$n"))!! } }
             await("listed a last time") { browser.active.value?.tabs?.size == count + 1 }
             onMain { browser.closeTabs(last) }
             awaitTrue("kept for the last offer") { closedRows(profile.id) == count }

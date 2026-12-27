@@ -70,7 +70,7 @@ class SyncTest {
             }
             return Sync(
                 store, database.sync(), backups, folderOf = folder, scope,
-                openTab = { profile, url, title -> database.tabs().openBehind(profile.value.toLong(), url, title = title) != null },
+                openTab = { profile, url, title -> database.tabs().openBehind(profile.value.toLong(), url, 0, title = title) != null },
                 now = { clock += 1_000; clock }, iterations = iterations, machine = machine,
             )
         }
@@ -113,7 +113,7 @@ class SyncTest {
         val manual = phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://docs.example/manual", title = "Manual", createdAt = 2))!!
         phone.database.bookmarks().move(manual, docs)
         phone.database.readingList().add(ReadingEntity(profileId = work, url = "https://long.example/read", title = "Long read", addedAt = 3))
-        phone.database.tabs().open(work, "https://mail.example/inbox")
+        phone.database.tabs().open(work, "https://mail.example/inbox", 0)
         phone.database.history().record(HistoryEntity(profileId = work, url = "https://docs.example/manual", title = "Manual", visitedAt = 4), HistoryBound(most = 100))
         assertEquals(SyncStart.Started, phone.start())
 
@@ -273,7 +273,7 @@ class SyncTest {
         tablet.start()
         val tabletWork = tablet.only("Work")
         tablet.database.profiles().update(tabletWork.id, tabletWork.name, tabletWork.color, tabletWork.icon, tabletWork.tint, locked, clearOnClose)
-        tablet.database.tabs().open(tabletWork.id, "https://secret.example/")
+        tablet.database.tabs().open(tabletWork.id, "https://secret.example/", 0)
         tablet.database.bookmarks().add(BookmarkEntity(profileId = tabletWork.id, url = "https://private.example/", title = "Private", createdAt = 2))
         phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://later.example/", title = "Later", createdAt = 3))
         phone.sync.syncNow()
@@ -439,7 +439,7 @@ class SyncTest {
         val phone = Device("phone")
         val work = phone.profile("Work")
         phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
-        phone.database.tabs().openBehind(work, "https://open.example/")
+        phone.database.tabs().openBehind(work, "https://open.example/", 0)
         assertEquals(SyncStart.Started, phone.start())
         val phoneId = phone.store.config!!.device
         val phoneFile = File(shared, SyncFile.nameOf(phoneId))
@@ -503,7 +503,7 @@ class SyncTest {
         val phone = Device("phone")
         val work = phone.profile("Work")
         phone.database.bookmarks().add(BookmarkEntity(profileId = work, url = "https://news.example/", title = "News", createdAt = 1))
-        phone.database.tabs().openBehind(work, "https://open.example/")
+        phone.database.tabs().openBehind(work, "https://open.example/", 0)
         assertEquals(SyncStart.Started, phone.start())
         val phoneId = phone.store.config!!.device
         val tablet = Device("tablet")

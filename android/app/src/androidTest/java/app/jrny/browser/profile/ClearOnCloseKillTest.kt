@@ -1,5 +1,7 @@
 package app.jrny.browser.profile
 
+import app.jrny.browser.tab.firstWindow
+
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.JrnyApplication
@@ -40,7 +42,7 @@ class ClearOnCloseKillTest {
             runBlocking {
                 repositories.profiles.update(profile.copy(clearOnClose = true))
                 repositories.history.record(profile.id, server.url("/set"))
-                repositories.tabs.openBehind(profile.id, server.url("/set"))
+                repositories.tabs.openBehind(firstWindow(profile.id), server.url("/set"))
             }
             val tab = onMain { Tab(context, WebProfile.of(profile.id)) }
             try {
@@ -73,7 +75,7 @@ class ClearOnCloseKillTest {
                     onMain { tab.destroy() }
                 }
                 assertEquals(emptyList<Any>(), runBlocking { repositories.history.visits(profile.id).first() })
-                assertEquals(listOf(null), runBlocking { repositories.tabs.tabs(profile.id).first() }.map { it.url })
+                assertEquals(listOf(null), runBlocking { repositories.tabs.tabs(firstWindow(profile.id)).first() }.map { it.url })
             } finally {
                 runBlocking { repositories.profiles.update(profile.copy(clearOnClose = false)) }
             }

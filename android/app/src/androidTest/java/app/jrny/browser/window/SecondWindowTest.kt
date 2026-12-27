@@ -1,5 +1,7 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.tab.firstWindow
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Rect
@@ -147,15 +149,15 @@ class SecondWindowTest {
     fun moveToTheOtherWindowMovesTheTabToItsProfileWhereItLoadsAgain() = TestServer(mapOf("/moving" to "<title>moving</title>")).use { server ->
         openWork()
         val link = server.url("/moving")
-        runBlocking { repositories.tabs.openUrl(personal.id, link) }
+        runBlocking { repositories.tabs.openUrl(firstWindow(personal.id), link) }
         await("the page in the first window") { first().browser?.active?.value?.selected?.url == link }
         val moving = onMain { first().browser!!.active.value!!.selected }
         // "Move to the other window" is a Move to the Profile that window shows.
         onMain { first().browser!!.moveTabs(listOf(moving), work) }
         // A Move: the Tab is gone from Personal, and Work's window shows its address in a new Tab.
         await("in Work's window") { secondBrowser().active.value?.selected?.url == link }
-        assertTrue(runBlocking { repositories.tabs.tabs(personal.id).first().none { it.id == moving.id } })
-        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().any { it.url == link && it.id != moving.id } })
+        assertTrue(runBlocking { repositories.tabs.tabs(firstWindow(personal.id)).first().none { it.id == moving.id } })
+        assertTrue(runBlocking { repositories.tabs.tabs(firstWindow(work.id)).first().any { it.url == link && it.id != moving.id } })
         assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
     }
 
@@ -180,7 +182,7 @@ class SecondWindowTest {
         scenario = ActivityScenario.launch(forged)
         await("the link opened") { first().browser?.active?.value?.selected?.url == link }
         assertEquals(personal.id, onMain { first().browser!!.profile })
-        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().none { it.url == link } })
+        assertTrue(runBlocking { repositories.tabs.tabs(firstWindow(work.id)).first().none { it.url == link } })
     }
 
     @Test

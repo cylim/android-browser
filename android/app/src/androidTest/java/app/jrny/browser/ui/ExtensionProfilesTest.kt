@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.tab.firstWindow
+
 import androidx.compose.ui.test.assertTextEquals
 
 import app.jrny.browser.TestPages.settle
@@ -227,7 +229,7 @@ class ExtensionProfilesTest {
         switchTo(personal)
         loadInSelected("/personal", "personal")
         switchTo(work)
-        val saved = runBlocking { repositories.tabs.tabs(personal.id).first().single() }
+        val saved = runBlocking { repositories.tabs.tabs(firstWindow(personal.id)).first().single() }
         await("Personal's Tab unloaded") { !browser.isLive(saved.id) }
 
         // Shown again, its saved page waits until the extension stops. Another page opens in it at once.
