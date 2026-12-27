@@ -20,7 +20,7 @@ Read from the GeckoView 162 AAR with `javap` (`org.mozilla.geckoview.WebExtensio
 
 ## Decision
 
-- Two windows at most. The second is `SecondWindowActivity`, a subclass of `MainActivity` with its own task affinity. It is not exported, and Okapi starts it with `FLAG_ACTIVITY_LAUNCH_ADJACENT`, so Android puts it beside the first.
+- Two windows at most. The second is `SecondWindowActivity`, a subclass of `MainActivity` with its own task affinity. It is not exported, and Okapi starts it with `FLAG_ACTIVITY_LAUNCH_ADJACENT`, so Android puts it beside the first in split screen, on a wide window, and on a phone in full screen from Android 17. On a phone in full screen with Android 12, Android opens it over the first instead, so Okapi offers it there only once the phone is in split screen.
 - Each window shows one Profile, and a Profile shows in one window only. When a window shows a Profile, the other window unloads that Profile's live Tabs.
 - The shared services hold what both windows must agree on: `BrowserWindows`, the locks, the live-Tab limit, the Tab previews, and the private stores. The Active Profile in the database is the Profile of the window used last. An Incoming Link goes to the window that shows its Profile, or else to the window used last.
 - The locks close once neither window is on screen. Moving between the two windows keeps them open.
