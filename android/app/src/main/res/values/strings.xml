@@ -931,6 +931,7 @@
     <string name="custom_suggest_explanation" formatted="false">Asked for suggestions as you type, with %s where the text goes. It must be on the same site as the search address.</string>
     <string name="custom_search_add">Add a search engine…</string>
     <string name="custom_search_add_site">Add the search of %1$s</string>
+    <string name="custom_search_add_named">Add %1$s, the search of %2$s</string>
     <string name="custom_search_site_failed">The search of %1$s can\'t be added</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
@@ -1073,11 +1074,12 @@
     <string name="new_window">New window</string>
     <string name="open_in_new_window">Open in new window</string>
     <string name="open_in_other_window">Open in the other window</string>
-    <string name="move_to_other_window">Move to the other window</string>
+    <string name="move_to_window">Move to %1$s in the other window</string>
     <string name="move_to_window_title">Move to %1$s?</string>
     <string name="move_to_window_body">This Tab closes here, and the page loads again in %1$s, in the other window. Unsaved form input will be lost.</string>
     <string name="move_confirm">Move</string>
     <string name="in_other_window">In the other window</string>
+    <string name="in_window_off_screen">In a window that isn\'t on screen</string>
     <string name="opened_in_other_window">Opened in the other window</string>
     <string name="extension_paused_other_window">Paused while %1$s shows in the other window</string>
     <string name="extension_optional_permissions">Only if you allow it</string>

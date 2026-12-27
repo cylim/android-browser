@@ -33,7 +33,7 @@ Each Profile keeps its own:
 - cookies, site storage, cache, site permissions and service workers
 - Site settings: what it remembers about each site, such as the permissions you gave or refused, its zoom, and "Never translate" for a site you chose it for. A Private Tab adds none.
 - Tabs: each normal Tab's address, title and scroll position, and the address and title of up to 50 of its Back and Forward pages, so that Tabs come back after Android closes the app. What you typed into a page and what a page stored are never kept with them. Clearing the Profile's history removes them.
-- history, up to its latest 5,000 visits
+- history: every visit of the last 90 days, at least the latest 5,000 visits of any age, and at most 50,000
 - bookmarks, which are its Pinned Tabs, and its Folders. A bookmark you remove stays, with its name and Folder, only for the seconds its Undo is offered, and goes at the latest when the app next starts.
 - reading list, with Reader view's copy of each page that looked like an article when you added it from a normal Tab: its text and the addresses of its pictures, for the 100 pages added last. It goes when the page leaves the list.
 - pages you saved with "Save page" from a normal Tab: the page as it was shown, with its style and pictures written in, but without its scripts or what you typed into it, for the 25 pages saved last in each Profile. It goes when the page leaves the list, with its Profile, or with Clear browsing data's "Pages saved on the reading list". Backups and Sync never carry it.

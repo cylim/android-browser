@@ -931,6 +931,7 @@
     <string name="custom_suggest_explanation" formatted="false">Pytany o podpowiedzi podczas pisania, z %s w miejscu tekstu. Musi być w tej samej witrynie co adres wyszukiwania.</string>
     <string name="custom_search_add">Dodaj wyszukiwarkę…</string>
     <string name="custom_search_add_site">Dodaj wyszukiwarkę %1$s</string>
+    <string name="custom_search_add_named">Dodaj %1$s, wyszukiwarkę %2$s</string>
     <string name="custom_search_site_failed">Nie można dodać wyszukiwarki %1$s</string>
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
@@ -1082,11 +1083,12 @@
     <string name="new_window">Nowe okno</string>
     <string name="open_in_new_window">Otwórz w nowym oknie</string>
     <string name="open_in_other_window">Otwórz w drugim oknie</string>
-    <string name="move_to_other_window">Przenieś do drugiego okna</string>
+    <string name="move_to_window">Przenieś do profilu %1$s w drugim oknie</string>
     <string name="move_to_window_title">Przenieść do %1$s?</string>
     <string name="move_to_window_body">Ta karta zamknie się tutaj, a strona wczyta się ponownie w %1$s, w drugim oknie. Niewysłane dane z formularzy zostaną utracone.</string>
     <string name="move_confirm">Przenieś</string>
     <string name="in_other_window">W drugim oknie</string>
+    <string name="in_window_off_screen">W oknie, którego nie ma na ekranie</string>
     <string name="opened_in_other_window">Otwarto w drugim oknie</string>
     <string name="extension_paused_other_window">Wstrzymane, dopóki %1$s jest w drugim oknie</string>
     <string name="extension_optional_permissions">Tylko jeśli na to pozwolisz</string>

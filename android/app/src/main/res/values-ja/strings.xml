@@ -868,6 +868,7 @@
     <string name="custom_suggest_explanation" formatted="false">入力中に候補を問い合わせるアドレスで、%s が入力した文字に置き換わります。検索アドレスと同じサイトにある必要があります。</string>
     <string name="custom_search_add">検索エンジンを追加…</string>
     <string name="custom_search_add_site">%1$s の検索を追加</string>
+    <string name="custom_search_add_named">%1$s を追加（%2$s の検索）</string>
     <string name="custom_search_site_failed">%1$s の検索は追加できません</string>
     <string name="edit_search_engine">%1$s を編集</string>
     <string name="search_keyword_hint">検索エンジンのキーワードとスペースを入力すると、その検索エンジンで一度だけ検索します（例: @bing cats）。</string>
@@ -1004,11 +1005,12 @@
     <string name="new_window">新しいウィンドウ</string>
     <string name="open_in_new_window">新しいウィンドウで開く</string>
     <string name="open_in_other_window">もう一方のウィンドウで開く</string>
-    <string name="move_to_other_window">もう一方のウィンドウに移動</string>
+    <string name="move_to_window">もう一方のウィンドウの %1$s に移動</string>
     <string name="move_to_window_title">%1$s に移動しますか？</string>
     <string name="move_to_window_body">このタブはここで閉じられ、もう一方のウィンドウの %1$s でページが再読み込みされます。送信していないフォームの入力は失われます。</string>
     <string name="move_confirm">移動</string>
     <string name="in_other_window">もう一方のウィンドウに表示中</string>
+    <string name="in_window_off_screen">画面に表示されていないウィンドウ内</string>
     <string name="opened_in_other_window">もう一方のウィンドウで開きました</string>
     <string name="extension_paused_other_window">%1$s がもう一方のウィンドウに表示されている間は一時停止中</string>
     <string name="extension_optional_permissions">許可した場合のみ</string>

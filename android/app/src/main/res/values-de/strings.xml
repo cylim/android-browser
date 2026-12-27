@@ -889,6 +889,7 @@
     <string name="custom_suggest_explanation" formatted="false">Wird beim Tippen nach Vorschlägen gefragt, mit %s an der Stelle des Texts. Sie muss auf derselben Website liegen wie die Suchadresse.</string>
     <string name="custom_search_add">Suchmaschine hinzufügen…</string>
     <string name="custom_search_add_site">Suche von %1$s hinzufügen</string>
+    <string name="custom_search_add_named">%1$s hinzufügen, die Suche von %2$s</string>
     <string name="custom_search_site_failed">Die Suche von %1$s kann nicht hinzugefügt werden</string>
     <string name="edit_search_engine">%1$s bearbeiten</string>
     <string name="search_keyword_hint">Tippe das Stichwort einer Suchmaschine und ein Leerzeichen, um einmal mit ihr zu suchen, etwa @bing cats.</string>
@@ -1030,11 +1031,12 @@
     <string name="new_window">Neues Fenster</string>
     <string name="open_in_new_window">In neuem Fenster öffnen</string>
     <string name="open_in_other_window">Im anderen Fenster öffnen</string>
-    <string name="move_to_other_window">In das andere Fenster verschieben</string>
+    <string name="move_to_window">Nach %1$s im anderen Fenster verschieben</string>
     <string name="move_to_window_title">Zu %1$s verschieben?</string>
     <string name="move_to_window_body">Dieser Tab wird hier geschlossen, und die Seite lädt in %1$s im anderen Fenster neu. Nicht gesendete Formulareingaben gehen verloren.</string>
     <string name="move_confirm">Verschieben</string>
     <string name="in_other_window">Im anderen Fenster</string>
+    <string name="in_window_off_screen">In einem Fenster, das gerade nicht angezeigt wird</string>
     <string name="opened_in_other_window">Im anderen Fenster geöffnet</string>
     <string name="extension_paused_other_window">Pausiert, solange %1$s im anderen Fenster angezeigt wird</string>
     <string name="extension_optional_permissions">Nur wenn du es erlaubst</string>

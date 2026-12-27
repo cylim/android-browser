@@ -185,6 +185,7 @@ class ReaderView private constructor(
                 .allowJavascript(false)
                 .build()
             val session = GeckoSession(settings)
+            VisitedLinks.opened(session, profile)
             val reader = ReaderView(address, article, session, look, document)
             session.navigationDelegate = object : NavigationDelegate {
                 override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {

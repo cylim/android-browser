@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.data.BookmarkEntity
+import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.data.ProfileEntity
@@ -74,8 +75,8 @@ class BackupsTest {
         db.tabs().saveScroll(pinned, 640)
         val shop = db.tabs().open(personal, "https://shop.example/cart")
         db.tabs().setFolder(shop, docs)
-        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", title = "News", visitedAt = 10), keep = 100)
-        db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), keep = 100)
+        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", title = "News", visitedAt = 10), HistoryBound(most = 100))
+        db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), HistoryBound(most = 100))
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "camera", true))
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "desktop", false))
         db.siteSettings().set(SiteSettingEntity(personal, "https://news.example", "zoom", true, level = 125))
@@ -228,7 +229,7 @@ class BackupsTest {
         db.bookmarks().add(BookmarkEntity(profileId = personal, url = "https://news.example/", title = "My news", createdAt = 1))
         val docs = db.bookmarks().addFolder(personal, "docs", createdAt = 1)!!
         db.tabs().open(personal, "https://shop.example/cart")
-        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", visitedAt = 10), keep = 100)
+        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", visitedAt = 10), HistoryBound(most = 100))
         db.siteRules().save(null, "work.example", personal, createdAt = 1)
         target.settings.update { it.copy(searchEngine = SearchEngine.Bing) }
         val before = target.backups.snapshot()
@@ -270,7 +271,7 @@ class BackupsTest {
     fun mergingNeverRemovesAVisitHereAndAddsOnlyTheNewestThatFit() = runBlocking {
         val target = Device()
         val personal = target.profile("Personal")
-        listOf(1L, 2L).forEach { target.database.history().record(HistoryEntity(profileId = personal, url = "https://here.example/$it", visitedAt = it), keep = 100) }
+        listOf(1L, 2L).forEach { target.database.history().record(HistoryEntity(profileId = personal, url = "https://here.example/$it", visitedAt = it), HistoryBound(most = 100)) }
         val incoming = ProfileRows(
             ProfileEntity(name = "Personal", color = "Blue", icon = "Person"),
             history = listOf(0L, 5L, 6L).map { HistoryEntity(profileId = 0, url = "https://there.example/$it", visitedAt = it) },

@@ -889,6 +889,7 @@
     <string name="custom_suggest_explanation" formatted="false">Wordt tijdens het typen om suggesties gevraagd, met %s op de plek van de tekst. Het moet op dezelfde website staan als het zoekadres.</string>
     <string name="custom_search_add">Zoekmachine toevoegen…</string>
     <string name="custom_search_add_site">Zoekfunctie van %1$s toevoegen</string>
+    <string name="custom_search_add_named">%1$s toevoegen, de zoekfunctie van %2$s</string>
     <string name="custom_search_site_failed">De zoekfunctie van %1$s kan niet worden toegevoegd</string>
     <string name="edit_search_engine">%1$s bewerken</string>
     <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
@@ -1030,11 +1031,12 @@
     <string name="new_window">Nieuw venster</string>
     <string name="open_in_new_window">Openen in nieuw venster</string>
     <string name="open_in_other_window">Openen in het andere venster</string>
-    <string name="move_to_other_window">Naar het andere venster verplaatsen</string>
+    <string name="move_to_window">Naar %1$s in het andere venster verplaatsen</string>
     <string name="move_to_window_title">Verplaatsen naar %1$s?</string>
     <string name="move_to_window_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in %1$s, in het andere venster. Niet-verzonden formulierinvoer gaat verloren.</string>
     <string name="move_confirm">Verplaatsen</string>
     <string name="in_other_window">In het andere venster</string>
+    <string name="in_window_off_screen">In een venster dat niet op het scherm staat</string>
     <string name="opened_in_other_window">Geopend in het andere venster</string>
     <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>
     <string name="extension_optional_permissions">Alleen als je het toestaat</string>

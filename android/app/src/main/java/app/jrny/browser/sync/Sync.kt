@@ -317,7 +317,7 @@ class Sync(
         val merged = SyncMerge.merge(local, store.ledger(), states, config.device, now(), config.history)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }
         val changes = merged.changes.mapNotNull { (key, value) -> SyncItems.change(key, value, before[key]) }
-        dao.apply(merged.renames, changes, now(), HistoryRepository.MAX_VISITS)
+        dao.apply(merged.renames, changes, now(), HistoryRepository.bound(now()))
         store.save(merged.ledger)
 
         val here = dao.profiles().filter { !it.heldFromSync }.associate { it.syncId to ProfileId(it.id.toString()) }

@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteConstraintException
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.data.BookmarkDao
 import app.jrny.browser.data.BookmarkEntity
+import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryDao
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.Placed
@@ -54,8 +55,9 @@ object FolderName {
 }
 
 /**
- * Each Profile's history (SPEC, "Browsing features"). Only web pages are kept, and at most
- * [MAX_VISITS] per Profile: the oldest go first. [now] gives the time of a visit.
+ * Each Profile's history (SPEC, "Browsing features"). Only web pages are kept: every visit of
+ * the last [KEEP_DAYS], at least the latest [MIN_VISITS] and at most [MAX_VISITS] per Profile, the
+ * oldest going first. [now] gives the time of a visit.
  */
 class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long = System::currentTimeMillis) {
 
@@ -84,7 +86,8 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
      */
     suspend fun record(profile: ProfileId, url: String): RecordedVisit? {
         if (!WebAddress.isWebAddress(url)) return null
-        return dao.record(HistoryEntity(profileId = profile.toLong(), url = url, visitedAt = now()), MAX_VISITS)
+        val time = now()
+        return dao.record(HistoryEntity(profileId = profile.toLong(), url = url, visitedAt = time), bound(time))
     }
 
     /**
@@ -110,9 +113,16 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     suspend fun matching(profile: ProfileId, query: String): List<PageCandidate> {
         val folded = SearchText.fold(query.trim())
         if (folded.isEmpty()) return emptyList()
-        return dao.matching(profile.toLong(), folded, MAX_MATCHES)
+        return dao.matching(profile.toLong(), folded, now(), MAX_MATCHES)
             .map { PageCandidate(it.url, it.title, it.visits, it.lastVisited, bookmarked = false) }
     }
+
+    /** Which of [urls] [profile] has in its history, for the color of visited links. */
+    suspend fun visitedOf(profile: ProfileId, urls: List<String>): Set<String> =
+        urls.distinct().chunked(500).flatMapTo(HashSet()) { dao.visitedOf(profile.toLong(), it) }
+
+    /** Each address [profile] has in its history, once. */
+    suspend fun pageAddresses(profile: ProfileId): List<String> = dao.pageAddresses(profile.toLong())
 
     /** Deletes [visits], in one transaction. */
     suspend fun delete(visits: List<Visit>) = dao.delete(visits.map { it.id })
@@ -133,7 +143,22 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
     suspend fun clear(profile: ProfileId, since: Long = Long.MIN_VALUE) = dao.clear(profile.toLong(), since)
 
     companion object {
-        const val MAX_VISITS = 5_000
+        /**
+         * The most visits a Profile keeps, a bound on the space history takes, about 45 MB. Only
+         * someone who opens over 550 pages a day every day meets it within [KEEP_DAYS].
+         */
+        const val MAX_VISITS = 50_000
+
+        /** How many of its latest visits a Profile keeps whatever their age. */
+        const val MIN_VISITS = 5_000
+
+        /** How long a visit is kept at least, as Chrome keeps its history: 90 days. */
+        const val KEEP_DAYS = 90
+
+        /** What a Profile keeps at [now] (SPEC, "Browsing features"). */
+        fun bound(now: Long) = HistoryBound(most = MAX_VISITS, least = MIN_VISITS, since = now - KEEP_DAYS * DAY_MS)
+
+        private const val DAY_MS = 24L * 60 * 60 * 1000
 
         /** How many pages [matching] gives at most. */
         const val MAX_MATCHES = 50

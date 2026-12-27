@@ -122,20 +122,14 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Query("DELETE FROM history WHERE profileId = :profileId AND url = :url AND visitedAt = :visitedAt")
     protected abstract suspend fun deleteVisit(profileId: Long, url: String, visitedAt: Long)
 
-    @Query(
-        "DELETE FROM history WHERE profileId = :profileId AND id NOT IN " +
-            "(SELECT id FROM history WHERE profileId = :profileId ORDER BY visitedAt DESC, id DESC LIMIT :keep)",
-    )
-    protected abstract suspend fun trimHistory(profileId: Long, keep: Int)
-
     /**
      * Gives this device's Profiles in [renames] their new stable ids, then makes [changes]. A
      * Profile's look that names no Profile here adds it, at the end of the list and not active. A
      * Profile with a lock is left as it is, in case its lock was turned on while the sync ran.
-     * A Profile keeps at most [keepVisits] visits, the newest.
+     * A Profile that got visits keeps those within [keepVisits].
      */
     @Transaction
-    open suspend fun apply(renames: Map<String, String>, changes: List<SyncChange>, now: Long, keepVisits: Int) {
+    open suspend fun apply(renames: Map<String, String>, changes: List<SyncChange>, now: Long, keepVisits: HistoryBound) {
         renames.forEach { (from, to) -> rename(from, to) }
         val ids = mutableMapOf<String, Long?>()
         suspend fun profile(syncId: String): Long? = ids.getOrPut(syncId) { profileOf(syncId)?.takeUnless { isLocked(it) } }
@@ -184,7 +178,7 @@ abstract class SyncDao(private val database: RoomDatabase) {
                 is SyncChange.VisitGone -> deleteVisit(id, change.url, change.visitedAt)
             }
         }
-        visited.forEach { trimHistory(it, keepVisits) }
+        visited.forEach { jrny.history().trim(it, keepVisits) }
     }
 
     private companion object {

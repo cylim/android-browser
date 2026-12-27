@@ -85,6 +85,8 @@ class ProfilesUi(
     val reorder: (List<Profile>) -> Unit = {},
     /** The Profile the other browser window shows: its row says so, and a tap brings that window to the front. */
     val elsewhere: ProfileId? = null,
+    /** Whether the other browser window is on screen: its row says so only then, as the person can see it. */
+    val elsewhereOnScreen: Boolean = true,
     /** Opens a Profile in a new browser window, or in the other one; null where this window has no room (SPEC, "Two browser windows"). */
     val openInWindow: ((Profile) -> Unit)? = null,
 ) {
@@ -135,7 +137,7 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                         Text(profile.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (profile.id == profiles.elsewhere) {
                             Text(
-                                stringResource(R.string.in_other_window),
+                                stringResource(if (profiles.elsewhereOnScreen) R.string.in_other_window else R.string.in_window_off_screen),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.testTag("profile-elsewhere-${profile.id.value}"),

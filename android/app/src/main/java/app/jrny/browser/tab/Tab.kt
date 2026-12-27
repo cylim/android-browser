@@ -133,6 +133,11 @@ class Tab(
     private val displayMode: Int? = null,
     /** The engine described the Tab's page and its Back and Forward pages anew, as [sessionState]. */
     private val onSessionState: (GeckoSession.SessionState) -> Unit = {},
+    /**
+     * Which of these addresses the Tab's Profile has in its history, for the color of a visited
+     * link. Without one, as for a Private Tab, no link shows as visited.
+     */
+    private val visitedOf: (suspend (List<String>) -> Set<String>)? = null,
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -697,7 +702,7 @@ class Tab(
      */
     suspend fun ownSearch(): app.jrny.browser.settings.CustomSearch? {
         val page = url?.takeIf { WebAddress.isWebAddress(it) } ?: return null
-        val described = bridge.searchDescription()?.takeIf { WebAddress.isWebAddress(it) } ?: return null
+        val described = bridge.searchDescription()?.first?.takeIf { WebAddress.isWebAddress(it) } ?: return null
         val file = bridge.fetch(described, app.jrny.browser.settings.OpenSearch.MAX_BYTES) ?: return null
         return app.jrny.browser.settings.OpenSearch.parse(file.bytes, described, page)
     }
@@ -705,8 +710,11 @@ class Tab(
     /** The whole page's width and height in device pixels, or null when there is no page. */
     suspend fun pageSize(): Pair<Long, Long>? = bridge.pageSize()
 
-    /** Whether the page names a search engine of its own, asking only the page. */
-    suspend fun hasOwnSearch(): Boolean = bridge.searchDescription() != null
+    /**
+     * The name of the search engine the page names as its own, "" when its link gives none, or
+     * null when it names none. Only the page is asked.
+     */
+    suspend fun ownSearchName(): String? = bridge.searchDescription()?.second?.let(app.jrny.browser.settings.OpenSearch::cleanName)
 
     /** What the page asked with, so it can withdraw [permissionAsk]. */
     private var permissionSource: Any? = null
@@ -1342,6 +1350,12 @@ class Tab(
             override fun onHistoryStateChange(session: GeckoSession, historyList: GeckoSession.HistoryDelegate.HistoryList) {
                 if (session == this@Tab.session) history = historyList
             }
+
+            override fun getVisited(session: GeckoSession, urls: Array<String>): GeckoResult<BooleanArray> =
+                VisitedLinks.answer(scope, urls, visitedOf)
+
+            override fun onVisited(session: GeckoSession, url: String, lastVisitedURL: String?, flags: Int): GeckoResult<Boolean> =
+                GeckoResult.fromValue(visitedOf != null && VisitedLinks.isPage(flags) && VisitedLinks.onlyOpenIn(profile))
         }
     }
 
@@ -1354,6 +1368,7 @@ class Tab(
             .apply { this@Tab.displayMode?.let { displayMode(it) } }
             .build()
         return GeckoSession(settings).apply {
+            VisitedLinks.opened(this, profile)
             navigationDelegate = navigation
             contentDelegate = content
             promptDelegate = Prompts()

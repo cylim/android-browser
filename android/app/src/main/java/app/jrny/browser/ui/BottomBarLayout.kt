@@ -287,6 +287,8 @@ private fun BarAndPage(
             Column(Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
                 // On the edge next to the page.
                 if (!onTop) LoadProgress(tab)
+                val passwordLine = passwordLineFor(tab) && !editingAddress && slots.findBar == null
+                if (passwordLine && !onTop) PasswordWarningLine()
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
@@ -324,6 +326,7 @@ private fun BarAndPage(
                         slots.pageMenu()
                     }
                 }
+                if (passwordLine && onTop) PasswordWarningLine(Modifier.padding(bottom = BAR_GAP))
                 if (onTop) LoadProgress(tab)
             }
         }

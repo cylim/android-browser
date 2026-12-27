@@ -910,6 +910,7 @@
     <string name="custom_suggest_explanation" formatted="false">Se le piden sugerencias mientras escribes, con %s donde va el texto. Debe estar en el mismo sitio que la dirección de búsqueda.</string>
     <string name="custom_search_add">Añadir un buscador…</string>
     <string name="custom_search_add_site">Añadir la búsqueda de %1$s</string>
+    <string name="custom_search_add_named">Añadir %1$s, la búsqueda de %2$s</string>
     <string name="custom_search_site_failed">No se puede añadir la búsqueda de %1$s</string>
     <string name="edit_search_engine">Editar %1$s</string>
     <string name="search_keyword_hint">Escribe la palabra clave de un buscador y un espacio para buscar una vez con él, como @bing cats.</string>
@@ -1056,11 +1057,12 @@
     <string name="new_window">Nueva ventana</string>
     <string name="open_in_new_window">Abrir en una ventana nueva</string>
     <string name="open_in_other_window">Abrir en la otra ventana</string>
-    <string name="move_to_other_window">Mover a la otra ventana</string>
+    <string name="move_to_window">Mover a %1$s en la otra ventana</string>
     <string name="move_to_window_title">¿Mover a %1$s?</string>
     <string name="move_to_window_body">Esta pestaña se cierra aquí y la página se vuelve a cargar en %1$s, en la otra ventana. Se perderá lo escrito en formularios sin enviar.</string>
     <string name="move_confirm">Mover</string>
     <string name="in_other_window">En la otra ventana</string>
+    <string name="in_window_off_screen">En una ventana que no está en pantalla</string>
     <string name="opened_in_other_window">Abierto en la otra ventana</string>
     <string name="extension_paused_other_window">En pausa mientras %1$s se muestra en la otra ventana</string>
     <string name="extension_optional_permissions">Solo si lo permites</string>

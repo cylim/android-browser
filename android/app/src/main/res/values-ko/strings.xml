@@ -868,6 +868,7 @@
     <string name="custom_suggest_explanation" formatted="false">입력하는 동안 추천을 요청하는 주소로, %s 자리에 입력한 텍스트가 들어갑니다. 검색 주소와 같은 사이트에 있어야 합니다.</string>
     <string name="custom_search_add">검색 엔진 추가…</string>
     <string name="custom_search_add_site">%1$s 검색 추가</string>
+    <string name="custom_search_add_named">%1$s 추가(%2$s 검색)</string>
     <string name="custom_search_site_failed">%1$s 검색을 추가할 수 없습니다</string>
     <string name="edit_search_engine">%1$s 수정</string>
     <string name="search_keyword_hint">검색 엔진의 키워드와 공백을 입력하면 그 검색 엔진으로 한 번 검색합니다. 예: @bing cats</string>
@@ -1004,11 +1005,12 @@
     <string name="new_window">새 창</string>
     <string name="open_in_new_window">새 창에서 열기</string>
     <string name="open_in_other_window">다른 창에서 열기</string>
-    <string name="move_to_other_window">다른 창으로 이동</string>
+    <string name="move_to_window">다른 창의 %1$s(으)로 이동</string>
     <string name="move_to_window_title">%1$s(으)로 이동할까요?</string>
     <string name="move_to_window_body">이 탭은 여기서 닫히고 다른 창의 %1$s에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>
     <string name="move_confirm">이동</string>
     <string name="in_other_window">다른 창에 있음</string>
+    <string name="in_window_off_screen">화면에 없는 창에 있음</string>
     <string name="opened_in_other_window">다른 창에서 열었습니다</string>
     <string name="extension_paused_other_window">%1$s이(가) 다른 창에 표시되는 동안 일시중지됨</string>
     <string name="extension_optional_permissions">허용한 경우에만</string>

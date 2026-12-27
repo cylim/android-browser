@@ -931,6 +931,7 @@
     <string name="custom_suggest_explanation" formatted="false">У него запрашиваются подсказки при вводе, %s заменяется текстом. Он должен быть на том же сайте, что и адрес поиска.</string>
     <string name="custom_search_add">Добавить поисковую систему…</string>
     <string name="custom_search_add_site">Добавить поиск %1$s</string>
+    <string name="custom_search_add_named">Добавить %1$s, поиск %2$s</string>
     <string name="custom_search_site_failed">Не удаётся добавить поиск %1$s</string>
     <string name="edit_search_engine">Изменить %1$s</string>
     <string name="search_keyword_hint">Введите ключевое слово поисковой системы и пробел, чтобы один раз искать в ней, например @bing cats.</string>
@@ -1082,11 +1083,12 @@
     <string name="new_window">Новое окно</string>
     <string name="open_in_new_window">Открыть в новом окне</string>
     <string name="open_in_other_window">Открыть в другом окне</string>
-    <string name="move_to_other_window">Переместить в другое окно</string>
+    <string name="move_to_window">Переместить в профиль %1$s в другом окне</string>
     <string name="move_to_window_title">Переместить в %1$s?</string>
     <string name="move_to_window_body">Эта вкладка закроется здесь, а страница заново загрузится в %1$s, в другом окне. Неотправленные данные форм будут потеряны.</string>
     <string name="move_confirm">Переместить</string>
     <string name="in_other_window">В другом окне</string>
+    <string name="in_window_off_screen">В окне, которого нет на экране</string>
     <string name="opened_in_other_window">Открыто в другом окне</string>
     <string name="extension_paused_other_window">Приостановлено, пока %1$s открыт в другом окне</string>
     <string name="extension_optional_permissions">Только с вашего разрешения</string>

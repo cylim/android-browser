@@ -48,6 +48,9 @@ import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.DropdownMenuItem
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flatMapLatest
 import java.time.Instant
 import java.time.LocalDate
@@ -116,7 +119,8 @@ fun rememberHistoryState(library: LibraryUi): HistoryState {
     val source = library.history
     LaunchedEffect(source) {
         snapshotFlow { state.query to state.limit }
-            .flatMapLatest { (text, limit) -> source(text, limit) }
+            .flatMapLatest { (text, limit) -> source(text, limit).rereadAtMostEvery(HISTORY_REREAD_MS) }
+            .distinctUntilChanged()
             .collect { state.visits = it }
     }
     return state
@@ -338,6 +342,21 @@ internal fun PanelSearchField(query: String, onChange: (String) -> Unit, placeho
 
 /** How many visits the history list reads at a time. */
 const val HISTORY_PAGE = 200
+
+/** How long the open history waits after a read before it reads the visits that came meanwhile. */
+private const val HISTORY_REREAD_MS = 500L
+
+/**
+ * The reads of [this] Room flow, which reads again on each write to its table, a visit or a
+ * title, at most one each [ms]: it waits after each, and Room keeps one signal for the writes
+ * meanwhile. A new search or page count starts a new flow at once.
+ */
+private fun <T> Flow<T>.rereadAtMostEvery(ms: Long): Flow<T> = flow {
+    collect {
+        emit(it)
+        delay(ms)
+    }
+}
 
 /** Whether [host] is an IPv4 or IPv6 address rather than a name. */
 internal fun isIpAddress(host: String): Boolean = ':' in host || host.split('.').let { parts -> parts.size == 4 && parts.all { it.isNotEmpty() && it.all(Char::isDigit) } }

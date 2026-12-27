@@ -868,6 +868,7 @@
     <string name="custom_suggest_explanation" formatted="false">Được hỏi để gợi ý khi bạn gõ, với %s ở chỗ của văn bản. Địa chỉ này phải cùng trang web với địa chỉ tìm kiếm.</string>
     <string name="custom_search_add">Thêm công cụ tìm kiếm…</string>
     <string name="custom_search_add_site">Thêm tìm kiếm của %1$s</string>
+    <string name="custom_search_add_named">Thêm %1$s, tìm kiếm của %2$s</string>
     <string name="custom_search_site_failed">Không thể thêm tìm kiếm của %1$s</string>
     <string name="edit_search_engine">Sửa %1$s</string>
     <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
@@ -1004,11 +1005,12 @@
     <string name="new_window">Cửa sổ mới</string>
     <string name="open_in_new_window">Mở trong cửa sổ mới</string>
     <string name="open_in_other_window">Mở trong cửa sổ kia</string>
-    <string name="move_to_other_window">Chuyển sang cửa sổ kia</string>
+    <string name="move_to_window">Chuyển sang %1$s trong cửa sổ kia</string>
     <string name="move_to_window_title">Chuyển sang %1$s?</string>
     <string name="move_to_window_body">Thẻ này đóng ở đây và trang tải lại trong %1$s, ở cửa sổ kia. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
     <string name="move_confirm">Chuyển</string>
     <string name="in_other_window">Trong cửa sổ kia</string>
+    <string name="in_window_off_screen">Trong một cửa sổ không hiện trên màn hình</string>
     <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
     <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
     <string name="extension_optional_permissions">Chỉ khi bạn cho phép</string>

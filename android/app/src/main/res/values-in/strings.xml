@@ -868,6 +868,7 @@
     <string name="custom_suggest_explanation" formatted="false">Dimintai saran saat Anda mengetik, dengan %s di tempat teks. Alamat ini harus berada di situs yang sama dengan alamat penelusuran.</string>
     <string name="custom_search_add">Tambahkan mesin pencari…</string>
     <string name="custom_search_add_site">Tambahkan pencarian %1$s</string>
+    <string name="custom_search_add_named">Tambahkan %1$s, pencarian %2$s</string>
     <string name="custom_search_site_failed">Pencarian %1$s tidak dapat ditambahkan</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Ketik kata kunci mesin pencari dan spasi untuk menelusuri dengannya sekali, seperti @bing cats.</string>
@@ -1004,11 +1005,12 @@
     <string name="new_window">Jendela baru</string>
     <string name="open_in_new_window">Buka di jendela baru</string>
     <string name="open_in_other_window">Buka di jendela lain</string>
-    <string name="move_to_other_window">Pindahkan ke jendela lain</string>
+    <string name="move_to_window">Pindahkan ke %1$s di jendela lain</string>
     <string name="move_to_window_title">Pindahkan ke %1$s?</string>
     <string name="move_to_window_body">Tab ini ditutup di sini dan halaman dimuat ulang di %1$s, di jendela lain. Isian formulir yang belum dikirim akan hilang.</string>
     <string name="move_confirm">Pindahkan</string>
     <string name="in_other_window">Di jendela lain</string>
+    <string name="in_window_off_screen">Di jendela yang tidak ada di layar</string>
     <string name="opened_in_other_window">Dibuka di jendela lain</string>
     <string name="extension_paused_other_window">Dijeda selama %1$s tampil di jendela lain</string>
     <string name="extension_optional_permissions">Hanya jika Anda izinkan</string>

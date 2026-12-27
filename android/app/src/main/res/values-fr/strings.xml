@@ -910,6 +910,7 @@
     <string name="custom_suggest_explanation" formatted="false">Sollicitée pour des suggestions pendant la saisie, avec %s à la place du texte. Elle doit être sur le même site que l\'adresse de recherche.</string>
     <string name="custom_search_add">Ajouter un moteur de recherche…</string>
     <string name="custom_search_add_site">Ajouter la recherche de %1$s</string>
+    <string name="custom_search_add_named">Ajouter %1$s, la recherche de %2$s</string>
     <string name="custom_search_site_failed">Impossible d\'ajouter la recherche de %1$s</string>
     <string name="edit_search_engine">Modifier %1$s</string>
     <string name="search_keyword_hint">Saisissez le mot-clé d\'un moteur de recherche et un espace pour l\'utiliser une fois, comme @bing cats.</string>
@@ -1056,11 +1057,12 @@
     <string name="new_window">Nouvelle fenêtre</string>
     <string name="open_in_new_window">Ouvrir dans une nouvelle fenêtre</string>
     <string name="open_in_other_window">Ouvrir dans l\'autre fenêtre</string>
-    <string name="move_to_other_window">Déplacer vers l\'autre fenêtre</string>
+    <string name="move_to_window">Déplacer vers %1$s dans l\'autre fenêtre</string>
     <string name="move_to_window_title">Déplacer vers %1$s ?</string>
     <string name="move_to_window_body">Cet onglet se ferme ici, et la page se recharge dans %1$s, dans l\'autre fenêtre. Ce qui a été saisi dans un formulaire non envoyé sera perdu.</string>
     <string name="move_confirm">Déplacer</string>
     <string name="in_other_window">Dans l\'autre fenêtre</string>
+    <string name="in_window_off_screen">Dans une fenêtre qui n\'est pas à l\'écran</string>
     <string name="opened_in_other_window">Ouvert dans l\'autre fenêtre</string>
     <string name="extension_paused_other_window">En pause tant que %1$s est affiché dans l\'autre fenêtre</string>
     <string name="extension_optional_permissions">Seulement si vous l\'autorisez</string>

@@ -13,6 +13,7 @@ import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.download.Download
@@ -52,8 +53,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -1163,8 +1166,8 @@ class BrowserStateTest {
         runBlocking {
             listOf(personal, work).forEach { profile ->
                 val id = profile.id.value.toLong()
-                database.history().record(HistoryEntity(profileId = id, url = "https://old.example/", visitedAt = earlier), HistoryRepository.MAX_VISITS)
-                database.history().record(HistoryEntity(profileId = id, url = "https://new.example/", visitedAt = now - 60_000), HistoryRepository.MAX_VISITS)
+                database.history().record(HistoryEntity(profileId = id, url = "https://old.example/", visitedAt = earlier), HistoryBound(most = HistoryRepository.MAX_VISITS))
+                database.history().record(HistoryEntity(profileId = id, url = "https://new.example/", visitedAt = now - 60_000), HistoryBound(most = HistoryRepository.MAX_VISITS))
                 tabs.closeRemembering(tabs.open(profile.id), "https://old-tab.example/", "Old", earlier)
                 tabs.closeRemembering(tabs.open(profile.id), "https://new-tab.example/", "New", now - 60_000)
             }
@@ -3075,26 +3078,48 @@ class BrowserStateTest {
     }
 
     @Test
-    fun closeAllTabsClosesEveryTabRemembersThePagesAndLeavesAnEmptyOne() {
-        TestServer(mapOf("/first" to "<title>first</title>", "/second" to "<title>second</title>")).use { server ->
+    fun closeAllTabsClosesEveryTabInOneStepAndOneUndoBringsEveryPageBack() {
+        val count = 15
+        TestServer((0 until count).associate { "/p$it" to "<title>p$it</title>" }).use { server ->
             val browser = newBrowser()
             val profile = active(browser).profile
             val first = active(browser).selected
-            load(show(browser, first.id), server.url("/first"), "first")
-            onMain { browser.openTab(profile) }
-            await("second tab") { browser.active.value?.tabs?.size == 2 }
-            val second = active(browser).selected
-            load(show(browser, second.id), server.url("/second"), "second")
-            awaitSaved(browser, first.id, server.url("/first"), "first")
-            awaitSaved(browser, second.id, server.url("/second"), "second")
+            load(show(browser, first.id), server.url("/p0"), "p0")
+            awaitSaved(browser, first.id, server.url("/p0"), "p0")
+            (1 until count).forEach { n -> runBlocking { tabs.openBehind(profile.id, server.url("/p$n"))!! } }
+            await("all listed") { browser.active.value?.tabs?.size == count }
+            val order = active(browser).tabs.map { it.id }
             onMain { browser.openPrivateTab(profile) }
-            await("private tab") { browser.active.value?.tabs?.size == 3 }
+            await("private tab") { browser.active.value?.tabs?.size == count + 1 }
+            onMain { browser.selectTab(profile, first.id) }
+            show(browser, first.id)
+            // The Tab list changes once for the whole close, not once for each Tab.
+            val lists = java.util.concurrent.atomic.AtomicInteger()
+            val watching = CoroutineScope(Dispatchers.Default).launch { tabs.tabs(profile.id).drop(1).collect { lists.incrementAndGet() } }
+            Thread.sleep(500)
 
             onMain { browser.closeAllTabs() }
             await("one empty Tab left") { browser.active.value?.tabs?.let { it.size == 1 && it.single().url == null } == true }
-            await("both pages listed") { browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet() == setOf(server.url("/first"), server.url("/second")) }
-            // Confirmed first, so no "Undo" for the last of them.
-            assertTrue(browser.justClosed.isEmpty())
+            await("one offer for every page") { browser.justClosed.size == count }
+            assertEquals((0 until count).map { server.url("/p$it") }.toSet(), browser.recentlyClosed.value?.second.orEmpty().map { it.url }.toSet())
+            Thread.sleep(500)
+            watching.cancel()
+            assertTrue("the Tab list changed ${lists.get()} times", lists.get() <= 3)
+
+            onMain { browser.undoClose() }
+            await("every page back in its place") { browser.active.value?.tabs?.map { it.id } == order }
+            assertEquals(first.id, active(browser).selected.id)
+            await("off the list") { browser.recentlyClosed.value?.second.orEmpty().isEmpty() }
+
+            // Closed again and the offer let go: Recently closed keeps its latest 10.
+            onMain { browser.closeAllTabs() }
+            await("closed again") { browser.justClosed.size == count }
+            onMain { browser.endUndo() }
+            val end = System.currentTimeMillis() + 10_000
+            while (closedRows(profile.id) != 10) {
+                check(System.currentTimeMillis() < end) { "Recently closed kept ${closedRows(profile.id)}" }
+                Thread.sleep(100)
+            }
         }
     }
 

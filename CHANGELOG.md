@@ -777,6 +777,18 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The Data safety notes, the App content answers and the store listing name the local network permission that Android 17 asks for when you open a router or a printer by its address.
 
+### Everyday use, round seven, 2026-12-28
+
+- History keeps every visit of the last 90 days, as Chrome does, and at least the latest 5,000 of any age, where it kept only the latest 5,000. 50,000 visits at most bound its space. The address field's suggestions read one row for each page, so a letter still takes about 16 ms at 50,000 visits on the emulator, and a visit about 2 ms.
+- Among pages that match alike, the suggestions keep a page visited lately ahead of one visited more often long ago, before ranking them, not only after.
+- The open history reads its visits again at most twice a second while pages load beside it.
+- Links to pages in the Profile's history show in the visited color. Another Profile never sees them, and a Private Tab neither shows nor tells them. While another Profile or a Private Tab has a page open, a visit shows in pages loaded after it.
+- Close all Tabs closes them in one step and offers Undo, which brings every page back. Close Tabs after 30 days closes each Profile's old Tabs in one step too.
+- A Tab's menu names the Profile of the other window: "Move to Work in the other window". The Profile sheet says "In a window that isn't on screen" for the other window's Profile while that window is away.
+- The offer to add a site's search uses the name its page gives it: "Add Wiki, the search of wiki.example".
+- The Sidebar widens with Android's text size, up to 403dp at 200%, and the page keeps at least 552dp beside it.
+- On a phone, typing a password on a page that isn't secure shows "Not secure for passwords" on a line above the bar, and the field keeps the site's name.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

@@ -158,13 +158,17 @@ class TabsUi(
     }
 }
 
+/** A Tab menu's item, [label], and what choosing it does. */
+class MenuAction(val label: String, val run: () -> Unit)
+
 /**
- * "Move to the other window" for each Tab, or null for one that can't go: a Move to the Profile
- * the other browser window shows (SPEC, "Two browser windows"). Only a saved Tab with an address
- * moves (ADR 0003). The Move's question comes first, naming that Profile, with Move and Cancel.
+ * "Move to <Profile> in the other window" for each Tab, or null for one that can't go: a Move to
+ * the Profile the other browser window shows (SPEC, "Two browser windows"). Only a saved Tab with
+ * an address moves (ADR 0003). The Move's question comes first, naming that Profile, with Move and
+ * Cancel.
  */
 @Composable
-fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> (() -> Unit)? {
+fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> MenuAction? {
     var asking by remember { mutableStateOf<SavedTab?>(null) }
     val target = tabs.otherWindow
     val tab = asking
@@ -184,7 +188,8 @@ fun rememberOtherWindowMove(tabs: TabsUi): (SavedTab) -> (() -> Unit)? {
             dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
-    return { candidate -> if (target != null && !candidate.isPrivate && candidate.url != null) ({ asking = candidate }) else null }
+    val label = target?.let { stringResource(R.string.move_to_window, it.name) }
+    return { candidate -> if (label != null && !candidate.isPrivate && candidate.url != null) MenuAction(label) { asking = candidate } else null }
 }
 
 /** A Tab's name in lists: its title, else its host, else "New Tab" or "New Private Tab". */
@@ -741,8 +746,8 @@ private fun TabRow(
     onPin: (() -> Unit)?,
     /** Opens "Move to Folder…" for an ordinary Tab (SPEC, "Tabs in Folders"). */
     onFolder: (() -> Unit)? = null,
-    /** "Move to the other window", while another browser window is open. */
-    onOtherWindow: (() -> Unit)? = null,
+    /** "Move to <Profile> in the other window", while another browser window is open. */
+    onOtherWindow: MenuAction? = null,
     onMoveUp: (() -> Unit)? = null,
     onMoveDown: (() -> Unit)? = null,
     drag: ((openMenu: () -> Unit) -> Modifier)? = null,
@@ -840,8 +845,8 @@ private fun TabRow(
         if (hasMenu) {
             DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
                 @Composable
-                fun Item(text: Int, tag: String, icon: ImageVector, onClick: () -> Unit) = DropdownMenuItem(
-                    text = { Text(stringResource(text)) },
+                fun Item(text: String, tag: String, icon: ImageVector, onClick: () -> Unit) = DropdownMenuItem(
+                    text = { Text(text) },
                     leadingIcon = { Icon(icon, contentDescription = null) },
                     onClick = {
                         menu = false
@@ -849,12 +854,12 @@ private fun TabRow(
                     },
                     modifier = Modifier.testTag(tag),
                 )
-                if (onPin != null) Item(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, onPin)
-                if (onFolder != null) Item(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, onFolder)
-                if (onOtherWindow != null) Item(R.string.move_to_other_window, "tab-other-window", Icons.AutoMirrored.Filled.ExitToApp, onOtherWindow)
-                if (onMoveUp != null) Item(R.string.move_up, "tab-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
-                if (onMoveDown != null) Item(R.string.move_down, "tab-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
-                if (onSelectTabs != null) Item(R.string.select_tabs, "tab-select", Icons.Filled.Check, onSelectTabs)
+                if (onPin != null) Item(stringResource(R.string.pin_tab), "tab-pin", JrnyIcons.Pin, onPin)
+                if (onFolder != null) Item(stringResource(R.string.move_tab_to_folder), "tab-folder", JrnyIcons.Folder, onFolder)
+                if (onOtherWindow != null) Item(onOtherWindow.label, "tab-other-window", Icons.AutoMirrored.Filled.ExitToApp, onOtherWindow.run)
+                if (onMoveUp != null) Item(stringResource(R.string.move_up), "tab-up", Icons.Filled.KeyboardArrowUp, onMoveUp)
+                if (onMoveDown != null) Item(stringResource(R.string.move_down), "tab-down", Icons.Filled.KeyboardArrowDown, onMoveDown)
+                if (onSelectTabs != null) Item(stringResource(R.string.select_tabs), "tab-select", Icons.Filled.Check, onSelectTabs)
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.close_tab)) },
                     leadingIcon = { Icon(Icons.Filled.Close, contentDescription = null) },

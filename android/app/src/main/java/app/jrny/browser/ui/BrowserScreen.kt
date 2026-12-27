@@ -137,7 +137,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
     } else {
         null
     }
-    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editingId = it?.id?.value ?: NEW_PROFILE_DRAFT }, reorder = browser::reorderProfiles, elsewhere = elsewhere, openInWindow = openInWindow)
+    val profiles = ProfilesUi(all, profile, pending, browser::switchTo, edit = { editingId = it?.id?.value ?: NEW_PROFILE_DRAFT }, reorder = browser::reorderProfiles, elsewhere = elsewhere, elsewhereOnScreen = browser.otherWindowOnScreen, openInWindow = openInWindow)
     // Only the Active Profile's own bookmarks; none while they are still being read.
     val pinned = browser.pinned.collectAsState().value?.takeIf { it.first == profile.id }?.second.orEmpty()
     val startPagePages by browser.startPagePages.collectAsState()

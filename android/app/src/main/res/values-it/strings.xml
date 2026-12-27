@@ -910,6 +910,7 @@
     <string name="custom_suggest_explanation" formatted="false">Gli vengono chiesti suggerimenti mentre scrivi, con %s al posto del testo. Deve essere sullo stesso sito dell\'indirizzo di ricerca.</string>
     <string name="custom_search_add">Aggiungi un motore di ricerca…</string>
     <string name="custom_search_add_site">Aggiungi la ricerca di %1$s</string>
+    <string name="custom_search_add_named">Aggiungi %1$s, la ricerca di %2$s</string>
     <string name="custom_search_site_failed">Impossibile aggiungere la ricerca di %1$s</string>
     <string name="edit_search_engine">Modifica %1$s</string>
     <string name="search_keyword_hint">Scrivi la parola chiave di un motore di ricerca e uno spazio per cercare una volta con esso, come @bing cats.</string>
@@ -1056,11 +1057,12 @@
     <string name="new_window">Nuova finestra</string>
     <string name="open_in_new_window">Apri in una nuova finestra</string>
     <string name="open_in_other_window">Apri nell\'altra finestra</string>
-    <string name="move_to_other_window">Sposta nell\'altra finestra</string>
+    <string name="move_to_window">Sposta in %1$s nell\'altra finestra</string>
     <string name="move_to_window_title">Spostare in %1$s?</string>
     <string name="move_to_window_body">Questa scheda si chiude qui e la pagina si ricarica in %1$s, nell\'altra finestra. Quanto inserito nei moduli non inviati andrà perso.</string>
     <string name="move_confirm">Sposta</string>
     <string name="in_other_window">Nell\'altra finestra</string>
+    <string name="in_window_off_screen">In una finestra che non è sullo schermo</string>
     <string name="opened_in_other_window">Aperto nell\'altra finestra</string>
     <string name="extension_paused_other_window">In pausa finché %1$s è mostrato nell\'altra finestra</string>
     <string name="extension_optional_permissions">Solo se lo consenti</string>

@@ -215,7 +215,7 @@ private fun TabCard(
     onClose: () -> Unit,
     onPin: (() -> Unit)?,
     onFolder: (() -> Unit)?,
-    onOtherWindow: (() -> Unit)?,
+    onOtherWindow: MenuAction?,
     onMoveLeft: (() -> Unit)?,
     onMoveRight: (() -> Unit)?,
     onSelectTabs: () -> Unit,
@@ -307,7 +307,7 @@ private fun TabCard(
             val close = { menu = false }
             onPin?.let { HoldMenuItem(R.string.pin_tab, "tab-pin", JrnyIcons.Pin, close, it) }
             onFolder?.let { HoldMenuItem(R.string.move_tab_to_folder, "tab-folder", JrnyIcons.Folder, close, it) }
-            onOtherWindow?.let { HoldMenuItem(R.string.move_to_other_window, "tab-other-window", Icons.AutoMirrored.Filled.ExitToApp, close, it) }
+            onOtherWindow?.let { HoldMenuItem(it.label, "tab-other-window", Icons.AutoMirrored.Filled.ExitToApp, close, it.run) }
             // The arrows point where the card goes on screen, in either direction of writing.
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val left = if (rtl) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.AutoMirrored.Filled.KeyboardArrowLeft

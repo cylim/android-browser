@@ -619,7 +619,8 @@ data class VisitAddress(val id: Long, val url: String)
     foreignKeys = [
         ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
     ],
-    indices = [Index("profileId", "visitedAt")],
+    // The second index finds the visits of one page, for HistoryPages' triggers.
+    indices = [Index("profileId", "visitedAt"), Index("profileId", "url", "visitedAt")],
 )
 data class HistoryEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -650,23 +651,38 @@ abstract class HistoryDao {
 
     /**
      * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
-     * differ only after `#` are one page.
+     * differ only after `#` are one page. The pages are looked for among the 200 addresses
+     * visited last, so a visit reads a few rows, not every page: grouping the whole history took
+     * 40 ms at 50,000 visits on a laptop, on each visit.
      */
     @Query(
-        "SELECT * FROM history WHERE profileId = :profileId AND $PAGE IN " +
-            "(SELECT $PAGE FROM history WHERE profileId = :profileId GROUP BY 1 ORDER BY MAX(visitedAt) DESC LIMIT :pages) " +
-            "ORDER BY visitedAt DESC, id DESC",
+        "WITH recent AS (SELECT url, $PAGE AS page, lastVisited FROM history_pages WHERE profileId = :profileId " +
+            "ORDER BY lastVisited DESC LIMIT 200), " +
+            "kept AS (SELECT page FROM recent GROUP BY page ORDER BY MAX(lastVisited) DESC LIMIT :pages) " +
+            "SELECT * FROM history WHERE profileId = :profileId AND url IN (SELECT url FROM recent WHERE page IN kept) " +
+            // The + keeps SQLite from walking every visit in time order to save a sort of a few rows.
+            "ORDER BY +visitedAt DESC, id DESC",
     )
     abstract fun recentPages(profileId: Long, pages: Int): Flow<List<HistoryEntity>>
 
     @Insert
     protected abstract suspend fun insertRow(visit: HistoryEntity): Long
 
+    /** Deletes the Profile's oldest visits beyond [bound]. */
+    suspend fun trim(profileId: Long, bound: HistoryBound) = trim(profileId, bound.since, bound.least, bound.most)
+
+    /**
+     * Deletes the oldest visits past the latest [most], and those before [since] past the latest
+     * [least]. It counts the visits on the index and reads only those that go: keeping the newest
+     * by id, as before, read every kept row on each visit.
+     */
     @Query(
-        "DELETE FROM history WHERE profileId = :profileId AND id NOT IN " +
-            "(SELECT id FROM history WHERE profileId = :profileId ORDER BY visitedAt DESC, id DESC LIMIT :keep)",
+        "DELETE FROM history WHERE id IN (SELECT id FROM history WHERE profileId = :profileId ORDER BY visitedAt, id " +
+            "LIMIT max(0, (SELECT COUNT(*) FROM history WHERE profileId = :profileId) - :most)) " +
+            "OR id IN (SELECT id FROM history WHERE profileId = :profileId AND visitedAt < :since ORDER BY visitedAt, id " +
+            "LIMIT max(0, (SELECT COUNT(*) FROM history WHERE profileId = :profileId) - :least))",
     )
-    protected abstract suspend fun trim(profileId: Long, keep: Int)
+    protected abstract suspend fun trim(profileId: Long, since: Long, least: Int, most: Int)
 
     /** Gives the Profile's latest visit of [url] its page title, once the page has reported it. */
     suspend fun setTitle(profileId: Long, url: String, title: String) = setTitle(profileId, url, title, SearchText.ofVisit(url, title))
@@ -678,29 +694,23 @@ abstract class HistoryDao {
     protected abstract suspend fun setTitle(profileId: Long, url: String, title: String, search: String)
 
     /**
-     * The pages of [profileId]'s whole history whose address or a title contains [folded], text
-     * folded by [SearchText], each once: how often and when last it was visited, and its latest
-     * title. Those whose site starts with it come first, then the most visited, at most [limit].
-     *
-     * The title is looked up only for the pages kept. Android 10's SQLite would look it up for
-     * every page that matches before it sorts them, which took over a second at 5,000 visits. The
-     * outer LIMIT keeps SQLite from merging the two queries back into one.
+     * The pages of [profileId]'s whole history whose address or latest title contains [folded],
+     * text folded by [SearchText], each once ([HistoryPageEntity]). Those whose site starts with
+     * it come first, then those where it starts a word, then the most used at [now]: their visits
+     * and how lately, a rough match for [app.jrny.browser.library.PageRanking.frecency], which
+     * SQLite can't compute without log and pow. At most [limit].
      */
     @Query(
-        "SELECT url, visits, lastVisited, " +
-            "COALESCE((SELECT named.title FROM history AS named WHERE named.profileId = :profileId AND named.url = page.url " +
-            "AND named.title != '' ORDER BY named.visitedAt DESC LIMIT 1), '') AS title " +
-            "FROM (SELECT url, COUNT(*) AS visits, MAX(visitedAt) AS lastVisited, " +
-            "(instr(MAX(history.search), 'http://' || :folded) = 1 OR instr(MAX(history.search), 'https://' || :folded) = 1 " +
-            "OR instr(MAX(history.search), 'http://www.' || :folded) = 1 OR instr(MAX(history.search), 'https://www.' || :folded) = 1) AS siteFirst, " +
-            "(instr(MAX(history.search), '.' || :folded) > 0 OR instr(MAX(history.search), char(10) || :folded) > 0 " +
-            "OR instr(MAX(history.search), ' ' || :folded) > 0) AS wordFirst " +
-            "FROM history WHERE profileId = :profileId GROUP BY url " +
-            "HAVING SUM(instr(history.search, :folded) > 0) > 0 " +
-            "ORDER BY siteFirst DESC, wordFirst DESC, visits DESC, lastVisited DESC LIMIT :limit) AS page " +
-            "ORDER BY siteFirst DESC, wordFirst DESC, visits DESC, lastVisited DESC LIMIT :limit",
+        "SELECT url, title, visits, lastVisited FROM (SELECT url, title, visits, lastVisited, " +
+            "(instr(search, 'http://' || :folded) = 1 OR instr(search, 'https://' || :folded) = 1 " +
+            "OR instr(search, 'http://www.' || :folded) = 1 OR instr(search, 'https://www.' || :folded) = 1) AS siteFirst, " +
+            "(instr(search, '.' || :folded) > 0 OR instr(search, char(10) || :folded) > 0 " +
+            "OR instr(search, ' ' || :folded) > 0) AS wordFirst " +
+            "FROM history_pages WHERE profileId = :profileId AND instr(search, :folded) > 0) " +
+            "ORDER BY siteFirst DESC, wordFirst DESC, " +
+            "(visits + 1) * 1.0 / (1 + max(0, :now - lastVisited) / $MONTH_MS) DESC, lastVisited DESC LIMIT :limit",
     )
-    abstract suspend fun matching(profileId: Long, folded: String, limit: Int): List<VisitedPage>
+    abstract suspend fun matching(profileId: Long, folded: String, now: Long, limit: Int): List<VisitedPage>
 
     @Query("DELETE FROM history WHERE id IN (:ids)")
     protected abstract suspend fun deleteSome(ids: List<Long>)
@@ -712,6 +722,14 @@ abstract class HistoryDao {
     /** Deletes [profileId]'s visits since [since], in milliseconds since the epoch. */
     @Query("DELETE FROM history WHERE profileId = :profileId AND visitedAt >= :since")
     abstract suspend fun clear(profileId: Long, since: Long)
+
+    /** Which of [urls] [profileId] has visited. */
+    @Query("SELECT url FROM history_pages WHERE profileId = :profileId AND url IN (:urls)")
+    abstract suspend fun visitedOf(profileId: Long, urls: List<String>): List<String>
+
+    /** Each address [profileId] has visited, once. */
+    @Query("SELECT url FROM history_pages WHERE profileId = :profileId")
+    abstract suspend fun pageAddresses(profileId: Long): List<String>
 
     /** The address of each of [profileId]'s visits, to find a site's in Kotlin, which knows its subdomains. */
     @Query("SELECT id, url FROM history WHERE profileId = :profileId")
@@ -733,7 +751,7 @@ abstract class HistoryDao {
      * so it can be taken back, or null for a Profile that is gone.
      */
     @Transaction
-    open suspend fun record(visit: HistoryEntity, keep: Int): RecordedVisit? {
+    open suspend fun record(visit: HistoryEntity, keep: HistoryBound): RecordedVisit? {
         if (!profileIsLive(visit.profileId)) return null
         val latest = latest(visit.profileId)
         if (latest != null && latest.url == visit.url) {
@@ -749,8 +767,17 @@ abstract class HistoryDao {
     protected abstract suspend fun profileIsLive(profileId: Long): Boolean
 }
 
+/** 30 days in milliseconds, as SQL. */
+private const val MONTH_MS = "2592000000.0"
+
 /** A visit's address without its fragment, in SQL: the page it is of. */
 private const val PAGE = "(CASE WHEN instr(url, '#') > 0 THEN substr(url, 1, instr(url, '#') - 1) ELSE url END)"
+
+/**
+ * How many visits a Profile keeps: every visit since [since], in milliseconds since the epoch, and
+ * at least its latest [least] whatever their age, but never more than its latest [most].
+ */
+data class HistoryBound(val most: Int, val least: Int = most, val since: Long = Long.MIN_VALUE)
 
 /** A page of a Profile's history, with every visit to its address counted ([HistoryDao.matching]). */
 data class VisitedPage(val url: String, val title: String, val visits: Int, val lastVisited: Long)
@@ -1356,9 +1383,9 @@ abstract class ShortcutDao {
         SiteRuleEntity::class, FolderEntity::class, SiteSettingEntity::class, ClosedTabEntity::class, ShortcutEntity::class,
         app.jrny.browser.library.ReadingEntity::class, LimitedExtensionEntity::class, ExtensionProfileEntity::class,
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
-        RemovedBookmarkEntity::class,
+        RemovedBookmarkEntity::class, HistoryPageEntity::class,
     ],
-    version = 28,
+    version = 29,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1388,6 +1415,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 25, to = 26),
         AutoMigration(from = 26, to = 27),
         AutoMigration(from = 27, to = 28),
+        AutoMigration(from = 28, to = 29, spec = HistoryPages.Fill::class),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {
@@ -1439,10 +1467,10 @@ abstract class JrnyDatabase : RoomDatabase() {
 
     companion object {
         fun open(context: Context): JrnyDatabase =
-            Room.databaseBuilder(context, JrnyDatabase::class.java, "jrny.db").build()
+            Room.databaseBuilder(context, JrnyDatabase::class.java, "jrny.db").addCallback(HistoryPages).build()
 
         /** A throwaway database for tests. */
         fun inMemory(context: Context): JrnyDatabase =
-            Room.inMemoryDatabaseBuilder(context, JrnyDatabase::class.java).build()
+            Room.inMemoryDatabaseBuilder(context, JrnyDatabase::class.java).addCallback(HistoryPages).build()
     }
 }

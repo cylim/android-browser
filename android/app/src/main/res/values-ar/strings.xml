@@ -973,6 +973,7 @@
     <string name="custom_suggest_explanation" formatted="false">يُطلب منه تقديم اقتراحات أثناء الكتابة، مع ⁦%s⁩ مكان النص. يجب أن يكون على الموقع نفسه الذي عليه عنوان البحث.</string>
     <string name="custom_search_add">إضافة محرك بحث…</string>
     <string name="custom_search_add_site">إضافة بحث %1$s</string>
+    <string name="custom_search_add_named">إضافة %1$s، بحث %2$s</string>
     <string name="custom_search_site_failed">لا يمكن إضافة بحث %1$s</string>
     <string name="edit_search_engine">تعديل %1$s</string>
     <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل ⁦@bing cats⁩.</string>
@@ -1134,11 +1135,12 @@
     <string name="new_window">نافذة جديدة</string>
     <string name="open_in_new_window">فتح في نافذة جديدة</string>
     <string name="open_in_other_window">فتح في النافذة الأخرى</string>
-    <string name="move_to_other_window">نقل إلى النافذة الأخرى</string>
+    <string name="move_to_window">نقل إلى %1$s في النافذة الأخرى</string>
     <string name="move_to_window_title">هل تريد النقل إلى %1$s؟</string>
     <string name="move_to_window_body">تُغلق علامة التبويب هذه هنا، وتُحمَّل الصفحة من جديد في %1$s، في النافذة الأخرى. ستضيع بيانات النماذج غير المحفوظة.</string>
     <string name="move_confirm">نقل</string>
     <string name="in_other_window">في النافذة الأخرى</string>
+    <string name="in_window_off_screen">في نافذة غير ظاهرة على الشاشة</string>
     <string name="opened_in_other_window">فُتح في النافذة الأخرى</string>
     <string name="extension_paused_other_window">متوقفة مؤقتًا ما دام %1$s ظاهرًا في النافذة الأخرى</string>
     <string name="extension_optional_permissions">فقط إذا سمحت بذلك</string>

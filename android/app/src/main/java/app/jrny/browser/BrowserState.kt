@@ -52,7 +52,6 @@ import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.HistoryRange
-import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.PinnedItem
 import app.jrny.browser.library.ProfilePages
@@ -848,8 +847,8 @@ class BrowserState(
     /** Closes this window: the activity sets it. */
     var onCloseWindow: () -> Unit = {}
 
-    /** True while the window is on screen, behind another app's window too. */
-    private var visible = false
+    /** True while the window is on screen, behind another app's window too. State, for [otherWindowOnScreen]. */
+    private var visible by mutableStateOf(false)
 
     /** Grows each time the shown Tab unloads while the window is away, so the window makes it live again on its return. */
     var shownReloads by mutableIntStateOf(0)
@@ -1040,7 +1039,7 @@ class BrowserState(
     fun siteSearch(saved: SavedTab): app.jrny.browser.settings.SiteSearch? {
         val page = live[saved.id]?.tab?.takeIf { !saved.isPrivate } ?: return null
         val site = app.jrny.browser.tab.displayHost(page.url).ifEmpty { return null }
-        return app.jrny.browser.settings.SiteSearch(site, page::hasOwnSearch, page::ownSearch)
+        return app.jrny.browser.settings.SiteSearch(site, page::ownSearchName, page::ownSearch)
     }
 
     /**
@@ -1080,6 +1079,7 @@ class BrowserState(
             onOpenBehind = { _, address -> openInNewTab(saved, address) },
             window = window,
             onSessionState = { backForward.changed(saved.id, saved.profileId, it) },
+            visitedOf = { urls -> history.visitedOf(saved.profileId, urls) },
         )
         val saving = scope.launch {
             page.drop(1).collect { (url, title) -> tabRepository.savePage(saved.id, url, title) }
@@ -1767,6 +1767,9 @@ class BrowserState(
     /** The Profile the other browser window shows, or null while there is no other. Compose state. */
     val otherWindowProfile: ProfileId? get() = windows.changes.let { windows.all.firstOrNull { it !== this }?.profile }
 
+    /** Whether the other browser window is on screen, not left behind or floating (SPEC, "Two browser windows"). */
+    val otherWindowOnScreen: Boolean get() = windows.changes.let { windows.all.firstOrNull { it !== this }?.let { it.visible && !it.floating } == true }
+
     /** This window got the focus: links and Profiles no window shows come here, and the extensions follow it. */
     fun focused() {
         windows.focused(this)
@@ -1817,11 +1820,12 @@ class BrowserState(
         if (!settings.value.closeOldTabs) return
         scope.launch {
             for (profile in profileRepository.profiles.first()) {
-                for (tab in tabRepository.tabs(profile.id).first().filter { it.isOld(now) }) {
-                    val page = closedPage(tab)
-                    retire(tab.id)
-                    if (page != null) tabRepository.closeRemembering(tab.id, page.first, page.second) else tabRepository.close(tab.id)
-                }
+                val old = tabRepository.tabs(profile.id).first().filter { it.isOld(now) }.ifEmpty { continue }
+                val pages = old.map { it.id to closedPage(it) }
+                old.forEach { retire(it.id) }
+                // In one step, then Recently closed keeps its 10, unless an "Undo" of the Profile's holds more.
+                tabRepository.closeAllRemembering(pages)
+                if (justClosed.firstOrNull()?.profileId != profile.id) closedTabRepository.trim(profile.id)
             }
         }
     }
@@ -1872,7 +1876,7 @@ class BrowserState(
     fun lockAll() = windows.lockAll()
 
     /** Whether this window floats in picture-in-picture, where it counts as off screen (SPEC, "Locks"). */
-    private var floating = false
+    private var floating by mutableStateOf(false)
 
     /**
      * The window floats in picture-in-picture, [isFloating], or opens again from it. Android only
@@ -2234,22 +2238,23 @@ class BrowserState(
 
     /**
      * Close all Tabs (SPEC, "Tab Overview"): closes every Tab of the Active Profile, its Private
-     * Tabs and open Pinned Tabs included. Pinned Tabs keep their bookmarks, and the web pages go on
-     * the list of recently closed Tabs, oldest first, so the newest are the ones it keeps. No
-     * "Undo" is offered: the person confirmed first. An empty Tab takes their place.
+     * Tabs and open Pinned Tabs included, in one step, as "Select Tabs" closes several. Pinned
+     * Tabs keep their bookmarks, and the web pages go on Recently closed, all of them while
+     * "Undo" is offered, which reopens them; Private Tabs end and can't come back. An empty Tab
+     * takes their place.
      */
     fun closeAllTabs() {
         val tabs = active.value?.tabs ?: return
-        val pages = tabs.associate { it.id to closedPage(it) }
+        val saved = tabs.filterNot { it.id.isPrivate }
+        val shown = shownId?.takeIf { id -> saved.any { it.id == id } }
+        val pages = saved.map { it.id to closedPage(it) }
         tabs.forEach { retire(it.id) }
         tabs.filter { it.id.isPrivate }.forEach { tab ->
             privateTabs.find(tab.id)?.let { privateTabs.close(it.profileId, tab.id) }?.let(::discard)
         }
         scope.launch {
-            for (tab in tabs.filterNot { it.id.isPrivate }) {
-                val page = pages[tab.id]
-                if (page != null) tabRepository.closeRemembering(tab.id, page.first, page.second) else tabRepository.close(tab.id)
-            }
+            val closed = tabRepository.closeAllRemembering(pages)
+            if (closed.isNotEmpty()) offerUndo(closed, shown?.takeIf { id -> closed.any { it.tabId == id } })
         }
     }
 
@@ -2686,7 +2691,7 @@ class BrowserState(
         val showing = live.entries
             .filter { (id, tab) -> id !in retired && tab.saved.profileId == profile.id && !tab.saved.isPrivate }
             .mapNotNull { it.value.tab.url }
-        val pages = if (visited) history.search(profile.id, "", HistoryRepository.MAX_VISITS).first().map { it.url } else emptyList()
+        val pages = if (visited) history.pageAddresses(profile.id) else emptyList()
         val kept = bookmarkRepository.bookmarks(profile.id).first().map { it.url } + tabRepository.tabs(profile.id).first().mapNotNull { it.url } + showing + pages
         siteIcons.keepOnly(profile.id, kept)
     }

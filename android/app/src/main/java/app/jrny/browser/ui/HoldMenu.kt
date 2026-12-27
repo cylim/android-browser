@@ -36,8 +36,13 @@ fun Modifier.holdForMenu(onMenu: () -> Unit, onClick: () -> Unit, role: Role = R
 
 /** An item of a held item's menu: [onClick] runs once [close] has closed the menu. */
 @Composable
-fun HoldMenuItem(text: Int, tag: String, icon: ImageVector?, close: () -> Unit, onClick: () -> Unit) = DropdownMenuItem(
-    text = { Text(stringResource(text)) },
+fun HoldMenuItem(text: Int, tag: String, icon: ImageVector?, close: () -> Unit, onClick: () -> Unit) =
+    HoldMenuItem(stringResource(text), tag, icon, close, onClick)
+
+/** An item of a held item's menu, named [text]. */
+@Composable
+fun HoldMenuItem(text: String, tag: String, icon: ImageVector?, close: () -> Unit, onClick: () -> Unit) = DropdownMenuItem(
+    text = { Text(text) },
     leadingIcon = icon?.let { { Icon(it, contentDescription = null) } },
     onClick = {
         close()

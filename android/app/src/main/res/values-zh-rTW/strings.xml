@@ -868,6 +868,7 @@
     <string name="custom_suggest_explanation" formatted="false">輸入時會向它要求建議，%s 處換成輸入的文字。它必須和搜尋網址在同一個網站上。</string>
     <string name="custom_search_add">新增搜尋引擎…</string>
     <string name="custom_search_add_site">新增 %1$s 的搜尋</string>
+    <string name="custom_search_add_named">新增 %1$s（%2$s 的搜尋）</string>
     <string name="custom_search_site_failed">無法新增 %1$s 的搜尋</string>
     <string name="edit_search_engine">編輯 %1$s</string>
     <string name="search_keyword_hint">輸入搜尋引擎的關鍵字和一個空格，即可用它搜尋一次，例如 @bing cats。</string>
@@ -1004,11 +1005,12 @@
     <string name="new_window">新增視窗</string>
     <string name="open_in_new_window">在新視窗中開啟</string>
     <string name="open_in_other_window">在另一個視窗中開啟</string>
-    <string name="move_to_other_window">移至另一個視窗</string>
+    <string name="move_to_window">移至另一個視窗中的 %1$s</string>
     <string name="move_to_window_title">要移到 %1$s 嗎？</string>
     <string name="move_to_window_body">這個分頁會在這裡關閉，頁面會在另一個視窗的 %1$s 中重新載入。尚未送出的表單內容會遺失。</string>
     <string name="move_confirm">移動</string>
     <string name="in_other_window">在另一個視窗中</string>
+    <string name="in_window_off_screen">在不在螢幕上的視窗中</string>
     <string name="opened_in_other_window">已在另一個視窗中開啟</string>
     <string name="extension_paused_other_window">%1$s 顯示在另一個視窗時暫停</string>
     <string name="extension_optional_permissions">僅在你允許時</string>

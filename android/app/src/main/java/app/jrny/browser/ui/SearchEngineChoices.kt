@@ -114,13 +114,16 @@ fun SearchEngineChoices(settings: Settings, update: ((Settings) -> Settings) -> 
 private data class Editing(val engine: CustomSearch?, val start: CustomSearch? = null)
 
 /**
- * "Add the search of example.com", while the shown page names its own engine and the person has
- * none for that site yet. Only a tap fetches the engine, which then opens in the dialog to check.
+ * "Add Wiki, the search of example.com", with the name the page's link gives its engine, or "Add
+ * the search of example.com" for none, while the shown page names its own engine and the person
+ * has none for that site yet. The site's own name always shows, as a page can name its engine
+ * anything. Only a tap fetches the engine, which then opens in the dialog to check.
  */
 @Composable
 private fun SiteSearchRow(search: SiteSearch, settings: Settings, onFound: (CustomSearch) -> Unit) {
-    val named by produceState(false, search.site) { value = search.find() }
-    if (!named || search.addedTo(settings.customSearches)) return
+    val name by produceState<String?>(null, search.site) { value = search.find() }
+    val named = name ?: return
+    if (search.addedTo(settings.customSearches)) return
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val failed = stringResource(R.string.custom_search_site_failed, search.site)
@@ -143,7 +146,8 @@ private fun SiteSearchRow(search: SiteSearch, settings: Settings, onFound: (Cust
             .testTag("engine-add-site"),
     ) {
         Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(R.string.custom_search_add_site, search.site), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
+        val label = if (named.isEmpty()) stringResource(R.string.custom_search_add_site, search.site) else stringResource(R.string.custom_search_add_named, named, search.site)
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 8.dp))
     }
 }
 

@@ -8,7 +8,8 @@
 //   - "scrollTo": scroll a page that comes back to where it was;
 //   - "zoom": zoom the page as the app chose for its site;
 //   - "savePage": the page as it is shown, as one document that loads nothing (save.js);
-//   - "searchEngine": the address of the site's own search engine's description, if it names one;
+//   - "searchEngine": the address of the site's own search engine's description, if it names one,
+//     with the name the page gives it;
 //   - "pageSize": how large the whole page is, in device pixels, before it is taken as one image.
 // It also tells the app of a link the person middle-clicked or Ctrl+clicked with a mouse
 // ("openBehind"), which opens in a new Tab behind, as in Firefox, and whether the page has a
@@ -58,11 +59,12 @@ var okapiQuestions = {};
     const height = Math.max(root.scrollHeight, document.body ? document.body.scrollHeight : 0);
     return [Math.ceil(width * window.devicePixelRatio), Math.ceil(height * window.devicePixelRatio)];
   };
-  // The page's OpenSearch description, which the person may add as a search engine, or null.
+  // The page's OpenSearch description, which the person may add as a search engine, and the
+  // name the page gives it, or null.
   okapiQuestions.searchEngine = () => {
     const link = Array.from(document.querySelectorAll("link[rel][href][type]"))
       .find((l) => /(^|\s)search(\s|$)/i.test(l.rel) && l.type.trim().toLowerCase() === "application/opensearchdescription+xml");
-    return link ? link.href : null;
+    return link ? [link.href, link.title] : null;
   };
   // A page coming back scrolls to where it was, in CSS pixels.
   okapiQuestions.scrollTo = (message) => {
