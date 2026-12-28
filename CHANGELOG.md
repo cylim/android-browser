@@ -866,6 +866,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Dangerous site's page is in the app's error colors, with a warning sign.
 - The connection sheet lists the site's permissions and changes them there, and one Back closes it.
 - A frame of another site that tries to move the whole page without a tap, as a frame-buster does, is held back with a bar that says where it would go, and "Open".
+- "Hide cookie notices" now also hides the notices that about 17,600 sites wrote themselves, by the EasyList Cookie List's rules for each site, carried inside the app. Nothing is downloaded for them.
 
 ### Known limits
 

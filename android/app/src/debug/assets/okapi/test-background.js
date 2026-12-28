@@ -1,10 +1,13 @@
 "use strict";
-// Debug builds only: lets ExtensionCookiesTest see what an extension with the cookies permission
+// Debug builds only: gives CookieNoticesTest a site of its own in the EasyList Cookie List's rules, and lets ExtensionCookiesTest see what an extension with the cookies permission
 // can do to the cookies of a Profile (SPEC, "Extensions"), LocksUiTest which Tabs an extension
 // with the tabs permission lists (SPEC, "Locks"), ProcessIsolationTest which process shows a
 // page (SPEC, "Profiles"), PrivateStorageTest what the network cache holds for a store, and
 // HttpsOnlySitesTest which sites a store must reach only over HTTPS. The release extension has
 // neither permission, no such script and no okapiTest API.
+// CookieNoticesTest's own site, as the EasyList Cookie List names real ones.
+okapiSiteNotices["notice.localhost"] = "#own-consent\n.wall:has(> .consent-text)";
+
 browser.runtime.onMessage.addListener((message, sender) => {
   if (message?.type === "test-cookies") {
     return browser.cookies.getAll({}).then((all) => all.map((c) => `${c.name}=${c.value}`));

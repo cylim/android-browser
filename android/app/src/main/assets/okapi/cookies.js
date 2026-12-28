@@ -1,6 +1,7 @@
 "use strict";
 // Hides the notices of the common cookie consent tools on the page, in the top frame, while the
-// app asks (SPEC, "Cookie notices"). It answers nothing: no button is pressed, no cookie is set,
+// app asks (SPEC, "Cookie notices"), and the notices the EasyList Cookie List names for the
+// page's own site, which the background looks up by the host the engine gives it. It answers nothing: no button is pressed, no cookie is set,
 // and the consent tool is left as it was, so the site has no consent from the person. The
 // background puts the rules into the page as a user style sheet (background.js), which goes over
 // the page's own and isn't subject to its Content Security Policy.
@@ -41,6 +42,18 @@ var okapiCookieNotices = (() => {
     + `html[${MARK}], html[${MARK}] > body { overflow: auto !important; overflow-y: auto !important; }\n`;
 
   let hidden = false;
+  // The style sheet put into the page while hidden, with the site's own rules, to take out again.
+  let sent = null;
+  // The site's own notices, as one selector each.
+  let own = [];
+
+  // Whether one of the notices is on the page. A site's selector the engine can't read counts as none.
+  function present() {
+    if (document.querySelector(SELECTOR)) return true;
+    return own.some((selector) => {
+      try { return !!document.querySelector(selector); } catch (e) { return false; }
+    });
+  }
 
   function locked(element) {
     if (!element) return false;
@@ -50,7 +63,7 @@ var okapiCookieNotices = (() => {
 
   // Lets a page scroll again that a hidden notice held still.
   function unlock() {
-    if (!hidden || !document.documentElement || !document.querySelector(SELECTOR)) return;
+    if (!hidden || !document.documentElement || !present()) return;
     if (locked(document.documentElement) || locked(document.body)) document.documentElement.setAttribute(MARK, "");
   }
 
@@ -58,9 +71,20 @@ var okapiCookieNotices = (() => {
     hide = !!hide;
     if (hide === hidden) return;
     hidden = hide;
-    browser.runtime.sendMessage({ type: hide ? "hideNotices" : "showNotices", css: RULES }).catch(() => {});
-    if (!hide && document.documentElement) document.documentElement.removeAttribute(MARK);
-    if (hide) unlock();
+    if (!hide) {
+      if (sent) browser.runtime.sendMessage({ type: "showNotices", css: sent }).catch(() => {});
+      sent = null;
+      if (document.documentElement) document.documentElement.removeAttribute(MARK);
+      return;
+    }
+    browser.runtime.sendMessage({ type: "siteNotices" }).catch(() => []).then((selectors) => {
+      if (!hidden || sent) return;
+      // Each in a rule of its own, so one the engine can't read drops only itself.
+      own = Array.isArray(selectors) ? selectors.filter((s) => typeof s === "string" && !/[{}]/.test(s)) : [];
+      sent = RULES + own.map((selector) => selector + " { display: none !important; }\n").join("");
+      browser.runtime.sendMessage({ type: "hideNotices", css: sent }).catch(() => {});
+      unlock();
+    });
   }
 
   // A tool adds its notice, and holds the page, a moment after the page loads.

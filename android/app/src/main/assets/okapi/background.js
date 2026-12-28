@@ -17,6 +17,22 @@ img, video, canvas, iframe, embed, object, svg image, [style*="background-image"
 const darkTabs = new Map();
 if (browser.tabs.onRemoved) browser.tabs.onRemoved.addListener((tabId) => darkTabs.delete(tabId));
 
+// The notices the site at [host] wrote itself, by the EasyList Cookie List (cookie-notices/sites.js):
+// the selectors for the host, each name it ends in, and "name.*" for a name with a one- or
+// two-label ending, as the list writes "example.*".
+function siteNotices(host) {
+  const found = new Set();
+  const add = (key) => {
+    if (Object.hasOwn(okapiSiteNotices, key)) okapiSiteNotices[key].split("\n").forEach((selector) => found.add(selector));
+  };
+  const labels = host.toLowerCase().split(".");
+  for (let i = 0; i < labels.length; i++) {
+    add(labels.slice(i).join("."));
+    for (let k = Math.max(i + 1, labels.length - 2); k < labels.length; k++) add(labels.slice(i, k).join(".") + ".*");
+  }
+  return [...found];
+}
+
 browser.runtime.onMessage.addListener((message, sender) => {
   if (!sender.tab || !message) return undefined;
   // Into the frame that asks alone: each frame decides by its own colors.
@@ -29,6 +45,10 @@ browser.runtime.onMessage.addListener((message, sender) => {
     return browser.tabs.sendMessage(sender.tab.id, { type: "dark", on: !!message.on }).catch(() => {});
   }
   if (message.type === "isDark") return Promise.resolve(darkTabs.get(sender.tab.id) === true);
+  // The top frame's own site's notices, by the host the engine names, not one the page claims.
+  if (message.type === "siteNotices" && !sender.frameId && /^https?:/.test(sender.url || "")) {
+    return Promise.resolve(siteNotices(new URL(sender.url).hostname));
+  }
   // The cookie notice rules, into the top frame that asks (cookies.js; SPEC, "Cookie notices").
   if ((message.type === "hideNotices" || message.type === "showNotices") && !sender.frameId && typeof message.css === "string") {
     const notices = { code: message.css, cssOrigin: "user", frameId: 0 };

@@ -46,7 +46,7 @@ The decision of 2026-12-23 left notices on for anyone who missed the one tap or 
 - **A second extension, such as Consent-O-Matic.** Rejected again: it clicks answers in the person's name, sees every Profile's pages, and adds its own updates.
 - **Okapi's own rules in its built-in extension.** Chosen. `cookies.js` names each consent tool's notice by the ids and classes the tool gives it, 21 tools in all, and the background inserts them as a user style sheet into the top frame. It never clicks: the site gets no answer, so no consent. Hiding needs no list download, so Okapi contacts no new server. The rules are Okapi's own, written from each tool's markup, so no other list's license applies.
 
-What it can't do: a notice a site wrote itself, without one of these tools, still shows, and a tool that renames its elements gets through until Okapi's rules follow. uBlock Origin's "EasyList – Cookie Notices", with thousands of site rules, stays one subscription away in its dashboard. A site that won't work without an answer gets its notice back in its Site settings. An install from before the setting is asked once and not changed.
+What it can't do: a notice a site wrote itself, without one of these tools, still shows unless the EasyList Cookie List's site rules, which the built-in extension carries since 28 December 2026, name it for that site, and a tool that renames its elements gets through until Okapi's rules follow. uBlock Origin's "EasyList – Cookie Notices", with thousands of site rules, stays one subscription away in its dashboard. A site that won't work without an answer gets its notice back in its Site settings. An install from before the setting is asked once and not changed.
 
 ## Consequences
 
