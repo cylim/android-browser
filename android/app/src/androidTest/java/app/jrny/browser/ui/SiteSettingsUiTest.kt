@@ -1,6 +1,8 @@
 package app.jrny.browser.ui
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -8,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
@@ -120,7 +123,9 @@ class SiteSettingsUiTest {
         compose.onNodeWithTag("site-setting-meet.example.com-javascript").assert(hasText("Allowed")).performClick()
         compose.onNodeWithTag("site-setting-block").performClick()
         assertEquals(listOf(Triple(meet, SiteSetting.JavaScript, false)), changes)
-        // The other sites still follow.
+        // The other sites still follow, below every setting of this one. On a short screen that is
+        // further down than the list has composed, so scroll there first.
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("site-setting-127.0.0.1-popups"))
         compose.onNodeWithTag("site-setting-127.0.0.1-popups").assertExists()
     }
 
