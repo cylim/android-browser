@@ -572,6 +572,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
             add(R.string.reader_options, stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
         }
         if (incoming.addressBarTop != here.addressBarTop) add(R.string.address_bar_top, stringResource(R.string.setting_change, stringResource(R.string.address_bar_top), incoming.addressBarTop.word()))
+        if (incoming.homepage != here.homepage) add(R.string.homepage, stringResource(R.string.setting_change, stringResource(R.string.homepage), incoming.homepage ?: off))
         if (incoming.tabGrid != here.tabGrid) add(R.string.tab_grid, stringResource(R.string.setting_change, stringResource(R.string.tab_grid), incoming.tabGrid.word()))
     }
     return lines.map { (setting, line) -> Change(line, weakens = setting in weakening) }

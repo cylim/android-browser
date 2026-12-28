@@ -56,6 +56,7 @@ import app.jrny.browser.settings.ThemeChoice
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.ui.theme.JrnyTheme
+import app.jrny.browser.ui.theme.accentSurfaces
 import app.jrny.browser.ui.theme.ProfileTheme
 import org.junit.After
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -264,6 +265,7 @@ class SettingsUiTest {
             "setting-password-manager" to "Safety",
             "setting-compact-tabs" to "Tabs",
             "setting-address-bar-top" to "Tabs",
+            "setting-homepage" to "Tabs",
             "setting-inactive-tabs" to "Tabs",
             "setting-close-old-tabs" to "Tabs",
             "setting-text-follows-device" to "Pages",
@@ -320,6 +322,26 @@ class SettingsUiTest {
         assertEquals(emptyList<String>(), settings.websiteLanguages)
         compose.onNodeWithTag("website-languages-done").performClick()
         compose.onNodeWithTag("setting-website-languages").assert(hasText("Device languages", substring = true))
+    }
+
+    @Test
+    fun theHomePageIsOffUntilAWebAddressIsSavedAndAnEmptyFieldTurnsItOff() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-homepage").performScrollTo().assert(hasText("Off", substring = true))
+            .assert(hasText("New Tabs open the Start Page", substring = true)).performClick()
+        // A search is no address: it doesn't save.
+        compose.onNodeWithTag("homepage-field").performTextReplacement("news today")
+        compose.onNodeWithTag("homepage-save").assertIsNotEnabled()
+        compose.onNodeWithText("Enter a web address, such as example.com.").assertExists()
+        compose.onNodeWithTag("homepage-field").performTextReplacement("www.example.com/start")
+        compose.onNodeWithTag("homepage-save").assertIsEnabled().performClick()
+        assertEquals("http://www.example.com/start", settings.homepage)
+        compose.onNodeWithTag("setting-homepage").assert(hasText("example.com", substring = true)).performClick()
+        compose.onNodeWithTag("homepage-field").assert(hasText("http://www.example.com/start")).performTextReplacement("")
+        compose.onNodeWithTag("homepage-save").assertIsEnabled().performClick()
+        assertEquals(null, settings.homepage)
+        compose.onNodeWithTag("setting-homepage").assert(hasText("Off", substring = true))
     }
 
     @Test
@@ -669,23 +691,27 @@ class SettingsUiTest {
     fun theBrowserTakesItsAccentsFromTheActiveProfilesColor() {
         var primary = Color.Unspecified
         var onPrimary = Color.Unspecified
+        var expected = Color.Unspecified
         var theme by mutableStateOf(ThemeChoice.Light)
         var color by mutableStateOf(ProfileColor.Teal.color)
         compose.mainClock.autoAdvance = true
         compose.setContent {
             JrnyTheme(theme) {
+                // The Profile's own color, taken toward black only as far as 4.5:1 on its tinted lists needs.
+                expected = app.jrny.browser.ui.theme.accentOn(color, dark = false, MaterialTheme.colorScheme.accentSurfaces())
                 ProfileTheme(color) {
                     primary = MaterialTheme.colorScheme.primary
                     onPrimary = MaterialTheme.colorScheme.onPrimary
                 }
             }
         }
-        // On a light surface the accent is the Profile's own color, with white on it.
-        compose.waitUntil(5_000) { primary == ProfileColor.Teal.color }
+        // On a light surface the accent is the Profile's color, with white on it.
+        compose.waitUntil(5_000) { primary == expected && primary != Color.Unspecified }
         assertEquals(Color.White, onPrimary)
         // Another Profile, another accent.
+        val teal = primary
         color = ProfileColor.Red.color
-        compose.waitUntil(5_000) { primary == ProfileColor.Red.color }
+        compose.waitUntil(5_000) { primary == expected && primary != teal }
         // On a dark surface it is lightened to stay readable, and what sits on it is dark.
         theme = ThemeChoice.Dark
         compose.waitUntil(5_000) { primary.luminance() > ProfileColor.Red.color.luminance() + 0.2f }

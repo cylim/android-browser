@@ -211,6 +211,9 @@
     <string name="compact_tabs">Kompaktowe wiersze</string>
     <string name="address_bar_top">Pasek adresu na górze</string>
     <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach.</string>
+    <string name="homepage">Strona domowa</string>
+    <string name="homepage_explanation">Otwiera się z menu w pokazanej karcie. Nowe karty otwierają stronę startową.</string>
+    <string name="homepage_body">Adres, który otwiera „Strona domowa” w menu. Zostaw puste, aby nie mieć żadnej.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
     <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić.</string>
     <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>

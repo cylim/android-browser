@@ -206,6 +206,9 @@
     <string name="compact_tabs">Righe compatte</string>
     <string name="address_bar_top">Barra degli indirizzi in alto</string>
     <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette.</string>
+    <string name="homepage">Home page</string>
+    <string name="homepage_explanation">Si apre dal menu nella scheda mostrata. Le nuove schede aprono la pagina iniziale.</string>
+    <string name="homepage_body">L\'indirizzo che apre «Home page» nel menu. Lascialo vuoto per nessuna.</string>
     <string name="tab_grid">Mostra le schede in griglia</string>
     <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, quindi più difficili da toccare.</string>
     <string name="theme_profile_colors">Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>

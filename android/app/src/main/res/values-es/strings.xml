@@ -206,6 +206,9 @@
     <string name="compact_tabs">Filas compactas</string>
     <string name="address_bar_top">Barra de direcciones arriba</string>
     <string name="address_bar_top_explanation">En un teléfono y en otras ventanas estrechas.</string>
+    <string name="homepage">Página principal</string>
+    <string name="homepage_explanation">Se abre desde el menú en la pestaña mostrada. Las pestañas nuevas abren la página de inicio.</string>
+    <string name="homepage_body">La dirección que abre «Página principal» en el menú. Déjala vacía para no tener ninguna.</string>
     <string name="tab_grid">Mostrar pestañas en cuadrícula</string>
     <string name="compact_tabs_explanation">Cada pestaña ocupa una línea, sin su sitio debajo, para que quepan más. Sus botones son tan bajos como las filas, así que cuesta más pulsarlos.</string>
     <string name="theme_profile_colors">El color, el emoji y la intensidad del color de un perfil se eligen al editar el perfil.</string>

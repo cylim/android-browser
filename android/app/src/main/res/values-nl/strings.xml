@@ -201,6 +201,9 @@
     <string name="compact_tabs">Compacte rijen</string>
     <string name="address_bar_top">Adresbalk bovenaan</string>
     <string name="address_bar_top_explanation">Op een telefoon en in andere smalle vensters.</string>
+    <string name="homepage">Homepage</string>
+    <string name="homepage_explanation">Opent vanuit het menu in het getoonde tabblad. Nieuwe tabbladen openen de startpagina.</string>
+    <string name="homepage_body">Het adres dat Homepage in het menu opent. Laat het leeg voor geen.</string>
     <string name="tab_grid">Tabbladen als raster tonen</string>
     <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, dus moeilijker te raken.</string>
     <string name="theme_profile_colors">De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>

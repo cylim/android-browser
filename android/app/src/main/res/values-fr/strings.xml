@@ -206,6 +206,9 @@
     <string name="compact_tabs">Lignes compactes</string>
     <string name="address_bar_top">Barre d\'adresse en haut</string>
     <string name="address_bar_top_explanation">Sur un téléphone et dans les autres fenêtres étroites.</string>
+    <string name="homepage">Page principale</string>
+    <string name="homepage_explanation">S\'ouvre depuis le menu dans l\'onglet affiché. Les nouveaux onglets ouvrent la page d\'accueil.</string>
+    <string name="homepage_body">L\'adresse qu\'ouvre « Page principale » dans le menu. Laissez vide pour n\'en avoir aucune.</string>
     <string name="tab_grid">Afficher les onglets en grille</string>
     <string name="compact_tabs_explanation">Chaque onglet tient sur une ligne, sans son site en dessous, pour en afficher davantage. Ses boutons sont aussi bas que les lignes, donc plus difficiles à toucher.</string>
     <string name="theme_profile_colors">La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>

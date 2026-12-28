@@ -196,6 +196,9 @@
     <string name="compact_tabs">Baris ringkas</string>
     <string name="address_bar_top">Bilah alamat di atas</string>
     <string name="address_bar_top_explanation">Di ponsel dan jendela sempit lainnya.</string>
+    <string name="homepage">Beranda</string>
+    <string name="homepage_explanation">Dibuka dari menu di tab yang ditampilkan. Tab baru membuka halaman awal.</string>
+    <string name="homepage_body">Alamat yang dibuka Beranda di menu. Biarkan kosong jika tidak ada.</string>
     <string name="tab_grid">Tampilkan tab sebagai kisi</string>
     <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, sehingga lebih sulit diketuk.</string>
     <string name="theme_profile_colors">Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>

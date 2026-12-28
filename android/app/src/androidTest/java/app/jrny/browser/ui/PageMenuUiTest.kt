@@ -190,6 +190,32 @@ class PageMenuUiTest {
     }
 
     @Test
+    fun homePageOpensTheChosenAddressInTheShownTabAndIsntOfferedWithoutOne() {
+        loadPage()
+        var settings by mutableStateOf(app.jrny.browser.settings.Settings())
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(opened = opened), TestProfiles.ui(), settings = SettingsUi(settings))
+                }
+            }
+        }
+        openMenu()
+        compose.onNodeWithTag("menu-history").assertExists()
+        compose.onNodeWithTag("menu-home").assertDoesNotExist()
+        compose.onNodeWithTag("menu-reload").performClick()
+        compose.waitUntil(15_000) { !tab.isLoading }
+
+        val home = server.url("/one")
+        settings = settings.copy(homepage = home)
+        openMenu()
+        compose.onNodeWithTag("menu-home").assert(hasText("Home page")).performClick()
+        compose.waitUntil(15_000) { !tab.isLoading && tab.url == home && tab.title == "one" }
+        // The shown Tab went there: no Tab opened for it.
+        assertEquals(emptyList<Unit>(), opened)
+    }
+
+    @Test
     fun aTabWithoutAnAddressOrWithoutAnotherProfileCantBeMoved() {
         // No page loaded: there's no address to carry.
         show(TABLET_LANDSCAPE)

@@ -307,6 +307,7 @@ class Backups(
         checkForUpdates = checkForUpdates,
         installUpdates = installUpdates,
         listenRate = listenRate,
+        homepage = homepage,
     )
 
     private companion object {

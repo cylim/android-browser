@@ -200,6 +200,9 @@
     <string name="compact_tabs">Compact rows</string>
     <string name="address_bar_top">Address bar at the top</string>
     <string name="address_bar_top_explanation">On a phone and in other narrow windows.</string>
+    <string name="homepage">Home page</string>
+    <string name="homepage_explanation">Opens from the menu in the shown Tab. New Tabs open the Start Page.</string>
+    <string name="homepage_body">The address that Home page in the menu opens. Leave it empty for none.</string>
     <string name="tab_grid">Show Tabs as a grid</string>
     <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, so they are harder to hit.</string>
     <string name="theme_profile_colors">A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>

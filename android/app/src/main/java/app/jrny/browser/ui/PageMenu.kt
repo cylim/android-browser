@@ -116,6 +116,8 @@ fun PageMenu(
     extensions: List<Pair<WebExtension, WebExtension.Action>> = emptyList(),
     /** Opens an extension's popup for the page. */
     onExtension: (WebExtension) -> Unit = {},
+    /** Opens the home page in the shown Tab, or null while Settings has none (SPEC, "Home page"). */
+    onHome: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     var readerOptions by remember { mutableStateOf(false) }
@@ -224,6 +226,7 @@ fun PageMenu(
                 RowIcon(stringResource(R.string.reload), Icons.Filled.Refresh, "menu-reload", onClick = tab::reload)
             }
             // What a person opens the menu for most, above the page tools, so a phone shows it unscrolled.
+            if (onHome != null) Item(R.string.homepage, Icons.Filled.Home, "menu-home", onClick = onHome)
             Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
             Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
             Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }

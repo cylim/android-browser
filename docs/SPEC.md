@@ -102,6 +102,13 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 - A Private Tab's Start Page shows neither section. It shows the Private Tab mark, a crossed-out eye, and says what a Private Tab keeps and what it discards (see "Private Tabs").
 - The Start Page makes no network requests. A tile or row shows a site's icon only if the Profile already keeps it (see "Site icons"), and the first letter otherwise.
 
+### Home page
+
+- Settings, Tabs, "Home page" holds one web address, the same in every Profile. It is off at first.
+- While it is set, "Home page" heads the page menu's list, under the row of icons. It loads that address in the shown Tab, as if it were typed in the address field. New Tabs still open the Start Page, so the setting changes nothing else.
+- Its dialog takes what the address field would load as an address. A search, another scheme, a name or password before the host, or an address over 2,048 characters doesn't save. An empty field turns it off. A backup carries it, and a restore checks it again.
+- `HomepageTest`, `SettingsUiTest`, `PageMenuUiTest`, `SettingsRepositoryTest` and `BackupsTest` check it.
+
 ### Pinned Tabs
 
 - A Profile's **bookmarks** are its **Pinned Tabs**: the Tab list shows them under "Pinned", above the Profile's other Tabs, in the Sidebar and in the Tab Overview. With nothing pinned there is no "Pinned" section.
@@ -352,7 +359,7 @@ Neither a page nor the keyboard app gets these keys: Okapi takes them before the
 The page menu ("More") is the same in the Sidebar, the Rail and the Bottom Bar:
 
 1. A row of icons: Forward (only when the bar has no room for its own Forward button), Bookmark this page, Share and Reload.
-2. History, Downloads and Settings, which a phone shows without scrolling.
+2. Home page while one is set (see "Home page"), then History, Downloads and Settings, which a phone shows without scrolling.
 3. **Page**: Copy link, QR code, Find in page, Listen (see "Listen"), Add to reading list, Desktop site and Block fingerprinters (switches, which a screen reader reads as on or off), Zoom (see "Zoom") and Translate page (see "Translate pages") between them, Print, Save as PDF, Share as image (not in a Private Tab), Add to Home screen.
 4. **Extensions**: each extension that is on and has a button for the page, with its badge, then "Manage extensions".
 5. **Profile**: Move, Open in Profile.

@@ -99,7 +99,7 @@ class BackupsTest {
                 searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, tabGrid = true, addressBarTop = true, textFollowsDevice = false, textZoom = 130,
                 httpsOnly = true, globalPrivacyControl = false, hideCookieNotices = false, privatePasswordFill = true, trustDeviceCertificates = true, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
                 pushDistributor = "org.example.ntfy", checkForUpdates = true, autoplay = app.jrny.browser.site.Autoplay.BlockAll,
-                listenRate = 175, blockedPermissions = setOf(app.jrny.browser.site.SiteSetting.Notifications, app.jrny.browser.site.SiteSetting.Location),
+                listenRate = 175, homepage = "https://intranet.example/", blockedPermissions = setOf(app.jrny.browser.site.SiteSetting.Notifications, app.jrny.browser.site.SiteSetting.Location),
             )
         }
         return device
@@ -158,6 +158,7 @@ class BackupsTest {
         assertTrue(target.settings.settings.value.tabGrid)
         assertTrue(target.settings.settings.value.checkForUpdates)
         assertEquals(175, target.settings.settings.value.listenRate)
+        assertEquals("https://intranet.example/", target.settings.settings.value.homepage)
         assertTrue(target.settings.settings.value.trustDeviceCertificates)
         assertEquals(app.jrny.browser.site.Autoplay.BlockAll, target.settings.settings.value.autoplay)
         assertEquals(setOf(app.jrny.browser.site.SiteSetting.Notifications, app.jrny.browser.site.SiteSetting.Location), target.settings.settings.value.blockedPermissions)

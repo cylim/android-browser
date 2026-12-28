@@ -196,6 +196,9 @@
     <string name="compact_tabs">간결한 행</string>
     <string name="address_bar_top">주소 표시줄을 위에 표시</string>
     <string name="address_bar_top_explanation">휴대전화와 그 밖의 좁은 창에 적용됩니다.</string>
+    <string name="homepage">홈페이지</string>
+    <string name="homepage_explanation">메뉴에서 표시된 탭에 열립니다. 새 탭은 시작 페이지를 엽니다.</string>
+    <string name="homepage_body">메뉴의 홈페이지가 여는 주소입니다. 없애려면 비워 두세요.</string>
     <string name="tab_grid">탭을 격자로 보기</string>
     <string name="compact_tabs_explanation">각 탭이 사이트 이름 없이 한 행만 차지하므로 더 많이 표시됩니다. 버튼이 행 높이만큼 낮아서 누르기 더 어렵습니다.</string>
     <string name="theme_profile_colors">프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>

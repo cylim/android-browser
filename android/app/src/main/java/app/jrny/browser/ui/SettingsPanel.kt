@@ -146,6 +146,17 @@ fun SettingsPanel(
     if (choosingLanguages) {
         WebsiteLanguagesDialog(settings.websiteLanguages, onChange = { list -> ui.update { it.copy(websiteLanguages = list) } }, onDismiss = { choosingLanguages = false })
     }
+    var choosingHomepage by remember { mutableStateOf(false) }
+    if (choosingHomepage) {
+        HomepageDialog(
+            settings.homepage,
+            onChoose = { address ->
+                ui.update { it.copy(homepage = address) }
+                choosingHomepage = false
+            },
+            onDismiss = { choosingHomepage = false },
+        )
+    }
     var choosingAutoplay by remember { mutableStateOf(false) }
     if (choosingAutoplay) {
         AutoplayDialog(
@@ -410,6 +421,13 @@ fun SettingsPanel(
                 checked = settings.addressBarTop,
                 tag = "setting-address-bar-top",
             ) { on -> ui.update { it.copy(addressBarTop = on) } }
+            Link(
+                title = R.string.homepage,
+                explanation = stringResource(R.string.homepage_explanation),
+                value = homepageLabel(settings.homepage),
+                tag = "setting-homepage",
+                onClick = { choosingHomepage = true },
+            )
             Toggle(
                 title = R.string.inactive_tabs_setting,
                 explanation = stringResource(R.string.inactive_tabs_explanation),

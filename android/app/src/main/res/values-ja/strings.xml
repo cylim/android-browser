@@ -196,6 +196,9 @@
     <string name="compact_tabs">コンパクトな行</string>
     <string name="address_bar_top">アドレスバーを上に表示</string>
     <string name="address_bar_top_explanation">スマートフォンなどの狭いウィンドウで使います。</string>
+    <string name="homepage">ホームページ</string>
+    <string name="homepage_explanation">メニューから表示中のタブで開きます。新しいタブはスタートページを開きます。</string>
+    <string name="homepage_body">メニューの「ホームページ」が開くアドレス。なしにするには空のままにします。</string>
     <string name="tab_grid">タブをグリッドで表示</string>
     <string name="compact_tabs_explanation">各タブを 1 行で表示し、サイト名を下に出さないので、より多くのタブが収まります。ボタンも行と同じ高さになるため、押しにくくなります。</string>
     <string name="theme_profile_colors">プロファイルの色、絵文字、色の濃さは、プロファイルの編集で設定します。</string>

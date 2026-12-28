@@ -860,6 +860,7 @@ fun BrowserWindow(
                         extensions = Extensions.installed.filter { it.metaData.enabled }
                             .mapNotNull { extension -> Extensions.buttonFor(extension, tab.session)?.let { extension to it } },
                         onExtension = { Extensions.openPopup(it, tab.session) },
+                        onHome = settings.settings.homepage?.let { home -> { load(home) } },
                     )
                 },
                 findBar = if (tab.findInPage.state != null) {

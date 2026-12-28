@@ -201,6 +201,9 @@
     <string name="compact_tabs">Kompakte Zeilen</string>
     <string name="address_bar_top">Adressleiste oben</string>
     <string name="address_bar_top_explanation">Auf einem Smartphone und in anderen schmalen Fenstern.</string>
+    <string name="homepage">Homepage</string>
+    <string name="homepage_explanation">Öffnet sich über das Menü im angezeigten Tab. Neue Tabs öffnen die Startseite.</string>
+    <string name="homepage_body">Die Adresse, die „Homepage“ im Menü öffnet. Leer lassen für keine.</string>
     <string name="tab_grid">Tabs als Raster zeigen</string>
     <string name="compact_tabs_explanation">Jeder Tab braucht eine Zeile, ohne seine Website darunter, sodass mehr Tabs passen. Ihre Schaltflächen sind so niedrig wie die Zeilen, und daher schwerer zu treffen.</string>
     <string name="theme_profile_colors">Farbe, Emoji und Farbstärke eines Profils legst du beim Bearbeiten des Profils fest.</string>

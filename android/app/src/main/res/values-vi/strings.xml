@@ -196,6 +196,9 @@
     <string name="compact_tabs">Hàng gọn</string>
     <string name="address_bar_top">Thanh địa chỉ ở trên cùng</string>
     <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác.</string>
+    <string name="homepage">Trang chủ</string>
+    <string name="homepage_explanation">Mở từ menu trong thẻ đang hiện. Thẻ mới mở trang bắt đầu.</string>
+    <string name="homepage_body">Địa chỉ mà Trang chủ trong menu mở. Để trống nếu không cần.</string>
     <string name="tab_grid">Hiện thẻ dạng lưới</string>
     <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn.</string>
     <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>

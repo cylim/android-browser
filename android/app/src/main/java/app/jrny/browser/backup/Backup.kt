@@ -110,6 +110,8 @@ data class BackupSettings(
     val installUpdates: Boolean? = null,
     /** Listen's speed in percent, absent from backups of versions without Listen. */
     val listenRate: Int? = null,
+    /** The address Home opens, absent while there is none and from backups of versions without it. */
+    val homepage: String? = null,
 ) {
     /**
      * [here] with the settings a Replace takes. A value this version doesn't know is the default,
@@ -151,6 +153,7 @@ data class BackupSettings(
             checkForUpdates = checkForUpdates ?: defaults.checkForUpdates,
             installUpdates = installUpdates ?: defaults.installUpdates,
             listenRate = listenRate?.takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
+            homepage = homepage?.let(Settings::homepage),
         )
     }
 }

@@ -206,6 +206,9 @@
     <string name="compact_tabs">Linhas compactas</string>
     <string name="address_bar_top">Barra de endereço no topo</string>
     <string name="address_bar_top_explanation">No celular e em outras janelas estreitas.</string>
+    <string name="homepage">Página principal</string>
+    <string name="homepage_explanation">Abre pelo menu na aba mostrada. Abas novas abrem a página inicial.</string>
+    <string name="homepage_body">O endereço que “Página principal” no menu abre. Deixe vazio para nenhuma.</string>
     <string name="tab_grid">Mostrar abas em grade</string>
     <string name="compact_tabs_explanation">Cada aba ocupa uma linha, sem o site embaixo, para caberem mais abas. Os botões ficam tão baixos quanto as linhas, então são mais difíceis de tocar.</string>
     <string name="theme_profile_colors">A cor, o emoji e a intensidade da cor de um perfil são definidos ao editar o perfil.</string>

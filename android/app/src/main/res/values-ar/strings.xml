@@ -221,6 +221,9 @@
     <string name="compact_tabs">صفوف مضغوطة</string>
     <string name="address_bar_top">شريط العنوان في الأعلى</string>
     <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى.</string>
+    <string name="homepage">الصفحة الرئيسية</string>
+    <string name="homepage_explanation">تُفتح من القائمة في علامة التبويب المعروضة. علامات التبويب الجديدة تفتح صفحة البدء.</string>
+    <string name="homepage_body">العنوان الذي يفتحه «الصفحة الرئيسية» في القائمة. اتركه فارغًا لعدم استخدامها.</string>
     <string name="tab_grid">عرض علامات التبويب كشبكة</string>
     <string name="compact_tabs_explanation">تأخذ كل علامة تبويب سطرًا واحدًا، بلا موقعها تحتها، فيتسع المكان لعلامات تبويب أكثر. أزرارها بارتفاع الصفوف، لذا يصعب لمسها.</string>
     <string name="theme_profile_colors">يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>

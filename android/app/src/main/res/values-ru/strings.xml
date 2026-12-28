@@ -211,6 +211,9 @@
     <string name="compact_tabs">Компактные строки</string>
     <string name="address_bar_top">Адресная строка вверху</string>
     <string name="address_bar_top_explanation">На телефоне и в других узких окнах.</string>
+    <string name="homepage">Домашняя страница</string>
+    <string name="homepage_explanation">Открывается из меню в показанной вкладке. Новые вкладки открывают начальную страницу.</string>
+    <string name="homepage_body">Адрес, который открывает «Домашняя страница» в меню. Оставьте пустым, чтобы её не было.</string>
     <string name="tab_grid">Показывать вкладки сеткой</string>
     <string name="compact_tabs_explanation">Каждая вкладка занимает одну строку, без сайта под ней, поэтому их помещается больше. Её кнопки такие же низкие, как строки, поэтому на них сложнее попасть.</string>
     <string name="theme_profile_colors">Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
