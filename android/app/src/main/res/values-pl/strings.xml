@@ -374,7 +374,9 @@
     <string name="site_setting_location">Lokalizacja</string>
     <string name="site_setting_notifications">Powiadomienia</string>
     <string name="site_setting_protected_content">Treści chronione (DRM)</string>
+    <string name="site_setting_persistent_storage">Pamięć trwała</string>
     <string name="permission_ask_protected_content">Pozwolić %1$s odtwarzać treści chronione (DRM), na przykład filmy w serwisie streamingowym?</string>
+    <string name="permission_ask_persistent_storage">Pozwolić witrynie %1$s zachować dane na tym urządzeniu? Okapi nie usunie ich wtedy, gdy zabraknie miejsca. Wyczyszczenie danych witryny nadal je usuwa.</string>
     <string name="web_notification_channel">Powiadomienia z witryn</string>
     <string name="web_notification_public">Witryna wysłała powiadomienie</string>
     <string name="web_notification_locked">Witryna w zablokowanym profilu ma powiadomienie</string>

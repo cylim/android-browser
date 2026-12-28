@@ -365,7 +365,9 @@
     <string name="site_setting_location">Position</string>
     <string name="site_setting_notifications">Notifications</string>
     <string name="site_setting_protected_content">Contenu protégé (DRM)</string>
+    <string name="site_setting_persistent_storage">Stockage persistant</string>
     <string name="permission_ask_protected_content">Autoriser %1$s à lire du contenu protégé (DRM), comme des films sur un site de streaming ?</string>
+    <string name="permission_ask_persistent_storage">Autoriser %1$s à conserver ses données sur cet appareil ? Okapi ne les supprime alors pas quand l\'espace manque. Effacer les données du site les supprime toujours.</string>
     <string name="web_notification_channel">Notifications des sites</string>
     <string name="web_notification_public">Un site a envoyé une notification</string>
     <string name="web_notification_locked">Un site d\'un profil verrouillé a une notification</string>

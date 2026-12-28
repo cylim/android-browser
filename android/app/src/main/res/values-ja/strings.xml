@@ -347,7 +347,9 @@
     <string name="site_setting_location">現在地</string>
     <string name="site_setting_notifications">通知</string>
     <string name="site_setting_protected_content">保護されたコンテンツ (DRM)</string>
+    <string name="site_setting_persistent_storage">永続ストレージ</string>
     <string name="permission_ask_protected_content">%1$s に保護されたコンテンツ (DRM)、たとえばストリーミングサイトの映画の再生を許可しますか?</string>
+    <string name="permission_ask_persistent_storage">%1$s がこのデバイスにデータを保持することを許可しますか? 空き容量が少なくなっても Okapi は削除しません。サイトのデータを消去すると削除されます。</string>
     <string name="web_notification_channel">サイトからの通知</string>
     <string name="web_notification_public">サイトが通知を送りました</string>
     <string name="web_notification_locked">ロックされたプロファイルのサイトに通知があります</string>

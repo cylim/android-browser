@@ -17,6 +17,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.ui.SessionViews
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -255,6 +256,30 @@ class AutofillTest {
         val deadline = System.currentTimeMillis() + 10_000
         while (got() != wanted && System.currentTimeMillis() < deadline) Thread.sleep(200)
         assertEquals(wanted, got())
+    }
+
+    /**
+     * The card the person picks for the payment provider's frame never reaches another site that
+     * the frame showed meanwhile, even one whose field took the focus as it loaded.
+     */
+    @Test
+    fun aFrameThatMovedToAnotherSiteGetsNoFill() {
+        val payServer = CheckoutForms.payServer().also { server = it }
+        val tab = open(payServer.url("/any"))
+        shown(tab, "pay")
+        assertEquals(
+            listOf("cc-number=creditCardNumber", "cc-exp=creditCardExpirationDate", "cc-csc=creditCardSecurityCode").joinToString(",") { "$it@pay.localhost" },
+            CheckoutForms.tapName(tab) { compose.waitForIdle() },
+        )
+        // Android's fill list is up for pay.localhost's fields. The frame now shows another site.
+        TestPages.runInPage(tab, "document.getElementById('card').src = 'http://evil.localhost:' + location.port + '/taken'; 1")
+        val deadline = System.currentTimeMillis() + 10_000
+        while (payServer.requests.none { it.first == "/taken" } && System.currentTimeMillis() < deadline) Thread.sleep(100)
+        Thread.sleep(2_000)
+        CheckoutForms.pickTestAddress()
+        Thread.sleep(5_000)
+        val got = TestPages.runInPage(tab, "document.getElementById('got').textContent")
+        assertFalse("the other site got $got", got.orEmpty().contains("4111"))
     }
 
     /** Not even with "Password manager in Private Tabs" on, which is for a Private Tab's sign-ins. */

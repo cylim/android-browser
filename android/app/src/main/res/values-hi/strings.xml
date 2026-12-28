@@ -356,7 +356,9 @@
     <string name="site_setting_location">जगह</string>
     <string name="site_setting_notifications">सूचनाएं</string>
     <string name="site_setting_protected_content">सुरक्षित सामग्री (DRM)</string>
+    <string name="site_setting_persistent_storage">स्थायी स्टोरेज</string>
     <string name="permission_ask_protected_content">क्या %1$s को सुरक्षित सामग्री (DRM), जैसे स्ट्रीमिंग साइट की फ़िल्में, चलाने दें?</string>
+    <string name="permission_ask_persistent_storage">क्या %1$s को अपना डेटा इस डिवाइस पर रखने दें? तब जगह कम होने पर Okapi उसे नहीं हटाता। साइट का डेटा साफ़ करने से वह फिर भी हट जाता है।</string>
     <string name="web_notification_channel">साइट सूचनाएं</string>
     <string name="web_notification_public">एक साइट ने सूचना भेजी</string>
     <string name="web_notification_locked">लॉक की गई प्रोफ़ाइल की एक साइट की सूचना है</string>

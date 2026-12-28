@@ -2348,6 +2348,24 @@ class Tab(
                         raise(PermissionAsk(site, setOf(SiteSetting.ProtectedContent), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
                     }
                 }
+                // A site asks the engine to keep its data when space runs low: asked, as Firefox
+                // does, and kept in the Profile's Site settings. A Private Tab keeps nothing, so it
+                // is refused there (SPEC, "Site permissions and Site settings").
+                PermissionDelegate.PERMISSION_PERSISTENT_STORAGE -> {
+                    val site = SiteOrigin.of(perm.uri)
+                    if (site == null || profile.isPrivate || !shows(session)) {
+                        answer.complete(deny)
+                    } else {
+                        // GeckoView keeps the answer for good: Site settings do, so a reset asks again.
+                        val ask = PermissionAsk(
+                            site,
+                            setOf(SiteSetting.PersistentStorage),
+                            onGrant = { answer.complete(allow); forget(perm) },
+                            onDeny = { answer.complete(deny); forget(perm) },
+                        )
+                        raise(ask, perm)
+                    }
+                }
                 // A site embedded in the page asks for its own cookies there, under Total Cookie
                 // Protection: the person decides (SPEC, "Data protection"). Sign-in popups get
                 // them from the engine without asking.

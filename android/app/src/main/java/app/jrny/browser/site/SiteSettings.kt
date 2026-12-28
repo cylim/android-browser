@@ -25,6 +25,12 @@ enum class SiteSetting(val key: String) {
      */
     ProtectedContent("drm"),
 
+    /**
+     * The engine keeps the site's stored data when space runs low (`navigator.storage.persist()`),
+     * until the person clears it (SPEC, "Site permissions and Site settings"). Asked, as Firefox does.
+     */
+    PersistentStorage("persistent-storage"),
+
     /** The site gets its desktop version (SPEC, "Desktop site"). */
     DesktopSite("desktop"),
 
@@ -46,8 +52,8 @@ enum class SiteSetting(val key: String) {
      */
     CookieNotices("cookie-notices");
 
-    /** True for what a site asks the person for: the camera, the microphone, location, notifications and protected content. */
-    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent
+    /** True for what a site asks the person for: the camera, the microphone, location, notifications, protected content and persistent storage. */
+    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent || this == PersistentStorage
 
     /** True for what a site gets until the Profile blocks it, false for what it lacks until allowed. */
     val allowedUntilSet: Boolean get() = this == JavaScript || this == Translate

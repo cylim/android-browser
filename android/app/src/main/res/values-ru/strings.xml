@@ -374,7 +374,9 @@
     <string name="site_setting_location">Местоположение</string>
     <string name="site_setting_notifications">Уведомления</string>
     <string name="site_setting_protected_content">Защищённый контент (DRM)</string>
+    <string name="site_setting_persistent_storage">Постоянное хранилище</string>
     <string name="permission_ask_protected_content">Разрешить %1$s воспроизводить защищённый контент (DRM), например фильмы на стриминговом сайте?</string>
+    <string name="permission_ask_persistent_storage">Разрешить %1$s хранить данные на этом устройстве? Тогда Okapi не удалит их, когда места станет мало. Очистка данных сайта по-прежнему их удаляет.</string>
     <string name="web_notification_channel">Уведомления сайтов</string>
     <string name="web_notification_public">Сайт отправил уведомление</string>
     <string name="web_notification_locked">У сайта в заблокированном профиле есть уведомление</string>

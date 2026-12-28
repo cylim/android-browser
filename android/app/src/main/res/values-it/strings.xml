@@ -365,7 +365,9 @@
     <string name="site_setting_location">Posizione</string>
     <string name="site_setting_notifications">Notifiche</string>
     <string name="site_setting_protected_content">Contenuti protetti (DRM)</string>
+    <string name="site_setting_persistent_storage">Archiviazione persistente</string>
     <string name="permission_ask_protected_content">Consentire a %1$s di riprodurre contenuti protetti (DRM), come i film di un sito di streaming?</string>
+    <string name="permission_ask_persistent_storage">Consentire a %1$s di conservare i suoi dati su questo dispositivo? Okapi non li rimuove quando lo spazio scarseggia. Cancellare i dati del sito li rimuove comunque.</string>
     <string name="web_notification_channel">Notifiche dai siti</string>
     <string name="web_notification_public">Un sito ha inviato una notifica</string>
     <string name="web_notification_locked">Un sito in un profilo bloccato ha una notifica</string>

@@ -347,7 +347,9 @@
     <string name="site_setting_location">위치</string>
     <string name="site_setting_notifications">알림</string>
     <string name="site_setting_protected_content">보호된 콘텐츠(DRM)</string>
+    <string name="site_setting_persistent_storage">영구 저장소</string>
     <string name="permission_ask_protected_content">%1$s에서 스트리밍 사이트의 영화 같은 보호된 콘텐츠(DRM)를 재생하도록 허용할까요?</string>
+    <string name="permission_ask_persistent_storage">%1$s이(가) 이 기기에 데이터를 보관하도록 허용할까요? 저장 공간이 부족해도 Okapi는 삭제하지 않습니다. 사이트 데이터를 지우면 삭제됩니다.</string>
     <string name="web_notification_channel">사이트 알림</string>
     <string name="web_notification_public">사이트에서 알림을 보냈습니다</string>
     <string name="web_notification_locked">잠긴 프로필의 사이트에 알림이 있습니다</string>

@@ -357,7 +357,9 @@
     <string name="site_setting_location">Location</string>
     <string name="site_setting_notifications">Notifications</string>
     <string name="site_setting_protected_content">Protected content (DRM)</string>
+    <string name="site_setting_persistent_storage">Persistent storage</string>
     <string name="permission_ask_protected_content">Let %1$s play protected content (DRM), such as films on a streaming site?</string>
+    <string name="permission_ask_persistent_storage">Let %1$s keep its data on this device? Okapi then doesn\'t remove it when space runs low. Clearing the site\'s data still does.</string>
     <string name="web_notification_channel">Notifications from sites</string>
     <string name="web_notification_public">A site sent a notification</string>
     <string name="web_notification_locked">A site in a locked Profile has a notification</string>

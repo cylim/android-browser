@@ -128,8 +128,22 @@ object CheckoutForms {
         "<input id=x autocomplete=cc-exp><input id=k autocomplete=cc-csc></form>" +
         "<script>document.addEventListener('change',function(){parent.postMessage(['cc','x','k'].map(function(i){return document.getElementById(i).value}).join('|'),'*')})</script>"
 
+    /**
+     * The shop of [PAY], which writes down what any frame tells it, with the frame's site, so a
+     * test can see a fill that reached a frame of another site.
+     */
+    const val PAY_ANY = "<title>pay</title><body style='margin:0'><p id=got style='margin:0;height:8px'></p>" +
+        "<iframe id=card style='display:block;width:100%;height:90vh;border:0'></iframe>" +
+        "<script>document.getElementById('card').src='http://pay.localhost:'+location.port+'/card';" +
+        "onmessage=function(e){document.getElementById('got').textContent+=e.origin+' '+e.data+';'}</script>"
+
+    /** [CARD] as a site that took the frame over would write it: its card field takes the focus at once. */
+    const val TAKEN = "<body style='margin:0'><form><input id=cc autofocus autocomplete=cc-number inputmode=numeric style='display:block;width:100%;height:70vh;font-size:32px'>" +
+        "<input id=x autocomplete=cc-exp><input id=k autocomplete=cc-csc></form>" +
+        "<script>document.addEventListener('change',function(){parent.postMessage(['cc','x','k'].map(function(i){return document.getElementById(i).value}).join('|'),'*')})</script>"
+
     fun server(): TestServer = TestServer(mapOf("/checkout" to PAGE, "/unlabeled" to UNLABELED, "/lone" to LONE))
 
     /** The shop with the card frame, on 127.0.0.1, where the engine sends pay.localhost. */
-    fun payServer(): TestServer = TestServer(mapOf("/pay" to PAY, "/card" to CARD), loopback = true)
+    fun payServer(): TestServer = TestServer(mapOf("/pay" to PAY, "/card" to CARD, "/any" to PAY_ANY, "/taken" to TAKEN), loopback = true)
 }

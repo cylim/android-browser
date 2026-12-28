@@ -392,7 +392,9 @@
     <string name="site_setting_location">الموقع</string>
     <string name="site_setting_notifications">الإشعارات</string>
     <string name="site_setting_protected_content">المحتوى المحمي (DRM)</string>
+    <string name="site_setting_persistent_storage">التخزين الدائم</string>
     <string name="permission_ask_protected_content">هل تسمح لـ %1$s بتشغيل المحتوى المحمي (DRM)، مثل الأفلام على موقع بث؟</string>
+    <string name="permission_ask_persistent_storage">هل تسمح لـ %1$s بالاحتفاظ ببياناته على هذا الجهاز؟ لن يزيلها Okapi حينئذٍ عند نفاد المساحة. ويظل مسح بيانات الموقع يزيلها.</string>
     <string name="web_notification_channel">إشعارات من المواقع</string>
     <string name="web_notification_public">أرسل موقع إشعارًا</string>
     <string name="web_notification_locked">لدى موقع في ملف شخصي مقفل إشعار</string>

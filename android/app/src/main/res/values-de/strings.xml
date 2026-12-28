@@ -356,7 +356,9 @@
     <string name="site_setting_location">Standort</string>
     <string name="site_setting_notifications">Benachrichtigungen</string>
     <string name="site_setting_protected_content">Geschützte Inhalte (DRM)</string>
+    <string name="site_setting_persistent_storage">Dauerhafter Speicher</string>
     <string name="permission_ask_protected_content">Darf %1$s geschützte Inhalte (DRM) abspielen, etwa Filme auf einer Streaming-Website?</string>
+    <string name="permission_ask_persistent_storage">Darf %1$s seine Daten auf diesem Gerät behalten? Okapi entfernt sie dann nicht, wenn der Speicher knapp wird. Das Löschen der Website-Daten entfernt sie weiterhin.</string>
     <string name="web_notification_channel">Benachrichtigungen von Websites</string>
     <string name="web_notification_public">Eine Website hat eine Benachrichtigung gesendet</string>
     <string name="web_notification_locked">Eine Website in einem gesperrten Profil hat eine Benachrichtigung</string>

@@ -338,6 +338,7 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Location -> R.string.site_setting_location
     SiteSetting.Notifications -> R.string.site_setting_notifications
     SiteSetting.ProtectedContent -> R.string.site_setting_protected_content
+    SiteSetting.PersistentStorage -> R.string.site_setting_persistent_storage
     SiteSetting.DesktopSite -> R.string.site_setting_desktop
     SiteSetting.Autoplay -> R.string.site_setting_autoplay
     SiteSetting.Popups -> R.string.site_setting_popups

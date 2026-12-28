@@ -365,7 +365,9 @@
     <string name="site_setting_location">Ubicación</string>
     <string name="site_setting_notifications">Notificaciones</string>
     <string name="site_setting_protected_content">Contenido protegido (DRM)</string>
+    <string name="site_setting_persistent_storage">Almacenamiento persistente</string>
     <string name="permission_ask_protected_content">¿Dejar que %1$s reproduzca contenido protegido (DRM), como películas en un sitio de streaming?</string>
+    <string name="permission_ask_persistent_storage">¿Permitir que %1$s guarde sus datos en este dispositivo? Okapi no los quitará cuando falte espacio. Borrar los datos del sitio sí los quita.</string>
     <string name="web_notification_channel">Notificaciones de sitios</string>
     <string name="web_notification_public">Un sitio envió una notificación</string>
     <string name="web_notification_locked">Un sitio de un perfil bloqueado tiene una notificación</string>

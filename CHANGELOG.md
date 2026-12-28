@@ -903,6 +903,11 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - Import backup names each Site Rule it adds with the Profile that opens those links, in red when the import adds that Profile, and the sites it adds Link Wrappers for or lets open pop-ups or play sound by themselves.
 
+- A site that asks to keep its data on the device gets a prompt, as in Firefox, kept per Profile in Site settings as "Persistent storage". It used to be refused without a word. A Private Tab is refused, and Settings → Site permissions can refuse it to every site.
+
+- "Always allow" for the camera, the microphone or location is kept only once Android allows Okapi too, so a site Android refused asks again next time instead of failing at once.
+- A test sends a payment provider's frame to another site while Android's fill list is up and checks that the card never reaches it.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

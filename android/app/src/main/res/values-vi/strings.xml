@@ -347,7 +347,9 @@
     <string name="site_setting_location">Vị trí</string>
     <string name="site_setting_notifications">Thông báo</string>
     <string name="site_setting_protected_content">Nội dung được bảo vệ (DRM)</string>
+    <string name="site_setting_persistent_storage">Bộ nhớ lâu dài</string>
     <string name="permission_ask_protected_content">Cho phép %1$s phát nội dung được bảo vệ (DRM), như phim trên trang phát trực tuyến?</string>
+    <string name="permission_ask_persistent_storage">Cho phép %1$s giữ dữ liệu trên thiết bị này? Khi đó Okapi không xóa dữ liệu khi sắp hết dung lượng. Xóa dữ liệu trang vẫn xóa chúng.</string>
     <string name="web_notification_channel">Thông báo từ trang</string>
     <string name="web_notification_public">Một trang đã gửi thông báo</string>
     <string name="web_notification_locked">Một trang trong hồ sơ bị khóa có thông báo</string>

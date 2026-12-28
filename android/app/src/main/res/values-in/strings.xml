@@ -347,7 +347,9 @@
     <string name="site_setting_location">Lokasi</string>
     <string name="site_setting_notifications">Notifikasi</string>
     <string name="site_setting_protected_content">Konten terlindungi (DRM)</string>
+    <string name="site_setting_persistent_storage">Penyimpanan persisten</string>
     <string name="permission_ask_protected_content">Izinkan %1$s memutar konten terlindungi (DRM), seperti film di situs streaming?</string>
+    <string name="permission_ask_persistent_storage">Izinkan %1$s menyimpan datanya di perangkat ini? Okapi lalu tidak menghapusnya saat ruang hampir habis. Menghapus data situs tetap menghapusnya.</string>
     <string name="web_notification_channel">Notifikasi situs</string>
     <string name="web_notification_public">Sebuah situs mengirim notifikasi</string>
     <string name="web_notification_locked">Situs di profil yang terkunci punya notifikasi</string>

@@ -347,7 +347,9 @@
     <string name="site_setting_location">位置</string>
     <string name="site_setting_notifications">通知</string>
     <string name="site_setting_protected_content">受保护的内容 (DRM)</string>
+    <string name="site_setting_persistent_storage">持久存储</string>
     <string name="permission_ask_protected_content">允许 %1$s 播放受保护的内容 (DRM),例如流媒体网站上的影片?</string>
+    <string name="permission_ask_persistent_storage">允许 %1$s 在此设备上保留其数据吗？空间不足时 Okapi 不会删除这些数据。清除网站数据仍会删除。</string>
     <string name="web_notification_channel">网站通知</string>
     <string name="web_notification_public">有网站发送了通知</string>
     <string name="web_notification_locked">已锁定个人资料中的网站有一条通知</string>

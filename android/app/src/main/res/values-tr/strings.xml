@@ -356,7 +356,9 @@
     <string name="site_setting_location">Konum</string>
     <string name="site_setting_notifications">Bildirimler</string>
     <string name="site_setting_protected_content">Korumalı içerik (DRM)</string>
+    <string name="site_setting_persistent_storage">Kalıcı depolama</string>
     <string name="permission_ask_protected_content">%1$s, bir yayın sitesindeki filmler gibi korumalı içerikleri (DRM) oynatabilsin mi?</string>
+    <string name="permission_ask_persistent_storage">%1$s verilerini bu cihazda tutsun mu? Okapi yer azaldığında onları silmez. Site verilerini temizlemek yine de siler.</string>
     <string name="web_notification_channel">Site bildirimleri</string>
     <string name="web_notification_public">Bir site bildirim gönderdi</string>
     <string name="web_notification_locked">Kilitli bir profildeki bir sitenin bildirimi var</string>

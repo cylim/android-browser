@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.security.KeyChain
 import android.webkit.MimeTypeMap
 import android.widget.EditText
+import androidx.annotation.VisibleForTesting
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -155,7 +156,8 @@ private fun LocalNetworkAskHost(tab: Tab) {
  * Asks the person about a site's ask, then Android for its own permission when the app doesn't
  * have it yet (SPEC, "Site permissions and Site settings"). Android is asked only once the person
  * allowed the site, never before. If Android refuses, the site is refused too, and a dialog says
- * where to allow it.
+ * where to allow it. "Always allow" is kept only once Android has allowed it too, so a site
+ * Android refused asks again on its next visit, rather than Android refusing it at once each time.
  */
 @Composable
 private fun PermissionAskHost(
@@ -169,12 +171,17 @@ private fun PermissionAskHost(
     // The ask waiting for Android's answer, with the Tab it came from: the person may show
     // another Tab while Android asks, and the answer still belongs to this one.
     var waiting by remember { mutableStateOf<Pair<Tab, PermissionAsk>?>(null) }
+    // The ask whose "Always allow" is kept once Android allows it.
+    var keepOnGrant by remember { mutableStateOf<PermissionAsk?>(null) }
     // What Android refused, for the dialog that says so.
     var refused by remember { mutableStateOf<Set<SiteSetting>?>(null) }
     val androidAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val (owner, ask) = waiting ?: return@rememberLauncherForActivityResult
         waiting = null
-        if (hasAndroidPermission(context, ask.wanted)) {
+        val keep = keepOnGrant === ask
+        keepOnGrant = null
+        if (androidAllows(context, ask.wanted)) {
+            if (keep) onRemember(ask.origin, ask.wanted, true)
             ask.grant()
         } else {
             ask.deny()
@@ -189,7 +196,11 @@ private fun PermissionAskHost(
     val settings = remember(context) { (context.applicationContext as app.jrny.browser.JrnyApplication).services.settings }
     val proceed: (PermissionAsk) -> Unit = { ask ->
         val records = SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted
-        if (hasAndroidPermission(context, ask.wanted)) {
+        if (androidAllows(context, ask.wanted)) {
+            if (keepOnGrant === ask) {
+                keepOnGrant = null
+                onRemember(ask.origin, ask.wanted, true)
+            }
             ask.grant()
             tab.closePermissionAsk()
             if (records && !settings.recordingNoticeAsked) {
@@ -217,7 +228,7 @@ private fun PermissionAskHost(
                 proceed(ask)
             },
             onAlwaysAllow = {
-                onRemember(ask.origin, ask.wanted, true)
+                keepOnGrant = ask
                 proceed(ask)
                 if (SiteSetting.Notifications in ask.wanted) onNotificationsAllowed(ask.origin)
             },
@@ -252,11 +263,14 @@ private fun PermissionDialog(
     onDismiss: () -> Unit,
 ) {
     val site = ask.origin.host
-    // A site's notifications come later, from its open pages: an answer for once means nothing there.
+    // A site's notifications come later, from its open pages, and its data stays kept: an answer
+    // for once means nothing there.
     val notifications = SiteSetting.Notifications in ask.wanted
+    val lasting = notifications || SiteSetting.PersistentStorage in ask.wanted
     val title = when {
         notifications -> R.string.permission_ask_notifications
         SiteSetting.ProtectedContent in ask.wanted -> R.string.permission_ask_protected_content
+        SiteSetting.PersistentStorage in ask.wanted -> R.string.permission_ask_persistent_storage
         SiteSetting.Location in ask.wanted -> R.string.permission_ask_location
         ask.wanted.containsAll(listOf(SiteSetting.Camera, SiteSetting.Microphone)) -> R.string.permission_ask_camera_microphone
         SiteSetting.Camera in ask.wanted -> R.string.permission_ask_camera
@@ -279,7 +293,7 @@ private fun PermissionDialog(
         // stand one above the other, the safe one last.
         confirmButton = {
             when {
-                notifications -> ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
+                lasting -> ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
                 private -> ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
                 else -> Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
@@ -288,7 +302,7 @@ private fun PermissionDialog(
                 }
             }
         },
-        dismissButton = if (notifications || private) {
+        dismissButton = if (lasting || private) {
             { TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) } }
         } else {
             null
@@ -370,11 +384,18 @@ private fun androidPermissions(settings: Set<SiteSetting>, notice: Boolean): Lis
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        SiteSetting.ProtectedContent, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> emptyList()
+        SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> emptyList()
     }
 }
 
 private fun recordingNotice(notice: Boolean): List<String> = if (notice && Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
+
+/**
+ * Whether Android lets the app pass a site's ask on. Device tests replace it, since a test can't
+ * take a runtime permission back without Android ending the app.
+ */
+@VisibleForTesting
+internal var androidAllows: (Context, Set<SiteSetting>) -> Boolean = ::hasAndroidPermission
 
 /** True when the app may pass [settings] on: approximate location is enough for location. */
 private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): Boolean {
@@ -386,7 +407,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
             SiteSetting.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
-            SiteSetting.ProtectedContent, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> true
+            SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> true
         }
     }
 }

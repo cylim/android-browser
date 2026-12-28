@@ -315,8 +315,12 @@ val Backup.summary: BackupSummary
         settings = settings.applyTo(Settings()),
     )
 
-/** True for a permission the site is given without asking: what an import takes only when the person ticks it. */
-val BackupSiteSetting.isAllow: Boolean get() = enabled && SiteSetting.fromKey(setting)?.isPermission == true
+/**
+ * True for a permission the site is given without asking: what an import takes only when the
+ * person ticks it. Persistent storage only keeps the site's own data on the device, so it comes in
+ * as a block does.
+ */
+val BackupSiteSetting.isAllow: Boolean get() = enabled && SiteSetting.fromKey(setting)?.let { it.isPermission && it != SiteSetting.PersistentStorage } == true
 
 /** An extension that works only in some of the backup's Profiles: their places in its list. */
 @Serializable

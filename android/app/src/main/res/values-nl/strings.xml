@@ -356,7 +356,9 @@
     <string name="site_setting_location">Locatie</string>
     <string name="site_setting_notifications">Meldingen</string>
     <string name="site_setting_protected_content">Beschermde inhoud (DRM)</string>
+    <string name="site_setting_persistent_storage">Blijvende opslag</string>
     <string name="permission_ask_protected_content">Mag %1$s beschermde inhoud (DRM) afspelen, zoals films op een streamingsite?</string>
+    <string name="permission_ask_persistent_storage">%1$s zijn gegevens op dit apparaat laten bewaren? Okapi verwijdert ze dan niet als de ruimte opraakt. Websitegegevens wissen verwijdert ze nog steeds.</string>
     <string name="web_notification_channel">Meldingen van sites</string>
     <string name="web_notification_public">Een site heeft een melding gestuurd</string>
     <string name="web_notification_locked">Een site in een vergrendeld profiel heeft een melding</string>
