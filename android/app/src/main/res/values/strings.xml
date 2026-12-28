@@ -245,6 +245,7 @@
     <string name="android_refused_body">Android doesn\'t allow Okapi this, so the site can\'t have it either. You can allow it in Android\'s settings for Okapi, under Permissions.</string>
     <string name="open_android_settings">Open settings</string>
     <string name="site_settings">Site settings</string>
+    <string name="site_security_permissions">Permissions</string>
     <string name="extensions">Extensions</string>
     <string name="manage_extensions">Manage extensions</string>
     <string name="extensions_explanation">Add-ons such as uBlock Origin, which blocks ads and trackers. Each works in every Profile unless you choose some.</string>
@@ -730,10 +731,26 @@
     <string name="engine_old">The engine in this version was built on %1$s. Newer versions with security fixes may be out.</string>
     <string name="engine_old_prompt">Okapi\'s engine is over three weeks old. Newer versions with security fixes may be out.</string>
     <string name="check_for_new_versions">Check for new versions</string>
-    <string name="check_for_new_versions_explanation">Once a day while Okapi is open, asks GitHub for its latest release. The request carries no cookies and nothing about you or your pages. Okapi never downloads it.</string>
+    <string name="check_for_new_versions_explanation">Once a day while Okapi is open, asks GitHub for its latest release. The request carries no cookies and nothing about you or your pages.</string>
     <string name="checked_no_newer_version">Last checked %1$s: you have the newest version.</string>
     <string name="newer_version">Okapi %1$s is out.</string>
     <string name="newer_version_engine">Okapi %1$s is out, with a newer engine and its security fixes.</string>
+    <string name="install_updates">Install new versions</string>
+    <string name="install_updates_explanation">Downloads each new version from GitHub, by itself only on Wi-Fi or another unmetered network, and asks you before Android installs it. Okapi installs only a newer Okapi signed with the same key as this one. Your Profiles, Tabs and sign-ins stay.</string>
+    <string name="install_updates_managed">%1$s installed this copy of Okapi and brings its new versions, so Okapi doesn\'t install them itself.</string>
+    <string name="update_download_size">The download is %1$s.</string>
+    <string name="update_downloading">Downloading Okapi %1$s: %2$s of %3$s</string>
+    <string name="update_ready">Okapi %1$s is ready to install.</string>
+    <string name="update_install">Install</string>
+    <string name="update_confirming">Android asks you whether to install Okapi %1$s.</string>
+    <string name="update_failed_network">The download of Okapi %1$s stopped. Check the connection and try again.</string>
+    <string name="update_failed_room">Okapi %1$s needs %2$s free on the device. Make room and try again.</string>
+    <string name="update_failed_check">The file downloaded for Okapi %1$s isn\'t a newer Okapi signed with this one\'s key, so Okapi deleted it without installing it.</string>
+    <string name="update_failed_declined">Okapi %1$s wasn\'t installed, and its download was deleted.</string>
+    <string name="update_failed_android">Android couldn\'t install Okapi %1$s, and its download was deleted.</string>
+    <string name="update_permission_title">Allow Okapi to install its new versions?</string>
+    <string name="update_permission_text">Next, Android asks you to allow Okapi to install apps. Okapi uses this only for its own new versions from GitHub, signed with the same key as this one, and Android asks you again before each one. You can take it back in Android\'s settings.</string>
+    <string name="update_permission_continue">Continue</string>
     <!-- Extensions and cookies (SPEC, "Extensions") -->
     <string name="perm_cookies">Read the cookies of every Profile, sign-ins included</string>
     <string name="extension_update_waiting">Update ready. It applies the next time Okapi starts.</string>
@@ -1019,6 +1036,7 @@
     <string name="recording_locked">In a locked Profile</string>
     <string name="recording_stop">Stop</string>
     <string name="popup_blocked">Blocked a pop-up from %1$s</string>
+    <string name="redirect_blocked">Blocked a redirect to %1$s</string>
     <string name="passkey_notice">%1$s offers a passkey, which Okapi can\'t use yet. Sign in with your password or another way the site offers, or use another browser for the passkey.</string>
     <string name="site_setting_popups">Pop-ups</string>
     <string name="error_certificate_details">Details</string>
@@ -1123,6 +1141,8 @@
     <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice.</string>
     <string name="update_offer_no">Don\'t check</string>
     <string name="update_offer_yes">Check</string>
+    <string name="update_offer_install_text">With \"Check for new versions\" on, Okapi asks GitHub once a day for its latest release and says when a newer one is out. With \"Install new versions\" too, it downloads each one on Wi-Fi and asks you before Android installs it. The requests carry no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_install">Check and install</string>
     <string name="push_on_reload">Push is on through %1$s. Reload a page of %2$s so the site can subscribe.</string>
     <string name="sign_in_not_saved">Nothing saves this sign-in. Android has no password manager set, and Okapi keeps no passwords.</string>
     <string name="sign_in_choose_manager">Choose one</string>

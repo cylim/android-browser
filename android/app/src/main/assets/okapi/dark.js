@@ -7,6 +7,9 @@
 var okapiDark = (() => {
   let dark = false;
   let darkened = false;
+  // The attribute that marks an element with a background image, named anew in each page, so a
+  // page that reads it learns no browser's name and can't look for it by name.
+  const MARK = "data-" + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => "abcdefghijklmnopqrstuvwxyz"[b % 26]).join("");
 
   function luminance(color) {
     const m = /rgba?\(([^)]+)\)/.exec(color || "");
@@ -39,7 +42,7 @@ var okapiDark = (() => {
     }
     if (want === darkened) return;
     darkened = want;
-    browser.runtime.sendMessage({ type: want ? "darken" : "undarken" }).catch(() => {});
+    browser.runtime.sendMessage({ type: want ? "darken" : "undarken", mark: MARK }).catch(() => {});
   }
 
   // An element whose style sheet gives it a background image is marked, so the darkening turns
@@ -55,10 +58,10 @@ var okapiDark = (() => {
     for (let node = walker.currentNode; node && looked < MAX_LOOKED; node = walker.nextNode()) {
       looked++;
       const image = getComputedStyle(node).backgroundImage.indexOf("url(") >= 0;
-      if (image && !node.hasAttribute("data-okapi-img")) {
-        node.setAttribute("data-okapi-img", "");
-      } else if (!image && node.hasAttribute("data-okapi-img")) {
-        node.removeAttribute("data-okapi-img");
+      if (image && !node.hasAttribute(MARK)) {
+        node.setAttribute(MARK, "");
+      } else if (!image && node.hasAttribute(MARK)) {
+        node.removeAttribute(MARK);
       }
     }
   }

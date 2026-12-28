@@ -92,6 +92,8 @@ data class BackupSettings(
     val readerBackground: String? = null,
     /** "Check for new versions", absent from backups of versions without it. */
     val checkForUpdates: Boolean? = null,
+    /** "Install new versions", absent from backups of versions without it. */
+    val installUpdates: Boolean? = null,
     /** Listen's speed in percent, absent from backups of versions without Listen. */
     val listenRate: Int? = null,
 ) {
@@ -133,6 +135,7 @@ data class BackupSettings(
                 background = ReaderBackground.entries.firstOrNull { it.name == readerBackground } ?: defaults.reader.background,
             ),
             checkForUpdates = checkForUpdates ?: defaults.checkForUpdates,
+            installUpdates = installUpdates ?: defaults.installUpdates,
             listenRate = listenRate?.takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
         )
     }

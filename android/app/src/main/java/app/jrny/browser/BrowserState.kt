@@ -87,10 +87,12 @@ import app.jrny.browser.site.Autoplay
 import app.jrny.browser.library.SavedPages
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
-import app.jrny.browser.site.refusedByDefault
+import app.jrny.browser.site.AskAnswer
+import app.jrny.browser.site.answerOf
 import app.jrny.browser.site.SiteSettingsEntry
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.ClosedTab
+import app.jrny.browser.tab.ErrorPages
 import app.jrny.browser.tab.Moving
 import app.jrny.browser.tab.Moved
 import app.jrny.browser.tab.MovedTabs
@@ -649,12 +651,31 @@ class BrowserState(
 
     private val releases = services.releases
 
-    private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?) =
-        UpdateNotice.of(settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now())
+    /** Downloads the newer version the release list named (ADR 0020): [byTap], on any network. */
+    private val downloadNewer: (Boolean) -> Unit = services::downloadUpdate
+
+    /** Okapi's installer of its own new versions, in the GitHub build only (ADR 0020). */
+    val updater: app.jrny.browser.update.AppUpdater? = services.updater
+
+    /** What [updater] is doing. */
+    val updateState: StateFlow<app.jrny.browser.update.UpdateState> = updater?.state ?: MutableStateFlow(app.jrny.browser.update.UpdateState.Idle)
+
+    private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?, state: app.jrny.browser.update.UpdateState) =
+        UpdateNotice.of(
+            settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now(),
+            ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version,
+        )
 
     /** What About says of a newer version or an old engine (SPEC, "About"). */
-    val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, ::updateNotice)
-        .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value))
+    val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, updateState, ::updateNotice)
+        .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value, updateState.value))
+
+    /** The file of the newer version the release list named, for this build, or null. */
+    val newerAsset: StateFlow<app.jrny.browser.engine.ReleaseAsset?> = releases.known.map { known -> known?.asset?.takeIf { known.version != null } }
+        .stateIn(scope, SharingStarted.Eagerly, releases.known.value?.let { known -> known.asset?.takeIf { known.version != null } })
+
+    /** Downloads the newer version now, on any network, as the person tapped "Download" (ADR 0020). */
+    fun downloadUpdate() = downloadNewer(true)
 
     /** When the check for new versions last had an answer, for About to say it ran (SPEC, "About"). */
     val releaseCheckedAt: StateFlow<Long?> = releases.known.map { it?.answeredAt }.stateIn(scope, SharingStarted.Eagerly, releases.known.value?.answeredAt)
@@ -671,6 +692,7 @@ class BrowserState(
     fun dismissUpdateBar() {
         when (val shown = updateBar.value) {
             is UpdateNotice.Newer -> settingsRepository.releaseBarDismissed = shown.version
+            is UpdateNotice.Ready -> settingsRepository.releaseBarDismissed = UpdateNotice.readyKey(shown.version)
             UpdateNotice.EngineOld -> settingsRepository.engineNoticeDismissedAt = Instant.now()
             UpdateNotice.None -> return
         }
@@ -679,7 +701,11 @@ class BrowserState(
 
     /** Asks for the latest release when "Check for new versions" is on and a day has passed (ADR 0016). */
     private fun askForRelease() {
-        scope.launch { releases.askIfDue() }
+        scope.launch {
+            releases.askIfDue()
+            // With "Install new versions" on, a newer version downloads by itself on an unmetered network (ADR 0020).
+            downloadNewer(false)
+        }
     }
 
     /**
@@ -739,6 +765,19 @@ class BrowserState(
         updateOfferUnanswered = false
         settingsRepository.updateOfferAnswered = true
         if (check) updateSettings { it.copy(checkForUpdates = true) }
+    }
+
+    /**
+     * The offer's third answer in the GitHub build: check, and install new versions too (ADR
+     * 0020), or null where Okapi can't install them: the Google Play build, or a copy a store updates.
+     */
+    val answerUpdateOfferInstall: (() -> Unit)? = if (updater != null && updater.managedBy == null) {
+        {
+            answerUpdateOffer(check = false)
+            updateSettings { it.copy(checkForUpdates = true, installUpdates = true) }
+        }
+    } else {
+        null
     }
 
     /**
@@ -941,7 +980,7 @@ class BrowserState(
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         services.serveSites()
         // Turned on, "Check for new versions" asks at once, unless it asked within the day.
-        scope.launch { settings.map { it.checkForUpdates }.distinctUntilChanged().drop(1).collect { if (it) askForRelease() } }
+        scope.launch { settings.map { it.checkForUpdates to it.installUpdates }.distinctUntilChanged().drop(1).collect { (check, install) -> if (check || install) askForRelease() } }
         // A saved page goes with its row on the reading list, however the row goes (SPEC, "Saved pages").
         scope.launch { readingListRepository.observeIds().collect { savedPages.keepOnly(readingListRepository::allIds) } }
         // A lock that goes on while a page plays takes its name off them at once, and Listen,
@@ -1299,24 +1338,13 @@ class BrowserState(
         }
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
-        fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
-        // Settings may refuse every site that has no answer of its own (SPEC, "Site permissions and Site settings").
-        fun refused(kept: Map<SiteSetting, Boolean?>) = refusedByDefault(ask.wanted, settings.value.blockedPermissions, kept) { tab.isAllowedOnce(ask.origin, it) }
-        if (saved.isPrivate) {
-            if (refused(emptyMap())) return run { ask.deny(); tab.closePermissionAsk() }
-            return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
-        }
+        fun answer(kept: Map<SiteSetting, Boolean?>) =
+            tab.settlePermissionAsk(ask, answerOf(ask.wanted, settings.value.blockedPermissions, kept, askAgain) { tab.isAllowedOnce(ask.origin, it) })
+        if (saved.isPrivate) return answer(emptyMap())
         scope.launch {
             val kept = ask.wanted.associateWith { siteSettingsRepository.get(saved.profileId, ask.origin, it) }
-            when {
-                // The person may have shown another Tab while the Profile's answer was read.
-                saved.id != shownId || kept.values.any { it == false } || refused(kept) -> {
-                    ask.deny()
-                    tab.closePermissionAsk()
-                }
-                allowed(kept) -> tab.showPermissionAsk(ask.asDecided())
-                else -> tab.showPermissionAsk(ask)
-            }
+            // The person may have shown another Tab while the Profile's answer was read.
+            if (saved.id != shownId) tab.settlePermissionAsk(ask, AskAnswer.Refuse) else answer(kept)
         }
     }
 
@@ -1383,7 +1411,7 @@ class BrowserState(
      * again instead. A Private Tab has no "Always allow".
      */
     fun allowPopups(from: SavedTab, live: Tab) {
-        val blocked = live.blockedPopup ?: return
+        val blocked = live.blockedPopup?.takeIf { !it.redirect } ?: return
         if (from.isPrivate) return
         popupSites = popupSites + (from.profileId to popupSites[from.profileId].orEmpty() + blocked.site)
         scope.launch { siteSettingsRepository.set(from.profileId, blocked.site, SiteSetting.Popups, true) }
@@ -3132,9 +3160,13 @@ class BrowserState(
     /**
      * The device is online again, as Android says when a network becomes the default while the
      * window shows. The Active Profile's downloads that a broken connection stopped go on by
-     * themselves, as in Chrome, each at most [MAX_AUTO_RESUMES] times while the app runs.
+     * themselves, as in Chrome, each at most [MAX_AUTO_RESUMES] times while the app runs. A shown
+     * page that failed for want of a connection loads again, as Chrome's does (SPEC, "Error
+     * pages"). A page that failed while online, a name not found or a site that timed out, waits
+     * for "Try again": the network coming back says nothing about it.
      */
     fun networkReturned() {
+        active.value?.selected?.let { live[it.id]?.tab }?.takeIf { it.loadError == ErrorPages.Kind.Offline }?.reload()
         val profile = active.value?.profile ?: return
         val listed = downloads.value
         scope.launch {

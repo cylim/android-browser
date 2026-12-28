@@ -139,6 +139,14 @@ jobs:
           ./gradlew assembleRelease lintRelease -PgeckoAbi=arm64-v8a
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           ../.github/scripts/check-release-apk.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools"
+          ../.github/scripts/check-apk-installer.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools" github
+
+      # The Google Play build (ADR 0020): neither REQUEST_INSTALL_PACKAGES nor the installer's code.
+      - name: Build and check the Google Play APK
+        run: |
+          ./gradlew assembleRelease -PplayStore -PgeckoAbi=arm64-v8a
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          ../.github/scripts/check-apk-installer.sh app/build/outputs/apk/release/app-release-unsigned.apk "$tools" play
 
   # The device tests (android/app/src/androidTest) on a phone and a tablet emulator with Android 17,
   # and on a phone with Android 10, the oldest version Okapi supports (SPEC, "Platform"). Every

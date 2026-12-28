@@ -96,5 +96,40 @@ object CheckoutForms {
         assertEquals(wanted, values())
     }
 
-    fun server(): TestServer = TestServer(mapOf("/checkout" to PAGE))
+
+    /**
+     * A checkout whose fields carry no autocomplete word, only a name, an id, a placeholder or
+     * a label, as many shops write them. Okapi names them by Firefox's rules. The search field
+     * and the gift code field are no part of an address, and stay out.
+     */
+    const val UNLABELED = "<title>unlabeled</title><body style='margin:0'><form action='/paid'>" +
+        "<label>Full name<input id=n name=fullname style='display:block;width:100%;height:60vh;font-size:32px'></label>" +
+        "<input id=e name=mail type=email><input id=t name=phone type=tel>" +
+        "<input id=a name=street placeholder='Street and number'><input id=z name=zip><input id=y name=city>" +
+        "<select id=c name=country><option>France</option><option>United Kingdom</option></select>" +
+        "<input id=q name=q type=search><input id=v name=voucher placeholder='Gift code'>" +
+        "</form>"
+
+    /** A form with one field that could be a name, as a newsletter's or a search's: never guessed at. */
+    const val LONE = "<title>lone</title><body style='margin:0'><form action='/sent'>" +
+        "<input id=n name=name style='display:block;width:100%;height:60vh;font-size:32px'></form>"
+
+    /**
+     * A shop's page with a payment provider's card form in a frame from another site, here
+     * pay.localhost, which the engine sends to this device too. The frame tells the page what was
+     * filled, as such a provider's script would, so the test can read it.
+     */
+    const val PAY = "<title>pay</title><body style='margin:0'><p id=got style='margin:0;height:8px'></p>" +
+        "<iframe id=card style='display:block;width:100%;height:90vh;border:0'></iframe>" +
+        "<script>var other='http://pay.localhost:'+location.port;document.getElementById('card').src=other+'/card';" +
+        "onmessage=function(e){if(e.origin===other)document.getElementById('got').textContent=e.data}</script>"
+
+    const val CARD = "<body style='margin:0'><form><input id=cc autocomplete=cc-number inputmode=numeric style='display:block;width:100%;height:70vh;font-size:32px'>" +
+        "<input id=x autocomplete=cc-exp><input id=k autocomplete=cc-csc></form>" +
+        "<script>document.addEventListener('change',function(){parent.postMessage(['cc','x','k'].map(function(i){return document.getElementById(i).value}).join('|'),'*')})</script>"
+
+    fun server(): TestServer = TestServer(mapOf("/checkout" to PAGE, "/unlabeled" to UNLABELED, "/lone" to LONE))
+
+    /** The shop with the card frame, on 127.0.0.1, where the engine sends pay.localhost. */
+    fun payServer(): TestServer = TestServer(mapOf("/pay" to PAY, "/card" to CARD), loopback = true)
 }

@@ -14,6 +14,7 @@ The listing text is written for the app as it will be at submission. Each item b
 | --- | --- | --- |
 | The privacy policy page at https://cy.my/android-browser/privacy.html, published from `website/public/privacy.html` (canonical text: [`privacy-policy.md`](privacy-policy.md)). Its developer name is still a `TODO(owner)`. | Play links to it from the listing. | Fill in the developer name. Play needs a live, public URL. See [`data-safety.md`](data-safety.md), section 1. |
 | The locks, Inactive Tabs, Tab reordering, backup, extensions, Custom Tabs, push and sync are in the code on 2026-12-24 but not in a release yet. | The full description names them. | Delete the line of any that the submitted build lacks. |
+| The bundle is built with `-PplayStore` ([ADR 0020](../adr/0020-install-new-versions-from-github.md)). | Nothing about updates: Google Play updates the app, and the Play build has neither "Install new versions" nor `REQUEST_INSTALL_PACKAGES`. The GitHub build's installer tells GitHub only which file it downloads. | Build it again with `-PplayStore`. Never describe the GitHub build's installer in the listing. |
 
 The emoji font question is settled: `android/app/src/main/AndroidManifest.xml` removes androidx.emoji2's `EmojiCompatInitializer` (`tools:node="remove"`), so the app makes no font request to Google Play Services. The privacy section's host list comes from the capture in [privacy-policy.md](privacy-policy.md), "The engine's own updates".
 

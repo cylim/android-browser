@@ -843,6 +843,31 @@ Everything below is new in 0.1.0, in the order it landed.
 - The passkey bar takes three lines at most until tapped, so at 200% text it no longer covers the field.
 - On Android 10, a password manager that fills a checkout form is told the form's site, as on later versions.
 
+### Install new versions, round eight, 2026-12-28
+
+- Settings → About → "Install new versions", in the version from GitHub and off until you turn it on, downloads each new version on Wi-Fi, or on any network when you tap "Download", and says "Okapi 0.2.0 is ready to install." Android asks you before it installs it, and your Profiles, Tabs and sign-ins stay ([ADR 0020](docs/adr/0020-install-new-versions-from-github.md)).
+- Before Android's own screens, Okapi says that Android asks next to let it install apps, and that it installs only its own newer versions signed with the same key.
+- Okapi checks each file before it offers it: the same app, the same signer or a key that one rotated to, a higher version, your Android version and no debug build, and the SHA-256 GitHub gives. It checks that the bytes Android installs are the ones it checked, and deletes the file once it is installed or refused.
+- A dropped connection, a full disk, a wrong file, a "no" in Android's dialog and Android's own refusal each say so in About. A refused or cancelled version isn't downloaded again by itself, and after a dropped connection Okapi waits a day before it tries again by itself.
+- The one-time offer "Hear of new versions?" has a third answer, "Check and install".
+- A copy that F-Droid, Obtainium or another store installed says that the store updates it. The Google Play build, made with `-PplayStore`, has no installer and no `REQUEST_INSTALL_PACKAGES`, and CI checks both builds.
+
+### Protections, forms and pages, round eight, 2026-12-28
+
+- Back from an error page, such as Dangerous site, to a page the engine kept ends the error as soon as that page's address comes back, whatever order the engine reports it in, so the page keeps its title, Reader view, Save page and Copy link to highlight, and a theme change loads no error page over it.
+- The buttons on an error page are 48dp tall, with 16dp between them, so a tap on Details no longer lands on Go back.
+- Okapi takes about 45 more ids off links, such as Google Shopping's `srsltid`, HubSpot's `__hstc` and Yandex's `ysclid`: every name Brave and Firefox strip on each load, as of 28 December 2026. Campaign tags stay.
+- A password manager now fills a checkout or address form that has no `autocomplete` words, named by Firefox's own rules for each field. A lone field such as a newsletter's email is left alone.
+- A card form in a payment provider's frame, such as Stripe's, is handed to the password manager as the frame's site and filled there.
+- A page can no longer find Okapi by the attribute it put on darkened images or on a cookie notice it took away: each page gets a name of its own.
+- An extension that asks for every site now says it can also reach the sites' WebSocket connections, which it could already.
+- A site's notification icon comes on a connection of its own, so it can't be linked to another site's.
+- A page that failed because the device was offline loads again once the device is online.
+- Dangerous site's page is in the app's error colors, with a warning sign.
+- The connection sheet lists the site's permissions and changes them there, and one Back closes it.
+- A frame of another site that tries to move the whole page without a tap, as a frame-buster does, is held back with a bar that says where it would go, and "Open".
+- "Hide cookie notices" now also hides the notices that about 17,600 sites wrote themselves, by the EasyList Cookie List's rules for each site, carried inside the app. Nothing is downloaded for them.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

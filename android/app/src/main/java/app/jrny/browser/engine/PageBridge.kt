@@ -279,7 +279,10 @@ class PageBridge(
         val from = port ?: return
         // With its scheme: Android 10 reads a site without one as no site at all, and the
         // password manager would then be told no site for the form.
-        val page = android.net.Uri.parse(from.sender.url)
+        // A frame's fields, such as a payment provider's card form, are its own site's: the
+        // origin the background read from the engine for that frame (fields.js).
+        val page = android.net.Uri.parse(if (message.has("origin")) message.optString("origin") else from.sender.url)
+        if (message.has("origin") && page.scheme !in setOf("http", "https")) return
         val site = page.host?.let { "${page.scheme}://$it" }.orEmpty()
         // The page fills only the fields it told as this set.
         val set = message.optInt("set")

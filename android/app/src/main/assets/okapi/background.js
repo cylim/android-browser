@@ -3,11 +3,12 @@
 // script asks. A user style sheet goes over the page's own and isn't subject to its Content
 // Security Policy. Images and video are turned back, so they keep their colors. A <picture>
 // shows its <img>, which is turned back itself: turning both would undo it. An element whose
-// style sheet gives it a background image is marked data-okapi-img by the content script. A frame
+// style sheet gives it a background image is marked by the content script, with an attribute
+// it names anew in each page (dark.js). A frame
 // is turned back to its own colors, and darkens itself by them (dark.js).
-const DARKEN = `
+const darken = (mark) => `
 html { filter: invert(90%) hue-rotate(180deg) !important; background-color: #fff !important; }
-img, video, canvas, iframe, embed, object, svg image, [style*="background-image"], [data-okapi-img] {
+img, video, canvas, iframe, embed, object, svg image, [style*="background-image"], [${mark}] {
   filter: invert(100%) hue-rotate(180deg) !important;
 }`;
 
@@ -16,17 +17,38 @@ img, video, canvas, iframe, embed, object, svg image, [style*="background-image"
 const darkTabs = new Map();
 if (browser.tabs.onRemoved) browser.tabs.onRemoved.addListener((tabId) => darkTabs.delete(tabId));
 
+// The notices the site at [host] wrote itself, by the EasyList Cookie List (cookie-notices/sites.js):
+// the selectors for the host, each name it ends in, and "name.*" for a name with a one- or
+// two-label ending, as the list writes "example.*".
+function siteNotices(host) {
+  const found = new Set();
+  const add = (key) => {
+    if (Object.hasOwn(okapiSiteNotices, key)) okapiSiteNotices[key].split("\n").forEach((selector) => found.add(selector));
+  };
+  const labels = host.toLowerCase().split(".");
+  for (let i = 0; i < labels.length; i++) {
+    add(labels.slice(i).join("."));
+    for (let k = Math.max(i + 1, labels.length - 2); k < labels.length; k++) add(labels.slice(i, k).join(".") + ".*");
+  }
+  return [...found];
+}
+
 browser.runtime.onMessage.addListener((message, sender) => {
   if (!sender.tab || !message) return undefined;
   // Into the frame that asks alone: each frame decides by its own colors.
-  const css = { code: DARKEN, cssOrigin: "user", frameId: sender.frameId || 0 };
-  if (message.type === "darken") return browser.tabs.insertCSS(sender.tab.id, css).catch(() => {});
-  if (message.type === "undarken") return browser.tabs.removeCSS(sender.tab.id, css).catch(() => {});
+  if ((message.type === "darken" || message.type === "undarken") && /^data-[a-z]{6}$/.test(message.mark)) {
+    const css = { code: darken(message.mark), cssOrigin: "user", frameId: sender.frameId || 0 };
+    return (message.type === "darken" ? browser.tabs.insertCSS(sender.tab.id, css) : browser.tabs.removeCSS(sender.tab.id, css)).catch(() => {});
+  }
   if (message.type === "dark" && !sender.frameId) {
     darkTabs.set(sender.tab.id, !!message.on);
     return browser.tabs.sendMessage(sender.tab.id, { type: "dark", on: !!message.on }).catch(() => {});
   }
   if (message.type === "isDark") return Promise.resolve(darkTabs.get(sender.tab.id) === true);
+  // The top frame's own site's notices, by the host the engine names, not one the page claims.
+  if (message.type === "siteNotices" && !sender.frameId && /^https?:/.test(sender.url || "")) {
+    return Promise.resolve(siteNotices(new URL(sender.url).hostname));
+  }
   // The cookie notice rules, into the top frame that asks (cookies.js; SPEC, "Cookie notices").
   if ((message.type === "hideNotices" || message.type === "showNotices") && !sender.frameId && typeof message.css === "string") {
     const notices = { code: message.css, cssOrigin: "user", frameId: 0 };
@@ -35,6 +57,18 @@ browser.runtime.onMessage.addListener((message, sender) => {
   // A frame's link the person opens behind, for the top frame, which alone talks to the app (frame.js).
   if (message.type === "openBehind" && sender.frameId && typeof message.url === "string") {
     return browser.tabs.sendMessage(sender.tab.id, { type: "openBehind", url: message.url }, { frameId: 0 }).catch(() => {});
+  }
+  // A frame's form fields the person is in, for the top frame, which alone talks to the app
+  // (fields.js), with the frame's origin as the engine names it: no frame can claim another's.
+  if (message.type === "frameFields" && sender.frameId && /^https?:/.test(sender.url || "")) {
+    const origin = new URL(sender.url).origin;
+    const fields = { type: "frameFields", frameId: sender.frameId, origin, fields: message.fields, focused: message.focused, set: message.set };
+    return browser.tabs.sendMessage(sender.tab.id, fields, { frameId: 0 }).catch(() => {});
+  }
+  // The person's pick for those fields, from the top frame, into that frame alone.
+  if (message.type === "fillFrame" && !sender.frameId && Number.isInteger(message.frameId) && message.frameId > 0) {
+    const fill = { type: "fill", values: message.values, set: message.set, origin: message.origin };
+    return browser.tabs.sendMessage(sender.tab.id, fill, { frameId: message.frameId }).catch(() => {});
   }
   // The zoom the app chose for the page's site (SPEC, "Zoom"), which the engine keeps for the
   // session until it is set again.

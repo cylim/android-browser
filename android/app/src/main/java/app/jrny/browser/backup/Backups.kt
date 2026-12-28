@@ -296,6 +296,7 @@ class Backups(
         readerSize = reader.size,
         readerBackground = reader.background.name,
         checkForUpdates = checkForUpdates,
+        installUpdates = installUpdates,
         listenRate = listenRate,
     )
 

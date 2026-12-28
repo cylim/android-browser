@@ -209,6 +209,8 @@ fun StartPage(
     cookieOffer: ((Boolean) -> Unit)? = null,
     /** Answers the offer to turn on "Check for new versions", or null while none is made. It waits while the cookie offer is made. */
     updateOffer: ((Boolean) -> Unit)? = null,
+    /** The offer's third answer, to install new versions too, in the GitHub build only (ADR 0020). */
+    updateOfferInstall: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(),
     /** What the system takes at the edges: the content stays clear of it, and the color runs under it. */
     contentInsets: WindowInsets = WindowInsets(0),
@@ -234,9 +236,10 @@ fun StartPage(
             ) {
                 val column = Modifier.widthIn(max = START_PAGE_MAX_WIDTH).fillMaxWidth().padding(horizontal = START_PAGE_GUTTER)
                 item(key = "profile") { ProfileHeader(profile, column) }
-                val offer = cookieOffer?.let { OneTimeOffer.CookieNotices to it } ?: updateOffer?.let { OneTimeOffer.Updates to it }
+                val offer = cookieOffer?.let { OneTimeOffer.CookieNotices to it }
+                    ?: updateOffer?.let { (if (updateOfferInstall != null) OneTimeOffer.UpdatesAndInstall else OneTimeOffer.Updates) to it }
                 if (offer != null && content != null && content != StartPageContent.Private) {
-                    item(key = "offer-${offer.first}") { Offer(offer.first, cardColor, offer.second, column) }
+                    item(key = "offer-${offer.first}") { Offer(offer.first, cardColor, offer.second, column, more = updateOfferInstall) }
                 }
                 when (content) {
                     StartPageContent.Private -> item(key = "note") { PrivateNote(profile, cardColor, column) }
@@ -499,19 +502,22 @@ private fun PrivateNote(profile: Profile, cardColor: Color, modifier: Modifier) 
 
 /** A [OneTimeOffer] in a card: two answers of the same kind and size, side by side. */
 @Composable
-private fun Offer(offer: OneTimeOffer, cardColor: Color, answer: (Boolean) -> Unit, modifier: Modifier) {
+private fun Offer(offer: OneTimeOffer, cardColor: Color, answer: (Boolean) -> Unit, modifier: Modifier, more: (() -> Unit)? = null) {
     Surface(color = cardColor, shape = CARD_SHAPE, modifier = modifier.padding(top = START_PAGE_GUTTER).testTag("start-page-${offer.prefix}-offer")) {
         Column(Modifier.padding(START_PAGE_TEXT_INSET), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(offer.title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(stringResource(offer.text), style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                listOf(
-                    Triple(offer.no, "${offer.prefix}-offer-${offer.noTag}", false),
-                    Triple(offer.yes, "${offer.prefix}-offer-${offer.yesTag}", true),
-                ).forEach { (label, tag, yes) ->
-                    OutlinedButton(onClick = { answer(yes) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) {
-                        Text(stringResource(label), textAlign = TextAlign.Center)
+            val answers = offer.answers("offer", answer, more)
+            // Two answers side by side; three under each other, all of one width.
+            if (answers.size == 2) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    answers.forEach { (label, tag, onClick) ->
+                        OutlinedButton(onClick = onClick, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag(tag)) { Text(stringResource(label), textAlign = TextAlign.Center) }
                     }
+                }
+            } else {
+                answers.forEach { (label, tag, onClick) ->
+                    OutlinedButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag)) { Text(stringResource(label), textAlign = TextAlign.Center) }
                 }
             }
         }

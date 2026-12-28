@@ -86,6 +86,10 @@ class SettingsUi(
     val cookieOffer: ((Boolean) -> Unit)? = null,
     /** Answers the Start Page's one offer to turn on "Check for new versions", true to turn it on, or null while none is made. */
     val updateOffer: ((Boolean) -> Unit)? = null,
+    /** The offer's third answer, to install new versions too, in the GitHub build only (ADR 0020). */
+    val updateOfferInstall: (() -> Unit)? = null,
+    /** Okapi's installer of its own new versions, in the GitHub build only (ADR 0020). */
+    val selfUpdate: SelfUpdateUi? = null,
     /** How many Tabs "Close Tabs after 30 days" would close now, in every Profile. */
     val countOldTabs: suspend () -> Int = { 0 },
     /** What About says of a newer version or an old engine (SPEC, "About"). */
@@ -534,7 +538,14 @@ fun SettingsPanel(
                 Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")
             }
 
-            AboutSection(ui.version, onOpenWeb, ui.updateNotice, settings.checkForUpdates, ui.releaseCheckedAt) { on -> ui.update { it.copy(checkForUpdates = on) } }
+            AboutSection(
+                ui.version, onOpenWeb, ui.updateNotice, settings.checkForUpdates, ui.releaseCheckedAt,
+                // Installing needs the check: off, it turns installing off too, and installing turns it on.
+                onChecking = { on -> ui.update { it.copy(checkForUpdates = on, installUpdates = on && it.installUpdates) } },
+                selfUpdate = ui.selfUpdate,
+                installing = settings.installUpdates,
+                onInstalling = { on -> ui.update { it.copy(installUpdates = on, checkForUpdates = it.checkForUpdates || on) } },
+            )
             // After the rows, so each has been counted.
             if (filter.searching && filter.found == 0) NoMatch()
         } }

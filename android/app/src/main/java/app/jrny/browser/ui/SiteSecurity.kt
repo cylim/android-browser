@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
 import app.jrny.browser.R
+import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.PageSecurity
 import app.jrny.browser.tab.PasswordField
@@ -141,6 +142,7 @@ fun SiteSecurityButton(
     if (open) {
         SiteSecuritySheet(
             host = host,
+            url = url,
             connection = connection,
             // An http page of a site on the web: the engine asked for https first, and had to fall back.
             fellBack = connection == Connection.NotSecure && app.jrny.browser.tab.SecureBefore.httpsOriginOf(url.orEmpty()) != null,
@@ -158,6 +160,7 @@ fun SiteSecurityButton(
 @Composable
 private fun SiteSecuritySheet(
     host: String,
+    url: String?,
     connection: Connection,
     fellBack: Boolean,
     certificate: java.security.cert.X509Certificate?,
@@ -219,6 +222,11 @@ private fun SiteSecuritySheet(
                 )
             }
             certificate?.let { CertificateDetails(it, private) }
+            // What the site may use in this Profile, to change without leaving the page. A Private
+            // Tab keeps no Site settings.
+            val sites = LocalSiteSettings.current
+            val origin = remember(url) { url?.let(SiteOrigin::of) }
+            if (!private && sites != null && origin != null) SitePermissionsOf(origin, sites)
             if (onSiteSettings != null) {
                 // Its text lines up with the text above: the button's own padding reaches past it.
                 TextButton(onClick = onSiteSettings, modifier = Modifier.padding(top = 8.dp).offset(x = (-12).dp).testTag("site-security-settings")) {

@@ -75,4 +75,20 @@ class SiteNotificationIconFetchTest {
         assertEquals("a kept copy answered", 2, asked.size)
         assertTrue(asked.toString(), asked.none { (_, lines) -> lines.any { it.startsWith("If-None-Match", ignoreCase = true) } })
     }
+
+    /**
+     * Each icon comes on a connection of its own, so a host that serves the icons of two
+     * Profiles' notifications can't link them by a connection the engine kept open: what it
+     * learns is what the device's network address already tells it.
+     */
+    @Test
+    fun eachIconComesOnAConnectionOfItsOwn() {
+        TestServer(mapOf("/icon" to "type:image/png:not an image"), loopback = true, keepAlive = true).use { kept ->
+            val keptSite = SiteOrigin.of(kept.url("/"))!!
+            repeat(2) { runBlocking(Dispatchers.Main) { SiteNotificationIcon.load(context, kept.url("/icon"), keptSite) } }
+            val ports = kept.ports.filter { it.first == "/icon" }.map { it.second }
+            assertEquals(ports.toString(), 2, ports.size)
+            assertEquals("one connection for both: $ports", 2, ports.toSet().size)
+        }
+    }
 }

@@ -1,15 +1,15 @@
 {
   "manifest_version": 2,
   "name": "Okapi",
-  "version": "2.15",
-  "description": "Built into Okapi. Lets the browser show a page's icon, darken a page without a dark theme, save a file or image from the page, show its article in Reader view, zoom it, open a link the person middle-clicks in a new Tab, save the page as shown to read offline, open a site over http when the person asks, warn when a page that isn't secure has a password field, hide cookie notices without answering them, and hand the fields of a checkout form to the password manager. It reads nothing else.",
+  "version": "2.18",
+  "description": "Built into Okapi. Lets the browser show a page's icon, darken a page without a dark theme, save a file or image from the page, show its article in Reader view, zoom it, open a link the person middle-clicks in a new Tab, save the page as shown to read offline, open a site over http when the person asks, warn when a page that isn't secure has a password field, hide cookie notices, the consent tools' and those the EasyList Cookie List names for a site, without answering them, and hand the fields of a checkout form, or of a payment frame in it, to the password manager. It reads nothing else.",
   "browser_specific_settings": {
     "gecko": {
       "id": "bridge@okapi.jrny.app"
     }
   },
   "background": {
-    "scripts": ["background.js"]
+    "scripts": ["cookie-notices/sites.js", "background.js"]
   },
   "experiment_apis": {
     "okapiEngine": {
@@ -26,13 +26,13 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["dark.js", "frame.js"],
+      "js": ["dark.js", "frame.js", "heuristics/rules.js", "fields.js"],
       "run_at": "document_start",
       "all_frames": true
     },
     {
       "matches": ["<all_urls>"],
-      "js": ["cookies.js", "fields.js", "page.js", "save.js", "readability/Readability-readerable.js", "readability/Readability.js", "reader.js"],
+      "js": ["cookies.js", "page.js", "save.js", "readability/Readability-readerable.js", "readability/Readability.js", "reader.js"],
       "run_at": "document_start",
       "all_frames": false
     }

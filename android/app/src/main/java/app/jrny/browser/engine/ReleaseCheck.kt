@@ -35,10 +35,21 @@ data class AppVersion(val major: Int, val minor: Int, val patch: Int) : Comparab
     }
 }
 
+/**
+ * The file of a release that fits this build, as the release list describes it (ADR 0020): its
+ * [size] in bytes, and its SHA-256 [sha256] in lowercase hex where GitHub gives one. Okapi
+ * downloads it only from the fixed address of its release, never from an address in the answer.
+ */
+@Serializable
+data class ReleaseAsset(val size: Long, val sha256: String? = null)
+
 /** What Okapi's release list answered (ADR 0016). */
 sealed interface ReleaseAnswer {
-    /** The latest release is [version]; [newerEngine] when its notes name a GeckoView built after this app's. */
-    data class Latest(val version: AppVersion, val newerEngine: Boolean) : ReleaseAnswer
+    /**
+     * The latest release is [version]; [newerEngine] when its notes name a GeckoView built after
+     * this app's; [asset] is its file for this build, when it has one.
+     */
+    data class Latest(val version: AppVersion, val newerEngine: Boolean, val asset: ReleaseAsset? = null) : ReleaseAnswer
 
     /** No release is published yet. */
     data object NoRelease : ReleaseAnswer
@@ -57,6 +68,11 @@ object ReleaseList {
     /** A release with its notes and assets is a few kilobytes. A longer answer is cut, and then unreadable. */
     const val MAX_BYTES = 256 * 1024
 
+    /** No release file of Okapi's is larger: the arm64 APK is about 105 MB, with GeckoView. */
+    const val MAX_ASSET_BYTES = 300L * 1024 * 1024
+
+    private val SHA256 = Regex("sha256:([0-9a-f]{64})")
+
     /** The engine as the release notes name it, with its Maven version: `GeckoView 162.0.20261218144139` (docs/engine-releases.md). */
     private val ENGINE = Regex("GeckoView \\d{2,4}\\.\\d{1,4}\\.(\\d{14})\\b")
 
@@ -64,25 +80,38 @@ object ReleaseList {
 
     /**
      * The answer with HTTP [status], its `Retry-After` header [retryAfter] in seconds, and [body],
-     * for an app whose engine has the build ID [ownBuild]. A build ID is a time, `yyyyMMddHHmmss`,
-     * so a later one compares greater as text.
+     * for an app whose engine has the build ID [ownBuild] and whose file in a release is named
+     * [assetName]. A build ID is a time, `yyyyMMddHHmmss`, so a later one compares greater as text.
      */
-    fun read(status: Int, retryAfter: String?, body: String, ownBuild: String): ReleaseAnswer = when (status) {
-        200 -> release(body, ownBuild)
+    fun read(status: Int, retryAfter: String?, body: String, ownBuild: String, assetName: String = ""): ReleaseAnswer = when (status) {
+        200 -> release(body, ownBuild, assetName)
         404 -> ReleaseAnswer.NoRelease
         // GitHub answers 403 or 429 to a client over its limit of 60 an hour.
         403, 429 -> ReleaseAnswer.Limited(Duration.ofSeconds(retryAfter?.trim()?.toLongOrNull()?.coerceIn(0, MAX_WAIT.seconds) ?: 0))
         else -> ReleaseAnswer.Unreadable
     }
 
-    private fun release(body: String, ownBuild: String): ReleaseAnswer {
+    private fun release(body: String, ownBuild: String, assetName: String): ReleaseAnswer {
         val release = runCatching { json.parseToJsonElement(body) as? JsonObject }.getOrNull() ?: return ReleaseAnswer.Unreadable
         fun text(name: String) = (release[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
         fun flag(name: String) = (release[name] as? JsonPrimitive)?.booleanOrNull ?: false
         if (flag("draft") || flag("prerelease")) return ReleaseAnswer.Unreadable
         val version = text("tag_name")?.let(AppVersion::parse) ?: return ReleaseAnswer.Unreadable
         val engine = ENGINE.findAll(text("body").orEmpty().take(MAX_BYTES)).maxOfOrNull { it.groupValues[1] }
-        return ReleaseAnswer.Latest(version, newerEngine = engine != null && engine > ownBuild)
+        return ReleaseAnswer.Latest(version, newerEngine = engine != null && engine > ownBuild, asset = asset(release, assetName))
+    }
+
+    /**
+     * The release's file named [name], with its size and, where GitHub gives one, its digest. A
+     * size of none or of more than [MAX_ASSET_BYTES] is no file to download.
+     */
+    private fun asset(release: JsonObject, name: String): ReleaseAsset? {
+        if (name.isEmpty()) return null
+        val assets = release["assets"] as? kotlinx.serialization.json.JsonArray ?: return null
+        val asset = assets.filterIsInstance<JsonObject>().singleOrNull { (it["name"] as? JsonPrimitive)?.takeIf { p -> p.isString }?.content == name } ?: return null
+        val size = (asset["size"] as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()?.takeIf { it in 1..MAX_ASSET_BYTES } ?: return null
+        val digest = (asset["digest"] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { SHA256.matchEntire(it)?.groupValues?.get(1) }
+        return ReleaseAsset(size, digest)
     }
 
     /** However long GitHub asks Okapi to wait, it asks again within a week. */
@@ -92,11 +121,11 @@ object ReleaseList {
 /**
  * What the last answer from the release list said, kept between starts: when it came
  * ([answeredAt], in milliseconds), and the [version] newer than this app's that it named, with
- * whether that one has a [newerEngine]. No [version] means there was none: this one is the latest,
- * or there is no release yet.
+ * whether that one has a [newerEngine], and its file for this build ([asset]). No [version] means
+ * there was none: this one is the latest, or there is no release yet.
  */
 @Serializable
-data class KnownRelease(val answeredAt: Long, val version: String? = null, val newerEngine: Boolean = false)
+data class KnownRelease(val answeredAt: Long, val version: String? = null, val newerEngine: Boolean = false, val asset: ReleaseAsset? = null)
 
 /**
  * The person's own check for new versions (SPEC, "About"; ADR 0016). While "Check for new versions"
@@ -128,7 +157,10 @@ class ReleaseCheck(
         if (!online()) return
         store.nextReleaseAsk = now + EVERY
         when (val answer = ask()) {
-            is ReleaseAnswer.Latest -> remember(KnownRelease(now.toEpochMilli(), answer.version.takeIf { own != null && it > own }?.toString(), answer.newerEngine))
+            is ReleaseAnswer.Latest -> {
+                val newer = own != null && answer.version > own
+                remember(KnownRelease(now.toEpochMilli(), answer.version.takeIf { newer }?.toString(), answer.newerEngine, answer.asset.takeIf { newer }))
+            }
             ReleaseAnswer.NoRelease -> remember(KnownRelease(now.toEpochMilli()))
             is ReleaseAnswer.Limited -> store.nextReleaseAsk = now + maxOf(EVERY, answer.retryAfter)
             ReleaseAnswer.Unreadable -> Unit
@@ -152,7 +184,7 @@ class ReleaseCheck(
  * up. The request carries no cookies and no identifier: its user agent is only "Okapi", it names
  * no language, nothing of it is cached, and it follows no redirect.
  */
-class HttpReleaseList(private val context: Context, private val address: String = ReleaseList.ADDRESS) {
+class HttpReleaseList(private val context: Context, private val address: String = ReleaseList.ADDRESS, private val assetName: String = "") {
 
     suspend fun ask(): ReleaseAnswer {
         if (!allowed(address)) return ReleaseAnswer.Unreadable
@@ -171,7 +203,7 @@ class HttpReleaseList(private val context: Context, private val address: String 
                     ?: return@withTimeoutOrNull ReleaseAnswer.Unreadable
                 val body = withContext(Dispatchers.IO) { response.body?.use { it.readAtMost(ReleaseList.MAX_BYTES + 1) } ?: ByteArray(0) }
                 if (body.size > ReleaseList.MAX_BYTES) return@withTimeoutOrNull ReleaseAnswer.Unreadable
-                ReleaseList.read(response.statusCode, response.headers.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value, body.toString(Charsets.UTF_8), org.mozilla.geckoview.BuildConfig.MOZ_APP_BUILDID)
+                ReleaseList.read(response.statusCode, response.headers.entries.firstOrNull { it.key.equals("Retry-After", ignoreCase = true) }?.value, body.toString(Charsets.UTF_8), org.mozilla.geckoview.BuildConfig.MOZ_APP_BUILDID, assetName)
             } ?: ReleaseAnswer.Unreadable
         }.getOrDefault(ReleaseAnswer.Unreadable)
     }

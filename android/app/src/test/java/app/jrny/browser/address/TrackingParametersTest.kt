@@ -49,4 +49,17 @@ class TrackingParametersTest {
         assertEquals("https://notyoutube.com/?si=1", strip("https://notyoutube.com/?si=1"))
         assertEquals("https://www.google.com/search?q=okapi&si=AKbGX_x", strip("https://www.google.com/search?q=okapi&si=AKbGX_x"))
     }
+
+    @Test
+    fun `the ids brave and firefox strip go, and names that only look like them stay`() {
+        for (name in listOf("srsltid", "_gl", "__hstc", "__hssc", "__hsfp", "irclickid", "ysclid", "ymclid", "mtm_cid", "pk_cid", "_branch_match_id", "bsft_clkid", "sfmc_id", "et_rid", "oft_id", "hsCtaTracking", "guce_referrer_sig", "vero_conv")) {
+            assertEquals(name, "https://shop.example/item?id=7", strip("https://shop.example/item?id=7&$name=abc"))
+        }
+        // A page's own parameter whose name is close stays: Google's country, a page number, a campaign tag.
+        assertEquals("https://www.google.com/search?q=okapi&gl=de&hl=en", strip("https://www.google.com/search?q=okapi&gl=de&hl=en&srsltid=AfmBOo"))
+        assertEquals("https://example.com/list?page=2&utm_campaign=winter&mtm_campaign=winter", strip("https://example.com/list?page=2&utm_campaign=winter&mtm_campaign=winter&pk_cid=9"))
+        // X's `a` goes from X's links only; elsewhere `a` is the page's own.
+        assertEquals("https://x.com/okapi/status/1", strip("https://x.com/okapi/status/1?a=1&s=20"))
+        assertEquals("https://example.com/?a=1", strip("https://example.com/?a=1"))
+    }
 }

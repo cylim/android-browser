@@ -84,6 +84,8 @@ class BrowserServices(
     val liveTabLimit: Int = LiveTabLimit.MOST,
     /** Where "Check for new versions" asks for the latest release: GitHub's list, or a test's server. */
     private val releaseList: String = app.jrny.browser.engine.ReleaseList.ADDRESS,
+    /** A server on this device that stands in for GitHub's releases, in tests and debug builds only, or "" for GitHub (ADR 0020). */
+    private val updateServer: String = BuildConfig.UPDATE_SERVER,
 ) {
     /**
      * The browser windows, at most two, each with a Profile of its own (SPEC, "Two browser
@@ -177,11 +179,36 @@ class BrowserServices(
     val releases: app.jrny.browser.engine.ReleaseCheck by lazy {
         app.jrny.browser.engine.ReleaseCheck(
             settings,
-            ask = app.jrny.browser.engine.HttpReleaseList(context, releaseList)::ask,
+            ask = app.jrny.browser.engine.HttpReleaseList(context, updateServer.takeIf { it.isNotEmpty() }?.let { "$it/latest" } ?: releaseList, BuildConfig.UPDATE_ASSET)::ask,
             online = { app.jrny.browser.engine.HttpReleaseList.online(context) },
             own = app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME),
         )
     }
+
+    /**
+     * Okapi's installer of its own new versions, in the GitHub build (ADR 0020), or null in the
+     * Google Play build, which Play updates.
+     */
+    val updater: app.jrny.browser.update.AppUpdater? by lazy { app.jrny.browser.update.appUpdater(context, scope, updateServer) }
+
+    /**
+     * Downloads the newer version the release list named, while "Install new versions" is on:
+     * by itself only on an unmetered network, on any network when the person taps ([byTap]).
+     */
+    fun downloadUpdate(byTap: Boolean = false) {
+        val updater = updater ?: return
+        if (!settings.settings.value.installUpdates || updater.managedBy != null) return
+        val known = releases.known.value ?: return
+        val version = known.version ?: return
+        val asset = known.asset ?: return
+        if (!byTap && !unmetered()) return
+        updater.download(version, asset, byTap)
+    }
+
+    private fun unmetered(): Boolean = runCatching {
+        val connectivity = context.getSystemService(android.net.ConnectivityManager::class.java)
+        connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+    }.getOrDefault(false)
 
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = repositories.extensionLimits.limits.stateIn(scope, SharingStarted.Eagerly, null)

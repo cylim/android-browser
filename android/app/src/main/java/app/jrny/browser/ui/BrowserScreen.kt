@@ -282,6 +282,20 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismiss = browser::dismissBackup,
         here = appSettings,
     )
+    // Okapi's installer of its own new versions, in the GitHub build only (ADR 0020).
+    val selfUpdate = browser.updater?.let { updater ->
+        val asset = browser.newerAsset.collectAsState().value
+        SelfUpdateUi(
+            state = browser.updateState.collectAsState().value,
+            managedBy = updater.managedBy,
+            canDownload = appSettings.installUpdates && updater.managedBy == null && asset != null,
+            size = asset?.size ?: 0,
+            download = browser::downloadUpdate,
+            cancel = updater::cancel,
+            install = updater::install,
+            mayInstallApps = updater::mayInstallApps,
+        )
+    }
     val settings = SettingsUi(
         appSettings,
         browser::updateSettings,
@@ -313,6 +327,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         siteSearch = browser.siteSearch(current.selected),
         cookieOffer = if (browser.cookieOfferDue) browser::answerCookieOffer else null,
         updateOffer = if (browser.updateOfferDue(browser.cookieOfferDue) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
+        updateOfferInstall = browser.answerUpdateOfferInstall,
+        selfUpdate = selfUpdate,
     )
 
     val rules by browser.siteRules.collectAsState()
@@ -343,6 +359,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         dismissUpdate = browser::dismissUpdateBar,
         cookieOffer = if (browser.cookieBarDue) browser::answerCookieOffer else null,
         updateOffer = if (browser.updateBarDue(browser.cookieOfferDue) && !appSettings.checkForUpdates) browser::answerUpdateOffer else null,
+        updateOfferInstall = browser.answerUpdateOfferInstall,
+        selfUpdate = selfUpdate,
         signInNotice = browser.signInNotice,
         signedInWithoutManager = browser::signedInWithoutManager,
         dismissSignInNotice = browser::dismissSignInNotice,
@@ -447,7 +465,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         )
     }
     // The browser wears the Active Profile's color: its accents here, its tint in the layouts.
-    CompositionLocalProvider(LocalSiteIcons provides siteIcons, LocalPrivatePasswordFill provides appSettings.privatePasswordFill) {
+    CompositionLocalProvider(LocalSiteIcons provides siteIcons, LocalPrivatePasswordFill provides appSettings.privatePasswordFill, LocalSiteSettings provides siteSettings) {
     ProfileTheme(profile.color.color) {
         PrivateTextInput(current.selected.isPrivate) {
         BrowserWindow(
@@ -972,7 +990,7 @@ fun BrowserWindow(
                             popup!!,
                             onShow = if (popup.target != null) tab::showBlockedPopup else null,
                             // A Private Tab keeps nothing for a site (SPEC, "Private Tabs").
-                            onAlways = links.allowPopups?.takeIf { !private },
+                            onAlways = links.allowPopups?.takeIf { !private && !popup.redirect },
                             onDismiss = tab::dismissBlockedPopup,
                         )
                         PageBar.PasskeyNotice -> tab.passkeyNotice?.let { PasskeyNoticePrompt(it, onDismiss = tab::dismissPasskeyNotice) }
@@ -1013,16 +1031,30 @@ fun BrowserWindow(
                             )
                         }
                         PageBar.Translation -> translationPrompt?.invoke()
-                        PageBar.Update -> UpdatePrompt(
-                            links.update,
-                            onGet = {
-                                links.dismissUpdate()
-                                links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
-                            },
-                            onDismiss = links.dismissUpdate,
-                        )
+                        PageBar.Update -> {
+                            // With "Install new versions" on, the bar downloads or installs; else it leads to GitHub (ADR 0020).
+                            val installUpdate = rememberInstaller(links.selfUpdate)
+                            val downloads = links.update is UpdateNotice.Newer && links.selfUpdate?.canDownload == true
+                            UpdatePrompt(
+                                links.update,
+                                action = when {
+                                    links.update is UpdateNotice.Ready -> stringResource(R.string.update_install)
+                                    downloads -> stringResource(R.string.download)
+                                    else -> stringResource(R.string.get_newest_version)
+                                },
+                                onGet = {
+                                    links.dismissUpdate()
+                                    when {
+                                        links.update is UpdateNotice.Ready -> installUpdate()
+                                        downloads -> links.selfUpdate?.download?.invoke()
+                                        else -> links.openInProfile(profiles.active, EngineAge.LATEST_RELEASE)
+                                    }
+                                },
+                                onDismiss = links.dismissUpdate,
+                            )
+                        }
                         PageBar.CookieOffer -> links.cookieOffer?.let { OfferPrompt(OneTimeOffer.CookieNotices, it) }
-                        PageBar.UpdateOffer -> links.updateOffer?.let { OfferPrompt(OneTimeOffer.Updates, it) }
+                        PageBar.UpdateOffer -> links.updateOffer?.let { OfferPrompt(if (links.updateOfferInstall != null) OneTimeOffer.UpdatesAndInstall else OneTimeOffer.Updates, it, more = links.updateOfferInstall) }
                         PageBar.Listen -> tab.listen?.let { listen ->
                             ListenBar(
                                 listen,
@@ -1082,6 +1114,7 @@ fun BrowserWindow(
                             onRemovePage = library.deletePage,
                             cookieOffer = settings.cookieOffer,
                             updateOffer = settings.updateOffer,
+                            updateOfferInstall = settings.updateOfferInstall,
                             contentPadding = padding,
                             contentInsets = insets,
                             onlyProfile = profiles.all.size <= 1,

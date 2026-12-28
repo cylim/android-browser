@@ -375,6 +375,54 @@ class NewWindowTest {
         }
     }
 
+    /**
+     * A new window's first address goes through the same checks as any load: a site the Profile
+     * reached over https before isn't opened over http by the fallback, and a click id goes
+     * before the site hears it.
+     */
+    @Test
+    fun aWindowsFirstAddressIsUpgradedAndLosesItsTrackingParameters() {
+        val server = serve(
+            mapOf(
+                "/opener" to fullPage("opener", "<a id=go target=_blank href='/child?id=7&fbclid=IwAR0' style='position:fixed;inset:0'>open</a>"),
+                "/child?id=7" to "<title>child</title>",
+                "/page" to "<title>plain http</title>",
+            ),
+            loopback = true,
+        )
+        val insecure = server.url("/page").replace("127.0.0.1", INSECURE_HOST)
+        val origin = "https://" + insecure.removePrefix("http://").substringBefore('/')
+        val before = app.jrny.browser.tab.SecureBefore.inHistory
+        app.jrny.browser.tab.SecureBefore.inHistory = { _, asked -> asked == origin }
+        compose.runOnUiThread {
+            GeckoPreferenceController.setGeckoPref("network.dns.localDomains", INSECURE_HOST, GeckoPreferenceController.PREF_BRANCH_USER)
+        }
+        try {
+            val opener = load(server.url("/opener"), "opener")
+            val openerTab = selected()
+            val child = openWindowFrom(opener, openerTab)
+            val window = shownTab()
+            runCatching { compose.waitUntil(15_000) { !window.isLoading && window.title == "child" } }
+                .onFailure { throw AssertionError("the window has url=${window.url} title=${window.title} loading=${window.isLoading} error=${window.loadError} requests=${server.requests}") }
+            assertEquals(server.url("/child?id=7"), window.url)
+            assertTrue(server.requests.toString(), server.requests.none { "fbclid" in it.first })
+            compose.runOnUiThread { browser().closeTab(child.id) }
+            compose.waitUntil(10_000) { selected().id == openerTab.id }
+
+            // The link now goes to the site that was reached securely before, whose https isn't there.
+            TestPages.runInPage(opener, "document.getElementById('go').href='$insecure'; true")
+            val second = openWindowFrom(opener, openerTab)
+            val refused = shownTab()
+            compose.waitUntil(30_000) { refused.loadError != null && !refused.isLoading }
+            assertEquals(app.jrny.browser.tab.ErrorPages.Kind.HttpOnly, refused.loadError)
+            assertTrue(server.requests.toString(), server.requests.none { it.first.startsWith("/page") })
+            compose.runOnUiThread { browser().closeTab(second.id) }
+        } finally {
+            app.jrny.browser.tab.SecureBefore.inHistory = before
+            compose.runOnUiThread { GeckoPreferenceController.clearGeckoUserPref("network.dns.localDomains") }
+        }
+    }
+
     @Test
     fun aWindowCantOpenItsOpenersCertificateDetails() {
         // The opener goes to a device whose certificate Okapi refuses, and its error page has

@@ -32,7 +32,7 @@ class BridgeManifestTest {
         val expected = release
             .replace("\"script-src 'self'; object-src 'self'\"", "\"script-src 'self' 'unsafe-eval'; object-src 'self'\"")
             .replace("\"reader.js\"]", "\"reader.js\", \"test.js\"]")
-            .replace("\"scripts\": [\"background.js\"]", "\"scripts\": [\"background.js\", \"test-background.js\"]")
+            .replace("\"background.js\"]", "\"background.js\", \"test-background.js\"]")
             .replace("\"geckoViewAddons\", \"<all_urls>\"]", "\"geckoViewAddons\", \"<all_urls>\", \"cookies\", \"tabs\"]")
             .replace(
                 "        \"paths\": [[\"okapiEngine\"]]\n      }\n    }\n",

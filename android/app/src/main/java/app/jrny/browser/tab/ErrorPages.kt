@@ -62,10 +62,12 @@ object ErrorPages {
     }
 
     /** Whether Android has a default network that reaches the internet. */
-    fun online(context: Context): Boolean = runCatching {
-        val connectivity = context.applicationContext.getSystemService(android.net.ConnectivityManager::class.java)
-        connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
-    }.getOrDefault(true)
+    var online: (Context) -> Boolean = { context ->
+        runCatching {
+            val connectivity = context.applicationContext.getSystemService(android.net.ConnectivityManager::class.java)
+            connectivity.getNetworkCapabilities(connectivity.activeNetwork)?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+        }.getOrDefault(true)
+    }
 
     /**
      * The error page for [failed], an address that couldn't be loaded, as a `data:` address. It has
@@ -104,11 +106,18 @@ object ErrorPages {
         } else {
             """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>"""
         }
-        val look = colors(context, dark, color)
+        val look = colors(context, dark, color, danger = kind == Kind.Dangerous)
         val (background, text, muted, accent) = listOf(look.background, look.text, look.muted, look.accent).map(::css)
+        val onAccent = css(look.onAccent)
         // The page is in the app's language, and right to left where that language is (SPEC, "Languages").
         val locale = context.resources.configuration.locales[0]
         val dir = if (android.text.TextUtils.getLayoutDirectionFromLocale(locale) == android.view.View.LAYOUT_DIRECTION_RTL) "rtl" else "ltr"
+        // A warning sign before a dangerous site's title, which a screen reader skips: the title says it.
+        val warning = if (kind == Kind.Dangerous) {
+            """<svg class="warning" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>"""
+        } else {
+            ""
+        }
         val html = """<!doctype html><html lang="${escape(locale.toLanguageTag())}" dir="$dir"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escape(host.ifEmpty { context.getString(title) })}</title>
@@ -117,23 +126,31 @@ html,body{margin:0;background:$background;color:$text;font-family:sans-serif}
 main{max-width:520px;margin:0 auto;padding:64px 24px}
 h1{font-size:22px;font-weight:500;margin:0 0 12px}
 p{font-size:16px;line-height:1.5;color:$muted;margin:0 0 8px;word-wrap:break-word}
-.button{display:inline-block;margin-top:24px;padding:10px 24px;border-radius:20px;background:$accent;color:$background;text-decoration:none;font-weight:500}
-.other{display:inline-block;margin-top:24px;padding:10px 16px;color:$accent;text-decoration:none;font-weight:500}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:24px}
+.button{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:12px 24px;border-radius:24px;background:$accent;color:$onAccent;text-decoration:none;font-weight:500}
+.warning{display:block;width:48px;height:48px;margin:0 0 16px;fill:$accent}
+.other{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:12px 16px;color:$accent;text-decoration:none;font-weight:500}
 </style></head><body><main>
-<h1>${escape(context.getString(title))}</h1>
+$warning<h1>${escape(context.getString(title))}</h1>
 <p>${escape(context.getString(body, host.ifEmpty { failed }))}</p>
-$action
+<div class="actions">$action</div>
 </main></body></html>"""
         return PREFIX + Base64.encodeToString(html.toByteArray(), Base64.NO_WRAP)
     }
 
-    /** The colors of an error page: the app's background and text, and the accent of its button and link, the button's text being the background. */
-    private data class Look(val background: Color, val text: Color, val muted: Color, val accent: Color)
+    /**
+     * The colors of an error page: the app's background and text, and the accent of its button
+     * and link, the button's text being the background. A dangerous site's page is in the app's
+     * error colors instead, as Chrome's and Firefox's are red, so it doesn't pass for a page that
+     * only failed to load.
+     */
+    private data class Look(val background: Color, val text: Color, val muted: Color, val accent: Color, val onAccent: Color)
 
-    private fun colors(context: Context, dark: Boolean, color: ProfileColor?): Look {
+    private fun colors(context: Context, dark: Boolean, color: ProfileColor?, danger: Boolean): Look {
         val app = appColors(context, dark)
+        if (danger) return Look(app.errorContainer, app.onErrorContainer, app.onErrorContainer, app.error, app.onError)
         val accent = color?.let { accentOn(Color(it.argb), dark) } ?: app.primary
-        return Look(app.surface, app.onSurface, app.onSurfaceVariant, accent)
+        return Look(app.surface, app.onSurface, app.onSurfaceVariant, accent, app.surface)
     }
 
     private fun css(color: Color): String = String.format(java.util.Locale.ROOT, "#%06x", color.toArgb() and 0xFFFFFF)

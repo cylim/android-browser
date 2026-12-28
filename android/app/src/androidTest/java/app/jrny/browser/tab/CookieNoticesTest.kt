@@ -77,6 +77,8 @@ class CookieNoticesTest {
             if (shown(tab) > 0) missed += "${tool.name} shows"
             if (tool.locks && !scrolls(tab)) missed += "${tool.name} can't scroll"
             assertEquals("${tool.name}: nothing pressed Accept", "\"\"", runInPage(tab, "document.cookie"))
+            // The mark that lets a held page scroll names no browser.
+            assertEquals("${tool.name}: no okapi attribute", "false", runInPage(tab, "[...document.documentElement.attributes].some(a => a.name.indexOf('okapi') >= 0)"))
         }
         Log.i("CookieNoticesTest", "hidden ${ConsentPages.TOOLS.size - missed.count { it.endsWith("shows") }} of ${ConsentPages.TOOLS.size} consent tools")
         assertEquals(emptyList<String>(), missed)
@@ -108,12 +110,51 @@ class CookieNoticesTest {
         until("hidden again") { shown(tab) == 0 }
     }
 
-    /** A notice the site wrote itself has none of the tools' names: it shows. uBlock Origin's own cookie lists cover such sites. */
+    /** A notice the site wrote itself, on a site the EasyList Cookie List doesn't name, has none of the tools' names: it shows. */
     @Test
     fun aSitesOwnNoticeIsLeftAlone() {
         val tab = tab { true }
         show(tab, "/own", "own")
         Thread.sleep(1_000)
         assertEquals(1, shown(tab))
+    }
+
+    /**
+     * A notice a site wrote itself, which the EasyList Cookie List names for that site, is hidden
+     * there and the page scrolls again, but shows on another site and on the site turned off.
+     * The debug build's extension names `notice.localhost` as the list names real sites.
+     */
+    @Test
+    fun aNoticeTheListNamesForItsSiteIsHiddenThereOnly() = TestServer(
+        mapOf(
+            "/wall" to "<title>wall</title><style>html, body { overflow: hidden }</style>" +
+                "<div id=own-consent>We use cookies $ACCEPT_BUTTON</div><div class=wall><p class=consent-text>Accept our cookies?</p></div>" +
+                "<p id=article>The article</p>",
+        ),
+        loopback = true,
+    ).use { own ->
+        val port = android.net.Uri.parse(own.url("/")).port
+        val listed = "http://notice.localhost:$port/wall"
+        val other = "http://127.0.0.1:$port/wall"
+        val hiding = tab { it.host == "notice.localhost" || it.host == "127.0.0.1" }
+        fun open(tab: Tab, address: String) {
+            onMain { tab.load(address) }
+            await("$address loads") { tab.url == address && !tab.isLoading && tab.title == "wall" }
+        }
+        open(hiding, listed)
+        until("the listed notice hidden") { shown(hiding) == 0 }
+        until("the page scrolls") { scrolls(hiding) }
+        assertEquals("nothing pressed Accept", "\"\"", runInPage(hiding, "document.cookie"))
+        open(hiding, other)
+        Thread.sleep(1_500)
+        assertEquals("on another site", 2, shown(hiding))
+        val off = tab { false }
+        open(off, listed)
+        Thread.sleep(1_500)
+        assertEquals("with the site turned off", 2, shown(off))
+    }
+
+    private companion object {
+        const val ACCEPT_BUTTON = "<button onclick=\"document.cookie='consent=yes'\">Accept</button>"
     }
 }

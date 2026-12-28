@@ -55,7 +55,9 @@ object SiteNotificationIcon {
         // The flags are bits to combine, as GeckoView's documentation says, though its IntDef doesn't mark them so.
         @SuppressLint("WrongConstant")
         val flags = GeckoWebExecutor.FETCH_FLAGS_ANONYMOUS or GeckoWebExecutor.FETCH_FLAGS_PRIVATE or GeckoWebExecutor.FETCH_FLAGS_NO_REDIRECTS
-        val request = WebRequest.Builder(url).cacheMode(WebRequest.CACHE_MODE_NO_STORE).build()
+        // A connection of its own, closed after the icon: the engine's anonymous fetches share one
+        // pool, so a connection it kept open would tie the icons of two Profiles' notifications.
+        val request = WebRequest.Builder(url).cacheMode(WebRequest.CACHE_MODE_NO_STORE).header("Connection", "close").build()
         val response = runCatching {
             GeckoWebExecutor(Engine.runtime(context)).fetch(request, flags).await()
         }.getOrNull() ?: return null

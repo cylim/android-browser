@@ -33,6 +33,8 @@ import app.jrny.browser.tab.BlockedPopup
  * to open it once as a new Tab, and "Always allow" to let the site open pop-ups in the Profile.
  * A page raises it when it chooses, so both wait a moment before they take a tap ([ArmedButton]).
  * [onShow] is null for a pop-up with no address of its own, and [onAlways] for a Private Tab.
+ * A frame's blocked move of the page ([BlockedPopup.redirect]) says where to, with "Open" and no
+ * "Always allow".
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -46,7 +48,7 @@ fun BlockedPopupPrompt(popup: BlockedPopup, onShow: (() -> Unit)?, onAlways: (()
         Column(Modifier.padding(start = 16.dp, end = 4.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    stringResource(R.string.popup_blocked, popup.site.host),
+                    stringResource(if (popup.redirect) R.string.redirect_blocked else R.string.popup_blocked, popup.site.host),
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.weight(1f).padding(vertical = 8.dp),
                 )
@@ -56,7 +58,7 @@ fun BlockedPopupPrompt(popup: BlockedPopup, onShow: (() -> Unit)?, onAlways: (()
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), modifier = Modifier.fillMaxWidth()) {
                 val label: @Composable (Int) -> Unit = { Text(stringResource(it), color = MaterialTheme.colorScheme.inversePrimary) }
                 if (onAlways != null) ArmedButton(popup, onClick = onAlways, modifier = Modifier.testTag("popup-always")) { label(R.string.always_allow) }
-                if (onShow != null) ArmedButton(popup, onClick = onShow, modifier = Modifier.testTag("popup-show")) { label(R.string.show) }
+                if (onShow != null) ArmedButton(popup, onClick = onShow, modifier = Modifier.testTag("popup-show")) { label(if (popup.redirect) R.string.open_app else R.string.show) }
             }
         }
     }

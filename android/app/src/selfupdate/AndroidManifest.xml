@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The GitHub build only (ADR 0020). The Google Play build (-PplayStore) leaves this file out. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        Hands Okapi's own new versions to Android's installer, while the person has turned on
+        "Install new versions" (SPEC, "About"). Android asks the person to allow it, and asks
+        again before each version.
+    -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <application>
+        <!-- The installer's result. Not exported: only Android's installer, through Okapi's own PendingIntent, reaches it. -->
+        <receiver
+            android:name="app.jrny.browser.update.InstallResultReceiver"
+            android:exported="false" />
+    </application>
+</manifest>

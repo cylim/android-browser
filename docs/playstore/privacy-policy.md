@@ -1,6 +1,6 @@
 # Okapi privacy policy
 
-Effective date: 27 December 2026
+Effective date: 28 December 2026
 
 <!--
 This is the canonical text. website/public/privacy.html publishes the same policy. Change both
@@ -68,7 +68,7 @@ Okapi shows pages with GeckoView, Mozilla's web engine, which is part of the app
 
 A site can store cookies and other data in the Profile you opened it in. What a site does with your data is up to that site and its own privacy policy.
 
-If you use a password manager through Android Autofill, that app sees the forms it fills, the site they are on and what you type in them, under its own privacy policy. That includes the dialog of a site that asks for a username and password before it sends its page. For a form without a password field, such as a checkout, Okapi itself hands it the fields that say they hold a name, an address, a phone number, a card or a one-time code, with what each is for and where it is on the page, never what you type in them, so it can fill them but not save them. Okapi doesn't hand it the forms or that dialog of a Private Tab, so it can't fill or save them there, unless you turn on Settings → "Password manager in Private Tabs". Then it can fill a Private Tab's sign-in forms and learns their sites, but is never handed what you type there and never offered to save it. That dialog of a Private Tab stays out either way. Okapi doesn't store passwords.
+If you use a password manager through Android Autofill, that app sees the forms it fills, the site they are on and what you type in them, under its own privacy policy. That includes the dialog of a site that asks for a username and password before it sends its page. For a form without a password field, such as a checkout, Okapi itself hands it the fields that say they hold a name, an address, a phone number, a card or a one-time code, or that Firefox's rules name so, with what each is for and where it is on the page, never what you type in them, so it can fill them but not save them. A card field in a payment provider's frame is handed as that frame's site. Okapi doesn't hand it the forms or that dialog of a Private Tab, so it can't fill or save them there, unless you turn on Settings → "Password manager in Private Tabs". Then it can fill a Private Tab's sign-in forms and learns their sites, but is never handed what you type there and never offered to save it. That dialog of a Private Tab stays out either way. Okapi doesn't store passwords.
 
 A site can ask for a certificate that identifies you, as an employer's sign-in may. Android's own chooser shows the certificates installed on your device, and the site gets the one you pick, or none. Okapi keeps only which one you picked, or that you picked none, for that site and Profile, in memory, until the app ends or you clear the Profile's data.
 
@@ -108,7 +108,7 @@ Okapi blocks ads and trackers with uBlock Origin, an extension that Okapi instal
 
 It downloads the lists it uses by default from the lists' own servers: `ublockorigin.github.io`, `ublockorigin.pages.dev`, `cdn.jsdelivr.net` and `raw.githubusercontent.com` for uBlock Origin's own lists, EasyList and EasyPrivacy; `filters.adtidy.org` for AdGuard Mobile; `pgl.yoyo.org` for Peter Lowe's list; `malware-filter.gitlab.io` and `curbengh.github.io` for the Online Malicious URL Blocklist; and `publicsuffix.org` for the Public Suffix List. A list you turn on in its dashboard comes from that list's own server. If your device's language matches one of uBlock Origin's 38 regional lists, it turns that list on too on the first start, and downloads it from that list's own server: `easylist.to`, `easylist-downloads.adblockplus.org`, `filters.adtidy.org`, `cdn.statically.io`, `cdn.jsdelivr.net`, `raw.githubusercontent.com`, `hole.cert.pl`, `stanev.org`, `ubo-et.lepik.io` or `www.void.gr`. These servers receive your IP address, the address of the list and the browser details the engine sends. They receive no cookies of any Profile and nothing about the pages you open.
 
-Okapi hides the notices of common cookie consent tools on the device, with rules inside the app. It downloads nothing for this, and answers no notice for you, so a site gets no consent from you. Settings → "Hide cookie notices" turns it off, and a site's Site settings turn it off for that site.
+Okapi hides the notices of common cookie consent tools, and those the EasyList Cookie List names for a site, on the device, with rules inside the app. It downloads nothing for this, and answers no notice for you, so a site gets no consent from you. Settings → "Hide cookie notices" turns it off, and a site's Site settings turn it off for that site.
 
 uBlock Origin is on by default. To let one site load everything, turn uBlock Origin off for that site in its popup: page menu → uBlock Origin. Its settings, your own filters and its trusted sites stay on your device and apply in every Profile.
 
@@ -136,7 +136,11 @@ Listen, in the page menu, reads an article aloud. Okapi hands the article's titl
 
 ### Check for new versions
 
-Settings → About → "Check for new versions" is off until you turn it on. Then, once a day at most and only while you use Okapi, the app asks GitHub, which hosts Okapi's releases, for the latest one, at `api.github.com`. The request goes over HTTPS through the engine, carries no cookies, and names only "Okapi" as its user agent and English as its language, the same for everyone. It says nothing about you, your Profiles or your pages. GitHub receives your IP address and the time, under its own privacy statement. Okapi keeps only the newest version's number and whether it has a newer engine, and shows it in About. It never downloads or installs anything. Off, Okapi asks no server about new versions.
+Settings → About → "Check for new versions" is off until you turn it on. Then, once a day at most and only while you use Okapi, the app asks GitHub, which hosts Okapi's releases, for the latest one, at `api.github.com`. The request goes over HTTPS through the engine, carries no cookies, and names only "Okapi" as its user agent and English as its language, the same for everyone. It says nothing about you, your Profiles or your pages. GitHub receives your IP address and the time, under its own privacy statement. Okapi keeps only the newest version's number, whether it has a newer engine, and the size and SHA-256 that GitHub gives for its APK, and shows the version in About. The check downloads and installs nothing by itself. Off, Okapi asks no server about new versions.
+
+### Install new versions
+
+In the version of Okapi from GitHub, Settings → About → "Install new versions" is off until you turn it on. Then Okapi downloads each newer version that the check names from GitHub: by itself only on Wi-Fi or another unmetered network, and on any network when you tap "Download". The request goes to `github.com`, which sends the file from `release-assets.githubusercontent.com` or `objects.githubusercontent.com`. It goes over HTTPS through the engine, carries no cookies, and names only "Okapi" as its user agent and English as its language, as the check does. It tells GitHub nothing new but which file is downloaded. GitHub receives your IP address and the time, under its own privacy statement. The file waits in Okapi's own storage until you tap "Install", and Android asks you before it installs it. Once it is installed, refused or found wrong, Okapi deletes it. The Google Play version of Okapi doesn't have this setting: Google Play updates it. A copy that F-Droid, Obtainium or another store installed is left to that store.
 
 ### The engine's own updates
 

@@ -601,6 +601,8 @@ class TabTest {
                 awaitPage(tab, server.url("/picture"), "picture")
                 awaitInPage("picture page darkened", tab, darkened, "true")
                 awaitInPage("its picture turned back", tab, "getComputedStyle(document.getElementById('p')).filter.indexOf('invert')>=0", "true")
+                // The page can read the mark on its picture, but it names no browser.
+                assertEquals("false", runInPage(tab, NAMES_OKAPI))
 
                 onMain { tab.load(server.url("/tiles")) }
                 awaitPage(tab, server.url("/tiles"), "tiles")
@@ -841,6 +843,47 @@ class TabTest {
             Thread.sleep(100)
         }
     }
+
+    /**
+     * A frame of another site that sends the page elsewhere without a tap, as a frame-buster does.
+     * The engine holds the move back and asks (`onRedirectPrompt`): the page stays, a notice names
+     * where it would go, "Open" lets it go there, and dismissing it keeps the page.
+     */
+    @Test
+    fun aFrameOfAnotherSiteThatSendsThePageAwayWithoutATapIsHeldUntilThePersonSaysOpen() {
+        TestServer(
+            mapOf(
+                "/shop" to "<title>shop</title><iframe id=f></iframe><script>document.getElementById('f').src='http://pay.localhost:'+location.port+'/bust'</script>",
+                "/bust" to "<script>setTimeout(function(){top.location='http://127.0.0.1:'+location.port+'/away'},500)</script>",
+                "/away" to "<title>away</title>",
+            ),
+            loopback = true,
+        ).use { server ->
+            val tab = newTab("test-frame-bust")
+            for (open in listOf(false, true)) {
+                onMain { tab.load(server.url("/shop")) }
+                awaitPage(tab, server.url("/shop"), "shop")
+                await("the move held, open=$open", 10_000) { tab.blockedPopup?.redirect == true }
+                val held = onMain { tab.blockedPopup!! }
+                assertEquals(server.url("/away"), held.target)
+                assertEquals("127.0.0.1", held.site.host)
+                assertEquals(server.url("/shop"), onMain { tab.url })
+                assertFalse("asked for /away: ${server.requests}", server.requests.any { it.first == "/away" })
+                if (open) {
+                    onMain { tab.showBlockedPopup() }
+                    awaitPage(tab, server.url("/away"), "away")
+                } else {
+                    onMain { tab.dismissBlockedPopup() }
+                    Thread.sleep(2_000)
+                    assertEquals(server.url("/shop"), onMain { tab.url })
+                    assertFalse(server.requests.any { it.first == "/away" })
+                }
+            }
+        }
+    }
+
+    /** Whether any element of the page has an attribute whose name says "okapi". */
+    private val NAMES_OKAPI = "[...document.querySelectorAll('*')].some(e => [...e.attributes].some(a => a.name.indexOf('okapi') >= 0))"
 
     private fun newTab(profileId: String): Tab = onMain {
         Tab(InstrumentationRegistry.getInstrumentation().targetContext, WebProfile.of(ProfileId(profileId)))
