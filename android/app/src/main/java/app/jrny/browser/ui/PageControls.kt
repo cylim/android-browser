@@ -116,11 +116,17 @@ internal object SessionViews {
 
     fun show(view: GeckoView, session: GeckoSession) {
         if (view.session == session && shown[session] === view) return
-        shown[session]?.takeIf { it !== view && it.session == session }?.releaseSession()
+        val before = shown[session]?.takeIf { it !== view && it.session == session }
+        // The focus goes with the page, and the engine never hears that the page lost it on the
+        // way: it refuses fullscreen to a page it doesn't take as focused, so the move to the
+        // fullscreen view would end the fullscreen the page has just asked for.
+        val focused = before?.hasFocus() == true
+        if (before is PageGeckoView) before.handOver() else before?.releaseSession()
         if (view.session != null) release(view)
         view.setSession(session)
         session.setActive(true)
         shown[session] = view
+        if (focused && !view.requestFocus()) view.post { if (view.session == session) view.requestFocus() }
     }
 
     fun release(view: GeckoView) {

@@ -958,6 +958,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - SPEC and the store text say that Okapi runs on 64-bit ARM, and the Custom Tabs service's warm-up is documented: binding starts the engine.
 - Export bookmarks and Import bookmarks sit under "Only in <Profile>" in Settings, since a bookmark file holds one Profile's bookmarks, not under Backup.
 
+### Fixes after round nine's review, 2026-12-29
+
+- A page goes fullscreen again when you tap its button. Since Okapi moved a fullscreen page into a view of its own, the view it left told the engine that the page had lost the focus, and the engine refused every fullscreen request. The focus now moves with the page, and the page never hears of a blur.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

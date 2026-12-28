@@ -38,6 +38,25 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
         return super.releaseSession()
     }
 
+    /** True while [handOver] gives up the session. */
+    private var handingOver = false
+
+    /**
+     * Gives up the session for another view to show, without telling the engine that the page
+     * lost the focus: the view that takes the session takes the focus too ([SessionViews.show]).
+     * GeckoView tells the session only when it is focused as it lets go.
+     */
+    fun handOver() {
+        handingOver = true
+        try {
+            releaseSession()
+        } finally {
+            handingOver = false
+        }
+    }
+
+    override fun isFocused(): Boolean = !handingOver && super.isFocused()
+
     /** The Bottom Bar that slides as the person scrolls this page, or null where none does. */
     var bar: DynamicBar? = null
         set(value) {
