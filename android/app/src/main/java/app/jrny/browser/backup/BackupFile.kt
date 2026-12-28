@@ -88,7 +88,7 @@ object BackupFile {
      */
     fun write(backup: Backup, password: CharArray?, iterations: Int = ITERATIONS): ByteArray {
         if (!backup.withinLimits) throw BackupException(BackupProblem.TooLarge)
-        val plain = json.encodeToString(Backup.serializer(), backup).toByteArray(Charsets.UTF_8)
+        val plain = json.encodeToString(Backup.serializer(), backup.versioned()).toByteArray(Charsets.UTF_8)
         if (password == null) return plain.also(::fitsTheLimit)
         val salt = ByteArray(SALT_BYTES).also(random::nextBytes)
         val nonce = ByteArray(NONCE_BYTES).also(random::nextBytes)
@@ -107,7 +107,7 @@ object BackupFile {
      */
     fun fitsEncrypted(backup: Backup, iterations: Int = ITERATIONS): Boolean {
         if (!backup.withinLimits) return false
-        val plain = json.encodeToString(Backup.serializer(), backup).toByteArray(Charsets.UTF_8).size.toLong()
+        val plain = json.encodeToString(Backup.serializer(), backup.versioned()).toByteArray(Charsets.UTF_8).size.toLong()
         val header = SealedBackup(SEALED_FORMAT, SEALED_VERSION, KDF, iterations, encode(ByteArray(SALT_BYTES)), encode(ByteArray(NONCE_BYTES)), data = "")
         val data = 4 * ((plain + TAG_BITS / 8 + 2) / 3)
         return json.encodeToString(SealedBackup.serializer(), header).toByteArray(Charsets.UTF_8).size + data <= MAX_BYTES

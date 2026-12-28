@@ -7,6 +7,8 @@ import app.jrny.browser.backup.BackupReading
 import app.jrny.browser.backup.BackupVisit
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.data.SyncChange
+import app.jrny.browser.library.FolderName
+import app.jrny.browser.library.FolderTree
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
@@ -14,9 +16,9 @@ import java.util.Base64
 
 /**
  * A backup's Profile as the things sync merges one by one, and back (ADR 0014). Each thing's key is
- * its kind's letter and a hash of what names it: a Folder's name ignoring case, a bookmark's or a
- * reading list page's address, a visit's address and time. Its value is its fields as JSON, the
- * same for the same fields on every device.
+ * its kind's letter and a hash of what names it: a Folder's path ignoring case (ADR 0021), a
+ * bookmark's or a reading list page's address, a visit's address and time. Its value is its fields
+ * as JSON, the same for the same fields on every device.
  */
 object SyncItems {
     const val FOLDER = 'f'
@@ -34,14 +36,24 @@ object SyncItems {
     data class Look(val name: String, val color: String, val icon: String, val emoji: String? = null, val tint: String = "Medium")
 
     /**
-     * A Folder, with the name of its color, or null for none; a bookmark names its Folder by its
-     * name in lower case. Whether it is collapsed stays on each device.
+     * A Folder, with the name of its color, or null for none, and the names of the Folders it is in,
+     * top level first, absent at the top level. Whether it is collapsed stays on each device.
      */
     @Serializable
-    private data class FolderValue(val name: String, val position: Long = 0, val color: String? = null)
+    private data class FolderValue(val name: String, val position: Long = 0, val color: String? = null, val parents: List<String>? = null) {
+        val path: List<String> get() = parents.orEmpty() + name
+    }
 
+    /** A bookmark names its Folder by its name in lower case, and the Folders that one is in by theirs, absent at the top level. */
     @Serializable
-    private data class BookmarkValue(val url: String, val title: String = "", val createdAt: Long = 0, val folder: String? = null, val position: Long = 0)
+    private data class BookmarkValue(
+        val url: String,
+        val title: String = "",
+        val createdAt: Long = 0,
+        val folder: String? = null,
+        val position: Long = 0,
+        val parents: List<String>? = null,
+    )
 
     /** A short hash of [text]: 16 bytes of its SHA-256, in URL-safe Base64. */
     fun hash(text: String): String =
@@ -54,13 +66,19 @@ object SyncItems {
         val id = checkNotNull(profile.id) { "A synced Profile has an id" }
         val items = mutableMapOf<SyncKey, String>()
         items[SyncKey(id, SyncKey.LOOK)] = json.encodeToString(Look.serializer(), Look(profile.name, profile.color, profile.icon, profile.emoji, profile.tint))
-        profile.folders.forEach { folder ->
-            items[key(id, FOLDER, folder.name.lowercase())] = json.encodeToString(FolderValue.serializer(), FolderValue(folder.name, folder.position, folder.color))
+        // A file's parents are checked as a backup's are, so no file makes a cycle (ADR 0021).
+        val paths = FolderTree.paths(profile.folders.map { it.name }, FolderTree.parents(profile.folders.map { it.parent }))
+        profile.folders.forEachIndexed { index, folder ->
+            val path = paths[index]
+            items[key(id, FOLDER, FolderTree.key(path))] =
+                json.encodeToString(FolderValue.serializer(), FolderValue(folder.name, folder.position, folder.color, path.dropLast(1).ifEmpty { null }))
         }
         profile.bookmarks.forEach { bookmark ->
-            val folder = bookmark.folder?.let(profile.folders::getOrNull)?.name?.lowercase()
-            items[key(id, BOOKMARK, bookmark.url)] =
-                json.encodeToString(BookmarkValue.serializer(), BookmarkValue(bookmark.url, bookmark.title, bookmark.createdAt, folder, bookmark.position))
+            val path = bookmark.folder?.let(paths::getOrNull)?.map { it.lowercase() }
+            items[key(id, BOOKMARK, bookmark.url)] = json.encodeToString(
+                BookmarkValue.serializer(),
+                BookmarkValue(bookmark.url, bookmark.title, bookmark.createdAt, path?.last(), bookmark.position, path?.dropLast(1)?.ifEmpty { null }),
+            )
         }
         profile.readingList.forEach { items[key(id, READING, it.url)] = json.encodeToString(BackupReading.serializer(), it) }
         if (history) profile.history.forEach { items[key(id, SyncMerge.VISIT, "${it.url}\n${it.visitedAt}")] = json.encodeToString(BackupVisit.serializer(), it) }
@@ -76,9 +94,8 @@ object SyncItems {
      */
     fun profile(id: String, values: Collection<Pair<Char, String>>): BackupProfile? {
         val look = values.firstOrNull { it.first == SyncKey.LOOK[0] }?.let { decode(Look.serializer(), it.second) } ?: return null
-        val folders = values.filter { it.first == FOLDER }.mapNotNull { decode(FolderValue.serializer(), it.second) }
-            .distinctBy { it.name.lowercase() }.sortedBy { it.position }
-        val folderIndex = folders.mapIndexed { index, folder -> folder.name.lowercase() to index }.toMap()
+        val folders = folders(values.filter { it.first == FOLDER }.mapNotNull { decode(FolderValue.serializer(), it.second) })
+        val folderIndex = folders.mapIndexed { index, folder -> FolderTree.key(folder.path) to index }.toMap()
         return BackupProfile(
             id = id,
             name = look.name,
@@ -86,12 +103,30 @@ object SyncItems {
             icon = look.icon,
             emoji = look.emoji,
             tint = look.tint,
-            folders = folders.map { BackupFolder(it.name, it.position, color = it.color) },
+            folders = folders.map { BackupFolder(it.name, it.position, color = it.color, parent = it.parents?.let { parents -> folderIndex[FolderTree.key(parents)] }) },
             bookmarks = values.filter { it.first == BOOKMARK }.mapNotNull { decode(BookmarkValue.serializer(), it.second) }.sortedBy { it.position }
-                .map { BackupBookmark(it.url, it.title, it.createdAt, it.folder?.let(folderIndex::get), it.position) },
+                .map { BackupBookmark(it.url, it.title, it.createdAt, it.folder?.let { folder -> folderIndex[FolderTree.key(it.parents.orEmpty() + folder)] }, it.position) },
             history = values.filter { it.first == SyncMerge.VISIT }.mapNotNull { decode(BackupVisit.serializer(), it.second) }.sortedBy { it.visitedAt },
             readingList = values.filter { it.first == READING }.mapNotNull { decode(BackupReading.serializer(), it.second) }.sortedBy { it.addedAt },
         )
+    }
+
+    /**
+     * [values] as a file's list of Folders, each parent before the Folders it holds, one Folder to a
+     * path. A Folder whose parent isn't among them keeps its path, and the parent comes back, empty,
+     * named as its value names it, so every device that reads the same files makes the same one
+     * (ADR 0021). A path deeper than [FolderTree.MAX_DEPTH] isn't a Folder.
+     */
+    private fun folders(values: List<FolderValue>): List<FolderValue> {
+        val kept = values.filter { it.path.size <= FolderTree.MAX_DEPTH }.distinctBy { FolderTree.key(it.path) }
+        val byPath = kept.associateByTo(LinkedHashMap()) { FolderTree.key(it.path) }
+        kept.forEach { folder ->
+            val path = folder.path
+            for (depth in 1 until path.size) {
+                byPath.getOrPut(FolderTree.key(path.take(depth))) { FolderValue(path[depth - 1], folder.position, parents = path.take(depth - 1).ifEmpty { null }) }
+            }
+        }
+        return byPath.values.sortedWith(compareBy({ it.path.size }, { it.position }))
     }
 
     /**
@@ -109,11 +144,20 @@ object SyncItems {
                     SyncChange.Look(profile, it.name, it.color, it.emoji?.let { emoji -> app.jrny.browser.profile.ProfileRepository.EMOJI + emoji } ?: it.icon, it.tint)
                 }
             }
-            FOLDER -> decode(FolderValue.serializer(), text)?.let {
-                if (value == null) SyncChange.FolderGone(profile, it.name) else SyncChange.Folder(profile, it.name, it.position, ProfileColor.named(it.color)?.name)
+            FOLDER -> decode(FolderValue.serializer(), text)?.takeIf { folder -> folder.path.size <= FolderTree.MAX_DEPTH && folder.path.all { FolderName.clean(it) == it } }?.let {
+                val parents = it.parents.orEmpty()
+                if (value == null) {
+                    SyncChange.FolderGone(profile, it.name, parents)
+                } else {
+                    SyncChange.Folder(profile, it.name, it.position, ProfileColor.named(it.color)?.name, parents)
+                }
             }
             BOOKMARK -> decode(BookmarkValue.serializer(), text)?.let {
-                if (value == null) SyncChange.BookmarkGone(profile, it.url) else SyncChange.Bookmark(profile, it.url, it.title, it.createdAt, it.folder, it.position)
+                if (value == null) {
+                    SyncChange.BookmarkGone(profile, it.url)
+                } else {
+                    SyncChange.Bookmark(profile, it.url, it.title, it.createdAt, it.folder, it.position, it.parents.orEmpty())
+                }
             }
             READING -> decode(BackupReading.serializer(), text)?.let {
                 if (value == null) SyncChange.ReadingGone(profile, it.url) else SyncChange.Reading(profile, it.url, it.title, it.addedAt, it.readAt)
