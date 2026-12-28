@@ -78,6 +78,23 @@ class BrowserWindows<W : ProfileWindow> {
     /** The Active Profile as the database last said, or null until it has. */
     val active: StateFlow<ProfileId?> = _active.asStateFlow()
 
+    private val _deleted = MutableStateFlow<Set<ProfileId>>(emptySet())
+
+    /**
+     * The Profiles being deleted, from the moment the person deletes one until its rows, pages and
+     * windows are gone: no window lists or loads a Tab of theirs in that time.
+     */
+    val deleted: StateFlow<Set<ProfileId>> = _deleted.asStateFlow()
+
+    fun deleting(profile: ProfileId) {
+        _deleted.value += profile
+    }
+
+    /** [profile]'s rows, pages and windows are gone, or it was kept as the last Profile. */
+    fun doneDeleting(profile: ProfileId) {
+        _deleted.value -= profile
+    }
+
     /** What the person has unlocked since they came back to the app, in every window (SPEC, "Locks"). */
     var unlocked: Unlocked by mutableStateOf(Unlocked.NONE)
         private set

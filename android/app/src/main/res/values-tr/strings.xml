@@ -196,7 +196,7 @@
     <string name="theme_dark">Koyu</string>
     <string name="compact_tabs">Sıkı satırlar</string>
     <string name="address_bar_top">Adres çubuğu üstte</string>
-    <string name="address_bar_top_explanation">Telefonda ve diğer dar pencerelerde. Üstteyken çubuk, kaydırırken yerinde kalır.</string>
+    <string name="address_bar_top_explanation">Telefonda ve diğer dar pencerelerde.</string>
     <string name="tab_grid">Sekmeleri ızgara olarak göster</string>
     <string name="compact_tabs_explanation">Her sekme, altında sitesi olmadan tek satır kaplar, böylece daha fazlası sığar. Düğmeleri satırlar kadar kısadır, bu yüzden dokunmak daha zordur.</string>
     <string name="theme_profile_colors">Profil rengi, emojisi ve renk yoğunluğu profil düzenlenirken ayarlanır.</string>
@@ -374,6 +374,11 @@
     <string name="file_not_handed">Okapi bu dosyayı sayfaya veremedi. Cihazda yer kalmamış olabilir.</string>
     <string name="files_partly_handed">Sayfaya verilen dosyalar: %2$d dosyadan %1$d. Okapi diğerlerini kopyalayamadı. Cihazda yer kalmamış olabilir.</string>
     <string name="folder_upload_unsupported">Bu sayfa bütün bir klasör istiyor. Okapi ona dosya verebilir, klasör veremez.</string>
+    <string name="folder_upload_title">%1$s içindeki her dosya yüklensin mi?</string>
+    <string name="folder_upload_body">%1$s bu klasördeki ve içindeki klasörlerdeki her dosyayı alır.</string>
+    <string name="upload">Yükle</string>
+    <string name="folder_too_large">Bu klasörde %1$d\'den fazla dosya ve klasör var. Daha küçük bir klasör seçin.</string>
+    <string name="folder_not_on_device">Okapi bir sayfaya yalnızca bu cihazın depolama alanındaki bir klasörü verebilir.</string>
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
@@ -783,12 +788,16 @@
     <string name="sync_wrong_passphrase">Bu parola ifadesi, bu klasörde zaten bulunan dosyaları açmıyor. Diğer cihazlarınızın kullandığını girin.</string>
     <string name="sync_folder_crowded">Bu klasördeki en yeni dosyaların hiçbiri bu parola ifadesiyle açılmıyor ve klasörde Okapi\'nin bir kerede açtığından fazla dosya var. Diğer cihazlarınızın kullandığı parola ifadesini yazın ya da tanımadığınız dosyaları klasörden kaldırın.</string>
     <string name="sync_folder_gone">Okapi klasöre ulaşamıyor. Silinmiş olabilir. Yeniden seçin.</string>
-    <string name="sync_too_large">Bu cihazın dosyası çok büyük olurdu. Geçmişi kapatın.</string>
+    <string name="sync_too_large">Bu cihazın dosyası geçmiş olmadan bile çok büyük olurdu.</string>
     <string name="sync_failed">Eşitleme bitmeden durdu. Okapi, uygulamayı bir sonraki açışınızda yeniden deneyecek veya Şimdi eşitle\'ye dokunun.</string>
     <string name="sync_passphrase_lost">Android, parola ifadesini koruyan anahtarı artık tutmuyor, örneğin yeni bir ekran kilidinden sonra. Yeniden girin.</string>
     <plurals name="sync_unreadable">
         <item quantity="one">%d cihazın dosyası bu parola ifadesiyle açılmıyor veya henüz tamamlanmadı.</item>
         <item quantity="other">%d cihazın dosyaları bu parola ifadesiyle açılmıyor veya henüz tamamlanmadı.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">En eski %1$d ziyaret bu cihazda kalır. Onunla dosya eşitleme için çok büyük olurdu.</item>
+        <item quantity="other">En eski %1$d ziyaret bu cihazda kalır. Onlarla dosya eşitleme için çok büyük olurdu.</item>
     </plurals>
     <string name="sync_off">Kapalı</string>
     <string name="sync_on">Açık</string>

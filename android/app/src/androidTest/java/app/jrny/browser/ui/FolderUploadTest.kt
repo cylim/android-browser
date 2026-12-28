@@ -1,0 +1,124 @@
+package app.jrny.browser.ui
+
+import android.provider.DocumentsContract
+import android.view.KeyEvent
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.filters.SdkSuppress
+import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.TestFolders
+import app.jrny.browser.TestServer
+import app.jrny.browser.profile.ProfileId
+import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.SavedTab
+import app.jrny.browser.tab.Tab
+import app.jrny.browser.tab.TabId
+import app.jrny.browser.ui.theme.JrnyTheme
+import org.junit.After
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/**
+ * What a page's folder field gets when the folder can't go (SPEC, "File upload"). The folder comes
+ * as Android's folder picker hands it over, a tree address, from a debug build's provider
+ * ([TestFolders]). A folder on the device's own storage needs the picker's grant, which a test
+ * can't give, so the question and the upload were walked by hand.
+ */
+@RunWith(AndroidJUnit4::class)
+@SdkSuppress(minSdkVersion = 30)
+class FolderUploadTest {
+    @get:Rule
+    val compose = createComposeRule()
+
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val context = instrumentation.targetContext
+    private val folders = File(context.cacheDir, TestFolders.FOLDER)
+    private lateinit var tab: Tab
+    private lateinit var server: TestServer
+
+    @Before
+    fun start() {
+        folders.deleteRecursively()
+        server = TestServer(
+            mapOf(
+                "/page" to "<title>upload</title><input id=f type=file webkitdirectory style='position:fixed;inset:0;width:100%;height:100%'>" +
+                    "<script>f.onchange = async () => { const got = []; for (const file of f.files) got.push(file.webkitRelativePath + '=' + await file.text());" +
+                    " document.title = 'got ' + got.sort().join(' ') }; f.oncancel = () => { document.title = 'none' }</script>",
+            ),
+        )
+        compose.runOnUiThread { tab = Tab(context, WebProfile.of(ProfileId("test-folder-upload"))) }
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(DpSize(411.dp, 891.dp))) {
+                JrnyTheme {
+                    val shown = SavedTab(TabId(1), TestProfiles.personal.id, tab.url, "", 0, selected = true)
+                    BrowserWindow(tab, TestTabs.ui(all = listOf(shown)), TestProfiles.ui())
+                }
+            }
+        }
+    }
+
+    @After
+    fun stop() {
+        if (::tab.isInitialized) compose.runOnUiThread { tab.destroy() }
+        if (::server.isInitialized) server.close()
+        folders.deleteRecursively()
+    }
+
+    /** A folder of [files], by their paths in it, under the provider's folders. */
+    private fun folder(name: String, files: Map<String, String>): android.net.Uri {
+        files.forEach { (path, text) -> File(File(folders, name), path).apply { parentFile!!.mkdirs() }.writeText(text) }
+        return DocumentsContract.buildTreeDocumentUri("${context.packageName}.testfolders", name)
+    }
+
+    /** Opens the page's folder field with a tap, and waits until it asks for a folder. */
+    private fun openField() {
+        compose.runOnUiThread { tab.load(server.url("/page")) }
+        compose.waitUntil(15_000) { tab.title == "upload" && !tab.isLoading }
+        compose.waitForIdle()
+        app.jrny.browser.TestPages.tapPage(tab)
+        compose.waitUntil(15_000) { tab.fileChooser?.folder == true }
+        // Android's folder picker opened over the test's window: the test closes it and answers in its place.
+        val ours = { instrumentation.uiAutomation.rootInActiveWindow?.packageName == context.packageName }
+        val until = System.currentTimeMillis() + 5_000
+        while (ours() && System.currentTimeMillis() < until) Thread.sleep(200)
+        // The picker opens in the folder picked last, and Back goes up one folder at a time first.
+        repeat(10) {
+            if (!ours()) {
+                instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
+                Thread.sleep(1_000)
+            }
+        }
+        assertTrue("the folder picker stays open", ours())
+    }
+
+    @Test
+    fun aFolderFromAnotherAppIsntHandedOverAndNothingAsks() {
+        // GeckoView 162 resolves only the device's own storage: this provider's folder would reach the page as none.
+        val tree = folder("trip", mapOf("a.txt" to "one", "photos/b.txt" to "two"))
+        openField()
+        compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
+        compose.waitUntil(15_000) { tab.fileChooser == null }
+        Thread.sleep(3_000)
+        assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
+        assertTrue("it asked to upload it", tab.prompt == null)
+    }
+
+    @Test
+    fun aFolderOfMoreThanAThousandFilesIsntHandedOver() {
+        val tree = folder("big", (1..1_001).associate { "f$it.txt" to "x" })
+        openField()
+        compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
+        compose.waitUntil(15_000) { tab.fileChooser == null }
+        Thread.sleep(3_000)
+        assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
+        assertTrue("it asked to upload it", tab.prompt == null)
+    }
+}

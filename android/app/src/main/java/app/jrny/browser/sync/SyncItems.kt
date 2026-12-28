@@ -125,6 +125,9 @@ object SyncItems {
         }
     }
 
+    /** When the visit [value] holds was made, or null for a value that isn't a visit. */
+    fun visitedAt(value: String): Long? = decode(BackupVisit.serializer(), value)?.visitedAt
+
     private fun <T> decode(serializer: kotlinx.serialization.KSerializer<T>, text: String): T? =
         try {
             json.decodeFromString(serializer, text)

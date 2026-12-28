@@ -191,7 +191,7 @@
     <string name="theme_dark">Tối</string>
     <string name="compact_tabs">Hàng gọn</string>
     <string name="address_bar_top">Thanh địa chỉ ở trên cùng</string>
-    <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác. Ở trên cùng, thanh giữ nguyên khi bạn cuộn.</string>
+    <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác.</string>
     <string name="tab_grid">Hiện thẻ dạng lưới</string>
     <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn.</string>
     <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
@@ -365,6 +365,11 @@
     <string name="file_not_handed">Okapi không thể chuyển tệp này cho trang. Thiết bị có thể đã hết dung lượng.</string>
     <string name="files_partly_handed">Số tệp đã chuyển cho trang: %1$d/%2$d. Okapi không sao chép được các tệp còn lại. Thiết bị có thể đã hết dung lượng.</string>
     <string name="folder_upload_unsupported">Trang này yêu cầu cả một thư mục. Okapi có thể chuyển tệp, không chuyển thư mục.</string>
+    <string name="folder_upload_title">Tải lên mọi tệp trong %1$s?</string>
+    <string name="folder_upload_body">%1$s nhận mọi tệp trong thư mục này và trong các thư mục bên trong.</string>
+    <string name="upload">Tải lên</string>
+    <string name="folder_too_large">Thư mục này có hơn %1$d tệp và thư mục. Hãy chọn thư mục nhỏ hơn.</string>
+    <string name="folder_not_on_device">Okapi chỉ có thể đưa cho trang một thư mục trong bộ nhớ của thiết bị này.</string>
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
@@ -763,11 +768,14 @@
     <string name="sync_wrong_passphrase">Cụm mật khẩu này không mở được các tệp đã có trong thư mục này. Hãy nhập cụm mà các thiết bị khác của bạn dùng.</string>
     <string name="sync_folder_crowded">Không tệp nào trong số các tệp mới nhất của thư mục này mở được bằng cụm mật khẩu này, và thư mục có nhiều tệp hơn số tệp Okapi mở cùng lúc. Hãy nhập cụm mật khẩu mà các thiết bị khác của bạn dùng, hoặc xoá khỏi thư mục những tệp bạn không biết.</string>
     <string name="sync_folder_gone">Okapi không truy cập được thư mục. Thư mục có thể đã bị xóa. Hãy chọn lại.</string>
-    <string name="sync_too_large">Tệp của thiết bị này sẽ quá lớn. Hãy tắt lịch sử.</string>
+    <string name="sync_too_large">Tệp của thiết bị này sẽ quá lớn, kể cả khi không có lịch sử.</string>
     <string name="sync_failed">Đồng bộ dừng trước khi xong. Okapi thử lại vào lần tới bạn mở ứng dụng, hoặc nhấn Đồng bộ ngay.</string>
     <string name="sync_passphrase_lost">Android không còn giữ khóa bảo vệ cụm mật khẩu, ví dụ sau khi đặt khóa màn hình mới. Hãy nhập lại.</string>
     <plurals name="sync_unreadable">
         <item quantity="other">Tệp của %d thiết bị không mở được bằng cụm mật khẩu này hoặc chưa đầy đủ.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">%1$d lượt truy cập cũ nhất ở lại trên thiết bị này. Nếu có chúng, tệp sẽ quá lớn để đồng bộ.</item>
     </plurals>
     <string name="sync_off">Tắt</string>
     <string name="sync_on">Bật</string>

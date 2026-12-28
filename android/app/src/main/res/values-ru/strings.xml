@@ -206,7 +206,7 @@
     <string name="theme_dark">Тёмная</string>
     <string name="compact_tabs">Компактные строки</string>
     <string name="address_bar_top">Адресная строка вверху</string>
-    <string name="address_bar_top_explanation">На телефоне и в других узких окнах. Вверху строка остаётся на месте при прокрутке.</string>
+    <string name="address_bar_top_explanation">На телефоне и в других узких окнах.</string>
     <string name="tab_grid">Показывать вкладки сеткой</string>
     <string name="compact_tabs_explanation">Каждая вкладка занимает одну строку, без сайта под ней, поэтому их помещается больше. Её кнопки такие же низкие, как строки, поэтому на них сложнее попасть.</string>
     <string name="theme_profile_colors">Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
@@ -392,6 +392,11 @@
     <string name="file_not_handed">Okapi не удалось передать этот файл странице. Возможно, на устройстве закончилось место.</string>
     <string name="files_partly_handed">Файлов передано странице: %1$d из %2$d. Okapi не удалось скопировать остальные. Возможно, на устройстве закончилось место.</string>
     <string name="folder_upload_unsupported">Эта страница просит целую папку. Okapi может передать ей файлы, но не папки.</string>
+    <string name="folder_upload_title">Загрузить все файлы из %1$s?</string>
+    <string name="folder_upload_body">%1$s получит все файлы из этой папки и из папок внутри неё.</string>
+    <string name="upload">Загрузить</string>
+    <string name="folder_too_large">В этой папке больше %1$d файлов и папок. Выберите папку поменьше.</string>
+    <string name="folder_not_on_device">Okapi может передать странице только папку из памяти этого устройства.</string>
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>
@@ -823,7 +828,7 @@
     <string name="sync_wrong_passphrase">Эта парольная фраза не открывает файлы, которые уже есть в этой папке. Введите ту, что используют другие ваши устройства.</string>
     <string name="sync_folder_crowded">Ни один из самых новых файлов в этой папке не открывается этой парольной фразой, а в папке больше файлов, чем Okapi открывает за раз. Введите парольную фразу, которую используют другие ваши устройства, или удалите из папки файлы, которых вы не знаете.</string>
     <string name="sync_folder_gone">Okapi не может получить доступ к папке. Возможно, она удалена. Выберите её снова.</string>
-    <string name="sync_too_large">Файл этого устройства был бы слишком большим. Выключите историю.</string>
+    <string name="sync_too_large">Файл этого устройства был бы слишком большим даже без истории.</string>
     <string name="sync_failed">Синхронизация остановилась, не завершившись. Okapi попробует снова при следующем открытии приложения, или нажмите «Синхронизировать сейчас».</string>
     <string name="sync_passphrase_lost">В Android больше нет ключа, который защищал парольную фразу, например после новой блокировки экрана. Введите её снова.</string>
     <plurals name="sync_unreadable">
@@ -831,6 +836,12 @@
         <item quantity="few">Файлы %d устройств не открываются этой парольной фразой или ещё не полные.</item>
         <item quantity="many">Файлы %d устройств не открываются этой парольной фразой или ещё не полные.</item>
         <item quantity="other">Файлы %d устройства не открываются этой парольной фразой или ещё не полные.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">Самое старое посещение (%1$d) остаётся на этом устройстве. С ним файл был бы слишком большим для синхронизации.</item>
+        <item quantity="few">Самые старые %1$d посещения остаются на этом устройстве. С ними файл был бы слишком большим для синхронизации.</item>
+        <item quantity="many">Самые старые %1$d посещений остаются на этом устройстве. С ними файл был бы слишком большим для синхронизации.</item>
+        <item quantity="other">Самые старые %1$d посещения остаются на этом устройстве. С ними файл был бы слишком большим для синхронизации.</item>
     </plurals>
     <string name="sync_off">Выкл.</string>
     <string name="sync_on">Вкл.</string>

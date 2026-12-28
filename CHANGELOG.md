@@ -795,6 +795,11 @@ Everything below is new in 0.1.0, in the order it landed.
 - Two windows can show one Profile, as Chrome's can, so a person with one Profile gets a second window too: the Profile sheet offers "Open in new window" for the Profile on screen, and Ctrl+N opens it. The new window starts with an empty Tab, the other keeps every Tab it had, and each window lists, shows and closes only its own Tabs, Undo and Close all Tabs included. "Move to the other window" takes a Tab there with its page and Back pages, and closing a window gives its Tabs to the other. A Tab is never live in both windows (ADR 0018).
 - An extension update check that fails waits an hour, then 6 hours, then a day before it tries again, where it tried each time Okapi came to the front.
 - Settings → General → Languages for websites chooses the languages sites are asked for, in order. The device's stay the default, and the setting says that an unusual list makes you easier to tell apart.
+- Deleting a Profile ends its pages at once, the one on screen too, before its web data goes, and closes its Custom Tab and web app windows. Before, its page on screen stayed open until another Tab showed.
+- Links in Custom Tabs and web app windows show in the visited color from their Profile's history, as in its Tabs.
+- A Sync file that would be larger than 16 MB with every visit takes the newest visits that fit and leaves the oldest on the device, where Sync stopped and asked to turn history off. Settings → Sync says how many it left out.
+- The address bar at the top slides up while you scroll down and comes back as you scroll up, as the Bottom Bar does, and a page can't keep it hidden.
+- A page's folder field opens Android's folder picker on Android 11 and later, and asks before the site gets every file in the folder. Nothing is copied. A folder from another app than the device's storage says why it can't go.
 
 ### Known limits
 

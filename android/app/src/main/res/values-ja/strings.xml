@@ -191,7 +191,7 @@
     <string name="theme_dark">ダーク</string>
     <string name="compact_tabs">コンパクトな行</string>
     <string name="address_bar_top">アドレスバーを上に表示</string>
-    <string name="address_bar_top_explanation">スマートフォンなどの狭いウィンドウで使います。上に表示すると、スクロール中もバーは動きません。</string>
+    <string name="address_bar_top_explanation">スマートフォンなどの狭いウィンドウで使います。</string>
     <string name="tab_grid">タブをグリッドで表示</string>
     <string name="compact_tabs_explanation">各タブを 1 行で表示し、サイト名を下に出さないので、より多くのタブが収まります。ボタンも行と同じ高さになるため、押しにくくなります。</string>
     <string name="theme_profile_colors">プロファイルの色、絵文字、色の濃さは、プロファイルの編集で設定します。</string>
@@ -365,6 +365,11 @@
     <string name="file_not_handed">Okapi はこのファイルをページに渡せませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="files_partly_handed">ページに渡したファイル: %2$d 件中 %1$d 件。残りは Okapi がコピーできませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="folder_upload_unsupported">このページはフォルダ全体を求めています。Okapi が渡せるのはファイルだけで、フォルダは渡せません。</string>
+    <string name="folder_upload_title">%1$s のすべてのファイルをアップロードしますか？</string>
+    <string name="folder_upload_body">%1$s は、このフォルダーとその中のフォルダーにあるすべてのファイルを受け取ります。</string>
+    <string name="upload">アップロード</string>
+    <string name="folder_too_large">このフォルダーには %1$d 個を超えるファイルとフォルダーがあります。もっと小さいフォルダーを選んでください。</string>
+    <string name="folder_not_on_device">Okapi がページに渡せるのは、このデバイスのストレージにあるフォルダーだけです。</string>
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
@@ -763,11 +768,14 @@
     <string name="sync_wrong_passphrase">このパスフレーズでは、このフォルダーにすでにあるファイルを開けません。ほかの端末で使っているものを入力してください。</string>
     <string name="sync_folder_crowded">このフォルダーの最新のファイルはどれもこのパスフレーズで開けません。また、フォルダーには Okapi が一度に開ける数より多くのファイルがあります。ほかの端末で使っているパスフレーズを入力するか、心当たりのないファイルをフォルダーから削除してください。</string>
     <string name="sync_folder_gone">Okapi はフォルダーにアクセスできません。削除された可能性があります。もう一度選んでください。</string>
-    <string name="sync_too_large">この端末のファイルが大きくなりすぎます。履歴をオフにしてください。</string>
+    <string name="sync_too_large">この端末のファイルは、履歴がなくても大きくなりすぎます。</string>
     <string name="sync_failed">同期は完了する前に止まりました。Okapi は次にアプリを開いたときにもう一度試します。[今すぐ同期] をタップすることもできます。</string>
     <string name="sync_passphrase_lost">新しい画面ロックを設定したときなどに、パスフレーズを守っていた鍵が Android から失われました。もう一度入力してください。</string>
     <plurals name="sync_unreadable">
         <item quantity="other">%d 台の端末のファイルが、このパスフレーズで開けないか、まだ完全ではありません。</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">最も古い %1$d 件の訪問はこの端末にだけ残ります。含めると、ファイルが同期するには大きくなりすぎます。</item>
     </plurals>
     <string name="sync_off">オフ</string>
     <string name="sync_on">オン</string>

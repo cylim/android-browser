@@ -9,6 +9,7 @@ import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
 import java.io.File
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
@@ -88,6 +89,14 @@ internal class PromptAnswer<P : PromptDelegate.BasePrompt>(val prompt: P, privat
         result.complete(answer(prompt))
     }
 
+    /** As [confirm], with [answer] made off the main thread, for one that reads the device. */
+    suspend fun confirmOffMain(answer: (P) -> PromptResponse) {
+        if (answered || prompt.isComplete) return
+        answered = true
+        onAnswered()
+        result.complete(withContext(Dispatchers.IO) { answer(prompt) })
+    }
+
     fun dismiss() {
         if (answered || prompt.isComplete) return
         answered = true
@@ -106,6 +115,10 @@ class FileChooserAsk internal constructor(
     private val reply: PromptAnswer<PromptDelegate.FilePrompt>,
     /** A Private Tab's store, whose files go when it ends; null for any other page. */
     private val store: WebProfile? = null,
+    /** Where a folder is handed over once the person agrees. */
+    private val scope: kotlinx.coroutines.CoroutineScope? = null,
+    /** Asks the person before a folder goes to the page. */
+    private val askFolder: (PagePrompt.FolderUpload) -> Unit = { it.dismiss() },
 ) {
     private val field: PromptDelegate.FilePrompt = reply.prompt
 
@@ -114,6 +127,9 @@ class FileChooserAsk internal constructor(
 
     /** True when the page takes several files. */
     val multiple: Boolean = field.type == PromptDelegate.FilePrompt.Type.MULTIPLE
+
+    /** True when the page takes a folder, with what is in it ([FolderUpload]). */
+    val folder: Boolean = field.type == PromptDelegate.FilePrompt.Type.FOLDER
 
     /** Tells the page the person chose nothing. */
     fun cancel() = reply.dismiss()
@@ -126,6 +142,7 @@ class FileChooserAsk internal constructor(
      * message says how many of how many it got.
      */
     suspend fun answer(files: List<Uri>): List<File> {
+        if (folder) return answerFolder(files.first())
         val wanted = if (multiple) files else files.take(1)
         val chosen = withContext(Dispatchers.IO) { wanted.mapNotNull { UploadFiles.readable(context, it, store) } }
         if (chosen.isEmpty()) {
@@ -137,6 +154,32 @@ class FileChooserAsk internal constructor(
         if (chosen.size < wanted.size) Toast.makeText(context, context.getString(R.string.files_partly_handed, chosen.size, wanted.size), Toast.LENGTH_LONG).show()
         reply.confirm { if (multiple) it.confirm(context, chosen.toTypedArray()) else it.confirm(context, chosen.first()) }
         return chosen.mapNotNull { it.path?.let(::File) }
+    }
+
+    /**
+     * Asks the person whether the page may have every file in the folder [tree], as Chrome and
+     * Firefox ask, and hands it over if so. A folder too large goes nowhere. Nothing is copied,
+     * so no file is left to delete.
+     */
+    private suspend fun answerFolder(tree: Uri): List<File> {
+        when (val fit = withContext(Dispatchers.IO) { FolderUpload.fit(context, tree) }) {
+            is FolderUpload.Fit.Fits -> askFolder(
+                PagePrompt.FolderUpload(reply, fit.name) { scope?.launch { reply.confirmOffMain { it.confirm(context, tree) } } ?: reply.dismiss() },
+            )
+            FolderUpload.Fit.TooMany -> {
+                Toast.makeText(context, context.getString(R.string.folder_too_large, FolderUpload.MAX_FILES), Toast.LENGTH_LONG).show()
+                reply.dismiss()
+            }
+            FolderUpload.Fit.Elsewhere -> {
+                Toast.makeText(context, R.string.folder_not_on_device, Toast.LENGTH_LONG).show()
+                reply.dismiss()
+            }
+            FolderUpload.Fit.Unreadable -> {
+                Toast.makeText(context, R.string.file_not_handed, Toast.LENGTH_LONG).show()
+                reply.dismiss()
+            }
+        }
+        return emptyList()
     }
 }
 
@@ -256,6 +299,15 @@ sealed class PagePrompt {
     }
 
     /** Reloading the page would send a form again. */
+    /** Whether the page may have every file in the folder the person picked, [folder], as Chrome and Firefox ask. */
+    class FolderUpload internal constructor(
+        override val answer: PromptAnswer<PromptDelegate.FilePrompt>,
+        val folder: String,
+        private val upload: () -> Unit,
+    ) : PagePrompt() {
+        fun answer(upload: Boolean) = if (upload) upload() else answer.dismiss()
+    }
+
     class Resend internal constructor(override val answer: PromptAnswer<PromptDelegate.RepostConfirmPrompt>) : PagePrompt() {
         fun answer(resend: Boolean) = answer.confirm { it.confirm(if (resend) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }
     }

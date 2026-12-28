@@ -201,7 +201,7 @@
     <string name="theme_dark">Sombre</string>
     <string name="compact_tabs">Lignes compactes</string>
     <string name="address_bar_top">Barre d\'adresse en haut</string>
-    <string name="address_bar_top_explanation">Sur un téléphone et dans les autres fenêtres étroites. En haut, la barre reste en place pendant que vous faites défiler la page.</string>
+    <string name="address_bar_top_explanation">Sur un téléphone et dans les autres fenêtres étroites.</string>
     <string name="tab_grid">Afficher les onglets en grille</string>
     <string name="compact_tabs_explanation">Chaque onglet tient sur une ligne, sans son site en dessous, pour en afficher davantage. Ses boutons sont aussi bas que les lignes, donc plus difficiles à toucher.</string>
     <string name="theme_profile_colors">La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>
@@ -383,6 +383,11 @@
     <string name="file_not_handed">Okapi n\'a pas pu transmettre ce fichier à la page. L\'appareil manque peut-être d\'espace.</string>
     <string name="files_partly_handed">Fichiers transmis à la page : %1$d sur %2$d. Okapi n\'a pas pu copier les autres. L\'appareil manque peut-être d\'espace.</string>
     <string name="folder_upload_unsupported">Cette page demande un dossier entier. Okapi peut lui transmettre des fichiers, pas des dossiers.</string>
+    <string name="folder_upload_title">Envoyer tous les fichiers de %1$s ?</string>
+    <string name="folder_upload_body">%1$s reçoit tous les fichiers de ce dossier et des dossiers qu\'il contient.</string>
+    <string name="upload">Envoyer</string>
+    <string name="folder_too_large">Ce dossier contient plus de %1$d fichiers et dossiers. Choisissez-en un plus petit.</string>
+    <string name="folder_not_on_device">Okapi ne peut donner à une page qu\'un dossier du stockage de cet appareil.</string>
     <string name="http_auth_title">Se connecter à %1$s</string>
     <string name="http_auth_realm">Le site indique : « %1$s »</string>
     <string name="http_auth_not_kept">Okapi ne garde pas ce que vous saisissez ici. Un gestionnaire de mots de passe peut le remplir.</string>
@@ -803,13 +808,18 @@
     <string name="sync_wrong_passphrase">Cette phrase secrète n\'ouvre pas les fichiers déjà présents dans ce dossier. Saisissez celle qu\'utilisent vos autres appareils.</string>
     <string name="sync_folder_crowded">Aucun des fichiers les plus récents de ce dossier ne s\'ouvre avec cette phrase secrète, et le dossier contient plus de fichiers qu\'Okapi n\'en ouvre à la fois. Saisissez la phrase secrète de vos autres appareils, ou retirez du dossier les fichiers que vous ne connaissez pas.</string>
     <string name="sync_folder_gone">Okapi n\'a pas accès au dossier. Il a peut-être été retiré. Choisissez-le à nouveau.</string>
-    <string name="sync_too_large">Le fichier de cet appareil serait trop volumineux. Désactivez l\'historique.</string>
+    <string name="sync_too_large">Le fichier de cet appareil serait trop volumineux, même sans l\'historique.</string>
     <string name="sync_failed">La synchronisation s\'est arrêtée avant la fin. Okapi réessaie la prochaine fois que vous ouvrez l\'appli, ou touchez Synchroniser maintenant.</string>
     <string name="sync_passphrase_lost">Android n\'a plus la clé qui protégeait la phrase secrète, par exemple après un nouveau verrouillage de l\'écran. Saisissez-la à nouveau.</string>
     <plurals name="sync_unreadable">
         <item quantity="one">Le fichier de %d appareil ne s\'ouvre pas avec cette phrase secrète, ou n\'est pas encore complet.</item>
         <item quantity="many">Les fichiers de %d appareils ne s\'ouvrent pas avec cette phrase secrète, ou ne sont pas encore complets.</item>
         <item quantity="other">Les fichiers de %d appareils ne s\'ouvrent pas avec cette phrase secrète, ou ne sont pas encore complets.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">La visite la plus ancienne (%1$d) reste sur cet appareil. Avec elle, le fichier serait trop volumineux pour la synchronisation.</item>
+        <item quantity="many">Les %1$d visites les plus anciennes restent sur cet appareil. Avec elles, le fichier serait trop volumineux pour la synchronisation.</item>
+        <item quantity="other">Les %1$d visites les plus anciennes restent sur cet appareil. Avec elles, le fichier serait trop volumineux pour la synchronisation.</item>
     </plurals>
     <string name="sync_off">Désactivée</string>
     <string name="sync_on">Activée</string>

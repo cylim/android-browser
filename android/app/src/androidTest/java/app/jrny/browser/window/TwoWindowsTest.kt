@@ -326,6 +326,21 @@ class TwoWindowsTest {
     }
 
     @Test
+    fun aDeletedProfilesPageOnScreenEndsAtOnceAndTheWindowNeverListsItAgain() {
+        val first = window(work)
+        val (workTab, tab) = shown(first)
+        load(tab, TestPages.page("<title>work page</title>")) { it == "work page" }
+        // Nothing replaces it on screen here: BrowserScreen shows another Tab only once the window lists one.
+        onMain { first.delete(work) }
+        // The window stops listing them at once, so the screen can't make the page live again.
+        await("the window lists the deleted Profile's Tabs no more", 1_000) { first.active.value?.profile?.id != work.id }
+        await("Work gone") { first.profiles.value.none { it.id == work.id } }
+        await("the deleted Profile's page ended", 2_000) { !first.isLive(workTab) }
+        await("Personal shown") { first.active.value?.profile?.id == personal.id }
+        assertFalse(onMain { first.isLive(workTab) })
+    }
+
+    @Test
     fun aDeletedProfilesWindowShowsAProfileNoOtherWindowShowsAndItsTabsEnd() {
         val bank = runBlocking { profiles.create("Bank", ProfileColor.Green, ProfileIcon.Person).also { profiles.activate(personal.id) } }
         val first = window(personal)

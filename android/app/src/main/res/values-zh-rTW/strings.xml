@@ -191,7 +191,7 @@
     <string name="theme_dark">深色</string>
     <string name="compact_tabs">精簡列</string>
     <string name="address_bar_top">網址列在頂端</string>
-    <string name="address_bar_top_explanation">適用於手機和其他窄視窗。在頂端時，捲動時網址列會固定不動。</string>
+    <string name="address_bar_top_explanation">適用於手機和其他窄視窗。</string>
     <string name="tab_grid">以格狀顯示分頁</string>
     <string name="compact_tabs_explanation">每個分頁只佔一列，下方不顯示網站，因此可以放下更多。它的按鈕和列一樣矮，所以比較難輕觸。</string>
     <string name="theme_profile_colors">設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
@@ -365,6 +365,11 @@
     <string name="file_not_handed">Okapi 無法將這個檔案交給網頁。裝置的儲存空間可能已滿。</string>
     <string name="files_partly_handed">已交給網頁的檔案：%1$d/%2$d。Okapi 無法複製其餘檔案。裝置儲存空間可能已滿。</string>
     <string name="folder_upload_unsupported">這個網頁要求整個資料夾。Okapi 只能交給它檔案，無法交出資料夾。</string>
+    <string name="folder_upload_title">要上傳 %1$s 中的所有檔案嗎？</string>
+    <string name="folder_upload_body">%1$s 會取得這個資料夾及其中各資料夾裡的所有檔案。</string>
+    <string name="upload">上傳</string>
+    <string name="folder_too_large">這個資料夾包含超過 %1$d 個檔案和資料夾。請選擇較小的資料夾。</string>
+    <string name="folder_not_on_device">Okapi 只能把此裝置儲存空間中的資料夾交給網頁。</string>
     <string name="http_auth_title">登入 %1$s</string>
     <string name="http_auth_realm">網站提示：「%1$s」</string>
     <string name="http_auth_not_kept">Okapi 不會保留你在這裡輸入的內容。密碼管理工具可以幫你填寫。</string>
@@ -763,11 +768,14 @@
     <string name="sync_wrong_passphrase">這組通關密語無法開啟這個資料夾中已有的檔案。請輸入你其他裝置使用的通關密語。</string>
     <string name="sync_folder_crowded">此資料夾中最新的檔案都無法用這組通關密語開啟，而且資料夾中的檔案比 Okapi 一次開啟的還多。請輸入你其他裝置使用的通關密語，或從資料夾中移除你不認得的檔案。</string>
     <string name="sync_folder_gone">Okapi 無法存取該資料夾。它可能已被刪除。請重新選擇。</string>
-    <string name="sync_too_large">這部裝置的檔案會過大。請關閉歷史紀錄。</string>
+    <string name="sync_too_large">即使沒有歷史紀錄，這部裝置的檔案也會過大。</string>
     <string name="sync_failed">同步在完成前停止了。Okapi 會在你下次開啟應用程式時重試，你也可以輕觸「立即同步」。</string>
     <string name="sync_passphrase_lost">Android 已不再保存保護通關密語的金鑰，例如在設定新的螢幕鎖定之後。請重新輸入。</string>
     <plurals name="sync_unreadable">
         <item quantity="other">%d 部裝置的檔案無法用這組通關密語開啟，或尚不完整。</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">最早的 %1$d 次造訪只留在這部裝置上。加上它們，檔案會過大，無法同步。</item>
     </plurals>
     <string name="sync_off">已關閉</string>
     <string name="sync_on">已開啟</string>

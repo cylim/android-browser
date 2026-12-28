@@ -216,7 +216,7 @@
     <string name="theme_dark">داكن</string>
     <string name="compact_tabs">صفوف مضغوطة</string>
     <string name="address_bar_top">شريط العنوان في الأعلى</string>
-    <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى. في الأعلى، يبقى الشريط في مكانه أثناء التمرير.</string>
+    <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى.</string>
     <string name="tab_grid">عرض علامات التبويب كشبكة</string>
     <string name="compact_tabs_explanation">تأخذ كل علامة تبويب سطرًا واحدًا، بلا موقعها تحتها، فيتسع المكان لعلامات تبويب أكثر. أزرارها بارتفاع الصفوف، لذا يصعب لمسها.</string>
     <string name="theme_profile_colors">يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>
@@ -410,6 +410,11 @@
     <string name="file_not_handed">تعذّر على Okapi تسليم هذا الملف إلى الصفحة. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="files_partly_handed">الملفات التي سُلّمت إلى الصفحة: %1$d من %2$d. تعذّر على Okapi نسخ الباقي. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="folder_upload_unsupported">تطلب هذه الصفحة مجلدًا كاملًا. يمكن لـ Okapi تسليمها ملفات، لا مجلدات.</string>
+    <string name="folder_upload_title">هل تريد رفع كل ملف في %1$s؟</string>
+    <string name="folder_upload_body">يحصل %1$s على كل ملف في هذا المجلد وفي المجلدات التي بداخله.</string>
+    <string name="upload">رفع</string>
+    <string name="folder_too_large">يحتوي هذا المجلد على أكثر من %1$d ملف ومجلد. اختر مجلدًا أصغر.</string>
+    <string name="folder_not_on_device">يمكن لـ Okapi أن يعطي الصفحة مجلدًا من مساحة تخزين هذا الجهاز فقط.</string>
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
@@ -863,7 +868,7 @@
     <string name="sync_wrong_passphrase">عبارة المرور هذه لا تفتح الملفات الموجودة في هذا المجلد. اكتب العبارة التي تستخدمها أجهزتك الأخرى.</string>
     <string name="sync_folder_crowded">لا يُفتح أي من أحدث الملفات في هذا المجلد بعبارة المرور هذه، والمجلد فيه ملفات أكثر مما يفتحه Okapi مرة واحدة. اكتب عبارة المرور التي تستخدمها أجهزتك الأخرى، أو أزل من المجلد الملفات التي لا تعرفها.</string>
     <string name="sync_folder_gone">لا يستطيع Okapi الوصول إلى المجلد. ربما أُزيل. اختره مجددًا.</string>
-    <string name="sync_too_large">سيكون ملف هذا الجهاز كبيرًا جدًا. أوقف السجل.</string>
+    <string name="sync_too_large">سيكون ملف هذا الجهاز كبيرًا جدًا، حتى بدون السجل.</string>
     <string name="sync_failed">توقفت المزامنة قبل أن تنتهي. يحاول Okapi مجددًا في المرة القادمة التي تفتح فيها التطبيق، أو انقر على المزامنة الآن.</string>
     <string name="sync_passphrase_lost">لم يعد لدى Android المفتاح الذي كان يحفظ عبارة المرور، كما يحدث بعد قفل شاشة جديد. اكتبها مجددًا.</string>
     <plurals name="sync_unreadable">
@@ -873,6 +878,14 @@
         <item quantity="few">ملفات %d أجهزة لا تُفتح بعبارة المرور هذه، أو لم تكتمل بعد.</item>
         <item quantity="many">ملفات %d جهازًا لا تُفتح بعبارة المرور هذه، أو لم تكتمل بعد.</item>
         <item quantity="other">ملفات %d جهاز لا تُفتح بعبارة المرور هذه، أو لم تكتمل بعد.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="zero">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="one">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="two">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="few">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="many">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="other">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
     </plurals>
     <string name="sync_off">متوقفة</string>
     <string name="sync_on">مفعّلة</string>

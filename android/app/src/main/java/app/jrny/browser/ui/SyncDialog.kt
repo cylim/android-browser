@@ -164,6 +164,13 @@ internal fun SyncDialog(sync: SyncUi, onDismiss: () -> Unit) {
                         }
                         null -> Unit
                     }
+                    if (status.visitsLeftOut > 0 && status.problem == null) {
+                        Text(
+                            pluralStringResource(R.plurals.sync_visits_left_out, status.visitsLeftOut, status.visitsLeftOut),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.padding(top = 8.dp).testTag("sync-visits-left-out"),
+                        )
+                    }
                     if (status.unreadable > 0) {
                         Text(
                             pluralStringResource(R.plurals.sync_unreadable, status.unreadable, status.unreadable),

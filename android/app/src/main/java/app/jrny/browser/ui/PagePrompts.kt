@@ -146,6 +146,14 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.leave)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.stay)) } },
         )
+        is PagePrompt.FolderUpload -> AlertDialog(
+            onDismissRequest = { prompt.answer(false); close() },
+            modifier = Modifier.testTag("page-folder-upload"),
+            title = { Text(stringResource(R.string.folder_upload_title, prompt.folder)) },
+            text = { Text(stringResource(R.string.folder_upload_body, prompt.site)) },
+            confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.upload)) } },
+            dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.cancel)) } },
+        )
         is PagePrompt.Resend -> AlertDialog(
             onDismissRequest = { prompt.answer(false); close() },
             modifier = Modifier.testTag("page-resend"),

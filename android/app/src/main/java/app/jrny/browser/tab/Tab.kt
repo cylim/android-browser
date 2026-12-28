@@ -2166,6 +2166,10 @@ class Tab(
 
         override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: PromptDelegate.BeforeUnloadPrompt) = show(session, prompt) { PagePrompt.LeavePage(it) }
 
+        /** A folder reaches the engine only after the person agreed in Okapi's question ([FileChooserAsk]). */
+        override fun onFolderUploadPrompt(session: GeckoSession, prompt: PromptDelegate.FolderUploadPrompt): GeckoResult<PromptResponse> =
+            GeckoResult.fromValue(prompt.confirm(if (shows(session)) AllowOrDeny.ALLOW else AllowOrDeny.DENY))
+
         override fun onRepostConfirmPrompt(session: GeckoSession, prompt: PromptDelegate.RepostConfirmPrompt) = show(session, prompt) { PagePrompt.Resend(it) }
 
         override fun onChoicePrompt(session: GeckoSession, prompt: PromptDelegate.ChoicePrompt) = show(session, prompt) { PagePrompt.Choice(it) }
@@ -2224,8 +2228,9 @@ class Tab(
 
         override fun onFilePrompt(session: GeckoSession, prompt: PromptDelegate.FilePrompt): GeckoResult<PromptResponse> {
             val answer = PromptAnswer(prompt)
-            // One at a time, files only (not a folder), and only from a page that is shown.
-            val folder = prompt.type == PromptDelegate.FilePrompt.Type.FOLDER
+            // One at a time, and only from a page that is shown. A folder only from Android 11
+            // on: before, GeckoView reads its files by path, which Okapi may not read.
+            val folder = prompt.type == PromptDelegate.FilePrompt.Type.FOLDER && android.os.Build.VERSION.SDK_INT < 30
             if (asking || folder || !shows(session)) {
                 // A tap on a folder field would otherwise do nothing at all, so the person hears why.
                 if (folder && !asking && shows(session)) {
@@ -2233,7 +2238,15 @@ class Tab(
                 }
                 answer.dismiss()
             } else {
-                fileChooser = FileChooserAsk(context, answer, profile)
+                fileChooser = FileChooserAsk(context, answer, profile, scope) { asked ->
+                    // As the page's own question: one at a time, and only while its page shows.
+                    if (shows(session) && this@Tab.prompt == null) {
+                        asked.site = displayHost(loadedUrl)
+                        this@Tab.prompt = asked
+                    } else {
+                        asked.dismiss()
+                    }
+                }
             }
             return answer.result
         }

@@ -128,6 +128,8 @@ class PageWindowState(
             store,
             onVisited = { visits?.visited(it) },
             onPageSeen = { url, title -> visits?.seen(url, title) },
+            // Links show as visited from the Profile's history, as in its Tabs; an ephemeral window's never do.
+            visitedOf = if (private) null else { urls -> repositories.history.visitedOf(profile.id, urls) },
             onIcon = { url, icon -> if (!private) scope.launch { app.services.siteIcons.save(profile.id, url, icon) } },
             onPermissionAsk = ::answerPermissionAsk,
             onHandoff = ::handOff,

@@ -35,7 +35,7 @@ class VisitedLinksTest {
     val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
 
     private val server = TestServer(
-        (1..4).flatMap { n ->
+        (1..5).flatMap { n ->
             listOf(
                 "/links$n" to "<title>links$n</title><style>html,body{margin:0;height:100%}" +
                     "a{display:block;height:100%;color:rgb(0,0,255);background-color:rgb(0,0,255)}" +
@@ -214,6 +214,28 @@ class VisitedLinksTest {
         staysColor(private, NOT_VISITED)
         onMain { browser.leavePrivateTabs(personal) }
         staysColor(open("/links4"), NOT_VISITED)
+    }
+
+    @Test
+    fun aCustomTabShowsItsProfilesVisitsAsATabDoes() {
+        open("/target5")
+        recorded("/target5")
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        // Without a Site Rule it opens in the Active Profile, Personal.
+        app.jrny.browser.window.TestCustomTabClient.start(context, server.url("/links5"), false)
+        fun window() = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+            .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+            .filterIsInstance<app.jrny.browser.window.CustomTabActivity>().firstOrNull()?.pages
+        await("the Custom Tab's page", 20_000) { window()?.tab?.let { it.title == "links5" && !it.isLoading } == true }
+        try {
+            staysColor({ onMain { window()!!.tab } }, VISITED)
+        } finally {
+            onMain {
+                androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    .filterIsInstance<app.jrny.browser.window.CustomTabActivity>().forEach { it.finish() }
+            }
+        }
     }
 
     private companion object {

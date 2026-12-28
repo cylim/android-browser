@@ -16,7 +16,10 @@ import app.jrny.browser.tab.Tab
 
 /**
  * The Bottom Bar sliding out of the way while the person scrolls a page down, and back as they
- * scroll up (SPEC, "Bottom Bar"), through the engine's dynamic toolbar. While the bar is out or on
+ * scroll up (SPEC, "Bottom Bar"), through the engine's dynamic toolbar. A bar at the top ([atTop])
+ * slides up instead, as Firefox's does: the page view moves up with it, and the engine keeps the
+ * page's fixed footers at the view's visible end ([PageGeckoView.applyBar]).
+ * It never slides under the status bar, which stays in the Profile's tint. While the bar is out or on
  * its way ([overlaid]), the page lies under it, the engine knows the bar's [heightPx], and the
  * page's fixed footers ride above the bar as it slides. Once the bar is back all the way, the page
  * ends above it again, as Chrome's does, so the end of a page, even one that can't scroll, never
@@ -31,8 +34,12 @@ import app.jrny.browser.tab.Tab
  */
 @Stable
 class DynamicBar {
-    /** The bar's height in pixels, down to the screen's edge. */
+    /** How far the bar slides away, in pixels: at the bottom down to the screen's edge, at the top up to the status bar. */
     var heightPx by mutableIntStateOf(0)
+        internal set
+
+    /** True for a bar along the top, which slides up and takes the page view with it. */
+    var atTop by mutableStateOf(false)
         internal set
 
     /** How far the bar has slid down: 0 is shown, [heightPx] is hidden. */

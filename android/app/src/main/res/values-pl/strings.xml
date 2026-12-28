@@ -206,7 +206,7 @@
     <string name="theme_dark">Ciemny</string>
     <string name="compact_tabs">Kompaktowe wiersze</string>
     <string name="address_bar_top">Pasek adresu na górze</string>
-    <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach. Na górze pasek nie przesuwa się podczas przewijania.</string>
+    <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
     <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić.</string>
     <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
@@ -392,6 +392,11 @@
     <string name="file_not_handed">Okapi nie mógł przekazać tego pliku stronie. Na urządzeniu może brakować miejsca.</string>
     <string name="files_partly_handed">Pliki przekazane stronie: %1$d z %2$d. Okapi nie udało się skopiować pozostałych. Na urządzeniu może brakować miejsca.</string>
     <string name="folder_upload_unsupported">Ta strona prosi o cały folder. Okapi może przekazać jej pliki, ale nie foldery.</string>
+    <string name="folder_upload_title">Przesłać każdy plik z %1$s?</string>
+    <string name="folder_upload_body">%1$s otrzyma każdy plik z tego folderu i z folderów w nim.</string>
+    <string name="upload">Prześlij</string>
+    <string name="folder_too_large">Ten folder zawiera więcej niż %1$d plików i folderów. Wybierz mniejszy.</string>
+    <string name="folder_not_on_device">Okapi może przekazać stronie tylko folder z pamięci tego urządzenia.</string>
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
@@ -823,7 +828,7 @@
     <string name="sync_wrong_passphrase">Ta fraza hasła nie otwiera plików, które już są w tym folderze. Wpisz tę, której używają Twoje inne urządzenia.</string>
     <string name="sync_folder_crowded">Żaden z najnowszych plików w tym folderze nie otwiera się tą frazą hasła, a folder zawiera więcej plików, niż Okapi otwiera naraz. Wpisz frazę hasła, której używają Twoje inne urządzenia, albo usuń z folderu pliki, których nie znasz.</string>
     <string name="sync_folder_gone">Okapi nie ma dostępu do folderu. Mógł zostać usunięty. Wybierz go ponownie.</string>
-    <string name="sync_too_large">Plik tego urządzenia byłby za duży. Wyłącz historię.</string>
+    <string name="sync_too_large">Plik tego urządzenia byłby za duży, nawet bez historii.</string>
     <string name="sync_failed">Synchronizacja zatrzymała się przed końcem. Okapi spróbuje ponownie przy następnym otwarciu aplikacji, albo kliknij Synchronizuj teraz.</string>
     <string name="sync_passphrase_lost">Android nie ma już klucza, który chronił frazę hasła, na przykład po nowej blokadzie ekranu. Wpisz ją ponownie.</string>
     <plurals name="sync_unreadable">
@@ -831,6 +836,12 @@
         <item quantity="few">Pliki %d urządzeń nie otwierają się tą frazą hasła lub nie są jeszcze kompletne.</item>
         <item quantity="many">Pliki %d urządzeń nie otwierają się tą frazą hasła lub nie są jeszcze kompletne.</item>
         <item quantity="other">Pliki %d urządzenia nie otwierają się tą frazą hasła lub nie są jeszcze kompletne.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">Najstarsza wizyta (%1$d) zostaje na tym urządzeniu. Z nią plik byłby za duży do synchronizacji.</item>
+        <item quantity="few">Najstarsze %1$d wizyty zostają na tym urządzeniu. Z nimi plik byłby za duży do synchronizacji.</item>
+        <item quantity="many">Najstarszych %1$d wizyt zostaje na tym urządzeniu. Z nimi plik byłby za duży do synchronizacji.</item>
+        <item quantity="other">Najstarsze %1$d wizyty zostają na tym urządzeniu. Z nimi plik byłby za duży do synchronizacji.</item>
     </plurals>
     <string name="sync_off">Wyłączona</string>
     <string name="sync_on">Włączona</string>

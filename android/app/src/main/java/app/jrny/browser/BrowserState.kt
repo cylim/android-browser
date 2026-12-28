@@ -116,6 +116,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -251,9 +252,11 @@ class BrowserState(
      * Tabs gets an empty one first. While one of its Private Tabs is selected, that is the Tab
      * the Profile shows, and none of the saved ones is.
      */
-    val active: StateFlow<ActiveProfileTabs?> = combine(activeProfile.filterNotNull(), tabList.filterNotNull(), ::Pair)
+    val active: StateFlow<ActiveProfileTabs?> = combine(activeProfile.filterNotNull(), tabList.filterNotNull(), windows.deleted, ::Triple)
         .filter { (profile, list) -> profile.id == list.profile }
-        .flatMapLatest { (profile, list) ->
+        .flatMapLatest { (profile, list, deleted) ->
+            // A deleted Profile shows nothing until the window shows another, so no page of it loads again.
+            if (profile.id in deleted) return@flatMapLatest flowOf(null)
             val saved = flow {
                 windows.all.forEach { it.joining?.join() }
                 emitAll(tabRepository.tabs(list))
@@ -2083,12 +2086,16 @@ class BrowserState(
      */
     fun delete(profile: Profile) {
         if (locksBefore(profile).isNotEmpty()) return
+        // From now on no window shows it, so none makes its Tab live again while its rows go.
+        windows.deleting(profile.id)
         scope.launch {
             // Its Home Screen Shortcuts stop working with it. Their ids go with its rows, so read them first.
             val shortcuts = shortcutRepository.idsOf(profile.id)
             if (profileRepository.delete(profile.id)) {
                 HomeShortcuts.disable(context, shortcuts, context.getString(R.string.shortcut_profile_deleted))
                 forget(profile.id)
+            } else {
+                windows.doneDeleting(profile.id)
             }
         }
     }
@@ -2098,17 +2105,23 @@ class BrowserState(
      * web data and site icons go. Its Home Screen Shortcuts are the caller's to disable.
      */
     private suspend fun forget(profile: ProfileId) {
+        windows.deleting(profile)
         previews.removeProfile(profile)
         siteNotifications.cancel(profile)
         webPush.stop(profile)
-        windows.all.forEach { it.retireAll(profile) }
+        // Its pages end before its web data goes, the one on screen too, and its other windows close.
+        windows.all.forEach { it.endAll(profile) }
+        OpenWindows.close(setOf(profile))
         unloadedStates.values.removeAll { it.first == profile }
         // Its web data goes at once. The next cold start wipes it again, in case a page
-        // that was still on screen wrote something meanwhile, and only then forgets it.
+        // wrote something as it ended, and only then forgets it.
         WebProfile.of(profile).clear(context)
         // Its Private Tabs close with it.
         privateTabs.closeAll(profile)?.let(::discard)
         siteIcons.clear(profile)
+        // Its rows, pages and windows are gone, so nothing shows it now. A database made afresh,
+        // as a test makes one, may give its id to a new Profile.
+        windows.doneDeleting(profile)
     }
 
     /** Where an export or import of a backup stands, or null when none is under way (SPEC, "Backup"). */
@@ -3132,8 +3145,15 @@ class BrowserState(
     /** [profile]'s live normal Tabs in this window. */
     private fun liveNormalTabs(profile: ProfileId): List<Tab> = live.values.filter { it.saved.profileId == profile && !it.saved.isPrivate }.map { it.tab }
 
-    /** Closes this window's live Tabs of [profile], which was deleted. */
-    private fun retireAll(profile: ProfileId) = live.entries.filter { it.value.saved.profileId == profile }.map { it.key }.forEach(::retire)
+    /**
+     * Ends this window's live Tabs of [profile], which was deleted, the one on screen too: the
+     * window shows nothing of the Profile any more ([active]), so none waits for a Tab to replace it.
+     */
+    private fun endAll(profile: ProfileId) {
+        val ending = live.values.filter { it.saved.profileId == profile }.map { it.saved.id }
+        ending.forEach { previews.remove(it); retired -= it; destroy(it) }
+        if (shownId in ending) shownId = null
+    }
 
     fun destroy() {
         windows.closed(this)

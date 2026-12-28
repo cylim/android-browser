@@ -61,10 +61,27 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
             toldOffset = 0
         }
         if (offset != toldOffset) {
-            // Negative: the page's fixed footers move down with the bar, to the screen's edge.
+            // Negative: the page's fixed footers move down with the bar, to the screen's edge. At
+            // the top the view moves down by what shows of the bar, so they stay on the screen.
             setVerticalClipping(-offset)
             toldOffset = offset
         }
+    }
+
+    /**
+     * Under a bar at the top: its layout starts under the status bar. While the bar shows whole,
+     * the layout's padding keeps the view below it, so the page ends at the screen's end. While
+     * the bar slides, the view fills the layout and moves down to where the bar ends. The layout
+     * itself never moves, so the touch it follows for pull to refresh doesn't jump. Called as
+     * Compose reads the bar, so the view moves in the same frame as the bar, and the page doesn't
+     * jump either.
+     */
+    fun moveWithBar() {
+        val bar = bar
+        val top = bar != null && bar.atTop
+        val overlaid = top && bar!!.overlaid
+        (parent as? PullToRefreshLayout)?.keepBelow(if (top && !overlaid) bar!!.heightPx else 0)
+        translationY = if (overlaid) bar!!.shownPx else 0f
     }
 
     /** Where the finger was at the last move, and whether it has gone past the touch slop. */
@@ -82,25 +99,27 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
     private fun slideBar(event: MotionEvent) {
         val bar = bar ?: return
         when (event.actionMasked) {
+            // On the screen, not in the view, which moves with a bar at the top.
             MotionEvent.ACTION_DOWN -> {
-                lastY = event.y
-                downY = event.y
+                lastY = event.rawY
+                downY = event.rawY
                 moved = false
                 pinching = false
                 bar.dragging = true
             }
             MotionEvent.ACTION_POINTER_DOWN -> pinching = true
             MotionEvent.ACTION_MOVE -> {
-                val dy = event.y - lastY
-                lastY = event.y
-                if (kotlin.math.abs(event.y - downY) > android.view.ViewConfiguration.get(context).scaledTouchSlop) moved = true
+                val dy = event.rawY - lastY
+                lastY = event.rawY
+                if (kotlin.math.abs(event.rawY - downY) > android.view.ViewConfiguration.get(context).scaledTouchSlop) moved = true
                 if (pinching || !moved) return
                 val detail = started ?: return
                 // The engine scrolls the page itself, not a script of the page nor a part of it.
                 if (detail.handledResult() == PanZoomController.INPUT_RESULT_HANDLED) bar.scrolled(dy) else bar.show()
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                val alongTheEdge = !moved && event.actionMasked == MotionEvent.ACTION_UP && event.y >= height - bar.heightPx
+                val edge = if (bar.atTop) event.y <= bar.heightPx else event.y >= height - bar.heightPx
+                val alongTheEdge = !moved && event.actionMasked == MotionEvent.ACTION_UP && edge
                 if (alongTheEdge) bar.show()
                 bar.settle()
             }
@@ -155,9 +174,19 @@ internal class PullToRefreshLayout(context: Context, val page: PageGeckoView) : 
         setOnChildScrollUpCallback { _, _ -> !page.mayPull() }
     }
 
+    /** Lays the page out [px] below the layout's top, and its spinner comes that much further down. */
+    fun keepBelow(px: Int) {
+        if (paddingTop == px) return
+        setPadding(0, px, 0, 0)
+        setProgressViewEndTarget(false, (SPINNER_END_DP * resources.displayMetrics.density).toInt() + px)
+    }
+
     override fun onInterceptTouchEvent(event: MotionEvent): Boolean {
         // Seen here before the page's view gets it.
         if (event.actionMasked == MotionEvent.ACTION_DOWN) page.touchStarts()
         return super.onInterceptTouchEvent(event)
     }
 }
+
+/** Where SwipeRefreshLayout's spinner stops by default, below the layout's top. */
+private const val SPINNER_END_DP = 64

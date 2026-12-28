@@ -50,6 +50,7 @@ import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -66,6 +67,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -186,13 +188,17 @@ private fun BarAndPage(
     val density = LocalDensity.current
     // The keyboard pushes the bar up and the page's end with it, as before the bar slid.
     val keyboard = WindowInsets.ime.getBottom(density)
-    // At the top, the bar stays in place.
-    val keepShown = onTop || editingAddress || slots.findBar != null || startPage != null || talkBack || tab.asks || tab.crashed ||
+    val keepShown = editingAddress || slots.findBar != null || startPage != null || talkBack || tab.asks || tab.crashed ||
         tab.fullscreen != null || slots.suggestions != null || slots.pasteAndGo != null || keyboard > 0
     LaunchedEffect(keepShown) {
         bar.enabled = !keepShown
         if (keepShown) bar.show()
     }
+    // At the top it slides up as far as the status bar, a freeform window's title bar or a cutout.
+    val topInset = if (onTop) pageTopInsets().getTop(density) else 0
+    val topInsetNow by rememberUpdatedState(topInset)
+    SideEffect { bar.atTop = onTop }
+    LaunchedEffect(onTop) { bar.show() }
     // Another Tab, another address, or a page starting to load shows the site's name again.
     LaunchedEffect(tab, tab.url) { bar.show() }
     LaunchedEffect(tab, tab.isLoading) { if (tab.isLoading) bar.show() }
@@ -224,7 +230,7 @@ private fun BarAndPage(
         // above the bar as far as it shows. "Paste and go" keeps the prompt on screen, above it,
         // so an "Undo" isn't hidden while it lasts.
         val floating: @Composable BoxScope.() -> Unit = {
-            Box(Modifier.fillMaxSize().padding(bottom = if (bar.overlaid) barShown else 0.dp)) {
+            Box(Modifier.fillMaxSize().padding(bottom = if (bar.overlaid && !onTop) barShown else 0.dp)) {
                 val suggestions = slots.suggestions ?: slots.pasteAndGo
                 val offer: @Composable (Modifier) -> Unit = { modifier ->
                     if (suggestions != null) {
@@ -257,7 +263,10 @@ private fun BarAndPage(
             with(density) { keyboard.toDp() } + if (bar.overlaid) 0.dp else barHeight
         }
         CompositionLocalProvider(LocalDynamicBar provides bar) {
-            Box(Modifier.fillMaxSize().padding(top = if (onTop) barHeight else 0.dp, bottom = pageEnd)) {
+            // At the top the page's layout starts under the status bar, and its view below the bar,
+            // where the bar ends as it slides ([PageGeckoView.moveWithBar]).
+            val pageTop = if (onTop) with(density) { topInset.toDp() } else 0.dp
+            Box(Modifier.fillMaxSize().padding(top = pageTop, bottom = pageEnd)) {
                 PageView(
                     tab,
                     Modifier
@@ -280,8 +289,8 @@ private fun BarAndPage(
             modifier = Modifier
                 .align(if (onTop) Alignment.TopCenter else Alignment.BottomCenter)
                 // Its height over the page: what the keyboard pushes it up by is the page's own room.
-                .onSizeChanged { bar.heightPx = (it.height - if (onTop) 0 else keyboardNow).coerceAtLeast(0) }
-                .offset { IntOffset(0, bar.drawnPx.roundToInt()) }
+                .onSizeChanged { bar.heightPx = (it.height - if (onTop) topInsetNow else keyboardNow).coerceAtLeast(0) }
+                .offset { IntOffset(0, (if (onTop) -bar.drawnPx else bar.drawnPx).roundToInt()) }
                 .testTag("bottom-bar-surface"),
         ) {
             Column(Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal))) {
@@ -329,6 +338,10 @@ private fun BarAndPage(
                 if (passwordLine && onTop) PasswordWarningLine(Modifier.padding(bottom = BAR_GAP))
                 if (onTop) LoadProgress(tab)
             }
+        }
+        // The status bar keeps the Profile's tint while the bar at the top slides up under it.
+        if (onTop && bar.drawnPx > 0f) {
+            Box(Modifier.align(Alignment.TopCenter).fillMaxWidth().height(with(density) { topInset.toDp() }).background(profileTint(profiles.active)))
         }
     }
 }
