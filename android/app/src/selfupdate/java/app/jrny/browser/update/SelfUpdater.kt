@@ -113,7 +113,7 @@ class SelfUpdater(
     override fun mayInstallApps(): Boolean = context.packageManager.canRequestPackageInstalls()
 
     override fun download(version: String, asset: ReleaseAsset, byTap: Boolean) {
-        if (managedBy != null) return
+        if (managedBy != null || job?.isActive == true) return
         when (val shown = _state.value) {
             is UpdateState.Downloading, is UpdateState.Confirming -> return
             is UpdateState.Ready -> if (shown.version == version) return

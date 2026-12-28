@@ -65,9 +65,8 @@ object UpdateVerdict {
         if (apk.current.isEmpty() || own.current.isEmpty()) return false
         if (apk.current == own.current) return true
         if (apk.current.size != 1 || own.current.size != 1) return false
-        val ownKey = own.current.single()
-        val at = apk.history.indexOf(ownKey)
-        // The history ends with the APK's current key, and holds this copy's key before it.
-        return at >= 0 && apk.history.lastOrNull() == apk.current.single() && at < apk.history.lastIndex
+        // The history ends with the APK's current key, which isn't this copy's, so this copy's key
+        // in it is one the APK's key rotated from. A key this copy rotated away from is never there.
+        return apk.history.lastOrNull() == apk.current.single() && own.current.single() in apk.history
     }
 }

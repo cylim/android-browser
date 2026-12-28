@@ -61,10 +61,11 @@ class UpdateDownloadTest {
     fun redirectsEndAfterAFew() {
         var hop = 0
         assertEquals(Downloaded.Failed(DownloadFailure.TooManyRedirects), download { redirect("https://github.com/hop/${hop++}") })
-        assertEquals(UpdateDownload.MAX_REDIRECTS + 1, asked.size)
+        // The address itself and GitHub's few redirects, no more.
+        assertEquals(4, asked.size)
     }
 
-    @Test
+    @Test(timeout = 10_000)
     fun noMoreBytesThanTheListSaysAreReadWithOrWithoutAContentLength() {
         val more = bytes + ByteArray(10)
         var read = 0L
