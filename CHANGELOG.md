@@ -854,7 +854,7 @@ Everything below is new in 0.1.0, in the order it landed.
 
 ### Protections, forms and pages, round eight, 2026-12-28
 
-- Fixed: Back from an error page, such as Dangerous site, to a page the engine kept showed that page under its site's name, and Reader view, Save page and Copy link to highlight did nothing there. Changing the app's theme then loaded the error page over it.
+- Back from an error page, such as Dangerous site, to a page the engine kept ends the error as soon as that page's address comes back, whatever order the engine reports it in, so the page keeps its title, Reader view, Save page and Copy link to highlight, and a theme change loads no error page over it.
 - The buttons on an error page are 48dp tall, with 16dp between them, so a tap on Details no longer lands on Go back.
 - Okapi takes about 45 more ids off links, such as Google Shopping's `srsltid`, HubSpot's `__hstc` and Yandex's `ysclid`: every name Brave and Firefox strip on each load, as of 28 December 2026. Campaign tags stay.
 - A password manager now fills a checkout or address form that has no `autocomplete` words, named by Firefox's own rules for each field. A lone field such as a newsletter's email is left alone.

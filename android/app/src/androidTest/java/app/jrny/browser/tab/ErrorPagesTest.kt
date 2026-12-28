@@ -239,25 +239,40 @@ class ErrorPagesTest {
     /**
      * Back from a dangerous site's page shows the page before with its title and ends the
      * failure: the page is a page again, and a new app theme loads no error page over it. The
-     * engine brings the page before from its cache, with no load start.
+     * engine brings the page before from its cache. GeckoView 162 still reports a load start for
+     * it here, so this passes without the Tab's own check for an address that isn't the failed one.
      */
     @Test
     fun backFromADangerousSiteToAKeptPageEndsTheFailure() = app.jrny.browser.TestServer(
-        mapOf("/before" to "<title>before</title>"),
+        // It tells the server when the back-forward cache shows it again, so the test knows Back took that path.
+        mapOf("/before" to "<title>before</title><script>addEventListener('pageshow',e=>{if(e.persisted)fetch('/kept')})</script>"),
     ).use { server ->
         val before = server.url("/before")
         val shown = java.util.Collections.synchronizedList(mutableListOf<String>())
+        // The order in which the engine reports addresses and load starts.
+        val starts = java.util.Collections.synchronizedList(mutableListOf<String>())
+        var page: ShownPage? = null
         val tab = app.jrny.browser.TestPages.onMain {
             Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-back-kept"))).also { tab ->
                 val pages = tab.session.navigationDelegate!!
+                page = pages as ShownPage
                 // Every error page the Tab shows, as an answer to a failed load or as a load of its own.
                 tab.session.navigationDelegate = java.lang.reflect.Proxy.newProxyInstance(
                     org.mozilla.geckoview.GeckoSession.NavigationDelegate::class.java.classLoader,
                     arrayOf(org.mozilla.geckoview.GeckoSession.NavigationDelegate::class.java),
                 ) { _, method, args ->
                     if (method.name == "onLoadRequest") (args!![1] as org.mozilla.geckoview.GeckoSession.NavigationDelegate.LoadRequest).uri.takeIf(ErrorPages::isErrorPage)?.let { shown += it }
+                    if (method.name == "onLocationChange") starts += "location ${args!![1]}"
                     method.invoke(pages, *(args ?: emptyArray()))
                 } as org.mozilla.geckoview.GeckoSession.NavigationDelegate
+                val progress = tab.session.progressDelegate!!
+                tab.session.progressDelegate = java.lang.reflect.Proxy.newProxyInstance(
+                    org.mozilla.geckoview.GeckoSession.ProgressDelegate::class.java.classLoader,
+                    arrayOf(org.mozilla.geckoview.GeckoSession.ProgressDelegate::class.java),
+                ) { _, method, args ->
+                    if (method.name == "onPageStart") starts += "start ${args!![1]}"
+                    method.invoke(progress, *(args ?: emptyArray()))
+                } as org.mozilla.geckoview.GeckoSession.ProgressDelegate
                 tab.load(before)
             }
         }
@@ -266,12 +281,17 @@ class ErrorPagesTest {
             app.jrny.browser.TestPages.onMain { tab.load("https://itisatrap.org/firefox/its-a-trap.html") }
             app.jrny.browser.TestPages.await("the dangerous site page", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous && !tab.isLoading }
             app.jrny.browser.TestPages.await("a page to go back to", 10_000) { tab.canGoBack }
+            val startsBeforeBack = starts.size
             app.jrny.browser.TestPages.onMain { tab.goBack() }
             try {
                 app.jrny.browser.TestPages.await("back at the page before", 30_000) { tab.url == before && !tab.isLoading && tab.title == "before" }
+                // The page is the shown page again, which Copy link to highlight, Reader view and Save page need.
+                assertEquals("after Back: ${starts.drop(startsBeforeBack)}", before, app.jrny.browser.TestPages.onMain { page!!.shownAddress() })
             } catch (e: AssertionError) {
                 throw AssertionError(e.message + ", but the Tab has " + app.jrny.browser.TestPages.onMain { "url=${tab.url} title=${tab.title} loading=${tab.isLoading} back=${tab.canGoBack} error=${tab.loadError}" })
             }
+            app.jrny.browser.TestPages.await("the cache showed it: ${server.requests}", 10_000) { server.requests.any { it.first == "/kept" } }
+            assertEquals(1, server.requests.count { it.first == "/before" })
             assertEquals(null, app.jrny.browser.TestPages.onMain { tab.loadError })
             assertEquals(null, app.jrny.browser.TestPages.onMain { tab.dangerAsk })
             val errors = shown.size
