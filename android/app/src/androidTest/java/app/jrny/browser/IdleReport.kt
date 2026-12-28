@@ -47,6 +47,23 @@ object IdleReport {
                     walk(root, 0)
                 }
             }.onFailure { d.append("roots failed: $it\n") }
+            // The Compose rule's own registry of roots, as its idling check reads it: a root made
+            // and not yet attached, or one waiting for a layout, keeps it busy.
+            runCatching {
+                val callback = ViewRootForTest.onViewCreatedCallback ?: return@runCatching d.append("no registry\n")
+                val registry = generateSequence<Class<*>>(callback.javaClass) { it.superclass }.flatMap { it.declaredFields.asSequence() }
+                    .map { field -> field.isAccessible = true; field.get(callback) }
+                    .firstOrNull { it?.javaClass?.name?.endsWith("ComposeRootRegistry") == true } ?: return@runCatching d.append("registry not found in ${callback.javaClass}\n")
+                val busyAttaching = Class.forName("androidx.compose.ui.test.ComposeIdlingResource_androidKt").declaredMethods.firstOrNull { it.name.contains("isBusyAttaching") }?.apply { isAccessible = true }
+                listOf("getCreatedComposeRoots", "getRegisteredComposeRoots").forEach { name ->
+                    val roots = registry.javaClass.methods.first { it.name.startsWith(name) }.invoke(registry) as Set<*>
+                    d.append("$name: ${roots.size}\n")
+                    roots.filterIsInstance<ViewRootForTest>().forEach { root ->
+                        val v = root.view
+                        d.append("  ${v.javaClass.simpleName}@${Integer.toHexString(System.identityHashCode(v))} in ${v.context.javaClass.name} attached=${v.isAttachedToWindow} pending=${root.hasPendingMeasureOrLayout} busyAttaching=${runCatching { busyAttaching?.invoke(null, root) }.getOrElse { it }} parent=${v.parent?.javaClass?.name} root=${v.rootView?.javaClass?.name}\n")
+                    }
+                }
+            }.onFailure { d.append("registry failed: $it\n") }
             runCatching {
                 Recomposer.runningRecomposers.value.forEach { r -> d.append("recomposer pending=${r.hasPendingWork} changes=${r.changeCount}\n") }
                 d.append("snapshot pending=${androidx.compose.runtime.snapshots.Snapshot.current.hasPendingChanges()}\n")
