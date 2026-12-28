@@ -277,7 +277,10 @@ class PageBridge(
     private fun fields(message: JSONObject) {
         val session = attached ?: return
         val from = port ?: return
-        val site = android.net.Uri.parse(from.sender.url).host.orEmpty()
+        // With its scheme: Android 10 reads a site without one as no site at all, and the
+        // password manager would then be told no site for the form.
+        val page = android.net.Uri.parse(from.sender.url)
+        val site = page.host?.let { "${page.scheme}://$it" }.orEmpty()
         // The page fills only the fields it told as this set.
         val set = message.optInt("set")
         PageFields.report(session, PageFields.parse(message, site) { values ->

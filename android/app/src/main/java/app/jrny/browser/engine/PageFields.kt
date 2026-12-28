@@ -17,7 +17,7 @@ class PageField(val token: String, val kind: String, val bounds: Rect, val optio
 
 /**
  * The fillable fields of the form the person is in on [site]'s page, with the one that has the
- * focus, or -1. [fill] gives fields their values, by index, while the page is the one shown.
+ * focus, or -1. [site] is the page's scheme and host, such as `https://shop.example`. [fill] gives fields their values, by index, while the page is the one shown.
  */
 class FieldSet(val site: String, val fields: List<PageField>, val focused: Int, val fill: (Map<Int, String>) -> Unit) {
     /** Tells sets apart, so a field of an old set is never taken for one of a new set. */
