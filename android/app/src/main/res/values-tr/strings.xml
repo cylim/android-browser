@@ -244,6 +244,7 @@
     <string name="android_refused_body">Android buna Okapi için izin vermiyor, bu yüzden site de alamaz. Android\'in Okapi ayarlarında, İzinler altında izin verebilirsiniz.</string>
     <string name="open_android_settings">Ayarları aç</string>
     <string name="site_settings">Site ayarları</string>
+    <string name="site_security_permissions">İzinler</string>
     <string name="extensions">Uzantılar</string>
     <string name="manage_extensions">Uzantıları yönet</string>
     <string name="extensions_explanation">Reklamları ve izleyicileri engelleyen uBlock Origin gibi eklentiler. Bazılarını seçmediğiniz sürece her biri her profilde çalışır.</string>
@@ -993,6 +994,7 @@
     <string name="recording_locked">Kilitli bir profilde</string>
     <string name="recording_stop">Durdur</string>
     <string name="popup_blocked">%1$s açılır penceresi engellendi</string>
+    <string name="redirect_blocked">%1$s adresine yönlendirme engellendi</string>
     <string name="passkey_notice">%1$s bir geçiş anahtarı sunuyor, ancak Okapi bunu henüz kullanamıyor. Parolanızla veya sitenin sunduğu başka bir yolla oturum açın ya da geçiş anahtarı için başka bir tarayıcı kullanın.</string>
     <string name="site_setting_popups">Açılır pencereler</string>
     <string name="error_certificate_details">Ayrıntılar</string>

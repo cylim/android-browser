@@ -254,6 +254,7 @@
     <string name="android_refused_body">Android nie zezwala na to Okapi, więc witryna też nie może tego dostać. Możesz zezwolić w ustawieniach Androida dla Okapi, w sekcji Uprawnienia.</string>
     <string name="open_android_settings">Otwórz ustawienia</string>
     <string name="site_settings">Ustawienia witryn</string>
+    <string name="site_security_permissions">Uprawnienia</string>
     <string name="extensions">Rozszerzenia</string>
     <string name="manage_extensions">Zarządzaj rozszerzeniami</string>
     <string name="extensions_explanation">Dodatki takie jak uBlock Origin, który blokuje reklamy i elementy śledzące. Każdy działa w każdym profilu, chyba że wybierzesz niektóre.</string>
@@ -1039,6 +1040,7 @@
     <string name="recording_locked">W zablokowanym profilu</string>
     <string name="recording_stop">Zatrzymaj</string>
     <string name="popup_blocked">Zablokowano wyskakujące okno z %1$s</string>
+    <string name="redirect_blocked">Zablokowano przekierowanie do %1$s</string>
     <string name="passkey_notice">%1$s oferuje klucz dostępu, którego Okapi jeszcze nie obsługuje. Zaloguj się hasłem lub w inny sposób, który oferuje witryna, albo użyj innej przeglądarki do klucza dostępu.</string>
     <string name="site_setting_popups">Wyskakujące okna</string>
     <string name="error_certificate_details">Szczegóły</string>

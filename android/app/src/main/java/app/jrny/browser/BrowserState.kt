@@ -87,10 +87,12 @@ import app.jrny.browser.site.Autoplay
 import app.jrny.browser.library.SavedPages
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
-import app.jrny.browser.site.refusedByDefault
+import app.jrny.browser.site.AskAnswer
+import app.jrny.browser.site.answerOf
 import app.jrny.browser.site.SiteSettingsEntry
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.ClosedTab
+import app.jrny.browser.tab.ErrorPages
 import app.jrny.browser.tab.Moving
 import app.jrny.browser.tab.Moved
 import app.jrny.browser.tab.MovedTabs
@@ -1336,24 +1338,13 @@ class BrowserState(
         }
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
-        fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
-        // Settings may refuse every site that has no answer of its own (SPEC, "Site permissions and Site settings").
-        fun refused(kept: Map<SiteSetting, Boolean?>) = refusedByDefault(ask.wanted, settings.value.blockedPermissions, kept) { tab.isAllowedOnce(ask.origin, it) }
-        if (saved.isPrivate) {
-            if (refused(emptyMap())) return run { ask.deny(); tab.closePermissionAsk() }
-            return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
-        }
+        fun answer(kept: Map<SiteSetting, Boolean?>) =
+            tab.settlePermissionAsk(ask, answerOf(ask.wanted, settings.value.blockedPermissions, kept, askAgain) { tab.isAllowedOnce(ask.origin, it) })
+        if (saved.isPrivate) return answer(emptyMap())
         scope.launch {
             val kept = ask.wanted.associateWith { siteSettingsRepository.get(saved.profileId, ask.origin, it) }
-            when {
-                // The person may have shown another Tab while the Profile's answer was read.
-                saved.id != shownId || kept.values.any { it == false } || refused(kept) -> {
-                    ask.deny()
-                    tab.closePermissionAsk()
-                }
-                allowed(kept) -> tab.showPermissionAsk(ask.asDecided())
-                else -> tab.showPermissionAsk(ask)
-            }
+            // The person may have shown another Tab while the Profile's answer was read.
+            if (saved.id != shownId) tab.settlePermissionAsk(ask, AskAnswer.Refuse) else answer(kept)
         }
     }
 
@@ -1420,7 +1411,7 @@ class BrowserState(
      * again instead. A Private Tab has no "Always allow".
      */
     fun allowPopups(from: SavedTab, live: Tab) {
-        val blocked = live.blockedPopup ?: return
+        val blocked = live.blockedPopup?.takeIf { !it.redirect } ?: return
         if (from.isPrivate) return
         popupSites = popupSites + (from.profileId to popupSites[from.profileId].orEmpty() + blocked.site)
         scope.launch { siteSettingsRepository.set(from.profileId, blocked.site, SiteSetting.Popups, true) }
@@ -3169,9 +3160,13 @@ class BrowserState(
     /**
      * The device is online again, as Android says when a network becomes the default while the
      * window shows. The Active Profile's downloads that a broken connection stopped go on by
-     * themselves, as in Chrome, each at most [MAX_AUTO_RESUMES] times while the app runs.
+     * themselves, as in Chrome, each at most [MAX_AUTO_RESUMES] times while the app runs. A shown
+     * page that failed for want of a connection loads again, as Chrome's does (SPEC, "Error
+     * pages"). A page that failed while online, a name not found or a site that timed out, waits
+     * for "Try again": the network coming back says nothing about it.
      */
     fun networkReturned() {
+        active.value?.selected?.let { live[it.id]?.tab }?.takeIf { it.loadError == ErrorPages.Kind.Offline }?.reload()
         val profile = active.value?.profile ?: return
         val listed = downloads.value
         scope.launch {

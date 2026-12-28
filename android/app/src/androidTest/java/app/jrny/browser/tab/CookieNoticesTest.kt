@@ -77,6 +77,8 @@ class CookieNoticesTest {
             if (shown(tab) > 0) missed += "${tool.name} shows"
             if (tool.locks && !scrolls(tab)) missed += "${tool.name} can't scroll"
             assertEquals("${tool.name}: nothing pressed Accept", "\"\"", runInPage(tab, "document.cookie"))
+            // The mark that lets a held page scroll names no browser.
+            assertEquals("${tool.name}: no okapi attribute", "false", runInPage(tab, "[...document.documentElement.attributes].some(a => a.name.indexOf('okapi') >= 0)"))
         }
         Log.i("CookieNoticesTest", "hidden ${ConsentPages.TOOLS.size - missed.count { it.endsWith("shows") }} of ${ConsentPages.TOOLS.size} consent tools")
         assertEquals(emptyList<String>(), missed)

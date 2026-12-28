@@ -2533,6 +2533,41 @@ class BrowserStateTest {
         assertEquals(mapOf("sign_in_notice_shown" to true), kept)
     }
 
+    /**
+     * A shown page that failed for want of a connection loads again once the device is online,
+     * as Chrome's does. One that failed while online, here a refused connection, waits for "Try
+     * again".
+     */
+    @Test
+    fun aPageThatFailedOfflineLoadsAgainOnceTheDeviceIsOnline() {
+        val gone = TestServer(emptyMap(), loopback = true)
+        val port = android.net.Uri.parse(gone.url("/")).port
+        val address = gone.url("/back")
+        gone.close()
+        val before = app.jrny.browser.tab.ErrorPages.online
+        try {
+            val browser = newBrowser()
+            val tab = show(browser, active(browser).selected.id)
+            for (offline in listOf(false, true)) {
+                app.jrny.browser.tab.ErrorPages.online = { !offline }
+                val kind = if (offline) app.jrny.browser.tab.ErrorPages.Kind.Offline else app.jrny.browser.tab.ErrorPages.Kind.Refused
+                onMain { tab.load(address) }
+                await("failed as $kind", 30_000) { tab.loadError == kind && !tab.isLoading }
+                TestServer(mapOf("/back" to "<title>back</title>"), loopback = true, port = port).use { server ->
+                    onMain { browser.networkReturned() }
+                    if (offline) {
+                        await("loaded again", 30_000) { !tab.isLoading && tab.title == "back" }
+                    } else {
+                        Thread.sleep(2_000)
+                        assertEquals(emptyList<Pair<String, String>>(), server.requests.toList())
+                    }
+                }
+            }
+        } finally {
+            app.jrny.browser.tab.ErrorPages.online = before
+        }
+    }
+
     @Test
     fun aDownloadABrokenConnectionStoppedGoesOnOnceTheDeviceIsOnlineAgain() {
         TestServer(mapOf("/report.txt" to "ranged:report.txt:0123456789", "/paused.txt" to "ranged:paused.txt:0123456789")).use { server ->

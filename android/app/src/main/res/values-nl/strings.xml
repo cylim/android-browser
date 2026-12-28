@@ -244,6 +244,7 @@
     <string name="android_refused_body">Android staat Okapi dit niet toe, dus de site kan het ook niet krijgen. Je kunt het toestaan in de instellingen van Android voor Okapi, onder Rechten.</string>
     <string name="open_android_settings">Instellingen openen</string>
     <string name="site_settings">Website-instellingen</string>
+    <string name="site_security_permissions">Rechten</string>
     <string name="extensions">Extensies</string>
     <string name="manage_extensions">Extensies beheren</string>
     <string name="extensions_explanation">Add-ons zoals uBlock Origin, dat advertenties en trackers blokkeert. Elke extensie werkt in elk profiel, tenzij je er een paar kiest.</string>
@@ -993,6 +994,7 @@
     <string name="recording_locked">In een vergrendeld profiel</string>
     <string name="recording_stop">Stoppen</string>
     <string name="popup_blocked">Pop-up van %1$s geblokkeerd</string>
+    <string name="redirect_blocked">Doorverwijzing naar %1$s geblokkeerd</string>
     <string name="passkey_notice">%1$s biedt een toegangssleutel aan, die Okapi nog niet kan gebruiken. Log in met je wachtwoord of op een andere manier die de website biedt, of gebruik een andere browser voor de toegangssleutel.</string>
     <string name="site_setting_popups">Pop-ups</string>
     <string name="error_certificate_details">Details</string>

@@ -465,7 +465,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         )
     }
     // The browser wears the Active Profile's color: its accents here, its tint in the layouts.
-    CompositionLocalProvider(LocalSiteIcons provides siteIcons, LocalPrivatePasswordFill provides appSettings.privatePasswordFill) {
+    CompositionLocalProvider(LocalSiteIcons provides siteIcons, LocalPrivatePasswordFill provides appSettings.privatePasswordFill, LocalSiteSettings provides siteSettings) {
     ProfileTheme(profile.color.color) {
         PrivateTextInput(current.selected.isPrivate) {
         BrowserWindow(
@@ -990,7 +990,7 @@ fun BrowserWindow(
                             popup!!,
                             onShow = if (popup.target != null) tab::showBlockedPopup else null,
                             // A Private Tab keeps nothing for a site (SPEC, "Private Tabs").
-                            onAlways = links.allowPopups?.takeIf { !private },
+                            onAlways = links.allowPopups?.takeIf { !private && !popup.redirect },
                             onDismiss = tab::dismissBlockedPopup,
                         )
                         PageBar.PasskeyNotice -> tab.passkeyNotice?.let { PasskeyNoticePrompt(it, onDismiss = tab::dismissPasskeyNotice) }

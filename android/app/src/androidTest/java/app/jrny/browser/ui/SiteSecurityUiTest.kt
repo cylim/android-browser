@@ -98,6 +98,60 @@ class SiteSecurityUiTest {
     }
 
     /**
+     * The sheet lists what the site was allowed or refused in the Profile, and changes it there,
+     * as Chrome's page info and Firefox's site sheet do. A permission it has no answer for, and
+     * another site's, aren't listed.
+     */
+    @Test
+    fun theSheetListsTheSitesPermissionsAndChangesThem() {
+        loadHttpPage(private = false)
+        val origin = app.jrny.browser.site.SiteOrigin.of(server.url("/form"))!!
+        val other = app.jrny.browser.site.SiteOrigin.of("https://other.example/")!!
+        val changed = mutableListOf<Pair<app.jrny.browser.site.SiteSetting, Boolean>>()
+        val sites = SiteSettingsUi(
+            sites = listOf(
+                app.jrny.browser.site.SiteSettingsEntry(origin, mapOf(app.jrny.browser.site.SiteSetting.Camera to true, app.jrny.browser.site.SiteSetting.Location to false, app.jrny.browser.site.SiteSetting.JavaScript to false)),
+                app.jrny.browser.site.SiteSettingsEntry(other, mapOf(app.jrny.browser.site.SiteSetting.Microphone to true)),
+            ),
+            set = { at, setting, allowed -> if (at == origin) changed += setting to allowed },
+        )
+        compose.setContent {
+            androidx.compose.runtime.CompositionLocalProvider(LocalSiteSettings provides sites) {
+                DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(PHONE_PORTRAIT)) {
+                    JrnyTheme {
+                        val saved = SavedTab(TabId(1), TestProfiles.personal.id, tab.url, "form", 0, selected = true)
+                        BrowserWindow(tab, TestTabs.ui(listOf(saved), opened = opened), TestProfiles.ui())
+                    }
+                }
+            }
+        }
+        compose.onNodeWithTag("site-security").performClick()
+        val host = origin.host
+        compose.onNodeWithTag("site-security-permissions").assertExists()
+        compose.onNodeWithTag("site-setting-$host-camera").assertExists()
+        compose.onNodeWithTag("site-setting-$host-location").assertExists()
+        // Only permissions, and only this site's.
+        compose.onNodeWithTag("site-setting-$host-javascript").assertDoesNotExist()
+        compose.onNodeWithTag("site-setting-$host-microphone").assertDoesNotExist()
+        compose.onNodeWithTag("site-setting-$host-camera").performClick()
+        compose.onNodeWithTag("site-setting-block").performClick()
+        assertEquals(listOf(app.jrny.browser.site.SiteSetting.Camera to false), changed)
+    }
+
+    /** One Back closes the sheet and leaves the page where it was. Both layouts open the same sheet. */
+    @Test
+    fun oneBackClosesTheSheet() {
+        loadHttpPage(private = false)
+        show(PHONE_PORTRAIT, private = false)
+        compose.onNodeWithTag("site-security").performClick()
+        compose.onNodeWithTag("site-security-sheet").assertIsDisplayed()
+        androidx.test.espresso.Espresso.pressBack()
+        compose.waitForIdle()
+        compose.onNodeWithTag("site-security-sheet").assertDoesNotExist()
+        assertEquals(server.url("/form"), tab.url)
+    }
+
+    /**
      * While an http page has a password field, the address field warns, and the next page starts
      * without the warning (SPEC, "Connection security"). The Bottom Bar may have no room for the
      * label, so there only the field's state is asserted.

@@ -130,6 +130,8 @@ public class TestPasswordManager extends AutofillService {
             case "phoneNumber": return AutofillValue.forText("+44 20 7946 0000");
             case "streetAddress": return AutofillValue.forText("12 Analytical Row");
             case "postalCode": return AutofillValue.forText("NW1 6XE");
+            case "addressLocality": return AutofillValue.forText("London");
+            case "creditCardSecurityCode": return AutofillValue.forText("737");
             case "creditCardNumber": return AutofillValue.forText("4111111111111111");
             case "creditCardExpirationDate": return AutofillValue.forText("12/30");
             case "smsOTPCode": return AutofillValue.forText("123456");

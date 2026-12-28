@@ -239,6 +239,7 @@
     <string name="android_refused_body">Android 不允许 Okapi 这样做，因此网站也无法获得。你可以在 Android 的 Okapi 设置中的“权限”里允许。</string>
     <string name="open_android_settings">打开设置</string>
     <string name="site_settings">网站设置</string>
+    <string name="site_security_permissions">权限</string>
     <string name="extensions">扩展程序</string>
     <string name="manage_extensions">管理扩展程序</string>
     <string name="extensions_explanation">附加组件，例如可阻止广告和跟踪器的 uBlock Origin。除非你选择部分个人资料，否则每个扩展程序都在每个个人资料中运行。</string>
@@ -970,6 +971,7 @@
     <string name="recording_locked">在已锁定的个人资料中</string>
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">已阻止来自 %1$s 的弹出窗口</string>
+    <string name="redirect_blocked">已阻止重定向到 %1$s</string>
     <string name="passkey_notice">%1$s 提供通行密钥登录，但 Okapi 暂时无法使用通行密钥。请用密码或该网站提供的其他方式登录，或在其他浏览器中使用通行密钥。</string>
     <string name="site_setting_popups">弹出窗口</string>
     <string name="error_certificate_details">详细信息</string>

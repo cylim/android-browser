@@ -27,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -158,6 +159,42 @@ fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
             SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) }, autoplay = ui.autoplay, hideCookieNotices = ui.hideCookieNotices)
         }
         ZoomRow(origin, ui.sites.firstOrNull { it.origin == origin }?.zoom ?: Zoom.DEFAULT) { ui.resetZoom(origin) }
+    }
+}
+
+/** The Active Profile's Site settings, for the connection sheet of the shown site. Null where there are none, as in a Custom Tab. */
+val LocalSiteSettings = androidx.compose.runtime.compositionLocalOf<SiteSettingsUi?> { null }
+
+/**
+ * The permissions [origin] was given or refused in the Active Profile, under a heading, each a
+ * row that changes or resets it as in [SiteSettingsPanel], for the connection sheet (SPEC,
+ * "Connection security"). Nothing for a site without one.
+ */
+@Composable
+fun SitePermissionsOf(origin: SiteOrigin, ui: SiteSettingsUi) {
+    val settings = ui.sites.firstOrNull { it.origin == origin }?.settings.orEmpty()
+    val answered = SiteSetting.entries.filter { it.isPermission && settings[it] != null }
+    if (answered.isEmpty()) return
+    Text(
+        stringResource(R.string.site_security_permissions),
+        style = MaterialTheme.typography.titleSmall,
+        modifier = Modifier.padding(top = 16.dp).semantics { heading() },
+    )
+    // The rows reach the sheet's edges, so their text lines up with the text above.
+    Column(
+        Modifier
+            .padding(top = 8.dp)
+            .layout { measurable, constraints ->
+                val inset = PANEL_TEXT_INSET.roundToPx()
+                val wide = constraints.copy(minWidth = constraints.minWidth + 2 * inset, maxWidth = constraints.maxWidth + 2 * inset)
+                val placeable = measurable.measure(wide)
+                layout(constraints.maxWidth, placeable.height) { placeable.place(-inset, 0) }
+            }
+            .testTag("site-security-permissions"),
+    ) {
+        answered.forEach { setting ->
+            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) })
+        }
     }
 }
 

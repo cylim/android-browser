@@ -239,6 +239,7 @@
     <string name="android_refused_body">Android tidak mengizinkan Okapi melakukannya, jadi situs juga tidak bisa mendapatkannya. Anda dapat mengizinkannya di pengaturan Android untuk Okapi, di bawah Izin.</string>
     <string name="open_android_settings">Buka pengaturan</string>
     <string name="site_settings">Pengaturan situs</string>
+    <string name="site_security_permissions">Izin</string>
     <string name="extensions">Ekstensi</string>
     <string name="manage_extensions">Kelola ekstensi</string>
     <string name="extensions_explanation">Add-on seperti uBlock Origin, yang memblokir iklan dan pelacak. Masing-masing berjalan di setiap profil kecuali Anda memilih beberapa.</string>
@@ -970,6 +971,7 @@
     <string name="recording_locked">Di profil yang terkunci</string>
     <string name="recording_stop">Hentikan</string>
     <string name="popup_blocked">Pop-up dari %1$s diblokir</string>
+    <string name="redirect_blocked">Pengalihan ke %1$s diblokir</string>
     <string name="passkey_notice">%1$s menawarkan kunci sandi, yang belum dapat digunakan Okapi. Masuk dengan sandi Anda atau cara lain yang ditawarkan situs, atau gunakan browser lain untuk kunci sandi itu.</string>
     <string name="site_setting_popups">Pop-up</string>
     <string name="error_certificate_details">Detail</string>

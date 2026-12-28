@@ -60,4 +60,15 @@ class ExtensionPermissionsTest {
         assertEquals(listOf("tabs", "storage"), asked.permissions)
         assertEquals(emptyList<String>(), asked.dataCollection)
     }
+
+    @Test
+    fun `a websocket pattern names its site, or every site`() {
+        assertTrue(ExtensionPermissions.of(emptyArray(), arrayOf("wss://*/*"), emptyArray()).allSites)
+        assertTrue(ExtensionPermissions.of(emptyArray(), arrayOf("ws://*/*"), emptyArray()).allSites)
+        val one = ExtensionPermissions.of(emptyArray(), arrayOf("ws://chat.example.com/*", "wss://*.example.org/socket"), emptyArray())
+        assertEquals(false, one.allSites)
+        assertEquals(listOf(ExtensionSite("chat.example.com", subdomains = false), ExtensionSite("example.org", subdomains = true)), one.sites)
+        // A scheme that names no web site still names none.
+        assertEquals(emptyList<ExtensionSite>(), ExtensionPermissions.of(emptyArray(), arrayOf("file:///*", "moz-extension://x/*"), emptyArray()).sites)
+    }
 }

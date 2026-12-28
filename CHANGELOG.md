@@ -852,6 +852,21 @@ Everything below is new in 0.1.0, in the order it landed.
 - The one-time offer "Hear of new versions?" has a third answer, "Check and install".
 - A copy that F-Droid, Obtainium or another store installed says that the store updates it. The Google Play build, made with `-PplayStore`, has no installer and no `REQUEST_INSTALL_PACKAGES`, and CI checks both builds.
 
+### Protections, forms and pages, round eight, 2026-12-28
+
+- Fixed: Back from an error page, such as Dangerous site, to a page the engine kept showed that page under its site's name, and Reader view, Save page and Copy link to highlight did nothing there. Changing the app's theme then loaded the error page over it.
+- The buttons on an error page are 48dp tall, with 16dp between them, so a tap on Details no longer lands on Go back.
+- Okapi takes about 45 more ids off links, such as Google Shopping's `srsltid`, HubSpot's `__hstc` and Yandex's `ysclid`: every name Brave and Firefox strip on each load, as of 28 December 2026. Campaign tags stay.
+- A password manager now fills a checkout or address form that has no `autocomplete` words, named by Firefox's own rules for each field. A lone field such as a newsletter's email is left alone.
+- A card form in a payment provider's frame, such as Stripe's, is handed to the password manager as the frame's site and filled there.
+- A page can no longer find Okapi by the attribute it put on darkened images or on a cookie notice it took away: each page gets a name of its own.
+- An extension that asks for every site now says it can also reach the sites' WebSocket connections, which it could already.
+- A site's notification icon comes on a connection of its own, so it can't be linked to another site's.
+- A page that failed because the device was offline loads again once the device is online.
+- Dangerous site's page is in the app's error colors, with a warning sign.
+- The connection sheet lists the site's permissions and changes them there, and one Back closes it.
+- A frame of another site that tries to move the whole page without a tap, as a frame-buster does, is held back with a bar that says where it would go, and "Open".
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

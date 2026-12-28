@@ -249,6 +249,7 @@
     <string name="android_refused_body">Android ne l\'autorise pas pour Okapi, donc le site ne peut pas l\'avoir non plus. Vous pouvez l\'autoriser dans les paramètres d\'Android pour Okapi, sous Autorisations.</string>
     <string name="open_android_settings">Ouvrir les paramètres</string>
     <string name="site_settings">Paramètres du site</string>
+    <string name="site_security_permissions">Autorisations</string>
     <string name="extensions">Extensions</string>
     <string name="manage_extensions">Gérer les extensions</string>
     <string name="extensions_explanation">Des modules comme uBlock Origin, qui bloque les publicités et les traqueurs. Chacun fonctionne dans tous les profils, sauf si vous en choisissez certains.</string>
@@ -1016,6 +1017,7 @@
     <string name="recording_locked">Dans un profil verrouillé</string>
     <string name="recording_stop">Arrêter</string>
     <string name="popup_blocked">Fenêtre pop-up de %1$s bloquée</string>
+    <string name="redirect_blocked">Redirection vers %1$s bloquée</string>
     <string name="passkey_notice">%1$s propose une clé d\'accès, qu\'Okapi ne peut pas encore utiliser. Connectez-vous avec votre mot de passe ou d\'une autre façon proposée par le site, ou utilisez un autre navigateur pour la clé d\'accès.</string>
     <string name="site_setting_popups">Fenêtres pop-up</string>
     <string name="error_certificate_details">Détails</string>

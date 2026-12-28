@@ -7,7 +7,8 @@
 //
 // A consent tool that holds the page still while its notice shows would leave it unscrollable
 // once the notice is hidden. So while one of the tools' notices is on the page and the page
-// can't scroll, the page is marked data-okapi-unlocked, which the rules let scroll again.
+// can't scroll, the page is marked with an attribute named anew in each page, which the rules let
+// scroll again. A page that reads it learns no browser's name.
 var okapiCookieNotices = (() => {
   // Each tool's notice and the layer it puts over the page, by the ids and classes the tool
   // itself gives them. The same in every site that uses the tool.
@@ -35,8 +36,9 @@ var okapiCookieNotices = (() => {
     "#moove_gdpr_cookie_info_bar", // GDPR Cookie Compliance
   ];
   const SELECTOR = NOTICES.join(", ");
+  const MARK = "data-" + [...crypto.getRandomValues(new Uint8Array(6))].map((b) => "abcdefghijklmnopqrstuvwxyz"[b % 26]).join("");
   const RULES = SELECTOR + " { display: none !important; }\n"
-    + "html[data-okapi-unlocked], html[data-okapi-unlocked] > body { overflow: auto !important; overflow-y: auto !important; }\n";
+    + `html[${MARK}], html[${MARK}] > body { overflow: auto !important; overflow-y: auto !important; }\n`;
 
   let hidden = false;
 
@@ -49,7 +51,7 @@ var okapiCookieNotices = (() => {
   // Lets a page scroll again that a hidden notice held still.
   function unlock() {
     if (!hidden || !document.documentElement || !document.querySelector(SELECTOR)) return;
-    if (locked(document.documentElement) || locked(document.body)) document.documentElement.setAttribute("data-okapi-unlocked", "");
+    if (locked(document.documentElement) || locked(document.body)) document.documentElement.setAttribute(MARK, "");
   }
 
   function set(hide) {
@@ -57,7 +59,7 @@ var okapiCookieNotices = (() => {
     if (hide === hidden) return;
     hidden = hide;
     browser.runtime.sendMessage({ type: hide ? "hideNotices" : "showNotices", css: RULES }).catch(() => {});
-    if (!hide && document.documentElement) document.documentElement.removeAttribute("data-okapi-unlocked");
+    if (!hide && document.documentElement) document.documentElement.removeAttribute(MARK);
     if (hide) unlock();
   }
 

@@ -239,6 +239,7 @@
     <string name="android_refused_body">Android không cho Okapi làm việc này, nên trang web cũng không thể có. Bạn có thể cho phép trong cài đặt Android của Okapi, mục Quyền.</string>
     <string name="open_android_settings">Mở cài đặt</string>
     <string name="site_settings">Cài đặt trang</string>
+    <string name="site_security_permissions">Quyền</string>
     <string name="extensions">Tiện ích</string>
     <string name="manage_extensions">Quản lý tiện ích</string>
     <string name="extensions_explanation">Tiện ích bổ sung như uBlock Origin, chặn quảng cáo và trình theo dõi. Mỗi tiện ích chạy trong mọi hồ sơ trừ khi bạn chọn một số hồ sơ.</string>
@@ -970,6 +971,7 @@
     <string name="recording_locked">Trong hồ sơ bị khóa</string>
     <string name="recording_stop">Dừng</string>
     <string name="popup_blocked">Đã chặn cửa sổ bật lên từ %1$s</string>
+    <string name="redirect_blocked">Đã chặn chuyển hướng đến %1$s</string>
     <string name="passkey_notice">%1$s cung cấp khóa truy cập, nhưng Okapi chưa dùng được. Hãy đăng nhập bằng mật khẩu hoặc cách khác mà trang cung cấp, hoặc dùng trình duyệt khác cho khóa truy cập.</string>
     <string name="site_setting_popups">Cửa sổ bật lên</string>
     <string name="error_certificate_details">Chi tiết</string>

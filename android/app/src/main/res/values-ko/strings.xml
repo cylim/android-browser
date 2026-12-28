@@ -239,6 +239,7 @@
     <string name="android_refused_body">Android에서 Okapi에 이 권한을 허용하지 않아 사이트도 사용할 수 없습니다. Android 설정의 Okapi 항목, 권한에서 허용할 수 있습니다.</string>
     <string name="open_android_settings">설정 열기</string>
     <string name="site_settings">사이트 설정</string>
+    <string name="site_security_permissions">권한</string>
     <string name="extensions">확장 프로그램</string>
     <string name="manage_extensions">확장 프로그램 관리</string>
     <string name="extensions_explanation">광고와 추적기를 차단하는 uBlock Origin 같은 부가 기능입니다. 일부 프로필을 선택하지 않으면 모든 프로필에서 실행됩니다.</string>
@@ -970,6 +971,7 @@
     <string name="recording_locked">잠긴 프로필에서</string>
     <string name="recording_stop">중지</string>
     <string name="popup_blocked">%1$s의 팝업을 차단했습니다</string>
+    <string name="redirect_blocked">%1$s(으)로의 리디렉션을 차단했습니다</string>
     <string name="passkey_notice">%1$s에서 패스키를 제공하지만 Okapi는 아직 패스키를 사용할 수 없습니다. 비밀번호나 사이트가 제공하는 다른 방법으로 로그인하거나, 패스키는 다른 브라우저에서 사용하세요.</string>
     <string name="site_setting_popups">팝업</string>
     <string name="error_certificate_details">세부정보</string>

@@ -52,6 +52,8 @@ class TestServer(
     private val clientAuth: Boolean = false,
     /** With [tls], the sockets that answer, by default with [TestCertificate]'s. */
     private val sockets: () -> javax.net.ssl.SSLServerSocketFactory = TestCertificate::serverSockets,
+    /** The port to listen on, or 0 for any free one. */
+    port: Int = 0,
 ) : AutoCloseable {
 
     /** Every request so far: its path and the `Cookie` header it carried (empty when none). */
@@ -84,9 +86,9 @@ class TestServer(
 
     private val socket: ServerSocket =
         if (tls) {
-            (sockets().createServerSocket(0, 16, host) as javax.net.ssl.SSLServerSocket).also { it.wantClientAuth = clientAuth }
+            (sockets().createServerSocket(port, 16, host) as javax.net.ssl.SSLServerSocket).also { it.wantClientAuth = clientAuth }
         } else {
-            ServerSocket(0, 16, host)
+            ServerSocket(port, 16, host)
         }
 
     /** The address of [path] on this server, for example `http://10.0.2.15:40949/popup`. */

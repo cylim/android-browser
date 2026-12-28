@@ -145,6 +145,36 @@ class ErrorPagesTest {
         }
     }
 
+    /**
+     * A dangerous site's page is in the app's error colors with a warning sign, as Chrome's and
+     * Firefox's are red, so it doesn't pass for a page that only failed to load. Every color on it
+     * reads.
+     */
+    @Test
+    fun aDangerousSitesPageIsInWarningColorsThatRead() {
+        for (dark in listOf(false, true)) {
+            val app = appColors(context, dark)
+            val page = html(ErrorPages.page(context, "https://dangerous.example/", ErrorPages.Kind.Dangerous, dark, ProfileColor.entries.first()))
+            val background = cssColor(page, "html,body", "background")
+            assertEquals("dark=$dark", app.errorContainer.toArgb(), background.toArgb())
+            assertTrue(page, "<svg class=\"warning\"" in page && "aria-hidden=\"true\"" in page)
+            val button = cssColor(page, ".button", "background")
+            for ((what, ink, on) in listOf(
+                Triple("text", cssColor(page, "html,body", "color"), background),
+                Triple("words", cssColor(page, "p", "color"), background),
+                Triple("link", cssColor(page, ".other", "color"), background),
+                Triple("button", cssColor(page, ".button", "color"), button),
+            )) {
+                val ratio = contrast(ink, on)
+                assertTrue("$what dark=$dark: $ratio", ratio >= 4.5f)
+            }
+            // A page that only failed to load keeps the app's own colors.
+            val plain = html(ErrorPages.page(context, "https://gone.example/", ErrorPages.Kind.Refused, dark))
+            assertEquals(app.surface.toArgb(), cssColor(plain, "html,body", "background").toArgb())
+            assertFalse(plain, "<svg" in plain)
+        }
+    }
+
     @Test
     fun anErrorPageTakesTheAppsNewThemeWithoutAskingTheSiteAgain() {
         val server = app.jrny.browser.TestServer(mapOf("/" to "<title>gone</title>"))
@@ -203,6 +233,88 @@ class ErrorPagesTest {
             app.jrny.browser.TestPages.await("its title", 10_000) { tab.title == "before" }
         } finally {
             app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
+    }
+
+    /**
+     * Back from a dangerous site's page shows the page before with its title and ends the
+     * failure: the page is a page again, and a new app theme loads no error page over it. The
+     * engine brings the page before from its cache, with no load start.
+     */
+    @Test
+    fun backFromADangerousSiteToAKeptPageEndsTheFailure() = app.jrny.browser.TestServer(
+        mapOf("/before" to "<title>before</title>"),
+    ).use { server ->
+        val before = server.url("/before")
+        val shown = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val tab = app.jrny.browser.TestPages.onMain {
+            Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-back-kept"))).also { tab ->
+                val pages = tab.session.navigationDelegate!!
+                // Every error page the Tab shows, as an answer to a failed load or as a load of its own.
+                tab.session.navigationDelegate = java.lang.reflect.Proxy.newProxyInstance(
+                    org.mozilla.geckoview.GeckoSession.NavigationDelegate::class.java.classLoader,
+                    arrayOf(org.mozilla.geckoview.GeckoSession.NavigationDelegate::class.java),
+                ) { _, method, args ->
+                    if (method.name == "onLoadRequest") (args!![1] as org.mozilla.geckoview.GeckoSession.NavigationDelegate.LoadRequest).uri.takeIf(ErrorPages::isErrorPage)?.let { shown += it }
+                    method.invoke(pages, *(args ?: emptyArray()))
+                } as org.mozilla.geckoview.GeckoSession.NavigationDelegate
+                tab.load(before)
+            }
+        }
+        try {
+            app.jrny.browser.TestPages.await("the page before", 30_000) { !tab.isLoading && tab.title == "before" }
+            app.jrny.browser.TestPages.onMain { tab.load("https://itisatrap.org/firefox/its-a-trap.html") }
+            app.jrny.browser.TestPages.await("the dangerous site page", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous && !tab.isLoading }
+            app.jrny.browser.TestPages.await("a page to go back to", 10_000) { tab.canGoBack }
+            app.jrny.browser.TestPages.onMain { tab.goBack() }
+            try {
+                app.jrny.browser.TestPages.await("back at the page before", 30_000) { tab.url == before && !tab.isLoading && tab.title == "before" }
+            } catch (e: AssertionError) {
+                throw AssertionError(e.message + ", but the Tab has " + app.jrny.browser.TestPages.onMain { "url=${tab.url} title=${tab.title} loading=${tab.isLoading} back=${tab.canGoBack} error=${tab.loadError}" })
+            }
+            assertEquals(null, app.jrny.browser.TestPages.onMain { tab.loadError })
+            assertEquals(null, app.jrny.browser.TestPages.onMain { tab.dangerAsk })
+            val errors = shown.size
+            app.jrny.browser.TestPages.onMain { tab.dark = app.jrny.browser.engine.Darkness(theme = !tab.dark.theme) }
+            Thread.sleep(1_500)
+            assertEquals(errors, shown.size)
+            assertEquals(before, app.jrny.browser.TestPages.onMain { tab.url })
+            assertEquals("before", app.jrny.browser.TestPages.onMain { tab.title })
+        } finally {
+            app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
+    }
+
+    /**
+     * Each button and link on an error page is at least 48dp tall, as Android asks of a touch
+     * target, at normal and at double text size, with at least 8dp between them. The page is
+     * served as a site's, so the test can measure it in a Tab.
+     */
+    @Test
+    fun errorPageButtonsAreTouchTargetsWithRoomBetween() {
+        val certificate = html(ErrorPages.page(context, "https://bad.example/", ErrorPages.Kind.Insecure, dark = false, certificateDetails = true))
+        app.jrny.browser.TestServer(mapOf("/error" to certificate)).use { server ->
+            val tab = app.jrny.browser.TestPages.onMain {
+                Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-targets"))).also { it.load(server.url("/error")) }
+            }
+            val measure = "(function(){var a=document.querySelector('.button').getBoundingClientRect(),b=document.querySelector('.other').getBoundingClientRect();" +
+                "var apart=Math.max(b.left-a.right,a.left-b.right,b.top-a.bottom);return Math.floor(a.height)+','+Math.floor(b.height)+','+Math.floor(apart)})()"
+            try {
+                app.jrny.browser.TestPages.await("the page", 30_000) { !tab.isLoading && tab.url == server.url("/error") }
+                for (zoom in listOf(100, 200)) {
+                    app.jrny.browser.TestPages.onMain { app.jrny.browser.engine.Engine.applyPageSettings(context, app.jrny.browser.engine.PageSettings(textZoom = zoom, safeBrowsing = true, dark = false)) }
+                    Thread.sleep(500)
+                    val (button, other, apart) = app.jrny.browser.TestPages.runInPage(tab, measure)!!.trim('"').split(',').map(String::toInt)
+                    assertTrue("button $button at $zoom%", button >= 48)
+                    assertTrue("other $other at $zoom%", other >= 48)
+                    assertTrue("apart $apart at $zoom%", apart >= 8)
+                }
+            } finally {
+                app.jrny.browser.TestPages.onMain {
+                    app.jrny.browser.engine.Engine.applyPageSettings(context, app.jrny.browser.engine.PageSettings(textZoom = 100, safeBrowsing = true, dark = false))
+                    tab.destroy()
+                }
+            }
         }
     }
 }

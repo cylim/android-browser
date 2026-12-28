@@ -254,6 +254,7 @@
     <string name="android_refused_body">Android не разрешает это Okapi, поэтому сайт тоже не может это получить. Разрешить можно в настройках Android для Okapi, в разделе «Разрешения».</string>
     <string name="open_android_settings">Открыть настройки</string>
     <string name="site_settings">Настройки сайтов</string>
+    <string name="site_security_permissions">Разрешения</string>
     <string name="extensions">Расширения</string>
     <string name="manage_extensions">Управление расширениями</string>
     <string name="extensions_explanation">Дополнения вроде uBlock Origin, которое блокирует рекламу и трекеры. Каждое работает во всех профилях, если вы не выберете некоторые.</string>
@@ -1039,6 +1040,7 @@
     <string name="recording_locked">В заблокированном профиле</string>
     <string name="recording_stop">Остановить</string>
     <string name="popup_blocked">Всплывающее окно с %1$s заблокировано</string>
+    <string name="redirect_blocked">Перенаправление на %1$s заблокировано</string>
     <string name="passkey_notice">%1$s предлагает ключ доступа, который Okapi пока не умеет использовать. Войдите с паролем или другим способом, который предлагает сайт, или используйте для ключа доступа другой браузер.</string>
     <string name="site_setting_popups">Всплывающие окна</string>
     <string name="error_certificate_details">Подробнее</string>

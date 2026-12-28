@@ -197,6 +197,66 @@ class AutofillTest {
         CheckoutForms.assertFilled(tab)
     }
 
+    /**
+     * A checkout whose fields have no autocomplete word is named by Firefox's rules from each
+     * field's name, placeholder and label, and filled. A search field and a gift code stay out.
+     */
+    @Test
+    fun anUnlabeledCheckoutFormIsNamedByItsFieldsAndFilled() {
+        val url = CheckoutForms.server().also { server = it }.url("/unlabeled")
+        val tab = open(url)
+        shown(tab, "unlabeled")
+        val site = android.net.Uri.parse(url).host!!
+        val expected = listOf(
+            "name=personName", "email=emailAddress", "tel=phoneNumber", "street-address=streetAddress", "postal-code=postalCode",
+            "address-level2=addressLocality", "country=addressCountry",
+        ).joinToString(",") { "$it@$site" }
+        assertEquals(expected, CheckoutForms.tapName(tab) { compose.waitForIdle() })
+        CheckoutForms.pickTestAddress()
+        fun values() = TestPages.runInPage(tab, "['n','e','t','a','z','y','c','q','v'].map(id => document.getElementById(id).value).join('|')")
+        val wanted = "\"Ada Lovelace|ada@example.com|+44 20 7946 0000|12 Analytical Row|NW1 6XE|London|United Kingdom||\""
+        val deadline = System.currentTimeMillis() + 10_000
+        while (values() != wanted && System.currentTimeMillis() < deadline) Thread.sleep(200)
+        assertEquals(wanted, values())
+    }
+
+    /** A lone field that might be a name, as on a newsletter's form, is no address, and Okapi doesn't guess it is. */
+    @Test
+    fun aLoneFieldWithoutAnAutocompleteWordIsNotGuessed() {
+        val url = CheckoutForms.server().also { server = it }.url("/lone")
+        val tab = open(url)
+        shown(tab, "lone")
+        repeat(3) {
+            compose.waitForIdle()
+            TestPages.tapPage(tab)
+            Thread.sleep(1_000)
+        }
+        assertEquals("\"n\"", TestPages.runInPage(tab, "document.activeElement.id"))
+        Thread.sleep(3_000)
+        assertEquals("", CheckoutForms.handed())
+    }
+
+    /**
+     * A card form in a payment provider's frame from another site is handed to the password
+     * manager as that frame's site, not the shop's, once the person is in it, and the card goes
+     * into the frame's fields.
+     */
+    @Test
+    fun aPaymentFramesCardFieldsAreHandedAsTheFramesSiteAndFilled() {
+        val url = CheckoutForms.payServer().also { server = it }.url("/pay")
+        val tab = open(url)
+        shown(tab, "pay")
+        val expected = listOf("cc-number=creditCardNumber", "cc-exp=creditCardExpirationDate", "cc-csc=creditCardSecurityCode")
+            .joinToString(",") { "$it@pay.localhost" }
+        assertEquals(expected, CheckoutForms.tapName(tab) { compose.waitForIdle() })
+        CheckoutForms.pickTestAddress()
+        val wanted = "\"4111111111111111|12/30|737\""
+        fun got() = TestPages.runInPage(tab, "document.getElementById('got').textContent")
+        val deadline = System.currentTimeMillis() + 10_000
+        while (got() != wanted && System.currentTimeMillis() < deadline) Thread.sleep(200)
+        assertEquals(wanted, got())
+    }
+
     /** Not even with "Password manager in Private Tabs" on, which is for a Private Tab's sign-ins. */
     @Test
     fun aPrivateTabsCheckoutFormIsNotHandedToThePasswordManager() {

@@ -244,6 +244,7 @@
     <string name="android_refused_body">Android, Okapi को इसकी अनुमति नहीं देता, इसलिए साइट को भी यह नहीं मिल सकता। आप Okapi की Android सेटिंग में, अनुमतियां के अंदर, इसकी अनुमति दे सकते हैं।</string>
     <string name="open_android_settings">सेटिंग खोलें</string>
     <string name="site_settings">साइट सेटिंग</string>
+    <string name="site_security_permissions">अनुमतियाँ</string>
     <string name="extensions">एक्सटेंशन</string>
     <string name="manage_extensions">एक्सटेंशन मैनेज करें</string>
     <string name="extensions_explanation">uBlock Origin जैसे ऐड-ऑन, जो विज्ञापन और ट्रैकर ब्लॉक करता है। हर एक हर प्रोफ़ाइल में चलता है, जब तक आप कुछ प्रोफ़ाइल न चुनें।</string>
@@ -993,6 +994,7 @@
     <string name="recording_locked">लॉक की गई प्रोफ़ाइल में</string>
     <string name="recording_stop">रोकें</string>
     <string name="popup_blocked">%1$s का पॉप-अप ब्लॉक किया गया</string>
+    <string name="redirect_blocked">%1$s पर रीडायरेक्ट ब्लॉक किया गया</string>
     <string name="passkey_notice">%1$s पासकी देता है, जिसे Okapi अभी इस्तेमाल नहीं कर सकता। अपने पासवर्ड से या साइट के दिए किसी और तरीके से साइन इन करें, या पासकी के लिए कोई और ब्राउज़र इस्तेमाल करें।</string>
     <string name="site_setting_popups">पॉप-अप</string>
     <string name="error_certificate_details">विवरण</string>

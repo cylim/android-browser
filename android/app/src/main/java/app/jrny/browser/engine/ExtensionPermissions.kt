@@ -46,8 +46,14 @@ data class ExtensionPermissions(
         }
 
         /** Patterns for every web page. */
-        private val ALL_SITES = setOf("<all_urls>", "*://*/*", "http://*/*", "https://*/*")
-        private val WEB_SCHEMES = setOf("*", "http", "https")
+        private val ALL_SITES = setOf("<all_urls>", "*://*/*", "http://*/*", "https://*/*", "ws://*/*", "wss://*/*")
+
+        /**
+         * The schemes of a pattern that names web sites. A WebSocket pattern reaches the site's
+         * connections, which with `webRequest` the extension can read and change, cookies
+         * included, so Okapi names that site as Firefox's own prompt does.
+         */
+        private val WEB_SCHEMES = setOf("*", "http", "https", "ws", "wss")
 
         /** Firefox's word for an extension that sends nothing. */
         private const val NO_DATA = "none"

@@ -770,6 +770,16 @@ class Tab(
         if (ask.open) permissionAsk = ask
     }
 
+    /** Refuses [ask], allows it without a question, or shows it, as [answer] says ([app.jrny.browser.site.answerOf]). */
+    fun settlePermissionAsk(ask: PermissionAsk, answer: app.jrny.browser.site.AskAnswer) = when (answer) {
+        app.jrny.browser.site.AskAnswer.Refuse -> {
+            ask.deny()
+            closePermissionAsk()
+        }
+        app.jrny.browser.site.AskAnswer.Allow -> showPermissionAsk(ask.asDecided())
+        app.jrny.browser.site.AskAnswer.Ask -> showPermissionAsk(ask)
+    }
+
     /** The shown [permissionAsk] has been answered. */
     fun closePermissionAsk() {
         permissionAsk = null
@@ -972,6 +982,32 @@ class Tab(
     /** True once the page's own load failed, while Okapi's error page shows in its place. */
     private var loadFailed = false
 
+    /** The address whose load failed, while [loadFailed]: another address that arrives ends the failure. */
+    private var failedUrl: String? = null
+
+    /** The page's failure is over: a new load starts, or Back or Forward shows a kept page. */
+    private fun clearFailure() {
+        loadFailed = false
+        failedUrl = null
+        loadError = null
+        refusedCertificate = null
+        certificateAsk = null
+        dangerousSite = null
+        dangerAsk = null
+        clearDataAsk = false
+    }
+
+    /**
+     * The title the back-forward list keeps for [address], at the entry shown now or the one Back
+     * or Forward goes to, whichever the engine has reported last.
+     */
+    private fun keptTitle(address: String): String? {
+        val list = history ?: return null
+        return listOf(list.currentIndex, list.currentIndex + historyStepDirection)
+            .mapNotNull { list.getOrNull(it) }
+            .firstOrNull { it.uri == address }?.title?.takeIf { it.isNotBlank() }
+    }
+
     /** Why the shown page failed to load, while Okapi's error page shows in its place, or null (SPEC, "Error pages"). */
     var loadError: ErrorPages.Kind? by mutableStateOf(null)
         private set
@@ -1069,6 +1105,7 @@ class Tab(
     private fun refuseCertificate(refused: RefusedPage) {
         closeReader()
         loadFailed = true
+        failedUrl = refused.url
         loadError = ErrorPages.Kind.Insecure
         refusedCertificate = refused
         certificateAsk = null
@@ -1894,11 +1931,17 @@ class Tab(
             // A page Back or Forward brings from the back-forward cache asks no load first, so the
             // Tab follows the shown site's script choice here, for what the page loads next and a reload.
             applyScripts(session, url)
-            if (loadFailed) {
+            if (loadFailed && url == failedUrl) {
                 // GeckoView names the failed page itself while the error page shows. No visit.
                 this@Tab.url = url
                 pageStarting = false
                 return onPageChanged(this@Tab)
+            }
+            if (loadFailed) {
+                // Back or Forward from the error page to a page the back-forward cache kept: it
+                // starts no load, so it ends the failure here, and it names itself no more.
+                clearFailure()
+                if (title.isBlank()) title = keptTitle(url).orEmpty()
             }
             // Also comes for a move within the page (history.pushState), which starts no new page.
             val newPage = pageStarting
@@ -1949,6 +1992,7 @@ class Tab(
             if (session != this@Tab.session || uri == null) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
+            failedUrl = uri
             // The https address Okapi sent an http one of a site reached securely before to.
             val upgraded = upgradedFrom?.let { "https:" + it.substringAfter(':') == uri } == true
             loadError = when {
@@ -1993,13 +2037,7 @@ class Tab(
             translation.reset()
             isLoading = true
             progress = 0
-            loadFailed = false
-            loadError = null
-            refusedCertificate = null
-            certificateAsk = null
-            dangerousSite = null
-            dangerAsk = null
-            clearDataAsk = false
+            clearFailure()
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -2404,6 +2442,24 @@ class Tab(
         }
 
         /**
+         * A frame of another site moved the whole page without a tap, as a frame-buster or a
+         * payment check does, and the engine held it back. The page gets the same one notice as a
+         * blocked pop-up, naming where the page would go, and "Open" lets it go there.
+         */
+        override fun onRedirectPrompt(session: GeckoSession, prompt: PromptDelegate.RedirectPrompt): GeckoResult<PromptResponse> {
+            val target = prompt.targetUri?.takeIf { WebAddress.isWebAddress(it) }
+            val site = target?.let { SiteOrigin.of(it) }
+            if (!shows(session) || site == null || blockedPopup != null || popupNoticeDismissed) {
+                return GeckoResult.fromValue(prompt.confirm(AllowOrDeny.DENY))
+            }
+            val answer = GeckoResult<PromptResponse>()
+            blockedPopup = BlockedPopup(site, target, redirect = true) { go ->
+                answer.complete(prompt.confirm(if (go) AllowOrDeny.ALLOW else AllowOrDeny.DENY))
+            }
+            return answer
+        }
+
+        /**
          * The engine saw the page send a sign-in form and asks to save it. Okapi keeps no
          * passwords: it declines, and the password manager, if there is one, offers through
          * Android Autofill. The login it was given is let go of here.
@@ -2573,9 +2629,10 @@ data class PressedMedia(val address: String, val video: Boolean)
 /**
  * A pop-up the page at [site] opened without a tap, blocked (SPEC, "New windows"). [target] is
  * the web address it asked for, or null for one with none, such as an empty window the page
- * would write into, which can't be opened again.
+ * would write into, which can't be opened again. With [redirect], it is instead a frame's move
+ * of the whole page to [target], and [site] is where the page would go.
  */
-class BlockedPopup(val site: SiteOrigin, val target: String?, private val reply: (open: Boolean) -> Unit) {
+class BlockedPopup(val site: SiteOrigin, val target: String?, val redirect: Boolean = false, private val reply: (open: Boolean) -> Unit) {
     private var answered = false
 
     /** Opens it, or keeps it blocked. Only the first answer counts. */
