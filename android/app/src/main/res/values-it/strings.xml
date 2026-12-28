@@ -1154,4 +1154,6 @@
     <string name="bookmarks_none">Questo file non contiene segnalibri. Scegli il file HTML che esporta un altro browser.</string>
     <string name="bookmarks_too_large">Questo file supera i 64 MB, più di qualsiasi file di segnalibri.</string>
     <string name="bookmarks_cant_import">Impossibile importare i segnalibri, quindi non è cambiato nulla. Controlla che il dispositivo abbia spazio libero e riprova.</string>
+    <string name="file_window_note">Mostrato separato dai tuoi profili. Nulla viene caricato dal web.</string>
+    <string name="file_cant_open">Okapi non può aprire questo file.</string>
 </resources>

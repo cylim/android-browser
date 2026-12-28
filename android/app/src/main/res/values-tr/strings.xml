@@ -1125,4 +1125,6 @@
     <string name="bookmarks_none">Bu dosyada yer imi yok. Başka bir tarayıcının dışa aktardığı HTML dosyasını seçin.</string>
     <string name="bookmarks_too_large">Bu dosya 64 MB’tan büyük, hiçbir yer imi dosyası bu kadar büyük değildir.</string>
     <string name="bookmarks_cant_import">Yer imleri içe aktarılamadı, bu yüzden hiçbir şey değişmedi. Cihazda boş alan olup olmadığını denetleyin ve yeniden deneyin.</string>
+    <string name="file_window_note">Profillerinizden ayrı gösterilir. Web\'den hiçbir şey yüklenmez.</string>
+    <string name="file_cant_open">Okapi bu dosyayı açamıyor.</string>
 </resources>

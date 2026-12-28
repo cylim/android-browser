@@ -1125,4 +1125,6 @@
     <string name="bookmarks_none">इस फ़ाइल में कोई बुकमार्क नहीं है। वह HTML फ़ाइल चुनें जिसे कोई दूसरा ब्राउज़र एक्सपोर्ट करता है।</string>
     <string name="bookmarks_too_large">यह फ़ाइल 64 MB से बड़ी है, किसी भी बुकमार्क फ़ाइल से ज़्यादा।</string>
     <string name="bookmarks_cant_import">बुकमार्क इंपोर्ट नहीं हो सके, इसलिए कुछ नहीं बदला। जांचें कि डिवाइस में खाली जगह है और फिर कोशिश करें।</string>
+    <string name="file_window_note">आपकी प्रोफ़ाइलों से अलग दिखाया गया। वेब से कुछ भी लोड नहीं होता।</string>
+    <string name="file_cant_open">Okapi यह फ़ाइल नहीं खोल सकता।</string>
 </resources>

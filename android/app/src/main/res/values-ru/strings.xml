@@ -1183,4 +1183,6 @@
     <string name="bookmarks_none">В этом файле нет закладок. Выберите HTML-файл, который экспортирует другой браузер.</string>
     <string name="bookmarks_too_large">Этот файл больше 64 МБ, а таких файлов закладок не бывает.</string>
     <string name="bookmarks_cant_import">Не удалось импортировать закладки, поэтому ничего не изменилось. Проверьте, есть ли на устройстве свободное место, и попробуйте снова.</string>
+    <string name="file_window_note">Показан отдельно от ваших профилей. Ничего не загружается из интернета.</string>
+    <string name="file_cant_open">Okapi не может открыть этот файл.</string>
 </resources>

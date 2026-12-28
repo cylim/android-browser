@@ -224,6 +224,26 @@
             android:windowSoftInputMode="adjustResize" />
 
         <!--
+            A PDF or an HTML file another app opens, such as a file manager (SPEC, "Files from other
+            apps"). Over that app, as a Custom Tab, in a private store of its own. Only content:
+            addresses, which come with a grant to read that one file.
+        -->
+        <activity
+            android:name=".window.LocalFileActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation|density|uiMode|fontScale|fontWeightAdjustment|locale|layoutDirection"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="text/html" />
+                <data android:mimeType="application/xhtml+xml" />
+            </intent-filter>
+        </activity>
+
+        <!--
             Apps look for this service to know that a browser shows Custom Tabs. It keeps only which
             app made each session, and refuses preloading and messages to pages.
         -->

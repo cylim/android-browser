@@ -1096,4 +1096,6 @@
     <string name="bookmarks_none">Tệp này không có dấu trang nào. Hãy chọn tệp HTML mà trình duyệt khác xuất.</string>
     <string name="bookmarks_too_large">Tệp này lớn hơn 64 MB, lớn hơn mọi tệp dấu trang.</string>
     <string name="bookmarks_cant_import">Không thể nhập dấu trang nên không có gì thay đổi. Hãy kiểm tra thiết bị còn dung lượng trống và thử lại.</string>
+    <string name="file_window_note">Hiển thị tách biệt với các hồ sơ của bạn. Không tải gì từ web.</string>
+    <string name="file_cant_open">Okapi không thể mở tệp này.</string>
 </resources>

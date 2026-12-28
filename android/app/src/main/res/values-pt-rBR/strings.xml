@@ -1154,4 +1154,6 @@
     <string name="bookmarks_none">Este arquivo não tem favoritos. Escolha o arquivo HTML que outro navegador exporta.</string>
     <string name="bookmarks_too_large">Este arquivo tem mais de 64 MB, mais do que qualquer arquivo de favoritos.</string>
     <string name="bookmarks_cant_import">Não foi possível importar os favoritos, então nada foi alterado. Verifique se o dispositivo tem espaço livre e tente de novo.</string>
+    <string name="file_window_note">Mostrado separado dos seus perfis. Nada é carregado da web.</string>
+    <string name="file_cant_open">O Okapi não consegue abrir este arquivo.</string>
 </resources>

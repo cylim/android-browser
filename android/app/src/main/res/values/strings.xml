@@ -1168,4 +1168,6 @@
     <string name="bookmarks_none">This file holds no bookmarks. Choose the HTML file another browser exports.</string>
     <string name="bookmarks_too_large">This file is larger than 64 MB, more than any bookmark file holds.</string>
     <string name="bookmarks_cant_import">The bookmarks couldn\'t be imported, so nothing was changed. Check that the device has free space and try again.</string>
+    <string name="file_window_note">Shown apart from your Profiles. Nothing loads from the web.</string>
+    <string name="file_cant_open">Okapi can\'t open this file.</string>
 </resources>

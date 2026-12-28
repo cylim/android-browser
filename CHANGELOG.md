@@ -850,6 +850,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - The file is read as a stream with bounds on its size, depth, count and names. Nothing in it runs and no icon is fetched, and only `http` and `https` addresses come in.
 - Both wait for the Profile's lock to open.
 
+### Everyday use, round eight, 2026-12-28
+
+- A PDF or an HTML file opened from a file manager or another app opens in Okapi, over that app, apart from every Profile and kept nowhere. An HTML file loads nothing from the web and runs no script, and a link tapped in it opens as a Private Tab.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

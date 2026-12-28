@@ -1096,4 +1096,6 @@
     <string name="bookmarks_none">File ini tidak berisi bookmark. Pilih file HTML yang diekspor browser lain.</string>
     <string name="bookmarks_too_large">File ini lebih besar dari 64 MB, lebih dari file bookmark mana pun.</string>
     <string name="bookmarks_cant_import">Bookmark tidak dapat diimpor, jadi tidak ada yang berubah. Periksa apakah perangkat punya ruang kosong dan coba lagi.</string>
+    <string name="file_window_note">Ditampilkan terpisah dari profil Anda. Tidak ada yang dimuat dari web.</string>
+    <string name="file_cant_open">Okapi tidak dapat membuka file ini.</string>
 </resources>

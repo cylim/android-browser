@@ -1241,4 +1241,6 @@
     <string name="bookmarks_none">لا يحتوي هذا الملف على إشارات مرجعية. اختر ملف HTML الذي يصدّره متصفح آخر.</string>
     <string name="bookmarks_too_large">هذا الملف أكبر من 64 ميغابايت، أكبر من أي ملف إشارات مرجعية.</string>
     <string name="bookmarks_cant_import">تعذّر استيراد الإشارات المرجعية، لذا لم يتغير شيء. تحقّق من وجود مساحة فارغة على الجهاز وحاول مجددًا.</string>
+    <string name="file_window_note">معروض بمعزل عن ملفاتك الشخصية. لا يُحمَّل شيء من الويب.</string>
+    <string name="file_cant_open">لا يستطيع Okapi فتح هذا الملف.</string>
 </resources>

@@ -1096,4 +1096,6 @@
     <string name="bookmarks_none">이 파일에는 북마크가 없습니다. 다른 브라우저가 내보낸 HTML 파일을 선택하세요.</string>
     <string name="bookmarks_too_large">이 파일은 64MB보다 커서 어떤 북마크 파일보다도 큽니다.</string>
     <string name="bookmarks_cant_import">북마크를 가져올 수 없어 아무것도 바뀌지 않았습니다. 기기에 여유 공간이 있는지 확인하고 다시 시도하세요.</string>
+    <string name="file_window_note">프로필과 분리해서 표시합니다. 웹에서 아무것도 불러오지 않습니다.</string>
+    <string name="file_cant_open">Okapi에서 이 파일을 열 수 없습니다.</string>
 </resources>

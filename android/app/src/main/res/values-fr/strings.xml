@@ -1154,4 +1154,6 @@
     <string name="bookmarks_none">Ce fichier ne contient aucun marque-page. Choisissez le fichier HTML qu\'exporte un autre navigateur.</string>
     <string name="bookmarks_too_large">Ce fichier dépasse 64 Mo, plus que tout fichier de marque-pages.</string>
     <string name="bookmarks_cant_import">Les marque-pages n\'ont pas pu être importés, donc rien n\'a été modifié. Vérifiez que l\'appareil a de l\'espace libre et réessayez.</string>
+    <string name="file_window_note">Affiché à l\'écart de vos profils. Rien n\'est chargé depuis le Web.</string>
+    <string name="file_cant_open">Okapi ne peut pas ouvrir ce fichier.</string>
 </resources>

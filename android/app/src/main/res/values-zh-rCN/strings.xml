@@ -1096,4 +1096,6 @@
     <string name="bookmarks_none">此文件中没有书签。请选择其他浏览器导出的 HTML 文件。</string>
     <string name="bookmarks_too_large">此文件大于 64 MB，超过任何书签文件。</string>
     <string name="bookmarks_cant_import">无法导入书签，因此没有任何更改。请检查设备是否有可用空间，然后重试。</string>
+    <string name="file_window_note">与你的个人资料分开显示。不会从网络加载任何内容。</string>
+    <string name="file_cant_open">Okapi 无法打开此文件。</string>
 </resources>

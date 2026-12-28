@@ -1096,4 +1096,6 @@
     <string name="bookmarks_none">這個檔案中沒有書籤。請選擇其他瀏覽器匯出的 HTML 檔案。</string>
     <string name="bookmarks_too_large">這個檔案大於 64 MB，超過任何書籤檔案。</string>
     <string name="bookmarks_cant_import">無法匯入書籤，因此沒有任何變更。請檢查裝置是否有可用空間，然後重試。</string>
+    <string name="file_window_note">與你的設定檔分開顯示。不會從網路載入任何內容。</string>
+    <string name="file_cant_open">Okapi 無法開啟這個檔案。</string>
 </resources>

@@ -1154,4 +1154,6 @@
     <string name="bookmarks_none">Este archivo no tiene marcadores. Elige el archivo HTML que exporta otro navegador.</string>
     <string name="bookmarks_too_large">Este archivo ocupa más de 64 MB, más que cualquier archivo de marcadores.</string>
     <string name="bookmarks_cant_import">No se pudieron importar los marcadores, así que no se cambió nada. Comprueba que el dispositivo tenga espacio libre e inténtalo de nuevo.</string>
+    <string name="file_window_note">Se muestra aparte de tus perfiles. No se carga nada de la web.</string>
+    <string name="file_cant_open">Okapi no puede abrir este archivo.</string>
 </resources>

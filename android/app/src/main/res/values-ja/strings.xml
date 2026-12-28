@@ -1096,4 +1096,6 @@
     <string name="bookmarks_none">このファイルにはブックマークがありません。ほかのブラウザーがエクスポートした HTML ファイルを選んでください。</string>
     <string name="bookmarks_too_large">このファイルは 64 MB を超えており、どのブックマークファイルよりも大きいです。</string>
     <string name="bookmarks_cant_import">ブックマークをインポートできなかったため、何も変更されていません。端末の空き容量を確認して、もう一度お試しください。</string>
+    <string name="file_window_note">プロファイルとは別に表示しています。ウェブからは何も読み込みません。</string>
+    <string name="file_cant_open">Okapi はこのファイルを開けません。</string>
 </resources>
