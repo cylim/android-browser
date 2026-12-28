@@ -33,6 +33,7 @@ import app.jrny.browser.data.UndoHolds
 import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.DownloadWaits
 import app.jrny.browser.download.Failure
 import app.jrny.browser.download.failure
 import app.jrny.browser.download.FileNotice
@@ -178,6 +179,12 @@ sealed interface LinkOffer {
 
     /** That rule was just made. The window says so, with a way to the Site Rules. */
     data class RuleSaved(override val tab: TabId, val pattern: SitePattern, val profile: Profile) : LinkOffer
+
+    /**
+     * The person loaded an address in this Tab that a Site Rule sends to another [profile]. The
+     * window says so and offers "Move to Profile…", but nothing moves by itself (SPEC, "Site Rules").
+     */
+    data class Covered(override val tab: TabId, val profile: Profile) : LinkOffer
 }
 
 /**
@@ -291,12 +298,13 @@ class BrowserState(
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * The Active Profile's visits whose address or title contains [query], newest first, at most
-     * [limit]. It reads the database only while the history panel collects it.
+     * The Active Profile's visits whose address or title contains [query], newest first, as many
+     * as [wanted] asks for ([HistoryRepository.browse]). It reads the database only while the
+     * history panel collects it.
      */
-    fun history(query: String, limit: Int): Flow<List<Visit>> = activeProfile
+    fun history(query: String, wanted: Flow<Int>): Flow<List<Visit>> = activeProfile
         .filterNotNull()
-        .flatMapLatest { history.search(it.id, query, limit) }
+        .flatMapLatest { history.browse(it.id, query, wanted) }
 
     /** All of the Active Profile's bookmarks, in their order. */
     val bookmarks: StateFlow<List<Bookmark>> = activeProfile
@@ -671,6 +679,7 @@ class BrowserState(
         UpdateNotice.of(
             settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now(),
             ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version,
+            installed = (state as? app.jrny.browser.update.UpdateState.Installed)?.version,
         )
 
     /** What About says of a newer version or an old engine (SPEC, "About"). */
@@ -700,6 +709,7 @@ class BrowserState(
         when (val shown = updateBar.value) {
             is UpdateNotice.Newer -> settingsRepository.releaseBarDismissed = shown.version
             is UpdateNotice.Ready -> settingsRepository.releaseBarDismissed = UpdateNotice.readyKey(shown.version)
+            is UpdateNotice.Installed -> updater?.acknowledge()
             UpdateNotice.EngineOld -> settingsRepository.engineNoticeDismissedAt = Instant.now()
             UpdateNotice.None -> return
         }
@@ -2246,10 +2256,13 @@ class BrowserState(
         backupStep = BackupStep.Exporting
         backupWork = scope.launch {
             backupStep = try {
-                val backup = backups.snapshot(history)
+                val whole = backups.snapshot(history)
+                // Too large with all the history, it keeps the newest visits that fit.
+                val (backup, leftOut) = withContext(Dispatchers.Default) { BackupFile.newestVisitsThatFit(whole, password != null) }
+                    ?: throw BackupException(BackupProblem.TooLarge)
                 val bytes = withContext(Dispatchers.Default) { BackupFile.write(backup, password) }
                 withContext(Dispatchers.IO) { writeTo(target, bytes) }
-                BackupStep.Exported
+                BackupStep.Exported(leftOut)
             } catch (_: BackupException) {
                 // Only TooLarge: nothing else is thrown while writing.
                 BackupStep.Failed(BackupFailure.TooLargeToSave)
@@ -2589,7 +2602,7 @@ class BrowserState(
     /**
      * Move: closes [tab] and opens its current address as a new Tab in [profile], which becomes
      * the Active Profile. Only the address goes along (ADR 0003). Nothing happens for a Tab
-     * without an address.
+     * without a web page, such as a blank window a page opened.
      */
     fun moveTab(tab: SavedTab, profile: Profile) = moveTabs(listOf(tab), profile)
 
@@ -2600,7 +2613,8 @@ class BrowserState(
      * another Profile.
      */
     fun moveTabs(tabs: List<SavedTab>, profile: Profile) {
-        val moving = tabs.filter { !it.isPrivate }.mapNotNull { tab -> currentUrl(tab)?.let { url -> tab to Moving(tab.id, url, closedPage(tab)?.second) } }
+        // Only a web page moves: Recently closed, and so "Undo", keeps no other page (ADR 0003).
+        val moving = tabs.filter { !it.isPrivate }.mapNotNull { tab -> currentUrl(tab)?.takeIf(WebAddress::isWebAddress)?.let { url -> tab to Moving(tab.id, url, closedPage(tab)?.second) } }
         val from = moving.firstOrNull()?.first?.profileId ?: return
         val shown = shownId
         scope.launch {
@@ -2668,7 +2682,7 @@ class BrowserState(
     /** Open in Profile: opens [tab]'s current address as a new Tab in [profile] and shows it. [tab] stays. */
     fun openInProfile(tab: SavedTab, profile: Profile) {
         if (tab.isPrivate) return
-        val url = currentUrl(tab) ?: return
+        val url = currentUrl(tab)?.takeIf(WebAddress::isWebAddress) ?: return
         scope.launch {
             val opened = tabRepository.openIn(listFor(profile.id), url) ?: return@launch
             privateTabs.select(listFor(profile.id), null)
@@ -2682,7 +2696,7 @@ class BrowserState(
      * Profile; without one the link opens in the Active Profile. The caller checks that [link] is
      * a web address.
      */
-    fun openIncomingLink(link: String) {
+    fun openIncomingLink(link: String, app: String? = null, newTab: Boolean = false) {
         scope.launch {
             // Before the rule is chosen, so it judges the address the Tab loads.
             val url = linkWrappers.value.wrappers.withoutTracking(link)
@@ -2691,8 +2705,20 @@ class BrowserState(
             repeat(INCOMING_LINK_ATTEMPTS) {
                 val rule = siteRuleRepository.ruleFor(url, linkWrappers.value.wrappers)
                 val target = rule?.profileId ?: activeProfile.filterNotNull().first().id
+                appTab(app.takeUnless { newTab }, target)?.let { reused ->
+                    reused.tab.load(url)
+                    appTabs[app!!] = reused.saved.id to WebAddress.hostOf(url)
+                    tabRepository.select(reused.saved.id, listFor(target).slot)
+                    offer(LinkOffer.Opened(reused.saved.id, rule))
+                    privateTabs.select(listFor(target), null)
+                    return@launch
+                }
                 val opened = if (rule != null) tabRepository.openIn(listFor(target), url) else tabRepository.openUrl(listFor(target), url)
                 if (opened != null) {
+                    if (app != null) {
+                        appTabs[app] = opened to WebAddress.hostOf(url)
+                        if (appTabs.size > MAX_APP_TABS) appTabs.remove(appTabs.keys.first())
+                    }
                     // In the window that will show the Tab: this one, while it shows the Profile too.
                     (windows.windowFor(target)?.takeIf { profile != target } ?: this@BrowserState).offer(LinkOffer.Opened(opened, rule))
                     // Never in a Private Tab, even if that is what the person left the app from.
@@ -2702,6 +2728,43 @@ class BrowserState(
                 }
             }
         }
+    }
+
+    /** [url] without its tracking parameters, unless a Link Wrapper covers it, whose site may check its whole link. */
+    fun withoutTracking(url: String): String = linkWrappers.value.wrappers.withoutTracking(url)
+
+    /**
+     * After the person loads [url] in [tab] from the address field: says so when a Site Rule sends
+     * its site to another Profile, and offers a Move. A Private Tab is never offered one.
+     */
+    fun addressLoaded(tab: SavedTab, url: String) {
+        if (tab.isPrivate || !WebAddress.isWebAddress(url)) return
+        scope.launch {
+            val rule = siteRuleRepository.ruleFor(url, linkWrappers.value.wrappers) ?: return@launch
+            if (rule.profileId == tab.profileId) return@launch
+            val target = profiles.value.firstOrNull { it.id == rule.profileId } ?: return@launch
+            // Only while that Tab is shown. Its address may already be another, after https or a redirect.
+            if (shownId == tab.id) offer(LinkOffer.Covered(tab.id, target))
+        }
+    }
+
+    /**
+     * The Tab each app's latest Incoming Link opened, by the name the app gave
+     * (`Browser.EXTRA_APPLICATION_ID`), with the site the link opened. In memory only, so no
+     * app's name reaches the disk.
+     */
+    private val appTabs = LinkedHashMap<String, Pair<TabId, String>>()
+
+    /**
+     * [app]'s Tab from its latest link, which its next link loads in (SPEC, "Incoming Links"):
+     * while the Tab is live in this window, shown in [profile], an ordinary Tab, and still on the
+     * site the link opened, so the person hasn't taken it to another one.
+     */
+    private fun appTab(app: String?, profile: ProfileId): LiveTab? {
+        val (id, host) = appTabs[app ?: return null] ?: return null
+        if (this.profile != profile) return null
+        val held = live[id]?.takeIf { !it.saved.isPrivate && !it.saved.isPinned && it.saved.profileId == profile } ?: return null
+        return held.takeIf { WebAddress.hostOf(it.tab.url) == host }
     }
 
     /**
@@ -2719,6 +2782,9 @@ class BrowserState(
      * without it: the pages, or the keyword's own search, so they show and complete the text at
      * once. The engine's searches come after them in the list that is returned.
      */
+    /** The folds of the bookmarks [suggest] ranks, kept from one keystroke to the next. */
+    private val bookmarkFolds = PageRanking.BookmarkFolds()
+
     suspend fun suggest(tab: SavedTab, text: String, shown: (List<Suggestion>) -> Unit = {}): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
@@ -2737,8 +2803,13 @@ class BrowserState(
         val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
             .take(MAX_TAB_SUGGESTIONS)
             .map { Suggestion(it.pageTitle ?: it.displayHost, it.url, Suggestion.Kind.OpenTab, it.id) }
-        val candidates = PageRanking.candidates(history.matching(tab.profileId, query), bookmarks.value)
-        val pages = open + PageRanking.rank(query, candidates, System.currentTimeMillis())
+        val visited = history.matching(tab.profileId, query)
+        val marked = bookmarks.value
+        // Ranking 10,000 bookmarks takes the main thread too long for a keystroke: it is done beside it.
+        val ranked = withContext(Dispatchers.Default) {
+            PageRanking.withSites(query, PageRanking.rank(query, PageRanking.candidates(visited, marked), System.currentTimeMillis(), bookmarkFolds.of(marked)))
+        }
+        val pages = open + ranked
             .filter { page -> open.none { it.url == page.url } }
             .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
             // One page can be on record under more than one address. It is offered once.
@@ -2931,12 +3002,17 @@ class BrowserState(
         scope.launch { bookmarkRepository.move(bookmark, folder) }
     }
 
-    /** Adds a Folder to [profile] and, with [first], moves that bookmark into it. */
-    fun addFolder(profile: Profile, name: String, first: Bookmark? = null) {
+    /** Adds a Folder to [profile], in [parent] or at the top level, and, with [first], moves that bookmark into it. */
+    fun addFolder(profile: Profile, name: String, first: Bookmark? = null, parent: Folder? = null) {
         scope.launch {
-            val id = bookmarkRepository.addFolder(profile.id, name) ?: return@launch
+            val id = bookmarkRepository.addFolder(profile.id, name, parent) ?: return@launch
             if (first != null) bookmarkRepository.move(first, Folder(id, name))
         }
+    }
+
+    /** Moves [folder], with what it holds, into [into] or to the top level (ADR 0021). A move into itself does nothing. */
+    fun moveFolder(folder: Folder, into: Folder?) {
+        scope.launch { bookmarkRepository.moveFolder(folder, into) }
     }
 
     /** Groups [tab] in [folder], or takes it out with null (SPEC, "Tabs in Folders"). A Private Tab never is. */
@@ -2977,19 +3053,14 @@ class BrowserState(
         scope.launch { bookmarkRepository.setFolderColor(folder, color) }
     }
 
-    /** Deletes [folder]. Its bookmarks stay, at the top level. */
+    /** Deletes [folder]. What it holds goes to its parent, or to the top level. */
     fun deleteFolder(folder: Folder) {
         scope.launch { bookmarkRepository.deleteFolder(folder) }
     }
 
-    /** Puts [profile]'s top level of bookmarks and Folders in the order of [items]. */
+    /** Puts one of [profile]'s lists of bookmarks and Folders, its top level or one Folder's, in the order of [items]. */
     fun reorderPinned(profile: Profile, items: List<PinnedItem>) {
         scope.launch { bookmarkRepository.reorder(profile.id, items) }
-    }
-
-    /** Puts the bookmarks of one of [profile]'s Folders in the order of [bookmarks]. */
-    fun reorderFolder(profile: Profile, bookmarks: List<Bookmark>) {
-        scope.launch { bookmarkRepository.reorderIn(profile.id, bookmarks) }
     }
 
     /** Removes [visits] from history in one step (SPEC, "History"). */
@@ -3288,6 +3359,8 @@ class BrowserState(
     fun networkReturned() {
         active.value?.selected?.let { live[it.id]?.tab }?.takeIf { it.loadError == ErrorPages.Kind.Offline }?.reload()
         val profile = active.value?.profile ?: return
+        // With the window in the background, a Profile whose lock closed waits for its unlock.
+        if (isLocked(profile.id)) return
         val listed = downloads.value
         scope.launch {
             val broken = withContext(Dispatchers.IO) {
@@ -3296,9 +3369,13 @@ class BrowserState(
                         download.fileUri?.let(downloader::savedStatus).failure == Failure.Network
                 }
             }
-            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
+            // Asked again here: the window's callback and the background's may both have asked.
+            broken.filter { it.id !in retrying && autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
         }
     }
+
+    /** The network is back while a download waits, with the window in front or not ([DownloadWaits]). */
+    private val onNetworkBack: () -> Unit = { networkReturned() }.also { DownloadWaits.listen(it) }
 
     /** How often each download went on by itself, by list id ([networkReturned]). */
     private val autoResumes = java.util.concurrent.ConcurrentHashMap<Long, Int>()
@@ -3360,6 +3437,7 @@ class BrowserState(
     }
 
     fun destroy() {
+        DownloadWaits.stopListening(onNetworkBack)
         // Its "Undo" offers end with it: the other window's closes may trim their Tabs again.
         justClosed = emptyList()
         justMoved = null
@@ -3446,6 +3524,9 @@ class BrowserState(
 
     companion object {
         private const val INCOMING_LINK_ATTEMPTS = 3
+
+        /** At most this many apps' Tabs are remembered for their next link. */
+        private const val MAX_APP_TABS = 16
 
         /** How often a Private Tab's download is checked, to tell the person once it is saved. */
         private const val SAVED_CHECK_MS = 250L

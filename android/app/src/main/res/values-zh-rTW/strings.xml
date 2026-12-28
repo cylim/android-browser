@@ -36,6 +36,8 @@
     <string name="out_of_folder">移出資料夾</string>
     <string name="new_folder">新增資料夾</string>
     <string name="new_folder_ellipsis">新增資料夾…</string>
+    <string name="tree_level">%1$s，第 %2$d 層</string>
+    <string name="level_alone">第 %1$d 層</string>
     <string name="folder_name">資料夾名稱</string>
     <string name="rename_folder">重新命名資料夾</string>
     <string name="delete_folder">刪除資料夾</string>
@@ -104,6 +106,7 @@
     <string name="open_in_profile_body">頁面會在你選擇的設定檔的新分頁中開啟。這個分頁保持開啟。</string>
     <string name="incoming_link_opened_in">已在 %1$s 中開啟</string>
     <string name="incoming_link_opened_by_rule">已依規則在 %1$s 中開啟</string>
+    <string name="address_covered_by_rule">網站規則會在 %1$s 中開啟此網站</string>
     <string name="always_open_offer">一律在 %2$s 中開啟 %1$s 的連結？</string>
     <string name="always">一律</string>
     <string name="rule_saved_prompt">%1$s 的連結現在會在 %2$s 中開啟</string>
@@ -194,6 +197,9 @@
     <string name="compact_tabs">精簡列</string>
     <string name="address_bar_top">網址列在頂端</string>
     <string name="address_bar_top_explanation">適用於手機和其他窄視窗。</string>
+    <string name="homepage">首頁</string>
+    <string name="homepage_explanation">從選單在顯示的分頁中開啟。新分頁開啟起始頁。</string>
+    <string name="homepage_body">選單中「首頁」開啟的網址。留空則不使用。</string>
     <string name="tab_grid">以格狀顯示分頁</string>
     <string name="compact_tabs_explanation">每個分頁只佔一列，下方不顯示網站，因此可以放下更多。它的按鈕和列一樣矮，所以比較難輕觸。</string>
     <string name="theme_profile_colors">設定檔的顏色、表情符號和顏色深淺在編輯設定檔時設定。</string>
@@ -577,6 +583,7 @@
     <string name="backup_importing">正在匯入備份…</string>
     <string name="backup_exported">備份已儲存</string>
     <string name="backup_exported_body">請將檔案存放在安全的地方：它包含你的歷史紀錄和書籤。</string>
+    <string name="backup_visits_left_out">若包含全部內容，檔案會大到無法再匯入。已略去歷史紀錄中最早的造訪：%1$d</string>
     <string name="backup_imported">備份已匯入</string>
     <string name="backup_merged_body">備份中有而這部裝置上沒有的內容現在已在這裡。</string>
     <string name="backup_replaced_body">備份中的設定檔已取代這裡原有的設定檔。</string>
@@ -654,6 +661,7 @@
     </plurals>
     <string name="notification_downloading_private">正在下載檔案</string>
     <string name="notification_downloading_public">正在下載</string>
+    <string name="notification_download_waiting">正在等待網路連線以繼續下載</string>
     <string name="notification_private_file">一個檔案</string>
     <string name="notification_download_done">已下載 %1$s</string>
     <string name="notification_download_failed">未能下載 %1$s</string>
@@ -712,6 +720,7 @@
     <string name="update_download_size">下載大小為 %1$s。</string>
     <string name="update_downloading">正在下載 Okapi %1$s：%2$s / %3$s</string>
     <string name="update_ready">Okapi %1$s 已可安裝。</string>
+    <string name="update_installed">Okapi 已更新至 %1$s。</string>
     <string name="update_install">安裝</string>
     <string name="update_confirming">Android 正在詢問你是否安裝 Okapi %1$s。</string>
     <string name="update_failed_network">Okapi %1$s 的下載已中斷。請檢查網路連線後重試。</string>
@@ -1126,7 +1135,7 @@
     <string name="bookmarks_import_already">已在 %1$s 中，保持不變：%2$d</string>
     <string name="bookmarks_import_not_web">不是 Okapi 保存的網址，已略過：%1$d</string>
     <string name="bookmarks_import_over_limit">一個設定檔最多 10,000 個書籤和 1,000 個資料夾，已略過：%1$d</string>
-    <string name="bookmarks_import_how">它們排在這裡已有的書籤之後，保持檔案中的順序。資料夾中的資料夾會成為一個以路徑命名的資料夾，例如「工作 / 客戶」。不會載入任何網頁或圖示。</string>
+    <string name="bookmarks_import_how">它們依檔案中的順序排在這裡現有的書籤之後。資料夾中的資料夾會像檔案裡一樣放進那個資料夾。不會載入任何網頁或圖示。</string>
     <string name="bookmarks_imported">書籤已匯入</string>
     <string name="bookmarks_imported_body">新的書籤和資料夾在 %1$s 書籤的末尾。復原會再次移除它們。</string>
     <string name="bookmarks_import_undone">已復原匯入：它新增的書籤和資料夾已移除。</string>

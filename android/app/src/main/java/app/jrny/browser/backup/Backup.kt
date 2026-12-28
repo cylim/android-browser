@@ -24,7 +24,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Backup(
     val format: String = FORMAT,
-    val version: Int = VERSION,
+    /** The file's version: 1 unless something in it needs a later one ([versioned]). */
+    val version: Int = 1,
     /** When the backup was made, in milliseconds since the epoch. */
     val createdAt: Long,
     val settings: BackupSettings = BackupSettings(),
@@ -43,9 +44,22 @@ data class Backup(
     /** Set only in a device's sync file (ADR 0014): which device wrote it, and when each thing changed. */
     val sync: BackupSync? = null,
 ) {
+    /**
+     * This backup as it is written: at least version [NESTED_FOLDERS] once a Folder is inside another,
+     * which a reader of version 1 would take for a top-level one (ADR 0021). A backup without one
+     * keeps its version, so an older Okapi still reads it.
+     */
+    fun versioned(): Backup =
+        if (profiles.any { profile -> profile.folders.any { it.parent != null } }) copy(version = maxOf(version, NESTED_FOLDERS)) else this
+
     companion object {
         const val FORMAT = "okapi-backup"
-        const val VERSION = 1
+
+        /** The latest version this Okapi reads. */
+        const val VERSION = 2
+
+        /** The version that brought Folders within Folders. */
+        const val NESTED_FOLDERS = 2
     }
 }
 
@@ -96,6 +110,8 @@ data class BackupSettings(
     val installUpdates: Boolean? = null,
     /** Listen's speed in percent, absent from backups of versions without Listen. */
     val listenRate: Int? = null,
+    /** The address Home opens, absent while there is none and from backups of versions without it. */
+    val homepage: String? = null,
 ) {
     /**
      * [here] with the settings a Replace takes. A value this version doesn't know is the default,
@@ -137,6 +153,7 @@ data class BackupSettings(
             checkForUpdates = checkForUpdates ?: defaults.checkForUpdates,
             installUpdates = installUpdates ?: defaults.installUpdates,
             listenRate = listenRate?.takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
+            homepage = homepage?.let(Settings::homepage),
         )
     }
 }
@@ -174,8 +191,8 @@ data class BackupProfile(
 )
 
 /**
- * A Folder. [position] orders it among the Profile's top-level bookmarks and Folders; Folders and
- * bookmarks share one counter, as in the database.
+ * A Folder. [position] orders it among what its parent holds, or among the Profile's top-level
+ * bookmarks and Folders; Folders and bookmarks share one counter, as in the database.
  */
 @Serializable
 data class BackupFolder(
@@ -185,6 +202,11 @@ data class BackupFolder(
     val createdAt: Long = 0,
     /** The name of the Profile color it is marked with, absent for none and from backups of versions without it. */
     val color: String? = null,
+    /**
+     * The index in its Profile's folders of the Folder it is in, which comes before it, or absent at
+     * the top level and in backups of version 1 (ADR 0021).
+     */
+    val parent: Int? = null,
 )
 
 /** A bookmark, at the top level, or in the Folder at index [folder] of its Profile's folders. */

@@ -18,7 +18,11 @@ import app.jrny.browser.TestPages.onMain
 import app.jrny.browser.data.HistoryPages
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.icons.SiteIconStore
+import app.jrny.browser.library.BookmarkFile
+import app.jrny.browser.library.BookmarkImport
+import app.jrny.browser.library.FileEntry
 import app.jrny.browser.library.HistoryRepository
+import app.jrny.browser.library.PageRanking
 import app.jrny.browser.library.SearchText
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.settings.SearchSuggestions
@@ -28,8 +32,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -69,13 +77,19 @@ class TypingAndStartTest {
         context.deleteSharedPreferences(prefs.toString())
     }
 
-    /** A Profile with a full history, 50,000 visits over 400 sites, and 300 bookmarks, shown in a BrowserState. */
+    /**
+     * A Profile with a full history, 50,000 visits over 400 sites, and the most bookmarks a
+     * Profile keeps, 10,000 in 100 Folders, as an imported file gives, shown in a BrowserState.
+     */
     private fun fullProfile(): BrowserState {
         runBlocking {
             repositories.profiles.ensureFirstProfile("Personal")
             fillHistory(HistoryRepository.MAX_VISITS)
             val personal = repositories.profiles.activeProfile.first()!!.id
-            repeat(300) { repositories.bookmarks.add(personal, "https://${SITES[it]}/", "Bookmark ${SITES[it]}") }
+            val folders = (0 until 100).map { FileEntry.Folder(listOf("Folder $it")) }
+            val marks = (0 until BookmarkImport.MAX_BOOKMARKS).map { FileEntry.Bookmark("https://site$it.example/", "Bookmark site$it", folder = listOf("Folder ${it % 100}")) }
+            val file = BookmarkFile(folders + marks)
+            assertEquals(BookmarkImport.MAX_BOOKMARKS, repositories.bookmarks.importFile(personal, file)!!.bookmarks.size)
         }
         val services = BrowserServices(
             context, repositories, FakeDownloader(), PrivateTabs(), SettingsRepository(prefs), LinkWrapperRepository(prefs),
@@ -135,6 +149,32 @@ class TypingAndStartTest {
         assertTrue("A letter waited ${took.max()} ms: $took", took.max() < MAX_LETTER_MS)
     }
 
+    /**
+     * While letters are typed that match thousands of bookmarks, the main thread keeps drawing:
+     * the ranking runs beside it. How long one ranking of them all takes is printed for the log,
+     * which is what each letter kept the main thread before.
+     */
+    @Test
+    fun theMainThreadKeepsDrawingWhileTenThousandBookmarksAreRanked() {
+        val browser = fullProfile()
+        await("bookmarks") { browser.bookmarks.value.size == BookmarkImport.MAX_BOOKMARKS }
+        val tab = onMain { browser.active.value!!.selected }
+        val word = "site12"
+        val typing = scope.launch { (1..word.length).forEach { letters -> browser.suggest(tab, word.take(letters)) } }
+        val stalls = mutableListOf<Long>()
+        while (typing.isActive) {
+            val start = System.nanoTime()
+            onMain { }
+            stalls += (System.nanoTime() - start) / 1_000_000
+        }
+        val marked = browser.bookmarks.value
+        val start = System.nanoTime()
+        PageRanking.rank("s", PageRanking.candidates(emptyList(), marked), System.currentTimeMillis())
+        val once = (System.nanoTime() - start) / 1_000_000
+        report("10,000 bookmarks: longest wait of the main thread while typing ${stalls.max()} ms over ${stalls.size} checks; one ranking of them all $once ms")
+        assertTrue("The main thread waited ${stalls.max()} ms", stalls.max() < MAX_STALL_MS)
+    }
+
     /** A visit at a full history drops the oldest one, without reading the 50,000 it keeps. */
     @Test
     fun aVisitIsWrittenQuicklyWithAFullHistory() {
@@ -152,6 +192,48 @@ class TypingAndStartTest {
         val kept = runBlocking { repositories.history.search(personal, "", HistoryRepository.MAX_VISITS + 1).first() }
         assertEquals(HistoryRepository.MAX_VISITS, kept.size)
         assertEquals("https://new.example/20", kept.first().url)
+    }
+
+    /**
+     * The history panel scrolled to the end of a full history, then a visit made while it is
+     * open, as a page loads beside it: the visit shows soon, as only the newest page and the ids
+     * of the older ones are read again, not 50,000 rows.
+     */
+    @Test
+    fun theOpenHistoryFollowsAVisitQuicklyWhenScrolledToItsEnd() {
+        val browser = fullProfile()
+        await("active Profile") { browser.active.value != null }
+        val personal = onMain { browser.active.value!!.profile.id }
+        val wanted = MutableStateFlow(HistoryRepository.PAGE)
+        val shown = MutableStateFlow<List<app.jrny.browser.library.Visit>>(emptyList())
+        val reading = CoroutineScope(Dispatchers.Default).launch { repositories.history.browse(personal, "", wanted).collect { shown.value = it } }
+        try {
+            val start = System.nanoTime()
+            runBlocking {
+                while (shown.value.size < HistoryRepository.MAX_VISITS) {
+                    wanted.value = shown.value.size + HistoryRepository.PAGE
+                    withTimeout(10_000) { shown.first { it.size >= minOf(wanted.value, HistoryRepository.MAX_VISITS) } }
+                }
+            }
+            val scrolled = (System.nanoTime() - start) / 1_000_000
+            val took = (1..5).map { i ->
+                val visit = System.nanoTime()
+                runBlocking {
+                    repositories.history.record(personal, "https://loading.example/$i")
+                    withTimeout(10_000) { shown.first { it.first().url == "https://loading.example/$i" } }
+                }
+                (System.nanoTime() - visit) / 1_000_000
+            }
+            // The oldest visits the new ones pushed out leave the list too.
+            val dropped = System.nanoTime()
+            runBlocking { withTimeoutOrNull(10_000) { shown.first { it.size == HistoryRepository.MAX_VISITS } } }
+            assertEquals(HistoryRepository.MAX_VISITS, shown.value.size)
+            val median = took.sorted()[2]
+            report("History scrolled to its 50,000th visit in $scrolled ms; a visit then shows in $took ms, median $median; the oldest left ${(System.nanoTime() - dropped) / 1_000_000} ms later")
+            assertTrue("A visit showed in $median ms in the middle: $took", median < MAX_REREAD_MS)
+        } finally {
+            reading.cancel()
+        }
     }
 
     @Test
@@ -219,7 +301,7 @@ class TypingAndStartTest {
     }
 
     private companion object {
-        /** 400 sites, the first 300 of which are bookmarked. */
+        /** The 400 sites the history visits. Bookmarks site0 to site399 share their addresses. */
         val SITES = (0 until 400).map { if (it == 0) "wikipedia.org" else "site$it.example" }
 
         /** About 30 ms on the emulator. */
@@ -227,6 +309,12 @@ class TypingAndStartTest {
 
         /** A few ms on the emulator. */
         const val MAX_VISIT_MS = 100L
+
+        /** Several frames: a letter ranked on the main thread kept it longer. */
+        const val MAX_STALL_MS = 150L
+
+        /** Several times what the emulator takes. */
+        const val MAX_REREAD_MS = 300L
         const val MAX_LETTER_MS = 1_000L
 
         /** About 500 ms on the emulator. */

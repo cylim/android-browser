@@ -36,6 +36,8 @@
     <string name="out_of_folder">Fora da pasta</string>
     <string name="new_folder">Nova pasta</string>
     <string name="new_folder_ellipsis">Nova pasta…</string>
+    <string name="tree_level">%1$s, nível %2$d</string>
+    <string name="level_alone">Nível %1$d</string>
     <string name="folder_name">Nome da pasta</string>
     <string name="rename_folder">Renomear pasta</string>
     <string name="delete_folder">Excluir pasta</string>
@@ -110,6 +112,7 @@
     <string name="open_in_profile_body">A página abre em uma nova aba no perfil que você escolher. Esta aba continua aberta.</string>
     <string name="incoming_link_opened_in">Aberto em %1$s</string>
     <string name="incoming_link_opened_by_rule">Aberto em %1$s por uma regra</string>
+    <string name="address_covered_by_rule">Uma regra de site abre este site em %1$s</string>
     <string name="always_open_offer">Sempre abrir links de %1$s em %2$s?</string>
     <string name="always">Sempre</string>
     <string name="rule_saved_prompt">Links de %1$s agora abrem em %2$s</string>
@@ -204,6 +207,9 @@
     <string name="compact_tabs">Linhas compactas</string>
     <string name="address_bar_top">Barra de endereço no topo</string>
     <string name="address_bar_top_explanation">No celular e em outras janelas estreitas.</string>
+    <string name="homepage">Página principal</string>
+    <string name="homepage_explanation">Abre pelo menu na aba mostrada. Abas novas abrem a página inicial.</string>
+    <string name="homepage_body">O endereço que “Página principal” no menu abre. Deixe vazio para nenhuma.</string>
     <string name="tab_grid">Mostrar abas em grade</string>
     <string name="compact_tabs_explanation">Cada aba ocupa uma linha, sem o site embaixo, para caberem mais abas. Os botões ficam tão baixos quanto as linhas, então são mais difíceis de tocar.</string>
     <string name="theme_profile_colors">A cor, o emoji e a intensidade da cor de um perfil são definidos ao editar o perfil.</string>
@@ -603,6 +609,7 @@
     <string name="backup_importing">Importando o backup…</string>
     <string name="backup_exported">Backup salvo</string>
     <string name="backup_exported_body">Guarde o arquivo em um lugar seguro: ele contém seu histórico e seus favoritos.</string>
+    <string name="backup_visits_left_out">Com tudo, o arquivo ficaria grande demais para importar de novo. As visitas mais antigas do seu histórico ficaram de fora: %1$d</string>
     <string name="backup_imported">Backup importado</string>
     <string name="backup_merged_body">O que o backup tinha e este dispositivo não tinha agora está aqui.</string>
     <string name="backup_replaced_body">Os perfis do backup substituíram os que estavam aqui.</string>
@@ -692,6 +699,7 @@
     </plurals>
     <string name="notification_downloading_private">Baixando um arquivo</string>
     <string name="notification_downloading_public">Baixando</string>
+    <string name="notification_download_waiting">Aguardando uma conexão para continuar o download</string>
     <string name="notification_private_file">Um arquivo</string>
     <string name="notification_download_done">%1$s foi baixado</string>
     <string name="notification_download_failed">%1$s não foi baixado</string>
@@ -752,6 +760,7 @@
     <string name="update_download_size">O download tem %1$s.</string>
     <string name="update_downloading">Baixando o Okapi %1$s: %2$s de %3$s</string>
     <string name="update_ready">O Okapi %1$s está pronto para instalar.</string>
+    <string name="update_installed">O Okapi foi atualizado para %1$s.</string>
     <string name="update_install">Instalar</string>
     <string name="update_confirming">O Android pergunta se você quer instalar o Okapi %1$s.</string>
     <string name="update_failed_network">O download do Okapi %1$s parou. Verifique a conexão e tente de novo.</string>
@@ -1184,7 +1193,7 @@
     <string name="bookmarks_import_already">Já estão em %1$s, então ficam como estão: %2$d</string>
     <string name="bookmarks_import_not_web">Deixados de fora por não serem endereços web que o Okapi guarda: %1$d</string>
     <string name="bookmarks_import_over_limit">Deixados de fora porque um perfil tem no máximo 10.000 favoritos e 1.000 pastas: %1$d</string>
-    <string name="bookmarks_import_how">Eles entram depois dos favoritos daqui, na ordem do arquivo. Uma pasta dentro de outra entra como uma pasta com o nome do seu caminho, como \"Trabalho / Clientes\". Nenhuma página ou ícone é carregado.</string>
+    <string name="bookmarks_import_how">Eles entram depois dos favoritos daqui, na ordem do arquivo. Uma pasta dentro de outra entra dentro dela, como no arquivo. Nenhuma página ou ícone é carregado.</string>
     <string name="bookmarks_imported">Favoritos importados</string>
     <string name="bookmarks_imported_body">Os favoritos e pastas novos estão no fim dos favoritos de %1$s. Desfazer os tira de novo.</string>
     <string name="bookmarks_import_undone">A importação foi desfeita: os favoritos e pastas que ela adicionou não estão mais aqui.</string>

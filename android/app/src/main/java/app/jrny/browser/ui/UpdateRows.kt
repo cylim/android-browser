@@ -102,6 +102,8 @@ fun SelfUpdateRows(ui: SelfUpdateUi, notice: UpdateNotice, onOpenWeb: (String) -
             onClick = ui.cancel,
         )
         is UpdateState.Ready -> UpdateRow(stringResource(R.string.update_ready, state.version), null, stringResource(R.string.update_install), "about-update-ready", onClick = install)
+        // About shows the version this copy is: the bar at start says it was installed.
+        is UpdateState.Installed -> Unit
         is UpdateState.Confirming -> UpdateRow(stringResource(R.string.update_confirming, state.version), null, stringResource(R.string.update_install), "about-update-confirming", onClick = install)
         is UpdateState.Failed -> {
             val text = when (state.why) {

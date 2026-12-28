@@ -33,8 +33,9 @@ import app.jrny.browser.library.Folder
 
 /**
  * The Profile's bookmarks in the Bookmarks panel (SPEC, "Pinned Tabs"): a search field, then the
- * bookmarks outside a Folder and each Folder under its name. While the field has text, only the
- * bookmarks whose name or address contains it show, in one list. Each row's edit button renames
+ * bookmarks outside a Folder and each Folder under its name, a Folder inside another under its
+ * path, "Work / Clients", after the Folder it is in (ADR 0021). While the field has text, only the
+ * bookmarks whose name, address or Folder contains it show, in one list. Each row's edit button renames
  * the bookmark, changes its address or moves it to a Folder, as its Pinned Tab's menu does. Each
  * Folder's heading has a button that renames or deletes the Folder, as in the Tab list.
  */
@@ -54,13 +55,8 @@ fun BookmarkList(
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
     dialog?.let { PinDialogs(it, pins, onDialog = { next -> dialog = next }, onDone = { dialog = null }) }
     val folders = pins.folders
-    val known = folders.map { it.id }.toSet()
-    val rows: List<Any> = if (query.isBlank()) {
-        bookmarks.filter { it.folderId !in known } + folders.flatMap { folder -> listOf(folder) + bookmarks.filter { it.folderId == folder.id } }
-    } else {
-        val text = query.trim()
-        bookmarks.filter { it.title.contains(text, ignoreCase = true) || it.url.contains(text, ignoreCase = true) }
-    }
+    val built = remember(bookmarks, folders) { BookmarkRows(bookmarks, folders) }
+    val rows: List<Any> = remember(built, query) { if (query.isBlank()) built.all else built.matching(query) }
     if (bookmarks.isNotEmpty()) PanelSearchField(query, { query = it }, R.string.search_bookmarks, "bookmark-search")
     if (rows.isEmpty()) {
         Text(
@@ -72,9 +68,9 @@ fun BookmarkList(
         return
     }
     LazyColumn(contentPadding = contentPadding, modifier = Modifier.testTag("panel-list")) {
-        items(rows, key = { if (it is Folder) "folder-${it.id}" else (it as Bookmark).id }) { row ->
+        items(rows, key = { if (it is FolderHeadingRow) "folder-${it.folder.id}" else (it as Bookmark).id }) { row ->
             when (row) {
-                is Folder -> FolderHeading(row, pins) { dialog = it }
+                is FolderHeadingRow -> FolderHeading(row.folder, row.path, pins) { dialog = it }
                 is Bookmark -> PanelRow(
                     title = row.title,
                     url = row.url,
@@ -129,13 +125,16 @@ private fun EditButton(bookmark: Bookmark, onDialog: (PinDialog) -> Unit) {
     }
 }
 
-/** A Folder's name over its bookmarks, with a button that renames or deletes it. Its bookmarks stay when it goes. */
+/**
+ * A Folder's [path] over its bookmarks, with a button that renames, moves or deletes it. What it
+ * holds stays when it goes.
+ */
 @Composable
-private fun FolderHeading(folder: Folder, pins: PinsUi, onDialog: (PinDialog) -> Unit) {
+private fun FolderHeading(folder: Folder, path: String, pins: PinsUi, onDialog: (PinDialog) -> Unit) {
     var open by remember { mutableStateOf(false) }
     // The button sits on the heading's text line, at the end, where the rows' buttons are.
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-        Box(Modifier.weight(1f)) { PanelHeading(folder.name, tag = "bookmark-folder") }
+        Box(Modifier.weight(1f)) { PanelHeading(path, tag = "bookmark-folder") }
         Box(Modifier.padding(end = PANEL_ICON_INSET)) {
             IconButton(onClick = { open = true }, modifier = Modifier.testTag("bookmark-folder-edit")) {
                 Icon(Icons.Filled.MoreVert, stringResource(R.string.edit_folder, folder.name))
@@ -148,6 +147,14 @@ private fun FolderHeading(folder: Folder, pins: PinsUi, onDialog: (PinDialog) ->
                         onDialog(PinDialog.RenameFolder(folder))
                     },
                     modifier = Modifier.testTag("folder-rename"),
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.move_to_folder)) },
+                    onClick = {
+                        open = false
+                        onDialog(PinDialog.MoveFolder(folder))
+                    },
+                    modifier = Modifier.testTag("folder-move"),
                 )
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.delete_folder)) },

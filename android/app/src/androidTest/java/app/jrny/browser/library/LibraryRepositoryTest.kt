@@ -9,7 +9,9 @@ import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileIcon
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.ProfileRepository
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -46,6 +48,50 @@ class LibraryRepositoryTest {
         assertEquals("https://example.com/599", all.first().url)
         assertEquals("https://example.com/0", all.last().url)
         assertEquals(200, history.search(personal, "", limit = 200).first().size)
+    }
+
+    /**
+     * The history panel's pages: read on from where the list ends, the newest page kept live,
+     * and older pages following a visit that goes, one that a sync brings back among them and
+     * the oldest one that a full history drops.
+     */
+    @Test
+    fun theHistoryReadsOnFromWhereItEndsAndFollowsWhatChanges() = runBlocking {
+        val dao = database.history()
+        (1..1_000).forEach { n -> dao.record(HistoryEntity(profileId = 1, url = "https://example.com/$n", title = if (n % 2 == 0) "Even $n" else "Odd $n", visitedAt = n * 10L), HistoryBound(most = 1_000)) }
+        suspend fun all(query: String) = history.search(personal, query, limit = HistoryRepository.MAX_VISITS).first()
+        val wanted = MutableStateFlow(HistoryRepository.PAGE)
+        val shown = MutableStateFlow<List<Visit>?>(null)
+        val reading = launch(kotlinx.coroutines.Dispatchers.Default) { history.browse(personal, "", wanted).collect { shown.value = it } }
+        suspend fun until(why: String, ok: (List<Visit>) -> Boolean): List<Visit> =
+            kotlinx.coroutines.withTimeoutOrNull(10_000) { shown.first { it != null && ok(it) } } ?: error("$why: ${shown.value?.size} shown")
+        assertEquals(all("").take(200), until("first page") { it.size == 200 })
+        wanted.value = 1_000
+        assertEquals(all(""), until("every page") { it.size == 1_000 })
+
+        // A new visit shows at the top, and nothing between the pages goes missing.
+        dao.record(HistoryEntity(profileId = 1, url = "https://example.com/new", visitedAt = 20_000), HistoryBound(most = 1_001))
+        assertEquals(all(""), until("the new visit") { it.first().url == "https://example.com/new" })
+        // A visit in an older page goes.
+        val gone = all("").first { it.url == "https://example.com/300" }
+        history.delete(listOf(gone))
+        assertEquals(all(""), until("the removed visit") { gone !in it })
+        // A sync brings it back among the older pages.
+        dao.record(HistoryEntity(profileId = 1, url = gone.url, title = gone.title, visitedAt = gone.visitedAt), HistoryBound(most = 1_001))
+        assertEquals(all(""), until("the synced visit") { list -> list.any { it.url == gone.url } })
+        // A full history drops its oldest visit when one more is made.
+        dao.record(HistoryEntity(profileId = 1, url = "https://example.com/newer", visitedAt = 20_001), HistoryBound(most = 1_001))
+        assertEquals(all(""), until("the oldest dropped") { list -> list.none { it.url == "https://example.com/1" } && list.first().url.endsWith("newer") })
+        reading.cancel()
+
+        // A search pages the same way.
+        val odd = MutableStateFlow(HistoryRepository.PAGE)
+        val found = MutableStateFlow<List<Visit>?>(null)
+        val searching = launch(kotlinx.coroutines.Dispatchers.Default) { history.browse(personal, "ODD", odd).collect { found.value = it } }
+        odd.value = 10_000
+        val expected = all("odd")
+        assertEquals(expected, kotlinx.coroutines.withTimeoutOrNull(10_000) { found.first { it?.size == expected.size } })
+        searching.cancel()
     }
 
     @Test

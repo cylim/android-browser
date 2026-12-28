@@ -11,6 +11,7 @@ import app.jrny.browser.data.SiteRuleEntity
 import app.jrny.browser.data.SiteSettingEntity
 import app.jrny.browser.data.TabEntity
 import app.jrny.browser.library.FolderName
+import app.jrny.browser.library.FolderTree
 import app.jrny.browser.library.HistoryRepository
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileEmoji
@@ -182,7 +183,13 @@ class Backups(
     private fun ProfileRows.toBackup(active: Long?): BackupProfile {
         val stored = profile.icon
         val emoji = stored.takeIf { it.startsWith(ProfileRepository.EMOJI) }?.removePrefix(ProfileRepository.EMOJI)
-        val folderIndex = folders.mapIndexed { index, folder -> folder.id to index }.toMap()
+        // Each Folder before the Folders it holds, so a parent's index comes first (ADR 0021).
+        val known = folders.map { it.id }.toSet()
+        val inParent = folders.groupBy { it.parentId?.takeIf(known::contains) }
+        val placed = HashSet<Long>()
+        fun under(parent: Long?): List<FolderEntity> = inParent[parent].orEmpty().filter { placed.add(it.id) }.flatMap { listOf(it) + under(it.id) }
+        val ordered = under(null)
+        val folderIndex = ordered.mapIndexed { index, folder -> folder.id to index }.toMap()
         val bookmarkUrl = bookmarks.associate { it.id to it.url }
         val selected = tabs.maxByOrNull { it.lastUsed }?.id
         return BackupProfile(
@@ -194,7 +201,7 @@ class Backups(
             active = profile.id == active,
             push = profile.push,
             clearOnClose = profile.clearOnClose,
-            folders = folders.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt, it.color) },
+            folders = ordered.map { BackupFolder(it.name, it.position, it.collapsed, it.createdAt, it.color, it.parentId?.let(folderIndex::get)) },
             bookmarks = bookmarks.map { BackupBookmark(it.url, it.title, it.createdAt, it.folderId?.let(folderIndex::get), it.position) },
             history = history.map { BackupVisit(it.url, it.title, it.visitedAt) },
             tabs = tabs.map {
@@ -227,7 +234,8 @@ class Backups(
             clearOnClose = clearOnClose,
             syncId = id?.takeIf(::isSyncId) ?: app.jrny.browser.data.newSyncId(),
         )
-        // Local ids start at 1: 0 would read as "none".
+        // Local ids start at 1: 0 would read as "none". A parent comes before its child, or the Folder is at the top level.
+        val parents = FolderTree.parents(folders.map { it.parent })
         val folders = folders.mapIndexed { index, folder ->
             FolderEntity(
                 id = index + 1L,
@@ -238,6 +246,7 @@ class Backups(
                 createdAt = folder.createdAt,
                 // Only a color this version knows; another name is no color.
                 color = ProfileColor.named(folder.color)?.name,
+                parentId = parents[index]?.let { it + 1L },
             )
         }
         val bookmarks = bookmarks.filter { isWeb(it.url) }.distinctBy { it.url }.mapIndexed { index, bookmark ->
@@ -327,6 +336,7 @@ class Backups(
         checkForUpdates = checkForUpdates,
         installUpdates = installUpdates,
         listenRate = listenRate,
+        homepage = homepage,
     )
 
     private companion object {

@@ -28,6 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.jrny.browser.library.Visit
 import app.jrny.browser.ui.theme.JrnyTheme
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,9 +55,11 @@ class HistoryUiTest {
             LibraryPanel(
                 panel = Panel.History,
                 library = LibraryUi(
-                    history = { query, limit ->
-                        asked += query to limit
-                        flowOf(visits.filter { it.title.contains(query, ignoreCase = true) }.take(limit))
+                    history = { query, wanted ->
+                        wanted.map { limit ->
+                            asked += query to limit
+                            visits.filter { it.title.contains(query, ignoreCase = true) }.take(limit)
+                        }
                     },
                     deleteVisits = { removed += it },
                     deleteSite = { removedSites += it },

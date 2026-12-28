@@ -55,6 +55,7 @@ import app.jrny.browser.backup.ImportMode
 import app.jrny.browser.download.DownloadStatus
 import app.jrny.browser.LocalShortcutRequests
 import app.jrny.browser.R
+import app.jrny.browser.address.WebAddress
 import androidx.compose.ui.res.stringResource
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.tab.Tab
@@ -169,6 +170,8 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         openIn = { browser.openInProfile(current.selected, it) },
         linkOffer = browser.linkOffer?.takeIf { it.tab == current.selected.id },
         dismissIncomingLink = browser::dismissIncomingLink,
+        addressLoaded = { browser.addressLoaded(current.selected, it) },
+        withoutTracking = browser::withoutTracking,
         acceptRuleOffer = browser::acceptRuleOffer,
         recording = browser::recordingIn,
         pins = PinsUi(
@@ -191,10 +194,11 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             setFolderColor = browser::setFolderColor,
             deleteFolder = browser::deleteFolder,
             reorder = { browser.reorderPinned(profile, it) },
-            reorderIn = { browser.reorderFolder(profile, it) },
             openHere = { browser.openPinnedHere(profile, current.selected, it) },
             moveTab = browser::moveTabToFolder,
             addFolderWithTabs = { name, tabs -> browser.addFolderWithTabs(profile, name, tabs) },
+            addFolderIn = { name, parent -> browser.addFolder(profile, name, parent = parent) },
+            moveFolder = browser::moveFolder,
         ),
     )
 
@@ -706,6 +710,7 @@ fun BrowserWindow(
     val load: (String?) -> Unit = { address ->
         if (address != null) {
             tab.load(address)
+            tabs.addressLoaded(address)
             draft.value = null
             suggestions = emptyList()
             // As after Go: the page takes the focus, and the keyboard closes.
@@ -860,6 +865,7 @@ fun BrowserWindow(
                         extensions = Extensions.installed.filter { it.metaData.enabled }
                             .mapNotNull { extension -> Extensions.buttonFor(extension, tab.session)?.let { extension to it } },
                         onExtension = { Extensions.openPopup(it, tab.session) },
+                        onHome = settings.settings.homepage?.let { home -> { load(home) } },
                     )
                 },
                 findBar = if (tab.findInPage.state != null) {
@@ -893,7 +899,7 @@ fun BrowserWindow(
                         if (links.signInNotice && !private) add(PageBar.SignInNotice)
                         if (behind != null) add(PageBar.OpenedBehind)
                         // With one Profile there's nowhere to move the page to, so nothing to offer.
-                        if (offer is LinkOffer.Opened && profiles.all.size > 1) add(PageBar.IncomingLink)
+                        if ((offer is LinkOffer.Opened || offer is LinkOffer.Covered) && profiles.all.size > 1) add(PageBar.IncomingLink)
                         if (offer is LinkOffer.Always) add(PageBar.RuleOffer)
                         if (offer is LinkOffer.RuleSaved) add(PageBar.RuleSaved)
                         // An Incoming Link's own offer comes before the page's.
@@ -1021,10 +1027,11 @@ fun BrowserWindow(
                             )
                         }
                         PageBar.IncomingLink -> IncomingLinkPrompt(
-                            profiles.active.name,
+                            (offer as? LinkOffer.Covered)?.profile?.name ?: profiles.active.name,
                             onMove = { pick = ProfilePick.Move },
                             onDismiss = tabs.dismissIncomingLink,
-                            byRule = (offer as LinkOffer.Opened).rule != null,
+                            byRule = (offer as? LinkOffer.Opened)?.rule != null,
+                            covered = offer is LinkOffer.Covered,
                         )
                         PageBar.RuleOffer -> (offer as LinkOffer.Always).let {
                             SiteRuleOfferPrompt(it.pattern.text, it.profile.name, onAlways = tabs.acceptRuleOffer, onDismiss = tabs.dismissIncomingLink)
@@ -1047,6 +1054,8 @@ fun BrowserWindow(
                             UpdatePrompt(
                                 links.update,
                                 action = when {
+                                    // Only said: there is nothing to do.
+                                    links.update is UpdateNotice.Installed -> null
                                     links.update is UpdateNotice.Ready -> stringResource(R.string.update_install)
                                     downloads -> stringResource(R.string.download)
                                     else -> stringResource(R.string.get_newest_version)
@@ -1094,7 +1103,16 @@ fun BrowserWindow(
                     null
                 },
                 pasteAndGo = if (pasteOffered && typed.let { it != null && (it.isEmpty() || it == tab.url) }) {
-                    { modifier -> PasteAndGoRow(onPaste = { openSuggestion(Suggestion(it, null, Suggestion.Kind.Search)) }, modifier) }
+                    { modifier ->
+                        PasteAndGoRow(
+                            onPaste = { copied ->
+                                // A copied link loses its tracking parameters, as a tapped one does. Other text is searched for as typed.
+                                val address = AddressInput.toAddress(copied, "search:%s")?.takeIf(WebAddress::isWebAddress)
+                                if (address != null) load(tabs.withoutTracking(address)) else openSuggestion(Suggestion(copied, null, Suggestion.Kind.Search))
+                            },
+                            modifier,
+                        )
+                    }
                 } else {
                     null
                 },

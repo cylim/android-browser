@@ -208,7 +208,14 @@ fun BackupStepDialog(ui: BackupUi) {
         BackupStep.Exporting -> Working(R.string.backup_exporting)
         BackupStep.Reading -> Working(R.string.backup_reading)
         BackupStep.Importing -> Working(R.string.backup_importing)
-        BackupStep.Exported -> Done(R.string.backup_exported, stringResource(R.string.backup_exported_body), ui.dismiss)
+        is BackupStep.Exported -> Done(
+            R.string.backup_exported,
+            listOfNotNull(
+                stringResource(R.string.backup_exported_body),
+                step.visitsLeftOut.takeIf { it > 0 }?.let { stringResource(R.string.backup_visits_left_out, it) },
+            ).joinToString("\n\n"),
+            ui.dismiss,
+        )
         is BackupStep.Imported -> Done(
             R.string.backup_imported,
             stringResource(if (step.mode == ImportMode.Replace) R.string.backup_replaced_body else R.string.backup_merged_body),
@@ -618,6 +625,7 @@ private fun changedSettings(here: Settings, incoming: Settings): List<Change> {
             add(R.string.reader_options, stringResource(R.string.setting_change, stringResource(R.string.reader_options), listOf(font, stringResource(R.string.percent, reader.size), background).joinToString()))
         }
         if (incoming.addressBarTop != here.addressBarTop) add(R.string.address_bar_top, stringResource(R.string.setting_change, stringResource(R.string.address_bar_top), incoming.addressBarTop.word()))
+        if (incoming.homepage != here.homepage) add(R.string.homepage, stringResource(R.string.setting_change, stringResource(R.string.homepage), incoming.homepage ?: off))
         if (incoming.tabGrid != here.tabGrid) add(R.string.tab_grid, stringResource(R.string.setting_change, stringResource(R.string.tab_grid), incoming.tabGrid.word()))
     }
     return lines.map { (setting, line) -> Change(line, weakens = setting in weakening) }

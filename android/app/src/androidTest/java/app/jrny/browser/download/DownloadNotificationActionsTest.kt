@@ -78,7 +78,12 @@ class DownloadNotificationActionsTest {
     }
 
     /** A file of the Active Profile's list, from the test's server, whose first 4 bytes arrived. */
-    private fun listed(failing: Boolean): String {
+    /**
+     * A listed file. With [listedOnceFailed] its row comes after its connection broke, so the
+     * window, which goes on with a listed file by itself once a network is there, leaves it to
+     * the notification's Retry.
+     */
+    private fun listed(failing: Boolean, listedOnceFailed: Boolean = false): String {
         var profile: app.jrny.browser.profile.ProfileId? = null
         compose.waitUntil(10_000) {
             compose.activityRule.scenario.onActivity { profile = it.browser!!.activeProfile.value?.id }
@@ -87,6 +92,7 @@ class DownloadNotificationActionsTest {
         val name = "jrny-test-${System.nanoTime()}.txt"
         val file = downloader.receive(name, "text/plain", 10, Start(failing), FileNotice(private = false, locked = false, resumable = true))!!
         files += file
+        if (listedOnceFailed) await("failed", timeoutMs = 10_000) { downloader.savedStatus(file).failure == Failure.Network }
         runBlocking { repositories.downloads.addSaved(profile!!, file, DownloadRequest(server.url("/report.txt"), name, "text/plain", 10, validator = "\"v1\"")) }
         return file
     }
@@ -160,8 +166,7 @@ class DownloadNotificationActionsTest {
 
     @Test
     fun retryOnTheNotificationOfAFileWhoseConnectionBrokeFinishesIt() {
-        val file = listed(failing = true)
-        await("failed", timeoutMs = 10_000) { downloader.savedStatus(file).failure == Failure.Network }
+        val file = listed(failing = true, listedOnceFailed = true)
 
         val retry = endedButton(file)
         assertEquals("Retry", retry.title.toString())

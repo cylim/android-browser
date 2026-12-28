@@ -22,6 +22,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -71,8 +72,8 @@ class PinnedUiTest {
     private val mail = Bookmark(2, "https://mail.example.com/", "Mail")
     private val board = Bookmark(3, "https://board.example.com/", "Board", folderId = 5)
     private val later = listOf(Bookmark(4, "https://a.example.org/", "Article", folderId = 6), Bookmark(7, "https://b.example.org/", "Essay", folderId = 6))
-    private val work = Folder(5, "Work", bookmarks = listOf(board))
-    private val reading = Folder(6, "Reading", collapsed = true, bookmarks = later)
+    private val work = Folder(5, "Work", items = listOf(PinnedItem.Page(board)))
+    private val reading = Folder(6, "Reading", collapsed = true, items = later.map { PinnedItem.Page(it) })
     private var items by mutableStateOf<List<PinnedItem>>(listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(work), PinnedItem.Group(reading)))
 
     /** Docs is open, and its Tab has moved on to another page of the site. Board is open on its own page. */
@@ -98,7 +99,8 @@ class PinnedUiTest {
     private val collapsed = mutableListOf<Pair<Folder, Boolean>>()
     private val deletedFolders = mutableListOf<Folder>()
     private val reorderedTop = mutableListOf<List<PinnedItem>>()
-    private val reorderedInFolder = mutableListOf<List<Bookmark>>()
+    private val movedFolders = mutableListOf<Pair<Folder, Folder?>>()
+    private val addedInside = mutableListOf<Pair<String, Folder>>()
     private val movedTabs = mutableListOf<Pair<TabId, Folder?>>()
     private val foldersWithTab = mutableListOf<Pair<String, TabId>>()
     private val closedTogether = mutableListOf<List<TabId>>()
@@ -143,7 +145,8 @@ class PinnedUiTest {
                             setCollapsed = { folder, hidden -> collapsed += folder to hidden },
                             deleteFolder = { deletedFolders += it },
                             reorder = { reorderedTop += it },
-                            reorderIn = { reorderedInFolder += it },
+                            addFolderIn = { name, parent -> addedInside += name to parent },
+                            moveFolder = { folder, into -> movedFolders += folder to into },
                             moveTab = { tab, folder -> movedTabs += tab.id to folder },
                             addFolderWithTabs = { name, tabs -> foldersWithTab += name to tabs.single().id },
                         ),
@@ -331,7 +334,7 @@ class PinnedUiTest {
     fun pinnedTabsAndFoldersMoveUpAndDownWithinTheirList() {
         // Board gets company in its Folder.
         val notes = Bookmark(9, "https://notes.example.com/", "Notes", folderId = 5)
-        val both = work.copy(bookmarks = listOf(board, notes))
+        val both = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Page(notes)))
         items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(both), PinnedItem.Group(reading))
         show(TABLET_LANDSCAPE)
 
@@ -350,8 +353,8 @@ class PinnedUiTest {
         pin(notes).performTouchInput { longClick() }
         compose.onNodeWithTag("pinned-down").assertDoesNotExist()
         compose.onNodeWithTag("pinned-up").performClick()
-        assertEquals(listOf(listOf(notes, board)), reorderedInFolder)
-        assertEquals(2, reorderedTop.size)
+        assertEquals(listOf(PinnedItem.Page(notes), PinnedItem.Page(board)), reorderedTop.last())
+        assertEquals(3, reorderedTop.size)
     }
 
     /** Holds the row until it lifts, drags it [by] down (or up, when negative) in small steps, and lets go. */
@@ -430,24 +433,103 @@ class PinnedUiTest {
         show(TABLET_LANDSCAPE)
         pin(board).holdAndDrag(70.dp)
         assertEquals(listOf<Pair<Bookmark, Folder?>>(board to null), moved)
-        assertEquals(emptyList<List<Bookmark>>(), reorderedInFolder)
+        assertEquals(emptyList<List<PinnedItem>>(), reorderedTop)
     }
 
     @Test
     fun rowsOfAFolderAreDraggedWithinItAndAFolderAmongTheTopLevel() {
         val notes = Bookmark(9, "https://notes.example.com/", "Notes", folderId = 5)
-        val both = work.copy(bookmarks = listOf(board, notes))
+        val both = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Page(notes)))
         items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(both), PinnedItem.Group(reading))
         show(TABLET_LANDSCAPE)
 
         pin(board).holdAndDrag(60.dp)
-        assertEquals("moved instead: $moved", listOf(listOf(notes, board)), reorderedInFolder)
+        assertEquals("moved instead: $moved", listOf(listOf(PinnedItem.Page(notes), PinnedItem.Page(board))), reorderedTop)
         assertEquals(emptyList<Pair<Bookmark, Folder?>>(), moved)
 
         // The closed Folder at the end goes up past the open one: past that Folder's own row,
         // which is above its two Pinned Tabs.
         folder(reading).holdAndDrag((-180).dp)
-        assertEquals(listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(reading)), reorderedTop.single().take(3))
+        assertEquals(listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(reading)), reorderedTop.last().take(3))
+    }
+
+    /** Work holds Board and the Folder Clients, which holds Alpha. */
+    private val alpha = Bookmark(21, "https://alpha.example.com/", "Alpha", folderId = 20)
+    private val clients = Folder(20, "Clients", items = listOf(PinnedItem.Page(alpha)), parentId = 5)
+    private val nested = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Group(clients)))
+
+    private val brief = TestTabs.tab(17, "Brief", "https://brief.example.com/").copy(folderId = 20)
+
+    private fun showNested() {
+        items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(nested), PinnedItem.Group(reading))
+        show(TABLET_LANDSCAPE, all = listOf(docsTab, news, boardTab, brief))
+    }
+
+    private fun leftOf(text: String) = compose.onNodeWithText(text, useUnmergedTree = true).getUnclippedBoundsInRoot().left
+
+    @Test
+    fun aFolderInAFolderIsListedUnderItOneStepInAndSaysItsLevel() {
+        showNested()
+        assertTrue(top("folder-row-5") < top("pinned-row-3"))
+        assertTrue(top("pinned-row-3") < top("folder-row-20"))
+        assertTrue(top("folder-row-20") < top("pinned-row-21"))
+        assertTrue(top("pinned-row-21") < top("folder-row-6"))
+        // One indent, two steps of the 8dp grid, in at each level. The forced tablet size scales
+        // the density a little on a phone, so each step is checked to within 1.5dp.
+        val step = leftOf("Clients") - leftOf("Work")
+        assertEquals(FOLDER_INDENT.value, step.value, 1.5f)
+        assertEquals(FOLDER_INDENT.value, (leftOf("Alpha") - leftOf("Board")).value, 1.5f)
+        // TalkBack hears the level below the top.
+        folder(work).assert(state("Showing its Tabs"))
+        folder(clients).assert(state("Showing its Tabs, level 2"))
+        pin(board).assert(state("Open, level 2"))
+        pin(alpha).assert(state("Closed, level 3"))
+        // A Tab in Clients is listed after Alpha, at Alpha's level.
+        assertTrue(top("pinned-row-21") < top("tab-row-17"))
+        assertTrue(top("tab-row-17") < top("folder-row-6"))
+        compose.onNodeWithTag("tab-row-17").assert(state("Level 3"))
+        assertEquals(leftOf("Alpha").value, leftOf("Brief").value, 1.5f)
+        // Collapsed, the outer Folder counts every Pinned Tab in it, at every level, and its Folders' Tabs.
+        items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(nested.copy(collapsed = true)), PinnedItem.Group(reading))
+        compose.waitForIdle()
+        folder(work).assertTextContains("3")
+    }
+
+    @Test
+    fun aFolderMovesIntoAnotherAndGetsAFolderInsideFromItsMenu() {
+        showNested()
+        folder(reading).performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-move").performClick()
+        // Folders in Folders are offered by their path.
+        compose.onNodeWithContentDescription("Work, Clients").performClick()
+        assertEquals(listOf<Pair<Folder, Folder?>>(reading to clients), movedFolders)
+
+        // A Folder is never offered a place in itself or under itself.
+        folder(work).performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-move").performClick()
+        compose.onNodeWithContentDescription("Work, Clients").assertDoesNotExist()
+        compose.onNodeWithText("Cancel").performClick()
+
+        folder(clients).performTouchInput { longClick() }
+        compose.onNodeWithTag("folder-new-inside").performClick()
+        compose.onNodeWithTag("name-field").performTextReplacement("Alpha Co")
+        compose.onNodeWithTag("confirm-name").assertIsEnabled().performSemanticsAction(SemanticsActions.OnClick)
+        Espresso.closeSoftKeyboard()
+        compose.waitUntil(10_000) { addedInside.isNotEmpty() }
+        assertEquals(listOf("Alpha Co" to clients), addedInside)
+    }
+
+    @Test
+    fun aFolderDroppedOnAFolderGoesInAndOneDraggedOutGoesUpALevel() {
+        showNested()
+        // Reading sits right below Work's last row, the Tab Brief: taken up to Work's row.
+        folder(reading).holdAndDrag(top("folder-row-5") - top("folder-row-6"))
+        assertEquals(listOf<Pair<Folder, Folder?>>(reading to nested), movedFolders)
+
+        // Clients, with Alpha and Brief under it, dragged below Work's last row leaves Work for the top level.
+        folder(clients).holdAndDrag(top("folder-row-6") - top("folder-row-20") + 12.dp)
+        assertEquals(clients to null, movedFolders.last())
+        assertEquals(emptyList<List<PinnedItem>>(), reorderedTop)
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.RoomDatabase
 import androidx.room.Transaction
+import app.jrny.browser.library.FolderTree
 import app.jrny.browser.library.ReadingEntity
 
 /**
@@ -203,6 +204,12 @@ abstract class BackupDao(private val database: RoomDatabase) {
 
     private class Target(val id: Long, val merged: Boolean, val rows: ProfileRows)
 
+    /** [folder]'s path among [all]: its parents' names and its own. */
+    private fun pathOf(folder: FolderEntity, all: List<FolderEntity>): List<String> {
+        val byId = all.associateBy { it.id }
+        return generateSequence(folder) { it.parentId?.let(byId::get) }.take(FolderTree.MAX_DEPTH).map { it.name }.toList().asReversed()
+    }
+
     private suspend fun write(target: Target, keepVisits: Int) {
         val profileId = target.id
         val rows = target.rows
@@ -215,11 +222,14 @@ abstract class BackupDao(private val database: RoomDatabase) {
             .mapIndexed { index, (folder, id, _) -> (folder to id) to base + index }
             .toMap()
 
-        val existingFolders = if (target.merged) folders(profileId) else emptyList()
+        // A Folder the Profile has, by its path ignoring case, takes the incoming one's place (ADR 0021).
+        val here = if (target.merged) folders(profileId) else emptyList()
+        val hereByPath = here.reversed().associateBy { FolderTree.key(pathOf(it, here)) }
         val folderIds = mutableMapOf<Long, Long>()
+        // Parents come first, so each one's id here is known before its Folders'.
         rows.folders.forEach { folder ->
-            folderIds[folder.id] = existingFolders.firstOrNull { it.name.equals(folder.name, ignoreCase = true) }?.id
-                ?: insertFolder(folder.copy(id = 0, profileId = profileId, position = places.getValue(true to folder.id)))
+            folderIds[folder.id] = hereByPath[FolderTree.key(pathOf(folder, rows.folders))]?.id
+                ?: insertFolder(folder.copy(id = 0, profileId = profileId, position = places.getValue(true to folder.id), parentId = folder.parentId?.let(folderIds::get)))
         }
 
         val bookmarkIds = mutableMapOf<Long, Long>()

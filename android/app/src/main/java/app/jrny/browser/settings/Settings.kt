@@ -307,8 +307,27 @@ data class Settings(
     val installUpdates: Boolean = false,
     /** How fast Listen reads, in percent of the voice's usual speed, one of [LISTEN_RATES] (SPEC, "Listen"). */
     val listenRate: Int = 100,
+    /**
+     * The address that Home in the page menu opens in the shown Tab, or null while there is none,
+     * as there is at first (SPEC, "Home page"). New Tabs open the Start Page either way.
+     */
+    val homepage: String? = null,
 ) {
     companion object {
+        /**
+         * What the person typed for [homepage] as the web address it opens, or null when it is no
+         * web address: a search, another scheme, an address with a name or password before its
+         * host, or one longer than [MAX_HOMEPAGE].
+         */
+        fun homepage(input: String): String? =
+            app.jrny.browser.address.AddressInput.toAddress(input, "search:%s")?.takeIf { address ->
+                address.length <= MAX_HOMEPAGE && WebAddress.isWebAddress(address) &&
+                    '@' !in address.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
+            }
+
+        /** The longest [homepage] kept, in characters. */
+        const val MAX_HOMEPAGE = 2048
+
         /** A language tag for [alwaysTranslate]: letters and digits in parts, as `zh-Hant`. */
         fun isLanguage(tag: String): Boolean = tag.length <= 35 && LANGUAGE.matches(tag)
 
@@ -405,6 +424,7 @@ class SettingsRepository(
             putBoolean(CHECK_FOR_UPDATES, changed.checkForUpdates)
             putBoolean(INSTALL_UPDATES, changed.installUpdates)
             putInt(LISTEN_RATE, changed.listenRate)
+            putString(HOMEPAGE, changed.homepage)
         }
     }
 
@@ -505,6 +525,7 @@ class SettingsRepository(
             checkForUpdates = preferences.getBoolean(CHECK_FOR_UPDATES, defaults.checkForUpdates),
             installUpdates = preferences.getBoolean(INSTALL_UPDATES, defaults.installUpdates),
             listenRate = preferences.getInt(LISTEN_RATE, defaults.listenRate).takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
+            homepage = preferences.getString(HOMEPAGE, null)?.let(Settings::homepage),
         )
     }
 
@@ -527,6 +548,7 @@ class SettingsRepository(
         const val CLOSE_OLD_TABS = "close_old_tabs"
         const val TAB_GRID = "tab_grid"
         const val ADDRESS_BAR_TOP = "address_bar_top"
+        const val HOMEPAGE = "homepage"
         const val SIDEBAR_COLLAPSED = "sidebar_collapsed"
         const val ENGINE_NOTICE_DISMISSED = "engine_notice_dismissed"
         // A new key: the offer before this one opened uBlock Origin's list, and an install that

@@ -36,6 +36,8 @@
     <string name="out_of_folder">Klasörün dışına</string>
     <string name="new_folder">Yeni klasör</string>
     <string name="new_folder_ellipsis">Yeni klasör…</string>
+    <string name="tree_level">%1$s, düzey %2$d</string>
+    <string name="level_alone">Düzey %1$d</string>
     <string name="folder_name">Klasör adı</string>
     <string name="rename_folder">Klasörü yeniden adlandır</string>
     <string name="delete_folder">Klasörü sil</string>
@@ -107,6 +109,7 @@
     <string name="open_in_profile_body">Sayfa, seçtiğiniz profilde yeni bir sekmede açılır. Bu sekme açık kalır.</string>
     <string name="incoming_link_opened_in">Açıldığı profil: %1$s</string>
     <string name="incoming_link_opened_by_rule">Kurala göre açıldığı profil: %1$s</string>
+    <string name="address_covered_by_rule">Bir site kuralı bu siteyi %1$s içinde açar</string>
     <string name="always_open_offer">%1$s bağlantıları her zaman %2$s profilinde açılsın mı?</string>
     <string name="always">Her zaman</string>
     <string name="rule_saved_prompt">%1$s bağlantıları artık %2$s profilinde açılıyor</string>
@@ -199,6 +202,9 @@
     <string name="compact_tabs">Sıkı satırlar</string>
     <string name="address_bar_top">Adres çubuğu üstte</string>
     <string name="address_bar_top_explanation">Telefonda ve diğer dar pencerelerde.</string>
+    <string name="homepage">Ana sayfa</string>
+    <string name="homepage_explanation">Menüden, gösterilen sekmede açılır. Yeni sekmeler başlangıç sayfasını açar.</string>
+    <string name="homepage_body">Menüdeki Ana sayfa\'nın açtığı adres. Hiçbiri için boş bırakın.</string>
     <string name="tab_grid">Sekmeleri ızgara olarak göster</string>
     <string name="compact_tabs_explanation">Her sekme, altında sitesi olmadan tek satır kaplar, böylece daha fazlası sığar. Düğmeleri satırlar kadar kısadır, bu yüzden dokunmak daha zordur.</string>
     <string name="theme_profile_colors">Profil rengi, emojisi ve renk yoğunluğu profil düzenlenirken ayarlanır.</string>
@@ -590,6 +596,7 @@
     <string name="backup_importing">Yedek içe aktarılıyor…</string>
     <string name="backup_exported">Yedek kaydedildi</string>
     <string name="backup_exported_body">Dosyayı güvenli bir yerde saklayın: geçmişinizi ve yer işaretlerinizi içerir.</string>
+    <string name="backup_visits_left_out">Hepsiyle birlikte dosya yeniden içe aktarılamayacak kadar büyük olurdu. Geçmişinizdeki en eski ziyaretler dışarıda bırakıldı: %1$d</string>
     <string name="backup_imported">Yedek içe aktarıldı</string>
     <string name="backup_merged_body">Yedekte olup bu cihazda olmayanlar artık burada.</string>
     <string name="backup_replaced_body">Yedeğin profilleri buradakilerin yerini aldı.</string>
@@ -673,6 +680,7 @@
     </plurals>
     <string name="notification_downloading_private">Bir dosya indiriliyor</string>
     <string name="notification_downloading_public">İndiriliyor</string>
+    <string name="notification_download_waiting">İndirmeye devam etmek için bağlantı bekleniyor</string>
     <string name="notification_private_file">Bir dosya</string>
     <string name="notification_download_done">%1$s indirildi</string>
     <string name="notification_download_failed">%1$s indirilemedi</string>
@@ -732,6 +740,7 @@
     <string name="update_download_size">İndirme %1$s.</string>
     <string name="update_downloading">Okapi %1$s indiriliyor: %3$s içinden %2$s</string>
     <string name="update_ready">Okapi %1$s yüklenmeye hazır.</string>
+    <string name="update_installed">Okapi %1$s sürümüne güncellendi.</string>
     <string name="update_install">Yükle</string>
     <string name="update_confirming">Android, Okapi %1$s sürümünün yüklenip yüklenmeyeceğini soruyor.</string>
     <string name="update_failed_network">Okapi %1$s indirmesi durdu. Bağlantıyı denetleyip yeniden deneyin.</string>
@@ -1155,7 +1164,7 @@
     <string name="bookmarks_import_already">%1$s profilinde zaten var, olduğu gibi kalacak: %2$d</string>
     <string name="bookmarks_import_not_web">Okapi\'nin sakladığı web adresleri olmadığı için dışarıda bırakıldı: %1$d</string>
     <string name="bookmarks_import_over_limit">Bir profilde en fazla 10.000 yer imi ve 1.000 klasör olduğu için dışarıda bırakıldı: %1$d</string>
-    <string name="bookmarks_import_how">Buradaki yer imlerinden sonra, dosyadaki sırayla gelirler. Başka bir klasörün içindeki klasör, yolunun adını taşıyan tek bir klasör olarak gelir, örneğin \"İş / Müşteriler\". Hiçbir sayfa veya simge yüklenmez.</string>
+    <string name="bookmarks_import_how">Buradaki yer işaretlerinden sonra, dosyadaki sırayla gelirler. Başka bir klasörün içindeki klasör, dosyadaki gibi onun içine gelir. Hiçbir sayfa veya simge yüklenmez.</string>
     <string name="bookmarks_imported">Yer imleri içe aktarıldı</string>
     <string name="bookmarks_imported_body">Yeni yer imleri ve klasörler, %1$s profilinin yer imlerinin sonunda. Geri al onları yeniden kaldırır.</string>
     <string name="bookmarks_import_undone">İçe aktarma geri alındı: eklediği yer imleri ve klasörler kaldırıldı.</string>

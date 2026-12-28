@@ -146,6 +146,17 @@ fun SettingsPanel(
     if (choosingLanguages) {
         WebsiteLanguagesDialog(settings.websiteLanguages, onChange = { list -> ui.update { it.copy(websiteLanguages = list) } }, onDismiss = { choosingLanguages = false })
     }
+    var choosingHomepage by remember { mutableStateOf(false) }
+    if (choosingHomepage) {
+        HomepageDialog(
+            settings.homepage,
+            onChoose = { address ->
+                ui.update { it.copy(homepage = address) }
+                choosingHomepage = false
+            },
+            onDismiss = { choosingHomepage = false },
+        )
+    }
     var choosingAutoplay by remember { mutableStateOf(false) }
     if (choosingAutoplay) {
         AutoplayDialog(
@@ -410,6 +421,13 @@ fun SettingsPanel(
                 checked = settings.addressBarTop,
                 tag = "setting-address-bar-top",
             ) { on -> ui.update { it.copy(addressBarTop = on) } }
+            Link(
+                title = R.string.homepage,
+                explanation = stringResource(R.string.homepage_explanation),
+                value = homepageLabel(settings.homepage),
+                tag = "setting-homepage",
+                onClick = { choosingHomepage = true },
+            )
             Toggle(
                 title = R.string.inactive_tabs_setting,
                 explanation = stringResource(R.string.inactive_tabs_explanation),
@@ -515,6 +533,22 @@ fun SettingsPanel(
                 tag = "setting-clear-data",
                 onClick = { clearing = true },
             )
+            // A bookmark file holds the Active Profile's bookmarks only, so its rows are this Profile's.
+            Link(
+                title = R.string.export_bookmarks,
+                explanation = stringResource(R.string.export_bookmarks_explanation, profileName),
+                value = "",
+                tag = "setting-export-bookmarks",
+                onClick = { saveBookmarks.launch(bookmarksFileName()) },
+            )
+            Link(
+                title = R.string.import_bookmarks,
+                explanation = stringResource(R.string.import_bookmarks_explanation, profileName),
+                value = "",
+                tag = "setting-import-bookmarks",
+                // Some file managers call a .html file something else.
+                onClick = { openBookmarks.launch(arrayOf(BOOKMARKS_TYPE, "application/xhtml+xml", "application/octet-stream", "text/plain")) },
+            )
 
             Section(R.string.sync)
             Link(
@@ -540,21 +574,6 @@ fun SettingsPanel(
                 tag = "setting-import-backup",
                 // Some file managers don't call a .json file JSON.
                 onClick = { openBackup.launch(arrayOf(BACKUP_TYPE, "application/octet-stream", "text/plain")) },
-            )
-            Link(
-                title = R.string.export_bookmarks,
-                explanation = stringResource(R.string.export_bookmarks_explanation, profileName),
-                value = "",
-                tag = "setting-export-bookmarks",
-                onClick = { saveBookmarks.launch(bookmarksFileName()) },
-            )
-            Link(
-                title = R.string.import_bookmarks,
-                explanation = stringResource(R.string.import_bookmarks_explanation, profileName),
-                value = "",
-                tag = "setting-import-bookmarks",
-                // Some file managers call a .html file something else.
-                onClick = { openBookmarks.launch(arrayOf(BOOKMARKS_TYPE, "application/xhtml+xml", "application/octet-stream", "text/plain")) },
             )
             if (ui.pendingDeletions > 0) {
                 Note(pluralStringResource(R.plurals.profiles_pending_removal, ui.pendingDeletions, ui.pendingDeletions), "settings-pending-removal")

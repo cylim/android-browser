@@ -11,21 +11,29 @@ import app.jrny.browser.library.SearchText
 
 /**
  * One change a sync makes to a Profile here, named by the Profile's stable id (ADR 0014). Each
- * thing is found by what names it: a Folder by its name ignoring case, a bookmark or a page on the
- * reading list by its address, a visit by its address and time. Values are already checked.
+ * thing is found by what names it: a Folder by its path ignoring case (ADR 0021), a bookmark or a
+ * page on the reading list by its address, a visit by its address and time. Values are already checked.
  */
 sealed interface SyncChange {
     val profile: String
 
     data class Look(override val profile: String, val name: String, val color: String, val icon: String, val tint: String) : SyncChange
 
-    /** [color] is the name of a Profile color, or null for none. */
-    data class Folder(override val profile: String, val name: String, val position: Long, val color: String? = null) : SyncChange
+    /** [color] is the name of a Profile color, or null for none. [parents] names the Folders it is in, top level first. */
+    data class Folder(override val profile: String, val name: String, val position: Long, val color: String? = null, val parents: List<String> = emptyList()) : SyncChange
 
-    data class FolderGone(override val profile: String, val name: String) : SyncChange
+    data class FolderGone(override val profile: String, val name: String, val parents: List<String> = emptyList()) : SyncChange
 
-    /** [folder] is its Folder's name, or null at the top level. */
-    data class Bookmark(override val profile: String, val url: String, val title: String, val createdAt: Long, val folder: String?, val position: Long) : SyncChange
+    /** [folder] is its Folder's name, or null at the top level, and [parents] the names of the Folders that one is in. */
+    data class Bookmark(
+        override val profile: String,
+        val url: String,
+        val title: String,
+        val createdAt: Long,
+        val folder: String?,
+        val position: Long,
+        val parents: List<String> = emptyList(),
+    ) : SyncChange
 
     data class BookmarkGone(override val profile: String, val url: String) : SyncChange
 
@@ -65,8 +73,19 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Query("UPDATE profiles SET name = :name, color = :color, icon = :icon, tint = :tint WHERE id = :id")
     protected abstract suspend fun setLook(id: Long, name: String, color: String, icon: String, tint: String)
 
-    @Query("SELECT id FROM folders WHERE profileId = :profileId AND name = :name COLLATE NOCASE LIMIT 1")
-    protected abstract suspend fun folderOf(profileId: Long, name: String): Long?
+    /** The first of [parentId]'s Folders named [name], ignoring case, or of the top level's with null. */
+    @Query("SELECT id FROM folders WHERE profileId = :profileId AND parentId IS :parentId AND name = :name COLLATE NOCASE ORDER BY id LIMIT 1")
+    protected abstract suspend fun folderIn(profileId: Long, parentId: Long?, name: String): Long?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM folders WHERE parentId = :id)")
+    protected abstract suspend fun holdsFolders(id: Long): Boolean
+
+    /** The Folder at [path], names from the top level down, or null. */
+    private suspend fun folderAt(profileId: Long, path: List<String>): Long? {
+        var at: Long? = null
+        for (name in path) at = folderIn(profileId, at, name) ?: return null
+        return at
+    }
 
     @Insert
     protected abstract suspend fun insertFolder(folder: FolderEntity): Long
@@ -74,14 +93,6 @@ abstract class SyncDao(private val database: RoomDatabase) {
     @Query("UPDATE folders SET name = :name, position = :position, color = :color WHERE id = :id")
     protected abstract suspend fun setFolder(id: Long, name: String, position: Long, color: String?)
 
-    @Query("UPDATE bookmarks SET folderId = NULL WHERE folderId = :folderId")
-    protected abstract suspend fun emptyFolder(folderId: Long)
-
-    @Query("UPDATE tabs SET folderId = NULL WHERE folderId = :folderId")
-    protected abstract suspend fun ungroupTabs(folderId: Long)
-
-    @Query("DELETE FROM folders WHERE id = :id")
-    protected abstract suspend fun deleteFolder(id: Long)
 
     @Query("SELECT id FROM bookmarks WHERE profileId = :profileId AND url = :url")
     protected abstract suspend fun bookmarkOf(profileId: Long, url: String): Long?
@@ -134,7 +145,7 @@ abstract class SyncDao(private val database: RoomDatabase) {
         val ids = mutableMapOf<String, Long?>()
         suspend fun profile(syncId: String): Long? = ids.getOrPut(syncId) { profileOf(syncId)?.takeUnless { isLocked(it) } }
         val visited = mutableSetOf<Long>()
-        changes.sortedBy { ORDER.indexOf(it::class) }.forEach { change ->
+        changes.sortedWith(compareBy({ ORDER.indexOf(it::class) }, ::depthOrder)).forEach { change ->
             if (change is SyncChange.Look) {
                 val id = profile(change.profile)
                 if (id != null) {
@@ -150,15 +161,23 @@ abstract class SyncDao(private val database: RoomDatabase) {
             val id = profile(change.profile) ?: return@forEach
             when (change) {
                 is SyncChange.Look -> Unit
-                is SyncChange.Folder -> folderOf(id, change.name)?.let { setFolder(it, change.name, change.position, change.color) }
-                    ?: insertFolder(FolderEntity(profileId = id, name = change.name, position = change.position, createdAt = now, color = change.color))
-                is SyncChange.FolderGone -> folderOf(id, change.name)?.let { folder ->
-                    emptyFolder(folder)
-                    ungroupTabs(folder)
-                    deleteFolder(folder)
+                is SyncChange.Folder -> {
+                    // A parent another device deleted meanwhile comes back, empty, so the Folder keeps its path (ADR 0021).
+                    var parent: Long? = null
+                    for (name in change.parents) {
+                        parent = folderIn(id, parent, name)
+                            ?: insertFolder(FolderEntity(profileId = id, name = name, position = change.position, createdAt = now, parentId = parent))
+                    }
+                    folderIn(id, parent, change.name)?.let { setFolder(it, change.name, change.position, change.color) }
+                        ?: insertFolder(FolderEntity(profileId = id, name = change.name, position = change.position, createdAt = now, color = change.color, parentId = parent))
                 }
+                // As a person deletes one: what it held goes to its parent. A Folder that still holds
+                // Folders after the deepest went first is the parent of one another device kept or
+                // moved in meanwhile: it stays, and the next sync writes it again, so every device
+                // keeps that Folder's path (ADR 0021).
+                is SyncChange.FolderGone -> folderAt(id, change.parents + change.name)?.takeUnless { holdsFolders(it) }?.let { jrny.bookmarks().deleteFolder(it) }
                 is SyncChange.Bookmark -> {
-                    val folder = change.folder?.let { folderOf(id, it) }
+                    val folder = change.folder?.let { folderAt(id, change.parents + it) }
                     bookmarkOf(id, change.url)?.let { setBookmark(it, change.title, change.createdAt, folder, change.position) }
                         ?: insertBookmark(BookmarkEntity(profileId = id, url = change.url, title = change.title, createdAt = change.createdAt, folderId = folder, position = change.position))
                 }
@@ -182,6 +201,16 @@ abstract class SyncDao(private val database: RoomDatabase) {
     }
 
     private companion object {
+        /**
+         * Among Folders, a parent comes before the Folders it holds, and goes after them, so a Folder
+         * that goes is still found by its path.
+         */
+        fun depthOrder(change: SyncChange): Int = when (change) {
+            is SyncChange.Folder -> change.parents.size
+            is SyncChange.FolderGone -> -change.parents.size
+            else -> 0
+        }
+
         /** Profiles first, then Folders, so a bookmark finds its Folder, and a Folder goes only once its bookmarks have moved. */
         val ORDER = listOf(
             SyncChange.Look::class, SyncChange.Folder::class, SyncChange.Bookmark::class, SyncChange.BookmarkGone::class,

@@ -32,6 +32,9 @@ interface AppUpdater {
 
     /** Hands the version that is ready to Android's installer, which asks the person. */
     fun install()
+
+    /** The person has read that a version was installed ([UpdateState.Installed]): it isn't said again. */
+    fun acknowledge() {}
 }
 
 /** What the installer is doing (ADR 0020). */
@@ -47,6 +50,9 @@ sealed interface UpdateState {
 
     /** Android's installer has [version] and asks the person whether to install it. */
     data class Confirming(val version: String) : UpdateState
+
+    /** Android installed [version], which this copy now is. Said once, until [AppUpdater.acknowledge]. */
+    data class Installed(val version: String) : UpdateState
 
     /** [version] wasn't installed, for [why]. Nothing of it is kept. */
     data class Failed(val version: String, val why: UpdateFailure, val needed: Long = 0) : UpdateState

@@ -20,10 +20,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps the app's process running while files are written into Downloads, so a download goes on
- * after the person leaves the app (SPEC, "Browsing features"). The engine holds each file's body
- * as a stream in this process, so the work can't move to a job that Android schedules later: a
- * foreground service of type `dataSync` holds it instead, with a notification of the progress.
- * It stops once nothing is written.
+ * after the person leaves the app (SPEC, "Browsing features"), on Android 13 and older
+ * ([DownloadGuard]). The engine holds each file's body as a stream in this process: a foreground
+ * service of type `dataSync` holds it, with a notification of the progress, and while a file a
+ * broken connection stopped waits for the network ([DownloadWaits]). It stops once nothing is
+ * written or waits.
  */
 class DownloadService : Service() {
 
@@ -38,7 +39,7 @@ class DownloadService : Service() {
         lastStart = startId
         if (updates?.isActive != true) {
             updates = scope.launch {
-                while (SystemDownloader.writing.isNotEmpty()) {
+                while (DownloadGuard.busy()) {
                     DownloadNotifications.manager(this@DownloadService).notify(DownloadNotifications.PROGRESS_ID, DownloadNotifications.progress(this@DownloadService))
                     delay(UPDATE_MS)
                 }
@@ -112,6 +113,8 @@ object DownloadNotifications {
             )
         }
         val title = when {
+            // Nothing is written: a file waits for the connection to come back.
+            files.isEmpty() -> context.getString(R.string.notification_download_waiting)
             single == null -> context.resources.getQuantityString(R.plurals.notification_downloading_files, files.size, files.size)
             !single.notice.named -> context.getString(R.string.notification_downloading_private)
             else -> context.getString(R.string.downloading_file, single.fileName)
@@ -128,8 +131,8 @@ object DownloadNotifications {
         )
         return builder(context, RUNNING, title)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setPublicVersion(builder(context, RUNNING, context.getString(R.string.notification_downloading_public)).build())
-            .setProgress(100, percent, !known)
+            .setPublicVersion(builder(context, RUNNING, if (files.isEmpty()) title else context.getString(R.string.notification_downloading_public)).build())
+            .apply { if (files.isNotEmpty()) setProgress(100, percent, !known) }
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openApp(context))

@@ -211,6 +211,38 @@ class SelfUpdateTest {
         }
     }
 
+    /**
+     * Android installs the version Okapi handed it and ends the process before its answer comes:
+     * the next start says once which version was installed, and nothing of the file is left.
+     */
+    @Test
+    fun theStartAfterAnUpdateSaysOnceThatItWasInstalled() {
+        dir.mkdirs()
+        File(dir, "ready.apk").writeBytes(apk("same"))
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).edit()
+            .putString("ready_version", "0.1.0").putLong("ready_code", own.versionCode)
+            .putInt("session", 4242).putString("session_version", "0.1.0").commit()
+        FileServer(mapOf()).use { github ->
+            val updater = updater(github)
+            assertEquals(UpdateState.Installed("0.1.0"), updater.state.value)
+            assertTrue(dir.list().orEmpty().isEmpty())
+            runBlocking(Dispatchers.Main) { updater.acknowledge() }
+            assertEquals(UpdateState.Idle, updater.state.value)
+            // Said once: the next start says nothing.
+            assertEquals(UpdateState.Idle, updater(github).state.value)
+        }
+    }
+
+    /** Android's answer that it installed the version, if it comes before the process ends, says so too. */
+    @Test
+    fun androidsAnswerThatItInstalledSaysSo() {
+        FileServer(mapOf()).use { github ->
+            val updater = updater(github)
+            updater.answered(android.content.pm.PackageInstaller.STATUS_SUCCESS, needed = false)
+            assertEquals(UpdateState.Installed(NEWER), updater.state.value)
+        }
+    }
+
     /** Android's word on the session Okapi committed, as [InstallResultReceiver] passes it on. */
     private fun SelfUpdater.answered(status: Int, needed: Boolean) {
         context.getSharedPreferences("update", Context.MODE_PRIVATE).edit()

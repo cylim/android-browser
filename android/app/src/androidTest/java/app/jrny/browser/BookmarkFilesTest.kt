@@ -88,12 +88,12 @@ class BookmarkFilesTest {
 
     private fun pinned(profile: Profile = personal): List<PinnedItem> = runBlocking { repositories.bookmarks.pinned(profile.id).first() }
 
-    /** The top level as names, each Folder with its bookmarks' names. */
-    private fun shape(profile: Profile = personal): List<String> = pinned(profile).map { item ->
-        when (item) {
-            is PinnedItem.Page -> item.bookmark.title
-            is PinnedItem.Group -> item.folder.name + item.folder.bookmarks.joinToString(", ", " [", "]") { it.title }
-        }
+    /** The top level as names, each Folder with the names of what it holds. */
+    private fun shape(profile: Profile = personal): List<String> = pinned(profile).map(::text)
+
+    private fun text(item: PinnedItem): String = when (item) {
+        is PinnedItem.Page -> item.bookmark.title
+        is PinnedItem.Group -> item.folder.name + item.folder.items.joinToString(", ", " [", "]") { text(it) }
     }
 
     /** A Chrome export, as Chromium's `bookmark_html_writer.cc` writes it, with a bookmarklet in its bar. */
@@ -157,7 +157,7 @@ class BookmarkFilesTest {
 
         onMain { browser.openBookmarks(personal, source) }
         await("read") { browser.backupStep is BackupStep.BookmarksReady }
-        // News is here already; "work" is the Profile's own Work; Work / Clients is new.
+        // News is here already; "work" is the Profile's own Work; Clients inside it is new.
         assertEquals(
             BookmarkSummary("Personal", bookmarks = 3, folders = 1, already = 1, notWeb = 1, overLimit = 0),
             (onMain { browser.backupStep } as BackupStep.BookmarksReady).summary,
@@ -167,9 +167,10 @@ class BookmarkFilesTest {
 
         onMain { browser.importBookmarks() }
         await("imported") { browser.backupStep == BackupStep.BookmarksImported("Personal") }
-        assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes"), shape())
+        assertEquals(listOf("My news", "Work [Mail, Clients [Alpha]]", "Recipes"), shape())
         // The file's dates come with them.
-        val alpha = pinned().filterIsInstance<PinnedItem.Group>().single { it.folder.name == "Work / Clients" }
+        val alpha = pinned().filterIsInstance<PinnedItem.Group>().single { it.folder.name == "Work" }.folder.items
+            .filterIsInstance<PinnedItem.Group>().single { it.folder.name == "Clients" }
         assertEquals(1650000400_000L, alpha.folder.bookmarks.single().createdAt)
         assertEquals(1650000300_000L, alpha.folder.createdAt)
 
@@ -193,7 +194,7 @@ class BookmarkFilesTest {
         await("read cakes") { browser.backupStep is BackupStep.BookmarksReady }
         onMain { browser.importBookmarks() }
         await("imported cakes") { browser.backupStep is BackupStep.BookmarksImported }
-        assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes", "Later", "Cakes"), shape())
+        assertEquals(listOf("My news", "Work [Mail, Clients [Alpha]]", "Recipes", "Later", "Cakes"), shape())
         // Once the Profile's lock closes, Undo waits for it to open again.
         runBlocking { profiles.update(personal.copy(locked = true)) }
         await("locked") { browser.profiles.value.single().locked }
@@ -203,11 +204,11 @@ class BookmarkFilesTest {
         onMain { browser.undoBookmarkImport() }
         Thread.sleep(500)
         assertEquals(BackupStep.BookmarksImported("Personal"), onMain { browser.backupStep })
-        assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes", "Later", "Cakes"), shape())
+        assertEquals(listOf("My news", "Work [Mail, Clients [Alpha]]", "Recipes", "Later", "Cakes"), shape())
         onMain { browser.unlock(browser.locksBeforeBookmarkUndo()) }
         onMain { browser.undoBookmarkImport() }
         await("undone") { browser.backupStep == BackupStep.BookmarksUndone }
-        assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes", "Later"), shape())
+        assertEquals(listOf("My news", "Work [Mail, Clients [Alpha]]", "Recipes", "Later"), shape())
     }
 
     @Test

@@ -20,6 +20,7 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.jrny.browser.library.BookmarkFile
 import app.jrny.browser.library.BookmarkImport
+import app.jrny.browser.library.FolderTree
 import app.jrny.browser.library.SearchText
 import kotlinx.coroutines.flow.Flow
 
@@ -707,6 +708,12 @@ abstract class TabDao {
     }
 }
 
+/** Where a visit is in the history's order: its time, then its id. */
+data class VisitKey(val id: Long, val visitedAt: Long) {
+    /** Whether this visit comes before the one at [at] with [atId] in the newest-first order. */
+    fun newerThan(at: Long, atId: Long) = visitedAt > at || (visitedAt == at && id > atId)
+}
+
 /** One visit's id and address. */
 data class VisitAddress(val id: Long, val url: String)
 
@@ -745,6 +752,39 @@ abstract class HistoryDao {
             "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
     )
     abstract fun search(profileId: Long, folded: String, limit: Int): Flow<List<HistoryEntity>>
+
+    /**
+     * Up to [limit] of the visits [search] would give that come after the visit at [at] with
+     * [id] in its order, as the history panel reads its older pages: by where the last page
+     * ended, not by an offset, and without the search column.
+     */
+    @Query(
+        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
+            "AND visitedAt <= :at AND (visitedAt < :at OR id < :id) ORDER BY visitedAt DESC, id DESC LIMIT :limit",
+    )
+    abstract suspend fun searchBefore(profileId: Long, folded: String, at: Long, id: Long, limit: Int): List<app.jrny.browser.library.Visit>
+
+    /** The visits [search] would give from the visit at [at] with [id] on, the newest end, read again on each write. */
+    @Query(
+        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
+            "AND visitedAt >= :at AND (visitedAt > :at OR id >= :id) ORDER BY visitedAt DESC, id DESC",
+    )
+    abstract fun searchFrom(profileId: Long, folded: String, at: Long, id: Long): Flow<List<app.jrny.browser.library.Visit>>
+
+    /**
+     * A sum that changes when a visit from [from] to [to] comes, goes or changes its time, read
+     * from the index alone: the history panel looks at its older pages again only then.
+     */
+    @Query("SELECT COUNT(*) || ' ' || TOTAL(id) || ' ' || TOTAL(visitedAt) FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to")
+    abstract fun changesBetween(profileId: Long, from: Long, to: Long): Flow<String>
+
+    /** Which visits there are from [from] to [to], read from the index alone. */
+    @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to")
+    abstract suspend fun keysBetween(profileId: Long, from: Long, to: Long): List<VisitKey>
+
+    /** Which visits there are from [from] to [to] that [search] would give for [folded]. */
+    @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to AND instr(search, :folded) > 0")
+    abstract suspend fun keysMatchingBetween(profileId: Long, folded: String, from: Long, to: Long): List<VisitKey>
 
     /**
      * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that
@@ -918,26 +958,39 @@ data class BookmarkEntity(
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
 )
 
-/** One row per Folder, a named group of a Profile's bookmarks. Folders don't nest. */
+/**
+ * One row per Folder, a named group of a Profile's bookmarks, open Tabs and other Folders (ADR 0021).
+ * Its [parentId] is a foreign key that becomes null when that row goes, so no Folder is ever left
+ * without its parent.
+ */
 @Entity(
     tableName = "folders",
     foreignKeys = [
         ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = FolderEntity::class, parentColumns = ["id"], childColumns = ["parentId"], onDelete = ForeignKey.SET_NULL),
     ],
-    indices = [Index("profileId")],
+    indices = [Index("profileId"), Index("parentId")],
 )
 data class FolderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val profileId: Long,
     val name: String,
-    /** Its place among the Profile's top-level bookmarks and Folders. */
+    /** Its place among what its parent holds, or among the Profile's top-level bookmarks and Folders. */
     val position: Long = 0,
     /** Whether the Sidebar hides its bookmarks. */
     val collapsed: Boolean = false,
     val createdAt: Long,
     /** The `ProfileColor` its rows and cards are marked with, or null for none. */
     val color: String? = null,
+    /**
+     * The Folder it is in, of the same Profile, or null at the top level. Only [BookmarkDao.moveFolder]
+     * changes it, so no Folder is ever within itself.
+     */
+    @ColumnInfo(defaultValue = "NULL") val parentId: Long? = null,
 )
+
+/** A Folder and its parent: what the rules of the tree need ([FolderTree]). */
+data class FolderLink(val id: Long, val parentId: Long?)
 
 /** A bookmark as it was when it was removed, with the Tab that showed it as its Pinned Tab: what "Undo" puts back. */
 data class RemovedBookmark(val row: BookmarkEntity, val pinnedTab: Long?)
@@ -1018,12 +1071,24 @@ abstract class BookmarkDao {
     @Query("UPDATE bookmarks SET folderId = :folderId, position = :position WHERE id = :id")
     protected abstract suspend fun place(id: Long, folderId: Long?, position: Long)
 
-    @Query("UPDATE bookmarks SET folderId = NULL WHERE folderId = :folderId")
-    protected abstract suspend fun emptyFolder(folderId: Long)
+    @Query("UPDATE bookmarks SET folderId = :to WHERE folderId = :folderId")
+    protected abstract suspend fun moveBookmarksOut(folderId: Long, to: Long?)
 
-    /** The Folder's open Tabs stay open, as ordinary Tabs. */
-    @Query("UPDATE tabs SET folderId = NULL WHERE folderId = :folderId")
-    protected abstract suspend fun ungroupTabs(folderId: Long)
+    /** The Folder's open Tabs stay open, in its parent or as ordinary Tabs. */
+    @Query("UPDATE tabs SET folderId = :to WHERE folderId = :folderId")
+    protected abstract suspend fun moveTabsOut(folderId: Long, to: Long?)
+
+    @Query("UPDATE folders SET parentId = :to WHERE parentId = :folderId")
+    protected abstract suspend fun moveFoldersOut(folderId: Long, to: Long?)
+
+    @Query("UPDATE folders SET parentId = :parentId, position = :position WHERE id = :id")
+    protected abstract suspend fun placeFolder(id: Long, parentId: Long?, position: Long)
+
+    /** Each of the Profile's Folders with its parent. */
+    @Query("SELECT id, parentId FROM folders WHERE profileId = :profileId")
+    protected abstract suspend fun linksOf(profileId: Long): List<FolderLink>
+
+    private suspend fun treeOf(profileId: Long): Map<Long, Long?> = linksOf(profileId).associate { it.id to it.parentId }
 
     @Query("UPDATE folders SET name = :name WHERE id = :id")
     abstract suspend fun renameFolder(id: Long, name: String)
@@ -1164,18 +1229,43 @@ abstract class BookmarkDao {
         place(id, folderId, nextPosition(bookmark.profileId))
     }
 
-    /** Adds an empty Folder at the end of the Profile's top level. Null for a Profile that is gone. */
+    /**
+     * Adds an empty Folder at the end of [parentId], a Folder of the same Profile, or of the top
+     * level with null. Null for a Profile that is gone, or a parent that is gone, of another
+     * Profile or already [FolderTree.MAX_DEPTH] deep.
+     */
     @Transaction
-    open suspend fun addFolder(profileId: Long, name: String, createdAt: Long): Long? {
+    open suspend fun addFolder(profileId: Long, name: String, createdAt: Long, parentId: Long? = null): Long? {
         if (!profileIsLive(profileId)) return null
-        return insertFolder(FolderEntity(profileId = profileId, name = name, position = nextPosition(profileId), createdAt = createdAt))
+        if (parentId != null && (folder(parentId)?.profileId != profileId || FolderTree.depth(treeOf(profileId), parentId) >= FolderTree.MAX_DEPTH)) return null
+        return insertFolder(FolderEntity(profileId = profileId, name = name, position = nextPosition(profileId), createdAt = createdAt, parentId = parentId))
     }
 
-    /** Deletes the Folder. Its bookmarks stay, at the top level. */
+    /**
+     * Moves Folder [id], with all it holds, to the end of [parentId], or of the top level with null.
+     * The only change of a Folder's parent there is: [FolderTree.canMove] refuses a Folder of another
+     * Profile, a move into the Folder itself or a Folder inside it, and one that makes the tree
+     * too deep. Returns whether it moved.
+     */
+    @Transaction
+    open suspend fun moveFolder(id: Long, parentId: Long?): Boolean {
+        val folder = folder(id) ?: return false
+        val tree = treeOf(folder.profileId)
+        if (!FolderTree.canMove(tree, id, parentId)) return false
+        placeFolder(id, parentId, nextPosition(folder.profileId))
+        return true
+    }
+
+    /**
+     * Deletes the Folder. What it holds, its bookmarks, open Tabs and Folders, goes to its own
+     * parent, or to the top level, and keeps its place in the order.
+     */
     @Transaction
     open suspend fun deleteFolder(id: Long) {
-        emptyFolder(id)
-        ungroupTabs(id)
+        val to = folder(id)?.parentId
+        moveBookmarksOut(id, to)
+        moveTabsOut(id, to)
+        moveFoldersOut(id, to)
         deleteFolderRow(id)
     }
 
@@ -1185,32 +1275,46 @@ abstract class BookmarkDao {
     @Query("SELECT * FROM folders WHERE profileId = :profileId")
     protected abstract suspend fun foldersOf(profileId: Long): List<FolderEntity>
 
+    /** The ids of the Profile's Folders by the keys of their paths ([FolderTree.key]); the first of two at one path. */
+    private suspend fun folderKeys(profileId: Long): MutableMap<String, Long> {
+        val rows = foldersOf(profileId).sortedBy { it.id }
+        val byId = rows.associateBy { it.id }
+        val keys = HashMap<String, Long>()
+        rows.forEach { folder ->
+            val path = generateSequence(folder) { it.parentId?.let(byId::get) }.take(FolderTree.MAX_DEPTH).map { it.name }.toList().asReversed()
+            keys.putIfAbsent(FolderTree.key(path), folder.id)
+        }
+        return keys
+    }
+
     /** What [file] would add to the Profile now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
     @Transaction
     open suspend fun planImport(profileId: Long, file: BookmarkFile): BookmarkImport? {
         if (!profileIsLive(profileId)) return null
-        return BookmarkImport.plan(file, urls(profileId).toSet(), foldersOf(profileId).associate { BookmarkImport.key(it.name) to it.name })
+        return BookmarkImport.plan(file, urls(profileId).toSet(), folderKeys(profileId).keys)
     }
 
     /**
      * Adds what [file] holds and the Profile doesn't, in one step: after the Profile's own
      * bookmarks and Folders, in the file's order, each with the file's date or else [now]. A
-     * Folder the Profile has, by name ignoring case, takes the file's bookmarks of that name, at
-     * its end. Returns what was added, or null for a Profile that is gone.
+     * Folder the Profile has at a path, ignoring case, takes the file's bookmarks there, at its
+     * end, and a new Folder goes inside the one it is in. Returns what was added, or null for a
+     * Profile that is gone.
      */
     @Transaction
     open suspend fun importFile(profileId: Long, file: BookmarkFile, now: Long): ImportedBookmarks? {
         if (!profileIsLive(profileId)) return null
-        val here = foldersOf(profileId)
-        val folders = here.associateTo(HashMap()) { BookmarkImport.key(it.name) to it.id }
-        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), here.associate { BookmarkImport.key(it.name) to it.name })
+        val folders = folderKeys(profileId)
+        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), folders.keys.toSet())
         var position = nextPosition(profileId)
         val bookmarks = ArrayList<Long>()
         val added = ArrayList<Long>()
         plan.steps.forEach { step ->
             when (step) {
                 is BookmarkImport.Step.NewFolder -> {
-                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, createdAt = step.addedAt ?: now))
+                    // The plan names a parent before its Folders, so its id is known.
+                    val parent = step.parent?.let(folders::get)
+                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, createdAt = step.addedAt ?: now, parentId = parent))
                     folders[step.key] = id
                     added += id
                 }
@@ -1241,7 +1345,8 @@ abstract class BookmarkDao {
             unpinTabs(id)
             deleteRow(id)
         }
-        imported.folders.forEach { deleteFolder(it) }
+        // The deepest first, so none of them is left inside another.
+        imported.folders.asReversed().forEach { deleteFolder(it) }
     }
 
     /**
@@ -1560,7 +1665,7 @@ abstract class ShortcutDao {
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
         RemovedBookmarkEntity::class, HistoryPageEntity::class,
     ],
-    version = 30,
+    version = 31,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1592,6 +1697,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 28, to = 29, spec = HistoryPages.Fill::class),
         AutoMigration(from = 29, to = 30),
+        AutoMigration(from = 30, to = 31),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

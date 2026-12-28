@@ -72,4 +72,39 @@ class TypeScaleUiTest {
             assertTrue("line $line ends inside a word: ${body.substring(0, end)}|", body[end - 1] == ' ' || body[end] == ' ')
         }
     }
+
+    /**
+     * At 200% text, English breaks between words, where it showed "an-other" and "An-droid", and
+     * German, with its long compounds, hyphenates.
+     */
+    @Test
+    fun largeTextHyphenatesOnlyInALanguageOfLongCompounds() {
+        val body = "Another app installs Android updates for another Profile and its downloads"
+        var german: androidx.compose.ui.text.style.Hyphens? = null
+        compose.setContent {
+            val context = androidx.compose.ui.platform.LocalContext.current
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, 2f)) {
+                JrnyTheme {
+                    Box(Modifier.width(200.dp)) {
+                        Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body"))
+                    }
+                }
+                val config = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { setLocale(java.util.Locale.GERMAN) }
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides context.createConfigurationContext(config)) {
+                    JrnyTheme { german = MaterialTheme.typography.bodyMedium.hyphens }
+                }
+            }
+        }
+        compose.waitForIdle()
+        assertTrue("German at 200% hyphenates: $german", german == androidx.compose.ui.text.style.Hyphens.Auto)
+        val results = mutableListOf<TextLayoutResult>()
+        compose.onNodeWithTag("body").fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!.invoke(results)
+        val layout = results.single()
+        assertTrue("the text takes several lines here", layout.lineCount > 2)
+        for (line in 0 until layout.lineCount - 1) {
+            val end = layout.getLineEnd(line)
+            assertTrue("line $line ends inside a word: ${body.substring(0, end)}|", body[end - 1] == ' ' || body[end] == ' ')
+        }
+    }
 }

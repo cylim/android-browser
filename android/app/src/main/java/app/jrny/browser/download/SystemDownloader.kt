@@ -51,7 +51,10 @@ class SystemDownloader(private val context: Context) : Downloader {
 
     private fun sizeOf(fileUri: String): Long = failures.getString(fileUri, null)?.substringAfter(':', "")?.toLongOrNull() ?: 0
 
-    private fun forgetFailure(fileUri: String) = failures.edit().remove(fileUri).apply()
+    private fun forgetFailure(fileUri: String) {
+        DownloadWaits.forget(fileUri)
+        failures.edit().remove(fileUri).apply()
+    }
 
     override fun receive(fileName: String, mimeType: String, size: Long, body: InputStream, notice: FileNotice): String? {
         // A file larger than the room left isn't started: it would fail at the end of that room
@@ -83,7 +86,7 @@ class SystemDownloader(private val context: Context) : Downloader {
         // What was said of it when it failed or paused no longer holds.
         DownloadNotifications.cancel(context, address)
         writing[address] = progress
-        DownloadService.start(context)
+        DownloadGuard.start(context)
         writer.execute {
             val resolver = context.contentResolver
             var ended: DownloadStatus = DownloadStatus.Failed()
@@ -127,6 +130,12 @@ class SystemDownloader(private val context: Context) : Downloader {
                     failures.edit().putString(address, if (progress.size > 0) "${ended.why.name}:${progress.size}" else ended.why.name).apply()
                 }
             } finally {
+                // A listed file from the web that the connection broke goes on once it is back, while
+                // its Profile's lock was open. It waits before it leaves the files written, so the
+                // process is held throughout.
+                if (ended.failure == Failure.Network && progress.notice.named && progress.notice.resumable && !progress.notice.locked) {
+                    DownloadWaits.wait(context, address)
+                }
                 writing.remove(address)
                 // A paused file's notification says so and offers Resume, when its row could.
                 val told = progress.stop == null || (progress.stop == Stop.Paused && progress.notice.named && progress.notice.resumable)

@@ -36,6 +36,8 @@
     <string name="out_of_folder">Ngoài thư mục</string>
     <string name="new_folder">Thư mục mới</string>
     <string name="new_folder_ellipsis">Thư mục mới…</string>
+    <string name="tree_level">%1$s, cấp %2$d</string>
+    <string name="level_alone">Cấp %1$d</string>
     <string name="folder_name">Tên thư mục</string>
     <string name="rename_folder">Đổi tên thư mục</string>
     <string name="delete_folder">Xóa thư mục</string>
@@ -104,6 +106,7 @@
     <string name="open_in_profile_body">Trang mở trong một thẻ mới ở hồ sơ bạn chọn. Thẻ này vẫn mở.</string>
     <string name="incoming_link_opened_in">Đã mở trong %1$s</string>
     <string name="incoming_link_opened_by_rule">Đã mở trong %1$s theo quy tắc</string>
+    <string name="address_covered_by_rule">Một quy tắc trang mở trang này trong %1$s</string>
     <string name="always_open_offer">Luôn mở liên kết %1$s trong %2$s?</string>
     <string name="always">Luôn luôn</string>
     <string name="rule_saved_prompt">Liên kết %1$s giờ mở trong %2$s</string>
@@ -194,6 +197,9 @@
     <string name="compact_tabs">Hàng gọn</string>
     <string name="address_bar_top">Thanh địa chỉ ở trên cùng</string>
     <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác.</string>
+    <string name="homepage">Trang chủ</string>
+    <string name="homepage_explanation">Mở từ menu trong thẻ đang hiện. Thẻ mới mở trang bắt đầu.</string>
+    <string name="homepage_body">Địa chỉ mà Trang chủ trong menu mở. Để trống nếu không cần.</string>
     <string name="tab_grid">Hiện thẻ dạng lưới</string>
     <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn.</string>
     <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
@@ -577,6 +583,7 @@
     <string name="backup_importing">Đang nhập bản sao lưu…</string>
     <string name="backup_exported">Đã lưu bản sao lưu</string>
     <string name="backup_exported_body">Hãy cất tệp ở nơi an toàn: tệp chứa lịch sử và dấu trang của bạn.</string>
+    <string name="backup_visits_left_out">Nếu có tất cả, tệp sẽ quá lớn để nhập lại. Các lượt truy cập cũ nhất trong lịch sử đã bị bỏ ra: %1$d</string>
     <string name="backup_imported">Đã nhập bản sao lưu</string>
     <string name="backup_merged_body">Những gì bản sao lưu có mà thiết bị này chưa có giờ đã ở đây.</string>
     <string name="backup_replaced_body">Các hồ sơ của bản sao lưu đã thay thế các hồ sơ ở đây.</string>
@@ -654,6 +661,7 @@
     </plurals>
     <string name="notification_downloading_private">Đang tải xuống một tệp</string>
     <string name="notification_downloading_public">Đang tải xuống</string>
+    <string name="notification_download_waiting">Đang chờ kết nối để tiếp tục tải xuống</string>
     <string name="notification_private_file">Một tệp</string>
     <string name="notification_download_done">Đã tải xuống %1$s</string>
     <string name="notification_download_failed">Chưa tải xuống được %1$s</string>
@@ -712,6 +720,7 @@
     <string name="update_download_size">Bản tải xuống có dung lượng %1$s.</string>
     <string name="update_downloading">Đang tải Okapi %1$s: %2$s trên %3$s</string>
     <string name="update_ready">Okapi %1$s đã sẵn sàng để cài.</string>
+    <string name="update_installed">Okapi đã được cập nhật lên %1$s.</string>
     <string name="update_install">Cài đặt</string>
     <string name="update_confirming">Android hỏi bạn có cài Okapi %1$s không.</string>
     <string name="update_failed_network">Việc tải Okapi %1$s đã dừng. Hãy kiểm tra kết nối và thử lại.</string>
@@ -1126,7 +1135,7 @@
     <string name="bookmarks_import_already">Đã có trong %1$s nên giữ nguyên: %2$d</string>
     <string name="bookmarks_import_not_web">Bị bỏ qua vì không phải địa chỉ web mà Okapi lưu: %1$d</string>
     <string name="bookmarks_import_over_limit">Bị bỏ qua vì một hồ sơ có tối đa 10.000 dấu trang và 1.000 thư mục: %1$d</string>
-    <string name="bookmarks_import_how">Chúng nằm sau các dấu trang ở đây, theo thứ tự của tệp. Thư mục nằm trong thư mục khác sẽ thành một thư mục mang tên đường dẫn, như \"Công việc / Khách hàng\". Không trang hay biểu tượng nào được tải.</string>
+    <string name="bookmarks_import_how">Chúng được thêm sau các dấu trang hiện có, theo thứ tự trong tệp. Thư mục nằm trong thư mục khác sẽ vào bên trong thư mục đó, như trong tệp. Không tải trang hay biểu tượng nào.</string>
     <string name="bookmarks_imported">Đã nhập dấu trang</string>
     <string name="bookmarks_imported_body">Các dấu trang và thư mục mới ở cuối dấu trang của %1$s. Hoàn tác sẽ gỡ chúng ra.</string>
     <string name="bookmarks_import_undone">Đã hoàn tác việc nhập: các dấu trang và thư mục nó thêm đã bị gỡ.</string>

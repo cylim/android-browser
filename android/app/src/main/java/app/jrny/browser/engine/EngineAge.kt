@@ -60,13 +60,17 @@ sealed interface UpdateNotice {
     /** Okapi downloaded and checked [version], which waits for the person to install it (ADR 0020). */
     data class Ready(val version: String) : UpdateNotice
 
+    /** Android installed [version], which Okapi downloaded: said once at the next start (ADR 0020). */
+    data class Installed(val version: String) : UpdateNotice
+
     companion object {
         /**
          * What About says at [now], for an app of version [own] whose engine was built at
          * [builtAt], while the person's check is on ([checking]) with the last answer [known].
-         * A version Okapi has [ready] to install comes first.
+         * A version Okapi has just [installed] comes first, then one it has [ready] to install.
          */
-        fun of(checking: Boolean, known: KnownRelease?, own: AppVersion?, builtAt: Instant?, now: Instant, ready: String? = null): UpdateNotice {
+        fun of(checking: Boolean, known: KnownRelease?, own: AppVersion?, builtAt: Instant?, now: Instant, ready: String? = null, installed: String? = null): UpdateNotice {
+            if (installed != null) return Installed(installed)
             if (ready != null) return Ready(ready)
             if (checking && known != null) {
                 val named = known.version?.let(AppVersion::parse)
@@ -84,6 +88,8 @@ sealed interface UpdateNotice {
             is Newer -> if (notice.version == dismissedVersion) None else notice
             // Dismissed as out, a version still says once that it is ready.
             is Ready -> if (readyKey(notice.version) == dismissedVersion) None else notice
+            // Dismissed, it is gone from the installer itself.
+            is Installed -> notice
             EngineOld -> if (dismissedAt == null || Duration.between(dismissedAt, now) >= EngineAge.NOTICE_EVERY) EngineOld else None
             None -> None
         }

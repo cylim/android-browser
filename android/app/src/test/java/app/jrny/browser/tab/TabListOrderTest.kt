@@ -37,7 +37,7 @@ class TabListOrderTest {
         val inFolder = tab(4, folderId = 7)
         val pinnedInFolder = tab(5, bookmarkId = 50)
         val onlyTabs = tab(6, folderId = 8)
-        val folder = Folder(7, "Trip", bookmarks = listOf(Bookmark(50, "https://e5.example/", "p", folderId = 7)))
+        val folder = Folder(7, "Trip", items = listOf(Bookmark(50, "https://e5.example/", "p", folderId = 7)).map { PinnedItem.Page(it) })
         val tabsFolder = Folder(8, "Work")
         val order = TabListOrder.of(
             listOf(a, onlyTabs, inFolder, pinnedInFolder, b, pinnedTab),
@@ -59,5 +59,21 @@ class TabListOrderTest {
         assertEquals(listOf(4L, 1L, 2L), ids(TabListOrder.of(all, listOf(folder), inFolder.id, inactiveTabs = true, now = now)))
         // With Inactive Tabs off, an old Tab is an ordinary one.
         assertEquals(listOf(6L, 1L, 2L), ids(TabListOrder.of(all, listOf(folder), a.id, inactiveTabs = false, now = now)))
+    }
+
+    @Test
+    fun aFolderInAFolderIsListedInItsPlaceAndHiddenWhenTheOuterOneIsCollapsed() {
+        val inOuter = tab(4, folderId = 7)
+        val inInner = tab(5, folderId = 8)
+        val pinnedInInner = tab(6, bookmarkId = 60)
+        val inner = Folder(8, "Clients", items = listOf(PinnedItem.Page(Bookmark(60, "https://e6.example/", "p", folderId = 8))), parentId = 7)
+        val outer = Folder(7, "Work", items = listOf(PinnedItem.Group(inner)))
+        val all = listOf(a, inInner, inOuter, pinnedInInner, b)
+        // The inner Folder's Pinned Tab and Tabs, then the outer Folder's own Tabs, as the list shows them.
+        assertEquals(listOf(6L, 5L, 4L, 1L, 2L), ids(TabListOrder.of(all, listOf(PinnedItem.Group(outer)), a.id, inactiveTabs = true, now = now)))
+        // Collapsing the outer Folder hides the inner one's Tabs too, except the one on screen.
+        val closed = listOf(PinnedItem.Group(outer.copy(collapsed = true)))
+        assertEquals(listOf(1L, 2L), ids(TabListOrder.of(all, closed, a.id, inactiveTabs = true, now = now)))
+        assertEquals(listOf(5L, 1L, 2L), ids(TabListOrder.of(all, closed, inInner.id, inactiveTabs = true, now = now)))
     }
 }

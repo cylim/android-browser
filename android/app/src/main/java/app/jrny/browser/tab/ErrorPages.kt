@@ -8,6 +8,7 @@ import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.R
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.ui.theme.accentOn
+import app.jrny.browser.ui.theme.accentSurfaces
 import app.jrny.browser.ui.theme.appColors
 import org.mozilla.geckoview.WebRequestError
 
@@ -155,7 +156,7 @@ $warning<h1>${escape(context.getString(title))}</h1>
     private fun colors(context: Context, dark: Boolean, color: ProfileColor?, danger: Boolean): Look {
         val app = appColors(context, dark)
         if (danger) return Look(app.errorContainer, app.onErrorContainer, app.onErrorContainer, app.error, app.onError)
-        val accent = color?.let { accentOn(Color(it.argb), dark) } ?: app.primary
+        val accent = color?.let { accentOn(Color(it.argb), dark, app.accentSurfaces()) } ?: app.primary
         return Look(app.surface, app.onSurface, app.onSurfaceVariant, accent, app.surface)
     }
 

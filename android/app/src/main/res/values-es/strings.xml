@@ -36,6 +36,8 @@
     <string name="out_of_folder">Fuera de su carpeta</string>
     <string name="new_folder">Nueva carpeta</string>
     <string name="new_folder_ellipsis">Nueva carpeta…</string>
+    <string name="tree_level">%1$s, nivel %2$d</string>
+    <string name="level_alone">Nivel %1$d</string>
     <string name="folder_name">Nombre de la carpeta</string>
     <string name="rename_folder">Cambiar nombre de la carpeta</string>
     <string name="delete_folder">Eliminar carpeta</string>
@@ -110,6 +112,7 @@
     <string name="open_in_profile_body">La página se abre en una nueva pestaña del perfil que elijas. Esta pestaña sigue abierta.</string>
     <string name="incoming_link_opened_in">Abierto en %1$s</string>
     <string name="incoming_link_opened_by_rule">Abierto en %1$s por una regla</string>
+    <string name="address_covered_by_rule">Una regla de sitio abre este sitio en %1$s</string>
     <string name="always_open_offer">¿Abrir siempre los enlaces de %1$s en %2$s?</string>
     <string name="always">Siempre</string>
     <string name="rule_saved_prompt">Los enlaces de %1$s ahora se abren en %2$s</string>
@@ -204,6 +207,9 @@
     <string name="compact_tabs">Filas compactas</string>
     <string name="address_bar_top">Barra de direcciones arriba</string>
     <string name="address_bar_top_explanation">En un teléfono y en otras ventanas estrechas.</string>
+    <string name="homepage">Página principal</string>
+    <string name="homepage_explanation">Se abre desde el menú en la pestaña mostrada. Las pestañas nuevas abren la página de inicio.</string>
+    <string name="homepage_body">La dirección que abre «Página principal» en el menú. Déjala vacía para no tener ninguna.</string>
     <string name="tab_grid">Mostrar pestañas en cuadrícula</string>
     <string name="compact_tabs_explanation">Cada pestaña ocupa una línea, sin su sitio debajo, para que quepan más. Sus botones son tan bajos como las filas, así que cuesta más pulsarlos.</string>
     <string name="theme_profile_colors">El color, el emoji y la intensidad del color de un perfil se eligen al editar el perfil.</string>
@@ -603,6 +609,7 @@
     <string name="backup_importing">Importando la copia de seguridad…</string>
     <string name="backup_exported">Copia de seguridad guardada</string>
     <string name="backup_exported_body">Guarda el archivo en un lugar seguro: contiene tu historial y tus marcadores.</string>
+    <string name="backup_visits_left_out">Con todo, el archivo sería demasiado grande para volver a importarlo. Se dejaron fuera las visitas más antiguas de tu historial: %1$d</string>
     <string name="backup_imported">Copia de seguridad importada</string>
     <string name="backup_merged_body">Lo que tenía la copia de seguridad y no tenía este dispositivo ya está aquí.</string>
     <string name="backup_replaced_body">Los perfiles de la copia de seguridad han sustituido a los que había aquí.</string>
@@ -692,6 +699,7 @@
     </plurals>
     <string name="notification_downloading_private">Descargando un archivo</string>
     <string name="notification_downloading_public">Descargando</string>
+    <string name="notification_download_waiting">Esperando una conexión para seguir descargando</string>
     <string name="notification_private_file">Un archivo</string>
     <string name="notification_download_done">%1$s se ha descargado</string>
     <string name="notification_download_failed">%1$s no se descargó</string>
@@ -752,6 +760,7 @@
     <string name="update_download_size">La descarga ocupa %1$s.</string>
     <string name="update_downloading">Descargando Okapi %1$s: %2$s de %3$s</string>
     <string name="update_ready">Okapi %1$s está listo para instalarse.</string>
+    <string name="update_installed">Okapi se actualizó a %1$s.</string>
     <string name="update_install">Instalar</string>
     <string name="update_confirming">Android te pregunta si quieres instalar Okapi %1$s.</string>
     <string name="update_failed_network">La descarga de Okapi %1$s se detuvo. Revisa la conexión y vuelve a intentarlo.</string>
@@ -1184,7 +1193,7 @@
     <string name="bookmarks_import_already">Ya están en %1$s, así que se quedan como están: %2$d</string>
     <string name="bookmarks_import_not_web">Omitidos por no ser direcciones web que Okapi guarde: %1$d</string>
     <string name="bookmarks_import_over_limit">Omitidos porque un perfil tiene como máximo 10.000 marcadores y 1.000 carpetas: %1$d</string>
-    <string name="bookmarks_import_how">Van después de los marcadores de aquí, en el orden del archivo. Una carpeta dentro de otra entra como una carpeta con el nombre de su ruta, como \"Trabajo / Clientes\". No se carga ninguna página ni icono.</string>
+    <string name="bookmarks_import_how">Llegan después de los marcadores de aquí, en el orden del archivo. Una carpeta dentro de otra llega dentro de ella, como en el archivo. No se carga ninguna página ni icono.</string>
     <string name="bookmarks_imported">Marcadores importados</string>
     <string name="bookmarks_imported_body">Los marcadores y carpetas nuevos están al final de los marcadores de %1$s. Deshacer los quita de nuevo.</string>
     <string name="bookmarks_import_undone">La importación se deshizo: los marcadores y carpetas que añadió ya no están.</string>

@@ -202,7 +202,7 @@ class BrowserStateTest {
         val uri = android.net.Uri.fromFile(file)
         try {
             onMain { browser.exportBackup(uri, "correct horse".toCharArray(), history = true) }
-            await("exported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Exported }
+            await("exported", BACKUP_WAIT_MS) { browser.backupStep == BackupStep.Exported() }
             assertFalse(file.readText().contains("kept.example"))
 
             onMain {
@@ -820,6 +820,43 @@ class BrowserStateTest {
     }
 
     @Test
+    fun anAddressTypedForASiteARuleSendsElsewhereOffersAMoveButStays() {
+        TestServer(mapOf("/work/board" to "<title>board</title>", "/news" to "<title>news</title>")).use { server ->
+            val (personal, work) = personalAndWork()
+            val browser = newBrowser()
+            val site = SitePattern.forSiteOf(server.url("/"))!!.text
+            onMain { browser.saveSiteRule(null, SitePattern.parse("$site/work")!!, work) }
+            await("rule saved") { browser.siteRules.value.size == 1 }
+            onMain { browser.openTab(personal) }
+            await("a Tab in Personal") { browser.active.value?.let { it.profile.id == personal.id && it.selected.url == null } == true }
+            val typedIn = active(browser).selected
+            show(browser, typedIn.id)
+
+            // No rule covers it: nothing is said.
+            onMain { browser.addressLoaded(typedIn, server.url("/news")) }
+            Thread.sleep(500)
+            assertEquals(null, onMain { browser.linkOffer })
+
+            // The rule sends it to Work: the window says so and offers a Move, and the Tab stays.
+            onMain { browser.addressLoaded(typedIn, server.url("/work/board")) }
+            await("move offered") { browser.linkOffer is LinkOffer.Covered }
+            val covered = onMain { browser.linkOffer } as LinkOffer.Covered
+            assertEquals(typedIn.id to work.id, covered.tab to covered.profile.id)
+            assertEquals(personal.id, active(browser).profile.id)
+            assertTrue(active(browser).tabs.any { it.id == typedIn.id })
+            onMain { browser.dismissIncomingLink() }
+
+            // A Private Tab's address is never judged.
+            onMain { browser.openPrivateTab(personal) }
+            await("a Private Tab") { browser.active.value?.selected?.isPrivate == true }
+            val private = active(browser).selected
+            onMain { browser.addressLoaded(private, server.url("/work/board")) }
+            Thread.sleep(500)
+            assertEquals(null, onMain { browser.linkOffer })
+        }
+    }
+
+    @Test
     fun aWrappedIncomingLinkOpensWhereTheAddressItCarriesWouldAndAMoveOffersThatSite() {
         val board = "/wrap?to=" + java.net.URLEncoder.encode("http://127.0.0.1:1/work/board", "UTF-8")
         val elsewhere = "/wrap?to=" + java.net.URLEncoder.encode("https://elsewhere.example/page", "UTF-8")
@@ -1140,21 +1177,31 @@ class BrowserStateTest {
     }
 
     @Test
-    fun aMoveTakesTheLivePagesAddressToTheOtherProfile() {
+    fun aMoveTakesTheLivePagesAddressToTheOtherProfile(): Unit = TestServer(mapOf("/moved" to "<title>moved</title><script>document.title='moved '+performance.getEntriesByType('navigation')[0].type</script>")).use { server ->
         val (personalProfile, work) = personalAndWork()
         val personal = personalProfile.id
         val browser = newBrowser()
         val id = runBlocking { tabs.open(firstWindow(personal)) }
         val tab = show(browser, id)
-        load(tab, titled("moved"), "moved navigate")
-        awaitSaved(browser, id, titled("moved"), "moved navigate")
+        // A page that isn't a web page, which Recently closed and so "Undo" don't keep, stays.
+        load(tab, titled("not moved"), "not moved navigate")
+        awaitSaved(browser, id, titled("not moved"), "not moved navigate")
+        val notWeb = active(browser).selected
+        onMain { browser.moveTab(notWeb, work) }
+        Thread.sleep(400)
+        assertEquals(personal, active(browser).profile.id)
+        assertTrue(onMain { browser.isLive(id) })
+
+        val page = server.url("/moved")
+        load(tab, page, "moved navigate")
+        awaitSaved(browser, id, page, "moved navigate")
         val saved = active(browser).selected
 
         onMain { browser.moveTab(saved, work) }
 
         await("work active") { browser.active.value?.profile?.id == work.id }
         val arrived = active(browser).selected
-        assertEquals(titled("moved"), arrived.url)
+        assertEquals(page, arrived.url)
         assertEquals("", arrived.title)
         val shown = show(browser, arrived.id)
         await("reloaded there") { !shown.isLoading && shown.title == "moved navigate" }

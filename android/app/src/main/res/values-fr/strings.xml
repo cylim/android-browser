@@ -36,6 +36,8 @@
     <string name="out_of_folder">Hors de son dossier</string>
     <string name="new_folder">Nouveau dossier</string>
     <string name="new_folder_ellipsis">Nouveau dossier…</string>
+    <string name="tree_level">%1$s, niveau %2$d</string>
+    <string name="level_alone">Niveau %1$d</string>
     <string name="folder_name">Nom du dossier</string>
     <string name="rename_folder">Renommer le dossier</string>
     <string name="delete_folder">Supprimer le dossier</string>
@@ -110,6 +112,7 @@
     <string name="open_in_profile_body">La page s\'ouvre dans un nouvel onglet du profil que vous choisissez. Cet onglet reste ouvert.</string>
     <string name="incoming_link_opened_in">Ouvert dans %1$s</string>
     <string name="incoming_link_opened_by_rule">Ouvert dans %1$s par une règle</string>
+    <string name="address_covered_by_rule">Une règle de site ouvre ce site dans %1$s</string>
     <string name="always_open_offer">Toujours ouvrir les liens de %1$s dans %2$s ?</string>
     <string name="always">Toujours</string>
     <string name="rule_saved_prompt">Les liens de %1$s s\'ouvrent maintenant dans %2$s</string>
@@ -204,6 +207,9 @@
     <string name="compact_tabs">Lignes compactes</string>
     <string name="address_bar_top">Barre d\'adresse en haut</string>
     <string name="address_bar_top_explanation">Sur un téléphone et dans les autres fenêtres étroites.</string>
+    <string name="homepage">Page principale</string>
+    <string name="homepage_explanation">S\'ouvre depuis le menu dans l\'onglet affiché. Les nouveaux onglets ouvrent la page d\'accueil.</string>
+    <string name="homepage_body">L\'adresse qu\'ouvre « Page principale » dans le menu. Laissez vide pour n\'en avoir aucune.</string>
     <string name="tab_grid">Afficher les onglets en grille</string>
     <string name="compact_tabs_explanation">Chaque onglet tient sur une ligne, sans son site en dessous, pour en afficher davantage. Ses boutons sont aussi bas que les lignes, donc plus difficiles à toucher.</string>
     <string name="theme_profile_colors">La couleur, l\'emoji et l\'intensité de la couleur d\'un profil se règlent en modifiant le profil.</string>
@@ -603,6 +609,7 @@
     <string name="backup_importing">Importation de la sauvegarde…</string>
     <string name="backup_exported">Sauvegarde enregistrée</string>
     <string name="backup_exported_body">Gardez le fichier en lieu sûr : il contient votre historique et vos marque-pages.</string>
+    <string name="backup_visits_left_out">Avec tout, le fichier serait trop volumineux pour être réimporté. Les visites les plus anciennes de votre historique ont été laissées de côté : %1$d</string>
     <string name="backup_imported">Sauvegarde importée</string>
     <string name="backup_merged_body">Ce que la sauvegarde avait et que cet appareil n\'avait pas est maintenant ici.</string>
     <string name="backup_replaced_body">Les profils de la sauvegarde ont remplacé ceux qui étaient ici.</string>
@@ -692,6 +699,7 @@
     </plurals>
     <string name="notification_downloading_private">Téléchargement d\'un fichier</string>
     <string name="notification_downloading_public">Téléchargement</string>
+    <string name="notification_download_waiting">En attente d\'une connexion pour reprendre le téléchargement</string>
     <string name="notification_private_file">Un fichier</string>
     <string name="notification_download_done">%1$s est téléchargé</string>
     <string name="notification_download_failed">%1$s n\'a pas été téléchargé</string>
@@ -752,6 +760,7 @@
     <string name="update_download_size">Le téléchargement fait %1$s.</string>
     <string name="update_downloading">Téléchargement d\'Okapi %1$s : %2$s sur %3$s</string>
     <string name="update_ready">Okapi %1$s est prêt à être installé.</string>
+    <string name="update_installed">Okapi a été mis à jour vers %1$s.</string>
     <string name="update_install">Installer</string>
     <string name="update_confirming">Android vous demande s\'il faut installer Okapi %1$s.</string>
     <string name="update_failed_network">Le téléchargement d\'Okapi %1$s s\'est arrêté. Vérifiez la connexion et réessayez.</string>
@@ -1184,7 +1193,7 @@
     <string name="bookmarks_import_already">Déjà dans %1$s, donc laissés tels quels : %2$d</string>
     <string name="bookmarks_import_not_web">Laissés de côté, car ce ne sont pas des adresses web qu\'Okapi garde : %1$d</string>
     <string name="bookmarks_import_over_limit">Laissés de côté, car un profil a au plus 10 000 marque-pages et 1 000 dossiers : %1$d</string>
-    <string name="bookmarks_import_how">Ils arrivent après les marque-pages d\'ici, dans l\'ordre du fichier. Un dossier dans un autre arrive comme un seul dossier nommé par son chemin, par exemple \"Travail / Clients\". Aucune page ni icône n\'est chargée.</string>
+    <string name="bookmarks_import_how">Ils arrivent après les favoris d\'ici, dans l\'ordre du fichier. Un dossier placé dans un autre arrive à l\'intérieur de celui-ci, comme dans le fichier. Aucune page ni icône n\'est chargée.</string>
     <string name="bookmarks_imported">Marque-pages importés</string>
     <string name="bookmarks_imported_body">Les nouveaux marque-pages et dossiers sont à la fin des marque-pages de %1$s. Annuler les retire.</string>
     <string name="bookmarks_import_undone">L\'importation est annulée : les marque-pages et dossiers qu\'elle a ajoutés ont disparu.</string>

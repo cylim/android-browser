@@ -116,6 +116,8 @@ fun PageMenu(
     extensions: List<Pair<WebExtension, WebExtension.Action>> = emptyList(),
     /** Opens an extension's popup for the page. */
     onExtension: (WebExtension) -> Unit = {},
+    /** Opens the home page in the shown Tab, or null while Settings has none (SPEC, "Home page"). */
+    onHome: (() -> Unit)? = null,
 ) {
     var open by remember { mutableStateOf(false) }
     var readerOptions by remember { mutableStateOf(false) }
@@ -125,9 +127,9 @@ fun PageMenu(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val private = tabs.selected.isPrivate
-    // Move and Open in Profile need an address to carry and another Profile to carry it to. A
-    // Private Tab stays private, so it offers neither.
-    val canUseOtherProfile = tab.url != null && profiles.all.size > 1 && !private
+    // Move and Open in Profile need a web page's address to carry and another Profile to carry it
+    // to. A Private Tab stays private, so it offers neither.
+    val canUseOtherProfile = WebAddress.isWebAddress(tab.url) && profiles.all.size > 1 && !private
     // Only a web page can be shared, copied, printed or bookmarked.
     val url = tab.url?.takeIf(WebAddress::isWebAddress)
     val linkLabel = stringResource(R.string.link)
@@ -224,6 +226,7 @@ fun PageMenu(
                 RowIcon(stringResource(R.string.reload), Icons.Filled.Refresh, "menu-reload", onClick = tab::reload)
             }
             // What a person opens the menu for most, above the page tools, so a phone shows it unscrolled.
+            if (onHome != null) Item(R.string.homepage, Icons.Filled.Home, "menu-home", onClick = onHome)
             Item(R.string.history, JrnyIcons.History, "menu-history") { onPanel(Panel.History) }
             Item(R.string.downloads, JrnyIcons.Download, "menu-downloads") { onPanel(Panel.Downloads) }
             Item(R.string.settings, Icons.Filled.Settings, "menu-settings") { onPanel(Panel.Settings) }
@@ -401,9 +404,17 @@ internal fun Modifier.bleed(by: Dp): Modifier = layout { measurable, constraints
  * sent it there ([byRule]), and a one-tap "Move to Profile…" (SPEC, "Incoming Links").
  */
 @Composable
-fun IncomingLinkPrompt(profileName: String, onMove: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, byRule: Boolean = false) {
+fun IncomingLinkPrompt(profileName: String, onMove: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, byRule: Boolean = false, covered: Boolean = false) {
     PagePrompt(
-        text = stringResource(if (byRule) R.string.incoming_link_opened_by_rule else R.string.incoming_link_opened_in, profileName),
+        text = stringResource(
+            when {
+                // [profileName] is then the Profile a Site Rule sends this address to.
+                covered -> R.string.address_covered_by_rule
+                byRule -> R.string.incoming_link_opened_by_rule
+                else -> R.string.incoming_link_opened_in
+            },
+            profileName,
+        ),
         action = stringResource(R.string.move_to_profile),
         onAction = onMove,
         onDismiss = onDismiss,
@@ -557,7 +568,7 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
  * dismissed, with a way to the newest version (SPEC, "About").
  */
 @Composable
-fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, action: String = stringResource(R.string.get_newest_version)) {
+fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, action: String? = stringResource(R.string.get_newest_version)) {
     PagePrompt(
         text = updateText(notice) ?: stringResource(R.string.engine_old_prompt),
         action = action,
@@ -566,6 +577,7 @@ fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit
         tag = when (notice) {
             is app.jrny.browser.engine.UpdateNotice.Newer -> "newer-version"
             is app.jrny.browser.engine.UpdateNotice.Ready -> "update-ready"
+            is app.jrny.browser.engine.UpdateNotice.Installed -> "update-installed"
             else -> "engine-old"
         },
         modifier = modifier,

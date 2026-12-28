@@ -36,6 +36,8 @@
     <string name="out_of_folder">फ़ोल्डर से बाहर</string>
     <string name="new_folder">नया फ़ोल्डर</string>
     <string name="new_folder_ellipsis">नया फ़ोल्डर…</string>
+    <string name="tree_level">%1$s, स्तर %2$d</string>
+    <string name="level_alone">स्तर %1$d</string>
     <string name="folder_name">फ़ोल्डर का नाम</string>
     <string name="rename_folder">फ़ोल्डर का नाम बदलें</string>
     <string name="delete_folder">फ़ोल्डर मिटाएं</string>
@@ -107,6 +109,7 @@
     <string name="open_in_profile_body">पेज आपकी चुनी प्रोफ़ाइल में नए टैब में खुलता है। यह टैब खुला रहता है।</string>
     <string name="incoming_link_opened_in">%1$s में खोला गया</string>
     <string name="incoming_link_opened_by_rule">नियम के अनुसार %1$s में खोला गया</string>
+    <string name="address_covered_by_rule">एक साइट नियम यह साइट %1$s में खोलता है</string>
     <string name="always_open_offer">%1$s के लिंक हमेशा %2$s में खोलें?</string>
     <string name="always">हमेशा</string>
     <string name="rule_saved_prompt">%1$s के लिंक अब %2$s में खुलते हैं</string>
@@ -199,6 +202,9 @@
     <string name="compact_tabs">छोटी पंक्तियां</string>
     <string name="address_bar_top">पता बार ऊपर</string>
     <string name="address_bar_top_explanation">फ़ोन पर और दूसरी संकरी विंडो में।</string>
+    <string name="homepage">होम पेज</string>
+    <string name="homepage_explanation">मेनू से दिखाए गए टैब में खुलता है। नए टैब प्रारंभ पृष्ठ खोलते हैं।</string>
+    <string name="homepage_body">वह पता जिसे मेनू में होम पेज खोलता है। कोई न चाहें तो इसे खाली छोड़ें।</string>
     <string name="tab_grid">टैब ग्रिड में दिखाएँ</string>
     <string name="compact_tabs_explanation">हर टैब एक पंक्ति लेता है, नीचे साइट के बिना, इसलिए ज़्यादा टैब आते हैं। इसके बटन पंक्तियों जितने छोटे हैं, इसलिए उन पर टैप करना मुश्किल है।</string>
     <string name="theme_profile_colors">प्रोफ़ाइल का रंग, इमोजी और रंग की गहराई प्रोफ़ाइल बदलते समय सेट होते हैं।</string>
@@ -590,6 +596,7 @@
     <string name="backup_importing">बैकअप इंपोर्ट हो रहा है…</string>
     <string name="backup_exported">बैकअप सेव हुआ</string>
     <string name="backup_exported_body">फ़ाइल को सुरक्षित जगह रखें: इसमें आपका इतिहास और बुकमार्क हैं।</string>
+    <string name="backup_visits_left_out">सब कुछ के साथ फ़ाइल इतनी बड़ी होती कि उसे फिर से इंपोर्ट नहीं किया जा सकता। आपके इतिहास की सबसे पुरानी विज़िट छोड़ दी गईं: %1$d</string>
     <string name="backup_imported">बैकअप इंपोर्ट हुआ</string>
     <string name="backup_merged_body">जो बैकअप में था और इस डिवाइस पर नहीं था, वह अब यहां है।</string>
     <string name="backup_replaced_body">बैकअप की प्रोफ़ाइल ने यहां की प्रोफ़ाइल की जगह ले ली।</string>
@@ -673,6 +680,7 @@
     </plurals>
     <string name="notification_downloading_private">एक फ़ाइल डाउनलोड हो रही है</string>
     <string name="notification_downloading_public">डाउनलोड हो रहा है</string>
+    <string name="notification_download_waiting">डाउनलोड जारी रखने के लिए कनेक्शन की प्रतीक्षा है</string>
     <string name="notification_private_file">एक फ़ाइल</string>
     <string name="notification_download_done">%1$s डाउनलोड हुई</string>
     <string name="notification_download_failed">%1$s डाउनलोड नहीं हुई</string>
@@ -732,6 +740,7 @@
     <string name="update_download_size">डाउनलोड %1$s का है।</string>
     <string name="update_downloading">Okapi %1$s डाउनलोड हो रहा है: %3$s में से %2$s</string>
     <string name="update_ready">Okapi %1$s इंस्टॉल के लिए तैयार है।</string>
+    <string name="update_installed">Okapi को %1$s पर अपडेट किया गया।</string>
     <string name="update_install">इंस्टॉल करें</string>
     <string name="update_confirming">Android आपसे पूछता है कि Okapi %1$s इंस्टॉल करना है या नहीं।</string>
     <string name="update_failed_network">Okapi %1$s का डाउनलोड रुक गया। कनेक्शन जाँचें और फिर से कोशिश करें।</string>
@@ -1155,7 +1164,7 @@
     <string name="bookmarks_import_already">%1$s में पहले से हैं, इसलिए जैसे हैं वैसे रहेंगे: %2$d</string>
     <string name="bookmarks_import_not_web">छोड़ दिए गए, क्योंकि ये ऐसे वेब पते नहीं हैं जिन्हें Okapi रखता है: %1$d</string>
     <string name="bookmarks_import_over_limit">छोड़ दिए गए, क्योंकि एक प्रोफ़ाइल में ज़्यादा से ज़्यादा 10,000 बुकमार्क और 1,000 फ़ोल्डर होते हैं: %1$d</string>
-    <string name="bookmarks_import_how">ये यहां के बुकमार्क के बाद, फ़ाइल के क्रम में आते हैं। किसी दूसरे फ़ोल्डर के अंदर का फ़ोल्डर अपने पथ के नाम वाला एक फ़ोल्डर बनकर आता है, जैसे \"काम / क्लाइंट\"। कोई पेज या आइकन लोड नहीं होता।</string>
+    <string name="bookmarks_import_how">ये यहाँ के बुकमार्क के बाद, फ़ाइल के क्रम में आते हैं। किसी दूसरे फ़ोल्डर के अंदर का फ़ोल्डर, फ़ाइल की तरह, उसी के अंदर आता है। कोई पेज या आइकन लोड नहीं होता।</string>
     <string name="bookmarks_imported">बुकमार्क इंपोर्ट हो गए</string>
     <string name="bookmarks_imported_body">नए बुकमार्क और फ़ोल्डर %1$s के बुकमार्क के आख़िर में हैं। \"वापस लें\" उन्हें फिर से हटा देता है।</string>
     <string name="bookmarks_import_undone">इंपोर्ट वापस ले लिया गया: उसके जोड़े बुकमार्क और फ़ोल्डर हट गए।</string>

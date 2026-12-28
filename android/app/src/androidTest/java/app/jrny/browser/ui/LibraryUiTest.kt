@@ -262,7 +262,7 @@ class LibraryUiTest {
     fun theBookmarksPanelListsEachFolderUnderItsName() {
         val mail = Bookmark(6, server.url("/mail"), "Mail", folderId = 9)
         bookmarks = bookmarks + mail + Bookmark(7, server.url("/start"), "Start", folderId = 404)
-        folders = listOf(Folder(9, "Every morning", bookmarks = listOf(mail)))
+        folders = listOf(Folder(9, "Every morning", items = listOf(PinnedItem.Page(mail))))
         show(PHONE_PORTRAIT)
         openFromMenu("menu-bookmarks")
 
@@ -272,6 +272,40 @@ class LibraryUiTest {
         val folder = compose.onNodeWithTag("bookmark-folder").assertTextEquals("Every morning").fetchSemanticsNode().boundsInRoot.top
         val inFolder = compose.onNodeWithText("Mail").fetchSemanticsNode().boundsInRoot.top
         assertTrue("News $news, Start $start, folder $folder, Mail $inFolder", news < start && start < folder && folder < inFolder)
+    }
+
+    @Test
+    fun theBookmarksPanelListsAFolderInAFolderUnderItsPathAndMovesAFolder() {
+        val mail = Bookmark(6, server.url("/mail"), "Mail", folderId = 9)
+        val alpha = Bookmark(7, server.url("/start"), "Alpha", folderId = 10)
+        val clients = Folder(10, "Clients", items = listOf(PinnedItem.Page(alpha)), parentId = 9)
+        val morning = Folder(9, "Every morning", items = listOf(PinnedItem.Page(mail), PinnedItem.Group(clients)))
+        val later = Folder(11, "Later")
+        val moved = mutableListOf<Pair<Folder, Folder?>>()
+        val all = bookmarks + mail + alpha
+        compose.setContent {
+            JrnyTheme {
+                LibraryPanel(
+                    panel = Panel.Bookmarks,
+                    library = LibraryUi(bookmarks = all),
+                    profileName = "Personal",
+                    onOpen = {},
+                    onClose = {},
+                    pins = PinsUi(items = listOf(PinnedItem.Group(morning), PinnedItem.Group(later)), moveFolder = { f, into -> moved += f to into }),
+                )
+            }
+        }
+        // Each Folder's own bookmarks under it, then the Folders in it under their paths.
+        fun topOf(text: String) = compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot.top
+        assertTrue(topOf("Every morning") < topOf("Mail"))
+        assertTrue(topOf("Mail") < topOf("Every morning / Clients"))
+        assertTrue(topOf("Every morning / Clients") < topOf("Alpha"))
+        assertTrue(topOf("Alpha") < topOf("Later"))
+
+        compose.onNodeWithContentDescription("Edit the Folder Later").performClick()
+        compose.onNodeWithTag("folder-move").performClick()
+        compose.onNodeWithTag("move-to-folder-10").performClick()
+        assertEquals(listOf<Pair<Folder, Folder?>>(later to clients), moved)
     }
 
     @Test
@@ -323,7 +357,7 @@ class LibraryUiTest {
         val addressed = mutableListOf<Pair<Bookmark, String>>()
         val renamedFolders = mutableListOf<Pair<Folder, String>>()
         val deletedFolders = mutableListOf<Folder>()
-        folders = listOf(Folder(9, "Every morning", bookmarks = listOf(bookmarks[0])))
+        folders = listOf(Folder(9, "Every morning", items = listOf(PinnedItem.Page(bookmarks[0]))))
         compose.setContent {
             JrnyTheme {
                 LibraryPanel(

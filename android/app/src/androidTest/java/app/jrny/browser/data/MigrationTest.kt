@@ -569,6 +569,34 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version31KeepsEveryFolderAtTheTopLevelAndLetsFoldersNest() {
+        helper.createDatabase(DB, 30).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO folders (id, profileId, name, position, collapsed, createdAt, color) VALUES (2, 1, 'Work', 3, 1, 9, 'Teal')")
+            db.execSQL("INSERT INTO folders (id, profileId, name, position, collapsed, createdAt) VALUES (4, 1, 'Clients', 5, 0, 9)")
+            db.execSQL("INSERT INTO bookmarks (id, profileId, url, title, createdAt, folderId, position) VALUES (6, 1, 'https://example.com/', 'Example', 9, 2, 7)")
+        }
+        helper.runMigrationsAndValidate(DB, 31, true).use { db ->
+            db.query("SELECT id, name, position, collapsed, color, parentId FROM folders ORDER BY id").use { rows ->
+                val folders = buildList { while (rows.moveToNext()) add(listOf(rows.getLong(0), rows.getString(1), rows.getLong(2), rows.getInt(3), rows.getString(4), if (rows.isNull(5)) null else rows.getLong(5))) }
+                assertEquals(listOf(listOf(2L, "Work", 3L, 1, "Teal", null), listOf(4L, "Clients", 5L, 0, null, null)), folders)
+            }
+            db.query("SELECT folderId FROM bookmarks WHERE id = 6").use { rows ->
+                rows.moveToFirst()
+                assertEquals(2L, rows.getLong(0))
+            }
+            // Clients goes in Work, and deleting Work's row leaves Clients at the top level, not pointing at nothing.
+            db.execSQL("PRAGMA foreign_keys = ON")
+            db.execSQL("UPDATE folders SET parentId = 2 WHERE id = 4")
+            db.execSQL("DELETE FROM folders WHERE id = 2")
+            db.query("SELECT parentId FROM folders WHERE id = 4").use { rows ->
+                rows.moveToFirst()
+                assertTrue(rows.isNull(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

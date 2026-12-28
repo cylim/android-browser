@@ -15,6 +15,8 @@ import app.jrny.browser.tab.Moving
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.TabRepository
 import kotlinx.coroutines.flow.first
+import app.jrny.browser.data.RemovedBookmark
+import kotlin.random.Random
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -49,13 +51,15 @@ class PinnedRepositoryTest {
     private suspend fun bookmark(url: String) = marked().single { it.url == url }
     private suspend fun open(profile: ProfileId = personal): List<SavedTab> = tabs.tabs(firstWindow(profile)).first()
 
-    /** The top level as text: a bookmark by its title, a Folder as "name[titles]". */
-    private suspend fun shape(profile: ProfileId = personal): List<String> = bookmarks.pinned(profile).first().map {
-        when (it) {
-            is PinnedItem.Page -> it.bookmark.title
-            is PinnedItem.Group -> it.folder.name + it.folder.bookmarks.map(Bookmark::title)
-        }
+    /** The top level as text: a bookmark by its title, a Folder as "name[what it holds]". */
+    private suspend fun shape(profile: ProfileId = personal): List<String> = bookmarks.pinned(profile).first().map(::text)
+
+    private fun text(item: PinnedItem): String = when (item) {
+        is PinnedItem.Page -> item.bookmark.title
+        is PinnedItem.Group -> item.folder.name + item.folder.items.map(::text)
     }
+
+    private suspend fun folder(id: Long): Folder = bookmarks.pinned(personal).first().folderOf(id)!!
 
     @Test
     fun bookmarksAndFoldersKeepTheOrderTheyWereAddedIn() = runBlocking {
@@ -86,7 +90,7 @@ class PinnedRepositoryTest {
 
         bookmarks.reorder(personal, bookmarks.pinned(personal).first().reversed())
         assertEquals(listOf("Reading[C, D]", "B", "A"), shape())
-        bookmarks.reorderIn(personal, listOf(bookmark("https://d.example/"), bookmark("https://c.example/")))
+        bookmarks.reorder(personal, listOf(bookmark("https://d.example/"), bookmark("https://c.example/")).map { PinnedItem.Page(it) })
         assertEquals(listOf("Reading[D, C]", "B", "A"), shape())
 
         // What is added next still goes to the end.
@@ -316,7 +320,7 @@ class PinnedRepositoryTest {
         assertEquals(listOf("W"), shape(work))
         assertEquals(listOf("Reading[]"), shape())
         // Nor put in order from another Profile.
-        bookmarks.reorderIn(personal, listOf(atWork))
+        bookmarks.reorder(personal, listOf(PinnedItem.Page(atWork)))
         assertEquals(atWork, marked(work).single())
 
         bookmarks.addFolder(work, "Projects")
@@ -356,5 +360,114 @@ class PinnedRepositoryTest {
         bookmarks.deleteFolder(Folder(reading, "Reading"))
         assertEquals("https://news.example/" to null, open().single { it.id == back }.let { it.url to it.folderId })
         assertNull(folderOf(tabs.reopen(closed, atEnd = true, firstWindow(closed.profileId))!!))
+    }
+
+    @Test
+    fun foldersGoInFoldersInOneOrderAndNeverIntoThemselves() = runBlocking {
+        val work = bookmarks.addFolder(personal, "Work")!!
+        bookmarks.add(personal, "https://mail.example/", "Mail")
+        bookmarks.move(bookmark("https://mail.example/"), folder(work))
+        val clients = bookmarks.addFolder(personal, "Clients", folder(work))!!
+        bookmarks.add(personal, "https://acme.example/", "Acme")
+        bookmarks.move(bookmark("https://acme.example/"), folder(clients))
+        // What a Folder holds keeps one order, its Folders among its bookmarks.
+        assertEquals(listOf("Work[Mail, Clients[Acme]]"), shape())
+
+        // Work can't go into itself or into Clients; Clients goes out and back in.
+        assertFalse(bookmarks.moveFolder(folder(work), folder(work)))
+        assertFalse(bookmarks.moveFolder(folder(work), folder(clients)))
+        assertTrue(bookmarks.moveFolder(folder(clients), null))
+        assertEquals(listOf("Work[Mail]", "Clients[Acme]"), shape())
+        assertTrue(bookmarks.moveFolder(folder(clients), folder(work)))
+        assertEquals(listOf("Work[Mail, Clients[Acme]]"), shape())
+
+        // Deleting Work gives Mail and Clients to the top level, in their places.
+        bookmarks.deleteFolder(folder(work))
+        assertEquals(listOf("Mail", "Clients[Acme]"), shape())
+    }
+
+    @Test
+    fun aFolderIsAtMostEightDeepAndAnotherProfilesFolderTakesNothing() = runBlocking {
+        var parent: Folder? = null
+        repeat(FolderTree.MAX_DEPTH) { parent = folder(bookmarks.addFolder(personal, "Level $it", parent)!!) }
+        // The 8th level holds no Folder.
+        assertNull(bookmarks.addFolder(personal, "Too deep", parent))
+        val loose = folder(bookmarks.addFolder(personal, "Loose")!!)
+        assertFalse(bookmarks.moveFolder(loose, parent))
+
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        val theirs = Folder(bookmarks.addFolder(work, "Theirs")!!, "Theirs")
+        assertFalse(bookmarks.moveFolder(loose, theirs))
+        assertNull(bookmarks.addFolder(personal, "Across", theirs))
+    }
+
+    @Test
+    fun aRemovedBookmarkComesBackInItsInnerFolderOrAtTheTopWhenThatWent() = runBlocking {
+        val work = bookmarks.addFolder(personal, "Work")!!
+        val clients = bookmarks.addFolder(personal, "Clients", folder(work))!!
+        bookmarks.add(personal, "https://acme.example/", "Acme")
+        bookmarks.move(bookmark("https://acme.example/"), folder(clients))
+        val removed = bookmarks.delete(bookmark("https://acme.example/"))!!
+        assertTrue(bookmarks.restore(removed))
+        assertEquals(listOf("Work[Clients[Acme]]"), shape())
+
+        val again = bookmarks.delete(bookmark("https://acme.example/"))!!
+        bookmarks.deleteFolder(folder(clients))
+        assertTrue(bookmarks.restore(again))
+        assertEquals(listOf("Work[]", "Acme"), shape())
+    }
+
+    /**
+     * Hundreds of random adds, moves, deletes and Undos against the database: every Folder stays
+     * listed once, in a parent of its own Profile that is there, never within itself and never
+     * deeper than 8, and every bookmark in a Folder that is there.
+     */
+    @Test
+    fun noOrderOfMovesDeletesAndUndosBreaksTheTree() = runBlocking {
+        val random = Random(31)
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        bookmarks.addFolder(work, "Theirs")
+        var url = 0
+        val removed = ArrayList<RemovedBookmark>()
+        repeat(400) {
+            val tree = bookmarks.pinned(personal).first()
+            val folders = tree.allFolders()
+            val marks = marked()
+            val someFolder = folders.randomOrNull(random)?.takeIf { random.nextInt(4) > 0 }
+            when (random.nextInt(7)) {
+                0 -> bookmarks.addFolder(personal, "F$it", someFolder)
+                1 -> folders.randomOrNull(random)?.let { bookmarks.moveFolder(it, someFolder) }
+                2 -> folders.randomOrNull(random)?.let { bookmarks.deleteFolder(it) }
+                3 -> {
+                    bookmarks.add(personal, "https://site${url++}.example/", "S$url")
+                    bookmarks.move(bookmark("https://site${url - 1}.example/"), someFolder)
+                }
+                4 -> marks.randomOrNull(random)?.let { bookmarks.move(it, someFolder) }
+                5 -> marks.randomOrNull(random)?.let { bookmarks.delete(it) }?.let(removed::add)
+                else -> removed.removeLastOrNull()?.let { bookmarks.restore(it) }
+            }
+            checkTree()
+        }
+    }
+
+    private suspend fun checkTree() {
+        val rows = database.query("SELECT id, profileId, parentId FROM folders", null).use { c ->
+            buildList { while (c.moveToNext()) add(Triple(c.getLong(0), c.getLong(1), if (c.isNull(2)) null else c.getLong(2))) }
+        }
+        val byId = rows.associateBy { it.first }
+        rows.forEach { (id, profile, parent) ->
+            if (parent != null) assertEquals("$id's parent is of its Profile and there", profile, byId[parent]?.second)
+            var at: Long? = id
+            var depth = 0
+            while (at != null) {
+                depth++
+                assertTrue("$id is within itself or too deep", depth <= FolderTree.MAX_DEPTH)
+                at = byId[at]?.third
+            }
+        }
+        val listed = bookmarks.pinned(personal).first().allFolders().map { it.id }
+        assertEquals("each Folder listed once", rows.filter { it.second == personal.value.toLong() }.map { it.first }.sorted(), listed.sorted())
+        val folderIds = byId.keys
+        marked().forEach { assertTrue("${it.url} is in a Folder that is there", it.folderId == null || it.folderId in folderIds) }
     }
 }

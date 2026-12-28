@@ -2,23 +2,25 @@ package app.jrny.browser.library
 
 /**
  * What a bookmark file holds, in its order (SPEC, "Bookmark files"): Folders and bookmarks, each
- * bookmark naming its Folder by name, and how many of its addresses weren't web pages. Another
- * browser's Folders within Folders come as one Folder each, named by their path.
+ * bookmark naming its Folder by its path, and how many of its addresses weren't web pages.
  */
 data class BookmarkFile(
     val entries: List<FileEntry>,
     /** Addresses left out because they aren't `http` or `https` ones, such as `javascript:` or `place:`. */
     val notWeb: Int = 0,
-    /** Bookmarks and Folders the file holds beyond the most a Profile keeps. A Folder left out gives its bookmarks to the top level. */
+    /** Bookmarks and Folders the file holds beyond the most a Profile keeps. A Folder left out gives its bookmarks to the Folder it is in. */
     val overLimit: Int = 0,
 )
 
 sealed interface FileEntry {
-    /** A Folder, where the file starts it. [addedAt] is in milliseconds, or null when the file has no date. */
-    data class Folder(val name: String, val addedAt: Long? = null) : FileEntry
+    /**
+     * A Folder, where the file starts it, by its [path]: the names of the Folders it is in, top level
+     * first, and its own. [addedAt] is in milliseconds, or null when the file has no date.
+     */
+    data class Folder(val path: List<String>, val addedAt: Long? = null) : FileEntry
 
-    /** A bookmark, in the Folder named [folder] or at the top level with null. */
-    data class Bookmark(val url: String, val title: String, val addedAt: Long? = null, val folder: String? = null) : FileEntry
+    /** A bookmark, in the Folder at the path [folder] or at the top level with null. */
+    data class Bookmark(val url: String, val title: String, val addedAt: Long? = null, val folder: List<String>? = null) : FileEntry
 }
 
 /**
@@ -34,8 +36,11 @@ data class BookmarkImport(
     val notWeb: Int,
 ) {
     sealed interface Step {
-        /** A Folder to add, found by [key], its name in lower case, as backups and sync find one. */
-        data class NewFolder(val key: String, val name: String, val addedAt: Long?) : Step
+        /**
+         * A Folder to add, found by [key], its path's key ([FolderTree.key]), as backups and sync
+         * find one, inside the Folder of [parent], a key, or at the top level with null.
+         */
+        data class NewFolder(val key: String, val parent: String?, val name: String, val addedAt: Long?) : Step
 
         /** A bookmark to add, in the Folder of [folder], a key, or at the top level with null. */
         data class NewBookmark(val url: String, val title: String, val addedAt: Long?, val folder: String?) : Step
@@ -49,40 +54,31 @@ data class BookmarkImport(
         const val MAX_BOOKMARKS = 10_000
         const val MAX_FOLDERS = 1_000
 
-        /** What joins the names of another browser's Folders within Folders, "Work / Clients". */
-        const val PATH_SEPARATOR = " / "
-
-        /** A Folder's key: its name in lower case, as a backup's merge and sync compare names. */
-        fun key(name: String): String = name.lowercase()
-
         /**
          * What [file] adds to a Profile that has the bookmarks [have], by address, and the Folders
-         * [haveFolders], their names by key. A Folder the Profile has takes the file's bookmarks of
-         * that name; a new one is added only when a bookmark goes in it, and a path that starts
-         * with a Folder's name, ignoring case, is spelled as that Folder is. Once the Profile would hold
-         * [MAX_FOLDERS], a new Folder is left out, and counted so, and its bookmarks go to the top
-         * level; once it would hold [MAX_BOOKMARKS], the rest are left out. Only Folders that get a
-         * bookmark count toward the limit.
+         * [haveFolders], by the keys of their paths. A Folder the Profile has at a path, ignoring
+         * case, takes the file's bookmarks there and keeps its spelling; a new one is added only
+         * when a bookmark goes in it or in a Folder inside it. Once the Profile would hold
+         * [MAX_FOLDERS], a new Folder is left out, and counted so, and its bookmarks go to the
+         * Folder it is in; once it would hold [MAX_BOOKMARKS], the rest are left out.
          */
-        fun plan(file: BookmarkFile, have: Set<String>, haveFolders: Map<String, String>): BookmarkImport {
+        fun plan(file: BookmarkFile, have: Set<String>, haveFolders: Set<String>): BookmarkImport {
             val seen = HashSet(have)
-            val folders = HashSet(haveFolders.keys)
-            val names = HashMap(haveFolders)
+            val folders = HashSet(haveFolders)
             var bookmarks = have.size
             var already = 0
             var overLimit = file.overLimit
-            // A new Folder waits here, in its place, until a bookmark goes in it.
-            val waiting = LinkedHashMap<String, Step.NewFolder>()
+            // A new Folder waits here until a bookmark goes in it or in a Folder inside it.
+            val waiting = HashMap<String, Step.NewFolder>()
             val dropped = HashSet<String>()
             val steps = ArrayList<Step>()
             file.entries.forEach { entry ->
                 when (entry) {
                     is FileEntry.Folder -> {
-                        val key = key(entry.name)
+                        val key = FolderTree.key(entry.path)
                         if (key !in folders && key !in waiting) {
-                            val name = respelled(entry.name, names)
-                            names[key] = name
-                            val folder = Step.NewFolder(key, name, entry.addedAt)
+                            val parent = entry.path.dropLast(1).takeIf { it.isNotEmpty() }?.let(FolderTree::key)
+                            val folder = Step.NewFolder(key, parent, entry.path.last(), entry.addedAt)
                             waiting[key] = folder
                             steps += folder
                         }
@@ -94,31 +90,28 @@ data class BookmarkImport(
                             else -> {
                                 seen += entry.url
                                 bookmarks++
-                                val key = entry.folder?.let(::key)
-                                val folder = key?.takeIf { it in folders || (it in waiting && folders.size < MAX_FOLDERS) }
-                                folder?.let(waiting::remove)?.let { folders += it.key }
-                                if (key != null && folder == null && key in waiting && dropped.add(key)) overLimit++
-                                steps += Step.NewBookmark(entry.url, entry.title, entry.addedAt, folder)
+                                val path = entry.folder.orEmpty()
+                                // From the top down, each Folder of the path that is here or can still be added.
+                                var placed: String? = null
+                                for (depth in 1..path.size) {
+                                    val key = FolderTree.key(path.take(depth))
+                                    if (key !in folders) {
+                                        if (key !in waiting || folders.size >= MAX_FOLDERS) {
+                                            if (key in waiting && dropped.add(key)) overLimit++
+                                            break
+                                        }
+                                        folders += key
+                                    }
+                                    placed = key
+                                }
+                                steps += Step.NewBookmark(entry.url, entry.title, entry.addedAt, placed)
                             }
                         }
                     }
                 }
             }
-            // A Folder no bookmark went in isn't added.
-            val empty = waiting.values.toSet()
-            return BookmarkImport(steps.filter { it !in empty }, already, overLimit, file.notWeb)
-        }
-
-        /** [path] with its longest start that names a Folder in [names], by key, spelled as that Folder is. */
-        private fun respelled(path: String, names: Map<String, String>): String {
-            val parts = path.split(PATH_SEPARATOR)
-            for (i in parts.size - 1 downTo 1) {
-                val known = names[key(parts.take(i).joinToString(PATH_SEPARATOR))] ?: continue
-                val name = known + PATH_SEPARATOR + parts.drop(i).joinToString(PATH_SEPARATOR)
-                // A spelling of another length, which some letters' lower case has, would change the key.
-                return if (key(name) == key(path)) name else path
-            }
-            return path
+            // A Folder that holds no new bookmark, not even in a Folder inside it, isn't added.
+            return BookmarkImport(steps.filter { it !is Step.NewFolder || it.key in folders }, already, overLimit, file.notWeb)
         }
     }
 }

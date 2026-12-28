@@ -1,6 +1,8 @@
 package app.jrny.browser.tab
 
 import app.jrny.browser.library.PinnedItem
+import app.jrny.browser.library.allBookmarks
+import app.jrny.browser.library.allFolders
 
 /**
  * The open Tabs in the order the Tab list shows them, for swiping along the Bottom Bar and for
@@ -15,27 +17,30 @@ import app.jrny.browser.library.PinnedItem
 object TabListOrder {
 
     fun of(all: List<SavedTab>, pinned: List<PinnedItem>, selected: TabId, inactiveTabs: Boolean, now: Long, hiding: Boolean = true): List<SavedTab> {
-        val bookmarks = pinned.flatMap { item ->
-            when (item) {
-                is PinnedItem.Page -> listOf(item.bookmark.id)
-                is PinnedItem.Group -> item.folder.bookmarks.map { it.id }
-            }
-        }.toSet()
+        val bookmarks = pinned.allBookmarks().map { it.id }.toSet()
         // A bookmark's open Tab is listed in the bookmark's row.
         val openOf = all.filter { it.bookmarkId in bookmarks }.associateBy { it.bookmarkId }
         val others = all.filter { it.bookmarkId !in bookmarks }
-        val folderIds = pinned.filterIsInstance<PinnedItem.Group>().map { it.folder.id }.toSet()
+        val folderIds = pinned.allFolders().map { it.id }.toSet()
         val grouped = others.filter { !it.isPrivate && it.folderId in folderIds }.groupBy { it.folderId!! }
 
         fun shows(tab: SavedTab, hidden: Boolean) = !hiding || !hidden || tab.id == selected
 
-        fun inGroup(group: PinnedItem.Group): List<SavedTab> {
+        /** A Folder's open Tabs as the list shows them: what it holds in its order, then its own Tabs, hidden while it or one it is in is collapsed. */
+        fun inGroup(group: PinnedItem.Group, hidden: Boolean = false): List<SavedTab> {
             val folder = group.folder
-            return (folder.bookmarks.mapNotNull { openOf[it.id] } + grouped[folder.id].orEmpty()).filter { shows(it, folder.collapsed) }
+            val hides = hidden || folder.collapsed
+            val held = folder.items.flatMap { entry ->
+                when (entry) {
+                    is PinnedItem.Page -> listOfNotNull(openOf[entry.bookmark.id]).filter { shows(it, hides) }
+                    is PinnedItem.Group -> inGroup(entry, hides)
+                }
+            }
+            return held + grouped[folder.id].orEmpty().filter { shows(it, hides) }
         }
 
         fun holdsOnlyTabs(item: PinnedItem) =
-            item is PinnedItem.Group && item.folder.bookmarks.isEmpty() && grouped[item.folder.id].orEmpty().isNotEmpty()
+            item is PinnedItem.Group && item.folder.items.isEmpty() && grouped[item.folder.id].orEmpty().isNotEmpty()
 
         val groupedIds = grouped.values.flatten().map { it.id }.toSet()
         val rest = others.filter { it.id !in groupedIds }

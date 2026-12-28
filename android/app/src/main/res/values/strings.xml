@@ -32,6 +32,8 @@
     <string name="out_of_folder">Out of its Folder</string>
     <string name="new_folder">New Folder</string>
     <string name="new_folder_ellipsis">New Folder…</string>
+    <string name="tree_level">%1$s, level %2$d</string>
+    <string name="level_alone">Level %1$d</string>
     <string name="folder_name">Folder name</string>
     <string name="rename_folder">Rename Folder</string>
     <string name="delete_folder">Delete Folder</string>
@@ -104,6 +106,7 @@
     <string name="open_in_profile_body">The page opens as a new Tab in the Profile you choose. This Tab stays open.</string>
     <string name="incoming_link_opened_in">Opened in %1$s</string>
     <string name="incoming_link_opened_by_rule">Opened in %1$s by a rule</string>
+    <string name="address_covered_by_rule">A Site Rule opens this site in %1$s</string>
     <string name="always_open_offer">Always open %1$s links in %2$s?</string>
     <string name="always">Always</string>
     <string name="rule_saved_prompt">%1$s links now open in %2$s</string>
@@ -198,6 +201,9 @@
     <string name="compact_tabs">Compact rows</string>
     <string name="address_bar_top">Address bar at the top</string>
     <string name="address_bar_top_explanation">On a phone and in other narrow windows.</string>
+    <string name="homepage">Home page</string>
+    <string name="homepage_explanation">Opens from the menu in the shown Tab. New Tabs open the Start Page.</string>
+    <string name="homepage_body">The address that Home page in the menu opens. Leave it empty for none.</string>
     <string name="tab_grid">Show Tabs as a grid</string>
     <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, so they are harder to hit.</string>
     <string name="theme_profile_colors">A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
@@ -609,6 +615,7 @@
     <string name="backup_importing">Importing the backup…</string>
     <string name="backup_exported">Backup saved</string>
     <string name="backup_exported_body">Keep the file somewhere safe: it holds your history and bookmarks.</string>
+    <string name="backup_visits_left_out">With all of it, the file would be too large to import again. The oldest visits in your history were left out: %1$d</string>
     <string name="backup_imported">Backup imported</string>
     <string name="backup_merged_body">What the backup had and this device didn\'t is here now.</string>
     <string name="backup_replaced_body">The backup\'s Profiles have replaced the ones that were here.</string>
@@ -695,6 +702,7 @@
     </plurals>
     <string name="notification_downloading_private">Downloading a file</string>
     <string name="notification_downloading_public">Downloading</string>
+    <string name="notification_download_waiting">Waiting for a connection to go on downloading</string>
     <string name="notification_private_file">A file</string>
     <string name="notification_download_done">%1$s is downloaded</string>
     <string name="notification_download_failed">%1$s didn\'t download</string>
@@ -757,6 +765,7 @@
     <string name="update_download_size">The download is %1$s.</string>
     <string name="update_downloading">Downloading Okapi %1$s: %2$s of %3$s</string>
     <string name="update_ready">Okapi %1$s is ready to install.</string>
+    <string name="update_installed">Okapi was updated to %1$s.</string>
     <string name="update_install">Install</string>
     <string name="update_confirming">Android asks you whether to install Okapi %1$s.</string>
     <string name="update_failed_network">The download of Okapi %1$s stopped. Check the connection and try again.</string>
@@ -1198,7 +1207,7 @@
     <string name="bookmarks_import_already">Bookmarked in %1$s already, so left as they are: %2$d</string>
     <string name="bookmarks_import_not_web">Left out, as they aren\'t web addresses Okapi keeps: %1$d</string>
     <string name="bookmarks_import_over_limit">Left out, as a Profile holds at most 10,000 bookmarks and 1,000 Folders: %1$d</string>
-    <string name="bookmarks_import_how">They come after the bookmarks here, in the file\'s order. A Folder inside another one comes as one Folder named by its path, such as \"Work / Clients\". No page or icon is loaded.</string>
+    <string name="bookmarks_import_how">They come after the bookmarks here, in the file\'s order. A Folder inside another one comes in inside it, as in the file. No page or icon is loaded.</string>
     <string name="bookmarks_imported">Bookmarks imported</string>
     <string name="bookmarks_imported_body">The new bookmarks and Folders are at the end of %1$s\'s bookmarks. Undo takes them out again.</string>
     <string name="bookmarks_import_undone">The import is undone: the bookmarks and Folders it added are gone.</string>

@@ -146,6 +146,65 @@ class SyncTest {
         assertTrue(BackupFile.read(file.toByteArray()) is app.jrny.browser.backup.OpenedBackup.Locked)
     }
 
+    /** Each of [profile]'s Folders on [device] as its path, after checking that no Folder is within itself. */
+    private suspend fun tree(device: Device, profile: Long): List<String> {
+        val folders = device.database.bookmarks().observeFolders(profile).first().associateBy { it.id }
+        return folders.values.map { folder ->
+            val path = generateSequence(folder) { it.parentId?.let(folders::get) }.take(app.jrny.browser.library.FolderTree.MAX_DEPTH + 1).toList()
+            assertTrue("${folder.name} is within itself", path.size <= app.jrny.browser.library.FolderTree.MAX_DEPTH && path.last().parentId == null)
+            path.asReversed().joinToString(" > ") { it.name }
+        }.sorted()
+    }
+
+    @Test
+    fun foldersWithinFoldersReachTheOtherDeviceAndCrossedMovesMakeNoCycle() = runBlocking {
+        val phone = Device("phone")
+        val personal = phone.profile("Personal")
+        val marks = phone.database.bookmarks()
+        val work = marks.addFolder(personal, "Work", createdAt = 1)!!
+        val clients = marks.addFolder(personal, "Clients", createdAt = 1, parentId = work)!!
+        marks.move(marks.add(BookmarkEntity(profileId = personal, url = "https://acme.example/", title = "Acme", createdAt = 2))!!, clients)
+        val home = marks.addFolder(personal, "Home", createdAt = 1)!!
+        assertEquals(SyncStart.Started, phone.start())
+        val tablet = Device("tablet")
+        tablet.profile("Personal")
+        assertEquals(SyncStart.Started, tablet.start())
+        val there = tablet.only("Personal").id
+        assertEquals(listOf("Home", "Work", "Work > Clients"), tree(tablet, there))
+        val tabletFolders = tablet.database.bookmarks().observeFolders(there).first()
+        fun on(device: Device, profile: Long, url: String) = runBlocking {
+            val folders = device.database.bookmarks().observeFolders(profile).first().associateBy { it.id }
+            device.bookmarks(profile).single { it.url == url }.folderId?.let(folders::get)?.name
+        }
+        assertEquals("Clients", on(tablet, there, "https://acme.example/"))
+
+        // Before either syncs again, the phone puts Home in Work > Clients and the tablet puts Work in Home.
+        assertTrue(marks.moveFolder(home, clients))
+        assertTrue(tablet.database.bookmarks().moveFolder(tabletFolders.single { it.name == "Work" }.id, tabletFolders.single { it.name == "Home" }.id))
+        repeat(2) {
+            phone.sync.syncNow()
+            tablet.sync.syncNow()
+        }
+        // Both end the same, with no Folder within itself and one Folder to a path: each move kept
+        // its own path, and the parents each path needs stayed.
+        val both = listOf("Home", "Home > Work", "Home > Work > Clients", "Work", "Work > Clients", "Work > Clients > Home")
+        assertEquals(both, tree(phone, personal))
+        assertEquals(both, tree(tablet, there))
+        assertEquals("Clients", on(phone, personal, "https://acme.example/"))
+
+        // A Folder deleted on one device goes on the other, with its bookmark going to its parent.
+        val inner = phone.database.bookmarks().observeFolders(personal).first().single { it.name == "Clients" && it.id != clients }
+        marks.deleteFolder(inner.id)
+        repeat(2) {
+            phone.sync.syncNow()
+            tablet.sync.syncNow()
+        }
+        val after = listOf("Home", "Home > Work", "Work", "Work > Clients", "Work > Clients > Home")
+        assertEquals(after, tree(phone, personal))
+        assertEquals(after, tree(tablet, there))
+        assertEquals("Work", on(tablet, there, "https://acme.example/"))
+    }
+
     @Test
     fun aDeleteReachesTheOtherDeviceAndALaterEditBringsItBack() = runBlocking {
         val phone = Device("phone")

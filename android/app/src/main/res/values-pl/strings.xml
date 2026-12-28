@@ -36,6 +36,8 @@
     <string name="out_of_folder">Poza folderem</string>
     <string name="new_folder">Nowy folder</string>
     <string name="new_folder_ellipsis">Nowy folder…</string>
+    <string name="tree_level">%1$s, poziom %2$d</string>
+    <string name="level_alone">Poziom %1$d</string>
     <string name="folder_name">Nazwa folderu</string>
     <string name="rename_folder">Zmień nazwę folderu</string>
     <string name="delete_folder">Usuń folder</string>
@@ -113,6 +115,7 @@
     <string name="open_in_profile_body">Strona otworzy się w nowej karcie w wybranym profilu. Ta karta pozostanie otwarta.</string>
     <string name="incoming_link_opened_in">Otwarto w %1$s</string>
     <string name="incoming_link_opened_by_rule">Otwarto w %1$s według reguły</string>
+    <string name="address_covered_by_rule">Reguła witryny otwiera tę witrynę w profilu %1$s</string>
     <string name="always_open_offer">Zawsze otwierać linki z %1$s w %2$s?</string>
     <string name="always">Zawsze</string>
     <string name="rule_saved_prompt">Linki z %1$s otwierają się teraz w %2$s</string>
@@ -209,6 +212,9 @@
     <string name="compact_tabs">Kompaktowe wiersze</string>
     <string name="address_bar_top">Pasek adresu na górze</string>
     <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach.</string>
+    <string name="homepage">Strona domowa</string>
+    <string name="homepage_explanation">Otwiera się z menu w pokazanej karcie. Nowe karty otwierają stronę startową.</string>
+    <string name="homepage_body">Adres, który otwiera „Strona domowa” w menu. Zostaw puste, aby nie mieć żadnej.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
     <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić.</string>
     <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
@@ -616,6 +622,7 @@
     <string name="backup_importing">Importowanie kopii zapasowej…</string>
     <string name="backup_exported">Zapisano kopię zapasową</string>
     <string name="backup_exported_body">Przechowuj plik w bezpiecznym miejscu: zawiera Twoją historię i zakładki.</string>
+    <string name="backup_visits_left_out">Ze wszystkim plik byłby za duży, aby go ponownie zaimportować. Pominięto najstarsze odwiedziny z historii: %1$d</string>
     <string name="backup_imported">Zaimportowano kopię zapasową</string>
     <string name="backup_merged_body">To, co miała kopia zapasowa, a czego nie miało to urządzenie, jest teraz tutaj.</string>
     <string name="backup_replaced_body">Profile z kopii zapasowej zastąpiły te, które tu były.</string>
@@ -711,6 +718,7 @@
     </plurals>
     <string name="notification_downloading_private">Pobieranie pliku</string>
     <string name="notification_downloading_public">Pobieranie</string>
+    <string name="notification_download_waiting">Czekanie na połączenie, aby kontynuować pobieranie</string>
     <string name="notification_private_file">Plik</string>
     <string name="notification_download_done">Pobrano %1$s</string>
     <string name="notification_download_failed">Nie pobrano %1$s</string>
@@ -772,6 +780,7 @@
     <string name="update_download_size">Pobieranie ma %1$s.</string>
     <string name="update_downloading">Pobieranie Okapi %1$s: %2$s z %3$s</string>
     <string name="update_ready">Okapi %1$s jest gotowe do instalacji.</string>
+    <string name="update_installed">Okapi zaktualizowano do wersji %1$s.</string>
     <string name="update_install">Zainstaluj</string>
     <string name="update_confirming">Android pyta, czy zainstalować Okapi %1$s.</string>
     <string name="update_failed_network">Pobieranie Okapi %1$s zostało przerwane. Sprawdź połączenie i spróbuj ponownie.</string>
@@ -1213,7 +1222,7 @@
     <string name="bookmarks_import_already">Już w profilu %1$s, więc zostają bez zmian: %2$d</string>
     <string name="bookmarks_import_not_web">Pominięte, bo to nie są adresy internetowe, które Okapi przechowuje: %1$d</string>
     <string name="bookmarks_import_over_limit">Pominięte, bo profil ma najwyżej 10 000 zakładek i 1000 folderów: %1$d</string>
-    <string name="bookmarks_import_how">Trafią za zakładki, które już tu są, w kolejności z pliku. Folder w innym folderze staje się jednym folderem nazwanym jego ścieżką, np. \"Praca / Klienci\". Żadna strona ani ikona nie jest wczytywana.</string>
+    <string name="bookmarks_import_how">Trafiają za zakładki, które już tu są, w kolejności z pliku. Folder w innym folderze trafia do jego środka, tak jak w pliku. Żadna strona ani ikona nie jest wczytywana.</string>
     <string name="bookmarks_imported">Zakładki zaimportowane</string>
     <string name="bookmarks_imported_body">Nowe zakładki i foldery są na końcu zakładek profilu %1$s. Cofnij usuwa je z powrotem.</string>
     <string name="bookmarks_import_undone">Import cofnięty: dodane przez niego zakładki i foldery zniknęły.</string>

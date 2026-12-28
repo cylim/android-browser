@@ -36,6 +36,8 @@
     <string name="out_of_folder">Di luar folder</string>
     <string name="new_folder">Folder baru</string>
     <string name="new_folder_ellipsis">Folder baru…</string>
+    <string name="tree_level">%1$s, level %2$d</string>
+    <string name="level_alone">Level %1$d</string>
     <string name="folder_name">Nama folder</string>
     <string name="rename_folder">Ganti nama folder</string>
     <string name="delete_folder">Hapus folder</string>
@@ -104,6 +106,7 @@
     <string name="open_in_profile_body">Halaman dibuka di tab baru di profil yang Anda pilih. Tab ini tetap terbuka.</string>
     <string name="incoming_link_opened_in">Dibuka di %1$s</string>
     <string name="incoming_link_opened_by_rule">Dibuka di %1$s menurut aturan</string>
+    <string name="address_covered_by_rule">Aturan situs membuka situs ini di %1$s</string>
     <string name="always_open_offer">Selalu buka tautan %1$s di %2$s?</string>
     <string name="always">Selalu</string>
     <string name="rule_saved_prompt">Tautan %1$s sekarang dibuka di %2$s</string>
@@ -194,6 +197,9 @@
     <string name="compact_tabs">Baris ringkas</string>
     <string name="address_bar_top">Bilah alamat di atas</string>
     <string name="address_bar_top_explanation">Di ponsel dan jendela sempit lainnya.</string>
+    <string name="homepage">Beranda</string>
+    <string name="homepage_explanation">Dibuka dari menu di tab yang ditampilkan. Tab baru membuka halaman awal.</string>
+    <string name="homepage_body">Alamat yang dibuka Beranda di menu. Biarkan kosong jika tidak ada.</string>
     <string name="tab_grid">Tampilkan tab sebagai kisi</string>
     <string name="compact_tabs_explanation">Setiap tab memakai satu baris, tanpa situsnya di bawah, sehingga lebih banyak yang muat. Tombolnya sependek baris, sehingga lebih sulit diketuk.</string>
     <string name="theme_profile_colors">Warna, emoji, dan kekuatan warna profil diatur saat Anda mengedit profil.</string>
@@ -577,6 +583,7 @@
     <string name="backup_importing">Mengimpor cadangan…</string>
     <string name="backup_exported">Cadangan disimpan</string>
     <string name="backup_exported_body">Simpan file di tempat yang aman: file berisi riwayat dan bookmark Anda.</string>
+    <string name="backup_visits_left_out">Dengan semuanya, file akan terlalu besar untuk diimpor lagi. Kunjungan terlama dalam riwayat Anda tidak disertakan: %1$d</string>
     <string name="backup_imported">Cadangan diimpor</string>
     <string name="backup_merged_body">Yang ada di cadangan tetapi tidak ada di perangkat ini sekarang ada di sini.</string>
     <string name="backup_replaced_body">Profil cadangan menggantikan profil yang ada di sini.</string>
@@ -654,6 +661,7 @@
     </plurals>
     <string name="notification_downloading_private">Mengunduh file</string>
     <string name="notification_downloading_public">Mengunduh</string>
+    <string name="notification_download_waiting">Menunggu koneksi untuk melanjutkan unduhan</string>
     <string name="notification_private_file">Sebuah file</string>
     <string name="notification_download_done">%1$s diunduh</string>
     <string name="notification_download_failed">%1$s tidak diunduh</string>
@@ -712,6 +720,7 @@
     <string name="update_download_size">Unduhannya %1$s.</string>
     <string name="update_downloading">Mengunduh Okapi %1$s: %2$s dari %3$s</string>
     <string name="update_ready">Okapi %1$s siap dipasang.</string>
+    <string name="update_installed">Okapi telah diperbarui ke %1$s.</string>
     <string name="update_install">Pasang</string>
     <string name="update_confirming">Android menanyakan apakah Okapi %1$s akan dipasang.</string>
     <string name="update_failed_network">Unduhan Okapi %1$s terhenti. Periksa koneksi dan coba lagi.</string>
@@ -1126,7 +1135,7 @@
     <string name="bookmarks_import_already">Sudah ada di %1$s, jadi dibiarkan seperti adanya: %2$d</string>
     <string name="bookmarks_import_not_web">Tidak dimasukkan karena bukan alamat web yang disimpan Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">Tidak dimasukkan karena satu profil memuat paling banyak 10.000 bookmark dan 1.000 folder: %1$d</string>
-    <string name="bookmarks_import_how">Bookmark ini masuk setelah bookmark yang ada di sini, sesuai urutan file. Folder di dalam folder lain masuk sebagai satu folder yang dinamai dengan jalurnya, misalnya \"Kerja / Klien\". Tidak ada halaman atau ikon yang dimuat.</string>
+    <string name="bookmarks_import_how">Bookmark ini masuk setelah bookmark yang ada, sesuai urutan file. Folder di dalam folder lain masuk ke dalamnya, seperti di file. Tidak ada halaman atau ikon yang dimuat.</string>
     <string name="bookmarks_imported">Bookmark diimpor</string>
     <string name="bookmarks_imported_body">Bookmark dan folder baru ada di akhir bookmark %1$s. Urungkan akan mengeluarkannya lagi.</string>
     <string name="bookmarks_import_undone">Impor diurungkan: bookmark dan folder yang ditambahkannya sudah hilang.</string>

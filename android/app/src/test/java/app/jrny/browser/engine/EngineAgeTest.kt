@@ -95,6 +95,14 @@ class EngineAgeTest {
     }
 
     @Test
+    fun aVersionJustInstalledIsSaidFirstWhateverWasDismissed() {
+        val now = Instant.parse("2027-02-01T00:00:00Z")
+        val installed = UpdateNotice.of(true, KnownRelease(now.toEpochMilli(), "0.2.0", true), own, built, now, installed = "0.2.0")
+        assertEquals(UpdateNotice.Installed("0.2.0"), installed)
+        assertEquals(installed, UpdateNotice.bar(installed, dismissedVersion = UpdateNotice.readyKey("0.2.0"), dismissedAt = now, now))
+    }
+
+    @Test
     fun thisAppsOwnEngineHasABuildDate() {
         assertTrue(EngineAge.builtAt != null)
     }

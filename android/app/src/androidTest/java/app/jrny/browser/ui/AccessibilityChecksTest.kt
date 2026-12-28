@@ -140,6 +140,8 @@ class AccessibilityChecksTest {
         await("the first Profile", 15_000) { browser.activeProfile.value != null }
         val profile = onMain { browser.activeProfile.value!! }
         runBlocking {
+            // Cyan at its strongest tint has the least room for accent text on the tinted lists and cards.
+            repositories.profiles.update(profile.copy(color = app.jrny.browser.profile.ProfileColor.Cyan, tint = app.jrny.browser.profile.ProfileTint.Strong))
             repositories.history.record(profile.id, "https://news.example.com/today")
             repositories.bookmarks.add(profile.id, "https://docs.example.com/", "Docs")
             val folder = repositories.bookmarks.addFolder(profile.id, "Work")!!
@@ -361,7 +363,7 @@ class AccessibilityChecksTest {
         // A backup file the person opened: first its password, then what it holds.
         val file = android.net.Uri.fromFile(java.io.File(context.cacheDir, "$settingsFile.okapibackup"))
         onMain { browser.exportBackup(file, "a long backup password".toCharArray(), history = true) }
-        await("the backup", 15_000) { browser.backupStep == BackupStep.Exported }
+        await("the backup", 15_000) { browser.backupStep == BackupStep.Exported() }
         compose.waitUntil(5_000) { shows("backup-ok") }
         check("the backup's done")
         tap("backup-ok")

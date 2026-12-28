@@ -20,7 +20,7 @@ class StartPageTest {
     private val mail = Bookmark(2, "https://mail.example.com/", "Mail")
     private val board = Bookmark(3, "https://board.example.com/", "Board", folderId = 5)
     private val news = Bookmark(4, "https://news.example.com/", "News")
-    private val work = Folder(5, "Work", bookmarks = listOf(board))
+    private val work = Folder(5, "Work", items = listOf(board).map { PinnedItem.Page(it) })
 
     private fun visit(id: Long, url: String, title: String = "", at: Long = 1_000 - id) = Visit(id, url, title, visitedAt = at)
 
@@ -82,6 +82,19 @@ class StartPageTest {
             listOf(PinnedGroup(null, listOf(docs, mail)), PinnedGroup(work, listOf(board)), PinnedGroup(null, listOf(news))),
             groups,
         )
+    }
+
+    @Test
+    fun aFolderInAFolderFollowsItUnderItsPathAndAnEmptyOuterOneIsLeftOut() {
+        val alpha = Bookmark(7, "https://alpha.example.com/", "Alpha", folderId = 8)
+        val clients = Folder(8, "Clients", items = listOf(PinnedItem.Page(alpha)), parentId = 5)
+        val outer = Folder(9, "Outer", items = listOf(PinnedItem.Group(clients.copy(parentId = 9))))
+        val withClients = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Group(clients)))
+        val groups = StartPage.pinnedGroups(listOf(PinnedItem.Group(withClients), PinnedItem.Group(outer)))
+        assertEquals(listOf("Work", "Work / Clients", "Outer / Clients"), groups.map { it.name })
+        assertEquals(listOf(listOf(board), listOf(alpha), listOf(alpha)), groups.map { it.bookmarks })
+        // Bookmarks only in a Folder within a Folder still fill the page.
+        assertTrue(StartPage.content(private = false, pinned = listOf(PinnedItem.Group(outer)), visits = emptyList()) is StartPageContent.Sections)
     }
 
     @Test

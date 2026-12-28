@@ -12,6 +12,8 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Downloads from Android 14 run in a user-initiated data transfer job (DownloadJob). -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- A locked Profile or Private Tab opens with Android's own fingerprint, face or screen-lock prompt (SPEC, "Locks"). -->
@@ -304,7 +306,15 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- Keeps the process running while downloads are written (DownloadService). -->
+        <!--
+        Keeps the process running while downloads are written or wait for the network, from
+        Android 14 (DownloadJob). Only Android's job scheduler can start it.
+        -->
+        <service
+            android:name=".download.DownloadJob"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- The same before Android 14 (DownloadService). -->
         <service
             android:name=".download.DownloadService"
             android:exported="false"

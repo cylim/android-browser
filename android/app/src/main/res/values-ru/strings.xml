@@ -36,6 +36,8 @@
     <string name="out_of_folder">Вне папки</string>
     <string name="new_folder">Новая папка</string>
     <string name="new_folder_ellipsis">Новая папка…</string>
+    <string name="tree_level">%1$s, уровень %2$d</string>
+    <string name="level_alone">Уровень %1$d</string>
     <string name="folder_name">Название папки</string>
     <string name="rename_folder">Переименовать папку</string>
     <string name="delete_folder">Удалить папку</string>
@@ -113,6 +115,7 @@
     <string name="open_in_profile_body">Страница откроется в новой вкладке выбранного профиля. Эта вкладка останется открытой.</string>
     <string name="incoming_link_opened_in">Открыто в %1$s</string>
     <string name="incoming_link_opened_by_rule">Открыто в %1$s по правилу</string>
+    <string name="address_covered_by_rule">Правило сайта открывает этот сайт в профиле %1$s</string>
     <string name="always_open_offer">Всегда открывать ссылки %1$s в %2$s?</string>
     <string name="always">Всегда</string>
     <string name="rule_saved_prompt">Ссылки %1$s теперь открываются в %2$s</string>
@@ -209,6 +212,9 @@
     <string name="compact_tabs">Компактные строки</string>
     <string name="address_bar_top">Адресная строка вверху</string>
     <string name="address_bar_top_explanation">На телефоне и в других узких окнах.</string>
+    <string name="homepage">Домашняя страница</string>
+    <string name="homepage_explanation">Открывается из меню в показанной вкладке. Новые вкладки открывают начальную страницу.</string>
+    <string name="homepage_body">Адрес, который открывает «Домашняя страница» в меню. Оставьте пустым, чтобы её не было.</string>
     <string name="tab_grid">Показывать вкладки сеткой</string>
     <string name="compact_tabs_explanation">Каждая вкладка занимает одну строку, без сайта под ней, поэтому их помещается больше. Её кнопки такие же низкие, как строки, поэтому на них сложнее попасть.</string>
     <string name="theme_profile_colors">Цвет, эмодзи и насыщенность цвета профиля задаются при изменении профиля.</string>
@@ -616,6 +622,7 @@
     <string name="backup_importing">Импорт резервной копии…</string>
     <string name="backup_exported">Резервная копия сохранена</string>
     <string name="backup_exported_body">Храните файл в надёжном месте: в нём ваша история и закладки.</string>
+    <string name="backup_visits_left_out">Со всем содержимым файл был бы слишком большим для повторного импорта. Самые старые посещения из истории не вошли: %1$d</string>
     <string name="backup_imported">Резервная копия импортирована</string>
     <string name="backup_merged_body">То, что было в резервной копии и чего не было на этом устройстве, теперь здесь.</string>
     <string name="backup_replaced_body">Профили из резервной копии заменили те, что были здесь.</string>
@@ -711,6 +718,7 @@
     </plurals>
     <string name="notification_downloading_private">Скачивается файл</string>
     <string name="notification_downloading_public">Скачивание</string>
+    <string name="notification_download_waiting">Ожидание подключения, чтобы продолжить скачивание</string>
     <string name="notification_private_file">Файл</string>
     <string name="notification_download_done">%1$s скачан</string>
     <string name="notification_download_failed">%1$s не скачан</string>
@@ -772,6 +780,7 @@
     <string name="update_download_size">Размер загрузки: %1$s.</string>
     <string name="update_downloading">Скачивается Okapi %1$s: %2$s из %3$s</string>
     <string name="update_ready">Okapi %1$s готов к установке.</string>
+    <string name="update_installed">Okapi обновлён до версии %1$s.</string>
     <string name="update_install">Установить</string>
     <string name="update_confirming">Android спрашивает, установить ли Okapi %1$s.</string>
     <string name="update_failed_network">Загрузка Okapi %1$s прервалась. Проверьте подключение и попробуйте снова.</string>
@@ -1213,7 +1222,7 @@
     <string name="bookmarks_import_already">Уже есть в профиле %1$s, поэтому останутся как есть: %2$d</string>
     <string name="bookmarks_import_not_web">Пропущены, так как это не веб-адреса, которые хранит Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">Пропущены, так как в профиле не больше 10 000 закладок и 1000 папок: %1$d</string>
-    <string name="bookmarks_import_how">Они встанут после имеющихся закладок, в порядке файла. Папка внутри другой папки станет одной папкой с именем-путём, например \"Работа / Клиенты\". Никакие страницы и значки не загружаются.</string>
+    <string name="bookmarks_import_how">Они добавляются после закладок, которые уже есть, в порядке файла. Папка внутри другой папки попадает внутрь неё, как в файле. Ни страницы, ни значки не загружаются.</string>
     <string name="bookmarks_imported">Закладки импортированы</string>
     <string name="bookmarks_imported_body">Новые закладки и папки находятся в конце закладок профиля %1$s. Кнопка «Отменить» уберёт их.</string>
     <string name="bookmarks_import_undone">Импорт отменён: добавленные им закладки и папки удалены.</string>

@@ -99,7 +99,7 @@ class BackupsTest {
                 searchEngine = SearchEngine.Brave, theme = ThemeChoice.Dark, compactTabs = true, tabGrid = true, addressBarTop = true, textFollowsDevice = false, textZoom = 130,
                 httpsOnly = true, globalPrivacyControl = false, hideCookieNotices = false, privatePasswordFill = true, trustDeviceCertificates = true, secureDns = SecureDns(DnsProvider.Custom, "https://dns.example/q", strict = true),
                 pushDistributor = "org.example.ntfy", checkForUpdates = true, autoplay = app.jrny.browser.site.Autoplay.BlockAll,
-                listenRate = 175, blockedPermissions = setOf(app.jrny.browser.site.SiteSetting.Notifications, app.jrny.browser.site.SiteSetting.Location),
+                listenRate = 175, homepage = "https://intranet.example/", blockedPermissions = setOf(app.jrny.browser.site.SiteSetting.Notifications, app.jrny.browser.site.SiteSetting.Location),
             )
         }
         return device
@@ -158,6 +158,7 @@ class BackupsTest {
         assertTrue(target.settings.settings.value.tabGrid)
         assertTrue(target.settings.settings.value.checkForUpdates)
         assertEquals(175, target.settings.settings.value.listenRate)
+        assertEquals("https://intranet.example/", target.settings.settings.value.homepage)
         assertTrue(target.settings.settings.value.trustDeviceCertificates)
         assertEquals(app.jrny.browser.site.Autoplay.BlockAll, target.settings.settings.value.autoplay)
         assertEquals(setOf(app.jrny.browser.site.SiteSetting.Notifications, app.jrny.browser.site.SiteSetting.Location), target.settings.settings.value.blockedPermissions)
@@ -357,6 +358,54 @@ class BackupsTest {
         val target = freshDevice()
         target.backups.restore(crafted, ImportMode.Replace, allows = true)
         assertEquals(listOf("Trip" to "Teal", "Odd" to null), target.backups.snapshot().profiles.single().folders.map { it.name to it.color })
+    }
+
+    /** Each of [profile]'s Folders as its path, and each bookmark with its Folder's path. */
+    private fun shapeOf(profile: BackupProfile): Pair<List<String>, Map<String, String?>> {
+        val paths = app.jrny.browser.library.FolderTree.paths(profile.folders.map { it.name }, profile.folders.map { it.parent }).map { it.joinToString(" > ") }
+        return paths to profile.bookmarks.associate { it.url to it.folder?.let(paths::get) }
+    }
+
+    @Test
+    fun foldersWithinFoldersComeBackAndAMergeJoinsThemByTheirPath() = runBlocking {
+        val incoming = BackupProfile(
+            name = "Personal",
+            color = "Blue",
+            icon = "Person",
+            folders = listOf(
+                BackupFolder("Work", position = 1),
+                BackupFolder("clients", position = 2, parent = 0),
+                BackupFolder("Acme", position = 3, parent = 1),
+                BackupFolder("Home", position = 4),
+                BackupFolder("Clients", position = 5, parent = 3),
+                // A parent that comes later, or the Folder itself, is the top level: no file makes a cycle.
+                BackupFolder("Loop", position = 6, parent = 6),
+            ),
+            bookmarks = listOf(
+                BackupBookmark("https://acme.example/", "Acme", folder = 2, position = 7),
+                BackupBookmark("https://family.example/", "Family", folder = 4, position = 8),
+            ),
+        )
+        val replaced = freshDevice()
+        replaced.backups.restore(Backup(createdAt = 0, profiles = listOf(incoming)), ImportMode.Replace, allows = true)
+        assertEquals(
+            listOf("Work", "Work > clients", "Work > clients > Acme", "Home", "Home > Clients", "Loop") to
+                mapOf("https://acme.example/" to "Work > clients > Acme", "https://family.example/" to "Home > Clients"),
+            shapeOf(replaced.backups.snapshot().profiles.single()),
+        )
+
+        // Here: Work > Clients, and a Clients of its own at the top level.
+        val merged = freshDevice()
+        val db = merged.database.bookmarks()
+        val work = db.addFolder(1, "Work", createdAt = 1)!!
+        val clients = db.addFolder(1, "Clients", createdAt = 1, parentId = work)!!
+        db.addFolder(1, "Clients", createdAt = 1)
+        merged.backups.restore(Backup(createdAt = 0, profiles = listOf(incoming)), ImportMode.Merge, allows = true)
+        val (folders, bookmarks) = shapeOf(merged.backups.snapshot().profiles.single())
+        // Work > clients is the Work > Clients here; the top-level Clients takes nothing.
+        assertEquals(listOf("Work", "Work > Clients", "Work > Clients > Acme", "Clients", "Home", "Home > Clients", "Loop"), folders)
+        assertEquals("Work > Clients > Acme", bookmarks["https://acme.example/"])
+        assertEquals(clients, db.observeFolders(1).first().single { it.name == "Acme" }.parentId)
     }
 
     @Test

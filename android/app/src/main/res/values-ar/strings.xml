@@ -36,6 +36,8 @@
     <string name="out_of_folder">إخراج من المجلد</string>
     <string name="new_folder">مجلد جديد</string>
     <string name="new_folder_ellipsis">مجلد جديد…</string>
+    <string name="tree_level">%1$s، المستوى %2$d</string>
+    <string name="level_alone">المستوى %1$d</string>
     <string name="folder_name">اسم المجلد</string>
     <string name="rename_folder">إعادة تسمية المجلد</string>
     <string name="delete_folder">حذف المجلد</string>
@@ -119,6 +121,7 @@
     <string name="open_in_profile_body">تُفتح الصفحة في علامة تبويب جديدة في الملف الشخصي الذي تختاره. تبقى علامة التبويب هذه مفتوحة.</string>
     <string name="incoming_link_opened_in">فُتح في %1$s</string>
     <string name="incoming_link_opened_by_rule">فُتح في %1$s بقاعدة</string>
+    <string name="address_covered_by_rule">تفتح قاعدة موقع هذا الموقع في %1$s</string>
     <string name="always_open_offer">هل تريد فتح روابط %1$s دائمًا في %2$s؟</string>
     <string name="always">دائمًا</string>
     <string name="rule_saved_prompt">تُفتح روابط %1$s الآن في %2$s</string>
@@ -219,6 +222,9 @@
     <string name="compact_tabs">صفوف مضغوطة</string>
     <string name="address_bar_top">شريط العنوان في الأعلى</string>
     <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى.</string>
+    <string name="homepage">الصفحة الرئيسية</string>
+    <string name="homepage_explanation">تُفتح من القائمة في علامة التبويب المعروضة. علامات التبويب الجديدة تفتح صفحة البدء.</string>
+    <string name="homepage_body">العنوان الذي يفتحه «الصفحة الرئيسية» في القائمة. اتركه فارغًا لعدم استخدامها.</string>
     <string name="tab_grid">عرض علامات التبويب كشبكة</string>
     <string name="compact_tabs_explanation">تأخذ كل علامة تبويب سطرًا واحدًا، بلا موقعها تحتها، فيتسع المكان لعلامات تبويب أكثر. أزرارها بارتفاع الصفوف، لذا يصعب لمسها.</string>
     <string name="theme_profile_colors">يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>
@@ -642,6 +648,7 @@
     <string name="backup_importing">جارٍ استيراد النسخة الاحتياطية…</string>
     <string name="backup_exported">حُفظت النسخة الاحتياطية</string>
     <string name="backup_exported_body">احتفظ بالملف في مكان آمن: فهو يحتوي على سجلك وإشاراتك المرجعية.</string>
+    <string name="backup_visits_left_out">مع السجل كله كان الملف سيصبح أكبر من أن يُستورد مجددًا. تُركت أقدم الزيارات في سجلك: %1$d</string>
     <string name="backup_imported">استُوردت النسخة الاحتياطية</string>
     <string name="backup_merged_body">ما كان في النسخة الاحتياطية ولم يكن على هذا الجهاز صار هنا الآن.</string>
     <string name="backup_replaced_body">حلّت الملفات الشخصية في النسخة الاحتياطية محل التي كانت هنا.</string>
@@ -749,6 +756,7 @@
     </plurals>
     <string name="notification_downloading_private">جارٍ تنزيل ملف</string>
     <string name="notification_downloading_public">جارٍ التنزيل</string>
+    <string name="notification_download_waiting">في انتظار الاتصال لمتابعة التنزيل</string>
     <string name="notification_private_file">ملف</string>
     <string name="notification_download_done">نُزّل %1$s</string>
     <string name="notification_download_failed">لم يُنزَّل %1$s</string>
@@ -812,6 +820,7 @@
     <string name="update_download_size">حجم التنزيل %1$s.</string>
     <string name="update_downloading">جارٍ تنزيل Okapi %1$s: %2$s من %3$s</string>
     <string name="update_ready">Okapi %1$s جاهز للتثبيت.</string>
+    <string name="update_installed">تم تحديث Okapi إلى %1$s.</string>
     <string name="update_install">تثبيت</string>
     <string name="update_confirming">يسألك Android هل تريد تثبيت Okapi %1$s.</string>
     <string name="update_failed_network">توقّف تنزيل Okapi %1$s. تحقّق من الاتصال وحاول مرة أخرى.</string>
@@ -1271,7 +1280,7 @@
     <string name="bookmarks_import_already">موجودة في %1$s من قبل، فتبقى كما هي: %2$d</string>
     <string name="bookmarks_import_not_web">تُركت لأنها ليست عناوين ويب يحفظها Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">تُركت لأن الملف الشخصي يحمل 10,000 إشارة مرجعية و1,000 مجلد على الأكثر: %1$d</string>
-    <string name="bookmarks_import_how">تأتي بعد الإشارات المرجعية الموجودة هنا، بترتيب الملف. المجلد الموجود داخل مجلد آخر يأتي مجلدًا واحدًا يحمل اسم مساره، مثل \"العمل / العملاء\". لا تُحمَّل أي صفحة أو أيقونة.</string>
+    <string name="bookmarks_import_how">تأتي بعد الإشارات المرجعية الموجودة هنا، بترتيب الملف. المجلد الموجود داخل مجلد آخر يأتي داخله، كما في الملف. لا تُحمَّل أي صفحة أو أيقونة.</string>
     <string name="bookmarks_imported">استُوردت الإشارات المرجعية</string>
     <string name="bookmarks_imported_body">الإشارات المرجعية والمجلدات الجديدة في آخر الإشارات المرجعية في %1$s. التراجع يزيلها مرة أخرى.</string>
     <string name="bookmarks_import_undone">تم التراجع عن الاستيراد: أُزيلت الإشارات المرجعية والمجلدات التي أضافها.</string>

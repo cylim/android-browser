@@ -933,10 +933,35 @@ Everything below is new in 0.1.0, in the order it landed.
 - Holding Back or Forward lists the Tab's earlier or later pages, and a screen reader reaches the list through "More actions".
 - Site Rules see through Proofpoint URL Defense links, v1, v2 and v3, and Barracuda's Link Protection links, so a work mail's protected link opens in the Profile its Rule names.
 
+### Folders within Folders, 2026-12-29
+
+- A Folder can hold Folders, up to 8 deep, in the Sidebar, the Tab Overview, the Bookmarks panel and on the Start Page. Each level is set in 16 dp, and TalkBack says a row's level. A Folder's menu moves it into another Folder or makes a new one inside it, and a Folder dragged onto a Folder's row goes in, carrying what it holds. Deleting a Folder leaves what it held in the Folder it was in. No order of moves, deletes, Undo and sync puts a Folder inside itself (ADR 0021).
+- Bookmark files from other browsers keep their Folders within Folders, and the export writes the real tree. A Folder named by a path, such as "Work / Clients", is no longer made.
+- Backups and sync carry each Folder's place, matching Folders between devices by their path of names. A backup or sync file with a Folder inside a Folder is version 2: an Okapi from before this refuses the backup and skips the sync file. Files without nesting stay version 1, and every older file still reads.
+
+### Everyday use, round nine, 2026-12-29
+
+- Ranking the address field's suggestions runs beside the main thread, with each bookmark's text folded once, not on every letter. `TypingAndStartTest` now fills a Profile with 10,000 bookmarks.
+- When two or more pages of one site match what is typed, the site's own start is offered above them.
+- The Bookmarks panel finds a bookmark by its Folder's name, and by an accent however it is written. Its rows are built once per change, not on every redraw.
+- The history reads 200 visits at a time from where the list ends. A visit made while it is open reads only the newest page again.
+- Accent text and buttons on a Profile's tinted lists and cards, such as "Done" in the Tab Overview, read at 4.5:1 at every strength. Cyan and Amber at strong were 3.9:1 in light.
+- The Profile editor draws a line where its choices go on past its edge, so the emoji row and the switches below are seen to be there.
+- Large text hyphenates only in German, Dutch, Polish, Russian and Turkish. English at 200% broke "an-other".
+- Move and Open in Profile are only for web pages: a blank window a page opened moved without an "Undo".
+- The start after an update Okapi installed says once which version it now is.
+- A download the connection broke goes on by itself with Okapi in the background too. From Android 14 a user-initiated data transfer job holds downloads, without Android's six-hour daily limit.
+- Settings, Tabs, has a "Home page", off at first. While it is set, "Home page" heads the page menu and loads it in the shown Tab. New Tabs still open the Start Page.
+- An app's next link loads in the Tab its last link opened, while that Tab is still on the site, unless the app asks for a new Tab.
+- An address typed for a site that a Site Rule sends to another Profile says so, with "Move to Profile…". Nothing moves by itself.
+- A backup too large with all its history keeps the newest visits that fit and says how many it left out, as Sync does. Before, it wasn't saved.
+- SPEC and the store text say that Okapi runs on 64-bit ARM, and the Custom Tabs service's warm-up is documented: binding starts the engine.
+- Export bookmarks and Import bookmarks sit under "Only in <Profile>" in Settings, since a bookmark file holds one Profile's bookmarks, not under Backup.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
-- A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
+- A download that Android ends with the app stops until you tap Retry.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.

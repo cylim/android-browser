@@ -36,6 +36,8 @@
     <string name="out_of_folder">Fuori dalla cartella</string>
     <string name="new_folder">Nuova cartella</string>
     <string name="new_folder_ellipsis">Nuova cartella…</string>
+    <string name="tree_level">%1$s, livello %2$d</string>
+    <string name="level_alone">Livello %1$d</string>
     <string name="folder_name">Nome della cartella</string>
     <string name="rename_folder">Rinomina cartella</string>
     <string name="delete_folder">Elimina cartella</string>
@@ -110,6 +112,7 @@
     <string name="open_in_profile_body">La pagina si apre in una nuova scheda del profilo che scegli. Questa scheda resta aperta.</string>
     <string name="incoming_link_opened_in">Aperto in %1$s</string>
     <string name="incoming_link_opened_by_rule">Aperto in %1$s da una regola</string>
+    <string name="address_covered_by_rule">Una regola del sito apre questo sito in %1$s</string>
     <string name="always_open_offer">Aprire sempre i link di %1$s in %2$s?</string>
     <string name="always">Sempre</string>
     <string name="rule_saved_prompt">I link di %1$s ora si aprono in %2$s</string>
@@ -204,6 +207,9 @@
     <string name="compact_tabs">Righe compatte</string>
     <string name="address_bar_top">Barra degli indirizzi in alto</string>
     <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette.</string>
+    <string name="homepage">Home page</string>
+    <string name="homepage_explanation">Si apre dal menu nella scheda mostrata. Le nuove schede aprono la pagina iniziale.</string>
+    <string name="homepage_body">L\'indirizzo che apre «Home page» nel menu. Lascialo vuoto per nessuna.</string>
     <string name="tab_grid">Mostra le schede in griglia</string>
     <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, quindi più difficili da toccare.</string>
     <string name="theme_profile_colors">Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
@@ -603,6 +609,7 @@
     <string name="backup_importing">Importazione del backup…</string>
     <string name="backup_exported">Backup salvato</string>
     <string name="backup_exported_body">Conserva il file in un posto sicuro: contiene la tua cronologia e i tuoi segnalibri.</string>
+    <string name="backup_visits_left_out">Con tutto, il file sarebbe troppo grande per essere reimportato. Le visite più vecchie della cronologia sono state escluse: %1$d</string>
     <string name="backup_imported">Backup importato</string>
     <string name="backup_merged_body">Ciò che il backup aveva e questo dispositivo no ora è qui.</string>
     <string name="backup_replaced_body">I profili del backup hanno sostituito quelli che c\'erano qui.</string>
@@ -692,6 +699,7 @@
     </plurals>
     <string name="notification_downloading_private">Download di un file</string>
     <string name="notification_downloading_public">Download in corso</string>
+    <string name="notification_download_waiting">In attesa di una connessione per continuare il download</string>
     <string name="notification_private_file">Un file</string>
     <string name="notification_download_done">%1$s è stato scaricato</string>
     <string name="notification_download_failed">%1$s non è stato scaricato</string>
@@ -752,6 +760,7 @@
     <string name="update_download_size">Il download è di %1$s.</string>
     <string name="update_downloading">Download di Okapi %1$s: %2$s di %3$s</string>
     <string name="update_ready">Okapi %1$s è pronto da installare.</string>
+    <string name="update_installed">Okapi è stato aggiornato a %1$s.</string>
     <string name="update_install">Installa</string>
     <string name="update_confirming">Android ti chiede se installare Okapi %1$s.</string>
     <string name="update_failed_network">Il download di Okapi %1$s si è interrotto. Controlla la connessione e riprova.</string>
@@ -1184,7 +1193,7 @@
     <string name="bookmarks_import_already">Già in %1$s, quindi lasciati come sono: %2$d</string>
     <string name="bookmarks_import_not_web">Esclusi perché non sono indirizzi web che Okapi conserva: %1$d</string>
     <string name="bookmarks_import_over_limit">Esclusi perché un profilo ha al massimo 10.000 segnalibri e 1.000 cartelle: %1$d</string>
-    <string name="bookmarks_import_how">Arrivano dopo i segnalibri di qui, nell\'ordine del file. Una cartella dentro un\'altra arriva come una cartella sola con il nome del suo percorso, come \"Lavoro / Clienti\". Nessuna pagina o icona viene caricata.</string>
+    <string name="bookmarks_import_how">Arrivano dopo i segnalibri presenti, nell\'ordine del file. Una cartella dentro un\'altra arriva al suo interno, come nel file. Non viene caricata nessuna pagina né icona.</string>
     <string name="bookmarks_imported">Segnalibri importati</string>
     <string name="bookmarks_imported_body">I nuovi segnalibri e le nuove cartelle sono in fondo ai segnalibri di %1$s. Annulla li toglie di nuovo.</string>
     <string name="bookmarks_import_undone">L\'importazione è annullata: i segnalibri e le cartelle che ha aggiunto non ci sono più.</string>

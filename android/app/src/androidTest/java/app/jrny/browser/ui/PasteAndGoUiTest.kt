@@ -91,6 +91,19 @@ class PasteAndGoUiTest {
     }
 
     @Test
+    fun aCopiedLinkOpensWithoutItsTrackingParameters() {
+        app.jrny.browser.TestServer(mapOf("/p?id=3" to "<title>clean</title>")).use { server ->
+            show(private = false, ClipData.newPlainText("link", server.url("/p?id=3&fbclid=9")))
+            compose.onNodeWithTag("address").performClick()
+            compose.waitUntil(5_000) { compose.onAllNodesWithTagExists("paste-and-go") }
+            compose.onNodeWithTag("paste-and-go").performClick()
+            compose.waitUntil(15_000) { server.requests.any { it.first == "/p?id=3" } }
+            // The site never heard of the ids.
+            assertEquals(emptyList<String>(), server.requests.map { it.first }.filter { "fbclid" in it })
+        }
+    }
+
+    @Test
     fun inTheSidebarTheOfferSitsAboveTheTabsAndLeavesThemInPlace() {
         // On a phone the keyboard squeezes a forced tablet-sized window's Tab list to nothing.
         val metrics = context.resources.displayMetrics

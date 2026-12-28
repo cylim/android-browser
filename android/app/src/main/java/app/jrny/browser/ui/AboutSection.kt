@@ -52,6 +52,7 @@ const val SOURCE_CODE = "https://github.com/cylim/android-browser"
 fun updateText(notice: UpdateNotice): String? = when (notice) {
     is UpdateNotice.Newer -> stringResource(if (notice.newerEngine) R.string.newer_version_engine else R.string.newer_version, notice.version)
     is UpdateNotice.Ready -> stringResource(R.string.update_ready, notice.version)
+    is UpdateNotice.Installed -> stringResource(R.string.update_installed, notice.version)
     else -> null
 }
 
@@ -95,7 +96,7 @@ fun AboutSection(
     when (notice) {
         // Where Okapi downloads it, the installer's rows say it.
         is UpdateNotice.Newer -> if (selfUpdate?.canDownload != true) Link(R.string.get_newest_version, updateText(notice).orEmpty(), "", "about-newer-version") { onOpenWeb(EngineAge.LATEST_RELEASE) }
-        is UpdateNotice.Ready -> Unit
+        is UpdateNotice.Ready, is UpdateNotice.Installed -> Unit
         UpdateNotice.EngineOld -> if (built != null) {
             // Okapi doesn't update itself. Without the check it asks no server: the date is in the app (SPEC, "About").
             val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }

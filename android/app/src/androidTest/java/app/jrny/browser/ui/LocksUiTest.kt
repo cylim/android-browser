@@ -220,13 +220,16 @@ class LocksUiTest {
     }
 
     @Test
-    fun aTabMovedOrOpenedIntoALockedProfileShowsOnlyAfterTheUnlock() {
+    fun aTabMovedOrOpenedIntoALockedProfileShowsOnlyAfterTheUnlock(): Unit = app.jrny.browser.TestServer(mapOf("/work" to "<title>work navigate</title>")).use { server ->
         val personal = lockActiveAndLeave()
         authenticator.grants = false
         onMain { browser.create("Work", ProfileLook()) }
         await("Work active") { browser.activeProfile.value?.name == "Work" }
         compose.onNodeWithTag("locked-screen").assertDoesNotExist()
-        loadInSelected("work")
+        // Only a web page moves.
+        val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
+        onMain { tab.load(server.url("/work")) }
+        await("work loaded") { !tab.isLoading && tab.title == "work navigate" }
 
         onMain { browser.moveTab(browser.active.value!!.selected, personal) }
         await("Personal active") { browser.activeProfile.value?.id == personal.id }
