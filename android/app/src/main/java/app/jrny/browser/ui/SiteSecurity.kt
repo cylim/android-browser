@@ -57,6 +57,7 @@ import app.jrny.browser.R
 import app.jrny.browser.address.WebAddress
 import app.jrny.browser.tab.PageSecurity
 import app.jrny.browser.tab.PasswordField
+import app.jrny.browser.tab.DangerousSite
 import app.jrny.browser.tab.PageSecurity.Connection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -97,6 +98,8 @@ fun SiteSecurityButton(
     onClearSiteData: (() -> Unit)? = null,
     named: Boolean = false,
     passwordField: PasswordField = PasswordField.None,
+    /** The site Safe Browsing reported, when the page shows only because the person chose "Visit anyway". */
+    dangerous: DangerousSite? = null,
 ) {
     val connection = connectionOf(url, security) ?: return
     var open by rememberSaveable { mutableStateOf(false) }
@@ -107,12 +110,13 @@ fun SiteSecurityButton(
     val password = passwordWarningOf(connection, passwordField)
     val title = stringResource(
         when {
+            dangerous != null -> R.string.error_dangerous_title
             exception -> R.string.not_secure
             password == R.string.password_not_secure -> password
             else -> titleOf(connection)
         },
     )
-    val warns = exception || password != null || (named && connection == Connection.NotSecure)
+    val warns = dangerous != null || exception || password != null || (named && connection == Connection.NotSecure)
     val mark = @Composable {
         IconButton(
             onClick = { open = true },
@@ -142,6 +146,7 @@ fun SiteSecurityButton(
             fellBack = connection == Connection.NotSecure && app.jrny.browser.tab.SecureBefore.httpsOriginOf(url.orEmpty()) != null,
             certificate = security?.certificate,
             private = private,
+            dangerous = dangerous,
             onSiteSettings = onSiteSettings?.let { { open = false; it() } },
             onClearSiteData = onClearSiteData?.let { { open = false; it() } },
             onDismiss = { open = false },
@@ -160,6 +165,7 @@ private fun SiteSecuritySheet(
     onSiteSettings: (() -> Unit)?,
     onClearSiteData: (() -> Unit)?,
     onDismiss: () -> Unit,
+    dangerous: DangerousSite? = null,
 ) {
     var confirmClear by rememberSaveable { mutableStateOf(false) }
     ModalBottomSheet(
@@ -176,6 +182,20 @@ private fun SiteSecuritySheet(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.semantics { heading() }.testTag("site-security-host"),
             )
+            // Before the connection, which can be secure on a site that still steals passwords.
+            dangerous?.let { site ->
+                Text(
+                    stringResource(R.string.error_dangerous_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(top = 16.dp).testTag("site-security-dangerous"),
+                )
+                Text(
+                    stringResource(dangerTextOf(site.danger)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 16.dp)) {
                 Icon(iconOf(connection), contentDescription = null, modifier = Modifier.size(24.dp))
                 Text(

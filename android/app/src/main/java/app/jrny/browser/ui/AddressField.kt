@@ -156,7 +156,7 @@ fun AddressField(
                             modifier = Modifier.padding(start = 12.dp, end = if (showsConnection) 0.dp else 12.dp).testTag("private-mark"),
                         )
                     }
-                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, onClearSiteData = {
+                    if (showsConnection) SiteSecurityButton(tab.url, tab.security, private, onSiteSettings, dangerous = tab.visitedDanger, onClearSiteData = {
                         // The page loads again either way; this says the data went.
                         tab.clearSiteData { cleared -> if (cleared) android.widget.Toast.makeText(context, R.string.site_data_cleared, android.widget.Toast.LENGTH_SHORT).show() }
                     }, passwordField = tab.passwordField)
@@ -177,12 +177,14 @@ fun AddressField(
                 // In the Bottom Bar, a password being typed has its warning on a line of its own, so the field keeps the site's name.
                 val password = passwordWarningOf(connectionOf(tab.url, tab.security), tab.passwordField)
                     ?.takeUnless { layout == BrowserLayout.BottomBar && passwordLineFor(tab) }
+                // A site Safe Browsing reported, opened past it with "Visit anyway", says so first.
+                val dangerous = tab.visitedDanger != null
                 SiteWithWarning(
                     it,
-                    notSecure = tab.security?.exception == true || password != null,
-                    label = password ?: R.string.not_secure,
+                    notSecure = dangerous || tab.security?.exception == true || password != null,
+                    label = if (dangerous) R.string.error_dangerous_title else password ?: R.string.not_secure,
                     // A password field's warning is cut short rather than left out.
-                    insist = password != null,
+                    insist = dangerous || password != null,
                 )
             }
         },

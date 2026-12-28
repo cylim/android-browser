@@ -655,6 +655,13 @@ class TabTest {
         onMain { tab.visitDangerousOnce() }
         // The site's own page, or with no network an error of another kind.
         await("let through once", 30_000) { !tab.isLoading && tab.loadError != ErrorPages.Kind.Dangerous }
+        // While its page shows, the Tab still says Safe Browsing reported it, and the next page doesn't.
+        assertEquals(if (onMain { tab.loadError } == null) "itisatrap.org" else null, onMain { tab.visitedDanger?.host })
+        TestServer(mapOf("/next" to "<title>next</title>")).use { server ->
+            onMain { tab.load(server.url("/next")) }
+            await("the next page", 30_000) { !tab.isLoading && tab.title == "next" }
+            assertEquals(null, onMain { tab.visitedDanger })
+        }
         onMain { tab.load(trap) }
         await("stopped again", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous }
     }

@@ -833,6 +833,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A backup's Replace shows the settings it changes right under the choice and scrolls to them, so they show at 200% text size too, and its Replace button is red.
 - Adding a site's own search takes its keyword from the engine's name, such as "walk" for "Walk Search".
 - The Start Page's first note no longer says how to add a Profile once there is a second one.
+- After "Visit anyway", the address field says "Dangerous site" in red before the site, and the connection sheet says what Safe Browsing reported it for, until another page shows.
 
 ### Known limits
 

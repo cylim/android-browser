@@ -35,13 +35,7 @@ fun DangerDialog(site: DangerousSite, onVisit: () -> Unit, onDismiss: () -> Unit
                     modifier = Modifier.padding(bottom = 16.dp),
                 )
                 Text(
-                    stringResource(
-                        when (site.danger) {
-                            DangerousSite.Danger.Deceptive -> R.string.danger_phishing
-                            DangerousSite.Danger.Malware -> R.string.danger_malware
-                            DangerousSite.Danger.Unwanted -> R.string.danger_unwanted
-                        },
-                    ),
+                    stringResource(dangerTextOf(site.danger)),
                     modifier = Modifier.padding(bottom = 8.dp).testTag("danger-reason"),
                 )
                 Text(stringResource(R.string.danger_once), modifier = Modifier.padding(top = 8.dp))
@@ -56,4 +50,11 @@ fun DangerDialog(site: DangerousSite, onVisit: () -> Unit, onDismiss: () -> Unit
             TextButton(onClick = onDismiss, modifier = Modifier.testTag("danger-cancel")) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+/** What Safe Browsing reports a site for, in the person's words. */
+internal fun dangerTextOf(danger: DangerousSite.Danger): Int = when (danger) {
+    DangerousSite.Danger.Deceptive -> R.string.danger_phishing
+    DangerousSite.Danger.Malware -> R.string.danger_malware
+    DangerousSite.Danger.Unwanted -> R.string.danger_unwanted
 }

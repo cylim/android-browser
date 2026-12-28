@@ -1049,8 +1049,21 @@ class Tab(
     fun visitDangerousOnce() {
         val site = dangerAsk ?: return
         dangerAsk = null
-        if (loadFailed && url == site.url) start(site.url) { loadInto(session, site.url, replace = true, pastSafeBrowsing = true) }
+        if (!loadFailed || url != site.url) return
+        start(site.url) { loadInto(session, site.url, replace = true, pastSafeBrowsing = true) }
+        dangerVisitLoading = site
     }
+
+    /**
+     * The site Safe Browsing reported, while the Tab shows the page "Visit anyway" opened past it,
+     * or moves within that page: the address field and the connection sheet keep saying so, as
+     * Chrome's address bar does (SPEC, "Error pages"). Null once another page shows.
+     */
+    var visitedDanger: DangerousSite? by mutableStateOf(null)
+        private set
+
+    /** The site "Visit anyway" is loading, until its page arrives. */
+    private var dangerVisitLoading: DangerousSite? = null
 
     /** Shows the error page of [refused], as the engine would have, for a page it would let through. */
     private fun refuseCertificate(refused: RefusedPage) {
@@ -1896,6 +1909,11 @@ class Tab(
             if (newPage) {
                 security = null
                 typing = false
+                visitedDanger = dangerVisitLoading
+                dangerVisitLoading = null
+            } else if (visitedDanger?.let { SiteOrigin.of(it.url) != SiteOrigin.of(url) } == true) {
+                // Back to another page the engine kept, which starts no load.
+                visitedDanger = null
             }
             // Reader view shows one page's article: the address it shows can't change under it.
             if (url != reader?.address) closeReader()
@@ -1944,6 +1962,8 @@ class Tab(
             certificateAsk = null
             dangerousSite = DangerousSite.of(uri, error)
             dangerAsk = null
+            dangerVisitLoading = null
+            visitedDanger = null
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri

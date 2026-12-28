@@ -792,6 +792,7 @@ fun BrowserWindow(
                         },
                         named = true,
                         passwordField = tab.passwordField,
+                        dangerous = tab.visitedDanger,
                     )
                 },
                 undoPrompt = undoPrompt,
