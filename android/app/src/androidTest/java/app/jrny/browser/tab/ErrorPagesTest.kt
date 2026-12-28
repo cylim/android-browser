@@ -13,6 +13,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.ui.theme.accentOn
+import app.jrny.browser.ui.theme.accentSurfaces
 import app.jrny.browser.ui.theme.appColors
 import org.mozilla.geckoview.WebRequestError
 
@@ -130,7 +131,7 @@ class ErrorPagesTest {
                 val background = cssColor(page, "html,body", "background")
                 val button = cssColor(page, ".button", "background")
                 val link = cssColor(page, ".other", "color")
-                val accent = color?.let { accentOn(Color(it.argb), dark) } ?: app.primary
+                val accent = color?.let { accentOn(Color(it.argb), dark, app.accentSurfaces()) } ?: app.primary
                 // The app's own background, and the accent the browser gives this Profile.
                 assertEquals("$color dark=$dark", app.surface.toArgb(), background.toArgb())
                 assertEquals("$color dark=$dark", accent.toArgb(), button.toArgb())

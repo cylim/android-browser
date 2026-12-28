@@ -140,6 +140,8 @@ class AccessibilityChecksTest {
         await("the first Profile", 15_000) { browser.activeProfile.value != null }
         val profile = onMain { browser.activeProfile.value!! }
         runBlocking {
+            // Cyan at its strongest tint has the least room for accent text on the tinted lists and cards.
+            repositories.profiles.update(profile.copy(color = app.jrny.browser.profile.ProfileColor.Cyan, tint = app.jrny.browser.profile.ProfileTint.Strong))
             repositories.history.record(profile.id, "https://news.example.com/today")
             repositories.bookmarks.add(profile.id, "https://docs.example.com/", "Docs")
             val folder = repositories.bookmarks.addFolder(profile.id, "Work")!!

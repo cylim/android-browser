@@ -909,6 +909,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - When two or more pages of one site match what is typed, the site's own start is offered above them.
 - The Bookmarks panel finds a bookmark by its Folder's name, and by an accent however it is written. Its rows are built once per change, not on every redraw.
 - The history reads 200 visits at a time from where the list ends. A visit made while it is open reads only the newest page again.
+- Accent text and buttons on a Profile's tinted lists and cards, such as "Done" in the Tab Overview, read at 4.5:1 at every strength. Cyan and Amber at strong were 3.9:1 in light.
 
 ### Known limits
 
