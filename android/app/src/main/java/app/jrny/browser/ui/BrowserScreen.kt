@@ -191,7 +191,6 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
             setFolderColor = browser::setFolderColor,
             deleteFolder = browser::deleteFolder,
             reorder = { browser.reorderPinned(profile, it) },
-            reorderIn = { browser.reorderFolder(profile, it) },
             openHere = { browser.openPinnedHere(profile, current.selected, it) },
             moveTab = browser::moveTabToFolder,
             addFolderWithTabs = { name, tabs -> browser.addFolderWithTabs(profile, name, tabs) },

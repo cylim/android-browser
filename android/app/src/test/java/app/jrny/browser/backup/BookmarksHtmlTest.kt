@@ -20,10 +20,10 @@ class BookmarksHtmlTest {
                     Folder(
                         2,
                         "Docs",
-                        bookmarks = listOf(
+                        items = listOf(
                             Bookmark(3, "https://developer.android.com/", "Android", folderId = 2),
                             Bookmark(4, "https://kotlinlang.org/", "Kotlin", folderId = 2),
-                        ),
+                        ).map { PinnedItem.Page(it) },
                     ),
                 ),
                 PinnedItem.Page(Bookmark(5, "https://example.org/", "Last")),

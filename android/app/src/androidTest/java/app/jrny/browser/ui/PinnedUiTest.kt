@@ -71,8 +71,8 @@ class PinnedUiTest {
     private val mail = Bookmark(2, "https://mail.example.com/", "Mail")
     private val board = Bookmark(3, "https://board.example.com/", "Board", folderId = 5)
     private val later = listOf(Bookmark(4, "https://a.example.org/", "Article", folderId = 6), Bookmark(7, "https://b.example.org/", "Essay", folderId = 6))
-    private val work = Folder(5, "Work", bookmarks = listOf(board))
-    private val reading = Folder(6, "Reading", collapsed = true, bookmarks = later)
+    private val work = Folder(5, "Work", items = listOf(PinnedItem.Page(board)))
+    private val reading = Folder(6, "Reading", collapsed = true, items = later.map { PinnedItem.Page(it) })
     private var items by mutableStateOf<List<PinnedItem>>(listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(work), PinnedItem.Group(reading)))
 
     /** Docs is open, and its Tab has moved on to another page of the site. Board is open on its own page. */
@@ -98,7 +98,6 @@ class PinnedUiTest {
     private val collapsed = mutableListOf<Pair<Folder, Boolean>>()
     private val deletedFolders = mutableListOf<Folder>()
     private val reorderedTop = mutableListOf<List<PinnedItem>>()
-    private val reorderedInFolder = mutableListOf<List<Bookmark>>()
     private val movedTabs = mutableListOf<Pair<TabId, Folder?>>()
     private val foldersWithTab = mutableListOf<Pair<String, TabId>>()
     private val closedTogether = mutableListOf<List<TabId>>()
@@ -143,7 +142,6 @@ class PinnedUiTest {
                             setCollapsed = { folder, hidden -> collapsed += folder to hidden },
                             deleteFolder = { deletedFolders += it },
                             reorder = { reorderedTop += it },
-                            reorderIn = { reorderedInFolder += it },
                             moveTab = { tab, folder -> movedTabs += tab.id to folder },
                             addFolderWithTabs = { name, tabs -> foldersWithTab += name to tabs.single().id },
                         ),
@@ -331,7 +329,7 @@ class PinnedUiTest {
     fun pinnedTabsAndFoldersMoveUpAndDownWithinTheirList() {
         // Board gets company in its Folder.
         val notes = Bookmark(9, "https://notes.example.com/", "Notes", folderId = 5)
-        val both = work.copy(bookmarks = listOf(board, notes))
+        val both = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Page(notes)))
         items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(both), PinnedItem.Group(reading))
         show(TABLET_LANDSCAPE)
 
@@ -350,8 +348,8 @@ class PinnedUiTest {
         pin(notes).performTouchInput { longClick() }
         compose.onNodeWithTag("pinned-down").assertDoesNotExist()
         compose.onNodeWithTag("pinned-up").performClick()
-        assertEquals(listOf(listOf(notes, board)), reorderedInFolder)
-        assertEquals(2, reorderedTop.size)
+        assertEquals(listOf(PinnedItem.Page(notes), PinnedItem.Page(board)), reorderedTop.last())
+        assertEquals(3, reorderedTop.size)
     }
 
     /** Holds the row until it lifts, drags it [by] down (or up, when negative) in small steps, and lets go. */
@@ -430,24 +428,24 @@ class PinnedUiTest {
         show(TABLET_LANDSCAPE)
         pin(board).holdAndDrag(70.dp)
         assertEquals(listOf<Pair<Bookmark, Folder?>>(board to null), moved)
-        assertEquals(emptyList<List<Bookmark>>(), reorderedInFolder)
+        assertEquals(emptyList<List<PinnedItem>>(), reorderedTop)
     }
 
     @Test
     fun rowsOfAFolderAreDraggedWithinItAndAFolderAmongTheTopLevel() {
         val notes = Bookmark(9, "https://notes.example.com/", "Notes", folderId = 5)
-        val both = work.copy(bookmarks = listOf(board, notes))
+        val both = work.copy(items = listOf(PinnedItem.Page(board), PinnedItem.Page(notes)))
         items = listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(both), PinnedItem.Group(reading))
         show(TABLET_LANDSCAPE)
 
         pin(board).holdAndDrag(60.dp)
-        assertEquals("moved instead: $moved", listOf(listOf(notes, board)), reorderedInFolder)
+        assertEquals("moved instead: $moved", listOf(listOf(PinnedItem.Page(notes), PinnedItem.Page(board))), reorderedTop)
         assertEquals(emptyList<Pair<Bookmark, Folder?>>(), moved)
 
         // The closed Folder at the end goes up past the open one: past that Folder's own row,
         // which is above its two Pinned Tabs.
         folder(reading).holdAndDrag((-180).dp)
-        assertEquals(listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(reading)), reorderedTop.single().take(3))
+        assertEquals(listOf(PinnedItem.Page(docs), PinnedItem.Page(mail), PinnedItem.Group(reading)), reorderedTop.last().take(3))
     }
 
     @Test

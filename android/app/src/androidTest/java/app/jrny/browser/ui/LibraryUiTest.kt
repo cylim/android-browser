@@ -262,7 +262,7 @@ class LibraryUiTest {
     fun theBookmarksPanelListsEachFolderUnderItsName() {
         val mail = Bookmark(6, server.url("/mail"), "Mail", folderId = 9)
         bookmarks = bookmarks + mail + Bookmark(7, server.url("/start"), "Start", folderId = 404)
-        folders = listOf(Folder(9, "Every morning", bookmarks = listOf(mail)))
+        folders = listOf(Folder(9, "Every morning", items = listOf(PinnedItem.Page(mail))))
         show(PHONE_PORTRAIT)
         openFromMenu("menu-bookmarks")
 
@@ -323,7 +323,7 @@ class LibraryUiTest {
         val addressed = mutableListOf<Pair<Bookmark, String>>()
         val renamedFolders = mutableListOf<Pair<Folder, String>>()
         val deletedFolders = mutableListOf<Folder>()
-        folders = listOf(Folder(9, "Every morning", bookmarks = listOf(bookmarks[0])))
+        folders = listOf(Folder(9, "Every morning", items = listOf(PinnedItem.Page(bookmarks[0]))))
         compose.setContent {
             JrnyTheme {
                 LibraryPanel(

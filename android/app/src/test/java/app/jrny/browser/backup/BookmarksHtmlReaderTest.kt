@@ -102,7 +102,7 @@ class BookmarksHtmlReaderTest {
         val html = BookmarksHtml.write(
             listOf(
                 PinnedItem.Page(Bookmark(1, "https://example.com/?a=1&b=\"2\"", "Tom & \"Jerry\" <3", createdAt = 1_700_000_000_123)),
-                PinnedItem.Group(OkapiFolder(2, "Docs", createdAt = 1_700_000_100_000, bookmarks = listOf(Bookmark(3, "https://kotlinlang.org/", "Kotlin", 2, 1_700_000_200_000)))),
+                PinnedItem.Group(OkapiFolder(2, "Docs", createdAt = 1_700_000_100_000, items = listOf(Bookmark(3, "https://kotlinlang.org/", "Kotlin", 2, 1_700_000_200_000)).map { PinnedItem.Page(it) })),
                 PinnedItem.Page(Bookmark(4, "https://example.org/", "", createdAt = 0)),
             ),
         )
@@ -122,9 +122,9 @@ class BookmarksHtmlReaderTest {
     fun aFolderNamedByAPathGoesOutNestedAndComesBackByItsName() {
         val html = BookmarksHtml.write(
             listOf(
-                PinnedItem.Group(OkapiFolder(1, "Work / Clients", createdAt = 1_700_000_100_000, bookmarks = listOf(Bookmark(2, "https://alpha.example/", "Alpha", 1, 1_700_000_200_000)))),
-                PinnedItem.Group(OkapiFolder(3, "Work", createdAt = 1_700_000_000_000, bookmarks = listOf(Bookmark(4, "https://mail.example/", "Mail", 3, 1_700_000_300_000)))),
-                PinnedItem.Group(OkapiFolder(5, "… / Deep / Down", bookmarks = listOf(Bookmark(6, "https://deep.example/", "Deep", 5, 0)))),
+                PinnedItem.Group(OkapiFolder(1, "Work / Clients", createdAt = 1_700_000_100_000, items = listOf(Bookmark(2, "https://alpha.example/", "Alpha", 1, 1_700_000_200_000)).map { PinnedItem.Page(it) })),
+                PinnedItem.Group(OkapiFolder(3, "Work", createdAt = 1_700_000_000_000, items = listOf(Bookmark(4, "https://mail.example/", "Mail", 3, 1_700_000_300_000)).map { PinnedItem.Page(it) })),
+                PinnedItem.Group(OkapiFolder(5, "… / Deep / Down", items = listOf(Bookmark(6, "https://deep.example/", "Deep", 5, 0)).map { PinnedItem.Page(it) })),
             ),
         )
         // Clients is inside Work in the file, as another browser nests it.

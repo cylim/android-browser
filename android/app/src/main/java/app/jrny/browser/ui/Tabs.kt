@@ -430,7 +430,7 @@ fun TabList(
             up != null && center < up -> folder.bookmarks.swapped(index, index - 1)
             else -> return
         }
-        draggedOrder = order.toMutableList().also { it[at] = PinnedItem.Group(folder.copy(bookmarks = swapped)) }
+        draggedOrder = order.toMutableList().also { it[at] = PinnedItem.Group(folder.copy(items = swapped.map { b -> PinnedItem.Page(b) })) }
     }
 
     /** Let go: out of the Folder, when dragged past its first or last row, or to its new place in it. */
@@ -447,7 +447,7 @@ fun TabList(
             draggedOrder = null
             latestPins.move(bookmark, null)
         } else if (shown != null && saved != null && shown.bookmarks.map { it.id } != saved.bookmarks.map { it.id }) {
-            latestPins.reorderIn(shown.bookmarks)
+            latestPins.reorder(shown.items)
         } else {
             draggedOrder = null
         }
@@ -648,8 +648,8 @@ fun TabList(
                         Pinned(
                             bookmark,
                             inFolder = folder,
-                            onMoveUp = mover(folder.bookmarks, place, -1, pins.reorderIn),
-                            onMoveDown = mover(folder.bookmarks, place, 1, pins.reorderIn),
+                            onMoveUp = mover(folder.items, place, -1, pins.reorder),
+                            onMoveDown = mover(folder.items, place, 1, pins.reorder),
                         )
                     }
                 }

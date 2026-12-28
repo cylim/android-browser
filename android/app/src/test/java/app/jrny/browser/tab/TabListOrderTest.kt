@@ -37,7 +37,7 @@ class TabListOrderTest {
         val inFolder = tab(4, folderId = 7)
         val pinnedInFolder = tab(5, bookmarkId = 50)
         val onlyTabs = tab(6, folderId = 8)
-        val folder = Folder(7, "Trip", bookmarks = listOf(Bookmark(50, "https://e5.example/", "p", folderId = 7)))
+        val folder = Folder(7, "Trip", items = listOf(Bookmark(50, "https://e5.example/", "p", folderId = 7)).map { PinnedItem.Page(it) })
         val tabsFolder = Folder(8, "Work")
         val order = TabListOrder.of(
             listOf(a, onlyTabs, inFolder, pinnedInFolder, b, pinnedTab),

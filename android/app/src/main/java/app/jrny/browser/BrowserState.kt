@@ -2916,12 +2916,17 @@ class BrowserState(
         scope.launch { bookmarkRepository.move(bookmark, folder) }
     }
 
-    /** Adds a Folder to [profile] and, with [first], moves that bookmark into it. */
-    fun addFolder(profile: Profile, name: String, first: Bookmark? = null) {
+    /** Adds a Folder to [profile], in [parent] or at the top level, and, with [first], moves that bookmark into it. */
+    fun addFolder(profile: Profile, name: String, first: Bookmark? = null, parent: Folder? = null) {
         scope.launch {
-            val id = bookmarkRepository.addFolder(profile.id, name) ?: return@launch
+            val id = bookmarkRepository.addFolder(profile.id, name, parent) ?: return@launch
             if (first != null) bookmarkRepository.move(first, Folder(id, name))
         }
+    }
+
+    /** Moves [folder], with what it holds, into [into] or to the top level (ADR 0021). A move into itself does nothing. */
+    fun moveFolder(folder: Folder, into: Folder?) {
+        scope.launch { bookmarkRepository.moveFolder(folder, into) }
     }
 
     /** Groups [tab] in [folder], or takes it out with null (SPEC, "Tabs in Folders"). A Private Tab never is. */
@@ -2962,19 +2967,14 @@ class BrowserState(
         scope.launch { bookmarkRepository.setFolderColor(folder, color) }
     }
 
-    /** Deletes [folder]. Its bookmarks stay, at the top level. */
+    /** Deletes [folder]. What it holds goes to its parent, or to the top level. */
     fun deleteFolder(folder: Folder) {
         scope.launch { bookmarkRepository.deleteFolder(folder) }
     }
 
-    /** Puts [profile]'s top level of bookmarks and Folders in the order of [items]. */
+    /** Puts one of [profile]'s lists of bookmarks and Folders, its top level or one Folder's, in the order of [items]. */
     fun reorderPinned(profile: Profile, items: List<PinnedItem>) {
         scope.launch { bookmarkRepository.reorder(profile.id, items) }
-    }
-
-    /** Puts the bookmarks of one of [profile]'s Folders in the order of [bookmarks]. */
-    fun reorderFolder(profile: Profile, bookmarks: List<Bookmark>) {
-        scope.launch { bookmarkRepository.reorderIn(profile.id, bookmarks) }
     }
 
     /** Removes [visits] from history in one step (SPEC, "History"). */

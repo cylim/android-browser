@@ -25,22 +25,64 @@ data class Visit(val id: Long, val url: String, val title: String, val visitedAt
 /** A bookmarked address in a Profile, at the top level or in the Folder [folderId]. [createdAt] is when it was bookmarked. */
 data class Bookmark(val id: Long, val url: String, val title: String, val folderId: Long? = null, val createdAt: Long = 0)
 
-/** A named group of a Profile's bookmarks, in their order. The Sidebar hides them while it is [collapsed]. */
+/**
+ * A named group of a Profile's bookmarks and other Folders, in one order (ADR 0021). The Sidebar
+ * hides what it holds while it is [collapsed].
+ */
 data class Folder(
     val id: Long,
     val name: String,
     val collapsed: Boolean = false,
-    val bookmarks: List<Bookmark> = emptyList(),
+    /** What it holds, in its order: bookmarks, and Folders with what they hold. */
+    val items: List<PinnedItem> = emptyList(),
     /** The color its rows and cards are marked with, one of the Profile colors, or null. */
     val color: ProfileColor? = null,
     /** When it was made. */
     val createdAt: Long = 0,
-)
+    /** The Folder it is in, or null at the top level. */
+    val parentId: Long? = null,
+) {
+    /** Its own bookmarks, not those of the Folders in it. */
+    val bookmarks: List<Bookmark> get() = items.mapNotNull { (it as? PinnedItem.Page)?.bookmark }
 
-/** An entry of a Profile's top level of bookmarks: a bookmark, or a Folder with its bookmarks. */
+    /** Every bookmark in it and in the Folders in it. */
+    val allBookmarks: List<Bookmark> get() = items.allBookmarks()
+}
+
+/** An entry of a Profile's top level of bookmarks, or of a Folder: a bookmark, or a Folder with what it holds. */
 sealed interface PinnedItem {
     data class Page(val bookmark: Bookmark) : PinnedItem
     data class Group(val folder: Folder) : PinnedItem
+}
+
+/** Every bookmark in these entries and in their Folders, in the order a list shows them. */
+fun List<PinnedItem>.allBookmarks(): List<Bookmark> = flatMap {
+    when (it) {
+        is PinnedItem.Page -> listOf(it.bookmark)
+        is PinnedItem.Group -> it.folder.allBookmarks
+    }
+}
+
+/** Every Folder in these entries and in their Folders, each before those it holds. */
+fun List<PinnedItem>.allFolders(): List<Folder> = flatMap {
+    if (it is PinnedItem.Group) listOf(it.folder) + it.folder.items.allFolders() else emptyList()
+}
+
+/** Each Folder's parent, for the rules of the tree ([FolderTree]). */
+fun List<PinnedItem>.parents(): Map<Long, Long?> = allFolders().associate { it.id to it.parentId }
+
+/** The Folder [id] wherever it is in these entries, or null. */
+fun List<PinnedItem>.folderOf(id: Long?): Folder? = id?.let { wanted -> allFolders().firstOrNull { it.id == wanted } }
+
+/** These entries with Folder [id]'s own entries replaced by [items]. */
+fun List<PinnedItem>.withItemsOf(id: Long, items: List<PinnedItem>): List<PinnedItem> = map {
+    if (it !is PinnedItem.Group) {
+        it
+    } else if (it.folder.id == id) {
+        PinnedItem.Group(it.folder.copy(items = items))
+    } else {
+        PinnedItem.Group(it.folder.copy(items = it.folder.items.withItemsOf(id, items)))
+    }
 }
 
 /**
@@ -53,8 +95,12 @@ data class ProfilePages(val profile: ProfileId, val pinned: List<PinnedItem>, va
 object FolderName {
     const val MAX_LENGTH = 40
 
-    /** The name to store, trimmed, or null when [input] can't be a name (blank, or too long). */
-    fun clean(input: String): String? = input.trim().takeIf { it.isNotEmpty() && it.length <= MAX_LENGTH }
+    /**
+     * The name to store, trimmed, or null when [input] can't be a name (blank, or too long). A
+     * line break or another control character is a space, so no name looks like a path.
+     */
+    fun clean(input: String): String? =
+        input.map { if (it.isISOControl()) ' ' else it }.joinToString("").trim().takeIf { it.isNotEmpty() && it.length <= MAX_LENGTH }
 }
 
 /**
@@ -182,19 +228,27 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
         dao.observe(profile.toLong()).map { rows -> rows.map(::toBookmark) }
 
     /**
-     * [profile]'s top level, in its order: bookmarks and Folders, each Folder with its bookmarks.
-     * A bookmark whose Folder is gone counts as top level.
+     * [profile]'s top level, in its order: bookmarks and Folders, each Folder with what it holds,
+     * in its order. A bookmark whose Folder is gone counts as top level.
      */
     fun pinned(profile: ProfileId): Flow<List<PinnedItem>> =
         combine(dao.observe(profile.toLong()), dao.observeFolders(profile.toLong())) { bookmarks, folders ->
             val known = folders.map { it.id }.toSet()
-            val inFolders = bookmarks.filter { it.folderId in known }.groupBy { it.folderId }
-            val pages = bookmarks.filter { it.folderId !in known }.map { it.position to PinnedItem.Page(toBookmark(it).copy(folderId = null)) }
-            val groups = folders.map { folder ->
-                folder.position to PinnedItem.Group(Folder(folder.id, folder.name, folder.collapsed, inFolders[folder.id].orEmpty().map(::toBookmark), ProfileColor.named(folder.color), folder.createdAt))
+            val pagesIn = bookmarks.groupBy { it.folderId?.takeIf(known::contains) }
+            val foldersIn = folders.groupBy { it.parentId?.takeIf(known::contains) }
+            // Each Folder once: the database keeps the tree free of cycles, and this keeps a list finite all the same.
+            val placed = HashSet<Long>()
+            fun level(parent: Long?): List<PinnedItem> {
+                val pages = pagesIn[parent].orEmpty().map { it.position to PinnedItem.Page(toBookmark(it).copy(folderId = parent)) }
+                val groups = foldersIn[parent].orEmpty().filter { placed.add(it.id) }.map { folder ->
+                    folder.position to PinnedItem.Group(
+                        Folder(folder.id, folder.name, folder.collapsed, level(folder.id), ProfileColor.named(folder.color), folder.createdAt, parent),
+                    )
+                }
+                // Both lists are in order already, and a stable sort keeps that among equal places.
+                return (pages + groups).sortedBy { it.first }.map { it.second }
             }
-            // Both lists are in order already, and a stable sort keeps that among equal places.
-            (pages + groups).sortedBy { it.first }.map { it.second }
+            level(null)
         }
 
     /** Bookmarks [url] in [profile]. Nothing changes if it's already bookmarked there. */
@@ -274,9 +328,15 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     /** Moves [bookmark] to the end of [folder], or of the top level with null. */
     suspend fun move(bookmark: Bookmark, folder: Folder?) = dao.move(bookmark.id, folder?.id)
 
-    /** Adds an empty Folder to [profile]. Returns its id, or null when the name can't be one or the Profile is gone. */
-    suspend fun addFolder(profile: ProfileId, name: String): Long? =
-        FolderName.clean(name)?.let { dao.addFolder(profile.toLong(), it, now()) }
+    /**
+     * Adds an empty Folder to [profile], at the end of [parent] or of the top level. Returns its id,
+     * or null when the name can't be one, the Profile is gone or [parent] is as deep as a Folder goes.
+     */
+    suspend fun addFolder(profile: ProfileId, name: String, parent: Folder? = null): Long? =
+        FolderName.clean(name)?.let { dao.addFolder(profile.toLong(), it, now(), parent?.id) }
+
+    /** Moves [folder], with what it holds, to the end of [into] or of the top level. Nothing changes for a move into itself. */
+    suspend fun moveFolder(folder: Folder, into: Folder?): Boolean = dao.moveFolder(folder.id, into?.id)
 
     suspend fun renameFolder(folder: Folder, name: String) {
         FolderName.clean(name)?.let { dao.renameFolder(folder.id, it) }
@@ -287,10 +347,10 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
     /** Marks [folder]'s rows and cards with [color], or with none. */
     suspend fun setFolderColor(folder: Folder, color: ProfileColor?) = dao.setFolderColor(folder.id, color?.name)
 
-    /** Deletes [folder]. Its bookmarks stay, at the top level. */
+    /** Deletes [folder]. What it holds goes to its parent, or to the top level. */
     suspend fun deleteFolder(folder: Folder) = dao.deleteFolder(folder.id)
 
-    /** Puts [profile]'s top level in the order of [items]. */
+    /** Puts one of [profile]'s lists, its top level or what one Folder holds, in the order of [items]. */
     suspend fun reorder(profile: ProfileId, items: List<PinnedItem>) = dao.reorder(
         profile.toLong(),
         items.map {
@@ -300,10 +360,6 @@ class BookmarkRepository(private val dao: BookmarkDao, private val now: () -> Lo
             }
         },
     )
-
-    /** Puts the bookmarks of one Folder of [profile] in the order of [bookmarks]. */
-    suspend fun reorderIn(profile: ProfileId, bookmarks: List<Bookmark>) =
-        dao.reorder(profile.toLong(), bookmarks.map { Placed(it.id, folder = false) })
 
     /** What [file] would add to [profile] now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
     suspend fun planImport(profile: ProfileId, file: BookmarkFile): BookmarkImport? = dao.planImport(profile.toLong(), file)

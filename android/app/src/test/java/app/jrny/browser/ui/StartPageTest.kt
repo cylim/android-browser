@@ -20,7 +20,7 @@ class StartPageTest {
     private val mail = Bookmark(2, "https://mail.example.com/", "Mail")
     private val board = Bookmark(3, "https://board.example.com/", "Board", folderId = 5)
     private val news = Bookmark(4, "https://news.example.com/", "News")
-    private val work = Folder(5, "Work", bookmarks = listOf(board))
+    private val work = Folder(5, "Work", items = listOf(board).map { PinnedItem.Page(it) })
 
     private fun visit(id: Long, url: String, title: String = "", at: Long = 1_000 - id) = Visit(id, url, title, visitedAt = at)
 

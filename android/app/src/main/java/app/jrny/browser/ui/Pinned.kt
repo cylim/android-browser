@@ -72,6 +72,8 @@ import app.jrny.browser.library.Bookmark
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.FolderName
 import app.jrny.browser.library.PinnedItem
+import app.jrny.browser.library.allBookmarks
+import app.jrny.browser.library.allFolders
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.tab.SavedTab
 import app.jrny.browser.tab.displayHost
@@ -104,10 +106,8 @@ class PinsUi(
     val setFolderColor: (Folder, ProfileColor?) -> Unit = { _, _ -> },
     /** Deletes the Folder. Its bookmarks stay, at the top level. */
     val deleteFolder: (Folder) -> Unit = {},
-    /** Puts the top level in this order. */
+    /** Puts one list, the top level or what one Folder holds, in this order. */
     val reorder: (List<PinnedItem>) -> Unit = {},
-    /** Puts the bookmarks of one Folder in this order. */
-    val reorderIn: (List<Bookmark>) -> Unit = {},
     /**
      * Shows the bookmark as a Pinned Tab from the shown Tab's Start Page: a closed one opens in
      * that Tab, so no empty Tab is left behind, and an open one is shown while that Tab closes.
@@ -118,16 +118,11 @@ class PinsUi(
     /** A new Folder with that name, the Tabs grouped in it. */
     val addFolderWithTabs: (name: String, List<SavedTab>) -> Unit = { _, _ -> },
 ) {
-    val folders: List<Folder> get() = items.filterIsInstance<PinnedItem.Group>().map { it.folder }
+    /** Every Folder, each before the Folders it holds. */
+    val folders: List<Folder> get() = items.allFolders()
 
     /** Every bookmark listed, at the top level or in a Folder. */
-    val bookmarks: List<Bookmark>
-        get() = items.flatMap {
-            when (it) {
-                is PinnedItem.Page -> listOf(it.bookmark)
-                is PinnedItem.Group -> it.folder.bookmarks
-            }
-        }
+    val bookmarks: List<Bookmark> get() = items.allBookmarks()
 }
 
 /** A bookmark's name in lists: its title, else its site. */

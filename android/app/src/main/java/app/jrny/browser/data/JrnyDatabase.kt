@@ -20,6 +20,7 @@ import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
 import app.jrny.browser.library.BookmarkFile
 import app.jrny.browser.library.BookmarkImport
+import app.jrny.browser.library.FolderTree
 import app.jrny.browser.library.SearchText
 import kotlinx.coroutines.flow.Flow
 
@@ -918,26 +919,39 @@ data class BookmarkEntity(
     @ColumnInfo(defaultValue = "0") val position: Long = 0,
 )
 
-/** One row per Folder, a named group of a Profile's bookmarks. Folders don't nest. */
+/**
+ * One row per Folder, a named group of a Profile's bookmarks, open Tabs and other Folders (ADR 0021).
+ * Its [parentId] is a foreign key that becomes null when that row goes, so no Folder is ever left
+ * without its parent.
+ */
 @Entity(
     tableName = "folders",
     foreignKeys = [
         ForeignKey(entity = ProfileEntity::class, parentColumns = ["id"], childColumns = ["profileId"], onDelete = ForeignKey.CASCADE),
+        ForeignKey(entity = FolderEntity::class, parentColumns = ["id"], childColumns = ["parentId"], onDelete = ForeignKey.SET_NULL),
     ],
-    indices = [Index("profileId")],
+    indices = [Index("profileId"), Index("parentId")],
 )
 data class FolderEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val profileId: Long,
     val name: String,
-    /** Its place among the Profile's top-level bookmarks and Folders. */
+    /** Its place among what its parent holds, or among the Profile's top-level bookmarks and Folders. */
     val position: Long = 0,
     /** Whether the Sidebar hides its bookmarks. */
     val collapsed: Boolean = false,
     val createdAt: Long,
     /** The `ProfileColor` its rows and cards are marked with, or null for none. */
     val color: String? = null,
+    /**
+     * The Folder it is in, of the same Profile, or null at the top level. Only [BookmarkDao.moveFolder]
+     * changes it, so no Folder is ever within itself.
+     */
+    @ColumnInfo(defaultValue = "NULL") val parentId: Long? = null,
 )
+
+/** A Folder and its parent: what the rules of the tree need ([FolderTree]). */
+data class FolderLink(val id: Long, val parentId: Long?)
 
 /** A bookmark as it was when it was removed, with the Tab that showed it as its Pinned Tab: what "Undo" puts back. */
 data class RemovedBookmark(val row: BookmarkEntity, val pinnedTab: Long?)
@@ -1018,12 +1032,24 @@ abstract class BookmarkDao {
     @Query("UPDATE bookmarks SET folderId = :folderId, position = :position WHERE id = :id")
     protected abstract suspend fun place(id: Long, folderId: Long?, position: Long)
 
-    @Query("UPDATE bookmarks SET folderId = NULL WHERE folderId = :folderId")
-    protected abstract suspend fun emptyFolder(folderId: Long)
+    @Query("UPDATE bookmarks SET folderId = :to WHERE folderId = :folderId")
+    protected abstract suspend fun moveBookmarksOut(folderId: Long, to: Long?)
 
-    /** The Folder's open Tabs stay open, as ordinary Tabs. */
-    @Query("UPDATE tabs SET folderId = NULL WHERE folderId = :folderId")
-    protected abstract suspend fun ungroupTabs(folderId: Long)
+    /** The Folder's open Tabs stay open, in its parent or as ordinary Tabs. */
+    @Query("UPDATE tabs SET folderId = :to WHERE folderId = :folderId")
+    protected abstract suspend fun moveTabsOut(folderId: Long, to: Long?)
+
+    @Query("UPDATE folders SET parentId = :to WHERE parentId = :folderId")
+    protected abstract suspend fun moveFoldersOut(folderId: Long, to: Long?)
+
+    @Query("UPDATE folders SET parentId = :parentId, position = :position WHERE id = :id")
+    protected abstract suspend fun placeFolder(id: Long, parentId: Long?, position: Long)
+
+    /** Each of the Profile's Folders with its parent. */
+    @Query("SELECT id, parentId FROM folders WHERE profileId = :profileId")
+    protected abstract suspend fun linksOf(profileId: Long): List<FolderLink>
+
+    private suspend fun treeOf(profileId: Long): Map<Long, Long?> = linksOf(profileId).associate { it.id to it.parentId }
 
     @Query("UPDATE folders SET name = :name WHERE id = :id")
     abstract suspend fun renameFolder(id: Long, name: String)
@@ -1164,18 +1190,43 @@ abstract class BookmarkDao {
         place(id, folderId, nextPosition(bookmark.profileId))
     }
 
-    /** Adds an empty Folder at the end of the Profile's top level. Null for a Profile that is gone. */
+    /**
+     * Adds an empty Folder at the end of [parentId], a Folder of the same Profile, or of the top
+     * level with null. Null for a Profile that is gone, or a parent that is gone, of another
+     * Profile or already [FolderTree.MAX_DEPTH] deep.
+     */
     @Transaction
-    open suspend fun addFolder(profileId: Long, name: String, createdAt: Long): Long? {
+    open suspend fun addFolder(profileId: Long, name: String, createdAt: Long, parentId: Long? = null): Long? {
         if (!profileIsLive(profileId)) return null
-        return insertFolder(FolderEntity(profileId = profileId, name = name, position = nextPosition(profileId), createdAt = createdAt))
+        if (parentId != null && (folder(parentId)?.profileId != profileId || FolderTree.depth(treeOf(profileId), parentId) >= FolderTree.MAX_DEPTH)) return null
+        return insertFolder(FolderEntity(profileId = profileId, name = name, position = nextPosition(profileId), createdAt = createdAt, parentId = parentId))
     }
 
-    /** Deletes the Folder. Its bookmarks stay, at the top level. */
+    /**
+     * Moves Folder [id], with all it holds, to the end of [parentId], or of the top level with null.
+     * The only change of a Folder's parent there is: [FolderTree.canMove] refuses a Folder of another
+     * Profile, a move into the Folder itself or a Folder inside it, and one that makes the tree
+     * too deep. Returns whether it moved.
+     */
+    @Transaction
+    open suspend fun moveFolder(id: Long, parentId: Long?): Boolean {
+        val folder = folder(id) ?: return false
+        val tree = treeOf(folder.profileId)
+        if (!FolderTree.canMove(tree, id, parentId)) return false
+        placeFolder(id, parentId, nextPosition(folder.profileId))
+        return true
+    }
+
+    /**
+     * Deletes the Folder. What it holds, its bookmarks, open Tabs and Folders, goes to its own
+     * parent, or to the top level, and keeps its place in the order.
+     */
     @Transaction
     open suspend fun deleteFolder(id: Long) {
-        emptyFolder(id)
-        ungroupTabs(id)
+        val to = folder(id)?.parentId
+        moveBookmarksOut(id, to)
+        moveTabsOut(id, to)
+        moveFoldersOut(id, to)
         deleteFolderRow(id)
     }
 
@@ -1560,7 +1611,7 @@ abstract class ShortcutDao {
         PushSubscriptionEntity::class, app.jrny.browser.library.ReadingCopyEntity::class, TabPagesEntity::class,
         RemovedBookmarkEntity::class, HistoryPageEntity::class,
     ],
-    version = 30,
+    version = 31,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
@@ -1592,6 +1643,7 @@ abstract class ShortcutDao {
         AutoMigration(from = 27, to = 28),
         AutoMigration(from = 28, to = 29, spec = HistoryPages.Fill::class),
         AutoMigration(from = 29, to = 30),
+        AutoMigration(from = 30, to = 31),
     ],
 )
 abstract class JrnyDatabase : RoomDatabase() {

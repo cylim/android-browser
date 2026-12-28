@@ -71,7 +71,7 @@ class StartPageUiTest {
     private val docs = Bookmark(1, "https://docs.example.com/", "Docs")
     private val mail = Bookmark(2, "https://mail.example.com/", "Mail")
     private val board = Bookmark(3, "https://board.example.com/", "Board", folderId = 5)
-    private val work = Folder(5, "Work", bookmarks = listOf(board))
+    private val work = Folder(5, "Work", items = listOf(PinnedItem.Page(board)))
 
     private val empty = TestTabs.tab(1, selected = true)
     private val private = SavedTab(TabId(-1), TestProfiles.personal.id, url = null, title = "", scrollY = 0, selected = true, isPrivate = true)
