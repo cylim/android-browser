@@ -735,6 +735,7 @@
     </plurals>
     <string name="notification_downloading_private">جارٍ تنزيل ملف</string>
     <string name="notification_downloading_public">جارٍ التنزيل</string>
+    <string name="notification_download_waiting">في انتظار الاتصال لمتابعة التنزيل</string>
     <string name="notification_private_file">ملف</string>
     <string name="notification_download_done">نُزّل %1$s</string>
     <string name="notification_download_failed">لم يُنزَّل %1$s</string>

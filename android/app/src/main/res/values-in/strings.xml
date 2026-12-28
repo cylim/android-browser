@@ -640,6 +640,7 @@
     </plurals>
     <string name="notification_downloading_private">Mengunduh file</string>
     <string name="notification_downloading_public">Mengunduh</string>
+    <string name="notification_download_waiting">Menunggu koneksi untuk melanjutkan unduhan</string>
     <string name="notification_private_file">Sebuah file</string>
     <string name="notification_download_done">%1$s diunduh</string>
     <string name="notification_download_failed">%1$s tidak diunduh</string>

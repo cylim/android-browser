@@ -678,6 +678,7 @@
     </plurals>
     <string name="notification_downloading_private">Descargando un archivo</string>
     <string name="notification_downloading_public">Descargando</string>
+    <string name="notification_download_waiting">Esperando una conexión para seguir descargando</string>
     <string name="notification_private_file">Un archivo</string>
     <string name="notification_download_done">%1$s se ha descargado</string>
     <string name="notification_download_failed">%1$s no se descargó</string>

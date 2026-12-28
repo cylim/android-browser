@@ -640,6 +640,7 @@
     </plurals>
     <string name="notification_downloading_private">正在下载文件</string>
     <string name="notification_downloading_public">正在下载</string>
+    <string name="notification_download_waiting">正在等待网络连接以继续下载</string>
     <string name="notification_private_file">一个文件</string>
     <string name="notification_download_done">已下载 %1$s</string>
     <string name="notification_download_failed">未能下载 %1$s</string>

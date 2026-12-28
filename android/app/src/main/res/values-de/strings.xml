@@ -659,6 +659,7 @@
     </plurals>
     <string name="notification_downloading_private">Eine Datei wird heruntergeladen</string>
     <string name="notification_downloading_public">Wird heruntergeladen</string>
+    <string name="notification_download_waiting">Wartet auf eine Verbindung, um den Download fortzusetzen</string>
     <string name="notification_private_file">Eine Datei</string>
     <string name="notification_download_done">%1$s ist heruntergeladen</string>
     <string name="notification_download_failed">%1$s wurde nicht heruntergeladen</string>

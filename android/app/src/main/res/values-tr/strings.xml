@@ -659,6 +659,7 @@
     </plurals>
     <string name="notification_downloading_private">Bir dosya indiriliyor</string>
     <string name="notification_downloading_public">İndiriliyor</string>
+    <string name="notification_download_waiting">İndirmeye devam etmek için bağlantı bekleniyor</string>
     <string name="notification_private_file">Bir dosya</string>
     <string name="notification_download_done">%1$s indirildi</string>
     <string name="notification_download_failed">%1$s indirilemedi</string>

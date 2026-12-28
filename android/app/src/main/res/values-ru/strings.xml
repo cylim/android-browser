@@ -697,6 +697,7 @@
     </plurals>
     <string name="notification_downloading_private">Скачивается файл</string>
     <string name="notification_downloading_public">Скачивание</string>
+    <string name="notification_download_waiting">Ожидание подключения, чтобы продолжить скачивание</string>
     <string name="notification_private_file">Файл</string>
     <string name="notification_download_done">%1$s скачан</string>
     <string name="notification_download_failed">%1$s не скачан</string>

@@ -659,6 +659,7 @@
     </plurals>
     <string name="notification_downloading_private">एक फ़ाइल डाउनलोड हो रही है</string>
     <string name="notification_downloading_public">डाउनलोड हो रहा है</string>
+    <string name="notification_download_waiting">डाउनलोड जारी रखने के लिए कनेक्शन की प्रतीक्षा है</string>
     <string name="notification_private_file">एक फ़ाइल</string>
     <string name="notification_download_done">%1$s डाउनलोड हुई</string>
     <string name="notification_download_failed">%1$s डाउनलोड नहीं हुई</string>

@@ -33,6 +33,7 @@ import app.jrny.browser.data.UndoHolds
 import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
+import app.jrny.browser.download.DownloadWaits
 import app.jrny.browser.download.Failure
 import app.jrny.browser.download.failure
 import app.jrny.browser.download.FileNotice
@@ -3285,6 +3286,8 @@ class BrowserState(
     fun networkReturned() {
         active.value?.selected?.let { live[it.id]?.tab }?.takeIf { it.loadError == ErrorPages.Kind.Offline }?.reload()
         val profile = active.value?.profile ?: return
+        // With the window in the background, a Profile whose lock closed waits for its unlock.
+        if (isLocked(profile.id)) return
         val listed = downloads.value
         scope.launch {
             val broken = withContext(Dispatchers.IO) {
@@ -3293,9 +3296,13 @@ class BrowserState(
                         download.fileUri?.let(downloader::savedStatus).failure == Failure.Network
                 }
             }
-            broken.filter { autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
+            // Asked again here: the window's callback and the background's may both have asked.
+            broken.filter { it.id !in retrying && autoResumes.merge(it.id, 1, Int::plus)!! <= MAX_AUTO_RESUMES }.forEach { retryDownload(profile, it, byTap = false) }
         }
     }
+
+    /** The network is back while a download waits, with the window in front or not ([DownloadWaits]). */
+    private val onNetworkBack: () -> Unit = { networkReturned() }.also { DownloadWaits.listen(it) }
 
     /** How often each download went on by itself, by list id ([networkReturned]). */
     private val autoResumes = java.util.concurrent.ConcurrentHashMap<Long, Int>()
@@ -3357,6 +3364,7 @@ class BrowserState(
     }
 
     fun destroy() {
+        DownloadWaits.stopListening(onNetworkBack)
         // Its "Undo" offers end with it: the other window's closes may trim their Tabs again.
         justClosed = emptyList()
         justMoved = null

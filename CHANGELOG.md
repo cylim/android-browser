@@ -914,11 +914,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - Large text hyphenates only in German, Dutch, Polish, Russian and Turkish. English at 200% broke "an-other".
 - Move and Open in Profile are only for web pages: a blank window a page opened moved without an "Undo".
 - The start after an update Okapi installed says once which version it now is.
+- A download the connection broke goes on by itself with Okapi in the background too. From Android 14 a user-initiated data transfer job holds downloads, without Android's six-hour daily limit.
 
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
-- A download that Android ends with the app, or one that runs past the six hours a day Android gives it, stops until you tap Retry.
+- A download that Android ends with the app stops until you tap Retry.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.

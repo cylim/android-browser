@@ -640,6 +640,7 @@
     </plurals>
     <string name="notification_downloading_private">ファイルをダウンロード中</string>
     <string name="notification_downloading_public">ダウンロード中</string>
+    <string name="notification_download_waiting">ダウンロードを続けるために接続を待っています</string>
     <string name="notification_private_file">ファイル</string>
     <string name="notification_download_done">%1$s のダウンロードが完了しました</string>
     <string name="notification_download_failed">%1$s をダウンロードできませんでした</string>

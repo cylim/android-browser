@@ -659,6 +659,7 @@
     </plurals>
     <string name="notification_downloading_private">Een bestand downloaden</string>
     <string name="notification_downloading_public">Downloaden</string>
+    <string name="notification_download_waiting">Wacht op een verbinding om verder te downloaden</string>
     <string name="notification_private_file">Een bestand</string>
     <string name="notification_download_done">%1$s is gedownload</string>
     <string name="notification_download_failed">%1$s is niet gedownload</string>

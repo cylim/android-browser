@@ -640,6 +640,7 @@
     </plurals>
     <string name="notification_downloading_private">Đang tải xuống một tệp</string>
     <string name="notification_downloading_public">Đang tải xuống</string>
+    <string name="notification_download_waiting">Đang chờ kết nối để tiếp tục tải xuống</string>
     <string name="notification_private_file">Một tệp</string>
     <string name="notification_download_done">Đã tải xuống %1$s</string>
     <string name="notification_download_failed">Chưa tải xuống được %1$s</string>

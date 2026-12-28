@@ -90,7 +90,7 @@ class TypeScaleUiTest {
                         Text(body, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("body"))
                     }
                 }
-                val config = android.content.res.Configuration(context.resources.configuration).apply { setLocale(java.util.Locale.GERMAN) }
+                val config = android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { setLocale(java.util.Locale.GERMAN) }
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalContext provides context.createConfigurationContext(config)) {
                     JrnyTheme { german = MaterialTheme.typography.bodyMedium.hyphens }
                 }
