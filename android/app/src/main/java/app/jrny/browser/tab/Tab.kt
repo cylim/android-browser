@@ -115,6 +115,8 @@ class Tab(
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     dark: Darkness = Darkness(),
+    /** Whether the Profile darkens the site's pages, or null where its Site settings follow Settings (SPEC, "Dark pages"). */
+    private val darkChoiceFor: (SiteOrigin) -> Boolean? = { null },
     /** The color of the Tab's Profile now, for the accents of Okapi's error pages (SPEC, "Error pages"). */
     private val colorOf: () -> app.jrny.browser.profile.ProfileColor? = { null },
     /** The shown page's site lost its cookies and site data in this Tab's store, by [clearSiteData]: the host it named. */
@@ -161,7 +163,7 @@ class Tab(
         set(value) {
             val newTheme = value.theme != field.theme
             field = value
-            bridge.dark = value.pages
+            bridge.darkChanged()
             // The error page is made in the app's colors: made again in the new ones, here, with
             // no request to the site. Reload still asks the site (see reload).
             val failed = url
@@ -243,6 +245,9 @@ class Tab(
         zoom = wanted
         bridge.zoom(wanted)
     }
+
+    /** The Profile's Site settings changed "Darken pages without a dark theme": the shown page follows at once. */
+    fun darkChoicesChanged() = bridge.darkChanged()
 
     /** Settings or the Profile's Site settings changed "Hide cookie notices": the shown page follows at once. */
     fun cookieChoicesChanged() {
@@ -841,11 +846,8 @@ class Tab(
         video.end()
     }
 
-    /**
-     * Measures the video that is fullscreen: its width and height, or null when it can't be told,
-     * as when it plays inside a frame of another site.
-     */
-    suspend fun measureFullscreenVideo(): Pair<Int, Int>? = bridge.measureFullscreenVideo()
+    /** Tells what the page shows fullscreen, or null when the page doesn't answer. */
+    suspend fun measureFullscreen(): FullscreenContent? = bridge.measureFullscreen()
 
     /**
      * True while the Tab shows something the person must answer, or is about to: a page dialog, a
@@ -1282,6 +1284,28 @@ class Tab(
     }
 
     /**
+     * The pages Back ([forward] false) or Forward goes to, nearest first, for the list a held Back
+     * or Forward shows (SPEC, "Tabs"). Empty while Reader view shows, whose Back closes it.
+     */
+    fun historyPages(forward: Boolean): List<HistoryPage> {
+        val list = history ?: return emptyList()
+        if (reader != null) return emptyList()
+        val current = list.currentIndex
+        val indices = if (forward) (current + 1 until list.size) else (current - 1 downTo 0)
+        // The blank page a new Tab starts on shows the Start Page, not a page of its own.
+        return indices.filter { list[it].uri != "about:blank" }.map { HistoryPage(it, list[it].title.orEmpty(), list[it].uri) }
+    }
+
+    /** Goes to [page] of [historyPages], as that many steps of Back or Forward would. */
+    fun goToHistory(page: HistoryPage) {
+        val list = history ?: return
+        if (page.index == list.currentIndex || page.index !in list.indices) return
+        historyStep = true
+        historyStepDirection = page.index - list.currentIndex
+        session.gotoHistoryIndex(page.index)
+    }
+
+    /**
      * The address of the page that is loaded now. [url] can already be ahead of it, at the
      * address a load was asked for, while this page and its title are still what shows.
      */
@@ -1496,7 +1520,9 @@ class Tab(
         onPasswordField = { field -> reportedPasswordField = field },
         onPasskeyField = ::passkeyFieldEntered,
         cookieNoticesFor = { page -> WebAddress.isWebAddress(page) && SiteOrigin.of(page)?.let(cookieNoticesHiddenFor) == true },
-    ).also { it.dark = dark.pages }
+        // A site's own choice holds only while the app's theme is dark, as Settings' does.
+        darkFor = { page -> SiteOrigin.of(page)?.takeIf { WebAddress.isWebAddress(page) }?.let(darkChoiceFor)?.let { it && dark.theme } ?: dark.pages },
+    )
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
@@ -2642,8 +2668,7 @@ class Tab(
             val asker = prompt.authOptions.uri.orEmpty()
             val uri = asker.toUri()
             val host = uri.host.orEmpty().ifEmpty { asker }
-            // The site's own words, its realm, are the part of the message in quotes.
-            val realm = REALM.find(prompt.message.orEmpty())?.groupValues?.get(1).orEmpty()
+            val realm = SignInRealm.of(prompt.message)
             val options = prompt.authOptions
             httpAuth = HttpAuthAsk(
                 host,
@@ -2702,9 +2727,6 @@ class Tab(
         /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
         const val WINDOW_OPEN_POLLS = 100
         const val WINDOW_OPEN_POLL_MS = 20L
-
-        /** The realm in GeckoView's sign-in message: “…”. */
-        val REALM = Regex("[“\"]([^”\"]*)[”\"]")
 
         /** The calling frame's origin in the engine's title for a script dialog, in any of its languages. */
         val DIALOG_ORIGIN = Regex("[a-z][a-z0-9+.-]*://[^\\s\"'“”«»„]+", RegexOption.IGNORE_CASE)

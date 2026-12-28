@@ -396,6 +396,8 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Bagikan</string>
     <string name="copy_link">Salin tautan</string>
+    <string name="copy_email_address">Salin alamat email</string>
+    <string name="copy_phone_number">Salin nomor telepon</string>
     <string name="copy_link_to_highlight">Salin link ke sorotan</string>
     <string name="print">Cetak</string>
     <string name="print_failed">Halaman ini tidak dapat dicetak</string>
@@ -549,6 +551,10 @@
     <string name="error_bad_content_body">%1$s mengirim halaman yang rusak, atau jenis file yang tidak boleh dikirimnya, sehingga Okapi tidak menampilkannya. Coba lagi nanti.</string>
     <string name="error_secure_failed_title">Koneksi aman gagal</string>
     <string name="error_secure_failed_body">Okapi tidak dapat membuat koneksi aman dengan %1$s, sehingga tidak membuka halaman. Situs mungkin menggunakan enkripsi yang usang atau rusak.</string>
+    <string name="error_bad_address_title">Alamat tidak valid</string>
+    <string name="error_bad_address_body">%1$s bukan alamat yang dapat dibuka Okapi. Periksa apakah ada salah ketik.</string>
+    <string name="error_no_file_title">File tidak ditemukan</string>
+    <string name="error_no_file_body">Okapi tidak dapat membuka %1$s. File mungkin telah dipindahkan atau dihapus, atau Okapi mungkin tidak diizinkan membacanya.</string>
     <string name="error_try_again">Coba lagi</string>
     <string name="error_go_back">Kembali</string>
     <string name="backup">Cadangan</string>

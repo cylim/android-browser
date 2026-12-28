@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.os.Looper
 import app.jrny.browser.BuildConfig
+import app.jrny.browser.tab.FullscreenOrientation
 import org.mozilla.geckoview.ContentBlocking
 import org.mozilla.geckoview.ExperimentalGeckoViewApi
 import org.mozilla.geckoview.GeckoPreferenceController
@@ -95,6 +96,8 @@ object Engine {
         // Tabs keep the stronger protection, the engine's default.
         created.settings.setBaselineFingerprintingProtection(true)
         created.settings.setBaselineFingerprintingProtectionOverrides(BASELINE_FINGERPRINTING)
+        // A fullscreen page may lock the screen's orientation, until fullscreen ends (SPEC, "Fullscreen video").
+        created.orientationController.delegate = FullscreenOrientation
         setPrefs()
         installBridge(created)
         Extensions.start(created, app)

@@ -426,6 +426,8 @@
     <string name="menu_browser">Браузер</string>
     <string name="share">Поделиться</string>
     <string name="copy_link">Копировать ссылку</string>
+    <string name="copy_email_address">Копировать адрес эл. почты</string>
+    <string name="copy_phone_number">Копировать номер телефона</string>
     <string name="copy_link_to_highlight">Копировать ссылку на выделенное</string>
     <string name="print">Печать</string>
     <string name="print_failed">Не удалось распечатать эту страницу</string>
@@ -585,6 +587,10 @@
     <string name="error_bad_content_body">%1$s прислал повреждённую страницу или файл такого типа, который ему нельзя присылать, поэтому Okapi его не показал. Повторите попытку позже.</string>
     <string name="error_secure_failed_title">Не удалось установить защищённое соединение</string>
     <string name="error_secure_failed_body">Okapi не смог установить защищённое соединение с %1$s, поэтому не открыл страницу. Возможно, сайт использует устаревшее или неисправное шифрование.</string>
+    <string name="error_bad_address_title">Недопустимый адрес</string>
+    <string name="error_bad_address_body">%1$s — не тот адрес, который Okapi может открыть. Проверьте, нет ли в нём опечатки.</string>
+    <string name="error_no_file_title">Файл не найден</string>
+    <string name="error_no_file_body">Okapi не удалось открыть %1$s. Возможно, файл перемещён или удалён, или у Okapi нет права его читать.</string>
     <string name="error_try_again">Повторить</string>
     <string name="error_go_back">Вернуться</string>
     <string name="backup">Резервная копия</string>

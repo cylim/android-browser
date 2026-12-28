@@ -406,6 +406,8 @@
     <string name="menu_browser">Tarayıcı</string>
     <string name="share">Paylaş</string>
     <string name="copy_link">Bağlantıyı kopyala</string>
+    <string name="copy_email_address">E-posta adresini kopyala</string>
+    <string name="copy_phone_number">Telefon numarasını kopyala</string>
     <string name="copy_link_to_highlight">Vurgunun bağlantısını kopyala</string>
     <string name="print">Yazdır</string>
     <string name="print_failed">Bu sayfa yazdırılamadı</string>
@@ -561,6 +563,10 @@
     <string name="error_bad_content_body">%1$s bozuk bir sayfa veya göndermesine izin verilmeyen türde bir dosya gönderdi, bu yüzden Okapi onu göstermedi. Daha sonra tekrar deneyin.</string>
     <string name="error_secure_failed_title">Güvenli bağlantı kurulamadı</string>
     <string name="error_secure_failed_body">Okapi, %1$s ile güvenli bir bağlantı kuramadığı için sayfayı açmadı. Site eski veya bozuk bir şifreleme kullanıyor olabilir.</string>
+    <string name="error_bad_address_title">Adres geçersiz</string>
+    <string name="error_bad_address_body">%1$s, Okapi\'nin açabileceği bir adres değil. Yazım hatası olup olmadığını kontrol edin.</string>
+    <string name="error_no_file_title">Dosya bulunamadı</string>
+    <string name="error_no_file_body">Okapi %1$s dosyasını açamadı. Dosya taşınmış veya silinmiş olabilir ya da Okapi\'nin onu okuma izni olmayabilir.</string>
     <string name="error_try_again">Yeniden dene</string>
     <string name="error_go_back">Geri dön</string>
     <string name="backup">Yedek</string>

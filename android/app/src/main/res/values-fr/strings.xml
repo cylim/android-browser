@@ -416,6 +416,8 @@
     <string name="menu_browser">Navigateur</string>
     <string name="share">Partager</string>
     <string name="copy_link">Copier le lien</string>
+    <string name="copy_email_address">Copier l\'adresse e-mail</string>
+    <string name="copy_phone_number">Copier le numéro de téléphone</string>
     <string name="copy_link_to_highlight">Copier le lien vers le passage</string>
     <string name="print">Imprimer</string>
     <string name="print_failed">Impossible d\'imprimer cette page</string>
@@ -573,6 +575,10 @@
     <string name="error_bad_content_body">%1$s a envoyé une page endommagée ou un type de fichier qu\'il n\'a pas le droit d\'envoyer, donc Okapi ne l\'a pas affiché. Réessayez plus tard.</string>
     <string name="error_secure_failed_title">Échec de la connexion sécurisée</string>
     <string name="error_secure_failed_body">Okapi n\'a pas pu établir de connexion sécurisée avec %1$s, donc il n\'a pas ouvert la page. Le site utilise peut-être un chiffrement obsolète ou défectueux.</string>
+    <string name="error_bad_address_title">Adresse non valide</string>
+    <string name="error_bad_address_body">%1$s n\'est pas une adresse qu\'Okapi peut ouvrir. Vérifiez qu\'elle ne contient pas de faute de frappe.</string>
+    <string name="error_no_file_title">Fichier introuvable</string>
+    <string name="error_no_file_body">Okapi n\'a pas pu ouvrir %1$s. Le fichier a peut-être été déplacé ou supprimé, ou Okapi n\'est peut-être pas autorisé à le lire.</string>
     <string name="error_try_again">Réessayer</string>
     <string name="error_go_back">Retour</string>
     <string name="backup">Sauvegarde</string>

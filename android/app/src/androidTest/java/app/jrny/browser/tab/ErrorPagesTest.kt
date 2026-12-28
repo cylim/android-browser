@@ -50,11 +50,32 @@ class ErrorPagesTest {
         assertEquals(ErrorPages.Kind.Proxy, kind(WebRequestError.ERROR_UNKNOWN_PROXY_HOST))
         assertEquals(ErrorPages.Kind.BadContent, kind(WebRequestError.ERROR_CORRUPTED_CONTENT, WebRequestError.ERROR_CATEGORY_CONTENT))
         assertEquals(ErrorPages.Kind.BadContent, kind(WebRequestError.ERROR_UNSAFE_CONTENT_TYPE, WebRequestError.ERROR_CATEGORY_CONTENT))
+        assertEquals(ErrorPages.Kind.BadContent, kind(WebRequestError.ERROR_INVALID_CONTENT_ENCODING, WebRequestError.ERROR_CATEGORY_CONTENT))
+        assertEquals(ErrorPages.Kind.BadAddress, kind(WebRequestError.ERROR_MALFORMED_URI, WebRequestError.ERROR_CATEGORY_URI))
+        assertEquals(ErrorPages.Kind.BadAddress, kind(WebRequestError.ERROR_DATA_URI_TOO_LONG, WebRequestError.ERROR_CATEGORY_URI))
+        assertEquals(ErrorPages.Kind.NoFile, kind(WebRequestError.ERROR_FILE_NOT_FOUND, WebRequestError.ERROR_CATEGORY_URI))
+        assertEquals(ErrorPages.Kind.NoFile, kind(WebRequestError.ERROR_FILE_ACCESS_DENIED, WebRequestError.ERROR_CATEGORY_URI))
+        // These say nothing about the network, so they keep their words offline too.
+        assertEquals(ErrorPages.Kind.NoFile, ErrorPages.kindOf(WebRequestError(WebRequestError.ERROR_FILE_NOT_FOUND, WebRequestError.ERROR_CATEGORY_URI), online = false))
+        assertEquals(ErrorPages.Kind.BadAddress, ErrorPages.kindOf(WebRequestError(WebRequestError.ERROR_MALFORMED_URI, WebRequestError.ERROR_CATEGORY_URI), online = false))
         // A content crash reaches the Tab as its process ending, not as an error page.
         assertEquals(ErrorPages.Kind.Other, kind(WebRequestError.ERROR_CONTENT_CRASHED, WebRequestError.ERROR_CATEGORY_CONTENT))
         // Each kind has its own words.
         val titles = ErrorPages.Kind.entries.map { kind -> html(ErrorPages.page(context, "https://example.com/", kind, dark = false)).substringAfter("<h1>").substringBefore("</h1>") }
         assertEquals(titles.toString(), titles.size, titles.toSet().size)
+    }
+
+    @Test
+    fun aSiteThatSendsADamagedPageIsToldSo() = app.jrny.browser.TestServer(mapOf("/" to "encoding:gzip:<title>not gzip</title>")).use { server ->
+        val tab = app.jrny.browser.TestPages.onMain {
+            Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-encoding"))).also { it.load(server.url("/")) }
+        }
+        try {
+            app.jrny.browser.TestPages.await("the error page", 30_000) { tab.loadError != null && !tab.isLoading }
+            assertEquals(ErrorPages.Kind.BadContent, app.jrny.browser.TestPages.onMain { tab.loadError })
+        } finally {
+            app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
     }
 
     @Test

@@ -18,7 +18,7 @@ import org.mozilla.geckoview.WebRequestError
  */
 object ErrorPages {
     /** Why a page didn't load, as the error page says it. */
-    enum class Kind { Offline, TimedOut, NotFound, Insecure, SecureFailed, HttpOnly, Dangerous, Refused, LocalNetwork, RedirectLoop, Proxy, BadContent, Other }
+    enum class Kind { Offline, TimedOut, NotFound, Insecure, SecureFailed, HttpOnly, Dangerous, Refused, LocalNetwork, RedirectLoop, Proxy, BadContent, BadAddress, NoFile, Other }
 
     /**
      * Why [error] stopped a page. Without a network the engine reports an unknown host, or a
@@ -38,7 +38,11 @@ object ErrorPages {
         error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
         // The site answered for these, so the network works.
         error.code == WebRequestError.ERROR_REDIRECT_LOOP -> Kind.RedirectLoop
-        error.code == WebRequestError.ERROR_CORRUPTED_CONTENT || error.code == WebRequestError.ERROR_UNSAFE_CONTENT_TYPE -> Kind.BadContent
+        error.code == WebRequestError.ERROR_CORRUPTED_CONTENT || error.code == WebRequestError.ERROR_UNSAFE_CONTENT_TYPE ||
+            error.code == WebRequestError.ERROR_INVALID_CONTENT_ENCODING -> Kind.BadContent
+        // These come from the address or the device's files, not from the network.
+        error.code == WebRequestError.ERROR_MALFORMED_URI || error.code == WebRequestError.ERROR_DATA_URI_TOO_LONG -> Kind.BadAddress
+        error.code == WebRequestError.ERROR_FILE_NOT_FOUND || error.code == WebRequestError.ERROR_FILE_ACCESS_DENIED -> Kind.NoFile
         !online -> Kind.Offline
         error.code == WebRequestError.ERROR_PROXY_CONNECTION_REFUSED || error.code == WebRequestError.ERROR_UNKNOWN_PROXY_HOST -> Kind.Proxy
         error.code == WebRequestError.ERROR_UNKNOWN_HOST -> Kind.NotFound
@@ -88,6 +92,8 @@ object ErrorPages {
             Kind.RedirectLoop -> R.string.error_redirect_loop_title to R.string.error_redirect_loop_body
             Kind.Proxy -> R.string.error_proxy_title to R.string.error_proxy_body
             Kind.BadContent -> R.string.error_bad_content_title to R.string.error_bad_content_body
+            Kind.BadAddress -> R.string.error_bad_address_title to R.string.error_bad_address_body
+            Kind.NoFile -> R.string.error_no_file_title to R.string.error_no_file_body
             Kind.Other -> R.string.error_other_title to R.string.error_other_body
         }
         val host = failed.toUri().host.orEmpty()

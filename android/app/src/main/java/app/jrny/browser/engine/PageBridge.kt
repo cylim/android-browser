@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
+import app.jrny.browser.tab.FullscreenContent
 import app.jrny.browser.tab.PasswordField
 import kotlinx.coroutines.suspendCancellableCoroutine
 import org.json.JSONArray
@@ -22,9 +23,9 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * script (`assets/okapi/page.js`). It runs in the top frame of every page, apart from the page's
  * own scripts, so the page can't send anything over it. Okapi uses it to:
  * - hear the page's site icon ([onIcon]);
- * - darken a page without a dark theme ([dark]);
+ * - darken a page without a dark theme ([darkChanged]);
  * - fetch a file as the page would, with its Profile's cookies ([fetch]);
- * - measure the video the page shows fullscreen ([measureFullscreenVideo]);
+ * - tell what the page shows fullscreen ([measureFullscreen]);
  * - scroll a page that comes back to where it was ([scrollTo]);
  * - zoom the page as its site's choice says ([zoom]);
  * - tell whether the page has an article, and hand it over cleaned, for Reader view ([readerable], [article]);
@@ -50,6 +51,8 @@ class PageBridge(
     private val cookieNoticesFor: (page: String) -> Boolean = { false },
     /** The person entered a sign-in field that offers a passkey, which Okapi can't use (SPEC, "Passkeys"). */
     private val onPasskeyField: () -> Unit = {},
+    /** Whether the page at an address is darkened when it has no dark theme of its own (SPEC, "Dark pages"). */
+    private val darkFor: (page: String) -> Boolean = { false },
 ) {
     private var port: WebExtension.Port? = null
     /** The session whose pages the bridge listens to, from [attach] until [detach]. */
@@ -60,13 +63,17 @@ class PageBridge(
     private val waitingForPort = mutableListOf<() -> Unit>()
     private val main = Handler(Looper.getMainLooper())
 
-    /** Whether pages are darkened when they have no dark theme of their own. */
-    var dark: Boolean = false
-        set(value) {
-            if (field == value) return
-            field = value
-            port?.postMessage(JSONObject().put("type", "dark").put("on", value))
-        }
+    /** What the shown page last heard about darkening, so it hears only of a change. */
+    private var dark: Boolean? = null
+
+    /** Whether the shown page is darkened changed, by the app's settings or its site's: it hears at once. */
+    fun darkChanged() {
+        val port = port ?: return
+        val wanted = darkFor(port.sender.url)
+        if (wanted == dark) return
+        dark = wanted
+        port.postMessage(JSONObject().put("type", "dark").put("on", wanted))
+    }
 
     private val portDelegate = object : WebExtension.PortDelegate {
         override fun onPortMessage(message: Any, port: WebExtension.Port) {
@@ -91,7 +98,8 @@ class PageBridge(
             attached?.let { PageFields.report(it, null) }
             onPasswordField(PasswordField.None)
             port.setDelegate(portDelegate)
-            port.postMessage(JSONObject().put("type", "dark").put("on", dark))
+            dark = null
+            darkChanged()
             // The engine keeps a session's zoom from page to page, so every page gets its own.
             port.sender.url.takeIf { it.isNotEmpty() }?.let {
                 zoom(zoomFor(it))
@@ -159,18 +167,8 @@ class PageBridge(
         }
     }
 
-    /**
-     * The width and height of the video the page shows fullscreen, or of the first video inside
-     * the fullscreen element, or null when there is none it can see, as in another site's frame.
-     */
-    suspend fun measureFullscreenVideo(): Pair<Int, Int>? {
-        val value = ask(JSONObject().put("type", "measureVideo")) ?: return null
-        // [width, height], or null when there is no video.
-        val size = runCatching { JSONArray(value) }.getOrNull() ?: return null
-        val width = size.optInt(0)
-        val height = size.optInt(1)
-        return if (size.length() == 2 && width > 0 && height > 0) width to height else null
-    }
+    /** What the page shows fullscreen ([FullscreenContent]), or null when it doesn't answer. */
+    suspend fun measureFullscreen(): FullscreenContent? = FullscreenContent.parse(ask(JSONObject().put("type", "measureVideo")))
 
     /** Zooms the page to [percent], as the engine's full zoom. */
     fun zoom(percent: Int) {

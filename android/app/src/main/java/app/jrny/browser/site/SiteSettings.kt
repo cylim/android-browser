@@ -50,7 +50,13 @@ enum class SiteSetting(val key: String) {
      * Okapi hides the site's cookie notice; until set, as Settings → "Hide cookie notices" says
      * (SPEC, "Cookie notices"). Off for a site whose page needs its notice answered.
      */
-    CookieNotices("cookie-notices");
+    CookieNotices("cookie-notices"),
+
+    /**
+     * Okapi darkens the site's pages that have no dark theme of their own, while the app's theme
+     * is dark; until set, as Settings → "Darken pages without a dark theme" says (SPEC, "Dark pages").
+     */
+    DarkPages("dark-pages");
 
     /** True for what a site asks the person for: the camera, the microphone, location, notifications, protected content and persistent storage. */
     val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent || this == PersistentStorage

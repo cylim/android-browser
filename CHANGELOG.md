@@ -920,6 +920,19 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A second quick tap on "Install" no longer opens a second installer session. A test sends the updater's download redirects that only look like GitHub's and checks that none is followed.
 
+### Pages round nine, 2026-12-29
+
+- A game, a picture or a page made fullscreen keeps the screen's orientation. Only a video turns it, and a frame that fills the screen shows in landscape. A fullscreen page can lock the orientation with `screen.orientation.lock()` until fullscreen ends.
+- The HTTP sign-in dialog names the site's realm in every language the engine writes its message in, French « » and Polish „ ” quotes included.
+- A date field's min and max grey out the days outside them, a week field opens at its own week, and a time outside a time field's limits can't be confirmed.
+- A site that sends a damaged compressed page says so. An address that isn't valid and a file that isn't there each get their own error page.
+- Holding an email or phone link offers "Copy email address" or "Copy phone number", which copy it without `mailto:` or `tel:`.
+- The bar for a link to another app names Zoom, Teams, Slack, WhatsApp, Telegram, Signal or Spotify when one of them would open it.
+- A dark web app whose root element, not its `<body>`, paints the background is no longer inverted to light by "Darken pages".
+- Each site can have its own "Darken pages without a dark theme" in its Site settings.
+- Holding Back or Forward lists the Tab's earlier or later pages, and a screen reader reaches the list through "More actions".
+- Site Rules see through Proofpoint URL Defense links, v1, v2 and v3, and Barracuda's Link Protection links, so a work mail's protected link opens in the Profile its Rule names.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

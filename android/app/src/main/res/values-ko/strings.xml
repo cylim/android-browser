@@ -396,6 +396,8 @@
     <string name="menu_browser">브라우저</string>
     <string name="share">공유</string>
     <string name="copy_link">링크 복사</string>
+    <string name="copy_email_address">이메일 주소 복사</string>
+    <string name="copy_phone_number">전화번호 복사</string>
     <string name="copy_link_to_highlight">강조 표시 링크 복사</string>
     <string name="print">인쇄</string>
     <string name="print_failed">이 페이지를 인쇄할 수 없습니다</string>
@@ -549,6 +551,10 @@
     <string name="error_bad_content_body">%1$s에서 손상된 페이지나 보낼 수 없는 종류의 파일을 보내서 Okapi에서 표시하지 않았습니다. 나중에 다시 시도하세요.</string>
     <string name="error_secure_failed_title">보안 연결에 실패했습니다</string>
     <string name="error_secure_failed_body">Okapi에서 %1$s과(와) 보안 연결을 설정하지 못해 페이지를 열지 않았습니다. 사이트에서 오래되었거나 손상된 암호화 방식을 사용하는 것일 수 있습니다.</string>
+    <string name="error_bad_address_title">주소가 올바르지 않습니다</string>
+    <string name="error_bad_address_body">%1$s은(는) Okapi가 열 수 있는 주소가 아닙니다. 오타가 있는지 확인하세요.</string>
+    <string name="error_no_file_title">파일을 찾을 수 없습니다</string>
+    <string name="error_no_file_body">Okapi에서 %1$s을(를) 열 수 없습니다. 파일이 이동 또는 삭제되었거나 Okapi에 읽기 권한이 없을 수 있습니다.</string>
     <string name="error_try_again">다시 시도</string>
     <string name="error_go_back">뒤로 가기</string>
     <string name="backup">백업</string>

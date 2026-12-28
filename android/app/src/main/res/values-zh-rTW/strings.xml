@@ -396,6 +396,8 @@
     <string name="menu_browser">瀏覽器</string>
     <string name="share">分享</string>
     <string name="copy_link">複製連結</string>
+    <string name="copy_email_address">複製電子郵件地址</string>
+    <string name="copy_phone_number">複製電話號碼</string>
     <string name="copy_link_to_highlight">複製醒目顯示內容的連結</string>
     <string name="print">列印</string>
     <string name="print_failed">無法列印這個頁面</string>
@@ -549,6 +551,10 @@
     <string name="error_bad_content_body">%1$s 傳送了損壞的頁面,或不允許傳送的檔案類型,因此 Okapi 沒有顯示。請稍後再試。</string>
     <string name="error_secure_failed_title">安全連線失敗</string>
     <string name="error_secure_failed_body">Okapi 無法與 %1$s 建立安全連線,因此沒有開啟頁面。該網站可能使用了過時或有問題的加密方式。</string>
+    <string name="error_bad_address_title">網址無效</string>
+    <string name="error_bad_address_body">%1$s 不是 Okapi 能開啟的網址。請檢查是否有輸入錯誤。</string>
+    <string name="error_no_file_title">找不到檔案</string>
+    <string name="error_no_file_body">Okapi 無法開啟 %1$s。檔案可能已被移動或刪除，或是 Okapi 沒有讀取權限。</string>
     <string name="error_try_again">重試</string>
     <string name="error_go_back">返回</string>
     <string name="backup">備份</string>

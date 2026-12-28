@@ -396,6 +396,8 @@
     <string name="menu_browser">Trình duyệt</string>
     <string name="share">Chia sẻ</string>
     <string name="copy_link">Sao chép liên kết</string>
+    <string name="copy_email_address">Sao chép địa chỉ email</string>
+    <string name="copy_phone_number">Sao chép số điện thoại</string>
     <string name="copy_link_to_highlight">Sao chép liên kết tới đoạn đánh dấu</string>
     <string name="print">In</string>
     <string name="print_failed">Không thể in trang này</string>
@@ -549,6 +551,10 @@
     <string name="error_bad_content_body">%1$s đã gửi một trang bị hỏng hoặc một loại tệp không được phép gửi, nên Okapi không hiển thị. Hãy thử lại sau.</string>
     <string name="error_secure_failed_title">Kết nối bảo mật thất bại</string>
     <string name="error_secure_failed_body">Okapi không thiết lập được kết nối bảo mật với %1$s, nên không mở trang. Trang có thể dùng kiểu mã hóa đã lỗi thời hoặc bị hỏng.</string>
+    <string name="error_bad_address_title">Địa chỉ không hợp lệ</string>
+    <string name="error_bad_address_body">%1$s không phải là địa chỉ mà Okapi có thể mở. Hãy kiểm tra lỗi chính tả.</string>
+    <string name="error_no_file_title">Không tìm thấy tệp</string>
+    <string name="error_no_file_body">Okapi không mở được %1$s. Tệp có thể đã bị di chuyển hoặc xóa, hoặc Okapi không được phép đọc tệp.</string>
     <string name="error_try_again">Thử lại</string>
     <string name="error_go_back">Quay lại</string>
     <string name="backup">Sao lưu</string>

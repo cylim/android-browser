@@ -407,6 +407,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
         autoplay = appSettings.autoplay,
         hideCookieNotices = appSettings.hideCookieNotices,
+        darkenPages = appSettings.darkenPages,
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.

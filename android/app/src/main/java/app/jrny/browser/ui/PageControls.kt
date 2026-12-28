@@ -9,13 +9,17 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -23,13 +27,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -37,6 +50,7 @@ import androidx.compose.foundation.background
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.toArgb
 import app.jrny.browser.R
+import app.jrny.browser.tab.HistoryPage
 import app.jrny.browser.tab.Tab
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
@@ -232,16 +246,50 @@ internal fun LoadProgress(loading: Boolean, progress: Int, modifier: Modifier = 
 private const val ANSWERED_PROGRESS = 30
 
 @Composable
-fun BackButton(tab: Tab) {
-    IconButton(onClick = tab::goBack, enabled = tab.canGoBack) {
-        Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back))
-    }
-}
+fun BackButton(tab: Tab) = HistoryButton(tab, forward = false)
 
 @Composable
-fun ForwardButton(tab: Tab) {
-    IconButton(onClick = tab::goForward, enabled = tab.canGoForward) {
-        Icon(Icons.AutoMirrored.Filled.ArrowForward, stringResource(R.string.forward))
+fun ForwardButton(tab: Tab) = HistoryButton(tab, forward = true)
+
+/**
+ * Back or Forward. Holding it, its right click or a screen reader's "More actions" lists the
+ * pages it goes to, nearest first, as in Firefox and Chrome, and picking one goes there at once
+ * (SPEC, "Tabs"). The list lives in the Tab's memory only, a Private Tab's too.
+ */
+@Composable
+private fun HistoryButton(tab: Tab, forward: Boolean) {
+    val enabled = if (forward) tab.canGoForward else tab.canGoBack
+    val step = if (forward) tab::goForward else tab::goBack
+    var pages by remember { mutableStateOf<List<HistoryPage>>(emptyList()) }
+    Box {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(48.dp)
+                .clip(CircleShape)
+                .then(
+                    if (enabled) {
+                        Modifier.holdForMenu(onMenu = { pages = tab.historyPages(forward) }, onClick = step)
+                    } else {
+                        Modifier.semantics(mergeDescendants = true) {
+                            role = Role.Button
+                            disabled()
+                        }
+                    },
+                )
+                .testTag(if (forward) "forward" else "back"),
+        ) {
+            Icon(
+                if (forward) Icons.AutoMirrored.Filled.ArrowForward else Icons.AutoMirrored.Filled.ArrowBack,
+                stringResource(if (forward) R.string.forward else R.string.back),
+                tint = LocalContentColor.current.copy(alpha = if (enabled) 1f else 0.38f),
+            )
+        }
+        DropdownMenu(expanded = pages.isNotEmpty(), onDismissRequest = { pages = emptyList() }, modifier = Modifier.testTag("history-list")) {
+            pages.forEach { page ->
+                HoldMenuItem(page.title.ifBlank { page.url }, "history-${page.index}", icon = null, close = { pages = emptyList() }) { tab.goToHistory(page) }
+            }
+        }
     }
 }
 

@@ -161,7 +161,12 @@ fun LinkMenu(
                     }
                 }
                 if (link != null) {
-                    MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copyAddress(context, label, link, private) })
+                    // An email address or phone number is copied as one, as it would be pasted, not as a link.
+                    when (val contact = ContactLink.of(link)) {
+                        is ContactLink.Email -> MenuRow(JrnyIcons.ContentCopy, R.string.copy_email_address, "link-copy", act { Sharing.copyText(context, label, contact.text, private) })
+                        is ContactLink.Phone -> MenuRow(JrnyIcons.ContentCopy, R.string.copy_phone_number, "link-copy", act { Sharing.copyText(context, label, contact.text, private) })
+                        null -> MenuRow(JrnyIcons.ContentCopy, R.string.copy_link, "link-copy", act { Sharing.copyAddress(context, label, link, private) })
+                    }
                     MenuRow(Icons.Filled.Share, R.string.share_link, "link-share", act { Sharing.shareAddress(context, link, null) })
                     item.linkText?.let { text ->
                         MenuRow(JrnyIcons.ContentCopy, R.string.copy_link_text, "link-copy-text", act { Sharing.copyText(context, label, text, private) })

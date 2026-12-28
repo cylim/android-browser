@@ -74,6 +74,8 @@ import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.ClientCertificateAsk
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.FileTypes
+import app.jrny.browser.tab.FullscreenContent
+import app.jrny.browser.tab.FullscreenOrientation
 import app.jrny.browser.tab.FullscreenVideo
 import app.jrny.browser.tab.HttpAuthAsk
 import app.jrny.browser.tab.PermissionAsk
@@ -384,7 +386,7 @@ private fun androidPermissions(settings: Set<SiteSetting>, notice: Boolean): Lis
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> emptyList()
+        SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices, SiteSetting.DarkPages -> emptyList()
     }
 }
 
@@ -407,7 +409,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
             SiteSetting.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
-            SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> true
+            SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices, SiteSetting.DarkPages -> true
         }
     }
 }
@@ -691,8 +693,9 @@ private const val MAX_REALM_LENGTH = 120
 /**
  * The Tab's fullscreen video over the whole window (SPEC, "Fullscreen video"): the page's own
  * session moves here from the layout, and the page shows its video across it. The screen turns
- * to match the video: a wide one shows in landscape, a tall one in portrait, and one that can't
- * be measured in landscape. Back ends fullscreen, and the orientation goes back to normal.
+ * to match the video ([FullscreenContent.orientation]); a game, a picture or a page keeps the
+ * orientation it has. A page's own `screen.orientation.lock()` wins over that, until fullscreen
+ * ends ([FullscreenOrientation]). Back ends fullscreen, and the orientation goes back to normal.
  * Leaving the app while the video plays floats it in picture-in-picture ([floatsWhilePlaying]).
  */
 @Composable
@@ -700,28 +703,35 @@ fun FullscreenVideoHost(tab: Tab) {
     val video = tab.fullscreen ?: return
     val activity = LocalActivity.current
     var size by remember(video) { mutableStateOf<Pair<Int, Int>?>(null) }
+    // The orientation the page locked, as Android's; null while it holds none.
+    var pageLock by remember(video) { mutableStateOf<Int?>(null) }
+    var measured by remember(video) { mutableStateOf<Int?>(null) }
     val floating = floatsWhilePlaying(tab, size)
     BackHandler { tab.exitFullscreen() }
     LaunchedEffect(video) {
         // The video may still be loading its size when the page goes fullscreen.
-        repeat(MEASURE_ATTEMPTS) { attempt ->
+        repeat(MEASURE_ATTEMPTS) {
             delay(MEASURE_INTERVAL_MS)
-            val found = tab.measureFullscreenVideo()
-            size = found
-            if (found != null || attempt == MEASURE_ATTEMPTS - 1) {
-                activity?.requestedOrientation = if (found != null && found.second > found.first) {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                } else {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                }
+            val found = tab.measureFullscreen()
+            if (found != null) {
+                size = (found as? FullscreenContent.Video)?.size
+                measured = found.orientation
                 return@LaunchedEffect
             }
         }
     }
     // Afterwards the window turns as before, as a web app's manifest asks.
+    val before = remember(video) { activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     DisposableEffect(video) {
-        val before = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        onDispose { activity?.requestedOrientation = before }
+        val lock: (Int?) -> Unit = { pageLock = it }
+        FullscreenOrientation.enter(lock)
+        onDispose {
+            FullscreenOrientation.leave(lock)
+            activity?.requestedOrientation = before
+        }
+    }
+    LaunchedEffect(video, pageLock, measured) {
+        activity?.requestedOrientation = pageLock ?: measured ?: before
     }
     Box(Modifier.fillMaxSize()) {
         key(tab.session) {

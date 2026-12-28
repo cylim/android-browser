@@ -182,6 +182,8 @@ class TestServer(
         // "type:text/css:..." answers the text after the type with that type.
         val typed = page?.removePrefix("type:")?.takeIf { page.startsWith("type:") }?.split(':', limit = 2)
         val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
+        // "encoding:gzip:..." says the text after it is gzip, which it isn't: a damaged page.
+        val encoded = page?.removePrefix("encoding:")?.takeIf { page.startsWith("encoding:") }?.split(':', limit = 2)
         val signedIn = auth != null &&
             authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
         val status = when {
@@ -194,6 +196,7 @@ class TestServer(
                 "\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
             ranged != null -> "200 OK\r\nETag: \"v1\"\r\nContent-Disposition: attachment; filename=\"${download!!.substringBefore(':')}\""
             page == "no-content" -> "204 No Content"
+            encoded != null -> "200 OK\r\nContent-Encoding: ${encoded[0]}"
             download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
             page != null -> "200 OK"
             else -> "404 Not Found"
@@ -210,6 +213,7 @@ class TestServer(
             script != null -> script
             xpi != null -> xpi
             typed != null -> typed[1]
+            encoded != null -> encoded[1]
             else -> page.orEmpty()
         }
         val cut = page?.removePrefix("cut:")?.takeIf { page.startsWith("cut:") }?.split(':', limit = 3)

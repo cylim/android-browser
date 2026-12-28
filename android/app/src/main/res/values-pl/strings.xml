@@ -426,6 +426,8 @@
     <string name="menu_browser">Przeglądarka</string>
     <string name="share">Udostępnij</string>
     <string name="copy_link">Kopiuj link</string>
+    <string name="copy_email_address">Kopiuj adres e-mail</string>
+    <string name="copy_phone_number">Kopiuj numer telefonu</string>
     <string name="copy_link_to_highlight">Kopiuj link do wyróżnienia</string>
     <string name="print">Drukuj</string>
     <string name="print_failed">Nie udało się wydrukować tej strony</string>
@@ -585,6 +587,10 @@
     <string name="error_bad_content_body">%1$s wysłała uszkodzoną stronę lub rodzaj pliku, którego nie może wysyłać, więc Okapi jej nie wyświetlił. Spróbuj ponownie później.</string>
     <string name="error_secure_failed_title">Nie udało się nawiązać bezpiecznego połączenia</string>
     <string name="error_secure_failed_body">Okapi nie mógł nawiązać bezpiecznego połączenia z %1$s, więc nie otworzył strony. Witryna może używać przestarzałego lub wadliwego szyfrowania.</string>
+    <string name="error_bad_address_title">Nieprawidłowy adres</string>
+    <string name="error_bad_address_body">%1$s nie jest adresem, który Okapi może otworzyć. Sprawdź, czy nie ma w nim literówki.</string>
+    <string name="error_no_file_title">Nie znaleziono pliku</string>
+    <string name="error_no_file_body">Okapi nie może otworzyć %1$s. Plik mógł zostać przeniesiony lub usunięty albo Okapi nie ma uprawnień do jego odczytu.</string>
     <string name="error_try_again">Spróbuj ponownie</string>
     <string name="error_go_back">Wróć</string>
     <string name="backup">Kopia zapasowa</string>

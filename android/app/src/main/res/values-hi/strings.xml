@@ -406,6 +406,8 @@
     <string name="menu_browser">ब्राउज़र</string>
     <string name="share">शेयर करें</string>
     <string name="copy_link">लिंक कॉपी करें</string>
+    <string name="copy_email_address">ईमेल पता कॉपी करें</string>
+    <string name="copy_phone_number">फ़ोन नंबर कॉपी करें</string>
     <string name="copy_link_to_highlight">हाइलाइट का लिंक कॉपी करें</string>
     <string name="print">प्रिंट करें</string>
     <string name="print_failed">यह पेज प्रिंट नहीं किया जा सका</string>
@@ -561,6 +563,10 @@
     <string name="error_bad_content_body">%1$s ने खराब पेज या ऐसी फ़ाइल भेजी जिसे भेजने की उसे अनुमति नहीं है, इसलिए Okapi ने उसे नहीं दिखाया। बाद में फिर से कोशिश करें।</string>
     <string name="error_secure_failed_title">सुरक्षित कनेक्शन नहीं बन सका</string>
     <string name="error_secure_failed_body">Okapi %1$s के साथ सुरक्षित कनेक्शन नहीं बना सका, इसलिए उसने पेज नहीं खोला। साइट शायद पुराना या खराब एन्क्रिप्शन इस्तेमाल करती है।</string>
+    <string name="error_bad_address_title">पता मान्य नहीं है</string>
+    <string name="error_bad_address_body">%1$s ऐसा पता नहीं है जिसे Okapi खोल सके। टाइपिंग की गलती जाँचें।</string>
+    <string name="error_no_file_title">फ़ाइल नहीं मिली</string>
+    <string name="error_no_file_body">Okapi %1$s नहीं खोल सका। फ़ाइल शायद हटा दी गई है या कहीं और ले जाई गई है, या Okapi को उसे पढ़ने की अनुमति नहीं है।</string>
     <string name="error_try_again">फिर कोशिश करें</string>
     <string name="error_go_back">वापस जाएं</string>
     <string name="backup">बैकअप</string>

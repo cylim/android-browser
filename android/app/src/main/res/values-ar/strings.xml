@@ -446,6 +446,8 @@
     <string name="menu_browser">المتصفح</string>
     <string name="share">مشاركة</string>
     <string name="copy_link">نسخ الرابط</string>
+    <string name="copy_email_address">نسخ عنوان البريد الإلكتروني</string>
+    <string name="copy_phone_number">نسخ رقم الهاتف</string>
     <string name="copy_link_to_highlight">نسخ رابط إلى النص المحدد</string>
     <string name="print">طباعة</string>
     <string name="print_failed">تعذّرت طباعة هذه الصفحة</string>
@@ -609,6 +611,10 @@
     <string name="error_bad_content_body">أرسل %1$s صفحة تالفة أو نوع ملف لا يُسمح له بإرساله، لذا لم يعرضه Okapi. حاول مرة أخرى لاحقًا.</string>
     <string name="error_secure_failed_title">فشل الاتصال الآمن</string>
     <string name="error_secure_failed_body">تعذّر على Okapi إنشاء اتصال آمن مع %1$s، لذا لم يفتح الصفحة. قد يستخدم الموقع نوع تشفير قديمًا أو معطّلًا.</string>
+    <string name="error_bad_address_title">العنوان غير صالح</string>
+    <string name="error_bad_address_body">%1$s ليس عنوانًا يمكن لـ Okapi فتحه. تحقّق من عدم وجود خطأ في الكتابة.</string>
+    <string name="error_no_file_title">الملف غير موجود</string>
+    <string name="error_no_file_body">تعذّر على Okapi فتح %1$s. ربما نُقل الملف أو حُذف، أو ربما لا يُسمح لـ Okapi بقراءته.</string>
     <string name="error_try_again">إعادة المحاولة</string>
     <string name="error_go_back">رجوع</string>
     <string name="backup">النسخ الاحتياطي</string>

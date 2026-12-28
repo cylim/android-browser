@@ -396,6 +396,8 @@
     <string name="menu_browser">ブラウザ</string>
     <string name="share">共有</string>
     <string name="copy_link">リンクをコピー</string>
+    <string name="copy_email_address">メールアドレスをコピー</string>
+    <string name="copy_phone_number">電話番号をコピー</string>
     <string name="copy_link_to_highlight">ハイライトへのリンクをコピー</string>
     <string name="print">印刷</string>
     <string name="print_failed">このページを印刷できませんでした</string>
@@ -549,6 +551,10 @@
     <string name="error_bad_content_body">%1$s が壊れたページか、送ることが許されていない種類のファイルを送ってきたため、Okapi は表示しませんでした。後でもう一度お試しください。</string>
     <string name="error_secure_failed_title">安全な接続に失敗しました</string>
     <string name="error_secure_failed_body">Okapi は %1$s との安全な接続を確立できなかったため、ページを開きませんでした。サイトが古いか壊れた暗号化方式を使っている可能性があります。</string>
+    <string name="error_bad_address_title">アドレスが無効です</string>
+    <string name="error_bad_address_body">%1$s は Okapi で開けるアドレスではありません。入力ミスがないか確認してください。</string>
+    <string name="error_no_file_title">ファイルが見つかりません</string>
+    <string name="error_no_file_body">Okapi は %1$s を開けませんでした。ファイルが移動または削除されたか、Okapi に読み取りが許可されていない可能性があります。</string>
     <string name="error_try_again">再試行</string>
     <string name="error_go_back">戻る</string>
     <string name="backup">バックアップ</string>

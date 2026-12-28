@@ -58,6 +58,8 @@ class SiteSettingsUi(
     val autoplay: Autoplay = Autoplay.BlockAudible,
     /** Settings → "Hide cookie notices", which a site without its own choice follows. */
     val hideCookieNotices: Boolean = true,
+    /** Settings → "Darken pages without a dark theme", which a site without its own choice follows. */
+    val darkenPages: Boolean = false,
 )
 
 /**
@@ -156,7 +158,7 @@ fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
     val settings = ui.sites.firstOrNull { it.origin == origin }?.settings.orEmpty()
     Column(Modifier.testTag("site-settings-${origin.host}")) {
         SiteSetting.entries.forEach { setting ->
-            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) }, autoplay = ui.autoplay, hideCookieNotices = ui.hideCookieNotices)
+            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) }, autoplay = ui.autoplay, hideCookieNotices = ui.hideCookieNotices, darkenPages = ui.darkenPages)
         }
         ZoomRow(origin, ui.sites.firstOrNull { it.origin == origin }?.zoom ?: Zoom.DEFAULT) { ui.resetZoom(origin) }
     }
@@ -231,10 +233,11 @@ private fun SettingRow(
     onReset: () -> Unit,
     autoplay: Autoplay = Autoplay.BlockAudible,
     hideCookieNotices: Boolean = true,
+    darkenPages: Boolean = false,
 ) {
     var open by remember { mutableStateOf(false) }
     val name = stringResource(settingName(setting))
-    val onOff = setting == SiteSetting.DesktopSite || setting == SiteSetting.Translate || setting == SiteSetting.CookieNotices
+    val onOff = setting == SiteSetting.DesktopSite || setting == SiteSetting.Translate || setting == SiteSetting.CookieNotices || setting == SiteSetting.DarkPages
     val shown = when (enabled) {
         true -> if (onOff) R.string.site_setting_on else R.string.site_setting_allowed
         false -> if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
@@ -243,6 +246,7 @@ private fun SettingRow(
             setting == SiteSetting.Translate -> R.string.site_setting_on
             // A site without its own choice follows Settings → "Hide cookie notices".
             setting == SiteSetting.CookieNotices -> if (hideCookieNotices) R.string.site_setting_on else R.string.site_setting_off
+            setting == SiteSetting.DarkPages -> if (darkenPages) R.string.site_setting_on else R.string.site_setting_off
             onOff -> R.string.site_setting_off
             setting.allowedUntilSet -> R.string.site_setting_allowed
             // A site without its own choice plays sound as Settings → Autoplay says.
@@ -345,4 +349,5 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.JavaScript -> R.string.site_setting_javascript
     SiteSetting.Translate -> R.string.site_setting_translate
     SiteSetting.CookieNotices -> R.string.hide_cookie_notices
+    SiteSetting.DarkPages -> R.string.darken_pages
 }

@@ -416,6 +416,8 @@
     <string name="menu_browser">Navegador</string>
     <string name="share">Compartir</string>
     <string name="copy_link">Copiar enlace</string>
+    <string name="copy_email_address">Copiar dirección de correo</string>
+    <string name="copy_phone_number">Copiar número de teléfono</string>
     <string name="copy_link_to_highlight">Copiar enlace al texto destacado</string>
     <string name="print">Imprimir</string>
     <string name="print_failed">No se pudo imprimir esta página</string>
@@ -573,6 +575,10 @@
     <string name="error_bad_content_body">%1$s envió una página dañada o un tipo de archivo que no puede enviar, así que Okapi no la mostró. Inténtalo más tarde.</string>
     <string name="error_secure_failed_title">Falló la conexión segura</string>
     <string name="error_secure_failed_body">Okapi no pudo establecer una conexión segura con %1$s, así que no abrió la página. Puede que el sitio use un cifrado anticuado o defectuoso.</string>
+    <string name="error_bad_address_title">La dirección no es válida</string>
+    <string name="error_bad_address_body">%1$s no es una dirección que Okapi pueda abrir. Revisa que no tenga errores.</string>
+    <string name="error_no_file_title">No se encontró el archivo</string>
+    <string name="error_no_file_body">Okapi no pudo abrir %1$s. Es posible que el archivo se haya movido o eliminado, o que Okapi no tenga permiso para leerlo.</string>
     <string name="error_try_again">Reintentar</string>
     <string name="error_go_back">Volver</string>
     <string name="backup">Copia de seguridad</string>
