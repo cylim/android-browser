@@ -40,6 +40,28 @@ class ReleaseListTest {
     }
 
     @Test
+    fun theFileForThisBuildIsReadWithItsSizeAndDigest() {
+        val digest = "ab".repeat(32)
+        val assets = ""","assets":[{"name":"okapi-x86_64.apk","size":5},{"name":"okapi-arm64-v8a.apk","size":105045705,"digest":"sha256:$digest","browser_download_url":"https://example.com/evil.apk"}]"""
+        val read = { body: String -> (ReleaseList.read(200, null, body, own, "okapi-arm64-v8a.apk") as ReleaseAnswer.Latest).asset }
+        assertEquals(ReleaseAsset(105045705, digest), read(release("v0.2.0", extra = assets)))
+        // No digest, or one of another kind, leaves the signature checks to hold.
+        assertEquals(ReleaseAsset(7), read(release("v0.2.0", extra = ""","assets":[{"name":"okapi-arm64-v8a.apk","size":7,"digest":"md5:00"}]""")))
+        // No file of that name, two of it, a size that isn't a number, none, or more than any release has: no file.
+        for (bad in listOf(
+            ""","assets":[{"name":"okapi.apk","size":7}]""",
+            ""","assets":[{"name":"okapi-arm64-v8a.apk","size":7},{"name":"okapi-arm64-v8a.apk","size":8}]""",
+            ""","assets":[{"name":"okapi-arm64-v8a.apk","size":"7"}]""",
+            ""","assets":[{"name":"okapi-arm64-v8a.apk","size":0}]""",
+            ""","assets":[{"name":"okapi-arm64-v8a.apk","size":${ReleaseList.MAX_ASSET_BYTES + 1}}]""",
+            ""","assets":"okapi-arm64-v8a.apk"""",
+            "",
+        )) assertNull(bad, read(release("v0.2.0", extra = bad)))
+        // A build that names no file of its own gets none.
+        assertNull((ReleaseList.read(200, null, release("v0.2.0", extra = assets), own) as ReleaseAnswer.Latest).asset)
+    }
+
+    @Test
     fun noReleaseYetIsAnAnswer() {
         assertEquals(ReleaseAnswer.NoRelease, ReleaseList.read(404, null, """{"message":"Not Found"}""", own))
     }

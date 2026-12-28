@@ -57,12 +57,17 @@ sealed interface UpdateNotice {
     /** The release list named [version], newer than this app, with a [newerEngine] or not. */
     data class Newer(val version: String, val newerEngine: Boolean) : UpdateNotice
 
+    /** Okapi downloaded and checked [version], which waits for the person to install it (ADR 0020). */
+    data class Ready(val version: String) : UpdateNotice
+
     companion object {
         /**
          * What About says at [now], for an app of version [own] whose engine was built at
          * [builtAt], while the person's check is on ([checking]) with the last answer [known].
+         * A version Okapi has [ready] to install comes first.
          */
-        fun of(checking: Boolean, known: KnownRelease?, own: AppVersion?, builtAt: Instant?, now: Instant): UpdateNotice {
+        fun of(checking: Boolean, known: KnownRelease?, own: AppVersion?, builtAt: Instant?, now: Instant, ready: String? = null): UpdateNotice {
+            if (ready != null) return Ready(ready)
             if (checking && known != null) {
                 val named = known.version?.let(AppVersion::parse)
                 if (named != null && own != null && named > own) return Newer(named.toString(), known.newerEngine)
@@ -77,8 +82,13 @@ sealed interface UpdateNotice {
          */
         fun bar(notice: UpdateNotice, dismissedVersion: String?, dismissedAt: Instant?, now: Instant): UpdateNotice = when (notice) {
             is Newer -> if (notice.version == dismissedVersion) None else notice
+            // Dismissed as out, a version still says once that it is ready.
+            is Ready -> if (readyKey(notice.version) == dismissedVersion) None else notice
             EngineOld -> if (dismissedAt == null || Duration.between(dismissedAt, now) >= EngineAge.NOTICE_EVERY) EngineOld else None
             None -> None
         }
+
+        /** What [bar]'s dismissal of a [Ready] version is kept as, apart from that version's [Newer]. */
+        fun readyKey(version: String) = "ready:$version"
     }
 }

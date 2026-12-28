@@ -31,6 +31,8 @@ The debug build's merged manifest on 2026-12-28 (`android/app/build/intermediate
 - `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `ACCESS_COARSE_LOCATION` and `ACCESS_FINE_LOCATION`, which a page gets only after the person allows it (SPEC, "Site permissions and Site settings"). The QR code scanner in the address field also asks for `CAMERA` when it opens (`scan/ScanActivity.kt`)
 - `app.jrny.browser.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`, which AndroidX adds
 
+The GitHub build also asks for `REQUEST_INSTALL_PACKAGES`, for "Install new versions" (`update/SelfUpdater.kt`, [ADR 0020](../adr/0020-install-new-versions-from-github.md)). The Play bundle is built with `-PplayStore`, which leaves out that permission and the installer's code, and CI's `check-apk-installer.sh` checks both builds. Its download sends GitHub nothing but the request for the file, and it collects and shares nothing, so no answer below changes.
+
 It has no `com.google.android.gms.permission.AD_ID`. Check the merged manifest of the bundle you upload again, because a new dependency can add permissions. The `dataSync` and `mediaPlayback` foreground services also need Play Console's foreground service declaration (**App content** → **Foreground service permissions**), with a short video of a download going on after the person leaves the app, and one of a page's video playing on with the screen off.
 
 ## Decisions for the owner

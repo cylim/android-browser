@@ -45,7 +45,7 @@
   <main id="main">
     <section class="hero wrap" aria-labelledby="pp-title">
       <div class="hero-text">
-        <p class="eyebrow">Effective date: <time datetime="2026-12-27">27 December 2026</time></p>
+        <p class="eyebrow">Effective date: <time datetime="2026-12-28">28 December 2026</time></p>
         <h1 id="pp-title">Privacy policy</h1>
         <p class="lede">This policy covers Okapi by JRNY, the Android app with the application ID <code>app.jrny.browser</code>. It says what the app keeps on your device, what it sends off your device and who receives it, and how you delete it.</p>
         <p class="lede">In short: Okapi has no server, no accounts, no ads and no analytics. Okapi keeps your history, bookmarks, cookies and site data on your device. An extension you add can read the pages its permissions allow and send what it reads to its developer. What leaves your device goes to the sites you open, to your search engine while you type in the address field, to Google's Safe Browsing service through the app's web engine, to Mozilla's servers for the engine's security lists, to the servers of the filter lists that block ads and trackers, to addons.mozilla.org when you add extensions, to each extension's update server when Okapi checks for updates: addons.mozilla.org, or a server that an extension installed from a file names, and, only if you turn on push, to the push server of the distributor app you choose, which learns which sites notify you but not what they say.</p>
@@ -255,7 +255,16 @@
           <h3 id="l-versions">Check for new versions</h3>
         </div>
         <div class="feature-body">
-          <p>Settings &rarr; About &rarr; &quot;Check for new versions&quot; is off until you turn it on. Then, once a day at most and only while you use Okapi, the app asks GitHub, which hosts Okapi's releases, for the latest one, at <code>api.github.com</code>. The request goes over HTTPS through the engine, carries no cookies, and names only &quot;Okapi&quot; as its user agent and English as its language, the same for everyone. It says nothing about you, your Profiles or your pages. GitHub receives your IP address and the time, under its own privacy statement. Okapi keeps only the newest version's number and whether it has a newer engine, and shows it in About. It never downloads or installs anything. Off, Okapi asks no server about new versions.</p>
+          <p>Settings &rarr; About &rarr; &quot;Check for new versions&quot; is off until you turn it on. Then, once a day at most and only while you use Okapi, the app asks GitHub, which hosts Okapi's releases, for the latest one, at <code>api.github.com</code>. The request goes over HTTPS through the engine, carries no cookies, and names only &quot;Okapi&quot; as its user agent and English as its language, the same for everyone. It says nothing about you, your Profiles or your pages. GitHub receives your IP address and the time, under its own privacy statement. Okapi keeps only the newest version's number, whether it has a newer engine, and the size and SHA-256 that GitHub gives for its APK, and shows the version in About. The check downloads and installs nothing by itself. Off, Okapi asks no server about new versions.</p>
+        </div>
+      </article>
+
+      <article class="feature" aria-labelledby="l-install">
+        <div class="feature-name">
+          <h3 id="l-install">Install new versions</h3>
+        </div>
+        <div class="feature-body">
+          <p>In the version of Okapi from GitHub, Settings &rarr; About &rarr; &quot;Install new versions&quot; is off until you turn it on. Then Okapi downloads each newer version that the check names from GitHub: by itself only on Wi-Fi or another unmetered network, and on any network when you tap &quot;Download&quot;. The request goes to <code>github.com</code>, which sends the file from <code>release-assets.githubusercontent.com</code> or <code>objects.githubusercontent.com</code>. It goes over HTTPS through the engine, carries no cookies, and names only &quot;Okapi&quot; as its user agent and English as its language, as the check does. It tells GitHub nothing new but which file is downloaded. GitHub receives your IP address and the time, under its own privacy statement. The file waits in Okapi's own storage until you tap &quot;Install&quot;, and Android asks you before it installs it. Once it is installed, refused or found wrong, Okapi deletes it. The Google Play version of Okapi doesn't have this setting: Google Play updates it. A copy that F-Droid, Obtainium or another store installed is left to that store.</p>
         </div>
       </article>
 

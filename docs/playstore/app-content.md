@@ -182,7 +182,7 @@ To check again, for example after a Dependabot update:
 
 ```sh
 cd android
-./gradlew :app:processReleaseMainManifest -q
+./gradlew :app:processReleaseMainManifest -PplayStore -q
 grep 'uses-permission' app/build/intermediates/merged_manifest/release/processReleaseMainManifest/AndroidManifest.xml
 ```
 

@@ -49,8 +49,10 @@ const val SOURCE_CODE = "https://github.com/cylim/android-browser"
 
 /** What a newer version is said with, or null for any other [notice]. */
 @Composable
-fun updateText(notice: UpdateNotice): String? = (notice as? UpdateNotice.Newer)?.let {
-    stringResource(if (it.newerEngine) R.string.newer_version_engine else R.string.newer_version, it.version)
+fun updateText(notice: UpdateNotice): String? = when (notice) {
+    is UpdateNotice.Newer -> stringResource(if (notice.newerEngine) R.string.newer_version_engine else R.string.newer_version, notice.version)
+    is UpdateNotice.Ready -> stringResource(R.string.update_ready, notice.version)
+    else -> null
 }
 
 /**
@@ -58,7 +60,8 @@ fun updateText(notice: UpdateNotice): String? = (notice as? UpdateNotice.Newer)?
  * privacy policy and the source code, which open in a new Tab ([onOpenWeb]), and the open-source
  * licenses, which open in a dialog. Under the versions, "Check for new versions" ([checking],
  * changed with [onChecking]). While a newer version is out or the engine is old ([notice]), it
- * says so, with a way to the newest version.
+ * says so, with a way to the newest version. In the GitHub build ([selfUpdate]), "Install new
+ * versions" ([installing], changed with [onInstalling]) and the installer's rows (ADR 0020).
  */
 @Composable
 fun AboutSection(
@@ -69,6 +72,9 @@ fun AboutSection(
     /** When the check last had an answer, in milliseconds since 1970, or null. */
     checkedAt: Long? = null,
     onChecking: (Boolean) -> Unit = {},
+    selfUpdate: SelfUpdateUi? = null,
+    installing: Boolean = false,
+    onInstalling: (Boolean) -> Unit = {},
 ) {
     var licenses by remember { mutableStateOf(false) }
     if (licenses) LicensesDialog(onOpenWeb, onDismiss = { licenses = false })
@@ -87,7 +93,9 @@ fun AboutSection(
     }
     val built = EngineAge.builtAt
     when (notice) {
-        is UpdateNotice.Newer -> Link(R.string.get_newest_version, updateText(notice).orEmpty(), "", "about-newer-version") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+        // Where Okapi downloads it, the installer's rows say it.
+        is UpdateNotice.Newer -> if (selfUpdate?.canDownload != true) Link(R.string.get_newest_version, updateText(notice).orEmpty(), "", "about-newer-version") { onOpenWeb(EngineAge.LATEST_RELEASE) }
+        is UpdateNotice.Ready -> Unit
         UpdateNotice.EngineOld -> if (built != null) {
             // Okapi doesn't update itself. Without the check it asks no server: the date is in the app (SPEC, "About").
             val date = remember(built) { DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).format(built.atZone(ZoneId.systemDefault())) }
@@ -101,7 +109,13 @@ fun AboutSection(
         val date = remember(at) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) }
         stringResource(R.string.checked_no_newer_version, date)
     }
+    if (selfUpdate != null) SelfUpdateRows(selfUpdate, notice, onOpenWeb)
     Toggle(R.string.check_for_new_versions, if (checked != null) "$explanation\n$checked" else explanation, checking, "setting-check-for-updates", onChange = onChecking)
+    when {
+        selfUpdate == null -> Unit
+        selfUpdate.managedBy != null -> ManagedByRow(selfUpdate.managedBy)
+        else -> Toggle(R.string.install_updates, stringResource(R.string.install_updates_explanation), installing, "setting-install-updates", onChange = onInstalling)
+    }
     Link(R.string.privacy_policy, stringResource(R.string.privacy_policy_explanation), "", "about-privacy") { onOpenWeb(PRIVACY_POLICY) }
     Link(R.string.source_code, stringResource(R.string.source_code_explanation), "", "about-source") { onOpenWeb(SOURCE_CODE) }
     Link(R.string.open_source_licenses, stringResource(R.string.open_source_licenses_explanation), "", "about-licenses") { licenses = true }

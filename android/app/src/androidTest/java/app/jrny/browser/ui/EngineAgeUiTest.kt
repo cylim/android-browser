@@ -55,7 +55,7 @@ class EngineAgeUiTest {
     private val checking = mutableListOf<Boolean>()
 
     private fun showAbout(notice: UpdateNotice) = compose.setContent {
-        JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, notice, checking = false) { checking += it } } }
+        JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, notice, checking = false, onChecking = { checking += it }) } }
     }
 
     @Test
@@ -87,7 +87,7 @@ class EngineAgeUiTest {
     @Test
     fun aCheckThatFoundNothingNewerSaysSo() {
         val at = java.time.Instant.parse("2026-12-20T10:00:00Z").toEpochMilli()
-        compose.setContent { JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, UpdateNotice.None, checking = true, checkedAt = at) {} } } }
+        compose.setContent { JrnyTheme { Column { AboutSection("0.1.0", { opened += it }, UpdateNotice.None, checking = true, checkedAt = at) } } }
         val day = java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.systemDefault()))
         val said = InstrumentationRegistry.getInstrumentation().targetContext.getString(app.jrny.browser.R.string.checked_no_newer_version, day)
         compose.onNodeWithText(said, substring = true).assertIsDisplayed()

@@ -57,9 +57,107 @@ val fetchUblock = tasks.register<FetchUblock>("fetchUblock") {
     outputDir = layout.buildDirectory.dir("generated/ublock")
 }
 
+// ADR 0020: the GitHub build downloads and installs Okapi's own new versions, while the person
+// has turned that on. -PplayStore makes the Google Play build instead, with neither the
+// REQUEST_INSTALL_PACKAGES permission nor the installer's code: src/play holds a stub that says
+// there is no installer. Both builds keep the same task names and APK paths.
+val playStore = providers.gradleProperty("playStore").isPresent
+val updateSources = if (playStore) "play" else "selfupdate"
+
+/**
+ * Small APKs for the installer's device tests (ADR 0020): manifests without code, each signed so
+ * that one check refuses it, or none does. "newer" and "debuggable" are signed with the debug key
+ * this build signs the app with, "rotated" with a throwaway key that the debug key rotated to,
+ * and "stranger" with a throwaway key of its own. The throwaway keys are made in this task's
+ * own temporary folder at each build, and no key is ever committed.
+ */
+abstract class MakeUpdateTestApks : DefaultTask() {
+    @get:Input abstract val buildTools: Property<String>
+    @get:Input abstract val platformJar: Property<String>
+    @get:Input abstract val debugKeystore: Property<String>
+    @get:Input abstract val debugStorePassword: Property<String>
+    @get:Input abstract val debugKeyAlias: Property<String>
+    @get:Input abstract val debugKeyPassword: Property<String>
+    @get:Input abstract val applicationId: Property<String>
+    @get:Input abstract val ownVersionCode: Property<Int>
+    @get:OutputDirectory abstract val outputDir: DirectoryProperty
+    @get:Inject abstract val exec: ExecOperations
+
+    private fun run(vararg command: String) {
+        exec.exec { commandLine(*command) }
+    }
+
+    @TaskAction
+    fun make() {
+        val tools = buildTools.get()
+        val java = File(System.getProperty("java.home"), "bin/java").path
+        val keytool = File(System.getProperty("java.home"), "bin/keytool").path
+        val apksigner = arrayOf(java, "-jar", "$tools/lib/apksigner.jar")
+        val work = temporaryDir.apply { deleteRecursively(); mkdirs() }
+        val out = outputDir.get().asFile.resolve("update-test").apply { deleteRecursively(); mkdirs() }
+        val throwaway = "throwaway-only-for-this-build"
+        fun key(name: String) = work.resolve("$name.p12").also {
+            run(keytool, "-genkeypair", "-keystore", it.path, "-storetype", "PKCS12", "-storepass", throwaway, "-keypass", throwaway,
+                "-alias", name, "-keyalg", "RSA", "-keysize", "2048", "-validity", "2", "-dname", "CN=Okapi update test $name")
+        }
+        val stranger = key("stranger")
+        val rotated = key("rotated")
+        val debug = arrayOf("--ks", debugKeystore.get(), "--ks-pass", "pass:${debugStorePassword.get()}", "--ks-key-alias", debugKeyAlias.get(), "--key-pass", "pass:${debugKeyPassword.get()}")
+        fun other(store: File, alias: String) = arrayOf("--ks", store.path, "--ks-pass", "pass:$throwaway", "--ks-key-alias", alias)
+        val lineage = work.resolve("lineage.bin")
+        run(*apksigner, "rotate", "--out", lineage.path, "--old-signer", *debug, "--new-signer", *other(rotated, "rotated"))
+        val own = ownVersionCode.get()
+        val id = applicationId.get()
+        data class Apk(val name: String, val pkg: String, val code: Int, val minSdk: Int, val debuggable: Boolean, val signer: Array<String>)
+        listOf(
+            Apk("newer", id, own + 1, 29, false, debug),
+            Apk("same", id, own, 29, false, debug),
+            Apk("other-app", "$id.other", own + 1, 29, false, debug),
+            Apk("debuggable", id, own + 1, 29, true, debug),
+            Apk("future", id, own + 1, 99, false, debug),
+            Apk("stranger", id, own + 1, 29, false, other(stranger, "stranger")),
+            Apk("rotated", id, own + 1, 29, false, arrayOf(*debug, "--next-signer", *other(rotated, "rotated"), "--lineage", lineage.path, "--rotation-min-sdk-version", "28")),
+        ).forEach { apk ->
+            val manifest = work.resolve("${apk.name}.xml")
+            manifest.writeText(
+                """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${apk.pkg}" android:versionCode="${apk.code}" android:versionName="test">
+                  |  <uses-sdk android:minSdkVersion="${apk.minSdk}" android:targetSdkVersion="37" />
+                  |  <application android:hasCode="false" android:debuggable="${apk.debuggable}" />
+                  |</manifest>""".trimMargin(),
+            )
+            val linked = work.resolve("${apk.name}-linked.apk")
+            val aligned = work.resolve("${apk.name}-aligned.apk")
+            run("$tools/aapt2", "link", "-I", platformJar.get(), "--manifest", manifest.path, "-o", linked.path)
+            run("$tools/zipalign", "-p", "-f", "4", linked.path, aligned.path)
+            run(*apksigner, "sign", *apk.signer, "--v4-signing-enabled", "false", "--out", out.resolve("${apk.name}.apk").path, aligned.path)
+        }
+        work.deleteRecursively()
+    }
+}
+
+val makeUpdateTestApks = tasks.register<MakeUpdateTestApks>("makeUpdateTestApks") {
+    val sdk = androidComponents.sdkComponents.sdkDirectory.get().asFile
+    buildTools = sdk.resolve("build-tools/${android.buildToolsVersion}").path
+    platformJar = androidComponents.sdkComponents.bootClasspath.map { jars -> jars.first { it.asFile.name == "android.jar" }.asFile.path }
+    val signing = android.signingConfigs.getByName("debug")
+    debugKeystore = (signing.storeFile ?: File(System.getProperty("user.home"), ".android/debug.keystore")).path
+    debugStorePassword = signing.storePassword ?: "android"
+    debugKeyAlias = signing.keyAlias ?: "androiddebugkey"
+    debugKeyPassword = signing.keyPassword ?: "android"
+    applicationId = android.defaultConfig.applicationId!!
+    ownVersionCode = android.defaultConfig.versionCode!!
+    outputDir = layout.buildDirectory.dir("generated/update-test")
+    // Android Gradle makes the debug key, when there is none yet, before it signs the first debug APK.
+    dependsOn("validateSigningDebug")
+}
+
 androidComponents {
     onVariants { variant ->
         variant.sources.assets?.addGeneratedSourceDirectory(fetchUblock, FetchUblock::outputDir)
+        if (!playStore) {
+            variant.sources.manifests.addStaticManifestFile("src/selfupdate/AndroidManifest.xml")
+            variant.deviceTests.values.forEach { it.sources.assets?.addGeneratedSourceDirectory(makeUpdateTestApks, MakeUpdateTestApks::outputDir) }
+        }
     }
 }
 
@@ -113,8 +211,16 @@ android {
         applicationId = "app.jrny.browser"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        // -PokapiVersionCode and -PokapiVersionName only make a newer debug build for trying an update by hand (ADR 0020).
+        versionCode = providers.gradleProperty("okapiVersionCode").map(String::toInt).getOrElse(1)
+        versionName = providers.gradleProperty("okapiVersionName").getOrElse("0.1.0")
+
+        // The file of each release that fits this build: okapi-arm64-v8a.apk for phones and tablets.
+        buildConfigField("String", "UPDATE_ASSET", "\"okapi-$geckoAbi.apk\"")
+        // Where releases are asked for and downloaded from: GitHub, fixed. Only a debug build may
+        // name a server on this device instead, with -PupdateServer=http://127.0.0.1:<port>, to try
+        // an update by hand (ADR 0020).
+        buildConfigField("String", "UPDATE_SERVER", "\"\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -125,6 +231,7 @@ android {
         // so a coverage build turns that off and other builds leave coverage out.
         debug {
             enableUnitTestCoverage = providers.gradleProperty("coverage").isPresent
+            buildConfigField("String", "UPDATE_SERVER", "\"${providers.gradleProperty("updateServer").getOrElse("")}\"")
         }
         release {
             isMinifyEnabled = true
@@ -135,6 +242,11 @@ android {
 
     // Room writes each database version's schema here, for migrations and their tests.
     sourceSets["androidTest"].assets.directories.add("$projectDir/schemas")
+    sourceSets["main"].kotlin.directories.add("src/$updateSources/java")
+    if (!playStore) {
+        sourceSets["test"].kotlin.directories.add("src/testSelfupdate/java")
+        sourceSets["androidTest"].kotlin.directories.add("src/androidTestSelfupdate/java")
+    }
 
     // Compressed inside the APK, which people download as it is from GitHub Releases: about 100 MB
     // instead of over 200 MB. Android unpacks the libraries when it installs the app.

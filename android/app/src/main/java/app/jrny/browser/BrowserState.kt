@@ -649,12 +649,31 @@ class BrowserState(
 
     private val releases = services.releases
 
-    private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?) =
-        UpdateNotice.of(settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now())
+    /** Downloads the newer version the release list named (ADR 0020): [byTap], on any network. */
+    private val downloadNewer: (Boolean) -> Unit = services::downloadUpdate
+
+    /** Okapi's installer of its own new versions, in the GitHub build only (ADR 0020). */
+    val updater: app.jrny.browser.update.AppUpdater? = services.updater
+
+    /** What [updater] is doing. */
+    val updateState: StateFlow<app.jrny.browser.update.UpdateState> = updater?.state ?: MutableStateFlow(app.jrny.browser.update.UpdateState.Idle)
+
+    private fun updateNotice(settings: Settings, known: app.jrny.browser.engine.KnownRelease?, state: app.jrny.browser.update.UpdateState) =
+        UpdateNotice.of(
+            settings.checkForUpdates, known, app.jrny.browser.engine.AppVersion.parse(BuildConfig.VERSION_NAME), EngineAge.builtAt, Instant.now(),
+            ready = (state as? app.jrny.browser.update.UpdateState.Ready)?.version,
+        )
 
     /** What About says of a newer version or an old engine (SPEC, "About"). */
-    val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, ::updateNotice)
-        .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value))
+    val updateNotice: StateFlow<UpdateNotice> = combine(settings, releases.known, updateState, ::updateNotice)
+        .stateIn(scope, SharingStarted.Eagerly, updateNotice(settings.value, releases.known.value, updateState.value))
+
+    /** The file of the newer version the release list named, for this build, or null. */
+    val newerAsset: StateFlow<app.jrny.browser.engine.ReleaseAsset?> = releases.known.map { known -> known?.asset?.takeIf { known.version != null } }
+        .stateIn(scope, SharingStarted.Eagerly, releases.known.value?.let { known -> known.asset?.takeIf { known.version != null } })
+
+    /** Downloads the newer version now, on any network, as the person tapped "Download" (ADR 0020). */
+    fun downloadUpdate() = downloadNewer(true)
 
     /** When the check for new versions last had an answer, for About to say it ran (SPEC, "About"). */
     val releaseCheckedAt: StateFlow<Long?> = releases.known.map { it?.answeredAt }.stateIn(scope, SharingStarted.Eagerly, releases.known.value?.answeredAt)
@@ -671,6 +690,7 @@ class BrowserState(
     fun dismissUpdateBar() {
         when (val shown = updateBar.value) {
             is UpdateNotice.Newer -> settingsRepository.releaseBarDismissed = shown.version
+            is UpdateNotice.Ready -> settingsRepository.releaseBarDismissed = UpdateNotice.readyKey(shown.version)
             UpdateNotice.EngineOld -> settingsRepository.engineNoticeDismissedAt = Instant.now()
             UpdateNotice.None -> return
         }
@@ -679,7 +699,11 @@ class BrowserState(
 
     /** Asks for the latest release when "Check for new versions" is on and a day has passed (ADR 0016). */
     private fun askForRelease() {
-        scope.launch { releases.askIfDue() }
+        scope.launch {
+            releases.askIfDue()
+            // With "Install new versions" on, a newer version downloads by itself on an unmetered network (ADR 0020).
+            downloadNewer(false)
+        }
     }
 
     /**
@@ -739,6 +763,19 @@ class BrowserState(
         updateOfferUnanswered = false
         settingsRepository.updateOfferAnswered = true
         if (check) updateSettings { it.copy(checkForUpdates = true) }
+    }
+
+    /**
+     * The offer's third answer in the GitHub build: check, and install new versions too (ADR
+     * 0020), or null where Okapi can't install them: the Google Play build, or a copy a store updates.
+     */
+    val answerUpdateOfferInstall: (() -> Unit)? = if (updater != null && updater.managedBy == null) {
+        {
+            answerUpdateOffer(check = false)
+            updateSettings { it.copy(checkForUpdates = true, installUpdates = true) }
+        }
+    } else {
+        null
     }
 
     /**
@@ -941,7 +978,7 @@ class BrowserState(
         scope.launch { activeProfile.filterNotNull().collect { extensionGate.serve(it.id) } }
         services.serveSites()
         // Turned on, "Check for new versions" asks at once, unless it asked within the day.
-        scope.launch { settings.map { it.checkForUpdates }.distinctUntilChanged().drop(1).collect { if (it) askForRelease() } }
+        scope.launch { settings.map { it.checkForUpdates to it.installUpdates }.distinctUntilChanged().drop(1).collect { (check, install) -> if (check || install) askForRelease() } }
         // A saved page goes with its row on the reading list, however the row goes (SPEC, "Saved pages").
         scope.launch { readingListRepository.observeIds().collect { savedPages.keepOnly(readingListRepository::allIds) } }
         // A lock that goes on while a page plays takes its name off them at once, and Listen,

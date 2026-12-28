@@ -299,6 +299,12 @@ data class Settings(
     val reader: ReaderStyle = ReaderStyle(),
     /** Whether Okapi asks GitHub once a day for its latest release, off until the person turns it on (SPEC, "About"; ADR 0016). */
     val checkForUpdates: Boolean = false,
+    /**
+     * Whether Okapi downloads its newer versions from GitHub and hands them to Android's installer,
+     * which asks the person, off until they turn it on. Only the GitHub build offers it, and it
+     * needs [checkForUpdates] (SPEC, "About"; ADR 0020).
+     */
+    val installUpdates: Boolean = false,
     /** How fast Listen reads, in percent of the voice's usual speed, one of [LISTEN_RATES] (SPEC, "Listen"). */
     val listenRate: Int = 100,
 ) {
@@ -397,6 +403,7 @@ class SettingsRepository(
             putInt(READER_SIZE, changed.reader.size)
             putString(READER_BACKGROUND, changed.reader.background.name)
             putBoolean(CHECK_FOR_UPDATES, changed.checkForUpdates)
+            putBoolean(INSTALL_UPDATES, changed.installUpdates)
             putInt(LISTEN_RATE, changed.listenRate)
         }
     }
@@ -496,6 +503,7 @@ class SettingsRepository(
                 background = ReaderBackground.entries.firstOrNull { it.name == preferences.getString(READER_BACKGROUND, null) } ?: defaults.reader.background,
             ),
             checkForUpdates = preferences.getBoolean(CHECK_FOR_UPDATES, defaults.checkForUpdates),
+            installUpdates = preferences.getBoolean(INSTALL_UPDATES, defaults.installUpdates),
             listenRate = preferences.getInt(LISTEN_RATE, defaults.listenRate).takeIf { it in Settings.LISTEN_RATES } ?: defaults.listenRate,
         )
     }
@@ -542,6 +550,7 @@ class SettingsRepository(
         const val READER_SIZE = "reader_size"
         const val READER_BACKGROUND = "reader_background"
         const val CHECK_FOR_UPDATES = "check_for_updates"
+        const val INSTALL_UPDATES = "install_updates"
         const val LISTEN_RATE = "listen_rate"
         const val KNOWN_RELEASE = "known_release"
         const val NEXT_RELEASE_ASK = "next_release_ask"

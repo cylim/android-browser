@@ -557,13 +557,17 @@ fun OpenedBehindPrompt(onShow: () -> Unit, onDismiss: () -> Unit, modifier: Modi
  * dismissed, with a way to the newest version (SPEC, "About").
  */
 @Composable
-fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun UpdatePrompt(notice: app.jrny.browser.engine.UpdateNotice, onGet: () -> Unit, onDismiss: () -> Unit, modifier: Modifier = Modifier, action: String = stringResource(R.string.get_newest_version)) {
     PagePrompt(
         text = updateText(notice) ?: stringResource(R.string.engine_old_prompt),
-        action = stringResource(R.string.get_newest_version),
+        action = action,
         onAction = onGet,
         onDismiss = onDismiss,
-        tag = if (notice is app.jrny.browser.engine.UpdateNotice.Newer) "newer-version" else "engine-old",
+        tag = when (notice) {
+            is app.jrny.browser.engine.UpdateNotice.Newer -> "newer-version"
+            is app.jrny.browser.engine.UpdateNotice.Ready -> "update-ready"
+            else -> "engine-old"
+        },
         modifier = modifier,
     )
 }

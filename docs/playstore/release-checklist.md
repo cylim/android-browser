@@ -129,7 +129,7 @@ These are changes for a pull request. This checklist describes them and doesn't 
     ```
 
     One set of variable names keeps one `signingConfig`. The workflow points them at the upload key for `bundleRelease` and, under option A, at K for `assembleRelease`. `providers.environmentVariable` keeps the build compatible with the configuration cache, which `android/gradle.properties` turns on.
-- [ ] Build an Android App Bundle for Play: `./gradlew bundleRelease` in `android/`. Play accepts only AABs from new apps. The GitHub Releases APK comes from `assembleRelease`.
+- [ ] Build an Android App Bundle for Play: `./gradlew bundleRelease -PplayStore` in `android/`. Play accepts only AABs from new apps. `-PplayStore` leaves out Okapi's own installer and its `REQUEST_INSTALL_PACKAGES` permission, since Google Play's policy forbids an app that updates itself other than through Play ([ADR 0020](../adr/0020-install-new-versions-from-github.md)). The GitHub Releases APK comes from `assembleRelease`, without the property.
 - [ ] Keep one `versionCode` sequence for every channel. Bump it by hand in `android/app/build.gradle.kts` in each release pull request, together with `versionName` and CHANGELOG.md.
   - Play rejects any upload whose `versionCode` it has seen before, on any track, even a discarded one. So every upload, internal testing included, needs a new `versionCode`.
   - Android refuses to downgrade. Under options A and C, a Play update can replace a GitHub install only if its `versionCode` is higher.
@@ -145,7 +145,7 @@ R8 removes and renames code in the release build. Anything reached through refle
 - [ ] Build the bundle and install it on the phone emulator with bundletool. Without signing flags, bundletool signs with the local debug keystore. The debug and release builds share `app.jrny.browser`, so uninstall first. That erases Okapi's data on the emulator.
 
     ```sh
-    cd android && ./gradlew bundleRelease
+    cd android && ./gradlew bundleRelease -PplayStore
     adb -s <serial> uninstall app.jrny.browser
     bundletool build-apks --bundle app/build/outputs/bundle/release/app-release.aab \
         --output /tmp/jrny.apks --connected-device --device-id <serial>
@@ -179,7 +179,7 @@ This describes the job's shape. The workflow is not added here. Milestone 6 need
   2. Set up Java with `actions/setup-java` (Temurin 21) and Gradle with `gradle/actions/setup-gradle`. Turn off the Gradle cache for this job (`cache-disabled: true`), so a cache written by another run can't change a signed release.
   3. Check that the tag matches `versionName` in `android/app/build.gradle.kts`, and fail if it doesn't.
   4. Decode `JRNY_UPLOAD_KEYSTORE_B64` into `$RUNNER_TEMP`, never into the workspace.
-  5. Run `./gradlew bundleRelease` with the `JRNY_SIGNING_*` variables pointing at the upload key.
+  5. Run `./gradlew bundleRelease -PplayStore` with the `JRNY_SIGNING_*` variables pointing at the upload key.
   6. Under option A with K in GitHub Actions, decode K the same way and run `./gradlew assembleRelease` with the variables pointing at K.
   7. Verify each signature against the public fingerprints from section 4: `jarsigner -verify -verbose -certs` for the AAB, `apksigner verify --print-certs` for the APK.
   8. Upload the AAB, the APK and `mapping.txt` as workflow artifacts.

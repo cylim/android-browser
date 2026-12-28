@@ -80,6 +80,10 @@ class LinksUi(
     val cookieOffer: ((Boolean) -> Unit)? = null,
     /** While the offer to turn on "Check for new versions" is due over a page: answers it, true to turn it on (SPEC, "About"). */
     val updateOffer: ((Boolean) -> Unit)? = null,
+    /** That offer's third answer, to install new versions too, in the GitHub build only (ADR 0020). */
+    val updateOfferInstall: (() -> Unit)? = null,
+    /** Okapi's installer of its own new versions, for the bar at start, in the GitHub build only (ADR 0020). */
+    val selfUpdate: SelfUpdateUi? = null,
     /** Whether the bar that says nothing saves a sign-in shows, once ever (SPEC, "Browsing features"). */
     val signInNotice: Boolean = false,
     /** A normal Tab's page sent a sign-in form while Android has no password manager. */
