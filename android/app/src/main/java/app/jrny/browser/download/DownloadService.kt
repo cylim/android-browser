@@ -10,7 +10,6 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
-import androidx.core.net.toUri
 import app.jrny.browser.MainActivity
 import app.jrny.browser.R
 import kotlinx.coroutines.Job
@@ -182,6 +181,8 @@ object DownloadNotifications {
                     addAction(0, context.getString(if (paused) R.string.notification_resume else R.string.notification_retry), retry(context, address))
                 }
             }
+            // A named file that stopped can be dropped from here, file and row, as from its row.
+            .apply { if (!done && file.notice.named) addAction(0, context.getString(R.string.cancel), cancelOne(context, address)) }
             .build()
         manager(context).notify(address, 0, notification)
     }
@@ -222,11 +223,34 @@ object DownloadNotifications {
         PendingIntent.FLAG_IMMUTABLE,
     )
 
+    const val ACTION_OPEN = "app.jrny.browser.download.OPEN"
+    const val EXTRA_OPEN = "app.jrny.browser.download.OPEN_KEY"
+
+    /** The finished files a notification opens, with their types, by a random key this process made, as for [retries]. */
+    private val opens = java.util.concurrent.ConcurrentHashMap<String, Pair<String, String>>()
+
+    /** The file a finished download's notification with [key] opens, and the type the site gave it, once. */
+    fun takeOpen(key: String): Pair<String, String>? = opens.remove(key)
+
+    /**
+     * Opens the window, which opens the file in an app that shows it, or says that no app can,
+     * over Downloads. Straight to another app, Android would drop the tap without a word.
+     */
     private fun openFile(context: Context, address: String, mimeType: String): PendingIntent {
-        val uri = address.toUri()
-        val view = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, mimeType.ifBlank { context.contentResolver.getType(uri) })
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-        return PendingIntent.getActivity(context, address.hashCode(), view, PendingIntent.FLAG_IMMUTABLE)
+        val key = java.util.UUID.randomUUID().toString()
+        opens[key] = address to mimeType
+        val intent = Intent(context, MainActivity::class.java)
+            .setAction(ACTION_OPEN)
+            .putExtra(EXTRA_OPEN, key)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, address.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
+
+    /** "Cancel" on a stopped file's notification. The receiver isn't exported, so only this intent reaches it. */
+    private fun cancelOne(context: Context, address: String): PendingIntent = PendingIntent.getBroadcast(
+        context,
+        address.hashCode(),
+        Intent(context, DownloadCancelReceiver::class.java).putExtra(DownloadCancelReceiver.EXTRA_FILE, address),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
 }

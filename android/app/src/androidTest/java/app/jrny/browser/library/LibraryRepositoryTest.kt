@@ -2,6 +2,7 @@ package app.jrny.browser.library
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.profile.ProfileColor
@@ -95,6 +96,20 @@ class LibraryRepositoryTest {
         assertEquals("https://sub.example.de/", history.matching(personal, "SUB").first().url)
     }
 
+    /**
+     * Among pages that match alike, one visited once today isn't cut before ranking by many
+     * visited more often months ago: the prefilter weighs how lately, as the ranking does.
+     */
+    @Test
+    fun aPageVisitedTodayIsKeptAmongManyVisitedMoreOftenMonthsAgo() = runBlocking {
+        repeat(HistoryRepository.MAX_MATCHES + 10) { i ->
+            repeat(3) { history.record(personal, "https://amazon.example/item$i") }
+        }
+        clock += 180L * 24 * 60 * 60 * 1000
+        history.record(personal, "https://amazon.example/today")
+        assertTrue(history.matching(personal, "amazon").any { it.url == "https://amazon.example/today" })
+    }
+
     /** A page whose title or site has a word that starts with the text isn't lost among more visited pages that only contain it. */
     @Test
     fun aWordMatchIsKeptAmongMoreVisitedPagesThatOnlyContainTheText() = runBlocking {
@@ -109,8 +124,8 @@ class LibraryRepositoryTest {
     @Test
     fun searchingFiveThousandVisitsTakesLittleTime() = runBlocking {
         val dao = database.history()
-        repeat(HistoryRepository.MAX_VISITS) { i ->
-            dao.record(HistoryEntity(profileId = 1, url = "https://site${i % 700}.example/page/$i", title = "Страница $i İçerik", visitedAt = i.toLong()), HistoryRepository.MAX_VISITS)
+        repeat(5_000) { i ->
+            dao.record(HistoryEntity(profileId = 1, url = "https://site${i % 700}.example/page/$i", title = "Страница $i İçerik", visitedAt = i.toLong()), HistoryBound(most = HistoryRepository.MAX_VISITS))
         }
         // The first query warms the statement up, as the person's first letter does.
         history.matching(personal, "x")
@@ -240,8 +255,75 @@ class LibraryRepositoryTest {
     @Test
     fun theOldestVisitsGoOnceThereAreTooMany() = runBlocking {
         val dao = database.history()
-        (1..5).forEach { n -> dao.record(HistoryEntity(profileId = 1, url = "https://example.com/$n", visitedAt = n.toLong()), keep = 3) }
+        (1..5).forEach { n -> dao.record(HistoryEntity(profileId = 1, url = "https://example.com/$n", visitedAt = n.toLong()), HistoryBound(most = 3)) }
         assertEquals(listOf("https://example.com/5", "https://example.com/4", "https://example.com/3"), visited().map { it.url })
+    }
+
+    /** Visits of the last 90 days all stay; older ones go only past the latest 5,000, as Chrome keeps 90 days. */
+    @Test
+    fun visitsOfTheLast90DaysStayAndOlderOnesGoOnlyPastTheLatest5000() = runBlocking {
+        val day = 24L * 60 * 60 * 1000
+        val now = 1_000 * day
+        val dao = database.history()
+        val bound = HistoryRepository.bound(now)
+        // Two old visits, then 5,000 recent ones: both old ones are past the latest 5,000.
+        listOf(now - 200 * day, now - 100 * day).forEachIndexed { i, at -> dao.record(HistoryEntity(profileId = 1, url = "https://old.example/$i", visitedAt = at), bound) }
+        assertEquals(2, history.search(personal, "old.example", limit = 10).first().size)
+        repeat(HistoryRepository.MIN_VISITS) { i -> dao.record(HistoryEntity(profileId = 1, url = "https://new.example/$i", visitedAt = now - 80 * day + i), bound) }
+        assertEquals(emptyList<Visit>(), history.search(personal, "old.example", limit = 10).first())
+        // Visits within 90 days stay past 5,000.
+        repeat(10) { i -> dao.record(HistoryEntity(profileId = 1, url = "https://more.example/$i", visitedAt = now - day + i), bound) }
+        assertEquals(HistoryRepository.MIN_VISITS + 10, history.search(personal, "", limit = HistoryRepository.MAX_VISITS).first().size)
+        // The most it keeps still holds within 90 days.
+        dao.record(HistoryEntity(profileId = 1, url = "https://last.example/", visitedAt = now), HistoryBound(most = 100, least = 5, since = now - 90 * day))
+        assertEquals(100, history.search(personal, "", limit = HistoryRepository.MAX_VISITS).first().size)
+    }
+
+    /**
+     * The suggestions read one row per page, kept by the database from the visits: every way a
+     * visit is written or goes, here or from a backup, sync or a Profile's deletion, keeps it true.
+     */
+    @Test
+    fun eachPageOfTheHistoryIsKeptInStepWithItsVisits() = runBlocking {
+        val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
+        suspend fun pages(profile: ProfileId = personal) =
+            database.openHelper.readableDatabase.query("SELECT url, title, visits, lastVisited FROM history_pages WHERE profileId = ${profile.value} ORDER BY url").use { rows ->
+                buildList { while (rows.moveToNext()) add(listOf(rows.getString(0), rows.getString(1), rows.getInt(2).toString(), rows.getLong(3).toString())) }
+            }
+        suspend fun fromVisits(profile: ProfileId = personal) =
+            database.openHelper.readableDatabase.query(
+                "SELECT url, COALESCE((SELECT title FROM history AS n WHERE n.profileId = h.profileId AND n.url = h.url AND title != '' ORDER BY visitedAt DESC LIMIT 1), ''), " +
+                    "COUNT(*), MAX(visitedAt) FROM history AS h WHERE profileId = ${profile.value} GROUP BY url ORDER BY url",
+            ).use { rows -> buildList { while (rows.moveToNext()) add(listOf(rows.getString(0), rows.getString(1), rows.getInt(2).toString(), rows.getLong(3).toString())) } }
+
+        listOf("a", "b", "a", "c#top", "c", "a").forEach { history.record(personal, "https://example.com/$it") }
+        history.setTitle(personal, "https://example.com/a", "Page A")
+        history.record(personal, "https://example.com/b")
+        history.record(work, "https://example.com/a")
+        assertEquals(fromVisits(), pages())
+        assertEquals(listOf("https://example.com/a", "Page A", "3"), pages().first().take(3))
+        // A later visit without a title keeps the page's latest title.
+        history.record(personal, "https://example.com/a")
+        assertEquals("Page A", pages().first()[1])
+        assertEquals(fromVisits(), pages())
+
+        history.delete(visited().filter { it.url.endsWith("/b") }.take(1))
+        assertEquals(fromVisits(), pages())
+        history.deletePage(personal, "https://example.com/c")
+        assertEquals(fromVisits(), pages())
+        history.deleteSite(personal, "example.org")
+        history.record(personal, "https://example.org/x")
+        history.deleteSite(personal, "example.org")
+        assertEquals(fromVisits(), pages())
+        history.clear(personal, since = visited()[1].visitedAt)
+        assertEquals(fromVisits(), pages())
+        assertEquals(fromVisits(work), pages(work))
+        history.clear(personal)
+        assertEquals(emptyList<List<String>>(), pages())
+
+        // A Profile's deletion takes its pages.
+        profiles.delete(work)
+        assertEquals(emptyList<List<String>>(), pages(work))
     }
 
     @Test

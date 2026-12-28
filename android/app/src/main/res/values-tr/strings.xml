@@ -197,7 +197,7 @@
     <string name="theme_dark">Koyu</string>
     <string name="compact_tabs">Sıkı satırlar</string>
     <string name="address_bar_top">Adres çubuğu üstte</string>
-    <string name="address_bar_top_explanation">Telefonda ve diğer dar pencerelerde. Üstteyken çubuk, kaydırırken yerinde kalır.</string>
+    <string name="address_bar_top_explanation">Telefonda ve diğer dar pencerelerde.</string>
     <string name="tab_grid">Sekmeleri ızgara olarak göster</string>
     <string name="compact_tabs_explanation">Her sekme, altında sitesi olmadan tek satır kaplar, böylece daha fazlası sığar. Düğmeleri satırlar kadar kısadır, bu yüzden dokunmak daha zordur.</string>
     <string name="theme_profile_colors">Profil rengi, emojisi ve renk yoğunluğu profil düzenlenirken ayarlanır.</string>
@@ -304,7 +304,7 @@
     <string name="extension_save_failed">%1$s kaydedilemedi</string>
     <string name="extension_save_failed_body">Dosya eksik olabilir. Uzantıda yeniden oluşturun ve bu yer doluysa başka bir yer seçin.</string>
     <string name="extensions_update_failed">Güncellemeler denetlenemedi</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org\'a ulaşılamadı. Okapi yarın yeniden deneyecek.</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org\'a ulaşılamadı. Okapi daha sonra yeniden deneyecek.</string>
     <plurals name="extensions_updated">
         <item quantity="one">%d uzantı güncellendi</item>
         <item quantity="other">%d uzantı güncellendi</item>
@@ -377,6 +377,11 @@
     <string name="file_not_handed">Okapi bu dosyayı sayfaya veremedi. Cihazda yer kalmamış olabilir.</string>
     <string name="files_partly_handed">Sayfaya verilen dosyalar: %2$d dosyadan %1$d. Okapi diğerlerini kopyalayamadı. Cihazda yer kalmamış olabilir.</string>
     <string name="folder_upload_unsupported">Bu sayfa bütün bir klasör istiyor. Okapi ona dosya verebilir, klasör veremez.</string>
+    <string name="folder_upload_title">%1$s içindeki her dosya yüklensin mi?</string>
+    <string name="folder_upload_body">%1$s bu klasördeki ve içindeki klasörlerdeki her dosyayı alır.</string>
+    <string name="upload">Yükle</string>
+    <string name="folder_too_large">Bu klasörde %1$d\'den fazla dosya ve klasör var. Daha küçük bir klasör seçin.</string>
+    <string name="folder_not_on_device">Okapi bir sayfaya yalnızca bu cihazın depolama alanındaki bir klasörü verebilir.</string>
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
@@ -807,12 +812,16 @@
     <string name="sync_wrong_passphrase">Bu parola ifadesi, bu klasörde zaten bulunan dosyaları açmıyor. Diğer cihazlarınızın kullandığını girin.</string>
     <string name="sync_folder_crowded">Bu klasördeki en yeni dosyaların hiçbiri bu parola ifadesiyle açılmıyor ve klasörde Okapi\'nin bir kerede açtığından fazla dosya var. Diğer cihazlarınızın kullandığı parola ifadesini yazın ya da tanımadığınız dosyaları klasörden kaldırın.</string>
     <string name="sync_folder_gone">Okapi klasöre ulaşamıyor. Silinmiş olabilir. Yeniden seçin.</string>
-    <string name="sync_too_large">Bu cihazın dosyası çok büyük olurdu. Geçmişi kapatın.</string>
+    <string name="sync_too_large">Bu cihazın dosyası geçmiş olmadan bile çok büyük olurdu.</string>
     <string name="sync_failed">Eşitleme bitmeden durdu. Okapi, uygulamayı bir sonraki açışınızda yeniden deneyecek veya Şimdi eşitle\'ye dokunun.</string>
     <string name="sync_passphrase_lost">Android, parola ifadesini koruyan anahtarı artık tutmuyor, örneğin yeni bir ekran kilidinden sonra. Yeniden girin.</string>
     <plurals name="sync_unreadable">
         <item quantity="one">%d cihazın dosyası bu parola ifadesiyle açılmıyor veya henüz tamamlanmadı.</item>
         <item quantity="other">%d cihazın dosyaları bu parola ifadesiyle açılmıyor veya henüz tamamlanmadı.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">En eski %1$d ziyaret bu cihazda kalır. Onunla dosya eşitleme için çok büyük olurdu.</item>
+        <item quantity="other">En eski %1$d ziyaret bu cihazda kalır. Onlarla dosya eşitleme için çok büyük olurdu.</item>
     </plurals>
     <string name="sync_off">Kapalı</string>
     <string name="sync_on">Açık</string>
@@ -876,6 +885,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Dil</string>
+    <string name="website_languages">Web siteleri için diller</string>
+    <string name="website_languages_explanation">Sitelerden bu dillerde sayfa istenir, önce ilki. Çoğu insanınkinden farklı bir liste, sizi başkalarından ayırt etmeyi kolaylaştırır.</string>
+    <string name="website_languages_device">Cihaz dilleri</string>
+    <string name="website_languages_add">Dil ekle</string>
+    <string name="website_languages_reset">Cihaz dillerini kullan</string>
+    <string name="website_language_up">%1$s dilini yukarı taşı</string>
+    <string name="website_language_remove">%1$s dilini kaldır</string>
     <string name="language_explanation">Okapi\'nin dili, cihazın dilinden farklı olabilir</string>
     <string name="history_range_hour">Son bir saat</string>
     <string name="history_range_days">Bugün ve dün</string>
@@ -913,6 +929,7 @@
     <string name="custom_suggest_explanation" formatted="false">Siz yazarken öneri istenir, metin %s yerine gelir. Arama adresiyle aynı sitede olmalıdır.</string>
     <string name="custom_search_add">Arama motoru ekle…</string>
     <string name="custom_search_add_site">%1$s aramasını ekle</string>
+    <string name="custom_search_add_named">%1$s ekle, %2$s araması</string>
     <string name="custom_search_site_failed">%1$s araması eklenemiyor</string>
     <string name="edit_search_engine">Düzenle: %1$s</string>
     <string name="search_keyword_hint">Bir arama motoruyla bir kez aramak için anahtar kelimesini ve bir boşluk yazın, örneğin @bing cats.</string>
@@ -1060,15 +1077,16 @@
     <string name="new_window">Yeni pencere</string>
     <string name="open_in_new_window">Yeni pencerede aç</string>
     <string name="open_in_other_window">Diğer pencerede aç</string>
-    <string name="move_to_other_window">Diğer pencereye taşı</string>
+    <string name="move_to_window">Diğer penceredeki %1$s profiline taşı</string>
+    <string name="move_to_the_other_window">Diğer pencereye taşı</string>
     <string name="move_to_window_title">%1$s profiline taşınsın mı?</string>
     <string name="move_to_window_body">Bu sekme burada kapanır ve sayfa diğer pencerede %1$s içinde yeniden yüklenir. Gönderilmemiş form girişleri kaybolur.</string>
     <string name="move_confirm">Taşı</string>
     <string name="in_other_window">Diğer pencerede</string>
+    <string name="in_window_off_screen">Ekranda olmayan bir pencerede</string>
     <string name="opened_in_other_window">Diğer pencerede açıldı</string>
     <string name="extension_paused_other_window">%1$s diğer pencerede gösterildiği sürece duraklatıldı</string>
     <string name="extension_optional_permissions">Yalnızca izin verirseniz</string>
-    <string name="no_window_one_profile">İkinci pencere başka bir profili gösterir. Önce bir profil ekleyin.</string>
     <string name="no_window_memory">Bu cihazda ikinci bir pencere için yeterli bellek yok.</string>
     <string name="no_window_room">Bu telefonda ikinci bir pencere bunu kapatır. Önce bölünmüş ekranı başlatın.</string>
 </resources>

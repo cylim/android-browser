@@ -82,7 +82,7 @@ class SiteSearchTest {
             compose.waitUntil(10_000) { compose.onAllNodesWithTagCount("engine-add-site") == 1 }
             // Asking the page fetched nothing yet.
             assertEquals(0, described())
-            compose.onNodeWithTag("engine-add-site").performScrollTo().assertTextEquals("Add the search of $host").performClick()
+            compose.onNodeWithTag("engine-add-site").performScrollTo().assertTextEquals("Add Wiki, the search of $host").performClick()
             compose.waitUntil(15_000) { compose.onAllNodesWithTagCount("custom-search-dialog") == 1 }
             assertEquals(1, described())
             compose.onNodeWithTag("custom-search-address").assertTextContains(template)
@@ -98,7 +98,7 @@ class SiteSearchTest {
     @Test
     fun aPrivateTabsPageIsNeverOffered() {
         shownTab()
-        var offered: SiteSearch? = SiteSearch("x", { true }, { null })
+        var offered: SiteSearch? = SiteSearch("x", { "X" }, { null })
         compose.runOnUiThread {
             val profile = browser.activeProfile.value!!
             browser.openPrivateTab(profile)

@@ -192,7 +192,7 @@
     <string name="theme_dark">深色</string>
     <string name="compact_tabs">紧凑行</string>
     <string name="address_bar_top">地址栏在顶部</string>
-    <string name="address_bar_top_explanation">适用于手机和其他窄窗口。在顶部时，滚动页面时地址栏保持不动。</string>
+    <string name="address_bar_top_explanation">适用于手机和其他窄窗口。</string>
     <string name="tab_grid">以网格显示标签页</string>
     <string name="compact_tabs_explanation">每个标签页只占一行，下方不显示网站，因此能放下更多。它的按钮和行一样矮，所以更难点按。</string>
     <string name="theme_profile_colors">个人资料的颜色、表情符号和颜色深浅在编辑个人资料时设置。</string>
@@ -297,7 +297,7 @@
     <string name="extension_save_failed">无法保存 %1$s</string>
     <string name="extension_save_failed_body">文件可能不完整。请在扩展程序中重新创建，如果此位置已满，请选择其他位置。</string>
     <string name="extensions_update_failed">无法检查更新</string>
-    <string name="extensions_update_failed_body">无法连接 addons.mozilla.org。Okapi 会在明天重试。</string>
+    <string name="extensions_update_failed_body">无法连接 addons.mozilla.org。Okapi 稍后会重试。</string>
     <plurals name="extensions_updated">
         <item quantity="other">已更新 %d 个扩展程序</item>
     </plurals>
@@ -368,6 +368,11 @@
     <string name="file_not_handed">Okapi 无法将此文件交给网页。设备的存储空间可能已满。</string>
     <string name="files_partly_handed">已交给网页的文件：%1$d/%2$d。Okapi 无法复制其余文件。设备存储空间可能已满。</string>
     <string name="folder_upload_unsupported">此网页要求提供整个文件夹。Okapi 只能交给它文件，不能交文件夹。</string>
+    <string name="folder_upload_title">上传 %1$s 中的所有文件？</string>
+    <string name="folder_upload_body">%1$s 会获得此文件夹及其中各文件夹里的所有文件。</string>
+    <string name="upload">上传</string>
+    <string name="folder_too_large">此文件夹包含超过 %1$d 个文件和文件夹。请选择较小的文件夹。</string>
+    <string name="folder_not_on_device">Okapi 只能把此设备存储空间中的文件夹交给网页。</string>
     <string name="http_auth_title">登录 %1$s</string>
     <string name="http_auth_realm">网站提示：“%1$s”</string>
     <string name="http_auth_not_kept">Okapi 不会保存你在这里输入的内容。密码管理器可以帮你填写。</string>
@@ -787,11 +792,14 @@
     <string name="sync_wrong_passphrase">此密码短语无法打开此文件夹中已有的文件。请输入你其他设备使用的密码短语。</string>
     <string name="sync_folder_crowded">此文件夹中最新的文件都无法用此密码短语打开，而且文件夹中的文件比 Okapi 一次打开的更多。请输入你其他设备使用的密码短语，或从文件夹中删除你不认识的文件。</string>
     <string name="sync_folder_gone">Okapi 无法访问该文件夹。它可能已被删除。请重新选择。</string>
-    <string name="sync_too_large">此设备的文件会过大。请关闭历史记录。</string>
+    <string name="sync_too_large">即使没有历史记录，此设备的文件也会过大。</string>
     <string name="sync_failed">同步在完成前停止了。Okapi 会在你下次打开应用时重试，你也可以点按“立即同步”。</string>
     <string name="sync_passphrase_lost">Android 已不再保存保护密码短语的密钥，例如在设置新的屏幕锁定之后。请重新输入。</string>
     <plurals name="sync_unreadable">
         <item quantity="other">%d 台设备的文件无法用此密码短语打开，或尚不完整。</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">最早的 %1$d 次访问只留在此设备上。加上它们，文件会过大，无法同步。</item>
     </plurals>
     <string name="sync_off">已关闭</string>
     <string name="sync_on">已开启</string>
@@ -855,6 +863,13 @@
     <string name="setting_change">%1$s：%2$s</string>
     <string name="with_note">%1$s（%2$s）</string>
     <string name="language">语言</string>
+    <string name="website_languages">网站语言</string>
+    <string name="website_languages_explanation">会按顺序向网站请求这些语言的页面，先请求第一种。与大多数人不同的列表会让你更容易被与他人区分开。</string>
+    <string name="website_languages_device">设备语言</string>
+    <string name="website_languages_add">添加语言</string>
+    <string name="website_languages_reset">使用设备语言</string>
+    <string name="website_language_up">上移%1$s</string>
+    <string name="website_language_remove">移除%1$s</string>
     <string name="language_explanation">Okapi 的语言，可以与设备的语言不同</string>
     <string name="history_range_hour">过去 1 小时</string>
     <string name="history_range_days">今天和昨天</string>
@@ -892,6 +907,7 @@
     <string name="custom_suggest_explanation" formatted="false">输入时会向它请求建议，%s 处换成输入的文字。它必须与搜索网址在同一网站上。</string>
     <string name="custom_search_add">添加搜索引擎…</string>
     <string name="custom_search_add_site">添加 %1$s 的搜索</string>
+    <string name="custom_search_add_named">添加 %1$s（%2$s 的搜索）</string>
     <string name="custom_search_site_failed">无法添加 %1$s 的搜索</string>
     <string name="edit_search_engine">编辑 %1$s</string>
     <string name="search_keyword_hint">输入搜索引擎的关键字和一个空格，即可用它搜索一次，例如 @bing cats。</string>
@@ -1034,15 +1050,16 @@
     <string name="new_window">新建窗口</string>
     <string name="open_in_new_window">在新窗口中打开</string>
     <string name="open_in_other_window">在另一个窗口中打开</string>
-    <string name="move_to_other_window">移到另一个窗口</string>
+    <string name="move_to_window">移到另一个窗口中的 %1$s</string>
+    <string name="move_to_the_other_window">移到另一个窗口</string>
     <string name="move_to_window_title">要移到 %1$s 吗？</string>
     <string name="move_to_window_body">此标签页会在这里关闭，页面会在另一个窗口的 %1$s 中重新加载。未提交的表单内容会丢失。</string>
     <string name="move_confirm">移动</string>
     <string name="in_other_window">在另一个窗口中</string>
+    <string name="in_window_off_screen">在不在屏幕上的窗口中</string>
     <string name="opened_in_other_window">已在另一个窗口中打开</string>
     <string name="extension_paused_other_window">%1$s 显示在另一个窗口中时暂停</string>
     <string name="extension_optional_permissions">仅在你允许时</string>
-    <string name="no_window_one_profile">第二个窗口显示另一个个人资料。请先添加个人资料。</string>
     <string name="no_window_memory">此设备内存不足，无法打开第二个窗口。</string>
     <string name="no_window_room">在这部手机上，第二个窗口会遮住当前窗口。请先开启分屏。</string>
 </resources>

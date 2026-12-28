@@ -197,7 +197,7 @@
     <string name="theme_dark">Donker</string>
     <string name="compact_tabs">Compacte rijen</string>
     <string name="address_bar_top">Adresbalk bovenaan</string>
-    <string name="address_bar_top_explanation">Op een telefoon en in andere smalle vensters. Bovenaan blijft de balk staan terwijl je scrolt.</string>
+    <string name="address_bar_top_explanation">Op een telefoon en in andere smalle vensters.</string>
     <string name="tab_grid">Tabbladen als raster tonen</string>
     <string name="compact_tabs_explanation">Elk tabblad neemt één regel in, zonder de site eronder, zodat er meer passen. De knoppen zijn zo laag als de rijen, dus moeilijker te raken.</string>
     <string name="theme_profile_colors">De kleur, emoji en kleursterkte van een profiel stel je in bij het bewerken van het profiel.</string>
@@ -304,7 +304,7 @@
     <string name="extension_save_failed">%1$s kon niet worden opgeslagen</string>
     <string name="extension_save_failed_body">Het bestand is misschien onvolledig. Maak het opnieuw in de extensie, en kies een andere plek als deze vol is.</string>
     <string name="extensions_update_failed">Kon niet zoeken naar updates</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org was niet bereikbaar. Okapi probeert het morgen opnieuw.</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org was niet bereikbaar. Okapi probeert het later opnieuw.</string>
     <plurals name="extensions_updated">
         <item quantity="one">%d extensie is bijgewerkt</item>
         <item quantity="other">%d extensies zijn bijgewerkt</item>
@@ -377,6 +377,11 @@
     <string name="file_not_handed">Okapi kon dit bestand niet aan de pagina geven. Het apparaat heeft misschien geen ruimte meer.</string>
     <string name="files_partly_handed">Bestanden doorgegeven aan de pagina: %1$d van %2$d. Okapi kon de rest niet kopiëren. Het apparaat heeft misschien geen ruimte meer.</string>
     <string name="folder_upload_unsupported">Deze pagina vraagt om een hele map. Okapi kan bestanden geven, geen mappen.</string>
+    <string name="folder_upload_title">Elk bestand in %1$s uploaden?</string>
+    <string name="folder_upload_body">%1$s krijgt elk bestand in deze map en in de mappen erin.</string>
+    <string name="upload">Uploaden</string>
+    <string name="folder_too_large">Deze map bevat meer dan %1$d bestanden en mappen. Kies een kleinere.</string>
+    <string name="folder_not_on_device">Okapi kan een pagina alleen een map uit de opslag van dit apparaat geven.</string>
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>
@@ -807,12 +812,16 @@
     <string name="sync_wrong_passphrase">Deze wachtzin opent de bestanden die al in deze map staan niet. Typ de wachtzin die je andere apparaten gebruiken.</string>
     <string name="sync_folder_crowded">Geen van de nieuwste bestanden in deze map gaat open met deze wachtzin, en de map bevat meer bestanden dan Okapi in één keer opent. Typ de wachtzin die je andere apparaten gebruiken, of haal de bestanden die je niet kent uit de map.</string>
     <string name="sync_folder_gone">Okapi kan de map niet bereiken. Misschien is hij verwijderd. Kies hem opnieuw.</string>
-    <string name="sync_too_large">Het bestand van dit apparaat zou te groot worden. Zet de geschiedenis uit.</string>
+    <string name="sync_too_large">Het bestand van dit apparaat zou te groot worden, zelfs zonder de geschiedenis.</string>
     <string name="sync_failed">Synchronisatie stopte voordat ze klaar was. Okapi probeert het opnieuw als je de app de volgende keer opent, of tik op Nu synchroniseren.</string>
     <string name="sync_passphrase_lost">Android heeft de sleutel die de wachtzin bewaarde niet meer, zoals na een nieuwe schermvergrendeling. Typ hem opnieuw.</string>
     <plurals name="sync_unreadable">
         <item quantity="one">Het bestand van %d apparaat opent niet met deze wachtzin, of is nog niet compleet.</item>
         <item quantity="other">De bestanden van %d apparaten openen niet met deze wachtzin, of zijn nog niet compleet.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">Het oudste bezoek (%1$d) blijft op dit apparaat. Daarmee zou het bestand te groot worden om te synchroniseren.</item>
+        <item quantity="other">De oudste %1$d bezoeken blijven op dit apparaat. Daarmee zou het bestand te groot worden om te synchroniseren.</item>
     </plurals>
     <string name="sync_off">Uit</string>
     <string name="sync_on">Aan</string>
@@ -876,6 +885,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Taal</string>
+    <string name="website_languages">Talen voor websites</string>
+    <string name="website_languages_explanation">Sites wordt gevraagd om pagina\'s in deze talen, de eerste eerst. Een lijst die weinig mensen hebben, maakt je makkelijker van anderen te onderscheiden.</string>
+    <string name="website_languages_device">Talen van het apparaat</string>
+    <string name="website_languages_add">Taal toevoegen</string>
+    <string name="website_languages_reset">Talen van het apparaat gebruiken</string>
+    <string name="website_language_up">%1$s omhoog</string>
+    <string name="website_language_remove">%1$s verwijderen</string>
     <string name="language_explanation">De taal van Okapi, die kan verschillen van die van het apparaat</string>
     <string name="history_range_hour">Afgelopen uur</string>
     <string name="history_range_days">Vandaag en gisteren</string>
@@ -913,6 +929,7 @@
     <string name="custom_suggest_explanation" formatted="false">Wordt tijdens het typen om suggesties gevraagd, met %s op de plek van de tekst. Het moet op dezelfde website staan als het zoekadres.</string>
     <string name="custom_search_add">Zoekmachine toevoegen…</string>
     <string name="custom_search_add_site">Zoekfunctie van %1$s toevoegen</string>
+    <string name="custom_search_add_named">%1$s toevoegen, de zoekfunctie van %2$s</string>
     <string name="custom_search_site_failed">De zoekfunctie van %1$s kan niet worden toegevoegd</string>
     <string name="edit_search_engine">%1$s bewerken</string>
     <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
@@ -1060,15 +1077,16 @@
     <string name="new_window">Nieuw venster</string>
     <string name="open_in_new_window">Openen in nieuw venster</string>
     <string name="open_in_other_window">Openen in het andere venster</string>
-    <string name="move_to_other_window">Naar het andere venster verplaatsen</string>
+    <string name="move_to_window">Naar %1$s in het andere venster verplaatsen</string>
+    <string name="move_to_the_other_window">Naar het andere venster verplaatsen</string>
     <string name="move_to_window_title">Verplaatsen naar %1$s?</string>
     <string name="move_to_window_body">Dit tabblad sluit hier, en de pagina laadt opnieuw in %1$s, in het andere venster. Niet-verzonden formulierinvoer gaat verloren.</string>
     <string name="move_confirm">Verplaatsen</string>
     <string name="in_other_window">In het andere venster</string>
+    <string name="in_window_off_screen">In een venster dat niet op het scherm staat</string>
     <string name="opened_in_other_window">Geopend in het andere venster</string>
     <string name="extension_paused_other_window">Gepauzeerd zolang %1$s in het andere venster staat</string>
     <string name="extension_optional_permissions">Alleen als je het toestaat</string>
-    <string name="no_window_one_profile">Een tweede venster toont een ander profiel. Voeg eerst een profiel toe.</string>
     <string name="no_window_memory">Dit apparaat heeft te weinig geheugen voor een tweede venster.</string>
     <string name="no_window_room">Op deze telefoon zou een tweede venster dit venster bedekken. Start eerst het gesplitste scherm.</string>
 </resources>

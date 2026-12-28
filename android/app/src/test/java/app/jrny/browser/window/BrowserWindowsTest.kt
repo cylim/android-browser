@@ -4,6 +4,7 @@ import app.jrny.browser.profile.Lock
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.Unlocked
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.WindowSlot
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -19,7 +20,7 @@ class BrowserWindowsTest {
     private val windows = BrowserWindows<FakeWindow>()
 
     /** A window whose live Tabs are ids with the Profile each belongs to. */
-    private inner class FakeWindow(override var profile: ProfileId?) : ProfileWindow {
+    private inner class FakeWindow(override var profile: ProfileId?, override val slot: WindowSlot = WindowSlot.First) : ProfileWindow {
         val live = linkedMapOf<TabId, Pair<ProfileId, Long>>()
         var shownTab: TabId? = null
         var locksClosed = 0
@@ -36,6 +37,7 @@ class BrowserWindowsTest {
         override fun unload(id: TabId) {
             live.remove(id)
         }
+        override fun unloadForOther(id: TabId) = unload(id)
         override fun locksClosed() {
             locksClosed++
         }
@@ -164,14 +166,16 @@ class BrowserWindowsTest {
     }
 
     @Test
-    fun aWindowNeverStartsWithAProfileTheOtherShows() {
+    fun aWindowStartsWithAProfileTheOtherDoesntShowUnlessItWasOpenedForOrShowedIt() {
         window(work)
         val second = window(null)
         windows.activated(work)
         assertEquals(personal, windows.firstProfile(second, restored = null, listOf(personal, work)))
         assertEquals(bank, windows.firstProfile(second, restored = bank, listOf(personal, work, bank)))
-        assertEquals(personal, windows.firstProfile(second, restored = work, listOf(personal, work)))
         assertNull(windows.firstProfile(second, restored = null, listOf(work)))
+        // Its own Profile, or the one it was opened for, even while the other window shows it (ADR 0018).
+        assertEquals(work, windows.firstProfile(second, restored = work, listOf(personal, work)))
+        assertEquals(personal, windows.firstProfile(second, restored = bank, listOf(personal, work)))
     }
 
     @Test

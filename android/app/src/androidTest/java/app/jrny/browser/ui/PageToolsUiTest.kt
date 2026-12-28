@@ -18,6 +18,8 @@ import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -65,6 +67,7 @@ class PageToolsUiTest {
     private val desktopChoices = mutableListOf<Boolean>()
     private val zooms = mutableListOf<Int>()
     private var pdfs = 0
+    private val shortcutNames = mutableListOf<String>()
     private var settings by mutableStateOf(Settings())
 
     @Before
@@ -89,7 +92,7 @@ class PageToolsUiTest {
                     TestTabs.ui(),
                     TestProfiles.ui(),
                     settings = SettingsUi(settings, update = { settings = it(settings) }),
-                    links = LinksUi(setDesktopSite = { desktopChoices += it }, setZoom = { zooms += it }, savePdf = { pdfs++ }, addToHomeScreen = {}),
+                    links = LinksUi(setDesktopSite = { desktopChoices += it }, setZoom = { zooms += it }, savePdf = { pdfs++ }, addToHomeScreen = { shortcutNames += it }),
                 )
             }
         }
@@ -274,6 +277,21 @@ class PageToolsUiTest {
         compose.onNodeWithTag("page-menu").performClick()
         compose.onNodeWithTag("menu-save-pdf").performScrollTo()
         compose.onNodeWithTag("menu-share-image").assertDoesNotExist()
+    }
+
+    /** The shortcut's name starts as the page's title, and the person may change it before Android is asked. */
+    @Test
+    fun addToHomeScreenAsksForTheNameFirst() {
+        show(PHONE_PORTRAIT)
+        compose.onNodeWithTag("page-menu").performClick()
+        compose.onNodeWithTag("menu-add-to-home").performScrollTo().performClick()
+        compose.onNodeWithTag("name-field").assertTextContains("words")
+        assertEquals(emptyList<String>(), shortcutNames)
+        compose.onNodeWithTag("name-field").performTextReplacement("x".repeat(80))
+        compose.onNodeWithTag("confirm-name").performClick()
+        // As long as a web app's name at most, so a launcher label is never cut from a page's long title alone.
+        assertEquals(listOf("x".repeat(64)), shortcutNames)
+        compose.onNodeWithTag("name-dialog").assertDoesNotExist()
     }
 
     @Test

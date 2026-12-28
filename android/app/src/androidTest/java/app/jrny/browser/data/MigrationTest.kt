@@ -530,6 +530,45 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun version29WorksOutEveryPageOfTheHistoryAndKeepsItInStep() {
+        helper.createDatabase(DB, 28).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO history (id, profileId, url, title, visitedAt, search) VALUES (1, 1, 'https://example.com/', 'Example', 5, 'https://example.com/\nexample')")
+            db.execSQL("INSERT INTO history (id, profileId, url, title, visitedAt, search) VALUES (2, 1, 'https://example.com/', '', 7, 'https://example.com/\n')")
+            db.execSQL("INSERT INTO history (id, profileId, url, title, visitedAt, search) VALUES (3, 1, 'https://other.example/', 'Other', 6, 'https://other.example/\nother')")
+        }
+        helper.runMigrationsAndValidate(DB, 29, true).use { db ->
+            fun pages() = db.query("SELECT url, title, search, visits, lastVisited FROM history_pages ORDER BY url").use { rows ->
+                buildList { while (rows.moveToNext()) add(listOf(rows.getString(0), rows.getString(1), rows.getString(2), rows.getInt(3).toString(), rows.getLong(4).toString())) }
+            }
+            assertEquals(
+                listOf(
+                    listOf("https://example.com/", "Example", "https://example.com/\nexample", "2", "7"),
+                    listOf("https://other.example/", "Other", "https://other.example/\nother", "1", "6"),
+                ),
+                pages(),
+            )
+            // The migration leaves the triggers in place, so the next visit counts.
+            db.execSQL("INSERT INTO history (profileId, url, title, visitedAt, search) VALUES (1, 'https://other.example/', '', 9, 'https://other.example/\n')")
+            assertEquals(listOf("https://other.example/", "Other", "https://other.example/\nother", "2", "9"), pages()[1])
+        }
+    }
+
+    @Test
+    fun version30PutsEveryTabInTheFirstWindow() {
+        helper.createDatabase(DB, 29).use { db ->
+            db.execSQL("INSERT INTO profiles (id, name, color, icon, activation, pendingDeletion, tint, position, locked, push, syncId) VALUES (1, 'Personal', 'Blue', 'Person', 1, 0, 'Medium', 0, 0, 0, 'abc')")
+            db.execSQL("INSERT INTO tabs (id, profileId, url, title, scrollY, lastUsed, position, shownAt) VALUES (7, 1, 'https://example.com/', 'Example', 120, 3, 1, 9)")
+        }
+        helper.runMigrationsAndValidate(DB, 30, true).use { db ->
+            db.query("SELECT url, lastUsed, windowSlot FROM tabs WHERE id = 7").use { rows ->
+                rows.moveToFirst()
+                assertEquals(listOf("https://example.com/", "3", "0"), listOf(rows.getString(0), rows.getLong(1).toString(), rows.getInt(2).toString()))
+            }
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

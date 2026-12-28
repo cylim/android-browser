@@ -166,8 +166,9 @@ internal fun SessionHost(
             pageAutofill(view, session.settings.usePrivateMode, privateFill)
             // Read here, so the engine hears each change of the bar's height and place.
             view.bar = bar
-            bar?.run { heightPx; drawnPx; overlaid }
+            bar?.run { heightPx; drawnPx; overlaid; atTop }
             view.applyBar()
+            view.moveWithBar()
             view.setOnDragListener(onLinkDropped?.let(LinkDrop::pageListener))
             view.importantForAccessibility =
                 if (covered) View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else View.IMPORTANT_FOR_ACCESSIBILITY_AUTO

@@ -192,7 +192,7 @@
     <string name="theme_dark">Tối</string>
     <string name="compact_tabs">Hàng gọn</string>
     <string name="address_bar_top">Thanh địa chỉ ở trên cùng</string>
-    <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác. Ở trên cùng, thanh giữ nguyên khi bạn cuộn.</string>
+    <string name="address_bar_top_explanation">Trên điện thoại và các cửa sổ hẹp khác.</string>
     <string name="tab_grid">Hiện thẻ dạng lưới</string>
     <string name="compact_tabs_explanation">Mỗi thẻ chiếm một hàng, không có tên trang bên dưới, nên vừa được nhiều thẻ hơn. Các nút của thẻ thấp như hàng, nên khó chạm hơn.</string>
     <string name="theme_profile_colors">Màu, emoji và độ đậm màu của hồ sơ được đặt khi bạn sửa hồ sơ.</string>
@@ -297,7 +297,7 @@
     <string name="extension_save_failed">Không thể lưu %1$s</string>
     <string name="extension_save_failed_body">Tệp có thể chưa đầy đủ. Hãy tạo lại trong tiện ích và chọn nơi khác nếu nơi này đã đầy.</string>
     <string name="extensions_update_failed">Không thể kiểm tra cập nhật</string>
-    <string name="extensions_update_failed_body">Không kết nối được addons.mozilla.org. Okapi sẽ thử lại vào ngày mai.</string>
+    <string name="extensions_update_failed_body">Không kết nối được addons.mozilla.org. Okapi sẽ thử lại sau.</string>
     <plurals name="extensions_updated">
         <item quantity="other">Đã cập nhật %d tiện ích</item>
     </plurals>
@@ -368,6 +368,11 @@
     <string name="file_not_handed">Okapi không thể chuyển tệp này cho trang. Thiết bị có thể đã hết dung lượng.</string>
     <string name="files_partly_handed">Số tệp đã chuyển cho trang: %1$d/%2$d. Okapi không sao chép được các tệp còn lại. Thiết bị có thể đã hết dung lượng.</string>
     <string name="folder_upload_unsupported">Trang này yêu cầu cả một thư mục. Okapi có thể chuyển tệp, không chuyển thư mục.</string>
+    <string name="folder_upload_title">Tải lên mọi tệp trong %1$s?</string>
+    <string name="folder_upload_body">%1$s nhận mọi tệp trong thư mục này và trong các thư mục bên trong.</string>
+    <string name="upload">Tải lên</string>
+    <string name="folder_too_large">Thư mục này có hơn %1$d tệp và thư mục. Hãy chọn thư mục nhỏ hơn.</string>
+    <string name="folder_not_on_device">Okapi chỉ có thể đưa cho trang một thư mục trong bộ nhớ của thiết bị này.</string>
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
@@ -787,11 +792,14 @@
     <string name="sync_wrong_passphrase">Cụm mật khẩu này không mở được các tệp đã có trong thư mục này. Hãy nhập cụm mà các thiết bị khác của bạn dùng.</string>
     <string name="sync_folder_crowded">Không tệp nào trong số các tệp mới nhất của thư mục này mở được bằng cụm mật khẩu này, và thư mục có nhiều tệp hơn số tệp Okapi mở cùng lúc. Hãy nhập cụm mật khẩu mà các thiết bị khác của bạn dùng, hoặc xoá khỏi thư mục những tệp bạn không biết.</string>
     <string name="sync_folder_gone">Okapi không truy cập được thư mục. Thư mục có thể đã bị xóa. Hãy chọn lại.</string>
-    <string name="sync_too_large">Tệp của thiết bị này sẽ quá lớn. Hãy tắt lịch sử.</string>
+    <string name="sync_too_large">Tệp của thiết bị này sẽ quá lớn, kể cả khi không có lịch sử.</string>
     <string name="sync_failed">Đồng bộ dừng trước khi xong. Okapi thử lại vào lần tới bạn mở ứng dụng, hoặc nhấn Đồng bộ ngay.</string>
     <string name="sync_passphrase_lost">Android không còn giữ khóa bảo vệ cụm mật khẩu, ví dụ sau khi đặt khóa màn hình mới. Hãy nhập lại.</string>
     <plurals name="sync_unreadable">
         <item quantity="other">Tệp của %d thiết bị không mở được bằng cụm mật khẩu này hoặc chưa đầy đủ.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">%1$d lượt truy cập cũ nhất ở lại trên thiết bị này. Nếu có chúng, tệp sẽ quá lớn để đồng bộ.</item>
     </plurals>
     <string name="sync_off">Tắt</string>
     <string name="sync_on">Bật</string>
@@ -855,6 +863,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Ngôn ngữ</string>
+    <string name="website_languages">Ngôn ngữ cho trang web</string>
+    <string name="website_languages_explanation">Các trang web được yêu cầu trang bằng những ngôn ngữ này, ngôn ngữ đầu tiên trước. Một danh sách khác với của hầu hết mọi người khiến bạn dễ bị phân biệt với người khác hơn.</string>
+    <string name="website_languages_device">Ngôn ngữ của thiết bị</string>
+    <string name="website_languages_add">Thêm ngôn ngữ</string>
+    <string name="website_languages_reset">Dùng ngôn ngữ của thiết bị</string>
+    <string name="website_language_up">Chuyển %1$s lên</string>
+    <string name="website_language_remove">Xóa %1$s</string>
     <string name="language_explanation">Ngôn ngữ của Okapi, có thể khác với ngôn ngữ của thiết bị</string>
     <string name="history_range_hour">Một giờ qua</string>
     <string name="history_range_days">Hôm nay và hôm qua</string>
@@ -892,6 +907,7 @@
     <string name="custom_suggest_explanation" formatted="false">Được hỏi để gợi ý khi bạn gõ, với %s ở chỗ của văn bản. Địa chỉ này phải cùng trang web với địa chỉ tìm kiếm.</string>
     <string name="custom_search_add">Thêm công cụ tìm kiếm…</string>
     <string name="custom_search_add_site">Thêm tìm kiếm của %1$s</string>
+    <string name="custom_search_add_named">Thêm %1$s, tìm kiếm của %2$s</string>
     <string name="custom_search_site_failed">Không thể thêm tìm kiếm của %1$s</string>
     <string name="edit_search_engine">Sửa %1$s</string>
     <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
@@ -1034,15 +1050,16 @@
     <string name="new_window">Cửa sổ mới</string>
     <string name="open_in_new_window">Mở trong cửa sổ mới</string>
     <string name="open_in_other_window">Mở trong cửa sổ kia</string>
-    <string name="move_to_other_window">Chuyển sang cửa sổ kia</string>
+    <string name="move_to_window">Chuyển sang %1$s trong cửa sổ kia</string>
+    <string name="move_to_the_other_window">Chuyển sang cửa sổ kia</string>
     <string name="move_to_window_title">Chuyển sang %1$s?</string>
     <string name="move_to_window_body">Thẻ này đóng ở đây và trang tải lại trong %1$s, ở cửa sổ kia. Nội dung biểu mẫu chưa gửi sẽ mất.</string>
     <string name="move_confirm">Chuyển</string>
     <string name="in_other_window">Trong cửa sổ kia</string>
+    <string name="in_window_off_screen">Trong một cửa sổ không hiện trên màn hình</string>
     <string name="opened_in_other_window">Đã mở trong cửa sổ kia</string>
     <string name="extension_paused_other_window">Tạm dừng khi %1$s đang hiển thị trong cửa sổ kia</string>
     <string name="extension_optional_permissions">Chỉ khi bạn cho phép</string>
-    <string name="no_window_one_profile">Cửa sổ thứ hai hiện một hồ sơ khác. Hãy thêm hồ sơ trước.</string>
     <string name="no_window_memory">Thiết bị này không đủ bộ nhớ cho cửa sổ thứ hai.</string>
     <string name="no_window_room">Trên điện thoại này, cửa sổ thứ hai sẽ che cửa sổ này. Hãy bật chia đôi màn hình trước.</string>
 </resources>

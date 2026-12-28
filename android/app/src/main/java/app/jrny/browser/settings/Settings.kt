@@ -289,6 +289,12 @@ data class Settings(
      * tags such as `es` (SPEC, "Translate pages"). It downloads their models when it first needs them.
      */
     val alwaysTranslate: Set<String> = emptySet(),
+    /**
+     * The languages sites are asked for, first one first, as BCP 47 tags (SPEC, "Languages for
+     * websites"). Empty, as it is by default, for the device's own languages, which the engine
+     * sends by itself.
+     */
+    val websiteLanguages: List<String> = emptyList(),
     /** How Reader view shows articles. */
     val reader: ReaderStyle = ReaderStyle(),
     /** Whether Okapi asks GitHub once a day for its latest release, off until the person turns it on (SPEC, "About"; ADR 0016). */
@@ -302,6 +308,12 @@ data class Settings(
 
         /** At most this many languages are always translated. */
         const val MAX_ALWAYS_TRANSLATE = 64
+
+        /** At most this many languages are asked for. */
+        const val MAX_WEBSITE_LANGUAGES = 16
+
+        /** [tags] as [websiteLanguages] keeps them: languages only, each once, in their order. */
+        fun websiteLanguages(tags: List<String>): List<String> = tags.filter(::isLanguage).distinctBy { it.lowercase() }.take(MAX_WEBSITE_LANGUAGES)
 
         private val LANGUAGE = Regex("[A-Za-z]{2,8}(-[A-Za-z0-9]{1,8})*")
 
@@ -380,6 +392,7 @@ class SettingsRepository(
             putBoolean(DNS_STRICT, changed.secureDns.strict)
             putString(PUSH_DISTRIBUTOR, changed.pushDistributor)
             putStringSet(ALWAYS_TRANSLATE, changed.alwaysTranslate)
+            putString(WEBSITE_LANGUAGES, changed.websiteLanguages.joinToString(","))
             putString(READER_FONT, changed.reader.font.name)
             putInt(READER_SIZE, changed.reader.size)
             putString(READER_BACKGROUND, changed.reader.background.name)
@@ -476,6 +489,7 @@ class SettingsRepository(
             ),
             pushDistributor = preferences.getString(PUSH_DISTRIBUTOR, null),
             alwaysTranslate = preferences.getStringSet(ALWAYS_TRANSLATE, null).orEmpty().filter(Settings::isLanguage).toSet(),
+            websiteLanguages = Settings.websiteLanguages(preferences.getString(WEBSITE_LANGUAGES, null).orEmpty().split(',')),
             reader = ReaderStyle(
                 font = ReaderFont.entries.firstOrNull { it.name == preferences.getString(READER_FONT, null) } ?: defaults.reader.font,
                 size = preferences.getInt(READER_SIZE, defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),
@@ -523,6 +537,7 @@ class SettingsRepository(
         const val DNS_STRICT = "dns_strict"
         const val PUSH_DISTRIBUTOR = "push_distributor"
         const val ALWAYS_TRANSLATE = "always_translate"
+        const val WEBSITE_LANGUAGES = "website_languages"
         const val READER_FONT = "reader_font"
         const val READER_SIZE = "reader_size"
         const val READER_BACKGROUND = "reader_background"

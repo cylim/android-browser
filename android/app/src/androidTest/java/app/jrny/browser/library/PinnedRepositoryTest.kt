@@ -1,5 +1,9 @@
 package app.jrny.browser.library
 
+import app.jrny.browser.tab.WindowSlot
+
+import app.jrny.browser.tab.firstWindow
+
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.data.JrnyDatabase
@@ -43,7 +47,7 @@ class PinnedRepositoryTest {
 
     private suspend fun marked(profile: ProfileId = personal) = bookmarks.bookmarks(profile).first()
     private suspend fun bookmark(url: String) = marked().single { it.url == url }
-    private suspend fun open(profile: ProfileId = personal): List<SavedTab> = tabs.tabs(profile).first()
+    private suspend fun open(profile: ProfileId = personal): List<SavedTab> = tabs.tabs(firstWindow(profile)).first()
 
     /** The top level as text: a bookmark by its title, a Folder as "name[titles]". */
     private suspend fun shape(profile: ProfileId = personal): List<String> = bookmarks.pinned(profile).first().map {
@@ -123,36 +127,36 @@ class PinnedRepositoryTest {
     fun undoingAMoveClosesWhatAPinnedTabsMoveOpenedAndKeepsItsBookmark() = runBlocking {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         profiles.activate(personal)
-        val pinned = tabs.open(personal, "https://a.example/")
+        val pinned = tabs.open(firstWindow(personal), "https://a.example/")
         bookmarks.pin(pinned, "https://a.example/", "A")
-        val page = tabs.open(personal, "https://b.example/")
-        val moved = tabs.move(listOf(Moving(pinned, "https://a.example/", null), Moving(page, "https://b.example/", "B")), work)
+        val page = tabs.open(firstWindow(personal), "https://b.example/")
+        val moved = tabs.move(listOf(Moving(pinned, "https://a.example/", null), Moving(page, "https://b.example/", "B")), firstWindow(work))
         assertEquals(2, moved.count { it.undoable })
 
-        tabs.undoMove(personal, moved, shown = page)
-        assertEquals(emptyList<String?>(), tabs.tabs(work).first().map { it.url }.filter { it != null })
+        tabs.undoMove(firstWindow(personal), moved, shown = page)
+        assertEquals(emptyList<String?>(), tabs.tabs(firstWindow(work)).first().map { it.url }.filter { it != null })
         assertEquals(listOf("https://b.example/"), open().map { it.url })
         assertEquals(listOf("https://a.example/"), marked().map { it.url })
 
         // A bookmark deleted while "Undo" shows leaves the moved Tab where it went.
-        val again = tabs.open(personal, "https://a.example/")
+        val again = tabs.open(firstWindow(personal), "https://a.example/")
         bookmarks.pin(again, "https://a.example/", "A")
-        val second = tabs.move(listOf(Moving(again, "https://a.example/", null)), work)
+        val second = tabs.move(listOf(Moving(again, "https://a.example/", null)), firstWindow(work))
         bookmarks.delete(bookmark("https://a.example/"))
-        tabs.undoMove(personal, second, shown = again)
-        assertEquals(listOf("https://a.example/"), tabs.tabs(work).first().mapNotNull { it.url })
+        tabs.undoMove(firstWindow(personal), second, shown = again)
+        assertEquals(listOf("https://a.example/"), tabs.tabs(firstWindow(work)).first().mapNotNull { it.url })
     }
 
     @Test
     fun pinningATabBookmarksItsPageAndMakesItThatBookmarksOnlyPinnedTab() = runBlocking {
-        val first = tabs.open(personal, "https://a.example/")
+        val first = tabs.open(firstWindow(personal), "https://a.example/")
         assertTrue(bookmarks.pin(first, "https://a.example/", "A"))
         val pin = bookmark("https://a.example/")
         assertEquals(pin.id, open().single { it.id == first }.bookmarkId)
         assertTrue(open().single { it.id == first }.isPinned)
 
         // Another Tab on the same page takes the pin over: the first is an ordinary Tab again.
-        val second = tabs.open(personal, "https://a.example/")
+        val second = tabs.open(firstWindow(personal), "https://a.example/")
         assertTrue(bookmarks.pin(second, "https://a.example/", "A again"))
         assertEquals(listOf(pin), marked())
         assertEquals(mapOf(first to null, second to pin.id), open().associate { it.id to it.bookmarkId })
@@ -173,7 +177,7 @@ class PinnedRepositoryTest {
         bookmarks.add(personal, "https://a.example/", "A")
         val folder = bookmarks.addFolder(personal, "Reading")!!
         bookmarks.add(personal, "https://c.example/", "C")
-        val tab = tabs.open(personal, "https://b.example/")
+        val tab = tabs.open(firstWindow(personal), "https://b.example/")
         bookmarks.pin(tab, "https://b.example/", "Bee")
         bookmarks.move(bookmark("https://b.example/"), Folder(folder, "Reading"))
         bookmarks.move(bookmark("https://c.example/"), Folder(folder, "Reading"))
@@ -212,27 +216,27 @@ class PinnedRepositoryTest {
 
     @Test
     fun aClosedPinnedTabOpensInANewTabAndAnOpenOneIsOnlyShown() = runBlocking {
-        val other = tabs.open(personal, "https://other.example/")
+        val other = tabs.open(firstWindow(personal), "https://other.example/")
         bookmarks.add(personal, "https://a.example/", "A")
         val pin = bookmark("https://a.example/")
 
-        val opened = tabs.openPinned(pin.id)!!
+        val opened = tabs.openPinned(pin.id, firstWindow(personal))!!.id
         val tab = open().single { it.id == opened }
         assertEquals(Triple("https://a.example/", "A", pin.id), Triple(tab.url, tab.title, tab.bookmarkId))
         assertTrue(tab.selected)
 
-        tabs.select(other)
-        assertEquals(opened, tabs.openPinned(pin.id))
+        tabs.select(other, WindowSlot.First)
+        assertEquals(opened, tabs.openPinned(pin.id, firstWindow(personal))?.id)
         assertEquals(2, open().size)
         assertTrue(open().single { it.id == opened }.selected)
 
         // Closing its Tab keeps the bookmark, and it opens again later.
         tabs.close(opened)
         assertEquals(listOf(pin), marked())
-        assertTrue(tabs.openPinned(pin.id) != opened)
+        assertTrue(tabs.openPinned(pin.id, firstWindow(personal))?.id != opened)
 
         bookmarks.delete(pin)
-        assertNull(tabs.openPinned(pin.id))
+        assertNull(tabs.openPinned(pin.id, firstWindow(personal))?.id)
         assertTrue(open().none { it.isPinned })
     }
 
@@ -240,20 +244,20 @@ class PinnedRepositoryTest {
     fun aPinnedTabChosenOnTheStartPageTakesThatTabOrShowsItsOpenOne() = runBlocking {
         bookmarks.add(personal, "https://a.example/", "A")
         val pin = bookmark("https://a.example/")
-        val other = tabs.open(personal, "https://other.example/")
+        val other = tabs.open(firstWindow(personal), "https://other.example/")
 
         // Closed: the empty Tab becomes its Pinned Tab, and no other Tab opens.
-        val empty = tabs.open(personal)
-        assertEquals(empty, tabs.openPinnedIn(empty, pin.id))
+        val empty = tabs.open(firstWindow(personal))
+        assertEquals(empty, tabs.openPinnedIn(empty, pin.id, firstWindow(personal))?.id)
         val pinnedTab = open().single { it.id == empty }
         assertEquals(Triple("https://a.example/", "A", pin.id), Triple(pinnedTab.url, pinnedTab.title, pinnedTab.bookmarkId))
         assertTrue(pinnedTab.selected)
         assertEquals(2, open().size)
 
         // Open already: that Tab is shown, and the empty one closes.
-        tabs.select(other)
-        val another = tabs.open(personal)
-        assertEquals(empty, tabs.openPinnedIn(another, pin.id))
+        tabs.select(other, WindowSlot.First)
+        val another = tabs.open(firstWindow(personal))
+        assertEquals(empty, tabs.openPinnedIn(another, pin.id, firstWindow(personal))?.id)
         assertTrue(open().single { it.id == empty }.selected)
         assertTrue(open().none { it.id == another })
 
@@ -261,17 +265,17 @@ class PinnedRepositoryTest {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         bookmarks.add(work, "https://w.example/", "W")
         val workPin = marked(work).single()
-        val third = tabs.open(personal)
-        assertNull(tabs.openPinnedIn(third, workPin.id))
+        val third = tabs.open(firstWindow(personal))
+        assertNull(tabs.openPinnedIn(third, workPin.id, firstWindow(personal))?.id)
         assertNull(open().single { it.id == third }.url)
 
         bookmarks.delete(pin)
-        assertNull(tabs.openPinnedIn(third, pin.id))
+        assertNull(tabs.openPinnedIn(third, pin.id, firstWindow(personal))?.id)
     }
 
     @Test
     fun removingABookmarkLeavesItsTabOpenAsAnOrdinaryTab() = runBlocking {
-        val tab = tabs.open(personal, "https://a.example/")
+        val tab = tabs.open(firstWindow(personal), "https://a.example/")
         bookmarks.pin(tab, "https://a.example/", "A")
         assertFalse(bookmarks.toggle(personal, "https://a.example/", "A"))
         assertEquals(listOf<Long?>(null), open().map { it.bookmarkId })
@@ -284,7 +288,7 @@ class PinnedRepositoryTest {
 
     @Test
     fun aToggleBookmarksAndPinsInOneStepAndTheNextToggleUndoesBoth() = runBlocking {
-        val tab = tabs.open(personal, "https://a.example/")
+        val tab = tabs.open(firstWindow(personal), "https://a.example/")
         assertTrue(bookmarks.toggle(personal, "https://a.example/", "A", pinTab = tab))
         assertEquals(bookmark("https://a.example/").id, open().single().bookmarkId)
 
@@ -327,7 +331,7 @@ class PinnedRepositoryTest {
         val work = profiles.create("Work", ProfileColor.Teal, ProfileIcon.Build).id
         val reading = bookmarks.addFolder(personal, "Reading")!!
         val projects = bookmarks.addFolder(work, "Projects")!!
-        val news = tabs.open(personal, "https://news.example/")
+        val news = tabs.open(firstWindow(personal), "https://news.example/")
         fun folderOf(id: app.jrny.browser.tab.TabId) = runBlocking { open().single { it.id == id }.folderId }
 
         tabs.setFolder(news, reading)
@@ -342,15 +346,15 @@ class PinnedRepositoryTest {
 
         // Reopened, a closed Tab goes back in its Folder.
         tabs.setFolder(news, reading)
-        val back = tabs.reopen(tabs.closeRemembering(news, "https://news.example/", "News")!!, atEnd = false)!!
+        val back = tabs.reopen(tabs.closeRemembering(news, "https://news.example/", "News")!!, atEnd = false, firstWindow(personal))!!
         assertEquals(reading, folderOf(back))
 
         // Deleting the Folder leaves its Tab open, in no Folder, and one reopened after comes back in none.
-        val other = tabs.open(personal, "https://other.example/")
+        val other = tabs.open(firstWindow(personal), "https://other.example/")
         tabs.setFolder(other, reading)
         val closed = tabs.closeRemembering(other, "https://other.example/", "Other")!!
         bookmarks.deleteFolder(Folder(reading, "Reading"))
         assertEquals("https://news.example/" to null, open().single { it.id == back }.let { it.url to it.folderId })
-        assertNull(folderOf(tabs.reopen(closed, atEnd = true)!!))
+        assertNull(folderOf(tabs.reopen(closed, atEnd = true, firstWindow(closed.profileId))!!))
     }
 }

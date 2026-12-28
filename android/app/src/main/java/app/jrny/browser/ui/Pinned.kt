@@ -540,7 +540,7 @@ fun PinDialogs(dialog: PinDialog, pins: PinsUi, onDialog: (PinDialog) -> Unit, o
  * Laid out in the whole window, clear of the system bars and the keyboard, as the other editors.
  */
 @Composable
-private fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, maxLength: Int, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun NameDialog(title: Int, label: Int, initial: String, confirm: Int, maxLength: Int, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(TextFieldValue(initial, TextRange(0, initial.length))) }
     val clean = name.text.trim().takeIf { it.isNotEmpty() }
     val field = remember { FocusRequester() }

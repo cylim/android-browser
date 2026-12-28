@@ -23,12 +23,12 @@ class SecondWindowRoomTest {
 
     @Test
     fun ctrlNAndTheProfileMenuOpenAWindowOnlyWhereBothCan() {
-        assertEquals(null, NoSecondWindow.of(profiles = 2, liveTabLimit = 3, room = true, otherOpen = false))
-        assertEquals(NoSecondWindow.OneProfile, NoSecondWindow.of(profiles = 1, liveTabLimit = 5, room = true, otherOpen = false))
-        assertEquals(NoSecondWindow.FewLiveTabs, NoSecondWindow.of(profiles = 2, liveTabLimit = 2, room = true, otherOpen = false))
+        // One Profile is enough: both windows can show it (ADR 0018).
+        assertEquals(null, NoSecondWindow.of(liveTabLimit = 3, room = true, otherOpen = false))
+        assertEquals(NoSecondWindow.FewLiveTabs, NoSecondWindow.of(liveTabLimit = 2, room = true, otherOpen = false))
         // A phone below Android 17 in full screen: the window would cover the first.
-        assertEquals(NoSecondWindow.NoRoom, NoSecondWindow.of(profiles = 2, liveTabLimit = 3, room = false, otherOpen = false))
+        assertEquals(NoSecondWindow.NoRoom, NoSecondWindow.of(liveTabLimit = 3, room = false, otherOpen = false))
         // The other window is open: it comes to the front, room or not.
-        assertEquals(null, NoSecondWindow.of(profiles = 2, liveTabLimit = 3, room = false, otherOpen = true))
+        assertEquals(null, NoSecondWindow.of(liveTabLimit = 3, room = false, otherOpen = true))
     }
 }

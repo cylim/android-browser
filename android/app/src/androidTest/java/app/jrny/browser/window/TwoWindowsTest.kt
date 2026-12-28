@@ -26,6 +26,7 @@ import app.jrny.browser.settings.SettingsRepository
 import app.jrny.browser.tab.PrivateTabs
 import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
+import app.jrny.browser.tab.WindowSlot
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -88,9 +89,10 @@ class TwoWindowsTest {
     private fun services(liveTabLimit: Int = app.jrny.browser.LiveTabLimit.MOST) =
         BrowserServices(context, repositories, FakeDownloader(), privateTabs, settings, linkWrappers, SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(iconFolder), liveTabLimit)
 
-    /** A window, as an activity makes one, showing [profile]. */
+    /** A window, as an activity makes one, showing [profile]: the first window, or the second once the first is open. */
     private fun window(profile: Profile, services: BrowserServices = this.services): BrowserState {
-        val window = onMain { BrowserState(context, services, scope, restoredProfile = profile.id) }
+        val slot = if (windows.none { it.slot == WindowSlot.First }) WindowSlot.First else WindowSlot.Second
+        val window = onMain { BrowserState(context, services, scope, restoredProfile = profile.id, slot = slot) }
         windows += window
         await("${profile.name} shown") { window.active.value?.profile?.id == profile.id }
         return window
@@ -321,6 +323,21 @@ class TwoWindowsTest {
         // Personal shows in the first window, and no other Profile is left for the second.
         await("the second window closed") { closed }
         assertEquals(personal.id, onMain { first.activeProfile.value?.id })
+    }
+
+    @Test
+    fun aDeletedProfilesPageOnScreenEndsAtOnceAndTheWindowNeverListsItAgain() {
+        val first = window(work)
+        val (workTab, tab) = shown(first)
+        load(tab, TestPages.page("<title>work page</title>")) { it == "work page" }
+        // Nothing replaces it on screen here: BrowserScreen shows another Tab only once the window lists one.
+        onMain { first.delete(work) }
+        // The window stops listing them at once, so the screen can't make the page live again.
+        await("the window lists the deleted Profile's Tabs no more", 1_000) { first.active.value?.profile?.id != work.id }
+        await("Work gone") { first.profiles.value.none { it.id == work.id } }
+        await("the deleted Profile's page ended", 2_000) { !first.isLive(workTab) }
+        await("Personal shown") { first.active.value?.profile?.id == personal.id }
+        assertFalse(onMain { first.isLive(workTab) })
     }
 
     @Test

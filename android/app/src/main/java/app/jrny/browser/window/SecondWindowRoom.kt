@@ -23,9 +23,6 @@ const val SPLITS_FROM_FULL_SCREEN = 37
  * it comes to the front.
  */
 enum class NoSecondWindow(@StringRes val reason: Int) {
-    /** Each window shows a Profile the other doesn't. */
-    OneProfile(R.string.no_window_one_profile),
-
     /** Each window couldn't keep its shown Tab live and one more. */
     FewLiveTabs(R.string.no_window_memory),
 
@@ -33,8 +30,7 @@ enum class NoSecondWindow(@StringRes val reason: Int) {
     NoRoom(R.string.no_window_room);
 
     companion object {
-        fun of(profiles: Int, liveTabLimit: Int, room: Boolean, otherOpen: Boolean): NoSecondWindow? = when {
-            profiles < 2 -> OneProfile
+        fun of(liveTabLimit: Int, room: Boolean, otherOpen: Boolean): NoSecondWindow? = when {
             liveTabLimit < 3 -> FewLiveTabs
             !room && !otherOpen -> NoRoom
             else -> null

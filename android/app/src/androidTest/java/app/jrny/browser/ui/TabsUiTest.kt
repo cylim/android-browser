@@ -158,7 +158,7 @@ class TabsUiTest {
     }
 
     /**
-     * With another browser window open, a row's and a card's menu offers "Move to the other window"
+     * With another browser window open, a row's and a card's menu offers "Move to <Profile> in the other window"
      * for a Tab with an address. It asks the Move's question, with that window's Profile to choose.
      */
     @Test
@@ -175,7 +175,7 @@ class TabsUiTest {
             }
         }
         row(news).performTouchInput { longClick() }
-        compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to the other window").performClick()
+        compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to ${work.name} in the other window").performClick()
         // One Profile can take it: the question names it and keeps the Move's warning.
         compose.onNodeWithText("Move to ${work.name}?").assertExists()
         compose.onNodeWithText("Unsaved form input will be lost.", substring = true).assertExists()
@@ -202,6 +202,30 @@ class TabsUiTest {
         compose.onNodeWithTag("tab-other-window").performClick()
         compose.onNodeWithTag("move-other-window-confirm").performClick()
         assertEquals(listOf(mail.id) to work, moved.last())
+    }
+
+    @Test
+    fun whileTheOtherWindowShowsThisProfileATabsMenuMovesItThereWithoutAsking() {
+        val toWindow = mutableListOf<TabId>()
+        val private = SavedTab(TabId(-4), TestProfiles.personal.id, "https://private.example/", "Private", scrollY = 0, selected = false, isPrivate = true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty, private), otherWindow = TestProfiles.personal, movedToWindow = toWindow), TestProfiles.ui())
+                }
+            }
+        }
+        row(news).performTouchInput { longClick() }
+        // The page goes as it is, so nothing is lost and nothing is asked.
+        compose.onNodeWithTag("tab-other-window").assertTextEquals("Move to the other window").performClick()
+        compose.onNodeWithTag("move-other-window-dialog").assertDoesNotExist()
+        assertEquals(listOf(news.id), toWindow)
+        // A New Tab and a Private Tab go too: neither loads again under another Profile.
+        row(empty).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").performClick()
+        row(private).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-other-window").performClick()
+        assertEquals(listOf(news.id, empty.id, private.id), toWindow)
     }
 
     @Test

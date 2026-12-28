@@ -136,6 +136,11 @@ class Tab(
     private val displayMode: Int? = null,
     /** The engine described the Tab's page and its Back and Forward pages anew, as [sessionState]. */
     private val onSessionState: (GeckoSession.SessionState) -> Unit = {},
+    /**
+     * Which of these addresses the Tab's Profile has in its history, for the color of a visited
+     * link. Without one, as for a Private Tab, no link shows as visited.
+     */
+    private val visitedOf: (suspend (List<String>) -> Set<String>)? = null,
 ) {
     private val runtime = Engine.runtime(context)
     private val main = Handler(Looper.getMainLooper())
@@ -727,7 +732,7 @@ class Tab(
      */
     suspend fun ownSearch(): app.jrny.browser.settings.CustomSearch? {
         val page = url?.takeIf { WebAddress.isWebAddress(it) } ?: return null
-        val described = bridge.searchDescription()?.takeIf { WebAddress.isWebAddress(it) } ?: return null
+        val described = bridge.searchDescription()?.first?.takeIf { WebAddress.isWebAddress(it) } ?: return null
         val file = bridge.fetch(described, app.jrny.browser.settings.OpenSearch.MAX_BYTES) ?: return null
         return app.jrny.browser.settings.OpenSearch.parse(file.bytes, described, page)
     }
@@ -735,8 +740,11 @@ class Tab(
     /** The whole page's width and height in device pixels, or null when there is no page. */
     suspend fun pageSize(): Pair<Long, Long>? = bridge.pageSize()
 
-    /** Whether the page names a search engine of its own, asking only the page. */
-    suspend fun hasOwnSearch(): Boolean = bridge.searchDescription() != null
+    /**
+     * The name of the search engine the page names as its own, "" when its link gives none, or
+     * null when it names none. Only the page is asked.
+     */
+    suspend fun ownSearchName(): String? = bridge.searchDescription()?.second?.let(app.jrny.browser.settings.OpenSearch::cleanName)
 
     /** What the page asked with, so it can withdraw [permissionAsk]. */
     private var permissionSource: Any? = null
@@ -1421,6 +1429,12 @@ class Tab(
             override fun onHistoryStateChange(session: GeckoSession, historyList: GeckoSession.HistoryDelegate.HistoryList) {
                 if (session == this@Tab.session) history = historyList
             }
+
+            override fun getVisited(session: GeckoSession, urls: Array<String>): GeckoResult<BooleanArray> =
+                VisitedLinks.answer(scope, urls, visitedOf)
+
+            override fun onVisited(session: GeckoSession, url: String, lastVisitedURL: String?, flags: Int): GeckoResult<Boolean> =
+                GeckoResult.fromValue(visitedOf != null && VisitedLinks.isPage(flags) && VisitedLinks.onlyOpenIn(profile))
         }
     }
 
@@ -1433,6 +1447,7 @@ class Tab(
             .apply { this@Tab.displayMode?.let { displayMode(it) } }
             .build()
         return GeckoSession(settings).apply {
+            VisitedLinks.opened(this, profile)
             navigationDelegate = navigation
             contentDelegate = content
             promptDelegate = Prompts()
@@ -2325,6 +2340,10 @@ class Tab(
 
         override fun onBeforeUnloadPrompt(session: GeckoSession, prompt: PromptDelegate.BeforeUnloadPrompt) = show(session, prompt) { PagePrompt.LeavePage(it) }
 
+        /** A folder reaches the engine only after the person agreed in Okapi's question ([FileChooserAsk]). */
+        override fun onFolderUploadPrompt(session: GeckoSession, prompt: PromptDelegate.FolderUploadPrompt): GeckoResult<PromptResponse> =
+            GeckoResult.fromValue(prompt.confirm(if (shows(session)) AllowOrDeny.ALLOW else AllowOrDeny.DENY))
+
         override fun onRepostConfirmPrompt(session: GeckoSession, prompt: PromptDelegate.RepostConfirmPrompt) = show(session, prompt) { PagePrompt.Resend(it) }
 
         override fun onChoicePrompt(session: GeckoSession, prompt: PromptDelegate.ChoicePrompt) = show(session, prompt) { PagePrompt.Choice(it) }
@@ -2383,8 +2402,9 @@ class Tab(
 
         override fun onFilePrompt(session: GeckoSession, prompt: PromptDelegate.FilePrompt): GeckoResult<PromptResponse> {
             val answer = PromptAnswer(prompt)
-            // One at a time, files only (not a folder), and only from a page that is shown.
-            val folder = prompt.type == PromptDelegate.FilePrompt.Type.FOLDER
+            // One at a time, and only from a page that is shown. A folder only from Android 11
+            // on: before, GeckoView reads its files by path, which Okapi may not read.
+            val folder = prompt.type == PromptDelegate.FilePrompt.Type.FOLDER && android.os.Build.VERSION.SDK_INT < 30
             if (asking || folder || !shows(session)) {
                 // A tap on a folder field would otherwise do nothing at all, so the person hears why.
                 if (folder && !asking && shows(session)) {
@@ -2392,7 +2412,15 @@ class Tab(
                 }
                 answer.dismiss()
             } else {
-                fileChooser = FileChooserAsk(context, answer, profile)
+                fileChooser = FileChooserAsk(context, answer, profile, scope) { asked ->
+                    // As the page's own question: one at a time, and only while its page shows.
+                    if (shows(session) && this@Tab.prompt == null) {
+                        asked.site = displayHost(loadedUrl)
+                        this@Tab.prompt = asked
+                    } else {
+                        asked.dismiss()
+                    }
+                }
             }
             return answer.result
         }

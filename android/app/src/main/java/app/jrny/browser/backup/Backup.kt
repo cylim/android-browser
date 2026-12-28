@@ -84,6 +84,8 @@ data class BackupSettings(
     val dnsStrict: Boolean? = null,
     /** Languages translated as their pages load, absent from backups of versions without them. */
     val alwaysTranslate: List<String>? = null,
+    /** The languages sites are asked for, in order, empty for the device's, absent from backups of versions without them. */
+    val websiteLanguages: List<String>? = null,
     /** Reader view's `ReaderFont` and `ReaderBackground` names, and its text size in percent. */
     val readerFont: String? = null,
     val readerSize: Int? = null,
@@ -124,6 +126,7 @@ data class BackupSettings(
                 strict = dnsStrict ?: defaults.secureDns.strict,
             ),
             alwaysTranslate = alwaysTranslate.orEmpty().filter(Settings::isLanguage).take(Settings.MAX_ALWAYS_TRANSLATE).toSet(),
+            websiteLanguages = Settings.websiteLanguages(websiteLanguages.orEmpty()),
             reader = ReaderStyle(
                 font = ReaderFont.entries.firstOrNull { it.name == readerFont } ?: defaults.reader.font,
                 size = (readerSize ?: defaults.reader.size).coerceIn(ReaderStyle.MIN_SIZE, ReaderStyle.MAX_SIZE),

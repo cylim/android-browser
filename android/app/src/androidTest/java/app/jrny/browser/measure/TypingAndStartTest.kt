@@ -15,10 +15,11 @@ import app.jrny.browser.MainActivity
 import app.jrny.browser.Repositories
 import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestPages.onMain
-import app.jrny.browser.data.HistoryEntity
+import app.jrny.browser.data.HistoryPages
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.icons.SiteIconStore
 import app.jrny.browser.library.HistoryRepository
+import app.jrny.browser.library.SearchText
 import app.jrny.browser.rules.LinkWrapperRepository
 import app.jrny.browser.settings.SearchSuggestions
 import app.jrny.browser.settings.SettingsRepository
@@ -53,6 +54,7 @@ class TypingAndStartTest {
     private val statements = Collections.synchronizedList(mutableListOf<Pair<String, List<Any?>>>())
     private val database = Room.inMemoryDatabaseBuilder(context, JrnyDatabase::class.java)
         .setQueryCallback({ sql, args -> statements += sql to args.toList() }, Runnable::run)
+        .addCallback(HistoryPages)
         .build()
     private val repositories = Repositories(database)
     private val prefs = context.getSharedPreferences("measure-${System.nanoTime()}", Context.MODE_PRIVATE)
@@ -67,15 +69,11 @@ class TypingAndStartTest {
         context.deleteSharedPreferences(prefs.toString())
     }
 
-    /** A Profile with a full history, 5,000 visits over 400 sites, and 300 bookmarks, shown in a BrowserState. */
+    /** A Profile with a full history, 50,000 visits over 400 sites, and 300 bookmarks, shown in a BrowserState. */
     private fun fullProfile(): BrowserState {
         runBlocking {
             repositories.profiles.ensureFirstProfile("Personal")
-            val dao = database.history()
-            repeat(HistoryRepository.MAX_VISITS) { i ->
-                val site = SITES[i % SITES.size]
-                dao.record(HistoryEntity(profileId = 1, url = "https://$site/article/$i", title = "${site.substringBefore('.')} story $i", visitedAt = i.toLong()), HistoryRepository.MAX_VISITS)
-            }
+            fillHistory(HistoryRepository.MAX_VISITS)
             val personal = repositories.profiles.activeProfile.first()!!.id
             repeat(300) { repositories.bookmarks.add(personal, "https://${SITES[it]}/", "Bookmark ${SITES[it]}") }
         }
@@ -84,6 +82,34 @@ class TypingAndStartTest {
             SearchSuggestions { _, _ -> emptyList() }, SiteIconStore(File(context.cacheDir, "measure-icons-${System.nanoTime()}")),
         )
         return onMain { BrowserState(context, services, scope) }.also { browser = it }
+    }
+
+    /**
+     * Writes [count] visits to Profile 1, each to its own page, in one transaction: writing them one
+     * by one, as browsing does, would take minutes. The triggers keep their pages as for any visit.
+     */
+    private fun fillHistory(count: Int) {
+        // One a minute up to now: 35 days, all within the 90 days kept.
+        val first = System.currentTimeMillis() - count * 60_000L
+        val db = database.openHelper.writableDatabase
+        db.beginTransaction()
+        try {
+            db.compileStatement("INSERT INTO history (profileId, url, title, visitedAt, search) VALUES (1, ?, ?, ?, ?)").use { insert ->
+                repeat(count) { i ->
+                    val site = SITES[i % SITES.size]
+                    val url = "https://$site/article/$i"
+                    val title = "${site.substringBefore('.')} story $i"
+                    insert.bindString(1, url)
+                    insert.bindString(2, title)
+                    insert.bindLong(3, first + i * 60_000L)
+                    insert.bindString(4, SearchText.ofVisit(url, title))
+                    insert.executeInsert()
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
     }
 
     private fun report(line: String) =
@@ -104,9 +130,28 @@ class TypingAndStartTest {
             (System.nanoTime() - start) / 1_000_000
         }
         val median = took.sorted()[took.size / 2]
-        report("Suggestions at 5,000 visits, ms per letter: $took, median $median")
+        report("Suggestions at 50,000 visits, ms per letter: $took, median $median")
         assertTrue("A letter waited $median ms in the middle: $took", median < MAX_MEDIAN_MS)
         assertTrue("A letter waited ${took.max()} ms: $took", took.max() < MAX_LETTER_MS)
+    }
+
+    /** A visit at a full history drops the oldest one, without reading the 50,000 it keeps. */
+    @Test
+    fun aVisitIsWrittenQuicklyWithAFullHistory() {
+        val browser = fullProfile()
+        await("active Profile") { browser.active.value != null }
+        val personal = onMain { browser.active.value!!.profile.id }
+        val took = (1..20).map { i ->
+            val start = System.nanoTime()
+            runBlocking { repositories.history.record(personal, "https://new.example/$i") }
+            (System.nanoTime() - start) / 1_000_000
+        }
+        val median = took.sorted()[took.size / 2]
+        report("A visit at 50,000 visits, ms: $took, median $median")
+        assertTrue("A visit took $median ms in the middle: $took", median < MAX_VISIT_MS)
+        val kept = runBlocking { repositories.history.search(personal, "", HistoryRepository.MAX_VISITS + 1).first() }
+        assertEquals(HistoryRepository.MAX_VISITS, kept.size)
+        assertEquals("https://new.example/20", kept.first().url)
     }
 
     @Test
@@ -125,14 +170,15 @@ class TypingAndStartTest {
         assertTrue("the history was asked: ${statements.map { it.first }}", history.isNotEmpty())
         history.forEach { (sql, plan) -> assertTrue("Reads the whole history: $sql\n$plan", plan.none(::readsTheWholeHistory)) }
 
-        // The same check sees the scan once the index is gone, as without it in the schema.
+        // The same check sees the scan once the indexes are gone, as without them in the schema.
         database.openHelper.writableDatabase.execSQL("DROP INDEX index_history_profileId_visitedAt")
+        database.openHelper.writableDatabase.execSQL("DROP INDEX index_history_profileId_url_visitedAt")
         assertTrue("without the index a query reads the whole history", historyPlans().any { (_, plan) -> plan.any(::readsTheWholeHistory) })
     }
 
     /** SQLite's plan for each statement run on the history, as EXPLAIN QUERY PLAN gives it. */
     private fun historyPlans(): List<Pair<String, List<String>>> =
-        statements.toList().filter { (sql, _) -> sql.trimStart().startsWith("SELECT", ignoreCase = true) && Regex("""\bhistory\b""").containsMatchIn(sql) }
+        statements.toList().filter { (sql, _) -> sql.trimStart().startsWith("SELECT", ignoreCase = true) && Regex("""\bhistory(_pages)?\b""").containsMatchIn(sql) }
             .distinctBy { it.first }
             .map { (sql, args) ->
                 val plan = database.openHelper.readableDatabase.query(SimpleSQLiteQuery("EXPLAIN QUERY PLAN $sql", args.toTypedArray())).use { rows ->
@@ -141,9 +187,10 @@ class TypingAndStartTest {
                 sql to plan
             }
 
-    /** A step that reads every row of the history: a scan of the table, or of an index, unrestricted. */
+    /** A step that reads every row of the history or its pages: a scan of the table, or of an index, unrestricted. */
     private fun readsTheWholeHistory(step: String): Boolean =
-        Regex("""^SCAN (TABLE )?history\b""").containsMatchIn(step) || Regex("""^SCAN (TABLE )?\w+ USING (COVERING )?INDEX index_history""").containsMatchIn(step)
+        Regex("""^SCAN (TABLE )?history(_pages)?\b""").containsMatchIn(step) ||
+            Regex("""^SCAN (TABLE )?\w+ USING (COVERING )?INDEX (index_history|sqlite_autoindex_history)""").containsMatchIn(step)
 
     /**
      * The window, from its start to showing the Active Profile's Tabs, in a process where the
@@ -177,6 +224,9 @@ class TypingAndStartTest {
 
         /** About 30 ms on the emulator. */
         const val MAX_MEDIAN_MS = 200L
+
+        /** A few ms on the emulator. */
+        const val MAX_VISIT_MS = 100L
         const val MAX_LETTER_MS = 1_000L
 
         /** About 500 ms on the emulator. */

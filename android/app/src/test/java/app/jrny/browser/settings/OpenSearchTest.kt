@@ -2,6 +2,7 @@ package app.jrny.browser.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OpenSearchTest {
@@ -77,8 +78,19 @@ class OpenSearchTest {
 
     @Test
     fun aSiteHasItsEngineOnceOneSearchesOnAnyOfItsHosts() {
-        val search = SiteSearch("example.com", { true }, { null })
+        val search = SiteSearch("example.com", { "Example" }, { null })
         assertEquals(false, search.addedTo(listOfNotNull(CustomSearch.of("https://other.org/?q=%s", "other"))))
         assertEquals(true, search.addedTo(listOfNotNull(CustomSearch.of("https://search.example.com/?q=%s", "ex"))))
+    }
+
+    @Test
+    fun theNameAPageGivesItsEngineShowsOnOneLineWithoutTurningTheTextAroundIt() {
+        assertEquals("Walk Search", OpenSearch.cleanName("  Walk\n\tSearch "))
+        // Right-to-left overrides and other invisible marks go.
+        assertEquals("Google", OpenSearch.cleanName("\u202EGoo\u200Bgle\u202C"))
+        assertEquals("", OpenSearch.cleanName(" "))
+        val long = OpenSearch.cleanName("x".repeat(100))
+        assertEquals(OpenSearch.MAX_NAME, long.length)
+        assertTrue(long.endsWith("…"))
     }
 }

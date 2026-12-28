@@ -85,6 +85,8 @@ class ProfilesUi(
     val reorder: (List<Profile>) -> Unit = {},
     /** The Profile the other browser window shows: its row says so, and a tap brings that window to the front. */
     val elsewhere: ProfileId? = null,
+    /** Whether the other browser window is on screen: its row says so only then, as the person can see it. */
+    val elsewhereOnScreen: Boolean = true,
     /** Opens a Profile in a new browser window, or in the other one; null where this window has no room (SPEC, "Two browser windows"). */
     val openInWindow: ((Profile) -> Unit)? = null,
 ) {
@@ -100,7 +102,8 @@ class ProfilesUi(
  * The Profiles to switch between, each with an edit button, then "New Profile". Shared by the
  * Sidebar's menu and the Bottom Bar's Profile sheet. Rows are 56dp; avatars sit in 48dp slots
  * 4dp in, so they line up with the avatars around them. A long press on a row offers "Move up"
- * and "Move down". [onDone] runs after any choice.
+ * and "Move down", and "Open in new window" where there is room, for the Profile on screen too
+ * while no other window is open. [onDone] runs after any choice.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -112,6 +115,9 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
             var menu by remember { mutableStateOf(false) }
             fun moved(by: Int): (() -> Unit)? =
                 if (index + by !in profiles.all.indices) null else ({ profiles.reorder(profiles.all.toMutableList().apply { add(index + by, removeAt(index)) }) })
+            // The Profile on screen opens in a new window too, beside this one (ADR 0018).
+            val window = profiles.openInWindow?.takeIf { profile.id != profiles.elsewhere && (!active || profiles.elsewhere == null) }
+            val hasMenu = profiles.all.size > 1 || window != null
             Box {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
@@ -121,8 +127,8 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                         .semantics { selected = active }
                         .combinedClickable(
                             role = Role.Button,
-                            onLongClickLabel = if (profiles.all.size > 1) moreActions else null,
-                            onLongClick = if (profiles.all.size > 1) ({ menu = true }) else null,
+                            onLongClickLabel = if (hasMenu) moreActions else null,
+                            onLongClick = if (hasMenu) ({ menu = true }) else null,
                         ) {
                             profiles.switchTo(profile)
                             onDone()
@@ -133,9 +139,10 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                     ProfileAvatar(profile)
                     Column(Modifier.weight(1f).padding(start = 4.dp)) {
                         Text(profile.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (profile.id == profiles.elsewhere) {
+                        // The Profile on screen is here, whether or not the other window shows it too.
+                        if (profile.id == profiles.elsewhere && !active) {
                             Text(
-                                stringResource(R.string.in_other_window),
+                                stringResource(if (profiles.elsewhereOnScreen) R.string.in_other_window else R.string.in_window_off_screen),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.testTag("profile-elsewhere-${profile.id.value}"),
@@ -155,7 +162,6 @@ fun ProfileList(profiles: ProfilesUi, onDone: () -> Unit, modifier: Modifier = M
                     }
                 }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }, shape = RoundedCornerShape(12.dp)) {
-                    val window = profiles.openInWindow?.takeIf { !active && profile.id != profiles.elsewhere }
                     if (window != null) {
                         DropdownMenuItem(
                             text = { Text(stringResource(if (profiles.elsewhere != null) R.string.open_in_other_window else R.string.open_in_new_window)) },

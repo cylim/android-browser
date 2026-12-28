@@ -157,6 +157,54 @@ class ProfilesUiTest {
     }
 
     @Test
+    fun aPersonWithOneProfileOpensItInANewWindowFromItsRowsMenu() {
+        val opened = mutableListOf<Profile>()
+        var elsewhere by mutableStateOf<ProfileId?>(null)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    val profiles = TestProfiles.ui(all = listOf(TestProfiles.personal), switched = switched)
+                    BrowserWindow(tab, TestTabs.ui(), ProfilesUi(profiles.all, profiles.active, 0, profiles.switchTo, profiles.edit, elsewhere = elsewhere, openInWindow = { opened += it }))
+                }
+            }
+        }
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertTextEquals("Open in new window").performClick()
+        assertEquals(listOf(TestProfiles.personal), opened)
+        assertEquals(emptyList<Profile>(), switched)
+
+        // Both windows show it now: its row says nothing of the other window and offers no window.
+        elsewhere = TestProfiles.personal.id
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-elsewhere-test-1", useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithTag("profile-row-test-1").performTouchInput { longClick() }
+        compose.onNodeWithTag("profile-open-window").assertDoesNotExist()
+    }
+
+    /** Once the other window is off the screen, Work's row says where it is without pointing at a window the person can't see. */
+    @Test
+    fun theOtherWindowsProfileSaysItsWindowIsOffTheScreenAndBackClosesTheMenu() {
+        var onScreen by mutableStateOf(true)
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme {
+                    val profiles = TestProfiles.ui(switched = switched)
+                    BrowserWindow(tab, TestTabs.ui(), ProfilesUi(profiles.all, profiles.active, 0, profiles.switchTo, profiles.edit, elsewhere = TestProfiles.work.id, elsewhereOnScreen = onScreen))
+                }
+            }
+        }
+        compose.onNodeWithTag("profile-switcher").performClick()
+        compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In the other window")
+        onScreen = false
+        compose.onNodeWithTag("profile-elsewhere-test-2", useUnmergedTree = true).assertTextEquals("In a window that isn't on screen")
+        // Back closes the menu, as a tap beside it does.
+        androidx.test.espresso.Espresso.pressBack()
+        compose.onNodeWithTag("profile-list").assertDoesNotExist()
+        assertEquals(emptyList<Profile>(), switched)
+    }
+
+    @Test
     fun theRailsAvatarOpensTheSameMenu() {
         show(TABLET_LANDSCAPE)
         compose.onNodeWithContentDescription("Hide sidebar").performClick()

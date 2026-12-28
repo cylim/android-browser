@@ -101,6 +101,18 @@ object BackupFile {
         return json.encodeToString(SealedBackup.serializer(), sealed).toByteArray(Charsets.UTF_8).also(::fitsTheLimit)
     }
 
+    /**
+     * Whether [write] takes [backup] with a password and [iterations], told without the work of
+     * a key: the encrypted file is the header and the Base64 of the JSON and its tag.
+     */
+    fun fitsEncrypted(backup: Backup, iterations: Int = ITERATIONS): Boolean {
+        if (!backup.withinLimits) return false
+        val plain = json.encodeToString(Backup.serializer(), backup).toByteArray(Charsets.UTF_8).size.toLong()
+        val header = SealedBackup(SEALED_FORMAT, SEALED_VERSION, KDF, iterations, encode(ByteArray(SALT_BYTES)), encode(ByteArray(NONCE_BYTES)), data = "")
+        val data = 4 * ((plain + TAG_BITS / 8 + 2) / 3)
+        return json.encodeToString(SealedBackup.serializer(), header).toByteArray(Charsets.UTF_8).size + data <= MAX_BYTES
+    }
+
     /** No file is written that [read] would refuse: Base64 makes an encrypted one about a third larger. */
     private fun fitsTheLimit(file: ByteArray) {
         if (file.size > MAX_BYTES) throw BackupException(BackupProblem.TooLarge)

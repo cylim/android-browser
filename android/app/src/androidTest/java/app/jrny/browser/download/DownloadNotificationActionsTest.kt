@@ -12,7 +12,11 @@ import app.jrny.browser.TestPages.await
 import app.jrny.browser.TestServer
 import kotlinx.coroutines.runBlocking
 import org.junit.After
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -87,14 +91,16 @@ class DownloadNotificationActionsTest {
         return file
     }
 
-    /** The ended notification of [file] once it shows, with its one button. */
-    private fun endedButton(file: String): android.app.Notification.Action {
-        var action: android.app.Notification.Action? = null
-        await("the notification's button", timeoutMs = 10_000) {
-            action = manager.activeNotifications.singleOrNull { it.tag == file }?.notification?.actions?.singleOrNull()
-            action != null
+    /** The ended notification of [file] once it shows, with its buttons other than Cancel. */
+    private fun endedButton(file: String): android.app.Notification.Action = endedButtons(file).single { it.title.toString() != "Cancel" }
+
+    private fun endedButtons(file: String): List<android.app.Notification.Action> {
+        var actions: List<android.app.Notification.Action> = emptyList()
+        await("the notification's buttons", timeoutMs = 10_000) {
+            actions = manager.activeNotifications.singleOrNull { it.tag == file }?.notification?.actions?.toList().orEmpty()
+            actions.isNotEmpty()
         }
-        return action!!
+        return actions
     }
 
     private fun awaitWhole(file: String) {
@@ -115,6 +121,41 @@ class DownloadNotificationActionsTest {
         assertEquals("Resume", resume.title.toString())
         resume.actionIntent.send()
         awaitWhole(file)
+    }
+
+    @Test
+    fun cancelOnAPausedFilesNotificationDeletesWhatItGotAndTakesItsRowOff() {
+        val file = listed(failing = false)
+        await("4 bytes in") { SystemDownloader.writing[file]?.written == 4L }
+        downloader.pauseSaved(file)
+        await("paused", timeoutMs = 10_000) { downloader.savedStatus(file).failure == Failure.Paused }
+
+        val buttons = endedButtons(file)
+        assertEquals(listOf("Resume", "Cancel"), buttons.map { it.title.toString() })
+        buttons.last().actionIntent.send()
+        await("the row is off the list", timeoutMs = 10_000) { runBlocking { repositories.downloads.byFile(file) } == null }
+        await("the file is gone", timeoutMs = 10_000) { downloader.savedStatus(file) == DownloadStatus.Gone }
+        await("the notification is gone") { manager.activeNotifications.none { it.tag == file } }
+    }
+
+    @Test
+    fun tappingAFinishedFileNoAppOpensShowsDownloadsAndSaysSo() {
+        val name = "jrny-test-${System.nanoTime()}.okapinone"
+        val type = "application/x-okapi-no-app"
+        val file = downloader.receive(name, type, 4, "0123".byteInputStream(), FileNotice(private = false, locked = false, resumable = false))!!
+        files += file
+        await("the file is whole", timeoutMs = 10_000) { downloader.savedStatus(file) is DownloadStatus.Done }
+        var tap: android.app.PendingIntent? = null
+        await("the notification", timeoutMs = 10_000) {
+            tap = manager.activeNotifications.singleOrNull { it.tag == file }?.notification?.contentIntent
+            tap != null
+        }
+        compose.onNodeWithTag("close-panel").assertDoesNotExist()
+        tap!!.send()
+        // Sent straight to a viewer, Android drops the tap when no app takes the type. The window
+        // pauses for its new intent, and the test finds no screen until it is back.
+        compose.waitUntil(5_000) { runCatching { compose.onAllNodesWithTag("close-panel").fetchSemanticsNodes().isNotEmpty() }.getOrDefault(false) }
+        assertTrue(compose.onAllNodesWithText("Downloads").fetchSemanticsNodes().isNotEmpty())
     }
 
     @Test

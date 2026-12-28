@@ -1,0 +1,246 @@
+package app.jrny.browser.tab
+
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.espresso.Espresso
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.jrny.browser.BrowserState
+import app.jrny.browser.LeavesTabsAsFound
+import app.jrny.browser.MainActivity
+import app.jrny.browser.TestPages.await
+import app.jrny.browser.TestPages.onMain
+import app.jrny.browser.TestServer
+import app.jrny.browser.library.HistoryRange
+import app.jrny.browser.profile.Profile
+import app.jrny.browser.profile.ProfileLook
+import app.jrny.browser.ui.SessionViews
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * A link to a page the Profile has in its history shows in the visited color, and only in that
+ * Profile (SPEC, "Browsing features"). Pages can't read whether a link is visited, so the test
+ * reads the color off the screen: each test page is one link that fills it, blue, or red once
+ * visited.
+ */
+@RunWith(AndroidJUnit4::class)
+class VisitedLinksTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @get:Rule(order = 1)
+    val tabsAsFound = LeavesTabsAsFound { compose.activityRule.scenario }
+
+    private val server = TestServer(
+        (1..5).flatMap { n ->
+            listOf(
+                "/links$n" to "<title>links$n</title><style>html,body{margin:0;height:100%}" +
+                    "a{display:block;height:100%;color:rgb(0,0,255);background-color:rgb(0,0,255)}" +
+                    "a:visited{color:rgb(255,0,0);background-color:rgb(255,0,0)}</style><a href=\"/target$n\">target</a>",
+                "/target$n" to "<title>target$n</title><p>The page a link leads to.</p>",
+            )
+        }.toMap(),
+    )
+    private lateinit var browser: BrowserState
+    private lateinit var personal: Profile
+
+    @Before
+    fun setUp() {
+        compose.activityRule.scenario.onActivity { browser = it.browser!! }
+        await("the Active Profile") { browser.activeProfile.value != null }
+        personal = onMain { browser.activeProfile.value!! }
+    }
+
+    @After
+    fun cleanUp() {
+        server.close()
+        onMain {
+            browser.switchTo(browser.profiles.value.first { it.id == personal.id })
+            browser.profiles.value.filter { it.name == WORK }.forEach { browser.delete(it) }
+        }
+        await("Work deleted") { browser.profiles.value.none { it.name == WORK } }
+    }
+
+    private fun shown(): Tab {
+        var tab: Tab? = null
+        compose.waitUntil(15_000) {
+            compose.runOnUiThread { tab = browser.active.value?.selected?.let(browser::tabFor) }
+            tab != null
+        }
+        return tab!!
+    }
+
+    /** The Tabs [open] opened. */
+    private val opened = mutableListOf<TabId>()
+
+    /** Opens [path] in a new Tab of the Active Profile, shown, and waits for it to load. */
+    private fun open(path: String): Tab {
+        val before = onMain { browser.active.value!!.selected.id }
+        onMain { browser.openTab(browser.active.value!!.profile) }
+        await("a new Tab") { browser.active.value?.selected?.id.let { it != null && it != before } }
+        opened += onMain { browser.active.value!!.selected.id }
+        Espresso.closeSoftKeyboard()
+        return shown().also { load(it, path) }
+    }
+
+    private fun load(tab: Tab, path: String) {
+        onMain { tab.load(server.url(path)) }
+        loaded(tab, path)
+    }
+
+    /** Waits until the Active Profile's history has [path]: the visit is written after the page loads. */
+    private fun recorded(path: String) {
+        await("$path in the history") { browser.visits.value.any { it.url == server.url(path) } }
+    }
+
+    private fun loaded(tab: Tab, path: String) {
+        val title = path.removePrefix("/")
+        runCatching { await(title, 20_000) { !tab.isLoading && tab.title == title } }
+            .getOrElse { throw AssertionError("wanted '$title', title is '${onMain { tab.title }}'", it) }
+    }
+
+    /**
+     * "visited" when the middle of [tab]'s page is red, "not visited" when blue, else what it is.
+     * The engine draws it for the test, as for a Tab's picture: a screenshot of a Private Tab is black.
+     */
+    private fun color(tab: Tab): String = color { tab }
+
+    /** As [color] of the Tab [tab] gives at the time it looks: a Tab may load again under a new session. */
+    private fun color(tab: () -> Tab): String {
+        compose.waitForIdle()
+        val looked = tab()
+        val drawn = java.util.concurrent.LinkedBlockingQueue<Result<android.graphics.Bitmap?>>()
+        onMain {
+            val view = SessionViews.viewOf(looked.session)
+            if (view == null) drawn += Result.success(null) else view.capturePixels().accept({ drawn += Result.success(it) }, { drawn += Result.failure(it ?: Exception()) })
+        }
+        val result = drawn.poll(5, java.util.concurrent.TimeUnit.SECONDS) ?: return "not drawn in time"
+        val shot = result.getOrElse { return "not drawn: $it" } ?: return "not shown"
+        val pixel = shot.getPixel(shot.width / 2, shot.height / 2)
+        shot.recycle()
+        val (r, g, b) = Triple(pixel shr 16 and 0xff, pixel shr 8 and 0xff, pixel and 0xff)
+        return when {
+            r > 200 && g < 60 && b < 60 -> VISITED
+            b > 200 && r < 60 && g < 60 -> NOT_VISITED
+            else -> "#%02x%02x%02x".format(r, g, b)
+        }
+    }
+
+    private fun awaitColor(tab: Tab, wanted: String) = awaitColor({ tab }, wanted)
+
+    private fun awaitColor(tab: () -> Tab, wanted: String) {
+        val end = System.currentTimeMillis() + 10_000
+        var seen = color(tab)
+        while (seen != wanted) {
+            if (System.currentTimeMillis() > end) throw AssertionError("wanted $wanted, the link is $seen")
+            Thread.sleep(200)
+            seen = color(tab)
+        }
+    }
+
+    /** The color stays [wanted] for 2 seconds, time for an answer the engine waited for to arrive. */
+    private fun staysColor(tab: Tab, wanted: String) = staysColor({ tab }, wanted)
+
+    private fun staysColor(tab: () -> Tab, wanted: String) {
+        awaitColor(tab, wanted)
+        repeat(10) {
+            Thread.sleep(200)
+            assertEquals(wanted, color(tab))
+        }
+    }
+
+    @Test
+    fun aLinkShowsAsVisitedOnceItsPageIsInTheProfilesHistory() {
+        staysColor(open("/links1"), NOT_VISITED)
+        // The engine may not be told of the visit while another Profile has a page open: then a
+        // page shows it once it loads, and no page of the site shows the link meanwhile.
+        onMain { browser.closeTab(opened.removeAt(opened.lastIndex)) }
+        open("/target1")
+        recorded("/target1")
+        awaitColor(open("/links1"), VISITED)
+
+        // Once the history is cleared, no more. The engine keeps a link's color while a page that
+        // shows it is open, as Firefox for Android does, so those close first.
+        onMain { browser.clearHistory(personal, HistoryRange.Everything) }
+        onMain { opened.forEach(browser::closeTab) }
+        Thread.sleep(1_000)
+        staysColor(open("/links1"), NOT_VISITED)
+    }
+
+    @Test
+    fun aLinkVisitedInOneProfileNeverShowsAsVisitedInAnother() {
+        // Work shows a link before Personal visits its page, and then after.
+        onMain { browser.create(WORK, ProfileLook()) }
+        await("Work's Tabs shown") { browser.active.value?.profile?.name == WORK }
+        val work = onMain { browser.active.value!!.profile }
+        val before = open("/links2")
+        staysColor(before, NOT_VISITED)
+
+        onMain { browser.switchTo(personal) }
+        // The window's Tabs follow the Active Profile a moment later: wait for them, or the new
+        // Tab would open in Work.
+        await("Personal's Tabs shown") { browser.active.value?.profile?.id == personal.id }
+        // Work has a page open, so the engine isn't told of the visit: Personal's pages show it
+        // once they load.
+        open("/target2")
+        recorded("/target2")
+        awaitColor(open("/links2"), VISITED)
+
+        // The page Work kept open learns nothing of Personal's visit, nor does one Work opens now.
+        onMain { browser.switchTo(work) }
+        await("Work's Tabs shown") { browser.active.value?.profile?.id == work.id }
+        // The Tab Work shows at each look: switching Profiles may load it again.
+        staysColor({ shown() }, NOT_VISITED)
+        staysColor(open("/links2"), NOT_VISITED)
+    }
+
+    @Test
+    fun aPrivateTabNeitherLearnsNorTellsWhichLinksAreVisited() {
+        // Personal has visited target3.
+        open("/target3")
+        recorded("/target3")
+        awaitColor(open("/links3"), VISITED)
+
+        onMain { browser.openPrivateTab(personal) }
+        val private = shown()
+        load(private, "/links3")
+        staysColor(private, NOT_VISITED)
+        // What the Private Tab visits shows as visited neither there nor in Personal.
+        load(private, "/target4")
+        load(private, "/links4")
+        staysColor(private, NOT_VISITED)
+        onMain { browser.leavePrivateTabs(personal) }
+        staysColor(open("/links4"), NOT_VISITED)
+    }
+
+    @Test
+    fun aCustomTabShowsItsProfilesVisitsAsATabDoes() {
+        open("/target5")
+        recorded("/target5")
+        val context = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().targetContext
+        // Without a Site Rule it opens in the Active Profile, Personal.
+        app.jrny.browser.window.TestCustomTabClient.start(context, server.url("/links5"), false)
+        fun window() = androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+            .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+            .filterIsInstance<app.jrny.browser.window.CustomTabActivity>().firstOrNull()?.pages
+        await("the Custom Tab's page", 20_000) { window()?.tab?.let { it.title == "links5" && !it.isLoading } == true }
+        try {
+            staysColor({ onMain { window()!!.tab } }, VISITED)
+        } finally {
+            onMain {
+                androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(androidx.test.runner.lifecycle.Stage.RESUMED)
+                    .filterIsInstance<app.jrny.browser.window.CustomTabActivity>().forEach { it.finish() }
+            }
+        }
+    }
+
+    private companion object {
+        const val WORK = "Work"
+        const val VISITED = "visited"
+        const val NOT_VISITED = "not visited"
+    }
+}

@@ -34,6 +34,7 @@ import app.jrny.browser.window.OpenInOkapi
 import app.jrny.browser.window.roomForSecondWindow
 import android.os.Build
 import app.jrny.browser.window.SecondWindowActivity
+import app.jrny.browser.tab.WindowSlot
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -83,7 +84,9 @@ open class MainActivity : ComponentActivity() {
         }
         // Only the Profile's id is kept, never a Tab or anything private.
         val restored = (savedInstanceState?.getString(KEY_PROFILE) ?: requested)?.let(::ProfileId)
-        val browser = BrowserState(this, app.services, lifecycleScope, restored)
+        // A window opened for a Profile the other window shows starts with an empty Tab; a rebuilt one keeps its own (ADR 0018).
+        val slot = if (this is SecondWindowActivity) WindowSlot.Second else WindowSlot.First
+        val browser = BrowserState(this, app.services, lifecycleScope, restored, slot, opensNew = savedInstanceState == null && requested != null)
         this.browser = browser
         browser.activityClass = javaClass
         browser.onBringToFront = { startActivity(Intent(this, javaClass).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
@@ -104,6 +107,7 @@ open class MainActivity : ComponentActivity() {
             openNewTab(intent)
             openSharedText(intent)
             retryDownload(intent)
+            openDownloadedFile(intent)
         }
         val content = ComposeView(this)
         setContentView(ShortcutKeys(this, ::takeShortcut).apply { addView(PageAutofillRoot(this@MainActivity).apply { addView(content) }) })
@@ -117,6 +121,24 @@ open class MainActivity : ComponentActivity() {
                     BrowserScreen(browser, onSetDefaultBrowser = if (canBecomeDefaultBrowser) ::askToBeDefaultBrowser else null)
                 }
             }
+        }
+    }
+
+    /**
+     * The search widget's voice search: the words the recognizer heard are searched for, or
+     * opened as an address, in a new Tab of the Active Profile, as a search shared from another app.
+     */
+    private val voiceSearch = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) { result ->
+        val spoken = result.data?.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
+        if (result.resultCode == RESULT_OK && !spoken.isNullOrBlank()) searchFor(spoken)
+    }
+
+    /** Opens [text] as typed into the address field, in a new Tab of the Active Profile. */
+    private fun searchFor(text: String) {
+        val browser = browser ?: return
+        lifecycleScope.launch {
+            val profile = browser.active.filterNotNull().first().profile
+            AddressInput.toAddress(text, browser.settings.value.searchEngine.searchTemplate)?.let { browser.openLinkInProfile(profile, it) }
         }
     }
 
@@ -175,6 +197,32 @@ open class MainActivity : ComponentActivity() {
         openNewTab(intent)
         openSharedText(intent)
         retryDownload(intent)
+        openDownloadedFile(intent)
+    }
+
+    /**
+     * A finished download's notification was tapped: the file opens in an app that shows it, or
+     * Downloads opens and says no app can (SPEC, "Browsing features"). Only a key this process
+     * made names a file; any other key opens Downloads.
+     */
+    private fun openDownloadedFile(intent: Intent?) {
+        if (intent?.action != DownloadNotifications.ACTION_OPEN) return
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        val file = intent.getStringExtra(DownloadNotifications.EXTRA_OPEN)?.let(DownloadNotifications::takeOpen)
+        // The type the site gave, as the Downloads row opens it: Android's own for an unknown name is any file's.
+        val view = file?.let { (address, type) ->
+            val uri = android.net.Uri.parse(address)
+            Intent(Intent.ACTION_VIEW).setDataAndType(uri, type.ifBlank { contentResolver.getType(uri) }).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val opened = view != null && try {
+            startActivity(view)
+            true
+        } catch (_: android.content.ActivityNotFoundException) {
+            false
+        }
+        if (opened) return
+        shortcutRequests.panel.value = app.jrny.browser.ui.Panel.Downloads
+        if (file != null) shortcutRequests.say(R.string.cant_open_file)
     }
 
     /**
@@ -244,10 +292,7 @@ open class MainActivity : ComponentActivity() {
         val browser = browser ?: return
         when (val shared = SharedText.of(text?.toString())) {
             is SharedText.Link -> browser.openIncomingLink(shared.url)
-            is SharedText.Search -> lifecycleScope.launch {
-                val profile = browser.active.filterNotNull().first().profile
-                AddressInput.toAddress(shared.text, browser.settings.value.searchEngine.searchTemplate)?.let { browser.openLinkInProfile(profile, it) }
-            }
+            is SharedText.Search -> searchFor(shared.text)
             null -> Unit
         }
     }
@@ -259,6 +304,14 @@ open class MainActivity : ComponentActivity() {
      * empty Tabs don't pile up.
      */
     private fun openNewTab(intent: Intent?) {
+        if (intent?.action == LauncherShortcuts.ACTION_VOICE_SEARCH && intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0) {
+            // The recognizer can be removed after the widget was drawn.
+            try {
+                voiceSearch.launch(app.jrny.browser.ui.VoiceSearch.intent())
+            } catch (_: android.content.ActivityNotFoundException) {
+            }
+            return
+        }
         val private = when (intent?.action) {
             LauncherShortcuts.ACTION_NEW_TAB -> false
             LauncherShortcuts.ACTION_NEW_PRIVATE_TAB -> true
@@ -405,6 +458,8 @@ open class MainActivity : ComponentActivity() {
         // Finishing means the person closed the window (it left Recents, or the task ended), not
         // that Android is rebuilding it. Private Tabs end with it (SPEC, "Private Tabs").
         if (isFinishing) {
+            // While the other window shows this one's Profile, it gets this one's Tabs (ADR 0018).
+            browser?.handOverOnClose((application as JrnyApplication).services)
             browser?.closeAllPrivateTabs()
             browser?.clearProfilesOnClose()
         }

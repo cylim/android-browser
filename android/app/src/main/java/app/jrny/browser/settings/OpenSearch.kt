@@ -7,11 +7,12 @@ import java.net.URI
 import javax.xml.parsers.DocumentBuilderFactory
 
 /**
- * A site's own search engine (OpenSearch), for "Add the search of [site]" in Settings (SPEC,
- * "Browsing features"). [find] asks only the page whether it names one; [load] fetches it, as the
- * page would, once the person asks to add it, and is null when Okapi can't search with it.
+ * A site's own search engine (OpenSearch), for "Add <name>, the search of [site]" in Settings
+ * (SPEC, "Browsing features"). [find] asks only the page whether it names one, and gives the name
+ * its link gives it, "" for none, or null when it names none; [load] fetches it, as the page
+ * would, once the person asks to add it, and is null when Okapi can't search with it.
  */
-class SiteSearch(val site: String, val find: suspend () -> Boolean, val load: suspend () -> CustomSearch?) {
+class SiteSearch(val site: String, val find: suspend () -> String?, val load: suspend () -> CustomSearch?) {
     /**
      * Whether one of [engines] already searches on this site. A description may search on another
      * host of the site, such as search.example.com for www.example.com, so the registrable
@@ -29,6 +30,19 @@ class SiteSearch(val site: String, val find: suspend () -> Boolean, val load: su
 object OpenSearch {
     /** A description is a few hundred bytes. Anything over this isn't read. */
     const val MAX_BYTES = 64 * 1024
+
+    /** The longest name of a page's engine that the offer shows; a longer one is cut. */
+    const val MAX_NAME = 40
+
+    /**
+     * A name a page gave its engine, fit to show beside the site's own name: one line, without
+     * the characters that could turn the text around it, at most [MAX_NAME] characters.
+     */
+    fun cleanName(name: String): String =
+        name.filterNot { Character.getType(it) == Character.FORMAT.toInt() }
+            .map { if (it.isISOControl()) ' ' else it }.joinToString("")
+            .split(Regex("\\s+")).filter { it.isNotEmpty() }.joinToString(" ")
+            .let { if (it.length > MAX_NAME) it.take(MAX_NAME - 1).trimEnd() + "…" else it }
 
     private const val HTML = "text/html"
     private const val SUGGESTIONS = "application/x-suggestions+json"

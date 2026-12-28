@@ -82,4 +82,22 @@ class ProfileColorContrastTest {
             assertTrue("$color $tint dark=$dark: $ratio", ratio >= 3f)
         }
     }
+
+    /**
+     * The site line and section labels of the Tab list (onSurfaceVariant) on the list tinted at
+     * every strength. A wallpaper's palette makes onSurfaceVariant at tone 30 in light and 80 in
+     * dark, of one hue with a little chroma, sampled as the surfaces are.
+     */
+    @Test
+    fun secondaryTextIsReadableOnTheTintedListOnAnyWallpaper() {
+        val lightText = wallpaperSurfaces(listOf(30f))
+        val darkText = wallpaperSurfaces(listOf(80f))
+        for (color in ProfileColor.entries) for (tint in ProfileTint.entries) {
+            val profile = Color(color.argb)
+            for ((lists, texts) in listOf(lightLists to lightText, darkLists to darkText)) for (surface in lists) for (text in texts) {
+                val ratio = contrast(text, lerp(surface, profile, tint.fraction))
+                assertTrue("$color $tint: $text on $surface: $ratio", ratio >= 4.5f)
+            }
+        }
+    }
 }

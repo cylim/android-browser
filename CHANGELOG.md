@@ -799,6 +799,29 @@ Everything below is new in 0.1.0, in the order it landed.
 - A sign-in field that offers a passkey gets a bar under the page: Okapi can't use passkeys yet, and the person can sign in with a password, another way the site offers, or another browser. The page can't tell the bar showed.
 - The explanation of "Only secure connections" says that, while it is off, a site that doesn't answer over https opens over http, marked Not secure.
 
+### Everyday use, round seven, 2026-12-28
+
+- History keeps every visit of the last 90 days, as Chrome does, and at least the latest 5,000 of any age, where it kept only the latest 5,000. 50,000 visits at most bound its space. The address field's suggestions read one row for each page, so a letter still takes about 16 ms at 50,000 visits on the emulator, and a visit about 2 ms.
+- Among pages that match alike, the suggestions keep a page visited lately ahead of one visited more often long ago, before ranking them, not only after.
+- The open history reads its visits again at most twice a second while pages load beside it.
+- Links to pages in the Profile's history show in the visited color. Another Profile never sees them, and a Private Tab neither shows nor tells them. While another Profile or a Private Tab has a page open, a visit shows in pages loaded after it.
+- Close all Tabs closes them in one step and offers Undo, which brings every page back. Close Tabs after 30 days closes each Profile's old Tabs in one step too.
+- A Tab's menu names the Profile of the other window: "Move to Work in the other window". The Profile sheet says "In a window that isn't on screen" for the other window's Profile while that window is away.
+- The offer to add a site's search uses the name its page gives it: "Add Wiki, the search of wiki.example".
+- The Sidebar widens with Android's text size, up to 403dp at 200%, and the page keeps at least 552dp beside it.
+- On a phone, typing a password on a page that isn't secure shows "Not secure for passwords" on a line above the bar, and the field keeps the site's name.
+- Tapping a finished download's notification opens the file, or, when no app opens its type, opens Downloads and says so, where the tap did nothing before.
+- A paused or failed download's notification has Cancel, which deletes what the file got and takes it off the list.
+- Add to Home screen and Install app ask for the name first, filled in with the page's title.
+- The search widget has a voice search button, where the device has a speech recognizer, and a New Private Tab button.
+- Two windows can show one Profile, as Chrome's can, so a person with one Profile gets a second window too: the Profile sheet offers "Open in new window" for the Profile on screen, and Ctrl+N opens it. The new window starts with an empty Tab, the other keeps every Tab it had, and each window lists, shows and closes only its own Tabs, Undo and Close all Tabs included. "Move to the other window" takes a Tab there with its page and Back pages, and closing a window gives its Tabs to the other. A Tab is never live in both windows (ADR 0018).
+- Settings → General → Languages for websites chooses the languages sites are asked for, in order. The device's stay the default, and the setting says that an unusual list makes you easier to tell apart.
+- Deleting a Profile ends its pages at once, the one on screen too, before its web data goes, and closes its Custom Tab and web app windows. Before, its page on screen stayed open until another Tab showed.
+- Links in Custom Tabs and web app windows show in the visited color from their Profile's history, as in its Tabs.
+- A Sync file that would be larger than 16 MB with every visit takes the newest visits that fit and leaves the oldest on the device, where Sync stopped and asked to turn history off. Settings → Sync says how many it left out.
+- The address bar at the top slides up while you scroll down and comes back as you scroll up, as the Bottom Bar does, and a page can't keep it hidden.
+- A page's folder field opens Android's folder picker on Android 11 and later, and asks before the site gets every file in the folder. Nothing is copied. A folder from another app than the device's storage says why it can't go.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
@@ -810,6 +833,6 @@ Everything below is new in 0.1.0, in the order it landed.
 - On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
-- Okapi has two browser windows at most, each showing its own Profile. A Tab moves to the other window from its menu, not by dragging, and loads again there.
+- Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.
 - Not in v1: a built-in password manager.
 - [ROADMAP.md](docs/ROADMAP.md) lists what comes next, with a GitHub issue for each gap from Chrome and Firefox.

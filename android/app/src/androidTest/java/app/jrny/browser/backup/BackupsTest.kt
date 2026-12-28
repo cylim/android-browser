@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.jrny.browser.data.BookmarkEntity
+import app.jrny.browser.data.HistoryBound
 import app.jrny.browser.data.HistoryEntity
 import app.jrny.browser.data.JrnyDatabase
 import app.jrny.browser.data.ProfileEntity
@@ -69,20 +70,20 @@ class BackupsTest {
         db.bookmarks().move(manual, docs)
         db.bookmarks().setCollapsed(docs, true)
         db.bookmarks().setFolderColor(docs, "Teal")
-        db.tabs().open(personal, null)
-        val pinned = db.tabs().openPinned(manual)!!
+        db.tabs().open(personal, null, 0)
+        val pinned = db.tabs().openPinned(manual, 0, shared = false)!!.id
         db.tabs().saveScroll(pinned, 640)
-        val shop = db.tabs().open(personal, "https://shop.example/cart")
+        val shop = db.tabs().open(personal, "https://shop.example/cart", 0)
         db.tabs().setFolder(shop, docs)
-        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", title = "News", visitedAt = 10), keep = 100)
-        db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), keep = 100)
+        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", title = "News", visitedAt = 10), HistoryBound(most = 100))
+        db.history().record(HistoryEntity(profileId = personal, url = "https://docs.example/manual", title = "Manual", visitedAt = 20), HistoryBound(most = 100))
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "camera", true))
         db.siteSettings().set(SiteSettingEntity(personal, "https://meet.example", "desktop", false))
         db.siteSettings().set(SiteSettingEntity(personal, "https://news.example", "zoom", true, level = 125))
         db.readingList().add(app.jrny.browser.library.ReadingEntity(profileId = personal, url = "https://long.example/read", title = "Long read", addedAt = 5, readAt = 6))
 
         val work = device.profile("Work", color = "Teal", icon = "Build", tint = "Strong")
-        db.tabs().open(work, "https://mail.work.example/")
+        db.tabs().open(work, "https://mail.work.example/", 0)
         db.siteRules().save(null, "work.example", work, createdAt = 7)
         // Work's sites push, and one has a subscription, whose keys stay on the device.
         db.profiles().setPush(work, true)
@@ -196,12 +197,13 @@ class BackupsTest {
     @Test
     fun readerViewsStyleAndTheLanguagesAlwaysTranslatedGoWithTheBackup() = runBlocking {
         val reader = app.jrny.browser.settings.ReaderStyle(app.jrny.browser.settings.ReaderFont.Sans, 130, app.jrny.browser.settings.ReaderBackground.Dark)
-        val source = filledDevice().apply { settings.update { it.copy(reader = reader, alwaysTranslate = setOf("es")) } }.backups.snapshot()
+        val source = filledDevice().apply { settings.update { it.copy(reader = reader, alwaysTranslate = setOf("es"), websiteLanguages = listOf("de", "en")) } }.backups.snapshot()
         val carried = (BackupFile.read(BackupFile.write(source, password = null)) as OpenedBackup.Plain).backup
         val target = freshDevice()
         target.backups.restore(carried, ImportMode.Replace, allows = false)
         assertEquals(reader, target.settings.settings.value.reader)
         assertEquals(setOf("es"), target.settings.settings.value.alwaysTranslate)
+        assertEquals(listOf("de", "en"), target.settings.settings.value.websiteLanguages)
     }
 
     @Test
@@ -228,8 +230,8 @@ class BackupsTest {
         val personal = target.profile("Personal", color = "Red")
         db.bookmarks().add(BookmarkEntity(profileId = personal, url = "https://news.example/", title = "My news", createdAt = 1))
         val docs = db.bookmarks().addFolder(personal, "docs", createdAt = 1)!!
-        db.tabs().open(personal, "https://shop.example/cart")
-        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", visitedAt = 10), keep = 100)
+        db.tabs().open(personal, "https://shop.example/cart", 0)
+        db.history().record(HistoryEntity(profileId = personal, url = "https://news.example/", visitedAt = 10), HistoryBound(most = 100))
         db.siteRules().save(null, "work.example", personal, createdAt = 1)
         target.settings.update { it.copy(searchEngine = SearchEngine.Bing) }
         val before = target.backups.snapshot()
@@ -271,7 +273,7 @@ class BackupsTest {
     fun mergingNeverRemovesAVisitHereAndAddsOnlyTheNewestThatFit() = runBlocking {
         val target = Device()
         val personal = target.profile("Personal")
-        listOf(1L, 2L).forEach { target.database.history().record(HistoryEntity(profileId = personal, url = "https://here.example/$it", visitedAt = it), keep = 100) }
+        listOf(1L, 2L).forEach { target.database.history().record(HistoryEntity(profileId = personal, url = "https://here.example/$it", visitedAt = it), HistoryBound(most = 100)) }
         val incoming = ProfileRows(
             ProfileEntity(name = "Personal", color = "Blue", icon = "Person"),
             history = listOf(0L, 5L, 6L).map { HistoryEntity(profileId = 0, url = "https://there.example/$it", visitedAt = it) },
@@ -288,7 +290,7 @@ class BackupsTest {
         val target = Device()
         val personal = target.profile("Personal")
         target.database.bookmarks().add(BookmarkEntity(profileId = personal, url = "https://docs.example/manual", title = "Mine", createdAt = 1))
-        target.database.tabs().open(personal, "https://shop.example/cart")
+        target.database.tabs().open(personal, "https://shop.example/cart", 0)
         val source = filledDevice().backups.snapshot()
 
         target.backups.restore(source, ImportMode.Merge, allows = true)
@@ -529,7 +531,7 @@ class BackupsTest {
 
         // Merged, the Tabs that come in go after the ones here, in the backup's order.
         val here = freshDevice()
-        here.database.tabs().open(1, "https://here.example/")
+        here.database.tabs().open(1, "https://here.example/", 0)
         here.backups.restore(source, ImportMode.Merge, allows = true)
         val personalHere = here.backups.snapshot().profiles.first { it.name == "Personal" }
         val incoming = source.profiles.first { it.name == "Personal" }.tabs.mapNotNull { it.url }

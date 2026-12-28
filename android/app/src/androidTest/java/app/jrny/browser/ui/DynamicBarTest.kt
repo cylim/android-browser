@@ -251,27 +251,131 @@ class DynamicBarTest {
         assertTrue("bar shows ${barShows()}", barShows() == 1f)
     }
 
+    /** Where the page view shows from on the screen, moved with the bar at the top: its top plus its translation. */
+    private fun pageTopOnScreen(): Int {
+        val at = IntArray(2)
+        compose.runOnUiThread { view().getLocationOnScreen(at) }
+        return at[1]
+    }
+
+    /** Where the bar at the top ends on the screen, as far as it shows. */
+    private fun topBarEnd(): Float {
+        val bar = compose.onNodeWithTag("bottom-bar-surface").fetchSemanticsNode()
+        return bar.positionOnScreen.y + bar.size.height
+    }
+
+    /**
+     * A drag as [drag] does, that checks after each move that the page starts where the bar ends:
+     * [barEndAtRest], the bar's end on the screen while it shows whole, less how far it is drawn
+     * slid up, as the views stand after each frame.
+     */
+    private fun dragCheckingThePageFollows(from: Float, to: Float, barEndAtRest: Float): List<String> {
+        val view = view()
+        val at = IntArray(2)
+        compose.runOnUiThread { view.getLocationOnScreen(at) }
+        val x = at[0] + view.width / 2f
+        val y0 = at[1] + view.height * from
+        val y1 = at[1] + view.height * to
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val down = SystemClock.uptimeMillis()
+        instrumentation.sendPointerSync(MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, x, y0, 0))
+        Thread.sleep(150)
+        val steps = 20
+        val gaps = mutableListOf<Float>()
+        val seen = mutableListOf<String>()
+        for (i in 1..steps) {
+            val y = y0 + (y1 - y0) * i / steps
+            instrumentation.sendPointerSync(MotionEvent.obtain(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_MOVE, x, y, 0))
+            Thread.sleep(16)
+            // Compose draws a test's frames only as it waits for idle.
+            compose.waitForIdle()
+            compose.runOnUiThread {
+                val page = IntArray(2).also(view::getLocationOnScreen)[1]
+                gaps += page - (barEndAtRest - view.bar!!.drawnPx)
+                view.bar!!.run { seen += "page $page drawn $drawnPx overlaid $overlaid moved ${view.translationY}" }
+            }
+        }
+        instrumentation.sendPointerSync(MotionEvent.obtain(down, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y1, 0))
+        Thread.sleep(500)
+        compose.waitForIdle()
+        assertTrue("the page starts this far from the bar's end at each step: $gaps, bar end $barEndAtRest, $seen", gaps.all { kotlin.math.abs(it) <= 1.5f })
+        return seen
+    }
+
+    /** How much of the bar at the top shows below the status bar: 1 all of it, 0 none. */
+    private fun topBarShows(): Float {
+        val bar = compose.onNodeWithTag("bottom-bar-surface").fetchSemanticsNode()
+        val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
+        val statusBar = bar.size.height - barSlides()
+        return ((bar.positionInRoot.y + bar.size.height - window.top - statusBar) / barSlides()).coerceIn(0f, 1f)
+    }
+
+    private fun barSlides(): Float {
+        var height = 0
+        compose.runOnUiThread { height = view().bar!!.heightPx }
+        return height.toFloat()
+    }
+
     @Test
-    fun theAddressBarAtTheTopStaysAboveThePageWhileItScrolls() {
+    fun theAddressBarAtTheTopSlidesUpWithThePageAndComesBack() {
         onTop = true
         load("/long", "Long")
         val bar = compose.onNodeWithTag("bottom-bar-surface").fetchSemanticsNode()
         val window = compose.onRoot().fetchSemanticsNode().boundsInRoot
         assertTrue("bar at ${bar.positionInRoot.y}", bar.positionInRoot.y == window.top)
         // The page starts under the bar, not behind it.
-        val at = IntArray(2)
-        compose.runOnUiThread { view().getLocationOnScreen(at) }
-        val barBottom = bar.positionOnScreen.y + bar.size.height
-        assertTrue("page from ${at[1]}, bar ends at $barBottom", at[1] in (barBottom.toInt() - 1)..(barBottom.toInt() + 1))
+        val start = pageTopOnScreen()
+        assertTrue("page from $start, bar ends at ${topBarEnd()}", kotlin.math.abs(start - topBarEnd()) <= 1.5f)
         // The fixed footer sits at the page's own end.
         val footer = footerRows(capture())
         assertTrue("footer at $footer, page ends at ${view().height}", footer.last >= view().height - 16)
 
-        // A bar at the top doesn't slide away.
-        drag(0.7f, 0.3f)
-        val after = compose.onNodeWithTag("bottom-bar-surface").fetchSemanticsNode().positionInRoot.y
-        assertTrue("bar moved to $after", after == window.top)
+        // Scrolling down slides it up, and the page follows its end at every step: no jump.
+        val barEnd = topBarEnd()
+        val slid = dragCheckingThePageFollows(0.7f, 0.3f, barEnd)
+        assertTrue("bar shows ${topBarShows()}: $slid", topBarShows() == 0f)
+        // The page now starts under the status bar, and its fixed footer stays on the screen.
+        val visible = view().height - view().translationY.toInt()
+        val hidden = footerRowsWhen { it.last in (visible - 16)..visible }
+        assertTrue("footer at $hidden, page shows to $visible", hidden.last in (visible - 16)..visible)
 
+        // Scrolling up brings it back, the page following it again, back where it started.
+        dragCheckingThePageFollows(0.3f, 0.6f, barEnd)
+        assertTrue("bar shows ${topBarShows()}", topBarShows() == 1f)
+        assertTrue("page from ${pageTopOnScreen()}, started at $start", kotlin.math.abs(pageTopOnScreen() - start) <= 1)
+        assertTrue("footer at the page's end", footerRowsWhen { it.last >= view().height - 16 }.last >= view().height - 16)
+    }
+
+    @Test
+    fun aPageCantHideTheBarAtTheTopOrKeepItHidden() {
+        onTop = true
+        // A page that scrolls itself doesn't move it.
+        load("/scrolls", "Scrolls")
+        Thread.sleep(700)
+        assertTrue("bar shows ${topBarShows()}", topBarShows() == 1f)
+
+        // A tap along the top edge, where the bar belongs, brings it back.
+        load("/long", "Long")
+        drag(0.7f, 0.3f)
+        assertTrue(topBarShows() == 0f)
+        tap(0.02f)
+        assertTrue("bar shows ${topBarShows()}", topBarShows() == 1f)
+
+        // So does the next page.
+        drag(0.7f, 0.3f)
+        assertTrue(topBarShows() == 0f)
+        load("/other", "Other")
+        assertTrue("bar shows ${topBarShows()}", topBarShows() == 1f)
+
+        // A page that stops the person scrolling once the bar is gone can't keep it gone.
+        load("/trap", "Trap")
+        drag(0.7f, 0.3f)
+        assertTrue(topBarShows() == 0f)
+        Thread.sleep(300)
+        drag(0.3f, 0.6f)
+        assertTrue("bar shows ${topBarShows()}", topBarShows() == 1f)
+
+        // Moved to the bottom, the bar shows whole there.
         onTop = false
         compose.waitForIdle()
         assertTrue("bar shows ${barShows()}", barShows() == 1f)

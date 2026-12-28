@@ -3,6 +3,7 @@ package app.jrny.browser.download
 import android.content.Context
 import app.jrny.browser.engine.Engine
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.tab.VisitedLinks
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
@@ -67,6 +68,7 @@ class Refetched(private val session: GeckoSession, val response: WebResponse) {
                 .useTrackingProtection(false)
                 .build()
             val session = GeckoSession(settings)
+            VisitedLinks.opened(session, profile)
             val file = CompletableDeferred<WebResponse>()
             val stopped = CompletableDeferred<Unit>()
             val unreached = CompletableDeferred<Unit>()

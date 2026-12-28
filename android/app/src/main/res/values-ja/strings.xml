@@ -192,7 +192,7 @@
     <string name="theme_dark">ダーク</string>
     <string name="compact_tabs">コンパクトな行</string>
     <string name="address_bar_top">アドレスバーを上に表示</string>
-    <string name="address_bar_top_explanation">スマートフォンなどの狭いウィンドウで使います。上に表示すると、スクロール中もバーは動きません。</string>
+    <string name="address_bar_top_explanation">スマートフォンなどの狭いウィンドウで使います。</string>
     <string name="tab_grid">タブをグリッドで表示</string>
     <string name="compact_tabs_explanation">各タブを 1 行で表示し、サイト名を下に出さないので、より多くのタブが収まります。ボタンも行と同じ高さになるため、押しにくくなります。</string>
     <string name="theme_profile_colors">プロファイルの色、絵文字、色の濃さは、プロファイルの編集で設定します。</string>
@@ -297,7 +297,7 @@
     <string name="extension_save_failed">%1$s を保存できませんでした</string>
     <string name="extension_save_failed_body">ファイルが不完全な可能性があります。拡張機能でもう一度作成し、この場所がいっぱいなら別の場所を選んでください。</string>
     <string name="extensions_update_failed">更新を確認できませんでした</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org に接続できませんでした。Okapi は明日もう一度試します。</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org に接続できませんでした。Okapi は後でもう一度試します。</string>
     <plurals name="extensions_updated">
         <item quantity="other">%d 個の拡張機能を更新しました</item>
     </plurals>
@@ -368,6 +368,11 @@
     <string name="file_not_handed">Okapi はこのファイルをページに渡せませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="files_partly_handed">ページに渡したファイル: %2$d 件中 %1$d 件。残りは Okapi がコピーできませんでした。端末の空き容量が不足している可能性があります。</string>
     <string name="folder_upload_unsupported">このページはフォルダ全体を求めています。Okapi が渡せるのはファイルだけで、フォルダは渡せません。</string>
+    <string name="folder_upload_title">%1$s のすべてのファイルをアップロードしますか？</string>
+    <string name="folder_upload_body">%1$s は、このフォルダーとその中のフォルダーにあるすべてのファイルを受け取ります。</string>
+    <string name="upload">アップロード</string>
+    <string name="folder_too_large">このフォルダーには %1$d 個を超えるファイルとフォルダーがあります。もっと小さいフォルダーを選んでください。</string>
+    <string name="folder_not_on_device">Okapi がページに渡せるのは、このデバイスのストレージにあるフォルダーだけです。</string>
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
@@ -787,11 +792,14 @@
     <string name="sync_wrong_passphrase">このパスフレーズでは、このフォルダーにすでにあるファイルを開けません。ほかの端末で使っているものを入力してください。</string>
     <string name="sync_folder_crowded">このフォルダーの最新のファイルはどれもこのパスフレーズで開けません。また、フォルダーには Okapi が一度に開ける数より多くのファイルがあります。ほかの端末で使っているパスフレーズを入力するか、心当たりのないファイルをフォルダーから削除してください。</string>
     <string name="sync_folder_gone">Okapi はフォルダーにアクセスできません。削除された可能性があります。もう一度選んでください。</string>
-    <string name="sync_too_large">この端末のファイルが大きくなりすぎます。履歴をオフにしてください。</string>
+    <string name="sync_too_large">この端末のファイルは、履歴がなくても大きくなりすぎます。</string>
     <string name="sync_failed">同期は完了する前に止まりました。Okapi は次にアプリを開いたときにもう一度試します。[今すぐ同期] をタップすることもできます。</string>
     <string name="sync_passphrase_lost">新しい画面ロックを設定したときなどに、パスフレーズを守っていた鍵が Android から失われました。もう一度入力してください。</string>
     <plurals name="sync_unreadable">
         <item quantity="other">%d 台の端末のファイルが、このパスフレーズで開けないか、まだ完全ではありません。</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">最も古い %1$d 件の訪問はこの端末にだけ残ります。含めると、ファイルが同期するには大きくなりすぎます。</item>
     </plurals>
     <string name="sync_off">オフ</string>
     <string name="sync_on">オン</string>
@@ -855,6 +863,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">言語</string>
+    <string name="website_languages">ウェブサイトの言語</string>
+    <string name="website_languages_explanation">サイトにはこれらの言語のページを、先頭の言語から順に求めます。多くの人と違うリストにすると、ほかの人と見分けられやすくなります。</string>
+    <string name="website_languages_device">デバイスの言語</string>
+    <string name="website_languages_add">言語を追加</string>
+    <string name="website_languages_reset">デバイスの言語を使う</string>
+    <string name="website_language_up">%1$sを上へ移動</string>
+    <string name="website_language_remove">%1$sを削除</string>
     <string name="language_explanation">Okapi の言語。端末の言語と変えられます</string>
     <string name="history_range_hour">過去 1 時間</string>
     <string name="history_range_days">今日と昨日</string>
@@ -892,6 +907,7 @@
     <string name="custom_suggest_explanation" formatted="false">入力中に候補を問い合わせるアドレスで、%s が入力した文字に置き換わります。検索アドレスと同じサイトにある必要があります。</string>
     <string name="custom_search_add">検索エンジンを追加…</string>
     <string name="custom_search_add_site">%1$s の検索を追加</string>
+    <string name="custom_search_add_named">%1$s を追加（%2$s の検索）</string>
     <string name="custom_search_site_failed">%1$s の検索は追加できません</string>
     <string name="edit_search_engine">%1$s を編集</string>
     <string name="search_keyword_hint">検索エンジンのキーワードとスペースを入力すると、その検索エンジンで一度だけ検索します（例: @bing cats）。</string>
@@ -1034,15 +1050,16 @@
     <string name="new_window">新しいウィンドウ</string>
     <string name="open_in_new_window">新しいウィンドウで開く</string>
     <string name="open_in_other_window">もう一方のウィンドウで開く</string>
-    <string name="move_to_other_window">もう一方のウィンドウに移動</string>
+    <string name="move_to_window">もう一方のウィンドウの %1$s に移動</string>
+    <string name="move_to_the_other_window">もう一方のウィンドウに移動</string>
     <string name="move_to_window_title">%1$s に移動しますか？</string>
     <string name="move_to_window_body">このタブはここで閉じられ、もう一方のウィンドウの %1$s でページが再読み込みされます。送信していないフォームの入力は失われます。</string>
     <string name="move_confirm">移動</string>
     <string name="in_other_window">もう一方のウィンドウに表示中</string>
+    <string name="in_window_off_screen">画面に表示されていないウィンドウ内</string>
     <string name="opened_in_other_window">もう一方のウィンドウで開きました</string>
     <string name="extension_paused_other_window">%1$s がもう一方のウィンドウに表示されている間は一時停止中</string>
     <string name="extension_optional_permissions">許可した場合のみ</string>
-    <string name="no_window_one_profile">2 つ目のウィンドウには別のプロファイルを表示します。先にプロファイルを追加してください。</string>
     <string name="no_window_memory">このデバイスはメモリが少ないため、2 つ目のウィンドウを開けません。</string>
     <string name="no_window_room">このスマートフォンでは、2 つ目のウィンドウがこのウィンドウを覆います。先に分割画面にしてください。</string>
 </resources>

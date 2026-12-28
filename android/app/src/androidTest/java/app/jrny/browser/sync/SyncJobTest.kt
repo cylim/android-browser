@@ -76,7 +76,7 @@ class SyncJobTest {
                 }
             },
             scope,
-            openTab = { profile, url, _ -> database.tabs().openBehind(profile.value.toLong(), url) != null },
+            openTab = { profile, url, _ -> database.tabs().openBehind(profile.value.toLong(), url, 0) != null },
             iterations = 1_000,
         )
 

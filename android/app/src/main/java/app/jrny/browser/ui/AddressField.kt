@@ -174,12 +174,14 @@ fun AddressField(
         // as does a page that isn't secure and has a password field (SPEC, "Connection security").
         prefix = site?.let {
             {
+                // In the Bottom Bar, a password being typed has its warning on a line of its own, so the field keeps the site's name.
                 val password = passwordWarningOf(connectionOf(tab.url, tab.security), tab.passwordField)
+                    ?.takeUnless { layout == BrowserLayout.BottomBar && passwordLineFor(tab) }
                 SiteWithWarning(
                     it,
                     notSecure = tab.security?.exception == true || password != null,
                     label = password ?: R.string.not_secure,
-                    // A password field's warning is cut short rather than left out, as on a phone.
+                    // A password field's warning is cut short rather than left out.
                     insist = password != null,
                 )
             }

@@ -138,6 +138,10 @@ fun SettingsPanel(
             onDismiss = { choosingDns = false },
         )
     }
+    var choosingLanguages by remember { mutableStateOf(false) }
+    if (choosingLanguages) {
+        WebsiteLanguagesDialog(settings.websiteLanguages, onChange = { list -> ui.update { it.copy(websiteLanguages = list) } }, onDismiss = { choosingLanguages = false })
+    }
     var choosingAutoplay by remember { mutableStateOf(false) }
     if (choosingAutoplay) {
         AutoplayDialog(
@@ -266,6 +270,12 @@ fun SettingsPanel(
             Section(R.string.general)
             DefaultBrowserRow()
             LanguageRow()
+            Link(
+                title = R.string.website_languages,
+                explanation = stringResource(R.string.website_languages_explanation),
+                value = websiteLanguagesLabel(settings.websiteLanguages),
+                tag = "setting-website-languages",
+            ) { choosingLanguages = true }
 
             Section(R.string.search_engine)
             // The block shows for its heading and for any engine's name or keyword in it.

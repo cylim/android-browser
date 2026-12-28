@@ -472,7 +472,7 @@ private fun FileChooserHost(tab: Tab) {
     }
     if (ask == null || started?.second == ask) return
     val types = remember(ask) { fileTypes(ask) }
-    if (!types.takesImages && !types.takesVideos) {
+    if (ask.folder || (!types.takesImages && !types.takesVideos)) {
         LaunchedEffect(ask) { choose(null) }
         return
     }
@@ -526,6 +526,8 @@ private fun fileTypes(ask: FileChooserAsk) =
 
 /** Android's file picker, showing the kinds of file the page accepts. */
 private fun pickerIntent(ask: FileChooserAsk): Intent {
+    // A folder field: Android's folder picker, which lets Okapi read the folder until the app ends.
+    if (ask.folder) return Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
     val types = fileTypes(ask).mimeTypes
     return Intent(Intent.ACTION_GET_CONTENT)
         .addCategory(Intent.CATEGORY_OPENABLE)

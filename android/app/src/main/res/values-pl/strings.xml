@@ -207,7 +207,7 @@
     <string name="theme_dark">Ciemny</string>
     <string name="compact_tabs">Kompaktowe wiersze</string>
     <string name="address_bar_top">Pasek adresu na górze</string>
-    <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach. Na górze pasek nie przesuwa się podczas przewijania.</string>
+    <string name="address_bar_top_explanation">Na telefonie i w innych wąskich oknach.</string>
     <string name="tab_grid">Pokaż karty jako siatkę</string>
     <string name="compact_tabs_explanation">Każda karta zajmuje jeden wiersz, bez witryny pod spodem, więc mieści się ich więcej. Jej przyciski są tak niskie jak wiersze, więc trudniej w nie trafić.</string>
     <string name="theme_profile_colors">Kolor, emoji i intensywność koloru profilu ustawia się przy edycji profilu.</string>
@@ -318,7 +318,7 @@
     <string name="extension_save_failed">Nie udało się zapisać %1$s</string>
     <string name="extension_save_failed_body">Plik może być niekompletny. Utwórz go ponownie w rozszerzeniu i wybierz inne miejsce, jeśli to jest pełne.</string>
     <string name="extensions_update_failed">Nie udało się sprawdzić aktualizacji</string>
-    <string name="extensions_update_failed_body">Nie udało się połączyć z addons.mozilla.org. Okapi spróbuje ponownie jutro.</string>
+    <string name="extensions_update_failed_body">Nie udało się połączyć z addons.mozilla.org. Okapi spróbuje ponownie później.</string>
     <plurals name="extensions_updated">
         <item quantity="one">Zaktualizowano %d rozszerzenie</item>
         <item quantity="few">Zaktualizowano %d rozszerzenia</item>
@@ -395,6 +395,11 @@
     <string name="file_not_handed">Okapi nie mógł przekazać tego pliku stronie. Na urządzeniu może brakować miejsca.</string>
     <string name="files_partly_handed">Pliki przekazane stronie: %1$d z %2$d. Okapi nie udało się skopiować pozostałych. Na urządzeniu może brakować miejsca.</string>
     <string name="folder_upload_unsupported">Ta strona prosi o cały folder. Okapi może przekazać jej pliki, ale nie foldery.</string>
+    <string name="folder_upload_title">Przesłać każdy plik z %1$s?</string>
+    <string name="folder_upload_body">%1$s otrzyma każdy plik z tego folderu i z folderów w nim.</string>
+    <string name="upload">Prześlij</string>
+    <string name="folder_too_large">Ten folder zawiera więcej niż %1$d plików i folderów. Wybierz mniejszy.</string>
+    <string name="folder_not_on_device">Okapi może przekazać stronie tylko folder z pamięci tego urządzenia.</string>
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
@@ -847,7 +852,7 @@
     <string name="sync_wrong_passphrase">Ta fraza hasła nie otwiera plików, które już są w tym folderze. Wpisz tę, której używają Twoje inne urządzenia.</string>
     <string name="sync_folder_crowded">Żaden z najnowszych plików w tym folderze nie otwiera się tą frazą hasła, a folder zawiera więcej plików, niż Okapi otwiera naraz. Wpisz frazę hasła, której używają Twoje inne urządzenia, albo usuń z folderu pliki, których nie znasz.</string>
     <string name="sync_folder_gone">Okapi nie ma dostępu do folderu. Mógł zostać usunięty. Wybierz go ponownie.</string>
-    <string name="sync_too_large">Plik tego urządzenia byłby za duży. Wyłącz historię.</string>
+    <string name="sync_too_large">Plik tego urządzenia byłby za duży, nawet bez historii.</string>
     <string name="sync_failed">Synchronizacja zatrzymała się przed końcem. Okapi spróbuje ponownie przy następnym otwarciu aplikacji, albo kliknij Synchronizuj teraz.</string>
     <string name="sync_passphrase_lost">Android nie ma już klucza, który chronił frazę hasła, na przykład po nowej blokadzie ekranu. Wpisz ją ponownie.</string>
     <plurals name="sync_unreadable">
@@ -855,6 +860,12 @@
         <item quantity="few">Pliki %d urządzeń nie otwierają się tą frazą hasła lub nie są jeszcze kompletne.</item>
         <item quantity="many">Pliki %d urządzeń nie otwierają się tą frazą hasła lub nie są jeszcze kompletne.</item>
         <item quantity="other">Pliki %d urządzenia nie otwierają się tą frazą hasła lub nie są jeszcze kompletne.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">Najstarsza wizyta (%1$d) zostaje na tym urządzeniu. Z nią plik byłby za duży do synchronizacji.</item>
+        <item quantity="few">Najstarsze %1$d wizyty zostają na tym urządzeniu. Z nimi plik byłby za duży do synchronizacji.</item>
+        <item quantity="many">Najstarszych %1$d wizyt zostaje na tym urządzeniu. Z nimi plik byłby za duży do synchronizacji.</item>
+        <item quantity="other">Najstarsze %1$d wizyty zostają na tym urządzeniu. Z nimi plik byłby za duży do synchronizacji.</item>
     </plurals>
     <string name="sync_off">Wyłączona</string>
     <string name="sync_on">Włączona</string>
@@ -918,6 +929,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Język</string>
+    <string name="website_languages">Języki stron internetowych</string>
+    <string name="website_languages_explanation">Strony są proszone o treści w tych językach, najpierw w pierwszym. Lista inna niż u większości osób sprawia, że łatwiej odróżnić cię od innych.</string>
+    <string name="website_languages_device">Języki urządzenia</string>
+    <string name="website_languages_add">Dodaj język</string>
+    <string name="website_languages_reset">Użyj języków urządzenia</string>
+    <string name="website_language_up">Przenieś %1$s w górę</string>
+    <string name="website_language_remove">Usuń %1$s</string>
     <string name="language_explanation">Język Okapi, który może się różnić od języka urządzenia</string>
     <string name="history_range_hour">Ostatnia godzina</string>
     <string name="history_range_days">Dziś i wczoraj</string>
@@ -955,6 +973,7 @@
     <string name="custom_suggest_explanation" formatted="false">Pytany o podpowiedzi podczas pisania, z %s w miejscu tekstu. Musi być w tej samej witrynie co adres wyszukiwania.</string>
     <string name="custom_search_add">Dodaj wyszukiwarkę…</string>
     <string name="custom_search_add_site">Dodaj wyszukiwarkę %1$s</string>
+    <string name="custom_search_add_named">Dodaj %1$s, wyszukiwarkę %2$s</string>
     <string name="custom_search_site_failed">Nie można dodać wyszukiwarki %1$s</string>
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
@@ -1112,15 +1131,16 @@
     <string name="new_window">Nowe okno</string>
     <string name="open_in_new_window">Otwórz w nowym oknie</string>
     <string name="open_in_other_window">Otwórz w drugim oknie</string>
-    <string name="move_to_other_window">Przenieś do drugiego okna</string>
+    <string name="move_to_window">Przenieś do profilu %1$s w drugim oknie</string>
+    <string name="move_to_the_other_window">Przenieś do drugiego okna</string>
     <string name="move_to_window_title">Przenieść do %1$s?</string>
     <string name="move_to_window_body">Ta karta zamknie się tutaj, a strona wczyta się ponownie w %1$s, w drugim oknie. Niewysłane dane z formularzy zostaną utracone.</string>
     <string name="move_confirm">Przenieś</string>
     <string name="in_other_window">W drugim oknie</string>
+    <string name="in_window_off_screen">W oknie, którego nie ma na ekranie</string>
     <string name="opened_in_other_window">Otwarto w drugim oknie</string>
     <string name="extension_paused_other_window">Wstrzymane, dopóki %1$s jest w drugim oknie</string>
     <string name="extension_optional_permissions">Tylko jeśli na to pozwolisz</string>
-    <string name="no_window_one_profile">Drugie okno pokazuje inny profil. Najpierw dodaj profil.</string>
     <string name="no_window_memory">To urządzenie ma za mało pamięci na drugie okno.</string>
     <string name="no_window_room">Na tym telefonie drugie okno zasłoniłoby to okno. Najpierw włącz podzielony ekran.</string>
 </resources>

@@ -1,5 +1,7 @@
 package app.jrny.browser.ui
 
+import app.jrny.browser.tab.firstWindow
+
 import android.content.Context
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.semantics.SemanticsActions
@@ -158,7 +160,7 @@ class AccessibilityChecksTest {
         // Ten Tabs, so the Tab Overview's list and grid have rows and cards to check, and the
         // Sidebar's list scrolls.
         val count = 10
-        repeat(count - 1) { runBlocking { repositories.tabs.openBehind(profile.id, "https://site${it + 2}.example.com/") } }
+        repeat(count - 1) { runBlocking { repositories.tabs.openBehind(firstWindow(profile.id), "https://site${it + 2}.example.com/") } }
         await("$count Tabs", 15_000) { browser.active.value?.tabs?.size == count }
         val tab = onMain { browser.tabFor(browser.active.value!!.selected) }
         onMain { tab.load(titled("start")) }
@@ -330,6 +332,7 @@ class AccessibilityChecksTest {
         checkThrough("Settings", "panel-Settings")
         for ((row, opens) in listOf(
             "setting-secure-dns" to "secure-dns-dialog",
+            "setting-website-languages" to "website-languages-dialog",
             "setting-push" to "push-dialog",
             "setting-sync" to "sync-dialog",
             "setting-export-backup" to "export-backup-dialog",

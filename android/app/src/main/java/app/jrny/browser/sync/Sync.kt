@@ -43,6 +43,8 @@ data class SyncStatus(
     val problem: SyncProblem? = null,
     val unreadable: Int = 0,
     val devices: Int = 0,
+    /** How many of this device's oldest visits its last file left out, as they didn't fit; they stay here. */
+    val visitsLeftOut: Int = 0,
 )
 
 /** The Tabs open on another device in one Profile, as its file last said, written at [writtenAt]. */
@@ -317,7 +319,7 @@ class Sync(
         val merged = SyncMerge.merge(local, store.ledger(), states, config.device, now(), config.history)
         val before = local.items.mapKeys { it.key.mapped(merged.renames) }
         val changes = merged.changes.mapNotNull { (key, value) -> SyncItems.change(key, value, before[key]) }
-        dao.apply(merged.renames, changes, now(), HistoryRepository.MAX_VISITS)
+        dao.apply(merged.renames, changes, now(), HistoryRepository.bound(now()))
         store.save(merged.ledger)
 
         val here = dao.profiles().filter { !it.heldFromSync }.associate { it.syncId to ProfileId(it.id.toString()) }
@@ -325,8 +327,12 @@ class Sync(
         store.save(sends)
 
         val tabs = mine.associate { (merged.renames[it.id] ?: checkNotNull(it.id)) to it.tabs.filter { tab -> tab.url != null } }
-        val file = SyncFile.write(config.device, config.name, merged.items, merged.deleted, tabs, now(), sends, machine)
-        folder.write(own, BackupFile.write(file, passphrase, iterations))
+        val time = now()
+        fun fileOf(items: Map<SyncKey, Pair<String, Stamp>>) = SyncFile.write(config.device, config.name, items, merged.deleted, tabs, time, sends, machine)
+        // Past the size of a file, the newest visits go and the rest stays here.
+        val (written, visitsLeftOut) = SyncFit.newestVisits(merged.items) { BackupFile.fitsEncrypted(fileOf(it), iterations) }
+            ?: throw BackupException(BackupProblem.TooLarge)
+        folder.write(own, BackupFile.write(fileOf(written), passphrase, iterations))
         // Only this device writes its id, and its database holds all a copy of its file held.
         ownFiles.filter { it.name != own }.forEach { folder.delete(it.name) }
         entries.filter { SyncFile.deviceOf(it.name) in former }.forEach { folder.delete(it.name) }
@@ -339,7 +345,7 @@ class Sync(
                 profile to DeviceTabs(device.name, device.writtenAt, tabs)
             }
         }.filter { it.second.tabs.isNotEmpty() }.groupBy({ it.first }, { it.second }).mapValues { (_, list) -> list.sortedByDescending { it.writtenAt } }
-        _status.update { it.copy(unreadable = read.values.count { it.second == null }, devices = others.size) }
+        _status.update { it.copy(unreadable = read.values.count { it.second == null }, devices = others.size, visitsLeftOut = visitsLeftOut) }
         return null
     }
 

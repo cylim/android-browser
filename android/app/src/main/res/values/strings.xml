@@ -196,7 +196,7 @@
     <string name="theme_dark">Dark</string>
     <string name="compact_tabs">Compact rows</string>
     <string name="address_bar_top">Address bar at the top</string>
-    <string name="address_bar_top_explanation">On a phone and in other narrow windows. At the top, the bar stays in place while you scroll.</string>
+    <string name="address_bar_top_explanation">On a phone and in other narrow windows.</string>
     <string name="tab_grid">Show Tabs as a grid</string>
     <string name="compact_tabs_explanation">Each Tab takes one line, without its site underneath, so more Tabs fit. Their buttons are as low as the rows, so they are harder to hit.</string>
     <string name="theme_profile_colors">A Profile\'s color, emoji and color strength are set where you edit the Profile.</string>
@@ -305,7 +305,7 @@
     <string name="extension_save_failed">Couldn\'t save %1$s</string>
     <string name="extension_save_failed_body">The file may be incomplete. Make it again in the extension, and choose another place if this one is full.</string>
     <string name="extensions_update_failed">Couldn\'t check for updates</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org couldn\'t be reached. Okapi tries again tomorrow.</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org couldn\'t be reached. Okapi tries again later.</string>
     <plurals name="extensions_updated">
         <item quantity="one">%d extension was updated</item>
         <item quantity="other">%d extensions were updated</item>
@@ -380,6 +380,11 @@
     <string name="file_not_handed">Okapi couldn\'t hand this file to the page. The device may be out of space.</string>
     <string name="files_partly_handed">Files handed to the page: %1$d of %2$d. Okapi couldn\'t copy the others. The device may be out of space.</string>
     <string name="folder_upload_unsupported">This page asks for a whole folder. Okapi can hand it files, not folders.</string>
+    <string name="folder_upload_title">Upload every file in %1$s?</string>
+    <string name="folder_upload_body">%1$s gets every file in this folder and in the folders inside it.</string>
+    <string name="upload">Upload</string>
+    <string name="folder_too_large">This folder holds more than %1$d files and folders. Choose a smaller one.</string>
+    <string name="folder_not_on_device">Okapi can hand a page only a folder on this device\'s storage.</string>
 
     <!-- HTTP sign-in (SPEC, "HTTP sign-in") -->
     <string name="http_auth_title">Sign in to %1$s</string>
@@ -838,12 +843,16 @@
     <string name="sync_wrong_passphrase">This passphrase doesn\'t open the files already in this folder. Type the one your other devices use.</string>
     <string name="sync_folder_crowded">None of the newest files in this folder opens with this passphrase, and the folder holds more files than Okapi opens at once. Type the passphrase your other devices use, or remove the files you don\'t know from the folder.</string>
     <string name="sync_folder_gone">Okapi can\'t reach the folder. It may have been removed. Choose it again.</string>
-    <string name="sync_too_large">This device\'s file would be too large. Turn history off.</string>
+    <string name="sync_too_large">This device\'s file would be too large, even without its history.</string>
     <string name="sync_failed">Sync stopped before it finished. Okapi tries again the next time you open the app, or tap Sync now.</string>
     <string name="sync_passphrase_lost">Android no longer has the key that kept the passphrase, as after a new screen lock. Type it again.</string>
     <plurals name="sync_unreadable">
         <item quantity="one">%d device\'s file doesn\'t open with this passphrase, or isn\'t whole yet.</item>
         <item quantity="other">%d devices\' files don\'t open with this passphrase, or aren\'t whole yet.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">The oldest visit, %1$d, stays on this device. With it, the file would be too large to sync.</item>
+        <item quantity="other">The oldest %1$d visits stay on this device. With them, the file would be too large to sync.</item>
     </plurals>
     <string name="sync_off">Off</string>
     <string name="sync_on">On</string>
@@ -918,6 +927,13 @@
     <!-- A value with a note on it: "Quad9 (Only use secure DNS)". -->
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Language</string>
+    <string name="website_languages">Languages for websites</string>
+    <string name="website_languages_explanation">Sites are asked for pages in these languages, the first one first. A list unlike most people\'s makes you easier to tell apart from others.</string>
+    <string name="website_languages_device">Device languages</string>
+    <string name="website_languages_add">Add language</string>
+    <string name="website_languages_reset">Use device languages</string>
+    <string name="website_language_up">Move %1$s up</string>
+    <string name="website_language_remove">Remove %1$s</string>
     <string name="language_explanation">Okapi\'s language, which can differ from the device\'s</string>
     <string name="history_range_hour">Last hour</string>
     <string name="history_range_days">Today and yesterday</string>
@@ -955,6 +971,7 @@
     <string name="custom_suggest_explanation" formatted="false">Asked for suggestions as you type, with %s where the text goes. It must be on the same site as the search address.</string>
     <string name="custom_search_add">Add a search engine…</string>
     <string name="custom_search_add_site">Add the search of %1$s</string>
+    <string name="custom_search_add_named">Add %1$s, the search of %2$s</string>
     <string name="custom_search_site_failed">The search of %1$s can\'t be added</string>
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
@@ -1103,15 +1120,16 @@
     <string name="new_window">New window</string>
     <string name="open_in_new_window">Open in new window</string>
     <string name="open_in_other_window">Open in the other window</string>
-    <string name="move_to_other_window">Move to the other window</string>
+    <string name="move_to_window">Move to %1$s in the other window</string>
+    <string name="move_to_the_other_window">Move to the other window</string>
     <string name="move_to_window_title">Move to %1$s?</string>
     <string name="move_to_window_body">This Tab closes here, and the page loads again in %1$s, in the other window. Unsaved form input will be lost.</string>
     <string name="move_confirm">Move</string>
     <string name="in_other_window">In the other window</string>
+    <string name="in_window_off_screen">In a window that isn\'t on screen</string>
     <string name="opened_in_other_window">Opened in the other window</string>
     <string name="extension_paused_other_window">Paused while %1$s shows in the other window</string>
     <string name="extension_optional_permissions">Only if you allow it</string>
-    <string name="no_window_one_profile">A second window shows another Profile. Add a Profile first.</string>
     <string name="no_window_memory">This device has too little memory for a second window.</string>
     <string name="no_window_room">On this phone, a second window would cover this one. Start split screen first.</string>
 </resources>

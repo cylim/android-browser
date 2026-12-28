@@ -1,5 +1,7 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.tab.firstWindow
+
 import android.app.Activity
 import android.content.Intent
 import android.graphics.Rect
@@ -70,14 +72,10 @@ class SecondWindowTest {
         scenario.close()
     }
 
-    /** On the main thread: the activity of [type] that is resumed, if one is. */
-    private fun <A : Activity> resumed(type: Class<A>): A? =
-        ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance(type).firstOrNull()
-
-    private fun first(): MainActivity = resumed(MainActivity::class.java)?.takeIf { it !is SecondWindowActivity }
-        ?: ActivityLifecycleMonitorRegistry.getInstance().let { monitor ->
-            listOf(Stage.STARTED, Stage.PAUSED, Stage.STOPPED).flatMap(monitor::getActivitiesInStage).filterIsInstance<MainActivity>().first { it !is SecondWindowActivity }
-        }
+    /** On the main thread: the first window. Both windows are resumed side by side, and the second is a MainActivity too. */
+    private fun first(): MainActivity = ActivityLifecycleMonitorRegistry.getInstance().let { monitor ->
+        listOf(Stage.RESUMED, Stage.STARTED, Stage.PAUSED, Stage.STOPPED).flatMap(monitor::getActivitiesInStage).filterIsInstance<MainActivity>().first { it !is SecondWindowActivity }
+    }
 
     private fun second(): SecondWindowActivity? =
         ActivityLifecycleMonitorRegistry.getInstance().let { monitor ->
@@ -147,15 +145,62 @@ class SecondWindowTest {
     fun moveToTheOtherWindowMovesTheTabToItsProfileWhereItLoadsAgain() = TestServer(mapOf("/moving" to "<title>moving</title>")).use { server ->
         openWork()
         val link = server.url("/moving")
-        runBlocking { repositories.tabs.openUrl(personal.id, link) }
+        runBlocking { repositories.tabs.openUrl(firstWindow(personal.id), link) }
         await("the page in the first window") { first().browser?.active?.value?.selected?.url == link }
         val moving = onMain { first().browser!!.active.value!!.selected }
         // "Move to the other window" is a Move to the Profile that window shows.
         onMain { first().browser!!.moveTabs(listOf(moving), work) }
         // A Move: the Tab is gone from Personal, and Work's window shows its address in a new Tab.
         await("in Work's window") { secondBrowser().active.value?.selected?.url == link }
-        assertTrue(runBlocking { repositories.tabs.tabs(personal.id).first().none { it.id == moving.id } })
-        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().any { it.url == link && it.id != moving.id } })
+        assertTrue(runBlocking { repositories.tabs.tabs(firstWindow(personal.id)).first().none { it.id == moving.id } })
+        assertTrue(runBlocking { repositories.tabs.tabs(firstWindow(work.id)).first().any { it.url == link && it.id != moving.id } })
+        assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
+    }
+
+    private fun ids(browser: BrowserState) = browser.active.value!!.tabs.map { it.id }
+
+    private fun selectedIn(browser: BrowserState) = browser.active.value!!.selected.id
+
+    @Test
+    fun theProfileOnScreenOpensBesideItselfWithATabOfItsOwnAndBothComeBackWithTheirTabs() = TestServer(mapOf("/kept" to "<title>kept</title>")).use { server ->
+        assumeTrue("no room beside a full-screen window on this device", onMain { roomForSecondWindow(first().resources.configuration.screenWidthDp, first().isInMultiWindowMode, Build.VERSION.SDK_INT) })
+        val link = server.url("/kept")
+        runBlocking { repositories.tabs.openUrl(firstWindow(personal.id), link) }
+        await("the page in the first window") { first().browser?.active?.value?.selected?.url == link }
+        val kept = onMain { selectedIn(first().browser!!) }
+
+        // "Open in new window" for the Profile on screen (ADR 0018).
+        onMain { first().browser!!.openInNewWindow(personal) }
+        await("Personal in the second window") { second()?.browser?.active?.value?.profile?.id == personal.id }
+        await("its own empty Tab") { secondBrowser().active.value!!.tabs.singleOrNull()?.url == null }
+        await("beside the first") { first().isInMultiWindowMode && second()!!.isInMultiWindowMode }
+        val (a, b) = onMain { bounds(first()) to bounds(second()!!) }
+        assertTrue("$a and $b overlap", !Rect.intersects(a, b))
+        assertEquals("the first window's Tab changed", kept, onMain { selectedIn(first().browser!!) })
+        val firsts = onMain { ids(first().browser!!) }
+        val seconds = onMain { ids(secondBrowser()) }
+        assertTrue("a Tab in both windows", (firsts intersect seconds.toSet()).isEmpty())
+        assertTrue(kept in firsts)
+
+        // Android rebuilds both windows, as after it ended them: each comes back with its own Tabs.
+        val oldSecond = onMain { second()!!.also { it.recreate() } }
+        await("the second window rebuilt") { second()?.let { it !== oldSecond && it.browser?.active?.value?.profile?.id == personal.id } == true }
+        await("its Tabs back") { ids(secondBrowser()) == seconds }
+        val oldFirst = onMain { first().also { it.recreate() } }
+        await("the first window rebuilt") { first().let { it !== oldFirst && it.browser?.active?.value?.profile?.id == personal.id } }
+        await("the first window's Tabs back") { ids(first().browser!!) == firsts && ids(secondBrowser()) == seconds }
+        assertEquals(kept, onMain { selectedIn(first().browser!!) })
+    }
+
+    @Test
+    fun withOneProfileCtrlNOpensItInTheSecondWindow() {
+        assumeTrue("no room beside a full-screen window on this device", onMain { roomForSecondWindow(first().resources.configuration.screenWidthDp, first().isInMultiWindowMode, Build.VERSION.SDK_INT) })
+        runBlocking { repositories.profiles.delete(work.id) }
+        await("one Profile") { first().browser?.profiles?.value?.map { it.id } == listOf(personal.id) }
+        val said = mutableListOf<Int>()
+        onMain { first().browser!!.run(Shortcut.NewWindow, ShortcutRequests(roomForSecondWindow = { true }, say = { said += it })) }
+        await("Personal in the second window") { second()?.browser?.active?.value?.profile?.id == personal.id }
+        assertEquals(emptyList<Int>(), said)
         assertEquals(personal.id, onMain { first().browser!!.activeProfile.value?.id })
     }
 
@@ -180,7 +225,7 @@ class SecondWindowTest {
         scenario = ActivityScenario.launch(forged)
         await("the link opened") { first().browser?.active?.value?.selected?.url == link }
         assertEquals(personal.id, onMain { first().browser!!.profile })
-        assertTrue(runBlocking { repositories.tabs.tabs(work.id).first().none { it.url == link } })
+        assertTrue(runBlocking { repositories.tabs.tabs(firstWindow(work.id)).first().none { it.url == link } })
     }
 
     @Test

@@ -197,7 +197,7 @@
     <string name="theme_dark">गहरी</string>
     <string name="compact_tabs">छोटी पंक्तियां</string>
     <string name="address_bar_top">पता बार ऊपर</string>
-    <string name="address_bar_top_explanation">फ़ोन पर और दूसरी संकरी विंडो में। ऊपर होने पर, स्क्रॉल करते समय बार अपनी जगह पर रहता है।</string>
+    <string name="address_bar_top_explanation">फ़ोन पर और दूसरी संकरी विंडो में।</string>
     <string name="tab_grid">टैब ग्रिड में दिखाएँ</string>
     <string name="compact_tabs_explanation">हर टैब एक पंक्ति लेता है, नीचे साइट के बिना, इसलिए ज़्यादा टैब आते हैं। इसके बटन पंक्तियों जितने छोटे हैं, इसलिए उन पर टैप करना मुश्किल है।</string>
     <string name="theme_profile_colors">प्रोफ़ाइल का रंग, इमोजी और रंग की गहराई प्रोफ़ाइल बदलते समय सेट होते हैं।</string>
@@ -304,7 +304,7 @@
     <string name="extension_save_failed">%1$s सेव नहीं की जा सकी</string>
     <string name="extension_save_failed_body">फ़ाइल अधूरी हो सकती है। इसे एक्सटेंशन में फिर से बनाएं, और यह जगह भरी हो तो कोई दूसरी जगह चुनें।</string>
     <string name="extensions_update_failed">अपडेट नहीं जांचे जा सके</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org तक नहीं पहुंचा जा सका। Okapi कल फिर कोशिश करेगा।</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org तक नहीं पहुंचा जा सका। Okapi बाद में फिर कोशिश करेगा।</string>
     <plurals name="extensions_updated">
         <item quantity="one">%d एक्सटेंशन अपडेट हुआ</item>
         <item quantity="other">%d एक्सटेंशन अपडेट हुए</item>
@@ -377,6 +377,11 @@
     <string name="file_not_handed">Okapi यह फ़ाइल पेज को नहीं दे सका। डिवाइस में जगह खत्म हो सकती है।</string>
     <string name="files_partly_handed">पेज को दी गई फ़ाइलें: %2$d में से %1$d। Okapi बाकी फ़ाइलें कॉपी नहीं कर सका। डिवाइस में शायद जगह नहीं बची है।</string>
     <string name="folder_upload_unsupported">यह पेज पूरा फ़ोल्डर मांग रहा है। Okapi इसे फ़ाइलें दे सकता है, फ़ोल्डर नहीं।</string>
+    <string name="folder_upload_title">%1$s की हर फ़ाइल अपलोड करें?</string>
+    <string name="folder_upload_body">%1$s को इस फ़ोल्डर और इसके अंदर के फ़ोल्डरों की हर फ़ाइल मिलती है।</string>
+    <string name="upload">अपलोड करें</string>
+    <string name="folder_too_large">इस फ़ोल्डर में %1$d से ज़्यादा फ़ाइलें और फ़ोल्डर हैं। कोई छोटा फ़ोल्डर चुनें।</string>
+    <string name="folder_not_on_device">Okapi किसी पेज को सिर्फ़ इस डिवाइस के स्टोरेज का फ़ोल्डर दे सकता है।</string>
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
@@ -807,12 +812,16 @@
     <string name="sync_wrong_passphrase">यह पासफ़्रेज़ इस फ़ोल्डर में पहले से मौजूद फ़ाइलें नहीं खोलता। वह डालें जो आपके दूसरे डिवाइस इस्तेमाल करते हैं।</string>
     <string name="sync_folder_crowded">इस फ़ोल्डर की सबसे नई फ़ाइलों में से कोई भी इस पासफ़्रेज़ से नहीं खुलती, और फ़ोल्डर में उससे ज़्यादा फ़ाइलें हैं जितनी Okapi एक बार में खोलता है। वह पासफ़्रेज़ लिखें जो आपके दूसरे डिवाइस इस्तेमाल करते हैं, या जिन फ़ाइलों को आप नहीं जानते उन्हें फ़ोल्डर से हटाएँ।</string>
     <string name="sync_folder_gone">Okapi फ़ोल्डर तक नहीं पहुंच सकता। यह मिटा दिया गया हो सकता है। इसे फिर से चुनें।</string>
-    <string name="sync_too_large">इस डिवाइस की फ़ाइल बहुत बड़ी हो जाएगी। इतिहास बंद करें।</string>
+    <string name="sync_too_large">इस डिवाइस की फ़ाइल इतिहास के बिना भी बहुत बड़ी हो जाएगी।</string>
     <string name="sync_failed">सिंक पूरा होने से पहले रुक गया। Okapi अगली बार ऐप खोलने पर फिर कोशिश करेगा, या अभी सिंक करें पर टैप करें।</string>
     <string name="sync_passphrase_lost">Android के पास अब वह कुंजी नहीं है जो पासफ़्रेज़ की सुरक्षा करती थी, जैसे नए स्क्रीन लॉक के बाद। इसे फिर से डालें।</string>
     <plurals name="sync_unreadable">
         <item quantity="one">%d डिवाइस की फ़ाइलें इस पासफ़्रेज़ से नहीं खुलतीं या अभी पूरी नहीं हैं।</item>
         <item quantity="other">%d डिवाइसों की फ़ाइलें इस पासफ़्रेज़ से नहीं खुलतीं या अभी पूरी नहीं हैं।</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">सबसे पुरानी %1$d विज़िट इसी डिवाइस पर रहती है। उसके साथ फ़ाइल सिंक के लिए बहुत बड़ी हो जाएगी।</item>
+        <item quantity="other">सबसे पुरानी %1$d विज़िट इसी डिवाइस पर रहती हैं। उनके साथ फ़ाइल सिंक के लिए बहुत बड़ी हो जाएगी।</item>
     </plurals>
     <string name="sync_off">बंद</string>
     <string name="sync_on">चालू</string>
@@ -876,6 +885,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">भाषा</string>
+    <string name="website_languages">वेबसाइटों की भाषाएँ</string>
+    <string name="website_languages_explanation">साइटों से इन भाषाओं में पेज माँगे जाते हैं, पहली भाषा सबसे पहले। ज़्यादातर लोगों से अलग सूची आपको दूसरों से अलग पहचानना आसान बनाती है।</string>
+    <string name="website_languages_device">डिवाइस की भाषाएँ</string>
+    <string name="website_languages_add">भाषा जोड़ें</string>
+    <string name="website_languages_reset">डिवाइस की भाषाएँ इस्तेमाल करें</string>
+    <string name="website_language_up">%1$s को ऊपर ले जाएँ</string>
+    <string name="website_language_remove">%1$s हटाएँ</string>
     <string name="language_explanation">Okapi की भाषा, जो डिवाइस की भाषा से अलग हो सकती है</string>
     <string name="history_range_hour">पिछला एक घंटा</string>
     <string name="history_range_days">आज और कल</string>
@@ -913,6 +929,7 @@
     <string name="custom_suggest_explanation" formatted="false">लिखते समय इससे सुझाव मांगे जाते हैं, टेक्स्ट की जगह %s के साथ। यह खोज पते वाली साइट पर ही होना चाहिए।</string>
     <string name="custom_search_add">सर्च इंजन जोड़ें…</string>
     <string name="custom_search_add_site">%1$s की खोज जोड़ें</string>
+    <string name="custom_search_add_named">%1$s जोड़ें, %2$s की खोज</string>
     <string name="custom_search_site_failed">%1$s की खोज नहीं जोड़ी जा सकती</string>
     <string name="edit_search_engine">%1$s बदलें</string>
     <string name="search_keyword_hint">किसी सर्च इंजन से एक बार खोजने के लिए उसका कीवर्ड और एक स्पेस लिखें, जैसे @bing cats.</string>
@@ -1060,15 +1077,16 @@
     <string name="new_window">नई विंडो</string>
     <string name="open_in_new_window">नई विंडो में खोलें</string>
     <string name="open_in_other_window">दूसरी विंडो में खोलें</string>
-    <string name="move_to_other_window">दूसरी विंडो में ले जाएं</string>
+    <string name="move_to_window">दूसरी विंडो में %1$s में ले जाएं</string>
+    <string name="move_to_the_other_window">दूसरी विंडो में ले जाएं</string>
     <string name="move_to_window_title">%1$s में ले जाएं?</string>
     <string name="move_to_window_body">यह टैब यहां बंद होता है और पेज दूसरी विंडो में %1$s में फिर से लोड होता है। बिना भेजा फ़ॉर्म डेटा खो जाता है।</string>
     <string name="move_confirm">ले जाएं</string>
     <string name="in_other_window">दूसरी विंडो में</string>
+    <string name="in_window_off_screen">ऐसी विंडो में जो स्क्रीन पर नहीं है</string>
     <string name="opened_in_other_window">दूसरी विंडो में खोला गया</string>
     <string name="extension_paused_other_window">जब तक %1$s दूसरी विंडो में दिख रहा है, तब तक रुका हुआ है</string>
     <string name="extension_optional_permissions">केवल आपकी अनुमति से</string>
-    <string name="no_window_one_profile">दूसरी विंडो में दूसरी प्रोफ़ाइल दिखती है। पहले एक प्रोफ़ाइल जोड़ें।</string>
     <string name="no_window_memory">इस डिवाइस में दूसरी विंडो के लिए पर्याप्त मेमोरी नहीं है।</string>
     <string name="no_window_room">इस फ़ोन पर दूसरी विंडो इस विंडो को ढक देगी। पहले स्प्लिट स्क्रीन शुरू करें।</string>
 </resources>

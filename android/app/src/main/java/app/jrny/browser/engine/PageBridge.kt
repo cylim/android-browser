@@ -197,9 +197,15 @@ class PageBridge(
         return (size.optLong(0) to size.optLong(1)).takeIf { size.length() == 2 && it.first > 0 && it.second > 0 }
     }
 
-    /** The address of the OpenSearch description the page names, or null when it names none or is gone. */
-    suspend fun searchDescription(): String? =
-        ask(JSONObject().put("type", "searchEngine"))?.let { runCatching { org.json.JSONTokener(it).nextValue() as? String }.getOrNull() }
+    /**
+     * The address of the OpenSearch description the page names, and the name its link gives it,
+     * or null when it names none or is gone.
+     */
+    suspend fun searchDescription(): Pair<String, String>? {
+        val found = ask(JSONObject().put("type", "searchEngine"))?.let { runCatching { org.json.JSONTokener(it).nextValue() as? JSONArray }.getOrNull() } ?: return null
+        val address = found.opt(0) as? String ?: return null
+        return address to (found.opt(1) as? String).orEmpty()
+    }
 
     /** Scrolls the page to [y] CSS pixels from its top. False when there is no page to scroll. */
     suspend fun scrollTo(y: Int): Boolean = ask(JSONObject().put("type", "scrollTo").put("y", y)) != null

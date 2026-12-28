@@ -202,7 +202,7 @@
     <string name="theme_dark">Scuro</string>
     <string name="compact_tabs">Righe compatte</string>
     <string name="address_bar_top">Barra degli indirizzi in alto</string>
-    <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette. In alto, la barra resta ferma mentre scorri.</string>
+    <string name="address_bar_top_explanation">Su un telefono e nelle altre finestre strette.</string>
     <string name="tab_grid">Mostra le schede in griglia</string>
     <string name="compact_tabs_explanation">Ogni scheda occupa una riga, senza il sito sotto, così ne entrano di più. I suoi pulsanti sono bassi come le righe, quindi più difficili da toccare.</string>
     <string name="theme_profile_colors">Colore, emoji e intensità del colore di un profilo si impostano modificando il profilo.</string>
@@ -311,7 +311,7 @@
     <string name="extension_save_failed">Impossibile salvare %1$s</string>
     <string name="extension_save_failed_body">Il file potrebbe essere incompleto. Crealo di nuovo nell\'estensione e scegli un\'altra posizione se questa è piena.</string>
     <string name="extensions_update_failed">Impossibile controllare gli aggiornamenti</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org non è raggiungibile. Okapi riproverà domani.</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org non è raggiungibile. Okapi riproverà più tardi.</string>
     <plurals name="extensions_updated">
         <item quantity="one">%d estensione è stata aggiornata</item>
         <item quantity="many">%d estensioni sono state aggiornate</item>
@@ -386,6 +386,11 @@
     <string name="file_not_handed">Okapi non è riuscito a passare questo file alla pagina. Il dispositivo potrebbe essere senza spazio.</string>
     <string name="files_partly_handed">File passati alla pagina: %1$d su %2$d. Okapi non è riuscito a copiare gli altri. Il dispositivo potrebbe aver esaurito lo spazio.</string>
     <string name="folder_upload_unsupported">Questa pagina chiede un\'intera cartella. Okapi può passarle file, non cartelle.</string>
+    <string name="folder_upload_title">Caricare tutti i file di %1$s?</string>
+    <string name="folder_upload_body">%1$s riceve tutti i file di questa cartella e delle cartelle al suo interno.</string>
+    <string name="upload">Carica</string>
+    <string name="folder_too_large">Questa cartella contiene più di %1$d file e cartelle. Scegline una più piccola.</string>
+    <string name="folder_not_on_device">Okapi può dare a una pagina solo una cartella della memoria di questo dispositivo.</string>
     <string name="http_auth_title">Accedi a %1$s</string>
     <string name="http_auth_realm">Il sito dice: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi non conserva ciò che digiti qui. Un gestore di password può compilarlo.</string>
@@ -827,13 +832,18 @@
     <string name="sync_wrong_passphrase">Questa passphrase non apre i file già presenti in questa cartella. Digita quella usata dagli altri tuoi dispositivi.</string>
     <string name="sync_folder_crowded">Nessuno dei file più recenti di questa cartella si apre con questa passphrase, e la cartella contiene più file di quanti Okapi ne apra in una volta. Digita la passphrase usata dagli altri dispositivi o rimuovi dalla cartella i file che non conosci.</string>
     <string name="sync_folder_gone">Okapi non riesce a raggiungere la cartella. Potrebbe essere stata rimossa. Sceglila di nuovo.</string>
-    <string name="sync_too_large">Il file di questo dispositivo sarebbe troppo grande. Disattiva la cronologia.</string>
+    <string name="sync_too_large">Il file di questo dispositivo sarebbe troppo grande, anche senza la cronologia.</string>
     <string name="sync_failed">La sincronizzazione si è fermata prima di finire. Okapi riprova la prossima volta che apri l\'app, oppure tocca Sincronizza ora.</string>
     <string name="sync_passphrase_lost">Android non ha più la chiave che custodiva la passphrase, come dopo un nuovo blocco schermo. Digitala di nuovo.</string>
     <plurals name="sync_unreadable">
         <item quantity="one">Il file di %d dispositivo non si apre con questa passphrase, o non è ancora completo.</item>
         <item quantity="many">I file di %d dispositivi non si aprono con questa passphrase, o non sono ancora completi.</item>
         <item quantity="other">I file di %d dispositivi non si aprono con questa passphrase, o non sono ancora completi.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="one">La visita più vecchia (%1$d) resta su questo dispositivo. Con essa, il file sarebbe troppo grande per la sincronizzazione.</item>
+        <item quantity="many">Le %1$d visite più vecchie restano su questo dispositivo. Con esse, il file sarebbe troppo grande per la sincronizzazione.</item>
+        <item quantity="other">Le %1$d visite più vecchie restano su questo dispositivo. Con esse, il file sarebbe troppo grande per la sincronizzazione.</item>
     </plurals>
     <string name="sync_off">Disattivata</string>
     <string name="sync_on">Attiva</string>
@@ -897,6 +907,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">Lingua</string>
+    <string name="website_languages">Lingue dei siti web</string>
+    <string name="website_languages_explanation">Ai siti vengono chieste pagine in queste lingue, la prima per prima. Un elenco diverso da quello della maggior parte delle persone ti rende più facile da distinguere dagli altri.</string>
+    <string name="website_languages_device">Lingue del dispositivo</string>
+    <string name="website_languages_add">Aggiungi lingua</string>
+    <string name="website_languages_reset">Usa le lingue del dispositivo</string>
+    <string name="website_language_up">Sposta su %1$s</string>
+    <string name="website_language_remove">Rimuovi %1$s</string>
     <string name="language_explanation">La lingua di Okapi, che può essere diversa da quella del dispositivo</string>
     <string name="history_range_hour">Ultima ora</string>
     <string name="history_range_days">Oggi e ieri</string>
@@ -934,6 +951,7 @@
     <string name="custom_suggest_explanation" formatted="false">Gli vengono chiesti suggerimenti mentre scrivi, con %s al posto del testo. Deve essere sullo stesso sito dell\'indirizzo di ricerca.</string>
     <string name="custom_search_add">Aggiungi un motore di ricerca…</string>
     <string name="custom_search_add_site">Aggiungi la ricerca di %1$s</string>
+    <string name="custom_search_add_named">Aggiungi %1$s, la ricerca di %2$s</string>
     <string name="custom_search_site_failed">Impossibile aggiungere la ricerca di %1$s</string>
     <string name="edit_search_engine">Modifica %1$s</string>
     <string name="search_keyword_hint">Scrivi la parola chiave di un motore di ricerca e uno spazio per cercare una volta con esso, come @bing cats.</string>
@@ -1086,15 +1104,16 @@
     <string name="new_window">Nuova finestra</string>
     <string name="open_in_new_window">Apri in una nuova finestra</string>
     <string name="open_in_other_window">Apri nell\'altra finestra</string>
-    <string name="move_to_other_window">Sposta nell\'altra finestra</string>
+    <string name="move_to_window">Sposta in %1$s nell\'altra finestra</string>
+    <string name="move_to_the_other_window">Sposta nell\'altra finestra</string>
     <string name="move_to_window_title">Spostare in %1$s?</string>
     <string name="move_to_window_body">Questa scheda si chiude qui e la pagina si ricarica in %1$s, nell\'altra finestra. Quanto inserito nei moduli non inviati andrà perso.</string>
     <string name="move_confirm">Sposta</string>
     <string name="in_other_window">Nell\'altra finestra</string>
+    <string name="in_window_off_screen">In una finestra che non è sullo schermo</string>
     <string name="opened_in_other_window">Aperto nell\'altra finestra</string>
     <string name="extension_paused_other_window">In pausa finché %1$s è mostrato nell\'altra finestra</string>
     <string name="extension_optional_permissions">Solo se lo consenti</string>
-    <string name="no_window_one_profile">Una seconda finestra mostra un altro profilo. Aggiungi prima un profilo.</string>
     <string name="no_window_memory">Questo dispositivo ha troppa poca memoria per una seconda finestra.</string>
     <string name="no_window_room">Su questo telefono, una seconda finestra coprirebbe questa. Avvia prima lo schermo diviso.</string>
 </resources>

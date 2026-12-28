@@ -192,7 +192,7 @@
     <string name="theme_dark">어둡게</string>
     <string name="compact_tabs">간결한 행</string>
     <string name="address_bar_top">주소 표시줄을 위에 표시</string>
-    <string name="address_bar_top_explanation">휴대전화와 그 밖의 좁은 창에 적용됩니다. 위에 있으면 스크롤해도 표시줄이 그대로 있습니다.</string>
+    <string name="address_bar_top_explanation">휴대전화와 그 밖의 좁은 창에 적용됩니다.</string>
     <string name="tab_grid">탭을 격자로 보기</string>
     <string name="compact_tabs_explanation">각 탭이 사이트 이름 없이 한 행만 차지하므로 더 많이 표시됩니다. 버튼이 행 높이만큼 낮아서 누르기 더 어렵습니다.</string>
     <string name="theme_profile_colors">프로필의 색상, 이모티콘, 색상 강도는 프로필을 편집할 때 설정합니다.</string>
@@ -297,7 +297,7 @@
     <string name="extension_save_failed">%1$s을(를) 저장할 수 없습니다</string>
     <string name="extension_save_failed_body">파일이 불완전할 수 있습니다. 확장 프로그램에서 다시 만들고, 이 위치가 가득 찼다면 다른 위치를 선택하세요.</string>
     <string name="extensions_update_failed">업데이트를 확인할 수 없습니다</string>
-    <string name="extensions_update_failed_body">addons.mozilla.org에 연결할 수 없습니다. Okapi가 내일 다시 시도합니다.</string>
+    <string name="extensions_update_failed_body">addons.mozilla.org에 연결할 수 없습니다. Okapi가 나중에 다시 시도합니다.</string>
     <plurals name="extensions_updated">
         <item quantity="other">확장 프로그램 %d개 업데이트됨</item>
     </plurals>
@@ -368,6 +368,11 @@
     <string name="file_not_handed">Okapi가 이 파일을 페이지에 전달하지 못했습니다. 기기 저장공간이 부족할 수 있습니다.</string>
     <string name="files_partly_handed">페이지에 전달된 파일: %2$d개 중 %1$d개. Okapi가 나머지를 복사하지 못했습니다. 기기 저장공간이 부족할 수 있습니다.</string>
     <string name="folder_upload_unsupported">이 페이지가 폴더 전체를 요청합니다. Okapi는 파일만 전달할 수 있고 폴더는 전달할 수 없습니다.</string>
+    <string name="folder_upload_title">%1$s의 모든 파일을 업로드할까요?</string>
+    <string name="folder_upload_body">%1$s에서 이 폴더와 그 안의 폴더에 있는 모든 파일을 받습니다.</string>
+    <string name="upload">업로드</string>
+    <string name="folder_too_large">이 폴더에는 파일과 폴더가 %1$d개보다 많습니다. 더 작은 폴더를 선택하세요.</string>
+    <string name="folder_not_on_device">Okapi는 이 기기 저장공간에 있는 폴더만 페이지에 줄 수 있습니다.</string>
     <string name="http_auth_title">%1$s에 로그인</string>
     <string name="http_auth_realm">사이트 메시지: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi는 여기에 입력한 내용을 보관하지 않습니다. 비밀번호 관리자가 채워 줄 수 있습니다.</string>
@@ -787,11 +792,14 @@
     <string name="sync_wrong_passphrase">이 암호 문구로는 이 폴더에 이미 있는 파일을 열 수 없습니다. 다른 기기에서 사용하는 문구를 입력하세요.</string>
     <string name="sync_folder_crowded">이 폴더의 최신 파일 중 어느 것도 이 암호 문구로 열리지 않으며, 폴더에는 Okapi가 한 번에 여는 것보다 많은 파일이 있습니다. 다른 기기에서 쓰는 암호 문구를 입력하거나, 모르는 파일을 폴더에서 삭제하세요.</string>
     <string name="sync_folder_gone">Okapi에서 폴더에 접근할 수 없습니다. 삭제되었을 수 있습니다. 다시 선택하세요.</string>
-    <string name="sync_too_large">이 기기의 파일이 너무 커집니다. 방문 기록을 끄세요.</string>
+    <string name="sync_too_large">이 기기의 파일은 방문 기록 없이도 너무 커집니다.</string>
     <string name="sync_failed">동기화가 끝나기 전에 멈췄습니다. 다음에 앱을 열 때 Okapi가 다시 시도하며, 지금 동기화를 탭해도 됩니다.</string>
     <string name="sync_passphrase_lost">새 화면 잠금을 설정한 경우처럼 Android에 암호 문구를 보호하던 키가 더 이상 없습니다. 다시 입력하세요.</string>
     <plurals name="sync_unreadable">
         <item quantity="other">기기 %d대의 파일이 이 암호 문구로 열리지 않거나 아직 완전하지 않습니다.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="other">가장 오래된 방문 %1$d개는 이 기기에만 남습니다. 포함하면 파일이 동기화하기에 너무 커집니다.</item>
     </plurals>
     <string name="sync_off">꺼짐</string>
     <string name="sync_on">켜짐</string>
@@ -855,6 +863,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s(%2$s)</string>
     <string name="language">언어</string>
+    <string name="website_languages">웹사이트 언어</string>
+    <string name="website_languages_explanation">사이트에 이 언어로 된 페이지를 첫 번째 언어부터 요청합니다. 대부분의 사람과 다른 목록은 다른 사람과 구별되기 쉽게 만듭니다.</string>
+    <string name="website_languages_device">기기 언어</string>
+    <string name="website_languages_add">언어 추가</string>
+    <string name="website_languages_reset">기기 언어 사용</string>
+    <string name="website_language_up">%1$s 위로 이동</string>
+    <string name="website_language_remove">%1$s 삭제</string>
     <string name="language_explanation">Okapi의 언어로, 기기 언어와 다를 수 있습니다</string>
     <string name="history_range_hour">지난 1시간</string>
     <string name="history_range_days">오늘과 어제</string>
@@ -892,6 +907,7 @@
     <string name="custom_suggest_explanation" formatted="false">입력하는 동안 추천을 요청하는 주소로, %s 자리에 입력한 텍스트가 들어갑니다. 검색 주소와 같은 사이트에 있어야 합니다.</string>
     <string name="custom_search_add">검색 엔진 추가…</string>
     <string name="custom_search_add_site">%1$s 검색 추가</string>
+    <string name="custom_search_add_named">%1$s 추가(%2$s 검색)</string>
     <string name="custom_search_site_failed">%1$s 검색을 추가할 수 없습니다</string>
     <string name="edit_search_engine">%1$s 수정</string>
     <string name="search_keyword_hint">검색 엔진의 키워드와 공백을 입력하면 그 검색 엔진으로 한 번 검색합니다. 예: @bing cats</string>
@@ -1034,15 +1050,16 @@
     <string name="new_window">새 창</string>
     <string name="open_in_new_window">새 창에서 열기</string>
     <string name="open_in_other_window">다른 창에서 열기</string>
-    <string name="move_to_other_window">다른 창으로 이동</string>
+    <string name="move_to_window">다른 창의 %1$s(으)로 이동</string>
+    <string name="move_to_the_other_window">다른 창으로 이동</string>
     <string name="move_to_window_title">%1$s(으)로 이동할까요?</string>
     <string name="move_to_window_body">이 탭은 여기서 닫히고 다른 창의 %1$s에서 페이지가 다시 로드됩니다. 보내지 않은 양식 입력은 사라집니다.</string>
     <string name="move_confirm">이동</string>
     <string name="in_other_window">다른 창에 있음</string>
+    <string name="in_window_off_screen">화면에 없는 창에 있음</string>
     <string name="opened_in_other_window">다른 창에서 열었습니다</string>
     <string name="extension_paused_other_window">%1$s이(가) 다른 창에 표시되는 동안 일시중지됨</string>
     <string name="extension_optional_permissions">허용한 경우에만</string>
-    <string name="no_window_one_profile">두 번째 창에는 다른 프로필이 표시됩니다. 먼저 프로필을 추가하세요.</string>
     <string name="no_window_memory">이 기기는 메모리가 부족해 두 번째 창을 열 수 없습니다.</string>
     <string name="no_window_room">이 휴대전화에서는 두 번째 창이 이 창을 가립니다. 먼저 화면 분할을 시작하세요.</string>
 </resources>

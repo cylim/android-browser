@@ -252,7 +252,8 @@ class AddressSiteUiTest {
 
     /**
      * A phone's field is narrow: while the person types a password the site stays whole, so they
-     * see where it would go, and the crossed lock says "Not secure for passwords" out loud.
+     * see where it would go, the words "Not secure for passwords" show on a line of their own above
+     * the field, and the crossed lock says them out loud.
      */
     @Test
     fun onAPhoneTheSiteStaysWholeWhileThePersonTypesAPassword() {
@@ -267,6 +268,14 @@ class AddressSiteUiTest {
             val plainly = string(app.jrny.browser.R.string.password_not_secure)
             compose.onNodeWithTag("site-security").assert(SemanticsMatcher.expectValue(SemanticsProperties.ContentDescription, listOf(plainly)))
             compose.onNodeWithTag("site-security").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
+            compose.onNodeWithTag("password-warning-line").assertIsDisplayed().assertTextEquals(plainly)
+            // The field keeps the site for itself.
+            compose.onNodeWithTag("not-secure-label", useUnmergedTree = true).assertDoesNotExist()
+            // Leaving the field, the line goes; the crossed lock stays.
+            app.jrny.browser.TestPages.runInPage(tab, "document.activeElement.blur()")
+            app.jrny.browser.TestPages.await("the person left the password field") { tab.passwordField == app.jrny.browser.tab.PasswordField.Present }
+            compose.waitForIdle()
+            compose.onNodeWithTag("password-warning-line").assertDoesNotExist()
         }
     }
 

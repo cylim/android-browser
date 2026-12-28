@@ -217,7 +217,7 @@
     <string name="theme_dark">داكن</string>
     <string name="compact_tabs">صفوف مضغوطة</string>
     <string name="address_bar_top">شريط العنوان في الأعلى</string>
-    <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى. في الأعلى، يبقى الشريط في مكانه أثناء التمرير.</string>
+    <string name="address_bar_top_explanation">على الهاتف وفي النوافذ الضيقة الأخرى.</string>
     <string name="tab_grid">عرض علامات التبويب كشبكة</string>
     <string name="compact_tabs_explanation">تأخذ كل علامة تبويب سطرًا واحدًا، بلا موقعها تحتها، فيتسع المكان لعلامات تبويب أكثر. أزرارها بارتفاع الصفوف، لذا يصعب لمسها.</string>
     <string name="theme_profile_colors">يُضبط لون الملف الشخصي ورمزه التعبيري وشدة لونه عند تعديل الملف الشخصي.</string>
@@ -332,7 +332,7 @@
     <string name="extension_save_failed">تعذّر حفظ %1$s</string>
     <string name="extension_save_failed_body">قد يكون الملف ناقصًا. أنشئه من جديد في الإضافة، واختر مكانًا آخر إذا كان هذا ممتلئًا.</string>
     <string name="extensions_update_failed">تعذّر البحث عن تحديثات</string>
-    <string name="extensions_update_failed_body">تعذّر الوصول إلى addons.mozilla.org. سيحاول Okapi مجددًا غدًا.</string>
+    <string name="extensions_update_failed_body">تعذّر الوصول إلى addons.mozilla.org. سيحاول Okapi مجددًا لاحقًا.</string>
     <plurals name="extensions_updated">
         <item quantity="zero">حُدّثت %d إضافات</item>
         <item quantity="one">حُدّثت إضافة واحدة (%d)</item>
@@ -413,6 +413,11 @@
     <string name="file_not_handed">تعذّر على Okapi تسليم هذا الملف إلى الصفحة. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="files_partly_handed">الملفات التي سُلّمت إلى الصفحة: %1$d من %2$d. تعذّر على Okapi نسخ الباقي. قد تكون مساحة الجهاز ممتلئة.</string>
     <string name="folder_upload_unsupported">تطلب هذه الصفحة مجلدًا كاملًا. يمكن لـ Okapi تسليمها ملفات، لا مجلدات.</string>
+    <string name="folder_upload_title">هل تريد رفع كل ملف في %1$s؟</string>
+    <string name="folder_upload_body">يحصل %1$s على كل ملف في هذا المجلد وفي المجلدات التي بداخله.</string>
+    <string name="upload">رفع</string>
+    <string name="folder_too_large">يحتوي هذا المجلد على أكثر من %1$d ملف ومجلد. اختر مجلدًا أصغر.</string>
+    <string name="folder_not_on_device">يمكن لـ Okapi أن يعطي الصفحة مجلدًا من مساحة تخزين هذا الجهاز فقط.</string>
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
@@ -887,7 +892,7 @@
     <string name="sync_wrong_passphrase">عبارة المرور هذه لا تفتح الملفات الموجودة في هذا المجلد. اكتب العبارة التي تستخدمها أجهزتك الأخرى.</string>
     <string name="sync_folder_crowded">لا يُفتح أي من أحدث الملفات في هذا المجلد بعبارة المرور هذه، والمجلد فيه ملفات أكثر مما يفتحه Okapi مرة واحدة. اكتب عبارة المرور التي تستخدمها أجهزتك الأخرى، أو أزل من المجلد الملفات التي لا تعرفها.</string>
     <string name="sync_folder_gone">لا يستطيع Okapi الوصول إلى المجلد. ربما أُزيل. اختره مجددًا.</string>
-    <string name="sync_too_large">سيكون ملف هذا الجهاز كبيرًا جدًا. أوقف السجل.</string>
+    <string name="sync_too_large">سيكون ملف هذا الجهاز كبيرًا جدًا، حتى بدون السجل.</string>
     <string name="sync_failed">توقفت المزامنة قبل أن تنتهي. يحاول Okapi مجددًا في المرة القادمة التي تفتح فيها التطبيق، أو انقر على المزامنة الآن.</string>
     <string name="sync_passphrase_lost">لم يعد لدى Android المفتاح الذي كان يحفظ عبارة المرور، كما يحدث بعد قفل شاشة جديد. اكتبها مجددًا.</string>
     <plurals name="sync_unreadable">
@@ -897,6 +902,14 @@
         <item quantity="few">ملفات %d أجهزة لا تُفتح بعبارة المرور هذه، أو لم تكتمل بعد.</item>
         <item quantity="many">ملفات %d جهازًا لا تُفتح بعبارة المرور هذه، أو لم تكتمل بعد.</item>
         <item quantity="other">ملفات %d جهاز لا تُفتح بعبارة المرور هذه، أو لم تكتمل بعد.</item>
+    </plurals>
+    <plurals name="sync_visits_left_out">
+        <item quantity="zero">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="one">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="two">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="few">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="many">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
+        <item quantity="other">تبقى أقدم الزيارات (%1$d) على هذا الجهاز. معها، سيكون الملف أكبر من أن تتم مزامنته.</item>
     </plurals>
     <string name="sync_off">متوقفة</string>
     <string name="sync_on">مفعّلة</string>
@@ -960,6 +973,13 @@
     <string name="setting_change">%1$s: %2$s</string>
     <string name="with_note">%1$s (%2$s)</string>
     <string name="language">اللغة</string>
+    <string name="website_languages">لغات المواقع</string>
+    <string name="website_languages_explanation">تُطلب من المواقع صفحات بهذه اللغات، الأولى أولًا. قائمة تختلف عن قوائم معظم الناس تجعل تمييزك عن الآخرين أسهل.</string>
+    <string name="website_languages_device">لغات الجهاز</string>
+    <string name="website_languages_add">إضافة لغة</string>
+    <string name="website_languages_reset">استخدام لغات الجهاز</string>
+    <string name="website_language_up">نقل %1$s لأعلى</string>
+    <string name="website_language_remove">إزالة %1$s</string>
     <string name="language_explanation">لغة Okapi، ويمكن أن تختلف عن لغة الجهاز</string>
     <string name="history_range_hour">آخر ساعة</string>
     <string name="history_range_days">اليوم وأمس</string>
@@ -997,6 +1017,7 @@
     <string name="custom_suggest_explanation" formatted="false">يُطلب منه تقديم اقتراحات أثناء الكتابة، مع ⁦%s⁩ مكان النص. يجب أن يكون على الموقع نفسه الذي عليه عنوان البحث.</string>
     <string name="custom_search_add">إضافة محرك بحث…</string>
     <string name="custom_search_add_site">إضافة بحث %1$s</string>
+    <string name="custom_search_add_named">إضافة %1$s، بحث %2$s</string>
     <string name="custom_search_site_failed">لا يمكن إضافة بحث %1$s</string>
     <string name="edit_search_engine">تعديل %1$s</string>
     <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل ⁦@bing cats⁩.</string>
@@ -1164,15 +1185,16 @@
     <string name="new_window">نافذة جديدة</string>
     <string name="open_in_new_window">فتح في نافذة جديدة</string>
     <string name="open_in_other_window">فتح في النافذة الأخرى</string>
-    <string name="move_to_other_window">نقل إلى النافذة الأخرى</string>
+    <string name="move_to_window">نقل إلى %1$s في النافذة الأخرى</string>
+    <string name="move_to_the_other_window">نقل إلى النافذة الأخرى</string>
     <string name="move_to_window_title">هل تريد النقل إلى %1$s؟</string>
     <string name="move_to_window_body">تُغلق علامة التبويب هذه هنا، وتُحمَّل الصفحة من جديد في %1$s، في النافذة الأخرى. ستضيع بيانات النماذج غير المحفوظة.</string>
     <string name="move_confirm">نقل</string>
     <string name="in_other_window">في النافذة الأخرى</string>
+    <string name="in_window_off_screen">في نافذة غير ظاهرة على الشاشة</string>
     <string name="opened_in_other_window">فُتح في النافذة الأخرى</string>
     <string name="extension_paused_other_window">متوقفة مؤقتًا ما دام %1$s ظاهرًا في النافذة الأخرى</string>
     <string name="extension_optional_permissions">فقط إذا سمحت بذلك</string>
-    <string name="no_window_one_profile">تعرض النافذة الثانية ملفًا شخصيًا آخر. أضف ملفًا شخصيًا أولًا.</string>
     <string name="no_window_memory">ذاكرة هذا الجهاز أقل من أن تكفي لنافذة ثانية.</string>
     <string name="no_window_room">على هذا الهاتف، ستغطي النافذة الثانية هذه النافذة. ابدأ تقسيم الشاشة أولًا.</string>
 </resources>
