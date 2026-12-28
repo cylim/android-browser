@@ -62,7 +62,8 @@ class CertificatesTest {
     /** Loads [address] in [tab] and waits for its error page: no page, no request served. */
     private fun assertRefused(tab: Tab, address: String) {
         onMain { tab.load(address) }
-        runCatching { await("refused", timeoutMs = 30_000) { tab.loadError != null && !tab.isLoading } }.onFailure {
+        // At its address: the error page of the address before stays until this load starts.
+        runCatching { await("refused", timeoutMs = 30_000) { tab.url == address && tab.loadError != null && !tab.isLoading } }.onFailure {
             throw AssertionError("not refused: title=${onMain { tab.title }} loading=${onMain { tab.isLoading }} url=${onMain { tab.url }} requests=${server.requests.size}", it)
         }
         assertEquals(ErrorPages.Kind.Insecure, onMain { tab.loadError })

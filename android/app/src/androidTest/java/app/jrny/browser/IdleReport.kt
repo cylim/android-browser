@@ -15,7 +15,7 @@ import java.util.concurrent.TimeUnit
  * What a device test that waited for Compose in vain reports: whether the screen is on, which
  * windows Android shows and which has the focus, what the keyboard does, every window of the
  * app's process with each Compose root in it and whether it waits for a layout, each Recomposer's
- * pending work, and whether the main thread still gets frames.
+ * pending work, the main thread's queue, and whether the main thread still gets frames.
  */
 object IdleReport {
     fun now(): String {
@@ -49,8 +49,12 @@ object IdleReport {
             }.onFailure { d.append("roots failed: $it\n") }
             runCatching {
                 Recomposer.runningRecomposers.value.forEach { r -> d.append("recomposer pending=${r.hasPendingWork} changes=${r.changeCount}\n") }
+                d.append("snapshot pending=${androidx.compose.runtime.snapshots.Snapshot.current.hasPendingChanges()}\n")
             }.onFailure { d.append("recomposers failed: $it\n") }
         }
+        // What waits on the main thread: Espresso waits for it to have nothing due.
+        d.append("--main queue\n")
+        android.os.Looper.getMainLooper().dump({ line -> d.append(line).append('\n') }, "  ")
         val frame = CountDownLatch(1)
         InstrumentationRegistry.getInstrumentation().runOnMainSync { Choreographer.getInstance().postFrameCallback { frame.countDown() } }
         d.append("frame came: ${frame.await(2, TimeUnit.SECONDS)}\n")
