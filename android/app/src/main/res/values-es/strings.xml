@@ -1168,7 +1168,7 @@
     <string name="bookmarks_import_already">Ya están en %1$s, así que se quedan como están: %2$d</string>
     <string name="bookmarks_import_not_web">Omitidos por no ser direcciones web que Okapi guarde: %1$d</string>
     <string name="bookmarks_import_over_limit">Omitidos porque un perfil tiene como máximo 10.000 marcadores y 1.000 carpetas: %1$d</string>
-    <string name="bookmarks_import_how">Van después de los marcadores de aquí, en el orden del archivo. Una carpeta dentro de otra entra como una carpeta con el nombre de su ruta, como \"Trabajo / Clientes\". No se carga ninguna página ni icono.</string>
+    <string name="bookmarks_import_how">Llegan después de los marcadores de aquí, en el orden del archivo. Una carpeta dentro de otra llega dentro de ella, como en el archivo. No se carga ninguna página ni icono.</string>
     <string name="bookmarks_imported">Marcadores importados</string>
     <string name="bookmarks_imported_body">Los marcadores y carpetas nuevos están al final de los marcadores de %1$s. Deshacer los quita de nuevo.</string>
     <string name="bookmarks_import_undone">La importación se deshizo: los marcadores y carpetas que añadió ya no están.</string>

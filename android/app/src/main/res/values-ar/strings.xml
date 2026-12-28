@@ -1255,7 +1255,7 @@
     <string name="bookmarks_import_already">موجودة في %1$s من قبل، فتبقى كما هي: %2$d</string>
     <string name="bookmarks_import_not_web">تُركت لأنها ليست عناوين ويب يحفظها Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">تُركت لأن الملف الشخصي يحمل 10,000 إشارة مرجعية و1,000 مجلد على الأكثر: %1$d</string>
-    <string name="bookmarks_import_how">تأتي بعد الإشارات المرجعية الموجودة هنا، بترتيب الملف. المجلد الموجود داخل مجلد آخر يأتي مجلدًا واحدًا يحمل اسم مساره، مثل \"العمل / العملاء\". لا تُحمَّل أي صفحة أو أيقونة.</string>
+    <string name="bookmarks_import_how">تأتي بعد الإشارات المرجعية الموجودة هنا، بترتيب الملف. المجلد الموجود داخل مجلد آخر يأتي داخله، كما في الملف. لا تُحمَّل أي صفحة أو أيقونة.</string>
     <string name="bookmarks_imported">استُوردت الإشارات المرجعية</string>
     <string name="bookmarks_imported_body">الإشارات المرجعية والمجلدات الجديدة في آخر الإشارات المرجعية في %1$s. التراجع يزيلها مرة أخرى.</string>
     <string name="bookmarks_import_undone">تم التراجع عن الاستيراد: أُزيلت الإشارات المرجعية والمجلدات التي أضافها.</string>

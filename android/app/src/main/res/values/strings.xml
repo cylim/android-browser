@@ -1182,7 +1182,7 @@
     <string name="bookmarks_import_already">Bookmarked in %1$s already, so left as they are: %2$d</string>
     <string name="bookmarks_import_not_web">Left out, as they aren\'t web addresses Okapi keeps: %1$d</string>
     <string name="bookmarks_import_over_limit">Left out, as a Profile holds at most 10,000 bookmarks and 1,000 Folders: %1$d</string>
-    <string name="bookmarks_import_how">They come after the bookmarks here, in the file\'s order. A Folder inside another one comes as one Folder named by its path, such as \"Work / Clients\". No page or icon is loaded.</string>
+    <string name="bookmarks_import_how">They come after the bookmarks here, in the file\'s order. A Folder inside another one comes in inside it, as in the file. No page or icon is loaded.</string>
     <string name="bookmarks_imported">Bookmarks imported</string>
     <string name="bookmarks_imported_body">The new bookmarks and Folders are at the end of %1$s\'s bookmarks. Undo takes them out again.</string>
     <string name="bookmarks_import_undone">The import is undone: the bookmarks and Folders it added are gone.</string>

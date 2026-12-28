@@ -1168,7 +1168,7 @@
     <string name="bookmarks_import_already">Già in %1$s, quindi lasciati come sono: %2$d</string>
     <string name="bookmarks_import_not_web">Esclusi perché non sono indirizzi web che Okapi conserva: %1$d</string>
     <string name="bookmarks_import_over_limit">Esclusi perché un profilo ha al massimo 10.000 segnalibri e 1.000 cartelle: %1$d</string>
-    <string name="bookmarks_import_how">Arrivano dopo i segnalibri di qui, nell\'ordine del file. Una cartella dentro un\'altra arriva come una cartella sola con il nome del suo percorso, come \"Lavoro / Clienti\". Nessuna pagina o icona viene caricata.</string>
+    <string name="bookmarks_import_how">Arrivano dopo i segnalibri presenti, nell\'ordine del file. Una cartella dentro un\'altra arriva al suo interno, come nel file. Non viene caricata nessuna pagina né icona.</string>
     <string name="bookmarks_imported">Segnalibri importati</string>
     <string name="bookmarks_imported_body">I nuovi segnalibri e le nuove cartelle sono in fondo ai segnalibri di %1$s. Annulla li toglie di nuovo.</string>
     <string name="bookmarks_import_undone">L\'importazione è annullata: i segnalibri e le cartelle che ha aggiunto non ci sono più.</string>

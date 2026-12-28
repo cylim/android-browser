@@ -1110,7 +1110,7 @@
     <string name="bookmarks_import_already">Sudah ada di %1$s, jadi dibiarkan seperti adanya: %2$d</string>
     <string name="bookmarks_import_not_web">Tidak dimasukkan karena bukan alamat web yang disimpan Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">Tidak dimasukkan karena satu profil memuat paling banyak 10.000 bookmark dan 1.000 folder: %1$d</string>
-    <string name="bookmarks_import_how">Bookmark ini masuk setelah bookmark yang ada di sini, sesuai urutan file. Folder di dalam folder lain masuk sebagai satu folder yang dinamai dengan jalurnya, misalnya \"Kerja / Klien\". Tidak ada halaman atau ikon yang dimuat.</string>
+    <string name="bookmarks_import_how">Bookmark ini masuk setelah bookmark yang ada, sesuai urutan file. Folder di dalam folder lain masuk ke dalamnya, seperti di file. Tidak ada halaman atau ikon yang dimuat.</string>
     <string name="bookmarks_imported">Bookmark diimpor</string>
     <string name="bookmarks_imported_body">Bookmark dan folder baru ada di akhir bookmark %1$s. Urungkan akan mengeluarkannya lagi.</string>
     <string name="bookmarks_import_undone">Impor diurungkan: bookmark dan folder yang ditambahkannya sudah hilang.</string>

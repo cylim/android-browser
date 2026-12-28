@@ -1110,7 +1110,7 @@
     <string name="bookmarks_import_already">%1$s에 이미 있어 그대로 두는 북마크: %2$d</string>
     <string name="bookmarks_import_not_web">Okapi가 보관하는 웹 주소가 아니어서 제외: %1$d</string>
     <string name="bookmarks_import_over_limit">프로필 하나에는 북마크 10,000개와 폴더 1,000개까지만 있어 제외: %1$d</string>
-    <string name="bookmarks_import_how">여기 있는 북마크 다음에 파일의 순서대로 들어옵니다. 다른 폴더 안의 폴더는 \"업무 / 고객\"처럼 경로를 이름으로 한 폴더 하나가 됩니다. 페이지나 아이콘은 불러오지 않습니다.</string>
+    <string name="bookmarks_import_how">여기 있는 북마크 뒤에 파일 순서대로 추가됩니다. 다른 폴더 안의 폴더는 파일에서처럼 그 폴더 안에 들어갑니다. 페이지나 아이콘은 불러오지 않습니다.</string>
     <string name="bookmarks_imported">북마크를 가져왔습니다</string>
     <string name="bookmarks_imported_body">새 북마크와 폴더는 %1$s 북마크의 끝에 있습니다. 실행취소를 누르면 다시 빠집니다.</string>
     <string name="bookmarks_import_undone">가져오기를 취소했습니다. 추가된 북마크와 폴더가 삭제되었습니다.</string>
