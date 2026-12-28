@@ -594,7 +594,7 @@
     <string name="backup_not_a_backup">Okapi のバックアップではないか、破損しています。</string>
     <string name="backup_too_new">このバックアップは新しいバージョンの Okapi で作成されました。インポートするには Okapi を更新してください。</string>
     <string name="backup_too_large">このファイルは Okapi のバックアップとしては大きすぎます。</string>
-    <string name="backup_too_large_to_save">このバックアップは大きすぎて Okapi に再びインポートできないため、保存しませんでした。「履歴を含める」をオフにするか、履歴の一部を消去して、もう一度お試しください。</string>
+    <string name="backup_too_large_to_save">このバックアップは大きすぎて Okapi に再びインポートできないため、保存しませんでした。</string>
     <string name="backup_needs_password">バックアップのパスワードを入力</string>
     <string name="backup_wrong_password">このパスワードではバックアップを開けません。</string>
     <string name="backup_open">開く</string>

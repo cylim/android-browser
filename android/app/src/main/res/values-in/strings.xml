@@ -594,7 +594,7 @@
     <string name="backup_not_a_backup">Ini bukan cadangan Okapi, atau sudah rusak.</string>
     <string name="backup_too_new">Versi Okapi yang lebih baru membuat cadangan ini. Perbarui Okapi untuk mengimpornya.</string>
     <string name="backup_too_large">File ini terlalu besar untuk menjadi cadangan Okapi.</string>
-    <string name="backup_too_large_to_save">Cadangan ini akan terlalu besar untuk diimpor kembali oleh Okapi, jadi tidak disimpan. Nonaktifkan \"Sertakan riwayat\", atau hapus sebagian riwayat dan coba lagi.</string>
+    <string name="backup_too_large_to_save">Cadangan ini akan terlalu besar untuk diimpor kembali oleh Okapi, jadi tidak disimpan.</string>
     <string name="backup_needs_password">Masukkan sandi cadangan</string>
     <string name="backup_wrong_password">Sandi ini tidak membuka cadangan.</string>
     <string name="backup_open">Buka</string>

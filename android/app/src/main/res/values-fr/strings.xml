@@ -620,7 +620,7 @@
     <string name="backup_not_a_backup">Ce n\'est pas une sauvegarde d\'Okapi, ou elle est endommagée.</string>
     <string name="backup_too_new">Une version plus récente d\'Okapi a créé cette sauvegarde. Mettez Okapi à jour pour l\'importer.</string>
     <string name="backup_too_large">Ce fichier est trop volumineux pour être une sauvegarde d\'Okapi.</string>
-    <string name="backup_too_large_to_save">Cette sauvegarde serait trop volumineuse pour qu\'Okapi la réimporte, elle n\'a donc pas été enregistrée. Désactivez « Inclure l\'historique », ou effacez une partie de l\'historique, et réessayez.</string>
+    <string name="backup_too_large_to_save">Cette sauvegarde serait trop volumineuse pour qu\'Okapi la réimporte, elle n\'a donc pas été enregistrée.</string>
     <string name="backup_needs_password">Saisissez le mot de passe de la sauvegarde</string>
     <string name="backup_wrong_password">Ce mot de passe n\'ouvre pas la sauvegarde.</string>
     <string name="backup_open">Ouvrir</string>

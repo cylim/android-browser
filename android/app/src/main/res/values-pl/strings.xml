@@ -633,7 +633,7 @@
     <string name="backup_not_a_backup">To nie jest kopia zapasowa Okapi albo jest uszkodzona.</string>
     <string name="backup_too_new">Tę kopię zapasową utworzyła nowsza wersja Okapi. Zaktualizuj Okapi, aby ją zaimportować.</string>
     <string name="backup_too_large">Ten plik jest za duży, aby był kopią zapasową Okapi.</string>
-    <string name="backup_too_large_to_save">Ta kopia zapasowa byłaby za duża, aby Okapi mógł ją ponownie zaimportować, więc nie została zapisana. Wyłącz „Uwzględnij historię” albo wyczyść część historii i spróbuj ponownie.</string>
+    <string name="backup_too_large_to_save">Ta kopia zapasowa byłaby za duża, aby Okapi mógł ją ponownie zaimportować, więc nie została zapisana.</string>
     <string name="backup_needs_password">Wpisz hasło kopii zapasowej</string>
     <string name="backup_wrong_password">To hasło nie otwiera kopii zapasowej.</string>
     <string name="backup_open">Otwórz</string>

@@ -961,6 +961,11 @@ Everything below is new in 0.1.0, in the order it landed.
 ### Fixes after round nine's review, 2026-12-29
 
 - A page goes fullscreen again when you tap its button. Since Okapi moved a fullscreen page into a view of its own, the view it left told the engine that the page had lost the focus, and the engine refused every fullscreen request. The focus now moves with the page, and the page never hears of a blur.
+- A Proofpoint link that a browser reads as another site, with a `\` or a user before its host, is no longer read through, so it can't pick a Profile by the address it carries.
+- "Load without blocking" lets the page's redirects go too, so one tap loads a site that redirects, such as example.com to www.example.com.
+- A site row in the address field's suggestions keeps its port: two pages of localhost:8080 offer http://localhost:8080/.
+- A backup too large to save no longer tells you to leave out history: it is too large without it.
+- From Android 14, nothing holds Okapi while a download waits for the network, as SPEC now says: the file goes on by itself only if Android kept the app running.
 
 ### Known limits
 

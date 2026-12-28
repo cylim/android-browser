@@ -607,7 +607,7 @@
     <string name="backup_not_a_backup">Bu bir Okapi yedeği değil veya bozuk.</string>
     <string name="backup_too_new">Bu yedeği Okapi\'nin daha yeni bir sürümü oluşturdu. İçe aktarmak için Okapi\'yi güncelleyin.</string>
     <string name="backup_too_large">Bu dosya bir Okapi yedeği olmak için çok büyük.</string>
-    <string name="backup_too_large_to_save">Bu yedek, Okapi\'nin yeniden içe aktaramayacağı kadar büyük olurdu, bu yüzden kaydedilmedi. \"Geçmişi dahil et\"i kapatın veya geçmişin bir kısmını temizleyip yeniden deneyin.</string>
+    <string name="backup_too_large_to_save">Bu yedek, Okapi\'nin yeniden içe aktaramayacağı kadar büyük olurdu, bu yüzden kaydedilmedi.</string>
     <string name="backup_needs_password">Yedeğin parolasını girin</string>
     <string name="backup_wrong_password">Bu parola yedeği açmıyor.</string>
     <string name="backup_open">Aç</string>

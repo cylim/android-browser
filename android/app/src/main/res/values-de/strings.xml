@@ -607,7 +607,7 @@
     <string name="backup_not_a_backup">Das ist keine Okapi-Sicherung, oder sie ist beschädigt.</string>
     <string name="backup_too_new">Eine neuere Version von Okapi hat diese Sicherung erstellt. Aktualisiere Okapi, um sie zu importieren.</string>
     <string name="backup_too_large">Diese Datei ist zu groß für eine Okapi-Sicherung.</string>
-    <string name="backup_too_large_to_save">Diese Sicherung wäre zu groß, um sie wieder in Okapi zu importieren, daher wurde sie nicht gespeichert. Schalte \"Verlauf einschließen\" aus oder lösche einen Teil des Verlaufs, und versuche es erneut.</string>
+    <string name="backup_too_large_to_save">Diese Sicherung wäre zu groß, um sie wieder in Okapi zu importieren, daher wurde sie nicht gespeichert.</string>
     <string name="backup_needs_password">Gib das Passwort der Sicherung ein</string>
     <string name="backup_wrong_password">Dieses Passwort öffnet die Sicherung nicht.</string>
     <string name="backup_open">Öffnen</string>

@@ -594,7 +594,7 @@
     <string name="backup_not_a_backup">Đây không phải bản sao lưu Okapi, hoặc tệp đã bị hỏng.</string>
     <string name="backup_too_new">Một phiên bản Okapi mới hơn đã tạo bản sao lưu này. Hãy cập nhật Okapi để nhập.</string>
     <string name="backup_too_large">Tệp này quá lớn để là bản sao lưu Okapi.</string>
-    <string name="backup_too_large_to_save">Bản sao lưu này sẽ quá lớn để Okapi nhập lại, nên đã không được lưu. Hãy tắt \"Bao gồm lịch sử\", hoặc xóa bớt lịch sử rồi thử lại.</string>
+    <string name="backup_too_large_to_save">Bản sao lưu này sẽ quá lớn để Okapi nhập lại, nên đã không được lưu.</string>
     <string name="backup_needs_password">Nhập mật khẩu của bản sao lưu</string>
     <string name="backup_wrong_password">Mật khẩu này không mở được bản sao lưu.</string>
     <string name="backup_open">Mở</string>

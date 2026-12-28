@@ -607,7 +607,7 @@
     <string name="backup_not_a_backup">यह Okapi बैकअप नहीं है, या खराब हो गया है।</string>
     <string name="backup_too_new">यह बैकअप Okapi के नए वर्शन ने बनाया है। इसे इंपोर्ट करने के लिए Okapi अपडेट करें।</string>
     <string name="backup_too_large">यह फ़ाइल Okapi बैकअप होने के लिए बहुत बड़ी है।</string>
-    <string name="backup_too_large_to_save">यह बैकअप इतना बड़ा होता कि Okapi इसे वापस इंपोर्ट नहीं कर पाता, इसलिए इसे सेव नहीं किया गया। \"इतिहास शामिल करें\" बंद करें, या कुछ इतिहास साफ़ करके फिर कोशिश करें।</string>
+    <string name="backup_too_large_to_save">यह बैकअप इतना बड़ा होता कि Okapi इसे वापस इंपोर्ट नहीं कर पाता, इसलिए इसे सेव नहीं किया गया।</string>
     <string name="backup_needs_password">बैकअप का पासवर्ड डालें</string>
     <string name="backup_wrong_password">यह पासवर्ड बैकअप नहीं खोलता।</string>
     <string name="backup_open">खोलें</string>

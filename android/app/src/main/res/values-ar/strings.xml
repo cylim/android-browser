@@ -659,7 +659,7 @@
     <string name="backup_not_a_backup">هذه ليست نسخة احتياطية من Okapi، أو أنها تالفة.</string>
     <string name="backup_too_new">أنشأ إصدار أحدث من Okapi هذه النسخة الاحتياطية. حدّث Okapi لاستيرادها.</string>
     <string name="backup_too_large">هذا الملف أكبر من أن يكون نسخة احتياطية من Okapi.</string>
-    <string name="backup_too_large_to_save">ستكون هذه النسخة الاحتياطية أكبر من أن يستوردها Okapi مجددًا، لذا لم تُحفظ. أوقف \"تضمين السجل\"، أو امحُ بعض السجل، وحاول مجددًا.</string>
+    <string name="backup_too_large_to_save">ستكون هذه النسخة الاحتياطية أكبر من أن يستوردها Okapi مجددًا، لذا لم تُحفظ.</string>
     <string name="backup_needs_password">أدخل كلمة مرور النسخة الاحتياطية</string>
     <string name="backup_wrong_password">كلمة المرور هذه لا تفتح النسخة الاحتياطية.</string>
     <string name="backup_open">فتح</string>

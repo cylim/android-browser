@@ -110,18 +110,24 @@ object PageRanking {
     fun withSites(query: String, ranked: List<PageCandidate>): List<PageCandidate> {
         val typed = Typed(query)
         if (typed.folded.isEmpty()) return ranked
-        val bySite = ranked.groupBy { WebAddress.hostOf(it.url) }
+        val bySite = ranked.groupBy(::siteOf)
         val added = HashSet<String>()
         return ranked.flatMap { page ->
-            val host = WebAddress.hostOf(page.url)
-            val pages = bySite[host].orEmpty()
-            val start = page.url.substringBefore("://") + "://" + host + "/"
-            val offer = host.isNotEmpty() && pages.size >= 2 && added.add(host) && pages.none { it.url == start || it.url == start.dropLast(1) } &&
+            val site = siteOf(page)
+            val pages = bySite[site].orEmpty()
+            val start = "$site/"
+            val offer = WebAddress.hostOf(page.url).isNotEmpty() && pages.size >= 2 && added.add(site) && pages.none { it.url == start || it.url == site } &&
                 matchOf(typed, Folded(start, ""))?.let { it >= Match.Word } == true
             if (!offer) return@flatMap listOf(page)
-            val site = PageCandidate(start, host.removePrefix("www."), pages.sumOf { it.visits }, pages.mapNotNull { it.lastVisited }.maxOrNull(), bookmarked = false)
-            listOf(site, page)
+            val row = PageCandidate(start, site.substringAfter("://").removePrefix("www."), pages.sumOf { it.visits }, pages.mapNotNull { it.lastVisited }.maxOrNull(), bookmarked = false)
+            listOf(row, page)
         }
+    }
+
+    /** [page]'s site: its scheme, host and port, as `http://localhost:8080`, without a user. */
+    private fun siteOf(page: PageCandidate): String {
+        val authority = page.url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#').substringAfterLast('@')
+        return page.url.substringBefore("://").lowercase() + "://" + authority.lowercase()
     }
 
     /**

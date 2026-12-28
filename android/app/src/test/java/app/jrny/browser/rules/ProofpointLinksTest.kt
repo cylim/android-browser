@@ -53,6 +53,12 @@ class ProofpointLinksTest {
             "https://urldefense.com.evil.example/v3/__https://example.com__;!!x$",
             "https://evil.example/urldefense.com/v3/__https://example.com__;!!x$",
             "https://urldefense.proofpoint.com.evil.example/v2/url?u=http-3A__a.example&d=x",
+            // A browser reads `\` as `/` and drops tabs and line breaks: these load evil.example.
+            "https://evil.example\\@urldefense.com/v3/__https://bank.example__;!!x$",
+            "https://evil.example\\urldefense.com/v3/__https://bank.example__;!!x$",
+            "https://evil.example\t\\@urldefense.com/v3/__https://bank.example__;!!x$",
+            "https://evil.example\\\n@urldefense.com/v3/__https://bank.example__;!!x$",
+            "https://evil.example@urldefense.com/v3/__https://bank.example__;!!x$",
         )) {
             assertNull(link, ProofpointLinks.carried(link))
             assertNull(link, defaults.unwrap(link))

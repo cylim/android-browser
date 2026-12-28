@@ -607,7 +607,7 @@
     <string name="backup_not_a_backup">Dit is geen back-up van Okapi, of hij is beschadigd.</string>
     <string name="backup_too_new">Een nieuwere versie van Okapi heeft deze back-up gemaakt. Werk Okapi bij om hem te importeren.</string>
     <string name="backup_too_large">Dit bestand is te groot voor een back-up van Okapi.</string>
-    <string name="backup_too_large_to_save">Deze back-up zou te groot zijn om weer in Okapi te importeren, dus hij is niet opgeslagen. Zet \"Geschiedenis meenemen\" uit, of wis een deel van de geschiedenis, en probeer het opnieuw.</string>
+    <string name="backup_too_large_to_save">Deze back-up zou te groot zijn om weer in Okapi te importeren, dus hij is niet opgeslagen.</string>
     <string name="backup_needs_password">Voer het wachtwoord van de back-up in</string>
     <string name="backup_wrong_password">Dit wachtwoord opent de back-up niet.</string>
     <string name="backup_open">Openen</string>

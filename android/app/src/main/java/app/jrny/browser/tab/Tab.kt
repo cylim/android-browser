@@ -931,8 +931,13 @@ class Tab(
 
     /** Loads the waiting page now, before uBlock Origin runs: the person chose it, on the bar that says so. */
     fun loadWithoutContentBlocker() {
-        heldByContentBlocker?.let(ContentBlockerStart::letGo)
+        val held = heldByContentBlocker ?: return
+        loadsWithoutContentBlocker = true
+        ContentBlockerStart.letGo(held)
     }
+
+    /** True from [loadWithoutContentBlocker] until the next load that isn't a redirect: the load's redirects go on unheld too. */
+    private var loadsWithoutContentBlocker = false
 
     /**
      * The shown page's password field, for the warning on a page that isn't secure (SPEC,
@@ -1967,6 +1972,8 @@ class Tab(
         if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
         // At the first start, until uBlock Origin holds the page's requests itself.
         if (!WebAddress.isWebAddress(request.uri)) return GeckoResult.allow()
+        if (from == session && !request.isRedirect) loadsWithoutContentBlocker = false
+        if (from == session && loadsWithoutContentBlocker) return GeckoResult.allow()
         return ContentBlockerStart.allow { held, waits ->
             if (from != session) return@allow
             if (waits) {

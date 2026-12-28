@@ -594,7 +594,7 @@
     <string name="backup_not_a_backup">這不是 Okapi 備份，或者已損毀。</string>
     <string name="backup_too_new">這份備份由較新版本的 Okapi 建立。請更新 Okapi 後再匯入。</string>
     <string name="backup_too_large">這個檔案太大，不可能是 Okapi 備份。</string>
-    <string name="backup_too_large_to_save">這份備份會大到 Okapi 無法再匯入，因此沒有儲存。請關閉「包含歷史紀錄」，或清除部分歷史紀錄後重試。</string>
+    <string name="backup_too_large_to_save">這份備份會大到 Okapi 無法再匯入，因此沒有儲存。</string>
     <string name="backup_needs_password">輸入備份密碼</string>
     <string name="backup_wrong_password">這組密碼無法開啟備份。</string>
     <string name="backup_open">開啟</string>

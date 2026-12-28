@@ -28,9 +28,16 @@ object ProofpointLinks {
     private val V3 = Regex("^/v3/__(.+?)__;([A-Za-z0-9_-]*)!")
     private val SINGLE_SLASH = Regex("^([a-z0-9+.-]+:/)([^/].+)", RegexOption.IGNORE_CASE)
 
-    /** True for a link of URL Defense's own hosts, which [carried] reads. */
+    /**
+     * True for a link of URL Defense's own hosts, which [carried] reads. A link with a `\`, a
+     * tab or a line break is none: a browser reads `\` as `/` and drops the others, so the site it
+     * loads may not be the host written here. Nor is one with a user before its host, which URL
+     * Defense never writes.
+     */
     fun covers(url: String): Boolean {
         if (!url.startsWith("https://", ignoreCase = true)) return false
+        if (url.any { it == '\\' || it == '\t' || it == '\n' || it == '\r' }) return false
+        if ('@' in url.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')) return false
         val host = WebAddress.hostOf(url).lowercase()
         return host == V1_V2_HOST || host == V3_HOST
     }

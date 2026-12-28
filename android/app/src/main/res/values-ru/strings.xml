@@ -633,7 +633,7 @@
     <string name="backup_not_a_backup">Это не резервная копия Okapi, или она повреждена.</string>
     <string name="backup_too_new">Эту резервную копию создала более новая версия Okapi. Обновите Okapi, чтобы её импортировать.</string>
     <string name="backup_too_large">Этот файл слишком велик для резервной копии Okapi.</string>
-    <string name="backup_too_large_to_save">Эта резервная копия была бы слишком большой, чтобы Okapi смог импортировать её обратно, поэтому она не сохранена. Выключите «Включить историю» или очистите часть истории и попробуйте снова.</string>
+    <string name="backup_too_large_to_save">Эта резервная копия была бы слишком большой, чтобы Okapi смог импортировать её обратно, поэтому она не сохранена.</string>
     <string name="backup_needs_password">Введите пароль резервной копии</string>
     <string name="backup_wrong_password">Этот пароль не открывает резервную копию.</string>
     <string name="backup_open">Открыть</string>

@@ -620,7 +620,7 @@
     <string name="backup_not_a_backup">Esto no es una copia de seguridad de Okapi, o está dañada.</string>
     <string name="backup_too_new">Una versión más nueva de Okapi creó esta copia de seguridad. Actualiza Okapi para importarla.</string>
     <string name="backup_too_large">Este archivo es demasiado grande para ser una copia de seguridad de Okapi.</string>
-    <string name="backup_too_large_to_save">Esta copia de seguridad sería demasiado grande para que Okapi la vuelva a importar, así que no se guardó. Desactiva \"Incluir historial\", o borra parte del historial, e inténtalo de nuevo.</string>
+    <string name="backup_too_large_to_save">Esta copia de seguridad sería demasiado grande para que Okapi la vuelva a importar, así que no se guardó.</string>
     <string name="backup_needs_password">Introduce la contraseña de la copia de seguridad</string>
     <string name="backup_wrong_password">Esta contraseña no abre la copia de seguridad.</string>
     <string name="backup_open">Abrir</string>

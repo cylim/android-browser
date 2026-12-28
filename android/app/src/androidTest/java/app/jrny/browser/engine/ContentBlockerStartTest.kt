@@ -91,10 +91,11 @@ class ContentBlockerStartTest {
      */
     @Test
     fun aSlowStartSaysThePageWaitsAndLoadsItUnblockedOnlyWhenAsked() {
-        TestServer(mapOf("/slow" to "<title>slow</title>")).use { server ->
+        // The page redirects, as example.com does to www.example.com: one tap lets the redirect go too.
+        TestServer(mapOf("/start" to "redirect:/slow", "/slow" to "<title>slow</title>")).use { server ->
             val tab = newTab()
             onMain { ContentBlockerStart.hold() }
-            onMain { tab.load(server.url("/slow")) }
+            onMain { tab.load(server.url("/start")) }
             compose.setContent { JrnyTheme { ContentBlockerWaitPrompt(tab) } }
             await("the page waits") { tab.waitsForContentBlocker }
             compose.onNodeWithTag("content-blocker-wait-prompt").assertDoesNotExist()

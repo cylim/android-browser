@@ -16,7 +16,7 @@ On a device, a Folder is a row with an id and the id of its parent. Between devi
 
 A path names a top-level Folder exactly as its name did. So every sync file and backup written before names its Folders as before, and the keys a device kept for its Folders and the deletes it remembers stay true.
 
-Moving a Folder to another parent changes its path. Another device then sees the Folder at its old path go, and a Folder at its new path come with the same bookmarks. This is how sync already treated a renamed Folder. Two moves of one Folder on two devices at about the same time keep the later one, as two renames do.
+Moving a Folder to another parent changes its path. Another device then sees the Folder at its old path go, and a Folder at its new path come with the same bookmarks. This is how sync already treated a renamed Folder. When two devices move one Folder at about the same time, its bookmarks follow the later move. The earlier move leaves the Folder, and every Folder inside it, empty at its new place, as two renames leave two Folders. No bookmark is lost or doubled.
 
 ### Where each part is kept
 
@@ -62,6 +62,6 @@ ADR 0007 asks for a new `version` when an older reader would misread a file. A v
 ## Consequences
 
 - The database is at version 31: `folders` has `parentId` with its foreign key and an index.
-- Okapi writes version 2 of the backup format only for nested Folders. `BackupFileTest` and `SyncItemsTest` read files of both versions.
+- Okapi writes version 2 of the backup format only for nested Folders. `BackupFileTest` and `SyncFolderTreeTest` read files of both versions.
 - The Sidebar, the Tab Overview, the Start Page, the Bookmarks panel, "Move to Folder…" and drag show and change the tree. A screen reader hears a row's level.
 - Bookmark files keep their nesting both ways.

@@ -120,6 +120,19 @@ class PageRankingTest {
     }
 
     @Test
+    fun aSiteRowKeepsThePortItsPagesCameFrom() {
+        val pages = listOf(page("http://localhost:8080/a", "A"), page("http://localhost:8080/b", "B"), page("https://localhost/c", "C"))
+        val offered = PageRanking.withSites("loc", PageRanking.rank("loc", pages, now))
+        // One row for the two pages on port 8080, none for the one page on the other port.
+        assertEquals(listOf("http://localhost:8080/"), offered.map { it.url }.filter { it.endsWith(":8080/") || it == "https://localhost/" })
+        assertEquals("localhost:8080", offered.single { it.url == "http://localhost:8080/" }.title)
+        // A visited start on that port is the site's own row already.
+        val withStart = pages + page("http://localhost:8080/", "Home")
+        val ranked = PageRanking.rank("loc", withStart, now)
+        assertEquals(ranked, PageRanking.withSites("loc", ranked))
+    }
+
+    @Test
     fun keptFoldsOfBookmarksRankAsFreshOnesAndFollowARename() {
         val bookmarks = (0 until 10_000).map { Bookmark(it.toLong(), "https://site$it.example/", "Bookmark $it") }
         val folds = PageRanking.BookmarkFolds()
