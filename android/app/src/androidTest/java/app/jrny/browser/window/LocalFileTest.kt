@@ -90,6 +90,8 @@ class LocalFileTest {
             val html = """
                 <!doctype html><html><head><title>Local page</title>
                 <link rel="stylesheet" href="${server.url("/style")}">
+                <link rel="preconnect" href="${server.url("/")}"><link rel="dns-prefetch" href="${server.url("/")}">
+                <link rel="prefetch" href="${server.url("/prefetch")}"><link rel="preload" as="image" href="${server.url("/preload")}">
                 <script src="${server.url("/script")}"></script>
                 <script>document.title = 'ran'</script>
                 </head><body onload="document.title = 'ran'">
@@ -106,6 +108,8 @@ class LocalFileTest {
             assertEquals("Local page", onMain { window.tab.title })
             // Not one request reached the web: no style, script, image, frame or refresh.
             assertEquals(emptyList<Pair<String, String>>(), server.requests.toList())
+            // Nor a connection without a request, as a preconnect opens.
+            assertEquals(0, server.connections.get())
             assertTrue(window.private && window.store.isPrivate)
             assertTrue(onMain { fileWindow()!!.window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE != 0 })
             onMain { fileWindow()!!.finish() }
