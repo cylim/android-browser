@@ -784,7 +784,7 @@
     <string name="stop_page_dialogs">Diese Website keine weiteren Dialoge zeigen lassen</string>
     <string name="image_not_available">Dieses Bild konnte nicht geladen werden</string>
     <string name="https_only">Nur sichere Verbindungen</string>
-    <string name="https_only_explanation">Seiten öffnen sich immer über https. Eine Website ohne sichere Verbindung öffnet sich erst, wenn du wählst, über http fortzufahren. Ist dies aus, versucht Okapi trotzdem zuerst https.</string>
+    <string name="https_only_explanation">Seiten öffnen sich immer über https. Eine Website ohne sichere Verbindung öffnet sich erst, wenn du wählst, über http fortzufahren. Ist dies aus, versucht Okapi zuerst https, und eine Website, die über https nicht antwortet, öffnet sich über http, markiert als Nicht sicher, außer sie hatte schon einmal eine sichere Verbindung.</string>
     <string name="trust_device_certificates">Auf diesem Gerät installierten Zertifikaten vertrauen</string>
     <string name="trust_device_certificates_explanation">Aus, bis du es einschaltest. Eine Zertifizierungsstelle, die du, deine Arbeit oder deine Schule in den Android-Einstellungen installiert hat, kann dann für jede Website bürgen, und wer ihren Schlüssel hat, kann deine sicheren Seiten lesen und ändern. Schalte es nur ein, wenn ein Netzwerk, dem du vertraust, es braucht.</string>
     <string name="error_http_only_title">Keine sichere Verbindung</string>

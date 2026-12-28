@@ -764,7 +764,7 @@
     <string name="stop_page_dialogs">Jangan izinkan situs ini menampilkan dialog lagi</string>
     <string name="image_not_available">Gambar ini tidak dapat dimuat</string>
     <string name="https_only">Hanya koneksi aman</string>
-    <string name="https_only_explanation">Halaman selalu dibuka melalui https. Situs tanpa koneksi aman tidak dibuka sampai Anda memilih melanjutkan melalui http. Jika nonaktif, Okapi tetap mencoba https terlebih dahulu.</string>
+    <string name="https_only_explanation">Halaman selalu dibuka melalui https. Situs tanpa koneksi aman tidak dibuka sampai Anda memilih melanjutkan melalui http. Jika nonaktif, Okapi mencoba https terlebih dahulu, dan situs yang tidak menjawab melalui https dibuka melalui http dengan tanda Tidak aman, kecuali situs itu pernah punya koneksi aman.</string>
     <string name="trust_device_certificates">Percayai sertifikat yang dipasang di perangkat ini</string>
     <string name="trust_device_certificates_explanation">Nonaktif kecuali Anda mengaktifkannya. Otoritas sertifikat yang dipasang di setelan Android, oleh Anda, kantor, atau sekolah Anda, lalu dapat menjamin situs apa pun, dan siapa pun yang memegang kuncinya dapat membaca dan mengubah halaman aman Anda. Aktifkan hanya saat jaringan yang Anda percayai memerlukannya.</string>
     <string name="error_http_only_title">Tidak ada koneksi aman</string>

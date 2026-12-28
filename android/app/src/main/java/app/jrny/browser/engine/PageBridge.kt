@@ -272,11 +272,13 @@ class PageBridge(
         val session = attached ?: return
         val from = port ?: return
         val site = android.net.Uri.parse(from.sender.url).host.orEmpty()
+        // The page fills only the fields it told as this set.
+        val set = message.optInt("set")
         PageFields.report(session, PageFields.parse(message, site) { values ->
             if (port == from && values.isNotEmpty()) {
                 val fill = JSONObject()
                 values.forEach { (index, value) -> fill.put(index.toString(), value) }
-                from.postMessage(JSONObject().put("type", "fill").put("values", fill))
+                from.postMessage(JSONObject().put("type", "fill").put("values", fill).put("set", set))
             }
         })
     }

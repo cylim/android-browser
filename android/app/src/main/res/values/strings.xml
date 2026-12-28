@@ -813,7 +813,7 @@
     <string name="image_not_available">This image couldn\'t be loaded</string>
     <!-- Secure connections (SPEC, "Secure connections"). -->
     <string name="https_only">Only secure connections</string>
-    <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi still tries https first.</string>
+    <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi tries https first, and a site that doesn\'t answer over https opens over http, marked Not secure, unless it had a secure connection before.</string>
     <string name="trust_device_certificates">Trust certificates installed on this device</string>
     <string name="trust_device_certificates_explanation">Off unless you turn it on. A certificate authority installed in Android\'s settings, by you, your work or your school, can then vouch for any site, and whoever holds its key can read and change your secure pages. Turn it on only when a network you trust needs it.</string>
     <string name="error_http_only_title">No secure connection</string>

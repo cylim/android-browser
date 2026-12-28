@@ -43,7 +43,7 @@ var okapiQuestions = {};
     } else if (message.type === "cookieNotices") {
       okapiCookieNotices.set(message.hide);
     } else if (message.type === "fill") {
-      okapiFields.fill(message.values);
+      okapiFields.fill(message.values, message.set);
     } else if (message.type === "zoom") {
       browser.runtime.sendMessage({ type: "zoom", zoom: message.zoom }).catch(() => {});
     } else if (message.type === "fetch") {

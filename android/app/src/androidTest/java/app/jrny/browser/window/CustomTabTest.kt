@@ -157,7 +157,8 @@ class CustomTabTest {
                 TestCustomTabClient.start(context, server.url("/checkout"), false)
                 val tab = shown(server.url("/checkout")).tab
                 await("the checkout page loaded") { tab.title == "checkout" && !tab.isLoading }
-                await("the page on screen") { SessionViews.viewOf(tab.session) != null }
+                // The rule's clock drives every composition here, the Custom Tab's too, so let it run.
+                compose.waitUntil(10_000) { SessionViews.viewOf(tab.session) != null }
                 val host = android.net.Uri.parse(server.url("/checkout")).host!!
                 assertEquals(CheckoutForms.expected(host), CheckoutForms.tapName(tab))
                 CheckoutForms.pickTestAddress()

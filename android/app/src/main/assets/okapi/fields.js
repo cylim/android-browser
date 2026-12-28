@@ -24,6 +24,13 @@ var okapiFields = (() => {
   let passkeyTold = false;
   // The fields the app heard of last, by the index it knows them by.
   let shown = [];
+  // Which of [shown] had the focus when the app heard of them.
+  let shownFocus = -1;
+  // The last fields the app heard of, kept after the focus leaves them: picking what to fill
+  // can take the focus away before the fill arrives. [filling] numbers them, and a fill names
+  // the fields it is for.
+  let filling = [];
+  let fillingSet = 0;
 
   function token(element) {
     const words = (element.getAttribute("autocomplete") || "").toLowerCase().trim().split(/\s+/);
@@ -76,23 +83,36 @@ var okapiFields = (() => {
     post({ type: "passkey" });
   }
 
-  function report() {
-    const focused = focusedElement();
-    reportPasskey(focused);
-    if (!fillable(focused) || !visible(focused)) {
-      if (shown.length) post({ type: "fields", fields: [], focused: -1 });
-      shown = [];
-      return;
-    }
+  // The fillable fields of the form [focused] is in, or none.
+  function fieldsAround(focused) {
+    if (!fillable(focused) || !visible(focused)) return [];
     const form = focused.form;
     // The engine describes a form with a password field itself, a sign-in or a new account.
-    if ((form || document).querySelector("input[type=password]")) return;
+    if ((form || document).querySelector("input[type=password]")) return [];
     const fields = [...(form || document).querySelectorAll("input, select, textarea")]
       .filter((element) => (form || !element.form) && fillable(element) && visible(element))
       .slice(0, MAX_FIELDS);
-    if (!fields.includes(focused)) return;
+    return fields.includes(focused) ? fields : [];
+  }
+
+  function report() {
+    const focused = focusedElement();
+    reportPasskey(focused);
+    const fields = fieldsAround(focused);
+    if (!fields.length) {
+      if (shown.length) post({ type: "fields", fields: [], focused: -1 });
+      shown = [];
+      shownFocus = -1;
+      return;
+    }
+    // The same fields told again would be new ones to Android, and its fill for them would be lost.
+    const focus = fields.indexOf(focused);
+    if (focus === shownFocus && fields.length === shown.length && fields.every((field, i) => field === shown[i])) return;
     shown = fields;
-    post({ type: "fields", fields: fields.map(describe), focused: fields.indexOf(focused) });
+    shownFocus = focus;
+    filling = fields;
+    fillingSet++;
+    post({ type: "fields", fields: fields.map(describe), focused: focus, set: fillingSet });
   }
 
   function setValue(element, value) {
@@ -108,10 +128,11 @@ var okapiFields = (() => {
     element.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
-  // [values]: index of the field to its value, as the person picked it.
-  function fill(values) {
+  // [values]: index of the field to its value, as the person picked it, for the fields told as [set].
+  function fill(values, set) {
+    if (set !== fillingSet) return;
     for (const [index, value] of Object.entries(values || {})) {
-      const element = shown[Number(index)];
+      const element = filling[Number(index)];
       if (element && element.isConnected && typeof value === "string" && fillable(element) && visible(element)) setValue(element, value);
     }
   }

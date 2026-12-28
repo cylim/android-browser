@@ -804,7 +804,7 @@
     <string name="stop_page_dialogs">Empêcher ce site d\'afficher d\'autres boîtes de dialogue</string>
     <string name="image_not_available">Impossible de charger cette image</string>
     <string name="https_only">Connexions sécurisées uniquement</string>
-    <string name="https_only_explanation">Les pages s\'ouvrent toujours en https. Un site sans connexion sécurisée ne s\'ouvre pas tant que vous ne choisissez pas de continuer en http. Désactivé, Okapi essaie quand même https d\'abord.</string>
+    <string name="https_only_explanation">Les pages s\'ouvrent toujours en https. Un site sans connexion sécurisée ne s\'ouvre pas tant que vous ne choisissez pas de continuer en http. Désactivé, Okapi essaie d\'abord https, et un site qui ne répond pas en https s\'ouvre en http, marqué Non sécurisé, sauf s\'il avait déjà eu une connexion sécurisée.</string>
     <string name="trust_device_certificates">Faire confiance aux certificats installés sur cet appareil</string>
     <string name="trust_device_certificates_explanation">Désactivé tant que vous ne l\'activez pas. Une autorité de certification installée dans les paramètres d\'Android, par vous, votre travail ou votre école, peut alors se porter garante de n\'importe quel site, et qui détient sa clé peut lire et modifier vos pages sécurisées. Activez-le seulement quand un réseau de confiance en a besoin.</string>
     <string name="error_http_only_title">Pas de connexion sécurisée</string>

@@ -824,7 +824,7 @@
     <string name="stop_page_dialogs">Nie pozwalaj tej witrynie pokazywać kolejnych okien dialogowych</string>
     <string name="image_not_available">Nie udało się wczytać tego obrazu</string>
     <string name="https_only">Tylko bezpieczne połączenia</string>
-    <string name="https_only_explanation">Strony zawsze otwierają się przez https. Witryna bez bezpiecznego połączenia nie otworzy się, dopóki nie wybierzesz kontynuowania przez http. Po wyłączeniu Okapi i tak najpierw próbuje https.</string>
+    <string name="https_only_explanation">Strony zawsze otwierają się przez https. Witryna bez bezpiecznego połączenia nie otworzy się, dopóki nie wybierzesz kontynuowania przez http. Po wyłączeniu Okapi najpierw próbuje https, a witryna, która nie odpowiada przez https, otwiera się przez http z oznaczeniem Niezabezpieczone, chyba że miała już wcześniej bezpieczne połączenie.</string>
     <string name="trust_device_certificates">Ufaj certyfikatom zainstalowanym na tym urządzeniu</string>
     <string name="trust_device_certificates_explanation">Wyłączone, dopóki tego nie włączysz. Urząd certyfikacji zainstalowany w ustawieniach Androida, przez Ciebie, pracę lub szkołę, może wtedy poręczyć za każdą witrynę, a kto ma jego klucz, może czytać i zmieniać Twoje bezpieczne strony. Włącz tylko wtedy, gdy potrzebuje tego sieć, której ufasz.</string>
     <string name="error_http_only_title">Brak bezpiecznego połączenia</string>

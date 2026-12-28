@@ -784,7 +784,7 @@
     <string name="stop_page_dialogs">Bu sitenin başka iletişim kutusu göstermesini engelle</string>
     <string name="image_not_available">Bu görsel yüklenemedi</string>
     <string name="https_only">Yalnızca güvenli bağlantılar</string>
-    <string name="https_only_explanation">Sayfalar her zaman https üzerinden açılır. Güvenli bağlantısı olmayan bir site, http ile devam etmeyi seçmedikçe açılmaz. Kapalıyken Okapi yine de önce https\'yi dener.</string>
+    <string name="https_only_explanation">Sayfalar her zaman https üzerinden açılır. Güvenli bağlantısı olmayan bir site, http ile devam etmeyi seçmedikçe açılmaz. Kapalıyken Okapi önce https\'yi dener ve https üzerinden yanıt vermeyen bir site, daha önce güvenli bağlantısı olmadıysa, Güvenli değil işaretiyle http üzerinden açılır.</string>
     <string name="trust_device_certificates">Bu cihaza yüklenen sertifikalara güven</string>
     <string name="trust_device_certificates_explanation">Siz açana kadar kapalıdır. Açıkken sizin, işyerinizin veya okulunuzun Android ayarlarına yüklediği bir sertifika yetkilisi her siteye kefil olabilir ve anahtarına sahip olan kişi güvenli sayfalarınızı okuyup değiştirebilir. Yalnızca güvendiğiniz bir ağ gerektirdiğinde açın.</string>
     <string name="error_http_only_title">Güvenli bağlantı yok</string>

@@ -804,7 +804,7 @@
     <string name="stop_page_dialogs">Não deixar este site mostrar mais caixas de diálogo</string>
     <string name="image_not_available">Não foi possível carregar esta imagem</string>
     <string name="https_only">Somente conexões seguras</string>
-    <string name="https_only_explanation">As páginas sempre abrem por https. Um site sem conexão segura não abre até você escolher continuar por http. Desativado, o Okapi ainda tenta https primeiro.</string>
+    <string name="https_only_explanation">As páginas sempre abrem por https. Um site sem conexão segura não abre até você escolher continuar por http. Desativado, o Okapi tenta https primeiro, e um site que não responde por https abre por http, marcado como Não seguro, a menos que já tenha tido uma conexão segura.</string>
     <string name="trust_device_certificates">Confiar nos certificados instalados neste dispositivo</string>
     <string name="trust_device_certificates_explanation">Desativado até você ativar. Uma autoridade certificadora instalada nas configurações do Android, por você, seu trabalho ou sua escola, pode então garantir qualquer site, e quem tem a chave dela pode ler e alterar suas páginas seguras. Ative só quando uma rede em que você confia precisar.</string>
     <string name="error_http_only_title">Sem conexão segura</string>

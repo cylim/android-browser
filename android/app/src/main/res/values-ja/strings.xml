@@ -764,7 +764,7 @@
     <string name="stop_page_dialogs">このサイトにこれ以上ダイアログを表示させない</string>
     <string name="image_not_available">この画像を読み込めませんでした</string>
     <string name="https_only">安全な接続のみ</string>
-    <string name="https_only_explanation">ページは常に https で開きます。安全な接続がないサイトは、http で続行すると選ぶまで開きません。オフでも、Okapi はまず https を試します。</string>
+    <string name="https_only_explanation">ページは常に https で開きます。安全な接続がないサイトは、http で続行すると選ぶまで開きません。オフの場合、Okapi はまず https を試し、https で応答しないサイトは「安全ではありません」と表示して http で開きます。以前に安全な接続があったサイトは除きます。</string>
     <string name="trust_device_certificates">このデバイスにインストールされた証明書を信頼する</string>
     <string name="trust_device_certificates_explanation">オンにするまではオフです。オンにすると、あなたや職場、学校が Android の設定にインストールした認証局がどのサイトでも保証でき、その鍵を持つ人は安全なページを読んだり変えたりできます。信頼できるネットワークで必要なときだけオンにしてください。</string>
     <string name="error_http_only_title">安全な接続がありません</string>

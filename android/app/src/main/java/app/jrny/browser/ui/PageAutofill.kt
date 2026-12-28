@@ -14,6 +14,7 @@ import app.jrny.browser.engine.FieldSet
 import app.jrny.browser.engine.PageField
 import androidx.compose.runtime.compositionLocalOf
 import app.jrny.browser.engine.PageFields
+import org.mozilla.geckoview.Autofill
 import org.mozilla.geckoview.GeckoSession
 import org.mozilla.geckoview.GeckoView
 
@@ -29,7 +30,8 @@ import org.mozilla.geckoview.GeckoView
  * The engine describes only a form with a password field. The address, name, phone, card and
  * one-time code fields of any other form, which the page reports ([PageFields]), are described
  * here as virtual children of this view: what each is for and where, never what is typed in
- * them, so a password manager can fill them but is never offered to save them.
+ * them, so a password manager can fill them but is never offered to save them. Never a
+ * Private Tab's, whatever "Password manager in Private Tabs" says: that is for its sign-ins.
  */
 class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.Listener {
     init {
@@ -55,7 +57,7 @@ class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.List
         super.dispatchProvideAutofillStructure(structure, flags)
         val pages = mutableListOf<GeckoView>().also { shownPages(this, it) }
         if (pages.isEmpty()) return
-        val sets = pages.mapNotNull { page -> page.session?.let(PageFields::of)?.let { page to it } }
+        val sets = pagesWithFields().mapNotNull { page -> page.session?.let(PageFields::of)?.let { page to it } }
         val first = structure.addChildCount(pages.size + sets.sumOf { it.second.fields.size })
         pages.forEachIndexed { i, page -> page.dispatchProvideAutofillStructure(structure.newChild(first + i), flags) }
         val root = structure.autofillId ?: return
@@ -105,7 +107,7 @@ class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.List
     }
 
     override fun fieldsChanged(session: GeckoSession, set: FieldSet?) {
-        val page = mutableListOf<GeckoView>().also { shownPages(this, it) }.firstOrNull { it.session == session } ?: return
+        val page = pagesWithFields().firstOrNull { it.session == session } ?: return
         val manager = context.getSystemService(AutofillManager::class.java) ?: return
         entered?.let { manager.notifyViewExited(this, it) }
         entered = null
@@ -118,8 +120,7 @@ class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.List
 
     /** The shown pages' field sets, with the field each of this view's virtual ids stands for. */
     private fun field(virtualId: Int): Pair<FieldSet, Int>? {
-        val pages = mutableListOf<GeckoView>().also { shownPages(this, it) }
-        return pages.firstNotNullOfOrNull { page ->
+        return pagesWithFields().firstNotNullOfOrNull { page ->
             page.session?.let(PageFields::of)?.let { set -> set.fields.indices.firstOrNull { virtualId(set, it) == virtualId }?.let { set to it } }
         }
     }
@@ -140,6 +141,10 @@ class PageAutofillRoot(context: Context) : FrameLayout(context), PageFields.List
     }
 
     override fun isVisibleToUserForAutofill(virtualId: Int): Boolean = field(virtualId) != null || super.isVisibleToUserForAutofill(virtualId)
+
+    /** The shown pages whose fields of their own Okapi describes: never a Private Tab's. */
+    private fun pagesWithFields(): List<GeckoView> =
+        mutableListOf<GeckoView>().also { shownPages(this, it) }.filter { it.session?.settings?.usePrivateMode == false }
 
     private fun shownPages(view: View, into: MutableList<GeckoView>) {
         if (!view.isShown) return
@@ -164,11 +169,44 @@ val LocalPrivatePasswordFill = compositionLocalOf { false }
  * nothing about a Private Tab goes to another app, a password manager included. Unless the
  * person lets the password manager fill there ([privateFill]): then it is handed the page's
  * fields and its site. Not what they hold: Android leaves that out of every fill request, as
- * GeckoView marks no field safe to hand over. And Android never offers to save what is typed
- * in a Private Tab: GeckoView reports no sent sign-in of a private page (AutofillTest).
+ * GeckoView marks no field safe to hand over. And Android is never told what is typed there or
+ * that a sign-in was sent, so it never offers to save it ([FillOnly]).
  */
 internal fun pageAutofill(view: GeckoView, private: Boolean, privateFill: Boolean) {
     val takesPart = !private || privateFill
+    // The view puts its own delegate back only where none is set.
+    releaseFillOnly(view)
     view.autofillEnabled = takesPart
+    val session = view.session
+    if (private && privateFill && session != null) session.autofillDelegate?.let { session.autofillDelegate = FillOnly(it) }
     view.importantForAutofill = if (takesPart) View.IMPORTANT_FOR_AUTOFILL_AUTO else View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
+}
+
+/**
+ * Hands Android a Private Tab's fields to fill, and nothing more: not what the person types in
+ * them, and not that the form was sent, which would have Android offer to save the sign-in.
+ * GeckoView does tell it both for a private page (AutofillTest).
+ */
+internal class FillOnly(val view: Autofill.Delegate) : Autofill.Delegate {
+    override fun onSessionStart(session: GeckoSession) = view.onSessionStart(session)
+
+    override fun onSessionCommit(session: GeckoSession, node: Autofill.Node, data: Autofill.NodeData) = view.onSessionCancel(session)
+
+    override fun onSessionCancel(session: GeckoSession) = view.onSessionCancel(session)
+
+    override fun onNodeAdd(session: GeckoSession, node: Autofill.Node, data: Autofill.NodeData) = view.onNodeAdd(session, node, data)
+
+    override fun onNodeRemove(session: GeckoSession, node: Autofill.Node, data: Autofill.NodeData) = view.onNodeRemove(session, node, data)
+
+    override fun onNodeUpdate(session: GeckoSession, node: Autofill.Node, data: Autofill.NodeData) {}
+
+    override fun onNodeFocus(session: GeckoSession, node: Autofill.Node, data: Autofill.NodeData) = view.onNodeFocus(session, node, data)
+
+    override fun onNodeBlur(session: GeckoSession, node: Autofill.Node, data: Autofill.NodeData) = view.onNodeBlur(session, node, data)
+}
+
+/** Takes [FillOnly] off [view]'s session, as the view itself takes off and puts back only its own delegate. */
+internal fun releaseFillOnly(view: GeckoView) {
+    val session = view.session ?: return
+    (session.autofillDelegate as? FillOnly)?.let { session.autofillDelegate = it.view }
 }

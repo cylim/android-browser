@@ -197,8 +197,10 @@ class AutofillTest {
         CheckoutForms.assertFilled(tab)
     }
 
+    /** Not even with "Password manager in Private Tabs" on, which is for a Private Tab's sign-ins. */
     @Test
     fun aPrivateTabsCheckoutFormIsNotHandedToThePasswordManager() {
+        compose.activityRule.scenario.onActivity { activity -> activity.browser!!.updateSettings { it.copy(privatePasswordFill = true) } }
         val url = CheckoutForms.server().also { server = it }.url("/checkout")
         compose.activityRule.scenario.onActivity { it.browser!!.run { openInPrivateTab(active.value!!.profile, url) } }
         var tab: Tab? = null

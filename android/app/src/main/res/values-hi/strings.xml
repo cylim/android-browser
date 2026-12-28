@@ -784,7 +784,7 @@
     <string name="stop_page_dialogs">इस साइट को और डायलॉग न दिखाने दें</string>
     <string name="image_not_available">यह इमेज लोड नहीं हो सकी</string>
     <string name="https_only">केवल सुरक्षित कनेक्शन</string>
-    <string name="https_only_explanation">पेज हमेशा https पर खुलते हैं। बिना सुरक्षित कनेक्शन वाली साइट तब तक नहीं खुलती जब तक आप http पर जारी रखना न चुनें। बंद होने पर भी Okapi पहले https आज़माता है।</string>
+    <string name="https_only_explanation">पेज हमेशा https पर खुलते हैं। बिना सुरक्षित कनेक्शन वाली साइट तब तक नहीं खुलती जब तक आप http पर जारी रखना न चुनें। बंद होने पर Okapi पहले https आज़माता है, और जो साइट https पर जवाब नहीं देती वह http पर असुरक्षित के निशान के साथ खुलती है, जब तक उसका पहले सुरक्षित कनेक्शन न रहा हो।</string>
     <string name="trust_device_certificates">इस डिवाइस पर इंस्टॉल किए गए सर्टिफ़िकेट पर भरोसा करें</string>
     <string name="trust_device_certificates_explanation">जब तक आप इसे चालू न करें, यह बंद रहता है। तब Android की सेटिंग में आपके, आपके दफ़्तर या स्कूल द्वारा इंस्टॉल की गई सर्टिफ़िकेट अथॉरिटी किसी भी साइट की पुष्टि कर सकती है, और जिसके पास उसकी कुंजी है वह आपके सुरक्षित पेज पढ़ और बदल सकता है। इसे तभी चालू करें जब किसी भरोसेमंद नेटवर्क को इसकी ज़रूरत हो।</string>
     <string name="error_http_only_title">कोई सुरक्षित कनेक्शन नहीं</string>

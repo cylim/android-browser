@@ -764,7 +764,7 @@
     <string name="stop_page_dialogs">이 사이트가 대화상자를 더 표시하지 못하게 하기</string>
     <string name="image_not_available">이 이미지를 로드할 수 없습니다</string>
     <string name="https_only">안전한 연결만 사용</string>
-    <string name="https_only_explanation">페이지를 항상 https로 엽니다. 안전한 연결이 없는 사이트는 http로 계속하기를 선택할 때까지 열리지 않습니다. 꺼도 Okapi는 먼저 https를 시도합니다.</string>
+    <string name="https_only_explanation">페이지를 항상 https로 엽니다. 안전한 연결이 없는 사이트는 http로 계속하기를 선택할 때까지 열리지 않습니다. 끄면 Okapi는 먼저 https를 시도하고, https로 응답하지 않는 사이트는 안전하지 않음 표시와 함께 http로 엽니다. 전에 안전한 연결이 있었던 사이트는 예외입니다.</string>
     <string name="trust_device_certificates">이 기기에 설치된 인증서 신뢰</string>
     <string name="trust_device_certificates_explanation">직접 켜기 전에는 꺼져 있습니다. 켜면 나, 직장 또는 학교가 Android 설정에 설치한 인증 기관이 어떤 사이트든 보증할 수 있고, 그 키를 가진 사람은 보안 페이지를 읽고 바꿀 수 있습니다. 신뢰하는 네트워크에서 필요할 때만 켜세요.</string>
     <string name="error_http_only_title">안전한 연결 없음</string>
