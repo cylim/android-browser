@@ -1,0 +1,101 @@
+# EnterLoginForRealm3 in each language of GeckoView 162 (omni.ja, chrome/<locale>/.../commonDialogs.properties).
+# The engine writes its HTTP sign-in message with it: %1$S is the realm, %2$S the host. Mozilla Public License 2.0.
+ach	%2$S tye kakwayo nyingi me tic ki mungi me donyo. Kakube ne waco ni: “%1$S”
+an	Lo proxy %2$S ye demandando un nombre d'usuario y una clau. O puesto diz: "%1$S"
+ar	يطلب الوسيط %2$S اسم مستخدم و كلمة سر. الموقع يقول: ”%1$S“
+ast	%2$S is requesting your username and password. The site says: “%1$S”
+az	%2$S istifadəçi adınızı və parolunuzu istəyir. Saytın dediyi: “%1$S”
+be	%2$S запытвае імя карыстальніка і пароль. Сайт паведамляе: “%1$S”
+bg	%2$S пита за вашето потребителско име и парола. Сайтът казва: „%1$S“
+bn	%2$S আপনার নাম এবং পাসওয়ার্ড জানতে অনুরোধ করছে। সাইটটি বলছে: "%1$S"
+br	Emañ ar proksi %2$S oc'h azgoulenn un anv arveriad hag ur ger-tremen. Emañ al lec'hienn o lavarout: “%1$S”
+bs	%2$S zahtijeva vaše korisničko ime i lozinku. Stranica kaže: “%1$S”
+cak	%2$S nuk'utuj rub'i' winäq chuqa' jun ewan tzij. Ri ruxaq k'amaya'l nub'ij: “%1$S”
+ca	%2$S sol·licita el vostre nom d'usuari i contrasenya. El lloc diu: «%1$S»
+cs	%2$S požaduje vaše uživatelské jméno a heslo. Sdělení serveru: „%1$S“
+cy	Mae %2$S yn gofyn am enw defnyddiwr a chyfrinair. Mae'r wefan yn dweud: “%1$S”
+da	%2$S beder om brugernavn og adgangskode.\n\nWebstedet siger: "%1$S"
+de	%2$S verlangt einen Benutzernamen und ein Passwort. Ausgabe der Website: "%1$S"
+dsb	%2$S pomina wužywaŕske mě a gronidło. Sedło groni: "%1$S"
+el	Το %2$S ζητά το όνομα χρήστη και τον κωδικό πρόσβασής σας. Ο ιστότοπος αναφέρει: «%1$S»
+en-CA	%2$S is requesting your username and password. The site says: “%1$S”
+en-GB	%2$S is requesting your username and password. The site says: “%1$S”
+en-US	%2$S is requesting your username and password. The site says: “%1$S”
+eo	%2$S petas vian nomon de uzanto kaj pasvorton. La retejo diras: “%1$S”
+es-AR	%2$S está pidiendo usuario y contraseña. El sitio dice: “%1$S”
+es-CL	%2$S está solicitando tu usuario y contraseña. El sitio dice: “%1$S”
+es-ES	%2$S solicita su nombre de usuario y contraseña. El sitio dice: “%1$S”
+es-MX	%2$S está solicitando tu nombre de usuario y contraseña. El sitio dice: “%1$S”
+et	Sait aadressil %2$S nõuab kasutajanime ja parooli. Teade saidilt: “%1$S”
+eu	%2$S guneak erabiltzaile-izen eta pasahitza eskatzen ditu. Guneak hau dio: "%1$S"
+fa	%2$S درخواست نام‌کاربری و گذرواژهٔ شما را داده است. سایت می‌گوید: «%1$S»
+ff	%2$S ena naamnii innde kuutoro maa e finnde. Lowre ndee wiyi: “%1$S”
+fi	%2$S pyytää käyttäjätunnusta ja salasanaa. Sivusto sanoo: ”%1$S”
+fr	Le site %2$S demande un nom d’utilisateur et un mot de passe. Le site indique : « %1$S »
+fy-NL	%2$S fersiket in brûkersnamme en wachtwurd. De website meldt: ‘%1$S’
+ga-IE	Tá %2$S ag iarraidh ainm úsáideora agus focal faire uait. Deir an suíomh: “%1$S”
+gd	Tha am progsaidh %2$S ag iarraidh ainm-cleachdaiche is facal-faire. Tha an làrach ag ràdh: “%1$S”
+gl	%2$S solicita o seu nome de usuario e o contrasinal. O sitio di: «%1$S»
+gn	%2$S ojerure poruhára réra ha avei ñe’ẽñemi. Pe tenda he’i: “%1$S”
+gu-IN	%2$S તમારું વપરાશકર્તા નામ અને પાસવર્ડની વિનંતી કરી રહ્યું છે. આ સાઇટ કહે છે: “%1$S”
+he	השרת %2$S מבקש את שם המשתמש והססמה שלך. מהאתר נמסר: “%1$S”
+hi-IN	%2$S आपके उपयोक्तानाम और कूटशब्द का आग्रह कर रहा है. साइट कहता है: “%1$S”
+hr	%2$S zahtijeva korisničko ime i lozinku. Stranica vraća odgovor: "%1$S"
+hsb	%2$S žada sej waše wužiwarske mjeno a hesło. Sydło praji: “%1$S”
+hu	A(z) %2$S felhasználónevet és jelszót kér. A webhely üzenete: „%1$S”
+hy-AM	%2$S-ը պահանջում է օգտագործողի անուն և գաղտնաբառ: Կայքը հաղորդում է` "%1$S"
+ia	%2$S require tu nomine de usator e contrasigno. Le sito dice: “%1$S”
+id	%2$S meminta nama pengguna dan sandi Anda. Situs ini mengatakan: “%1$S”
+is	%2$S er að biðja um notandanafn þitt og lykilorð. Vefsvæðið segir: “%1$S”
+it	%2$S richiede un nome utente e una password. Il sito riporta: “%1$S”
+ja	%2$S がユーザー名とパスワードを要求しています。サイトからのメッセージ: “%1$S”
+kab	%2$S yessutur isem-inek akked d wawal-inek uffir. Asmel yeqqaṛ: “%1$S”
+ka	%2$S ითხოვს მომხმარებლის სახელსა და პაროლს. საიტი გამცნობთ: “%1$S”
+kk	%2$S проксиі сіздің пайдаланушы атын мен паролін сұраған. Сайт айтады: "%1$S"
+km	%2$S is requesting your username and password. The site says: “%1$S”
+kn	%2$S ಎಂಬ ಪ್ರಾಕ್ಸಿಯು ಒಂದು ಬಳಕೆದಾರ ಪದ ಹಾಗು ಗುಪ್ತಪದಕ್ಕಾಗಿ ಮನವಿ ಸಲ್ಲಿಸಿದೆ. ತಾಣವು ಹೀಗೆ ಹೇಳುತ್ತದೆ: "“%1$S”
+ko	%2$S 서버가 사용자 이름과 비밀번호를 요청하고 있습니다. 사이트 메시지: “%1$S”
+lij	%2$S o domanda o teu nomme utente e paròlla segreta. O scito o dixe: “%1$S”
+lo	%2$S ກຳລັງຮ້ອງຂໍຊື່ຜູ້ໃຊ້ ແລະ ລະຫັດຜ່ານຂອງທ່ານ. ເວັບໄຊຕ໌ສະແດງ: “%1$S”
+ltg	%2$S pīprosa lītuotuojvuordu i paroli. Lopa soka: “%1$S”
+lt	Serveris %2$S reikalauja jūsų vardo ir slaptažodžio. Svetainės pranešimas: „%1$S“
+lv	%2$S pieprasa lietotājvārdu un paroli. Lapa saka: “%1$S”
+meh	%2$S is requesting your username and password. The site says: “%1$S”
+mix	%2$S is requesting your username and password. The site says: “%1$S”
+ml	%2$S താങ്ങളുടെ ഉപയോക്തൃപ്പേരും ഒളിവാക്കും ആവിശ്യപ്പെടുന്നു. ഈ വെബിടം ഇതാണു് പറയുന്നുതു്:  “%1$S”
+mr	%2$S वापरकर्तानाव व गुप्तशब्दासाठी विनंती करत आहे. स्थळ असे म्हणते: "%1$S"
+ms	%2$S meminta nama pengguna dan kata laluan anda. Laman ini menyatakan: “%1$S”
+my	%2$S သည်သင့် သုံးဆွဲသူအမည်နှင့် စကားဝှက်အားတောင်းခံနေသညှ်။ “%1$S” ဟုလည်းပြောသှ်။
+nb-NO	%2$S ber om brukernavn og passord. Nettstedet sier: «%1$S»
+ne-NP	%2$S ले प्रयोगकर्ता नाम र गोप्यशब्द अनुरोध गरिरहेको छ। साइट भन्छ: "%1$S"
+nl	%2$S vraagt om uw gebruikersnaam en wachtwoord. De website meldt: ‘%1$S’
+nn-NO	%2$S ber om brukarnamn og passord. Nettstaden seier: «%1$S»
+oc	Lo proxy %2$S demanda un nom d'utilizaire e un senhal. Lo site indica : « %1$S »
+pa-IN	%2$S ਤੁਹਾਡੇ ਵਰਤੋਂਕਾਰ-ਨਾਂ ਅਤੇ ਪਾਸਵਰਡ ਦੀ ਮੰਗ ਕਰ ਰਹੀ ਹੈ। ਸਾਈਟ ਕਹਿੰਦੀ ਹੈ: “%1$S”
+pl	Witryna %2$S prosi o podanie nazwy użytkownika i hasła. Komunikat witryny: „%1$S”
+pt-BR	%2$S está solicitando seu nome de usuário e senha. O site diz: “%1$S”
+pt-PT	%2$S está a solicitar o seu nome de utilizador e palavra-passe. O site diz: “%1$S”
+rm	%2$S dumonda tes num d'utilisader e pled-clav. La pagina annunzia: “%1$S”
+ro	%2$S îți cere numele de utilizator și parola. Site-ul spune: „%1$S”
+ru	%2$S запрашивает имя пользователя и пароль. Сайт сообщает: «%1$S»
+sk	%2$S požaduje zadanie vášho používateľského mena a hesla. Oznámenie stránky: “%1$S”
+sl	%2$S zahteva uporabniško ime in geslo. Sporočilo strani: “%1$S”
+son	%2$S goo ma goykaw maa nda šennikufal hãa. Nungoo ga nee: "%1$S"
+sq	%2$S po kërkon emrin tuaj të përdoruesit dhe fjalëkalimin. Sajti thotë: “%1$S”
+sr	%2$S тражи корисничко име и лозинку. Сајт поручује: “%1$S”
+sv-SE	%2$S efterfrågar ditt användarnamn och lösenord. Webbplatsen säger: “%1$S”
+ta	%2$S என்பது ஒரு பயனர் பெயரையும் கடவுச்சொல்லையும் கோருகிறது. இத்தளம்: "%1$S" எனக் கூறுகிறது
+te	%2$S వాడుకరిపేరు మరియు సంకేతపదం అభ్యర్దించుచున్నది. సైటు ఇది చెప్తోంది: "%1$S"
+th	%2$S กำลังขอชื่อผู้ใช้และรหัสผ่านของคุณ ไซต์ระบุว่า: “%1$S”
+tl	Si %2$S ay humihingi sa iyong username at password. Ang site ay nagsasabing: “%1$S”
+tr	%2$S kullanıcı adı ve parolanızı istiyor. Site diyor ki: “%1$S”
+trs	%2$S nachin' nuguan' huin si yuguît ngà da'nga' huì arajsunt. Sitiô nan taj: “%1$S”
+uk	%2$S запитує ваше ім'я користувача і пароль. Повідомлення сайту: “%1$S”
+ur	%2$S آپکے صارف کا نام اور پاسورڈ کی درخواست کر رہا ہے۔ سائٹ کہتی ہے: “%1$S”
+uz	%2$S is requesting your username and password. The site says: “%1$S”
+vi	%2$S yêu cầu tên người dùng và mật khẩu của bạn. Trang web nói: “%1$S”
+wo	%2$S mooy laaj sa turu jëfandikukat ak sa baatu-jàll. Dal bi nee na: “%1$S”
+xh	I-%2$S icela igama lomsebenzisi nephasiwedi yakho. Isayithi ithi: "%1$S"
+zam	%2$S is requesting your username and password. The site says: “%1$S”
+zh-CN	%2$S 正在请求您的用户名和密码。该网站称：“%1$S”
+zh-TW	%2$S 請您輸入帳號密碼。此網站說:「%1$S」

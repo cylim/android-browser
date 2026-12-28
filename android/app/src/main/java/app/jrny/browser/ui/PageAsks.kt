@@ -14,6 +14,7 @@ import android.provider.Settings
 import android.security.KeyChain
 import android.webkit.MimeTypeMap
 import android.widget.EditText
+import androidx.annotation.VisibleForTesting
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -73,6 +74,8 @@ import app.jrny.browser.site.SiteSetting
 import app.jrny.browser.tab.ClientCertificateAsk
 import app.jrny.browser.tab.FileChooserAsk
 import app.jrny.browser.tab.FileTypes
+import app.jrny.browser.tab.FullscreenContent
+import app.jrny.browser.tab.FullscreenOrientation
 import app.jrny.browser.tab.FullscreenVideo
 import app.jrny.browser.tab.HttpAuthAsk
 import app.jrny.browser.tab.PermissionAsk
@@ -155,7 +158,8 @@ private fun LocalNetworkAskHost(tab: Tab) {
  * Asks the person about a site's ask, then Android for its own permission when the app doesn't
  * have it yet (SPEC, "Site permissions and Site settings"). Android is asked only once the person
  * allowed the site, never before. If Android refuses, the site is refused too, and a dialog says
- * where to allow it.
+ * where to allow it. "Always allow" is kept only once Android has allowed it too, so a site
+ * Android refused asks again on its next visit, rather than Android refusing it at once each time.
  */
 @Composable
 private fun PermissionAskHost(
@@ -169,12 +173,17 @@ private fun PermissionAskHost(
     // The ask waiting for Android's answer, with the Tab it came from: the person may show
     // another Tab while Android asks, and the answer still belongs to this one.
     var waiting by remember { mutableStateOf<Pair<Tab, PermissionAsk>?>(null) }
+    // The ask whose "Always allow" is kept once Android allows it.
+    var keepOnGrant by remember { mutableStateOf<PermissionAsk?>(null) }
     // What Android refused, for the dialog that says so.
     var refused by remember { mutableStateOf<Set<SiteSetting>?>(null) }
     val androidAsk = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         val (owner, ask) = waiting ?: return@rememberLauncherForActivityResult
         waiting = null
-        if (hasAndroidPermission(context, ask.wanted)) {
+        val keep = keepOnGrant === ask
+        keepOnGrant = null
+        if (androidAllows(context, ask.wanted)) {
+            if (keep) onRemember(ask.origin, ask.wanted, true)
             ask.grant()
         } else {
             ask.deny()
@@ -189,7 +198,11 @@ private fun PermissionAskHost(
     val settings = remember(context) { (context.applicationContext as app.jrny.browser.JrnyApplication).services.settings }
     val proceed: (PermissionAsk) -> Unit = { ask ->
         val records = SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted
-        if (hasAndroidPermission(context, ask.wanted)) {
+        if (androidAllows(context, ask.wanted)) {
+            if (keepOnGrant === ask) {
+                keepOnGrant = null
+                onRemember(ask.origin, ask.wanted, true)
+            }
             ask.grant()
             tab.closePermissionAsk()
             if (records && !settings.recordingNoticeAsked) {
@@ -217,7 +230,7 @@ private fun PermissionAskHost(
                 proceed(ask)
             },
             onAlwaysAllow = {
-                onRemember(ask.origin, ask.wanted, true)
+                keepOnGrant = ask
                 proceed(ask)
                 if (SiteSetting.Notifications in ask.wanted) onNotificationsAllowed(ask.origin)
             },
@@ -252,11 +265,14 @@ private fun PermissionDialog(
     onDismiss: () -> Unit,
 ) {
     val site = ask.origin.host
-    // A site's notifications come later, from its open pages: an answer for once means nothing there.
+    // A site's notifications come later, from its open pages, and its data stays kept: an answer
+    // for once means nothing there.
     val notifications = SiteSetting.Notifications in ask.wanted
+    val lasting = notifications || SiteSetting.PersistentStorage in ask.wanted
     val title = when {
         notifications -> R.string.permission_ask_notifications
         SiteSetting.ProtectedContent in ask.wanted -> R.string.permission_ask_protected_content
+        SiteSetting.PersistentStorage in ask.wanted -> R.string.permission_ask_persistent_storage
         SiteSetting.Location in ask.wanted -> R.string.permission_ask_location
         ask.wanted.containsAll(listOf(SiteSetting.Camera, SiteSetting.Microphone)) -> R.string.permission_ask_camera_microphone
         SiteSetting.Camera in ask.wanted -> R.string.permission_ask_camera
@@ -279,7 +295,7 @@ private fun PermissionDialog(
         // stand one above the other, the safe one last.
         confirmButton = {
             when {
-                notifications -> ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
+                lasting -> ArmedButton(ask, onClick = onAlwaysAllow, modifier = Modifier.testTag("permission-always")) { Text(stringResource(R.string.allow)) }
                 private -> ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow)) }
                 else -> Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(0.dp)) {
                     ArmedButton(ask, onClick = onAllowOnce, modifier = Modifier.testTag("permission-allow-once")) { Text(stringResource(R.string.allow_once)) }
@@ -288,7 +304,7 @@ private fun PermissionDialog(
                 }
             }
         },
-        dismissButton = if (notifications || private) {
+        dismissButton = if (lasting || private) {
             { TextButton(onClick = onBlock, modifier = Modifier.testTag("permission-block")) { Text(stringResource(R.string.block)) } }
         } else {
             null
@@ -370,11 +386,18 @@ private fun androidPermissions(settings: Set<SiteSetting>, notice: Boolean): Lis
         SiteSetting.Location -> listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
         // Before Android 13 there is nothing to ask: notifications are on until the person turns them off.
         SiteSetting.Notifications -> if (Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
-        SiteSetting.ProtectedContent, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> emptyList()
+        SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices, SiteSetting.DarkPages -> emptyList()
     }
 }
 
 private fun recordingNotice(notice: Boolean): List<String> = if (notice && Build.VERSION.SDK_INT >= 33) listOf(Manifest.permission.POST_NOTIFICATIONS) else emptyList()
+
+/**
+ * Whether Android lets the app pass a site's ask on. Device tests replace it, since a test can't
+ * take a runtime permission back without Android ending the app.
+ */
+@VisibleForTesting
+internal var androidAllows: (Context, Set<SiteSetting>) -> Boolean = ::hasAndroidPermission
 
 /** True when the app may pass [settings] on: approximate location is enough for location. */
 private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): Boolean {
@@ -386,7 +409,7 @@ private fun hasAndroidPermission(context: Context, settings: Set<SiteSetting>): 
             SiteSetting.Location -> has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION)
             SiteSetting.Notifications ->
                 if (Build.VERSION.SDK_INT >= 33) has(Manifest.permission.POST_NOTIFICATIONS) else NotificationManagerCompat.from(context).areNotificationsEnabled()
-            SiteSetting.ProtectedContent, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices -> true
+            SiteSetting.ProtectedContent, SiteSetting.PersistentStorage, SiteSetting.DesktopSite, SiteSetting.Autoplay, SiteSetting.Popups, SiteSetting.JavaScript, SiteSetting.Translate, SiteSetting.CookieNotices, SiteSetting.DarkPages -> true
         }
     }
 }
@@ -670,8 +693,9 @@ private const val MAX_REALM_LENGTH = 120
 /**
  * The Tab's fullscreen video over the whole window (SPEC, "Fullscreen video"): the page's own
  * session moves here from the layout, and the page shows its video across it. The screen turns
- * to match the video: a wide one shows in landscape, a tall one in portrait, and one that can't
- * be measured in landscape. Back ends fullscreen, and the orientation goes back to normal.
+ * to match the video ([FullscreenContent.orientation]); a game, a picture or a page keeps the
+ * orientation it has. A page's own `screen.orientation.lock()` wins over that, until fullscreen
+ * ends ([FullscreenOrientation]). Back ends fullscreen, and the orientation goes back to normal.
  * Leaving the app while the video plays floats it in picture-in-picture ([floatsWhilePlaying]).
  */
 @Composable
@@ -679,28 +703,35 @@ fun FullscreenVideoHost(tab: Tab) {
     val video = tab.fullscreen ?: return
     val activity = LocalActivity.current
     var size by remember(video) { mutableStateOf<Pair<Int, Int>?>(null) }
+    // The orientation the page locked, as Android's; null while it holds none.
+    var pageLock by remember(video) { mutableStateOf<Int?>(null) }
+    var measured by remember(video) { mutableStateOf<Int?>(null) }
     val floating = floatsWhilePlaying(tab, size)
     BackHandler { tab.exitFullscreen() }
     LaunchedEffect(video) {
         // The video may still be loading its size when the page goes fullscreen.
-        repeat(MEASURE_ATTEMPTS) { attempt ->
+        repeat(MEASURE_ATTEMPTS) {
             delay(MEASURE_INTERVAL_MS)
-            val found = tab.measureFullscreenVideo()
-            size = found
-            if (found != null || attempt == MEASURE_ATTEMPTS - 1) {
-                activity?.requestedOrientation = if (found != null && found.second > found.first) {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
-                } else {
-                    ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-                }
+            val found = tab.measureFullscreen()
+            if (found != null) {
+                size = (found as? FullscreenContent.Video)?.size
+                measured = found.orientation
                 return@LaunchedEffect
             }
         }
     }
     // Afterwards the window turns as before, as a web app's manifest asks.
+    val before = remember(video) { activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     DisposableEffect(video) {
-        val before = activity?.requestedOrientation ?: ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        onDispose { activity?.requestedOrientation = before }
+        val lock: (Int?) -> Unit = { pageLock = it }
+        FullscreenOrientation.enter(lock)
+        onDispose {
+            FullscreenOrientation.leave(lock)
+            activity?.requestedOrientation = before
+        }
+    }
+    LaunchedEffect(video, pageLock, measured) {
+        activity?.requestedOrientation = pageLock ?: measured ?: before
     }
     Box(Modifier.fillMaxSize()) {
         key(tab.session) {

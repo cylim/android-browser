@@ -290,6 +290,7 @@
     <string name="extension_works_in_every_explanation">Снимите отметку с профиля, чтобы расширение не касалось его страниц.</string>
     <string name="extension_works_in_limited_explanation">Оно останавливается, когда показан другой профиль, и запускается снова, когда вы возвращаетесь, поэтому может снова попросить войти или разблокировать. Показ одного из этих профилей перезагружает открытые страницы остальных. Новый профиль его не получает.</string>
     <string name="extension_works_in_none_explanation">Выбранные для него профили удалены. Отметьте один, чтобы снова его использовать.</string>
+    <string name="extension_one_store">Оно хранит один набор настроек и данных для всех профилей, где работает. То, что оно сохранит в одном, видят остальные.</string>
     <string name="extension_cannot_limit">Оно может читать куки всех профилей, поэтому его нельзя ограничить некоторыми. Оно работает во всех профилях.</string>
     <string name="extension_not_here">Не в %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Тогда оно сможет читать куки всех профилей и поэтому снова будет работать во всех профилях.</string>
@@ -374,7 +375,9 @@
     <string name="site_setting_location">Местоположение</string>
     <string name="site_setting_notifications">Уведомления</string>
     <string name="site_setting_protected_content">Защищённый контент (DRM)</string>
+    <string name="site_setting_persistent_storage">Постоянное хранилище</string>
     <string name="permission_ask_protected_content">Разрешить %1$s воспроизводить защищённый контент (DRM), например фильмы на стриминговом сайте?</string>
+    <string name="permission_ask_persistent_storage">Разрешить %1$s хранить данные на этом устройстве? Тогда Okapi не удалит их, когда места станет мало. Очистка данных сайта по-прежнему их удаляет.</string>
     <string name="web_notification_channel">Уведомления сайтов</string>
     <string name="web_notification_public">Сайт отправил уведомление</string>
     <string name="web_notification_locked">У сайта в заблокированном профиле есть уведомление</string>
@@ -423,6 +426,8 @@
     <string name="menu_browser">Браузер</string>
     <string name="share">Поделиться</string>
     <string name="copy_link">Копировать ссылку</string>
+    <string name="copy_email_address">Копировать адрес эл. почты</string>
+    <string name="copy_phone_number">Копировать номер телефона</string>
     <string name="copy_link_to_highlight">Копировать ссылку на выделенное</string>
     <string name="print">Печать</string>
     <string name="print_failed">Не удалось распечатать эту страницу</string>
@@ -582,6 +587,10 @@
     <string name="error_bad_content_body">%1$s прислал повреждённую страницу или файл такого типа, который ему нельзя присылать, поэтому Okapi его не показал. Повторите попытку позже.</string>
     <string name="error_secure_failed_title">Не удалось установить защищённое соединение</string>
     <string name="error_secure_failed_body">Okapi не смог установить защищённое соединение с %1$s, поэтому не открыл страницу. Возможно, сайт использует устаревшее или неисправное шифрование.</string>
+    <string name="error_bad_address_title">Недопустимый адрес</string>
+    <string name="error_bad_address_body">%1$s — не тот адрес, который Okapi может открыть. Проверьте, нет ли в нём опечатки.</string>
+    <string name="error_no_file_title">Файл не найден</string>
+    <string name="error_no_file_body">Okapi не удалось открыть %1$s. Возможно, файл перемещён или удалён, или у Okapi нет права его читать.</string>
     <string name="error_try_again">Повторить</string>
     <string name="error_go_back">Вернуться</string>
     <string name="backup">Резервная копия</string>
@@ -662,6 +671,13 @@
         <item quantity="other">Резервная копия разрешает %1$d сайта использовать камеру, микрофон, местоположение, уведомления или защищённый контент (DRM) без запроса: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Эти настройки изменятся:</string>
+    <string name="backup_adds_title">Также добавляется:</string>
+    <string name="backup_adds_rule">Правило сайта: %1$s открывается в профиле %2$s</string>
+    <string name="backup_adds_rule_new_profile">Правило сайта: %1$s открывается в профиле %2$s, который добавляет этот импорт</string>
+    <string name="backup_adds_rules_in_all">Всего правил сайтов: %1$d</string>
+    <string name="backup_adds_link_wrappers">Обёртки ссылок для %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Всего обёрток ссылок: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Всплывающие окна или звук, который играет сам, разрешены для %1$s (всего сайтов: %2$d)</string>
     <string name="search_history">Поиск в истории</string>
     <string name="search_bookmarks">Поиск в закладках</string>
     <string name="clear_search">Очистить поиск</string>
@@ -1028,6 +1044,8 @@
     <string name="reader_background_app">Как в приложении</string>
     <string name="reader_background_sepia">Сепия</string>
     <string name="content_blocker_off_note">Там, где uBlock Origin выключен или не включён в профиле, страницы загружают свою рекламу и трекеры. Okapi всё равно блокирует сборщики цифровых отпечатков и криптомайнеры и разделяет cookie каждого сайта, поэтому трекеры не могут с их помощью следить за вами от сайта к сайту.</string>
+    <string name="content_blocker_starting">uBlock Origin ещё запускается. Страница загрузится, как только он сможет блокировать рекламу и трекеры.</string>
+    <string name="content_blocker_load_now">Загрузить без блокировки</string>
     <string name="folder_name_fallback">Папка</string>
     <string name="default_browser">Браузер по умолчанию</string>
     <string name="default_browser_on">Okapi открывает ссылки, которые вы нажимаете в других приложениях</string>
@@ -1152,10 +1170,10 @@
     <string name="sync_remove_explanation">Удалите устройство, которое больше не синхронизируется, например то, с которого удалили Okapi. То, что оно принесло, остаётся здесь. Устройство, которое ещё синхронизируется, вернётся при следующей синхронизации.</string>
     <string name="sync_other_tabs_when">Вкладки на устройстве %1$s, синхронизация %2$s</string>
     <string name="update_offer_title">Узнавать о новых версиях?</string>
-    <string name="update_offer_text">Okapi не обновляется сам. Если включить \"Проверять новые версии\", он раз в день спрашивает GitHub о своём последнем выпуске и сообщает, когда выходит более новый. Запрос не содержит файлов cookie и ничего о вас или ваших страницах. Этот выбор хранится в разделе \"О приложении\".</string>
+    <string name="update_offer_text">Okapi не обновляется сам. Если включить \"Проверять новые версии\", он раз в день спрашивает GitHub о своём последнем выпуске и сообщает, когда выходит более новый. Запрос не содержит файлов cookie и ничего о вас или ваших страницах. Этот выбор хранится в разделе \"О приложении\". Без проверки Okapi сообщит об исправлениях безопасности, только когда его движку будет больше 3 недель.</string>
     <string name="update_offer_no">Не проверять</string>
     <string name="update_offer_yes">Проверять</string>
-    <string name="update_offer_install_text">Если включить \"Проверять новые версии\", Okapi раз в день спрашивает GitHub о своём последнем выпуске и сообщает, когда выходит более новый. Если включить ещё и \"Устанавливать новые версии\", он скачивает каждую по Wi-Fi и спрашивает вас, прежде чем Android её установит. Запросы не содержат файлов cookie и ничего о вас или ваших страницах. Этот выбор хранится в разделе \"О приложении\".</string>
+    <string name="update_offer_install_text">Если включить \"Проверять новые версии\", Okapi раз в день спрашивает GitHub о своём последнем выпуске и сообщает, когда выходит более новый. Если включить ещё и \"Устанавливать новые версии\", он скачивает каждую по Wi-Fi и спрашивает вас, прежде чем Android её установит. Запросы не содержат файлов cookie и ничего о вас или ваших страницах. Этот выбор хранится в разделе \"О приложении\". Без проверки Okapi сообщит об исправлениях безопасности, только когда его движку будет больше 3 недель.</string>
     <string name="update_offer_install">Проверять и устанавливать</string>
     <string name="push_on_reload">Пуш включён через %1$s. Обновите страницу %2$s, чтобы сайт мог подписаться.</string>
     <string name="sign_in_not_saved">Эти данные для входа ничто не сохраняет. В Android не выбран менеджер паролей, а Okapi не хранит пароли.</string>

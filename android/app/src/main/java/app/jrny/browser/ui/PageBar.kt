@@ -13,6 +13,8 @@ enum class PageBar(val undo: Boolean = false) {
 
     /** A page bookmarked and its Tab pinned. */
     Bookmarked(undo = true),
+    /** The page waits for uBlock Origin at the first start, long: it can load without blocking. */
+    ContentBlockerWait,
     PushHint,
     DownloadStarted,
     FileSaved,

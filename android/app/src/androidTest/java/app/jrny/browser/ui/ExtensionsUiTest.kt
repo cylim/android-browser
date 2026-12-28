@@ -174,6 +174,7 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("extension-permissions").assertIsDisplayed()
         // A file in the APK, not addons.mozilla.org: the dialog says so.
         compose.onNodeWithText("Not from addons.mozilla.org. Add it only if you trust where the file came from.").assertIsDisplayed()
+        compose.onNodeWithTag("extension-add-one-store").assertExists()
         compose.onNodeWithTag("extension-add-private").performClick()
         compose.onNodeWithTag("extension-add-confirm").performClick()
 

@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">取消勾選某個設定檔，可讓擴充功能不接觸它的頁面。</string>
     <string name="extension_works_in_limited_explanation">顯示其他設定檔時它會停止，你返回時它會重新啟動，因此可能會再次要求你登入或解鎖。顯示這些設定檔之一會重新載入其餘設定檔已開啟的頁面。新的設定檔不會取得它。</string>
     <string name="extension_works_in_none_explanation">為它選擇的設定檔已被刪除。勾選一個即可再次使用。</string>
+    <string name="extension_one_store">它在執行的所有設定檔中只保留一套設定和資料。它在一個設定檔中儲存的內容，其他設定檔也看得到。</string>
     <string name="extension_cannot_limit">它能讀取每個設定檔的 Cookie，因此無法限制在部分設定檔中。它在每個設定檔中執行。</string>
     <string name="extension_not_here">不在 %1$s 中。%2$s</string>
     <string name="extension_allow_ends_limit">之後它就能讀取每個設定檔的 Cookie，因此會再次在每個設定檔中執行。</string>
@@ -347,7 +348,9 @@
     <string name="site_setting_location">位置</string>
     <string name="site_setting_notifications">通知</string>
     <string name="site_setting_protected_content">受保護的內容 (DRM)</string>
+    <string name="site_setting_persistent_storage">永久儲存空間</string>
     <string name="permission_ask_protected_content">允許 %1$s 播放受保護的內容 (DRM),例如串流網站上的影片?</string>
+    <string name="permission_ask_persistent_storage">允許 %1$s 在此裝置上保留其資料嗎？空間不足時 Okapi 不會刪除這些資料。清除網站資料仍會刪除。</string>
     <string name="web_notification_channel">網站通知</string>
     <string name="web_notification_public">有網站傳送了通知</string>
     <string name="web_notification_locked">已鎖定設定檔中的網站有一則通知</string>
@@ -393,6 +396,8 @@
     <string name="menu_browser">瀏覽器</string>
     <string name="share">分享</string>
     <string name="copy_link">複製連結</string>
+    <string name="copy_email_address">複製電子郵件地址</string>
+    <string name="copy_phone_number">複製電話號碼</string>
     <string name="copy_link_to_highlight">複製醒目顯示內容的連結</string>
     <string name="print">列印</string>
     <string name="print_failed">無法列印這個頁面</string>
@@ -546,6 +551,10 @@
     <string name="error_bad_content_body">%1$s 傳送了損壞的頁面,或不允許傳送的檔案類型,因此 Okapi 沒有顯示。請稍後再試。</string>
     <string name="error_secure_failed_title">安全連線失敗</string>
     <string name="error_secure_failed_body">Okapi 無法與 %1$s 建立安全連線,因此沒有開啟頁面。該網站可能使用了過時或有問題的加密方式。</string>
+    <string name="error_bad_address_title">網址無效</string>
+    <string name="error_bad_address_body">%1$s 不是 Okapi 能開啟的網址。請檢查是否有輸入錯誤。</string>
+    <string name="error_no_file_title">找不到檔案</string>
+    <string name="error_no_file_body">Okapi 無法開啟 %1$s。檔案可能已被移動或刪除，或是 Okapi 沒有讀取權限。</string>
     <string name="error_try_again">重試</string>
     <string name="error_go_back">返回</string>
     <string name="backup">備份</string>
@@ -608,6 +617,13 @@
         <item quantity="other">備份允許 %1$d 個網站不經詢問使用相機、麥克風、位置、通知或受保護的內容 (DRM)：%2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">以下設定會變更：</string>
+    <string name="backup_adds_title">還會新增：</string>
+    <string name="backup_adds_rule">網站規則：%1$s 在 %2$s 中開啟</string>
+    <string name="backup_adds_rule_new_profile">網站規則：%1$s 在 %2$s 中開啟，這是此次匯入新增的設定檔</string>
+    <string name="backup_adds_rules_in_all">網站規則共計：%1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s 的連結包裝器</string>
+    <string name="backup_adds_link_wrappers_in_all">連結包裝器共計：%1$d</string>
+    <string name="backup_adds_popups_or_sound">允許 %1$s 彈出視窗或自動播放聲音（網站共計：%2$d）</string>
     <string name="search_history">搜尋歷史紀錄</string>
     <string name="search_bookmarks">搜尋書籤</string>
     <string name="clear_search">清除搜尋</string>
@@ -959,6 +975,8 @@
     <string name="reader_background_app">與應用程式相同</string>
     <string name="reader_background_sepia">棕褐色</string>
     <string name="content_blocker_off_note">在 uBlock Origin 關閉或未在某個設定檔中開啟的地方，網頁會載入其中的廣告和追蹤器。Okapi 仍會封鎖指紋追蹤器和加密貨幣挖礦程式，並將每個網站的 Cookie 分開，因此追蹤器無法藉此在網站之間追蹤你。</string>
+    <string name="content_blocker_starting">uBlock Origin 仍在啟動。一旦它能封鎖廣告和追蹤器，頁面就會載入。</string>
+    <string name="content_blocker_load_now">不封鎖直接載入</string>
     <string name="folder_name_fallback">資料夾</string>
     <string name="default_browser">預設瀏覽器</string>
     <string name="default_browser_on">你在其他應用程式中輕觸的連結由 Okapi 開啟</string>
@@ -1068,10 +1086,10 @@
     <string name="sync_remove_explanation">移除不再同步的裝置，例如已移除 Okapi 的裝置。它帶來的內容會留在這裡。仍在同步的裝置會在下次同步時重新出現。</string>
     <string name="sync_other_tabs_when">%1$s 上的分頁，同步於%2$s</string>
     <string name="update_offer_title">要得知新版本嗎？</string>
-    <string name="update_offer_text">Okapi 不會自行更新。開啟「檢查新版本」後，它每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。</string>
+    <string name="update_offer_text">Okapi 不會自行更新。開啟「檢查新版本」後，它每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。不檢查時，Okapi 只會在其引擎超過 3 週時才告訴你有安全性修正。</string>
     <string name="update_offer_no">不檢查</string>
     <string name="update_offer_yes">檢查</string>
-    <string name="update_offer_install_text">開啟「檢查新版本」後，Okapi 每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。同時開啟「安裝新版本」後，它會在 Wi-Fi 下載每個新版本，並在 Android 安裝前詢問你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。</string>
+    <string name="update_offer_install_text">開啟「檢查新版本」後，Okapi 每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。同時開啟「安裝新版本」後，它會在 Wi-Fi 下載每個新版本，並在 Android 安裝前詢問你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。不檢查時，Okapi 只會在其引擎超過 3 週時才告訴你有安全性修正。</string>
     <string name="update_offer_install">檢查並安裝</string>
     <string name="push_on_reload">已透過 %1$s 開啟推播。請重新載入 %2$s 的一個網頁，讓該網站可以訂閱。</string>
     <string name="sign_in_not_saved">沒有任何東西會儲存這次登入。Android 未設定密碼管理工具，而 Okapi 不會保存任何密碼。</string>

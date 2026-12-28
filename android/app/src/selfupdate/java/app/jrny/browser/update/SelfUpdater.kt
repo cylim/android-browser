@@ -204,13 +204,16 @@ class SelfUpdater(
     override fun install() {
         when (val shown = _state.value) {
             is UpdateState.Confirming -> confirm?.let(::ask)
-            is UpdateState.Ready -> scope.launch { commit(shown.version) }
+            is UpdateState.Ready -> {
+                // At once, so a second tap before the session is made opens no second session.
+                _state.value = UpdateState.Confirming(shown.version)
+                scope.launch { commit(shown.version) }
+            }
             else -> Unit
         }
     }
 
     private suspend fun commit(version: String) {
-        _state.value = UpdateState.Confirming(version)
         val outcome = withContext(Dispatchers.IO) {
             when (val staged = stage()) {
                 is Staged.Refused -> staged.why

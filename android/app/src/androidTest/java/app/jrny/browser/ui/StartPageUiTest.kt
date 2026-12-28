@@ -332,6 +332,8 @@ class StartPageUiTest {
         compose.onNodeWithTag("start-page-update-offer").assertIsDisplayed()
         compose.onNodeWithText("Hear of new versions?").assertIsDisplayed()
         compose.onNodeWithText("nothing about you or your pages", substring = true).assertIsDisplayed()
+        // What "Don't check" costs: an old engine is told from its build date, after 3 weeks.
+        compose.onNodeWithText("Without checks, Okapi tells you of security fixes only once its engine is over 3 weeks old.", substring = true).assertIsDisplayed()
         val no = compose.onNodeWithTag("update-offer-no").assertIsDisplayed().getUnclippedBoundsInRoot()
         val yes = compose.onNodeWithTag("update-offer-yes").assertIsDisplayed().getUnclippedBoundsInRoot()
         assertEquals((no.right - no.left).value, (yes.right - yes.left).value, 1.5f)

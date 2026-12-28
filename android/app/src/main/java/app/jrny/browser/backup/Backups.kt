@@ -48,6 +48,12 @@ enum class ImportMode {
  */
 data class ReplaceChanges(val limits: Map<String, List<String>>, val linkWrappers: LinkWrapperList?)
 
+/**
+ * The Site Rules an import adds, and the sites a Merge adds Link Wrappers for, by their pattern,
+ * for the person to see before choosing (SPEC, "Backup").
+ */
+data class ImportAdds(val siteRules: List<AddedSiteRule>, val mergeLinkWrappers: List<String>)
+
 /** What an import took away: the Profiles it replaced, whose web data must go, and their shortcuts. */
 data class Restored(val replaced: List<ProfileId>, val shortcuts: List<String>)
 
@@ -119,6 +125,29 @@ class Backups(
             limits = limitsAfterReplace(backup).mapValues { (_, places) -> places.map { backup.profiles[it].name } },
             linkWrappers = wrappers.takeIf { it != linkWrappers.list.value },
         )
+    }
+
+    /**
+     * What importing [backup] adds that sends links somewhere: each Site Rule, with the Profile it
+     * opens links in, as the import would join the Profiles, and the sites a Merge adds Link
+     * Wrappers for. A pattern two of the backup's Profiles have goes to the first, as the import
+     * writes it.
+     */
+    suspend fun importAdds(backup: Backup): ImportAdds {
+        val names = dao.liveProfileNames().toMutableList()
+        val here = dao.sitePatterns().toSet()
+        val seen = mutableSetOf<String>()
+        val rules = backup.profiles.withOneActive().map { it.toRows(allows = false) }.flatMap { rows ->
+            // A Merge joins each of the backup's Profiles to one here of the same name, one to one.
+            val joined = names.indexOfFirst { it.equals(rows.profile.name, ignoreCase = true) }.takeIf { it >= 0 }?.let(names::removeAt)
+            rows.siteRules.filter { seen.add(it.pattern) }.map { rule ->
+                AddedSiteRule(rule.pattern, joined ?: rows.profile.name, newProfile = joined == null, onMerge = rule.pattern !in here)
+            }
+        }
+        val wrappers = linkWrappers.list.value
+        val merged = wrappers.merge(wrappersAfterReplace(backup, wrappers))
+        val before = wrappers.all.map { it.pattern }.toSet()
+        return ImportAdds(rules, merged.all.map { it.pattern }.filter { it !in before }.map { it.text })
     }
 
     /**

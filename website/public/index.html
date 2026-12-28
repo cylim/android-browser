@@ -99,7 +99,7 @@
         </article>
         <article>
           <h3>uBlock Origin built in</h3>
-          <p>Okapi installs uBlock Origin on its first start, and it blocks ads, trackers and known malware sites. At the first start, a page waits a few seconds at most until uBlock Origin is ready, so it blocks the first page too. If the install fails, Okapi tries again at the next start, and pages load unblocked until then. Add other extensions from addons.mozilla.org. Chrome for Android can't install extensions at all.</p>
+          <p>Okapi installs uBlock Origin on its first start, and it blocks ads, trackers and known malware sites. At the first start, a page waits until uBlock Origin is ready, so it blocks the first page too. On a slow phone a bar says so after 5 seconds and offers to load the page without blocking. If the install fails, Okapi tries again at the next start, and pages load unblocked until then. Add other extensions from addons.mozilla.org. Chrome for Android can't install extensions at all.</p>
         </article>
         <article>
           <h3>A layout for tablets</h3>
@@ -211,7 +211,7 @@
               </tr>
             </tbody>
           </table>
-          <p>Mail and chat apps often send a link through a site of their own first, such as Outlook's Safe Links. Site Rules look at the address such a link carries, so a GitHub link in a work email still opens where your <code>github.com</code> rule says. Okapi reads that address from the link itself and fetches nothing. Under Settings → Site Rules → Link wrappers you can change the list, or go back to the default one, and new default wrappers still reach a list you changed.</p>
+          <p>Mail and chat apps often send a link through a site of their own first, such as Outlook's Safe Links. Site Rules look at the address such a link carries, so a GitHub link in a work email still opens where your <code>github.com</code> rule says. Proofpoint URL Defense and Barracuda links are read too. Okapi reads that address from the link itself and fetches nothing. Under Settings → Site Rules → Link wrappers you can change the list, or go back to the default one, and new default wrappers still reach a list you changed.</p>
           <p class="note">"Check a link" under Settings → Site Rules tells you which Profile a link would open in. Incoming Links never open as Private Tabs, and only <code>http</code> and <code>https</code> links get in.</p>
         </div>
       </article>

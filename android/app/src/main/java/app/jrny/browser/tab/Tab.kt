@@ -44,6 +44,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
@@ -114,6 +115,8 @@ class Tab(
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
     dark: Darkness = Darkness(),
+    /** Whether the Profile darkens the site's pages, or null where its Site settings follow Settings (SPEC, "Dark pages"). */
+    private val darkChoiceFor: (SiteOrigin) -> Boolean? = { null },
     /** The color of the Tab's Profile now, for the accents of Okapi's error pages (SPEC, "Error pages"). */
     private val colorOf: () -> app.jrny.browser.profile.ProfileColor? = { null },
     /** The shown page's site lost its cookies and site data in this Tab's store, by [clearSiteData]: the host it named. */
@@ -160,7 +163,7 @@ class Tab(
         set(value) {
             val newTheme = value.theme != field.theme
             field = value
-            bridge.dark = value.pages
+            bridge.darkChanged()
             // The error page is made in the app's colors: made again in the new ones, here, with
             // no request to the site. Reload still asks the site (see reload).
             val failed = url
@@ -242,6 +245,9 @@ class Tab(
         zoom = wanted
         bridge.zoom(wanted)
     }
+
+    /** The Profile's Site settings changed "Darken pages without a dark theme": the shown page follows at once. */
+    fun darkChoicesChanged() = bridge.darkChanged()
 
     /** Settings or the Profile's Site settings changed "Hide cookie notices": the shown page follows at once. */
     fun cookieChoicesChanged() {
@@ -840,11 +846,8 @@ class Tab(
         video.end()
     }
 
-    /**
-     * Measures the video that is fullscreen: its width and height, or null when it can't be told,
-     * as when it plays inside a frame of another site.
-     */
-    suspend fun measureFullscreenVideo(): Pair<Int, Int>? = bridge.measureFullscreenVideo()
+    /** Tells what the page shows fullscreen, or null when the page doesn't answer. */
+    suspend fun measureFullscreen(): FullscreenContent? = bridge.measureFullscreen()
 
     /**
      * True while the Tab shows something the person must answer, or is about to: a page dialog, a
@@ -915,10 +918,21 @@ class Tab(
 
     /**
      * True while the Tab's page waits for uBlock Origin at the first start after the install,
-     * a few seconds at most: the page's progress bar runs meanwhile (ContentBlockerStart).
+     * a few seconds on most devices: the page's progress bar runs meanwhile (ContentBlockerStart).
      */
     var waitsForContentBlocker by mutableStateOf(false)
         private set
+
+    /** The load that waits for uBlock Origin, which [loadWithoutContentBlocker] lets go. */
+    private var heldByContentBlocker: GeckoResult<AllowOrDeny>? = null
+
+    /** True once the person closed the bar that says the page waits, until another load waits. */
+    var contentBlockerNoteClosed by mutableStateOf(false)
+
+    /** Loads the waiting page now, before uBlock Origin runs: the person chose it, on the bar that says so. */
+    fun loadWithoutContentBlocker() {
+        heldByContentBlocker?.let(ContentBlockerStart::letGo)
+    }
 
     /**
      * The shown page's password field, for the warning on a page that isn't secure (SPEC,
@@ -1166,6 +1180,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        loadsDecided++
         if (byPerson && LocalNetwork.blocked(context, address)) localNetworkAsk = true
         started = true
         tappedLoad = false
@@ -1269,6 +1284,28 @@ class Tab(
     }
 
     /**
+     * The pages Back ([forward] false) or Forward goes to, nearest first, for the list a held Back
+     * or Forward shows (SPEC, "Tabs"). Empty while Reader view shows, whose Back closes it.
+     */
+    fun historyPages(forward: Boolean): List<HistoryPage> {
+        val list = history ?: return emptyList()
+        if (reader != null) return emptyList()
+        val current = list.currentIndex
+        val indices = if (forward) (current + 1 until list.size) else (current - 1 downTo 0)
+        // The blank page a new Tab starts on shows the Start Page, not a page of its own.
+        return indices.filter { list[it].uri != "about:blank" }.map { HistoryPage(it, list[it].title.orEmpty(), list[it].uri) }
+    }
+
+    /** Goes to [page] of [historyPages], as that many steps of Back or Forward would. */
+    fun goToHistory(page: HistoryPage) {
+        val list = history ?: return
+        if (page.index == list.currentIndex || page.index !in list.indices) return
+        historyStep = true
+        historyStepDirection = page.index - list.currentIndex
+        session.gotoHistoryIndex(page.index)
+    }
+
+    /**
      * The address of the page that is loaded now. [url] can already be ahead of it, at the
      * address a load was asked for, while this page and its title are still what shows.
      */
@@ -1298,6 +1335,12 @@ class Tab(
      * theirs: a file a subframe or the page loads later isn't, though a tap brought the page.
      */
     private var personLoadUri: String? = null
+
+    /**
+     * Counts the loads the Tab starts and the page loads it decides. A load that waits for its
+     * page's answer ([decidePage]) goes only if nothing came after it.
+     */
+    private var loadsDecided = 0
 
     /**
      * The top-level load in progress began with the person's tap on a link, followed through its
@@ -1367,15 +1410,18 @@ class Tab(
      * With [replace], the page takes the place of the one shown in Back and Forward.
      * With [pastSafeBrowsing], the engine doesn't check the address against its lists for this
      * load. GeckoView 162 leaves that flag out of the annotation on Loader.flags, hence the suppression.
+     * With [fromPage], the load comes from [target]'s page, as a link of it would: the engine sends
+     * that page as the referrer, as its referrer policy allows.
      */
     @SuppressLint("WrongConstant")
-    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false, pastSafeBrowsing: Boolean = false) {
+    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false, pastSafeBrowsing: Boolean = false, fromPage: Boolean = false) {
         // A load still on its way, such as a restored page, must not arrive after this one.
         target.stop()
         var flags = if (address.startsWith("data:", ignoreCase = true)) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE
         if (replace) flags = flags or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY
         if (pastSafeBrowsing) flags = flags or GeckoSession.LOAD_FLAGS_BYPASS_CLASSIFIER
-        target.load(GeckoSession.Loader().uri(address).flags(flags))
+        val loader = GeckoSession.Loader().uri(address).flags(flags)
+        target.load(if (fromPage) loader.referrer(target) else loader)
     }
 
     /** Ends the [download] offer, after the person has answered it. Declining closes its response. */
@@ -1474,7 +1520,9 @@ class Tab(
         onPasswordField = { field -> reportedPasswordField = field },
         onPasskeyField = ::passkeyFieldEntered,
         cookieNoticesFor = { page -> WebAddress.isWebAddress(page) && SiteOrigin.of(page)?.let(cookieNoticesHiddenFor) == true },
-    ).also { it.dark = dark.pages }
+        // A site's own choice holds only while the app's theme is dark, as Settings' does.
+        darkFor = { page -> SiteOrigin.of(page)?.takeIf { WebAddress.isWebAddress(page) }?.let(darkChoiceFor)?.let { it && dark.theme } ?: dark.pages },
+    )
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
     private fun newPageSession(): GeckoSession = newSession(PageNavigation(), PageContent()).apply {
@@ -1855,10 +1903,12 @@ class Tab(
      * Loads [address] in place of [request], which the engine was refused, as [LoadOwner] says
      * whose it is.
      */
-    private fun loadInstead(request: NavigationDelegate.LoadRequest, address: String) {
+    private fun loadInstead(request: NavigationDelegate.LoadRequest, address: String, fromPage: Boolean = false) {
         val byPerson = LoadOwner.isPersons(request.hasUserGesture, request.isRedirect, request.isDirectNavigation, personLoadUri != null)
         val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
-        start(address, shown = false, byPerson = byPerson) { loadInto(session, address) }
+        // The page's link, without its click ids, still comes from the page where that leaks
+        // nothing ([TrackingParameters.keepsReferrer]).
+        start(address, shown = false, byPerson = byPerson) { loadInto(session, address, fromPage = fromPage) }
         tappedLoad = tapped
         if (tapped) offerAppFor(address)
     }
@@ -1869,11 +1919,38 @@ class Tab(
         // tracking parameters (SPEC, "Tracking parameters"); an address Okapi loads, such as one
         // typed, goes as asked. The engine's own stripping would fetch its list from Mozilla's
         // servers. The page chose the link, so its address waits for its page, as any link's does.
+        if (from == session) loadsDecided++
         val clean = cleanAddressOf(from, request)
         if (clean != request.uri) {
+            // A load restarts without a body. So a form of the page that posts to this address
+            // goes as it is: the engine names no method, and the page says whether it has one. A
+            // page that lies only keeps its click ids, which it could as well send in a form's data.
+            if (!request.isRedirect && from == session) {
+                val page = loadedUrl
+                val decision = loadsDecided
+                val answer = GeckoResult<AllowOrDeny>()
+                scope.launch {
+                    val facts = withTimeoutOrNull(FORM_ASK_MS) { bridge.leaving(request.uri) }
+                    when {
+                        // The person or the page went on to another load meanwhile.
+                        from != session || decision != loadsDecided -> answer.complete(AllowOrDeny.DENY)
+                        facts?.first == true -> decideKeptPage(from, request).accept({ answer.complete(it) }, { answer.complete(AllowOrDeny.ALLOW) })
+                        else -> {
+                            loadInstead(request, clean, fromPage = TrackingParameters.keepsReferrer(page, clean, facts?.second))
+                            answer.complete(AllowOrDeny.DENY)
+                        }
+                    }
+                }
+                return answer
+            }
             main.post { if (from == session) loadInstead(request, clean) }
             return GeckoResult.deny()
         }
+        return decideKeptPage(from, request)
+    }
+
+    /** Decides the load of a web page that goes to the address it asked for. */
+    private fun decideKeptPage(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
         // A load Okapi started, from an address the person typed or Tab.load, comes with no
         // gesture: start() has already marked it as the person's.
         if (from == session && request.isDirectNavigation && !request.isRedirect) {
@@ -1890,7 +1967,18 @@ class Tab(
         if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
         // At the first start, until uBlock Origin holds the page's requests itself.
         if (!WebAddress.isWebAddress(request.uri)) return GeckoResult.allow()
-        return ContentBlockerStart.allow { waits -> if (from == session) waitsForContentBlocker = waits }
+        return ContentBlockerStart.allow { held, waits ->
+            if (from != session) return@allow
+            if (waits) {
+                heldByContentBlocker = held
+                contentBlockerNoteClosed = false
+            } else if (heldByContentBlocker === held) {
+                heldByContentBlocker = null
+            } else {
+                return@allow
+            }
+            waitsForContentBlocker = waits
+        }
     }
 
     /** Navigation of the Tab's page. */
@@ -2326,6 +2414,24 @@ class Tab(
                         raise(PermissionAsk(site, setOf(SiteSetting.ProtectedContent), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
                     }
                 }
+                // A site asks the engine to keep its data when space runs low: asked, as Firefox
+                // does, and kept in the Profile's Site settings. A Private Tab keeps nothing, so it
+                // is refused there (SPEC, "Site permissions and Site settings").
+                PermissionDelegate.PERMISSION_PERSISTENT_STORAGE -> {
+                    val site = SiteOrigin.of(perm.uri)
+                    if (site == null || profile.isPrivate || !shows(session)) {
+                        answer.complete(deny)
+                    } else {
+                        // GeckoView keeps the answer for good: Site settings do, so a reset asks again.
+                        val ask = PermissionAsk(
+                            site,
+                            setOf(SiteSetting.PersistentStorage),
+                            onGrant = { answer.complete(allow); forget(perm) },
+                            onDeny = { answer.complete(deny); forget(perm) },
+                        )
+                        raise(ask, perm)
+                    }
+                }
                 // A site embedded in the page asks for its own cookies there, under Total Cookie
                 // Protection: the person decides (SPEC, "Data protection"). Sign-in popups get
                 // them from the engine without asking.
@@ -2562,8 +2668,7 @@ class Tab(
             val asker = prompt.authOptions.uri.orEmpty()
             val uri = asker.toUri()
             val host = uri.host.orEmpty().ifEmpty { asker }
-            // The site's own words, its realm, are the part of the message in quotes.
-            val realm = REALM.find(prompt.message.orEmpty())?.groupValues?.get(1).orEmpty()
+            val realm = SignInRealm.of(prompt.message)
             val options = prompt.authOptions
             httpAuth = HttpAuthAsk(
                 host,
@@ -2603,6 +2708,9 @@ class Tab(
 
         /** How long a page has to stay, after it stops loading, to count as seen and not a redirect's stop. */
         const val REDIRECT_GRACE_MS = 500L
+
+        /** How long a load with click ids waits for its page to say whether a form of it posts there. */
+        const val FORM_ASK_MS = 1_000L
         const val SCROLL_RETRY_MS = 150L
 
         /** How long after its print dialog closes a page's next request to print is ignored. */
@@ -2619,9 +2727,6 @@ class Tab(
         /** How often, and how long, a new window's Tab waits for the engine to open its session: 2 seconds. */
         const val WINDOW_OPEN_POLLS = 100
         const val WINDOW_OPEN_POLL_MS = 20L
-
-        /** The realm in GeckoView's sign-in message: “…”. */
-        val REALM = Regex("[“\"]([^”\"]*)[”\"]")
 
         /** The calling frame's origin in the engine's title for a script dialog, in any of its languages. */
         val DIALOG_ORIGIN = Regex("[a-z][a-z0-9+.-]*://[^\\s\"'“”«»„]+", RegexOption.IGNORE_CASE)

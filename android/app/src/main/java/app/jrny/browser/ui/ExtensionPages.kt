@@ -363,6 +363,7 @@ internal fun AddDialog(ask: ExtensionAsk.Add) {
                 PermissionList(ask.permissions)
                 val note = if (ask.permissions.permissions.contains(ExtensionLimits.COOKIES)) R.string.extension_every_profile_cookies else R.string.extension_every_profile
                 Text(stringResource(note), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 12.dp))
+                Text(stringResource(R.string.extension_one_store), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp).testTag("extension-add-one-store"))
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(top = 8.dp).clickable { privateTabs = !privateTabs }.testTag("extension-add-private"),
@@ -569,6 +570,7 @@ private fun WorksIn(extension: WebExtension, profiles: List<Profile>, onChange: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("extension-cannot-limit"),
         )
+        OneStoreNote()
         return
     }
     val chosen = Extensions.limits.chosen[extension.id]
@@ -601,6 +603,18 @@ private fun WorksIn(extension: WebExtension, profiles: List<Profile>, onChange: 
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET, vertical = 8.dp).testTag("extension-works-in-note"),
+    )
+    OneStoreNote()
+}
+
+/** GeckoView 162 keeps one storage per extension, whichever Profiles it works in (SPEC, "Works in"). */
+@Composable
+private fun OneStoreNote() {
+    Text(
+        stringResource(R.string.extension_one_store),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = PANEL_TEXT_INSET).padding(bottom = 8.dp).testTag("extension-one-store"),
     )
 }
 

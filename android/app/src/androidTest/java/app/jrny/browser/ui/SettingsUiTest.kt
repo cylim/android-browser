@@ -367,6 +367,8 @@ class SettingsUiTest {
         compose.onNodeWithTag("site-permissions-location-state", useUnmergedTree = true).assert(hasText("Refused without asking"))
         // Protected content (DRM) can be refused to every site too.
         compose.onNodeWithTag("site-permissions-drm").performScrollTo().assertIsOff()
+        // And so can persistent storage, which Firefox asks about too.
+        compose.onNodeWithTag("site-permissions-persistent-storage").performScrollTo().assertIsOff()
         assertEquals(setOf(app.jrny.browser.site.SiteSetting.Location, app.jrny.browser.site.SiteSetting.Notifications), settings.blockedPermissions)
         compose.onNodeWithText("Done").performClick()
         compose.onNodeWithTag("site-permissions-dialog").assertDoesNotExist()

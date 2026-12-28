@@ -164,7 +164,7 @@ class LinkWrappers(val all: List<LinkWrapper>) {
      * its own link, as Safe Links signs its query, so that link stays as it came. The address it
      * carries loses them when the wrapper redirects the Tab there.
      */
-    fun withoutTracking(url: String): String = if (all.any { it.pattern.matches(url) }) url else TrackingParameters.strip(url)
+    fun withoutTracking(url: String): String = if (ProofpointLinks.covers(url) || all.any { it.pattern.matches(url) }) url else TrackingParameters.strip(url)
 
     /** [url], then each address it carries, outermost first, as far as [unwrap] reads. */
     fun layers(url: String): List<String> {
@@ -180,6 +180,8 @@ class LinkWrappers(val all: List<LinkWrapper>) {
      * link carries none that can be trusted.
      */
     private fun carried(url: String): String? {
+        // URL Defense's links are read by their own format, built in (SPEC, "Site Rules").
+        if (ProofpointLinks.covers(url)) return ProofpointLinks.carried(url)
         val names = all.filter { it.pattern.matches(url) }.flatMap { it.parameters }.map(String::lowercase).toSet()
         if (names.isEmpty()) return null
         // The fragment never reaches the site, so only the query before it counts.
@@ -236,6 +238,8 @@ class LinkWrappers(val all: List<LinkWrapper>) {
             "youtube.com/redirect" to "q",
             "slack-redir.net/link" to "url",
             "linkedin.com/redir/redirect" to "url",
+            // Barracuda's Link Protection: the address percent-encoded in a.
+            "linkprotect.cudasvc.com/url" to "a",
         ).map { (pattern, parameters) -> requireNotNull(LinkWrapper.parse(pattern, parameters)) }
 
         /**

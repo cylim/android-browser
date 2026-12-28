@@ -290,6 +290,7 @@
     <string name="extension_works_in_every_explanation">Odznacz profil, aby trzymać rozszerzenie z dala od jego stron.</string>
     <string name="extension_works_in_limited_explanation">Zatrzymuje się, gdy pokazany jest inny profil, i startuje ponownie, gdy wrócisz, więc może znów poprosić o zalogowanie lub odblokowanie. Pokazanie jednego z tych profili wczytuje ponownie otwarte strony pozostałych. Nowy profil go nie dostaje.</string>
     <string name="extension_works_in_none_explanation">Profile wybrane dla niego zostały usunięte. Zaznacz jeden, aby znów go używać.</string>
+    <string name="extension_one_store">Ma jeden zestaw ustawień i danych dla wszystkich profili, w których działa. To, co zapisze w jednym, widzą pozostałe.</string>
     <string name="extension_cannot_limit">Może odczytywać pliki cookie każdego profilu, więc nie da się go ograniczyć do niektórych. Działa w każdym profilu.</string>
     <string name="extension_not_here">Nie w %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Będzie wtedy mogło odczytywać pliki cookie każdego profilu, więc znów będzie działać w każdym profilu.</string>
@@ -374,7 +375,9 @@
     <string name="site_setting_location">Lokalizacja</string>
     <string name="site_setting_notifications">Powiadomienia</string>
     <string name="site_setting_protected_content">Treści chronione (DRM)</string>
+    <string name="site_setting_persistent_storage">Pamięć trwała</string>
     <string name="permission_ask_protected_content">Pozwolić %1$s odtwarzać treści chronione (DRM), na przykład filmy w serwisie streamingowym?</string>
+    <string name="permission_ask_persistent_storage">Pozwolić witrynie %1$s zachować dane na tym urządzeniu? Okapi nie usunie ich wtedy, gdy zabraknie miejsca. Wyczyszczenie danych witryny nadal je usuwa.</string>
     <string name="web_notification_channel">Powiadomienia z witryn</string>
     <string name="web_notification_public">Witryna wysłała powiadomienie</string>
     <string name="web_notification_locked">Witryna w zablokowanym profilu ma powiadomienie</string>
@@ -423,6 +426,8 @@
     <string name="menu_browser">Przeglądarka</string>
     <string name="share">Udostępnij</string>
     <string name="copy_link">Kopiuj link</string>
+    <string name="copy_email_address">Kopiuj adres e-mail</string>
+    <string name="copy_phone_number">Kopiuj numer telefonu</string>
     <string name="copy_link_to_highlight">Kopiuj link do wyróżnienia</string>
     <string name="print">Drukuj</string>
     <string name="print_failed">Nie udało się wydrukować tej strony</string>
@@ -582,6 +587,10 @@
     <string name="error_bad_content_body">%1$s wysłała uszkodzoną stronę lub rodzaj pliku, którego nie może wysyłać, więc Okapi jej nie wyświetlił. Spróbuj ponownie później.</string>
     <string name="error_secure_failed_title">Nie udało się nawiązać bezpiecznego połączenia</string>
     <string name="error_secure_failed_body">Okapi nie mógł nawiązać bezpiecznego połączenia z %1$s, więc nie otworzył strony. Witryna może używać przestarzałego lub wadliwego szyfrowania.</string>
+    <string name="error_bad_address_title">Nieprawidłowy adres</string>
+    <string name="error_bad_address_body">%1$s nie jest adresem, który Okapi może otworzyć. Sprawdź, czy nie ma w nim literówki.</string>
+    <string name="error_no_file_title">Nie znaleziono pliku</string>
+    <string name="error_no_file_body">Okapi nie może otworzyć %1$s. Plik mógł zostać przeniesiony lub usunięty albo Okapi nie ma uprawnień do jego odczytu.</string>
     <string name="error_try_again">Spróbuj ponownie</string>
     <string name="error_go_back">Wróć</string>
     <string name="backup">Kopia zapasowa</string>
@@ -662,6 +671,13 @@
         <item quantity="other">Kopia zapasowa pozwala %1$d witryny używać kamery, mikrofonu, lokalizacji, powiadomień lub treści chronionych (DRM) bez pytania: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Zmienią się te ustawienia:</string>
+    <string name="backup_adds_title">Dodaje też:</string>
+    <string name="backup_adds_rule">Reguła witryny: %1$s otwiera się w profilu %2$s</string>
+    <string name="backup_adds_rule_new_profile">Reguła witryny: %1$s otwiera się w profilu %2$s, który dodaje ten import</string>
+    <string name="backup_adds_rules_in_all">Reguły witryn łącznie: %1$d</string>
+    <string name="backup_adds_link_wrappers">Przekierowania linków dla %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Przekierowania linków łącznie: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Wyskakujące okna lub dźwięk odtwarzany samoczynnie, dozwolone dla %1$s (witryny łącznie: %2$d)</string>
     <string name="search_history">Szukaj w historii</string>
     <string name="search_bookmarks">Szukaj w zakładkach</string>
     <string name="clear_search">Wyczyść wyszukiwanie</string>
@@ -1028,6 +1044,8 @@
     <string name="reader_background_app">Jak w aplikacji</string>
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Tam, gdzie uBlock Origin jest wyłączony albo nie jest włączony w profilu, strony wczytują swoje reklamy i elementy śledzące. Okapi nadal blokuje skrypty zbierające odciski palców przeglądarki i koparki kryptowalut oraz oddziela pliki cookie każdej witryny, więc elementy śledzące nie mogą za ich pomocą śledzić cię między witrynami.</string>
+    <string name="content_blocker_starting">uBlock Origin wciąż się uruchamia. Strona wczyta się, gdy będzie mógł blokować reklamy i elementy śledzące.</string>
+    <string name="content_blocker_load_now">Wczytaj bez blokowania</string>
     <string name="folder_name_fallback">Folder</string>
     <string name="default_browser">Domyślna przeglądarka</string>
     <string name="default_browser_on">Okapi otwiera linki klikane w innych aplikacjach</string>
@@ -1152,10 +1170,10 @@
     <string name="sync_remove_explanation">Usuń urządzenie, które już się nie synchronizuje, na przykład takie, z którego usunięto Okapi. To, co przyniosło, zostaje tutaj. Urządzenie, które nadal się synchronizuje, wraca przy następnej synchronizacji.</string>
     <string name="sync_other_tabs_when">Karty na: %1$s, synchronizacja %2$s</string>
     <string name="update_offer_title">Chcesz wiedzieć o nowych wersjach?</string>
-    <string name="update_offer_text">Okapi nie aktualizuje się sam. Gdy \"Sprawdzaj nowe wersje\" jest włączone, raz dziennie pyta GitHub o swoją najnowszą wersję i mówi, gdy pojawi się nowsza. Zapytanie nie zawiera plików cookie ani niczego o Tobie lub Twoich stronach. Ten wybór zostaje w sekcji Informacje.</string>
+    <string name="update_offer_text">Okapi nie aktualizuje się sam. Gdy \"Sprawdzaj nowe wersje\" jest włączone, raz dziennie pyta GitHub o swoją najnowszą wersję i mówi, gdy pojawi się nowsza. Zapytanie nie zawiera plików cookie ani niczego o Tobie lub Twoich stronach. Ten wybór zostaje w sekcji Informacje. Bez sprawdzania Okapi powie ci o poprawkach bezpieczeństwa dopiero, gdy jego silnik będzie starszy niż 3 tygodnie.</string>
     <string name="update_offer_no">Nie sprawdzaj</string>
     <string name="update_offer_yes">Sprawdzaj</string>
-    <string name="update_offer_install_text">Gdy \"Sprawdzaj nowe wersje\" jest włączone, Okapi raz dziennie pyta GitHub o swoją najnowszą wersję i mówi, gdy pojawi się nowsza. Gdy włączone jest też \"Instaluj nowe wersje\", pobiera każdą przez Wi-Fi i pyta Cię, zanim Android ją zainstaluje. Zapytania nie zawierają plików cookie ani niczego o Tobie lub Twoich stronach. Ten wybór zostaje w \"Informacjach\".</string>
+    <string name="update_offer_install_text">Gdy \"Sprawdzaj nowe wersje\" jest włączone, Okapi raz dziennie pyta GitHub o swoją najnowszą wersję i mówi, gdy pojawi się nowsza. Gdy włączone jest też \"Instaluj nowe wersje\", pobiera każdą przez Wi-Fi i pyta Cię, zanim Android ją zainstaluje. Zapytania nie zawierają plików cookie ani niczego o Tobie lub Twoich stronach. Ten wybór zostaje w \"Informacjach\". Bez sprawdzania Okapi powie ci o poprawkach bezpieczeństwa dopiero, gdy jego silnik będzie starszy niż 3 tygodnie.</string>
     <string name="update_offer_install">Sprawdzaj i instaluj</string>
     <string name="push_on_reload">Push działa przez %1$s. Odśwież stronę %2$s, aby witryna mogła się zasubskrybować.</string>
     <string name="sign_in_not_saved">Nic nie zapisuje tych danych logowania. Android nie ma ustawionego menedżera haseł, a Okapi nie przechowuje haseł.</string>

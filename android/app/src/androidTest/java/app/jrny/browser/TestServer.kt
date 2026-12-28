@@ -71,6 +71,9 @@ class TestServer(
     /** Every request so far: its path and every header line it carried, in order. */
     val headers: MutableList<Pair<String, List<String>>> = java.util.concurrent.CopyOnWriteArrayList()
 
+    /** Every request so far: its path, its method and the body it carried (empty when none). */
+    val bodies: MutableList<Triple<String, String, String>> = java.util.concurrent.CopyOnWriteArrayList()
+
     /** Every request so far: its path and the client's port, which names the connection it came on. */
     val ports: MutableList<Pair<String, Int>> = java.util.concurrent.CopyOnWriteArrayList()
 
@@ -133,7 +136,8 @@ class TestServer(
 
     /** Answers one request on [client]; false when the client sent none and hung up. */
     private fun answer(client: Socket, reader: java.io.BufferedReader): Boolean {
-        val path = reader.readLine()?.split(' ')?.getOrNull(1) ?: return false
+        val requestLine = reader.readLine()?.split(' ') ?: return false
+        val path = requestLine.getOrNull(1) ?: return false
         var cookies = ""
         var authorization = ""
         var agent = ""
@@ -152,6 +156,9 @@ class TestServer(
             if (header.startsWith("Range:", ignoreCase = true)) range = header.substringAfter(':').trim()
             if (header.startsWith("If-Range:", ignoreCase = true)) ifRange = header.substringAfter(':').trim()
         }
+        val length = lines.firstOrNull { it.startsWith("Content-Length:", ignoreCase = true) }?.substringAfter(':')?.trim()?.toIntOrNull() ?: 0
+        val requestBody = if (length > 0) CharArray(length).let { chars -> String(chars, 0, reader.read(chars, 0, length).coerceAtLeast(0)) } else ""
+        bodies += Triple(path, requestLine[0], requestBody)
         requests += path to cookies
         headers += path to lines.toList()
         referrers += path to referrer
@@ -175,6 +182,8 @@ class TestServer(
         // "type:text/css:..." answers the text after the type with that type.
         val typed = page?.removePrefix("type:")?.takeIf { page.startsWith("type:") }?.split(':', limit = 2)
         val auth = page?.removePrefix("auth:")?.takeIf { page.startsWith("auth:") }?.split(':', limit = 3)
+        // "encoding:gzip:..." says the text after it is gzip, which it isn't: a damaged page.
+        val encoded = page?.removePrefix("encoding:")?.takeIf { page.startsWith("encoding:") }?.split(':', limit = 2)
         val signedIn = auth != null &&
             authorization == "Basic " + Base64.getEncoder().encodeToString("${auth[0]}:${auth[1]}".toByteArray())
         val status = when {
@@ -187,6 +196,7 @@ class TestServer(
                 "\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
             ranged != null -> "200 OK\r\nETag: \"v1\"\r\nContent-Disposition: attachment; filename=\"${download!!.substringBefore(':')}\""
             page == "no-content" -> "204 No Content"
+            encoded != null -> "200 OK\r\nContent-Encoding: ${encoded[0]}"
             download != null -> "200 OK\r\nContent-Disposition: attachment; filename=\"${download.substringBefore(':')}\""
             page != null -> "200 OK"
             else -> "404 Not Found"
@@ -203,6 +213,7 @@ class TestServer(
             script != null -> script
             xpi != null -> xpi
             typed != null -> typed[1]
+            encoded != null -> encoded[1]
             else -> page.orEmpty()
         }
         val cut = page?.removePrefix("cut:")?.takeIf { page.startsWith("cut:") }?.split(':', limit = 3)

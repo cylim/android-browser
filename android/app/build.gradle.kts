@@ -253,6 +253,7 @@ android {
     packaging {
         jniLibs.useLegacyPackaging = true
     }
+    androidResources.noCompress += listOf("xpi", "ja")
 
     // The device tests run on Android 10 too, so lint's NewApi check reads them as well.
     lint {

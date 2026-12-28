@@ -2,6 +2,8 @@ package app.jrny.browser.ui
 
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -118,6 +120,36 @@ class PageFormsUiTest {
         compose.onNode(hasText("December 15, 2026", substring = true) and hasClickAction()).performClick()
         compose.onNodeWithText("OK").performClick()
         compose.waitUntil(10_000) { tab.title == "2026-12-15" }
+    }
+
+    @Test
+    fun aDateFieldsMinAndMaxLimitWhatCanBePicked() {
+        open(mapOf("/page" to field("<input class=f type=date value=2026-12-10 min=2026-12-08 max=2026-12-20 onchange='document.title=value'>")))
+        tapFor("page-date")
+        compose.onNode(hasText("December 7, 2026", substring = true) and hasClickAction()).assertIsNotEnabled()
+        compose.onNode(hasText("December 21, 2026", substring = true) and hasClickAction()).assertIsNotEnabled()
+        compose.onNode(hasText("December 20, 2026", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithText("OK").performClick()
+        compose.waitUntil(10_000) { tab.title == "2026-12-20" }
+    }
+
+    @Test
+    fun aWeekFieldOpensAtItsWeek() {
+        open(mapOf("/page" to field("<input class=f type=week value=2026-W40 onchange='document.title=value'>")))
+        tapFor("page-date")
+        // Week 40 of 2026 starts on Monday 28 September, and the picker opens at its month, with that day chosen.
+        compose.onNode(hasText("September 28, 2026", substring = true) and hasClickAction()).assertIsSelected()
+        // A day of the week before is week 39. The same week again would change nothing, and the page would hear nothing.
+        compose.onNode(hasText("September 23, 2026", substring = true) and hasClickAction()).performClick()
+        compose.onNodeWithText("OK").performClick()
+        compose.waitUntil(10_000) { tab.title == "2026-W39" }
+    }
+
+    @Test
+    fun aTimeOutsideTheFieldsLimitsCantBeConfirmed() {
+        open(mapOf("/page" to field("<input class=f type=time value=09:00 min=13:00 max=18:00 onchange='document.title=value'>")))
+        tapFor("page-time")
+        compose.onNodeWithText("OK").assertIsNotEnabled()
     }
 
     @Test

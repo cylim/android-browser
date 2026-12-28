@@ -26,12 +26,47 @@ var okapiDark = (() => {
     if (!root) return true;
     let light = document.body ? luminance(getComputedStyle(document.body).backgroundColor) : null;
     if (light === null) light = luminance(getComputedStyle(root).backgroundColor);
+    if (light === null) light = shownBackground();
     if (light === null) {
       // No background of its own: the canvas, dark only if the page says it can be.
       const scheme = getComputedStyle(root).colorScheme || "";
       return /dark/.test(scheme) && matchMedia("(prefers-color-scheme: dark)").matches;
     }
     return light < 0.5;
+  }
+
+  // With no background on <html> or <body>, the background of a wrapper element, as a web app's
+  // root <div> paints it: the first with a background of its own down a chain of only children,
+  // which needs no layout, so a Tab opened behind, not drawn yet, decides the same; else, on a
+  // drawn page, the outermost element that covers at least half the page. Null when none has one.
+  function shownBackground() {
+    const root = document.documentElement;
+    const body = document.body;
+    if (!body) return null;
+    const IGNORED = /^(SCRIPT|STYLE|LINK|META|NOSCRIPT|TEMPLATE)$/;
+    for (let element = body, depth = 0; depth < 4; depth++) {
+      const children = Array.from(element.children).filter((e) => !IGNORED.test(e.tagName));
+      if (children.length !== 1) break;
+      element = children[0];
+      const light = luminance(getComputedStyle(element).backgroundColor);
+      if (light !== null) return light;
+    }
+    const page = body.getBoundingClientRect();
+    const whole = Math.max(page.width, root.clientWidth) * Math.max(page.height, root.clientHeight);
+    if (!(whole > 0)) return null;
+    let level = Array.from(body.children);
+    for (let depth = 0; depth < 4 && level.length > 0; depth++) {
+      const next = [];
+      for (const element of level.slice(0, 50)) {
+        const box = element.getBoundingClientRect();
+        if (box.width * box.height * 2 < whole) continue;
+        const light = luminance(getComputedStyle(element).backgroundColor);
+        if (light !== null) return light;
+        next.push(...element.children);
+      }
+      level = next;
+    }
+    return null;
   }
 
   function updateDark() {

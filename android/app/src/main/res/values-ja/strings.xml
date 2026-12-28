@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">チェックを外したプロファイルのページでは、この拡張機能は動作しません。</string>
     <string name="extension_works_in_limited_explanation">ほかのプロファイルを表示している間は停止し、戻ると再開するため、もう一度ログインやロック解除を求められることがあります。これらのプロファイルのどれかを表示すると、ほかのプロファイルの開いているページが再読み込みされます。新しいプロファイルでは動作しません。</string>
     <string name="extension_works_in_none_explanation">選んでいたプロファイルは削除されました。もう一度使うには、どれかにチェックを入れてください。</string>
+    <string name="extension_one_store">この拡張機能は、動作するすべてのプロファイルで設定とデータを 1 つだけ持ちます。あるプロファイルで保存したものは、ほかのプロファイルからも見えます。</string>
     <string name="extension_cannot_limit">すべてのプロファイルの Cookie を読み取れるため、一部のプロファイルに限定できません。すべてのプロファイルで動作します。</string>
     <string name="extension_not_here">%1$s では動作しません。%2$s</string>
     <string name="extension_allow_ends_limit">すると、すべてのプロファイルの Cookie を読み取れるようになるため、再びすべてのプロファイルで動作します。</string>
@@ -347,7 +348,9 @@
     <string name="site_setting_location">現在地</string>
     <string name="site_setting_notifications">通知</string>
     <string name="site_setting_protected_content">保護されたコンテンツ (DRM)</string>
+    <string name="site_setting_persistent_storage">永続ストレージ</string>
     <string name="permission_ask_protected_content">%1$s に保護されたコンテンツ (DRM)、たとえばストリーミングサイトの映画の再生を許可しますか?</string>
+    <string name="permission_ask_persistent_storage">%1$s がこのデバイスにデータを保持することを許可しますか? 空き容量が少なくなっても Okapi は削除しません。サイトのデータを消去すると削除されます。</string>
     <string name="web_notification_channel">サイトからの通知</string>
     <string name="web_notification_public">サイトが通知を送りました</string>
     <string name="web_notification_locked">ロックされたプロファイルのサイトに通知があります</string>
@@ -393,6 +396,8 @@
     <string name="menu_browser">ブラウザ</string>
     <string name="share">共有</string>
     <string name="copy_link">リンクをコピー</string>
+    <string name="copy_email_address">メールアドレスをコピー</string>
+    <string name="copy_phone_number">電話番号をコピー</string>
     <string name="copy_link_to_highlight">ハイライトへのリンクをコピー</string>
     <string name="print">印刷</string>
     <string name="print_failed">このページを印刷できませんでした</string>
@@ -546,6 +551,10 @@
     <string name="error_bad_content_body">%1$s が壊れたページか、送ることが許されていない種類のファイルを送ってきたため、Okapi は表示しませんでした。後でもう一度お試しください。</string>
     <string name="error_secure_failed_title">安全な接続に失敗しました</string>
     <string name="error_secure_failed_body">Okapi は %1$s との安全な接続を確立できなかったため、ページを開きませんでした。サイトが古いか壊れた暗号化方式を使っている可能性があります。</string>
+    <string name="error_bad_address_title">アドレスが無効です</string>
+    <string name="error_bad_address_body">%1$s は Okapi で開けるアドレスではありません。入力ミスがないか確認してください。</string>
+    <string name="error_no_file_title">ファイルが見つかりません</string>
+    <string name="error_no_file_body">Okapi は %1$s を開けませんでした。ファイルが移動または削除されたか、Okapi に読み取りが許可されていない可能性があります。</string>
     <string name="error_try_again">再試行</string>
     <string name="error_go_back">戻る</string>
     <string name="backup">バックアップ</string>
@@ -608,6 +617,13 @@
         <item quantity="other">このバックアップは %1$d 個のサイトに、確認なしでカメラ、マイク、現在地、通知、保護されたコンテンツ (DRM) の使用を許可します: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">次の設定が変わります:</string>
+    <string name="backup_adds_title">次も追加されます:</string>
+    <string name="backup_adds_rule">サイトルール: %1$s は %2$s で開きます</string>
+    <string name="backup_adds_rule_new_profile">サイトルール: %1$s は、このインポートで追加されるプロファイル %2$s で開きます</string>
+    <string name="backup_adds_rules_in_all">サイトルールの合計: %1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s のリンクラッパー</string>
+    <string name="backup_adds_link_wrappers_in_all">リンクラッパーの合計: %1$d</string>
+    <string name="backup_adds_popups_or_sound">ポップアップまたは自動で再生される音声を許可: %1$s (サイトの合計: %2$d)</string>
     <string name="search_history">履歴を検索</string>
     <string name="search_bookmarks">ブックマークを検索</string>
     <string name="clear_search">検索を消去</string>
@@ -959,6 +975,8 @@
     <string name="reader_background_app">アプリと同じ</string>
     <string name="reader_background_sepia">セピア</string>
     <string name="content_blocker_off_note">uBlock Origin がオフのとき、またはプロファイルでオンになっていないとき、ページは広告とトラッカーを読み込みます。Okapi はそれでもフィンガープリント採取と暗号通貨マイニングをブロックし、サイトごとに Cookie を分けるので、トラッカーは Cookie を使ってサイトをまたいで追跡できません。</string>
+    <string name="content_blocker_starting">uBlock Origin はまだ起動中です。広告とトラッカーをブロックできるようになり次第、ページを読み込みます。</string>
+    <string name="content_blocker_load_now">ブロックせずに読み込む</string>
     <string name="folder_name_fallback">フォルダー</string>
     <string name="default_browser">既定のブラウザ</string>
     <string name="default_browser_on">ほかのアプリでタップしたリンクを Okapi で開きます</string>
@@ -1068,10 +1086,10 @@
     <string name="sync_remove_explanation">Okapi を削除した端末など、もう同期しない端末を削除します。その端末が持ち込んだものはここに残ります。まだ同期している端末は、次の同期で戻ってきます。</string>
     <string name="sync_other_tabs_when">%1$s のタブ、同期 %2$s</string>
     <string name="update_offer_title">新しいバージョンを知らせますか？</string>
-    <string name="update_offer_text">Okapi は自動では更新されません。\"新しいバージョンを確認\" をオンにすると、1日に1回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。</string>
+    <string name="update_offer_text">Okapi は自動では更新されません。\"新しいバージョンを確認\" をオンにすると、1日に1回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。確認をオフにすると、Okapi がセキュリティ修正を知らせるのはエンジンが 3 週間より古くなってからです。</string>
     <string name="update_offer_no">確認しない</string>
     <string name="update_offer_yes">確認する</string>
-    <string name="update_offer_install_text">\"新しいバージョンを確認\" をオンにすると、Okapi は 1 日に 1 回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。\"新しいバージョンをインストール\" もオンにすると、Wi-Fi で各バージョンをダウンロードし、Android がインストールする前に確認します。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。</string>
+    <string name="update_offer_install_text">\"新しいバージョンを確認\" をオンにすると、Okapi は 1 日に 1 回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。\"新しいバージョンをインストール\" もオンにすると、Wi-Fi で各バージョンをダウンロードし、Android がインストールする前に確認します。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。確認をオフにすると、Okapi がセキュリティ修正を知らせるのはエンジンが 3 週間より古くなってからです。</string>
     <string name="update_offer_install">確認してインストール</string>
     <string name="push_on_reload">%1$s でプッシュがオンになりました。サイトが登録できるように、%2$s のページを再読み込みしてください。</string>
     <string name="sign_in_not_saved">このログイン情報はどこにも保存されません。Android にパスワード マネージャーが設定されておらず、Okapi はパスワードを保存しません。</string>

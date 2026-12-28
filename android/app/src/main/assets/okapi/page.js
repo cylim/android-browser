@@ -72,6 +72,15 @@ var okapiQuestions = {};
       .find((l) => /(^|\s)search(\s|$)/i.test(l.rel) && l.type.trim().toLowerCase() === "application/opensearchdescription+xml");
     return link ? [link.href, link.title] : null;
   };
+  // For a load of message.url that the app would load again without its click ids
+  // (Tab.decidePage): whether a form of the page sends a body there, which a load the app starts
+  // can't carry, and the referrer policy the page's markup sets, or "".
+  okapiQuestions.leaving = (message) => {
+    const forms = Array.from(document.forms).some((form) => form.method === "post" && form.action === message.url);
+    const buttons = Array.from(document.querySelectorAll("[formmethod]")).some((button) => button.formMethod === "post" && button.formAction === message.url);
+    const metas = document.querySelectorAll("meta[name='referrer' i][content]");
+    return [forms || buttons, metas.length ? metas[metas.length - 1].content : ""];
+  };
   // A page coming back scrolls to where it was, in CSS pixels.
   okapiQuestions.scrollTo = (message) => {
     window.scrollTo(0, message.y);
@@ -90,16 +99,18 @@ var okapiQuestions = {};
   }
 
   // --- Fullscreen video ---------------------------------------------------------------------
-  // [width, height] of the fullscreen video, or of the first video in the fullscreen element,
-  // or null. A video still loading is waited for, a few seconds at most. A video in another
-  // site's frame can't be seen from here.
+  // What the page shows fullscreen: [width, height] of the fullscreen video, or of the first
+  // video in the fullscreen element; "video" for one whose size isn't known; "frame" for a frame
+  // that fills it, whose video can't be seen from here when it comes from another site; "other"
+  // for anything else, as a game, a picture or the whole page; null when nothing is fullscreen.
+  // A video still loading is waited for, a few seconds at most.
   function measureVideo() {
     const element = document.fullscreenElement;
     if (!element) return Promise.resolve(null);
     const video = element.tagName === "VIDEO" ? element : element.querySelector("video");
-    if (!video) return Promise.resolve(null);
-    const size = () => (video.videoWidth > 0 && video.videoHeight > 0 ? [video.videoWidth, video.videoHeight] : null);
-    if (size()) return Promise.resolve(size());
+    if (!video) return Promise.resolve(fillingFrame(element) ? "frame" : "other");
+    const size = () => (video.videoWidth > 0 && video.videoHeight > 0 ? [video.videoWidth, video.videoHeight] : "video");
+    if (Array.isArray(size())) return Promise.resolve(size());
     return new Promise((resolve) => {
       const done = () => {
         video.removeEventListener("loadedmetadata", done);
@@ -111,6 +122,14 @@ var okapiQuestions = {};
       video.addEventListener("loadedmetadata", done);
       video.addEventListener("resize", done);
     });
+  }
+
+  // Whether [element] is a frame, or holds one that covers at least half of it.
+  function fillingFrame(element) {
+    if (element.tagName === "IFRAME") return true;
+    const area = (e) => { const r = e.getBoundingClientRect(); return r.width * r.height; };
+    const whole = area(element);
+    return whole > 0 && Array.from(element.querySelectorAll("iframe")).some((f) => area(f) * 2 >= whole);
   }
 
   // --- Icon -------------------------------------------------------------------------------

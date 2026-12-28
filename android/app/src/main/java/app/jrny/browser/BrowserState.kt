@@ -862,6 +862,9 @@ class BrowserState(
     /** Each Profile's sites with their own "Hide cookie notices" choice (SPEC, "Cookie notices"). */
     private var cookieNoticeSites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
 
+    /** Each Profile's sites with their own choice of "Darken pages without a dark theme" (SPEC, "Dark pages"). */
+    private var darkSites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
+
     private fun hidesCookieNotices(profile: ProfileId, origin: SiteOrigin): Boolean =
         cookieNoticeSites[profile]?.get(origin) ?: settings.value.hideCookieNotices
 
@@ -1051,6 +1054,13 @@ class BrowserState(
             }
         }
         scope.launch {
+            // Private Tabs follow their Profile's choice too.
+            siteSettingsRepository.choices(SiteSetting.DarkPages).collect { sites ->
+                darkSites = sites
+                live.values.forEach { it.tab.darkChoicesChanged() }
+            }
+        }
+        scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
                 zoomedSites = sites
                 live.values.filter { !it.saved.isPrivate }.forEach { it.tab.zoomChoicesChanged() }
@@ -1202,6 +1212,7 @@ class BrowserState(
             translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
+            darkChoiceFor = { origin -> darkSites[saved.profileId]?.get(origin) },
             colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
             onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
@@ -1265,6 +1276,7 @@ class BrowserState(
             translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
+            darkChoiceFor = { origin -> darkSites[saved.profileId]?.get(origin) },
             colorOf = { profiles.value.firstOrNull { it.id == saved.profileId }?.color },
             onSiteDataCleared = { host -> siteDataCleared(saved, host) },
             onNewWindow = { _, uri -> openWindow(saved, uri) },
@@ -2302,11 +2314,14 @@ class BrowserState(
 
     private suspend fun ready(backup: Backup): BackupStep {
         val changes = backups.replaceChanges(backup)
+        val adds = backups.importAdds(backup)
         val extensions = Extensions.installed.mapNotNull { extension ->
             changes.limits[extension.id]?.let { ExtensionAfterReplace(app.jrny.browser.ui.nameOf(extension), it, Extensions.isContentBlocker(extension.id)) }
         }
         openedBackup = backup
-        return BackupStep.Ready(backup.summary.copy(extensions = extensions, defaultLinkWrappers = changes.linkWrappers?.isDefault))
+        return BackupStep.Ready(
+            backup.summary.copy(extensions = extensions, defaultLinkWrappers = changes.linkWrappers?.isDefault, siteRules = adds.siteRules, mergeLinkWrappers = adds.mergeLinkWrappers),
+        )
     }
 
     /** Tries [password] on the encrypted backup the person chose. The password is wiped once used. */

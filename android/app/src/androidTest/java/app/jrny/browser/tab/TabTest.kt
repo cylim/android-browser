@@ -19,6 +19,7 @@ import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.profile.WebProfile
+import app.jrny.browser.site.SiteOrigin
 import kotlinx.coroutines.launch
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -542,6 +543,67 @@ class TabTest {
                 awaitInPage("darkened again", tab, darkened, "true")
                 onMain { tab.dark = Darkness(theme = true) }
                 awaitInPage("light again", tab, darkened, "false")
+            } finally {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+            }
+        }
+    }
+
+    @Test
+    fun darkPagesLeaveAPageDarkThroughAWrapper() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        // A web app styled dark on a root element, with no background on <html> or <body> and no color-scheme.
+        val pages = mapOf(
+            "/wrapped" to "<title>wrapped</title><style>body{margin:0;background:transparent}#app{background:#111;color:#eee;min-height:100vh}</style>" +
+                "<div id=app><p>text</p><p style='background:#fff;color:#000'>a light card</p></div>",
+            // The same wrapper, light, and dark only where the page itself says it may be: so the wrapper is what was read.
+            "/light-wrapped" to "<title>light-wrapped</title><meta name=color-scheme content='light dark'><style>body{margin:0}#app{background:#fafafa;min-height:100vh}</style>" +
+                "<div id=app><p>text</p></div>",
+        )
+        val darkened = "getComputedStyle(document.documentElement).filter.indexOf('invert')>=0"
+        TestServer(pages).use { server ->
+            try {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
+                val tab = newTab("test-dark-wrapper")
+                onMain { tab.dark = Darkness(theme = true, pages = true) }
+                // A light wrapper is darkened, so the page was looked at.
+                onMain { tab.load(server.url("/light-wrapped")) }
+                awaitPage(tab, server.url("/light-wrapped"), "light-wrapped")
+                awaitInPage("light wrapper darkened", tab, darkened, "true")
+                onMain { tab.load(server.url("/wrapped")) }
+                awaitPage(tab, server.url("/wrapped"), "wrapped")
+                Thread.sleep(800)
+                assertEquals("false", runInPage(tab, darkened))
+            } finally {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
+            }
+        }
+    }
+
+    @Test
+    fun aSitesOwnChoiceOfDarkPagesWinsOverSettingsWhileTheThemeIsDark() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val darkened = "getComputedStyle(document.documentElement).filter.indexOf('invert')>=0"
+        TestServer(mapOf("/light" to "<title>light</title><body style='background:#fff'><p>text</p></body>")).use { server ->
+            val origin = SiteOrigin.of(server.url("/light"))!!
+            val choices = mutableMapOf<SiteOrigin, Boolean>()
+            try {
+                onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = true)) }
+                val tab = onMain {
+                    Tab(context, WebProfile.of(ProfileId("test-dark-site")), darkChoiceFor = { choices[it] }).also { tabs += it }
+                }
+                onMain { tab.dark = Darkness(theme = true, pages = true) }
+                onMain { tab.load(server.url("/light")) }
+                awaitPage(tab, server.url("/light"), "light")
+                awaitInPage("darkened as Settings say", tab, darkened, "true")
+                // Off for this site: the open page is light again at once.
+                onMain { choices[origin] = false; tab.darkChoicesChanged() }
+                awaitInPage("light for this site", tab, darkened, "false")
+                // On for this site while Settings say off: darkened, but only in the dark theme.
+                onMain { choices[origin] = true; tab.dark = Darkness(theme = true, pages = false) }
+                awaitInPage("darkened for this site", tab, darkened, "true")
+                onMain { tab.dark = Darkness(theme = false, pages = false) }
+                awaitInPage("light in the light theme", tab, darkened, "false")
             } finally {
                 onMain { Engine.applyPageSettings(context, PageSettings(textZoom = 100, safeBrowsing = true, dark = false)) }
             }

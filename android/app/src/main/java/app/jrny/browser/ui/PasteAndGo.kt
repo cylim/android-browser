@@ -27,6 +27,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.address.TrackingParameters
 
 /**
  * The clipboard as the address field sees it (SPEC, "Browsing features"). Only the clip's
@@ -75,6 +76,16 @@ fun rememberCopiedTextOffered(): Boolean {
 }
 
 /**
+ * [copied] without the click ids in its query when it is one address, as a link shared to Okapi
+ * goes (SPEC, "Tracking parameters"): it was copied from somewhere else, not typed. Text with a
+ * space is a search, and stays as it is.
+ */
+internal fun withoutClickIds(copied: String): String {
+    val text = copied.trim()
+    return if (text.isNotEmpty() && text.none(Char::isWhitespace)) TrackingParameters.strip(text) else copied
+}
+
+/**
  * "Paste and go", while nothing is typed: it reads the clipboard and opens what was copied as if
  * it had been typed and sent with Go. Laid out like a suggestion, in the suggestions' place under
  * the bottom bar's field and above the Sidebar's Tab list.
@@ -88,7 +99,7 @@ fun PasteAndGoRow(onPaste: (String) -> Unit, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button) { CopiedText.read(context)?.let(onPaste) }
+            .clickable(role = Role.Button) { CopiedText.read(context)?.let { onPaste(withoutClickIds(it)) } }
             .padding(horizontal = 16.dp)
             .testTag("paste-and-go"),
     ) {

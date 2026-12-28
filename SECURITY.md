@@ -25,6 +25,13 @@ You can expect:
 - Session data that leaves the device, for example through backups or logs.
 - Malicious links or apps that make Okapi open content in a Profile the person did not choose.
 - Secrets or signing material committed to this repository.
+- The in-app updater ("Install new versions"): a file it would install that isn't Okapi's, isn't signed with your copy's key, is older or isn't the file it checked, and a check or download that sends more than SPEC says.
+- Extension installs: an extension that installs without the prompt, from a site you didn't allow, or that reaches a Profile you didn't choose for it beyond what SPEC says about extensions.
+- Backup and Import backup: a backup file that carries data SPEC says stays out, or an import from someone else's file that changes a Profile, Site Rule, Link Wrapper or site setting without naming it first.
+- Sync: data that a synced folder carries to another device or Profile beyond what SPEC lists, or a sync file from a stranger that changes your Profiles unseen.
+- Bookmark files: an imported bookmark file that runs script, loads anything or opens a page, and an exported one that holds more than the bookmarks you chose.
+- Local files: a page opened from a file or from another app that reads other files, the app's own data or another Profile's.
+- Dependencies: a build that takes a dependency whose signature or hash doesn't match `android/gradle/verification-metadata.xml`.
 
 Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mozilla.org/security/bug-bounty/) through [Bugzilla](https://bugzilla.mozilla.org/). Bugs in uBlock Origin go to [its own issue tracker](https://github.com/uBlockOrigin/uBlock-issues). Tell us as well if Okapi makes the bug worse, or ships a GeckoView or uBlock Origin with a known security hole.
 
@@ -42,7 +49,7 @@ Okapi ships its own engine, GeckoView, so it also has to ship Mozilla's fixes. W
 
 Okapi installs a new version only when you turn that on, and Android asks you each time (below). Once the engine in an installed version is more than 22 days old, Okapi says at start, once a week, and in Settings → About that newer versions with security fixes may be out. It reads the engine's build date from the app and asks no server.
 
-To hear of each new version within a day, turn on Settings → About → "Check for new versions". The Start Page offers it once, soon after the install, with "Check" and "Don't check". Someone who answers "Don't check" hears of an old engine only after the 22 days above: a shorter wait would speak between most normal releases, which come 4 to 21 days apart. Okapi then asks GitHub for its latest release once a day while you use it, with no cookies and nothing about you or your pages, and says whether the new version has a newer engine. The check downloads nothing ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)).
+To hear of each new version within a day, turn on Settings → About → "Check for new versions". The Start Page offers it once, soon after the install, with "Check" and "Don't check". Someone who answers "Don't check" hears of an old engine only after the 22 days above, and the offer says so before they answer: "Without checks, Okapi tells you of security fixes only once its engine is over 3 weeks old." A shorter wait would speak between most normal releases, which come 4 to 21 days apart. Okapi then asks GitHub for its latest release once a day while you use it, with no cookies and nothing about you or your pages, and says whether the new version has a newer engine. The check downloads nothing ([ADR 0016](docs/adr/0016-check-for-new-versions-on-request.md)).
 
 To get each new version too, turn on Settings → About → "Install new versions", in the version from GitHub ([ADR 0020](docs/adr/0020-install-new-versions-from-github.md)). Okapi then downloads it on Wi-Fi, or on any network when you tap "Download", and Android asks you before it installs it. The request carries no cookies and tells GitHub only which file is downloaded. Before it offers the file, Okapi checks that it is Okapi, signed with the same key as the copy you have, with a higher version code, for your Android version, and not a debug build. It checks the SHA-256 that GitHub gives for the file, and that the bytes Android installs are the ones it checked. Android checks the signature again when it installs. A copy that F-Droid, Obtainium or another store installed is left to that store. The Google Play version has no installer: Google Play updates it.
 

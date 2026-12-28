@@ -36,6 +36,16 @@ class AppLinkTest {
         assertNull(AppLink.forWeb(context, "https://example.com/"))
     }
 
+    /**
+     * Android shows Okapi an app only for the schemes its manifest lists. The test app is always
+     * visible to the app it tests, so this checks the naming, not the list: an unlisted scheme
+     * names the test app too.
+     */
+    @Test
+    fun aLinkForAListedSchemeNamesItsApp() {
+        assertEquals("Test link app", AppLink.of(context, "zoommtg://zoom.us/join?confno=123")!!.appName(context))
+    }
+
     @Test
     fun aWebPageIsNoLinkForAnotherApp() {
         assertNull(AppLink.of(context, "https://example.com/"))

@@ -27,7 +27,7 @@ import app.jrny.browser.R
 import app.jrny.browser.site.SiteSetting
 
 /** The permissions Settings can refuse to every site, in the order the site's own settings list them. */
-internal val DEFAULT_PERMISSIONS = listOf(SiteSetting.Notifications, SiteSetting.Location, SiteSetting.Camera, SiteSetting.Microphone, SiteSetting.ProtectedContent)
+internal val DEFAULT_PERMISSIONS = listOf(SiteSetting.Notifications, SiteSetting.Location, SiteSetting.Camera, SiteSetting.Microphone, SiteSetting.ProtectedContent, SiteSetting.PersistentStorage)
 
 @Composable
 private fun permissionLabel(setting: SiteSetting): String = stringResource(
@@ -36,6 +36,7 @@ private fun permissionLabel(setting: SiteSetting): String = stringResource(
         SiteSetting.Location -> R.string.site_setting_location
         SiteSetting.Camera -> R.string.site_setting_camera
         SiteSetting.ProtectedContent -> R.string.site_setting_protected_content
+        SiteSetting.PersistentStorage -> R.string.site_setting_persistent_storage
         else -> R.string.site_setting_microphone
     },
 )

@@ -407,6 +407,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         rememberPermission = { origin, settings, allowed -> browser.rememberPermission(current.selected, origin, settings, allowed) },
         autoplay = appSettings.autoplay,
         hideCookieNotices = appSettings.hideCookieNotices,
+        darkenPages = appSettings.darkenPages,
     )
 
     // A web page that an extension opens, or that its pages link to, opens in a new Tab of the Active Profile, a Private Tab while one shows.
@@ -882,6 +883,7 @@ fun BrowserWindow(
                     val present = buildSet {
                         if (undo) add(PageBar.Undo)
                         if (links.note is PageNote.Bookmarked) add(PageBar.Bookmarked) else if (links.note != null) add(PageBar.Note)
+                        if (showsContentBlockerWait(tab)) add(PageBar.ContentBlockerWait)
                         if (hinted != null) add(PageBar.PushHint)
                         if (started != null && !failed) add(PageBar.DownloadStarted)
                         if (savedFile != null) add(PageBar.FileSaved)
@@ -909,6 +911,7 @@ fun BrowserWindow(
                         PageBar.Bookmarked, PageBar.Note -> links.note?.let {
                             PageNotePrompt(it, onReadingList = { panel = Panel.ReadingList }, onUndoBookmark = links.undoBookmark, onDismiss = links.dismissNote)
                         }
+                        PageBar.ContentBlockerWait -> ContentBlockerWaitPrompt(tab)
                         PageBar.PushHint -> PushHintPrompt(
                             hinted!!,
                             onTurnOn = {

@@ -278,6 +278,7 @@
     <string name="extension_works_in_every_explanation">Uzantıyı bir profilin sayfalarından uzak tutmak için o profilin işaretini kaldırın.</string>
     <string name="extension_works_in_limited_explanation">Başka bir profil gösterildiğinde durur ve geri döndüğünüzde yeniden başlar, bu yüzden yeniden oturum açmanızı veya kilidi açmanızı isteyebilir. Bu profillerden birini göstermek, diğerlerinin açık sayfalarını yeniden yükler. Yeni bir profil onu almaz.</string>
     <string name="extension_works_in_none_explanation">Onun için seçilen profiller silindi. Yeniden kullanmak için birini işaretleyin.</string>
+    <string name="extension_one_store">Çalıştığı tüm profiller için tek bir ayar ve veri kümesi tutar. Birinde kaydettiğini diğerleri de görebilir.</string>
     <string name="extension_cannot_limit">Her profilin çerezlerini okuyabildiği için bazı profillerle sınırlandırılamaz. Her profilde çalışır.</string>
     <string name="extension_not_here">%1$s içinde değil. %2$s</string>
     <string name="extension_allow_ends_limit">O zaman her profilin çerezlerini okuyabilir, bu yüzden yeniden her profilde çalışır.</string>
@@ -356,7 +357,9 @@
     <string name="site_setting_location">Konum</string>
     <string name="site_setting_notifications">Bildirimler</string>
     <string name="site_setting_protected_content">Korumalı içerik (DRM)</string>
+    <string name="site_setting_persistent_storage">Kalıcı depolama</string>
     <string name="permission_ask_protected_content">%1$s, bir yayın sitesindeki filmler gibi korumalı içerikleri (DRM) oynatabilsin mi?</string>
+    <string name="permission_ask_persistent_storage">%1$s verilerini bu cihazda tutsun mu? Okapi yer azaldığında onları silmez. Site verilerini temizlemek yine de siler.</string>
     <string name="web_notification_channel">Site bildirimleri</string>
     <string name="web_notification_public">Bir site bildirim gönderdi</string>
     <string name="web_notification_locked">Kilitli bir profildeki bir sitenin bildirimi var</string>
@@ -403,6 +406,8 @@
     <string name="menu_browser">Tarayıcı</string>
     <string name="share">Paylaş</string>
     <string name="copy_link">Bağlantıyı kopyala</string>
+    <string name="copy_email_address">E-posta adresini kopyala</string>
+    <string name="copy_phone_number">Telefon numarasını kopyala</string>
     <string name="copy_link_to_highlight">Vurgunun bağlantısını kopyala</string>
     <string name="print">Yazdır</string>
     <string name="print_failed">Bu sayfa yazdırılamadı</string>
@@ -558,6 +563,10 @@
     <string name="error_bad_content_body">%1$s bozuk bir sayfa veya göndermesine izin verilmeyen türde bir dosya gönderdi, bu yüzden Okapi onu göstermedi. Daha sonra tekrar deneyin.</string>
     <string name="error_secure_failed_title">Güvenli bağlantı kurulamadı</string>
     <string name="error_secure_failed_body">Okapi, %1$s ile güvenli bir bağlantı kuramadığı için sayfayı açmadı. Site eski veya bozuk bir şifreleme kullanıyor olabilir.</string>
+    <string name="error_bad_address_title">Adres geçersiz</string>
+    <string name="error_bad_address_body">%1$s, Okapi\'nin açabileceği bir adres değil. Yazım hatası olup olmadığını kontrol edin.</string>
+    <string name="error_no_file_title">Dosya bulunamadı</string>
+    <string name="error_no_file_body">Okapi %1$s dosyasını açamadı. Dosya taşınmış veya silinmiş olabilir ya da Okapi\'nin onu okuma izni olmayabilir.</string>
     <string name="error_try_again">Yeniden dene</string>
     <string name="error_go_back">Geri dön</string>
     <string name="backup">Yedek</string>
@@ -626,6 +635,13 @@
         <item quantity="other">Yedek, %1$d sitenin sormadan kamera, mikrofon, konum, bildirimler veya korumalı içerik (DRM) kullanmasına izin veriyor: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Şu ayarlar değişir:</string>
+    <string name="backup_adds_title">Ayrıca şunları ekler:</string>
+    <string name="backup_adds_rule">Site kuralı: %1$s, %2$s içinde açılır</string>
+    <string name="backup_adds_rule_new_profile">Site kuralı: %1$s, bu içe aktarmanın eklediği %2$s profilinde açılır</string>
+    <string name="backup_adds_rules_in_all">Toplam site kuralı: %1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s için bağlantı sarmalayıcıları</string>
+    <string name="backup_adds_link_wrappers_in_all">Toplam bağlantı sarmalayıcısı: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Açılır pencereler veya kendiliğinden çalan ses, %1$s için izinli (toplam site: %2$d)</string>
     <string name="search_history">Geçmişte ara</string>
     <string name="search_bookmarks">Yer işaretlerinde ara</string>
     <string name="clear_search">Aramayı temizle</string>
@@ -982,6 +998,8 @@
     <string name="reader_background_app">Uygulama gibi</string>
     <string name="reader_background_sepia">Sepya</string>
     <string name="content_blocker_off_note">uBlock Origin\'in kapalı olduğu ya da bir profilde açık olmadığı yerlerde sayfalar reklamlarını ve izleyicilerini yükler. Okapi yine de parmak izi toplayıcıları ve kripto madencilerini engeller, her sitenin çerezlerini ayrı tutar, böylece izleyiciler bunlarla sizi siteden siteye takip edemez.</string>
+    <string name="content_blocker_starting">uBlock Origin hâlâ başlıyor. Reklamları ve izleyicileri engelleyebildiği anda sayfa yüklenir.</string>
+    <string name="content_blocker_load_now">Engellemeden yükle</string>
     <string name="folder_name_fallback">Klasör</string>
     <string name="default_browser">Varsayılan tarayıcı</string>
     <string name="default_browser_on">Diğer uygulamalarda dokunduğunuz bağlantıları Okapi açar</string>
@@ -1096,10 +1114,10 @@
     <string name="sync_remove_explanation">Artık eşitleme yapmayan bir cihazı, örneğin Okapi\'si kaldırılmış bir cihazı kaldırın. Getirdikleri burada kalır. Hâlâ eşitleme yapan bir cihaz bir sonraki eşitlemesinde geri gelir.</string>
     <string name="sync_other_tabs_when">Şuradaki sekmeler: %1$s, eşitleme %2$s</string>
     <string name="update_offer_title">Yeni sürümlerden haberdar olmak ister misiniz?</string>
-    <string name="update_offer_text">Okapi kendini güncellemez. \"Yeni sürümleri denetle\" açıkken günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. İstek hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim Hakkında bölümünde kalır.</string>
+    <string name="update_offer_text">Okapi kendini güncellemez. \"Yeni sürümleri denetle\" açıkken günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. İstek hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim Hakkında bölümünde kalır. Denetim olmadan Okapi, güvenlik düzeltmelerini ancak motoru 3 haftadan eski olduğunda bildirir.</string>
     <string name="update_offer_no">Denetleme</string>
     <string name="update_offer_yes">Denetle</string>
-    <string name="update_offer_install_text">\"Yeni sürümleri denetle\" açıkken Okapi günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. \"Yeni sürümleri yükle\" de açıksa her birini Wi-Fi\'da indirir ve Android yüklemeden önce size sorar. İstekler hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim \"Hakkında\" bölümünde kalır.</string>
+    <string name="update_offer_install_text">\"Yeni sürümleri denetle\" açıkken Okapi günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. \"Yeni sürümleri yükle\" de açıksa her birini Wi-Fi\'da indirir ve Android yüklemeden önce size sorar. İstekler hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim \"Hakkında\" bölümünde kalır. Denetim olmadan Okapi, güvenlik düzeltmelerini ancak motoru 3 haftadan eski olduğunda bildirir.</string>
     <string name="update_offer_install">Denetle ve yükle</string>
     <string name="push_on_reload">Push, %1$s üzerinden açık. Sitenin abone olabilmesi için %2$s sitesinin bir sayfasını yenileyin.</string>
     <string name="sign_in_not_saved">Bu girişi hiçbir şey kaydetmiyor. Android\'de ayarlı bir şifre yöneticisi yok ve Okapi hiçbir şifre saklamaz.</string>

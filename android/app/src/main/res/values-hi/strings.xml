@@ -278,6 +278,7 @@
     <string name="extension_works_in_every_explanation">एक्सटेंशन को किसी प्रोफ़ाइल के पेजों से दूर रखने के लिए उस प्रोफ़ाइल का निशान हटाएं।</string>
     <string name="extension_works_in_limited_explanation">कोई दूसरी प्रोफ़ाइल दिखने पर यह रुकता है और लौटने पर फिर शुरू होता है, इसलिए यह फिर से साइन इन या अनलॉक करने को कह सकता है। इनमें से कोई प्रोफ़ाइल दिखाने पर बाकी के खुले पेज फिर से लोड होते हैं। नई प्रोफ़ाइल को यह नहीं मिलता।</string>
     <string name="extension_works_in_none_explanation">इसके लिए चुनी गई प्रोफ़ाइल मिटा दी गई हैं। इसे फिर से इस्तेमाल करने के लिए एक पर निशान लगाएं।</string>
+    <string name="extension_one_store">यह जिन प्रोफ़ाइलों में काम करता है, उन सबके लिए सेटिंग और डेटा का एक ही सेट रखता है। जो यह एक प्रोफ़ाइल में सहेजता है, उसे बाकी प्रोफ़ाइलें देख सकती हैं।</string>
     <string name="extension_cannot_limit">यह हर प्रोफ़ाइल की कुकी पढ़ सकता है, इसलिए इसे कुछ प्रोफ़ाइल तक सीमित नहीं किया जा सकता। यह हर प्रोफ़ाइल में चलता है।</string>
     <string name="extension_not_here">%1$s में नहीं। %2$s</string>
     <string name="extension_allow_ends_limit">तब यह हर प्रोफ़ाइल की कुकी पढ़ सकता है, इसलिए यह फिर से हर प्रोफ़ाइल में चलेगा।</string>
@@ -356,7 +357,9 @@
     <string name="site_setting_location">जगह</string>
     <string name="site_setting_notifications">सूचनाएं</string>
     <string name="site_setting_protected_content">सुरक्षित सामग्री (DRM)</string>
+    <string name="site_setting_persistent_storage">स्थायी स्टोरेज</string>
     <string name="permission_ask_protected_content">क्या %1$s को सुरक्षित सामग्री (DRM), जैसे स्ट्रीमिंग साइट की फ़िल्में, चलाने दें?</string>
+    <string name="permission_ask_persistent_storage">क्या %1$s को अपना डेटा इस डिवाइस पर रखने दें? तब जगह कम होने पर Okapi उसे नहीं हटाता। साइट का डेटा साफ़ करने से वह फिर भी हट जाता है।</string>
     <string name="web_notification_channel">साइट सूचनाएं</string>
     <string name="web_notification_public">एक साइट ने सूचना भेजी</string>
     <string name="web_notification_locked">लॉक की गई प्रोफ़ाइल की एक साइट की सूचना है</string>
@@ -403,6 +406,8 @@
     <string name="menu_browser">ब्राउज़र</string>
     <string name="share">शेयर करें</string>
     <string name="copy_link">लिंक कॉपी करें</string>
+    <string name="copy_email_address">ईमेल पता कॉपी करें</string>
+    <string name="copy_phone_number">फ़ोन नंबर कॉपी करें</string>
     <string name="copy_link_to_highlight">हाइलाइट का लिंक कॉपी करें</string>
     <string name="print">प्रिंट करें</string>
     <string name="print_failed">यह पेज प्रिंट नहीं किया जा सका</string>
@@ -558,6 +563,10 @@
     <string name="error_bad_content_body">%1$s ने खराब पेज या ऐसी फ़ाइल भेजी जिसे भेजने की उसे अनुमति नहीं है, इसलिए Okapi ने उसे नहीं दिखाया। बाद में फिर से कोशिश करें।</string>
     <string name="error_secure_failed_title">सुरक्षित कनेक्शन नहीं बन सका</string>
     <string name="error_secure_failed_body">Okapi %1$s के साथ सुरक्षित कनेक्शन नहीं बना सका, इसलिए उसने पेज नहीं खोला। साइट शायद पुराना या खराब एन्क्रिप्शन इस्तेमाल करती है।</string>
+    <string name="error_bad_address_title">पता मान्य नहीं है</string>
+    <string name="error_bad_address_body">%1$s ऐसा पता नहीं है जिसे Okapi खोल सके। टाइपिंग की गलती जाँचें।</string>
+    <string name="error_no_file_title">फ़ाइल नहीं मिली</string>
+    <string name="error_no_file_body">Okapi %1$s नहीं खोल सका। फ़ाइल शायद हटा दी गई है या कहीं और ले जाई गई है, या Okapi को उसे पढ़ने की अनुमति नहीं है।</string>
     <string name="error_try_again">फिर कोशिश करें</string>
     <string name="error_go_back">वापस जाएं</string>
     <string name="backup">बैकअप</string>
@@ -626,6 +635,13 @@
         <item quantity="other">बैकअप %1$d साइटों को बिना पूछे कैमरा, माइक्रोफ़ोन, जगह, सूचनाएं या सुरक्षित सामग्री (DRM) इस्तेमाल करने देता है: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">ये सेटिंग बदलती हैं:</string>
+    <string name="backup_adds_title">यह यह भी जोड़ता है:</string>
+    <string name="backup_adds_rule">साइट नियम: %1$s, %2$s में खुलता है</string>
+    <string name="backup_adds_rule_new_profile">साइट नियम: %1$s, %2$s में खुलता है, एक प्रोफ़ाइल जिसे यह इंपोर्ट जोड़ता है</string>
+    <string name="backup_adds_rules_in_all">कुल साइट नियम: %1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s के लिए लिंक रैपर</string>
+    <string name="backup_adds_link_wrappers_in_all">कुल लिंक रैपर: %1$d</string>
+    <string name="backup_adds_popups_or_sound">पॉप-अप या अपने आप चलने वाली आवाज़, %1$s के लिए अनुमति (कुल साइटें: %2$d)</string>
     <string name="search_history">इतिहास में खोजें</string>
     <string name="search_bookmarks">बुकमार्क में खोजें</string>
     <string name="clear_search">खोज साफ़ करें</string>
@@ -982,6 +998,8 @@
     <string name="reader_background_app">ऐप जैसा</string>
     <string name="reader_background_sepia">सीपिया</string>
     <string name="content_blocker_off_note">जहाँ uBlock Origin बंद है, या किसी प्रोफ़ाइल में चालू नहीं है, वहाँ पेज अपने विज्ञापन और ट्रैकर लोड करते हैं। Okapi फिर भी फ़िंगरप्रिंटर और क्रिप्टोमाइनर रोकता है, और हर साइट की कुकी अलग रखता है, ताकि ट्रैकर उनसे आपको एक साइट से दूसरी साइट तक फ़ॉलो न कर सकें।</string>
+    <string name="content_blocker_starting">uBlock Origin अभी शुरू हो रहा है। जैसे ही यह विज्ञापन और ट्रैकर ब्लॉक कर सकेगा, पेज लोड होगा।</string>
+    <string name="content_blocker_load_now">बिना ब्लॉक किए लोड करें</string>
     <string name="folder_name_fallback">फ़ोल्डर</string>
     <string name="default_browser">डिफ़ॉल्ट ब्राउज़र</string>
     <string name="default_browser_on">दूसरे ऐप में टैप किए गए लिंक Okapi खोलता है</string>
@@ -1096,10 +1114,10 @@
     <string name="sync_remove_explanation">वह डिवाइस हटाएं जो अब सिंक नहीं करता, जैसे वह जिससे Okapi हटा दिया गया। जो वह लाया वह यहीं रहता है। जो डिवाइस अब भी सिंक करता है वह अपने अगले सिंक पर वापस आ जाता है।</string>
     <string name="sync_other_tabs_when">%1$s पर टैब, सिंक %2$s</string>
     <string name="update_offer_title">नए वर्शन की जानकारी चाहिए?</string>
-    <string name="update_offer_text">Okapi खुद अपडेट नहीं होता। \"नए वर्शन देखें\" चालू होने पर, यह दिन में एक बार GitHub से अपना नया रिलीज़ पूछता है और नया वर्शन आने पर बताता है। अनुरोध में कोई कुकी नहीं होती और आपके या आपके पेजों के बारे में कुछ नहीं होता। जानकारी में यह चुनाव रहता है।</string>
+    <string name="update_offer_text">Okapi खुद अपडेट नहीं होता। \"नए वर्शन देखें\" चालू होने पर, यह दिन में एक बार GitHub से अपना नया रिलीज़ पूछता है और नया वर्शन आने पर बताता है। अनुरोध में कोई कुकी नहीं होती और आपके या आपके पेजों के बारे में कुछ नहीं होता। जानकारी में यह चुनाव रहता है। जाँच के बिना, Okapi सुरक्षा सुधारों के बारे में तभी बताता है जब उसका इंजन 3 हफ़्ते से पुराना हो जाए।</string>
     <string name="update_offer_no">न देखें</string>
     <string name="update_offer_yes">देखें</string>
-    <string name="update_offer_install_text">\"नए वर्शन देखें\" चालू होने पर, Okapi दिन में एक बार GitHub से अपना नया रिलीज़ पूछता है और नया वर्शन आने पर बताता है। साथ में \"नए वर्शन इंस्टॉल करें\" भी चालू हो, तो वह हर वर्शन Wi-Fi पर डाउनलोड करता है और Android के इंस्टॉल करने से पहले आपसे पूछता है। अनुरोधों में कोई कुकी नहीं होती और आपके या आपके पेजों के बारे में कुछ नहीं होता। \"जानकारी\" में यह चुनाव रहता है।</string>
+    <string name="update_offer_install_text">\"नए वर्शन देखें\" चालू होने पर, Okapi दिन में एक बार GitHub से अपना नया रिलीज़ पूछता है और नया वर्शन आने पर बताता है। साथ में \"नए वर्शन इंस्टॉल करें\" भी चालू हो, तो वह हर वर्शन Wi-Fi पर डाउनलोड करता है और Android के इंस्टॉल करने से पहले आपसे पूछता है। अनुरोधों में कोई कुकी नहीं होती और आपके या आपके पेजों के बारे में कुछ नहीं होता। \"जानकारी\" में यह चुनाव रहता है। जाँच के बिना, Okapi सुरक्षा सुधारों के बारे में तभी बताता है जब उसका इंजन 3 हफ़्ते से पुराना हो जाए।</string>
     <string name="update_offer_install">देखें और इंस्टॉल करें</string>
     <string name="push_on_reload">%1$s से पुश चालू है। %2$s का कोई पेज फिर से लोड करें ताकि साइट सब्सक्राइब कर सके।</string>
     <string name="sign_in_not_saved">इस साइन-इन को कुछ भी सेव नहीं करता। Android में कोई पासवर्ड मैनेजर सेट नहीं है, और Okapi कोई पासवर्ड नहीं रखता।</string>

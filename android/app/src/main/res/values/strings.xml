@@ -279,6 +279,7 @@
     <string name="extension_works_in_every_explanation">Untick a Profile to keep the extension out of its pages.</string>
     <string name="extension_works_in_limited_explanation">It stops while another Profile is shown and starts again when you come back, so it may ask you to sign in or unlock it again. Showing one of these Profiles reloads the open pages of the others. A new Profile doesn\'t get it.</string>
     <string name="extension_works_in_none_explanation">The Profiles chosen for it were deleted. Tick one to use it again.</string>
+    <string name="extension_one_store">It keeps one set of settings and data for all the Profiles it works in. What it saves in one, the others can see.</string>
     <string name="extension_cannot_limit">It can read the cookies of every Profile, so it can\'t be kept to some of them. It works in every Profile.</string>
     <string name="extension_not_here">Not in %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">It can then read the cookies of every Profile, so it will work in every Profile again.</string>
@@ -357,7 +358,9 @@
     <string name="site_setting_location">Location</string>
     <string name="site_setting_notifications">Notifications</string>
     <string name="site_setting_protected_content">Protected content (DRM)</string>
+    <string name="site_setting_persistent_storage">Persistent storage</string>
     <string name="permission_ask_protected_content">Let %1$s play protected content (DRM), such as films on a streaming site?</string>
+    <string name="permission_ask_persistent_storage">Let %1$s keep its data on this device? Okapi then doesn\'t remove it when space runs low. Clearing the site\'s data still does.</string>
     <string name="web_notification_channel">Notifications from sites</string>
     <string name="web_notification_public">A site sent a notification</string>
     <string name="web_notification_locked">A site in a locked Profile has a notification</string>
@@ -410,6 +413,8 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Share</string>
     <string name="copy_link">Copy link</string>
+    <string name="copy_email_address">Copy email address</string>
+    <string name="copy_phone_number">Copy phone number</string>
     <string name="copy_link_to_highlight">Copy link to highlight</string>
     <string name="print">Print</string>
     <string name="print_failed">This page couldn\'t be printed</string>
@@ -577,6 +582,10 @@
     <string name="error_bad_content_body">%1$s sent a damaged page, or a kind of file it isn\'t allowed to send, so Okapi didn\'t show it. Try again later.</string>
     <string name="error_secure_failed_title">Secure connection failed</string>
     <string name="error_secure_failed_body">Okapi couldn\'t set up a secure connection with %1$s, so it didn\'t open the page. The site may use an outdated or broken kind of encryption.</string>
+    <string name="error_bad_address_title">Address isn\'t valid</string>
+    <string name="error_bad_address_body">%1$s isn\'t an address Okapi can open. Check it for a typo.</string>
+    <string name="error_no_file_title">File not found</string>
+    <string name="error_no_file_body">Okapi couldn\'t open %1$s. The file may have been moved or deleted, or Okapi may not be allowed to read it.</string>
     <string name="error_try_again">Try again</string>
     <string name="error_go_back">Go back</string>
     <string name="backup">Backup</string>
@@ -648,6 +657,13 @@
     </plurals>
     <!-- %1$s is the changed settings, one per line. -->
     <string name="backup_replace_settings_title">These settings change:</string>
+    <string name="backup_adds_title">It also adds:</string>
+    <string name="backup_adds_rule">Site Rule: %1$s opens in %2$s</string>
+    <string name="backup_adds_rule_new_profile">Site Rule: %1$s opens in %2$s, a Profile this import adds</string>
+    <string name="backup_adds_rules_in_all">Site Rules in all: %1$d</string>
+    <string name="backup_adds_link_wrappers">Link Wrappers for %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Link Wrappers in all: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-ups or sound that plays by itself, allowed for %1$s (sites in all: %2$d)</string>
     <string name="search_history">Search history</string>
     <string name="search_bookmarks">Search bookmarks</string>
     <string name="clear_search">Clear search</string>
@@ -1024,6 +1040,8 @@
     <string name="reader_background_app">Like the app</string>
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Where uBlock Origin is off, or not on in a Profile, pages load their ads and trackers. Okapi still blocks fingerprinters and cryptominers, and keeps each site\'s cookies apart, so trackers can\'t follow you from site to site with them.</string>
+    <string name="content_blocker_starting">uBlock Origin is still starting. The page loads once it can block ads and trackers.</string>
+    <string name="content_blocker_load_now">Load without blocking</string>
     <string name="folder_name_fallback">Folder</string>
     <string name="default_browser">Default browser</string>
     <string name="default_browser_on">Okapi opens the links you tap in other apps</string>
@@ -1138,10 +1156,10 @@
     <string name="sync_remove_explanation">Remove a device that no longer syncs, such as one whose Okapi was removed. What it brought stays here. A device that still syncs comes back at its next sync.</string>
     <string name="sync_other_tabs_when">Tabs on %1$s, synced %2$s</string>
     <string name="update_offer_title">Hear of new versions?</string>
-    <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice. Without checks, Okapi tells you of security fixes only once its engine is over 3 weeks old.</string>
     <string name="update_offer_no">Don\'t check</string>
     <string name="update_offer_yes">Check</string>
-    <string name="update_offer_install_text">With \"Check for new versions\" on, Okapi asks GitHub once a day for its latest release and says when a newer one is out. With \"Install new versions\" too, it downloads each one on Wi-Fi and asks you before Android installs it. The requests carry no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_install_text">With \"Check for new versions\" on, Okapi asks GitHub once a day for its latest release and says when a newer one is out. With \"Install new versions\" too, it downloads each one on Wi-Fi and asks you before Android installs it. The requests carry no cookies and nothing about you or your pages. About keeps this choice. Without checks, Okapi tells you of security fixes only once its engine is over 3 weeks old.</string>
     <string name="update_offer_install">Check and install</string>
     <string name="push_on_reload">Push is on through %1$s. Reload a page of %2$s so the site can subscribe.</string>
     <string name="sign_in_not_saved">Nothing saves this sign-in. Android has no password manager set, and Okapi keeps no passwords.</string>

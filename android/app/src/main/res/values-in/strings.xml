@@ -272,6 +272,7 @@
     <string name="extension_works_in_every_explanation">Hapus centang profil agar ekstensi tidak masuk ke halamannya.</string>
     <string name="extension_works_in_limited_explanation">Ekstensi berhenti saat profil lain ditampilkan dan mulai lagi saat Anda kembali, sehingga mungkin meminta Anda masuk atau membuka kunci lagi. Menampilkan salah satu profil ini memuat ulang halaman terbuka profil lainnya. Profil baru tidak mendapatkannya.</string>
     <string name="extension_works_in_none_explanation">Profil yang dipilih untuknya sudah dihapus. Centang satu untuk menggunakannya lagi.</string>
+    <string name="extension_one_store">Ekstensi ini menyimpan satu set setelan dan data untuk semua profil tempatnya bekerja. Yang disimpannya di satu profil dapat dilihat profil lainnya.</string>
     <string name="extension_cannot_limit">Ekstensi ini dapat membaca cookie setiap profil, jadi tidak dapat dibatasi ke beberapa profil. Ekstensi berjalan di setiap profil.</string>
     <string name="extension_not_here">Tidak di %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Ekstensi lalu dapat membaca cookie setiap profil, jadi akan berjalan di setiap profil lagi.</string>
@@ -347,7 +348,9 @@
     <string name="site_setting_location">Lokasi</string>
     <string name="site_setting_notifications">Notifikasi</string>
     <string name="site_setting_protected_content">Konten terlindungi (DRM)</string>
+    <string name="site_setting_persistent_storage">Penyimpanan persisten</string>
     <string name="permission_ask_protected_content">Izinkan %1$s memutar konten terlindungi (DRM), seperti film di situs streaming?</string>
+    <string name="permission_ask_persistent_storage">Izinkan %1$s menyimpan datanya di perangkat ini? Okapi lalu tidak menghapusnya saat ruang hampir habis. Menghapus data situs tetap menghapusnya.</string>
     <string name="web_notification_channel">Notifikasi situs</string>
     <string name="web_notification_public">Sebuah situs mengirim notifikasi</string>
     <string name="web_notification_locked">Situs di profil yang terkunci punya notifikasi</string>
@@ -393,6 +396,8 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Bagikan</string>
     <string name="copy_link">Salin tautan</string>
+    <string name="copy_email_address">Salin alamat email</string>
+    <string name="copy_phone_number">Salin nomor telepon</string>
     <string name="copy_link_to_highlight">Salin link ke sorotan</string>
     <string name="print">Cetak</string>
     <string name="print_failed">Halaman ini tidak dapat dicetak</string>
@@ -546,6 +551,10 @@
     <string name="error_bad_content_body">%1$s mengirim halaman yang rusak, atau jenis file yang tidak boleh dikirimnya, sehingga Okapi tidak menampilkannya. Coba lagi nanti.</string>
     <string name="error_secure_failed_title">Koneksi aman gagal</string>
     <string name="error_secure_failed_body">Okapi tidak dapat membuat koneksi aman dengan %1$s, sehingga tidak membuka halaman. Situs mungkin menggunakan enkripsi yang usang atau rusak.</string>
+    <string name="error_bad_address_title">Alamat tidak valid</string>
+    <string name="error_bad_address_body">%1$s bukan alamat yang dapat dibuka Okapi. Periksa apakah ada salah ketik.</string>
+    <string name="error_no_file_title">File tidak ditemukan</string>
+    <string name="error_no_file_body">Okapi tidak dapat membuka %1$s. File mungkin telah dipindahkan atau dihapus, atau Okapi mungkin tidak diizinkan membacanya.</string>
     <string name="error_try_again">Coba lagi</string>
     <string name="error_go_back">Kembali</string>
     <string name="backup">Cadangan</string>
@@ -608,6 +617,13 @@
         <item quantity="other">Cadangan mengizinkan %1$d situs menggunakan kamera, mikrofon, lokasi, notifikasi, atau konten terlindungi (DRM) tanpa bertanya: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Pengaturan ini berubah:</string>
+    <string name="backup_adds_title">Ini juga menambahkan:</string>
+    <string name="backup_adds_rule">Aturan situs: %1$s terbuka di %2$s</string>
+    <string name="backup_adds_rule_new_profile">Aturan situs: %1$s terbuka di %2$s, profil yang ditambahkan impor ini</string>
+    <string name="backup_adds_rules_in_all">Total aturan situs: %1$d</string>
+    <string name="backup_adds_link_wrappers">Pembungkus tautan untuk %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Total pembungkus tautan: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-up atau suara yang diputar sendiri, diizinkan untuk %1$s (total situs: %2$d)</string>
     <string name="search_history">Cari di riwayat</string>
     <string name="search_bookmarks">Cari di bookmark</string>
     <string name="clear_search">Hapus penelusuran</string>
@@ -959,6 +975,8 @@
     <string name="reader_background_app">Seperti aplikasi</string>
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Saat uBlock Origin nonaktif, atau tidak aktif di sebuah Profil, halaman memuat iklan dan pelacaknya. Okapi tetap memblokir pelacak sidik jari dan penambang kripto, serta memisahkan cookie setiap situs, sehingga pelacak tidak dapat mengikuti Anda dari situs ke situs dengannya.</string>
+    <string name="content_blocker_starting">uBlock Origin masih dimulai. Halaman dimuat begitu ia dapat memblokir iklan dan pelacak.</string>
+    <string name="content_blocker_load_now">Muat tanpa pemblokiran</string>
     <string name="folder_name_fallback">Folder</string>
     <string name="default_browser">Browser default</string>
     <string name="default_browser_on">Okapi membuka link yang Anda ketuk di aplikasi lain</string>
@@ -1068,10 +1086,10 @@
     <string name="sync_remove_explanation">Hapus perangkat yang tidak lagi menyinkronkan, misalnya yang Okapi-nya dihapus. Yang dibawanya tetap di sini. Perangkat yang masih menyinkronkan kembali pada sinkronisasi berikutnya.</string>
     <string name="sync_other_tabs_when">Tab di %1$s, disinkronkan %2$s</string>
     <string name="update_offer_title">Ingin tahu versi baru?</string>
-    <string name="update_offer_text">Okapi tidak memperbarui dirinya sendiri. Dengan \"Periksa versi baru\" aktif, Okapi menanyakan rilis terbarunya ke GitHub sekali sehari dan memberi tahu saat ada versi yang lebih baru. Permintaan itu tidak membawa cookie dan tidak membawa apa pun tentang Anda atau halaman Anda. Tentang menyimpan pilihan ini.</string>
+    <string name="update_offer_text">Okapi tidak memperbarui dirinya sendiri. Dengan \"Periksa versi baru\" aktif, Okapi menanyakan rilis terbarunya ke GitHub sekali sehari dan memberi tahu saat ada versi yang lebih baru. Permintaan itu tidak membawa cookie dan tidak membawa apa pun tentang Anda atau halaman Anda. Tentang menyimpan pilihan ini. Tanpa pemeriksaan, Okapi memberi tahu perbaikan keamanan hanya setelah mesinnya berumur lebih dari 3 minggu.</string>
     <string name="update_offer_no">Jangan periksa</string>
     <string name="update_offer_yes">Periksa</string>
-    <string name="update_offer_install_text">Dengan \"Periksa versi baru\" aktif, Okapi menanyakan rilis terbarunya ke GitHub sekali sehari dan memberi tahu saat ada versi yang lebih baru. Dengan \"Pasang versi baru\" juga, Okapi mengunduh setiap versi di Wi-Fi dan bertanya kepada Anda sebelum Android memasangnya. Permintaan ini tidak membawa cookie dan tidak berisi apa pun tentang Anda atau halaman Anda. \"Tentang\" menyimpan pilihan ini.</string>
+    <string name="update_offer_install_text">Dengan \"Periksa versi baru\" aktif, Okapi menanyakan rilis terbarunya ke GitHub sekali sehari dan memberi tahu saat ada versi yang lebih baru. Dengan \"Pasang versi baru\" juga, Okapi mengunduh setiap versi di Wi-Fi dan bertanya kepada Anda sebelum Android memasangnya. Permintaan ini tidak membawa cookie dan tidak berisi apa pun tentang Anda atau halaman Anda. \"Tentang\" menyimpan pilihan ini. Tanpa pemeriksaan, Okapi memberi tahu perbaikan keamanan hanya setelah mesinnya berumur lebih dari 3 minggu.</string>
     <string name="update_offer_install">Periksa dan pasang</string>
     <string name="push_on_reload">Push aktif melalui %1$s. Muat ulang halaman %2$s agar situs bisa berlangganan.</string>
     <string name="sign_in_not_saved">Tidak ada yang menyimpan info masuk ini. Android belum memiliki pengelola sandi, dan Okapi tidak menyimpan sandi.</string>

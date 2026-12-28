@@ -65,6 +65,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="applink.okapi.test" />
             </intent-filter>
+            <!-- A scheme Okapi lists (AppLinkTest). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="zoommtg" />
+            </intent-filter>
         </activity>
     </application>
 </manifest>

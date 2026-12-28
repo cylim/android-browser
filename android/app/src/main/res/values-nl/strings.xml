@@ -278,6 +278,7 @@
     <string name="extension_works_in_every_explanation">Vink een profiel uit om de extensie uit de pagina\'s ervan te houden.</string>
     <string name="extension_works_in_limited_explanation">Ze stopt terwijl een ander profiel wordt getoond en start weer als je terugkomt, dus ze kan je vragen opnieuw aan te melden of haar te ontgrendelen. Een van deze profielen tonen laadt de open pagina\'s van de andere opnieuw. Een nieuw profiel krijgt haar niet.</string>
     <string name="extension_works_in_none_explanation">De profielen die voor haar waren gekozen, zijn verwijderd. Vink er een aan om haar weer te gebruiken.</string>
+    <string name="extension_one_store">Deze houdt één set instellingen en gegevens bij voor alle profielen waarin hij werkt. Wat hij in het ene opslaat, zien de andere.</string>
     <string name="extension_cannot_limit">Ze kan de cookies van elk profiel lezen, dus ze kan niet tot een paar worden beperkt. Ze werkt in elk profiel.</string>
     <string name="extension_not_here">Niet in %1$s. %2$s</string>
     <string name="extension_allow_ends_limit">Ze kan dan de cookies van elk profiel lezen, dus ze werkt weer in elk profiel.</string>
@@ -356,7 +357,9 @@
     <string name="site_setting_location">Locatie</string>
     <string name="site_setting_notifications">Meldingen</string>
     <string name="site_setting_protected_content">Beschermde inhoud (DRM)</string>
+    <string name="site_setting_persistent_storage">Blijvende opslag</string>
     <string name="permission_ask_protected_content">Mag %1$s beschermde inhoud (DRM) afspelen, zoals films op een streamingsite?</string>
+    <string name="permission_ask_persistent_storage">%1$s zijn gegevens op dit apparaat laten bewaren? Okapi verwijdert ze dan niet als de ruimte opraakt. Websitegegevens wissen verwijdert ze nog steeds.</string>
     <string name="web_notification_channel">Meldingen van sites</string>
     <string name="web_notification_public">Een site heeft een melding gestuurd</string>
     <string name="web_notification_locked">Een site in een vergrendeld profiel heeft een melding</string>
@@ -403,6 +406,8 @@
     <string name="menu_browser">Browser</string>
     <string name="share">Delen</string>
     <string name="copy_link">Link kopiëren</string>
+    <string name="copy_email_address">E-mailadres kopiëren</string>
+    <string name="copy_phone_number">Telefoonnummer kopiëren</string>
     <string name="copy_link_to_highlight">Link naar markering kopiëren</string>
     <string name="print">Afdrukken</string>
     <string name="print_failed">Deze pagina kon niet worden afgedrukt</string>
@@ -558,6 +563,10 @@
     <string name="error_bad_content_body">%1$s stuurde een beschadigde pagina, of een soort bestand dat de site niet mag sturen, dus Okapi heeft het niet getoond. Probeer het later opnieuw.</string>
     <string name="error_secure_failed_title">Beveiligde verbinding mislukt</string>
     <string name="error_secure_failed_body">Okapi kon geen beveiligde verbinding met %1$s opzetten en heeft de pagina dus niet geopend. De site gebruikt mogelijk verouderde of defecte versleuteling.</string>
+    <string name="error_bad_address_title">Adres is ongeldig</string>
+    <string name="error_bad_address_body">%1$s is geen adres dat Okapi kan openen. Controleer het op typefouten.</string>
+    <string name="error_no_file_title">Bestand niet gevonden</string>
+    <string name="error_no_file_body">Okapi kon %1$s niet openen. Het bestand is misschien verplaatst of verwijderd, of Okapi mag het niet lezen.</string>
     <string name="error_try_again">Opnieuw proberen</string>
     <string name="error_go_back">Teruggaan</string>
     <string name="backup">Back-up</string>
@@ -626,6 +635,13 @@
         <item quantity="other">De back-up laat %1$d sites de camera, microfoon, locatie, meldingen of beschermde inhoud (DRM) gebruiken zonder te vragen: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Deze instellingen veranderen:</string>
+    <string name="backup_adds_title">Het voegt ook toe:</string>
+    <string name="backup_adds_rule">Siteregel: %1$s opent in %2$s</string>
+    <string name="backup_adds_rule_new_profile">Siteregel: %1$s opent in %2$s, een profiel dat deze import toevoegt</string>
+    <string name="backup_adds_rules_in_all">Siteregels in totaal: %1$d</string>
+    <string name="backup_adds_link_wrappers">Linkomleidingen voor %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Linkomleidingen in totaal: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-ups of geluid dat vanzelf afspeelt, toegestaan voor %1$s (sites in totaal: %2$d)</string>
     <string name="search_history">Geschiedenis doorzoeken</string>
     <string name="search_bookmarks">Bladwijzers doorzoeken</string>
     <string name="clear_search">Zoekopdracht wissen</string>
@@ -982,6 +998,8 @@
     <string name="reader_background_app">Zoals de app</string>
     <string name="reader_background_sepia">Sepia</string>
     <string name="content_blocker_off_note">Waar uBlock Origin uit staat, of niet aan staat in een profiel, laden pagina\'s hun advertenties en trackers. Okapi blokkeert nog steeds fingerprinters en cryptominers en houdt de cookies van elke site apart, zodat trackers je er niet mee van site naar site kunnen volgen.</string>
+    <string name="content_blocker_starting">uBlock Origin start nog. De pagina laadt zodra het advertenties en trackers kan blokkeren.</string>
+    <string name="content_blocker_load_now">Laden zonder blokkeren</string>
     <string name="folder_name_fallback">Map</string>
     <string name="default_browser">Standaardbrowser</string>
     <string name="default_browser_on">Okapi opent de links waarop je in andere apps tikt</string>
@@ -1096,10 +1114,10 @@
     <string name="sync_remove_explanation">Verwijder een apparaat dat niet meer synchroniseert, zoals een waarvan Okapi is verwijderd. Wat het meebracht, blijft hier. Een apparaat dat nog synchroniseert, komt terug bij zijn volgende synchronisatie.</string>
     <string name="sync_other_tabs_when">Tabbladen op %1$s, gesynchroniseerd %2$s</string>
     <string name="update_offer_title">Horen van nieuwe versies?</string>
-    <string name="update_offer_text">Okapi werkt zichzelf niet bij. Met \"Naar nieuwe versies zoeken\" aan vraagt het GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Over bewaart deze keuze.</string>
+    <string name="update_offer_text">Okapi werkt zichzelf niet bij. Met \"Naar nieuwe versies zoeken\" aan vraagt het GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Over bewaart deze keuze. Zonder controle hoor je pas van beveiligingsfixes als de engine van Okapi ouder is dan 3 weken.</string>
     <string name="update_offer_no">Niet zoeken</string>
     <string name="update_offer_yes">Zoeken</string>
-    <string name="update_offer_install_text">Met \"Naar nieuwe versies zoeken\" aan vraagt Okapi GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Met ook \"Nieuwe versies installeren\" downloadt het elke versie via wifi en vraagt het je voordat Android hem installeert. De verzoeken bevatten geen cookies en niets over jou of je pagina\'s. \"Over\" bewaart deze keuze.</string>
+    <string name="update_offer_install_text">Met \"Naar nieuwe versies zoeken\" aan vraagt Okapi GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Met ook \"Nieuwe versies installeren\" downloadt het elke versie via wifi en vraagt het je voordat Android hem installeert. De verzoeken bevatten geen cookies en niets over jou of je pagina\'s. \"Over\" bewaart deze keuze. Zonder controle hoor je pas van beveiligingsfixes als de engine van Okapi ouder is dan 3 weken.</string>
     <string name="update_offer_install">Zoeken en installeren</string>
     <string name="push_on_reload">Push staat aan via %1$s. Laad een pagina van %2$s opnieuw zodat de site zich kan abonneren.</string>
     <string name="sign_in_not_saved">Niets bewaart deze inlog. Android heeft geen wachtwoordbeheerder ingesteld, en Okapi bewaart geen wachtwoorden.</string>

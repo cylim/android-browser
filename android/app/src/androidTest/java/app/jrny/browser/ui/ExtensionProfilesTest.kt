@@ -9,9 +9,11 @@ import android.content.Context
 import android.os.Bundle
 import android.os.SystemClock
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -298,6 +300,8 @@ class ExtensionProfilesTest {
         openPanelOf(COOKIES_ID)
         compose.onNodeWithTag("extension-cannot-limit").performScrollTo()
         compose.onNodeWithTag("extension-profile-${work.id.value}").assertDoesNotExist()
+        // Its own settings and data are one set for every Profile, and the panel says so.
+        compose.onNodeWithTag("extension-one-store").performScrollTo().assertIsDisplayed()
     }
 
     /** A backup made by hand can't limit an extension that reads cookies either; others keep theirs. */
@@ -328,6 +332,7 @@ class ExtensionProfilesTest {
         compose.onNodeWithTag("extension-profile-${personal.id.value}").performScrollTo().performClick()
         await("limited to Work") { browser.extensionLimits.value?.chosen?.get(LIMITED_ID) == setOf(work.id) }
         compose.onNodeWithTag("extension-profile-${work.id.value}").performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithText("It keeps one set of settings and data for all the Profiles it works in. What it saves in one, the others can see.").performScrollTo().assertIsDisplayed()
         // Ticking every Profile again is every Profile, new ones too.
         compose.onNodeWithTag("extension-profile-${personal.id.value}").performScrollTo().performClick()
         await("every Profile") { browser.extensionLimits.value?.isLimited(LIMITED_ID) == false }

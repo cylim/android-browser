@@ -223,6 +223,42 @@ class BackupsTest {
         assertEquals(listOf("work.example"), work.siteRules.map { it.pattern })
     }
 
+    /**
+     * Before an import, the dialog hears each Site Rule of the backup with the Profile it opens
+     * links in, whether a Merge adds that Profile, and the sites a Merge adds Link Wrappers for.
+     */
+    @Test
+    fun anImportSaysWhichSiteRulesAndLinkWrappersItAdds() = runBlocking {
+        val target = Device()
+        val personal = target.profile("Personal")
+        target.database.siteRules().save(null, "work.example", personal, createdAt = 1)
+        val stranger = Backup(
+            createdAt = 1,
+            profiles = listOf(
+                BackupProfile(name = "personal", color = "Blue", icon = "Person", siteRules = listOf(BackupSiteRule("shop.example"), BackupSiteRule("work.example"))),
+                BackupProfile(name = "Personal 2", color = "Blue", icon = "Person", siteRules = listOf(BackupSiteRule("*.mybank.example"), BackupSiteRule("shop.example"))),
+            ),
+            linkWrappers = BackupLinkWrappers(own = listOf(BackupLinkWrapper("urldefense.example", listOf("u")))),
+        )
+        val adds = target.backups.importAdds(stranger)
+        assertEquals(
+            listOf(
+                AddedSiteRule("shop.example", "Personal", newProfile = false, onMerge = true),
+                AddedSiteRule("work.example", "Personal", newProfile = false, onMerge = false),
+                AddedSiteRule("*.mybank.example", "Personal 2", newProfile = true, onMerge = true),
+            ),
+            adds.siteRules,
+        )
+        assertEquals(listOf("urldefense.example"), adds.mergeLinkWrappers)
+        // What the dialog said is what the Merge does.
+        target.backups.restore(stranger, ImportMode.Merge, allows = false)
+        val after = target.backups.snapshot().profiles
+        assertEquals(listOf("Personal", "Personal 2"), after.map { it.name })
+        assertEquals(listOf("work.example", "shop.example"), after[0].siteRules.map { it.pattern })
+        assertEquals(listOf("*.mybank.example"), after[1].siteRules.map { it.pattern })
+        assertEquals(emptyList<String>(), target.backups.importAdds(stranger).mergeLinkWrappers)
+    }
+
     @Test
     fun mergingAddsOnlyWhatIsMissingAndChangesNothingHere() = runBlocking {
         val target = Device()

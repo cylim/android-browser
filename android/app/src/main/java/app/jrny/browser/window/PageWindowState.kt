@@ -86,6 +86,7 @@ class PageWindowState(
     private var popupSites: Set<SiteOrigin> = emptySet()
     private var scriptBlockedSites: Set<SiteOrigin> = emptySet()
     private var cookieNoticeSites: Map<SiteOrigin, Boolean> = emptyMap()
+    private var darkSites: Map<SiteOrigin, Boolean> = emptyMap()
     private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
 
     private fun deviceDark(): Boolean =
@@ -108,6 +109,12 @@ class PageWindowState(
             repositories.siteSettings.choices(SiteSetting.CookieNotices).collect {
                 cookieNoticeSites = it[profile.id].orEmpty()
                 tabs.forEach(Tab::cookieChoicesChanged)
+            }
+        }
+        scope.launch {
+            repositories.siteSettings.choices(SiteSetting.DarkPages).collect {
+                darkSites = it[profile.id].orEmpty()
+                tabs.forEach(Tab::darkChoicesChanged)
             }
         }
         scope.launch {
@@ -156,6 +163,7 @@ class PageWindowState(
             cookieNoticesHiddenFor = { cookieNoticeSites[it] ?: settings.value.hideCookieNotices },
             zoomFor = { zoomedSites[it] },
             dark = settings.value.darkness(deviceDark()),
+            darkChoiceFor = { darkSites[it] },
             colorOf = { profile.color },
             onNewWindow = { _, uri -> openWindow(uri) },
             onCloseWindow = ::closeWindow,

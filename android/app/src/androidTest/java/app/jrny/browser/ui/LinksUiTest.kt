@@ -242,6 +242,28 @@ class LinksUiTest {
     }
 
     @Test
+    fun anEmailOrPhoneLinkCopiesTheAddressOrNumberAlone() {
+        val started = TestServer(
+            mapOf(
+                "/page" to "<title>mail</title><a href='mailto:ada@example.com?subject=Hi' style='display:block;position:fixed;inset:0'>Ada</a>",
+                "/phone" to "<title>phone</title><a href='tel:+1-555-0100' style='display:block;position:fixed;inset:0'>Call</a>",
+            ),
+        )
+        server = started
+        compose.runOnUiThread { tab.load(started.url("/page")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "mail" }
+        show()
+        holdForLinkMenu()
+        compose.onNodeWithText("Copy email address").performScrollTo().performClick()
+        assertEquals("ada@example.com", clip())
+        compose.runOnUiThread { tab.load(started.url("/phone")) }
+        compose.waitUntil(15_000) { !tab.isLoading && tab.title == "phone" }
+        holdForLinkMenu()
+        compose.onNodeWithText("Copy phone number").performScrollTo().performClick()
+        assertEquals("+1-555-0100", clip())
+    }
+
+    @Test
     fun aVideoOffersItsOwnMenu() {
         val started = TestServer(mapOf("/page" to "<title>video</title><video src='/clip.webm' style='position:fixed;inset:0;width:100%;height:100%'></video>"))
         server = started

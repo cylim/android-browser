@@ -73,6 +73,47 @@ class TrackingSignalsTest {
         }
     }
 
+    /**
+     * A form the page sends by itself to an address with a click id keeps its method and its
+     * body: the load isn't restarted without them.
+     */
+    @Test
+    fun aPostFormToAnAddressWithAClickIdKeepsItsBody() {
+        val pages = mapOf(
+            "/form" to "<title>form</title><form method=post action='/landing?mkt_tok=abc&id=7'><input name=f value=typed></form>" +
+                "<script>setTimeout(() => document.forms[0].submit(), 300)</script>",
+            "/landing?mkt_tok=abc&id=7" to "<title>landed</title>",
+            "/landing?id=7" to "<title>landed</title>",
+        )
+        TestServer(pages, loopback = true).use { server ->
+            val tab = open(WebProfile.of(ProfileId("test-strip-post")), server.url("/form"))
+            await("the form's load") { !tab.isLoading && tab.title == "landed" }
+            val landing = server.bodies.filter { it.first.startsWith("/landing") }
+            assertEquals(listOf("POST" to "f=typed"), landing.map { it.second to it.third })
+        }
+    }
+
+    /** A load restarted without its click ids still names the page it came from, as the page's referrer policy allows. */
+    @Test
+    fun aLoadRestartedWithoutItsClickIdsKeepsItsReferrer() {
+        val go = "<script>setTimeout(() => location = '/target?mkt_tok=abc&id=7', 300)</script>"
+        val pages = mapOf(
+            "/start" to "<title>start</title>$go",
+            "/quiet" to "<title>quiet</title><meta name=referrer content=no-referrer>$go",
+            "/target?id=7" to "<title>target</title>",
+        )
+        TestServer(pages, loopback = true).use { server ->
+            val tab = open(WebProfile.of(ProfileId("test-strip-referrer")), server.url("/start"))
+            await("the page's own load") { !tab.isLoading && tab.title == "target" }
+            assertEquals(listOf(server.url("/start")), server.referrers.filter { it.first == "/target?id=7" }.map { it.second })
+
+            // A page that sends no referrer still sends none.
+            val quiet = open(WebProfile.of(ProfileId("test-strip-referrer")), server.url("/quiet"))
+            await("the quiet page's own load") { !quiet.isLoading && quiet.title == "target" }
+            assertEquals(listOf(server.url("/start"), ""), server.referrers.filter { it.first == "/target?id=7" }.map { it.second })
+        }
+    }
+
     private fun open(profile: WebProfile, url: String): Tab {
         val tab = onMain { Tab(context, profile).also { tabs += it; it.load(url) } }
         await("loaded $url") { !tab.isLoading && tab.title.isNotEmpty() }

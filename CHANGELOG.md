@@ -897,6 +897,42 @@ Everything below is new in 0.1.0, in the order it landed.
 - Error page buttons have 16dp between them when they wrap.
 - An HTML file from another app can't make the engine look up a link's site before a tap. SPEC and the privacy texts say that an extension allowed in Private Tabs runs in that window too.
 
+### Security round nine, 2026-12-29
+
+- At the first start, a page waits for uBlock Origin however long its install takes. After 5 seconds a bar says so and offers "Load without blocking". The APK stores uBlock Origin and the engine's own files uncompressed, so the install is done sooner.
+
+- Import backup names each Site Rule it adds with the Profile that opens those links, in red when the import adds that Profile, and the sites it adds Link Wrappers for or lets open pop-ups or play sound by themselves.
+
+- A site that asks to keep its data on the device gets a prompt, as in Firefox, kept per Profile in Site settings as "Persistent storage". It used to be refused without a word. A Private Tab is refused, and Settings → Site permissions can refuse it to every site.
+
+- "Always allow" for the camera, the microphone or location is kept only once Android allows Okapi too, so a site Android refused asks again next time instead of failing at once.
+- A test sends a payment provider's frame to another site while Android's fill list is up and checks that the card never reaches it.
+
+- The offer to check for new versions says what "Don't check" costs: Okapi then tells of security fixes only once its engine is over 3 weeks old.
+
+- A form that posts to an address with a click id goes as sent, with its data. A link restarted without its click ids keeps its referrer on the same site, unless the page asks for none. "Paste and go" takes the click ids off a pasted link. Links to `googleadservices.com` keep theirs, as in Firefox. A test checks Okapi's list against dated copies of Brave's and Firefox's lists, and a script downloads them again.
+
+- The build checks the PGP signature of every signed dependency, GeckoView included, against publisher keys kept in the repository, and the SHA-256 of the rest. It used to check hashes only.
+
+- An extension's add dialog and its "Works in" panel say that it keeps one set of settings and data for all the Profiles it works in.
+
+- A capture of an extension update check found one request, to `versioncheck-bg.addons.mozilla.org`, with no cookie. The privacy policy and SPEC now name that host and what the request says.
+
+- A second quick tap on "Install" no longer opens a second installer session. A test sends the updater's download redirects that only look like GitHub's and checks that none is followed.
+
+### Pages round nine, 2026-12-29
+
+- A game, a picture or a page made fullscreen keeps the screen's orientation. Only a video turns it, and a frame that fills the screen shows in landscape. A fullscreen page can lock the orientation with `screen.orientation.lock()` until fullscreen ends.
+- The HTTP sign-in dialog names the site's realm in every language the engine writes its message in, French « » and Polish „ ” quotes included.
+- A date field's min and max grey out the days outside them, a week field opens at its own week, and a time outside a time field's limits can't be confirmed.
+- A site that sends a damaged compressed page says so. An address that isn't valid and a file that isn't there each get their own error page.
+- Holding an email or phone link offers "Copy email address" or "Copy phone number", which copy it without `mailto:` or `tel:`.
+- The bar for a link to another app names Zoom, Teams, Slack, WhatsApp, Telegram, Signal or Spotify when one of them would open it.
+- A dark web app whose root element, not its `<body>`, paints the background is no longer inverted to light by "Darken pages".
+- Each site can have its own "Darken pages without a dark theme" in its Site settings.
+- Holding Back or Forward lists the Tab's earlier or later pages, and a screen reader reaches the list through "More actions".
+- Site Rules see through Proofpoint URL Defense links, v1, v2 and v3, and Barracuda's Link Protection links, so a work mail's protected link opens in the Profile its Rule names.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
@@ -904,8 +940,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A Move loses unsaved form input and pages reached by submitting a form.
 - Sign-in with two Accounts at once is untested on GeckoView: Google, Microsoft, GitHub and Apple still need checking with real Accounts.
 - Site icons, dark pages and "Save image" need the engine's built-in Okapi extension, which runs in web pages only.
-- Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. uBlock Origin's trusted sites and settings apply in every Profile it works in.
-- On a device so slow that installing uBlock Origin takes more than 5 seconds at the first start, a page can load before it is ready, unblocked.
+- Extensions work in every Profile until you choose some, and one with the cookies permission can't be limited. A limited extension restarts each time you show one of its Profiles, and showing one reloads the other Profiles' open pages. An extension keeps one set of settings and data for all the Profiles it works in, so uBlock Origin's trusted sites and settings apply in every Profile it works in.
 - Sync needs an app that carries a folder between your devices, and runs when you open or leave Okapi and every few hours. Site settings, Site Rules and which Profiles each extension works in stay on each device.
 - Translations are written by Claude and not yet checked by native speakers. On Android 10 to 12 there is no Language row: Okapi follows the device's language.
 - Okapi has two browser windows at most. A Tab moves to the other window from its menu, not by dragging. Moved to another Profile's window, it loads again there.

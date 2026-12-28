@@ -609,6 +609,60 @@ class PageAsksUiTest {
         compose.runOnUiThread { tab.exitFullscreen() }
     }
 
+    /**
+     * A page whose tap makes a drawing fullscreen, with no video in it, as a game does. With
+     * [lock], it then locks the screen to that orientation and names itself by the answer.
+     * Named "video" from the start, for [tapUntilFullscreen].
+     */
+    private fun gamePage(lock: String? = null): String {
+        // Outside fullscreen, as after it ends, the page tries again: "left refused" when it can't.
+        fun locking(name: String) = if (lock == null) "document.title='$name'" else
+            "screen.orientation.lock('$lock').then(function(){document.title='$name locked'},function(e){document.title='$name refused'})"
+        return serve(
+            "<title>video</title><div id=g style='position:fixed;inset:0;background:#363'></div>" +
+                "<script>document.onfullscreenchange=function(){if(document.fullscreenElement){${locking("in")}}else{${locking("left")}}};" +
+                "document.getElementById('g').onclick=function(){document.getElementById('g').requestFullscreen()}</script>",
+        )
+    }
+
+    /** Lets Okapi measure what is fullscreen: it asks the page a few times, 250 ms apart. */
+    private fun letItMeasure() {
+        repeat(8) {
+            compose.mainClock.advanceTimeBy(500)
+            Thread.sleep(250)
+        }
+        compose.waitForIdle()
+    }
+
+    @Test
+    fun aFullscreenElementWithoutAVideoKeepsTheOrientation() {
+        show()
+        load(gamePage())
+        tapUntilFullscreen()
+        letItMeasure()
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+        compose.runOnUiThread { tab.exitFullscreen() }
+    }
+
+    @Test
+    fun aFullscreenPageLocksTheOrientationUntilFullscreenEnds() {
+        show()
+        // The orientation the screen has already, so the test's window isn't rebuilt by a rotation.
+        val (lock, expected) = if (landscape) "landscape-primary" to ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else "portrait-primary" to ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        load(gamePage(lock))
+        tapUntilFullscreen()
+        awaitTitle("in locked")
+        letItMeasure()
+        assertEquals(expected, activity?.requestedOrientation)
+
+        compose.runOnUiThread { (activity as ComponentActivity).onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(15_000) { !exists("fullscreen-video") }
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+        // Outside fullscreen a lock is refused.
+        awaitTitle("left refused")
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, activity?.requestedOrientation)
+    }
+
     @Test
     fun aShownPageWhoseProcessAndroidEndedLoadsAgainByItself() {
         show()

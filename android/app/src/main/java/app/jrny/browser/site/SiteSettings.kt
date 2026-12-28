@@ -25,6 +25,12 @@ enum class SiteSetting(val key: String) {
      */
     ProtectedContent("drm"),
 
+    /**
+     * The engine keeps the site's stored data when space runs low (`navigator.storage.persist()`),
+     * until the person clears it (SPEC, "Site permissions and Site settings"). Asked, as Firefox does.
+     */
+    PersistentStorage("persistent-storage"),
+
     /** The site gets its desktop version (SPEC, "Desktop site"). */
     DesktopSite("desktop"),
 
@@ -44,10 +50,16 @@ enum class SiteSetting(val key: String) {
      * Okapi hides the site's cookie notice; until set, as Settings → "Hide cookie notices" says
      * (SPEC, "Cookie notices"). Off for a site whose page needs its notice answered.
      */
-    CookieNotices("cookie-notices");
+    CookieNotices("cookie-notices"),
 
-    /** True for what a site asks the person for: the camera, the microphone, location, notifications and protected content. */
-    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent
+    /**
+     * Okapi darkens the site's pages that have no dark theme of their own, while the app's theme
+     * is dark; until set, as Settings → "Darken pages without a dark theme" says (SPEC, "Dark pages").
+     */
+    DarkPages("dark-pages");
+
+    /** True for what a site asks the person for: the camera, the microphone, location, notifications, protected content and persistent storage. */
+    val isPermission: Boolean get() = this == Camera || this == Microphone || this == Location || this == Notifications || this == ProtectedContent || this == PersistentStorage
 
     /** True for what a site gets until the Profile blocks it, false for what it lacks until allowed. */
     val allowedUntilSet: Boolean get() = this == JavaScript || this == Translate
