@@ -47,9 +47,9 @@ fun appUpdater(context: Context, scope: CoroutineScope, server: String): AppUpda
  * The file waits in Okapi's own storage, which no other app can write, and is checked there:
  * its digest from the release list, then, as Android's parser reads it, the same application ID,
  * the signer of this copy, a higher version code, a minimum Android this device meets, and no
- * debuggable build ([UpdateVerdict]). Just before it installs, Okapi checks that the file still has
- * the SHA-256 it had then, writes it into the installer's session, and checks the SHA-256 of what
- * sits in the session, which are the bytes Android installs. Nothing of a version is kept once it is installed or refused.
+ * debuggable build ([UpdateVerdict]). Just before it installs, Okapi writes the file into the
+ * installer's session and checks that what sits there, the bytes Android installs, has the SHA-256
+ * the file had when it was checked. Nothing of a version is kept once it is installed or refused.
  *
  * [server] replaces GitHub only in tests and in a debug build made with -PupdateServer.
  */
@@ -239,13 +239,14 @@ class SelfUpdater(
     }
 
     /**
-     * Checks that the file that is ready is still the one checked after the download, by its
-     * SHA-256, writes it into a new installer session and checks the SHA-256 of what sits there,
-     * which is what Android installs. The session isn't committed yet.
+     * Writes the file that is ready into a new installer session and compares the SHA-256 of what
+     * sits there, which is what Android installs, with the one the file had when it was checked
+     * after the download. A file that changed while it waited goes no further. The session isn't
+     * committed yet.
      */
     fun stage(): Staged {
         val sha256 = prefs.getString(READY_SHA256, null)
-        if (sha256 == null || !ready.exists() || ready.inputStream().use(::sha256Of) != sha256) return Staged.Refused(UpdateFailure.NotInstallable)
+        if (sha256 == null || !ready.exists()) return Staged.Refused(UpdateFailure.NotInstallable)
         var id = -1
         return try {
             val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
