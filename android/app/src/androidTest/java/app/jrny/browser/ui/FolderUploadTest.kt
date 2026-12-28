@@ -81,8 +81,12 @@ class FolderUploadTest {
         return DocumentsContract.buildTreeDocumentUri("${context.packageName}.testfolders", name)
     }
 
-    /** Opens the page's folder field with a tap, and waits until it asks for a folder. */
-    private fun openField() {
+    /**
+     * Opens the page's folder field with a tap, answers it with [tree] while Android's folder picker
+     * is open, then closes the picker. The picker's own "nothing chosen" comes back when it closes,
+     * and the field must already be answered then, or that answer would win and the page get none.
+     */
+    private fun pickFolder(tree: android.net.Uri) {
         compose.runOnUiThread { tab.load(server.url("/page")) }
         compose.waitUntil(15_000) { tab.title == "upload" && !tab.isLoading }
         compose.waitForIdle()
@@ -95,6 +99,7 @@ class FolderUploadTest {
         val picker = { shown().let { it != null && it != context.packageName } }
         val until = System.currentTimeMillis() + 5_000
         while (!picker() && System.currentTimeMillis() < until) Thread.sleep(200)
+        compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
         // The picker opens in the folder picked last, and Back goes up one folder at a time first.
         repeat(10) {
             if (picker()) {
@@ -111,8 +116,7 @@ class FolderUploadTest {
     fun aFolderFromAnotherAppIsntHandedOverAndNothingAsks() {
         // GeckoView 162 resolves only the device's own storage: this provider's folder would reach the page as none.
         val tree = folder("trip", mapOf("a.txt" to "one", "photos/b.txt" to "two"))
-        openField()
-        compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
+        pickFolder(tree)
         compose.waitUntil(15_000) { tab.fileChooser == null }
         Thread.sleep(3_000)
         assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
@@ -129,8 +133,7 @@ class FolderUploadTest {
         val before = app.jrny.browser.tab.FolderUpload.storages
         app.jrny.browser.tab.FolderUpload.storages = before + tree.authority!!
         try {
-            openField()
-            compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
+            pickFolder(tree)
             compose.waitUntil(15_000) { tab.prompt is app.jrny.browser.tab.PagePrompt.FolderUpload }
             compose.onNodeWithTag("page-folder-upload").assertExists()
             compose.onNodeWithText("That is 2 files.", substring = true).assertExists()
@@ -148,8 +151,7 @@ class FolderUploadTest {
     @Test
     fun aFolderOfMoreThanAThousandFilesIsntHandedOver() {
         val tree = folder("big", (1..1_001).associate { "f$it.txt" to "x" })
-        openField()
-        compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
+        pickFolder(tree)
         compose.waitUntil(15_000) { tab.fileChooser == null }
         Thread.sleep(3_000)
         assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
