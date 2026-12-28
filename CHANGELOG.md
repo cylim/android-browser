@@ -841,7 +841,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Turning on "Trust certificates installed on this device" asks first and says what it lets an installed authority do.
 - Select Tabs has "Select all", so the tablet's Sidebar closes every Tab with one Undo in three taps.
 - The passkey bar takes three lines at most until tapped, so at 200% text it no longer covers the field.
-- On Android 10, a password manager filling a checkout form is told the form's site again.
+- On Android 10, a password manager that fills a checkout form is told the form's site, as on later versions.
 
 ### Known limits
 
