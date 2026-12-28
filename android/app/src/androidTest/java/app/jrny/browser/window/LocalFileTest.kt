@@ -122,7 +122,8 @@ class LocalFileTest {
         TestServer(mapOf("/next" to "<title>Next</title>")).use { server ->
             val html = "<title>Links</title><a href=\"${server.url("/next")}\" style=\"position:fixed;inset:0;display:block\">Next</a>"
             val window = open("links.html", "text/html", html.toByteArray())
-            await("the file shows") { window.tab.title == "Links" && pageView() != null }
+            // Through the rule: its clock drives the window's frames, and the page's view is placed only once it ticks.
+            compose.waitUntil(15_000) { onMain { window.tab.title == "Links" && pageView() != null } }
             fun openedNow() = app.privateTabs.current(personal.id)?.tabs?.any { it.url == server.url("/next") } == true
             fun opened() = onMain { openedNow() }
             // A data: page has no content script to tell when touches reach it, and the engine may
