@@ -105,7 +105,7 @@ fun AboutSection(
     }
     // Turned on, it says that it ran and what it found, so the person knows it works.
     val explanation = stringResource(R.string.check_for_new_versions_explanation)
-    val checked = checkedAt?.takeIf { checking && notice !is UpdateNotice.Newer }?.let { at ->
+    val checked = checkedAt?.takeIf { checking && notice !is UpdateNotice.Newer && notice !is UpdateNotice.Ready }?.let { at ->
         val date = remember(at) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) }
         stringResource(R.string.checked_no_newer_version, date)
     }

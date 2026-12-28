@@ -43,10 +43,10 @@ class SelfUpdateUiTest {
         mayInstallApps = { allowed },
     )
 
-    private fun about(ui: SelfUpdateUi?, notice: UpdateNotice = UpdateNotice.None, installing: Boolean = false) = compose.setContent {
+    private fun about(ui: SelfUpdateUi?, notice: UpdateNotice = UpdateNotice.None, installing: Boolean = false, checkedAt: Long? = null) = compose.setContent {
         JrnyTheme {
             Column {
-                AboutSection("0.1.0", { did += "open $it" }, notice, checking = true, selfUpdate = ui, installing = installing, onInstalling = { did += "installing $it" })
+                AboutSection("0.1.0", { did += "open $it" }, notice, checking = true, checkedAt = checkedAt, selfUpdate = ui, installing = installing, onInstalling = { did += "installing $it" })
             }
         }
     }
@@ -80,6 +80,15 @@ class SelfUpdateUiTest {
         assertEquals(emptyList<String>(), did)
         compose.onNodeWithTag("update-permission-continue").performClick()
         assertEquals(listOf("install"), did)
+    }
+
+    @Test
+    fun aVersionReadyToInstallIsNotCalledTheNewest() {
+        about(ui(UpdateState.Ready("0.2.0")), UpdateNotice.Ready("0.2.0"), checkedAt = 1_798_000_000_000)
+        compose.onNodeWithText(context.getString(R.string.update_ready, "0.2.0")).assertIsDisplayed()
+        // The words after the date, in whatever language the device has.
+        val newest = context.getString(R.string.checked_no_newer_version, "\u0000").substringAfter("\u0000")
+        compose.onNodeWithText(newest, substring = true).assertDoesNotExist()
     }
 
     @Test
