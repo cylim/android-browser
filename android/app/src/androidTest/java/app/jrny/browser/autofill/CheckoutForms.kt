@@ -35,8 +35,9 @@ object CheckoutForms {
 
     /**
      * The checkout page. The name field fills the top 60% of the page, so a tap in the middle of
-     * the page lands in it. Two card fields the person can't see, one hidden and one moved off
-     * the page, must never be described.
+     * the page lands in it. Card fields the person can't see must never be described: one hidden,
+     * one moved off the page's left, one moved past the right of a box that hides what overflows
+     * it, and one cut away by a clip path.
      */
     const val PAGE = "<title>checkout</title><body style='margin:0'><form id=f action='/paid'>" +
         "<input id=n autocomplete=name style='display:block;width:100%;height:60vh;font-size:32px'>" +
@@ -46,6 +47,8 @@ object CheckoutForms {
         "<input id=cc autocomplete=cc-number inputmode=numeric><input id=x autocomplete=cc-exp>" +
         "<input id=o autocomplete=one-time-code inputmode=numeric><input id=q name=q>" +
         "<input id=h1 autocomplete=cc-csc style='display:none'><input id=h2 autocomplete=cc-csc style='position:absolute;left:-9999px'>" +
+        "<div style='position:relative;overflow:hidden;height:40px'><input id=h3 autocomplete=cc-csc style='position:absolute;left:5000px'></div>" +
+        "<input id=h4 autocomplete=cc-csc style='clip-path:inset(50%)'>" +
         "</form>"
 
     /** The page's fields as the password manager must be handed them: what each holds, its hint and its site. */
@@ -84,8 +87,8 @@ object CheckoutForms {
 
     /** Waits until the page's fields hold what "Test address" fills, and checks the others are left alone. */
     fun assertFilled(tab: Tab) {
-        fun values() = TestPages.runInPage(tab, "['n','e','t','a','z','cc','x','o','q','h1','h2'].map(id => document.getElementById(id).value).concat(document.getElementById('c').value).join('|')")
-        val wanted = "\"Ada Lovelace|ada@example.com|+44 20 7946 0000|12 Analytical Row|NW1 6XE|4111111111111111|12/30|123456|||" + "|United Kingdom\""
+        fun values() = TestPages.runInPage(tab, "['n','e','t','a','z','cc','x','o','q','h1','h2','h3','h4'].map(id => document.getElementById(id).value).concat(document.getElementById('c').value).join('|')")
+        val wanted = "\"Ada Lovelace|ada@example.com|+44 20 7946 0000|12 Analytical Row|NW1 6XE|4111111111111111|12/30|123456|||||" + "|United Kingdom\""
         runCatching { TestPages.await("filled", 10_000) { values() == wanted } }
         assertEquals(wanted, values())
     }

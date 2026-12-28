@@ -45,11 +45,25 @@ var okapiFields = (() => {
   }
 
   // A field the person can't see is never described, so no page can have a hidden one filled:
-  // not one without size, nor one made invisible, nor one moved off the page's left or top.
+  // not one without size, nor one made invisible, nor one moved off the page's left or top, nor
+  // one cut away by a clip path or lying outside a box that hides what overflows it, the page's
+  // own included, so that no scrolling brings it into view.
   function visible(element) {
     const box = element.getBoundingClientRect();
-    return box.width >= 4 && box.height >= 4 && box.right + window.scrollX > 0 && box.bottom + window.scrollY > 0
-      && element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+    if (!(box.width >= 8 && box.height >= 8 && box.right + window.scrollX > 0 && box.bottom + window.scrollY > 0
+      && element.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) return false;
+    for (let at = element; at; at = at.parentElement) {
+      const style = getComputedStyle(at);
+      if (style.clipPath !== "none") return false;
+      if (at === element) continue;
+      const hidesX = style.overflowX === "hidden" || style.overflowX === "clip";
+      const hidesY = style.overflowY === "hidden" || style.overflowY === "clip";
+      if (!hidesX && !hidesY) continue;
+      const shown = at.getBoundingClientRect();
+      if (hidesX && (box.right <= shown.left || box.left >= shown.right)) return false;
+      if (hidesY && (box.bottom <= shown.top || box.top >= shown.bottom)) return false;
+    }
+    return true;
   }
 
   function focusedElement() {

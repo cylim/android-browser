@@ -827,6 +827,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - A site you reached over https before, opened by an http address, keeps its own error page when you are offline, its name isn't found, Safe Browsing reports it or it redirects in a loop. Only a secure connection that couldn't be made says that someone on the network may be blocking it.
 - That https address loses its tracking parameters when a tap, a redirect or the page itself sent you there, and a page's own load to it can't raise an extension's install question.
 - With both windows on one Profile, a Tab closed in one window no longer takes away Tabs that the other window's Undo of Close all Tabs brings back.
+- A password manager no longer fills a field cut away by a clip path, smaller than 8 by 8 pixels, or past the edge of a box that hides what overflows it, such as a page that can't scroll sideways.
 
 ### Known limits
 
