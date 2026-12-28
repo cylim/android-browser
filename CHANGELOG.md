@@ -777,6 +777,28 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The Data safety notes, the App content answers and the store listing name the local network permission that Android 17 asks for when you open a router or a printer by its address.
 
+### Protections, forms and notices, round seven, 2026-12-28
+
+- A frame an extension puts into a page, such as uBlock Origin's element picker or a password manager's menu, loads, when the extension lets pages load it. A page that frames an extension's address itself is still refused.
+- A site notification's icon is fetched in the engine's private store, without keeping a copy or following a redirect, and never from a device on your own network unless that device sent the notification.
+- A site you reached over https before in a Profile no longer opens quietly over http when its https doesn't answer: the error page says someone on the network may be blocking it, with "Continue over http". An http page's connection sheet says the site had no secure connection.
+- Settings → Pages → Site permissions refuses notifications, location, the camera or the microphone to every site you haven't answered, without asking. A site's own choice comes first, and backups carry it.
+- A dangerous site's page has "Details", which says what Safe Browsing reports the site for, and "Visit anyway" there opens it this once. The next visit is stopped again.
+- A page that sends you on by itself, from a timer or a script, loses tracking parameters too, as a tapped link does.
+- A backup's Replace shows in red each setting that weakens a protection, such as a Secure DNS resolver it names or trusting the device's certificates, and only those.
+- Adding an extension outside Mozilla's Recommended program says that Mozilla doesn't review its updates.
+- uBlock Origin's popup says that a site you trust there is trusted in every Profile it works in.
+- A site asks before it plays protected video (DRM), as in Firefox, and Site settings keep the answer.
+- A redirect loop, a proxy that doesn't answer, a damaged page and a secure connection that couldn't be set up each get their own error page. A redirect loop's page offers "Clear cookies and site data".
+- When extension update checks fail, Okapi tries again after an hour, then 6 hours, then once a day, and says so once after 3 days.
+- A photo or video taken for a page whose file field closed meanwhile, as when Android ended Okapi, is deleted at once, and Okapi says so.
+- Okapi hides cookie notices itself, from 21 common consent tools such as OneTrust, Cookiebot and Didomi, and lets a page they held still scroll again. It answers nothing, so a site gets no consent from you. It is on for a new install. An install from before is asked once and not changed, and a site's Site settings can show its notice again. Settings → "Hide cookie notices" no longer opens uBlock Origin's list.
+- A password manager can fill a checkout's name, address, phone number, card and one-time code fields, in a Tab and a Custom Tab. The engine hands Android only forms with a password field, so Okapi describes the others itself, from their autocomplete attributes, and never hands over what is typed in them. Fields the person can't see are left out.
+- Settings → Safety → "Password manager in Private Tabs", off by default, lets the password manager fill a Private Tab's sign-ins. It learns their sites, never what is typed there, and is never offered to save it.
+- A Private Tab's site sign-in dialog no longer says a password manager can fill it.
+- A sign-in field that offers a passkey gets a bar under the page: Okapi can't use passkeys yet, and the person can sign in with a password, another way the site offers, or another browser. The page can't tell the bar showed.
+- The explanation of "Only secure connections" says that, while it is off, a site that doesn't answer over https opens over http, marked Not secure.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

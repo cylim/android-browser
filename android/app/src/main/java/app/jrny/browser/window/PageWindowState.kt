@@ -22,11 +22,14 @@ import app.jrny.browser.profile.WebProfile
 import app.jrny.browser.site.Autoplay
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.site.refusedByDefault
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.Tab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.mozilla.geckoview.GeckoResult
@@ -79,6 +82,7 @@ class PageWindowState(
     private var autoplaySites: Map<SiteOrigin, Boolean> = emptyMap()
     private var popupSites: Set<SiteOrigin> = emptySet()
     private var scriptBlockedSites: Set<SiteOrigin> = emptySet()
+    private var cookieNoticeSites: Map<SiteOrigin, Boolean> = emptyMap()
     private var zoomedSites: Map<SiteOrigin, Int> = emptyMap()
 
     private fun deviceDark(): Boolean =
@@ -96,6 +100,15 @@ class PageWindowState(
                 scriptBlockedSites = it[profile.id].orEmpty()
                 tabs.forEach(Tab::scriptChoicesChanged)
             }
+        }
+        scope.launch {
+            repositories.siteSettings.choices(SiteSetting.CookieNotices).collect {
+                cookieNoticeSites = it[profile.id].orEmpty()
+                tabs.forEach(Tab::cookieChoicesChanged)
+            }
+        }
+        scope.launch {
+            settings.map { it.hideCookieNotices }.distinctUntilChanged().drop(1).collect { tabs.forEach(Tab::cookieChoicesChanged) }
         }
         scope.launch {
             repositories.siteSettings.zooms().collect {
@@ -135,6 +148,7 @@ class PageWindowState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[origin], Autoplay.onCellular(context)) },
             popupsFor = { it in popupSites },
             scriptsBlockedFor = { it in scriptBlockedSites },
+            cookieNoticesHiddenFor = { cookieNoticeSites[it] ?: settings.value.hideCookieNotices },
             zoomFor = { zoomedSites[it] },
             dark = settings.value.darkness(deviceDark()),
             colorOf = { profile.color },
@@ -174,12 +188,17 @@ class PageWindowState(
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
         fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
+        // Settings may refuse every site that has no answer of its own (SPEC, "Site permissions and Site settings").
+        fun refused(kept: Map<SiteSetting, Boolean?>) = refusedByDefault(ask.wanted, settings.value.blockedPermissions, kept) { tab.isAllowedOnce(ask.origin, it) }
         // A private window never reads or keeps an answer: each grant lasts while the page stays on its site, as in a Private Tab.
-        if (private) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        if (private) {
+            if (refused(emptyMap())) return run { ask.deny(); tab.closePermissionAsk() }
+            return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        }
         scope.launch {
             val kept = ask.wanted.associateWith { repositories.siteSettings.get(profile.id, ask.origin, it) }
             when {
-                tab !== this@PageWindowState.tab || kept.values.any { it == false } -> {
+                tab !== this@PageWindowState.tab || kept.values.any { it == false } || refused(kept) -> {
                     ask.deny()
                     tab.closePermissionAsk()
                 }

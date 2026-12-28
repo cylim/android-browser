@@ -35,7 +35,6 @@ import org.mozilla.geckoview.WebExtension
 import org.mozilla.geckoview.WebExtensionController
 import org.mozilla.geckoview.WebResponse
 import java.io.File
-import java.net.URLEncoder
 import java.util.WeakHashMap
 
 /**
@@ -204,9 +203,9 @@ object Extensions : ExtensionSwitch {
     }
 
     /**
-     * Checks for updates quietly when the last check that reached every extension's server was a
-     * day ago or more. The app calls it each time it comes to the front, so a check that failed
-     * offline is tried again (SPEC, "Extensions").
+     * Checks for updates quietly when [UpdateChecks] says one is due: a day after the last check
+     * that reached every extension's server, or sooner after one that failed, backing off. The app
+     * calls it each time it comes to the front (SPEC, "Extensions").
      */
     fun checkUpdatesIfDue() {
         if (listed && dueForUpdates()) checkUpdates(quiet = true)
@@ -359,21 +358,6 @@ object Extensions : ExtensionSwitch {
     /** Whether [id] is uBlock Origin, the Content blocker. */
     fun isContentBlocker(id: String): Boolean = id == UBLOCK_ID
 
-    /** uBlock Origin, while it is installed and on: the one that can hide cookie notices. */
-    val cookieNoticeBlocker: WebExtension?
-        get() = installed.firstOrNull { it.id == UBLOCK_ID && it.metaData.enabled }
-
-    /**
-     * Opens uBlock Origin's own page for its "EasyList – Cookie Notices" list, whose Subscribe
-     * button turns the list on (SPEC, "uBlock Origin, installed by default"). GeckoView 162 has no
-     * cookie banner handling, and uBlock Origin takes no settings from an app (ADR 0008).
-     */
-    fun openCookieNotices() {
-        val ublock = cookieNoticeBlocker ?: return
-        opensInFocusedWindow()
-        pages += ExtensionPage(ublock, newSession(ublock).apply { loadUri(cookieNoticesAddress(ublock.metaData.baseUrl)) })
-    }
-
     /** Closes the shown page, which shows the one under it, if any. */
     fun closePage() {
         pages.removeLastOrNull()?.session?.closeShown()
@@ -399,10 +383,15 @@ object Extensions : ExtensionSwitch {
         fun done() {
             if (--left > 0) return
             checkingUpdates = false
-            // Only a check that reached every server counts: one that failed is tried again.
-            if (failed == 0) prefs?.edit { putLong(LAST_UPDATE_CHECK, System.currentTimeMillis()) }
+            // Only a check that reached every server counts: one that failed is tried again, later each time.
+            val now = System.currentTimeMillis()
+            var checks = if (failed == 0) updateChecks().succeeded(now) else updateChecks().failed(now)
+            // Quiet checks that keep failing for days are told once.
+            val tell = !quiet || (failed > 0 && checks.shouldTell())
+            if (failed > 0 && tell) checks = checks.copy(told = true)
+            saveUpdateChecks(checks)
             refresh()
-            if (!quiet) notice = if (failed > 0) ExtensionNotice.UpdateCheckFailed else ExtensionNotice.Updated(updated, waiting)
+            if (tell) notice = if (failed > 0) ExtensionNotice.UpdateCheckFailed else ExtensionNotice.Updated(updated, waiting)
         }
         if (all.isEmpty()) {
             left = 1
@@ -513,8 +502,27 @@ object Extensions : ExtensionSwitch {
         }
     }
 
-    private fun dueForUpdates(): Boolean =
-        System.currentTimeMillis() - (prefs?.getLong(LAST_UPDATE_CHECK, 0) ?: 0) > UPDATE_EVERY_MS
+    private fun dueForUpdates(): Boolean = updateChecks().due(System.currentTimeMillis())
+
+    private fun updateChecks(): UpdateChecks = prefs?.let {
+        UpdateChecks(
+            lastSuccess = it.getLong(LAST_UPDATE_CHECK, 0),
+            failures = it.getInt(UPDATE_FAILURES, 0),
+            lastFailure = it.getLong(LAST_UPDATE_FAILURE, 0),
+            firstFailure = it.getLong(FIRST_UPDATE_FAILURE, 0),
+            told = it.getBoolean(UPDATE_FAILURE_TOLD, false),
+        )
+    } ?: UpdateChecks()
+
+    private fun saveUpdateChecks(checks: UpdateChecks) {
+        prefs?.edit {
+            putLong(LAST_UPDATE_CHECK, checks.lastSuccess)
+            putInt(UPDATE_FAILURES, checks.failures)
+            putLong(LAST_UPDATE_FAILURE, checks.lastFailure)
+            putLong(FIRST_UPDATE_FAILURE, checks.firstFailure)
+            putBoolean(UPDATE_FAILURE_TOLD, checks.told)
+        }
+    }
 
     private fun refresh() {
         runtime?.webExtensionController?.list()?.accept({ show(it.orEmpty()) }, {})
@@ -729,7 +737,9 @@ object Extensions : ExtensionSwitch {
             }
             // The engine names the address it installs from; with one install under way, it is that one.
             val source = if (extension.location in sources) sources[extension.location] else sources.values.singleOrNull()
-            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source) { add, privateTabs ->
+            // Whether Mozilla's Recommended program reviews it, from the signature of its file.
+            val recommended = extension.metaData.isRecommended
+            ask = ExtensionAsk.Add(extension, ExtensionPermissions.of(permissions, origins, dataCollectionPermissions), source, recommended) { add, privateTabs ->
                 ask = null
                 answer.complete(WebExtension.PermissionPromptResponse(add, privateTabs, false))
             }
@@ -791,19 +801,13 @@ object Extensions : ExtensionSwitch {
     /** The cookie store an extension names in `tabs.create` for a private tab. */
     private const val PRIVATE_STORE = "firefox-private"
 
-    /** The list Brave also uses to hide cookie notices. uBlock Origin knows this address as its stock list. */
-    private const val COOKIE_NOTICE_LIST = "https://ublockorigin.github.io/uAssets/thirdparties/easylist-cookies.txt"
-    private const val COOKIE_NOTICE_LIST_TITLE = "EasyList – Cookie Notices"
-
-    /** uBlock Origin's page that shows a list with a Subscribe button, under its [baseUrl]. */
-    internal fun cookieNoticesAddress(baseUrl: String): String =
-        baseUrl.trimEnd('/') + "/asset-viewer.html?url=" + URLEncoder.encode(COOKIE_NOTICE_LIST, "UTF-8") +
-            "&title=" + URLEncoder.encode(COOKIE_NOTICE_LIST_TITLE, "UTF-8") + "&subscribe=1"
-
     private const val PREFS = "extensions"
     private const val OFFERED = "default-offered:"
     private const val LAST_UPDATE_CHECK = "last-update-check"
-    private const val UPDATE_EVERY_MS = 24L * 60 * 60 * 1000
+    private const val UPDATE_FAILURES = "update-failures"
+    private const val LAST_UPDATE_FAILURE = "last-update-failure"
+    private const val FIRST_UPDATE_FAILURE = "first-update-failure"
+    private const val UPDATE_FAILURE_TOLD = "update-failure-told"
     private const val EXTENSION_SCHEME = "moz-extension"
     private const val XPI_TYPE = "application/x-xpinstall"
 
@@ -830,6 +834,8 @@ sealed class ExtensionAsk {
         override val extension: WebExtension,
         override val permissions: ExtensionPermissions,
         val source: String?,
+        /** In Mozilla's Recommended program, whose reviewers check each of its updates. */
+        val recommended: Boolean,
         val answer: (add: Boolean, privateTabs: Boolean) -> Unit,
     ) : ExtensionAsk()
 

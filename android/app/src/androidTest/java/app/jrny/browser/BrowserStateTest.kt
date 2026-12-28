@@ -82,7 +82,8 @@ class BrowserStateTest {
     private val downloader = FakeDownloader()
     private var privateTabs = PrivateTabs()
     private val settingsFile = "test-settings-${System.nanoTime()}"
-    private val settings = SettingsRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
+    // As an install from before "Hide cookie notices": it is off and offered (SPEC, "Cookie notices").
+    private val settings = SettingsRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE), existingInstall = true)
     private val linkWrappers = LinkWrapperRepository(context.getSharedPreferences(settingsFile, Context.MODE_PRIVATE))
 
     /** Suggests "<query> one" and "<query> two", and records what it was asked. */
@@ -2466,8 +2467,10 @@ class BrowserStateTest {
                 load(tab, server.url("/$page"), "page $page")
             }
             await("the bar is due") { browser.cookieBarDue }
-            onMain { browser.answerCookieOffer() }
+            assertFalse("nothing changes before the answer", onMain { browser.settings.value.hideCookieNotices })
+            onMain { browser.answerCookieOffer(true) }
             assertFalse(onMain { browser.cookieBarDue })
+            assertTrue(onMain { browser.settings.value.hideCookieNotices })
             // A new run asks no more.
             assertFalse(newBrowser().cookieOfferDue)
         }
@@ -2482,7 +2485,7 @@ class BrowserStateTest {
         val first = newBrowser()
         assertFalse("asked in the same run as the cookie offer", onMain { first.updateOfferDue(cookieOfferMade = true) })
         assertTrue("without a cookie offer it comes at once", onMain { first.updateOfferDue(cookieOfferMade = false) })
-        onMain { first.answerCookieOffer() }
+        onMain { first.answerCookieOffer(false) }
         assertFalse("still the same run", onMain { first.updateOfferDue(cookieOfferMade = true) })
 
         val next = newBrowser()
@@ -2492,6 +2495,17 @@ class BrowserStateTest {
         assertTrue(onMain { next.settings.value.checkForUpdates })
         assertFalse(onMain { next.updateOfferDue(cookieOfferMade = true) })
         assertFalse("a new run asks no more", newBrowser().updateOfferDue(cookieOfferMade = false))
+    }
+
+    /** Setting "Hide cookie notices" in Settings, either way, leaves the offer nothing to ask. */
+    @Test
+    fun settingHideCookieNoticesEndsTheOffer() {
+        val browser = newBrowser()
+        assertTrue(onMain { browser.cookieOfferDue })
+        onMain { browser.updateSettings { it.copy(hideCookieNotices = true) } }
+        await("the offer is gone") { !browser.cookieOfferDue }
+        onMain { browser.updateSettings { it.copy(hideCookieNotices = false) } }
+        assertFalse(newBrowser().cookieOfferDue)
     }
 
     /** The bar that says nothing saves a sign-in shows once ever, and keeps no site. */

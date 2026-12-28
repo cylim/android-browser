@@ -59,6 +59,7 @@
     <string name="start_page_private_end">Als het laatste privétabblad sluit, worden hun cookies en siteopslag gewist. Privétabbladen komen niet terug nadat de app is gesloten.</string>
     <string name="start_page_private_downloads">Bestanden die je downloadt, worden op het apparaat opgeslagen, maar komen niet in de downloadlijst van het profiel.</string>
     <string name="start_page_private_passwords">Je wachtwoordbeheerder vult hier geen wachtwoorden in en slaat er geen op, dus hij weet nooit welke websites je in privétabbladen opent. Kopieer het wachtwoord eruit om in te loggen.</string>
+    <string name="start_page_private_passwords_filled">Je wachtwoordbeheerder kan hier wachtwoorden invullen, zoals je in Instellingen koos, dus hij weet bij welke websites je inlogt. Wat je hier typt, krijgt hij nooit, en hij slaat niets op.</string>
     <string name="start_page_first_run_title">Je vastgezette tabbladen en recente pagina\'s verschijnen hier</string>
     <string name="start_page_first_run_pin">Houd een tabblad in de tabbladlijst ingedrukt en kies \"Tabblad vastzetten\" om de pagina vast te zetten. Een bladwijzer maken vanuit het paginamenu zet het tabblad ook vast.</string>
     <string name="start_page_first_run_profiles">%1$s is een profiel. De aanmeldingen, geschiedenis en bladwijzers ervan blijven erin. Tik op de avatar en voeg nog een profiel toe om een tweede account op dezelfde sites te gebruiken.</string>
@@ -352,6 +353,8 @@
     <string name="site_setting_microphone">Microfoon</string>
     <string name="site_setting_location">Locatie</string>
     <string name="site_setting_notifications">Meldingen</string>
+    <string name="site_setting_protected_content">Beschermde inhoud (DRM)</string>
+    <string name="permission_ask_protected_content">Mag %1$s beschermde inhoud (DRM) afspelen, zoals films op een streamingsite?</string>
     <string name="web_notification_channel">Meldingen van sites</string>
     <string name="web_notification_public">Een site heeft een melding gestuurd</string>
     <string name="web_notification_locked">Een site in een vergrendeld profiel heeft een melding</string>
@@ -377,6 +380,7 @@
     <string name="http_auth_title">Aanmelden bij %1$s</string>
     <string name="http_auth_realm">De site zegt: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi bewaart niet wat je hier typt. Een wachtwoordbeheerder kan het invullen.</string>
+    <string name="http_auth_not_kept_private">Okapi bewaart niet wat je hier typt. In een privétabblad vult een wachtwoordbeheerder het niet in.</string>
     <string name="http_auth_failed">Die gebruikersnaam of dat wachtwoord werkte niet. Probeer het opnieuw.</string>
     <string name="http_auth_other_site">%1$s vraagt dit vanuit een pagina op %2$s.</string>
     <string name="http_auth_unencrypted">Deze aanmelding wordt zonder versleuteling verzonden. Anderen op het netwerk kunnen hem lezen.</string>
@@ -523,12 +527,26 @@
     <string name="error_insecure_body">Okapi kon niet bevestigen dat dit echt %1$s is, dus de pagina is niet geopend. Iemand probeert misschien mee te lezen wat je verstuurt.</string>
     <string name="error_dangerous_title">Gevaarlijke site</string>
     <string name="error_dangerous_body">Safe Browsing meldt %1$s wegens het stelen van gegevens of het beschadigen van apparaten. Okapi heeft de site niet geopend.</string>
+    <string name="danger_title">%1$s toch bezoeken?</string>
+    <string name="danger_phishing">Safe Browsing meldt deze site als misleidend. De site doet zich mogelijk voor als een site die je vertrouwt om je wachtwoord, kaartnummer of andere gegevens te krijgen.</string>
+    <string name="danger_malware">Safe Browsing meldt deze site wegens het verspreiden van malware. De site probeert mogelijk programma\'s te installeren die je gegevens stelen of je apparaat beschadigen.</string>
+    <string name="danger_unwanted">Safe Browsing meldt deze site wegens ongewenste software. De site probeert je mogelijk programma\'s te laten installeren die je apparaat wijzigen of ongevraagd advertenties tonen.</string>
+    <string name="danger_once">Okapi opent de site alleen deze keer, alleen in dit tabblad, en waarschuwt je de volgende keer opnieuw.</string>
+    <string name="danger_visit">Toch bezoeken</string>
     <string name="error_refused_title">Site weigerde de verbinding</string>
     <string name="error_refused_body">%1$s liet Okapi niet verbinden. De site is misschien even onbereikbaar.</string>
     <string name="error_local_network_title">Okapi kan je netwerk nog niet bereiken</string>
     <string name="error_local_network_body">%1$s is een apparaat in je netwerk, zoals een router of een printer. Sta Okapi in de Android-instellingen voor Okapi toe apparaten in je lokale netwerk te bereiken en probeer het dan opnieuw.</string>
     <string name="error_other_title">Pagina kon niet worden geladen</string>
     <string name="error_other_body">Er ging iets mis bij het laden van %1$s.</string>
+    <string name="error_redirect_loop_title">De pagina wordt niet goed doorgestuurd</string>
+    <string name="error_redirect_loop_body">%1$s blijft Okapi van het ene adres naar het andere sturen, dus de pagina laadt nooit. Het wissen van de cookies en sitegegevens lost dit vaak op.</string>
+    <string name="error_proxy_title">De proxyserver reageert niet</string>
+    <string name="error_proxy_body">Okapi kon de proxyserver die het netwerk van dit apparaat gebruikt niet bereiken en kon %1$s dus niet openen. Controleer de proxy in de wifi- of vpn-instellingen van Android.</string>
+    <string name="error_bad_content_title">Pagina kan niet worden getoond</string>
+    <string name="error_bad_content_body">%1$s stuurde een beschadigde pagina, of een soort bestand dat de site niet mag sturen, dus Okapi heeft het niet getoond. Probeer het later opnieuw.</string>
+    <string name="error_secure_failed_title">Beveiligde verbinding mislukt</string>
+    <string name="error_secure_failed_body">Okapi kon geen beveiligde verbinding met %1$s opzetten en heeft de pagina dus niet geopend. De site gebruikt mogelijk verouderde of defecte versleuteling.</string>
     <string name="error_try_again">Opnieuw proberen</string>
     <string name="error_go_back">Teruggaan</string>
     <string name="backup">Back-up</string>
@@ -596,7 +614,7 @@
         <item quantity="one">De back-up laat %1$d site de camera, microfoon of locatie gebruiken zonder te vragen: %2$s</item>
         <item quantity="other">De back-up laat %1$d sites de camera, microfoon of locatie gebruiken zonder te vragen: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Deze instellingen veranderen:\n%1$s</string>
+    <string name="backup_replace_settings_title">Deze instellingen veranderen:</string>
     <string name="search_history">Geschiedenis doorzoeken</string>
     <string name="search_bookmarks">Bladwijzers doorzoeken</string>
     <string name="clear_search">Zoekopdracht wissen</string>
@@ -640,6 +658,8 @@
     <string name="download_of_size">%1$s van %2$s</string>
     <string name="perm_site_and_subdomains">%1$s en de subdomeinen ervan</string>
     <string name="extension_from_addons">Van addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla controleert de updates van deze extensie niet.</string>
+    <string name="content_blocker_trust_shared">Sites die je hier vertrouwt, worden vertrouwd in elk profiel waarin deze werkt.</string>
     <string name="extension_from_site">Aangeboden door %1$s, niet door addons.mozilla.org. Voeg haar alleen toe als je die site vertrouwt.</string>
     <string name="extension_from_file">Niet van addons.mozilla.org. Voeg haar alleen toe als je vertrouwt waar het bestand vandaan komt.</string>
     <string name="lock_profile">Dit profiel vergrendelen</string>
@@ -650,6 +670,8 @@
     <string name="password_manager_explanation">Okapi bewaart geen wachtwoorden. Deze app slaat ze op en vult ze in via Android Autofill.</string>
     <string name="password_manager_none_explanation">Er is er geen gekozen, dus inloggegevens worden niet opgeslagen. Okapi bewaart geen wachtwoorden. Tik om er een te kiezen in de instellingen van Android.</string>
     <string name="password_manager_none">Geen</string>
+    <string name="private_password_fill">Wachtwoordbeheerder in privétabbladen</string>
+    <string name="private_password_fill_explanation">Laat je wachtwoordbeheerder wachtwoorden invullen in privétabbladen. Hij weet dan bij welke websites je daar inlogt, maar krijgt nooit wat je typt, en het wordt hem nooit aangeboden om op te slaan.</string>
     <string name="lock_needs_screen_lock">Stel eerst een schermvergrendeling in bij de instellingen van Android</string>
     <string name="profile_locked">%1$s is vergrendeld</string>
     <string name="private_tabs_locked">Privétabbladen zijn vergrendeld</string>
@@ -687,6 +709,7 @@
     <string name="connection_secure_body">Wat je naar deze site stuurt, zoals wachtwoorden of kaartnummers, wordt onderweg versleuteld, zodat anderen op het netwerk het niet kunnen lezen.</string>
     <string name="connection_partly_secure_body">Delen van deze pagina, zoals afbeeldingen, komen via een verbinding die anderen op het netwerk kunnen lezen of wijzigen.</string>
     <string name="connection_not_secure_body">Anderen op het netwerk kunnen lezen of wijzigen wat je naar deze site stuurt en wat die je toont. Typ hier geen wachtwoorden of kaartnummers.</string>
+    <string name="connection_fell_back">Okapi vraagt elke website eerst om een beveiligde verbinding. %1$s had er geen, dus de pagina is via http geopend.</string>
     <string name="certificate">Certificaat</string>
     <string name="certificate_issued_to">Uitgegeven aan</string>
     <string name="certificate_issued_by">Uitgegeven door</string>
@@ -761,11 +784,12 @@
     <string name="stop_page_dialogs">Deze site geen dialoogvensters meer laten tonen</string>
     <string name="image_not_available">Deze afbeelding kon niet worden geladen</string>
     <string name="https_only">Alleen beveiligde verbindingen</string>
-    <string name="https_only_explanation">Pagina\'s openen altijd via https. Een site zonder beveiligde verbinding opent pas als je kiest om via http door te gaan. Als dit uit staat, probeert Okapi toch eerst https.</string>
+    <string name="https_only_explanation">Pagina\'s openen altijd via https. Een site zonder beveiligde verbinding opent pas als je kiest om via http door te gaan. Als dit uit staat, probeert Okapi eerst https, en een site die niet via https antwoordt, opent via http, gemarkeerd als Niet veilig, tenzij hij eerder een beveiligde verbinding had.</string>
     <string name="trust_device_certificates">Certificaten vertrouwen die op dit apparaat zijn geïnstalleerd</string>
     <string name="trust_device_certificates_explanation">Uit tot je het aanzet. Een certificaatautoriteit die jij, je werk of je school in de Android-instellingen heeft geïnstalleerd, kan dan voor elke site instaan, en wie de sleutel ervan heeft, kan je beveiligde pagina\'s lezen en wijzigen. Zet het alleen aan als een netwerk dat je vertrouwt het nodig heeft.</string>
     <string name="error_http_only_title">Geen beveiligde verbinding</string>
     <string name="error_http_only_body">%1$s biedt geen beveiligde verbinding, dus Okapi heeft de site niet geopend. Via http kan iedereen op het netwerk de pagina en wat je verstuurt lezen en wijzigen.</string>
+    <string name="error_was_secure_body">%1$s is in dit profiel eerder via een beveiligde verbinding geopend, maar heeft er nu geen, dus Okapi heeft de website niet geopend. Misschien blokkeert iemand op dit netwerk hem. Via http kan iedereen op het netwerk de pagina en wat je verstuurt lezen en wijzigen.</string>
     <string name="error_open_insecure">Doorgaan via http</string>
     <string name="global_privacy_control">Sites vragen mijn gegevens niet te verkopen of te delen</string>
     <string name="global_privacy_control_explanation">Stuurt Global Privacy Control mee met elke pagina. Op sommige plaatsen, zoals Californië, verplicht de wet sites zich eraan te houden. Privétabbladen sturen het altijd.</string>
@@ -841,7 +865,7 @@
     <string name="hide_cookie_notices">Cookiemeldingen verbergen</string>
     <string name="block_fingerprinters">Fingerprinters blokkeren</string>
     <string name="print_private_name">Okapi-pagina</string>
-    <string name="hide_cookie_notices_explanation">Opent de lijst met cookiemeldingen van uBlock Origin. Tik op Abonneren, en het verbergt ze op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in.</string>
+    <string name="hide_cookie_notices_explanation">Verbergt de meldingen van gangbare cookietoestemmingstools op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in en weigert niets. Wacht een site op een antwoord, zet dit dan voor die site uit in Website-instellingen.</string>
     <string name="open_in_okapi">Openen in Okapi</string>
     <string name="custom_tab_full_height">Pagina op volle hoogte tonen</string>
     <string name="custom_tab_back_to_sheet">Pagina kleiner tonen</string>
@@ -893,7 +917,7 @@
     <string name="edit_search_engine">%1$s bewerken</string>
     <string name="search_keyword_hint">Typ het trefwoord van een zoekmachine en een spatie om er één keer mee te zoeken, zoals @bing cats.</string>
     <string name="cookie_offer_title">Cookiemeldingen verbergen?</string>
-    <string name="cookie_offer_text">uBlock Origin kan cookiemeldingen verbergen op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in. Tik daarvoor op Abonneren op de pagina die opent. Instellingen houden deze keuze onder Veiligheid.</string>
+    <string name="cookie_offer_text">Okapi kan de meldingen van gangbare cookietoestemmingstools verbergen op elke site, in elk profiel. Een melding verbergen beantwoordt niets, dus je stemt nergens mee in en weigert niets. Instellingen houden deze keuze onder Veiligheid.</string>
     <string name="cookie_offer_keep">Laten staan</string>
     <string name="cookie_offer_hide">Verbergen</string>
     <string name="reading_copy_note">Deze pagina is niet geladen. Dit is de kopie die Okapi bewaarde toen je hem aan de leeslijst toevoegde. Hij is misschien verouderd. Sluit de leesweergave om het opnieuw te proberen.</string>
@@ -927,6 +951,7 @@
     <string name="recording_locked">In een vergrendeld profiel</string>
     <string name="recording_stop">Stoppen</string>
     <string name="popup_blocked">Pop-up van %1$s geblokkeerd</string>
+    <string name="passkey_notice">%1$s biedt een toegangssleutel aan, die Okapi nog niet kan gebruiken. Log in met je wachtwoord of op een andere manier die de website biedt, of gebruik een andere browser voor de toegangssleutel.</string>
     <string name="site_setting_popups">Pop-ups</string>
     <string name="error_certificate_details">Details</string>
     <string name="certificate_problem_title">%1$s heeft een certificaat dat Okapi niet vertrouwt</string>
@@ -945,6 +970,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies en websitegegevens wissen</string>
     <string name="site_data_cleared">Cookies en websitegegevens gewist</string>
+    <string name="capture_lost">Het bestandsveld van de pagina is gesloten terwijl de camera open was, dus Okapi heeft de foto of video verwijderd. Kies het bestand opnieuw op de pagina.</string>
     <string name="clear_site_data_title">Cookies en websitegegevens van %1$s wissen?</string>
     <string name="clear_site_data_body">Je wordt in dit profiel uitgelogd bij %1$s, en wat de website hier heeft opgeslagen, wordt gewist. Andere profielen houden hun gegevens.</string>
     <string name="clear_site_data_body_private">Je wordt in je privétabbladen uitgelogd bij %1$s, en wat de website daar heeft opgeslagen, wordt gewist.</string>
@@ -971,6 +997,10 @@
     <string name="autoplay">Automatisch afspelen</string>
     <string name="autoplay_blocked">Automatisch afspelen geblokkeerd op deze pagina</string>
     <string name="autoplay_explanation">Welke video en welk geluid van een website vanzelf mogen afspelen, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
+    <string name="site_permissions">Websiterechten</string>
+    <string name="site_permissions_explanation">Een website vraagt het voordat hij deze gebruikt. Vink er een aan om die zonder te vragen te weigeren aan elke website die je nog niet hebt beantwoord, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
+    <string name="site_permissions_all_ask">Websites vragen eerst</string>
+    <string name="site_permissions_blocked">Geweigerd zonder te vragen: %1$s</string>
     <string name="autoplay_allow_all">Audio en video toestaan</string>
     <string name="autoplay_block_on_cellular">Audio en video alleen bij mobiele data blokkeren</string>
     <string name="autoplay_block_audible">Alleen audio blokkeren</string>

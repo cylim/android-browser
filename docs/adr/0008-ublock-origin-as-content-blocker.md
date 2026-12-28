@@ -21,7 +21,7 @@ We looked at the extensions people most often add for privacy and comfort. None 
 
 - **ClearURLs**, which strips tracking parameters from addresses. uBlock Origin's default privacy list already strips them: 223 rules in 1.77.2, among them `gclid` and `fbclid`. Its optional "AdGuard/uBO – URL Tracking Protection" list adds more.
 - **Privacy Badger.** uBlock Origin's EasyPrivacy and privacy lists block the same trackers by name.
-- **Cookie notice blockers**, such as Consent-O-Matic. uBlock Origin's dashboard offers four cookie notice lists, off by default. Settings → "Hide cookie notices" opens uBlock Origin's own page for "EasyList – Cookie Notices", where one tap on Subscribe turns it on. This is the list Brave uses for the same job.
+- **Cookie notice blockers**, such as Consent-O-Matic. Okapi hides the common consent tools' notices itself (see "Cookie notices, 2026-12-28"). uBlock Origin's dashboard offers four cookie notice lists, off by default, for more.
 - **Dark Reader.** Okapi's "Darken pages without a dark theme" does this ([SPEC](../SPEC.md), "Dark pages").
 - **Password managers**, such as Bitwarden. Android Autofill fills passwords from any password manager app.
 
@@ -36,6 +36,17 @@ Brave hides cookie notices by default, and Firefox for Android does in some regi
 - Changing uBlock Origin's file would break Mozilla's signature, as said above.
 
 So the setting opens uBlock Origin's own Subscribe page, and the person turns the list on there. A second default extension, such as Consent-O-Matic, would turn notices off by default, but it clicks "Reject" on the person's behalf, adds its own updates, and sees every Profile's pages. We chose one tap in uBlock Origin over that.
+
+## Cookie notices, 2026-12-28
+
+The decision of 2026-12-23 left notices on for anyone who missed the one tap or answered "Keep them". That was most people. Okapi now hides them itself, and the setting is on for a new install. What else was weighed, checked again in GeckoView 162:
+
+- **The engine's cookie banner handling.** Still absent: `ContentBlocking.Settings.Builder` has `cookieBehavior`, `cookieBehaviorPrivateMode` and `cookiePurging`, and nothing for cookie banners (javap). The engine's scripts have no cookie banner module. Firefox's handling would also reject in the person's name, which Okapi doesn't want (below).
+- **uBlock Origin's cookie lists, on at the first start.** Not possible without changing its signed file. `storage.managed` reads enterprise policies, which GeckoView has no module for, or a native manifest, and the engine's `NativeManifests.sys.mjs` throws "Native manifests are not supported on android". Writing into uBlock Origin's own storage from Okapi's extension would depend on its private storage layout, which each release may change.
+- **A second extension, such as Consent-O-Matic.** Rejected again: it clicks answers in the person's name, sees every Profile's pages, and adds its own updates.
+- **Okapi's own rules in its built-in extension.** Chosen. `cookies.js` names each consent tool's notice by the ids and classes the tool gives it, 21 tools in all, and the background inserts them as a user style sheet into the top frame. It never clicks: the site gets no answer, so no consent. Hiding needs no list download, so Okapi contacts no new server. The rules are Okapi's own, written from each tool's markup, so no other list's license applies.
+
+What it can't do: a notice a site wrote itself, without one of these tools, still shows, and a tool that renames its elements gets through until Okapi's rules follow. uBlock Origin's "EasyList – Cookie Notices", with thousands of site rules, stays one subscription away in its dashboard. A site that won't work without an answer gets its notice back in its Site settings. An install from before the setting is asked once and not changed.
 
 ## Consequences
 

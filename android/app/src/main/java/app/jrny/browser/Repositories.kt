@@ -39,6 +39,11 @@ class Repositories(database: JrnyDatabase) {
     val profiles = ProfileRepository(database.profiles())
     val tabs = TabRepository(database.tabs())
     val history = HistoryRepository(database.history())
+
+    init {
+        // Where each Profile went over https before, for an http address of the site (SPEC, "Secure connections").
+        app.jrny.browser.tab.SecureBefore.inHistory = { id, origin -> id.value.toLongOrNull()?.let { database.history().visited(it, origin) } == true }
+    }
     val bookmarks = BookmarkRepository(database.bookmarks())
     val downloads = DownloadRepository(database.downloads())
     val siteRules = SiteRuleRepository(database.siteRules())

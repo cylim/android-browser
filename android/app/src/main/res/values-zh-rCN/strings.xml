@@ -57,6 +57,7 @@
     <string name="start_page_private_end">最后一个隐私标签页关闭后，它们的 Cookie 和网站存储会被清除。应用关闭后，隐私标签页不会恢复。</string>
     <string name="start_page_private_downloads">下载的文件会保存到设备，但不会进入该个人资料的下载列表。</string>
     <string name="start_page_private_passwords">你的密码管理器不会在这里填写或保存密码，因此它永远不会知道你在隐私标签页中打开了哪些网站。要登录，请从密码管理器中复制密码。</string>
+    <string name="start_page_private_passwords_filled">按你在设置中的选择，你的密码管理器可以在这里填写密码，因此它会知道你登录了哪些网站。它永远拿不到你在这里输入的内容，也不会保存任何东西。</string>
     <string name="start_page_first_run_title">固定标签页和最近的页面会显示在这里</string>
     <string name="start_page_first_run_pin">要固定一个页面，请在标签页列表中长按它的标签页，然后选择“固定标签页”。从页面菜单添加书签也会固定它的标签页。</string>
     <string name="start_page_first_run_profiles">%1$s 是一个个人资料。它的登录信息、历史记录和书签都留在其中。要在同一网站上使用第二个账号，请点按头像并添加另一个个人资料。</string>
@@ -343,6 +344,8 @@
     <string name="site_setting_microphone">麦克风</string>
     <string name="site_setting_location">位置</string>
     <string name="site_setting_notifications">通知</string>
+    <string name="site_setting_protected_content">受保护的内容 (DRM)</string>
+    <string name="permission_ask_protected_content">允许 %1$s 播放受保护的内容 (DRM),例如流媒体网站上的影片?</string>
     <string name="web_notification_channel">网站通知</string>
     <string name="web_notification_public">有网站发送了通知</string>
     <string name="web_notification_locked">已锁定个人资料中的网站有一条通知</string>
@@ -368,6 +371,7 @@
     <string name="http_auth_title">登录 %1$s</string>
     <string name="http_auth_realm">网站提示：“%1$s”</string>
     <string name="http_auth_not_kept">Okapi 不会保存你在这里输入的内容。密码管理器可以帮你填写。</string>
+    <string name="http_auth_not_kept_private">Okapi 不会保存你在这里输入的内容。在隐私标签页中，密码管理器不会填写。</string>
     <string name="http_auth_failed">该用户名或密码无效。请重试。</string>
     <string name="http_auth_other_site">%1$s 从 %2$s 上的网页内部发出请求。</string>
     <string name="http_auth_unencrypted">此登录信息以未加密方式发送。网络上的其他人可以读取。</string>
@@ -512,12 +516,26 @@
     <string name="error_insecure_body">Okapi 无法确认这确实是 %1$s，因此没有打开该页面。可能有人试图读取你发送的内容。</string>
     <string name="error_dangerous_title">危险网站</string>
     <string name="error_dangerous_body">Safe Browsing 报告 %1$s 是会窃取信息或损害设备的网站。Okapi 没有打开它。</string>
+    <string name="danger_title">仍要访问 %1$s?</string>
+    <string name="danger_phishing">Safe Browsing 报告此网站为欺诈网站。它可能冒充你信任的网站,以骗取你的密码、卡号或其他信息。</string>
+    <string name="danger_malware">Safe Browsing 报告此网站传播恶意软件。它可能尝试安装窃取你的信息或损害你设备的程序。</string>
+    <string name="danger_unwanted">Safe Browsing 报告此网站含有不需要的软件。它可能诱使你安装会更改你的设备或显示你未要求的广告的程序。</string>
+    <string name="danger_once">Okapi 仅此一次、仅在此标签页中打开它,下次仍会警告你。</string>
+    <string name="danger_visit">仍要访问</string>
     <string name="error_refused_title">网站拒绝了连接</string>
     <string name="error_refused_body">%1$s 不允许 Okapi 连接。它可能暂时无法访问。</string>
     <string name="error_local_network_title">Okapi 暂时无法访问你的网络</string>
     <string name="error_local_network_body">%1$s 是你网络中的设备，例如路由器或打印机。请在 Android 的 Okapi 设置中允许 Okapi 访问本地网络中的设备，然后重试。</string>
     <string name="error_other_title">无法加载页面</string>
     <string name="error_other_body">加载 %1$s 时出了问题。</string>
+    <string name="error_redirect_loop_title">页面重定向不正确</string>
+    <string name="error_redirect_loop_body">%1$s 不断把 Okapi 从一个地址转到另一个地址,页面因此一直无法加载。清除该网站的 Cookie 和网站数据通常可以解决。</string>
+    <string name="error_proxy_title">代理服务器没有响应</string>
+    <string name="error_proxy_body">Okapi 无法连接此设备网络使用的代理服务器,因此无法打开 %1$s。请在 Android 的 Wi-Fi 或 VPN 设置中检查代理。</string>
+    <string name="error_bad_content_title">无法显示页面</string>
+    <string name="error_bad_content_body">%1$s 发送了损坏的页面,或不允许发送的文件类型,因此 Okapi 没有显示。请稍后再试。</string>
+    <string name="error_secure_failed_title">安全连接失败</string>
+    <string name="error_secure_failed_body">Okapi 无法与 %1$s 建立安全连接,因此没有打开页面。该网站可能使用了过时或有问题的加密方式。</string>
     <string name="error_try_again">重试</string>
     <string name="error_go_back">返回</string>
     <string name="backup">备份</string>
@@ -579,7 +597,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">备份允许 %1$d 个网站不经询问使用摄像头、麦克风或位置：%2$s</item>
     </plurals>
-    <string name="backup_replace_settings">以下设置会更改：\n%1$s</string>
+    <string name="backup_replace_settings_title">以下设置会更改：</string>
     <string name="search_history">搜索历史记录</string>
     <string name="search_bookmarks">搜索书签</string>
     <string name="clear_search">清除搜索</string>
@@ -622,6 +640,8 @@
     <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s 及其子域名</string>
     <string name="extension_from_addons">来自 addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla 不审核此扩展的更新。</string>
+    <string name="content_blocker_trust_shared">你在这里信任的网站,在它运行的每个个人资料中都受信任。</string>
     <string name="extension_from_site">由 %1$s 提供，而非 addons.mozilla.org。只有在你信任此网站时才添加。</string>
     <string name="extension_from_file">不是来自 addons.mozilla.org。只有在你信任文件来源时才添加。</string>
     <string name="lock_profile">锁定此个人资料</string>
@@ -632,6 +652,8 @@
     <string name="password_manager_explanation">Okapi 不保存任何密码。此应用通过 Android 自动填充保存并填写密码。</string>
     <string name="password_manager_none_explanation">未选择密码管理器，因此不会保存登录信息。Okapi 不保存任何密码。点按即可在 Android 设置中选择一个。</string>
     <string name="password_manager_none">无</string>
+    <string name="private_password_fill">隐私标签页中的密码管理器</string>
+    <string name="private_password_fill_explanation">允许你的密码管理器在隐私标签页中填写密码。它会因此知道你在那里登录了哪些网站，但永远拿不到你输入的内容，也永远不会被提示保存。</string>
     <string name="lock_needs_screen_lock">请先在 Android 设置中设置屏幕锁定</string>
     <string name="profile_locked">%1$s 已锁定</string>
     <string name="private_tabs_locked">隐私标签页已锁定</string>
@@ -668,6 +690,7 @@
     <string name="connection_secure_body">你发送到此网站的内容，例如密码或卡号，在传输途中是加密的，因此网络上的其他人无法读取。</string>
     <string name="connection_partly_secure_body">此页面的部分内容，例如图片，通过网络上其他人可以读取或更改的连接传来。</string>
     <string name="connection_not_secure_body">网络上的其他人可以读取或更改你发送到此网站的内容，以及它向你显示的内容。请不要在这里输入密码或卡号。</string>
+    <string name="connection_fell_back">Okapi 会先向每个网站请求安全连接。%1$s 没有安全连接，因此页面通过 http 打开。</string>
     <string name="certificate">证书</string>
     <string name="certificate_issued_to">颁发给</string>
     <string name="certificate_issued_by">颁发者</string>
@@ -741,11 +764,12 @@
     <string name="stop_page_dialogs">不允许此网站再显示对话框</string>
     <string name="image_not_available">无法加载此图片</string>
     <string name="https_only">仅限安全连接</string>
-    <string name="https_only_explanation">页面始终通过 https 打开。没有安全连接的网站不会打开，除非你选择通过 http 继续。关闭后，Okapi 仍会先尝试 https。</string>
+    <string name="https_only_explanation">页面始终通过 https 打开。没有安全连接的网站不会打开，除非你选择通过 http 继续。关闭后，Okapi 会先尝试 https，不通过 https 响应的网站会以 http 打开并标为“不安全”，除非它以前有过安全连接。</string>
     <string name="trust_device_certificates">信任此设备上安装的证书</string>
     <string name="trust_device_certificates_explanation">除非你开启，否则保持关闭。开启后，你、你的工作单位或学校在 Android 设置中安装的证书颁发机构可以为任何网站担保，持有其密钥的人可以读取和更改你的安全页面。只有在你信任的网络需要时才开启。</string>
     <string name="error_http_only_title">没有安全连接</string>
     <string name="error_http_only_body">%1$s 不提供安全连接，因此 Okapi 没有打开它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>
+    <string name="error_was_secure_body">%1$s 以前在此个人资料中通过安全连接打开过，但现在没有安全连接，因此 Okapi 没有打开它。可能有人在此网络上拦截它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>
     <string name="error_open_insecure">通过 http 继续</string>
     <string name="global_privacy_control">要求网站不出售或分享我的数据</string>
     <string name="global_privacy_control_explanation">随每个页面发送 Global Privacy Control。在某些地方，例如加利福尼亚州，法律要求网站遵守。隐私标签页始终发送。</string>
@@ -820,7 +844,7 @@
     <string name="hide_cookie_notices">隐藏 Cookie 提示</string>
     <string name="block_fingerprinters">阻止指纹追踪</string>
     <string name="print_private_name">Okapi 页面</string>
-    <string name="hide_cookie_notices_explanation">打开 uBlock Origin 的 Cookie 提示列表。点按“订阅”，它就会在每个网站、每个个人资料中隐藏这些提示。隐藏提示并不是回应它，因此你不会同意任何内容。</string>
+    <string name="hide_cookie_notices_explanation">在每个网站、每个个人资料中隐藏常见 Cookie 同意工具的提示。隐藏提示并不是回应它，因此你既不会同意也不会拒绝任何内容。如果某个网站要等你回应，请在网站设置中为它关闭此项。</string>
     <string name="open_in_okapi">在 Okapi 中打开</string>
     <string name="custom_tab_full_height">以全高显示页面</string>
     <string name="custom_tab_back_to_sheet">缩小显示页面</string>
@@ -872,7 +896,7 @@
     <string name="edit_search_engine">编辑 %1$s</string>
     <string name="search_keyword_hint">输入搜索引擎的关键字和一个空格，即可用它搜索一次，例如 @bing cats。</string>
     <string name="cookie_offer_title">隐藏 Cookie 提示？</string>
-    <string name="cookie_offer_text">uBlock Origin 可以在每个网站、每个个人资料中隐藏 Cookie 提示。隐藏提示并不是回应它，因此你不会同意任何内容。要隐藏它们，请在打开的页面上点按“订阅”。此选项保留在设置的“安全”中。</string>
+    <string name="cookie_offer_text">Okapi 可以在每个网站、每个个人资料中隐藏常见 Cookie 同意工具的提示。隐藏提示并不是回应它，因此你既不会同意也不会拒绝任何内容。此选项保留在设置的“安全”中。</string>
     <string name="cookie_offer_keep">保留</string>
     <string name="cookie_offer_hide">隐藏</string>
     <string name="reading_copy_note">此页面未能加载，这是你将它加入阅读列表时 Okapi 保留的副本。内容可能已过时。关闭阅读视图即可重试。</string>
@@ -906,6 +930,7 @@
     <string name="recording_locked">在已锁定的个人资料中</string>
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">已阻止来自 %1$s 的弹出窗口</string>
+    <string name="passkey_notice">%1$s 提供通行密钥登录，但 Okapi 暂时无法使用通行密钥。请用密码或该网站提供的其他方式登录，或在其他浏览器中使用通行密钥。</string>
     <string name="site_setting_popups">弹出窗口</string>
     <string name="error_certificate_details">详细信息</string>
     <string name="certificate_problem_title">%1$s 的证书不受 Okapi 信任</string>
@@ -924,6 +949,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">清除 Cookie 和网站数据</string>
     <string name="site_data_cleared">已清除 Cookie 和网站数据</string>
+    <string name="capture_lost">相机打开期间页面的文件栏已关闭,因此 Okapi 删除了这张照片或这段视频。请在页面上重新选择文件。</string>
     <string name="clear_site_data_title">要清除 %1$s 的 Cookie 和网站数据吗？</string>
     <string name="clear_site_data_body">你将在此个人资料中退出 %1$s，它在这里保存的数据会被删除。其他个人资料保留各自的数据。</string>
     <string name="clear_site_data_body_private">你将在隐私标签页中退出 %1$s，它在那里保存的数据会被删除。</string>
@@ -949,6 +975,10 @@
     <string name="autoplay">自动播放</string>
     <string name="autoplay_blocked">已阻止此页面自动播放</string>
     <string name="autoplay_explanation">网站的哪些视频和声音可以自动播放，适用于每个个人资料。网站设置中对该网站的选择优先。</string>
+    <string name="site_permissions">网站权限</string>
+    <string name="site_permissions_explanation">网站在使用这些权限前会询问。勾选一项即可不经询问拒绝所有你尚未回复的网站，适用于每个个人资料。网站设置中为该网站做的选择优先。</string>
+    <string name="site_permissions_all_ask">网站先询问</string>
+    <string name="site_permissions_blocked">不经询问即拒绝：%1$s</string>
     <string name="autoplay_allow_all">允许音频和视频</string>
     <string name="autoplay_block_on_cellular">仅在使用移动数据时阻止音频和视频</string>
     <string name="autoplay_block_audible">仅阻止音频</string>

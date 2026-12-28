@@ -2,6 +2,7 @@ package app.jrny.browser.autofill;
 
 import android.app.assist.AssistStructure;
 import android.os.CancellationSignal;
+import android.service.autofill.Dataset;
 import android.service.autofill.AutofillService;
 import android.service.autofill.FillCallback;
 import android.service.autofill.FillContext;
@@ -14,11 +15,13 @@ import android.util.Pair;
 import android.view.View;
 import android.view.autofill.AutofillId;
 import android.view.autofill.AutofillValue;
+import android.widget.RemoteViews;
 import java.io.FileDescriptor;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,6 +36,10 @@ import java.util.List;
  * outlives it, and a reset sent while it isn't bound reaches nothing, so each test starts with
  * one that knows nothing.
  *
+ * <p>For a field of a page that names what it holds (its {@code autocomplete} attribute) it keeps
+ * each such field with its Autofill hint, in {@code files/checkout}, and offers one dataset,
+ * "Test address", that fills an address, a phone number, a card and a one-time code.
+ *
  * <p>It is Java: Android starts it in the test app's own process, which has no Kotlin library,
  * since that comes with the app under test.
  */
@@ -46,10 +53,38 @@ public class TestPasswordManager extends AutofillService {
         AssistStructure structure = last(request.getFillContexts()).getStructure();
         AssistStructure.ViewNode username = find(structure, "u");
         AssistStructure.ViewNode password = find(structure, "p");
-        if (username != null && password != null) described = keep("described", "u,p");
+        if (username != null && password != null) {
+            described = keep("described", "u,p");
+            // What the username field held when Android asked, as the page gave it.
+            AutofillValue held = username.getAutofillValue();
+            keep("held", held == null || !held.isText() ? "" : held.getTextValue().toString());
+        }
         // A sign-in field outside a page, such as the HTTP sign-in dialog's, names its site.
         AssistStructure.ViewNode hinted = findHint(structure, View.AUTOFILL_HINT_USERNAME);
         if (hinted != null) signIn = keep("signin", String.valueOf(hinted.getWebDomain()));
+        List<AssistStructure.ViewNode> checkout = new ArrayList<>();
+        for (int i = 0; i < structure.getWindowNodeCount(); i++) withAutocomplete(structure.getWindowNodeAt(i).getRootViewNode(), checkout);
+        if (!checkout.isEmpty()) {
+            StringBuilder fields = new StringBuilder();
+            Dataset.Builder dataset = new Dataset.Builder(presentation("Test address"));
+            boolean any = false;
+            for (AssistStructure.ViewNode node : checkout) {
+                String[] hints = node.getAutofillHints();
+                String hint = hints == null || hints.length == 0 ? "" : hints[0];
+                if (fields.length() > 0) fields.append(',');
+                fields.append(attribute(node, "autocomplete")).append('=').append(hint).append('@').append(node.getWebDomain());
+                AutofillValue value = valueFor(node, hint);
+                if (value != null) {
+                    dataset.setValue(node.getAutofillId(), value);
+                    any = true;
+                }
+            }
+            keep("checkout", fields.toString());
+            if (username == null || password == null) {
+                callback.onSuccess(any ? new FillResponse.Builder().addDataset(dataset.build()).build() : null);
+                return;
+            }
+        }
         if (username == null || password == null) {
             callback.onSuccess(null);
             return;
@@ -79,6 +114,48 @@ public class TestPasswordManager extends AutofillService {
         writer.println("fields=" + described);
         writer.println("saved=" + saved);
         writer.println("signin=" + signIn);
+    }
+
+    private RemoteViews presentation(String text) {
+        RemoteViews views = new RemoteViews(getPackageName(), android.R.layout.simple_list_item_1);
+        views.setTextViewText(android.R.id.text1, text);
+        return views;
+    }
+
+    /** What "Test address" puts in a field with Android's hint {@code hint}. */
+    private static AutofillValue valueFor(AssistStructure.ViewNode node, String hint) {
+        switch (hint) {
+            case "personName": return AutofillValue.forText("Ada Lovelace");
+            case "emailAddress": return AutofillValue.forText("ada@example.com");
+            case "phoneNumber": return AutofillValue.forText("+44 20 7946 0000");
+            case "streetAddress": return AutofillValue.forText("12 Analytical Row");
+            case "postalCode": return AutofillValue.forText("NW1 6XE");
+            case "creditCardNumber": return AutofillValue.forText("4111111111111111");
+            case "creditCardExpirationDate": return AutofillValue.forText("12/30");
+            case "smsOTPCode": return AutofillValue.forText("123456");
+            case "addressCountry": {
+                CharSequence[] options = node.getAutofillOptions();
+                if (options == null) return AutofillValue.forText("United Kingdom");
+                for (int i = 0; i < options.length; i++) if ("United Kingdom".contentEquals(options[i])) return AutofillValue.forList(i);
+                return null;
+            }
+            default: return null;
+        }
+    }
+
+    private static String attribute(AssistStructure.ViewNode node, String name) {
+        if (node.getHtmlInfo() == null || node.getHtmlInfo().getAttributes() == null) return null;
+        for (Pair<String, String> attribute : node.getHtmlInfo().getAttributes()) {
+            if (name.equals(attribute.first)) return attribute.second;
+        }
+        return null;
+    }
+
+    /** The fields of a page under {@code node} whose autocomplete attribute names what they hold, a sign-in's aside. */
+    private static void withAutocomplete(AssistStructure.ViewNode node, List<AssistStructure.ViewNode> into) {
+        String autocomplete = attribute(node, "autocomplete");
+        if (autocomplete != null && !autocomplete.equals("username") && !autocomplete.equals("current-password")) into.add(node);
+        for (int i = 0; i < node.getChildCount(); i++) withAutocomplete(node.getChildAt(i), into);
     }
 
     private String keep(String name, String text) {

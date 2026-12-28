@@ -18,21 +18,29 @@ import org.mozilla.geckoview.WebRequestError
  */
 object ErrorPages {
     /** Why a page didn't load, as the error page says it. */
-    enum class Kind { Offline, TimedOut, NotFound, Insecure, HttpOnly, Dangerous, Refused, LocalNetwork, Other }
+    enum class Kind { Offline, TimedOut, NotFound, Insecure, SecureFailed, HttpOnly, Dangerous, Refused, LocalNetwork, RedirectLoop, Proxy, BadContent, Other }
 
     /**
      * Why [error] stopped a page. Without a network the engine reports an unknown host, or a
      * refused connection for a name it still remembers, so while the device isn't [online] a
      * network error is told as no connection, not as a typo or a site that is down. Online, a
      * connection that timed out or broke off is told as a site that took too long, so the person
-     * isn't sent to check a network that works.
+     * isn't sent to check a network that works. A secure connection that couldn't be set up, such
+     * as with a site that speaks only an outdated protocol, is told apart from a certificate Okapi
+     * doesn't trust, which may be someone posing as the site.
      */
     fun kindOf(error: WebRequestError, online: Boolean = true): Kind = when {
         error.category == WebRequestError.ERROR_CATEGORY_SAFEBROWSING -> Kind.Dangerous
         error.code == WebRequestError.ERROR_HTTPS_ONLY -> Kind.HttpOnly
+        // Before the category, which it belongs to.
+        error.code == WebRequestError.ERROR_SECURITY_SSL -> Kind.SecureFailed
         error.category == WebRequestError.ERROR_CATEGORY_SECURITY -> Kind.Insecure
         error.code == WebRequestError.ERROR_BAD_HSTS_CERT -> Kind.Insecure
+        // The site answered for these, so the network works.
+        error.code == WebRequestError.ERROR_REDIRECT_LOOP -> Kind.RedirectLoop
+        error.code == WebRequestError.ERROR_CORRUPTED_CONTENT || error.code == WebRequestError.ERROR_UNSAFE_CONTENT_TYPE -> Kind.BadContent
         !online -> Kind.Offline
+        error.code == WebRequestError.ERROR_PROXY_CONNECTION_REFUSED || error.code == WebRequestError.ERROR_UNKNOWN_PROXY_HOST -> Kind.Proxy
         error.code == WebRequestError.ERROR_UNKNOWN_HOST -> Kind.NotFound
         error.code == WebRequestError.ERROR_OFFLINE -> Kind.Offline
         error.code == WebRequestError.ERROR_NET_TIMEOUT || error.code == WebRequestError.ERROR_NET_INTERRUPT ||
@@ -52,24 +60,32 @@ object ErrorPages {
      * the app's own background and text, and its button and link take the accent of the Tab's
      * Profile [color], as the browser's do (SPEC, "Styling"), or the app's own without one.
      */
-    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, color: ProfileColor? = null, certificateDetails: Boolean = false): String {
+    fun page(context: Context, failed: String, kind: Kind, dark: Boolean, color: ProfileColor? = null, certificateDetails: Boolean = false, wasSecure: Boolean = false): String {
         val (title, body) = when (kind) {
             Kind.Offline -> R.string.error_offline_title to R.string.error_offline_body
             Kind.TimedOut -> R.string.error_timed_out_title to R.string.error_timed_out_body
             Kind.NotFound -> R.string.error_not_found_title to R.string.error_not_found_body
             Kind.Insecure -> R.string.error_insecure_title to R.string.error_insecure_body
-            Kind.HttpOnly -> R.string.error_http_only_title to R.string.error_http_only_body
+            Kind.SecureFailed -> R.string.error_secure_failed_title to R.string.error_secure_failed_body
+            Kind.HttpOnly -> R.string.error_http_only_title to if (wasSecure) R.string.error_was_secure_body else R.string.error_http_only_body
             Kind.Dangerous -> R.string.error_dangerous_title to R.string.error_dangerous_body
             Kind.Refused -> R.string.error_refused_title to R.string.error_refused_body
             Kind.LocalNetwork -> R.string.error_local_network_title to R.string.error_local_network_body
+            Kind.RedirectLoop -> R.string.error_redirect_loop_title to R.string.error_redirect_loop_body
+            Kind.Proxy -> R.string.error_proxy_title to R.string.error_proxy_body
+            Kind.BadContent -> R.string.error_bad_content_title to R.string.error_bad_content_body
             Kind.Other -> R.string.error_other_title to R.string.error_other_body
         }
         val host = failed.toUri().host.orEmpty()
         val action = if (kind == Kind.Dangerous) {
-            """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>"""
+            """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>
+<a class="other" href="$DANGER_DETAILS">${escape(context.getString(R.string.error_certificate_details))}</a>"""
         } else if (kind == Kind.HttpOnly) {
             """<a class="button" href="$GO_BACK">${escape(context.getString(R.string.error_go_back))}</a>
 <a class="other" href="$OPEN_INSECURE">${escape(context.getString(R.string.error_open_insecure))}</a>"""
+        } else if (kind == Kind.RedirectLoop) {
+            """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>
+<a class="other" href="$CLEAR_SITE_DATA">${escape(context.getString(R.string.clear_site_data))}</a>"""
         } else if (certificateDetails) {
             """<a class="button" href="${escape(failed)}">${escape(context.getString(R.string.error_try_again))}</a>
 <a class="other" href="$CERTIFICATE_DETAILS">${escape(context.getString(R.string.error_certificate_details))}</a>"""
@@ -136,6 +152,12 @@ $action
      * the person's own. The Tab takes it and shows what is wrong, with "Continue".
      */
     val CERTIFICATE_DETAILS = "okapi-error:certificate-details-$TOKEN"
+
+    /** "Clear cookies and site data" on the page of a site that redirects in a loop, which a cookie often causes. */
+    val CLEAR_SITE_DATA = "okapi-error:clear-site-data-$TOKEN"
+
+    /** "Details" on a dangerous site's page: what Safe Browsing reports it for, and a way past for this visit. */
+    val DANGER_DETAILS = "okapi-error:danger-details-$TOKEN"
 
     private val PREFIX = "data:text/html;charset=utf-8;okapi-error=$TOKEN;base64,"
 

@@ -63,6 +63,7 @@
     <string name="start_page_private_end">Gdy zamknie się ostatnia karta prywatna, ich pliki cookie i pamięć witryn zostaną wymazane. Karty prywatne nie wracają po zamknięciu aplikacji.</string>
     <string name="start_page_private_downloads">Pobrane pliki są zapisywane na urządzeniu, ale nie trafiają na listę pobranych plików profilu.</string>
     <string name="start_page_private_passwords">Menedżer haseł nie wypełnia tu ani nie zapisuje haseł, więc nigdy nie wie, jakie witryny otwierasz w kartach prywatnych. Aby się zalogować, skopiuj z niego hasło.</string>
+    <string name="start_page_private_passwords_filled">Menedżer haseł może tu wypełniać hasła, tak jak wybrano w ustawieniach, więc wie, na których witrynach się logujesz. Nigdy nie dostaje tego, co tu wpisujesz, i niczego nie zapisuje.</string>
     <string name="start_page_first_run_title">Tu pojawią się przypięte karty i ostatnie strony</string>
     <string name="start_page_first_run_pin">Aby przypiąć stronę, przytrzymaj jej kartę na liście kart i wybierz „Przypnij kartę”. Dodanie zakładki z menu strony też przypina jej kartę.</string>
     <string name="start_page_first_run_profiles">%1$s to profil. Jego logowania, historia i zakładki zostają w nim. Aby użyć drugiego konta w tych samych witrynach, kliknij awatar i dodaj kolejny profil.</string>
@@ -370,6 +371,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Lokalizacja</string>
     <string name="site_setting_notifications">Powiadomienia</string>
+    <string name="site_setting_protected_content">Treści chronione (DRM)</string>
+    <string name="permission_ask_protected_content">Pozwolić %1$s odtwarzać treści chronione (DRM), na przykład filmy w serwisie streamingowym?</string>
     <string name="web_notification_channel">Powiadomienia z witryn</string>
     <string name="web_notification_public">Witryna wysłała powiadomienie</string>
     <string name="web_notification_locked">Witryna w zablokowanym profilu ma powiadomienie</string>
@@ -395,6 +398,7 @@
     <string name="http_auth_title">Zaloguj się w %1$s</string>
     <string name="http_auth_realm">Witryna mówi: „%1$s”</string>
     <string name="http_auth_not_kept">Okapi nie przechowuje tego, co tu wpisujesz. Menedżer haseł może to uzupełnić.</string>
+    <string name="http_auth_not_kept_private">Okapi nie przechowuje tego, co tu wpisujesz. W karcie prywatnej menedżer haseł tego nie uzupełnia.</string>
     <string name="http_auth_failed">Ta nazwa użytkownika lub hasło nie zadziałały. Spróbuj ponownie.</string>
     <string name="http_auth_other_site">%1$s prosi o to z wnętrza strony w %2$s.</string>
     <string name="http_auth_unencrypted">Te dane logowania są wysyłane bez szyfrowania. Inni w sieci mogą je odczytać.</string>
@@ -545,12 +549,26 @@
     <string name="error_insecure_body">Okapi nie mógł potwierdzić, że to naprawdę %1$s, więc nie otworzył strony. Ktoś może próbować odczytać to, co wysyłasz.</string>
     <string name="error_dangerous_title">Niebezpieczna witryna</string>
     <string name="error_dangerous_body">Safe Browsing zgłasza %1$s jako kradnącą informacje lub szkodzącą urządzeniom. Okapi jej nie otworzył.</string>
+    <string name="danger_title">Mimo to odwiedzić %1$s?</string>
+    <string name="danger_phishing">Safe Browsing zgłasza tę witrynę jako oszukańczą. Może podszywać się pod witrynę, której ufasz, aby zdobyć Twoje hasło, numer karty lub inne dane.</string>
+    <string name="danger_malware">Safe Browsing zgłasza tę witrynę za rozpowszechnianie złośliwego oprogramowania. Może próbować zainstalować programy, które kradną Twoje informacje lub uszkadzają urządzenie.</string>
+    <string name="danger_unwanted">Safe Browsing zgłasza tę witrynę z powodu niechcianego oprogramowania. Może próbować nakłonić Cię do zainstalowania programów, które zmieniają urządzenie lub wyświetlają niechciane reklamy.</string>
+    <string name="danger_once">Okapi otworzy ją tylko ten jeden raz, tylko w tej karcie, i następnym razem znów Cię ostrzeże.</string>
+    <string name="danger_visit">Odwiedź mimo to</string>
     <string name="error_refused_title">Witryna odrzuciła połączenie</string>
     <string name="error_refused_body">%1$s nie pozwoliła Okapi się połączyć. Może chwilowo nie działać.</string>
     <string name="error_local_network_title">Okapi nie może jeszcze połączyć się z Twoją siecią</string>
     <string name="error_local_network_body">%1$s to urządzenie w Twojej sieci, na przykład router lub drukarka. Pozwól Okapi łączyć się z urządzeniami w sieci lokalnej w ustawieniach Androida dla Okapi, a potem spróbuj ponownie.</string>
     <string name="error_other_title">Nie udało się wczytać strony</string>
     <string name="error_other_body">Coś poszło nie tak podczas wczytywania %1$s.</string>
+    <string name="error_redirect_loop_title">Strona nie przekierowuje prawidłowo</string>
+    <string name="error_redirect_loop_body">%1$s ciągle odsyła Okapi z jednego adresu na inny, więc strona nigdy się nie wczytuje. Często pomaga wyczyszczenie plików cookie i danych witryny.</string>
+    <string name="error_proxy_title">Serwer proxy nie odpowiada</string>
+    <string name="error_proxy_body">Okapi nie mógł połączyć się z serwerem proxy, którego używa sieć tego urządzenia, więc nie otworzył %1$s. Sprawdź proxy w ustawieniach Wi-Fi lub VPN Androida.</string>
+    <string name="error_bad_content_title">Nie można wyświetlić strony</string>
+    <string name="error_bad_content_body">%1$s wysłała uszkodzoną stronę lub rodzaj pliku, którego nie może wysyłać, więc Okapi jej nie wyświetlił. Spróbuj ponownie później.</string>
+    <string name="error_secure_failed_title">Nie udało się nawiązać bezpiecznego połączenia</string>
+    <string name="error_secure_failed_body">Okapi nie mógł nawiązać bezpiecznego połączenia z %1$s, więc nie otworzył strony. Witryna może używać przestarzałego lub wadliwego szyfrowania.</string>
     <string name="error_try_again">Spróbuj ponownie</string>
     <string name="error_go_back">Wróć</string>
     <string name="backup">Kopia zapasowa</string>
@@ -630,7 +648,7 @@
         <item quantity="many">Kopia zapasowa pozwala %1$d witrynom używać kamery, mikrofonu lub lokalizacji bez pytania: %2$s</item>
         <item quantity="other">Kopia zapasowa pozwala %1$d witryny używać kamery, mikrofonu lub lokalizacji bez pytania: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Zmienią się te ustawienia:\n%1$s</string>
+    <string name="backup_replace_settings_title">Zmienią się te ustawienia:</string>
     <string name="search_history">Szukaj w historii</string>
     <string name="search_bookmarks">Szukaj w zakładkach</string>
     <string name="clear_search">Wyczyść wyszukiwanie</string>
@@ -676,6 +694,8 @@
     <string name="download_of_size">%1$s z %2$s</string>
     <string name="perm_site_and_subdomains">%1$s i jej subdomeny</string>
     <string name="extension_from_addons">Z addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla nie sprawdza aktualizacji tego rozszerzenia.</string>
+    <string name="content_blocker_trust_shared">Witryny, którym tu ufasz, są zaufane w każdym profilu, w którym działa.</string>
     <string name="extension_from_site">Oferowane przez %1$s, nie przez addons.mozilla.org. Dodaj je tylko, jeśli ufasz tej witrynie.</string>
     <string name="extension_from_file">Nie z addons.mozilla.org. Dodaj je tylko, jeśli ufasz źródłu pliku.</string>
     <string name="lock_profile">Zablokuj ten profil</string>
@@ -686,6 +706,8 @@
     <string name="password_manager_explanation">Okapi nie przechowuje haseł. Ta aplikacja zapisuje je i wypełnia przez autouzupełnianie Androida.</string>
     <string name="password_manager_none_explanation">Nie wybrano żadnego, więc dane logowania nie są zapisywane. Okapi nie przechowuje haseł. Kliknij, aby wybrać menedżer w ustawieniach Androida.</string>
     <string name="password_manager_none">Brak</string>
+    <string name="private_password_fill">Menedżer haseł w kartach prywatnych</string>
+    <string name="private_password_fill_explanation">Pozwala menedżerowi haseł wypełniać hasła w kartach prywatnych. Wie wtedy, na których witrynach się tam logujesz, ale nigdy nie dostaje tego, co wpisujesz, i nigdy nie proponuje mu się zapisania tego.</string>
     <string name="lock_needs_screen_lock">Najpierw ustaw blokadę ekranu w ustawieniach Androida</string>
     <string name="profile_locked">%1$s jest zablokowany</string>
     <string name="private_tabs_locked">Karty prywatne są zablokowane</string>
@@ -725,6 +747,7 @@
     <string name="connection_secure_body">To, co wysyłasz do tej witryny, na przykład hasła czy numery kart, jest szyfrowane w drodze, więc inni w sieci nie mogą tego odczytać.</string>
     <string name="connection_partly_secure_body">Części tej strony, na przykład obrazy, przychodzą przez połączenie, które inni w sieci mogą odczytać lub zmienić.</string>
     <string name="connection_not_secure_body">Inni w sieci mogą odczytać lub zmienić to, co wysyłasz do tej witryny, i to, co ona Ci pokazuje. Nie wpisuj tu haseł ani numerów kart.</string>
+    <string name="connection_fell_back">Okapi najpierw prosi każdą witrynę o bezpieczne połączenie. %1$s go nie miała, więc strona otworzyła się przez http.</string>
     <string name="certificate">Certyfikat</string>
     <string name="certificate_issued_to">Wystawiony dla</string>
     <string name="certificate_issued_by">Wystawiony przez</string>
@@ -801,11 +824,12 @@
     <string name="stop_page_dialogs">Nie pozwalaj tej witrynie pokazywać kolejnych okien dialogowych</string>
     <string name="image_not_available">Nie udało się wczytać tego obrazu</string>
     <string name="https_only">Tylko bezpieczne połączenia</string>
-    <string name="https_only_explanation">Strony zawsze otwierają się przez https. Witryna bez bezpiecznego połączenia nie otworzy się, dopóki nie wybierzesz kontynuowania przez http. Po wyłączeniu Okapi i tak najpierw próbuje https.</string>
+    <string name="https_only_explanation">Strony zawsze otwierają się przez https. Witryna bez bezpiecznego połączenia nie otworzy się, dopóki nie wybierzesz kontynuowania przez http. Po wyłączeniu Okapi najpierw próbuje https, a witryna, która nie odpowiada przez https, otwiera się przez http z oznaczeniem Niezabezpieczone, chyba że miała już wcześniej bezpieczne połączenie.</string>
     <string name="trust_device_certificates">Ufaj certyfikatom zainstalowanym na tym urządzeniu</string>
     <string name="trust_device_certificates_explanation">Wyłączone, dopóki tego nie włączysz. Urząd certyfikacji zainstalowany w ustawieniach Androida, przez Ciebie, pracę lub szkołę, może wtedy poręczyć za każdą witrynę, a kto ma jego klucz, może czytać i zmieniać Twoje bezpieczne strony. Włącz tylko wtedy, gdy potrzebuje tego sieć, której ufasz.</string>
     <string name="error_http_only_title">Brak bezpiecznego połączenia</string>
     <string name="error_http_only_body">%1$s nie oferuje bezpiecznego połączenia, więc Okapi jej nie otworzył. Przez http każdy w sieci może odczytać i zmienić stronę oraz to, co wysyłasz.</string>
+    <string name="error_was_secure_body">%1$s otwierała się wcześniej w tym profilu przez bezpieczne połączenie, ale teraz go nie ma, więc Okapi jej nie otworzył. Ktoś w tej sieci może ją blokować. Przez http każdy w sieci może czytać i zmieniać stronę i to, co wysyłasz.</string>
     <string name="error_open_insecure">Kontynuuj przez http</string>
     <string name="global_privacy_control">Proś witryny, by nie sprzedawały ani nie udostępniały moich danych</string>
     <string name="global_privacy_control_explanation">Wysyła Global Privacy Control z każdą stroną. W niektórych miejscach, na przykład w Kalifornii, prawo nakazuje witrynom go przestrzegać. Karty prywatne zawsze go wysyłają.</string>
@@ -883,7 +907,7 @@
     <string name="hide_cookie_notices">Ukrywaj komunikaty o plikach cookie</string>
     <string name="block_fingerprinters">Blokuj fingerprinting</string>
     <string name="print_private_name">Strona Okapi</string>
-    <string name="hide_cookie_notices_explanation">Otwiera listę komunikatów o plikach cookie w uBlock Origin. Kliknij Subskrybuj, a ukryje je w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz.</string>
+    <string name="hide_cookie_notices_explanation">Ukrywa komunikaty popularnych narzędzi zgody na pliki cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz i niczego nie odrzucasz. Jeśli witryna czeka na odpowiedź, wyłącz to dla niej w Ustawieniach witryn.</string>
     <string name="open_in_okapi">Otwórz w Okapi</string>
     <string name="custom_tab_full_height">Pokaż stronę na pełnej wysokości</string>
     <string name="custom_tab_back_to_sheet">Pokaż stronę mniejszą</string>
@@ -935,7 +959,7 @@
     <string name="edit_search_engine">Edytuj %1$s</string>
     <string name="search_keyword_hint">Wpisz słowo kluczowe wyszukiwarki i spację, aby raz w niej wyszukać, np. @bing cats.</string>
     <string name="cookie_offer_title">Ukrywać komunikaty o plikach cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin może ukrywać komunikaty o plikach cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz. Aby je ukryć, kliknij Subskrybuj na stronie, która się otworzy. Ten wybór jest w Ustawieniach, w sekcji Bezpieczeństwo.</string>
+    <string name="cookie_offer_text">Okapi może ukrywać komunikaty popularnych narzędzi zgody na pliki cookie w każdej witrynie, w każdym profilu. Ukrycie komunikatu na nic nie odpowiada, więc na nic się nie zgadzasz i niczego nie odrzucasz. Ten wybór jest w Ustawieniach, w sekcji Bezpieczeństwo.</string>
     <string name="cookie_offer_keep">Zostaw je</string>
     <string name="cookie_offer_hide">Ukryj je</string>
     <string name="reading_copy_note">Ta strona się nie wczytała, więc to kopia, którą Okapi zachował, gdy dodano ją do listy do przeczytania. Może być nieaktualna. Zamknij widok do czytania, aby spróbować ponownie.</string>
@@ -969,6 +993,7 @@
     <string name="recording_locked">W zablokowanym profilu</string>
     <string name="recording_stop">Zatrzymaj</string>
     <string name="popup_blocked">Zablokowano wyskakujące okno z %1$s</string>
+    <string name="passkey_notice">%1$s oferuje klucz dostępu, którego Okapi jeszcze nie obsługuje. Zaloguj się hasłem lub w inny sposób, który oferuje witryna, albo użyj innej przeglądarki do klucza dostępu.</string>
     <string name="site_setting_popups">Wyskakujące okna</string>
     <string name="error_certificate_details">Szczegóły</string>
     <string name="certificate_problem_title">%1$s ma certyfikat, któremu Okapi nie ufa</string>
@@ -987,6 +1012,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Wyczyść pliki cookie i dane witryny</string>
     <string name="site_data_cleared">Wyczyszczono pliki cookie i dane witryny</string>
+    <string name="capture_lost">Pole pliku na stronie zamknęło się, gdy aparat był otwarty, więc Okapi usunął zdjęcie lub film. Wybierz plik ponownie na stronie.</string>
     <string name="clear_site_data_title">Wyczyścić pliki cookie i dane witryny %1$s?</string>
     <string name="clear_site_data_body">Zostaniesz wylogowany z %1$s w tym profilu, a to, co witryna tu zapisała, zostanie usunięte. Inne profile zachowają swoje dane.</string>
     <string name="clear_site_data_body_private">Zostaniesz wylogowany z %1$s w kartach prywatnych, a to, co witryna w nich zapisała, zostanie usunięte.</string>
@@ -1015,6 +1041,10 @@
     <string name="autoplay">Autoodtwarzanie</string>
     <string name="autoplay_blocked">Autoodtwarzanie zablokowane na tej stronie</string>
     <string name="autoplay_explanation">Które filmy i dźwięki witryny mogą odtwarzać się same, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
+    <string name="site_permissions">Uprawnienia witryn</string>
+    <string name="site_permissions_explanation">Witryna pyta, zanim ich użyje. Zaznacz jedno, aby odmawiać go bez pytania każdej witrynie, której nie odpowiedziałeś, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
+    <string name="site_permissions_all_ask">Witryny najpierw pytają</string>
+    <string name="site_permissions_blocked">Odmowa bez pytania: %1$s</string>
     <string name="autoplay_allow_all">Zezwalaj na dźwięk i wideo</string>
     <string name="autoplay_block_on_cellular">Blokuj dźwięk i wideo tylko w danych komórkowych</string>
     <string name="autoplay_block_audible">Blokuj tylko dźwięk</string>

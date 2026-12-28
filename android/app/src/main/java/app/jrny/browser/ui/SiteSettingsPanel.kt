@@ -55,6 +55,8 @@ class SiteSettingsUi(
     val rememberPermission: (SiteOrigin, Set<SiteSetting>, Boolean) -> Unit = { _, _, _ -> },
     /** Settings → Autoplay, which a site without its own Autoplay choice follows. */
     val autoplay: Autoplay = Autoplay.BlockAudible,
+    /** Settings → "Hide cookie notices", which a site without its own choice follows. */
+    val hideCookieNotices: Boolean = true,
 )
 
 /**
@@ -153,7 +155,7 @@ fun SiteSettingsForSite(origin: SiteOrigin, ui: SiteSettingsUi) {
     val settings = ui.sites.firstOrNull { it.origin == origin }?.settings.orEmpty()
     Column(Modifier.testTag("site-settings-${origin.host}")) {
         SiteSetting.entries.forEach { setting ->
-            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) }, autoplay = ui.autoplay)
+            SettingRow(origin, setting, settings[setting], onSet = { ui.set(origin, setting, it) }, onReset = { ui.reset(origin, setting) }, autoplay = ui.autoplay, hideCookieNotices = ui.hideCookieNotices)
         }
         ZoomRow(origin, ui.sites.firstOrNull { it.origin == origin }?.zoom ?: Zoom.DEFAULT) { ui.resetZoom(origin) }
     }
@@ -191,16 +193,19 @@ private fun SettingRow(
     onSet: (Boolean) -> Unit,
     onReset: () -> Unit,
     autoplay: Autoplay = Autoplay.BlockAudible,
+    hideCookieNotices: Boolean = true,
 ) {
     var open by remember { mutableStateOf(false) }
     val name = stringResource(settingName(setting))
-    val onOff = setting == SiteSetting.DesktopSite || setting == SiteSetting.Translate
+    val onOff = setting == SiteSetting.DesktopSite || setting == SiteSetting.Translate || setting == SiteSetting.CookieNotices
     val shown = when (enabled) {
         true -> if (onOff) R.string.site_setting_on else R.string.site_setting_allowed
         false -> if (onOff) R.string.site_setting_off else R.string.site_setting_blocked
         null -> when {
             setting.isPermission -> R.string.site_setting_ask
             setting == SiteSetting.Translate -> R.string.site_setting_on
+            // A site without its own choice follows Settings → "Hide cookie notices".
+            setting == SiteSetting.CookieNotices -> if (hideCookieNotices) R.string.site_setting_on else R.string.site_setting_off
             onOff -> R.string.site_setting_off
             setting.allowedUntilSet -> R.string.site_setting_allowed
             // A site without its own choice plays sound as Settings → Autoplay says.
@@ -295,9 +300,11 @@ private fun settingName(setting: SiteSetting): Int = when (setting) {
     SiteSetting.Microphone -> R.string.site_setting_microphone
     SiteSetting.Location -> R.string.site_setting_location
     SiteSetting.Notifications -> R.string.site_setting_notifications
+    SiteSetting.ProtectedContent -> R.string.site_setting_protected_content
     SiteSetting.DesktopSite -> R.string.site_setting_desktop
     SiteSetting.Autoplay -> R.string.site_setting_autoplay
     SiteSetting.Popups -> R.string.site_setting_popups
     SiteSetting.JavaScript -> R.string.site_setting_javascript
     SiteSetting.Translate -> R.string.site_setting_translate
+    SiteSetting.CookieNotices -> R.string.hide_cookie_notices
 }

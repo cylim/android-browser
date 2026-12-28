@@ -87,6 +87,7 @@ import app.jrny.browser.site.Autoplay
 import app.jrny.browser.library.SavedPages
 import app.jrny.browser.site.SiteOrigin
 import app.jrny.browser.site.SiteSetting
+import app.jrny.browser.site.refusedByDefault
 import app.jrny.browser.site.SiteSettingsEntry
 import app.jrny.browser.tab.PermissionAsk
 import app.jrny.browser.tab.ClosedTab
@@ -629,8 +630,11 @@ class BrowserState(
         scope.launch { releases.askIfDue() }
     }
 
-    /** True until the person answers the Start Page's offer to hide cookie notices, either way. */
-    var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered)
+    /**
+     * True until the offer to hide cookie notices has nothing left to ask: it was answered either
+     * way, or the person set "Hide cookie notices" themselves (SPEC, "Cookie notices").
+     */
+    var cookieOfferDue by mutableStateOf(!settingsRepository.cookieOfferAnswered && !settingsRepository.settings.value.hideCookieNotices)
         private set
 
     /**
@@ -644,9 +648,11 @@ class BrowserState(
     // Derived, so the window doesn't recompose for every page reached, only when this changes.
     val cookieBarDue: Boolean by derivedStateOf { cookieOfferDue && pagesVisited >= COOKIE_BAR_AFTER_PAGES }
 
-    fun answerCookieOffer() {
+    /** Answers the offer to hide cookie notices: [hide] turns "Hide cookie notices" on. Either way it isn't made again. */
+    fun answerCookieOffer(hide: Boolean) {
         cookieOfferDue = false
         settingsRepository.cookieOfferAnswered = true
+        if (hide) updateSettings { it.copy(hideCookieNotices = true) }
     }
 
     /** Whether the bar that says nothing saves a sign-in shows now (SPEC, "Browsing features"). */
@@ -754,6 +760,12 @@ class BrowserState(
 
     /** Each Profile's sites it never translates, whose pages get no offer, Private Tabs too (SPEC, "Translate pages"). */
     private var untranslatedSites: Map<ProfileId, Set<SiteOrigin>> = emptyMap()
+
+    /** Each Profile's sites with their own "Hide cookie notices" choice (SPEC, "Cookie notices"). */
+    private var cookieNoticeSites: Map<ProfileId, Map<SiteOrigin, Boolean>> = emptyMap()
+
+    private fun hidesCookieNotices(profile: ProfileId, origin: SiteOrigin): Boolean =
+        cookieNoticeSites[profile]?.get(origin) ?: settings.value.hideCookieNotices
 
     /** The Profiles each extension works in (SPEC, "Extensions"); null until read. */
     val extensionLimits: StateFlow<ExtensionLimits?> = services.extensionLimits
@@ -902,6 +914,13 @@ class BrowserState(
             }
         }
         scope.launch {
+            settings.map { it.hideCookieNotices }.distinctUntilChanged().drop(1).collect {
+                // Set in Settings: the offer has nothing left to ask.
+                cookieOfferDue = false
+                live.values.forEach { it.tab.cookieChoicesChanged() }
+            }
+        }
+        scope.launch {
             settings.map { it.desktopEverywhere }.distinctUntilChanged().drop(1).collect {
                 live.values.forEach { it.tab.desktopChoicesChanged() }
             }
@@ -923,6 +942,13 @@ class BrowserState(
         }
         scope.launch {
             siteSettingsRepository.sitesOff(SiteSetting.Translate).collect { untranslatedSites = it }
+        }
+        scope.launch {
+            // Private Tabs follow their Profile's choice, as for scripts.
+            siteSettingsRepository.choices(SiteSetting.CookieNotices).collect { sites ->
+                cookieNoticeSites = sites
+                live.values.forEach { it.tab.cookieChoicesChanged() }
+            }
         }
         scope.launch {
             siteSettingsRepository.zooms().collect { sites ->
@@ -1070,6 +1096,7 @@ class BrowserState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
+            cookieNoticesHiddenFor = { origin -> hidesCookieNotices(saved.profileId, origin) },
             translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
@@ -1131,6 +1158,7 @@ class BrowserState(
             autoplayFor = { origin, audible -> settings.value.autoplay.allows(audible, autoplaySites[saved.profileId]?.get(origin), Autoplay.onCellular(context)) },
             popupsFor = { origin -> origin in popupSites[saved.profileId].orEmpty() },
             scriptsBlockedFor = { origin -> origin in scriptBlockedSites[saved.profileId].orEmpty() },
+            cookieNoticesHiddenFor = { origin -> hidesCookieNotices(saved.profileId, origin) },
             translationOfferedFor = { origin -> origin !in untranslatedSites[saved.profileId].orEmpty() },
             zoomFor = { origin -> zoomedSites[saved.profileId]?.get(origin) },
             dark = darkness(),
@@ -1215,12 +1243,17 @@ class BrowserState(
         // After "Stop" ended the site's recording, the person is asked again (SPEC, "Camera and microphone").
         val askAgain = (SiteSetting.Camera in ask.wanted || SiteSetting.Microphone in ask.wanted) && tab.takeAskAgain(ask.origin)
         fun allowed(kept: Map<SiteSetting, Boolean?>) = !askAgain && ask.wanted.all { tab.isAllowedOnce(ask.origin, it) || kept[it] == true }
-        if (saved.isPrivate) return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        // Settings may refuse every site that has no answer of its own (SPEC, "Site permissions and Site settings").
+        fun refused(kept: Map<SiteSetting, Boolean?>) = refusedByDefault(ask.wanted, settings.value.blockedPermissions, kept) { tab.isAllowedOnce(ask.origin, it) }
+        if (saved.isPrivate) {
+            if (refused(emptyMap())) return run { ask.deny(); tab.closePermissionAsk() }
+            return tab.showPermissionAsk(if (allowed(emptyMap())) ask.asDecided() else ask)
+        }
         scope.launch {
             val kept = ask.wanted.associateWith { siteSettingsRepository.get(saved.profileId, ask.origin, it) }
             when {
                 // The person may have shown another Tab while the Profile's answer was read.
-                saved.id != shownId || kept.values.any { it == false } -> {
+                saved.id != shownId || kept.values.any { it == false } || refused(kept) -> {
                     ask.deny()
                     tab.closePermissionAsk()
                 }

@@ -67,6 +67,7 @@
     <string name="start_page_private_end">عند إغلاق آخر علامة تبويب خاصة، تُمحى ملفات تعريف الارتباط ومساحة تخزين المواقع الخاصة بها. لا تعود علامات التبويب الخاصة بعد إغلاق التطبيق.</string>
     <string name="start_page_private_downloads">تُحفظ الملفات التي تنزّلها على الجهاز، لكنها لا تُضاف إلى قائمة تنزيلات الملف الشخصي.</string>
     <string name="start_page_private_passwords">لا يملأ مدير كلمات المرور كلمات المرور هنا ولا يحفظها، فلا يعرف أبدًا المواقع التي تفتحها في علامات التبويب الخاصة. لتسجيل الدخول، انسخ كلمة المرور منه.</string>
+    <string name="start_page_private_passwords_filled">يستطيع مدير كلمات المرور ملء كلمات المرور هنا كما اخترت في الإعدادات، فيعرف المواقع التي تسجّل الدخول إليها. لا يحصل أبدًا على ما تكتبه هنا، ولا يحفظ شيئًا.</string>
     <string name="start_page_first_run_title">ستظهر هنا علامات التبويب المثبّتة والصفحات الأخيرة</string>
     <string name="start_page_first_run_pin">لتثبيت صفحة، المس علامة التبويب الخاصة بها في قائمة علامات التبويب مع الاستمرار واختر \"تثبيت علامة التبويب\". إضافة إشارة مرجعية من قائمة الصفحة تثبّت علامة التبويب أيضًا.</string>
     <string name="start_page_first_run_profiles">%1$s ملف شخصي. تبقى تسجيلات الدخول والسجل والإشارات المرجعية بداخله. لاستخدام حساب ثانٍ على المواقع نفسها، انقر على الصورة الرمزية وأضف ملفًا شخصيًا آخر.</string>
@@ -388,6 +389,8 @@
     <string name="site_setting_microphone">الميكروفون</string>
     <string name="site_setting_location">الموقع</string>
     <string name="site_setting_notifications">الإشعارات</string>
+    <string name="site_setting_protected_content">المحتوى المحمي (DRM)</string>
+    <string name="permission_ask_protected_content">هل تسمح لـ %1$s بتشغيل المحتوى المحمي (DRM)، مثل الأفلام على موقع بث؟</string>
     <string name="web_notification_channel">إشعارات من المواقع</string>
     <string name="web_notification_public">أرسل موقع إشعارًا</string>
     <string name="web_notification_locked">لدى موقع في ملف شخصي مقفل إشعار</string>
@@ -413,6 +416,7 @@
     <string name="http_auth_title">تسجيل الدخول إلى %1$s</string>
     <string name="http_auth_realm">يقول الموقع: \"%1$s\"</string>
     <string name="http_auth_not_kept">لا يحتفظ Okapi بما تكتبه هنا. يمكن لمدير كلمات المرور أن يملأه.</string>
+    <string name="http_auth_not_kept_private">لا يحتفظ Okapi بما تكتبه هنا. في علامة التبويب الخاصة، لا يملأه مدير كلمات المرور.</string>
     <string name="http_auth_failed">لم ينجح اسم المستخدم أو كلمة المرور. حاول مرة أخرى.</string>
     <string name="http_auth_other_site">يطلب %1$s ذلك من داخل صفحة على %2$s.</string>
     <string name="http_auth_unencrypted">يُرسَل تسجيل الدخول هذا دون تشفير. يمكن للآخرين على الشبكة قراءته.</string>
@@ -567,12 +571,26 @@
     <string name="error_insecure_body">تعذّر على Okapi التأكد من أن هذا هو %1$s حقًا، لذا لم يفتح الصفحة. قد يحاول أحدهم قراءة ما ترسله.</string>
     <string name="error_dangerous_title">موقع خطير</string>
     <string name="error_dangerous_body">يبلّغ Safe Browsing عن %1$s بأنه يسرق المعلومات أو يضر بالأجهزة. لم يفتحه Okapi.</string>
+    <string name="danger_title">هل تريد زيارة %1$s على أي حال؟</string>
+    <string name="danger_phishing">يبلّغ Safe Browsing عن هذا الموقع بأنه مخادع. قد ينتحل صفة موقع تثق به ليحصل على كلمة مرورك أو رقم بطاقتك أو بيانات أخرى.</string>
+    <string name="danger_malware">يبلّغ Safe Browsing عن هذا الموقع بأنه ينشر برامج ضارة. قد يحاول تثبيت برامج تسرق معلوماتك أو تضر بجهازك.</string>
+    <string name="danger_unwanted">يبلّغ Safe Browsing عن هذا الموقع بسبب برامج غير مرغوب فيها. قد يحاول دفعك إلى تثبيت برامج تغيّر جهازك أو تعرض إعلانات لم تطلبها.</string>
+    <string name="danger_once">يفتحه Okapi هذه المرة فقط، في علامة التبويب هذه وحدها، ويحذّرك مجددًا في المرة القادمة.</string>
+    <string name="danger_visit">الزيارة على أي حال</string>
     <string name="error_refused_title">رفض الموقع الاتصال</string>
     <string name="error_refused_body">لم يسمح %1$s لـ Okapi بالاتصال. قد يكون متوقفًا الآن.</string>
     <string name="error_local_network_title">لا يستطيع Okapi الوصول إلى شبكتك بعد</string>
     <string name="error_local_network_body">%1$s جهاز على شبكتك، مثل جهاز توجيه أو طابعة. اسمح لـ Okapi بالوصول إلى الأجهزة على شبكتك المحلية في إعدادات Android الخاصة بـ Okapi، ثم أعد المحاولة.</string>
     <string name="error_other_title">تعذّر تحميل الصفحة</string>
     <string name="error_other_body">حدث خطأ أثناء تحميل %1$s.</string>
+    <string name="error_redirect_loop_title">الصفحة لا تعيد التوجيه بشكل صحيح</string>
+    <string name="error_redirect_loop_body">يواصل %1$s إرسال Okapi من عنوان إلى آخر، لذا لا تُحمَّل الصفحة أبدًا. غالبًا ما يحل مسح ملفات تعريف الارتباط وبيانات الموقع هذه المشكلة.</string>
+    <string name="error_proxy_title">خادم الوكيل لا يستجيب</string>
+    <string name="error_proxy_body">تعذّر على Okapi الوصول إلى خادم الوكيل الذي تستخدمه شبكة هذا الجهاز، لذا لم يتمكن من فتح %1$s. تحقق من الوكيل في إعدادات Wi-Fi أو VPN في Android.</string>
+    <string name="error_bad_content_title">تعذّر عرض الصفحة</string>
+    <string name="error_bad_content_body">أرسل %1$s صفحة تالفة أو نوع ملف لا يُسمح له بإرساله، لذا لم يعرضه Okapi. حاول مرة أخرى لاحقًا.</string>
+    <string name="error_secure_failed_title">فشل الاتصال الآمن</string>
+    <string name="error_secure_failed_body">تعذّر على Okapi إنشاء اتصال آمن مع %1$s، لذا لم يفتح الصفحة. قد يستخدم الموقع نوع تشفير قديمًا أو معطّلًا.</string>
     <string name="error_try_again">إعادة المحاولة</string>
     <string name="error_go_back">رجوع</string>
     <string name="backup">النسخ الاحتياطي</string>
@@ -664,7 +682,7 @@
         <item quantity="many">تسمح النسخة الاحتياطية لـ %1$d موقعًا باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
         <item quantity="other">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">تتغير هذه الإعدادات:\n%1$s</string>
+    <string name="backup_replace_settings_title">تتغير هذه الإعدادات:</string>
     <string name="search_history">البحث في السجل</string>
     <string name="search_bookmarks">البحث في الإشارات المرجعية</string>
     <string name="clear_search">محو البحث</string>
@@ -712,6 +730,8 @@
     <string name="download_of_size">%1$s من %2$s</string>
     <string name="perm_site_and_subdomains">%1$s ونطاقاته الفرعية</string>
     <string name="extension_from_addons">من addons.mozilla.org</string>
+    <string name="extension_not_reviewed">لا تراجع Mozilla تحديثات هذه الإضافة.</string>
+    <string name="content_blocker_trust_shared">المواقع التي تثق بها هنا موثوقة في كل ملف شخصي تعمل فيه.</string>
     <string name="extension_from_site">يعرضها %1$s، وليس addons.mozilla.org. أضفها فقط إذا كنت تثق بذلك الموقع.</string>
     <string name="extension_from_file">ليست من addons.mozilla.org. أضفها فقط إذا كنت تثق بمصدر الملف.</string>
     <string name="lock_profile">قفل هذا الملف الشخصي</string>
@@ -722,6 +742,8 @@
     <string name="password_manager_explanation">لا يحتفظ Okapi بأي كلمات مرور. هذا التطبيق يحفظها ويملؤها من خلال الملء التلقائي في Android.</string>
     <string name="password_manager_none_explanation">لم يتم اختيار أي مدير، لذلك لا تُحفظ بيانات تسجيل الدخول. لا يحتفظ Okapi بأي كلمات مرور. انقر لاختيار مدير في إعدادات Android.</string>
     <string name="password_manager_none">لا يوجد</string>
+    <string name="private_password_fill">مدير كلمات المرور في علامات التبويب الخاصة</string>
+    <string name="private_password_fill_explanation">يسمح لمدير كلمات المرور بملء كلمات المرور في علامات التبويب الخاصة. عندها يعرف المواقع التي تسجّل الدخول إليها هناك، لكنه لا يحصل أبدًا على ما تكتبه، ولا يُعرض عليه حفظه أبدًا.</string>
     <string name="lock_needs_screen_lock">اضبط قفل الشاشة في إعدادات Android أولًا</string>
     <string name="profile_locked">%1$s مقفل</string>
     <string name="private_tabs_locked">علامات التبويب الخاصة مقفلة</string>
@@ -763,6 +785,7 @@
     <string name="connection_secure_body">ما ترسله إلى هذا الموقع، مثل كلمات المرور أو أرقام البطاقات، مشفّر في طريقه، فلا يستطيع الآخرون على الشبكة قراءته.</string>
     <string name="connection_partly_secure_body">أجزاء من هذه الصفحة، مثل الصور، تأتي عبر اتصال يمكن للآخرين على الشبكة قراءته أو تغييره.</string>
     <string name="connection_not_secure_body">يمكن للآخرين على الشبكة قراءة ما ترسله إلى هذا الموقع وما يعرضه لك أو تغييره. لا تكتب كلمات مرور أو أرقام بطاقات هنا.</string>
+    <string name="connection_fell_back">يطلب Okapi من كل موقع اتصالًا آمنًا أولًا. لم يكن لدى %1$s اتصال آمن، لذا فُتحت الصفحة عبر http.</string>
     <string name="certificate">الشهادة</string>
     <string name="certificate_issued_to">صادرة إلى</string>
     <string name="certificate_issued_by">صادرة من</string>
@@ -841,11 +864,12 @@
     <string name="stop_page_dialogs">عدم السماح لهذا الموقع بعرض مزيد من مربعات الحوار</string>
     <string name="image_not_available">تعذّر تحميل هذه الصورة</string>
     <string name="https_only">الاتصالات الآمنة فقط</string>
-    <string name="https_only_explanation">تُفتح الصفحات دائمًا عبر https. الموقع الذي ليس له اتصال آمن لا يُفتح حتى تختار المتابعة عبر http. عند إيقاف هذا، يظل Okapi يجرب https أولًا.</string>
+    <string name="https_only_explanation">تُفتح الصفحات دائمًا عبر https. الموقع الذي ليس له اتصال آمن لا يُفتح حتى تختار المتابعة عبر http. عند إيقاف هذا، يجرب Okapi https أولًا، والموقع الذي لا يجيب عبر https يُفتح عبر http بعلامة غير آمن، إلا إذا كان له اتصال آمن من قبل.</string>
     <string name="trust_device_certificates">الوثوق بالشهادات المثبتة على هذا الجهاز</string>
     <string name="trust_device_certificates_explanation">متوقف ما لم تشغّله. عندها يمكن لجهة إصدار شهادات مثبتة في إعدادات Android، ثبّتها أنت أو عملك أو مدرستك، أن تضمن أي موقع، ويستطيع من يملك مفتاحها قراءة صفحاتك الآمنة وتغييرها. شغّله فقط عندما تحتاجه شبكة تثق بها.</string>
     <string name="error_http_only_title">لا يوجد اتصال آمن</string>
     <string name="error_http_only_body">لا يوفّر %1$s اتصالًا آمنًا، لذا لم يفتحه Okapi. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>
+    <string name="error_was_secure_body">فُتح %1$s عبر اتصال آمن من قبل في هذا الملف الشخصي، لكنه بلا اتصال آمن الآن، لذا لم يفتحه Okapi. ربما يحجبه أحد على هذه الشبكة. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>
     <string name="error_open_insecure">المتابعة عبر http</string>
     <string name="global_privacy_control">أخبر المواقع بعدم بيع بياناتي أو مشاركتها</string>
     <string name="global_privacy_control_explanation">يرسل Global Privacy Control مع كل صفحة. في بعض الأماكن، مثل كاليفورنيا، يُلزم القانون المواقع باتباعه. ترسله علامات التبويب الخاصة دائمًا.</string>
@@ -925,7 +949,7 @@
     <string name="hide_cookie_notices">إخفاء إشعارات ملفات تعريف الارتباط</string>
     <string name="block_fingerprinters">حظر أدوات تحديد البصمة</string>
     <string name="print_private_name">صفحة Okapi</string>
-    <string name="hide_cookie_notices_explanation">يفتح قائمة uBlock Origin لإشعارات ملفات تعريف الارتباط. انقر على اشتراك، فيخفيها على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء.</string>
+    <string name="hide_cookie_notices_explanation">يخفي إشعارات أدوات الموافقة على ملفات تعريف الارتباط الشائعة على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء ولا ترفض شيئًا. إذا انتظر موقع إجابة، فأوقف هذا له في إعدادات الموقع.</string>
     <string name="open_in_okapi">فتح في Okapi</string>
     <string name="custom_tab_full_height">عرض الصفحة بكامل الارتفاع</string>
     <string name="custom_tab_back_to_sheet">عرض الصفحة أصغر</string>
@@ -977,7 +1001,7 @@
     <string name="edit_search_engine">تعديل %1$s</string>
     <string name="search_keyword_hint">اكتب الكلمة المفتاحية لمحرك بحث ثم مسافة لتبحث به مرة واحدة، مثل ⁦@bing cats⁩.</string>
     <string name="cookie_offer_title">إخفاء إشعارات ملفات تعريف الارتباط؟</string>
-    <string name="cookie_offer_text">يستطيع uBlock Origin إخفاء إشعارات ملفات تعريف الارتباط على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء. لإخفائها، انقر على اشتراك في الصفحة التي تفتح. يبقى هذا الخيار في الإعدادات تحت الأمان.</string>
+    <string name="cookie_offer_text">يستطيع Okapi إخفاء إشعارات أدوات الموافقة على ملفات تعريف الارتباط الشائعة على كل موقع، في كل ملف شخصي. إخفاء الإشعار لا يجيب عن شيء، فلا توافق على شيء ولا ترفض شيئًا. يبقى هذا الخيار في الإعدادات تحت الأمان.</string>
     <string name="cookie_offer_keep">إبقاؤها</string>
     <string name="cookie_offer_hide">إخفاؤها</string>
     <string name="reading_copy_note">لم تُحمَّل هذه الصفحة، لذا هذه هي النسخة التي احتفظ بها Okapi عندما أضفتها إلى قائمة القراءة. قد تكون قديمة. أغلق وضع القراءة لتحاول مرة أخرى.</string>
@@ -1011,6 +1035,7 @@
     <string name="recording_locked">في ملف شخصي مقفل</string>
     <string name="recording_stop">إيقاف</string>
     <string name="popup_blocked">تم حظر نافذة منبثقة من %1$s</string>
+    <string name="passkey_notice">يعرض %1$s مفتاح مرور، ولا يستطيع Okapi استخدامه بعد. سجّل الدخول بكلمة المرور أو بطريقة أخرى يعرضها الموقع، أو استخدم متصفحًا آخر لمفتاح المرور.</string>
     <string name="site_setting_popups">النوافذ المنبثقة</string>
     <string name="error_certificate_details">التفاصيل</string>
     <string name="certificate_problem_title">لدى %1$s شهادة لا يثق بها Okapi</string>
@@ -1029,6 +1054,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">مسح ملفات تعريف الارتباط وبيانات الموقع</string>
     <string name="site_data_cleared">تم مسح ملفات تعريف الارتباط وبيانات الموقع</string>
+    <string name="capture_lost">أُغلق حقل الملفات في الصفحة بينما كانت الكاميرا مفتوحة، لذا حذف Okapi الصورة أو الفيديو. اختر الملف مرة أخرى في الصفحة.</string>
     <string name="clear_site_data_title">هل تريد مسح ملفات تعريف الارتباط وبيانات الموقع لـ %1$s؟</string>
     <string name="clear_site_data_body">سيتم تسجيل خروجك من %1$s في هذا الملف الشخصي، وسيُحذف ما حفظه هنا. تحتفظ الملفات الشخصية الأخرى ببياناتها.</string>
     <string name="clear_site_data_body_private">سيتم تسجيل خروجك من %1$s في علامات التبويب الخاصة، وسيُحذف ما حفظه فيها.</string>
@@ -1059,6 +1085,10 @@
     <string name="autoplay">التشغيل التلقائي</string>
     <string name="autoplay_blocked">تم حظر التشغيل التلقائي في هذه الصفحة</string>
     <string name="autoplay_explanation">ما يمكن تشغيله تلقائيًا من فيديو وصوت المواقع، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
+    <string name="site_permissions">أذونات المواقع</string>
+    <string name="site_permissions_explanation">يطلب الموقع الإذن قبل استخدام هذه. حدّد واحدًا لرفضه لكل موقع لم تُجبه، دون سؤال، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
+    <string name="site_permissions_all_ask">تسأل المواقع أولًا</string>
+    <string name="site_permissions_blocked">مرفوض دون سؤال: %1$s</string>
     <string name="autoplay_allow_all">السماح بالصوت والفيديو</string>
     <string name="autoplay_block_on_cellular">حظر الصوت والفيديو على بيانات الجوّال فقط</string>
     <string name="autoplay_block_audible">حظر الصوت فقط</string>

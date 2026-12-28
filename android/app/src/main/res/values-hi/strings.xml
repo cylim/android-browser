@@ -59,6 +59,7 @@
     <string name="start_page_private_end">आखिरी निजी टैब बंद होने पर उनकी कुकी और साइट स्टोरेज मिटा दिए जाते हैं। ऐप बंद होने के बाद निजी टैब वापस नहीं आते।</string>
     <string name="start_page_private_downloads">डाउनलोड डिवाइस पर सेव होते हैं, लेकिन प्रोफ़ाइल की डाउनलोड सूची में नहीं जाते।</string>
     <string name="start_page_private_passwords">आपका पासवर्ड मैनेजर यहाँ पासवर्ड न भरता है न सहेजता है, इसलिए उसे कभी पता नहीं चलता कि आप निजी टैब में कौन-सी साइटें खोलते हैं। साइन इन करने के लिए उससे पासवर्ड कॉपी करें।</string>
+    <string name="start_page_private_passwords_filled">आपका पासवर्ड मैनेजर यहाँ पासवर्ड भर सकता है, जैसा आपने सेटिंग में चुना, इसलिए उसे पता चलता है कि आप किन साइटों में साइन इन करते हैं। आप यहाँ जो लिखते हैं वह उसे कभी नहीं मिलता, और वह कुछ नहीं सहेजता।</string>
     <string name="start_page_first_run_title">पिन किए गए टैब और हाल के पेज यहां दिखते हैं</string>
     <string name="start_page_first_run_pin">किसी पेज को पिन करने के लिए, टैब सूची में उसके टैब को दबाकर रखें और \"टैब पिन करें\" चुनें। पेज मेन्यू से बुकमार्क करने पर भी उसका टैब पिन हो जाता है।</string>
     <string name="start_page_first_run_profiles">%1$s एक प्रोफ़ाइल है। इसके साइन-इन, इतिहास और बुकमार्क इसी में रहते हैं। उन्हीं साइटों पर दूसरा खाता इस्तेमाल करने के लिए, अवतार पर टैप करें और दूसरी प्रोफ़ाइल जोड़ें।</string>
@@ -352,6 +353,8 @@
     <string name="site_setting_microphone">माइक्रोफ़ोन</string>
     <string name="site_setting_location">जगह</string>
     <string name="site_setting_notifications">सूचनाएं</string>
+    <string name="site_setting_protected_content">सुरक्षित सामग्री (DRM)</string>
+    <string name="permission_ask_protected_content">क्या %1$s को सुरक्षित सामग्री (DRM), जैसे स्ट्रीमिंग साइट की फ़िल्में, चलाने दें?</string>
     <string name="web_notification_channel">साइट सूचनाएं</string>
     <string name="web_notification_public">एक साइट ने सूचना भेजी</string>
     <string name="web_notification_locked">लॉक की गई प्रोफ़ाइल की एक साइट की सूचना है</string>
@@ -377,6 +380,7 @@
     <string name="http_auth_title">%1$s में साइन इन करें</string>
     <string name="http_auth_realm">साइट कहती है: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi यहां लिखी चीज़ें नहीं रखता। पासवर्ड मैनेजर इसे भर सकता है।</string>
+    <string name="http_auth_not_kept_private">Okapi यहां लिखी चीज़ें नहीं रखता। निजी टैब में पासवर्ड मैनेजर इसे नहीं भरता।</string>
     <string name="http_auth_failed">वह यूज़रनेम या पासवर्ड काम नहीं किया। फिर से कोशिश करें।</string>
     <string name="http_auth_other_site">%1$s, %2$s के एक पेज के अंदर से पूछ रहा है।</string>
     <string name="http_auth_unencrypted">यह साइन-इन बिना एन्क्रिप्शन के भेजा जाता है। नेटवर्क पर दूसरे लोग इसे पढ़ सकते हैं।</string>
@@ -523,12 +527,26 @@
     <string name="error_insecure_body">Okapi पुष्टि नहीं कर सका कि यह सचमुच %1$s है, इसलिए उसने पेज नहीं खोला। कोई आपकी भेजी चीज़ें पढ़ने की कोशिश कर रहा हो सकता है।</string>
     <string name="error_dangerous_title">खतरनाक साइट</string>
     <string name="error_dangerous_body">Safe Browsing बताता है कि %1$s जानकारी चुराने या डिवाइस को नुकसान पहुंचाने वाली साइट है। Okapi ने इसे नहीं खोला।</string>
+    <string name="danger_title">फिर भी %1$s पर जाएं?</string>
+    <string name="danger_phishing">Safe Browsing इस साइट को धोखेबाज़ बताता है। यह आपका पासवर्ड, कार्ड नंबर या दूसरी जानकारी पाने के लिए किसी भरोसेमंद साइट का रूप ले सकती है।</string>
+    <string name="danger_malware">Safe Browsing बताता है कि यह साइट मैलवेयर फैलाती है। यह ऐसे प्रोग्राम इंस्टॉल करने की कोशिश कर सकती है जो आपकी जानकारी चुराएं या आपके डिवाइस को नुकसान पहुंचाएं।</string>
+    <string name="danger_unwanted">Safe Browsing इस साइट को अनचाहे सॉफ़्टवेयर के लिए बताता है। यह आपसे ऐसे प्रोग्राम इंस्टॉल करवाने की कोशिश कर सकती है जो आपका डिवाइस बदलें या बिना मांगे विज्ञापन दिखाएं।</string>
+    <string name="danger_once">Okapi इसे सिर्फ़ इस बार, सिर्फ़ इस टैब में खोलता है, और अगली बार फिर चेतावनी देता है।</string>
+    <string name="danger_visit">फिर भी जाएं</string>
     <string name="error_refused_title">साइट ने कनेक्शन मना कर दिया</string>
     <string name="error_refused_body">%1$s ने Okapi को कनेक्ट नहीं होने दिया। यह कुछ देर के लिए बंद हो सकती है।</string>
     <string name="error_local_network_title">Okapi अभी आपके नेटवर्क तक नहीं पहुँच सकता</string>
     <string name="error_local_network_body">%1$s आपके नेटवर्क का एक डिवाइस है, जैसे राउटर या प्रिंटर। Okapi के लिए Android की सेटिंग में Okapi को आपके लोकल नेटवर्क के डिवाइस तक पहुँचने दें, फिर दोबारा कोशिश करें।</string>
     <string name="error_other_title">पेज लोड नहीं हो सका</string>
     <string name="error_other_body">%1$s लोड करते समय कुछ गड़बड़ हो गई।</string>
+    <string name="error_redirect_loop_title">पेज ठीक से रीडायरेक्ट नहीं हो रहा है</string>
+    <string name="error_redirect_loop_body">%1$s Okapi को बार-बार एक पते से दूसरे पते पर भेजती है, इसलिए पेज कभी लोड नहीं होता। साइट की कुकी और साइट डेटा मिटाने से अक्सर यह ठीक हो जाता है।</string>
+    <string name="error_proxy_title">प्रॉक्सी सर्वर जवाब नहीं दे रहा है</string>
+    <string name="error_proxy_body">Okapi इस डिवाइस के नेटवर्क के प्रॉक्सी सर्वर तक नहीं पहुंच सका, इसलिए %1$s नहीं खोल सका। Android की Wi-Fi या VPN सेटिंग में प्रॉक्सी जांचें।</string>
+    <string name="error_bad_content_title">पेज नहीं दिखाया जा सकता</string>
+    <string name="error_bad_content_body">%1$s ने खराब पेज या ऐसी फ़ाइल भेजी जिसे भेजने की उसे अनुमति नहीं है, इसलिए Okapi ने उसे नहीं दिखाया। बाद में फिर से कोशिश करें।</string>
+    <string name="error_secure_failed_title">सुरक्षित कनेक्शन नहीं बन सका</string>
+    <string name="error_secure_failed_body">Okapi %1$s के साथ सुरक्षित कनेक्शन नहीं बना सका, इसलिए उसने पेज नहीं खोला। साइट शायद पुराना या खराब एन्क्रिप्शन इस्तेमाल करती है।</string>
     <string name="error_try_again">फिर कोशिश करें</string>
     <string name="error_go_back">वापस जाएं</string>
     <string name="backup">बैकअप</string>
@@ -596,7 +614,7 @@
         <item quantity="one">बैकअप %1$d साइट को बिना पूछे कैमरा, माइक्रोफ़ोन या जगह इस्तेमाल करने देता है: %2$s</item>
         <item quantity="other">बैकअप %1$d साइटों को बिना पूछे कैमरा, माइक्रोफ़ोन या जगह इस्तेमाल करने देता है: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">ये सेटिंग बदलती हैं:\n%1$s</string>
+    <string name="backup_replace_settings_title">ये सेटिंग बदलती हैं:</string>
     <string name="search_history">इतिहास में खोजें</string>
     <string name="search_bookmarks">बुकमार्क में खोजें</string>
     <string name="clear_search">खोज साफ़ करें</string>
@@ -640,6 +658,8 @@
     <string name="download_of_size">%2$s में से %1$s</string>
     <string name="perm_site_and_subdomains">%1$s और उसके सबडोमेन</string>
     <string name="extension_from_addons">addons.mozilla.org से</string>
+    <string name="extension_not_reviewed">Mozilla इस एक्सटेंशन के अपडेट की जांच नहीं करता।</string>
+    <string name="content_blocker_trust_shared">यहां आप जिन साइटों पर भरोसा करते हैं, उन पर हर उस प्रोफ़ाइल में भरोसा होता है जिसमें यह काम करता है।</string>
     <string name="extension_from_site">%1$s ने पेश किया है, addons.mozilla.org ने नहीं। इसे तभी जोड़ें जब आपको इस साइट पर भरोसा हो।</string>
     <string name="extension_from_file">addons.mozilla.org से नहीं। इसे तभी जोड़ें जब आपको फ़ाइल के स्रोत पर भरोसा हो।</string>
     <string name="lock_profile">यह प्रोफ़ाइल लॉक करें</string>
@@ -650,6 +670,8 @@
     <string name="password_manager_explanation">Okapi कोई पासवर्ड नहीं रखता। यह ऐप Android ऑटोफ़िल से उन्हें सेव करता और भरता है।</string>
     <string name="password_manager_none_explanation">कोई नहीं चुना गया है, इसलिए साइन-इन सेव नहीं होते। Okapi कोई पासवर्ड नहीं रखता। Android की सेटिंग में एक चुनने के लिए टैप करें।</string>
     <string name="password_manager_none">कोई नहीं</string>
+    <string name="private_password_fill">निजी टैब में पासवर्ड मैनेजर</string>
+    <string name="private_password_fill_explanation">आपके पासवर्ड मैनेजर को निजी टैब में पासवर्ड भरने देता है। तब उसे पता चलता है कि आप वहाँ किन साइटों में साइन इन करते हैं, पर आप जो लिखते हैं वह उसे कभी नहीं मिलता, और उसे सहेजने का प्रस्ताव कभी नहीं दिया जाता।</string>
     <string name="lock_needs_screen_lock">पहले Android सेटिंग में स्क्रीन लॉक सेट करें</string>
     <string name="profile_locked">%1$s लॉक है</string>
     <string name="private_tabs_locked">निजी टैब लॉक हैं</string>
@@ -687,6 +709,7 @@
     <string name="connection_secure_body">इस साइट को आप जो भेजते हैं, जैसे पासवर्ड या कार्ड नंबर, वह रास्ते में एन्क्रिप्ट रहता है, इसलिए नेटवर्क पर दूसरे उसे पढ़ नहीं सकते।</string>
     <string name="connection_partly_secure_body">इस पेज के कुछ हिस्से, जैसे इमेज, ऐसे कनेक्शन से आते हैं जिसे नेटवर्क पर दूसरे पढ़ या बदल सकते हैं।</string>
     <string name="connection_not_secure_body">नेटवर्क पर दूसरे वह पढ़ या बदल सकते हैं जो आप इस साइट को भेजते हैं और जो यह आपको दिखाती है। यहां पासवर्ड या कार्ड नंबर न डालें।</string>
+    <string name="connection_fell_back">Okapi हर साइट से पहले सुरक्षित कनेक्शन माँगता है। %1$s के पास कोई नहीं था, इसलिए पेज http पर खुला।</string>
     <string name="certificate">सर्टिफ़िकेट</string>
     <string name="certificate_issued_to">किसे जारी हुआ</string>
     <string name="certificate_issued_by">किसने जारी किया</string>
@@ -761,11 +784,12 @@
     <string name="stop_page_dialogs">इस साइट को और डायलॉग न दिखाने दें</string>
     <string name="image_not_available">यह इमेज लोड नहीं हो सकी</string>
     <string name="https_only">केवल सुरक्षित कनेक्शन</string>
-    <string name="https_only_explanation">पेज हमेशा https पर खुलते हैं। बिना सुरक्षित कनेक्शन वाली साइट तब तक नहीं खुलती जब तक आप http पर जारी रखना न चुनें। बंद होने पर भी Okapi पहले https आज़माता है।</string>
+    <string name="https_only_explanation">पेज हमेशा https पर खुलते हैं। बिना सुरक्षित कनेक्शन वाली साइट तब तक नहीं खुलती जब तक आप http पर जारी रखना न चुनें। बंद होने पर Okapi पहले https आज़माता है, और जो साइट https पर जवाब नहीं देती वह http पर असुरक्षित के निशान के साथ खुलती है, जब तक उसका पहले सुरक्षित कनेक्शन न रहा हो।</string>
     <string name="trust_device_certificates">इस डिवाइस पर इंस्टॉल किए गए सर्टिफ़िकेट पर भरोसा करें</string>
     <string name="trust_device_certificates_explanation">जब तक आप इसे चालू न करें, यह बंद रहता है। तब Android की सेटिंग में आपके, आपके दफ़्तर या स्कूल द्वारा इंस्टॉल की गई सर्टिफ़िकेट अथॉरिटी किसी भी साइट की पुष्टि कर सकती है, और जिसके पास उसकी कुंजी है वह आपके सुरक्षित पेज पढ़ और बदल सकता है। इसे तभी चालू करें जब किसी भरोसेमंद नेटवर्क को इसकी ज़रूरत हो।</string>
     <string name="error_http_only_title">कोई सुरक्षित कनेक्शन नहीं</string>
     <string name="error_http_only_body">%1$s सुरक्षित कनेक्शन नहीं देती, इसलिए Okapi ने इसे नहीं खोला। http पर नेटवर्क का कोई भी व्यक्ति पेज और आपकी भेजी चीज़ें पढ़ और बदल सकता है।</string>
+    <string name="error_was_secure_body">%1$s इस प्रोफ़ाइल में पहले सुरक्षित कनेक्शन पर खुला था, पर अब उसके पास कोई नहीं है, इसलिए Okapi ने उसे नहीं खोला। हो सकता है इस नेटवर्क पर कोई उसे रोक रहा हो। http पर, नेटवर्क पर कोई भी पेज और आपके भेजे गए डेटा को पढ़ और बदल सकता है।</string>
     <string name="error_open_insecure">http पर जारी रखें</string>
     <string name="global_privacy_control">साइटों से कहें कि मेरा डेटा न बेचें या शेयर न करें</string>
     <string name="global_privacy_control_explanation">हर पेज के साथ Global Privacy Control भेजता है। कुछ जगहों पर, जैसे कैलिफ़ोर्निया में, कानून साइटों से इसका पालन करवाता है। निजी टैब इसे हमेशा भेजते हैं।</string>
@@ -841,7 +865,7 @@
     <string name="hide_cookie_notices">कुकी सूचनाएं छिपाएं</string>
     <string name="block_fingerprinters">फ़िंगरप्रिंटर ब्लॉक करें</string>
     <string name="print_private_name">Okapi पेज</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin की कुकी सूचना सूची खोलता है। सदस्यता लें पर टैप करें और यह उन्हें हर साइट पर, हर प्रोफ़ाइल में छिपाती है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते।</string>
+    <string name="hide_cookie_notices_explanation">हर साइट पर, हर प्रोफ़ाइल में आम कुकी सहमति टूल की सूचनाएं छिपाता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप न किसी चीज़ पर सहमति देते हैं, न मना करते हैं। अगर कोई साइट जवाब का इंतज़ार करे, तो साइट सेटिंग में उसके लिए इसे बंद करें।</string>
     <string name="open_in_okapi">Okapi में खोलें</string>
     <string name="custom_tab_full_height">पेज को पूरी ऊँचाई में दिखाएँ</string>
     <string name="custom_tab_back_to_sheet">पेज को छोटा दिखाएँ</string>
@@ -893,7 +917,7 @@
     <string name="edit_search_engine">%1$s बदलें</string>
     <string name="search_keyword_hint">किसी सर्च इंजन से एक बार खोजने के लिए उसका कीवर्ड और एक स्पेस लिखें, जैसे @bing cats.</string>
     <string name="cookie_offer_title">कुकी सूचनाएं छिपाएं?</string>
-    <string name="cookie_offer_text">uBlock Origin हर साइट पर, हर प्रोफ़ाइल में कुकी सूचनाएं छिपा सकता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप किसी चीज़ पर सहमति नहीं देते। उन्हें छिपाने के लिए, खुलने वाले पेज पर सदस्यता लें पर टैप करें। यह विकल्प सेटिंग में सुरक्षा के नीचे रहता है।</string>
+    <string name="cookie_offer_text">Okapi हर साइट पर, हर प्रोफ़ाइल में आम कुकी सहमति टूल की सूचनाएं छिपा सकता है। सूचना छिपाने से उसका जवाब नहीं जाता, इसलिए आप न किसी चीज़ पर सहमति देते हैं, न मना करते हैं। यह विकल्प सेटिंग में सुरक्षा के नीचे रहता है।</string>
     <string name="cookie_offer_keep">रहने दें</string>
     <string name="cookie_offer_hide">छिपाएं</string>
     <string name="reading_copy_note">यह पेज लोड नहीं हुआ, इसलिए यह वह कॉपी है जो Okapi ने तब रखी थी जब आपने इसे पठन सूची में जोड़ा था। यह पुरानी हो सकती है। फिर से कोशिश करने के लिए रीडर व्यू बंद करें।</string>
@@ -927,6 +951,7 @@
     <string name="recording_locked">लॉक की गई प्रोफ़ाइल में</string>
     <string name="recording_stop">रोकें</string>
     <string name="popup_blocked">%1$s का पॉप-अप ब्लॉक किया गया</string>
+    <string name="passkey_notice">%1$s पासकी देता है, जिसे Okapi अभी इस्तेमाल नहीं कर सकता। अपने पासवर्ड से या साइट के दिए किसी और तरीके से साइन इन करें, या पासकी के लिए कोई और ब्राउज़र इस्तेमाल करें।</string>
     <string name="site_setting_popups">पॉप-अप</string>
     <string name="error_certificate_details">विवरण</string>
     <string name="certificate_problem_title">%1$s का प्रमाणपत्र ऐसा है जिस पर Okapi भरोसा नहीं करता</string>
@@ -945,6 +970,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">कुकी और साइट डेटा साफ़ करें</string>
     <string name="site_data_cleared">कुकी और साइट डेटा साफ़ किया गया</string>
+    <string name="capture_lost">कैमरा खुला रहते हुए पेज का फ़ाइल फ़ील्ड बंद हो गया, इसलिए Okapi ने फ़ोटो या वीडियो मिटा दिया। पेज पर फ़ाइल फिर से चुनें।</string>
     <string name="clear_site_data_title">%1$s की कुकी और साइट डेटा साफ़ करें?</string>
     <string name="clear_site_data_body">इस प्रोफ़ाइल में आप %1$s से साइन आउट हो जाएंगे, और उसने यहां जो सहेजा है वह मिट जाएगा। दूसरी प्रोफ़ाइल का डेटा बना रहेगा।</string>
     <string name="clear_site_data_body_private">आपके निजी टैब में आप %1$s से साइन आउट हो जाएंगे, और उसने वहां जो सहेजा है वह मिट जाएगा।</string>
@@ -971,6 +997,10 @@
     <string name="autoplay">ऑटोप्ले</string>
     <string name="autoplay_blocked">इस पेज पर ऑटोप्ले ब्लॉक है</string>
     <string name="autoplay_explanation">किसी साइट के कौन से वीडियो और आवाज़ अपने आप चल सकते हैं, हर प्रोफ़ाइल में. साइट सेटिंग में साइट की अपनी पसंद पहले आती है.</string>
+    <string name="site_permissions">साइट अनुमतियाँ</string>
+    <string name="site_permissions_explanation">कोई साइट इन्हें इस्तेमाल करने से पहले पूछती है। किसी को चुनें ताकि हर उस साइट को, जिसे आपने जवाब नहीं दिया, बिना पूछे मना कर दिया जाए, हर प्रोफ़ाइल में। साइट सेटिंग में साइट का अपना विकल्प पहले आता है।</string>
+    <string name="site_permissions_all_ask">साइटें पहले पूछती हैं</string>
+    <string name="site_permissions_blocked">बिना पूछे मना: %1$s</string>
     <string name="autoplay_allow_all">ऑडियो और वीडियो की अनुमति दें</string>
     <string name="autoplay_block_on_cellular">सिर्फ़ मोबाइल डेटा पर ऑडियो और वीडियो ब्लॉक करें</string>
     <string name="autoplay_block_audible">सिर्फ़ ऑडियो ब्लॉक करें</string>

@@ -69,8 +69,14 @@ data class BackupSettings(
     val desktopEverywhere: Boolean? = null,
     /** An `Autoplay` name, absent from backups of versions without the setting. */
     val autoplay: String? = null,
+    /** The keys of `Settings.blockedPermissions`, absent from backups of versions without the setting. */
+    val blockedPermissions: List<String>? = null,
     val httpsOnly: Boolean? = null,
     val globalPrivacyControl: Boolean? = null,
+    /** "Hide cookie notices", absent from backups of versions without it: those leave it as it is. */
+    val hideCookieNotices: Boolean? = null,
+    /** "Password manager in Private Tabs", absent from backups of versions without it: off then. */
+    val privatePasswordFill: Boolean? = null,
     val trustDeviceCertificates: Boolean? = null,
     /** A `DnsProvider` name. */
     val dnsProvider: String? = null,
@@ -106,8 +112,11 @@ data class BackupSettings(
             pullToRefresh = pullToRefresh ?: defaults.pullToRefresh,
             desktopEverywhere = desktopEverywhere ?: defaults.desktopEverywhere,
             autoplay = app.jrny.browser.site.Autoplay.entries.firstOrNull { it.name == autoplay } ?: defaults.autoplay,
+            blockedPermissions = blockedPermissions?.let { app.jrny.browser.settings.permissionsOf(it) } ?: defaults.blockedPermissions,
             httpsOnly = httpsOnly ?: defaults.httpsOnly,
             globalPrivacyControl = globalPrivacyControl ?: defaults.globalPrivacyControl,
+            hideCookieNotices = hideCookieNotices ?: here.hideCookieNotices,
+            privatePasswordFill = privatePasswordFill ?: defaults.privatePasswordFill,
             trustDeviceCertificates = trustDeviceCertificates ?: defaults.trustDeviceCertificates,
             secureDns = SecureDns(
                 provider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: defaults.secureDns.provider,

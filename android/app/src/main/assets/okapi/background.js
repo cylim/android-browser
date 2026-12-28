@@ -27,6 +27,11 @@ browser.runtime.onMessage.addListener((message, sender) => {
     return browser.tabs.sendMessage(sender.tab.id, { type: "dark", on: !!message.on }).catch(() => {});
   }
   if (message.type === "isDark") return Promise.resolve(darkTabs.get(sender.tab.id) === true);
+  // The cookie notice rules, into the top frame that asks (cookies.js; SPEC, "Cookie notices").
+  if ((message.type === "hideNotices" || message.type === "showNotices") && !sender.frameId && typeof message.css === "string") {
+    const notices = { code: message.css, cssOrigin: "user", frameId: 0 };
+    return (message.type === "hideNotices" ? browser.tabs.insertCSS(sender.tab.id, notices) : browser.tabs.removeCSS(sender.tab.id, notices)).catch(() => {});
+  }
   // A frame's link the person opens behind, for the top frame, which alone talks to the app (frame.js).
   if (message.type === "openBehind" && sender.frameId && typeof message.url === "string") {
     return browser.tabs.sendMessage(sender.tab.id, { type: "openBehind", url: message.url }, { frameId: 0 }).catch(() => {});
@@ -39,9 +44,9 @@ browser.runtime.onMessage.addListener((message, sender) => {
 
 // The engine calls the app asks for (InsecureSites.kt): a site over http while "Only secure
 // connections" is on, a refused certificate for a device of the person's own
-// (CertificateExceptions.kt), clearing one site's data in one Profile, and whether uBlock Origin
-// runs yet at the first start (ContentBlockerStart.kt). Each request gets its id back, with
-// whether it worked.
+// (CertificateExceptions.kt), clearing one site's data in one Profile, whether uBlock Origin
+// runs yet at the first start (ContentBlockerStart.kt), and whether an extension may frame one
+// of its pages into a page (Tab.kt). Each request gets its id back, with whether it worked.
 const engine = browser.runtime.connectNative("okapi_engine");
 engine.onMessage.addListener(async message => {
   if (!message) return;
@@ -56,6 +61,8 @@ engine.onMessage.addListener(async message => {
       await browser.okapiEngine.clearSiteData(message.host, message.contextId, message.private);
     } else if (message.type === "backgroundStarted") {
       result = await browser.okapiEngine.backgroundStarted(message.extension);
+    } else if (message.type === "webAccessible") {
+      result = await browser.okapiEngine.webAccessible(message.url, message.source);
     } else if (message.type === "cookieCount") {
       result = await browser.okapiEngine.cookieCount(message.contextId, message.private);
     } else if (message.type === "clearContext") {

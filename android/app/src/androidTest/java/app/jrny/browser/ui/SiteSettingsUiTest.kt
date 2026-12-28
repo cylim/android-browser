@@ -92,7 +92,9 @@ class SiteSettingsUiTest {
         }
         // Set or not, every setting shows, with what the site gets until it is set.
         for (setting in SiteSetting.entries) compose.onNodeWithTag("site-setting-meet.example.com-${setting.key}").assertExists()
-        compose.onAllNodesWithText("Ask").assertCountEquals(3)
+        // The microphone, location, notifications and protected content ask until set.
+        compose.onAllNodesWithText("Ask").assertCountEquals(4)
+        compose.onNodeWithText("Protected content (DRM)").assertExists()
         compose.onNodeWithText("Sound autoplay").assertExists()
         compose.onNodeWithText("Pop-ups").assertExists()
         // Sound autoplay and pop-ups are blocked until set, and JavaScript allowed.

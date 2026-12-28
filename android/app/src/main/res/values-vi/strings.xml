@@ -57,6 +57,7 @@
     <string name="start_page_private_end">Khi thẻ riêng tư cuối cùng đóng, cookie và bộ nhớ trang của chúng bị xóa. Thẻ riêng tư không trở lại sau khi ứng dụng đóng.</string>
     <string name="start_page_private_downloads">Tệp tải xuống được lưu vào thiết bị nhưng không vào danh sách tệp tải xuống của hồ sơ.</string>
     <string name="start_page_private_passwords">Trình quản lý mật khẩu không điền hay lưu mật khẩu ở đây, nên không bao giờ biết bạn mở trang nào trong thẻ riêng tư. Để đăng nhập, hãy sao chép mật khẩu từ trình quản lý đó.</string>
+    <string name="start_page_private_passwords_filled">Trình quản lý mật khẩu có thể điền mật khẩu ở đây như bạn đã chọn trong Cài đặt, nên nó biết bạn đăng nhập vào những trang nào. Nó không bao giờ nhận được những gì bạn nhập ở đây và không lưu gì cả.</string>
     <string name="start_page_first_run_title">Thẻ đã ghim và trang gần đây hiện ở đây</string>
     <string name="start_page_first_run_pin">Để ghim một trang, nhấn giữ thẻ của trang trong danh sách thẻ và chọn \"Ghim thẻ\". Đánh dấu trang từ menu trang cũng ghim thẻ của trang.</string>
     <string name="start_page_first_run_profiles">%1$s là một hồ sơ. Thông tin đăng nhập, lịch sử và dấu trang của hồ sơ ở lại trong đó. Để dùng tài khoản thứ hai trên cùng các trang, hãy nhấn vào ảnh đại diện và thêm hồ sơ khác.</string>
@@ -343,6 +344,8 @@
     <string name="site_setting_microphone">Micrô</string>
     <string name="site_setting_location">Vị trí</string>
     <string name="site_setting_notifications">Thông báo</string>
+    <string name="site_setting_protected_content">Nội dung được bảo vệ (DRM)</string>
+    <string name="permission_ask_protected_content">Cho phép %1$s phát nội dung được bảo vệ (DRM), như phim trên trang phát trực tuyến?</string>
     <string name="web_notification_channel">Thông báo từ trang</string>
     <string name="web_notification_public">Một trang đã gửi thông báo</string>
     <string name="web_notification_locked">Một trang trong hồ sơ bị khóa có thông báo</string>
@@ -368,6 +371,7 @@
     <string name="http_auth_title">Đăng nhập vào %1$s</string>
     <string name="http_auth_realm">Trang web ghi: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi không lưu những gì bạn nhập ở đây. Trình quản lý mật khẩu có thể điền thay bạn.</string>
+    <string name="http_auth_not_kept_private">Okapi không lưu những gì bạn nhập ở đây. Trong thẻ riêng tư, trình quản lý mật khẩu không điền vào.</string>
     <string name="http_auth_failed">Tên người dùng hoặc mật khẩu đó không đúng. Hãy thử lại.</string>
     <string name="http_auth_other_site">%1$s yêu cầu từ bên trong một trang trên %2$s.</string>
     <string name="http_auth_unencrypted">Thông tin đăng nhập này được gửi đi mà không mã hóa. Người khác trên mạng có thể đọc được.</string>
@@ -512,12 +516,26 @@
     <string name="error_insecure_body">Okapi không xác nhận được đây thật sự là %1$s nên đã không mở trang. Có thể ai đó đang cố đọc những gì bạn gửi.</string>
     <string name="error_dangerous_title">Trang nguy hiểm</string>
     <string name="error_dangerous_body">Safe Browsing báo cáo %1$s là trang đánh cắp thông tin hoặc gây hại cho thiết bị. Okapi đã không mở trang.</string>
+    <string name="danger_title">Vẫn truy cập %1$s?</string>
+    <string name="danger_phishing">Safe Browsing báo cáo trang này là lừa đảo. Trang có thể giả làm một trang bạn tin cậy để lấy mật khẩu, số thẻ hoặc thông tin khác của bạn.</string>
+    <string name="danger_malware">Safe Browsing báo cáo trang này phát tán phần mềm độc hại. Trang có thể cố cài đặt chương trình đánh cắp thông tin hoặc gây hại cho thiết bị của bạn.</string>
+    <string name="danger_unwanted">Safe Browsing báo cáo trang này có phần mềm không mong muốn. Trang có thể cố khiến bạn cài đặt chương trình thay đổi thiết bị hoặc hiển thị quảng cáo bạn không yêu cầu.</string>
+    <string name="danger_once">Okapi chỉ mở trang lần này, chỉ trong thẻ này, và sẽ cảnh báo bạn lại vào lần sau.</string>
+    <string name="danger_visit">Vẫn truy cập</string>
     <string name="error_refused_title">Trang từ chối kết nối</string>
     <string name="error_refused_body">%1$s không cho Okapi kết nối. Trang có thể đang tạm ngừng hoạt động.</string>
     <string name="error_local_network_title">Okapi chưa thể truy cập mạng của bạn</string>
     <string name="error_local_network_body">%1$s là một thiết bị trong mạng của bạn, như bộ định tuyến hoặc máy in. Hãy cho phép Okapi truy cập các thiết bị trong mạng cục bộ trong phần cài đặt Android cho Okapi, rồi thử lại.</string>
     <string name="error_other_title">Không tải được trang</string>
     <string name="error_other_body">Đã xảy ra lỗi khi tải %1$s.</string>
+    <string name="error_redirect_loop_title">Trang không chuyển hướng đúng cách</string>
+    <string name="error_redirect_loop_body">%1$s liên tục chuyển Okapi từ địa chỉ này sang địa chỉ khác, nên trang không bao giờ tải xong. Xóa cookie và dữ liệu trang thường khắc phục được việc này.</string>
+    <string name="error_proxy_title">Máy chủ proxy không phản hồi</string>
+    <string name="error_proxy_body">Okapi không kết nối được máy chủ proxy mà mạng của thiết bị này dùng, nên không mở được %1$s. Hãy kiểm tra proxy trong cài đặt Wi-Fi hoặc VPN của Android.</string>
+    <string name="error_bad_content_title">Không thể hiển thị trang</string>
+    <string name="error_bad_content_body">%1$s đã gửi một trang bị hỏng hoặc một loại tệp không được phép gửi, nên Okapi không hiển thị. Hãy thử lại sau.</string>
+    <string name="error_secure_failed_title">Kết nối bảo mật thất bại</string>
+    <string name="error_secure_failed_body">Okapi không thiết lập được kết nối bảo mật với %1$s, nên không mở trang. Trang có thể dùng kiểu mã hóa đã lỗi thời hoặc bị hỏng.</string>
     <string name="error_try_again">Thử lại</string>
     <string name="error_go_back">Quay lại</string>
     <string name="backup">Sao lưu</string>
@@ -579,7 +597,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">Bản sao lưu cho phép %1$d trang dùng camera, micrô hoặc vị trí mà không hỏi: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Các cài đặt này thay đổi:\n%1$s</string>
+    <string name="backup_replace_settings_title">Các cài đặt này thay đổi:</string>
     <string name="search_history">Tìm trong lịch sử</string>
     <string name="search_bookmarks">Tìm trong dấu trang</string>
     <string name="clear_search">Xóa tìm kiếm</string>
@@ -622,6 +640,8 @@
     <string name="download_of_size">%1$s/%2$s</string>
     <string name="perm_site_and_subdomains">%1$s và các tên miền con</string>
     <string name="extension_from_addons">Từ addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla không xem xét các bản cập nhật của tiện ích này.</string>
+    <string name="content_blocker_trust_shared">Các trang bạn tin cậy ở đây được tin cậy trong mọi hồ sơ mà tiện ích này hoạt động.</string>
     <string name="extension_from_site">Do %1$s cung cấp, không phải addons.mozilla.org. Chỉ thêm nếu bạn tin trang này.</string>
     <string name="extension_from_file">Không phải từ addons.mozilla.org. Chỉ thêm nếu bạn tin nguồn của tệp.</string>
     <string name="lock_profile">Khóa hồ sơ này</string>
@@ -632,6 +652,8 @@
     <string name="password_manager_explanation">Okapi không lưu mật khẩu nào. Ứng dụng này lưu và điền mật khẩu qua tính năng Tự động điền của Android.</string>
     <string name="password_manager_none_explanation">Chưa chọn trình nào nên thông tin đăng nhập không được lưu. Okapi không lưu mật khẩu nào. Nhấn để chọn một trình trong phần cài đặt của Android.</string>
     <string name="password_manager_none">Không có</string>
+    <string name="private_password_fill">Trình quản lý mật khẩu trong thẻ riêng tư</string>
+    <string name="private_password_fill_explanation">Cho phép trình quản lý mật khẩu điền mật khẩu trong thẻ riêng tư. Khi đó nó biết bạn đăng nhập vào những trang nào ở đó, nhưng không bao giờ nhận được những gì bạn nhập, và không bao giờ được đề nghị lưu chúng.</string>
     <string name="lock_needs_screen_lock">Trước tiên hãy đặt khóa màn hình trong cài đặt Android</string>
     <string name="profile_locked">%1$s đã bị khóa</string>
     <string name="private_tabs_locked">Thẻ riêng tư đã bị khóa</string>
@@ -668,6 +690,7 @@
     <string name="connection_secure_body">Những gì bạn gửi đến trang này, như mật khẩu hay số thẻ, được mã hóa trên đường truyền nên người khác trong mạng không đọc được.</string>
     <string name="connection_partly_secure_body">Một số phần của trang này, như hình ảnh, đến qua kết nối mà người khác trong mạng có thể đọc hoặc thay đổi.</string>
     <string name="connection_not_secure_body">Người khác trong mạng có thể đọc hoặc thay đổi những gì bạn gửi đến trang này và những gì trang hiện cho bạn. Đừng nhập mật khẩu hay số thẻ ở đây.</string>
+    <string name="connection_fell_back">Okapi luôn yêu cầu kết nối an toàn với mỗi trang trước. %1$s không có, nên trang đã mở qua http.</string>
     <string name="certificate">Chứng chỉ</string>
     <string name="certificate_issued_to">Cấp cho</string>
     <string name="certificate_issued_by">Cấp bởi</string>
@@ -741,11 +764,12 @@
     <string name="stop_page_dialogs">Không cho trang này hiện thêm hộp thoại</string>
     <string name="image_not_available">Không tải được hình ảnh này</string>
     <string name="https_only">Chỉ kết nối an toàn</string>
-    <string name="https_only_explanation">Các trang luôn mở qua https. Trang không có kết nối an toàn sẽ không mở cho đến khi bạn chọn tiếp tục qua http. Khi tắt, Okapi vẫn thử https trước.</string>
+    <string name="https_only_explanation">Các trang luôn mở qua https. Trang không có kết nối an toàn sẽ không mở cho đến khi bạn chọn tiếp tục qua http. Khi tắt, Okapi thử https trước, và trang không phản hồi qua https sẽ mở qua http với nhãn Không an toàn, trừ khi trước đây trang đó đã có kết nối an toàn.</string>
     <string name="trust_device_certificates">Tin cậy chứng chỉ đã cài trên thiết bị này</string>
     <string name="trust_device_certificates_explanation">Tắt cho đến khi bạn bật. Khi bật, một tổ chức chứng nhận được bạn, nơi làm việc hoặc trường học cài trong cài đặt Android có thể bảo đảm cho bất kỳ trang web nào, và ai giữ khóa của nó có thể đọc và thay đổi các trang bảo mật của bạn. Chỉ bật khi một mạng bạn tin cậy cần đến.</string>
     <string name="error_http_only_title">Không có kết nối an toàn</string>
     <string name="error_http_only_body">%1$s không có kết nối an toàn nên Okapi đã không mở. Qua http, bất kỳ ai trong mạng đều có thể đọc và thay đổi trang cùng những gì bạn gửi.</string>
+    <string name="error_was_secure_body">%1$s trước đây đã mở qua kết nối an toàn trong hồ sơ này, nhưng giờ không có, nên Okapi không mở. Có thể ai đó trên mạng này đang chặn nó. Qua http, bất kỳ ai trên mạng đều có thể đọc và thay đổi trang và những gì bạn gửi.</string>
     <string name="error_open_insecure">Tiếp tục qua http</string>
     <string name="global_privacy_control">Yêu cầu các trang không bán hoặc chia sẻ dữ liệu của tôi</string>
     <string name="global_privacy_control_explanation">Gửi Global Privacy Control cùng mọi trang. Ở một số nơi, như California, luật buộc các trang phải tuân theo. Thẻ riêng tư luôn gửi tín hiệu này.</string>
@@ -820,7 +844,7 @@
     <string name="hide_cookie_notices">Ẩn thông báo cookie</string>
     <string name="block_fingerprinters">Chặn trình lấy dấu vân tay</string>
     <string name="print_private_name">Trang Okapi</string>
-    <string name="hide_cookie_notices_explanation">Mở danh sách thông báo cookie của uBlock Origin. Nhấn Đăng ký và danh sách sẽ ẩn chúng trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì.</string>
+    <string name="hide_cookie_notices_explanation">Ẩn thông báo của các công cụ xin đồng ý cookie phổ biến trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý và không từ chối điều gì. Nếu một trang chờ câu trả lời, hãy tắt tính năng này cho trang đó trong Cài đặt trang.</string>
     <string name="open_in_okapi">Mở trong Okapi</string>
     <string name="custom_tab_full_height">Hiện trang ở toàn bộ chiều cao</string>
     <string name="custom_tab_back_to_sheet">Hiện trang nhỏ hơn</string>
@@ -872,7 +896,7 @@
     <string name="edit_search_engine">Sửa %1$s</string>
     <string name="search_keyword_hint">Gõ từ khóa của một công cụ tìm kiếm và một dấu cách để tìm một lần bằng nó, chẳng hạn @bing cats.</string>
     <string name="cookie_offer_title">Ẩn thông báo cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin có thể ẩn thông báo cookie trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý với điều gì. Để ẩn chúng, nhấn Đăng ký trên trang mở ra. Lựa chọn này nằm trong Cài đặt, mục An toàn.</string>
+    <string name="cookie_offer_text">Okapi có thể ẩn thông báo của các công cụ xin đồng ý cookie phổ biến trên mọi trang, trong mọi hồ sơ. Ẩn một thông báo không trả lời nó, nên bạn không đồng ý và không từ chối điều gì. Lựa chọn này nằm trong Cài đặt, mục An toàn.</string>
     <string name="cookie_offer_keep">Giữ lại</string>
     <string name="cookie_offer_hide">Ẩn</string>
     <string name="reading_copy_note">Trang này không tải được, nên đây là bản sao Okapi đã giữ khi bạn thêm trang vào danh sách đọc. Bản sao có thể đã cũ. Đóng chế độ đọc để thử lại.</string>
@@ -906,6 +930,7 @@
     <string name="recording_locked">Trong hồ sơ bị khóa</string>
     <string name="recording_stop">Dừng</string>
     <string name="popup_blocked">Đã chặn cửa sổ bật lên từ %1$s</string>
+    <string name="passkey_notice">%1$s cung cấp khóa truy cập, nhưng Okapi chưa dùng được. Hãy đăng nhập bằng mật khẩu hoặc cách khác mà trang cung cấp, hoặc dùng trình duyệt khác cho khóa truy cập.</string>
     <string name="site_setting_popups">Cửa sổ bật lên</string>
     <string name="error_certificate_details">Chi tiết</string>
     <string name="certificate_problem_title">%1$s có chứng chỉ mà Okapi không tin cậy</string>
@@ -924,6 +949,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Xóa cookie và dữ liệu trang</string>
     <string name="site_data_cleared">Đã xóa cookie và dữ liệu trang</string>
+    <string name="capture_lost">Trường tệp của trang đã đóng khi máy ảnh đang mở, nên Okapi đã xóa ảnh hoặc video. Hãy chọn lại tệp trên trang.</string>
     <string name="clear_site_data_title">Xóa cookie và dữ liệu trang của %1$s?</string>
     <string name="clear_site_data_body">Bạn sẽ bị đăng xuất khỏi %1$s trong hồ sơ này, và những gì trang đã lưu ở đây sẽ bị xóa. Các hồ sơ khác giữ nguyên dữ liệu của chúng.</string>
     <string name="clear_site_data_body_private">Bạn sẽ bị đăng xuất khỏi %1$s trong các thẻ riêng tư, và những gì trang đã lưu ở đó sẽ bị xóa.</string>
@@ -949,6 +975,10 @@
     <string name="autoplay">Tự động phát</string>
     <string name="autoplay_blocked">Đã chặn tự động phát trên trang này</string>
     <string name="autoplay_explanation">Video và âm thanh nào của trang được tự phát, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
+    <string name="site_permissions">Quyền của trang</string>
+    <string name="site_permissions_explanation">Trang sẽ hỏi trước khi dùng các quyền này. Đánh dấu một quyền để từ chối mà không hỏi với mọi trang bạn chưa trả lời, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
+    <string name="site_permissions_all_ask">Trang hỏi trước</string>
+    <string name="site_permissions_blocked">Từ chối không hỏi: %1$s</string>
     <string name="autoplay_allow_all">Cho phép âm thanh và video</string>
     <string name="autoplay_block_on_cellular">Chỉ chặn âm thanh và video khi dùng dữ liệu di động</string>
     <string name="autoplay_block_audible">Chỉ chặn âm thanh</string>

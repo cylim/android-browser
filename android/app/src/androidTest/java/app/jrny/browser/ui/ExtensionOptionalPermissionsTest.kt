@@ -60,6 +60,20 @@ class ExtensionOptionalPermissionsTest {
         done.await(30, TimeUnit.SECONDS)
     }
 
+    /** An extension outside Mozilla's Recommended program, as this test one is, is told as one whose updates no one at Mozilla reviews. */
+    @Test
+    fun theAddQuestionSaysMozillaDoesntReviewAnExtensionOutsideItsRecommendedProgram() {
+        val extension = onMain { Extensions.installed.first { it.id == ID } }
+        val ask = app.jrny.browser.engine.ExtensionAsk.Add(
+            extension,
+            app.jrny.browser.engine.ExtensionPermissions.of(emptyArray(), emptyArray(), emptyArray()),
+            Extensions.ADDONS_HOST,
+            recommended = extension.metaData.isRecommended,
+        ) { _, _ -> }
+        compose.setContent { JrnyTheme { AddDialog(ask) } }
+        compose.onNodeWithText("Mozilla doesn't review this extension's updates.").assertExists()
+    }
+
     @Test
     fun eachOptionalPermissionAndSiteIsGivenAndTakenBackWithItsSwitch() {
         compose.setContent {

@@ -56,6 +56,23 @@ class TrackingSignalsTest {
         }
     }
 
+    @Test
+    fun aLoadThePageStartsByItselfLosesItsClickIdsButKeepsTheRest() {
+        // The server answers only the address without the click id.
+        val pages = mapOf(
+            // Something in the engine already drops most click ids, fbclid among them, by a redirect of
+            // its own (seen 2026-12-28 with uBlock Origin installed). mkt_tok gets through it.
+            "/start" to "<title>start</title><script>setTimeout(() => location = '/target?mkt_tok=abc&id=7', 300)</script>",
+            "/target?id=7" to "<title>target</title>",
+        )
+        TestServer(pages, loopback = true).use { server ->
+            val tab = open(WebProfile.of(ProfileId("test-strip-script")), server.url("/start"))
+            await("the page's own load") { !tab.isLoading && tab.title == "target" }
+            assertEquals(server.url("/target?id=7"), onMain { tab.url })
+            assertEquals(0, server.requests.count { it.first.startsWith("/target?mkt_tok") })
+        }
+    }
+
     private fun open(profile: WebProfile, url: String): Tab {
         val tab = onMain { Tab(context, profile).also { tabs += it; it.load(url) } }
         await("loaded $url") { !tab.isLoading && tab.title.isNotEmpty() }

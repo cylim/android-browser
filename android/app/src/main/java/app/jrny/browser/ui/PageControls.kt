@@ -147,6 +147,7 @@ internal fun SessionHost(
     val accent = MaterialTheme.colorScheme.primary.toArgb()
     val background = MaterialTheme.colorScheme.surface.toArgb()
     val bar = LocalDynamicBar.current
+    val privateFill = LocalPrivatePasswordFill.current
     AndroidView(
         factory = { context ->
             val view = PageGeckoView(context).apply {
@@ -162,7 +163,7 @@ internal fun SessionHost(
         update = { layout ->
             val view = layout.page
             if (shows) SessionViews.show(view, session)
-            pageAutofill(view, session.settings.usePrivateMode)
+            pageAutofill(view, session.settings.usePrivateMode, privateFill)
             // Read here, so the engine hears each change of the bar's height and place.
             view.bar = bar
             bar?.run { heightPx; drawnPx; overlaid }

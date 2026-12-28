@@ -9,6 +9,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -20,6 +21,7 @@ import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
 import app.jrny.browser.backup.ExtensionAfterReplace
 import app.jrny.browser.backup.ImportMode
+import app.jrny.browser.settings.CustomSearch
 import app.jrny.browser.settings.DnsProvider
 import app.jrny.browser.settings.SearchEngine
 import app.jrny.browser.settings.SecureDns
@@ -27,6 +29,7 @@ import app.jrny.browser.settings.Settings
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -132,7 +135,8 @@ class BackupUiTest {
         compose.onNodeWithTag("backup-replace-settings").assertDoesNotExist()
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
-        compose.onNodeWithText("These settings change:\nSafe Browsing: Off\nSearch engine: Bing").assertExists()
+        assertEquals(listOf("Safe Browsing: Off"), lines("backup-replace-weakens"))
+        assertEquals(listOf("Search engine: Bing"), lines("backup-replace-change"))
     }
 
     @Test
@@ -141,9 +145,8 @@ class BackupUiTest {
         showStep(BackupStep.Ready(BackupSummary(listOf("Personal", "Shopping"), bookmarks = 0, visits = 0, tabs = 0, extensions = extensions, defaultLinkWrappers = true)))
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
-        compose.onNodeWithText(
-            "These settings change:\nuBlock Origin: Works in Shopping\nPassword manager: Works in no Profile\nLink wrappers: Default list",
-        ).assertExists()
+        assertEquals(listOf("uBlock Origin: Works in Shopping"), lines("backup-replace-weakens"))
+        assertEquals(listOf("Password manager: Works in no Profile", "Link wrappers: Default list"), lines("backup-replace-change"))
     }
 
     @Test
@@ -152,10 +155,35 @@ class BackupUiTest {
         showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, settings = Settings(globalPrivacyControl = false))), here = here)
         compose.onNodeWithTag("import-Replace").performClick()
         compose.onNodeWithTag("backup-replace-settings").performScrollTo()
-        compose.onNodeWithText(
-            "These settings change:\nOnly secure connections: Off\nSecure DNS: Off\nTell sites not to sell or share my data: Off",
-        ).assertExists()
+        compose.onNodeWithText("These settings change:").assertExists()
+        assertEquals(listOf("Only secure connections: Off", "Secure DNS: Off"), lines("backup-replace-weakens"))
+        assertEquals(listOf("Tell sites not to sell or share my data: Off"), lines("backup-replace-change"))
     }
+
+    /**
+     * A backup that trusts the device's certificates, sends lookups to a resolver of its own and
+     * adds a search engine asked for suggestions has each of those lines in red, and only those.
+     */
+    @Test
+    fun replacingMarksEachSettingThatWeakensAProtection() {
+        val resolver = SecureDns(DnsProvider.Custom, customAddress = "https://dns.attacker.example/dns-query")
+        val engine = CustomSearch.of("https://find.example/?q=%s", keyword = "f", suggest = "https://find.example/suggest?q=%s")!!
+        val incoming = Settings(trustDeviceCertificates = true, privatePasswordFill = true, secureDns = resolver, customSearches = listOf(engine), textZoom = 120)
+        showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, settings = incoming)), here = Settings())
+        compose.onNodeWithTag("import-Replace").performClick()
+        compose.onNodeWithTag("backup-replace-settings").performScrollTo()
+        val weakens = lines("backup-replace-weakens")
+        assertEquals(weakens.toString(), 4, weakens.size)
+        assertTrue(weakens.toString(), weakens.any { it.startsWith("Password manager in Private Tabs:") })
+        assertTrue(weakens.toString(), weakens.any { it.startsWith("Secure DNS:") })
+        assertTrue(weakens.toString(), weakens.any { it.startsWith("Trust certificates installed on this device:") })
+        assertTrue(weakens.toString(), weakens.any { "find.example" in it })
+        assertEquals(listOf("Text size: 120%"), lines("backup-replace-change"))
+    }
+
+    /** The text of each line the Replace summary shows with [tag], in order. */
+    private fun lines(tag: String): List<String> =
+        compose.onAllNodesWithTag(tag).fetchSemanticsNodes().map { it.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("") }
 
     @Test
     fun replacingSaysWhatItDeletes() {

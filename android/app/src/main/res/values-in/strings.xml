@@ -57,6 +57,7 @@
     <string name="start_page_private_end">Saat tab pribadi terakhir ditutup, cookie dan penyimpanan situsnya dihapus. Tab pribadi tidak kembali setelah aplikasi ditutup.</string>
     <string name="start_page_private_downloads">Unduhan disimpan di perangkat, tetapi tidak masuk ke daftar unduhan profil.</string>
     <string name="start_page_private_passwords">Pengelola sandi Anda tidak mengisi atau menyimpan sandi di sini, jadi ia tidak pernah tahu situs apa yang Anda buka di tab pribadi. Untuk masuk, salin sandi dari pengelola itu.</string>
+    <string name="start_page_private_passwords_filled">Pengelola sandi Anda dapat mengisi sandi di sini, seperti yang Anda pilih di Pengaturan, jadi ia tahu situs tempat Anda masuk. Ia tidak pernah mendapat apa yang Anda ketik di sini, dan tidak menyimpan apa pun.</string>
     <string name="start_page_first_run_title">Tab tersemat dan halaman terbaru muncul di sini</string>
     <string name="start_page_first_run_pin">Untuk menyematkan halaman, tekan lama tabnya di daftar tab dan pilih \"Sematkan tab\". Menandai halaman dari menu halaman juga menyematkan tabnya.</string>
     <string name="start_page_first_run_profiles">%1$s adalah profil. Info masuk, riwayat, dan bookmark-nya tetap di dalamnya. Untuk memakai akun kedua di situs yang sama, ketuk avatar dan tambahkan profil lain.</string>
@@ -343,6 +344,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Lokasi</string>
     <string name="site_setting_notifications">Notifikasi</string>
+    <string name="site_setting_protected_content">Konten terlindungi (DRM)</string>
+    <string name="permission_ask_protected_content">Izinkan %1$s memutar konten terlindungi (DRM), seperti film di situs streaming?</string>
     <string name="web_notification_channel">Notifikasi situs</string>
     <string name="web_notification_public">Sebuah situs mengirim notifikasi</string>
     <string name="web_notification_locked">Situs di profil yang terkunci punya notifikasi</string>
@@ -368,6 +371,7 @@
     <string name="http_auth_title">Masuk ke %1$s</string>
     <string name="http_auth_realm">Situs menyatakan: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi tidak menyimpan yang Anda ketik di sini. Pengelola sandi dapat mengisinya.</string>
+    <string name="http_auth_not_kept_private">Okapi tidak menyimpan yang Anda ketik di sini. Di tab pribadi, pengelola sandi tidak mengisinya.</string>
     <string name="http_auth_failed">Nama pengguna atau sandi itu tidak berhasil. Coba lagi.</string>
     <string name="http_auth_other_site">%1$s meminta dari dalam halaman di %2$s.</string>
     <string name="http_auth_unencrypted">Info masuk ini dikirim tanpa enkripsi. Orang lain di jaringan dapat membacanya.</string>
@@ -512,12 +516,26 @@
     <string name="error_insecure_body">Okapi tidak dapat memastikan bahwa ini benar-benar %1$s, jadi halaman tidak dibuka. Seseorang mungkin mencoba membaca yang Anda kirim.</string>
     <string name="error_dangerous_title">Situs berbahaya</string>
     <string name="error_dangerous_body">Safe Browsing melaporkan %1$s sebagai situs yang mencuri informasi atau merusak perangkat. Okapi tidak membukanya.</string>
+    <string name="danger_title">Tetap kunjungi %1$s?</string>
+    <string name="danger_phishing">Safe Browsing melaporkan situs ini sebagai penipuan. Situs ini mungkin menyamar sebagai situs yang Anda percayai untuk mendapatkan sandi, nomor kartu, atau data lain Anda.</string>
+    <string name="danger_malware">Safe Browsing melaporkan situs ini karena menyebarkan malware. Situs ini mungkin mencoba memasang program yang mencuri informasi Anda atau merusak perangkat Anda.</string>
+    <string name="danger_unwanted">Safe Browsing melaporkan situs ini karena perangkat lunak yang tidak diinginkan. Situs ini mungkin mencoba membuat Anda memasang program yang mengubah perangkat Anda atau menampilkan iklan yang tidak Anda minta.</string>
+    <string name="danger_once">Okapi membukanya kali ini saja, hanya di tab ini, dan memperingatkan Anda lagi lain kali.</string>
+    <string name="danger_visit">Tetap kunjungi</string>
     <string name="error_refused_title">Situs menolak koneksi</string>
     <string name="error_refused_body">%1$s tidak mengizinkan Okapi terhubung. Mungkin sedang tidak aktif.</string>
     <string name="error_local_network_title">Okapi belum bisa menjangkau jaringan Anda</string>
     <string name="error_local_network_body">%1$s adalah perangkat di jaringan Anda, seperti router atau printer. Izinkan Okapi menjangkau perangkat di jaringan lokal Anda di setelan Android untuk Okapi, lalu coba lagi.</string>
     <string name="error_other_title">Halaman tidak dapat dimuat</string>
     <string name="error_other_body">Terjadi kesalahan saat memuat %1$s.</string>
+    <string name="error_redirect_loop_title">Halaman tidak dialihkan dengan benar</string>
+    <string name="error_redirect_loop_body">%1$s terus mengirim Okapi dari satu alamat ke alamat lain, sehingga halaman tidak pernah dimuat. Menghapus cookie dan data situs sering kali memperbaikinya.</string>
+    <string name="error_proxy_title">Server proxy tidak merespons</string>
+    <string name="error_proxy_body">Okapi tidak dapat menjangkau server proxy yang digunakan jaringan perangkat ini, sehingga tidak dapat membuka %1$s. Periksa proxy di setelan Wi-Fi atau VPN Android.</string>
+    <string name="error_bad_content_title">Halaman tidak dapat ditampilkan</string>
+    <string name="error_bad_content_body">%1$s mengirim halaman yang rusak, atau jenis file yang tidak boleh dikirimnya, sehingga Okapi tidak menampilkannya. Coba lagi nanti.</string>
+    <string name="error_secure_failed_title">Koneksi aman gagal</string>
+    <string name="error_secure_failed_body">Okapi tidak dapat membuat koneksi aman dengan %1$s, sehingga tidak membuka halaman. Situs mungkin menggunakan enkripsi yang usang atau rusak.</string>
     <string name="error_try_again">Coba lagi</string>
     <string name="error_go_back">Kembali</string>
     <string name="backup">Cadangan</string>
@@ -579,7 +597,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">Cadangan mengizinkan %1$d situs menggunakan kamera, mikrofon, atau lokasi tanpa bertanya: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Pengaturan ini berubah:\n%1$s</string>
+    <string name="backup_replace_settings_title">Pengaturan ini berubah:</string>
     <string name="search_history">Cari di riwayat</string>
     <string name="search_bookmarks">Cari di bookmark</string>
     <string name="clear_search">Hapus penelusuran</string>
@@ -622,6 +640,8 @@
     <string name="download_of_size">%1$s dari %2$s</string>
     <string name="perm_site_and_subdomains">%1$s dan subdomainnya</string>
     <string name="extension_from_addons">Dari addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla tidak meninjau pembaruan ekstensi ini.</string>
+    <string name="content_blocker_trust_shared">Situs yang Anda percayai di sini dipercayai di setiap profil tempatnya bekerja.</string>
     <string name="extension_from_site">Ditawarkan oleh %1$s, bukan addons.mozilla.org. Tambahkan hanya jika Anda memercayai situs ini.</string>
     <string name="extension_from_file">Bukan dari addons.mozilla.org. Tambahkan hanya jika Anda memercayai asal file ini.</string>
     <string name="lock_profile">Kunci profil ini</string>
@@ -632,6 +652,8 @@
     <string name="password_manager_explanation">Okapi tidak menyimpan sandi. Aplikasi ini menyimpan dan mengisinya melalui Isi Otomatis Android.</string>
     <string name="password_manager_none_explanation">Belum ada yang dipilih, jadi info masuk tidak disimpan. Okapi tidak menyimpan sandi. Ketuk untuk memilih satu di setelan Android.</string>
     <string name="password_manager_none">Tidak ada</string>
+    <string name="private_password_fill">Pengelola sandi di tab pribadi</string>
+    <string name="private_password_fill_explanation">Mengizinkan pengelola sandi Anda mengisi sandi di tab pribadi. Ia lalu tahu situs tempat Anda masuk di sana, tetapi tidak pernah mendapat apa yang Anda ketik, dan tidak pernah ditawari untuk menyimpannya.</string>
     <string name="lock_needs_screen_lock">Atur kunci layar di pengaturan Android terlebih dahulu</string>
     <string name="profile_locked">%1$s terkunci</string>
     <string name="private_tabs_locked">Tab pribadi terkunci</string>
@@ -668,6 +690,7 @@
     <string name="connection_secure_body">Yang Anda kirim ke situs ini, seperti sandi atau nomor kartu, dienkripsi selama perjalanan, sehingga orang lain di jaringan tidak dapat membacanya.</string>
     <string name="connection_partly_secure_body">Sebagian halaman ini, seperti gambar, datang melalui koneksi yang dapat dibaca atau diubah orang lain di jaringan.</string>
     <string name="connection_not_secure_body">Orang lain di jaringan dapat membaca atau mengubah yang Anda kirim ke situs ini dan yang ditampilkannya kepada Anda. Jangan masukkan sandi atau nomor kartu di sini.</string>
+    <string name="connection_fell_back">Okapi meminta koneksi aman ke setiap situs terlebih dahulu. %1$s tidak memilikinya, jadi halaman dibuka lewat http.</string>
     <string name="certificate">Sertifikat</string>
     <string name="certificate_issued_to">Diterbitkan untuk</string>
     <string name="certificate_issued_by">Diterbitkan oleh</string>
@@ -741,11 +764,12 @@
     <string name="stop_page_dialogs">Jangan izinkan situs ini menampilkan dialog lagi</string>
     <string name="image_not_available">Gambar ini tidak dapat dimuat</string>
     <string name="https_only">Hanya koneksi aman</string>
-    <string name="https_only_explanation">Halaman selalu dibuka melalui https. Situs tanpa koneksi aman tidak dibuka sampai Anda memilih melanjutkan melalui http. Jika nonaktif, Okapi tetap mencoba https terlebih dahulu.</string>
+    <string name="https_only_explanation">Halaman selalu dibuka melalui https. Situs tanpa koneksi aman tidak dibuka sampai Anda memilih melanjutkan melalui http. Jika nonaktif, Okapi mencoba https terlebih dahulu, dan situs yang tidak menjawab melalui https dibuka melalui http dengan tanda Tidak aman, kecuali situs itu pernah punya koneksi aman.</string>
     <string name="trust_device_certificates">Percayai sertifikat yang dipasang di perangkat ini</string>
     <string name="trust_device_certificates_explanation">Nonaktif kecuali Anda mengaktifkannya. Otoritas sertifikat yang dipasang di setelan Android, oleh Anda, kantor, atau sekolah Anda, lalu dapat menjamin situs apa pun, dan siapa pun yang memegang kuncinya dapat membaca dan mengubah halaman aman Anda. Aktifkan hanya saat jaringan yang Anda percayai memerlukannya.</string>
     <string name="error_http_only_title">Tidak ada koneksi aman</string>
     <string name="error_http_only_body">%1$s tidak menawarkan koneksi aman, jadi Okapi tidak membukanya. Melalui http, siapa pun di jaringan dapat membaca dan mengubah halaman serta yang Anda kirim.</string>
+    <string name="error_was_secure_body">%1$s pernah dibuka lewat koneksi aman di profil ini, tetapi sekarang tidak memilikinya, jadi Okapi tidak membukanya. Mungkin ada yang memblokirnya di jaringan ini. Lewat http, siapa pun di jaringan dapat membaca dan mengubah halaman dan apa yang Anda kirim.</string>
     <string name="error_open_insecure">Lanjutkan melalui http</string>
     <string name="global_privacy_control">Minta situs untuk tidak menjual atau membagikan data saya</string>
     <string name="global_privacy_control_explanation">Mengirim Global Privacy Control dengan setiap halaman. Di beberapa tempat, seperti California, hukum mewajibkan situs mematuhinya. Tab pribadi selalu mengirimnya.</string>
@@ -820,7 +844,7 @@
     <string name="hide_cookie_notices">Sembunyikan pemberitahuan cookie</string>
     <string name="block_fingerprinters">Blokir pengambil sidik jari</string>
     <string name="print_private_name">Halaman Okapi</string>
-    <string name="hide_cookie_notices_explanation">Membuka daftar pemberitahuan cookie uBlock Origin. Ketuk Berlangganan dan daftar itu menyembunyikannya di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun.</string>
+    <string name="hide_cookie_notices_explanation">Menyembunyikan pemberitahuan dari alat persetujuan cookie yang umum di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui dan tidak menolak apa pun. Jika sebuah situs menunggu jawaban, matikan ini untuknya di Pengaturan situs.</string>
     <string name="open_in_okapi">Buka di Okapi</string>
     <string name="custom_tab_full_height">Tampilkan halaman setinggi penuh</string>
     <string name="custom_tab_back_to_sheet">Tampilkan halaman lebih kecil</string>
@@ -872,7 +896,7 @@
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Ketik kata kunci mesin pencari dan spasi untuk menelusuri dengannya sekali, seperti @bing cats.</string>
     <string name="cookie_offer_title">Sembunyikan pemberitahuan cookie?</string>
-    <string name="cookie_offer_text">uBlock Origin dapat menyembunyikan pemberitahuan cookie di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui apa pun. Untuk menyembunyikannya, ketuk Berlangganan di halaman yang terbuka. Pengaturan menyimpan pilihan ini di bawah Keamanan.</string>
+    <string name="cookie_offer_text">Okapi dapat menyembunyikan pemberitahuan dari alat persetujuan cookie yang umum di setiap situs, di setiap profil. Menyembunyikan pemberitahuan tidak menjawabnya, jadi Anda tidak menyetujui dan tidak menolak apa pun. Pengaturan menyimpan pilihan ini di bawah Keamanan.</string>
     <string name="cookie_offer_keep">Biarkan</string>
     <string name="cookie_offer_hide">Sembunyikan</string>
     <string name="reading_copy_note">Halaman ini tidak dimuat, jadi ini salinan yang disimpan Okapi saat Anda menambahkannya ke daftar bacaan. Salinan ini mungkin sudah usang. Tutup tampilan baca untuk mencoba lagi.</string>
@@ -906,6 +930,7 @@
     <string name="recording_locked">Di profil yang terkunci</string>
     <string name="recording_stop">Hentikan</string>
     <string name="popup_blocked">Pop-up dari %1$s diblokir</string>
+    <string name="passkey_notice">%1$s menawarkan kunci sandi, yang belum dapat digunakan Okapi. Masuk dengan sandi Anda atau cara lain yang ditawarkan situs, atau gunakan browser lain untuk kunci sandi itu.</string>
     <string name="site_setting_popups">Pop-up</string>
     <string name="error_certificate_details">Detail</string>
     <string name="certificate_problem_title">%1$s memiliki sertifikat yang tidak dipercaya Okapi</string>
@@ -924,6 +949,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Hapus cookie dan data situs</string>
     <string name="site_data_cleared">Cookie dan data situs dihapus</string>
+    <string name="capture_lost">Kolom file di halaman tertutup saat kamera terbuka, sehingga Okapi menghapus foto atau video itu. Pilih file lagi di halaman.</string>
     <string name="clear_site_data_title">Hapus cookie dan data situs %1$s?</string>
     <string name="clear_site_data_body">Anda akan keluar dari %1$s di profil ini, dan yang disimpannya di sini akan dihapus. Profil lain tetap menyimpan datanya.</string>
     <string name="clear_site_data_body_private">Anda akan keluar dari %1$s di tab pribadi Anda, dan yang disimpannya di sana akan dihapus.</string>
@@ -949,6 +975,10 @@
     <string name="autoplay">Putar otomatis</string>
     <string name="autoplay_blocked">Putar otomatis diblokir di halaman ini</string>
     <string name="autoplay_explanation">Video dan suara situs mana yang boleh diputar sendiri, di setiap profil. Pilihan situs itu sendiri di Pengaturan situs didahulukan.</string>
+    <string name="site_permissions">Izin situs</string>
+    <string name="site_permissions_explanation">Situs meminta izin sebelum memakai ini. Centang salah satu untuk menolaknya tanpa bertanya bagi setiap situs yang belum Anda jawab, di setiap profil. Pilihan situs sendiri di Pengaturan situs didahulukan.</string>
+    <string name="site_permissions_all_ask">Situs bertanya dulu</string>
+    <string name="site_permissions_blocked">Ditolak tanpa bertanya: %1$s</string>
     <string name="autoplay_allow_all">Izinkan audio dan video</string>
     <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>
     <string name="autoplay_block_audible">Blokir audio saja</string>

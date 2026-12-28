@@ -638,6 +638,38 @@ class TabTest {
         }
     }
 
+    /**
+     * "Details" and "Visit anyway" on a dangerous site's page let it through for that one load:
+     * the next load of the same address is stopped again, so nothing was remembered.
+     */
+    @Test
+    fun aDangerousSiteIsLetThroughForOneVisitOnly() {
+        val trap = "https://itisatrap.org/firefox/its-a-trap.html"
+        val tab = newTab("test-safe-browsing-once")
+        onMain { tab.load(trap) }
+        await("the dangerous site page", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous }
+        onMain { tab.showDangerDetails() }
+        val asked = onMain { tab.dangerAsk }
+        assertEquals(DangerousSite.Danger.Deceptive, asked?.danger)
+        assertEquals("itisatrap.org", asked?.host)
+        onMain { tab.visitDangerousOnce() }
+        // The site's own page, or with no network an error of another kind.
+        await("let through once", 30_000) { !tab.isLoading && tab.loadError != ErrorPages.Kind.Dangerous }
+        onMain { tab.load(trap) }
+        await("stopped again", 30_000) { tab.loadError == ErrorPages.Kind.Dangerous }
+    }
+
+    /** A site that sends the Tab around in a loop is told as that, with a way to clear its cookies (SPEC, "Error pages"). */
+    @Test
+    fun aSiteThatRedirectsInALoopIsToldSo() {
+        TestServer(mapOf("/loop" to "redirect:/loop")).use { server ->
+            val tab = newTab("test-redirect-loop")
+            onMain { tab.load(server.url("/loop")) }
+            await("the error page", 30_000) { tab.loadError != null && !tab.isLoading }
+            assertEquals(ErrorPages.Kind.RedirectLoop, onMain { tab.loadError })
+        }
+    }
+
     @Test
     fun pageAddressesStayOutOfTheSystemLog() {
         val nonce = System.nanoTime().toString()

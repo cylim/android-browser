@@ -1,5 +1,6 @@
 package app.jrny.browser.notify
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -8,6 +9,7 @@ import app.jrny.browser.engine.Engine
 import app.jrny.browser.engine.await
 import app.jrny.browser.readAtMost
 import app.jrny.browser.site.SiteOrigin
+import app.jrny.browser.tab.LocalNetwork
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -16,8 +18,11 @@ import org.mozilla.geckoview.WebRequest
 
 /**
  * The icon a site gives its notification (SPEC, "Web notifications"), as a bitmap for Android's
- * notification. The engine fetches it without cookies, from the site itself or over https, and
- * only while it is small: at most [MAX_BYTES], within [TIMEOUT_MS]. Anything else shows none.
+ * notification. The engine fetches it in its private store, without cookies, without keeping it
+ * and without following a redirect, from the site itself or over https from a host on the web,
+ * and only while it is small: at most [MAX_BYTES], within [TIMEOUT_MS]. Anything else shows none.
+ * GeckoView's fetch can't name a Profile's store, so the private one, kept apart from every
+ * Profile's, stands for it. No notification comes from a Private Tab (SiteNotifications).
  */
 object SiteNotificationIcon {
     private const val MAX_BYTES = 512 * 1024
@@ -36,10 +41,23 @@ object SiteNotificationIcon {
         return runCatching { Base64.decode(body, Base64.DEFAULT) }.getOrNull()
     }
 
+    /**
+     * Whether the icon at [url] may be fetched for [site]: from the site itself, or over https from
+     * a host that isn't on the person's own network, which a page may not reach either.
+     */
+    internal fun fetchable(url: String, site: SiteOrigin): Boolean {
+        val origin = SiteOrigin.of(url) ?: return false
+        return origin == site || (url.startsWith("https://") && !LocalNetwork.isLocal(origin.host))
+    }
+
     private suspend fun fetch(context: Context, url: String, site: SiteOrigin): ByteArray? {
-        if (!url.startsWith("https://") && SiteOrigin.of(url) != site) return null
+        if (!fetchable(url, site)) return null
+        // The flags are bits to combine, as GeckoView's documentation says, though its IntDef doesn't mark them so.
+        @SuppressLint("WrongConstant")
+        val flags = GeckoWebExecutor.FETCH_FLAGS_ANONYMOUS or GeckoWebExecutor.FETCH_FLAGS_PRIVATE or GeckoWebExecutor.FETCH_FLAGS_NO_REDIRECTS
+        val request = WebRequest.Builder(url).cacheMode(WebRequest.CACHE_MODE_NO_STORE).build()
         val response = runCatching {
-            GeckoWebExecutor(Engine.runtime(context)).fetch(WebRequest.Builder(url).build(), GeckoWebExecutor.FETCH_FLAGS_ANONYMOUS).await()
+            GeckoWebExecutor(Engine.runtime(context)).fetch(request, flags).await()
         }.getOrNull() ?: return null
         if (response.statusCode != 200) return null
         return withContext(Dispatchers.IO) {

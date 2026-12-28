@@ -1,5 +1,6 @@
 package app.jrny.browser.window
 
+import app.jrny.browser.autofill.CheckoutForms
 import app.jrny.browser.TestPages.settle
 import android.app.Activity
 import android.content.BroadcastReceiver
@@ -147,6 +148,27 @@ class CustomTabTest {
      * With two browser windows, a Custom Tab without a Site Rule opens in the Profile of the window
      * used last (SPEC, "Two browser windows"), whichever is the database's Active Profile.
      */
+    /** A Custom Tab hands a checkout form to the password manager as the browser window does (SPEC, "Filling forms"). */
+    @Test
+    fun aCustomTabsCheckoutFormIsHandedToThePasswordManagerWhichFillsIt() {
+        val before = CheckoutForms.usePasswordManager()
+        try {
+            CheckoutForms.server().use { server ->
+                TestCustomTabClient.start(context, server.url("/checkout"), false)
+                val tab = shown(server.url("/checkout")).tab
+                await("the checkout page loaded") { tab.title == "checkout" && !tab.isLoading }
+                // The rule's clock drives every composition here, the Custom Tab's too, so let it run.
+                compose.waitUntil(10_000) { SessionViews.viewOf(tab.session) != null }
+                val host = android.net.Uri.parse(server.url("/checkout")).host!!
+                assertEquals(CheckoutForms.expected(host), CheckoutForms.tapName(tab))
+                CheckoutForms.pickTestAddress()
+                CheckoutForms.assertFilled(tab)
+            }
+        } finally {
+            CheckoutForms.restore(before)
+        }
+    }
+
     @Test
     fun aCustomTabOpensItsAddressWithoutTrackingParameters() {
         TestServer(mapOf("/c?id=7" to "<title>C</title>")).use { server ->

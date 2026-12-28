@@ -55,6 +55,7 @@
     <string name="start_page_private_end">When the last Private Tab closes, their cookies and site storage are erased. Private Tabs don\'t come back after the app is closed.</string>
     <string name="start_page_private_downloads">Files you download are saved to the device but left off the Profile\'s list of downloads.</string>
     <string name="start_page_private_passwords">Your password manager doesn\'t fill or save passwords here, so it never learns which sites you open in Private Tabs. To sign in, copy the password from it.</string>
+    <string name="start_page_private_passwords_filled">Your password manager can fill passwords here, as you chose in Settings, so it learns the sites you sign in to. It never gets what you type here, and saves nothing.</string>
     <string name="start_page_first_run_title">Your Pinned Tabs and recent pages will show here</string>
     <string name="start_page_first_run_pin">To pin a page, hold its Tab in the Tab list and choose \"Pin Tab\". Bookmarking a page from the page menu pins its Tab too.</string>
     <string name="start_page_first_run_profiles">%1$s is a Profile. Its sign-ins, history and bookmarks stay inside it. To use a second account on the same sites, tap the avatar and add another Profile.</string>
@@ -353,6 +354,8 @@
     <string name="site_setting_microphone">Microphone</string>
     <string name="site_setting_location">Location</string>
     <string name="site_setting_notifications">Notifications</string>
+    <string name="site_setting_protected_content">Protected content (DRM)</string>
+    <string name="permission_ask_protected_content">Let %1$s play protected content (DRM), such as films on a streaming site?</string>
     <string name="web_notification_channel">Notifications from sites</string>
     <string name="web_notification_public">A site sent a notification</string>
     <string name="web_notification_locked">A site in a locked Profile has a notification</string>
@@ -382,6 +385,7 @@
     <string name="http_auth_title">Sign in to %1$s</string>
     <string name="http_auth_realm">The site says: “%1$s”</string>
     <string name="http_auth_not_kept">Okapi doesn\'t keep what you type here. A password manager can fill it in.</string>
+    <string name="http_auth_not_kept_private">Okapi doesn\'t keep what you type here. In a Private Tab, a password manager doesn\'t fill it.</string>
     <string name="http_auth_failed">That username or password didn\'t work. Try again.</string>
     <string name="http_auth_other_site">%1$s asks from inside a page on %2$s.</string>
     <string name="http_auth_unencrypted">This sign-in is sent without encryption. Others on the network can read it.</string>
@@ -542,12 +546,26 @@
     <string name="error_insecure_body">Okapi couldn\'t confirm that this is really %1$s, so it didn\'t open the page. Someone may be trying to read what you send.</string>
     <string name="error_dangerous_title">Dangerous site</string>
     <string name="error_dangerous_body">Safe Browsing reports %1$s for stealing information or harming devices. Okapi didn\'t open it.</string>
+    <string name="danger_title">Visit %1$s anyway?</string>
+    <string name="danger_phishing">Safe Browsing reports this site as deceptive. It may pose as a site you trust to get your password, card number or other details.</string>
+    <string name="danger_malware">Safe Browsing reports this site for spreading malware. It may try to install programs that steal your information or damage your device.</string>
+    <string name="danger_unwanted">Safe Browsing reports this site for unwanted software. It may try to get you to install programs that change your device or show ads you didn\'t ask for.</string>
+    <string name="danger_once">Okapi opens it this once, in this Tab only, and warns you again the next time.</string>
+    <string name="danger_visit">Visit anyway</string>
     <string name="error_refused_title">Site refused the connection</string>
     <string name="error_refused_body">%1$s didn\'t let Okapi connect. It may be down for now.</string>
     <string name="error_local_network_title">Okapi can\'t reach your network yet</string>
     <string name="error_local_network_body">%1$s is a device on your network, such as a router or a printer. Allow Okapi to reach devices on your local network in Android\'s settings for Okapi, then try again.</string>
     <string name="error_other_title">Page couldn\'t be loaded</string>
     <string name="error_other_body">Something went wrong while loading %1$s.</string>
+    <string name="error_redirect_loop_title">Page isn\'t redirecting properly</string>
+    <string name="error_redirect_loop_body">%1$s keeps sending Okapi from one address to another, so the page never loads. Clearing the site\'s cookies and site data often fixes this.</string>
+    <string name="error_proxy_title">Proxy server isn\'t answering</string>
+    <string name="error_proxy_body">Okapi couldn\'t reach the proxy server this device\'s network uses, so it couldn\'t open %1$s. Check the proxy in Android\'s Wi-Fi or VPN settings.</string>
+    <string name="error_bad_content_title">Page can\'t be shown</string>
+    <string name="error_bad_content_body">%1$s sent a damaged page, or a kind of file it isn\'t allowed to send, so Okapi didn\'t show it. Try again later.</string>
+    <string name="error_secure_failed_title">Secure connection failed</string>
+    <string name="error_secure_failed_body">Okapi couldn\'t set up a secure connection with %1$s, so it didn\'t open the page. The site may use an outdated or broken kind of encryption.</string>
     <string name="error_try_again">Try again</string>
     <string name="error_go_back">Go back</string>
     <string name="backup">Backup</string>
@@ -618,7 +636,7 @@
         <item quantity="other">The backup lets %1$d sites use the camera, microphone or location without asking: %2$s</item>
     </plurals>
     <!-- %1$s is the changed settings, one per line. -->
-    <string name="backup_replace_settings">These settings change:\n%1$s</string>
+    <string name="backup_replace_settings_title">These settings change:</string>
     <string name="search_history">Search history</string>
     <string name="search_bookmarks">Search bookmarks</string>
     <string name="clear_search">Clear search</string>
@@ -662,6 +680,8 @@
     <string name="download_of_size">%1$s of %2$s</string>
     <string name="perm_site_and_subdomains">%1$s and its subdomains</string>
     <string name="extension_from_addons">From addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla doesn\'t review this extension\'s updates.</string>
+    <string name="content_blocker_trust_shared">Sites you trust here are trusted in every Profile it works in.</string>
     <string name="extension_from_site">Offered by %1$s, not addons.mozilla.org. Add it only if you trust that site.</string>
     <string name="extension_from_file">Not from addons.mozilla.org. Add it only if you trust where the file came from.</string>
     <!-- Locks (SPEC, "Locks") -->
@@ -673,6 +693,8 @@
     <string name="password_manager_explanation">Okapi keeps no passwords. This app saves and fills them through Android Autofill.</string>
     <string name="password_manager_none_explanation">None is chosen, so sign-ins aren\'t saved. Okapi keeps no passwords. Tap to choose one in Android\'s settings.</string>
     <string name="password_manager_none">None</string>
+    <string name="private_password_fill">Password manager in Private Tabs</string>
+    <string name="private_password_fill_explanation">Lets your password manager fill passwords in Private Tabs. It then learns the sites you sign in to there, but never gets what you type, and is never offered to save it.</string>
     <string name="lock_needs_screen_lock">Set a screen lock in Android\'s settings first</string>
     <string name="profile_locked">%1$s is locked</string>
     <string name="private_tabs_locked">Private Tabs are locked</string>
@@ -714,6 +736,7 @@
     <string name="connection_secure_body">What you send to this site, such as passwords or card numbers, is encrypted on its way, so others on the network can\'t read it.</string>
     <string name="connection_partly_secure_body">Parts of this page, such as images, come over a connection others on the network can read or change.</string>
     <string name="connection_not_secure_body">Others on the network can read or change what you send to this site and what it shows you. Don\'t type passwords or card numbers here.</string>
+    <string name="connection_fell_back">Okapi asks every site for a secure connection first. %1$s had none, so the page opened over http.</string>
     <string name="certificate">Certificate</string>
     <string name="certificate_issued_to">Issued to</string>
     <string name="certificate_issued_by">Issued by</string>
@@ -790,11 +813,12 @@
     <string name="image_not_available">This image couldn\'t be loaded</string>
     <!-- Secure connections (SPEC, "Secure connections"). -->
     <string name="https_only">Only secure connections</string>
-    <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi still tries https first.</string>
+    <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi tries https first, and a site that doesn\'t answer over https opens over http, marked Not secure, unless it had a secure connection before.</string>
     <string name="trust_device_certificates">Trust certificates installed on this device</string>
     <string name="trust_device_certificates_explanation">Off unless you turn it on. A certificate authority installed in Android\'s settings, by you, your work or your school, can then vouch for any site, and whoever holds its key can read and change your secure pages. Turn it on only when a network you trust needs it.</string>
     <string name="error_http_only_title">No secure connection</string>
     <string name="error_http_only_body">%1$s doesn\'t offer a secure connection, so Okapi didn\'t open it. Over http, anyone on the network can read and change the page and what you send.</string>
+    <string name="error_was_secure_body">%1$s opened over a secure connection before in this Profile, but it has none now, so Okapi didn\'t open it. Someone on this network may be blocking it. Over http, anyone on the network can read and change the page and what you send.</string>
     <string name="error_open_insecure">Continue over http</string>
     <!-- Global Privacy Control (SPEC, "Global Privacy Control"). -->
     <string name="global_privacy_control">Tell sites not to sell or share my data</string>
@@ -878,7 +902,7 @@
     <string name="block_fingerprinters">Block fingerprinters</string>
     <!-- The print job of a Private Tab's page, which Android shows in its notification (SPEC, "Private Tabs"). -->
     <string name="print_private_name">Okapi page</string>
-    <string name="hide_cookie_notices_explanation">Opens uBlock Origin\'s list of cookie notices. Tap Subscribe, and it hides them on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing.</string>
+    <string name="hide_cookie_notices_explanation">Hides the notices of common cookie consent tools on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing and refuse nothing. If a site waits for an answer, turn this off for it in Site settings.</string>
     <!-- Custom Tabs and web apps (SPEC, "Custom Tabs", "Web apps"). -->
     <string name="open_in_okapi">Open in Okapi</string>
     <string name="custom_tab_full_height">Show the page full height</string>
@@ -935,7 +959,7 @@
     <string name="edit_search_engine">Edit %1$s</string>
     <string name="search_keyword_hint">Type a search engine\'s keyword and a space to search with it once, such as @bing cats.</string>
     <string name="cookie_offer_title">Hide cookie notices?</string>
-    <string name="cookie_offer_text">uBlock Origin can hide cookie notices on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing. To hide them, tap Subscribe on the page that opens. Settings keeps this choice under Safety.</string>
+    <string name="cookie_offer_text">Okapi can hide the notices of common cookie consent tools on every site, in every Profile. Hiding a notice answers nothing, so you agree to nothing and refuse nothing. Settings keeps this choice under Safety.</string>
     <string name="cookie_offer_keep">Keep them</string>
     <string name="cookie_offer_hide">Hide them</string>
     <string name="reading_copy_note">This page didn\'t load, so this is the copy Okapi kept when you added it to the reading list. It may be out of date. Close Reader view to try again.</string>
@@ -969,6 +993,7 @@
     <string name="recording_locked">In a locked Profile</string>
     <string name="recording_stop">Stop</string>
     <string name="popup_blocked">Blocked a pop-up from %1$s</string>
+    <string name="passkey_notice">%1$s offers a passkey, which Okapi can\'t use yet. Sign in with your password or another way the site offers, or use another browser for the passkey.</string>
     <string name="site_setting_popups">Pop-ups</string>
     <string name="error_certificate_details">Details</string>
     <string name="certificate_problem_title">%1$s has a certificate Okapi doesn\'t trust</string>
@@ -987,6 +1012,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Clear cookies and site data</string>
     <string name="site_data_cleared">Cookies and site data cleared</string>
+    <string name="capture_lost">The page\'s file field closed while the camera was open, so Okapi deleted the photo or video. Choose the file again on the page.</string>
     <string name="clear_site_data_title">Clear cookies and site data for %1$s?</string>
     <string name="clear_site_data_body">You\'ll be signed out of %1$s in this Profile, and what it saved here is deleted. Other Profiles keep theirs.</string>
     <string name="clear_site_data_body_private">You\'ll be signed out of %1$s in your Private Tabs, and what it saved there is deleted.</string>
@@ -1013,6 +1039,10 @@
     <string name="autoplay">Autoplay</string>
     <string name="autoplay_blocked">Autoplay blocked on this page</string>
     <string name="autoplay_explanation">What a site\'s video and sound may play by themselves, in every Profile. A site\'s own choice in Site settings comes first.</string>
+    <string name="site_permissions">Site permissions</string>
+    <string name="site_permissions_explanation">A site asks before it uses these. Tick one to refuse it to every site you haven\'t answered, without asking, in every Profile. A site\'s own choice in Site settings comes first.</string>
+    <string name="site_permissions_all_ask">Sites ask first</string>
+    <string name="site_permissions_blocked">Refused without asking: %1$s</string>
     <string name="autoplay_allow_all">Allow audio and video</string>
     <string name="autoplay_block_on_cellular">Block audio and video on mobile data only</string>
     <string name="autoplay_block_audible">Block audio only</string>

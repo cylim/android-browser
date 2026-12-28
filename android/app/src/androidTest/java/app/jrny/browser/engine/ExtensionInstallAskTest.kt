@@ -77,4 +77,28 @@ class ExtensionInstallAskTest {
         Thread.sleep(3_000)
         assertEquals(1, server.fetches("/sent.xpi"))
     }
+
+    /**
+     * The person asks for a page that is slow to come. Meanwhile the page still shown sends the
+     * Tab, from a timer, to an extension with a tracking parameter. The Tab loads the address again
+     * without it, and that load stays the page's, though the person's own load was in progress:
+     * the engine fetches the file once, to show it, and never again to install it.
+     */
+    @Test
+    fun anExtensionAPageSendsWithATrackingParameterWhileThePersonsLoadWaitsIsDropped() = TestServer(
+        mapOf(
+            "/start" to "<title>start</title><script>setTimeout(() => location = '/sent.xpi?mkt_tok=1', 2500)</script>",
+            "/slow" to "slow:6000:<title>slow</title>",
+            "/sent.xpi" to "xpi:not an extension",
+        ),
+    ).use { server ->
+        val page = newTab()
+        onMain { page.load(server.url("/start")) }
+        await("the first page", timeoutMs = 30_000) { page.title == "start" && !page.isLoading }
+        onMain { page.load(server.url("/slow")) }
+        await("the page sent the file", timeoutMs = 30_000) { server.fetches("/sent.xpi") >= 1 }
+        Thread.sleep(3_000)
+        assertEquals(1, server.fetches("/sent.xpi"))
+        assertEquals(0, server.fetches("/sent.xpi?mkt_tok=1"))
+    }
 }

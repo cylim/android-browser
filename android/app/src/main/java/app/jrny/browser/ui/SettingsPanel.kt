@@ -124,8 +124,6 @@ fun SettingsPanel(
     onTranslations: () -> Unit = {},
     /** Opens a web address in a new Tab of the Active Profile: the privacy policy, the source code. */
     onOpenWeb: (String) -> Unit = {},
-    /** Opens uBlock Origin's cookie notice list to subscribe to; null while it is off or removed. */
-    onCookieNotices: (() -> Unit)? = null,
 ) {
     val settings = ui.settings
     var clearing by remember(profileId) { mutableStateOf(false) }
@@ -149,6 +147,14 @@ fun SettingsPanel(
                 choosingAutoplay = false
             },
             onDismiss = { choosingAutoplay = false },
+        )
+    }
+    var choosingPermissions by remember { mutableStateOf(false) }
+    if (choosingPermissions) {
+        SitePermissionsDialog(
+            settings.blockedPermissions,
+            onChange = { blocked -> ui.update { it.copy(blockedPermissions = blocked) } },
+            onDismiss = { choosingPermissions = false },
         )
     }
     var choosingPush by remember { mutableStateOf(false) }
@@ -317,15 +323,12 @@ fun SettingsPanel(
                 checked = settings.globalPrivacyControl,
                 tag = "setting-gpc",
             ) { on -> ui.update { it.copy(globalPrivacyControl = on) } }
-            if (onCookieNotices != null) {
-                Link(
-                    title = R.string.hide_cookie_notices,
-                    explanation = stringResource(R.string.hide_cookie_notices_explanation),
-                    value = "",
-                    tag = "setting-cookie-notices",
-                    onClick = onCookieNotices,
-                )
-            }
+            Toggle(
+                title = R.string.hide_cookie_notices,
+                explanation = stringResource(R.string.hide_cookie_notices_explanation),
+                checked = settings.hideCookieNotices,
+                tag = "setting-cookie-notices",
+            ) { on -> ui.update { it.copy(hideCookieNotices = on) } }
             Toggle(
                 title = R.string.lock_private_tabs,
                 explanation = stringResource(if (ui.canLock || settings.lockPrivateTabs) R.string.lock_private_tabs_explanation else R.string.lock_needs_screen_lock),
@@ -334,6 +337,12 @@ fun SettingsPanel(
                 enabled = ui.canLock || settings.lockPrivateTabs,
             ) { on -> ui.lockPrivateTabs(on) }
             PasswordManagerRow()
+            Toggle(
+                title = R.string.private_password_fill,
+                explanation = stringResource(R.string.private_password_fill_explanation),
+                checked = settings.privatePasswordFill,
+                tag = "setting-private-password-fill",
+            ) { on -> ui.update { it.copy(privatePasswordFill = on) } }
 
             Section(R.string.theme)
             Searchable(stringResource(R.string.theme), stringResource(R.string.theme_system), stringResource(R.string.theme_light), stringResource(R.string.theme_dark)) { Column(Modifier.selectableGroup()) {
@@ -420,6 +429,13 @@ fun SettingsPanel(
                 value = "",
                 tag = "setting-autoplay",
                 onClick = { choosingAutoplay = true },
+            )
+            Link(
+                title = R.string.site_permissions,
+                explanation = sitePermissionsSummary(settings.blockedPermissions),
+                value = "",
+                tag = "setting-site-permissions",
+                onClick = { choosingPermissions = true },
             )
             Link(
                 title = R.string.translations,

@@ -57,6 +57,7 @@
     <string name="start_page_private_end">最後のプライベートタブを閉じると、その Cookie とサイトのストレージは消去されます。アプリを閉じると、プライベートタブは戻りません。</string>
     <string name="start_page_private_downloads">ダウンロードしたファイルは端末に保存されますが、プロファイルのダウンロード一覧には載りません。</string>
     <string name="start_page_private_passwords">パスワードマネージャーはここでパスワードを入力も保存もしないため、プライベートタブで開くサイトを知ることはありません。ログインするには、パスワードマネージャーからパスワードをコピーしてください。</string>
+    <string name="start_page_private_passwords_filled">設定で選んだとおり、パスワード マネージャーはここでパスワードを入力できるため、ログインするサイトを知ります。ここで入力した内容は受け取らず、何も保存しません。</string>
     <string name="start_page_first_run_title">固定タブと最近のページがここに表示されます</string>
     <string name="start_page_first_run_pin">ページを固定するには、タブリストでそのタブを長押しして「タブを固定」を選びます。ページメニューからブックマークしても、そのタブが固定されます。</string>
     <string name="start_page_first_run_profiles">%1$s はプロファイルです。ログイン、履歴、ブックマークはその中だけに保たれます。同じサイトで別のアカウントを使うには、アバターをタップしてプロファイルを追加してください。</string>
@@ -343,6 +344,8 @@
     <string name="site_setting_microphone">マイク</string>
     <string name="site_setting_location">現在地</string>
     <string name="site_setting_notifications">通知</string>
+    <string name="site_setting_protected_content">保護されたコンテンツ (DRM)</string>
+    <string name="permission_ask_protected_content">%1$s に保護されたコンテンツ (DRM)、たとえばストリーミングサイトの映画の再生を許可しますか?</string>
     <string name="web_notification_channel">サイトからの通知</string>
     <string name="web_notification_public">サイトが通知を送りました</string>
     <string name="web_notification_locked">ロックされたプロファイルのサイトに通知があります</string>
@@ -368,6 +371,7 @@
     <string name="http_auth_title">%1$s にログイン</string>
     <string name="http_auth_realm">サイトからのメッセージ:「%1$s」</string>
     <string name="http_auth_not_kept">ここに入力した内容を Okapi は保存しません。パスワード マネージャーで入力できます。</string>
+    <string name="http_auth_not_kept_private">ここに入力した内容を Okapi は保存しません。プライベートタブでは、パスワード マネージャーは入力しません。</string>
     <string name="http_auth_failed">ユーザー名またはパスワードが正しくありませんでした。もう一度お試しください。</string>
     <string name="http_auth_other_site">%1$s が %2$s のページ内から求めています。</string>
     <string name="http_auth_unencrypted">このログイン情報は暗号化されずに送信されます。同じネットワークの他の人が読み取れます。</string>
@@ -512,12 +516,26 @@
     <string name="error_insecure_body">これが本当に %1$s であることを Okapi は確認できなかったため、ページを開きませんでした。送信内容を誰かが読み取ろうとしている可能性があります。</string>
     <string name="error_dangerous_title">危険なサイト</string>
     <string name="error_dangerous_body">Safe Browsing は %1$s を、情報を盗んだり端末に害を与えたりするサイトとして報告しています。Okapi は開きませんでした。</string>
+    <string name="danger_title">それでも %1$s にアクセスしますか?</string>
+    <string name="danger_phishing">Safe Browsing はこのサイトを詐欺サイトとして報告しています。信頼できるサイトになりすまして、パスワードやカード番号などの情報を盗もうとする可能性があります。</string>
+    <string name="danger_malware">Safe Browsing はこのサイトをマルウェアを広めるサイトとして報告しています。情報を盗んだり端末に損害を与えたりするプログラムをインストールしようとする可能性があります。</string>
+    <string name="danger_unwanted">Safe Browsing はこのサイトを望ましくないソフトウェアのサイトとして報告しています。端末を変更したり、頼んでいない広告を表示したりするプログラムをインストールさせようとする可能性があります。</string>
+    <string name="danger_once">Okapi は今回だけ、このタブでのみ開き、次回はまた警告します。</string>
+    <string name="danger_visit">それでもアクセス</string>
     <string name="error_refused_title">サイトが接続を拒否しました</string>
     <string name="error_refused_body">%1$s は Okapi の接続を許可しませんでした。一時的に停止している可能性があります。</string>
     <string name="error_local_network_title">Okapi はまだネットワークに接続できません</string>
     <string name="error_local_network_body">%1$s はルーターやプリンターなど、ネットワーク上のデバイスです。Android の Okapi の設定で、ローカル ネットワーク上のデバイスへのアクセスを Okapi に許可してから、もう一度お試しください。</string>
     <string name="error_other_title">ページを読み込めませんでした</string>
     <string name="error_other_body">%1$s の読み込み中に問題が発生しました。</string>
+    <string name="error_redirect_loop_title">ページが正しくリダイレクトされません</string>
+    <string name="error_redirect_loop_body">%1$s が Okapi をアドレスからアドレスへ送り続けるため、ページが読み込まれません。サイトの Cookie とサイトデータを消去すると直ることがよくあります。</string>
+    <string name="error_proxy_title">プロキシサーバーが応答しません</string>
+    <string name="error_proxy_body">Okapi はこの端末のネットワークが使うプロキシサーバーに接続できなかったため、%1$s を開けませんでした。Android の Wi-Fi または VPN の設定でプロキシを確認してください。</string>
+    <string name="error_bad_content_title">ページを表示できません</string>
+    <string name="error_bad_content_body">%1$s が壊れたページか、送ることが許されていない種類のファイルを送ってきたため、Okapi は表示しませんでした。後でもう一度お試しください。</string>
+    <string name="error_secure_failed_title">安全な接続に失敗しました</string>
+    <string name="error_secure_failed_body">Okapi は %1$s との安全な接続を確立できなかったため、ページを開きませんでした。サイトが古いか壊れた暗号化方式を使っている可能性があります。</string>
     <string name="error_try_again">再試行</string>
     <string name="error_go_back">戻る</string>
     <string name="backup">バックアップ</string>
@@ -579,7 +597,7 @@
     <plurals name="backup_allows_sites">
         <item quantity="other">このバックアップは %1$d 個のサイトに、確認なしでカメラ、マイク、現在地の使用を許可します: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">次の設定が変わります:\n%1$s</string>
+    <string name="backup_replace_settings_title">次の設定が変わります:</string>
     <string name="search_history">履歴を検索</string>
     <string name="search_bookmarks">ブックマークを検索</string>
     <string name="clear_search">検索を消去</string>
@@ -622,6 +640,8 @@
     <string name="download_of_size">%2$s 中 %1$s</string>
     <string name="perm_site_and_subdomains">%1$s とそのサブドメイン</string>
     <string name="extension_from_addons">addons.mozilla.org から</string>
+    <string name="extension_not_reviewed">Mozilla はこの拡張機能の更新を審査していません。</string>
+    <string name="content_blocker_trust_shared">ここで信頼したサイトは、これが動作するすべてのプロファイルで信頼されます。</string>
     <string name="extension_from_site">addons.mozilla.org ではなく %1$s が提供しています。そのサイトを信頼できる場合にだけ追加してください。</string>
     <string name="extension_from_file">addons.mozilla.org のものではありません。ファイルの入手元を信頼できる場合にだけ追加してください。</string>
     <string name="lock_profile">このプロファイルをロック</string>
@@ -632,6 +652,8 @@
     <string name="password_manager_explanation">Okapi はパスワードを保存しません。このアプリが Android の自動入力でパスワードを保存し、入力します。</string>
     <string name="password_manager_none_explanation">選択されていないため、ログイン情報は保存されません。Okapi はパスワードを保存しません。タップして Android の設定で選択します。</string>
     <string name="password_manager_none">なし</string>
+    <string name="private_password_fill">プライベートタブでのパスワード マネージャー</string>
+    <string name="private_password_fill_explanation">プライベートタブでパスワード マネージャーがパスワードを入力できるようにします。パスワード マネージャーはそこでログインするサイトを知りますが、入力した内容は受け取らず、保存を勧められることもありません。</string>
     <string name="lock_needs_screen_lock">先に Android の設定で画面ロックを設定してください</string>
     <string name="profile_locked">%1$s はロックされています</string>
     <string name="private_tabs_locked">プライベートタブはロックされています</string>
@@ -668,6 +690,7 @@
     <string name="connection_secure_body">パスワードやカード番号など、このサイトに送る内容は途中で暗号化されるため、ネットワーク上のほかの人には読めません。</string>
     <string name="connection_partly_secure_body">画像など、このページの一部は、ネットワーク上のほかの人が読んだり変更したりできる接続で届いています。</string>
     <string name="connection_not_secure_body">このサイトに送る内容とサイトが表示する内容は、ネットワーク上のほかの人が読んだり変更したりできます。ここにパスワードやカード番号を入力しないでください。</string>
+    <string name="connection_fell_back">Okapi はまずすべてのサイトに安全な接続を求めます。%1$s には安全な接続がなかったため、ページは http で開きました。</string>
     <string name="certificate">証明書</string>
     <string name="certificate_issued_to">発行先</string>
     <string name="certificate_issued_by">発行元</string>
@@ -741,11 +764,12 @@
     <string name="stop_page_dialogs">このサイトにこれ以上ダイアログを表示させない</string>
     <string name="image_not_available">この画像を読み込めませんでした</string>
     <string name="https_only">安全な接続のみ</string>
-    <string name="https_only_explanation">ページは常に https で開きます。安全な接続がないサイトは、http で続行すると選ぶまで開きません。オフでも、Okapi はまず https を試します。</string>
+    <string name="https_only_explanation">ページは常に https で開きます。安全な接続がないサイトは、http で続行すると選ぶまで開きません。オフの場合、Okapi はまず https を試し、https で応答しないサイトは「安全ではありません」と表示して http で開きます。以前に安全な接続があったサイトは除きます。</string>
     <string name="trust_device_certificates">このデバイスにインストールされた証明書を信頼する</string>
     <string name="trust_device_certificates_explanation">オンにするまではオフです。オンにすると、あなたや職場、学校が Android の設定にインストールした認証局がどのサイトでも保証でき、その鍵を持つ人は安全なページを読んだり変えたりできます。信頼できるネットワークで必要なときだけオンにしてください。</string>
     <string name="error_http_only_title">安全な接続がありません</string>
     <string name="error_http_only_body">%1$s は安全な接続を提供していないため、Okapi は開きませんでした。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>
+    <string name="error_was_secure_body">%1$s はこのプロファイルで以前は安全な接続で開きましたが、今は安全な接続がないため、Okapi は開きませんでした。このネットワーク上の誰かがブロックしている可能性があります。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>
     <string name="error_open_insecure">http で続行</string>
     <string name="global_privacy_control">データを販売・共有しないようサイトに伝える</string>
     <string name="global_privacy_control_explanation">すべてのページに Global Privacy Control を送ります。カリフォルニアなど一部の地域では、法律でサイトにこれに従う義務があります。プライベートタブは常に送ります。</string>
@@ -820,7 +844,7 @@
     <string name="hide_cookie_notices">Cookie の通知を隠す</string>
     <string name="block_fingerprinters">フィンガープリンターをブロック</string>
     <string name="print_private_name">Okapi のページ</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin の Cookie 通知リストを開きます。[購読] をタップすると、すべてのプロファイルのすべてのサイトで通知が隠されます。通知を隠しても何にも回答しないので、何にも同意しません。</string>
+    <string name="hide_cookie_notices_explanation">すべてのプロファイルのすべてのサイトで、よく使われる Cookie 同意ツールの通知を隠します。通知を隠しても何にも回答しないので、何にも同意せず、何も拒否しません。回答を待つサイトがあれば、サイト設定でそのサイトだけオフにしてください。</string>
     <string name="open_in_okapi">Okapi で開く</string>
     <string name="custom_tab_full_height">ページを全高で表示</string>
     <string name="custom_tab_back_to_sheet">ページを小さく表示</string>
@@ -872,7 +896,7 @@
     <string name="edit_search_engine">%1$s を編集</string>
     <string name="search_keyword_hint">検索エンジンのキーワードとスペースを入力すると、その検索エンジンで一度だけ検索します（例: @bing cats）。</string>
     <string name="cookie_offer_title">Cookie の通知を隠しますか？</string>
-    <string name="cookie_offer_text">uBlock Origin は、すべてのプロファイルのすべてのサイトで Cookie の通知を隠せます。通知を隠しても何にも回答しないので、何にも同意しません。隠すには、開いたページで [購読] をタップします。この選択は設定の [安全] にあります。</string>
+    <string name="cookie_offer_text">Okapi は、すべてのプロファイルのすべてのサイトで、よく使われる Cookie 同意ツールの通知を隠せます。通知を隠しても何にも回答しないので、何にも同意せず、何も拒否しません。この選択は設定の [安全] にあります。</string>
     <string name="cookie_offer_keep">隠さない</string>
     <string name="cookie_offer_hide">隠す</string>
     <string name="reading_copy_note">このページは読み込めなかったため、リーディングリストに追加したときに Okapi が保存したコピーを表示しています。内容が古い場合があります。もう一度試すには、リーダー表示を閉じてください。</string>
@@ -906,6 +930,7 @@
     <string name="recording_locked">ロックされたプロファイルで</string>
     <string name="recording_stop">停止</string>
     <string name="popup_blocked">%1$s のポップアップをブロックしました</string>
+    <string name="passkey_notice">%1$s はパスキーでのログインを提供していますが、Okapi はまだパスキーを使えません。パスワードかサイトが提供する別の方法でログインするか、パスキーには別のブラウザーを使ってください。</string>
     <string name="site_setting_popups">ポップアップ</string>
     <string name="error_certificate_details">詳細</string>
     <string name="certificate_problem_title">%1$s の証明書は Okapi が信頼していないものです</string>
@@ -924,6 +949,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookie とサイトデータを消去</string>
     <string name="site_data_cleared">Cookie とサイトデータを消去しました</string>
+    <string name="capture_lost">カメラを開いている間にページのファイル欄が閉じたため、Okapi は写真または動画を削除しました。ページでもう一度ファイルを選んでください。</string>
     <string name="clear_site_data_title">%1$s の Cookie とサイトデータを消去しますか？</string>
     <string name="clear_site_data_body">このプロファイルで %1$s からログアウトし、サイトがここに保存したデータは削除されます。ほかのプロファイルのデータはそのまま残ります。</string>
     <string name="clear_site_data_body_private">プライベートタブで %1$s からログアウトし、サイトがそこに保存したデータは削除されます。</string>
@@ -949,6 +975,10 @@
     <string name="autoplay">自動再生</string>
     <string name="autoplay_blocked">このページの自動再生をブロックしました</string>
     <string name="autoplay_explanation">サイトの動画と音声のうち、自動で再生してよいもの。すべてのプロファイルに適用されます。サイト設定でそのサイトに決めた選択が優先されます。</string>
+    <string name="site_permissions">サイトの許可</string>
+    <string name="site_permissions_explanation">サイトはこれらを使う前に確認します。チェックすると、まだ回答していないすべてのサイトに、確認せずに拒否します。すべてのプロファイルに適用されます。サイト設定でそのサイトに決めた選択が優先されます。</string>
+    <string name="site_permissions_all_ask">サイトは先に確認します</string>
+    <string name="site_permissions_blocked">確認せずに拒否: %1$s</string>
     <string name="autoplay_allow_all">音声と動画を許可</string>
     <string name="autoplay_block_on_cellular">モバイルデータ通信時のみ音声と動画をブロック</string>
     <string name="autoplay_block_audible">音声のみブロック</string>

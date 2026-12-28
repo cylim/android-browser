@@ -1,5 +1,6 @@
 package app.jrny.browser.tab
 
+import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -107,6 +108,8 @@ class Tab(
     private val scriptsBlockedFor: (SiteOrigin) -> Boolean = { false },
     /** False for a site whose pages the Profile never offers to translate (SPEC, "Translate pages"). */
     private val translationOfferedFor: (SiteOrigin) -> Boolean = { true },
+    /** Whether the site's cookie notices are hidden, as its Site settings or Settings say (SPEC, "Cookie notices"). */
+    private val cookieNoticesHiddenFor: (SiteOrigin) -> Boolean = { false },
     /** The zoom the Tab's Profile keeps for [SiteOrigin], in percent, or null for none (SPEC, "Zoom"). */
     private val zoomFor: (SiteOrigin) -> Int? = { null },
     /** Whether the app's theme is dark, and pages darkened when they have no dark theme of their own (SPEC, "Dark pages"). */
@@ -151,7 +154,7 @@ class Tab(
             val failed = url
             val kind = loadError
             if (newTheme && loadFailed && kind != null && failed != null) {
-                val page = ErrorPages.page(context, failed, kind, value.theme, colorOf(), certificateDetails = refusedCertificate != null)
+                val page = ErrorPages.page(context, failed, kind, value.theme, colorOf(), certificateDetails = refusedCertificate != null, wasSecure = failedWasSecure)
                 session.load(GeckoSession.Loader().uri(page).flags(GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY))
             }
         }
@@ -226,6 +229,12 @@ class Tab(
         if (wanted == zoom) return
         zoom = wanted
         bridge.zoom(wanted)
+    }
+
+    /** Settings or the Profile's Site settings changed "Hide cookie notices": the shown page follows at once. */
+    fun cookieChoicesChanged() {
+        val origin = SiteOrigin.of(loadedUrl ?: return) ?: return
+        bridge.hideCookieNotices(cookieNoticesHiddenFor(origin))
     }
 
     private fun wantsDesktop(origin: SiteOrigin?): Boolean = origin != null && (desktopHere[origin] ?: desktopFor(origin))
@@ -605,6 +614,27 @@ class Tab(
     /** True once the person dismissed [blockedPopup]: the page's next pop-ups stay blocked without a notice. */
     private var popupNoticeDismissed = false
 
+    /**
+     * The site of the shown page while its sign-in field offers a passkey, which Okapi can't use:
+     * told under the page until the person dismisses it or the page goes (SPEC, "Passkeys").
+     * The site is the one the engine shows, never one the page names.
+     */
+    var passkeyNotice: SiteOrigin? by mutableStateOf(null)
+        private set
+
+    /** The sites whose passkey notice the person dismissed in this Tab, kept in memory only. */
+    private val passkeyNoticeDismissed = mutableSetOf<SiteOrigin>()
+
+    fun dismissPasskeyNotice() {
+        passkeyNotice?.let(passkeyNoticeDismissed::add)
+        passkeyNotice = null
+    }
+
+    private fun passkeyFieldEntered() {
+        val origin = SiteOrigin.of(loadedUrl ?: return) ?: return
+        if (origin !in passkeyNoticeDismissed) passkeyNotice = origin
+    }
+
     /** The person dismissed [blockedPopup]: it stays blocked. */
     fun dismissBlockedPopup() = answerBlockedPopup(open = false)
 
@@ -971,6 +1001,49 @@ class Tab(
         certificateAsk = null
     }
 
+    /**
+     * True while "Clear cookies and site data", tapped on the page of a site that redirects in a
+     * loop, asks the person to confirm (SPEC, "Error pages").
+     */
+    var clearDataAsk by mutableStateOf(false)
+        private set
+
+    fun closeClearDataAsk() {
+        clearDataAsk = false
+    }
+
+    /** Whether the failed page's error page says the site was reached securely before, so a new theme keeps that text. */
+    private var failedWasSecure = false
+
+    /** The site Safe Browsing stopped, while its error page shows, or null. */
+    private var dangerousSite: DangerousSite? = null
+
+    /**
+     * What Safe Browsing reports the stopped site for, shown after "Details" on its error page,
+     * with "Visit anyway" as the second step (SPEC, "Error pages"). Only Okapi's own error page,
+     * in the Tab's own session, opens it.
+     */
+    var dangerAsk: DangerousSite? by mutableStateOf(null)
+        private set
+
+    internal fun showDangerDetails() {
+        dangerAsk = dangerousSite?.takeIf { loadFailed }
+    }
+
+    fun closeDangerAsk() {
+        dangerAsk = null
+    }
+
+    /**
+     * "Visit anyway": the stopped page loads once past Safe Browsing, in this Tab, in place of its
+     * error page. Nothing is kept, so the next load of the site, here or anywhere, is checked again.
+     */
+    fun visitDangerousOnce() {
+        val site = dangerAsk ?: return
+        dangerAsk = null
+        if (loadFailed && url == site.url) start(site.url) { loadInto(session, site.url, replace = true, pastSafeBrowsing = true) }
+    }
+
     /** Shows the error page of [refused], as the engine would have, for a page it would let through. */
     private fun refuseCertificate(refused: RefusedPage) {
         closeReader()
@@ -1227,12 +1300,16 @@ class Tab(
      * Loads [address], which the person or Okapi asked for. GeckoView refuses a `data:` page at
      * the top of a Tab unless the load says it may: only pages can't open one by themselves.
      * With [replace], the page takes the place of the one shown in Back and Forward.
+     * With [pastSafeBrowsing], the engine doesn't check the address against its lists for this
+     * load. GeckoView 162 leaves that flag out of the annotation on Loader.flags, hence the suppression.
      */
-    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false) {
+    @SuppressLint("WrongConstant")
+    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false, pastSafeBrowsing: Boolean = false) {
         // A load still on its way, such as a restored page, must not arrive after this one.
         target.stop()
         var flags = if (address.startsWith("data:", ignoreCase = true)) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE
         if (replace) flags = flags or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY
+        if (pastSafeBrowsing) flags = flags or GeckoSession.LOAD_FLAGS_BYPASS_CLASSIFIER
         target.load(GeckoSession.Loader().uri(address).flags(flags))
     }
 
@@ -1330,6 +1407,8 @@ class Tab(
         zoomFor = { page -> wantsZoom(SiteOrigin.of(page)) },
         onOpenBehind = { address -> if (WebAddress.isWebAddress(address)) onOpenBehind(this, address) },
         onPasswordField = { field -> reportedPasswordField = field },
+        onPasskeyField = ::passkeyFieldEntered,
+        cookieNoticesFor = { page -> WebAddress.isWebAddress(page) && SiteOrigin.of(page)?.let(cookieNoticesHiddenFor) == true },
     ).also { it.dark = dark.pages }
 
     /** A session for the Tab's page, which reports its loading, scrolling and history. */
@@ -1566,14 +1645,16 @@ class Tab(
 
     /**
      * "Continue over http" on the error page of a site without a secure connection, while "Only
-     * secure connections" is on: the site may use http in this Profile's store until the app's
-     * process ends, and its page loads again (SPEC, "Secure connections"). Only while an error
-     * page shows.
+     * secure connections" is on or the Profile reached the site over https before: the site may
+     * use http in this Profile's store until the app's process ends, and in this Tab without
+     * being sent to https, and its page loads again (SPEC, "Secure connections"). Only while an
+     * error page shows.
      */
     internal fun continueOverHttp() {
         // The engine names the failed page by its http address or by the https one it tried.
         fun insecureFailed(): String? = url?.takeIf { loadFailed && WebAddress.isWebAddress(it) }?.let { "http:" + it.substringAfter(':') }
         val insecure = insecureFailed() ?: return
+        insecureChosen = SecureBefore.httpsOriginOf(insecure)
         InsecureSites.allow(insecure, profile) { allowed -> if (allowed && insecureFailed() == insecure) load(insecure) }
     }
 
@@ -1608,6 +1689,15 @@ class Tab(
             if (from == session && request.hasUserGesture) main.post(::showCertificateDetails)
             return GeckoResult.deny()
         }
+        if (request.uri == ErrorPages.DANGER_DETAILS) {
+            if (from == session && request.hasUserGesture) main.post(::showDangerDetails)
+            return GeckoResult.deny()
+        }
+        // Only asks: the dialog's "Clear" is the person's second step.
+        if (request.uri == ErrorPages.CLEAR_SITE_DATA) {
+            if (from == session && request.hasUserGesture) main.post { clearDataAsk = loadFailed && loadError == ErrorPages.Kind.RedirectLoop }
+            return GeckoResult.deny()
+        }
         if (loadsHere(request.uri)) {
             // A load into a new window is its Tab's, which gets its own mode when it opens.
             if (request.target == NavigationDelegate.TARGET_WINDOW_NEW) return GeckoResult.allow()
@@ -1625,41 +1715,33 @@ class Tab(
                     return GeckoResult.deny()
                 }
             }
-            // A tapped link or a redirect loads without its tracking parameters (SPEC, "Tracking
-            // parameters"). The engine's own stripping would fetch its list from Mozilla's servers.
-            // The page chose the link, so its address waits for its page, as any link's does.
-            if (from == session && (request.hasUserGesture || request.isRedirect) && WebAddress.isWebAddress(request.uri)) {
-                val clean = TrackingParameters.strip(request.uri)
-                if (clean != request.uri) {
-                    // Still the person's only when they tapped it, or it redirects their own load.
-                    val byPerson = request.hasUserGesture || personLoadUri != null
-                    val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
-                    main.post {
-                        if (from != session) return@post
-                        start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) }
-                        tappedLoad = tapped
-                        if (tapped) offerAppFor(clean)
+            // An http address of a site the Profile reached over https before opens over https
+            // only: the engine's HTTPS-First would fall back to http by itself when someone on the
+            // network blocks the site's https (SPEC, "Secure connections"). Until the person
+            // continues over http on the error page. A site whose own https sends to http, after
+            // Okapi sent it there, gets its http page, or the two would send each other on forever.
+            val secureOrigin = SecureBefore.httpsOriginOf(request.uri)
+            val bouncedBack = request.isRedirect && upgradedFrom?.let(SecureBefore::httpsOriginOf) == secureOrigin
+            if (from == session && secureOrigin != null && secureOrigin != insecureChosen && !bouncedBack &&
+                request.target == NavigationDelegate.TARGET_WINDOW_CURRENT
+            ) {
+                val answer = GeckoResult<AllowOrDeny>()
+                SecureBefore.check(profile, secureOrigin) { before ->
+                    when {
+                        from != session -> answer.complete(AllowOrDeny.DENY)
+                        before -> {
+                            answer.complete(AllowOrDeny.DENY)
+                            val secure = "https:" + request.uri.substringAfter(':')
+                            val byPerson = request.hasUserGesture || personLoadUri != null
+                            start(secure, shown = false, byPerson = byPerson) { loadInto(session, secure) }
+                            upgradedFrom = request.uri
+                        }
+                        else -> decidePage(from, request).accept({ answer.complete(it) }, { answer.complete(AllowOrDeny.DENY) })
                     }
-                    return GeckoResult.deny()
                 }
+                return answer
             }
-            // A load Okapi started, from an address the person typed or Tab.load, comes with no
-            // gesture: start() has already marked it as the person's.
-            if (from == session && request.isDirectNavigation && !request.isRedirect) {
-                nextLoadByPerson = false
-            } else if (from == session && !request.isRedirect) {
-                nextLoadByPerson = request.hasUserGesture
-                personLoadUri = request.uri.takeIf { request.hasUserGesture }
-                tappedLoad = request.hasUserGesture
-            } else if (from == session && personLoadUri != null) {
-                personLoadUri = request.uri
-            }
-            if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
-            applyScripts(from, request.uri)
-            if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
-            // At the first start, until uBlock Origin holds the page's requests itself.
-            if (!WebAddress.isWebAddress(request.uri)) return GeckoResult.allow()
-            return ContentBlockerStart.allow { waits -> if (from == session) waitsForContentBlocker = waits }
+            return decidePage(from, request)
         }
         val scheme = schemeOf(request.uri)
         if (HandoffRules.isForAnotherApp(scheme)) {
@@ -1672,6 +1754,56 @@ class Tab(
         return GeckoResult.deny()
     }
 
+    /**
+     * The http address Okapi sent to https instead, as its Profile reached the site over https
+     * before, until another page starts. Its failure is told as a site that has no secure connection.
+     */
+    private var upgradedFrom: String? = null
+
+    /** The https origin whose http address the person chose to open on the error page, in this Tab. */
+    private var insecureChosen: String? = null
+
+    /** Decides the load of a web page that loads here, as [decideLoad] found it (SPEC, "Tracking parameters"). */
+    private fun decidePage(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
+        // A tapped link, a redirect and a load the page starts by itself go without their
+        // tracking parameters (SPEC, "Tracking parameters"); an address Okapi loads, such as one
+        // typed, goes as asked. The engine's own stripping would fetch its list from Mozilla's
+        // servers. The page chose the link, so its address waits for its page, as any link's does.
+        if (from == session && (request.hasUserGesture || request.isRedirect || !request.isDirectNavigation) && WebAddress.isWebAddress(request.uri)) {
+            val clean = TrackingParameters.strip(request.uri)
+            if (clean != request.uri) {
+                // Still the person's only when they tapped it, or it redirects their own load: a
+                // load the page's script started isn't, even while the page it leaves was theirs.
+                val byPerson = request.hasUserGesture || (request.isRedirect && personLoadUri != null)
+                val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
+                main.post {
+                    if (from != session) return@post
+                    start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) }
+                    tappedLoad = tapped
+                    if (tapped) offerAppFor(clean)
+                }
+                return GeckoResult.deny()
+            }
+        }
+        // A load Okapi started, from an address the person typed or Tab.load, comes with no
+        // gesture: start() has already marked it as the person's.
+        if (from == session && request.isDirectNavigation && !request.isRedirect) {
+            nextLoadByPerson = false
+        } else if (from == session && !request.isRedirect) {
+            nextLoadByPerson = request.hasUserGesture
+            personLoadUri = request.uri.takeIf { request.hasUserGesture }
+            tappedLoad = request.hasUserGesture
+        } else if (from == session && personLoadUri != null) {
+            personLoadUri = request.uri
+        }
+        if (WebAddress.isWebAddress(request.uri)) applyMode(from, wantsDesktop(SiteOrigin.of(request.uri)))
+        applyScripts(from, request.uri)
+        if (from == session && tappedLoad && (request.hasUserGesture || request.isRedirect)) offerAppFor(request.uri)
+        // At the first start, until uBlock Origin holds the page's requests itself.
+        if (!WebAddress.isWebAddress(request.uri)) return GeckoResult.allow()
+        return ContentBlockerStart.allow { waits -> if (from == session) waitsForContentBlocker = waits }
+    }
+
     /** Navigation of the Tab's page. */
     private inner class PageNavigation : NavigationDelegate, ShownPage {
         override fun shownAddress(): String? = loadedUrl?.takeIf { it == url && !pageStarting && !loadFailed }
@@ -1679,8 +1811,26 @@ class Tab(
         override fun onLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> =
             decideLoad(session, request)
 
-        override fun onSubframeLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> =
-            if (loadsHere(request.uri) || request.uri.startsWith("about:")) GeckoResult.allow() else GeckoResult.deny()
+        override fun onSubframeLoadRequest(session: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> = when {
+            loadsHere(request.uri) || request.uri.startsWith("about:") -> GeckoResult.allow()
+            schemeOf(request.uri) == "moz-extension" -> extensionFrame(request)
+            else -> GeckoResult.deny()
+        }
+
+        /**
+         * A frame of an extension's page, as a password manager draws its menu in a page: only an
+         * extension's script may put it there, and only a page its `web_accessible_resources` let
+         * the page load (SPEC, "Extensions"). The engine names a page that asks for one itself,
+         * and none for an extension's script.
+         */
+        private fun extensionFrame(request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
+            val trigger = request.triggerUri
+            if (trigger != null && schemeOf(trigger) != "moz-extension") return GeckoResult.deny()
+            val source = trigger ?: url?.takeIf(WebAddress::isWebAddress) ?: return GeckoResult.deny()
+            val answer = GeckoResult<AllowOrDeny>()
+            InsecureSites.webAccessible(request.uri, source) { answer.complete(if (it) AllowOrDeny.ALLOW else AllowOrDeny.DENY) }
+            return answer
+        }
 
         override fun onLocationChange(session: GeckoSession, url: String?, perms: MutableList<PermissionDelegate.ContentPermission>, hasUserGesture: Boolean) {
             if (session != this@Tab.session || url == null || !loadsHere(url)) return
@@ -1754,15 +1904,25 @@ class Tab(
             if (session != this@Tab.session || uri == null) return null
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
-            loadError = if (LocalNetwork.blocked(context, uri)) ErrorPages.Kind.LocalNetwork else ErrorPages.kindOf(error, ErrorPages.online(context))
+            // The https address Okapi sent an http one of a site reached securely before to.
+            val wasSecure = upgradedFrom?.let { "https:" + it.substringAfter(':') == uri } == true
+            failedWasSecure = wasSecure
+            loadError = when {
+                LocalNetwork.blocked(context, uri) -> ErrorPages.Kind.LocalNetwork
+                // A certificate that isn't trusted is told as that; a connection that isn't secure at all as none.
+                wasSecure && error.code != WebRequestError.ERROR_SECURITY_BAD_CERT -> ErrorPages.Kind.HttpOnly
+                else -> ErrorPages.kindOf(error, ErrorPages.online(context))
+            }
             refusedCertificate = RefusedPage.of(uri, error)
             certificateAsk = null
+            dangerousSite = DangerousSite.of(uri, error)
+            dangerAsk = null
             title = restoringTitle.orEmpty()
             pageStarting = false
             url = uri
             security = null
             onPageChanged(this@Tab)
-            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, dark.theme, colorOf(), certificateDetails = refusedCertificate != null))
+            return GeckoResult.fromValue(ErrorPages.page(context, uri, loadError!!, dark.theme, colorOf(), certificateDetails = refusedCertificate != null, wasSecure = wasSecure))
         }
     }
 
@@ -1775,6 +1935,8 @@ class Tab(
             loadingOwnBlank = url == "about:blank" && this@Tab.url != "about:blank"
             if (loadingOwnBlank) return
             pageStarts++
+            // The https try of an http address ends with this page, or another page comes.
+            if (upgradedFrom?.let { "https:" + it.substringAfter(':') } != url) upgradedFrom = null
             // Reader view belongs to the page that was there, as does whether it has an article.
             closeReader()
             readerable = false
@@ -1788,6 +1950,9 @@ class Tab(
             loadError = null
             refusedCertificate = null
             certificateAsk = null
+            dangerousSite = null
+            dangerAsk = null
+            clearDataAsk = false
             // The page before was seen, unless it sent the person on by itself: the person asked
             // for this one, or tapped a link to it.
             pendingSeen?.let { seen ->
@@ -1818,6 +1983,7 @@ class Tab(
             // So does a blocked pop-up's notice, and its dismissal.
             dismissBlockedPopup()
             popupNoticeDismissed = false
+            passkeyNotice = null
             // A grant for once ends when the page leaves its site.
             val origin = SiteOrigin.of(url)
             if (origin != pageOrigin) allowedOnce.clear()
@@ -2052,8 +2218,16 @@ class Tab(
                     if (!allowed) autoplayBlocked = true
                     answer.complete(if (allowed) allow else deny)
                 }
-                // Protected video (DRM), as on streaming sites.
-                PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> answer.complete(allow)
+                // Protected video (DRM), as on streaming sites: asked, as Firefox does, and kept in
+                // the site's settings like the camera's answer (SPEC, "Site permissions and Site settings").
+                PermissionDelegate.PERMISSION_MEDIA_KEY_SYSTEM_ACCESS -> {
+                    val site = SiteOrigin.of(perm.uri)
+                    if (site == null || !shows(session)) {
+                        answer.complete(deny)
+                    } else {
+                        raise(PermissionAsk(site, setOf(SiteSetting.ProtectedContent), onGrant = { answer.complete(allow) }, onDeny = { answer.complete(deny) }), perm)
+                    }
+                }
                 // A site embedded in the page asks for its own cookies there, under Total Cookie
                 // Protection: the person decides (SPEC, "Data protection"). Sign-in popups get
                 // them from the engine without asking.
@@ -2367,6 +2541,24 @@ class RefusedCertificate(
     val canContinue: Boolean = true,
 ) {
     val problems: List<CertificateExceptions.Problem> get() = CertificateExceptions.problemsOf(certificate, host, category)
+}
+
+/** A page Safe Browsing stopped, at [url] on [host], and what it is reported for. */
+class DangerousSite(val url: String, val host: String, val danger: Danger) {
+    enum class Danger { Deceptive, Malware, Unwanted }
+
+    companion object {
+        /** [uri]'s failed load, when Safe Browsing stopped it, or null for any other error. */
+        fun of(uri: String, error: WebRequestError): DangerousSite? {
+            if (error.category != WebRequestError.ERROR_CATEGORY_SAFEBROWSING) return null
+            val danger = when (error.code) {
+                WebRequestError.ERROR_SAFEBROWSING_PHISHING_URI -> Danger.Deceptive
+                WebRequestError.ERROR_SAFEBROWSING_UNWANTED_URI -> Danger.Unwanted
+                else -> Danger.Malware
+            }
+            return DangerousSite(uri, runCatching { uri.toUri().host }.getOrNull()?.takeIf { it.isNotEmpty() } ?: uri, danger)
+        }
+    }
 }
 
 /** A page at [host] and [port] that didn't open for its certificate. */

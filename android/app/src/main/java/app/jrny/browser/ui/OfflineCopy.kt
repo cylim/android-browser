@@ -34,4 +34,4 @@ fun OfflineCopy(tab: Tab, copyOf: suspend (String) -> Article?, savedPageOf: sus
 }
 
 /** Why a page didn't load when the copy is worth showing: the page itself may be fine. */
-private val UNREACHABLE = setOf(ErrorPages.Kind.Offline, ErrorPages.Kind.TimedOut, ErrorPages.Kind.NotFound, ErrorPages.Kind.Refused)
+private val UNREACHABLE = setOf(ErrorPages.Kind.Offline, ErrorPages.Kind.TimedOut, ErrorPages.Kind.NotFound, ErrorPages.Kind.Refused, ErrorPages.Kind.Proxy)

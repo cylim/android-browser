@@ -34,6 +34,7 @@ internal class PageGeckoView(context: Context) : GeckoView(context) {
 
     override fun releaseSession(): GeckoSession? {
         session?.let(PageSelection::detach)
+        releaseFillOnly(this)
         return super.releaseSession()
     }
 

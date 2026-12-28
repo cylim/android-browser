@@ -61,6 +61,7 @@
     <string name="start_page_private_end">Quando a última aba privada fecha, os cookies e o armazenamento de sites delas são apagados. As abas privadas não voltam depois que o app é fechado.</string>
     <string name="start_page_private_downloads">Os arquivos que você baixa são salvos no dispositivo, mas ficam fora da lista de downloads do perfil.</string>
     <string name="start_page_private_passwords">Seu gerenciador de senhas não preenche nem salva senhas aqui, então ele nunca sabe quais sites você abre em abas privadas. Para entrar, copie a senha dele.</string>
+    <string name="start_page_private_passwords_filled">Seu gerenciador de senhas pode preencher senhas aqui, como você escolheu nas configurações, então ele sabe em quais sites você entra. Ele nunca recebe o que você digita aqui e não salva nada.</string>
     <string name="start_page_first_run_title">Suas abas fixadas e páginas recentes vão aparecer aqui</string>
     <string name="start_page_first_run_pin">Para fixar uma página, toque e segure a aba dela na lista de abas e escolha \"Fixar aba\". Adicionar um favorito pelo menu da página também fixa a aba.</string>
     <string name="start_page_first_run_profiles">%1$s é um perfil. Os logins, o histórico e os favoritos dele ficam dentro dele. Para usar uma segunda conta nos mesmos sites, toque no avatar e adicione outro perfil.</string>
@@ -361,6 +362,8 @@
     <string name="site_setting_microphone">Microfone</string>
     <string name="site_setting_location">Localização</string>
     <string name="site_setting_notifications">Notificações</string>
+    <string name="site_setting_protected_content">Conteúdo protegido (DRM)</string>
+    <string name="permission_ask_protected_content">Deixar %1$s reproduzir conteúdo protegido (DRM), como filmes de um site de streaming?</string>
     <string name="web_notification_channel">Notificações de sites</string>
     <string name="web_notification_public">Um site enviou uma notificação</string>
     <string name="web_notification_locked">Um site em um perfil bloqueado tem uma notificação</string>
@@ -386,6 +389,7 @@
     <string name="http_auth_title">Fazer login em %1$s</string>
     <string name="http_auth_realm">O site diz: \"%1$s\"</string>
     <string name="http_auth_not_kept">O Okapi não guarda o que você digita aqui. Um gerenciador de senhas pode preencher.</string>
+    <string name="http_auth_not_kept_private">O Okapi não guarda o que você digita aqui. Em uma aba privada, um gerenciador de senhas não preenche.</string>
     <string name="http_auth_failed">Esse nome de usuário ou senha não funcionou. Tente de novo.</string>
     <string name="http_auth_other_site">%1$s pede isso de dentro de uma página em %2$s.</string>
     <string name="http_auth_unencrypted">Este login é enviado sem criptografia. Outras pessoas na rede podem lê-lo.</string>
@@ -534,12 +538,26 @@
     <string name="error_insecure_body">O Okapi não conseguiu confirmar que este é mesmo %1$s, então não abriu a página. Alguém pode estar tentando ler o que você envia.</string>
     <string name="error_dangerous_title">Site perigoso</string>
     <string name="error_dangerous_body">O Safe Browsing informa que %1$s rouba informações ou prejudica dispositivos. O Okapi não o abriu.</string>
+    <string name="danger_title">Visitar %1$s mesmo assim?</string>
+    <string name="danger_phishing">O Safe Browsing informa que este site é enganoso. Ele pode se passar por um site em que você confia para obter sua senha, o número do seu cartão ou outros dados.</string>
+    <string name="danger_malware">O Safe Browsing informa que este site espalha malware. Ele pode tentar instalar programas que roubam suas informações ou danificam seu dispositivo.</string>
+    <string name="danger_unwanted">O Safe Browsing informa que este site tem software indesejado. Ele pode tentar fazer você instalar programas que alteram seu dispositivo ou mostram anúncios que você não pediu.</string>
+    <string name="danger_once">O Okapi o abre só desta vez, só nesta aba, e avisa você de novo na próxima vez.</string>
+    <string name="danger_visit">Visitar mesmo assim</string>
     <string name="error_refused_title">O site recusou a conexão</string>
     <string name="error_refused_body">%1$s não deixou o Okapi se conectar. Ele pode estar fora do ar no momento.</string>
     <string name="error_local_network_title">O Okapi ainda não pode acessar sua rede</string>
     <string name="error_local_network_body">%1$s é um dispositivo da sua rede, como um roteador ou uma impressora. Permita que o Okapi acesse dispositivos da sua rede local nas configurações do Android para o Okapi e tente de novo.</string>
     <string name="error_other_title">Não foi possível carregar a página</string>
     <string name="error_other_body">Algo deu errado ao carregar %1$s.</string>
+    <string name="error_redirect_loop_title">A página não está redirecionando corretamente</string>
+    <string name="error_redirect_loop_body">%1$s fica mandando o Okapi de um endereço para outro, então a página nunca carrega. Limpar os cookies e os dados do site costuma resolver.</string>
+    <string name="error_proxy_title">O servidor proxy não está respondendo</string>
+    <string name="error_proxy_body">O Okapi não conseguiu acessar o servidor proxy que a rede deste dispositivo usa, então não pôde abrir %1$s. Confira o proxy nas configurações de Wi-Fi ou VPN do Android.</string>
+    <string name="error_bad_content_title">Não é possível mostrar a página</string>
+    <string name="error_bad_content_body">%1$s enviou uma página danificada, ou um tipo de arquivo que não pode enviar, então o Okapi não a mostrou. Tente de novo mais tarde.</string>
+    <string name="error_secure_failed_title">Falha na conexão segura</string>
+    <string name="error_secure_failed_body">O Okapi não conseguiu estabelecer uma conexão segura com %1$s, então não abriu a página. O site pode usar uma criptografia antiga ou com defeito.</string>
     <string name="error_try_again">Tentar de novo</string>
     <string name="error_go_back">Voltar</string>
     <string name="backup">Backup</string>
@@ -613,7 +631,7 @@
         <item quantity="many">O backup deixa %1$d sites usarem a câmera, o microfone ou a localização sem perguntar: %2$s</item>
         <item quantity="other">O backup deixa %1$d sites usarem a câmera, o microfone ou a localização sem perguntar: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Estas configurações mudam:\n%1$s</string>
+    <string name="backup_replace_settings_title">Estas configurações mudam:</string>
     <string name="search_history">Pesquisar no histórico</string>
     <string name="search_bookmarks">Pesquisar nos favoritos</string>
     <string name="clear_search">Limpar pesquisa</string>
@@ -658,6 +676,8 @@
     <string name="download_of_size">%1$s de %2$s</string>
     <string name="perm_site_and_subdomains">%1$s e seus subdomínios</string>
     <string name="extension_from_addons">De addons.mozilla.org</string>
+    <string name="extension_not_reviewed">A Mozilla não revisa as atualizações desta extensão.</string>
+    <string name="content_blocker_trust_shared">Os sites em que você confia aqui são confiáveis em todos os perfis em que ela funciona.</string>
     <string name="extension_from_site">Oferecida por %1$s, não por addons.mozilla.org. Adicione só se você confia nesse site.</string>
     <string name="extension_from_file">Não é de addons.mozilla.org. Adicione só se você confia na origem do arquivo.</string>
     <string name="lock_profile">Bloquear este perfil</string>
@@ -668,6 +688,8 @@
     <string name="password_manager_explanation">O Okapi não guarda senhas. Este app as salva e preenche pelo preenchimento automático do Android.</string>
     <string name="password_manager_none_explanation">Nenhum foi escolhido, então os logins não são salvos. O Okapi não guarda senhas. Toque para escolher um nas configurações do Android.</string>
     <string name="password_manager_none">Nenhum</string>
+    <string name="private_password_fill">Gerenciador de senhas em abas privadas</string>
+    <string name="private_password_fill_explanation">Permite que seu gerenciador de senhas preencha senhas em abas privadas. Ele passa a saber em quais sites você entra ali, mas nunca recebe o que você digita, nem é oferecido a ele salvar isso.</string>
     <string name="lock_needs_screen_lock">Configure primeiro um bloqueio de tela nas configurações do Android</string>
     <string name="profile_locked">%1$s está bloqueado</string>
     <string name="private_tabs_locked">As abas privadas estão bloqueadas</string>
@@ -706,6 +728,7 @@
     <string name="connection_secure_body">O que você envia a este site, como senhas ou números de cartão, é criptografado no caminho, então outras pessoas na rede não conseguem ler.</string>
     <string name="connection_partly_secure_body">Partes desta página, como imagens, chegam por uma conexão que outras pessoas na rede podem ler ou mudar.</string>
     <string name="connection_not_secure_body">Outras pessoas na rede podem ler ou mudar o que você envia a este site e o que ele mostra. Não digite senhas nem números de cartão aqui.</string>
+    <string name="connection_fell_back">O Okapi pede primeiro uma conexão segura a cada site. %1$s não tinha nenhuma, então a página abriu por http.</string>
     <string name="certificate">Certificado</string>
     <string name="certificate_issued_to">Emitido para</string>
     <string name="certificate_issued_by">Emitido por</string>
@@ -781,11 +804,12 @@
     <string name="stop_page_dialogs">Não deixar este site mostrar mais caixas de diálogo</string>
     <string name="image_not_available">Não foi possível carregar esta imagem</string>
     <string name="https_only">Somente conexões seguras</string>
-    <string name="https_only_explanation">As páginas sempre abrem por https. Um site sem conexão segura não abre até você escolher continuar por http. Desativado, o Okapi ainda tenta https primeiro.</string>
+    <string name="https_only_explanation">As páginas sempre abrem por https. Um site sem conexão segura não abre até você escolher continuar por http. Desativado, o Okapi tenta https primeiro, e um site que não responde por https abre por http, marcado como Não seguro, a menos que já tenha tido uma conexão segura.</string>
     <string name="trust_device_certificates">Confiar nos certificados instalados neste dispositivo</string>
     <string name="trust_device_certificates_explanation">Desativado até você ativar. Uma autoridade certificadora instalada nas configurações do Android, por você, seu trabalho ou sua escola, pode então garantir qualquer site, e quem tem a chave dela pode ler e alterar suas páginas seguras. Ative só quando uma rede em que você confia precisar.</string>
     <string name="error_http_only_title">Sem conexão segura</string>
     <string name="error_http_only_body">%1$s não oferece uma conexão segura, então o Okapi não o abriu. Por http, qualquer pessoa na rede pode ler e mudar a página e o que você envia.</string>
+    <string name="error_was_secure_body">%1$s já abriu com uma conexão segura neste perfil, mas agora não tem nenhuma, então o Okapi não o abriu. Alguém nesta rede pode estar bloqueando. Por http, qualquer pessoa na rede pode ler e alterar a página e o que você envia.</string>
     <string name="error_open_insecure">Continuar por http</string>
     <string name="global_privacy_control">Pedir aos sites que não vendam nem compartilhem meus dados</string>
     <string name="global_privacy_control_explanation">Envia o Global Privacy Control com cada página. Em alguns lugares, como a Califórnia, a lei obriga os sites a segui-lo. As abas privadas sempre o enviam.</string>
@@ -862,7 +886,7 @@
     <string name="hide_cookie_notices">Ocultar avisos de cookies</string>
     <string name="block_fingerprinters">Bloquear impressões digitais do navegador</string>
     <string name="print_private_name">Página do Okapi</string>
-    <string name="hide_cookie_notices_explanation">Abre a lista de avisos de cookies do uBlock Origin. Toque em Assinar, e ele os oculta em todos os sites, em todos os perfis. Ocultar um aviso não responde nada, então você não concorda com nada.</string>
+    <string name="hide_cookie_notices_explanation">Oculta os avisos das ferramentas de consentimento de cookies mais comuns em todos os sites, em todos os perfis. Ocultar um aviso não responde nada, então você não aceita nem recusa nada. Se um site esperar uma resposta, desative isto para ele em Configurações do site.</string>
     <string name="open_in_okapi">Abrir no Okapi</string>
     <string name="custom_tab_full_height">Mostrar a página na altura toda</string>
     <string name="custom_tab_back_to_sheet">Mostrar a página menor</string>
@@ -914,7 +938,7 @@
     <string name="edit_search_engine">Editar %1$s</string>
     <string name="search_keyword_hint">Digite a palavra-chave de um mecanismo de pesquisa e um espaço para pesquisar uma vez com ele, como @bing cats.</string>
     <string name="cookie_offer_title">Ocultar avisos de cookies?</string>
-    <string name="cookie_offer_text">O uBlock Origin pode ocultar avisos de cookies em todos os sites, em todos os perfis. Ocultar um aviso não responde nada, então você não concorda com nada. Para ocultá-los, toque em Assinar na página que abrir. As configurações mantêm esta escolha em Segurança.</string>
+    <string name="cookie_offer_text">O Okapi pode ocultar os avisos das ferramentas de consentimento de cookies mais comuns em todos os sites, em todos os perfis. Ocultar um aviso não responde nada, então você não aceita nem recusa nada. As configurações mantêm esta escolha em Segurança.</string>
     <string name="cookie_offer_keep">Manter</string>
     <string name="cookie_offer_hide">Ocultar</string>
     <string name="reading_copy_note">Esta página não carregou, então esta é a cópia que o Okapi guardou quando você a adicionou à lista de leitura. Ela pode estar desatualizada. Feche o modo de leitura para tentar de novo.</string>
@@ -948,6 +972,7 @@
     <string name="recording_locked">Em um perfil bloqueado</string>
     <string name="recording_stop">Parar</string>
     <string name="popup_blocked">Pop-up de %1$s bloqueado</string>
+    <string name="passkey_notice">%1$s oferece uma chave de acesso, que o Okapi ainda não consegue usar. Entre com sua senha ou de outra forma que o site oferece, ou use outro navegador para a chave de acesso.</string>
     <string name="site_setting_popups">Pop-ups</string>
     <string name="error_certificate_details">Detalhes</string>
     <string name="certificate_problem_title">%1$s tem um certificado em que o Okapi não confia</string>
@@ -966,6 +991,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Limpar cookies e dados do site</string>
     <string name="site_data_cleared">Cookies e dados do site limpos</string>
+    <string name="capture_lost">O campo de arquivo da página fechou enquanto a câmera estava aberta, então o Okapi apagou a foto ou o vídeo. Escolha o arquivo de novo na página.</string>
     <string name="clear_site_data_title">Limpar os cookies e os dados do site %1$s?</string>
     <string name="clear_site_data_body">Você vai sair de %1$s neste perfil, e o que o site salvou aqui será apagado. Os outros perfis mantêm os dados deles.</string>
     <string name="clear_site_data_body_private">Você vai sair de %1$s nas suas abas privadas, e o que o site salvou nelas será apagado.</string>
@@ -993,6 +1019,10 @@
     <string name="autoplay">Reprodução automática</string>
     <string name="autoplay_blocked">Reprodução automática bloqueada nesta página</string>
     <string name="autoplay_explanation">Quais vídeos e sons de um site podem tocar sozinhos, em todos os perfis. A escolha do próprio site em Configurações do site vem primeiro.</string>
+    <string name="site_permissions">Permissões de sites</string>
+    <string name="site_permissions_explanation">Um site pede antes de usar estas permissões. Marque uma para negá-la sem perguntar a todo site que você ainda não respondeu, em todos os perfis. A escolha própria de um site em Configurações do site vem primeiro.</string>
+    <string name="site_permissions_all_ask">Os sites perguntam antes</string>
+    <string name="site_permissions_blocked">Negado sem perguntar: %1$s</string>
     <string name="autoplay_allow_all">Permitir áudio e vídeo</string>
     <string name="autoplay_block_on_cellular">Bloquear áudio e vídeo só em dados móveis</string>
     <string name="autoplay_block_audible">Bloquear só áudio</string>

@@ -337,4 +337,18 @@ class LibraryRepositoryTest {
         /** The median time of one search and one matching, both over 5,000 visits. */
         const val MAX_SEARCH_MS = 250L
     }
+
+    /** Whether a Profile went to a site over https before (SPEC, "Secure connections"): its scheme, host and port, nothing like it. */
+    @Test
+    fun aVisitOverHttpsIsFoundByItsOriginOnly() = runBlocking {
+        history.record(personal, "https://bank.example/login?next=1")
+        history.record(personal, "http://news.example/")
+        val dao = database.history()
+        assertTrue(dao.visited(1, "https://bank.example"))
+        assertEquals(false, dao.visited(1, "https://news.example"))
+        assertEquals(false, dao.visited(1, "https://bank.example:8443"))
+        assertEquals(false, dao.visited(1, "https://bank.ex"))
+        assertEquals(false, dao.visited(1, "https://bank.example.evil"))
+        assertEquals(false, dao.visited(2, "https://bank.example"))
+    }
 }

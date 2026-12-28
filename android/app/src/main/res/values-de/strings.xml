@@ -59,6 +59,7 @@
     <string name="start_page_private_end">Wenn der letzte private Tab geschlossen wird, werden ihre Cookies und ihr Website-Speicher gelöscht. Private Tabs kommen nach dem Schließen der App nicht zurück.</string>
     <string name="start_page_private_downloads">Heruntergeladene Dateien werden auf dem Gerät gespeichert, aber nicht in die Download-Liste des Profils aufgenommen.</string>
     <string name="start_page_private_passwords">Dein Passwortmanager füllt hier keine Passwörter aus und speichert keine, so erfährt er nie, welche Websites du in privaten Tabs öffnest. Kopiere zum Anmelden das Passwort aus ihm.</string>
+    <string name="start_page_private_passwords_filled">Dein Passwortmanager kann hier Passwörter ausfüllen, wie du es in den Einstellungen gewählt hast, und erfährt so, bei welchen Websites du dich anmeldest. Was du hier eingibst, bekommt er nie, und er speichert nichts.</string>
     <string name="start_page_first_run_title">Hier erscheinen deine angehefteten Tabs und zuletzt besuchten Seiten</string>
     <string name="start_page_first_run_pin">Um eine Seite anzuheften, halte ihren Tab in der Tab-Liste gedrückt und wähle \"Tab anheften\". Ein Lesezeichen im Seitenmenü heftet ihren Tab ebenfalls an.</string>
     <string name="start_page_first_run_profiles">%1$s ist ein Profil. Seine Anmeldungen, sein Verlauf und seine Lesezeichen bleiben darin. Für ein zweites Konto auf denselben Websites tippe auf den Avatar und füge ein weiteres Profil hinzu.</string>
@@ -352,6 +353,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Standort</string>
     <string name="site_setting_notifications">Benachrichtigungen</string>
+    <string name="site_setting_protected_content">Geschützte Inhalte (DRM)</string>
+    <string name="permission_ask_protected_content">Darf %1$s geschützte Inhalte (DRM) abspielen, etwa Filme auf einer Streaming-Website?</string>
     <string name="web_notification_channel">Benachrichtigungen von Websites</string>
     <string name="web_notification_public">Eine Website hat eine Benachrichtigung gesendet</string>
     <string name="web_notification_locked">Eine Website in einem gesperrten Profil hat eine Benachrichtigung</string>
@@ -377,6 +380,7 @@
     <string name="http_auth_title">Bei %1$s anmelden</string>
     <string name="http_auth_realm">Die Website sagt: „%1$s“</string>
     <string name="http_auth_not_kept">Okapi behält nicht, was du hier eingibst. Ein Passwortmanager kann es ausfüllen.</string>
+    <string name="http_auth_not_kept_private">Okapi behält nicht, was du hier eingibst. In einem privaten Tab füllt ein Passwortmanager es nicht aus.</string>
     <string name="http_auth_failed">Benutzername oder Passwort hat nicht funktioniert. Versuche es noch einmal.</string>
     <string name="http_auth_other_site">%1$s fragt aus einer Seite auf %2$s heraus.</string>
     <string name="http_auth_unencrypted">Diese Anmeldung wird unverschlüsselt gesendet. Andere im Netzwerk können sie lesen.</string>
@@ -523,12 +527,26 @@
     <string name="error_insecure_body">Okapi konnte nicht bestätigen, dass dies wirklich %1$s ist, und hat die Seite daher nicht geöffnet. Vielleicht versucht jemand mitzulesen, was du sendest.</string>
     <string name="error_dangerous_title">Gefährliche Website</string>
     <string name="error_dangerous_body">Safe Browsing meldet %1$s, weil sie Daten stiehlt oder Geräten schadet. Okapi hat sie nicht geöffnet.</string>
+    <string name="danger_title">%1$s trotzdem besuchen?</string>
+    <string name="danger_phishing">Safe Browsing meldet diese Website als betrügerisch. Sie gibt sich womöglich als eine Website aus, der du vertraust, um an dein Passwort, deine Kartennummer oder andere Daten zu kommen.</string>
+    <string name="danger_malware">Safe Browsing meldet diese Website, weil sie Schadsoftware verbreitet. Sie versucht womöglich, Programme zu installieren, die deine Daten stehlen oder deinem Gerät schaden.</string>
+    <string name="danger_unwanted">Safe Browsing meldet diese Website wegen unerwünschter Software. Sie versucht womöglich, dich Programme installieren zu lassen, die dein Gerät verändern oder ungefragt Werbung zeigen.</string>
+    <string name="danger_once">Okapi öffnet sie nur dieses eine Mal, nur in diesem Tab, und warnt dich beim nächsten Mal wieder.</string>
+    <string name="danger_visit">Trotzdem besuchen</string>
     <string name="error_refused_title">Website hat die Verbindung abgelehnt</string>
     <string name="error_refused_body">%1$s hat Okapi keine Verbindung erlaubt. Sie ist vielleicht gerade nicht erreichbar.</string>
     <string name="error_local_network_title">Okapi kann dein Netzwerk noch nicht erreichen</string>
     <string name="error_local_network_body">%1$s ist ein Gerät in deinem Netzwerk, etwa ein Router oder ein Drucker. Erlaube Okapi in den Android-Einstellungen für Okapi, Geräte in deinem lokalen Netzwerk zu erreichen, und versuche es dann noch einmal.</string>
     <string name="error_other_title">Seite konnte nicht geladen werden</string>
     <string name="error_other_body">Beim Laden von %1$s ist etwas schiefgegangen.</string>
+    <string name="error_redirect_loop_title">Die Seite leitet nicht richtig weiter</string>
+    <string name="error_redirect_loop_body">%1$s schickt Okapi immer wieder von einer Adresse zur nächsten, deshalb lädt die Seite nie. Oft hilft es, die Cookies und Website-Daten der Website zu löschen.</string>
+    <string name="error_proxy_title">Der Proxyserver antwortet nicht</string>
+    <string name="error_proxy_body">Okapi hat den Proxyserver nicht erreicht, den das Netzwerk dieses Geräts nutzt, und konnte %1$s daher nicht öffnen. Prüfe den Proxy in den WLAN- oder VPN-Einstellungen von Android.</string>
+    <string name="error_bad_content_title">Seite kann nicht angezeigt werden</string>
+    <string name="error_bad_content_body">%1$s hat eine beschädigte Seite oder eine Dateiart geschickt, die sie nicht schicken darf, deshalb hat Okapi sie nicht angezeigt. Versuche es später noch einmal.</string>
+    <string name="error_secure_failed_title">Sichere Verbindung fehlgeschlagen</string>
+    <string name="error_secure_failed_body">Okapi konnte keine sichere Verbindung mit %1$s aufbauen und hat die Seite daher nicht geöffnet. Die Website nutzt womöglich eine veraltete oder fehlerhafte Verschlüsselung.</string>
     <string name="error_try_again">Erneut versuchen</string>
     <string name="error_go_back">Zurück</string>
     <string name="backup">Sicherung</string>
@@ -596,7 +614,7 @@
         <item quantity="one">Die Sicherung lässt %1$d Website ohne Nachfrage Kamera, Mikrofon oder Standort verwenden: %2$s</item>
         <item quantity="other">Die Sicherung lässt %1$d Websites ohne Nachfrage Kamera, Mikrofon oder Standort verwenden: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Diese Einstellungen ändern sich:\n%1$s</string>
+    <string name="backup_replace_settings_title">Diese Einstellungen ändern sich:</string>
     <string name="search_history">Verlauf durchsuchen</string>
     <string name="search_bookmarks">Lesezeichen durchsuchen</string>
     <string name="clear_search">Suche leeren</string>
@@ -640,6 +658,8 @@
     <string name="download_of_size">%1$s von %2$s</string>
     <string name="perm_site_and_subdomains">%1$s und seine Subdomains</string>
     <string name="extension_from_addons">Von addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla prüft die Updates dieser Erweiterung nicht.</string>
+    <string name="content_blocker_trust_shared">Websites, denen du hier vertraust, gelten in jedem Profil als vertrauenswürdig, in dem sie läuft.</string>
     <string name="extension_from_site">Angeboten von %1$s, nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du dieser Website vertraust.</string>
     <string name="extension_from_file">Nicht von addons.mozilla.org. Füge sie nur hinzu, wenn du der Herkunft der Datei vertraust.</string>
     <string name="lock_profile">Dieses Profil sperren</string>
@@ -650,6 +670,8 @@
     <string name="password_manager_explanation">Okapi speichert keine Passwörter. Diese App speichert und füllt sie über Android Autofill aus.</string>
     <string name="password_manager_none_explanation">Keiner ist ausgewählt, daher werden Anmeldungen nicht gespeichert. Okapi speichert keine Passwörter. Tippe, um einen in den Android-Einstellungen auszuwählen.</string>
     <string name="password_manager_none">Keiner</string>
+    <string name="private_password_fill">Passwortmanager in privaten Tabs</string>
+    <string name="private_password_fill_explanation">Lässt deinen Passwortmanager Passwörter in privaten Tabs ausfüllen. Er erfährt dann, bei welchen Websites du dich dort anmeldest, bekommt aber nie, was du eingibst, und es wird ihm nie zum Speichern angeboten.</string>
     <string name="lock_needs_screen_lock">Richte zuerst in den Android-Einstellungen eine Displaysperre ein</string>
     <string name="profile_locked">%1$s ist gesperrt</string>
     <string name="private_tabs_locked">Private Tabs sind gesperrt</string>
@@ -687,6 +709,7 @@
     <string name="connection_secure_body">Was du an diese Website sendest, etwa Passwörter oder Kartennummern, wird unterwegs verschlüsselt, sodass andere im Netzwerk es nicht lesen können.</string>
     <string name="connection_partly_secure_body">Teile dieser Seite, etwa Bilder, kommen über eine Verbindung, die andere im Netzwerk lesen oder ändern können.</string>
     <string name="connection_not_secure_body">Andere im Netzwerk können lesen oder ändern, was du an diese Website sendest und was sie dir zeigt. Gib hier keine Passwörter oder Kartennummern ein.</string>
+    <string name="connection_fell_back">Okapi fragt jede Website zuerst nach einer sicheren Verbindung. %1$s hatte keine, daher wurde die Seite über http geöffnet.</string>
     <string name="certificate">Zertifikat</string>
     <string name="certificate_issued_to">Ausgestellt für</string>
     <string name="certificate_issued_by">Ausgestellt von</string>
@@ -761,11 +784,12 @@
     <string name="stop_page_dialogs">Diese Website keine weiteren Dialoge zeigen lassen</string>
     <string name="image_not_available">Dieses Bild konnte nicht geladen werden</string>
     <string name="https_only">Nur sichere Verbindungen</string>
-    <string name="https_only_explanation">Seiten öffnen sich immer über https. Eine Website ohne sichere Verbindung öffnet sich erst, wenn du wählst, über http fortzufahren. Ist dies aus, versucht Okapi trotzdem zuerst https.</string>
+    <string name="https_only_explanation">Seiten öffnen sich immer über https. Eine Website ohne sichere Verbindung öffnet sich erst, wenn du wählst, über http fortzufahren. Ist dies aus, versucht Okapi zuerst https, und eine Website, die über https nicht antwortet, öffnet sich über http, markiert als Nicht sicher, außer sie hatte schon einmal eine sichere Verbindung.</string>
     <string name="trust_device_certificates">Auf diesem Gerät installierten Zertifikaten vertrauen</string>
     <string name="trust_device_certificates_explanation">Aus, bis du es einschaltest. Eine Zertifizierungsstelle, die du, deine Arbeit oder deine Schule in den Android-Einstellungen installiert hat, kann dann für jede Website bürgen, und wer ihren Schlüssel hat, kann deine sicheren Seiten lesen und ändern. Schalte es nur ein, wenn ein Netzwerk, dem du vertraust, es braucht.</string>
     <string name="error_http_only_title">Keine sichere Verbindung</string>
     <string name="error_http_only_body">%1$s bietet keine sichere Verbindung, daher hat Okapi die Website nicht geöffnet. Über http kann jeder im Netzwerk die Seite und was du sendest lesen und ändern.</string>
+    <string name="error_was_secure_body">%1$s wurde in diesem Profil schon über eine sichere Verbindung geöffnet, hat jetzt aber keine, daher hat Okapi die Website nicht geöffnet. Vielleicht blockiert sie jemand in diesem Netzwerk. Über http kann jeder im Netzwerk die Seite und was du sendest lesen und ändern.</string>
     <string name="error_open_insecure">Über http fortfahren</string>
     <string name="global_privacy_control">Websites sagen, meine Daten nicht zu verkaufen oder weiterzugeben</string>
     <string name="global_privacy_control_explanation">Sendet Global Privacy Control mit jeder Seite. An manchen Orten, etwa in Kalifornien, verpflichtet das Gesetz Websites, sich daran zu halten. Private Tabs senden es immer.</string>
@@ -841,7 +865,7 @@
     <string name="hide_cookie_notices">Cookie-Hinweise ausblenden</string>
     <string name="block_fingerprinters">Fingerprinter blockieren</string>
     <string name="print_private_name">Okapi-Seite</string>
-    <string name="hide_cookie_notices_explanation">Öffnet die Liste der Cookie-Hinweise von uBlock Origin. Tippe auf Abonnieren, und es blendet sie auf jeder Website aus, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu.</string>
+    <string name="hide_cookie_notices_explanation">Blendet die Hinweise gängiger Cookie-Zustimmungstools auf jeder Website aus, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu und lehnst nichts ab. Wartet eine Website auf eine Antwort, schalte es für sie in den Website-Einstellungen aus.</string>
     <string name="open_in_okapi">In Okapi öffnen</string>
     <string name="custom_tab_full_height">Seite in voller Höhe zeigen</string>
     <string name="custom_tab_back_to_sheet">Seite kleiner zeigen</string>
@@ -893,7 +917,7 @@
     <string name="edit_search_engine">%1$s bearbeiten</string>
     <string name="search_keyword_hint">Tippe das Stichwort einer Suchmaschine und ein Leerzeichen, um einmal mit ihr zu suchen, etwa @bing cats.</string>
     <string name="cookie_offer_title">Cookie-Hinweise ausblenden?</string>
-    <string name="cookie_offer_text">uBlock Origin kann Cookie-Hinweise auf jeder Website ausblenden, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu. Tippe dazu auf der Seite, die sich öffnet, auf Abonnieren. Die Einstellungen behalten diese Wahl unter Sicherheit.</string>
+    <string name="cookie_offer_text">Okapi kann die Hinweise gängiger Cookie-Zustimmungstools auf jeder Website ausblenden, in jedem Profil. Ein ausgeblendeter Hinweis beantwortet nichts, also stimmst du nichts zu und lehnst nichts ab. Die Einstellungen behalten diese Wahl unter Sicherheit.</string>
     <string name="cookie_offer_keep">Behalten</string>
     <string name="cookie_offer_hide">Ausblenden</string>
     <string name="reading_copy_note">Diese Seite wurde nicht geladen. Das ist die Kopie, die Okapi behalten hat, als du sie zur Leseliste hinzugefügt hast. Sie ist vielleicht nicht mehr aktuell. Schließe die Leseansicht, um es noch einmal zu versuchen.</string>
@@ -927,6 +951,7 @@
     <string name="recording_locked">In einem gesperrten Profil</string>
     <string name="recording_stop">Beenden</string>
     <string name="popup_blocked">Pop-up von %1$s blockiert</string>
+    <string name="passkey_notice">%1$s bietet einen Passkey an, den Okapi noch nicht nutzen kann. Melde dich mit deinem Passwort oder auf einem anderen Weg an, den die Website anbietet, oder nutze für den Passkey einen anderen Browser.</string>
     <string name="site_setting_popups">Pop-ups</string>
     <string name="error_certificate_details">Details</string>
     <string name="certificate_problem_title">%1$s hat ein Zertifikat, dem Okapi nicht vertraut</string>
@@ -945,6 +970,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Cookies und Website-Daten löschen</string>
     <string name="site_data_cleared">Cookies und Website-Daten gelöscht</string>
+    <string name="capture_lost">Das Dateifeld der Seite wurde geschlossen, während die Kamera offen war, deshalb hat Okapi das Foto oder Video gelöscht. Wähle die Datei auf der Seite noch einmal aus.</string>
     <string name="clear_site_data_title">Cookies und Website-Daten von %1$s löschen?</string>
     <string name="clear_site_data_body">Du wirst in diesem Profil von %1$s abgemeldet, und was die Website hier gespeichert hat, wird gelöscht. Andere Profile behalten ihre Daten.</string>
     <string name="clear_site_data_body_private">Du wirst in deinen privaten Tabs von %1$s abgemeldet, und was die Website dort gespeichert hat, wird gelöscht.</string>
@@ -971,6 +997,10 @@
     <string name="autoplay">Automatische Wiedergabe</string>
     <string name="autoplay_blocked">Automatische Wiedergabe auf dieser Seite blockiert</string>
     <string name="autoplay_explanation">Welche Videos und Töne einer Website von selbst abspielen dürfen, in jedem Profil. Die eigene Wahl einer Website in den Website-Einstellungen geht vor.</string>
+    <string name="site_permissions">Website-Berechtigungen</string>
+    <string name="site_permissions_explanation">Eine Website fragt, bevor sie diese nutzt. Hake eines an, um es jeder Website, der du nicht geantwortet hast, ohne Nachfrage zu verweigern, in jedem Profil. Die eigene Wahl einer Website in den Website-Einstellungen geht vor.</string>
+    <string name="site_permissions_all_ask">Websites fragen zuerst</string>
+    <string name="site_permissions_blocked">Ohne Nachfrage verweigert: %1$s</string>
     <string name="autoplay_allow_all">Ton und Video erlauben</string>
     <string name="autoplay_block_on_cellular">Ton und Video nur bei mobilen Daten blockieren</string>
     <string name="autoplay_block_audible">Nur Ton blockieren</string>

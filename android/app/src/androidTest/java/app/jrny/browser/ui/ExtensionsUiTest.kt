@@ -89,6 +89,8 @@ class ExtensionsUiTest {
         compose.onNodeWithTag("menu-extension-${ublock.id}").performScrollTo().performClick()
         compose.waitUntil(15_000) { Extensions.popup != null }
         compose.onNodeWithTag("extension-popup").assertIsDisplayed()
+        // uBlock Origin's sites trusted in one Profile are trusted in the others it works in.
+        compose.onNodeWithText("Sites you trust here are trusted in every Profile it works in.").assertIsDisplayed()
 
         Espresso.pressBack()
         compose.waitUntil(5_000) { Extensions.popup == null }
@@ -166,6 +168,9 @@ class ExtensionsUiTest {
         compose.runOnUiThread { Extensions.install(ublock.location) }
         compose.waitUntil(30_000) { Extensions.ask != null }
         compose.onNodeWithTag("extension-add-dialog").assertIsDisplayed()
+        // uBlock Origin is in Mozilla's Recommended program, as its file's signature says.
+        assertTrue("recommended", (Extensions.ask as ExtensionAsk.Add).recommended)
+        compose.onNodeWithTag("extension-not-reviewed").assertDoesNotExist()
         compose.onNodeWithTag("extension-permissions").assertIsDisplayed()
         // A file in the APK, not addons.mozilla.org: the dialog says so.
         compose.onNodeWithText("Not from addons.mozilla.org. Add it only if you trust where the file came from.").assertIsDisplayed()

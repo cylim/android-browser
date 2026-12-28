@@ -74,12 +74,36 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun theOfferToHideCookieNoticesIsAnsweredOnceForGood() {
-        assertEquals(false, SettingsRepository(preferences).cookieOfferAnswered)
-        SettingsRepository(preferences).cookieOfferAnswered = true
-        // As after the app restarts. It is no setting, so a backup's settings never bring it back.
-        assertEquals(true, SettingsRepository(preferences).cookieOfferAnswered)
-        assertEquals(Settings(), SettingsRepository(preferences).settings.value)
+    fun aNewInstallHidesCookieNoticesAndHasNothingToAsk() {
+        val repository = SettingsRepository(preferences)
+        assertEquals(true, repository.settings.value.hideCookieNotices)
+        assertEquals(true, repository.cookieOfferAnswered)
+        assertEquals(Settings(), repository.settings.value)
+    }
+
+    @Test
+    fun anInstallFromBeforeIsAskedAndNotChanged() {
+        val repository = SettingsRepository(preferences, existingInstall = true)
+        assertEquals(false, repository.settings.value.hideCookieNotices)
+        assertEquals(false, repository.cookieOfferAnswered)
+        repository.cookieOfferAnswered = true
+        // As after the app restarts, now as an update. It is no setting, so a backup's settings never bring it back.
+        assertEquals(true, SettingsRepository(preferences, existingInstall = true).cookieOfferAnswered)
+        assertEquals(Settings(hideCookieNotices = false), SettingsRepository(preferences, existingInstall = true).settings.value)
+    }
+
+    @Test
+    fun settingsKeptFromBeforeMeanAnInstallFromBefore() {
+        preferences.edit().putString("theme", "Dark").commit()
+        assertEquals(false, SettingsRepository(preferences).settings.value.hideCookieNotices)
+    }
+
+    @Test
+    fun settingHideCookieNoticesAnswersTheOffer() {
+        val repository = SettingsRepository(preferences, existingInstall = true)
+        repository.update { it.copy(hideCookieNotices = true) }
+        assertEquals(true, repository.cookieOfferAnswered)
+        assertEquals(true, SettingsRepository(preferences).settings.value.hideCookieNotices)
     }
 
     @Test

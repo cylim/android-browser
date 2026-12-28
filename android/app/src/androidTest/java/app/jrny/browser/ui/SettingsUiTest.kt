@@ -262,6 +262,7 @@ class SettingsUiTest {
             "setting-pull-to-refresh" to "Pages",
             "setting-desktop-everywhere" to "Pages",
             "setting-autoplay" to "Pages",
+            "setting-site-permissions" to "Pages",
             "setting-translations" to "Pages",
             "setting-sync" to "Sync",
             "setting-export-backup" to "Backup",
@@ -310,6 +311,21 @@ class SettingsUiTest {
         compose.onNodeWithTag("autoplay-dialog").assertDoesNotExist()
         assertEquals(app.jrny.browser.site.Autoplay.BlockAll, settings.autoplay)
         compose.onNodeWithTag("setting-autoplay").assert(hasText("Block audio and video", substring = true))
+    }
+
+    /** Every site asks until a permission is ticked there, which then refuses it to every site without an answer. */
+    @Test
+    fun sitePermissionsAskUntilOneIsBlockedForEverySite() {
+        show(PHONE_PORTRAIT)
+        openSettings()
+        compose.onNodeWithTag("setting-site-permissions").performScrollTo().assert(hasText("Sites ask first", substring = true)).performClick()
+        compose.onNodeWithTag("site-permissions-location").assertIsOff().performClick()
+        compose.onNodeWithTag("site-permissions-notifications").performClick()
+        compose.onNodeWithTag("site-permissions-location").assertIsOn()
+        assertEquals(setOf(app.jrny.browser.site.SiteSetting.Location, app.jrny.browser.site.SiteSetting.Notifications), settings.blockedPermissions)
+        compose.onNodeWithText("Done").performClick()
+        compose.onNodeWithTag("site-permissions-dialog").assertDoesNotExist()
+        compose.onNodeWithTag("setting-site-permissions").assert(hasText("Refused without asking: Notifications and Location", substring = true))
     }
 
     @Test
@@ -421,8 +437,9 @@ class SettingsUiTest {
         compose.onNodeWithTag("setting-https-only").performScrollTo().assertIsOff().performClick()
         compose.onNodeWithTag("setting-gpc").performScrollTo().assertIsOn().performClick()
         compose.onNodeWithTag("setting-device-certificates").performScrollTo().assertIsOff().performClick()
+        compose.onNodeWithTag("setting-cookie-notices").performScrollTo().assertIsOn().performClick()
 
-        assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true, httpsOnly = true, globalPrivacyControl = false, trustDeviceCertificates = true), settings)
+        assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true, httpsOnly = true, globalPrivacyControl = false, hideCookieNotices = false, trustDeviceCertificates = true), settings)
         compose.onNodeWithTag("setting-compact-tabs").assertIsOn()
         compose.onNodeWithTag("engine-DuckDuckGo").performScrollTo().assertIsSelected()
         compose.onNodeWithTag("setting-suggestions").assertIsOff()

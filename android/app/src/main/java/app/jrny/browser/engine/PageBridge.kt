@@ -31,6 +31,9 @@ class PageFile(val bytes: ByteArray, val mimeType: String)
  * - copy the page as it is shown, for "Save page" ([savePage]);
  * - hear a link the person middle-clicked or Ctrl+clicked with a mouse ([onOpenBehind]);
  * - hear whether the page has a password field, and the person types in one ([onPasswordField]);
+ * - hide the notices of the common cookie consent tools, answering nothing ([hideCookieNotices]);
+ * - hear the checkout fields of the form the person is in, and fill them, for Android Autofill ([PageFields]);
+ * - hear that the person entered a sign-in field that offers a passkey ([onPasskeyField]);
  * - in debug builds only, run a test's script in the content script's world ([evaluate]).
  *
  * Use it on the main thread, where GeckoView calls it too.
@@ -43,6 +46,10 @@ class PageBridge(
     private val onOpenBehind: (address: String) -> Unit = {},
     /** The page's password field, as it changes; a new page starts with none. */
     private val onPasswordField: (PasswordField) -> Unit = {},
+    /** Whether the page at an address gets its cookie notices hidden, which each page hears as it starts (SPEC, "Cookie notices"). */
+    private val cookieNoticesFor: (page: String) -> Boolean = { false },
+    /** The person entered a sign-in field that offers a passkey, which Okapi can't use (SPEC, "Passkeys"). */
+    private val onPasskeyField: () -> Unit = {},
 ) {
     private var port: WebExtension.Port? = null
     /** The session whose pages the bridge listens to, from [attach] until [detach]. */
@@ -81,11 +88,15 @@ class PageBridge(
             // closed from here). Its messages are ignored from now on.
             if (this@PageBridge.port != null) endAll()
             this@PageBridge.port = port
+            attached?.let { PageFields.report(it, null) }
             onPasswordField(PasswordField.None)
             port.setDelegate(portDelegate)
             port.postMessage(JSONObject().put("type", "dark").put("on", dark))
             // The engine keeps a session's zoom from page to page, so every page gets its own.
-            port.sender.url.takeIf { it.isNotEmpty() }?.let { zoom(zoomFor(it)) }
+            port.sender.url.takeIf { it.isNotEmpty() }?.let {
+                zoom(zoomFor(it))
+                hideCookieNotices(cookieNoticesFor(it))
+            }
             val waiting = waitingForPort.toList()
             waitingForPort.clear()
             waiting.forEach { it() }
@@ -110,6 +121,7 @@ class PageBridge(
         // GeckoView 162 keeps a closed session that a page view showed for good (closeShown), so
         // the session lets go of the bridge, and the bridge's Tab with it.
         attached?.let { session -> Engine.withBridge { session.webExtensionController.setMessageDelegate(it, null, NATIVE_APP) } }
+        attached?.let { PageFields.report(it, null) }
         attached = null
         port = null
         endAll()
@@ -163,6 +175,11 @@ class PageBridge(
     /** Zooms the page to [percent], as the engine's full zoom. */
     fun zoom(percent: Int) {
         port?.postMessage(JSONObject().put("type", "zoom").put("zoom", percent / 100.0))
+    }
+
+    /** Hides the shown page's cookie notices, or shows them again (`cookies.js`). */
+    fun hideCookieNotices(hide: Boolean) {
+        port?.postMessage(JSONObject().put("type", "cookieNotices").put("hide", hide))
     }
 
     /** Whether the page looks like an article that Reader view can show (`reader.js`). */
@@ -244,8 +261,26 @@ class PageBridge(
             }
             "openBehind" -> onOpenBehind(message.optString("url"))
             "password" -> PasswordField.of(message.optString("state"))?.let(onPasswordField)
+            "fields" -> fields(message)
+            "passkey" -> onPasskeyField()
             "fetched", "answer", "saved" -> pending[message.optInt("id")]?.invoke(message)
         }
+    }
+
+    /** The page's fields, for Android Autofill, filled only while the page that sent them is shown. */
+    private fun fields(message: JSONObject) {
+        val session = attached ?: return
+        val from = port ?: return
+        val site = android.net.Uri.parse(from.sender.url).host.orEmpty()
+        // The page fills only the fields it told as this set.
+        val set = message.optInt("set")
+        PageFields.report(session, PageFields.parse(message, site) { values ->
+            if (port == from && values.isNotEmpty()) {
+                val fill = JSONObject()
+                values.forEach { (index, value) -> fill.put(index.toString(), value) }
+                from.postMessage(JSONObject().put("type", "fill").put("values", fill).put("set", set))
+            }
+        })
     }
 
     private fun endAll() {

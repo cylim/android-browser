@@ -115,7 +115,13 @@ class TestServer(
 
     private fun serve(connection: Socket) {
         connection.use { client ->
-            val reader = client.getInputStream().bufferedReader()
+            val input = client.getInputStream().buffered()
+            // A plain server hangs up on a try over https, as a site whose https someone blocks
+            // does, so the browser gives up at once instead of waiting for an answer.
+            input.mark(1)
+            if (!tls && input.read() == TLS_HANDSHAKE) return
+            input.reset()
+            val reader = input.bufferedReader()
             while (answer(client, reader) && keepAlive) Unit
         }
     }
@@ -223,3 +229,6 @@ class TestServer(
 
     override fun close() = socket.close()
 }
+
+/** The first byte of a TLS connection: a handshake record. */
+private const val TLS_HANDSHAKE = 0x16

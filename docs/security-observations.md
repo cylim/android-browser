@@ -193,3 +193,13 @@ A test proves a protection only if it fails without it. Each row names the prote
 - **Claim.** When a page in a normal Tab sends a sign-in form and Android has no password manager, a bar says once that nothing saves it. A Private Tab never raises it, and Okapi keeps one flag, no site and no name (SPEC, "Browsing features").
 - **Seen.** 2026-12-27, emulator-5560 (Pixel 7, Android 17), debug build of `score/guard5`, with Android's Autofill service deleted. `SignInNoticeTest` types a username and password with keys, as GeckoView captures only what a person typed, and sends the form. The engine then offers to save the login (`PromptDelegate.onLoginSave`), which Okapi declines.
 - **Removal check.** With the Private Tab checks taken out of `Tab.onLoginSave` and the window, `aPrivateTabsSignInRaisesNoNotice` failed. Restored with `git checkout`, and `git diff` was empty.
+
+## Frames of an extension's page in a web page
+
+- **Claim.** An extension's script can put a frame of its own web-accessible page into a page; a web page can't frame an extension's address itself (SPEC, "Extensions").
+- **Seen.** 2026-12-28, emulator-5560 (Pixel 7, Android 17), debug build of `score/guard7` on GeckoView 162, with the test extension `src/debug/assets/frame-test` and a temporary log of each `onSubframeLoadRequest`.
+- **What the engine says.** For a frame the extension's content script adds, the request names no trigger (`triggerUri` null). For a frame the page adds, or a frame inside the page's own frame or an `srcdoc` frame, it names the page that asked. For any frame inside a sandboxed frame, an `srcdoc` one or one from the site, the engine sent no request at all.
+- **Before.** Okapi refused every `moz-extension:` frame, so the extension's frame never loaded. With every one allowed, a page's own frame of a web-accessible page loaded, and so did a frame of a page the extension keeps from pages (`hidden.html`), which the engine lets the extension's script frame.
+- **After.** Okapi lets a frame through only when no web page asked and the built-in extension's engine call says the extension's `web_accessible_resources` let the shown page load it (`WebExtensionPolicy.sourceMayAccessPath`). `ExtensionFramesTest` passes its four tests. uBlock Origin's element picker, tried by hand on example.com, drew its overlay and toolbar over the page.
+- **Limit.** A page inside a sandboxed frame can frame what an extension makes web accessible, as any page can in Firefox, because the engine doesn't ask. It needs the extension's address, which is random for each install but shown to the page by any frame the extension puts into it.
+

@@ -29,7 +29,7 @@ import app.jrny.browser.R
  * one the page leans to, and either ends the offer for good. [prefix] names its test tags.
  */
 enum class OneTimeOffer(val title: Int, val text: Int, val no: Int, val yes: Int, val prefix: String, val noTag: String, val yesTag: String) {
-    /** To hide cookie notices (SPEC, "uBlock Origin, installed by default"). "Hide them" opens uBlock Origin's page. */
+    /** To hide cookie notices, for an install from before "Hide cookie notices" (SPEC, "Cookie notices"). "Hide them" turns it on. */
     CookieNotices(R.string.cookie_offer_title, R.string.cookie_offer_text, R.string.cookie_offer_keep, R.string.cookie_offer_hide, "cookie", "keep", "hide"),
 
     /** To turn on "Check for new versions" (SPEC, "About"). */

@@ -63,6 +63,7 @@
     <string name="start_page_private_end">Когда закрывается последняя приватная вкладка, их куки и хранилище сайтов стираются. После закрытия приложения приватные вкладки не возвращаются.</string>
     <string name="start_page_private_downloads">Загрузки сохраняются на устройстве, но не попадают в список загрузок профиля.</string>
     <string name="start_page_private_passwords">Менеджер паролей не подставляет и не сохраняет здесь пароли, поэтому никогда не узнаёт, какие сайты вы открываете в приватных вкладках. Чтобы войти, скопируйте пароль из него.</string>
+    <string name="start_page_private_passwords_filled">Менеджер паролей может подставлять здесь пароли, как вы выбрали в настройках, поэтому узнаёт, на каких сайтах вы входите. То, что вы здесь вводите, он никогда не получает и ничего не сохраняет.</string>
     <string name="start_page_first_run_title">Здесь появятся закреплённые вкладки и недавние страницы</string>
     <string name="start_page_first_run_pin">Чтобы закрепить страницу, нажмите и удерживайте её вкладку в списке вкладок и выберите «Закрепить вкладку». Добавление закладки из меню страницы тоже закрепляет её вкладку.</string>
     <string name="start_page_first_run_profiles">%1$s — это профиль. Его входы в аккаунты, история и закладки остаются в нём. Чтобы использовать второй аккаунт на тех же сайтах, нажмите на аватар и добавьте ещё один профиль.</string>
@@ -370,6 +371,8 @@
     <string name="site_setting_microphone">Микрофон</string>
     <string name="site_setting_location">Местоположение</string>
     <string name="site_setting_notifications">Уведомления</string>
+    <string name="site_setting_protected_content">Защищённый контент (DRM)</string>
+    <string name="permission_ask_protected_content">Разрешить %1$s воспроизводить защищённый контент (DRM), например фильмы на стриминговом сайте?</string>
     <string name="web_notification_channel">Уведомления сайтов</string>
     <string name="web_notification_public">Сайт отправил уведомление</string>
     <string name="web_notification_locked">У сайта в заблокированном профиле есть уведомление</string>
@@ -395,6 +398,7 @@
     <string name="http_auth_title">Вход на %1$s</string>
     <string name="http_auth_realm">Сайт сообщает: «%1$s»</string>
     <string name="http_auth_not_kept">Okapi не хранит то, что вы здесь вводите. Менеджер паролей может заполнить это за вас.</string>
+    <string name="http_auth_not_kept_private">Okapi не хранит то, что вы здесь вводите. В приватной вкладке менеджер паролей это не заполняет.</string>
     <string name="http_auth_failed">Это имя пользователя или пароль не подошли. Попробуйте ещё раз.</string>
     <string name="http_auth_other_site">%1$s запрашивает это изнутри страницы на %2$s.</string>
     <string name="http_auth_unencrypted">Эти данные для входа отправляются без шифрования. Другие в сети могут их прочитать.</string>
@@ -545,12 +549,26 @@
     <string name="error_insecure_body">Okapi не смог подтвердить, что это действительно %1$s, поэтому не открыл страницу. Возможно, кто-то пытается прочитать то, что вы отправляете.</string>
     <string name="error_dangerous_title">Опасный сайт</string>
     <string name="error_dangerous_body">Safe Browsing сообщает, что %1$s крадёт информацию или вредит устройствам. Okapi его не открыл.</string>
+    <string name="danger_title">Всё равно открыть %1$s?</string>
+    <string name="danger_phishing">Safe Browsing сообщает, что этот сайт мошеннический. Он может выдавать себя за сайт, которому вы доверяете, чтобы получить ваш пароль, номер карты или другие данные.</string>
+    <string name="danger_malware">Safe Browsing сообщает, что этот сайт распространяет вредоносные программы. Он может попытаться установить программы, которые крадут вашу информацию или повреждают устройство.</string>
+    <string name="danger_unwanted">Safe Browsing сообщает, что на этом сайте нежелательные программы. Он может попытаться заставить вас установить программы, которые меняют устройство или показывают рекламу, о которой вы не просили.</string>
+    <string name="danger_once">Okapi откроет его только в этот раз и только в этой вкладке, а в следующий раз снова предупредит.</string>
+    <string name="danger_visit">Всё равно открыть</string>
     <string name="error_refused_title">Сайт отклонил подключение</string>
     <string name="error_refused_body">%1$s не разрешил Okapi подключиться. Возможно, сайт временно не работает.</string>
     <string name="error_local_network_title">Okapi пока не может подключиться к вашей сети</string>
     <string name="error_local_network_body">%1$s — устройство в вашей сети, например роутер или принтер. Разрешите Okapi доступ к устройствам в локальной сети в настройках Android для Okapi и попробуйте снова.</string>
     <string name="error_other_title">Не удалось загрузить страницу</string>
     <string name="error_other_body">При загрузке %1$s что-то пошло не так.</string>
+    <string name="error_redirect_loop_title">Страница перенаправляет неправильно</string>
+    <string name="error_redirect_loop_body">%1$s без конца отправляет Okapi с одного адреса на другой, поэтому страница не загружается. Часто помогает очистка куки и данных сайта.</string>
+    <string name="error_proxy_title">Прокси-сервер не отвечает</string>
+    <string name="error_proxy_body">Okapi не смог связаться с прокси-сервером, который использует сеть этого устройства, поэтому не открыл %1$s. Проверьте прокси в настройках Wi-Fi или VPN Android.</string>
+    <string name="error_bad_content_title">Не удаётся показать страницу</string>
+    <string name="error_bad_content_body">%1$s прислал повреждённую страницу или файл такого типа, который ему нельзя присылать, поэтому Okapi его не показал. Повторите попытку позже.</string>
+    <string name="error_secure_failed_title">Не удалось установить защищённое соединение</string>
+    <string name="error_secure_failed_body">Okapi не смог установить защищённое соединение с %1$s, поэтому не открыл страницу. Возможно, сайт использует устаревшее или неисправное шифрование.</string>
     <string name="error_try_again">Повторить</string>
     <string name="error_go_back">Вернуться</string>
     <string name="backup">Резервная копия</string>
@@ -630,7 +648,7 @@
         <item quantity="many">Резервная копия разрешает %1$d сайтам использовать камеру, микрофон или местоположение без запроса: %2$s</item>
         <item quantity="other">Резервная копия разрешает %1$d сайта использовать камеру, микрофон или местоположение без запроса: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Эти настройки изменятся:\n%1$s</string>
+    <string name="backup_replace_settings_title">Эти настройки изменятся:</string>
     <string name="search_history">Поиск в истории</string>
     <string name="search_bookmarks">Поиск в закладках</string>
     <string name="clear_search">Очистить поиск</string>
@@ -676,6 +694,8 @@
     <string name="download_of_size">%1$s из %2$s</string>
     <string name="perm_site_and_subdomains">%1$s и его поддомены</string>
     <string name="extension_from_addons">С addons.mozilla.org</string>
+    <string name="extension_not_reviewed">Mozilla не проверяет обновления этого расширения.</string>
+    <string name="content_blocker_trust_shared">Сайты, которым вы доверяете здесь, считаются доверенными в каждом профиле, где оно работает.</string>
     <string name="extension_from_site">Предлагается сайтом %1$s, а не addons.mozilla.org. Добавляйте, только если доверяете этому сайту.</string>
     <string name="extension_from_file">Не с addons.mozilla.org. Добавляйте, только если доверяете источнику файла.</string>
     <string name="lock_profile">Блокировать этот профиль</string>
@@ -686,6 +706,8 @@
     <string name="password_manager_explanation">Okapi не хранит пароли. Это приложение сохраняет и вводит их через автозаполнение Android.</string>
     <string name="password_manager_none_explanation">Менеджер не выбран, поэтому данные для входа не сохраняются. Okapi не хранит пароли. Нажмите, чтобы выбрать его в настройках Android.</string>
     <string name="password_manager_none">Нет</string>
+    <string name="private_password_fill">Менеджер паролей в приватных вкладках</string>
+    <string name="private_password_fill_explanation">Позволяет менеджеру паролей подставлять пароли в приватных вкладках. Тогда он узнаёт, на каких сайтах вы там входите, но никогда не получает то, что вы вводите, и ему никогда не предлагают это сохранить.</string>
     <string name="lock_needs_screen_lock">Сначала настройте блокировку экрана в настройках Android</string>
     <string name="profile_locked">%1$s заблокирован</string>
     <string name="private_tabs_locked">Приватные вкладки заблокированы</string>
@@ -725,6 +747,7 @@
     <string name="connection_secure_body">То, что вы отправляете этому сайту, например пароли или номера карт, шифруется в пути, поэтому другие в сети не могут это прочитать.</string>
     <string name="connection_partly_secure_body">Части этой страницы, например изображения, приходят по подключению, которое другие в сети могут прочитать или изменить.</string>
     <string name="connection_not_secure_body">Другие в сети могут прочитать или изменить то, что вы отправляете этому сайту, и то, что он вам показывает. Не вводите здесь пароли и номера карт.</string>
+    <string name="connection_fell_back">Okapi сначала запрашивает у каждого сайта защищённое соединение. У %1$s его не было, поэтому страница открылась по http.</string>
     <string name="certificate">Сертификат</string>
     <string name="certificate_issued_to">Кому выдан</string>
     <string name="certificate_issued_by">Кем выдан</string>
@@ -801,11 +824,12 @@
     <string name="stop_page_dialogs">Не разрешать этому сайту показывать другие диалоги</string>
     <string name="image_not_available">Не удалось загрузить это изображение</string>
     <string name="https_only">Только защищённые подключения</string>
-    <string name="https_only_explanation">Страницы всегда открываются по https. Сайт без защищённого подключения не откроется, пока вы не решите продолжить по http. Когда функция выключена, Okapi всё равно сначала пробует https.</string>
+    <string name="https_only_explanation">Страницы всегда открываются по https. Сайт без защищённого подключения не откроется, пока вы не решите продолжить по http. Когда функция выключена, Okapi сначала пробует https, а сайт, который не отвечает по https, открывается по http с пометкой Небезопасно, если у него раньше не было защищённого подключения.</string>
     <string name="trust_device_certificates">Доверять сертификатам, установленным на этом устройстве</string>
     <string name="trust_device_certificates_explanation">Выключено, пока вы не включите. Тогда центр сертификации, установленный в настройках Android вами, вашей работой или учебным заведением, может поручиться за любой сайт, а тот, у кого есть его ключ, может читать и менять ваши защищённые страницы. Включайте, только когда это нужно сети, которой вы доверяете.</string>
     <string name="error_http_only_title">Нет защищённого подключения</string>
     <string name="error_http_only_body">%1$s не поддерживает защищённое подключение, поэтому Okapi его не открыл. По http любой в сети может прочитать и изменить страницу и то, что вы отправляете.</string>
+    <string name="error_was_secure_body">%1$s уже открывался в этом профиле по защищённому соединению, но сейчас его нет, поэтому Okapi не открыл сайт. Возможно, кто-то в этой сети его блокирует. По http любой в сети может читать и менять страницу и то, что вы отправляете.</string>
     <string name="error_open_insecure">Продолжить по http</string>
     <string name="global_privacy_control">Просить сайты не продавать и не передавать мои данные</string>
     <string name="global_privacy_control_explanation">Отправляет Global Privacy Control с каждой страницей. В некоторых местах, например в Калифорнии, закон обязывает сайты его соблюдать. Приватные вкладки отправляют его всегда.</string>
@@ -883,7 +907,7 @@
     <string name="hide_cookie_notices">Скрывать уведомления о куки</string>
     <string name="block_fingerprinters">Блокировать сбор цифровых отпечатков</string>
     <string name="print_private_name">Страница Okapi</string>
-    <string name="hide_cookie_notices_explanation">Открывает список уведомлений о куки в uBlock Origin. Нажмите «Подписаться», и он будет скрывать их на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь.</string>
+    <string name="hide_cookie_notices_explanation">Скрывает уведомления распространённых инструментов согласия на куки на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь и ни от чего не отказываетесь. Если сайт ждёт ответа, выключите это для него в настройках сайтов.</string>
     <string name="open_in_okapi">Открыть в Okapi</string>
     <string name="custom_tab_full_height">Показать страницу во всю высоту</string>
     <string name="custom_tab_back_to_sheet">Показать страницу меньше</string>
@@ -935,7 +959,7 @@
     <string name="edit_search_engine">Изменить %1$s</string>
     <string name="search_keyword_hint">Введите ключевое слово поисковой системы и пробел, чтобы один раз искать в ней, например @bing cats.</string>
     <string name="cookie_offer_title">Скрывать уведомления о куки?</string>
-    <string name="cookie_offer_text">uBlock Origin может скрывать уведомления о куки на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь. Чтобы скрыть их, нажмите «Подписаться» на открывшейся странице. Этот выбор остаётся в настройках, в разделе «Безопасность».</string>
+    <string name="cookie_offer_text">Okapi может скрывать уведомления распространённых инструментов согласия на куки на каждом сайте, во всех профилях. Скрытие уведомления не отвечает на него, поэтому вы ни на что не соглашаетесь и ни от чего не отказываетесь. Этот выбор остаётся в настройках, в разделе «Безопасность».</string>
     <string name="cookie_offer_keep">Оставить</string>
     <string name="cookie_offer_hide">Скрыть</string>
     <string name="reading_copy_note">Эта страница не загрузилась, поэтому это копия, которую Okapi сохранил, когда вы добавили её в список для чтения. Она может быть устаревшей. Закройте режим чтения, чтобы попробовать снова.</string>
@@ -969,6 +993,7 @@
     <string name="recording_locked">В заблокированном профиле</string>
     <string name="recording_stop">Остановить</string>
     <string name="popup_blocked">Всплывающее окно с %1$s заблокировано</string>
+    <string name="passkey_notice">%1$s предлагает ключ доступа, который Okapi пока не умеет использовать. Войдите с паролем или другим способом, который предлагает сайт, или используйте для ключа доступа другой браузер.</string>
     <string name="site_setting_popups">Всплывающие окна</string>
     <string name="error_certificate_details">Подробнее</string>
     <string name="certificate_problem_title">У %1$s сертификат, которому Okapi не доверяет</string>
@@ -987,6 +1012,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Удалить куки и данные сайта</string>
     <string name="site_data_cleared">Куки и данные сайта удалены</string>
+    <string name="capture_lost">Поле выбора файла на странице закрылось, пока была открыта камера, поэтому Okapi удалил фото или видео. Выберите файл на странице снова.</string>
     <string name="clear_site_data_title">Удалить куки и данные сайта %1$s?</string>
     <string name="clear_site_data_body">Вы выйдете из %1$s в этом профиле, а то, что сайт здесь сохранил, будет удалено. Другие профили сохранят свои данные.</string>
     <string name="clear_site_data_body_private">Вы выйдете из %1$s в приватных вкладках, а то, что сайт в них сохранил, будет удалено.</string>
@@ -1015,6 +1041,10 @@
     <string name="autoplay">Автовоспроизведение</string>
     <string name="autoplay_blocked">Автовоспроизведение на этой странице заблокировано</string>
     <string name="autoplay_explanation">Какие видео и звуки сайта могут воспроизводиться сами, в каждом профиле. Собственный выбор для сайта в настройках сайтов важнее.</string>
+    <string name="site_permissions">Разрешения сайтов</string>
+    <string name="site_permissions_explanation">Сайт спрашивает, прежде чем использовать это. Отметьте пункт, чтобы без вопроса отказывать каждому сайту, которому вы не ответили, во всех профилях. Собственный выбор сайта в настройках сайтов важнее.</string>
+    <string name="site_permissions_all_ask">Сайты сначала спрашивают</string>
+    <string name="site_permissions_blocked">Запрещено без вопроса: %1$s</string>
     <string name="autoplay_allow_all">Разрешать звук и видео</string>
     <string name="autoplay_block_on_cellular">Блокировать звук и видео только в мобильной сети</string>
     <string name="autoplay_block_audible">Блокировать только звук</string>

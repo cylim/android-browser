@@ -59,6 +59,7 @@
     <string name="start_page_private_end">Son gizli sekme kapandığında çerezleri ve site depolaması silinir. Gizli sekmeler uygulama kapandıktan sonra geri gelmez.</string>
     <string name="start_page_private_downloads">İndirmeler cihaza kaydedilir ama profilin indirmeler listesine girmez.</string>
     <string name="start_page_private_passwords">Parola yöneticiniz burada parola doldurmaz veya kaydetmez, böylece gizli sekmelerde hangi siteleri açtığınızı hiç öğrenmez. Oturum açmak için parolayı ondan kopyalayın.</string>
+    <string name="start_page_private_passwords_filled">Ayarlarda seçtiğiniz gibi parola yöneticiniz burada parolaları doldurabilir, bu yüzden hangi sitelerde oturum açtığınızı öğrenir. Burada yazdıklarınızı hiç almaz ve hiçbir şey kaydetmez.</string>
     <string name="start_page_first_run_title">Sabitlenmiş sekmeler ve son sayfalar burada görünür</string>
     <string name="start_page_first_run_pin">Bir sayfayı sabitlemek için sekme listesinde sekmesine basılı tutun ve \"Sekmeyi sabitle\"yi seçin. Sayfa menüsünden yer işareti eklemek de sekmesini sabitler.</string>
     <string name="start_page_first_run_profiles">%1$s bir profildir. Oturumları, geçmişi ve yer işaretleri onda kalır. Aynı sitelerde ikinci bir hesap kullanmak için avatara dokunun ve başka bir profil ekleyin.</string>
@@ -352,6 +353,8 @@
     <string name="site_setting_microphone">Mikrofon</string>
     <string name="site_setting_location">Konum</string>
     <string name="site_setting_notifications">Bildirimler</string>
+    <string name="site_setting_protected_content">Korumalı içerik (DRM)</string>
+    <string name="permission_ask_protected_content">%1$s, bir yayın sitesindeki filmler gibi korumalı içerikleri (DRM) oynatabilsin mi?</string>
     <string name="web_notification_channel">Site bildirimleri</string>
     <string name="web_notification_public">Bir site bildirim gönderdi</string>
     <string name="web_notification_locked">Kilitli bir profildeki bir sitenin bildirimi var</string>
@@ -377,6 +380,7 @@
     <string name="http_auth_title">Oturum aç: %1$s</string>
     <string name="http_auth_realm">Site diyor ki: \"%1$s\"</string>
     <string name="http_auth_not_kept">Okapi buraya yazdıklarınızı saklamaz. Bir parola yöneticisi bunu doldurabilir.</string>
+    <string name="http_auth_not_kept_private">Okapi buraya yazdıklarınızı saklamaz. Gizli sekmede şifre yöneticisi bunu doldurmaz.</string>
     <string name="http_auth_failed">Bu kullanıcı adı veya şifre işe yaramadı. Tekrar deneyin.</string>
     <string name="http_auth_other_site">%1$s bunu %2$s üzerindeki bir sayfanın içinden istiyor.</string>
     <string name="http_auth_unencrypted">Bu oturum açma bilgisi şifrelenmeden gönderilir. Ağdaki başkaları okuyabilir.</string>
@@ -523,12 +527,26 @@
     <string name="error_insecure_body">Okapi bunun gerçekten %1$s olduğunu doğrulayamadı, bu yüzden sayfayı açmadı. Biri gönderdiklerinizi okumaya çalışıyor olabilir.</string>
     <string name="error_dangerous_title">Tehlikeli site</string>
     <string name="error_dangerous_body">Safe Browsing, %1$s sitesini bilgi çalan veya cihazlara zarar veren bir site olarak bildiriyor. Okapi açmadı.</string>
+    <string name="danger_title">%1$s yine de ziyaret edilsin mi?</string>
+    <string name="danger_phishing">Safe Browsing bu siteyi aldatıcı olarak bildiriyor. Parolanızı, kart numaranızı veya başka bilgilerinizi almak için güvendiğiniz bir site gibi görünebilir.</string>
+    <string name="danger_malware">Safe Browsing bu siteyi kötü amaçlı yazılım yaydığı için bildiriyor. Bilgilerinizi çalan veya cihazınıza zarar veren programlar yüklemeye çalışabilir.</string>
+    <string name="danger_unwanted">Safe Browsing bu siteyi istenmeyen yazılım nedeniyle bildiriyor. Cihazınızı değiştiren veya istemediğiniz reklamlar gösteren programlar yüklemenizi sağlamaya çalışabilir.</string>
+    <string name="danger_once">Okapi onu yalnızca bu kez, yalnızca bu sekmede açar ve bir dahaki sefere sizi yine uyarır.</string>
+    <string name="danger_visit">Yine de ziyaret et</string>
     <string name="error_refused_title">Site bağlantıyı reddetti</string>
     <string name="error_refused_body">%1$s, Okapi\'nin bağlanmasına izin vermedi. Geçici olarak çalışmıyor olabilir.</string>
     <string name="error_local_network_title">Okapi henüz ağınıza ulaşamıyor</string>
     <string name="error_local_network_body">%1$s ağınızdaki bir cihaz, örneğin bir yönlendirici veya yazıcı. Android\'in Okapi ayarlarında Okapi\'nin yerel ağınızdaki cihazlara ulaşmasına izin verin, sonra tekrar deneyin.</string>
     <string name="error_other_title">Sayfa yüklenemedi</string>
     <string name="error_other_body">%1$s yüklenirken bir sorun oluştu.</string>
+    <string name="error_redirect_loop_title">Sayfa düzgün yönlendirmiyor</string>
+    <string name="error_redirect_loop_body">%1$s, Okapi\'yi sürekli bir adresten diğerine gönderiyor, bu yüzden sayfa hiç yüklenmiyor. Sitenin çerezlerini ve site verilerini temizlemek çoğu zaman bunu düzeltir.</string>
+    <string name="error_proxy_title">Proxy sunucusu yanıt vermiyor</string>
+    <string name="error_proxy_body">Okapi bu cihazın ağının kullandığı proxy sunucusuna ulaşamadığı için %1$s sitesini açamadı. Android\'in Wi-Fi veya VPN ayarlarında proxy\'yi kontrol edin.</string>
+    <string name="error_bad_content_title">Sayfa gösterilemiyor</string>
+    <string name="error_bad_content_body">%1$s bozuk bir sayfa veya göndermesine izin verilmeyen türde bir dosya gönderdi, bu yüzden Okapi onu göstermedi. Daha sonra tekrar deneyin.</string>
+    <string name="error_secure_failed_title">Güvenli bağlantı kurulamadı</string>
+    <string name="error_secure_failed_body">Okapi, %1$s ile güvenli bir bağlantı kuramadığı için sayfayı açmadı. Site eski veya bozuk bir şifreleme kullanıyor olabilir.</string>
     <string name="error_try_again">Yeniden dene</string>
     <string name="error_go_back">Geri dön</string>
     <string name="backup">Yedek</string>
@@ -596,7 +614,7 @@
         <item quantity="one">Yedek, %1$d sitenin sormadan kamera, mikrofon veya konum kullanmasına izin veriyor: %2$s</item>
         <item quantity="other">Yedek, %1$d sitenin sormadan kamera, mikrofon veya konum kullanmasına izin veriyor: %2$s</item>
     </plurals>
-    <string name="backup_replace_settings">Şu ayarlar değişir:\n%1$s</string>
+    <string name="backup_replace_settings_title">Şu ayarlar değişir:</string>
     <string name="search_history">Geçmişte ara</string>
     <string name="search_bookmarks">Yer işaretlerinde ara</string>
     <string name="clear_search">Aramayı temizle</string>
@@ -640,6 +658,8 @@
     <string name="download_of_size">%2$s içinden %1$s</string>
     <string name="perm_site_and_subdomains">%1$s ve alt alan adları</string>
     <string name="extension_from_addons">addons.mozilla.org\'dan</string>
+    <string name="extension_not_reviewed">Mozilla bu uzantının güncellemelerini incelemiyor.</string>
+    <string name="content_blocker_trust_shared">Burada güvendiğiniz siteler, çalıştığı her profilde güvenilir sayılır.</string>
     <string name="extension_from_site">addons.mozilla.org değil, %1$s tarafından sunuluyor. Yalnızca bu siteye güveniyorsanız ekleyin.</string>
     <string name="extension_from_file">addons.mozilla.org\'dan değil. Yalnızca dosyanın geldiği yere güveniyorsanız ekleyin.</string>
     <string name="lock_profile">Bu profili kilitle</string>
@@ -650,6 +670,8 @@
     <string name="password_manager_explanation">Okapi hiçbir şifre saklamaz. Bu uygulama şifreleri Android Otomatik Doldurma ile kaydeder ve doldurur.</string>
     <string name="password_manager_none_explanation">Hiçbiri seçilmedi, bu yüzden girişler kaydedilmiyor. Okapi hiçbir şifre saklamaz. Android ayarlarında bir tane seçmek için dokunun.</string>
     <string name="password_manager_none">Yok</string>
+    <string name="private_password_fill">Gizli sekmelerde şifre yöneticisi</string>
+    <string name="private_password_fill_explanation">Şifre yöneticinizin gizli sekmelerde parolaları doldurmasına izin verir. O zaman orada hangi sitelerde oturum açtığınızı öğrenir, ama yazdıklarınızı hiç almaz ve ona bunları kaydetmesi hiç önerilmez.</string>
     <string name="lock_needs_screen_lock">Önce Android ayarlarında bir ekran kilidi ayarlayın</string>
     <string name="profile_locked">%1$s kilitli</string>
     <string name="private_tabs_locked">Gizli sekmeler kilitli</string>
@@ -687,6 +709,7 @@
     <string name="connection_secure_body">Bu siteye gönderdikleriniz, örneğin parolalar veya kart numaraları, yolda şifrelenir, bu yüzden ağdaki diğerleri bunları okuyamaz.</string>
     <string name="connection_partly_secure_body">Bu sayfanın görseller gibi bazı kısımları, ağdaki diğerlerinin okuyabileceği veya değiştirebileceği bir bağlantı üzerinden gelir.</string>
     <string name="connection_not_secure_body">Ağdaki diğerleri bu siteye gönderdiklerinizi ve sitenin size gösterdiklerini okuyabilir veya değiştirebilir. Buraya parola veya kart numarası girmeyin.</string>
+    <string name="connection_fell_back">Okapi her siteden önce güvenli bağlantı ister. %1$s sitesinde yoktu, bu yüzden sayfa http üzerinden açıldı.</string>
     <string name="certificate">Sertifika</string>
     <string name="certificate_issued_to">Verildiği taraf</string>
     <string name="certificate_issued_by">Veren</string>
@@ -761,11 +784,12 @@
     <string name="stop_page_dialogs">Bu sitenin başka iletişim kutusu göstermesini engelle</string>
     <string name="image_not_available">Bu görsel yüklenemedi</string>
     <string name="https_only">Yalnızca güvenli bağlantılar</string>
-    <string name="https_only_explanation">Sayfalar her zaman https üzerinden açılır. Güvenli bağlantısı olmayan bir site, http ile devam etmeyi seçmedikçe açılmaz. Kapalıyken Okapi yine de önce https\'yi dener.</string>
+    <string name="https_only_explanation">Sayfalar her zaman https üzerinden açılır. Güvenli bağlantısı olmayan bir site, http ile devam etmeyi seçmedikçe açılmaz. Kapalıyken Okapi önce https\'yi dener ve https üzerinden yanıt vermeyen bir site, daha önce güvenli bağlantısı olmadıysa, Güvenli değil işaretiyle http üzerinden açılır.</string>
     <string name="trust_device_certificates">Bu cihaza yüklenen sertifikalara güven</string>
     <string name="trust_device_certificates_explanation">Siz açana kadar kapalıdır. Açıkken sizin, işyerinizin veya okulunuzun Android ayarlarına yüklediği bir sertifika yetkilisi her siteye kefil olabilir ve anahtarına sahip olan kişi güvenli sayfalarınızı okuyup değiştirebilir. Yalnızca güvendiğiniz bir ağ gerektirdiğinde açın.</string>
     <string name="error_http_only_title">Güvenli bağlantı yok</string>
     <string name="error_http_only_body">%1$s güvenli bağlantı sunmuyor, bu yüzden Okapi açmadı. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyabilir ve değiştirebilir.</string>
+    <string name="error_was_secure_body">%1$s bu profilde daha önce güvenli bağlantıyla açıldı, ancak şimdi güvenli bağlantısı yok, bu yüzden Okapi siteyi açmadı. Bu ağdaki biri onu engelliyor olabilir. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyup değiştirebilir.</string>
     <string name="error_open_insecure">http ile devam et</string>
     <string name="global_privacy_control">Sitelerden verilerimi satmamalarını veya paylaşmamalarını iste</string>
     <string name="global_privacy_control_explanation">Her sayfayla Global Privacy Control gönderir. Kaliforniya gibi bazı yerlerde yasa sitelerin buna uymasını zorunlu kılar. Gizli sekmeler bunu her zaman gönderir.</string>
@@ -841,7 +865,7 @@
     <string name="hide_cookie_notices">Çerez bildirimlerini gizle</string>
     <string name="block_fingerprinters">Parmak izi toplayıcıları engelle</string>
     <string name="print_private_name">Okapi sayfası</string>
-    <string name="hide_cookie_notices_explanation">uBlock Origin\'in çerez bildirimleri listesini açar. Abone ol\'a dokunun; her sitede, her profilde onları gizler. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız.</string>
+    <string name="hide_cookie_notices_explanation">Her sitede, her profilde yaygın çerez onay araçlarının bildirimlerini gizler. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş ya da reddetmiş olmazsınız. Bir site yanıt beklerse, bunu Site ayarları\'nda o site için kapatın.</string>
     <string name="open_in_okapi">Okapi\'de aç</string>
     <string name="custom_tab_full_height">Sayfayı tam yükseklikte göster</string>
     <string name="custom_tab_back_to_sheet">Sayfayı daha küçük göster</string>
@@ -893,7 +917,7 @@
     <string name="edit_search_engine">Düzenle: %1$s</string>
     <string name="search_keyword_hint">Bir arama motoruyla bir kez aramak için anahtar kelimesini ve bir boşluk yazın, örneğin @bing cats.</string>
     <string name="cookie_offer_title">Çerez bildirimleri gizlensin mi?</string>
-    <string name="cookie_offer_text">uBlock Origin her sitede, her profilde çerez bildirimlerini gizleyebilir. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş olmazsınız. Gizlemek için açılan sayfada Abone ol\'a dokunun. Bu seçim Ayarlar\'da Güvenlik altında durur.</string>
+    <string name="cookie_offer_text">Okapi her sitede, her profilde yaygın çerez onay araçlarının bildirimlerini gizleyebilir. Bir bildirimi gizlemek ona yanıt vermez, bu yüzden hiçbir şeyi kabul etmiş ya da reddetmiş olmazsınız. Bu seçim Ayarlar\'da Güvenlik altında durur.</string>
     <string name="cookie_offer_keep">Kalsın</string>
     <string name="cookie_offer_hide">Gizle</string>
     <string name="reading_copy_note">Bu sayfa yüklenmedi, bu yüzden bu, sayfayı okuma listesine eklediğinizde Okapi\'nin sakladığı kopyadır. Güncel olmayabilir. Yeniden denemek için okuyucu görünümünü kapatın.</string>
@@ -927,6 +951,7 @@
     <string name="recording_locked">Kilitli bir profilde</string>
     <string name="recording_stop">Durdur</string>
     <string name="popup_blocked">%1$s açılır penceresi engellendi</string>
+    <string name="passkey_notice">%1$s bir geçiş anahtarı sunuyor, ancak Okapi bunu henüz kullanamıyor. Parolanızla veya sitenin sunduğu başka bir yolla oturum açın ya da geçiş anahtarı için başka bir tarayıcı kullanın.</string>
     <string name="site_setting_popups">Açılır pencereler</string>
     <string name="error_certificate_details">Ayrıntılar</string>
     <string name="certificate_problem_title">%1$s, Okapi\'nin güvenmediği bir sertifikaya sahip</string>
@@ -945,6 +970,7 @@
     <string name="site_setting_javascript">JavaScript</string>
     <string name="clear_site_data">Çerezleri ve site verilerini temizle</string>
     <string name="site_data_cleared">Çerezler ve site verileri temizlendi</string>
+    <string name="capture_lost">Kamera açıkken sayfanın dosya alanı kapandı, bu yüzden Okapi fotoğrafı veya videoyu sildi. Dosyayı sayfada yeniden seçin.</string>
     <string name="clear_site_data_title">%1$s için çerezler ve site verileri temizlensin mi?</string>
     <string name="clear_site_data_body">Bu profilde %1$s oturumunuz kapanır ve sitenin burada kaydettikleri silinir. Diğer profiller kendi verilerini korur.</string>
     <string name="clear_site_data_body_private">Gizli sekmelerinizde %1$s oturumunuz kapanır ve sitenin orada kaydettikleri silinir.</string>
@@ -971,6 +997,10 @@
     <string name="autoplay">Otomatik oynatma</string>
     <string name="autoplay_blocked">Bu sayfada otomatik oynatma engellendi</string>
     <string name="autoplay_explanation">Bir sitenin hangi video ve seslerinin kendiliğinden oynayabileceği, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
+    <string name="site_permissions">Site izinleri</string>
+    <string name="site_permissions_explanation">Bir site bunları kullanmadan önce sorar. Birini işaretleyerek yanıt vermediğiniz her siteye sormadan reddedin, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
+    <string name="site_permissions_all_ask">Siteler önce sorar</string>
+    <string name="site_permissions_blocked">Sormadan reddedilir: %1$s</string>
     <string name="autoplay_allow_all">Sese ve videoya izin ver</string>
     <string name="autoplay_block_on_cellular">Sesi ve videoyu yalnızca mobil veride engelle</string>
     <string name="autoplay_block_audible">Yalnızca sesi engelle</string>
