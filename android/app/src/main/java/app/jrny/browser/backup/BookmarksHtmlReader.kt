@@ -42,7 +42,7 @@ object BookmarksHtmlReader {
     const val MAX_TITLE = 1_000
 
     /** What joins the names of Folders within Folders. */
-    const val PATH_SEPARATOR = " / "
+    const val PATH_SEPARATOR = BookmarkImport.PATH_SEPARATOR
 
     /** The most characters of a name read, before it is cleaned and shortened. */
     private const val MAX_TEXT = 4 * 1024

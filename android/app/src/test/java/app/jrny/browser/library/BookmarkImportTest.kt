@@ -27,7 +27,7 @@ class BookmarkImportTest {
             ),
             notWeb = 2,
         )
-        val plan = BookmarkImport.plan(file, have = setOf("https://here.example/"), haveFolders = setOf("reading"))
+        val plan = BookmarkImport.plan(file, have = setOf("https://here.example/"), haveFolders = mapOf("reading" to "Reading"))
         assertEquals(
             listOf(
                 NewBookmark("https://a.example/", "a.example/", 1L, null),
@@ -47,9 +47,9 @@ class BookmarkImportTest {
     @Test
     fun theSameFileImportedAgainAddsNothing() {
         val file = BookmarkFile(listOf(FileEntry.Folder("Work"), bookmark("https://a.example/", "Work"), bookmark("https://b.example/")))
-        val first = BookmarkImport.plan(file, emptySet(), emptySet())
+        val first = BookmarkImport.plan(file, emptySet(), emptyMap())
         val urls = first.steps.filterIsInstance<NewBookmark>().map { it.url }.toSet()
-        val folders = first.steps.filterIsInstance<NewFolder>().map { it.key }.toSet()
+        val folders = first.steps.filterIsInstance<NewFolder>().associate { it.key to it.name }
         val again = BookmarkImport.plan(file, urls, folders)
         assertTrue(again.steps.isEmpty())
         assertEquals(2, again.already)
@@ -58,13 +58,30 @@ class BookmarkImportTest {
     @Test
     fun aProfileHoldsAtMostItsLimitOfBookmarksAndFolders() {
         val have = (1 until BookmarkImport.MAX_BOOKMARKS).map { "https://have.example/$it" }.toSet()
-        val full = BookmarkImport.plan(BookmarkFile(listOf(bookmark("https://one.example/"), bookmark("https://two.example/")), overLimit = 3), have, emptySet())
+        val full = BookmarkImport.plan(BookmarkFile(listOf(bookmark("https://one.example/"), bookmark("https://two.example/")), overLimit = 3), have, emptyMap())
         assertEquals(1, full.bookmarks)
         assertEquals(1 + 3, full.overLimit)
 
-        val folders = (1..BookmarkImport.MAX_FOLDERS).map { "f$it" }.toSet()
+        val folders = (1..BookmarkImport.MAX_FOLDERS).associate { "f$it" to "F$it" }
         val noRoom = BookmarkImport.plan(BookmarkFile(listOf(FileEntry.Folder("New"), bookmark("https://n.example/", "New"))), emptySet(), folders)
         // With no room for its Folder, the bookmark goes to the top level.
         assertEquals(listOf(NewBookmark("https://n.example/", "n.example/", 1L, null)), noRoom.steps)
+    }
+
+    @Test
+    fun aPathThatStartsWithAFolderHereIsSpelledAsThatFolderIs() {
+        val file = BookmarkFile(
+            listOf(
+                FileEntry.Folder("work"),
+                bookmark("https://mail.example/", "work"),
+                FileEntry.Folder("work / Clients"),
+                bookmark("https://alpha.example/", "work / Clients"),
+                FileEntry.Folder("work / Clients / Alpha"),
+                bookmark("https://beta.example/", "work / Clients / Alpha"),
+            ),
+        )
+        val plan = BookmarkImport.plan(file, emptySet(), mapOf("work" to "Work"))
+        assertEquals(listOf("Work / Clients", "Work / Clients / Alpha"), plan.steps.filterIsInstance<NewFolder>().map { it.name })
+        assertEquals(listOf("work", "work / clients", "work / clients / alpha"), plan.steps.filterIsInstance<NewBookmark>().map { it.folder })
     }
 }

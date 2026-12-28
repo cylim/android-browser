@@ -1189,7 +1189,7 @@ abstract class BookmarkDao {
     @Transaction
     open suspend fun planImport(profileId: Long, file: BookmarkFile): BookmarkImport? {
         if (!profileIsLive(profileId)) return null
-        return BookmarkImport.plan(file, urls(profileId).toSet(), foldersOf(profileId).mapTo(HashSet()) { BookmarkImport.key(it.name) })
+        return BookmarkImport.plan(file, urls(profileId).toSet(), foldersOf(profileId).associate { BookmarkImport.key(it.name) to it.name })
     }
 
     /**
@@ -1201,8 +1201,9 @@ abstract class BookmarkDao {
     @Transaction
     open suspend fun importFile(profileId: Long, file: BookmarkFile, now: Long): ImportedBookmarks? {
         if (!profileIsLive(profileId)) return null
-        val folders = foldersOf(profileId).associateTo(HashMap()) { BookmarkImport.key(it.name) to it.id }
-        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), folders.keys)
+        val here = foldersOf(profileId)
+        val folders = here.associateTo(HashMap()) { BookmarkImport.key(it.name) to it.id }
+        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), here.associate { BookmarkImport.key(it.name) to it.name })
         var position = nextPosition(profileId)
         val bookmarks = ArrayList<Long>()
         val added = ArrayList<Long>()
