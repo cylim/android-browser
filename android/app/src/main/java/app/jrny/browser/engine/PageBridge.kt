@@ -207,7 +207,16 @@ class PageBridge(
         return address to (found.opt(1) as? String).orEmpty()
     }
 
+    /**
+     * Whether a form of the page sends a body to [url], by its `method` or a button's
+     * `formmethod`, and the referrer policy the page's `<meta name="referrer">` sets, or "". Null
+     * when the page doesn't answer.
+     */
+    suspend fun leaving(url: String): Pair<Boolean, String>? = ask(JSONObject().put("type", "leaving").put("url", url))
+        ?.let { runCatching { org.json.JSONArray(it).let { facts -> facts.getBoolean(0) to facts.optString(1) } }.getOrNull() }
+
     /** Scrolls the page to [y] CSS pixels from its top. False when there is no page to scroll. */
+
     suspend fun scrollTo(y: Int): Boolean = ask(JSONObject().put("type", "scrollTo").put("y", y)) != null
 
     /**

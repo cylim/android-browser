@@ -910,6 +910,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - The offer to check for new versions says what "Don't check" costs: Okapi then tells of security fixes only once its engine is over 3 weeks old.
 
+- A form that posts to an address with a click id goes as sent, with its data. A link restarted without its click ids keeps its referrer on the same site, unless the page asks for none. "Paste and go" takes the click ids off a pasted link. Links to `googleadservices.com` keep theirs, as in Firefox. A test checks Okapi's list against dated copies of Brave's and Firefox's lists, and a script downloads them again.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

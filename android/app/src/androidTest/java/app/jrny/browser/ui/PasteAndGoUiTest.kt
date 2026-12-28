@@ -24,6 +24,7 @@ import app.jrny.browser.tab.Tab
 import app.jrny.browser.tab.TabId
 import app.jrny.browser.ui.theme.JrnyTheme
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -76,6 +77,17 @@ class PasteAndGoUiTest {
         compose.onNodeWithTag("address").performTextReplacement("")
         compose.onNodeWithTag("paste-and-go").assertIsDisplayed().performClick()
         compose.waitUntil(15_000) { tab.url == "https://example.com/copied" }
+    }
+
+    /** A copied link comes from somewhere else, so it goes without its click ids, as a shared one does. */
+    @Test
+    fun aCopiedLinkGoesWithoutItsClickIds() {
+        show(private = false, ClipData.newPlainText("link", "https://example.com/p?id=4&gclid=XYZ"))
+        compose.onNodeWithTag("address").performClick()
+        compose.waitUntil(5_000) { compose.onAllNodesWithTagExists("paste-and-go") }
+        compose.onNodeWithTag("paste-and-go").performClick()
+        compose.waitUntil(15_000) { tab.url.orEmpty().startsWith("https://example.com/p") }
+        assertEquals("https://example.com/p?id=4", tab.url)
     }
 
     @Test

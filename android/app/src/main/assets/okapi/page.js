@@ -72,6 +72,15 @@ var okapiQuestions = {};
       .find((l) => /(^|\s)search(\s|$)/i.test(l.rel) && l.type.trim().toLowerCase() === "application/opensearchdescription+xml");
     return link ? [link.href, link.title] : null;
   };
+  // For a load of message.url that the app would load again without its click ids
+  // (Tab.decidePage): whether a form of the page sends a body there, which a load the app starts
+  // can't carry, and the referrer policy the page's markup sets, or "".
+  okapiQuestions.leaving = (message) => {
+    const forms = Array.from(document.forms).some((form) => form.method === "post" && form.action === message.url);
+    const buttons = Array.from(document.querySelectorAll("[formmethod]")).some((button) => button.formMethod === "post" && button.formAction === message.url);
+    const metas = document.querySelectorAll("meta[name='referrer' i][content]");
+    return [forms || buttons, metas.length ? metas[metas.length - 1].content : ""];
+  };
   // A page coming back scrolls to where it was, in CSS pixels.
   okapiQuestions.scrollTo = (message) => {
     window.scrollTo(0, message.y);

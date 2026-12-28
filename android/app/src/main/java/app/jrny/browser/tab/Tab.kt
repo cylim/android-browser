@@ -44,6 +44,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.mozilla.geckoview.AllowOrDeny
 import org.mozilla.geckoview.GeckoResult
 import org.mozilla.geckoview.GeckoSession
@@ -1177,6 +1178,7 @@ class Tab(
         restoringTitle = null
         addressRequested = true
         personLoadUri = address.takeIf { byPerson }
+        loadsDecided++
         if (byPerson && LocalNetwork.blocked(context, address)) localNetworkAsk = true
         started = true
         tappedLoad = false
@@ -1311,6 +1313,12 @@ class Tab(
     private var personLoadUri: String? = null
 
     /**
+     * Counts the loads the Tab starts and the page loads it decides. A load that waits for its
+     * page's answer ([decidePage]) goes only if nothing came after it.
+     */
+    private var loadsDecided = 0
+
+    /**
      * The top-level load in progress began with the person's tap on a link, followed through its
      * redirects: where it lands, an app that opens that site is offered (SPEC, "Links to other apps").
      */
@@ -1378,15 +1386,18 @@ class Tab(
      * With [replace], the page takes the place of the one shown in Back and Forward.
      * With [pastSafeBrowsing], the engine doesn't check the address against its lists for this
      * load. GeckoView 162 leaves that flag out of the annotation on Loader.flags, hence the suppression.
+     * With [fromPage], the load comes from [target]'s page, as a link of it would: the engine sends
+     * that page as the referrer, as its referrer policy allows.
      */
     @SuppressLint("WrongConstant")
-    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false, pastSafeBrowsing: Boolean = false) {
+    private fun loadInto(target: GeckoSession, address: String, replace: Boolean = false, pastSafeBrowsing: Boolean = false, fromPage: Boolean = false) {
         // A load still on its way, such as a restored page, must not arrive after this one.
         target.stop()
         var flags = if (address.startsWith("data:", ignoreCase = true)) GeckoSession.LOAD_FLAGS_FORCE_ALLOW_DATA_URI else GeckoSession.LOAD_FLAGS_NONE
         if (replace) flags = flags or GeckoSession.LOAD_FLAGS_REPLACE_HISTORY
         if (pastSafeBrowsing) flags = flags or GeckoSession.LOAD_FLAGS_BYPASS_CLASSIFIER
-        target.load(GeckoSession.Loader().uri(address).flags(flags))
+        val loader = GeckoSession.Loader().uri(address).flags(flags)
+        target.load(if (fromPage) loader.referrer(target) else loader)
     }
 
     /** Ends the [download] offer, after the person has answered it. Declining closes its response. */
@@ -1866,10 +1877,12 @@ class Tab(
      * Loads [address] in place of [request], which the engine was refused, as [LoadOwner] says
      * whose it is.
      */
-    private fun loadInstead(request: NavigationDelegate.LoadRequest, address: String) {
+    private fun loadInstead(request: NavigationDelegate.LoadRequest, address: String, fromPage: Boolean = false) {
         val byPerson = LoadOwner.isPersons(request.hasUserGesture, request.isRedirect, request.isDirectNavigation, personLoadUri != null)
         val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
-        start(address, shown = false, byPerson = byPerson) { loadInto(session, address) }
+        // The page's link, without its click ids, still comes from the page where that leaks
+        // nothing ([TrackingParameters.keepsReferrer]).
+        start(address, shown = false, byPerson = byPerson) { loadInto(session, address, fromPage = fromPage) }
         tappedLoad = tapped
         if (tapped) offerAppFor(address)
     }
@@ -1880,11 +1893,38 @@ class Tab(
         // tracking parameters (SPEC, "Tracking parameters"); an address Okapi loads, such as one
         // typed, goes as asked. The engine's own stripping would fetch its list from Mozilla's
         // servers. The page chose the link, so its address waits for its page, as any link's does.
+        if (from == session) loadsDecided++
         val clean = cleanAddressOf(from, request)
         if (clean != request.uri) {
+            // A load restarts without a body. So a form of the page that posts to this address
+            // goes as it is: the engine names no method, and the page says whether it has one. A
+            // page that lies only keeps its click ids, which it could as well send in a form's data.
+            if (!request.isRedirect && from == session) {
+                val page = loadedUrl
+                val decision = loadsDecided
+                val answer = GeckoResult<AllowOrDeny>()
+                scope.launch {
+                    val facts = withTimeoutOrNull(FORM_ASK_MS) { bridge.leaving(request.uri) }
+                    when {
+                        // The person or the page went on to another load meanwhile.
+                        from != session || decision != loadsDecided -> answer.complete(AllowOrDeny.DENY)
+                        facts?.first == true -> decideKeptPage(from, request).accept({ answer.complete(it) }, { answer.complete(AllowOrDeny.ALLOW) })
+                        else -> {
+                            loadInstead(request, clean, fromPage = TrackingParameters.keepsReferrer(page, clean, facts?.second))
+                            answer.complete(AllowOrDeny.DENY)
+                        }
+                    }
+                }
+                return answer
+            }
             main.post { if (from == session) loadInstead(request, clean) }
             return GeckoResult.deny()
         }
+        return decideKeptPage(from, request)
+    }
+
+    /** Decides the load of a web page that goes to the address it asked for. */
+    private fun decideKeptPage(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
         // A load Okapi started, from an address the person typed or Tab.load, comes with no
         // gesture: start() has already marked it as the person's.
         if (from == session && request.isDirectNavigation && !request.isRedirect) {
@@ -2643,6 +2683,9 @@ class Tab(
 
         /** How long a page has to stay, after it stops loading, to count as seen and not a redirect's stop. */
         const val REDIRECT_GRACE_MS = 500L
+
+        /** How long a load with click ids waits for its page to say whether a form of it posts there. */
+        const val FORM_ASK_MS = 1_000L
         const val SCROLL_RETRY_MS = 150L
 
         /** How long after its print dialog closes a page's next request to print is ignored. */
