@@ -884,6 +884,19 @@ Everything below is new in 0.1.0, in the order it landed.
 - The Settings search finds "Site permissions" by a permission's name, such as "camera".
 - History and bookmark rows start with their site's icon, as Tab rows do.
 
+### Fixes after round eight's review, 2026-12-28
+
+- Right after Okapi updates itself, it no longer downloads the version it now is and calls that file a bad one: a remembered release that isn't newer than the running version counts as none.
+- A downloaded file has to say it is the version its release names, so an older Okapi uploaded under a newer tag is refused.
+- Allowing Okapi to install apps in Android's settings keeps the downloaded file, so the next Install goes straight to Android's question.
+- Install on the bar at start says what Android asks next, as About's does, when Android doesn't let Okapi install apps yet.
+- About's update rows show under a Settings search only with About.
+- Undo after a bookmark import asks to unlock the Profile once its lock has closed.
+- A bookmark file's Folders under the bookmarks bar get all 32 levels, Folders past 1,000 are counted as left out and their bookmarks go to the top level, an address is measured after its spaces are escaped, and the dialog says the addresses left out aren't ones Okapi keeps. A file that adds nothing has only OK.
+- Exported bookmarks nest a Folder named by a path, "Work / Clients", inside "Work" again.
+- Error page buttons have 16dp between them when they wrap.
+- An HTML file from another app can't make the engine look up a link's site before a tap. SPEC and the privacy texts say that an extension allowed in Private Tabs runs in that window too.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
