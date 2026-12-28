@@ -233,7 +233,9 @@ class LocksUiTest {
         compose.onNodeWithTag("locked-screen").assertExists()
 
         // Switching away needs no unlock, and Open in Profile back into it is covered again.
-        compose.onNodeWithText("Work").performClick()
+        // The sheet's Open in new window row names Work too, so the row is found by its tag.
+        val work = browser.profiles.value.first { it.name == "Work" }
+        compose.onNodeWithTag("profile-row-${work.id.value}").performClick()
         await("Work active") { browser.activeProfile.value?.name == "Work" }
         compose.onNodeWithTag("locked-screen").assertDoesNotExist()
         onMain { browser.openLinkInProfile(personal, "https://example.com/") }
