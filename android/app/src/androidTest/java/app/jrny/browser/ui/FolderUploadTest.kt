@@ -89,17 +89,22 @@ class FolderUploadTest {
         app.jrny.browser.TestPages.tapPage(tab)
         compose.waitUntil(15_000) { tab.fileChooser?.folder == true }
         // Android's folder picker opened over the test's window: the test closes it and answers in its place.
-        val ours = { instrumentation.uiAutomation.rootInActiveWindow?.packageName == context.packageName }
+        // Android may report no active window for a moment. That isn't the picker, and a Back sent
+        // then would go to the test's own window, so only another app's window counts as the picker.
+        val shown = { instrumentation.uiAutomation.rootInActiveWindow?.packageName?.toString() }
+        val picker = { shown().let { it != null && it != context.packageName } }
         val until = System.currentTimeMillis() + 5_000
-        while (ours() && System.currentTimeMillis() < until) Thread.sleep(200)
+        while (!picker() && System.currentTimeMillis() < until) Thread.sleep(200)
         // The picker opens in the folder picked last, and Back goes up one folder at a time first.
         repeat(10) {
-            if (!ours()) {
+            if (picker()) {
                 instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
                 Thread.sleep(1_000)
             }
         }
-        assertTrue("the folder picker stays open", ours())
+        val back = System.currentTimeMillis() + 5_000
+        while (shown() != context.packageName && System.currentTimeMillis() < back) Thread.sleep(200)
+        assertTrue("the folder picker stays open over ${shown()}", shown() == context.packageName)
     }
 
     @Test
