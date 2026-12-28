@@ -708,6 +708,12 @@ abstract class TabDao {
     }
 }
 
+/** Where a visit is in the history's order: its time, then its id. */
+data class VisitKey(val id: Long, val visitedAt: Long) {
+    /** Whether this visit comes before the one at [at] with [atId] in the newest-first order. */
+    fun newerThan(at: Long, atId: Long) = visitedAt > at || (visitedAt == at && id > atId)
+}
+
 /** One visit's id and address. */
 data class VisitAddress(val id: Long, val url: String)
 
@@ -746,6 +752,39 @@ abstract class HistoryDao {
             "ORDER BY visitedAt DESC, id DESC LIMIT :limit",
     )
     abstract fun search(profileId: Long, folded: String, limit: Int): Flow<List<HistoryEntity>>
+
+    /**
+     * Up to [limit] of the visits [search] would give that come after the visit at [at] with
+     * [id] in its order, as the history panel reads its older pages: by where the last page
+     * ended, not by an offset, and without the search column.
+     */
+    @Query(
+        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
+            "AND visitedAt <= :at AND (visitedAt < :at OR id < :id) ORDER BY visitedAt DESC, id DESC LIMIT :limit",
+    )
+    abstract suspend fun searchBefore(profileId: Long, folded: String, at: Long, id: Long, limit: Int): List<app.jrny.browser.library.Visit>
+
+    /** The visits [search] would give from the visit at [at] with [id] on, the newest end, read again on each write. */
+    @Query(
+        "SELECT id, url, title, visitedAt FROM history WHERE profileId = :profileId AND instr(search, :folded) > 0 " +
+            "AND visitedAt >= :at AND (visitedAt > :at OR id >= :id) ORDER BY visitedAt DESC, id DESC",
+    )
+    abstract fun searchFrom(profileId: Long, folded: String, at: Long, id: Long): Flow<List<app.jrny.browser.library.Visit>>
+
+    /**
+     * A sum that changes when a visit from [from] to [to] comes, goes or changes its time, read
+     * from the index alone: the history panel looks at its older pages again only then.
+     */
+    @Query("SELECT COUNT(*) || ' ' || TOTAL(id) || ' ' || TOTAL(visitedAt) FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to")
+    abstract fun changesBetween(profileId: Long, from: Long, to: Long): Flow<String>
+
+    /** Which visits there are from [from] to [to], read from the index alone. */
+    @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to")
+    abstract suspend fun keysBetween(profileId: Long, from: Long, to: Long): List<VisitKey>
+
+    /** Which visits there are from [from] to [to] that [search] would give for [folded]. */
+    @Query("SELECT id, visitedAt FROM history WHERE profileId = :profileId AND visitedAt BETWEEN :from AND :to AND instr(search, :folded) > 0")
+    abstract suspend fun keysMatchingBetween(profileId: Long, folded: String, from: Long, to: Long): List<VisitKey>
 
     /**
      * Every visit of a Profile's latest [pages] distinct pages, newest first. Two addresses that

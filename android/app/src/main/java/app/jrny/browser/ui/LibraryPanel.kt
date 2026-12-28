@@ -75,6 +75,7 @@ import java.time.ZoneId
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -87,11 +88,11 @@ enum class Panel { History, Bookmarks, ReadingList, Downloads, Settings, SiteRul
 class LibraryUi(
     val visits: List<Visit> = emptyList(),
     /**
-     * The Profile's visits whose address or title contains the text, newest first, at most the
-     * number given. At first, [visits] filtered.
+     * The Profile's visits whose address or title contains the text, newest first, at least as
+     * many as the flow of counts asks for while there are. At first, [visits] filtered.
      */
-    val history: (query: String, limit: Int) -> Flow<List<Visit>> = { query, limit ->
-        flowOf(visits.filter { it.url.contains(query, ignoreCase = true) || it.title.contains(query, ignoreCase = true) }.take(limit))
+    val history: (query: String, wanted: Flow<Int>) -> Flow<List<Visit>> = { query, wanted ->
+        wanted.map { limit -> visits.filter { it.url.contains(query, ignoreCase = true) || it.title.contains(query, ignoreCase = true) }.take(limit) }
     },
     val bookmarks: List<Bookmark> = emptyList(),
     /** Bookmarks the address with that title, or removes its bookmark. */

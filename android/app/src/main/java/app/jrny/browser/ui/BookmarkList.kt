@@ -35,7 +35,7 @@ import app.jrny.browser.library.Folder
  * The Profile's bookmarks in the Bookmarks panel (SPEC, "Pinned Tabs"): a search field, then the
  * bookmarks outside a Folder and each Folder under its name, a Folder inside another under its
  * path, "Work / Clients", after the Folder it is in (ADR 0021). While the field has text, only the
- * bookmarks whose name or address contains it show, in one list. Each row's edit button renames
+ * bookmarks whose name, address or Folder contains it show, in one list. Each row's edit button renames
  * the bookmark, changes its address or moves it to a Folder, as its Pinned Tab's menu does. Each
  * Folder's heading has a button that renames or deletes the Folder, as in the Tab list.
  */
@@ -55,16 +55,8 @@ fun BookmarkList(
     var dialog by remember { mutableStateOf<PinDialog?>(null) }
     dialog?.let { PinDialogs(it, pins, onDialog = { next -> dialog = next }, onDone = { dialog = null }) }
     val folders = pins.folders
-    val known = folders.map { it.id }.toSet()
-    val byId = folders.associateBy { it.id }
-    fun pathOf(folder: Folder): String =
-        generateSequence(folder) { it.parentId?.let(byId::get) }.take(app.jrny.browser.library.FolderTree.MAX_DEPTH).toList().asReversed().joinToString(" / ") { it.name }
-    val rows: List<Any> = if (query.isBlank()) {
-        bookmarks.filter { it.folderId !in known } + folders.flatMap { folder -> listOf(FolderHeadingRow(folder, pathOf(folder))) + bookmarks.filter { it.folderId == folder.id } }
-    } else {
-        val text = query.trim()
-        bookmarks.filter { it.title.contains(text, ignoreCase = true) || it.url.contains(text, ignoreCase = true) }
-    }
+    val built = remember(bookmarks, folders) { BookmarkRows(bookmarks, folders) }
+    val rows: List<Any> = remember(built, query) { if (query.isBlank()) built.all else built.matching(query) }
     if (bookmarks.isNotEmpty()) PanelSearchField(query, { query = it }, R.string.search_bookmarks, "bookmark-search")
     if (rows.isEmpty()) {
         Text(
@@ -132,9 +124,6 @@ private fun EditButton(bookmark: Bookmark, onDialog: (PinDialog) -> Unit) {
         }
     }
 }
-
-/** A Folder's heading in the list, with its [path]. */
-private class FolderHeadingRow(val folder: Folder, val path: String)
 
 /**
  * A Folder's [path] over its bookmarks, with a button that renames, moves or deletes it. What it

@@ -11,13 +11,21 @@ import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.data.Placed
 import app.jrny.browser.data.RecordedVisit
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.data.VisitKey
 import app.jrny.browser.profile.ProfileColor
 import app.jrny.browser.profile.ProfileId
 import app.jrny.browser.rules.SitePattern
 import app.jrny.browser.tab.TabId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** A page visit in a Profile's history. */
 data class Visit(val id: Long, val url: String, val title: String, val visitedAt: Long)
@@ -122,6 +130,64 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
         return dao.search(profile.toLong(), SearchText.fold(query.trim()), limit).map { rows -> rows.map(::toVisit) }
     }
 
+    /**
+     * What the history panel shows: [profile]'s visits that match [query], newest first, at
+     * least as many as [wanted] asks for while there are. The newest [PAGE] and the visits since
+     * are read again on each write to the history. The older pages are read [PAGE] at a time
+     * from where the last ended, and only once: when a visit among them comes or goes, only
+     * their ids are read to drop what went, and they are read again only for one that came, as
+     * a sync brings. So scrolling to the 50,000th visit reads each visit once, and a visit made
+     * meanwhile reads a few hundred. A title that changes in an older page shows from the next
+     * search.
+     */
+    fun browse(profile: ProfileId, query: String, wanted: Flow<Int>): Flow<List<Visit>> = channelFlow {
+        val id = profile.toLong()
+        val folded = SearchText.fold(query.trim())
+        val first = dao.searchBefore(id, folded, Long.MAX_VALUE, Long.MAX_VALUE, PAGE)
+        // Where the newest page ends. With less than a page, every match is in it.
+        val end = first.takeIf { it.size == PAGE }?.last()
+        if (end == null) {
+            dao.searchFrom(id, folded, Long.MIN_VALUE, Long.MIN_VALUE).collect { send(it) }
+            return@channelFlow
+        }
+        val older = MutableStateFlow(emptyList<Visit>())
+        val lock = Mutex()
+        var allRead = false
+        launch {
+            wanted.collect { count ->
+                lock.withLock {
+                    while (!allRead && PAGE + older.value.size < count) {
+                        val from = older.value.lastOrNull() ?: end
+                        val next = dao.searchBefore(id, folded, from.visitedAt, from.id, PAGE)
+                        allRead = next.size < PAGE
+                        older.value += next
+                    }
+                }
+            }
+        }
+        launch {
+            older.map { it.lastOrNull()?.visitedAt }.distinctUntilChanged().collectLatest { bottom ->
+                bottom ?: return@collectLatest
+                // Each sum, the first too: a visit may have gone while the last visit read changed.
+                dao.changesBetween(id, bottom, end.visitedAt).distinctUntilChanged().collect {
+                    lock.withLock {
+                        val rows = older.value
+                        val last = rows.lastOrNull() ?: return@withLock
+                        val keys = if (folded.isEmpty()) dao.keysBetween(id, bottom, end.visitedAt) else dao.keysMatchingBetween(id, folded, bottom, end.visitedAt)
+                        val known = rows.mapTo(HashSet()) { it.id }
+                        // Within the older pages: after the newest page's end, down to the last visit read.
+                        fun inOlder(key: VisitKey) = key.newerThan(last.visitedAt, last.id - 1) && !key.newerThan(end.visitedAt, end.id - 1)
+                        val there = keys.filter(::inOlder)
+                        val came = there.count { it.id !in known }
+                        val ids = there.mapTo(HashSet()) { it.id }
+                        older.value = if (came == 0) rows.filter { it.id in ids } else dao.searchBefore(id, folded, end.visitedAt, end.id, rows.size + came)
+                    }
+                }
+            }
+        }
+        dao.searchFrom(id, folded, end.visitedAt, end.id).combine(older) { newest, rest -> newest + rest }.collect { send(it) }
+    }
+
     /** Every visit of [profile]'s latest [pages] distinct pages, newest first, for the Start Page's "Recent". */
     fun recentPages(profile: ProfileId, pages: Int): Flow<List<Visit>> =
         dao.recentPages(profile.toLong(), pages).map { rows -> rows.map(::toVisit) }
@@ -197,6 +263,9 @@ class HistoryRepository(private val dao: HistoryDao, private val now: () -> Long
          * someone who opens over 550 pages a day every day meets it within [KEEP_DAYS].
          */
         const val MAX_VISITS = 50_000
+
+        /** How many visits [browse] reads at a time. */
+        const val PAGE = 200
 
         /** How many of its latest visits a Profile keeps whatever their age. */
         const val MIN_VISITS = 5_000

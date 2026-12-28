@@ -291,12 +291,13 @@ class BrowserState(
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     /**
-     * The Active Profile's visits whose address or title contains [query], newest first, at most
-     * [limit]. It reads the database only while the history panel collects it.
+     * The Active Profile's visits whose address or title contains [query], newest first, as many
+     * as [wanted] asks for ([HistoryRepository.browse]). It reads the database only while the
+     * history panel collects it.
      */
-    fun history(query: String, limit: Int): Flow<List<Visit>> = activeProfile
+    fun history(query: String, wanted: Flow<Int>): Flow<List<Visit>> = activeProfile
         .filterNotNull()
-        .flatMapLatest { history.search(it.id, query, limit) }
+        .flatMapLatest { history.browse(it.id, query, wanted) }
 
     /** All of the Active Profile's bookmarks, in their order. */
     val bookmarks: StateFlow<List<Bookmark>> = activeProfile
@@ -2704,6 +2705,9 @@ class BrowserState(
      * without it: the pages, or the keyword's own search, so they show and complete the text at
      * once. The engine's searches come after them in the list that is returned.
      */
+    /** The folds of the bookmarks [suggest] ranks, kept from one keystroke to the next. */
+    private val bookmarkFolds = PageRanking.BookmarkFolds()
+
     suspend fun suggest(tab: SavedTab, text: String, shown: (List<Suggestion>) -> Unit = {}): List<Suggestion> {
         val query = text.trim()
         if (query.isEmpty() || tab.isPrivate) return emptyList()
@@ -2722,8 +2726,13 @@ class BrowserState(
         val open = TabSearch.find(query, active.value?.tabs.orEmpty().filter { !it.isPrivate && it.id != tab.id && it.profileId == tab.profileId })
             .take(MAX_TAB_SUGGESTIONS)
             .map { Suggestion(it.pageTitle ?: it.displayHost, it.url, Suggestion.Kind.OpenTab, it.id) }
-        val candidates = PageRanking.candidates(history.matching(tab.profileId, query), bookmarks.value)
-        val pages = open + PageRanking.rank(query, candidates, System.currentTimeMillis())
+        val visited = history.matching(tab.profileId, query)
+        val marked = bookmarks.value
+        // Ranking 10,000 bookmarks takes the main thread too long for a keystroke: it is done beside it.
+        val ranked = withContext(Dispatchers.Default) {
+            PageRanking.withSites(query, PageRanking.rank(query, PageRanking.candidates(visited, marked), System.currentTimeMillis(), bookmarkFolds.of(marked)))
+        }
+        val pages = open + ranked
             .filter { page -> open.none { it.url == page.url } }
             .map { Suggestion(it.title.ifBlank { it.url }, it.url, if (it.bookmarked) Suggestion.Kind.Bookmark else Suggestion.Kind.History) }
             // One page can be on record under more than one address. It is offered once.

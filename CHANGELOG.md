@@ -903,6 +903,13 @@ Everything below is new in 0.1.0, in the order it landed.
 - Bookmark files from other browsers keep their Folders within Folders, and the export writes the real tree. A Folder named by a path, such as "Work / Clients", is no longer made.
 - Backups and sync carry each Folder's place, matching Folders between devices by their path of names. A backup or sync file with a Folder inside a Folder is version 2: an Okapi from before this refuses the backup and skips the sync file. Files without nesting stay version 1, and every older file still reads.
 
+### Everyday use, round nine, 2026-12-29
+
+- Ranking the address field's suggestions runs beside the main thread, with each bookmark's text folded once, not on every letter. `TypingAndStartTest` now fills a Profile with 10,000 bookmarks.
+- When two or more pages of one site match what is typed, the site's own start is offered above them.
+- The Bookmarks panel finds a bookmark by its Folder's name, and by an accent however it is written. Its rows are built once per change, not on every redraw.
+- The history reads 200 visits at a time from where the list ends. A visit made while it is open reads only the newest page again.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

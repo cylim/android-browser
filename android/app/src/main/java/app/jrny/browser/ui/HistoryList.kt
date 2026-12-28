@@ -46,7 +46,9 @@ import app.jrny.browser.library.Visit
 import app.jrny.browser.tab.ClosedTab
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.DropdownMenuItem
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -104,13 +106,17 @@ class HistoryState {
     var limit by mutableIntStateOf(HISTORY_PAGE)
     var visits: List<Visit>? by mutableStateOf(null)
 
+    /** [visits] under their days, worked out beside the main thread, as 50,000 visits take a while. */
+    var days: List<DayRow<Visit>> by mutableStateOf(emptyList())
+
     /** True when the history has visits, or a search is under way: "Clear history" is offered then. */
     val hasHistory: Boolean get() = query.isNotEmpty() || !visits.isNullOrEmpty()
 }
 
 /**
  * Follows [LibraryUi.history] for the search and limit in a [HistoryState]. A new search starts
- * again at one page; the list keeps what it shows until the next read arrives.
+ * again at one page; a higher limit reads on from where the list ends. The list keeps what it
+ * shows until the next read arrives.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Composable
@@ -118,10 +124,13 @@ fun rememberHistoryState(library: LibraryUi): HistoryState {
     val state = remember { HistoryState() }
     val source = library.history
     LaunchedEffect(source) {
-        snapshotFlow { state.query to state.limit }
-            .flatMapLatest { (text, limit) -> source(text, limit).rereadAtMostEvery(HISTORY_REREAD_MS) }
+        snapshotFlow { state.query }
+            .flatMapLatest { text -> source(text, snapshotFlow { state.limit }).rereadAtMostEvery(HISTORY_REREAD_MS) }
             .distinctUntilChanged()
-            .collect { state.visits = it }
+            .collect { visits ->
+                state.days = withContext(Dispatchers.Default) { dayRows(visits, ZoneId.systemDefault(), Visit::visitedAt) }
+                state.visits = visits
+            }
     }
     return state
 }
@@ -160,7 +169,7 @@ fun HistoryList(
     // While it selects, only visits are listed: they are what can be picked.
     val closed = recentlyClosed.takeIf { state.query.isEmpty() && !selection.active }.orEmpty()
     val others = otherTabs.takeIf { state.query.isEmpty() && !selection.active }.orEmpty()
-    val days = remember(visits, zone) { dayRows(visits, zone, Visit::visitedAt) }
+    val days = state.days
     val today = rememberToday(zone)
     val list = rememberLazyListState()
     // Near the end of what was read, and the database may hold more: read the next page.

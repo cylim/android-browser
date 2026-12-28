@@ -101,4 +101,36 @@ class PageRankingTest {
             PageRanking.rank("page", pages.map { it.copy(title = "Page") }, now).map { it.url },
         )
     }
+
+    @Test
+    fun aSiteWithSeveralPagesOfferedIsOfferedItselfBeforeThem() {
+        // The scorer's case: three videos from followed links, and the site the person types.
+        val videos = (1..3).map { page("https://www.youtube.com/watch?v=$it", "Video $it", visits = 5 - it) }
+        val ranked = PageRanking.rank("you", videos, now)
+        val offered = PageRanking.withSites("you", ranked)
+        assertEquals("https://www.youtube.com/", offered.first().url)
+        assertEquals("youtube.com", offered.first().title)
+        assertEquals(9, offered.first().visits)
+        assertEquals(ranked, offered.drop(1))
+        // Not for one page, nor when the site's start is among them, nor when the site isn't what is typed.
+        assertEquals(ranked.take(1), PageRanking.withSites("you", ranked.take(1)))
+        val withStart = listOf(page("https://www.youtube.com/", "YouTube")) + ranked
+        assertEquals(withStart, PageRanking.withSites("you", withStart))
+        assertEquals(ranked, PageRanking.withSites("video", ranked))
+    }
+
+    @Test
+    fun keptFoldsOfBookmarksRankAsFreshOnesAndFollowARename() {
+        val bookmarks = (0 until 10_000).map { Bookmark(it.toLong(), "https://site$it.example/", "Bookmark $it") }
+        val folds = PageRanking.BookmarkFolds()
+        val pages = PageRanking.candidates(emptyList(), bookmarks)
+        val fresh = PageRanking.rank("site12", pages, now)
+        assertEquals(fresh, PageRanking.rank("site12", pages, now, folds.of(bookmarks)))
+        assertEquals(fresh, PageRanking.rank("site12", pages, now, folds.of(bookmarks)))
+        // The same address under a new name is found by the new name, not the old.
+        val renamed = bookmarks.map { if (it.id == 7L) it.copy(title = "Okapi news") else it }
+        val after = PageRanking.candidates(emptyList(), renamed)
+        assertEquals(listOf("https://site7.example/"), PageRanking.rank("okapi", after, now, folds.of(renamed)).map { it.url })
+        assertEquals(emptyList<String>(), PageRanking.rank("okapi", pages, now, folds.of(bookmarks)).map { it.url })
+    }
 }
