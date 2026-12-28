@@ -25,6 +25,13 @@ You can expect:
 - Session data that leaves the device, for example through backups or logs.
 - Malicious links or apps that make Okapi open content in a Profile the person did not choose.
 - Secrets or signing material committed to this repository.
+- The in-app updater ("Install new versions"): a file it would install that isn't Okapi's, isn't signed with your copy's key, is older or isn't the file it checked, and a check or download that sends more than SPEC says.
+- Extension installs: an extension that installs without the prompt, from a site you didn't allow, or that reaches a Profile you didn't choose for it beyond what SPEC says about extensions.
+- Backup and Import backup: a backup file that carries data SPEC says stays out, or an import from someone else's file that changes a Profile, Site Rule, Link Wrapper or site setting without naming it first.
+- Sync: data that a synced folder carries to another device or Profile beyond what SPEC lists, or a sync file from a stranger that changes your Profiles unseen.
+- Bookmark files: an imported bookmark file that runs script, loads anything or opens a page, and an exported one that holds more than the bookmarks you chose.
+- Local files: a page opened from a file or from another app that reads other files, the app's own data or another Profile's.
+- Dependencies: a build that takes a dependency whose signature or hash doesn't match `android/gradle/verification-metadata.xml`.
 
 Bugs in GeckoView or Gecko itself should be reported to [Mozilla](https://www.mozilla.org/security/bug-bounty/) through [Bugzilla](https://bugzilla.mozilla.org/). Bugs in uBlock Origin go to [its own issue tracker](https://github.com/uBlockOrigin/uBlock-issues). Tell us as well if Okapi makes the bug worse, or ships a GeckoView or uBlock Origin with a known security hole.
 
