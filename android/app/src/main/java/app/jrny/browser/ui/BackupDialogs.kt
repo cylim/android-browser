@@ -49,6 +49,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import app.jrny.browser.R
+import app.jrny.browser.backup.AddedSiteRule
 import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.BackupStep
@@ -422,6 +423,12 @@ private fun ImportDialog(summary: BackupSummary, ui: BackupUi) {
                         }
                     }
                 }
+                // What sends links somewhere else from now on, which a shared file could set up.
+                val rules = if (mode == ImportMode.Merge) summary.siteRules.filter { it.onMerge } else summary.siteRules
+                val wrappers = if (mode == ImportMode.Merge) summary.mergeLinkWrappers else emptyList()
+                if (rules.isNotEmpty() || wrappers.isNotEmpty() || summary.popupsOrSound.isNotEmpty()) {
+                    ImportAddsLines(rules, wrappers, summary.popupsOrSound, merge = mode == ImportMode.Merge)
+                }
                 if (mode == ImportMode.Replace) {
                     // Right under the choice, and scrolled to, so even at a large text size the
                     // person sees which protections weaken before the longer warning.
@@ -483,6 +490,45 @@ private fun otherChanges(summary: BackupSummary): List<Change> = buildList {
         add(Change(stringResource(R.string.setting_change, stringResource(R.string.link_wrappers), stringResource(if (default) R.string.link_wrappers_default else R.string.link_wrappers_own))))
     }
 }
+
+/**
+ * The Site Rules and Link Wrappers an import adds, each rule with the Profile it opens links in:
+ * red, and said, when a [merge] adds that Profile, and the sites it lets open pop-ups or play
+ * sound by themselves (SPEC, "Backup"). Up to [MAX_ADDS_SHOWN] of each, then how many there are in all.
+ */
+@Composable
+private fun ImportAddsLines(rules: List<AddedSiteRule>, wrappers: List<String>, popupsOrSound: List<String>, merge: Boolean) {
+    Column(Modifier.padding(top = 8.dp).testTag("backup-adds")) {
+        Text(stringResource(R.string.backup_adds_title), style = MaterialTheme.typography.bodyMedium)
+        rules.take(MAX_ADDS_SHOWN).forEach { rule ->
+            val added = merge && rule.newProfile
+            Text(
+                stringResource(if (added) R.string.backup_adds_rule_new_profile else R.string.backup_adds_rule, rule.pattern, rule.profile),
+                color = if (added) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag(if (added) "backup-adds-rule-new-profile" else "backup-adds-rule"),
+            )
+        }
+        if (rules.size > MAX_ADDS_SHOWN) Text(stringResource(R.string.backup_adds_rules_in_all, rules.size), style = MaterialTheme.typography.bodyMedium)
+        if (wrappers.isNotEmpty()) {
+            Text(
+                stringResource(R.string.backup_adds_link_wrappers, andList(wrappers.take(MAX_ADDS_SHOWN))),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("backup-adds-link-wrappers"),
+            )
+        }
+        if (wrappers.size > MAX_ADDS_SHOWN) Text(stringResource(R.string.backup_adds_link_wrappers_in_all, wrappers.size), style = MaterialTheme.typography.bodyMedium)
+        if (popupsOrSound.isNotEmpty()) {
+            Text(
+                stringResource(R.string.backup_adds_popups_or_sound, andList(popupsOrSound.take(MAX_ADDS_SHOWN)), popupsOrSound.size),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("backup-adds-popups-or-sound"),
+            )
+        }
+    }
+}
+
+private const val MAX_ADDS_SHOWN = 50
 
 /** One line of what a Replace changes, and whether it [weakens] a protection here. */
 private class Change(val text: String, val weakens: Boolean = false)

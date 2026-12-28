@@ -608,6 +608,13 @@
         <item quantity="other">Bản sao lưu cho phép %1$d trang dùng camera, micrô, vị trí, thông báo hoặc nội dung được bảo vệ (DRM) mà không hỏi: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Các cài đặt này thay đổi:</string>
+    <string name="backup_adds_title">Nó cũng thêm:</string>
+    <string name="backup_adds_rule">Quy tắc trang: %1$s mở trong %2$s</string>
+    <string name="backup_adds_rule_new_profile">Quy tắc trang: %1$s mở trong %2$s, một hồ sơ mà lần nhập này thêm vào</string>
+    <string name="backup_adds_rules_in_all">Tổng số quy tắc trang: %1$d</string>
+    <string name="backup_adds_link_wrappers">Trình bọc liên kết cho %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Tổng số trình bọc liên kết: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Cửa sổ bật lên hoặc âm thanh tự phát, được cho phép với %1$s (tổng số trang: %2$d)</string>
     <string name="search_history">Tìm trong lịch sử</string>
     <string name="search_bookmarks">Tìm trong dấu trang</string>
     <string name="clear_search">Xóa tìm kiếm</string>

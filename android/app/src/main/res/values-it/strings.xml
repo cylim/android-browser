@@ -644,6 +644,13 @@
         <item quantity="other">Il backup lascia che %1$d siti usino fotocamera, microfono, posizione, notifiche o contenuti protetti (DRM) senza chiedere: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Queste impostazioni cambiano:</string>
+    <string name="backup_adds_title">Aggiunge anche:</string>
+    <string name="backup_adds_rule">Regola del sito: %1$s si apre in %2$s</string>
+    <string name="backup_adds_rule_new_profile">Regola del sito: %1$s si apre in %2$s, un profilo che questa importazione aggiunge</string>
+    <string name="backup_adds_rules_in_all">Regole del sito in tutto: %1$d</string>
+    <string name="backup_adds_link_wrappers">Reindirizzatori di link per %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Reindirizzatori di link in tutto: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-up o audio che parte da solo, consentiti per %1$s (siti in tutto: %2$d)</string>
     <string name="search_history">Cerca nella cronologia</string>
     <string name="search_bookmarks">Cerca nei segnalibri</string>
     <string name="clear_search">Cancella ricerca</string>

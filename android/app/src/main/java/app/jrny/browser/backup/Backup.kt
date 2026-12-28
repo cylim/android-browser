@@ -280,7 +280,20 @@ data class BackupSummary(
     val extensions: List<ExtensionAfterReplace> = emptyList(),
     /** The Link Wrappers a Replace brings: true for the default list, false for a changed one, null when they stay. */
     val defaultLinkWrappers: Boolean? = null,
+    /** The backup's Site Rules, each with the Profile it opens links in after the import. */
+    val siteRules: List<AddedSiteRule> = emptyList(),
+    /** The sites a Merge adds Link Wrappers for, by pattern. */
+    val mergeLinkWrappers: List<String> = emptyList(),
+    /** The sites the backup lets open pop-ups or play sound by themselves, which either way of importing brings. */
+    val popupsOrSound: List<String> = emptyList(),
 )
+
+/**
+ * A Site Rule of a backup: links to [pattern] open in [profile]. [newProfile] marks a Profile a
+ * Merge adds rather than joins. [onMerge] is false for a pattern with a rule here, which a Merge
+ * leaves as it is.
+ */
+data class AddedSiteRule(val pattern: String, val profile: String, val newProfile: Boolean, val onMerge: Boolean)
 
 /**
  * An installed extension, by [name], that works only in [profiles] after a Replace, or in none.
@@ -295,6 +308,10 @@ val Backup.summary: BackupSummary
         visits = profiles.sumOf { it.history.size },
         tabs = profiles.sumOf { profile -> profile.tabs.count { it.url != null } },
         allowedSites = profiles.flatMap { it.siteSettings }.filter { it.isAllow }.mapNotNull { SiteOrigin.of(it.origin)?.host }.distinct(),
+        popupsOrSound = profiles.flatMap { it.siteSettings }
+            .filter { it.enabled && (it.setting == SiteSetting.Popups.key || it.setting == SiteSetting.Autoplay.key) }
+            .mapNotNull { SiteOrigin.of(it.origin)?.host }
+            .distinct(),
         settings = settings.applyTo(Settings()),
     )
 

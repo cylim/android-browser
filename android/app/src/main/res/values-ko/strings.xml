@@ -608,6 +608,13 @@
         <item quantity="other">백업에서 사이트 %1$d개가 묻지 않고 카메라, 마이크, 위치, 알림, 보호된 콘텐츠(DRM)를 사용하도록 허용합니다: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">다음 설정이 변경됩니다:</string>
+    <string name="backup_adds_title">다음도 추가됩니다:</string>
+    <string name="backup_adds_rule">사이트 규칙: %1$s은(는) %2$s에서 열립니다</string>
+    <string name="backup_adds_rule_new_profile">사이트 규칙: %1$s은(는) 이 가져오기로 추가되는 프로필 %2$s에서 열립니다</string>
+    <string name="backup_adds_rules_in_all">전체 사이트 규칙: %1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s의 링크 래퍼</string>
+    <string name="backup_adds_link_wrappers_in_all">전체 링크 래퍼: %1$d</string>
+    <string name="backup_adds_popups_or_sound">팝업 또는 자동으로 재생되는 소리 허용: %1$s (전체 사이트: %2$d)</string>
     <string name="search_history">방문 기록 검색</string>
     <string name="search_bookmarks">북마크 검색</string>
     <string name="clear_search">검색어 지우기</string>

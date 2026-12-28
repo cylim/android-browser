@@ -901,6 +901,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - At the first start, a page waits for uBlock Origin however long its install takes. After 5 seconds a bar says so and offers "Load without blocking". The APK stores uBlock Origin and the engine's own files uncompressed, so the install is done sooner.
 
+- Import backup names each Site Rule it adds with the Profile that opens those links, in red when the import adds that Profile, and the sites it adds Link Wrappers for or lets open pop-ups or play sound by themselves.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

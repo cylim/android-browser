@@ -608,6 +608,13 @@
         <item quantity="other">Cadangan mengizinkan %1$d situs menggunakan kamera, mikrofon, lokasi, notifikasi, atau konten terlindungi (DRM) tanpa bertanya: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Pengaturan ini berubah:</string>
+    <string name="backup_adds_title">Ini juga menambahkan:</string>
+    <string name="backup_adds_rule">Aturan situs: %1$s terbuka di %2$s</string>
+    <string name="backup_adds_rule_new_profile">Aturan situs: %1$s terbuka di %2$s, profil yang ditambahkan impor ini</string>
+    <string name="backup_adds_rules_in_all">Total aturan situs: %1$d</string>
+    <string name="backup_adds_link_wrappers">Pembungkus tautan untuk %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Total pembungkus tautan: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-up atau suara yang diputar sendiri, diizinkan untuk %1$s (total situs: %2$d)</string>
     <string name="search_history">Cari di riwayat</string>
     <string name="search_bookmarks">Cari di bookmark</string>
     <string name="clear_search">Hapus penelusuran</string>

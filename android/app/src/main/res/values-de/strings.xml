@@ -626,6 +626,13 @@
         <item quantity="other">Die Sicherung lässt %1$d Websites ohne Nachfrage Kamera, Mikrofon, Standort, Benachrichtigungen oder geschützte Inhalte (DRM) verwenden: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Diese Einstellungen ändern sich:</string>
+    <string name="backup_adds_title">Außerdem kommt hinzu:</string>
+    <string name="backup_adds_rule">Website-Regel: %1$s öffnet sich in %2$s</string>
+    <string name="backup_adds_rule_new_profile">Website-Regel: %1$s öffnet sich in %2$s, einem Profil, das dieser Import hinzufügt</string>
+    <string name="backup_adds_rules_in_all">Website-Regeln insgesamt: %1$d</string>
+    <string name="backup_adds_link_wrappers">Link-Umleitungen für %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Link-Umleitungen insgesamt: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-ups oder Ton, der von selbst abspielt, erlaubt für %1$s (Websites insgesamt: %2$d)</string>
     <string name="search_history">Verlauf durchsuchen</string>
     <string name="search_bookmarks">Lesezeichen durchsuchen</string>
     <string name="clear_search">Suche leeren</string>

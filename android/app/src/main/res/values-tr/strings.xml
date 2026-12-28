@@ -626,6 +626,13 @@
         <item quantity="other">Yedek, %1$d sitenin sormadan kamera, mikrofon, konum, bildirimler veya korumalı içerik (DRM) kullanmasına izin veriyor: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Şu ayarlar değişir:</string>
+    <string name="backup_adds_title">Ayrıca şunları ekler:</string>
+    <string name="backup_adds_rule">Site kuralı: %1$s, %2$s içinde açılır</string>
+    <string name="backup_adds_rule_new_profile">Site kuralı: %1$s, bu içe aktarmanın eklediği %2$s profilinde açılır</string>
+    <string name="backup_adds_rules_in_all">Toplam site kuralı: %1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s için bağlantı sarmalayıcıları</string>
+    <string name="backup_adds_link_wrappers_in_all">Toplam bağlantı sarmalayıcısı: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Açılır pencereler veya kendiliğinden çalan ses, %1$s için izinli (toplam site: %2$d)</string>
     <string name="search_history">Geçmişte ara</string>
     <string name="search_bookmarks">Yer işaretlerinde ara</string>
     <string name="clear_search">Aramayı temizle</string>

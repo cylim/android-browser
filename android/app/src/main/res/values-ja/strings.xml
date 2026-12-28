@@ -608,6 +608,13 @@
         <item quantity="other">このバックアップは %1$d 個のサイトに、確認なしでカメラ、マイク、現在地、通知、保護されたコンテンツ (DRM) の使用を許可します: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">次の設定が変わります:</string>
+    <string name="backup_adds_title">次も追加されます:</string>
+    <string name="backup_adds_rule">サイトルール: %1$s は %2$s で開きます</string>
+    <string name="backup_adds_rule_new_profile">サイトルール: %1$s は、このインポートで追加されるプロファイル %2$s で開きます</string>
+    <string name="backup_adds_rules_in_all">サイトルールの合計: %1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s のリンクラッパー</string>
+    <string name="backup_adds_link_wrappers_in_all">リンクラッパーの合計: %1$d</string>
+    <string name="backup_adds_popups_or_sound">ポップアップまたは自動で再生される音声を許可: %1$s (サイトの合計: %2$d)</string>
     <string name="search_history">履歴を検索</string>
     <string name="search_bookmarks">ブックマークを検索</string>
     <string name="clear_search">検索を消去</string>

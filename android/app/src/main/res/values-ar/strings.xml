@@ -698,6 +698,13 @@
         <item quantity="other">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن تسأل: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">تتغير هذه الإعدادات:</string>
+    <string name="backup_adds_title">ويضيف أيضًا:</string>
+    <string name="backup_adds_rule">قاعدة موقع: يُفتح %1$s في %2$s</string>
+    <string name="backup_adds_rule_new_profile">قاعدة موقع: يُفتح %1$s في %2$s، وهو ملف شخصي يضيفه هذا الاستيراد</string>
+    <string name="backup_adds_rules_in_all">قواعد المواقع إجمالًا: %1$d</string>
+    <string name="backup_adds_link_wrappers">مغلِّفات الروابط لـ %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">مغلِّفات الروابط إجمالًا: %1$d</string>
+    <string name="backup_adds_popups_or_sound">النوافذ المنبثقة أو الصوت الذي يعمل تلقائيًا، مسموح بها لـ %1$s (المواقع إجمالًا: %2$d)</string>
     <string name="search_history">البحث في السجل</string>
     <string name="search_bookmarks">البحث في الإشارات المرجعية</string>
     <string name="clear_search">محو البحث</string>

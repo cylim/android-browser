@@ -644,6 +644,13 @@
         <item quantity="other">La sauvegarde laisse %1$d sites utiliser la caméra, le micro, la position, les notifications ou le contenu protégé (DRM) sans demander : %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Ces paramètres changent :</string>
+    <string name="backup_adds_title">Elle ajoute aussi :</string>
+    <string name="backup_adds_rule">Règle de site : %1$s s\'ouvre dans %2$s</string>
+    <string name="backup_adds_rule_new_profile">Règle de site : %1$s s\'ouvre dans %2$s, un profil que cette importation ajoute</string>
+    <string name="backup_adds_rules_in_all">Règles de site au total : %1$d</string>
+    <string name="backup_adds_link_wrappers">Redirecteurs de liens pour %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Redirecteurs de liens au total : %1$d</string>
+    <string name="backup_adds_popups_or_sound">Fenêtres pop-up ou son qui se lance tout seul, autorisés pour %1$s (sites au total : %2$d)</string>
     <string name="search_history">Rechercher dans l\'historique</string>
     <string name="search_bookmarks">Rechercher dans les marque-pages</string>
     <string name="clear_search">Effacer la recherche</string>

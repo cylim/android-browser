@@ -648,6 +648,13 @@
     </plurals>
     <!-- %1$s is the changed settings, one per line. -->
     <string name="backup_replace_settings_title">These settings change:</string>
+    <string name="backup_adds_title">It also adds:</string>
+    <string name="backup_adds_rule">Site Rule: %1$s opens in %2$s</string>
+    <string name="backup_adds_rule_new_profile">Site Rule: %1$s opens in %2$s, a Profile this import adds</string>
+    <string name="backup_adds_rules_in_all">Site Rules in all: %1$d</string>
+    <string name="backup_adds_link_wrappers">Link Wrappers for %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Link Wrappers in all: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-ups or sound that plays by itself, allowed for %1$s (sites in all: %2$d)</string>
     <string name="search_history">Search history</string>
     <string name="search_bookmarks">Search bookmarks</string>
     <string name="clear_search">Clear search</string>

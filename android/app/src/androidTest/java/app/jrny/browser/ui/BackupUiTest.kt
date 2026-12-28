@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.jrny.browser.backup.AddedSiteRule
 import app.jrny.browser.backup.BackupFailure
 import app.jrny.browser.backup.BackupStep
 import app.jrny.browser.backup.BackupSummary
@@ -126,6 +127,32 @@ class BackupUiTest {
         compose.onNodeWithTag("backup-allows").performClick().assertIsOn()
         compose.onNodeWithTag("confirm-import-backup").performClick()
         assertEquals(listOf(ImportMode.Merge to false, ImportMode.Merge to true), imported)
+    }
+
+    /** A shared file can't send links to a Profile without the dialog saying so (SPEC, "Backup"). */
+    @Test
+    fun importingNamesEachSiteRuleAndLinkWrapperItAdds() {
+        val rules = listOf(
+            AddedSiteRule("*.mybank.example", "Personal 2", newProfile = true, onMerge = true),
+            AddedSiteRule("shop.example", "Personal", newProfile = false, onMerge = true),
+            AddedSiteRule("work.example", "Personal", newProfile = false, onMerge = false),
+        )
+        showStep(BackupStep.Ready(BackupSummary(listOf("Personal", "Personal 2"), bookmarks = 0, visits = 0, tabs = 0, siteRules = rules, mergeLinkWrappers = listOf("urldefense.example"), popupsOrSound = listOf("ads.example"))))
+        compose.onNodeWithTag("backup-adds").performScrollTo()
+        assertEquals(listOf("Site Rule: *.mybank.example opens in Personal 2, a Profile this import adds"), lines("backup-adds-rule-new-profile"))
+        // A pattern with a rule here stays as it is, so a Merge doesn't name it.
+        assertEquals(listOf("Site Rule: shop.example opens in Personal"), lines("backup-adds-rule"))
+        assertEquals(listOf("Link Wrappers for urldefense.example"), lines("backup-adds-link-wrappers"))
+        assertEquals(listOf("Pop-ups or sound that plays by itself, allowed for ads.example (sites in all: 1)"), lines("backup-adds-popups-or-sound"))
+        // A Replace brings every rule, and every Profile is the backup's.
+        compose.onNodeWithTag("import-Replace").performClick()
+        compose.onNodeWithTag("backup-adds").performScrollTo()
+        assertEquals(emptyList<String>(), lines("backup-adds-rule-new-profile"))
+        assertEquals(
+            listOf("Site Rule: *.mybank.example opens in Personal 2", "Site Rule: shop.example opens in Personal", "Site Rule: work.example opens in Personal"),
+            lines("backup-adds-rule"),
+        )
+        compose.onNodeWithTag("backup-adds-link-wrappers").assertDoesNotExist()
     }
 
     @Test

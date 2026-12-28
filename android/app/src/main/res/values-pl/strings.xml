@@ -662,6 +662,13 @@
         <item quantity="other">Kopia zapasowa pozwala %1$d witryny używać kamery, mikrofonu, lokalizacji, powiadomień lub treści chronionych (DRM) bez pytania: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Zmienią się te ustawienia:</string>
+    <string name="backup_adds_title">Dodaje też:</string>
+    <string name="backup_adds_rule">Reguła witryny: %1$s otwiera się w profilu %2$s</string>
+    <string name="backup_adds_rule_new_profile">Reguła witryny: %1$s otwiera się w profilu %2$s, który dodaje ten import</string>
+    <string name="backup_adds_rules_in_all">Reguły witryn łącznie: %1$d</string>
+    <string name="backup_adds_link_wrappers">Przekierowania linków dla %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Przekierowania linków łącznie: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Wyskakujące okna lub dźwięk odtwarzany samoczynnie, dozwolone dla %1$s (witryny łącznie: %2$d)</string>
     <string name="search_history">Szukaj w historii</string>
     <string name="search_bookmarks">Szukaj w zakładkach</string>
     <string name="clear_search">Wyczyść wyszukiwanie</string>

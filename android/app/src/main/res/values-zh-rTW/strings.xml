@@ -608,6 +608,13 @@
         <item quantity="other">備份允許 %1$d 個網站不經詢問使用相機、麥克風、位置、通知或受保護的內容 (DRM)：%2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">以下設定會變更：</string>
+    <string name="backup_adds_title">還會新增：</string>
+    <string name="backup_adds_rule">網站規則：%1$s 在 %2$s 中開啟</string>
+    <string name="backup_adds_rule_new_profile">網站規則：%1$s 在 %2$s 中開啟，這是此次匯入新增的設定檔</string>
+    <string name="backup_adds_rules_in_all">網站規則共計：%1$d</string>
+    <string name="backup_adds_link_wrappers">%1$s 的連結包裝器</string>
+    <string name="backup_adds_link_wrappers_in_all">連結包裝器共計：%1$d</string>
+    <string name="backup_adds_popups_or_sound">允許 %1$s 彈出視窗或自動播放聲音（網站共計：%2$d）</string>
     <string name="search_history">搜尋歷史紀錄</string>
     <string name="search_bookmarks">搜尋書籤</string>
     <string name="clear_search">清除搜尋</string>

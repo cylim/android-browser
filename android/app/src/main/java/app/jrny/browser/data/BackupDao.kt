@@ -50,6 +50,14 @@ abstract class BackupDao(private val database: RoomDatabase) {
     @Query("SELECT * FROM tabs WHERE profileId = :profileId ORDER BY position, id")
     protected abstract suspend fun tabs(profileId: Long): List<TabEntity>
 
+    /** The names of the live Profiles, in the order of the Profile list. */
+    @Query("SELECT name FROM profiles WHERE pendingDeletion = 0 ORDER BY position, id")
+    abstract suspend fun liveProfileNames(): List<String>
+
+    /** The pattern of every Site Rule here. */
+    @Query("SELECT pattern FROM site_rules")
+    abstract suspend fun sitePatterns(): List<String>
+
     @Query("SELECT * FROM site_rules WHERE profileId = :profileId ORDER BY id")
     protected abstract suspend fun siteRules(profileId: Long): List<SiteRuleEntity>
 

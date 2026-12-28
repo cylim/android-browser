@@ -662,6 +662,13 @@
         <item quantity="other">Резервная копия разрешает %1$d сайта использовать камеру, микрофон, местоположение, уведомления или защищённый контент (DRM) без запроса: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Эти настройки изменятся:</string>
+    <string name="backup_adds_title">Также добавляется:</string>
+    <string name="backup_adds_rule">Правило сайта: %1$s открывается в профиле %2$s</string>
+    <string name="backup_adds_rule_new_profile">Правило сайта: %1$s открывается в профиле %2$s, который добавляет этот импорт</string>
+    <string name="backup_adds_rules_in_all">Всего правил сайтов: %1$d</string>
+    <string name="backup_adds_link_wrappers">Обёртки ссылок для %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Всего обёрток ссылок: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Всплывающие окна или звук, который играет сам, разрешены для %1$s (всего сайтов: %2$d)</string>
     <string name="search_history">Поиск в истории</string>
     <string name="search_bookmarks">Поиск в закладках</string>
     <string name="clear_search">Очистить поиск</string>

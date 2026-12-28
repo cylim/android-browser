@@ -626,6 +626,13 @@
         <item quantity="other">De back-up laat %1$d sites de camera, microfoon, locatie, meldingen of beschermde inhoud (DRM) gebruiken zonder te vragen: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Deze instellingen veranderen:</string>
+    <string name="backup_adds_title">Het voegt ook toe:</string>
+    <string name="backup_adds_rule">Siteregel: %1$s opent in %2$s</string>
+    <string name="backup_adds_rule_new_profile">Siteregel: %1$s opent in %2$s, een profiel dat deze import toevoegt</string>
+    <string name="backup_adds_rules_in_all">Siteregels in totaal: %1$d</string>
+    <string name="backup_adds_link_wrappers">Linkomleidingen voor %1$s</string>
+    <string name="backup_adds_link_wrappers_in_all">Linkomleidingen in totaal: %1$d</string>
+    <string name="backup_adds_popups_or_sound">Pop-ups of geluid dat vanzelf afspeelt, toegestaan voor %1$s (sites in totaal: %2$d)</string>
     <string name="search_history">Geschiedenis doorzoeken</string>
     <string name="search_bookmarks">Bladwijzers doorzoeken</string>
     <string name="clear_search">Zoekopdracht wissen</string>

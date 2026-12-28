@@ -2302,11 +2302,14 @@ class BrowserState(
 
     private suspend fun ready(backup: Backup): BackupStep {
         val changes = backups.replaceChanges(backup)
+        val adds = backups.importAdds(backup)
         val extensions = Extensions.installed.mapNotNull { extension ->
             changes.limits[extension.id]?.let { ExtensionAfterReplace(app.jrny.browser.ui.nameOf(extension), it, Extensions.isContentBlocker(extension.id)) }
         }
         openedBackup = backup
-        return BackupStep.Ready(backup.summary.copy(extensions = extensions, defaultLinkWrappers = changes.linkWrappers?.isDefault))
+        return BackupStep.Ready(
+            backup.summary.copy(extensions = extensions, defaultLinkWrappers = changes.linkWrappers?.isDefault, siteRules = adds.siteRules, mergeLinkWrappers = adds.mergeLinkWrappers),
+        )
     }
 
     /** Tries [password] on the encrypted backup the person chose. The password is wiped once used. */
