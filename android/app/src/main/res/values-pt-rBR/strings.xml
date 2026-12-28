@@ -1127,4 +1127,31 @@
     <string name="extension_optional_permissions">Só se você permitir</string>
     <string name="no_window_memory">Este dispositivo tem pouca memória para uma segunda janela.</string>
     <string name="no_window_room">Neste celular, uma segunda janela cobriria esta. Ative a tela dividida primeiro.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Exportar favoritos</string>
+    <string name="export_bookmarks_explanation">Os favoritos e as pastas de %1$s, no arquivo HTML que outros navegadores importam.</string>
+    <string name="import_bookmarks">Importar favoritos</string>
+    <string name="import_bookmarks_explanation">Para %1$s, do arquivo HTML que o Chrome, Firefox, Edge, Safari ou Brave exporta. Você vê primeiro o que entra.</string>
+    <string name="bookmarks_exporting">Salvando os favoritos…</string>
+    <string name="bookmarks_exported">Favoritos salvos</string>
+    <string name="bookmarks_exported_body">Importe o arquivo em outro navegador, nas configurações de favoritos dele. Ele não tem senha: qualquer pessoa com o arquivo pode ler estes favoritos.</string>
+    <string name="bookmarks_reading">Lendo o arquivo de favoritos…</string>
+    <string name="bookmarks_importing">Importando os favoritos…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%1$d favorito novo entra em %2$s.</item>
+        <item quantity="many">%1$d favoritos novos entram em %2$s.</item>
+        <item quantity="other">%1$d favoritos novos entram em %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Pastas novas: %1$d</string>
+    <string name="bookmarks_import_already">Já estão em %1$s, então ficam como estão: %2$d</string>
+    <string name="bookmarks_import_not_web">Deixados de fora por não serem endereços web: %1$d</string>
+    <string name="bookmarks_import_over_limit">Deixados de fora porque um perfil tem no máximo 10.000 favoritos e 1.000 pastas: %1$d</string>
+    <string name="bookmarks_import_how">Eles entram depois dos favoritos daqui, na ordem do arquivo. Uma pasta dentro de outra entra como uma pasta com o nome do seu caminho, como \"Trabalho / Clientes\". Nenhuma página ou ícone é carregado.</string>
+    <string name="bookmarks_imported">Favoritos importados</string>
+    <string name="bookmarks_imported_body">Os favoritos e pastas novos estão no fim dos favoritos de %1$s. Desfazer os tira de novo.</string>
+    <string name="bookmarks_import_undone">A importação foi desfeita: os favoritos e pastas que ela adicionou não estão mais aqui.</string>
+    <string name="bookmarks_cant_write">Não foi possível salvar os favoritos aí.</string>
+    <string name="bookmarks_none">Este arquivo não tem favoritos. Escolha o arquivo HTML que outro navegador exporta.</string>
+    <string name="bookmarks_too_large">Este arquivo tem mais de 64 MB, mais do que qualquer arquivo de favoritos.</string>
+    <string name="bookmarks_cant_import">Não foi possível importar os favoritos, então nada foi alterado. Verifique se o dispositivo tem espaço livre e tente de novo.</string>
 </resources>

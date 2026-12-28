@@ -1099,4 +1099,30 @@
     <string name="extension_optional_permissions">Yalnızca izin verirseniz</string>
     <string name="no_window_memory">Bu cihazda ikinci bir pencere için yeterli bellek yok.</string>
     <string name="no_window_room">Bu telefonda ikinci bir pencere bunu kapatır. Önce bölünmüş ekranı başlatın.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Yer imlerini dışa aktar</string>
+    <string name="export_bookmarks_explanation">%1$s profilinin yer imleri ve klasörleri, diğer tarayıcıların içe aktardığı HTML dosyasında.</string>
+    <string name="import_bookmarks">Yer imlerini içe aktar</string>
+    <string name="import_bookmarks_explanation">Chrome, Firefox, Edge, Safari veya Brave’in dışa aktardığı HTML dosyasından %1$s profiline. Önce neyin geleceğini görürsünüz.</string>
+    <string name="bookmarks_exporting">Yer imleri kaydediliyor…</string>
+    <string name="bookmarks_exported">Yer imleri kaydedildi</string>
+    <string name="bookmarks_exported_body">Dosyayı başka bir tarayıcıda, yer imi ayarlarından içe aktarın. Dosyanın şifresi yoktur: dosyaya sahip olan herkes bu yer imlerini okuyabilir.</string>
+    <string name="bookmarks_reading">Yer imi dosyası okunuyor…</string>
+    <string name="bookmarks_importing">Yer imleri içe aktarılıyor…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%2$s profiline %1$d yeni yer imi gelecek.</item>
+        <item quantity="other">%2$s profiline %1$d yeni yer imi gelecek.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Yeni klasörler: %1$d</string>
+    <string name="bookmarks_import_already">%1$s profilinde zaten var, olduğu gibi kalacak: %2$d</string>
+    <string name="bookmarks_import_not_web">Web adresi olmadığı için dışarıda bırakıldı: %1$d</string>
+    <string name="bookmarks_import_over_limit">Bir profilde en fazla 10.000 yer imi ve 1.000 klasör olduğu için dışarıda bırakıldı: %1$d</string>
+    <string name="bookmarks_import_how">Buradaki yer imlerinden sonra, dosyadaki sırayla gelirler. Başka bir klasörün içindeki klasör, yolunun adını taşıyan tek bir klasör olarak gelir, örneğin \"İş / Müşteriler\". Hiçbir sayfa veya simge yüklenmez.</string>
+    <string name="bookmarks_imported">Yer imleri içe aktarıldı</string>
+    <string name="bookmarks_imported_body">Yeni yer imleri ve klasörler, %1$s profilinin yer imlerinin sonunda. Geri al onları yeniden kaldırır.</string>
+    <string name="bookmarks_import_undone">İçe aktarma geri alındı: eklediği yer imleri ve klasörler kaldırıldı.</string>
+    <string name="bookmarks_cant_write">Yer imleri oraya kaydedilemedi.</string>
+    <string name="bookmarks_none">Bu dosyada yer imi yok. Başka bir tarayıcının dışa aktardığı HTML dosyasını seçin.</string>
+    <string name="bookmarks_too_large">Bu dosya 64 MB’tan büyük, hiçbir yer imi dosyası bu kadar büyük değildir.</string>
+    <string name="bookmarks_cant_import">Yer imleri içe aktarılamadı, bu yüzden hiçbir şey değişmedi. Cihazda boş alan olup olmadığını denetleyin ve yeniden deneyin.</string>
 </resources>

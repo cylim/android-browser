@@ -9,6 +9,10 @@ import android.net.Uri
 import app.jrny.browser.backup.Backup
 import app.jrny.browser.backup.BackupException
 import app.jrny.browser.backup.BackupFailure
+import app.jrny.browser.backup.BookmarkFileTooLarge
+import app.jrny.browser.backup.BookmarkSummary
+import app.jrny.browser.backup.BookmarksHtml
+import app.jrny.browser.backup.BookmarksHtmlReader
 import app.jrny.browser.backup.BackupFile
 import app.jrny.browser.backup.BackupProblem
 import app.jrny.browser.backup.BackupStep
@@ -26,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
 import app.jrny.browser.data.UndoHolds
+import app.jrny.browser.data.ImportedBookmarks
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.Failure
@@ -51,6 +56,8 @@ import app.jrny.browser.handoff.AppLink
 import app.jrny.browser.handoff.HandoffRules
 import app.jrny.browser.library.AddressChange
 import app.jrny.browser.library.Bookmark
+import app.jrny.browser.library.BookmarkFile
+import app.jrny.browser.library.FileEntry
 import app.jrny.browser.library.Folder
 import app.jrny.browser.library.HistoryRange
 import app.jrny.browser.library.PageRanking
@@ -2324,7 +2331,101 @@ class BrowserState(
         backupWork = null
         lockedBackup = null
         openedBackup = null
+        openedBookmarks = null
+        importedBookmarks = null
         backupStep = null
+    }
+
+    /** The bookmark file the person is asked about, with the Profile it would go into. */
+    private var openedBookmarks: Pair<Profile, BookmarkFile>? = null
+
+    /** What the last bookmark import added, while its "Undo" is on offer. */
+    private var importedBookmarks: ImportedBookmarks? = null
+
+    /**
+     * Writes [profile]'s bookmarks and Folders to [target], a file the person chose, as the
+     * `bookmarks.html` other browsers import (SPEC, "Bookmark files"). Nothing while its lock is closed.
+     */
+    fun exportBookmarks(profile: Profile, target: Uri) {
+        if (locksBefore(profile).isNotEmpty()) return
+        dismissBackup()
+        backupStep = BackupStep.ExportingBookmarks
+        backupWork = scope.launch {
+            backupStep = try {
+                val html = BookmarksHtml.write(bookmarkRepository.pinned(profile.id).first())
+                withContext(Dispatchers.IO) { writeTo(target, html.toByteArray(Charsets.UTF_8)) }
+                BackupStep.BookmarksExported
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException || !e.isFileOrDatabaseError()) throw e
+                BackupStep.Failed(BackupFailure.CantWriteBookmarks)
+            }
+        }
+    }
+
+    /**
+     * Reads the bookmark file [source] the person chose, and says what it would add to [profile],
+     * so the person can say yes. Nothing while the Profile's lock is closed, since what is there
+     * already shows in the counts.
+     */
+    fun openBookmarks(profile: Profile, source: Uri) {
+        if (locksBefore(profile).isNotEmpty()) return
+        dismissBackup()
+        backupStep = BackupStep.ReadingBookmarks
+        backupWork = scope.launch {
+            backupStep = try {
+                val file = withContext(Dispatchers.IO) {
+                    val stream = context.contentResolver.openInputStream(source) ?: throw IOException("No stream")
+                    BookmarksHtmlReader.read(stream)
+                }
+                val plan = bookmarkRepository.planImport(profile.id, file)
+                when {
+                    file.entries.none { it is FileEntry.Bookmark } && file.notWeb == 0 -> BackupStep.Failed(BackupFailure.NoBookmarks)
+                    plan == null -> BackupStep.Failed(BackupFailure.CantImportBookmarks)
+                    else -> {
+                        openedBookmarks = profile to file
+                        BackupStep.BookmarksReady(BookmarkSummary(profile.name, plan.bookmarks, plan.folders, plan.already, plan.notWeb, plan.overLimit))
+                    }
+                }
+            } catch (_: BookmarkFileTooLarge) {
+                BackupStep.Failed(BackupFailure.BookmarksTooLarge)
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException || !e.isFileOrDatabaseError()) throw e
+                BackupStep.Failed(BackupFailure.CantRead)
+            }
+        }
+    }
+
+    /** Imports the bookmark file the person said yes to, in one step, and offers "Undo". */
+    fun importBookmarks() {
+        val (profile, file) = openedBookmarks ?: return
+        if (locksBefore(profile).isNotEmpty()) return
+        backupWork?.cancel()
+        backupStep = BackupStep.ImportingBookmarks
+        backupWork = scope.launch {
+            val imported = try {
+                bookmarkRepository.importFile(profile.id, file)
+            } catch (_: android.database.SQLException) {
+                null
+            }
+            openedBookmarks = null
+            importedBookmarks = imported
+            backupStep = if (imported == null) BackupStep.Failed(BackupFailure.CantImportBookmarks) else BackupStep.BookmarksImported(profile.name)
+        }
+    }
+
+    /** Takes out the bookmarks and Folders the last import added. */
+    fun undoBookmarkImport() {
+        val imported = importedBookmarks ?: return
+        importedBookmarks = null
+        backupWork?.cancel()
+        backupWork = scope.launch {
+            backupStep = try {
+                bookmarkRepository.undoImport(imported)
+                BackupStep.BookmarksUndone
+            } catch (_: android.database.SQLException) {
+                BackupStep.Failed(BackupFailure.CantImportBookmarks)
+            }
+        }
     }
 
     /**

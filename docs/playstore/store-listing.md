@@ -112,13 +112,13 @@ These come before the store listing, under **Create app**, and under **Policy > 
 
 ## Character counts
 
-Measured on 2026-12-25. Play counts Unicode characters, so `…` counts as one. Line breaks inside the text count. The final newline of each file doesn't, because Play trims it.
+Measured on 2026-12-28. Play counts Unicode characters, so `…` counts as one. Line breaks inside the text count. The final newline of each file doesn't, because Play trims it.
 
 | File | Characters | Limit |
 | --- | --- | --- |
 | `listing/en-US/title.txt` | 21 | 30 |
 | `listing/en-US/short-description.txt` | 78 | 80 |
-| `listing/en-US/full-description.txt` | 3,997 | 4,000 |
+| `listing/en-US/full-description.txt` | 3,989 | 4,000 |
 | `listing/en-US/release-notes/0.1.0.txt` | 465 | 500 |
 
 CI runs `.github/scripts/check-store-listing.py`, which fails when a text is over its limit. To measure again after an edit, run this from `docs/playstore/`:

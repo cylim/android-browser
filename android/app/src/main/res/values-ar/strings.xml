@@ -1211,4 +1211,34 @@
     <string name="extension_optional_permissions">فقط إذا سمحت بذلك</string>
     <string name="no_window_memory">ذاكرة هذا الجهاز أقل من أن تكفي لنافذة ثانية.</string>
     <string name="no_window_room">على هذا الهاتف، ستغطي النافذة الثانية هذه النافذة. ابدأ تقسيم الشاشة أولًا.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">تصدير الإشارات المرجعية</string>
+    <string name="export_bookmarks_explanation">الإشارات المرجعية والمجلدات في %1$s، في ملف HTML الذي تستورده المتصفحات الأخرى.</string>
+    <string name="import_bookmarks">استيراد الإشارات المرجعية</string>
+    <string name="import_bookmarks_explanation">إلى %1$s، من ملف HTML الذي يصدّره Chrome أو Firefox أو Edge أو Safari أو Brave. ترى أولًا ما سيُضاف.</string>
+    <string name="bookmarks_exporting">جارٍ حفظ الإشارات المرجعية…</string>
+    <string name="bookmarks_exported">حُفظت الإشارات المرجعية</string>
+    <string name="bookmarks_exported_body">استورد الملف في متصفح آخر من إعدادات الإشارات المرجعية فيه. ليس للملف كلمة مرور: يستطيع أي شخص لديه الملف قراءة هذه الإشارات المرجعية.</string>
+    <string name="bookmarks_reading">جارٍ قراءة ملف الإشارات المرجعية…</string>
+    <string name="bookmarks_importing">جارٍ استيراد الإشارات المرجعية…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="zero">لن تُضاف أي إشارة مرجعية جديدة (%1$d) إلى %2$s.</item>
+        <item quantity="one">ستُضاف إشارة مرجعية جديدة واحدة (%1$d) إلى %2$s.</item>
+        <item quantity="two">ستُضاف إشارتان مرجعيتان جديدتان (%1$d) إلى %2$s.</item>
+        <item quantity="few">ستُضاف %1$d إشارات مرجعية جديدة إلى %2$s.</item>
+        <item quantity="many">ستُضاف %1$d إشارة مرجعية جديدة إلى %2$s.</item>
+        <item quantity="other">ستُضاف %1$d إشارة مرجعية جديدة إلى %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">مجلدات جديدة: %1$d</string>
+    <string name="bookmarks_import_already">موجودة في %1$s من قبل، فتبقى كما هي: %2$d</string>
+    <string name="bookmarks_import_not_web">تُركت لأنها ليست عناوين ويب: %1$d</string>
+    <string name="bookmarks_import_over_limit">تُركت لأن الملف الشخصي يحمل 10,000 إشارة مرجعية و1,000 مجلد على الأكثر: %1$d</string>
+    <string name="bookmarks_import_how">تأتي بعد الإشارات المرجعية الموجودة هنا، بترتيب الملف. المجلد الموجود داخل مجلد آخر يأتي مجلدًا واحدًا يحمل اسم مساره، مثل \"العمل / العملاء\". لا تُحمَّل أي صفحة أو أيقونة.</string>
+    <string name="bookmarks_imported">استُوردت الإشارات المرجعية</string>
+    <string name="bookmarks_imported_body">الإشارات المرجعية والمجلدات الجديدة في آخر الإشارات المرجعية في %1$s. التراجع يزيلها مرة أخرى.</string>
+    <string name="bookmarks_import_undone">تم التراجع عن الاستيراد: أُزيلت الإشارات المرجعية والمجلدات التي أضافها.</string>
+    <string name="bookmarks_cant_write">تعذّر حفظ الإشارات المرجعية هناك.</string>
+    <string name="bookmarks_none">لا يحتوي هذا الملف على إشارات مرجعية. اختر ملف HTML الذي يصدّره متصفح آخر.</string>
+    <string name="bookmarks_too_large">هذا الملف أكبر من 64 ميغابايت، أكبر من أي ملف إشارات مرجعية.</string>
+    <string name="bookmarks_cant_import">تعذّر استيراد الإشارات المرجعية، لذا لم يتغير شيء. تحقّق من وجود مساحة فارغة على الجهاز وحاول مجددًا.</string>
 </resources>

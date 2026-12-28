@@ -1155,4 +1155,32 @@
     <string name="extension_optional_permissions">Только с вашего разрешения</string>
     <string name="no_window_memory">На этом устройстве слишком мало памяти для второго окна.</string>
     <string name="no_window_room">На этом телефоне второе окно закроет это. Сначала включите разделённый экран.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Экспорт закладок</string>
+    <string name="export_bookmarks_explanation">Закладки и папки профиля %1$s в HTML-файле, который импортируют другие браузеры.</string>
+    <string name="import_bookmarks">Импорт закладок</string>
+    <string name="import_bookmarks_explanation">В профиль %1$s из HTML-файла, который экспортирует Chrome, Firefox, Edge, Safari или Brave. Сначала вы увидите, что будет добавлено.</string>
+    <string name="bookmarks_exporting">Сохранение закладок…</string>
+    <string name="bookmarks_exported">Закладки сохранены</string>
+    <string name="bookmarks_exported_body">Импортируйте файл в другом браузере через его настройки закладок. У файла нет пароля: любой, у кого он есть, может прочитать эти закладки.</string>
+    <string name="bookmarks_reading">Чтение файла закладок…</string>
+    <string name="bookmarks_importing">Импорт закладок…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%1$d новая закладка будет добавлена в профиль %2$s.</item>
+        <item quantity="few">%1$d новые закладки будут добавлены в профиль %2$s.</item>
+        <item quantity="many">%1$d новых закладок будут добавлены в профиль %2$s.</item>
+        <item quantity="other">%1$d новой закладки будут добавлены в профиль %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Новые папки: %1$d</string>
+    <string name="bookmarks_import_already">Уже есть в профиле %1$s, поэтому останутся как есть: %2$d</string>
+    <string name="bookmarks_import_not_web">Пропущены, так как это не веб-адреса: %1$d</string>
+    <string name="bookmarks_import_over_limit">Пропущены, так как в профиле не больше 10 000 закладок и 1000 папок: %1$d</string>
+    <string name="bookmarks_import_how">Они встанут после имеющихся закладок, в порядке файла. Папка внутри другой папки станет одной папкой с именем-путём, например \"Работа / Клиенты\". Никакие страницы и значки не загружаются.</string>
+    <string name="bookmarks_imported">Закладки импортированы</string>
+    <string name="bookmarks_imported_body">Новые закладки и папки находятся в конце закладок профиля %1$s. Кнопка «Отменить» уберёт их.</string>
+    <string name="bookmarks_import_undone">Импорт отменён: добавленные им закладки и папки удалены.</string>
+    <string name="bookmarks_cant_write">Не удалось сохранить закладки в это место.</string>
+    <string name="bookmarks_none">В этом файле нет закладок. Выберите HTML-файл, который экспортирует другой браузер.</string>
+    <string name="bookmarks_too_large">Этот файл больше 64 МБ, а таких файлов закладок не бывает.</string>
+    <string name="bookmarks_cant_import">Не удалось импортировать закладки, поэтому ничего не изменилось. Проверьте, есть ли на устройстве свободное место, и попробуйте снова.</string>
 </resources>

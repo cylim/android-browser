@@ -843,6 +843,13 @@ Everything below is new in 0.1.0, in the order it landed.
 - The passkey bar takes three lines at most until tapped, so at 200% text it no longer covers the field.
 - On Android 10, a password manager that fills a checkout form is told the form's site, as on later versions.
 
+### Bookmark files, 2026-12-28
+
+- Settings → Export bookmarks saves the Active Profile's bookmarks and Folders, in their order and with their dates, as the HTML file Chrome, Firefox, Edge, Safari and Brave import.
+- Settings → Import bookmarks reads that file from another browser into the Active Profile. A dialog counts what comes in and what is left out before anything changes; the import is one step, adds nothing twice and offers Undo. A Folder inside another one comes in as one Folder named by its path, such as "Work / Clients".
+- The file is read as a stream with bounds on its size, depth, count and names. Nothing in it runs and no icon is fetched, and only `http` and `https` addresses come in.
+- Both wait for the Profile's lock to open.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

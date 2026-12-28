@@ -283,6 +283,11 @@ class SettingsUiTest {
         openSettings()
         compose.onNodeWithTag("setting-import-backup").performScrollTo().assertExists()
         compose.onNodeWithText("Bring back a backup file. You choose whether it joins what is here or replaces it.").assertExists()
+        // The Active Profile's bookmarks, to and from other browsers (SPEC, "Bookmark files").
+        compose.onNodeWithTag("setting-export-bookmarks").performScrollTo().assertExists()
+        compose.onNodeWithText("Personal's bookmarks and Folders, in the HTML file other browsers import.").assertExists()
+        compose.onNodeWithTag("setting-import-bookmarks").performScrollTo().assertExists()
+        compose.onNodeWithText("Into Personal, from the HTML file Chrome, Firefox, Edge, Safari or Brave exports. You see what comes in first.").assertExists()
         compose.onNodeWithTag("setting-export-backup").performScrollTo().performClick()
         compose.onNodeWithTag("export-backup-dialog").assertExists()
     }

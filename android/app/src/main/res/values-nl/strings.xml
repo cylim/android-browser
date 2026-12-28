@@ -1099,4 +1099,30 @@
     <string name="extension_optional_permissions">Alleen als je het toestaat</string>
     <string name="no_window_memory">Dit apparaat heeft te weinig geheugen voor een tweede venster.</string>
     <string name="no_window_room">Op deze telefoon zou een tweede venster dit venster bedekken. Start eerst het gesplitste scherm.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Bladwijzers exporteren</string>
+    <string name="export_bookmarks_explanation">De bladwijzers en mappen van %1$s, in het HTML-bestand dat andere browsers importeren.</string>
+    <string name="import_bookmarks">Bladwijzers importeren</string>
+    <string name="import_bookmarks_explanation">In %1$s, uit het HTML-bestand dat Chrome, Firefox, Edge, Safari of Brave exporteert. Je ziet eerst wat erbij komt.</string>
+    <string name="bookmarks_exporting">Bladwijzers opslaan…</string>
+    <string name="bookmarks_exported">Bladwijzers opgeslagen</string>
+    <string name="bookmarks_exported_body">Importeer het bestand in een andere browser, via de bladwijzerinstellingen. Het heeft geen wachtwoord: iedereen die het bestand heeft, kan deze bladwijzers lezen.</string>
+    <string name="bookmarks_reading">Bladwijzerbestand lezen…</string>
+    <string name="bookmarks_importing">Bladwijzers importeren…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%1$d nieuwe bladwijzer komt in %2$s.</item>
+        <item quantity="other">%1$d nieuwe bladwijzers komen in %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Nieuwe mappen: %1$d</string>
+    <string name="bookmarks_import_already">Al een bladwijzer in %1$s, dus ze blijven zoals ze zijn: %2$d</string>
+    <string name="bookmarks_import_not_web">Weggelaten, omdat het geen webadressen zijn: %1$d</string>
+    <string name="bookmarks_import_over_limit">Weggelaten, omdat een profiel hoogstens 10.000 bladwijzers en 1.000 mappen heeft: %1$d</string>
+    <string name="bookmarks_import_how">Ze komen na de bladwijzers hier, in de volgorde van het bestand. Een map in een andere map komt als één map met het pad als naam, zoals \"Werk / Klanten\". Er wordt geen pagina of pictogram geladen.</string>
+    <string name="bookmarks_imported">Bladwijzers geïmporteerd</string>
+    <string name="bookmarks_imported_body">De nieuwe bladwijzers en mappen staan aan het eind van de bladwijzers van %1$s. Ongedaan maken haalt ze weer weg.</string>
+    <string name="bookmarks_import_undone">De import is ongedaan gemaakt: de bladwijzers en mappen die erbij kwamen, zijn weg.</string>
+    <string name="bookmarks_cant_write">De bladwijzers konden daar niet worden opgeslagen.</string>
+    <string name="bookmarks_none">Dit bestand bevat geen bladwijzers. Kies het HTML-bestand dat een andere browser exporteert.</string>
+    <string name="bookmarks_too_large">Dit bestand is groter dan 64 MB, meer dan een bladwijzerbestand bevat.</string>
+    <string name="bookmarks_cant_import">De bladwijzers konden niet worden geïmporteerd, dus er is niets gewijzigd. Controleer of het apparaat vrije ruimte heeft en probeer het opnieuw.</string>
 </resources>

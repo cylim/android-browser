@@ -18,6 +18,8 @@ import androidx.room.Transaction
 import androidx.room.Upsert
 import androidx.room.migration.AutoMigrationSpec
 import androidx.sqlite.db.SupportSQLiteDatabase
+import app.jrny.browser.library.BookmarkFile
+import app.jrny.browser.library.BookmarkImport
 import app.jrny.browser.library.SearchText
 import kotlinx.coroutines.flow.Flow
 
@@ -1177,6 +1179,70 @@ abstract class BookmarkDao {
         deleteFolderRow(id)
     }
 
+    @Query("SELECT url FROM bookmarks WHERE profileId = :profileId")
+    protected abstract suspend fun urls(profileId: Long): List<String>
+
+    @Query("SELECT * FROM folders WHERE profileId = :profileId")
+    protected abstract suspend fun foldersOf(profileId: Long): List<FolderEntity>
+
+    /** What [file] would add to the Profile now, or null for a Profile that is gone (SPEC, "Bookmark files"). */
+    @Transaction
+    open suspend fun planImport(profileId: Long, file: BookmarkFile): BookmarkImport? {
+        if (!profileIsLive(profileId)) return null
+        return BookmarkImport.plan(file, urls(profileId).toSet(), foldersOf(profileId).mapTo(HashSet()) { BookmarkImport.key(it.name) })
+    }
+
+    /**
+     * Adds what [file] holds and the Profile doesn't, in one step: after the Profile's own
+     * bookmarks and Folders, in the file's order, each with the file's date or else [now]. A
+     * Folder the Profile has, by name ignoring case, takes the file's bookmarks of that name, at
+     * its end. Returns what was added, or null for a Profile that is gone.
+     */
+    @Transaction
+    open suspend fun importFile(profileId: Long, file: BookmarkFile, now: Long): ImportedBookmarks? {
+        if (!profileIsLive(profileId)) return null
+        val folders = foldersOf(profileId).associateTo(HashMap()) { BookmarkImport.key(it.name) to it.id }
+        val plan = BookmarkImport.plan(file, urls(profileId).toSet(), folders.keys)
+        var position = nextPosition(profileId)
+        val bookmarks = ArrayList<Long>()
+        val added = ArrayList<Long>()
+        plan.steps.forEach { step ->
+            when (step) {
+                is BookmarkImport.Step.NewFolder -> {
+                    val id = insertFolder(FolderEntity(profileId = profileId, name = step.name, position = position++, createdAt = step.addedAt ?: now))
+                    folders[step.key] = id
+                    added += id
+                }
+                is BookmarkImport.Step.NewBookmark -> {
+                    val row = BookmarkEntity(
+                        profileId = profileId,
+                        url = step.url,
+                        title = step.title,
+                        createdAt = step.addedAt ?: now,
+                        folderId = step.folder?.let(folders::get),
+                        position = position++,
+                    )
+                    insertRow(row).takeIf { it > 0 }?.let(bookmarks::add)
+                }
+            }
+        }
+        return ImportedBookmarks(plan, bookmarks, added)
+    }
+
+    /**
+     * Undoes [importFile]: the bookmarks and Folders it added go, in one step, whatever was done with
+     * them since. A Tab that showed one as its Pinned Tab, or that was put in one of the Folders,
+     * stays open as an ordinary Tab.
+     */
+    @Transaction
+    open suspend fun undoImport(imported: ImportedBookmarks) {
+        imported.bookmarks.forEach { id ->
+            unpinTabs(id)
+            deleteRow(id)
+        }
+        imported.folders.forEach { deleteFolder(it) }
+    }
+
     /**
      * Gives the listed bookmarks and Folders of [profileId] new places, in the order given: the
      * new order of the Profile's top level, or of one Folder's bookmarks.
@@ -1192,6 +1258,9 @@ abstract class BookmarkDao {
 
 /** A bookmark or a Folder ([folder]) by its id: an entry of a list being put in a new order. */
 data class Placed(val id: Long, val folder: Boolean)
+
+/** What importing a bookmark file did ([BookmarkDao.importFile]): its [plan], and the rows it added, for "Undo". */
+data class ImportedBookmarks(val plan: BookmarkImport, val bookmarks: List<Long>, val folders: List<Long>)
 
 /**
  * One row per download a Profile started: the Profile's own list of what it downloaded. Okapi

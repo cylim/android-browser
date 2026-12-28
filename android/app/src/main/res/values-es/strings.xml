@@ -1127,4 +1127,31 @@
     <string name="extension_optional_permissions">Solo si lo permites</string>
     <string name="no_window_memory">Este dispositivo tiene muy poca memoria para una segunda ventana.</string>
     <string name="no_window_room">En este teléfono, una segunda ventana taparía esta. Activa primero la pantalla dividida.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Exportar marcadores</string>
+    <string name="export_bookmarks_explanation">Los marcadores y carpetas de %1$s, en el archivo HTML que importan otros navegadores.</string>
+    <string name="import_bookmarks">Importar marcadores</string>
+    <string name="import_bookmarks_explanation">En %1$s, desde el archivo HTML que exporta Chrome, Firefox, Edge, Safari o Brave. Primero ves lo que entra.</string>
+    <string name="bookmarks_exporting">Guardando los marcadores…</string>
+    <string name="bookmarks_exported">Marcadores guardados</string>
+    <string name="bookmarks_exported_body">Importa el archivo en otro navegador, desde sus ajustes de marcadores. No tiene contraseña: cualquiera que tenga el archivo puede leer estos marcadores.</string>
+    <string name="bookmarks_reading">Leyendo el archivo de marcadores…</string>
+    <string name="bookmarks_importing">Importando los marcadores…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">Entra %1$d marcador nuevo en %2$s.</item>
+        <item quantity="many">Entran %1$d marcadores nuevos en %2$s.</item>
+        <item quantity="other">Entran %1$d marcadores nuevos en %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">Carpetas nuevas: %1$d</string>
+    <string name="bookmarks_import_already">Ya están en %1$s, así que se quedan como están: %2$d</string>
+    <string name="bookmarks_import_not_web">Omitidos por no ser direcciones web: %1$d</string>
+    <string name="bookmarks_import_over_limit">Omitidos porque un perfil tiene como máximo 10.000 marcadores y 1.000 carpetas: %1$d</string>
+    <string name="bookmarks_import_how">Van después de los marcadores de aquí, en el orden del archivo. Una carpeta dentro de otra entra como una carpeta con el nombre de su ruta, como \"Trabajo / Clientes\". No se carga ninguna página ni icono.</string>
+    <string name="bookmarks_imported">Marcadores importados</string>
+    <string name="bookmarks_imported_body">Los marcadores y carpetas nuevos están al final de los marcadores de %1$s. Deshacer los quita de nuevo.</string>
+    <string name="bookmarks_import_undone">La importación se deshizo: los marcadores y carpetas que añadió ya no están.</string>
+    <string name="bookmarks_cant_write">No se pudieron guardar los marcadores ahí.</string>
+    <string name="bookmarks_none">Este archivo no tiene marcadores. Elige el archivo HTML que exporta otro navegador.</string>
+    <string name="bookmarks_too_large">Este archivo ocupa más de 64 MB, más que cualquier archivo de marcadores.</string>
+    <string name="bookmarks_cant_import">No se pudieron importar los marcadores, así que no se cambió nada. Comprueba que el dispositivo tenga espacio libre e inténtalo de nuevo.</string>
 </resources>

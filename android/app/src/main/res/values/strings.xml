@@ -1142,4 +1142,30 @@
     <string name="extension_optional_permissions">Only if you allow it</string>
     <string name="no_window_memory">This device has too little memory for a second window.</string>
     <string name="no_window_room">On this phone, a second window would cover this one. Start split screen first.</string>
+    <!-- Bookmark files: export and import (2026-12-28) -->
+    <string name="export_bookmarks">Export bookmarks</string>
+    <string name="export_bookmarks_explanation">%1$s\'s bookmarks and Folders, in the HTML file other browsers import.</string>
+    <string name="import_bookmarks">Import bookmarks</string>
+    <string name="import_bookmarks_explanation">Into %1$s, from the HTML file Chrome, Firefox, Edge, Safari or Brave exports. You see what comes in first.</string>
+    <string name="bookmarks_exporting">Saving the bookmarks…</string>
+    <string name="bookmarks_exported">Bookmarks saved</string>
+    <string name="bookmarks_exported_body">Import the file in another browser, from its bookmark settings. It has no password: anyone who has the file can read these bookmarks.</string>
+    <string name="bookmarks_reading">Reading the bookmark file…</string>
+    <string name="bookmarks_importing">Importing the bookmarks…</string>
+    <plurals name="bookmarks_import_new">
+        <item quantity="one">%1$d new bookmark comes into %2$s.</item>
+        <item quantity="other">%1$d new bookmarks come into %2$s.</item>
+    </plurals>
+    <string name="bookmarks_import_folders">New Folders: %1$d</string>
+    <string name="bookmarks_import_already">Bookmarked in %1$s already, so left as they are: %2$d</string>
+    <string name="bookmarks_import_not_web">Left out, as they aren\'t web addresses: %1$d</string>
+    <string name="bookmarks_import_over_limit">Left out, as a Profile holds at most 10,000 bookmarks and 1,000 Folders: %1$d</string>
+    <string name="bookmarks_import_how">They come after the bookmarks here, in the file\'s order. A Folder inside another one comes as one Folder named by its path, such as \"Work / Clients\". No page or icon is loaded.</string>
+    <string name="bookmarks_imported">Bookmarks imported</string>
+    <string name="bookmarks_imported_body">The new bookmarks and Folders are at the end of %1$s\'s bookmarks. Undo takes them out again.</string>
+    <string name="bookmarks_import_undone">The import is undone: the bookmarks and Folders it added are gone.</string>
+    <string name="bookmarks_cant_write">The bookmarks couldn\'t be saved there.</string>
+    <string name="bookmarks_none">This file holds no bookmarks. Choose the HTML file another browser exports.</string>
+    <string name="bookmarks_too_large">This file is larger than 64 MB, more than any bookmark file holds.</string>
+    <string name="bookmarks_cant_import">The bookmarks couldn\'t be imported, so nothing was changed. Check that the device has free space and try again.</string>
 </resources>
