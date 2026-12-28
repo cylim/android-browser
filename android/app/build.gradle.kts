@@ -120,7 +120,7 @@ abstract class MakeUpdateTestApks : DefaultTask() {
         ).forEach { apk ->
             val manifest = work.resolve("${apk.name}.xml")
             manifest.writeText(
-                """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${apk.pkg}" android:versionCode="${apk.code}" android:versionName="test">
+                """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="${apk.pkg}" android:versionCode="${apk.code}" android:versionName="${if (apk.code > own) "9.0.0" else "0.0.0"}">
                   |  <uses-sdk android:minSdkVersion="${apk.minSdk}" android:targetSdkVersion="37" />
                   |  <application android:hasCode="false" android:debuggable="${apk.debuggable}" />
                   |</manifest>""".trimMargin(),

@@ -64,8 +64,19 @@ class BookmarkImportTest {
 
         val folders = (1..BookmarkImport.MAX_FOLDERS).associate { "f$it" to "F$it" }
         val noRoom = BookmarkImport.plan(BookmarkFile(listOf(FileEntry.Folder("New"), bookmark("https://n.example/", "New"))), emptySet(), folders)
-        // With no room for its Folder, the bookmark goes to the top level.
+        // With no room for its Folder, the bookmark goes to the top level, and the Folder is counted as left out.
         assertEquals(listOf(NewBookmark("https://n.example/", "n.example/", 1L, null)), noRoom.steps)
+        assertEquals(1, noRoom.overLimit)
+
+        // Empty Folders take no room: with one place left, the Folder that gets a bookmark has it.
+        val almost = folders.entries.drop(1).associate { it.key to it.value }
+        val file = BookmarkFile(
+            listOf(FileEntry.Folder("Empty"), FileEntry.Folder("A"), bookmark("https://a.example/", "A"), FileEntry.Folder("B"), bookmark("https://b.example/", "B"), bookmark("https://b2.example/", "B")),
+        )
+        val plan = BookmarkImport.plan(file, emptySet(), almost)
+        assertEquals(listOf("A"), plan.steps.filterIsInstance<NewFolder>().map { it.name })
+        assertEquals(listOf("a", null, null), plan.steps.filterIsInstance<NewBookmark>().map { it.folder })
+        assertEquals(1, plan.overLimit)
     }
 
     @Test

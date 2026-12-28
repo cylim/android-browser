@@ -81,13 +81,18 @@ class SelfUpdateTest {
 
     private fun SelfUpdater.download(version: String, asset: ReleaseAsset, byTap: Boolean = true) = runBlocking(Dispatchers.Main) { download(version, asset, byTap) }
 
+    private companion object {
+        /** The version the build gives each test APK newer than this copy. */
+        const val NEWER = "9.0.0"
+    }
+
     @Test
     fun eachFileIsCheckedAsAndroidsParserReadsIt() {
         // This debug build is debuggable, as each debug build is; a release build is not.
         assertTrue(own.debuggable)
         val release = own.copy(debuggable = false)
         val sdk = Build.VERSION.SDK_INT
-        fun refusal(name: String, of: ApkFacts = own) = UpdateVerdict.refusal(factsOf(apk(name)), of, sdk)
+        fun refusal(name: String, of: ApkFacts = own) = UpdateVerdict.refusal(factsOf(apk(name)), of, sdk, NEWER)
 
         assertNull(refusal("newer"))
         assertNull(refusal("newer", of = release))
@@ -103,10 +108,10 @@ class SelfUpdateTest {
         // A file cut short, or no APK at all.
         val newer = apk("newer")
         assertEquals(Refusal.NotAnApp, refusal(newer.copyOf(newer.size / 2)))
-        assertEquals(Refusal.NotAnApp, UpdateVerdict.refusal(factsOf("not an app".toByteArray()), own, sdk))
+        assertEquals(Refusal.NotAnApp, UpdateVerdict.refusal(factsOf("not an app".toByteArray()), own, sdk, NEWER))
     }
 
-    private fun refusal(bytes: ByteArray) = UpdateVerdict.refusal(factsOf(bytes), own, Build.VERSION.SDK_INT)
+    private fun refusal(bytes: ByteArray) = UpdateVerdict.refusal(factsOf(bytes), own, Build.VERSION.SDK_INT, NEWER)
 
     @Test
     fun aNewerVersionDownloadsIsCheckedAndGoesIntoASessionUnchanged() {
@@ -146,6 +151,7 @@ class SelfUpdateTest {
                 address("9.0.2") to FileServer.Answer.Bytes(apk("same")),
                 address("9.0.3") to FileServer.Answer.Bytes(newer, cutAt = newer.size / 2),
                 address("9.0.5") to FileServer.Answer.Bytes(newer),
+                address("9.0.6") to FileServer.Answer.Bytes(newer),
             ),
         ).use { github ->
             val updater = updater(github)
@@ -160,6 +166,9 @@ class SelfUpdateTest {
             // Another file than the release list's digest names.
             updater.download("9.0.5", ReleaseAsset(newer.size.toLong(), "00".repeat(32)))
             assertEquals(UpdateState.Failed("9.0.5", UpdateFailure.NotInstallable), updater.ends())
+            // A newer Okapi signed as this one, but of another version than the release it came as.
+            updater.download("9.0.6", asset(newer))
+            assertEquals(UpdateState.Failed("9.0.6", UpdateFailure.NotInstallable), updater.ends())
             assertTrue(dir.list().orEmpty().isEmpty())
 
             // No refused version is downloaded again by itself, whichever the list names next: no loop of failing downloads.
@@ -198,6 +207,52 @@ class SelfUpdateTest {
             val gone = (1..50).any { packages.packageInstaller.mySessions.none { it.sessionId == left } || run { Thread.sleep(100); false } }
             assertTrue(gone)
             // A ready version this copy already is, as after an update, goes too.
+            assertTrue(dir.list().orEmpty().isEmpty())
+        }
+    }
+
+    /** Android's word on the session Okapi committed, as [InstallResultReceiver] passes it on. */
+    private fun SelfUpdater.answered(status: Int, needed: Boolean) {
+        context.getSharedPreferences("update", Context.MODE_PRIVATE).edit()
+            .putInt("session", 4242).putString("session_version", NEWER).putBoolean("session_needed_grant", needed).commit()
+        val intent = android.content.Intent(SelfUpdater.RESULT_ACTION)
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_SESSION_ID, 4242)
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, status)
+        runBlocking(Dispatchers.Main) { result(intent) }
+    }
+
+    @Test
+    fun allowingInstallsFirstKeepsTheFileAndANoDeletesIt() {
+        val newer = apk("newer")
+        FileServer(mapOf(address(NEWER) to FileServer.Answer.Bytes(newer))).use { github ->
+            // Android ends the process when the person allows it, so a new one reads it allowed.
+            val updater = runBlocking(Dispatchers.Main) { SelfUpdater(context, scope, github.url(""), mayInstall = { true }) }
+            updater.download(NEWER, asset(newer))
+            assertEquals(UpdateState.Ready(NEWER), updater.ends())
+            // What a new process finds: the file still waits, ready.
+            assertEquals(UpdateState.Ready(NEWER), runBlocking(Dispatchers.Main) { SelfUpdater(context, scope, github.url("")) }.state.value)
+            // The person allowed Okapi to install apps in Android's settings and came back, which ends the session.
+            updater.answered(android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED, needed = true)
+            assertEquals(UpdateState.Ready(NEWER), updater.state.value)
+            assertEquals(listOf("ready.apk"), dir.list()!!.toList())
+            assertEquals(1, github.requests.size)
+            // A "no" in Android's own question deletes it.
+            updater.answered(android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED, needed = false)
+            assertEquals(UpdateState.Failed(NEWER, UpdateFailure.Declined), updater.state.value)
+            assertTrue(dir.list().orEmpty().isEmpty())
+        }
+    }
+
+    @Test
+    fun aGrantRefusedDeletesTheFile() {
+        val newer = apk("newer")
+        FileServer(mapOf(address(NEWER) to FileServer.Answer.Bytes(newer))).use { github ->
+            val updater = runBlocking(Dispatchers.Main) { SelfUpdater(context, scope, github.url(""), mayInstall = { false }) }
+            updater.download(NEWER, asset(newer))
+            assertEquals(UpdateState.Ready(NEWER), updater.ends())
+            // Back from Android's settings without allowing it.
+            updater.answered(android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED, needed = true)
+            assertEquals(UpdateState.Failed(NEWER, UpdateFailure.Declined), updater.state.value)
             assertTrue(dir.list().orEmpty().isEmpty())
         }
     }

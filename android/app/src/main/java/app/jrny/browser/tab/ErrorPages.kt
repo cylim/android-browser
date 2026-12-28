@@ -126,7 +126,7 @@ html,body{margin:0;background:$background;color:$text;font-family:sans-serif}
 main{max-width:520px;margin:0 auto;padding:64px 24px}
 h1{font-size:22px;font-weight:500;margin:0 0 12px}
 p{font-size:16px;line-height:1.5;color:$muted;margin:0 0 8px;word-wrap:break-word}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:24px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-top:24px}
 .button{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:12px 24px;border-radius:24px;background:$accent;color:$onAccent;text-decoration:none;font-weight:500}
 .warning{display:block;width:48px;height:48px;margin:0 0 16px;fill:$accent}
 .other{display:inline-flex;align-items:center;box-sizing:border-box;min-height:48px;padding:12px 16px;color:$accent;text-decoration:none;font-weight:500}

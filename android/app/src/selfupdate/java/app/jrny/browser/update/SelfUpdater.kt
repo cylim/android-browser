@@ -46,7 +46,7 @@ fun appUpdater(context: Context, scope: CoroutineScope, server: String): AppUpda
  *
  * The file waits in Okapi's own storage, which no other app can write, and is checked there:
  * its digest from the release list, then, as Android's parser reads it, the same application ID,
- * the signer of this copy, a higher version code, a minimum Android this device meets, and no
+ * the signer of this copy, a higher version code, the version its release names, a minimum Android this device meets, and no
  * debuggable build ([UpdateVerdict]). Just before it installs, Okapi writes the file into the
  * installer's session and checks that what sits there, the bytes Android installs, has the SHA-256
  * the file had when it was checked. Nothing of a version is kept once it is installed or refused.
@@ -59,6 +59,8 @@ class SelfUpdater(
     private val server: String = "",
     private val fetch: suspend (String) -> Fetched = { engineFetch(context, it) },
     private val now: () -> Instant = Instant::now,
+    /** Whether Android lets Okapi install apps; Android ends the process when the person changes it. */
+    private val mayInstall: () -> Boolean = { context.packageManager.canRequestPackageInstalls() },
 ) : AppUpdater {
     private val dir = File(context.noBackupFilesDir, "update")
     // Android's parser reads a file by its name too, so both end in .apk.
@@ -110,7 +112,7 @@ class SelfUpdater(
 
     private fun ownVersionCode(): Long = context.packageManager.getPackageInfo(context.packageName, 0).longVersionCode
 
-    override fun mayInstallApps(): Boolean = context.packageManager.canRequestPackageInstalls()
+    override fun mayInstallApps(): Boolean = mayInstall()
 
     override fun download(version: String, asset: ReleaseAsset, byTap: Boolean) {
         if (managedBy != null || job?.isActive == true) return
@@ -146,7 +148,7 @@ class SelfUpdater(
             }
             when (result) {
                 is Downloaded.Done -> {
-                    val refusal = withContext(Dispatchers.IO) { check(part) }
+                    val refusal = withContext(Dispatchers.IO) { check(part, version) }
                     if (refusal != null) {
                         part.delete()
                         return@launch failed(version, UpdateFailure.NotInstallable, byTap)
@@ -214,11 +216,13 @@ class SelfUpdater(
                 is Staged.Refused -> staged.why
                 is Staged.Session -> try {
                     installer.openSession(staged.id).use { session ->
+                        // The file stays until Android installs it, so a person who first had to allow
+                        // Okapi to install apps doesn't download it again (ADR 0020).
                         prefs.edit {
                             putInt(SESSION, staged.id)
                             putString(SESSION_VERSION, version)
+                            putBoolean(SESSION_NEEDED_GRANT, !mayInstallApps())
                         }
-                        forgetReady()
                         session.commit(resultFor(staged.id).intentSender)
                     }
                     null
@@ -299,11 +303,15 @@ class SelfUpdater(
             }
             PackageInstaller.STATUS_SUCCESS -> {
                 forgetSession()
+                forgetReady()
                 _state.value = UpdateState.Idle
             }
             PackageInstaller.STATUS_FAILURE_ABORTED -> {
+                // Android ends the session, and the process, once the person allows Okapi to install
+                // apps. The file that waits is installed on the next tap; only a "no" deletes it.
+                val granted = prefs.getBoolean(SESSION_NEEDED_GRANT, false) && mayInstallApps()
                 forgetSession()
-                failed(version, UpdateFailure.Declined, byTap = true)
+                if (granted && ready.exists()) _state.value = UpdateState.Ready(version) else failed(version, UpdateFailure.Declined, byTap = true)
             }
             PackageInstaller.STATUS_FAILURE_STORAGE -> {
                 forgetSession()
@@ -334,6 +342,7 @@ class SelfUpdater(
         prefs.edit {
             remove(SESSION)
             remove(SESSION_VERSION)
+            remove(SESSION_NEEDED_GRANT)
         }
     }
 
@@ -359,12 +368,12 @@ class SelfUpdater(
         return PendingIntent.getBroadcast(context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT or mutable)
     }
 
-    /** Why [file] can't update this copy, or null when it can. */
-    fun check(file: File): Refusal? {
+    /** Why [file], downloaded as [version], can't update this copy, or null when it can. */
+    fun check(file: File, version: String): Refusal? {
         val packages = context.packageManager
         val apk = factsOf(packages.getPackageArchiveInfo(file.path, PackageManager.GET_SIGNING_CERTIFICATES))
         val own = factsOf(packages.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)) ?: return Refusal.NotAnApp
-        return UpdateVerdict.refusal(apk, own, Build.VERSION.SDK_INT)
+        return UpdateVerdict.refusal(apk, own, Build.VERSION.SDK_INT, version)
     }
 
     private fun versionCodeOf(file: File): Long = context.packageManager.getPackageArchiveInfo(file.path, 0)?.longVersionCode ?: 0
@@ -390,6 +399,7 @@ class SelfUpdater(
         private const val READY_SHA256 = "ready_sha256"
         private const val SESSION = "session"
         private const val SESSION_VERSION = "session_version"
+        private const val SESSION_NEEDED_GRANT = "session_needed_grant"
         private const val SKIP_AUTO = "skip_auto"
         private const val NEXT_AUTO = "next_auto"
         private const val MAX_SKIPPED = 32
@@ -436,6 +446,7 @@ class SelfUpdater(
             return ApkFacts(
                 packageName = info.packageName,
                 versionCode = info.longVersionCode,
+                versionName = info.versionName,
                 minSdk = application.minSdkVersion,
                 debuggable = application.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0,
                 signers = Signers(current, history),

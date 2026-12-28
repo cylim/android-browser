@@ -11,6 +11,8 @@ data class Signers(val current: Set<String>, val history: List<String>)
 data class ApkFacts(
     val packageName: String,
     val versionCode: Long,
+    /** The version it says it is, such as `0.2.0`, or null when it names none. */
+    val versionName: String?,
     val minSdk: Int,
     val debuggable: Boolean,
     val signers: Signers,
@@ -30,6 +32,9 @@ enum class Refusal {
     /** The same version as this one, or an older one. */
     NotNewer,
 
+    /** Another version than the release it was downloaded for. */
+    OtherVersion,
+
     /** It needs a newer Android than this device has. */
     NeedsNewerAndroid,
 
@@ -41,16 +46,21 @@ enum class Refusal {
  * Okapi's own check of the file it would install, before Android's (ADR 0020). Android checks
  * the package name and the signature again when it installs, and refuses a lower version; this
  * check comes first so that a wrong file is never offered to the person, and it adds what Android
- * would allow: the same version again, a debuggable build, and a rollback to a key this copy
+ * would allow: the same version again, a version other than its release names, a debuggable build, and a rollback to a key this copy
  * rotated away from.
  */
 object UpdateVerdict {
-    /** Why [apk] can't update [own] on a device with Android's API level [sdk], or null when it can. */
-    fun refusal(apk: ApkFacts?, own: ApkFacts, sdk: Int): Refusal? = when {
+    /**
+     * Why [apk], downloaded as the release [version], can't update [own] on a device with
+     * Android's API level [sdk], or null when it can.
+     */
+    fun refusal(apk: ApkFacts?, own: ApkFacts, sdk: Int, version: String): Refusal? = when {
         apk == null -> Refusal.NotAnApp
         apk.packageName != own.packageName -> Refusal.OtherApp
         !signedAsOwn(apk.signers, own.signers) -> Refusal.OtherSigner
         apk.versionCode <= own.versionCode -> Refusal.NotNewer
+        // A release names its own version, so an older Okapi uploaded under a newer tag is never offered as that tag.
+        apk.versionName?.let(app.jrny.browser.engine.AppVersion::parse).let { it == null || it != app.jrny.browser.engine.AppVersion.parse(version) } -> Refusal.OtherVersion
         apk.minSdk > sdk -> Refusal.NeedsNewerAndroid
         apk.debuggable && !own.debuggable -> Refusal.Debuggable
         else -> null

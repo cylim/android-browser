@@ -1106,7 +1106,7 @@
     </plurals>
     <string name="bookmarks_import_folders">Thư mục mới: %1$d</string>
     <string name="bookmarks_import_already">Đã có trong %1$s nên giữ nguyên: %2$d</string>
-    <string name="bookmarks_import_not_web">Bị bỏ qua vì không phải địa chỉ web: %1$d</string>
+    <string name="bookmarks_import_not_web">Bị bỏ qua vì không phải địa chỉ web mà Okapi lưu: %1$d</string>
     <string name="bookmarks_import_over_limit">Bị bỏ qua vì một hồ sơ có tối đa 10.000 dấu trang và 1.000 thư mục: %1$d</string>
     <string name="bookmarks_import_how">Chúng nằm sau các dấu trang ở đây, theo thứ tự của tệp. Thư mục nằm trong thư mục khác sẽ thành một thư mục mang tên đường dẫn, như \"Công việc / Khách hàng\". Không trang hay biểu tượng nào được tải.</string>
     <string name="bookmarks_imported">Đã nhập dấu trang</string>

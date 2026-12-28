@@ -93,6 +93,20 @@ class ReleaseCheckTest {
     }
 
     @Test
+    fun aVersionThisCopyBecameIsNoLongerNewer() {
+        val store = SettingsRepository(preferences)
+        val file = ReleaseAsset(105_045_705, "ab".repeat(32))
+        // The answer of the day before, kept while that version downloaded and was installed.
+        store.knownRelease = KnownRelease(1_798_000_000_000, "0.2.0", newerEngine = true, asset = file)
+        fun known(own: AppVersion) = ReleaseCheck(SettingsRepository(preferences), { error("asked") }, { true }, own).known.value
+        // Still 0.1.0: the version and its file stand.
+        assertEquals(KnownRelease(1_798_000_000_000, "0.2.0", newerEngine = true, asset = file), known(AppVersion(0, 1, 0)))
+        // Now 0.2.0, or newer, as after an update by hand: no newer version, and so no file to download, until the next answer.
+        assertEquals(KnownRelease(1_798_000_000_000, newerEngine = true), known(AppVersion(0, 2, 0)))
+        assertEquals(KnownRelease(1_798_000_000_000, newerEngine = true), known(AppVersion(0, 3, 0)))
+    }
+
+    @Test
     fun itAsksOnlyWhileOnAtMostOnceADayAndNeverOffline() {
         val store = SettingsRepository(preferences)
         var online = true

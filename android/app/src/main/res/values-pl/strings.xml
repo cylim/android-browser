@@ -1193,7 +1193,7 @@
     </plurals>
     <string name="bookmarks_import_folders">Nowe foldery: %1$d</string>
     <string name="bookmarks_import_already">Już w profilu %1$s, więc zostają bez zmian: %2$d</string>
-    <string name="bookmarks_import_not_web">Pominięte, bo to nie są adresy internetowe: %1$d</string>
+    <string name="bookmarks_import_not_web">Pominięte, bo to nie są adresy internetowe, które Okapi przechowuje: %1$d</string>
     <string name="bookmarks_import_over_limit">Pominięte, bo profil ma najwyżej 10 000 zakładek i 1000 folderów: %1$d</string>
     <string name="bookmarks_import_how">Trafią za zakładki, które już tu są, w kolejności z pliku. Folder w innym folderze staje się jednym folderem nazwanym jego ścieżką, np. \"Praca / Klienci\". Żadna strona ani ikona nie jest wczytywana.</string>
     <string name="bookmarks_imported">Zakładki zaimportowane</string>

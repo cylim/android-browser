@@ -243,6 +243,34 @@ class ErrorPagesTest {
      * every run so far, so this also passed without the Tab's own check for an address that isn't
      * the failed one.
      */
+    /**
+     * The engine names a kept page with no load start before it, as it may for a page from the
+     * back-forward cache: the failure ends there and then, while the failed address itself keeps it.
+     */
+    @Test
+    fun anotherAddressWithoutALoadEndsTheFailureAndTheFailedOneKeepsIt() = app.jrny.browser.TestServer(
+        mapOf("/before" to "<title>before</title>"),
+    ).use { server ->
+        val before = server.url("/before")
+        val refused = "http://127.0.0.1:9/refused"
+        val tab = app.jrny.browser.TestPages.onMain {
+            Tab(context, app.jrny.browser.profile.WebProfile.of(app.jrny.browser.profile.ProfileId("test-error-location"))).also { it.load(before) }
+        }
+        try {
+            app.jrny.browser.TestPages.await("the page before", 30_000) { !tab.isLoading && tab.title == "before" }
+            app.jrny.browser.TestPages.onMain { tab.load(refused) }
+            app.jrny.browser.TestPages.await("the error page", 30_000) { tab.loadError != null && !tab.isLoading }
+            val pages = app.jrny.browser.TestPages.onMain { tab.session.navigationDelegate!! }
+            app.jrny.browser.TestPages.onMain { pages.onLocationChange(tab.session, refused, mutableListOf(), false) }
+            assertTrue(app.jrny.browser.TestPages.onMain { tab.loadError != null })
+            app.jrny.browser.TestPages.onMain { pages.onLocationChange(tab.session, before, mutableListOf(), false) }
+            assertEquals(null, app.jrny.browser.TestPages.onMain { tab.loadError })
+            assertEquals(before, app.jrny.browser.TestPages.onMain { tab.url })
+        } finally {
+            app.jrny.browser.TestPages.onMain { tab.destroy() }
+        }
+    }
+
     @Test
     fun backFromADangerousSiteToAKeptPageEndsTheFailure() = app.jrny.browser.TestServer(
         mapOf("/before" to "<title>before</title>"),
@@ -305,7 +333,7 @@ class ErrorPagesTest {
 
     /**
      * Each button and link on an error page is at least 48dp tall, as Android asks of a touch
-     * target, at normal and at double text size, with at least 8dp between them. The page is
+     * target, at normal and at double text size, with at least 16dp between them. The page is
      * served as a site's, so the test can measure it in a Tab.
      */
     @Test
@@ -325,7 +353,7 @@ class ErrorPagesTest {
                     val (button, other, apart) = app.jrny.browser.TestPages.runInPage(tab, measure)!!.trim('"').split(',').map(String::toInt)
                     assertTrue("button $button at $zoom%", button >= 48)
                     assertTrue("other $other at $zoom%", other >= 48)
-                    assertTrue("apart $apart at $zoom%", apart >= 8)
+                    assertTrue("apart $apart at $zoom%", apart >= 16)
                 }
             } finally {
                 app.jrny.browser.TestPages.onMain {

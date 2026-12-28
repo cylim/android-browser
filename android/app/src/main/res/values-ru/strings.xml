@@ -1193,7 +1193,7 @@
     </plurals>
     <string name="bookmarks_import_folders">Новые папки: %1$d</string>
     <string name="bookmarks_import_already">Уже есть в профиле %1$s, поэтому останутся как есть: %2$d</string>
-    <string name="bookmarks_import_not_web">Пропущены, так как это не веб-адреса: %1$d</string>
+    <string name="bookmarks_import_not_web">Пропущены, так как это не веб-адреса, которые хранит Okapi: %1$d</string>
     <string name="bookmarks_import_over_limit">Пропущены, так как в профиле не больше 10 000 закладок и 1000 папок: %1$d</string>
     <string name="bookmarks_import_how">Они встанут после имеющихся закладок, в порядке файла. Папка внутри другой папки станет одной папкой с именем-путём, например \"Работа / Клиенты\". Никакие страницы и значки не загружаются.</string>
     <string name="bookmarks_imported">Закладки импортированы</string>

@@ -34,8 +34,11 @@ object BookmarksHtmlReader {
     /** The largest file read: Chrome's and Firefox's files carry each site's icon, so 10,000 bookmarks can take tens of MB. */
     const val MAX_BYTES = 64 * 1024 * 1024
 
-    /** Folders deeper than this join the Folder at this depth. */
+    /** Folders deeper than this join the Folder at this depth. Only named Folders count, not the file's own lists. */
     const val MAX_DEPTH = 32
+
+    /** Lists deeper than this, named or not, join the one at this depth, so no file nests without end. */
+    private const val MAX_LISTS = 2 * MAX_DEPTH
 
     /** The longest address and name kept, as a backup keeps them: a longer address is left out, a longer name cut. */
     const val MAX_URL = 64 * 1024
@@ -137,7 +140,11 @@ object BookmarksHtmlReader {
         private val names = ArrayList<String?>()
         private val paths = ArrayList<String?>()
         private val folderNames = ArrayList<String?>()
+        private var named = 0
         private var tooDeep = 0
+
+        /** The Folders past the most a Profile keeps that a bookmark would have gone in, by key: counted once each. */
+        private val droppedFolders = HashSet<String>()
 
         /** The heading of the Folder whose list comes next. */
         private var pending: Heading? = null
@@ -351,7 +358,7 @@ object BookmarksHtmlReader {
         }
 
         private fun open(heading: Heading?) {
-            if (names.size >= MAX_DEPTH) {
+            if (names.size >= MAX_LISTS || (named >= MAX_DEPTH && heading?.name?.isNotEmpty() == true)) {
                 tooDeep++
                 return
             }
@@ -361,6 +368,7 @@ object BookmarksHtmlReader {
             val name = heading?.name?.takeIf { it.isNotEmpty() && !(heading.toolbar && parent == null) }?.take(FolderName.MAX_LENGTH)?.trimEnd()
             val path = if (name == null) parent else listOfNotNull(parent, name).joinToString(PATH_SEPARATOR)
             names += name
+            if (name != null) named++
             paths += path
             folderNames += if (name == null) folderNames.lastOrNull() else folderName(path!!)
             if (name != null) folder(folderNames.last()!!, heading?.addedAt)
@@ -370,7 +378,7 @@ object BookmarksHtmlReader {
             if (tooDeep > 0) {
                 tooDeep--
             } else if (names.isNotEmpty()) {
-                names.removeAt(names.lastIndex)
+                if (names.removeAt(names.lastIndex) != null) named--
                 paths.removeAt(paths.lastIndex)
                 folderNames.removeAt(folderNames.lastIndex)
             }
@@ -399,7 +407,12 @@ object BookmarksHtmlReader {
             urls += url
             bookmarks++
             val title = clean(link.text).take(MAX_TITLE)
-            entries += FileEntry.Bookmark(url, title, link.addedAt, folderNames.lastOrNull())
+            // A Folder past the most a Profile keeps is left out, and counted so, and its bookmarks go to the top level.
+            val folder = folderNames.lastOrNull()?.takeIf { name ->
+                val key = BookmarkImport.key(name)
+                (key in folders).also { listed -> if (!listed && droppedFolders.add(key)) overLimit++ }
+            }
+            entries += FileEntry.Bookmark(url, title, link.addedAt, folder)
         }
 
         /** A date in seconds, as the browsers write it, or in milliseconds or microseconds, as some tools do. */
@@ -467,7 +480,8 @@ object BookmarksHtmlReader {
         val text = decode(raw).filterNot { it == '\t' || it == '\n' || it == '\r' }.trim()
         if (text.isEmpty() || text.length > MAX_URL) return null
         if (text.any { it.isISOControl() }) return null
-        val url = text.replace(" ", "%20")
+        // Measured once escaped, as it is kept: a backup keeps no longer address.
+        val url = text.replace(" ", "%20").takeIf { it.length <= MAX_URL } ?: return null
         val scheme = WebAddress.schemeOf(url) ?: return null
         if (!WebAddress.isWebScheme(scheme)) return null
         val normal = scheme.lowercase() + url.substring(scheme.length)

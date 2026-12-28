@@ -139,7 +139,9 @@ class ReleaseCheck(
     private val online: () -> Boolean,
     private val own: AppVersion?,
 ) {
-    private val _known = MutableStateFlow(store.knownRelease)
+    // A version this copy already is, as right after an update, is no newer one: About, the bar
+    // and the installer all read this one value.
+    private val _known = MutableStateFlow(store.knownRelease?.let(::newerOnly))
 
     /** The last answer, or null before the first. */
     val known: StateFlow<KnownRelease?> = _known.asStateFlow()
@@ -165,6 +167,11 @@ class ReleaseCheck(
             is ReleaseAnswer.Limited -> store.nextReleaseAsk = now + maxOf(EVERY, answer.retryAfter)
             ReleaseAnswer.Unreadable -> Unit
         }
+    }
+
+    private fun newerOnly(known: KnownRelease): KnownRelease {
+        val named = known.version?.let(AppVersion::parse)
+        return if (known.version == null || (own != null && named != null && named > own)) known else known.copy(version = null, asset = null)
     }
 
     private fun remember(known: KnownRelease) {

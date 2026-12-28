@@ -194,6 +194,17 @@ class BookmarkFilesTest {
         onMain { browser.importBookmarks() }
         await("imported cakes") { browser.backupStep is BackupStep.BookmarksImported }
         assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes", "Later", "Cakes"), shape())
+        // Once the Profile's lock closes, Undo waits for it to open again.
+        runBlocking { profiles.update(personal.copy(locked = true)) }
+        await("locked") { browser.profiles.value.single().locked }
+        onMain { browser.lockAll() }
+        assertEquals(onMain { browser.locksBefore(browser.profiles.value.single()) }, onMain { browser.locksBeforeBookmarkUndo() })
+        assertTrue(onMain { browser.locksBeforeBookmarkUndo() }.isNotEmpty())
+        onMain { browser.undoBookmarkImport() }
+        Thread.sleep(500)
+        assertEquals(BackupStep.BookmarksImported("Personal"), onMain { browser.backupStep })
+        assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes", "Later", "Cakes"), shape())
+        onMain { browser.unlock(browser.locksBeforeBookmarkUndo()) }
         onMain { browser.undoBookmarkImport() }
         await("undone") { browser.backupStep == BackupStep.BookmarksUndone }
         assertEquals(listOf("My news", "Work [Mail]", "Work / Clients [Alpha]", "Recipes", "Later"), shape())

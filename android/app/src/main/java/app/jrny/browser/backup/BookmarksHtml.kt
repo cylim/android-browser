@@ -1,15 +1,25 @@
 package app.jrny.browser.backup
 
 import app.jrny.browser.library.Bookmark
+import app.jrny.browser.library.BookmarkImport
 import app.jrny.browser.library.PinnedItem
 
 /**
  * A Profile's bookmarks as a Netscape bookmark file, the `bookmarks.html` other browsers import
  * (SPEC, "Bookmark files"), in the shape Firefox writes it. Folders keep their bookmarks, and
- * everything keeps its order and the date it was made. Okapi's Folders don't nest, so neither
- * does the file.
+ * everything keeps its order and the date it was made. Okapi's Folders don't nest, but a Folder
+ * named by a path, as an import names one, "Work / Clients", goes into the file inside "Work"
+ * again, so another browser nests it as the file it came from did, and Okapi reads it back by
+ * the same name.
  */
 object BookmarksHtml {
+
+    /** A Folder in the file: its own bookmarks and the Folders inside it, in the order they come. */
+    private class Node(val name: String) {
+        var createdAt = 0L
+        val items = ArrayList<Any>()
+        val children = HashMap<String, Node>()
+    }
 
     fun write(pinned: List<PinnedItem>): String = buildString {
         append("<!DOCTYPE NETSCAPE-Bookmark-file-1>\n")
@@ -18,18 +28,40 @@ object BookmarksHtml {
         append("<TITLE>Bookmarks</TITLE>\n")
         append("<H1>Bookmarks</H1>\n")
         append("<DL><p>\n")
+        val top = Node("")
         pinned.forEach { item ->
             when (item) {
-                is PinnedItem.Page -> bookmark(item.bookmark, INDENT)
+                is PinnedItem.Page -> top.items += item.bookmark
                 is PinnedItem.Group -> {
-                    append(INDENT).append("<DT><H3").append(date(item.folder.createdAt)).append(">").append(escape(item.folder.name)).append("</H3>\n")
-                    append(INDENT).append("<DL><p>\n")
-                    item.folder.bookmarks.forEach { bookmark(it, INDENT + INDENT) }
-                    append(INDENT).append("</DL><p>\n")
+                    var node = top
+                    for (part in path(item.folder.name)) node = node.children.getOrPut(part) { Node(part).also { node.items += it } }
+                    node.createdAt = item.folder.createdAt
+                    node.items.addAll(item.folder.bookmarks)
                 }
             }
         }
+        items(top, INDENT)
         append("</DL><p>\n")
+    }
+
+    /** The Folders [name] is a path of, or [name] alone. A name cut short at its start ("… / ") stays whole. */
+    private fun path(name: String): List<String> {
+        val parts = name.split(BookmarkImport.PATH_SEPARATOR)
+        return if (parts.size > 1 && parts.none { it.isBlank() } && parts.first() != "…") parts else listOf(name)
+    }
+
+    private fun StringBuilder.items(node: Node, indent: String) {
+        node.items.forEach { item ->
+            when (item) {
+                is Bookmark -> bookmark(item, indent)
+                is Node -> {
+                    append(indent).append("<DT><H3").append(date(item.createdAt)).append(">").append(escape(item.name)).append("</H3>\n")
+                    append(indent).append("<DL><p>\n")
+                    items(item, indent + INDENT)
+                    append(indent).append("</DL><p>\n")
+                }
+            }
+        }
     }
 
     private fun StringBuilder.bookmark(bookmark: Bookmark, indent: String) {

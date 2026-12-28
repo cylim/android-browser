@@ -299,15 +299,19 @@ private fun ImportBookmarksDialog(summary: BookmarkSummary, ui: BackupUi) {
                 if (summary.already > 0) Text(stringResource(R.string.bookmarks_import_already, summary.profile, summary.already))
                 if (summary.notWeb > 0) Text(stringResource(R.string.bookmarks_import_not_web, summary.notWeb), modifier = Modifier.testTag("bookmarks-not-web"))
                 if (summary.overLimit > 0) Text(stringResource(R.string.bookmarks_import_over_limit, summary.overLimit))
-                Text(stringResource(R.string.bookmarks_import_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Where new bookmarks go matters only when some come.
+                if (summary.bookmarks > 0) Text(stringResource(R.string.bookmarks_import_how), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         },
         confirmButton = {
             if (summary.bookmarks > 0) {
                 TextButton(onClick = ui.importBookmarks, modifier = Modifier.testTag("confirm-import-bookmarks")) { Text(stringResource(R.string.backup_import)) }
+            } else {
+                // Nothing to import: the one answer is that the person has read it.
+                TextButton(onClick = ui.dismiss, modifier = Modifier.testTag("import-bookmarks-ok")) { Text(stringResource(R.string.ok)) }
             }
         },
-        dismissButton = { TextButton(onClick = ui.dismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = if (summary.bookmarks > 0) ({ TextButton(onClick = ui.dismiss) { Text(stringResource(R.string.cancel)) } }) else null,
     )
 }
 

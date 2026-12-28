@@ -2367,8 +2367,11 @@ class BrowserState(
     /** The bookmark file the person is asked about, with the Profile it would go into. */
     private var openedBookmarks: Pair<Profile, BookmarkFile>? = null
 
-    /** What the last bookmark import added, while its "Undo" is on offer. */
-    private var importedBookmarks: ImportedBookmarks? = null
+    /** What the last bookmark import added, and to which Profile, while its "Undo" is on offer. */
+    private var importedBookmarks: Pair<Profile, ImportedBookmarks>? = null
+
+    /** The locks to open before "Undo" of the last bookmark import: its Profile's (SPEC, "Bookmark files"). */
+    fun locksBeforeBookmarkUndo(): Set<Lock> = importedBookmarks?.first?.let(::locksBefore).orEmpty()
 
     /**
      * Writes [profile]'s bookmarks and Folders to [target], a file the person chose, as the
@@ -2436,14 +2439,15 @@ class BrowserState(
                 null
             }
             openedBookmarks = null
-            importedBookmarks = imported
+            importedBookmarks = imported?.let { profile to it }
             backupStep = if (imported == null) BackupStep.Failed(BackupFailure.CantImportBookmarks) else BackupStep.BookmarksImported(profile.name)
         }
     }
 
-    /** Takes out the bookmarks and Folders the last import added. */
+    /** Takes out the bookmarks and Folders the last import added. Nothing while its Profile's lock is closed. */
     fun undoBookmarkImport() {
-        val imported = importedBookmarks ?: return
+        val (profile, imported) = importedBookmarks ?: return
+        if (locksBefore(profile).isNotEmpty()) return
         importedBookmarks = null
         backupWork?.cancel()
         backupWork = scope.launch {

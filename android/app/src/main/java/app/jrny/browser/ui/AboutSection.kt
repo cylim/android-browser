@@ -109,7 +109,8 @@ fun AboutSection(
         val date = remember(at) { DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).format(java.time.Instant.ofEpochMilli(at).atZone(ZoneId.systemDefault())) }
         stringResource(R.string.checked_no_newer_version, date)
     }
-    if (selfUpdate != null) SelfUpdateRows(selfUpdate, notice, onOpenWeb)
+    // Searched as About's version row and "Install new versions" are, so it shows only with them.
+    if (selfUpdate != null) Searchable(stringResource(R.string.about), stringResource(R.string.app_name), versions, stringResource(R.string.install_updates)) { SelfUpdateRows(selfUpdate, notice, onOpenWeb) }
     Toggle(R.string.check_for_new_versions, if (checked != null) "$explanation\n$checked" else explanation, checking, "setting-check-for-updates", onChange = onChecking)
     when {
         selfUpdate == null -> Unit

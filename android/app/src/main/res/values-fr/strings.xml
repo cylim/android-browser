@@ -1164,7 +1164,7 @@
     </plurals>
     <string name="bookmarks_import_folders">Nouveaux dossiers : %1$d</string>
     <string name="bookmarks_import_already">Déjà dans %1$s, donc laissés tels quels : %2$d</string>
-    <string name="bookmarks_import_not_web">Laissés de côté, car ce ne sont pas des adresses web : %1$d</string>
+    <string name="bookmarks_import_not_web">Laissés de côté, car ce ne sont pas des adresses web qu\'Okapi garde : %1$d</string>
     <string name="bookmarks_import_over_limit">Laissés de côté, car un profil a au plus 10 000 marque-pages et 1 000 dossiers : %1$d</string>
     <string name="bookmarks_import_how">Ils arrivent après les marque-pages d\'ici, dans l\'ordre du fichier. Un dossier dans un autre arrive comme un seul dossier nommé par son chemin, par exemple \"Travail / Clients\". Aucune page ni icône n\'est chargée.</string>
     <string name="bookmarks_imported">Marque-pages importés</string>

@@ -9,7 +9,7 @@ data class BookmarkFile(
     val entries: List<FileEntry>,
     /** Addresses left out because they aren't `http` or `https` ones, such as `javascript:` or `place:`. */
     val notWeb: Int = 0,
-    /** Bookmarks the file holds beyond the most a Profile keeps. */
+    /** Bookmarks and Folders the file holds beyond the most a Profile keeps. A Folder left out gives its bookmarks to the top level. */
     val overLimit: Int = 0,
 )
 
@@ -29,7 +29,7 @@ data class BookmarkImport(
     val steps: List<Step>,
     /** The file's bookmarks the Profile has already, by address. */
     val already: Int,
-    /** Bookmarks left out because the Profile would hold more than it keeps. */
+    /** Bookmarks and Folders left out because the Profile would hold more than it keeps. */
     val overLimit: Int,
     val notWeb: Int,
 ) {
@@ -60,8 +60,9 @@ data class BookmarkImport(
          * [haveFolders], their names by key. A Folder the Profile has takes the file's bookmarks of
          * that name; a new one is added only when a bookmark goes in it, and a path that starts
          * with a Folder's name, ignoring case, is spelled as that Folder is. Once the Profile would hold
-         * [MAX_FOLDERS], a new Folder's bookmarks go to the top level, and once it would hold
-         * [MAX_BOOKMARKS], the rest are left out.
+         * [MAX_FOLDERS], a new Folder is left out, and counted so, and its bookmarks go to the top
+         * level; once it would hold [MAX_BOOKMARKS], the rest are left out. Only Folders that get a
+         * bookmark count toward the limit.
          */
         fun plan(file: BookmarkFile, have: Set<String>, haveFolders: Map<String, String>): BookmarkImport {
             val seen = HashSet(have)
@@ -72,12 +73,13 @@ data class BookmarkImport(
             var overLimit = file.overLimit
             // A new Folder waits here, in its place, until a bookmark goes in it.
             val waiting = LinkedHashMap<String, Step.NewFolder>()
+            val dropped = HashSet<String>()
             val steps = ArrayList<Step>()
             file.entries.forEach { entry ->
                 when (entry) {
                     is FileEntry.Folder -> {
                         val key = key(entry.name)
-                        if (key !in folders && key !in waiting && folders.size + waiting.size < MAX_FOLDERS) {
+                        if (key !in folders && key !in waiting) {
                             val name = respelled(entry.name, names)
                             names[key] = name
                             val folder = Step.NewFolder(key, name, entry.addedAt)
@@ -93,8 +95,9 @@ data class BookmarkImport(
                                 seen += entry.url
                                 bookmarks++
                                 val key = entry.folder?.let(::key)
-                                val folder = key?.takeIf { it in folders || it in waiting }
+                                val folder = key?.takeIf { it in folders || (it in waiting && folders.size < MAX_FOLDERS) }
                                 folder?.let(waiting::remove)?.let { folders += it.key }
+                                if (key != null && folder == null && key in waiting && dropped.add(key)) overLimit++
                                 steps += Step.NewBookmark(entry.url, entry.title, entry.addedAt, folder)
                             }
                         }

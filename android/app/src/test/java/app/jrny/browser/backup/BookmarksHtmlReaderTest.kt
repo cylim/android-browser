@@ -119,6 +119,30 @@ class BookmarksHtmlReaderTest {
     }
 
     @Test
+    fun aFolderNamedByAPathGoesOutNestedAndComesBackByItsName() {
+        val html = BookmarksHtml.write(
+            listOf(
+                PinnedItem.Group(OkapiFolder(1, "Work / Clients", createdAt = 1_700_000_100_000, bookmarks = listOf(Bookmark(2, "https://alpha.example/", "Alpha", 1, 1_700_000_200_000)))),
+                PinnedItem.Group(OkapiFolder(3, "Work", createdAt = 1_700_000_000_000, bookmarks = listOf(Bookmark(4, "https://mail.example/", "Mail", 3, 1_700_000_300_000)))),
+                PinnedItem.Group(OkapiFolder(5, "… / Deep / Down", bookmarks = listOf(Bookmark(6, "https://deep.example/", "Deep", 5, 0)))),
+            ),
+        )
+        // Clients is inside Work in the file, as another browser nests it.
+        assertTrue(html, html.contains("<H3 ADD_DATE=\"1700000000\">Work</H3>\n    <DL><p>\n        <DT><H3 ADD_DATE=\"1700000100\">Clients</H3>"))
+        assertEquals(
+            listOf(
+                Folder("Work", 1_700_000_000_000),
+                Folder("Work / Clients", 1_700_000_100_000),
+                bookmark("https://alpha.example/", "Alpha", 1_700_000_200, "Work / Clients"),
+                bookmark("https://mail.example/", "Mail", 1_700_000_300, "Work"),
+                Folder("… / Deep / Down"),
+                bookmark("https://deep.example/", "Deep", null, "… / Deep / Down"),
+            ),
+            read(html).entries,
+        )
+    }
+
+    @Test
     fun onlyWebAddressesComeInAndTheRestAreCounted() {
         val file = read(
             listOf(
@@ -239,6 +263,47 @@ class BookmarksHtmlReaderTest {
         assertTrue(deep[0].folder!!.length <= FolderName.MAX_LENGTH)
         // Every list closed, the last bookmark is at the top level again.
         assertNull(deep[1].folder)
+    }
+
+    @Test
+    fun theDepthCountsNamedFoldersOnlyAsInAChromeFile() {
+        // Chrome, Edge and Brave put every Folder in the file's own list and the bookmarks bar's.
+        val html = buildString {
+            append("<DL><p>\n<DT><H3 PERSONAL_TOOLBAR_FOLDER=\"true\">Bookmarks bar</H3>\n<DL><p>\n")
+            repeat(40) { append("<DT><H3>L$it</H3>\n<DL><p>\n") }
+            append("<DT><A HREF=\"https://deep.example/\">Deep</A>\n")
+            repeat(42) { append("</DL><p>\n") }
+        }
+        val deep = read(html).entries.filterIsInstance<FileEntry.Bookmark>().single()
+        assertEquals("L${BookmarksHtmlReader.MAX_DEPTH - 1}", deep.folder!!.substringAfterLast(" / "))
+        // Lists without a name nest only so far, too.
+        val bare = buildString {
+            repeat(10_000) { append("<DL><p>\n") }
+            append("<DT><A HREF=\"https://bare.example/\">Bare</A>\n")
+        }
+        assertNull(read(bare).entries.filterIsInstance<FileEntry.Bookmark>().single().folder)
+    }
+
+    @Test
+    fun foldersPastAProfilesLimitAreCountedAndTheirBookmarksGoToTheTop() {
+        val html = buildString {
+            repeat(BookmarkImport.MAX_FOLDERS + 2) { append("<DT><H3>F$it</H3>\n<DL><p>\n<DT><A HREF=\"https://f.example/$it\">$it</A>\n<DT><A HREF=\"https://g.example/$it\">$it</A>\n</DL><p>\n") }
+        }
+        val file = read(html)
+        assertEquals(BookmarkImport.MAX_FOLDERS, file.entries.count { it is Folder })
+        // Two Folders left out, each counted once, and their four bookmarks kept at the top level.
+        assertEquals(2, file.overLimit)
+        assertEquals(4, file.entries.filterIsInstance<FileEntry.Bookmark>().count { it.folder == null })
+    }
+
+    @Test
+    fun anAddressIsMeasuredAsItIsKept() {
+        // Half spaces, each kept as %20: within the limit as written, past it as kept.
+        val spaced = "https://a.example/" + "x ".repeat(BookmarksHtmlReader.MAX_URL / 2 - 20)
+        assertTrue(spaced.length <= BookmarksHtmlReader.MAX_URL)
+        assertNull(BookmarksHtmlReader.webAddress(spaced))
+        val fits = "https://a.example/" + "x ".repeat(BookmarksHtmlReader.MAX_URL / 8)
+        assertTrue(BookmarksHtmlReader.webAddress(fits)!!.length <= BookmarksHtmlReader.MAX_URL)
     }
 
     @Test

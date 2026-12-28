@@ -14,7 +14,9 @@ class LocalFileTest {
         return String(java.util.Base64.getDecoder().decode(page.removePrefix(prefix)), Charsets.UTF_8)
     }
 
-    private val policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"${LocalFile.POLICY}\">"
+    // The look-up of a link's host before a tap, which the policy doesn't cover, is off too.
+    private val policy = "<meta http-equiv=\"Content-Security-Policy\" content=\"${LocalFile.POLICY}\">" +
+        "<meta http-equiv=\"x-dns-prefetch-control\" content=\"off\">"
 
     @Test
     fun theFilesOwnMarkupComesAfterAPolicyThatLetsNothingLoadOrRun() {

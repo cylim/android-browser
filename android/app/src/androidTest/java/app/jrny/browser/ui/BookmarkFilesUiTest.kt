@@ -49,7 +49,7 @@ class BookmarkFilesUiTest {
         compose.onNodeWithText("312 new bookmarks come into Personal.").assertExists()
         compose.onNodeWithText("New Folders: 14").assertExists()
         compose.onNodeWithText("Bookmarked in Personal already, so left as they are: 5").assertExists()
-        compose.onNodeWithText("Left out, as they aren't web addresses: 3").assertExists()
+        compose.onNodeWithText("Left out, as they aren't web addresses Okapi keeps: 3").assertExists()
         compose.onNodeWithText("Left out, as a Profile holds at most 10,000 bookmarks and 1,000 Folders", substring = true).assertDoesNotExist()
         assertEquals(emptyList<String>(), asked)
         compose.onNodeWithTag("confirm-import-bookmarks").performClick()
@@ -62,6 +62,12 @@ class BookmarkFilesUiTest {
         compose.onNodeWithText("0 new bookmarks come into Work.").assertExists()
         compose.onNodeWithText("Left out, as a Profile holds at most 10,000 bookmarks and 1,000 Folders: 2").assertExists()
         compose.onNodeWithTag("confirm-import-bookmarks").assertDoesNotExist()
+        // Nothing comes, so where it would go isn't said, and the one answer is OK.
+        compose.onNodeWithText("They come after the bookmarks here", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Cancel").assertDoesNotExist()
+        compose.onNodeWithTag("import-bookmarks-ok").performClick()
+        compose.onNodeWithTag("import-bookmarks-dialog").assertDoesNotExist()
+        assertEquals(emptyList<String>(), asked)
     }
 
     @Test

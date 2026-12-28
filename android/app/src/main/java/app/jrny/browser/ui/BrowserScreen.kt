@@ -285,7 +285,7 @@ fun BrowserScreen(browser: BrowserState, onSetDefaultBrowser: (() -> Unit)? = nu
         exportBookmarks = { target -> guarded(browser.locksBefore(profile)) { browser.exportBookmarks(profile, target) } },
         openBookmarks = { source -> guarded(browser.locksBefore(profile)) { browser.openBookmarks(profile, source) } },
         importBookmarks = { guarded(browser.locksBefore(profile)) { browser.importBookmarks() } },
-        undoBookmarks = browser::undoBookmarkImport,
+        undoBookmarks = { guarded(browser.locksBeforeBookmarkUndo()) { browser.undoBookmarkImport() } },
     )
     // Okapi's installer of its own new versions, in the GitHub build only (ADR 0020).
     val selfUpdate = browser.updater?.let { updater ->
@@ -540,6 +540,8 @@ fun BrowserWindow(
     }
     // Find in page closes before anything else on the page.
     BackHandler(enabled = tab.findInPage.state != null) { tab.findInPage.close() }
+    // Install on the update bar, whose dialog outlives the bar it dismisses (ADR 0020).
+    val installUpdate = rememberInstaller(links.selfUpdate)
     // The person's own choice is kept for the next start; opening it for an edit isn't.
     var sidebarCollapsed by rememberSaveable { mutableStateOf(tabs.sidebarCollapsed) }
     // The Profile picker for Move or Open in Profile, opened from the page menu or the Incoming
@@ -1038,7 +1040,6 @@ fun BrowserWindow(
                         PageBar.Translation -> translationPrompt?.invoke()
                         PageBar.Update -> {
                             // With "Install new versions" on, the bar downloads or installs; else it leads to GitHub (ADR 0020).
-                            val installUpdate = rememberInstaller(links.selfUpdate)
                             val downloads = links.update is UpdateNotice.Newer && links.selfUpdate?.canDownload == true
                             UpdatePrompt(
                                 links.update,

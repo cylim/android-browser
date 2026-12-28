@@ -11,7 +11,8 @@ import app.jrny.browser.backup.BookmarksHtmlReader
  * viewer, and an HTML page is read here and loaded as a `data:` page, which has an origin of its
  * own that reaches no file and no site. Its head gets a policy first that lets nothing load from
  * the web or run: no script, frame, form, font, image or style from any address but the page's
- * own text and `data:`. A policy the page declares itself can only take more away.
+ * own text and `data:`, and no look-up of a link's host before a tap. A policy the page declares
+ * itself can only take more away.
  */
 object LocalFile {
     /** The largest HTML file read, in bytes. The engine is handed it whole, as base64. */
@@ -33,7 +34,10 @@ object LocalFile {
         // Before the page's own markup, so the parser puts it in the head whatever the file starts
         // with, but after its doctype, which keeps the page out of the engine's quirks mode.
         val doctype = DOCTYPE.find(text)?.range?.last?.plus(1) ?: 0
-        val page = text.substring(0, doctype) + "<meta http-equiv=\"Content-Security-Policy\" content=\"$POLICY\">" + text.substring(doctype)
+        // The policy doesn't cover the engine's look-up of a link's host ahead of a tap, which would tell
+        // a name server the file was opened; off, as for a saved page, the page can't turn it on again.
+        val page = text.substring(0, doctype) + "<meta http-equiv=\"Content-Security-Policy\" content=\"$POLICY\">" +
+            "<meta http-equiv=\"x-dns-prefetch-control\" content=\"off\">" + text.substring(doctype)
         return "data:text/html;charset=utf-8;base64," + java.util.Base64.getEncoder().encodeToString(page.toByteArray(Charsets.UTF_8))
     }
 

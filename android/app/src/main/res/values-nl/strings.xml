@@ -1135,7 +1135,7 @@
     </plurals>
     <string name="bookmarks_import_folders">Nieuwe mappen: %1$d</string>
     <string name="bookmarks_import_already">Al een bladwijzer in %1$s, dus ze blijven zoals ze zijn: %2$d</string>
-    <string name="bookmarks_import_not_web">Weggelaten, omdat het geen webadressen zijn: %1$d</string>
+    <string name="bookmarks_import_not_web">Weggelaten, omdat het geen webadressen zijn die Okapi bewaart: %1$d</string>
     <string name="bookmarks_import_over_limit">Weggelaten, omdat een profiel hoogstens 10.000 bladwijzers en 1.000 mappen heeft: %1$d</string>
     <string name="bookmarks_import_how">Ze komen na de bladwijzers hier, in de volgorde van het bestand. Een map in een andere map komt als één map met het pad als naam, zoals \"Werk / Klanten\". Er wordt geen pagina of pictogram geladen.</string>
     <string name="bookmarks_imported">Bladwijzers geïmporteerd</string>

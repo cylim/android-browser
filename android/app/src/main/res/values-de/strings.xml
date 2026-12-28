@@ -1135,7 +1135,7 @@
     </plurals>
     <string name="bookmarks_import_folders">Neue Ordner: %1$d</string>
     <string name="bookmarks_import_already">Schon Lesezeichen in %1$s, daher bleiben sie, wie sie sind: %2$d</string>
-    <string name="bookmarks_import_not_web">Weggelassen, da keine Webadressen: %1$d</string>
+    <string name="bookmarks_import_not_web">Weggelassen, da keine Webadressen, die Okapi speichert: %1$d</string>
     <string name="bookmarks_import_over_limit">Weggelassen, da ein Profil höchstens 10.000 Lesezeichen und 1.000 Ordner hat: %1$d</string>
     <string name="bookmarks_import_how">Sie kommen nach den Lesezeichen hier, in der Reihenfolge der Datei. Ein Ordner in einem anderen kommt als ein Ordner, benannt nach seinem Pfad, etwa \"Arbeit / Kunden\". Keine Seite und kein Symbol wird geladen.</string>
     <string name="bookmarks_imported">Lesezeichen importiert</string>

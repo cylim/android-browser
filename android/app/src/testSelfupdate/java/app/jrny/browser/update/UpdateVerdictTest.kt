@@ -13,10 +13,20 @@ class UpdateVerdictTest {
     private val rotatedTo = "bb".repeat(32)
     private val stranger = "cc".repeat(32)
 
-    private val own = ApkFacts("app.jrny.browser", versionCode = 5, minSdk = 29, debuggable = false, signers = Signers(setOf(key), listOf(key)))
-    private val newer = own.copy(versionCode = 6)
+    private val own = ApkFacts("app.jrny.browser", versionCode = 5, versionName = "0.5.0", minSdk = 29, debuggable = false, signers = Signers(setOf(key), listOf(key)))
+    private val newer = own.copy(versionCode = 6, versionName = "0.6.0")
 
-    private fun refusal(apk: ApkFacts?, of: ApkFacts = own, sdk: Int = 34) = UpdateVerdict.refusal(apk, of, sdk)
+    private fun refusal(apk: ApkFacts?, of: ApkFacts = own, sdk: Int = 34, version: String = "0.6.0") = UpdateVerdict.refusal(apk, of, sdk, version)
+
+    @Test
+    fun aFileOfAnotherVersionThanItsReleaseIsRefused() {
+        // An older Okapi, still newer than this copy, uploaded under a later release's tag.
+        assertEquals(Refusal.OtherVersion, refusal(newer, version = "0.9.0"))
+        assertEquals(Refusal.OtherVersion, refusal(newer.copy(versionName = null)))
+        assertEquals(Refusal.OtherVersion, refusal(newer.copy(versionName = "0.6.0-beta")))
+        // The tag may carry a v.
+        assertNull(refusal(newer, version = "v0.6.0"))
+    }
 
     @Test
     fun aNewerOkapiSignedAsThisOneIsInstalled() {

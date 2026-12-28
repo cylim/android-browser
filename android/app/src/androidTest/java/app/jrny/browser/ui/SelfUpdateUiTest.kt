@@ -120,6 +120,23 @@ class SelfUpdateUiTest {
     }
 
     @Test
+    fun aSettingsSearchShowsTheRowOnlyWithAbout() {
+        var query by androidx.compose.runtime.mutableStateOf("camera")
+        compose.setContent {
+            JrnyTheme {
+                androidx.compose.runtime.CompositionLocalProvider(LocalSettingsFilter provides SettingsFilter(query)) {
+                    Column { AboutSection("0.1.0", { did += "open $it" }, UpdateNotice.Ready("0.2.0"), checking = true, selfUpdate = ui(UpdateState.Ready("0.2.0"))) }
+                }
+            }
+        }
+        compose.onNodeWithTag("about-update-ready").assertDoesNotExist()
+        query = context.getString(R.string.install_updates)
+        compose.onNodeWithTag("about-update-ready").assertIsDisplayed()
+        query = ""
+        compose.onNodeWithTag("about-update-ready").assertIsDisplayed()
+    }
+
+    @Test
     fun installingIsOffUntilTurnedOn() {
         about(ui(UpdateState.Idle))
         compose.onNodeWithTag("setting-install-updates").assertIsOff().performClick()

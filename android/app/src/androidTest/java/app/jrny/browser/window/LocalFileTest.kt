@@ -90,7 +90,7 @@ class LocalFileTest {
             val html = """
                 <!doctype html><html><head><title>Local page</title>
                 <link rel="stylesheet" href="${server.url("/style")}">
-                <link rel="preconnect" href="${server.url("/")}"><link rel="dns-prefetch" href="${server.url("/")}">
+                <link rel="preconnect" href="${server.url("/")}">
                 <link rel="prefetch" href="${server.url("/prefetch")}"><link rel="preload" as="image" href="${server.url("/preload")}">
                 <script src="${server.url("/script")}"></script>
                 <script>document.title = 'ran'</script>
