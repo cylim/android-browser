@@ -1107,10 +1107,10 @@
     <string name="sync_remove_explanation">Artık eşitleme yapmayan bir cihazı, örneğin Okapi\'si kaldırılmış bir cihazı kaldırın. Getirdikleri burada kalır. Hâlâ eşitleme yapan bir cihaz bir sonraki eşitlemesinde geri gelir.</string>
     <string name="sync_other_tabs_when">Şuradaki sekmeler: %1$s, eşitleme %2$s</string>
     <string name="update_offer_title">Yeni sürümlerden haberdar olmak ister misiniz?</string>
-    <string name="update_offer_text">Okapi kendini güncellemez. \"Yeni sürümleri denetle\" açıkken günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. İstek hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim Hakkında bölümünde kalır.</string>
+    <string name="update_offer_text">Okapi kendini güncellemez. \"Yeni sürümleri denetle\" açıkken günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. İstek hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim Hakkında bölümünde kalır. Denetim olmadan Okapi, güvenlik düzeltmelerini ancak motoru 3 haftadan eski olduğunda bildirir.</string>
     <string name="update_offer_no">Denetleme</string>
     <string name="update_offer_yes">Denetle</string>
-    <string name="update_offer_install_text">\"Yeni sürümleri denetle\" açıkken Okapi günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. \"Yeni sürümleri yükle\" de açıksa her birini Wi-Fi\'da indirir ve Android yüklemeden önce size sorar. İstekler hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim \"Hakkında\" bölümünde kalır.</string>
+    <string name="update_offer_install_text">\"Yeni sürümleri denetle\" açıkken Okapi günde bir kez GitHub\'a en son sürümünü sorar ve daha yenisi çıktığında söyler. \"Yeni sürümleri yükle\" de açıksa her birini Wi-Fi\'da indirir ve Android yüklemeden önce size sorar. İstekler hiçbir çerez ve sizinle ya da sayfalarınızla ilgili hiçbir şey taşımaz. Bu seçim \"Hakkında\" bölümünde kalır. Denetim olmadan Okapi, güvenlik düzeltmelerini ancak motoru 3 haftadan eski olduğunda bildirir.</string>
     <string name="update_offer_install">Denetle ve yükle</string>
     <string name="push_on_reload">Push, %1$s üzerinden açık. Sitenin abone olabilmesi için %2$s sitesinin bir sayfasını yenileyin.</string>
     <string name="sign_in_not_saved">Bu girişi hiçbir şey kaydetmiyor. Android\'de ayarlı bir şifre yöneticisi yok ve Okapi hiçbir şifre saklamaz.</string>

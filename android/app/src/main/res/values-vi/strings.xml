@@ -1079,10 +1079,10 @@
     <string name="sync_remove_explanation">Xóa một thiết bị không còn đồng bộ, như thiết bị đã gỡ Okapi. Những gì nó mang tới vẫn ở đây. Thiết bị vẫn đồng bộ sẽ trở lại ở lần đồng bộ tiếp theo.</string>
     <string name="sync_other_tabs_when">Thẻ trên %1$s, đồng bộ %2$s</string>
     <string name="update_offer_title">Nhận tin về phiên bản mới?</string>
-    <string name="update_offer_text">Okapi không tự cập nhật. Khi bật \"Kiểm tra phiên bản mới\", Okapi hỏi GitHub mỗi ngày một lần về bản phát hành mới nhất và báo khi có bản mới hơn. Yêu cầu không mang cookie nào và không có gì về bạn hay các trang của bạn. Lựa chọn này nằm trong Giới thiệu.</string>
+    <string name="update_offer_text">Okapi không tự cập nhật. Khi bật \"Kiểm tra phiên bản mới\", Okapi hỏi GitHub mỗi ngày một lần về bản phát hành mới nhất và báo khi có bản mới hơn. Yêu cầu không mang cookie nào và không có gì về bạn hay các trang của bạn. Lựa chọn này nằm trong Giới thiệu. Nếu không kiểm tra, Okapi chỉ báo cho bạn về bản sửa lỗi bảo mật khi công cụ của nó đã cũ hơn 3 tuần.</string>
     <string name="update_offer_no">Không kiểm tra</string>
     <string name="update_offer_yes">Kiểm tra</string>
-    <string name="update_offer_install_text">Khi bật \"Kiểm tra phiên bản mới\", Okapi hỏi GitHub mỗi ngày một lần về bản phát hành mới nhất và báo khi có bản mới hơn. Khi bật thêm \"Cài phiên bản mới\", Okapi tải từng bản qua Wi-Fi và hỏi bạn trước khi Android cài nó. Các yêu cầu không mang cookie nào và không có gì về bạn hay các trang của bạn. Mục \"Giới thiệu\" giữ lựa chọn này.</string>
+    <string name="update_offer_install_text">Khi bật \"Kiểm tra phiên bản mới\", Okapi hỏi GitHub mỗi ngày một lần về bản phát hành mới nhất và báo khi có bản mới hơn. Khi bật thêm \"Cài phiên bản mới\", Okapi tải từng bản qua Wi-Fi và hỏi bạn trước khi Android cài nó. Các yêu cầu không mang cookie nào và không có gì về bạn hay các trang của bạn. Mục \"Giới thiệu\" giữ lựa chọn này. Nếu không kiểm tra, Okapi chỉ báo cho bạn về bản sửa lỗi bảo mật khi công cụ của nó đã cũ hơn 3 tuần.</string>
     <string name="update_offer_install">Kiểm tra và cài</string>
     <string name="push_on_reload">Push đã bật qua %1$s. Hãy tải lại một trang của %2$s để trang web có thể đăng ký.</string>
     <string name="sign_in_not_saved">Không có gì lưu thông tin đăng nhập này. Android chưa đặt trình quản lý mật khẩu nào, và Okapi không lưu mật khẩu nào.</string>

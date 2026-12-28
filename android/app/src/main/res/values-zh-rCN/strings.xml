@@ -1079,10 +1079,10 @@
     <string name="sync_remove_explanation">移除不再同步的设备，例如已卸载 Okapi 的设备。它带来的内容会留在这里。仍在同步的设备会在下次同步时重新出现。</string>
     <string name="sync_other_tabs_when">%1$s 上的标签页，同步于%2$s</string>
     <string name="update_offer_title">要获知新版本吗？</string>
-    <string name="update_offer_text">Okapi 不会自行更新。开启“检查新版本”后，它每天向 GitHub 询问一次最新版本，并在有更新的版本时告诉你。请求不带任何 Cookie，也不带任何关于你或你的页面的信息。这个选择保存在“关于”中。</string>
+    <string name="update_offer_text">Okapi 不会自行更新。开启“检查新版本”后，它每天向 GitHub 询问一次最新版本，并在有更新的版本时告诉你。请求不带任何 Cookie，也不带任何关于你或你的页面的信息。这个选择保存在“关于”中。不检查时，Okapi 只会在其引擎超过 3 周时才告诉你有安全修复。</string>
     <string name="update_offer_no">不检查</string>
     <string name="update_offer_yes">检查</string>
-    <string name="update_offer_install_text">开启“检查新版本”后，Okapi 每天向 GitHub 询问一次最新版本，并在有更新的版本时告诉你。同时开启“安装新版本”后，它会在 Wi-Fi 下载每个新版本，并在 Android 安装前询问你。请求不带任何 Cookie，也不带任何关于你或你的页面的信息。这个选择保存在“关于”中。</string>
+    <string name="update_offer_install_text">开启“检查新版本”后，Okapi 每天向 GitHub 询问一次最新版本，并在有更新的版本时告诉你。同时开启“安装新版本”后，它会在 Wi-Fi 下载每个新版本，并在 Android 安装前询问你。请求不带任何 Cookie，也不带任何关于你或你的页面的信息。这个选择保存在“关于”中。不检查时，Okapi 只会在其引擎超过 3 周时才告诉你有安全修复。</string>
     <string name="update_offer_install">检查并安装</string>
     <string name="push_on_reload">已通过 %1$s 开启推送。请重新加载 %2$s 的一个页面，以便该网站订阅。</string>
     <string name="sign_in_not_saved">没有任何东西会保存这次登录。Android 未设置密码管理器，而 Okapi 不保存任何密码。</string>

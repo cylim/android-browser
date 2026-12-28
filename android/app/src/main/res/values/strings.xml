@@ -1149,10 +1149,10 @@
     <string name="sync_remove_explanation">Remove a device that no longer syncs, such as one whose Okapi was removed. What it brought stays here. A device that still syncs comes back at its next sync.</string>
     <string name="sync_other_tabs_when">Tabs on %1$s, synced %2$s</string>
     <string name="update_offer_title">Hear of new versions?</string>
-    <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_text">Okapi doesn\'t update itself. With \"Check for new versions\" on, it asks GitHub once a day for its latest release and says when a newer one is out. The request carries no cookies and nothing about you or your pages. About keeps this choice. Without checks, Okapi tells you of security fixes only once its engine is over 3 weeks old.</string>
     <string name="update_offer_no">Don\'t check</string>
     <string name="update_offer_yes">Check</string>
-    <string name="update_offer_install_text">With \"Check for new versions\" on, Okapi asks GitHub once a day for its latest release and says when a newer one is out. With \"Install new versions\" too, it downloads each one on Wi-Fi and asks you before Android installs it. The requests carry no cookies and nothing about you or your pages. About keeps this choice.</string>
+    <string name="update_offer_install_text">With \"Check for new versions\" on, Okapi asks GitHub once a day for its latest release and says when a newer one is out. With \"Install new versions\" too, it downloads each one on Wi-Fi and asks you before Android installs it. The requests carry no cookies and nothing about you or your pages. About keeps this choice. Without checks, Okapi tells you of security fixes only once its engine is over 3 weeks old.</string>
     <string name="update_offer_install">Check and install</string>
     <string name="push_on_reload">Push is on through %1$s. Reload a page of %2$s so the site can subscribe.</string>
     <string name="sign_in_not_saved">Nothing saves this sign-in. Android has no password manager set, and Okapi keeps no passwords.</string>

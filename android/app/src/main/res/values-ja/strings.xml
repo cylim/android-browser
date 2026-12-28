@@ -1079,10 +1079,10 @@
     <string name="sync_remove_explanation">Okapi を削除した端末など、もう同期しない端末を削除します。その端末が持ち込んだものはここに残ります。まだ同期している端末は、次の同期で戻ってきます。</string>
     <string name="sync_other_tabs_when">%1$s のタブ、同期 %2$s</string>
     <string name="update_offer_title">新しいバージョンを知らせますか？</string>
-    <string name="update_offer_text">Okapi は自動では更新されません。\"新しいバージョンを確認\" をオンにすると、1日に1回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。</string>
+    <string name="update_offer_text">Okapi は自動では更新されません。\"新しいバージョンを確認\" をオンにすると、1日に1回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。確認をオフにすると、Okapi がセキュリティ修正を知らせるのはエンジンが 3 週間より古くなってからです。</string>
     <string name="update_offer_no">確認しない</string>
     <string name="update_offer_yes">確認する</string>
-    <string name="update_offer_install_text">\"新しいバージョンを確認\" をオンにすると、Okapi は 1 日に 1 回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。\"新しいバージョンをインストール\" もオンにすると、Wi-Fi で各バージョンをダウンロードし、Android がインストールする前に確認します。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。</string>
+    <string name="update_offer_install_text">\"新しいバージョンを確認\" をオンにすると、Okapi は 1 日に 1 回 GitHub に最新のリリースを問い合わせ、新しいバージョンが出たときにお知らせします。\"新しいバージョンをインストール\" もオンにすると、Wi-Fi で各バージョンをダウンロードし、Android がインストールする前に確認します。この問い合わせには Cookie も、あなたやあなたのページについての情報も含まれません。この選択は「このアプリについて」に残ります。確認をオフにすると、Okapi がセキュリティ修正を知らせるのはエンジンが 3 週間より古くなってからです。</string>
     <string name="update_offer_install">確認してインストール</string>
     <string name="push_on_reload">%1$s でプッシュがオンになりました。サイトが登録できるように、%2$s のページを再読み込みしてください。</string>
     <string name="sign_in_not_saved">このログイン情報はどこにも保存されません。Android にパスワード マネージャーが設定されておらず、Okapi はパスワードを保存しません。</string>

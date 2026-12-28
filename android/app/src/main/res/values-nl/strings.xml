@@ -1107,10 +1107,10 @@
     <string name="sync_remove_explanation">Verwijder een apparaat dat niet meer synchroniseert, zoals een waarvan Okapi is verwijderd. Wat het meebracht, blijft hier. Een apparaat dat nog synchroniseert, komt terug bij zijn volgende synchronisatie.</string>
     <string name="sync_other_tabs_when">Tabbladen op %1$s, gesynchroniseerd %2$s</string>
     <string name="update_offer_title">Horen van nieuwe versies?</string>
-    <string name="update_offer_text">Okapi werkt zichzelf niet bij. Met \"Naar nieuwe versies zoeken\" aan vraagt het GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Over bewaart deze keuze.</string>
+    <string name="update_offer_text">Okapi werkt zichzelf niet bij. Met \"Naar nieuwe versies zoeken\" aan vraagt het GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Het verzoek bevat geen cookies en niets over jou of je pagina\'s. Over bewaart deze keuze. Zonder controle hoor je pas van beveiligingsfixes als de engine van Okapi ouder is dan 3 weken.</string>
     <string name="update_offer_no">Niet zoeken</string>
     <string name="update_offer_yes">Zoeken</string>
-    <string name="update_offer_install_text">Met \"Naar nieuwe versies zoeken\" aan vraagt Okapi GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Met ook \"Nieuwe versies installeren\" downloadt het elke versie via wifi en vraagt het je voordat Android hem installeert. De verzoeken bevatten geen cookies en niets over jou of je pagina\'s. \"Over\" bewaart deze keuze.</string>
+    <string name="update_offer_install_text">Met \"Naar nieuwe versies zoeken\" aan vraagt Okapi GitHub eens per dag naar zijn nieuwste release en zegt het wanneer er een nieuwere is. Met ook \"Nieuwe versies installeren\" downloadt het elke versie via wifi en vraagt het je voordat Android hem installeert. De verzoeken bevatten geen cookies en niets over jou of je pagina\'s. \"Over\" bewaart deze keuze. Zonder controle hoor je pas van beveiligingsfixes als de engine van Okapi ouder is dan 3 weken.</string>
     <string name="update_offer_install">Zoeken en installeren</string>
     <string name="push_on_reload">Push staat aan via %1$s. Laad een pagina van %2$s opnieuw zodat de site zich kan abonneren.</string>
     <string name="sign_in_not_saved">Niets bewaart deze inlog. Android heeft geen wachtwoordbeheerder ingesteld, en Okapi bewaart geen wachtwoorden.</string>

@@ -1135,10 +1135,10 @@
     <string name="sync_remove_explanation">Quita un dispositivo que ya no sincroniza, como uno al que se le quitó Okapi. Lo que trajo se queda aquí. Un dispositivo que todavía sincroniza vuelve en su próxima sincronización.</string>
     <string name="sync_other_tabs_when">Pestañas en %1$s, sincronizado %2$s</string>
     <string name="update_offer_title">¿Quieres saber de las versiones nuevas?</string>
-    <string name="update_offer_text">Okapi no se actualiza solo. Con \"Buscar versiones nuevas\" activado, pregunta a GitHub una vez al día por su última versión y te avisa cuando hay una más nueva. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Acerca de guarda esta elección.</string>
+    <string name="update_offer_text">Okapi no se actualiza solo. Con \"Buscar versiones nuevas\" activado, pregunta a GitHub una vez al día por su última versión y te avisa cuando hay una más nueva. La solicitud no lleva cookies ni nada sobre ti o tus páginas. Acerca de guarda esta elección. Sin comprobar, Okapi te avisa de las correcciones de seguridad solo cuando su motor tiene más de 3 semanas.</string>
     <string name="update_offer_no">No buscar</string>
     <string name="update_offer_yes">Buscar</string>
-    <string name="update_offer_install_text">Con \"Buscar versiones nuevas\" activado, Okapi pregunta a GitHub una vez al día por su última versión y te avisa cuando hay una más nueva. Con \"Instalar versiones nuevas\" también, descarga cada una por wifi y te pregunta antes de que Android la instale. Las solicitudes no llevan cookies ni nada sobre ti o tus páginas. \"Acerca de\" guarda esta elección.</string>
+    <string name="update_offer_install_text">Con \"Buscar versiones nuevas\" activado, Okapi pregunta a GitHub una vez al día por su última versión y te avisa cuando hay una más nueva. Con \"Instalar versiones nuevas\" también, descarga cada una por wifi y te pregunta antes de que Android la instale. Las solicitudes no llevan cookies ni nada sobre ti o tus páginas. \"Acerca de\" guarda esta elección. Sin comprobar, Okapi te avisa de las correcciones de seguridad solo cuando su motor tiene más de 3 semanas.</string>
     <string name="update_offer_install">Buscar e instalar</string>
     <string name="push_on_reload">Push está activado a través de %1$s. Recarga una página de %2$s para que el sitio pueda suscribirse.</string>
     <string name="sign_in_not_saved">Nada guarda este inicio de sesión. Android no tiene ningún gestor de contraseñas elegido, y Okapi no guarda contraseñas.</string>

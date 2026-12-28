@@ -908,6 +908,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - "Always allow" for the camera, the microphone or location is kept only once Android allows Okapi too, so a site Android refused asks again next time instead of failing at once.
 - A test sends a payment provider's frame to another site while Android's fill list is up and checks that the card never reaches it.
 
+- The offer to check for new versions says what "Don't check" costs: Okapi then tells of security fixes only once its engine is over 3 weeks old.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

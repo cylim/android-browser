@@ -1079,10 +1079,10 @@
     <string name="sync_remove_explanation">移除不再同步的裝置，例如已移除 Okapi 的裝置。它帶來的內容會留在這裡。仍在同步的裝置會在下次同步時重新出現。</string>
     <string name="sync_other_tabs_when">%1$s 上的分頁，同步於%2$s</string>
     <string name="update_offer_title">要得知新版本嗎？</string>
-    <string name="update_offer_text">Okapi 不會自行更新。開啟「檢查新版本」後，它每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。</string>
+    <string name="update_offer_text">Okapi 不會自行更新。開啟「檢查新版本」後，它每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。不檢查時，Okapi 只會在其引擎超過 3 週時才告訴你有安全性修正。</string>
     <string name="update_offer_no">不檢查</string>
     <string name="update_offer_yes">檢查</string>
-    <string name="update_offer_install_text">開啟「檢查新版本」後，Okapi 每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。同時開啟「安裝新版本」後，它會在 Wi-Fi 下載每個新版本，並在 Android 安裝前詢問你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。</string>
+    <string name="update_offer_install_text">開啟「檢查新版本」後，Okapi 每天向 GitHub 詢問一次最新版本，並在有更新的版本時告訴你。同時開啟「安裝新版本」後，它會在 Wi-Fi 下載每個新版本，並在 Android 安裝前詢問你。要求不帶任何 Cookie，也不帶任何關於你或你的網頁的資訊。這個選擇保存在「關於」中。不檢查時，Okapi 只會在其引擎超過 3 週時才告訴你有安全性修正。</string>
     <string name="update_offer_install">檢查並安裝</string>
     <string name="push_on_reload">已透過 %1$s 開啟推播。請重新載入 %2$s 的一個網頁，讓該網站可以訂閱。</string>
     <string name="sign_in_not_saved">沒有任何東西會儲存這次登入。Android 未設定密碼管理工具，而 Okapi 不會保存任何密碼。</string>
