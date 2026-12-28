@@ -848,7 +848,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Settings → About → "Install new versions", in the version from GitHub and off until you turn it on, downloads each new version on Wi-Fi, or on any network when you tap "Download", and says "Okapi 0.2.0 is ready to install." Android asks you before it installs it, and your Profiles, Tabs and sign-ins stay ([ADR 0020](docs/adr/0020-install-new-versions-from-github.md)).
 - Before Android's own screens, Okapi says that Android asks next to let it install apps, and that it installs only its own newer versions signed with the same key.
 - Okapi checks each file before it offers it: the same app, the same signer or a key that one rotated to, a higher version, your Android version and no debug build, and the SHA-256 GitHub gives. It checks that the bytes Android installs are the ones it checked, and deletes the file once it is installed or refused.
-- A dropped connection, a full disk, a wrong file, a "no" in Android's dialog and Android's own refusal each say so in About. A version that failed isn't downloaded again by itself.
+- A dropped connection, a full disk, a wrong file, a "no" in Android's dialog and Android's own refusal each say so in About. A refused or cancelled version isn't downloaded again by itself, and after a dropped connection Okapi waits a day before it tries again by itself.
 - The one-time offer "Hear of new versions?" has a third answer, "Check and install".
 - A copy that F-Droid, Obtainium or another store installed says that the store updates it. The Google Play build, made with `-PplayStore`, has no installer and no `REQUEST_INSTALL_PACKAGES`, and CI checks both builds.
 
