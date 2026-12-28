@@ -59,9 +59,16 @@ class LocalFileTest {
     fun tearDown() {
         onMain {
             app.privateTabs.closeAll(personal.id)
-            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STARTED).forEach { stage ->
+            // The file window is behind the browser window once a tapped link opened there.
+            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STARTED, Stage.STOPPED).forEach { stage ->
                 ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage)
                     .filter { it is LocalFileActivity || it is MainActivity }.forEach(Activity::finish)
+            }
+        }
+        // The next test's window must not be taken for this one's.
+        await("this test's file window is gone") {
+            listOf(Stage.RESUMED, Stage.PAUSED, Stage.STARTED, Stage.STOPPED, Stage.CREATED).none { stage ->
+                ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(stage).any { it is LocalFileActivity }
             }
         }
     }
@@ -70,8 +77,9 @@ class LocalFileTest {
         ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<LocalFileActivity>().firstOrNull()
 
     private fun open(name: String, type: String, bytes: ByteArray): PageWindowState {
+        val before = onMain { fileWindow() }
         TestFileApp.open(context, TestFileApp.fileOf(name, type, bytes))
-        await("the file's window shows a page", 20_000) { fileWindow()?.pages?.tab?.url != null }
+        await("the file's window shows a page", 20_000) { fileWindow()?.takeIf { it !== before }?.pages?.tab?.url != null }
         return onMain { fileWindow()!!.pages!! }
     }
 
@@ -114,11 +122,19 @@ class LocalFileTest {
         TestServer(mapOf("/next" to "<title>Next</title>")).use { server ->
             val html = "<title>Links</title><a href=\"${server.url("/next")}\" style=\"position:fixed;inset:0;display:block\">Next</a>"
             val window = open("links.html", "text/html", html.toByteArray())
-            await("the file shows") { window.tab.title == "Links" && app.jrny.browser.ui.SessionViews.viewOf(window.tab.session) != null }
-            TestPages.tapPage(window.tab)
-            await("a Private Tab of the Profile opens the link", 20_000) {
-                app.privateTabs.current(personal.id)?.tabs?.any { it.url == server.url("/next") } == true
+            await("the file shows") { window.tab.title == "Links" && pageView() != null }
+            fun openedNow() = app.privateTabs.current(personal.id)?.tabs?.any { it.url == server.url("/next") } == true
+            fun opened() = onMain { openedNow() }
+            // A data: page has no content script to tell when touches reach it, and the engine may
+            // drop a tap in the first moments after a load (TestPages.tapPage), so it taps again.
+            repeat(5) {
+                if (!opened()) {
+                    Thread.sleep(500)
+                    tapPage()
+                    runCatching { await("a Private Tab of the Profile opens the link", 4_000) { openedNow() } }
+                }
             }
+            assertTrue("no Private Tab opened the link", opened())
             // The file's window itself never left the file.
             assertTrue(onMain { window.tab.url }!!.startsWith("data:text/html"))
         }
@@ -144,6 +160,28 @@ class LocalFileTest {
         )
         TestPages.settle(compose, 2_000)
         assertNull(onMain { fileWindow()?.pages })
+    }
+
+    /**
+     * The file window's page view, found by its tag. Walked by hand: `findViewWithTag` skips a
+     * view group that is a root namespace, and Compose's view holders sometimes are.
+     */
+    private fun pageView(): android.view.View? {
+        fun find(v: android.view.View): android.view.View? =
+            if (v.tag == "page-view") v else (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { find(g.getChildAt(it)) } }
+        return fileWindow()?.window?.decorView?.let(::find)?.takeIf { it.width > 0 }
+    }
+
+    /** Taps the middle of the file's page, as a person would. */
+    private fun tapPage() = onMain {
+        val view = pageView()!!
+        val down = android.os.SystemClock.uptimeMillis()
+        for ((action, time) in listOf(android.view.MotionEvent.ACTION_DOWN to down, android.view.MotionEvent.ACTION_UP to down + 50)) {
+            val event = android.view.MotionEvent.obtain(down, time, action, view.width / 2f, view.height / 2f, 0)
+            event.source = android.view.InputDevice.SOURCE_TOUCHSCREEN
+            view.dispatchTouchEvent(event)
+            event.recycle()
+        }
     }
 
     /** A one-page PDF whose title is [title], with a correct table of its objects. */
