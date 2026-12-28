@@ -918,6 +918,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A capture of an extension update check found one request, to `versioncheck-bg.addons.mozilla.org`, with no cookie. The privacy policy and SPEC now name that host and what the request says.
 
+- A second quick tap on "Install" no longer opens a second installer session. A test sends the updater's download redirects that only look like GitHub's and checks that none is followed.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

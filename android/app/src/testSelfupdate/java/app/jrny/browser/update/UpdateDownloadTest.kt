@@ -57,6 +57,34 @@ class UpdateDownloadTest {
         }
     }
 
+    /** Addresses an attacker who controlled one answer might send, each of which a URL parser could read as GitHub's. */
+    @Test
+    fun aRedirectThatOnlyLooksLikeGitHubsIsNotFollowed() {
+        for (elsewhere in listOf(
+            "//example.com/okapi.apk",
+            "https://github.com:443@example.com/okapi.apk",
+            "https://github.com\\@example.com/okapi.apk",
+            "https://example.com#@github.com/okapi.apk",
+            "https://example.com?@github.com/okapi.apk",
+            "https://%67ithub.com/okapi.apk",
+            "https://github.com./okapi.apk",
+            "http://127.0.0.1/okapi.apk",
+            "http://localhost/okapi.apk",
+            "file:///data/data/app.jrny.browser/files/okapi.apk",
+            "content://downloads/okapi.apk",
+            "javascript:alert(1)",
+            "data:application/vnd.android.package-archive;base64,UEsD",
+        )) {
+            asked.clear()
+            assertEquals(elsewhere, Downloaded.Failed(DownloadFailure.WrongHost), download { url -> if (url == start) redirect(elsewhere) else ok() })
+            assertEquals(elsewhere, listOf(start), asked)
+        }
+        // A redirect with no address goes nowhere either.
+        asked.clear()
+        assertEquals(Downloaded.Failed(DownloadFailure.Network), download { Fetched(302, emptyMap(), null) })
+        assertEquals(listOf(start), asked)
+    }
+
     @Test
     fun redirectsEndAfterAFew() {
         var hop = 0
