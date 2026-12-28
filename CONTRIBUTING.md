@@ -87,7 +87,7 @@ The report is in `app/build/reports/coverage/test/debug/`. The device tests run 
 
 CI also builds the release APK for `arm64-v8a` and checks it with `.github/scripts/check-release-apk.sh`: no debug log call may be left in it, because GeckoView writes page addresses to them.
 
-Gradle checks every dependency against its SHA-256 hash in `gradle/verification-metadata.xml`, and refuses one that doesn't match. After you change a version, write the hashes again and read the diff:
+Gradle checks every dependency's PGP signature against the publisher keys that `gradle/verification-metadata.xml` trusts, and the SHA-256 hash of each artifact that comes unsigned. It refuses one that doesn't match. The keys are in `gradle/verification-keyring.keys`, so a build asks no key server. After you change a version, write the keys and hashes again and read the diff:
 
 ```sh
 ./update-verification.sh

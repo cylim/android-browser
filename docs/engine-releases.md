@@ -14,7 +14,7 @@ The target is a release within 7 days of a GeckoView release, and within 2 days 
    android/update-verification.sh
    ```
 
-4. Read the diff of `android/gradle/verification-metadata.xml`. Only artifacts that belong to the update may change.
+4. Read the diff of `android/gradle/verification-metadata.xml` and `android/gradle/verification-keyring.keys`. Only artifacts that belong to the update may change. A new trusted key, or a key that now trusts another group, must be its publisher's: compare its fingerprint with the one the project publishes, such as Mozilla's for GeckoView. A version signed by a key that already trusts its group passes without a change here.
    Copy Firefox's form field rules from the new AAR. Take `assets/omni.ja` out of the AAR and unzip it into an empty folder, then run `node .github/scripts/form-heuristics.mjs <folder> <major version>` and read the diff of `android/app/src/main/assets/okapi/heuristics/rules.js`. Raise the built-in extension's `version` in both of its `manifest.json` files when it changed, so the engine takes it.
    Bring the EasyList Cookie List's site rules up to date: download `easylist_cookie_specific_hide.txt` and `easylist_cookie_international_specific_hide.txt` from https://github.com/easylist/easylist at its newest commit into an empty folder, as the script's header says, run `node .github/scripts/cookie-notice-sites.mjs <folder> <commit>`, write the commit and its date in SPEC ("Cookie notices") and raise the extension's `version` the same way.
 5. Build, and run the device tests on the phone and the tablet ([CONTRIBUTING.md](../CONTRIBUTING.md)).

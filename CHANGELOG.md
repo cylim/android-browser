@@ -912,6 +912,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - A form that posts to an address with a click id goes as sent, with its data. A link restarted without its click ids keeps its referrer on the same site, unless the page asks for none. "Paste and go" takes the click ids off a pasted link. Links to `googleadservices.com` keep theirs, as in Firefox. A test checks Okapi's list against dated copies of Brave's and Firefox's lists, and a script downloads them again.
 
+- The build checks the PGP signature of every signed dependency, GeckoView included, against publisher keys kept in the repository, and the SHA-256 of the rest. It used to check hashes only.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
