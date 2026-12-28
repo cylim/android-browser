@@ -776,6 +776,9 @@
     <string name="https_only_explanation">ページは常に https で開きます。安全な接続がないサイトは、http で続行すると選ぶまで開きません。オフの場合、Okapi はまず https を試し、https で応答しないサイトは「安全ではありません」と表示して http で開きます。以前に安全な接続があったサイトは除きます。</string>
     <string name="trust_device_certificates">このデバイスにインストールされた証明書を信頼する</string>
     <string name="trust_device_certificates_explanation">オンにするまではオフです。オンにすると、あなたや職場、学校が Android の設定にインストールした認証局がどのサイトでも保証でき、その鍵を持つ人は安全なページを読んだり変えたりできます。信頼できるネットワークで必要なときだけオンにしてください。</string>
+    <string name="trust_device_certificates_ask">このデバイスにインストールされた証明書を信頼しますか？</string>
+    <string name="trust_device_certificates_ask_body">オンにすると、あなたや職場、学校が Android の設定にインストールした認証局がどのサイトでも保証でき、その鍵を持つ人は安全なページを読んだり変えたりできます。信頼できるネットワークで必要なときだけオンにしてください。</string>
+    <string name="trust_device_certificates_confirm">信頼する</string>
     <string name="error_http_only_title">安全な接続がありません</string>
     <string name="error_http_only_body">%1$s は安全な接続を提供していないため、Okapi は開きませんでした。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>
     <string name="error_was_secure_body">%1$s はこのプロファイルで以前は安全な接続で開きましたが、今は安全な接続がないため、Okapi は開きませんでした。このネットワーク上の誰かがブロックしている可能性があります。http では、ネットワーク上の誰でもページと送信内容を読んだり変更したりできます。</string>

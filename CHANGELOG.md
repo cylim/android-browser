@@ -838,6 +838,8 @@ Everything below is new in 0.1.0, in the order it landed.
 - Import's "Also allow these sites" names every permission a backup can allow, notifications and protected content (DRM) included.
 - A folder upload's question says how many files go, as Chrome's does.
 - "Add language" in Languages for websites has a search field, which finds a language by its own name, its name in the app's language or its code.
+- Turning on "Trust certificates installed on this device" asks first and says what it lets an installed authority do.
+- Select Tabs has "Select all", so the tablet's Sidebar closes every Tab with one Undo in three taps.
 
 ### Known limits
 

@@ -797,6 +797,9 @@
     <string name="https_only_explanation">Sayfalar her zaman https üzerinden açılır. Güvenli bağlantısı olmayan bir site, http ile devam etmeyi seçmedikçe açılmaz. Kapalıyken Okapi önce https\'yi dener ve https üzerinden yanıt vermeyen bir site, daha önce güvenli bağlantısı olmadıysa, Güvenli değil işaretiyle http üzerinden açılır.</string>
     <string name="trust_device_certificates">Bu cihaza yüklenen sertifikalara güven</string>
     <string name="trust_device_certificates_explanation">Siz açana kadar kapalıdır. Açıkken sizin, işyerinizin veya okulunuzun Android ayarlarına yüklediği bir sertifika yetkilisi her siteye kefil olabilir ve anahtarına sahip olan kişi güvenli sayfalarınızı okuyup değiştirebilir. Yalnızca güvendiğiniz bir ağ gerektirdiğinde açın.</string>
+    <string name="trust_device_certificates_ask">Bu cihaza yüklenen sertifikalara güvenilsin mi?</string>
+    <string name="trust_device_certificates_ask_body">Açıkken sizin, işyerinizin veya okulunuzun Android ayarlarına yüklediği bir sertifika yetkilisi her siteye kefil olabilir ve anahtarına sahip olan kişi güvenli sayfalarınızı okuyup değiştirebilir. Yalnızca güvendiğiniz bir ağ gerektirdiğinde açın.</string>
+    <string name="trust_device_certificates_confirm">Güven</string>
     <string name="error_http_only_title">Güvenli bağlantı yok</string>
     <string name="error_http_only_body">%1$s güvenli bağlantı sunmuyor, bu yüzden Okapi açmadı. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyabilir ve değiştirebilir.</string>
     <string name="error_was_secure_body">%1$s bu profilde daha önce güvenli bağlantıyla açıldı, ancak şimdi güvenli bağlantısı yok, bu yüzden Okapi siteyi açmadı. Bu ağdaki biri onu engelliyor olabilir. http üzerinden ağdaki herkes sayfayı ve gönderdiklerinizi okuyup değiştirebilir.</string>

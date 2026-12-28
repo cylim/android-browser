@@ -776,6 +776,9 @@
     <string name="https_only_explanation">Halaman selalu dibuka melalui https. Situs tanpa koneksi aman tidak dibuka sampai Anda memilih melanjutkan melalui http. Jika nonaktif, Okapi mencoba https terlebih dahulu, dan situs yang tidak menjawab melalui https dibuka melalui http dengan tanda Tidak aman, kecuali situs itu pernah punya koneksi aman.</string>
     <string name="trust_device_certificates">Percayai sertifikat yang dipasang di perangkat ini</string>
     <string name="trust_device_certificates_explanation">Nonaktif kecuali Anda mengaktifkannya. Otoritas sertifikat yang dipasang di setelan Android, oleh Anda, kantor, atau sekolah Anda, lalu dapat menjamin situs apa pun, dan siapa pun yang memegang kuncinya dapat membaca dan mengubah halaman aman Anda. Aktifkan hanya saat jaringan yang Anda percayai memerlukannya.</string>
+    <string name="trust_device_certificates_ask">Percayai sertifikat yang dipasang di perangkat ini?</string>
+    <string name="trust_device_certificates_ask_body">Otoritas sertifikat yang dipasang di setelan Android, oleh Anda, kantor, atau sekolah Anda, lalu dapat menjamin situs apa pun, dan siapa pun yang memegang kuncinya dapat membaca dan mengubah halaman aman Anda. Aktifkan hanya saat jaringan yang Anda percayai memerlukannya.</string>
+    <string name="trust_device_certificates_confirm">Percayai</string>
     <string name="error_http_only_title">Tidak ada koneksi aman</string>
     <string name="error_http_only_body">%1$s tidak menawarkan koneksi aman, jadi Okapi tidak membukanya. Melalui http, siapa pun di jaringan dapat membaca dan mengubah halaman serta yang Anda kirim.</string>
     <string name="error_was_secure_body">%1$s pernah dibuka lewat koneksi aman di profil ini, tetapi sekarang tidak memilikinya, jadi Okapi tidak membukanya. Mungkin ada yang memblokirnya di jaringan ini. Lewat http, siapa pun di jaringan dapat membaca dan mengubah halaman dan apa yang Anda kirim.</string>

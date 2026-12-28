@@ -839,6 +839,9 @@
     <string name="https_only_explanation">Strony zawsze otwierają się przez https. Witryna bez bezpiecznego połączenia nie otworzy się, dopóki nie wybierzesz kontynuowania przez http. Po wyłączeniu Okapi najpierw próbuje https, a witryna, która nie odpowiada przez https, otwiera się przez http z oznaczeniem Niezabezpieczone, chyba że miała już wcześniej bezpieczne połączenie.</string>
     <string name="trust_device_certificates">Ufaj certyfikatom zainstalowanym na tym urządzeniu</string>
     <string name="trust_device_certificates_explanation">Wyłączone, dopóki tego nie włączysz. Urząd certyfikacji zainstalowany w ustawieniach Androida, przez Ciebie, pracę lub szkołę, może wtedy poręczyć za każdą witrynę, a kto ma jego klucz, może czytać i zmieniać Twoje bezpieczne strony. Włącz tylko wtedy, gdy potrzebuje tego sieć, której ufasz.</string>
+    <string name="trust_device_certificates_ask">Ufać certyfikatom zainstalowanym na tym urządzeniu?</string>
+    <string name="trust_device_certificates_ask_body">Urząd certyfikacji zainstalowany w ustawieniach Androida, przez Ciebie, pracę lub szkołę, może wtedy poręczyć za każdą witrynę, a kto ma jego klucz, może czytać i zmieniać Twoje bezpieczne strony. Włącz tylko wtedy, gdy potrzebuje tego sieć, której ufasz.</string>
+    <string name="trust_device_certificates_confirm">Ufaj</string>
     <string name="error_http_only_title">Brak bezpiecznego połączenia</string>
     <string name="error_http_only_body">%1$s nie oferuje bezpiecznego połączenia, więc Okapi jej nie otworzył. Przez http każdy w sieci może odczytać i zmienić stronę oraz to, co wysyłasz.</string>
     <string name="error_was_secure_body">%1$s otwierała się wcześniej w tym profilu przez bezpieczne połączenie, ale teraz go nie ma, więc Okapi jej nie otworzył. Ktoś w tej sieci może ją blokować. Przez http każdy w sieci może czytać i zmieniać stronę i to, co wysyłasz.</string>

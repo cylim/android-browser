@@ -818,6 +818,9 @@
     <string name="https_only_explanation">Las páginas siempre se abren por https. Un sitio sin conexión segura no se abre hasta que eliges continuar por http. Desactivado, Okapi prueba https primero, y un sitio que no responde por https se abre por http, marcado como No seguro, salvo que antes tuviera una conexión segura.</string>
     <string name="trust_device_certificates">Confiar en los certificados instalados en este dispositivo</string>
     <string name="trust_device_certificates_explanation">Desactivado salvo que lo actives. Una autoridad de certificación instalada en los ajustes de Android, por ti, tu trabajo o tu centro de estudios, puede entonces avalar cualquier sitio, y quien tenga su clave puede leer y cambiar tus páginas seguras. Actívalo solo cuando lo necesite una red en la que confías.</string>
+    <string name="trust_device_certificates_ask">¿Confiar en los certificados instalados en este dispositivo?</string>
+    <string name="trust_device_certificates_ask_body">Una autoridad de certificación instalada en los ajustes de Android, por ti, tu trabajo o tu centro de estudios, puede entonces avalar cualquier sitio, y quien tenga su clave puede leer y cambiar tus páginas seguras. Actívalo solo cuando lo necesite una red en la que confías.</string>
+    <string name="trust_device_certificates_confirm">Confiar</string>
     <string name="error_http_only_title">Sin conexión segura</string>
     <string name="error_http_only_body">%1$s no ofrece una conexión segura, así que Okapi no lo abrió. Por http, cualquiera en la red puede leer y cambiar la página y lo que envías.</string>
     <string name="error_was_secure_body">%1$s se abrió antes con una conexión segura en este perfil, pero ahora no tiene ninguna, así que Okapi no lo abrió. Puede que alguien en esta red lo esté bloqueando. Por http, cualquiera en la red puede leer y cambiar la página y lo que envías.</string>

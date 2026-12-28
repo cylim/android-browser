@@ -881,6 +881,9 @@
     <string name="https_only_explanation">تُفتح الصفحات دائمًا عبر https. الموقع الذي ليس له اتصال آمن لا يُفتح حتى تختار المتابعة عبر http. عند إيقاف هذا، يجرب Okapi https أولًا، والموقع الذي لا يجيب عبر https يُفتح عبر http بعلامة غير آمن، إلا إذا كان له اتصال آمن من قبل.</string>
     <string name="trust_device_certificates">الوثوق بالشهادات المثبتة على هذا الجهاز</string>
     <string name="trust_device_certificates_explanation">متوقف ما لم تشغّله. عندها يمكن لجهة إصدار شهادات مثبتة في إعدادات Android، ثبّتها أنت أو عملك أو مدرستك، أن تضمن أي موقع، ويستطيع من يملك مفتاحها قراءة صفحاتك الآمنة وتغييرها. شغّله فقط عندما تحتاجه شبكة تثق بها.</string>
+    <string name="trust_device_certificates_ask">هل تريد الوثوق بالشهادات المثبتة على هذا الجهاز؟</string>
+    <string name="trust_device_certificates_ask_body">عندها يمكن لجهة إصدار شهادات مثبتة في إعدادات Android، ثبّتها أنت أو عملك أو مدرستك، أن تضمن أي موقع، ويستطيع من يملك مفتاحها قراءة صفحاتك الآمنة وتغييرها. شغّله فقط عندما تحتاجه شبكة تثق بها.</string>
+    <string name="trust_device_certificates_confirm">وثوق</string>
     <string name="error_http_only_title">لا يوجد اتصال آمن</string>
     <string name="error_http_only_body">لا يوفّر %1$s اتصالًا آمنًا، لذا لم يفتحه Okapi. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>
     <string name="error_was_secure_body">فُتح %1$s عبر اتصال آمن من قبل في هذا الملف الشخصي، لكنه بلا اتصال آمن الآن، لذا لم يفتحه Okapi. ربما يحجبه أحد على هذه الشبكة. عبر http، يمكن لأي شخص على الشبكة قراءة الصفحة وما ترسله وتغييرهما.</string>

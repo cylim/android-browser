@@ -826,6 +826,9 @@
     <string name="https_only_explanation">Pages always open over https. A site that has no secure connection doesn\'t open until you choose to continue over http. When this is off, Okapi tries https first, and a site that doesn\'t answer over https opens over http, marked Not secure, unless it had a secure connection before.</string>
     <string name="trust_device_certificates">Trust certificates installed on this device</string>
     <string name="trust_device_certificates_explanation">Off unless you turn it on. A certificate authority installed in Android\'s settings, by you, your work or your school, can then vouch for any site, and whoever holds its key can read and change your secure pages. Turn it on only when a network you trust needs it.</string>
+    <string name="trust_device_certificates_ask">Trust certificates installed on this device?</string>
+    <string name="trust_device_certificates_ask_body">A certificate authority installed in Android\'s settings, by you, your work or your school, can then vouch for any site, and whoever holds its key can read and change your secure pages. Turn it on only when a network you trust needs it.</string>
+    <string name="trust_device_certificates_confirm">Trust</string>
     <string name="error_http_only_title">No secure connection</string>
     <string name="error_http_only_body">%1$s doesn\'t offer a secure connection, so Okapi didn\'t open it. Over http, anyone on the network can read and change the page and what you send.</string>
     <string name="error_was_secure_body">%1$s opened over a secure connection before in this Profile, but it has none now, so Okapi didn\'t open it. Someone on this network may be blocking it. Over http, anyone on the network can read and change the page and what you send.</string>

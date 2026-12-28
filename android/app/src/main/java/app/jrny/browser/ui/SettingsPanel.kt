@@ -253,6 +253,22 @@ fun SettingsPanel(
             },
         )
     }
+    // Trusting the device's certificate authorities weakens every secure page, so it asks once first.
+    var askingTrust by rememberSaveable { mutableStateOf(false) }
+    if (askingTrust) {
+        AlertDialog(
+            onDismissRequest = { askingTrust = false },
+            modifier = Modifier.testTag("trust-certificates-ask"),
+            title = { Text(stringResource(R.string.trust_device_certificates_ask)) },
+            text = { Text(stringResource(R.string.trust_device_certificates_ask_body)) },
+            confirmButton = {
+                TextButton(onClick = { askingTrust = false; ui.update { it.copy(trustDeviceCertificates = true) } }, modifier = Modifier.testTag("trust-certificates-confirm")) {
+                    Text(stringResource(R.string.trust_device_certificates_confirm), color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { askingTrust = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
     PanelFrame(
         tag = "panel-Settings",
         title = stringResource(R.string.settings),
@@ -312,7 +328,7 @@ fun SettingsPanel(
                 explanation = stringResource(R.string.trust_device_certificates_explanation),
                 checked = settings.trustDeviceCertificates,
                 tag = "setting-device-certificates",
-            ) { on -> ui.update { it.copy(trustDeviceCertificates = on) } }
+            ) { on -> if (on) askingTrust = true else ui.update { it.copy(trustDeviceCertificates = false) } }
             Link(
                 title = R.string.secure_dns,
                 explanation = stringResource(R.string.secure_dns_explanation),

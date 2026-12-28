@@ -64,6 +64,7 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -805,6 +806,24 @@ class TabsUiTest {
         compose.onNodeWithTag("tab-selection-bar").assertDoesNotExist()
         compose.onNodeWithTag("tab-overview").assertExists()
         row(news).assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+    }
+
+    /** In the Sidebar, which has no "Close all Tabs", "Select all" picks every Tab, and one close takes them together. */
+    @Test
+    fun selectAllInTheSidebarPicksEveryTabToCloseTogether() {
+        val closedTogether = mutableListOf<List<TabId>>()
+        compose.setContent {
+            DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(TABLET_LANDSCAPE)) {
+                JrnyTheme { BrowserWindow(tab, TestTabs.ui(listOf(news, mail, empty), closedInactive = closedTogether), TestProfiles.ui()) }
+            }
+        }
+        row(news).performTouchInput { longClick() }
+        compose.onNodeWithTag("tab-select").performClick()
+        compose.onNodeWithTag("select-all-tabs").assertIsEnabled().performClick()
+        compose.onNodeWithTag("tabs-selected").assertTextEquals("3 Tabs selected")
+        compose.onNodeWithTag("select-all-tabs").assertIsNotEnabled()
+        compose.onNodeWithTag("selection-close").performClick()
+        assertEquals(listOf(setOf(news.id, mail.id, empty.id)), closedTogether.map { it.toSet() })
     }
 
     @Test

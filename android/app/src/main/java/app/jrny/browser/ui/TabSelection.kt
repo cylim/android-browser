@@ -65,6 +65,11 @@ class TabSelection {
         ids = ids?.let { if (id in it) it - id else it + id }
     }
 
+    /** Picks every one of [all], as "Select all" does. */
+    fun selectAll(all: Collection<TabId>) {
+        if (ids != null) ids = all.toSet()
+    }
+
     fun end() {
         ids = null
     }
@@ -110,6 +115,12 @@ fun TabSelectionBar(selection: TabSelection, tabs: TabsUi, others: List<Profile>
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f).padding(start = LIST_TEXT_INSET).testTag("tabs-selected"),
             )
+            // Every Tab in two taps, where the Sidebar has no "Close all Tabs" of its own.
+            TextButton(
+                onClick = { selection.selectAll(tabs.all.map { it.id }) },
+                enabled = picked.size < tabs.all.size,
+                modifier = Modifier.testTag("select-all-tabs"),
+            ) { Text(stringResource(R.string.select_all)) }
             TextButton(onClick = selection::end, modifier = Modifier.testTag("end-selection")) { Text(stringResource(R.string.done)) }
         }
         Row(horizontalArrangement = Arrangement.SpaceEvenly, modifier = Modifier.fillMaxWidth()) {

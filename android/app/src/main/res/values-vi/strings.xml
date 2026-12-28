@@ -776,6 +776,9 @@
     <string name="https_only_explanation">Các trang luôn mở qua https. Trang không có kết nối an toàn sẽ không mở cho đến khi bạn chọn tiếp tục qua http. Khi tắt, Okapi thử https trước, và trang không phản hồi qua https sẽ mở qua http với nhãn Không an toàn, trừ khi trước đây trang đó đã có kết nối an toàn.</string>
     <string name="trust_device_certificates">Tin cậy chứng chỉ đã cài trên thiết bị này</string>
     <string name="trust_device_certificates_explanation">Tắt cho đến khi bạn bật. Khi bật, một tổ chức chứng nhận được bạn, nơi làm việc hoặc trường học cài trong cài đặt Android có thể bảo đảm cho bất kỳ trang web nào, và ai giữ khóa của nó có thể đọc và thay đổi các trang bảo mật của bạn. Chỉ bật khi một mạng bạn tin cậy cần đến.</string>
+    <string name="trust_device_certificates_ask">Tin cậy chứng chỉ đã cài trên thiết bị này?</string>
+    <string name="trust_device_certificates_ask_body">Khi bật, một tổ chức chứng nhận được bạn, nơi làm việc hoặc trường học cài trong cài đặt Android có thể bảo đảm cho bất kỳ trang web nào, và ai giữ khóa của nó có thể đọc và thay đổi các trang bảo mật của bạn. Chỉ bật khi một mạng bạn tin cậy cần đến.</string>
+    <string name="trust_device_certificates_confirm">Tin cậy</string>
     <string name="error_http_only_title">Không có kết nối an toàn</string>
     <string name="error_http_only_body">%1$s không có kết nối an toàn nên Okapi đã không mở. Qua http, bất kỳ ai trong mạng đều có thể đọc và thay đổi trang cùng những gì bạn gửi.</string>
     <string name="error_was_secure_body">%1$s trước đây đã mở qua kết nối an toàn trong hồ sơ này, nhưng giờ không có, nên Okapi không mở. Có thể ai đó trên mạng này đang chặn nó. Qua http, bất kỳ ai trên mạng đều có thể đọc và thay đổi trang và những gì bạn gửi.</string>

@@ -776,6 +776,9 @@
     <string name="https_only_explanation">页面始终通过 https 打开。没有安全连接的网站不会打开，除非你选择通过 http 继续。关闭后，Okapi 会先尝试 https，不通过 https 响应的网站会以 http 打开并标为“不安全”，除非它以前有过安全连接。</string>
     <string name="trust_device_certificates">信任此设备上安装的证书</string>
     <string name="trust_device_certificates_explanation">除非你开启，否则保持关闭。开启后，你、你的工作单位或学校在 Android 设置中安装的证书颁发机构可以为任何网站担保，持有其密钥的人可以读取和更改你的安全页面。只有在你信任的网络需要时才开启。</string>
+    <string name="trust_device_certificates_ask">信任此设备上安装的证书？</string>
+    <string name="trust_device_certificates_ask_body">开启后，你、你的工作单位或学校在 Android 设置中安装的证书颁发机构可以为任何网站担保，持有其密钥的人可以读取和更改你的安全页面。只有在你信任的网络需要时才开启。</string>
+    <string name="trust_device_certificates_confirm">信任</string>
     <string name="error_http_only_title">没有安全连接</string>
     <string name="error_http_only_body">%1$s 不提供安全连接，因此 Okapi 没有打开它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>
     <string name="error_was_secure_body">%1$s 以前在此个人资料中通过安全连接打开过，但现在没有安全连接，因此 Okapi 没有打开它。可能有人在此网络上拦截它。通过 http，网络上的任何人都能读取和更改页面以及你发送的内容。</string>

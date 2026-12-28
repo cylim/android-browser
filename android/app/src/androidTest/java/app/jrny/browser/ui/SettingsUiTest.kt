@@ -472,7 +472,14 @@ class SettingsUiTest {
         compose.onNodeWithTag("setting-compact-tabs").performScrollTo().assertIsOff().performClick()
         compose.onNodeWithTag("setting-https-only").performScrollTo().assertIsOff().performClick()
         compose.onNodeWithTag("setting-gpc").performScrollTo().assertIsOn().performClick()
+        // It asks first: Cancel leaves it off, and only "Trust" turns it on.
         compose.onNodeWithTag("setting-device-certificates").performScrollTo().assertIsOff().performClick()
+        compose.onNodeWithTag("trust-certificates-ask").assertExists()
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithTag("setting-device-certificates").assertIsOff()
+        assertEquals(false, settings.trustDeviceCertificates)
+        compose.onNodeWithTag("setting-device-certificates").performClick()
+        compose.onNodeWithTag("trust-certificates-confirm").performClick()
         compose.onNodeWithTag("setting-cookie-notices").performScrollTo().assertIsOn().performClick()
 
         assertEquals(Settings(SearchEngine.DuckDuckGo, suggestions = false, safeBrowsing = false, theme = ThemeChoice.Dark, compactTabs = true, httpsOnly = true, globalPrivacyControl = false, hideCookieNotices = false, trustDeviceCertificates = true), settings)
