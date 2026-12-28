@@ -916,6 +916,8 @@ Everything below is new in 0.1.0, in the order it landed.
 
 - An extension's add dialog and its "Works in" panel say that it keeps one set of settings and data for all the Profiles it works in.
 
+- A capture of an extension update check found one request, to `versioncheck-bg.addons.mozilla.org`, with no cookie. The privacy policy and SPEC now name that host and what the request says.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.
