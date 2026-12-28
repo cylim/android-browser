@@ -83,8 +83,11 @@ class VisitedLinksTest {
         await("a new Tab") { browser.active.value?.selected?.id.let { it != null && it != before } }
         opened += onMain { browser.active.value!!.selected.id }
         Espresso.closeSoftKeyboard()
-        return shown().also { load(it, path) }
+        return shown().also { pages += it; load(it, path) }
     }
+
+    /** The Tabs [open] opened, whose pages may still be open. */
+    private val pages = mutableListOf<Tab>()
 
     private fun load(tab: Tab, path: String) {
         onMain { tab.load(server.url(path)) }
@@ -164,8 +167,12 @@ class VisitedLinksTest {
 
         // Once the history is cleared, no more. The engine keeps a link's color while a page that
         // shows it is open, as Firefox for Android does, so those close first.
+        // Both take a moment: the history goes in the background, and the Tab on screen ends
+        // once the window shows another, which under test needs Compose to recompose.
         onMain { browser.clearHistory(personal, HistoryRange.Everything) }
         onMain { opened.forEach(browser::closeTab) }
+        await("the history cleared") { browser.visits.value.isEmpty() }
+        compose.waitUntil(15_000) { compose.runOnUiThread { pages.none { it.session.isOpen } } }
         Thread.sleep(1_000)
         staysColor(open("/links1"), NOT_VISITED)
     }
