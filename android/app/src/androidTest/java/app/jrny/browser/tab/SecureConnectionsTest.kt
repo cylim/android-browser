@@ -174,7 +174,8 @@ class SecureConnectionsTest {
      */
     private fun assertRefused(tab: Tab, address: String) {
         onMain { tab.load(address) }
-        await("loading", timeoutMs = 30_000) { tab.isLoading || tab.title.isNotEmpty() }
+        // A refusal can start and end between two looks, in some 20 ms, and leaves its error.
+        await("loading", timeoutMs = 30_000) { tab.isLoading || tab.title.isNotEmpty() || tab.loadError != null }
         await("refused", timeoutMs = 30_000) { !tab.isLoading }
         Thread.sleep(1_000)
         assertEquals("the page didn't open", "", onMain { tab.title })

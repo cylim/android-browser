@@ -68,6 +68,7 @@ class SavedPageTest {
     }
 
     /** Saves the shown page, and says whether it was kept. */
+    /** Saves the shown page. The reading list hears of a new row a moment after [save] returns. */
     private fun save(): Boolean {
         var kept: Boolean? = null
         val tab = selected()
@@ -109,7 +110,7 @@ class SavedPageTest {
         load(tab, url, "timetable")
         assertTrue(save())
         val item = browser().readingList.value.single { it.url == url }
-        compose.waitUntil(5_000) { browser().readingList.value.single { it.url == url }.savedPage }
+        compose.waitUntil(5_000) { browser().readingList.value.singleOrNull { it.url == url }?.savedPage == true }
         assertEquals("timetable", item.title)
 
         val page = runBlocking { browser().savedPage(selected().profileId, url) }!!
@@ -220,7 +221,7 @@ class SavedPageTest {
         val url = server.url("/page")
         load(shownTab(), url, "timetable")
         assertTrue(save())
-        compose.waitUntil(5_000) { browser().readingList.value.single { it.url == url }.savedPage }
+        compose.waitUntil(5_000) { browser().readingList.value.singleOrNull { it.url == url }?.savedPage == true }
         val profile = browser().active.value!!.profile
         val id = browser().readingList.value.single { it.url == url }.id
         val file = java.io.File(compose.activity.noBackupFilesDir, "saved-pages/$id.json")
@@ -234,7 +235,7 @@ class SavedPageTest {
 
         // Saved again, then taken off the list: the page goes with it.
         assertTrue(save())
-        compose.waitUntil(5_000) { browser().readingList.value.single { it.url == url }.savedPage }
+        compose.waitUntil(5_000) { browser().readingList.value.singleOrNull { it.url == url }?.savedPage == true }
         compose.runOnUiThread { browser().deleteReading(browser().readingList.value.single { it.url == url }) }
         compose.waitUntil(5_000) { browser().readingList.value.none { it.url == url } }
         compose.waitUntil(5_000) { !file.exists() }

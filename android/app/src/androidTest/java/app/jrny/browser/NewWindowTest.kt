@@ -14,6 +14,7 @@ import app.jrny.browser.tab.Tab
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -398,17 +399,17 @@ class NewWindowTest {
         // The person's own "Details", from the keyboard on the error page, still opens them.
         compose.runOnUiThread { browser().closeTab(child.id) }
         compose.waitUntil(10_000) { shownTab() === opener && app.jrny.browser.ui.SessionViews.viewOf(opener.session) != null }
-        Thread.sleep(1_000)
-        compose.runOnUiThread {
-            val view = app.jrny.browser.ui.SessionViews.viewOf(opener.session)!!
-            view.requestFocus()
-            // "Try again", then "Details".
-            for (key in listOf(android.view.KeyEvent.KEYCODE_TAB, android.view.KeyEvent.KEYCODE_TAB, android.view.KeyEvent.KEYCODE_ENTER)) {
-                view.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, key))
-                view.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, key))
+        // "Try again", then "Details". Keys that reach the page before its view has the focus
+        // are lost, so they go again until the details open.
+        repeat(3) {
+            if (opener.certificateAsk == null) {
+                compose.waitForIdle()
+                Thread.sleep(1_000)
+                TestPages.pressKeys(opener, android.view.KeyEvent.KEYCODE_TAB, android.view.KeyEvent.KEYCODE_TAB, android.view.KeyEvent.KEYCODE_ENTER)
+                runCatching { compose.waitUntil(5_000) { opener.certificateAsk != null } }
             }
         }
-        compose.waitUntil(10_000) { opener.certificateAsk != null }
+        assertNotNull("the person's own Details didn't open", opener.certificateAsk)
         compose.runOnUiThread { opener.closeCertificateAsk() }
     }
 
