@@ -201,6 +201,7 @@ fun HistoryList(
                     onOpen = { onOpen(tab.url) },
                     onDelete = { onOpen(tab.url) },
                     actions = pageRowActions(tab.url, tab.title, actions, onShown),
+                    siteIcon = true,
                 )
             }
         }
@@ -215,6 +216,7 @@ fun HistoryList(
                     deleteIcon = Icons.Filled.Add,
                     onOpen = { onReopen(tab) },
                     onDelete = { onReopen(tab) },
+                    siteIcon = true,
                 )
             }
         }
@@ -234,6 +236,7 @@ fun HistoryList(
                     url = row.item.url,
                     detail = DateUtils.formatDateTime(LocalContext.current, row.item.visitedAt, DateUtils.FORMAT_SHOW_TIME),
                     deleteLabel = R.string.delete_from_history,
+                    siteIcon = true,
                     onOpen = { onOpen(row.item.url) },
                     onDelete = { onDeleteVisits(listOf(row.item)) },
                     actions = pageRowActions(row.item.url, row.item.title, actions, onShown) +

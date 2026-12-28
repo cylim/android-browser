@@ -157,7 +157,7 @@ This document describes what v1 of Okapi, a browser by JRNY, does. Terms in **bo
 
 ### Site icons
 
-- Every row of the Tab list starts with a mark for its site: the site's own icon once the Profile has shown a page of that site, and until then the first letter of the site's name on a color picked by that name.
+- Every row of the Tab list, of the history and of the bookmarks starts with a mark for its site: the site's own icon once the Profile has shown a page of that site, and until then the first letter of the site's name on a color picked by that name.
 - Icons are kept on the device, per Profile, in the app's private storage. A Profile never shows an icon another Profile fetched.
 - A site's icon is the picture its page names closest to 96 pixels, or its `/favicon.ico`. A site that offers only an SVG icon gets it drawn at 96 pixels. An icon that hasn't changed isn't written again when the site's next page loads.
 - A Private Tab's icons are never kept.

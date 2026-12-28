@@ -10,6 +10,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -106,6 +107,8 @@ class HistoryUiTest {
         compose.onNodeWithText("Today").assertExists()
         compose.onNodeWithText("Yesterday").assertExists()
         assertEquals(2, compose.onAllNodesWithTag("history-heading").fetchSemanticsNodes().size)
+        // Each visit starts with its site's icon, or its letter until the Profile has the icon, as a Tab's row does.
+        assertEquals(2, compose.onAllNodes(hasTestTag("site-icon") and hasAnyAncestor(hasTestTag("panel-row")), useUnmergedTree = true).fetchSemanticsNodes().size)
     }
 
     @Test

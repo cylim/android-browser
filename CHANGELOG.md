@@ -857,6 +857,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - Selecting Tabs ends when another Profile shows, so that Profile's list starts with nothing picked.
 - The Profile sheet has an "Open in new window" row under "New Profile", so a second window doesn't hide behind a hold. When both windows show one Profile, its row says the other window has it too, and its menu brings that window to the front.
 - The Settings search finds "Site permissions" by a permission's name, such as "camera".
+- History and bookmark rows start with their site's icon, as Tab rows do.
 
 ### Known limits
 
