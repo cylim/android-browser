@@ -380,6 +380,10 @@
     <string name="folder_upload_unsupported">Deze pagina vraagt om een hele map. Okapi kan bestanden geven, geen mappen.</string>
     <string name="folder_upload_title">Elk bestand in %1$s uploaden?</string>
     <string name="folder_upload_body">%1$s krijgt elk bestand in deze map en in de mappen erin.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Dat is %1$d bestand.</item>
+        <item quantity="other">Dat zijn %1$d bestanden.</item>
+    </plurals>
     <string name="upload">Uploaden</string>
     <string name="folder_too_large">Deze map bevat meer dan %1$d bestanden en mappen. Kies een kleinere.</string>
     <string name="folder_not_on_device">Okapi kan een pagina alleen een map uit de opslag van dit apparaat geven.</string>
@@ -617,8 +621,8 @@
     <string name="backup_include_history">Geschiedenis meenemen</string>
     <string name="backup_allows">Deze sites ook toestaan</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">De back-up laat %1$d site de camera, microfoon of locatie gebruiken zonder te vragen: %2$s</item>
-        <item quantity="other">De back-up laat %1$d sites de camera, microfoon of locatie gebruiken zonder te vragen: %2$s</item>
+        <item quantity="one">De back-up laat %1$d site de camera, microfoon, locatie, meldingen of beschermde inhoud (DRM) gebruiken zonder te vragen: %2$s</item>
+        <item quantity="other">De back-up laat %1$d sites de camera, microfoon, locatie, meldingen of beschermde inhoud (DRM) gebruiken zonder te vragen: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Deze instellingen veranderen:</string>
     <string name="search_history">Geschiedenis doorzoeken</string>
@@ -890,6 +894,7 @@
     <string name="website_languages_explanation">Sites wordt gevraagd om pagina\'s in deze talen, de eerste eerst. Een lijst die weinig mensen hebben, maakt je makkelijker van anderen te onderscheiden.</string>
     <string name="website_languages_device">Talen van het apparaat</string>
     <string name="website_languages_add">Taal toevoegen</string>
+    <string name="website_languages_search">Talen zoeken</string>
     <string name="website_languages_reset">Talen van het apparaat gebruiken</string>
     <string name="website_language_up">%1$s omhoog</string>
     <string name="website_language_remove">%1$s verwijderen</string>
@@ -1019,6 +1024,7 @@
     <string name="site_permissions_explanation">Een website vraagt het voordat hij deze gebruikt. Vink er een aan om die zonder te vragen te weigeren aan elke website die je nog niet hebt beantwoord, in elk profiel. De eigen keuze van een website in Website-instellingen gaat voor.</string>
     <string name="site_permissions_all_ask">Websites vragen eerst</string>
     <string name="site_permissions_blocked">Geweigerd zonder te vragen: %1$s</string>
+    <string name="site_permission_refused">Geweigerd zonder te vragen</string>
     <string name="autoplay_allow_all">Audio en video toestaan</string>
     <string name="autoplay_block_on_cellular">Audio en video alleen bij mobiele data blokkeren</string>
     <string name="autoplay_block_audible">Alleen audio blokkeren</string>

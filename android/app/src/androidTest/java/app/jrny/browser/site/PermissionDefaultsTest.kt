@@ -46,7 +46,10 @@ class PermissionDefaultsTest {
         " e => { camera = e.name == 'NotAllowedError' ? 'denied' : 'granted'; tell() });" +
         "navigator.geolocation.getCurrentPosition(() => { place = 'granted'; tell(); film() }," +
         " e => { place = e.code == 1 ? 'denied' : 'granted'; tell(); film() }, {timeout: 3000});</script>"
-    private val server = TestServer(mapOf("/" to page), loopback = true)
+    /** Asks for a key system, ClearKey on the emulator, as ProtectedContentTest's page does. */
+    private val drm = "<title>-</title><script>navigator.requestMediaKeySystemAccess('org.w3.clearkey', [{initDataTypes: ['keyids'], " +
+        "audioCapabilities: [{contentType: 'audio/mp4; codecs=\\\"mp4a.40.2\\\"'}]}]).then(() => document.title = 'granted drm', e => document.title = 'refused ' + e.name)</script>"
+    private val server = TestServer(mapOf("/" to page, "/drm" to drm), loopback = true)
     private val site = "defaults${System.nanoTime()}.localhost"
     private val address = server.url("/").replace("127.0.0.1", site)
     private lateinit var browser: BrowserState
@@ -58,7 +61,7 @@ class PermissionDefaultsTest {
         instrumentation.uiAutomation.grantRuntimePermission(instrumentation.targetContext.packageName, Manifest.permission.CAMERA)
         compose.activityRule.scenario.onActivity { browser = it.browser!! }
         await("the Active Profile") { browser.activeProfile.value != null }
-        onMain { browser.updateSettings { it.copy(blockedPermissions = setOf(SiteSetting.Location, SiteSetting.Camera)) } }
+        onMain { browser.updateSettings { it.copy(blockedPermissions = setOf(SiteSetting.Location, SiteSetting.Camera, SiteSetting.ProtectedContent)) } }
     }
 
     @After
@@ -72,8 +75,8 @@ class PermissionDefaultsTest {
     private var opened = 0
 
     /** Opens the page in a new Tab on screen and returns its title once both asks are answered. */
-    private fun open(private: Boolean): String {
-        val address = this.address + "#" + opened++
+    private fun open(private: Boolean, path: String = "/"): String {
+        val address = this.address.removeSuffix("/") + path + "#" + opened++
         compose.runOnUiThread {
             if (private) browser.openInPrivateTab(browser.activeProfile.value!!, address) else browser.openIncomingLink(address)
         }
@@ -106,5 +109,11 @@ class PermissionDefaultsTest {
             browser.setSiteSetting(profile, origin, SiteSetting.Location, false)
             browser.setSiteSetting(profile, origin, SiteSetting.Camera, false)
         }
+    }
+
+    /** Protected content (DRM) can be refused to every site too, without asking. */
+    @Test
+    fun protectedContentBlockedForEverySiteIsRefusedWithoutAsking() {
+        assertEquals("refused NotSupportedError", open(private = false, path = "/drm"))
     }
 }

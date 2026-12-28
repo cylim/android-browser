@@ -371,6 +371,9 @@
     <string name="folder_upload_unsupported">這個網頁要求整個資料夾。Okapi 只能交給它檔案，無法交出資料夾。</string>
     <string name="folder_upload_title">要上傳 %1$s 中的所有檔案嗎？</string>
     <string name="folder_upload_body">%1$s 會取得這個資料夾及其中各資料夾裡的所有檔案。</string>
+    <plurals name="folder_upload_files">
+        <item quantity="other">共 %1$d 個檔案。</item>
+    </plurals>
     <string name="upload">上傳</string>
     <string name="folder_too_large">這個資料夾包含超過 %1$d 個檔案和資料夾。請選擇較小的資料夾。</string>
     <string name="folder_not_on_device">Okapi 只能把此裝置儲存空間中的資料夾交給網頁。</string>
@@ -601,7 +604,7 @@
     <string name="backup_include_history">包含歷史紀錄</string>
     <string name="backup_allows">同時允許這些網站</string>
     <plurals name="backup_allows_sites">
-        <item quantity="other">備份允許 %1$d 個網站不經詢問使用相機、麥克風或位置：%2$s</item>
+        <item quantity="other">備份允許 %1$d 個網站不經詢問使用相機、麥克風、位置、通知或受保護的內容 (DRM)：%2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">以下設定會變更：</string>
     <string name="search_history">搜尋歷史紀錄</string>
@@ -868,6 +871,7 @@
     <string name="website_languages_explanation">會依序向網站要求這些語言的頁面，先要求第一種。與多數人不同的清單會讓你更容易與他人區分開來。</string>
     <string name="website_languages_device">裝置語言</string>
     <string name="website_languages_add">新增語言</string>
+    <string name="website_languages_search">搜尋語言</string>
     <string name="website_languages_reset">使用裝置語言</string>
     <string name="website_language_up">上移%1$s</string>
     <string name="website_language_remove">移除%1$s</string>
@@ -996,6 +1000,7 @@
     <string name="site_permissions_explanation">網站使用這些權限前會先詢問。勾選一項即可不經詢問拒絕所有你尚未回覆的網站，適用於每個設定檔。網站設定中為該網站所做的選擇優先。</string>
     <string name="site_permissions_all_ask">網站先詢問</string>
     <string name="site_permissions_blocked">不經詢問即拒絕：%1$s</string>
+    <string name="site_permission_refused">不經詢問即拒絕</string>
     <string name="autoplay_allow_all">允許音訊和影片</string>
     <string name="autoplay_block_on_cellular">僅在使用行動數據時封鎖音訊和影片</string>
     <string name="autoplay_block_audible">僅封鎖音訊</string>

@@ -389,6 +389,11 @@
     <string name="folder_upload_unsupported">Cette page demande un dossier entier. Okapi peut lui transmettre des fichiers, pas des dossiers.</string>
     <string name="folder_upload_title">Envoyer tous les fichiers de %1$s ?</string>
     <string name="folder_upload_body">%1$s reçoit tous les fichiers de ce dossier et des dossiers qu\'il contient.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Cela fait %1$d fichier.</item>
+        <item quantity="many">Cela fait %1$d fichiers.</item>
+        <item quantity="other">Cela fait %1$d fichiers.</item>
+    </plurals>
     <string name="upload">Envoyer</string>
     <string name="folder_too_large">Ce dossier contient plus de %1$d fichiers et dossiers. Choisissez-en un plus petit.</string>
     <string name="folder_not_on_device">Okapi ne peut donner à une page qu\'un dossier du stockage de cet appareil.</string>
@@ -633,9 +638,9 @@
     <string name="backup_include_history">Inclure l\'historique</string>
     <string name="backup_allows">Autoriser aussi ces sites</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">La sauvegarde laisse %1$d site utiliser la caméra, le micro ou la position sans demander : %2$s</item>
-        <item quantity="many">La sauvegarde laisse %1$d sites utiliser la caméra, le micro ou la position sans demander : %2$s</item>
-        <item quantity="other">La sauvegarde laisse %1$d sites utiliser la caméra, le micro ou la position sans demander : %2$s</item>
+        <item quantity="one">La sauvegarde laisse %1$d site utiliser la caméra, le micro, la position, les notifications ou le contenu protégé (DRM) sans demander : %2$s</item>
+        <item quantity="many">La sauvegarde laisse %1$d sites utiliser la caméra, le micro, la position, les notifications ou le contenu protégé (DRM) sans demander : %2$s</item>
+        <item quantity="other">La sauvegarde laisse %1$d sites utiliser la caméra, le micro, la position, les notifications ou le contenu protégé (DRM) sans demander : %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Ces paramètres changent :</string>
     <string name="search_history">Rechercher dans l\'historique</string>
@@ -912,6 +917,7 @@
     <string name="website_languages_explanation">Les sites reçoivent une demande de pages dans ces langues, la première d\'abord. Une liste différente de celle de la plupart des gens vous rend plus facile à distinguer des autres.</string>
     <string name="website_languages_device">Langues de l\'appareil</string>
     <string name="website_languages_add">Ajouter une langue</string>
+    <string name="website_languages_search">Rechercher une langue</string>
     <string name="website_languages_reset">Utiliser les langues de l\'appareil</string>
     <string name="website_language_up">Monter %1$s</string>
     <string name="website_language_remove">Retirer %1$s</string>
@@ -1042,6 +1048,7 @@
     <string name="site_permissions_explanation">Un site demande avant de les utiliser. Cochez-en un pour le refuser sans demander à chaque site auquel vous n’avez pas répondu, dans chaque profil. Le choix propre d’un site dans Paramètres du site passe en premier.</string>
     <string name="site_permissions_all_ask">Les sites demandent d’abord</string>
     <string name="site_permissions_blocked">Refusé sans demander : %1$s</string>
+    <string name="site_permission_refused">Refusé sans demander</string>
     <string name="autoplay_allow_all">Autoriser l\'audio et la vidéo</string>
     <string name="autoplay_block_on_cellular">Bloquer l\'audio et la vidéo sur données mobiles uniquement</string>
     <string name="autoplay_block_audible">Bloquer l\'audio uniquement</string>

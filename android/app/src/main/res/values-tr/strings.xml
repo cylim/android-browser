@@ -380,6 +380,10 @@
     <string name="folder_upload_unsupported">Bu sayfa bütün bir klasör istiyor. Okapi ona dosya verebilir, klasör veremez.</string>
     <string name="folder_upload_title">%1$s içindeki her dosya yüklensin mi?</string>
     <string name="folder_upload_body">%1$s bu klasördeki ve içindeki klasörlerdeki her dosyayı alır.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Bu, %1$d dosya.</item>
+        <item quantity="other">Bu, %1$d dosya.</item>
+    </plurals>
     <string name="upload">Yükle</string>
     <string name="folder_too_large">Bu klasörde %1$d\'den fazla dosya ve klasör var. Daha küçük bir klasör seçin.</string>
     <string name="folder_not_on_device">Okapi bir sayfaya yalnızca bu cihazın depolama alanındaki bir klasörü verebilir.</string>
@@ -617,8 +621,8 @@
     <string name="backup_include_history">Geçmişi dahil et</string>
     <string name="backup_allows">Bu sitelere de izin ver</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">Yedek, %1$d sitenin sormadan kamera, mikrofon veya konum kullanmasına izin veriyor: %2$s</item>
-        <item quantity="other">Yedek, %1$d sitenin sormadan kamera, mikrofon veya konum kullanmasına izin veriyor: %2$s</item>
+        <item quantity="one">Yedek, %1$d sitenin sormadan kamera, mikrofon, konum, bildirimler veya korumalı içerik (DRM) kullanmasına izin veriyor: %2$s</item>
+        <item quantity="other">Yedek, %1$d sitenin sormadan kamera, mikrofon, konum, bildirimler veya korumalı içerik (DRM) kullanmasına izin veriyor: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Şu ayarlar değişir:</string>
     <string name="search_history">Geçmişte ara</string>
@@ -890,6 +894,7 @@
     <string name="website_languages_explanation">Sitelerden bu dillerde sayfa istenir, önce ilki. Çoğu insanınkinden farklı bir liste, sizi başkalarından ayırt etmeyi kolaylaştırır.</string>
     <string name="website_languages_device">Cihaz dilleri</string>
     <string name="website_languages_add">Dil ekle</string>
+    <string name="website_languages_search">Dil ara</string>
     <string name="website_languages_reset">Cihaz dillerini kullan</string>
     <string name="website_language_up">%1$s dilini yukarı taşı</string>
     <string name="website_language_remove">%1$s dilini kaldır</string>
@@ -1019,6 +1024,7 @@
     <string name="site_permissions_explanation">Bir site bunları kullanmadan önce sorar. Birini işaretleyerek yanıt vermediğiniz her siteye sormadan reddedin, her profilde. Site ayarlarında sitenin kendi seçimi önce gelir.</string>
     <string name="site_permissions_all_ask">Siteler önce sorar</string>
     <string name="site_permissions_blocked">Sormadan reddedilir: %1$s</string>
+    <string name="site_permission_refused">Sormadan reddedilir</string>
     <string name="autoplay_allow_all">Sese ve videoya izin ver</string>
     <string name="autoplay_block_on_cellular">Sesi ve videoyu yalnızca mobil veride engelle</string>
     <string name="autoplay_block_audible">Yalnızca sesi engelle</string>

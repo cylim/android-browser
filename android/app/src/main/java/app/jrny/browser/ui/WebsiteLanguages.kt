@@ -1,6 +1,7 @@
 package app.jrny.browser.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -14,6 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -29,6 +31,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.jrny.browser.R
+import app.jrny.browser.library.SearchText
 import app.jrny.browser.settings.Settings
 import java.util.Locale
 
@@ -64,21 +67,38 @@ internal fun WebsiteLanguagesDialog(chosen: List<String>, onChange: (List<String
                     Locale.getAvailableLocales().map { it.language }.filter { it.isNotEmpty() && it !in shown }.distinct()
                         .map { it to languageName(Locale.forLanguageTag(it)) }.sortedWith(compareBy(java.text.Collator.getInstance(here)) { it.second })
                 }
-                LazyColumn(Modifier.testTag("website-language-choices")) {
-                    items(all, key = { it.first }) { (tag, name) ->
-                        Text(
-                            name,
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .clickable(role = Role.Button) {
-                                    onChange(Settings.websiteLanguages(shown + tag))
-                                    adding = false
-                                }
-                                .padding(vertical = 12.dp)
-                                .testTag("website-language-$tag"),
-                        )
+                // Found by its own name or by its name in the app's language: "fr", "Français" or "French".
+                var typed by remember { mutableStateOf("") }
+                val found = remember(all, typed, here) {
+                    val wanted = SearchText.fold(typed.trim())
+                    if (wanted.isEmpty()) all else all.filter { (tag, name) ->
+                        listOf(tag, name, Locale.forLanguageTag(tag).getDisplayLanguage(here)).any { wanted in SearchText.fold(it) }
+                    }
+                }
+                Column {
+                    OutlinedTextField(
+                        typed,
+                        onValueChange = { typed = it },
+                        label = { Text(stringResource(R.string.website_languages_search)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag("website-language-search"),
+                    )
+                    LazyColumn(Modifier.testTag("website-language-choices")) {
+                        items(found, key = { it.first }) { (tag, name) ->
+                            Text(
+                                name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .clickable(role = Role.Button) {
+                                        onChange(Settings.websiteLanguages(shown + tag))
+                                        adding = false
+                                    }
+                                    .padding(vertical = 12.dp)
+                                    .testTag("website-language-$tag"),
+                            )
+                        }
                     }
                 }
             } else {

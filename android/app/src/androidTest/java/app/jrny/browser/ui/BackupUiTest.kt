@@ -120,7 +120,7 @@ class BackupUiTest {
     @Test
     fun theSitesABackupAllowsAreNamedAndComeInOnlyWhenTicked() {
         showStep(BackupStep.Ready(BackupSummary(listOf("Personal"), bookmarks = 0, visits = 0, tabs = 0, allowedSites = listOf("evil.example", "meet.example"))))
-        compose.onNodeWithText("The backup lets 2 sites use the camera, microphone or location without asking: evil.example and meet.example").assertExists()
+        compose.onNodeWithText("The backup lets 2 sites use the camera, microphone, location, notifications or protected content (DRM) without asking: evil.example and meet.example").assertExists()
         compose.onNodeWithTag("backup-allows").assertIsOff()
         compose.onNodeWithTag("confirm-import-backup").performClick()
         compose.onNodeWithTag("backup-allows").performClick().assertIsOn()

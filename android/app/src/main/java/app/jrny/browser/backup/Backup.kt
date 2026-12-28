@@ -262,7 +262,7 @@ val Backup.withinLimits: Boolean
 
 /**
  * What a backup holds, for the person to see before importing it. [allowedSites] are the sites
- * it allows the camera, the microphone or location, which an import takes only when the person
+ * it allows a permission without asking, such as the camera or protected content (DRM), which an import takes only when the person
  * ticks them. [settings] are the app settings a Replace takes, [extensions] and
  * [defaultLinkWrappers] what else it changes.
  */

@@ -371,6 +371,9 @@
     <string name="folder_upload_unsupported">Halaman ini meminta seluruh folder. Okapi dapat memberikan file, bukan folder.</string>
     <string name="folder_upload_title">Unggah setiap file di %1$s?</string>
     <string name="folder_upload_body">%1$s mendapatkan setiap file di folder ini dan di folder di dalamnya.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="other">Totalnya %1$d file.</item>
+    </plurals>
     <string name="upload">Unggah</string>
     <string name="folder_too_large">Folder ini berisi lebih dari %1$d file dan folder. Pilih folder yang lebih kecil.</string>
     <string name="folder_not_on_device">Okapi hanya dapat memberi halaman folder dari penyimpanan perangkat ini.</string>
@@ -601,7 +604,7 @@
     <string name="backup_include_history">Sertakan riwayat</string>
     <string name="backup_allows">Izinkan juga situs ini</string>
     <plurals name="backup_allows_sites">
-        <item quantity="other">Cadangan mengizinkan %1$d situs menggunakan kamera, mikrofon, atau lokasi tanpa bertanya: %2$s</item>
+        <item quantity="other">Cadangan mengizinkan %1$d situs menggunakan kamera, mikrofon, lokasi, notifikasi, atau konten terlindungi (DRM) tanpa bertanya: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Pengaturan ini berubah:</string>
     <string name="search_history">Cari di riwayat</string>
@@ -868,6 +871,7 @@
     <string name="website_languages_explanation">Situs diminta halaman dalam bahasa-bahasa ini, yang pertama lebih dulu. Daftar yang berbeda dari milik kebanyakan orang membuat Anda lebih mudah dibedakan dari orang lain.</string>
     <string name="website_languages_device">Bahasa perangkat</string>
     <string name="website_languages_add">Tambahkan bahasa</string>
+    <string name="website_languages_search">Cari bahasa</string>
     <string name="website_languages_reset">Gunakan bahasa perangkat</string>
     <string name="website_language_up">Pindahkan %1$s ke atas</string>
     <string name="website_language_remove">Hapus %1$s</string>
@@ -996,6 +1000,7 @@
     <string name="site_permissions_explanation">Situs meminta izin sebelum memakai ini. Centang salah satu untuk menolaknya tanpa bertanya bagi setiap situs yang belum Anda jawab, di setiap profil. Pilihan situs sendiri di Pengaturan situs didahulukan.</string>
     <string name="site_permissions_all_ask">Situs bertanya dulu</string>
     <string name="site_permissions_blocked">Ditolak tanpa bertanya: %1$s</string>
+    <string name="site_permission_refused">Ditolak tanpa bertanya</string>
     <string name="autoplay_allow_all">Izinkan audio dan video</string>
     <string name="autoplay_block_on_cellular">Blokir audio dan video hanya saat memakai data seluler</string>
     <string name="autoplay_block_audible">Blokir audio saja</string>

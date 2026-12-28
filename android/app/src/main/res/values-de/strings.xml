@@ -380,6 +380,10 @@
     <string name="folder_upload_unsupported">Diese Seite möchte einen ganzen Ordner. Okapi kann ihr Dateien geben, keine Ordner.</string>
     <string name="folder_upload_title">Jede Datei in %1$s hochladen?</string>
     <string name="folder_upload_body">%1$s erhält jede Datei in diesem Ordner und in den Ordnern darin.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Das ist %1$d Datei.</item>
+        <item quantity="other">Das sind %1$d Dateien.</item>
+    </plurals>
     <string name="upload">Hochladen</string>
     <string name="folder_too_large">Dieser Ordner enthält mehr als %1$d Dateien und Ordner. Wähle einen kleineren.</string>
     <string name="folder_not_on_device">Okapi kann einer Seite nur einen Ordner im Speicher dieses Geräts geben.</string>
@@ -617,8 +621,8 @@
     <string name="backup_include_history">Verlauf einschließen</string>
     <string name="backup_allows">Diese Websites auch erlauben</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">Die Sicherung lässt %1$d Website ohne Nachfrage Kamera, Mikrofon oder Standort verwenden: %2$s</item>
-        <item quantity="other">Die Sicherung lässt %1$d Websites ohne Nachfrage Kamera, Mikrofon oder Standort verwenden: %2$s</item>
+        <item quantity="one">Die Sicherung lässt %1$d Website ohne Nachfrage Kamera, Mikrofon, Standort, Benachrichtigungen oder geschützte Inhalte (DRM) verwenden: %2$s</item>
+        <item quantity="other">Die Sicherung lässt %1$d Websites ohne Nachfrage Kamera, Mikrofon, Standort, Benachrichtigungen oder geschützte Inhalte (DRM) verwenden: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Diese Einstellungen ändern sich:</string>
     <string name="search_history">Verlauf durchsuchen</string>
@@ -890,6 +894,7 @@
     <string name="website_languages_explanation">Websites werden nach Seiten in diesen Sprachen gefragt, die erste zuerst. Eine Liste, die kaum jemand hat, macht dich leichter von anderen unterscheidbar.</string>
     <string name="website_languages_device">Sprachen des Geräts</string>
     <string name="website_languages_add">Sprache hinzufügen</string>
+    <string name="website_languages_search">Sprachen durchsuchen</string>
     <string name="website_languages_reset">Sprachen des Geräts verwenden</string>
     <string name="website_language_up">%1$s nach oben</string>
     <string name="website_language_remove">%1$s entfernen</string>
@@ -1019,6 +1024,7 @@
     <string name="site_permissions_explanation">Eine Website fragt, bevor sie diese nutzt. Hake eines an, um es jeder Website, der du nicht geantwortet hast, ohne Nachfrage zu verweigern, in jedem Profil. Die eigene Wahl einer Website in den Website-Einstellungen geht vor.</string>
     <string name="site_permissions_all_ask">Websites fragen zuerst</string>
     <string name="site_permissions_blocked">Ohne Nachfrage verweigert: %1$s</string>
+    <string name="site_permission_refused">Ohne Nachfrage verweigert</string>
     <string name="autoplay_allow_all">Ton und Video erlauben</string>
     <string name="autoplay_block_on_cellular">Ton und Video nur bei mobilen Daten blockieren</string>
     <string name="autoplay_block_audible">Nur Ton blockieren</string>

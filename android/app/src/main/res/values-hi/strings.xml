@@ -380,6 +380,10 @@
     <string name="folder_upload_unsupported">यह पेज पूरा फ़ोल्डर मांग रहा है। Okapi इसे फ़ाइलें दे सकता है, फ़ोल्डर नहीं।</string>
     <string name="folder_upload_title">%1$s की हर फ़ाइल अपलोड करें?</string>
     <string name="folder_upload_body">%1$s को इस फ़ोल्डर और इसके अंदर के फ़ोल्डरों की हर फ़ाइल मिलती है।</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">यह %1$d फ़ाइल है।</item>
+        <item quantity="other">ये %1$d फ़ाइलें हैं।</item>
+    </plurals>
     <string name="upload">अपलोड करें</string>
     <string name="folder_too_large">इस फ़ोल्डर में %1$d से ज़्यादा फ़ाइलें और फ़ोल्डर हैं। कोई छोटा फ़ोल्डर चुनें।</string>
     <string name="folder_not_on_device">Okapi किसी पेज को सिर्फ़ इस डिवाइस के स्टोरेज का फ़ोल्डर दे सकता है।</string>
@@ -617,8 +621,8 @@
     <string name="backup_include_history">इतिहास शामिल करें</string>
     <string name="backup_allows">इन साइटों को भी अनुमति दें</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">बैकअप %1$d साइट को बिना पूछे कैमरा, माइक्रोफ़ोन या जगह इस्तेमाल करने देता है: %2$s</item>
-        <item quantity="other">बैकअप %1$d साइटों को बिना पूछे कैमरा, माइक्रोफ़ोन या जगह इस्तेमाल करने देता है: %2$s</item>
+        <item quantity="one">बैकअप %1$d साइट को बिना पूछे कैमरा, माइक्रोफ़ोन, जगह, सूचनाएं या सुरक्षित सामग्री (DRM) इस्तेमाल करने देता है: %2$s</item>
+        <item quantity="other">बैकअप %1$d साइटों को बिना पूछे कैमरा, माइक्रोफ़ोन, जगह, सूचनाएं या सुरक्षित सामग्री (DRM) इस्तेमाल करने देता है: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">ये सेटिंग बदलती हैं:</string>
     <string name="search_history">इतिहास में खोजें</string>
@@ -890,6 +894,7 @@
     <string name="website_languages_explanation">साइटों से इन भाषाओं में पेज माँगे जाते हैं, पहली भाषा सबसे पहले। ज़्यादातर लोगों से अलग सूची आपको दूसरों से अलग पहचानना आसान बनाती है।</string>
     <string name="website_languages_device">डिवाइस की भाषाएँ</string>
     <string name="website_languages_add">भाषा जोड़ें</string>
+    <string name="website_languages_search">भाषाएं खोजें</string>
     <string name="website_languages_reset">डिवाइस की भाषाएँ इस्तेमाल करें</string>
     <string name="website_language_up">%1$s को ऊपर ले जाएँ</string>
     <string name="website_language_remove">%1$s हटाएँ</string>
@@ -1019,6 +1024,7 @@
     <string name="site_permissions_explanation">कोई साइट इन्हें इस्तेमाल करने से पहले पूछती है। किसी को चुनें ताकि हर उस साइट को, जिसे आपने जवाब नहीं दिया, बिना पूछे मना कर दिया जाए, हर प्रोफ़ाइल में। साइट सेटिंग में साइट का अपना विकल्प पहले आता है।</string>
     <string name="site_permissions_all_ask">साइटें पहले पूछती हैं</string>
     <string name="site_permissions_blocked">बिना पूछे मना: %1$s</string>
+    <string name="site_permission_refused">बिना पूछे मना</string>
     <string name="autoplay_allow_all">ऑडियो और वीडियो की अनुमति दें</string>
     <string name="autoplay_block_on_cellular">सिर्फ़ मोबाइल डेटा पर ऑडियो और वीडियो ब्लॉक करें</string>
     <string name="autoplay_block_audible">सिर्फ़ ऑडियो ब्लॉक करें</string>

@@ -389,6 +389,11 @@
     <string name="folder_upload_unsupported">Esta página pide una carpeta entera. Okapi puede pasarle archivos, no carpetas.</string>
     <string name="folder_upload_title">¿Subir todos los archivos de %1$s?</string>
     <string name="folder_upload_body">%1$s recibe todos los archivos de esta carpeta y de las carpetas que contiene.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Es %1$d archivo.</item>
+        <item quantity="many">Son %1$d archivos.</item>
+        <item quantity="other">Son %1$d archivos.</item>
+    </plurals>
     <string name="upload">Subir</string>
     <string name="folder_too_large">Esta carpeta contiene más de %1$d archivos y carpetas. Elige una más pequeña.</string>
     <string name="folder_not_on_device">Okapi solo puede dar a una página una carpeta del almacenamiento de este dispositivo.</string>
@@ -633,9 +638,9 @@
     <string name="backup_include_history">Incluir historial</string>
     <string name="backup_allows">Permitir también estos sitios</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">La copia de seguridad deja que %1$d sitio use la cámara, el micrófono o la ubicación sin preguntar: %2$s</item>
-        <item quantity="many">La copia de seguridad deja que %1$d sitios usen la cámara, el micrófono o la ubicación sin preguntar: %2$s</item>
-        <item quantity="other">La copia de seguridad deja que %1$d sitios usen la cámara, el micrófono o la ubicación sin preguntar: %2$s</item>
+        <item quantity="one">La copia de seguridad deja que %1$d sitio use la cámara, el micrófono, la ubicación, las notificaciones o el contenido protegido (DRM) sin preguntar: %2$s</item>
+        <item quantity="many">La copia de seguridad deja que %1$d sitios usen la cámara, el micrófono, la ubicación, las notificaciones o el contenido protegido (DRM) sin preguntar: %2$s</item>
+        <item quantity="other">La copia de seguridad deja que %1$d sitios usen la cámara, el micrófono, la ubicación, las notificaciones o el contenido protegido (DRM) sin preguntar: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Cambian estos ajustes:</string>
     <string name="search_history">Buscar en el historial</string>
@@ -912,6 +917,7 @@
     <string name="website_languages_explanation">Se pide a los sitios páginas en estos idiomas, el primero antes. Una lista distinta de la de la mayoría hace que sea más fácil distinguirte de los demás.</string>
     <string name="website_languages_device">Idiomas del dispositivo</string>
     <string name="website_languages_add">Añadir idioma</string>
+    <string name="website_languages_search">Buscar idiomas</string>
     <string name="website_languages_reset">Usar idiomas del dispositivo</string>
     <string name="website_language_up">Subir %1$s</string>
     <string name="website_language_remove">Quitar %1$s</string>
@@ -1042,6 +1048,7 @@
     <string name="site_permissions_explanation">Un sitio pregunta antes de usar estos permisos. Marca uno para negárselo sin preguntar a cada sitio al que no hayas respondido, en cada perfil. La elección propia de un sitio en Ajustes del sitio va primero.</string>
     <string name="site_permissions_all_ask">Los sitios preguntan primero</string>
     <string name="site_permissions_blocked">Negado sin preguntar: %1$s</string>
+    <string name="site_permission_refused">Negado sin preguntar</string>
     <string name="autoplay_allow_all">Permitir audio y vídeo</string>
     <string name="autoplay_block_on_cellular">Bloquear audio y vídeo solo con datos móviles</string>
     <string name="autoplay_block_audible">Bloquear solo audio</string>

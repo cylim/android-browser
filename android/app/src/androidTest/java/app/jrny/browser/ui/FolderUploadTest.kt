@@ -5,6 +5,9 @@ import android.view.KeyEvent
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -109,6 +112,32 @@ class FolderUploadTest {
         Thread.sleep(3_000)
         assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
         assertTrue("it asked to upload it", tab.prompt == null)
+    }
+
+    /**
+     * A folder that fits asks first, saying how many files go, and the page gets nothing before
+     * "Upload": "Cancel" leaves it with none. Here this test provider counts as the device's storage.
+     */
+    @Test
+    fun aFolderThatFitsAsksWithItsFileCountAndThePageGetsNothingBeforeUpload() {
+        val tree = folder("trip", mapOf("a.txt" to "one", "photos/b.txt" to "two"))
+        val before = app.jrny.browser.tab.FolderUpload.storages
+        app.jrny.browser.tab.FolderUpload.storages = before + tree.authority!!
+        try {
+            openField()
+            compose.runOnUiThread { tab.answerFileChooser(listOf(tree)) }
+            compose.waitUntil(15_000) { tab.prompt is app.jrny.browser.tab.PagePrompt.FolderUpload }
+            compose.onNodeWithTag("page-folder-upload").assertExists()
+            compose.onNodeWithText("That is 2 files.", substring = true).assertExists()
+            Thread.sleep(1_000)
+            assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
+            compose.onNodeWithText("Cancel").performClick()
+            compose.waitUntil(15_000) { tab.prompt == null }
+            Thread.sleep(2_000)
+            assertTrue("the page got ${tab.title}", !tab.title.startsWith("got"))
+        } finally {
+            app.jrny.browser.tab.FolderUpload.storages = before
+        }
     }
 
     @Test

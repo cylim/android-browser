@@ -834,6 +834,10 @@ Everything below is new in 0.1.0, in the order it landed.
 - Adding a site's own search takes its keyword from the engine's name, such as "walk" for "Walk Search".
 - The Start Page's first note no longer says how to add a Profile once there is a second one.
 - After "Visit anyway", the address field says "Dangerous site" in red before the site, and the connection sheet says what Safe Browsing reported it for, until another page shows.
+- Site permissions can refuse protected content (DRM) to every site too, and each row says "Sites ask first" or, in red, "Refused without asking".
+- Import's "Also allow these sites" names every permission a backup can allow, notifications and protected content (DRM) included.
+- A folder upload's question says how many files go, as Chrome's does.
+- "Add language" in Languages for websites has a search field, which finds a language by its own name, its name in the app's language or its code.
 
 ### Known limits
 

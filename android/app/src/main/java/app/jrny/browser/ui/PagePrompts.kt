@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
@@ -150,7 +151,8 @@ fun PagePrompts(prompt: PagePrompt?, close: () -> Unit) {
             onDismissRequest = { prompt.answer(false); close() },
             modifier = Modifier.testTag("page-folder-upload"),
             title = { Text(stringResource(R.string.folder_upload_title, prompt.folder)) },
-            text = { Text(stringResource(R.string.folder_upload_body, prompt.site)) },
+            // How many go, as Chrome says it.
+            text = { Text(stringResource(R.string.folder_upload_body, prompt.site) + " " + pluralStringResource(R.plurals.folder_upload_files, prompt.files, prompt.files)) },
             confirmButton = { ArmedButton(prompt, onClick = { prompt.answer(true); close() }) { Text(stringResource(R.string.upload)) } },
             dismissButton = { TextButton(onClick = { prompt.answer(false); close() }) { Text(stringResource(R.string.cancel)) } },
         )

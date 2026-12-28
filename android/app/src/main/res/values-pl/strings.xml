@@ -398,6 +398,12 @@
     <string name="folder_upload_unsupported">Ta strona prosi o cały folder. Okapi może przekazać jej pliki, ale nie foldery.</string>
     <string name="folder_upload_title">Przesłać każdy plik z %1$s?</string>
     <string name="folder_upload_body">%1$s otrzyma każdy plik z tego folderu i z folderów w nim.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">To %1$d plik.</item>
+        <item quantity="few">To %1$d pliki.</item>
+        <item quantity="many">To %1$d plików.</item>
+        <item quantity="other">To %1$d pliku.</item>
+    </plurals>
     <string name="upload">Prześlij</string>
     <string name="folder_too_large">Ten folder zawiera więcej niż %1$d plików i folderów. Wybierz mniejszy.</string>
     <string name="folder_not_on_device">Okapi może przekazać stronie tylko folder z pamięci tego urządzenia.</string>
@@ -649,10 +655,10 @@
     <string name="backup_include_history">Uwzględnij historię</string>
     <string name="backup_allows">Zezwól też tym witrynom</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">Kopia zapasowa pozwala %1$d witrynie używać kamery, mikrofonu lub lokalizacji bez pytania: %2$s</item>
-        <item quantity="few">Kopia zapasowa pozwala %1$d witrynom używać kamery, mikrofonu lub lokalizacji bez pytania: %2$s</item>
-        <item quantity="many">Kopia zapasowa pozwala %1$d witrynom używać kamery, mikrofonu lub lokalizacji bez pytania: %2$s</item>
-        <item quantity="other">Kopia zapasowa pozwala %1$d witryny używać kamery, mikrofonu lub lokalizacji bez pytania: %2$s</item>
+        <item quantity="one">Kopia zapasowa pozwala %1$d witrynie używać kamery, mikrofonu, lokalizacji, powiadomień lub treści chronionych (DRM) bez pytania: %2$s</item>
+        <item quantity="few">Kopia zapasowa pozwala %1$d witrynom używać kamery, mikrofonu, lokalizacji, powiadomień lub treści chronionych (DRM) bez pytania: %2$s</item>
+        <item quantity="many">Kopia zapasowa pozwala %1$d witrynom używać kamery, mikrofonu, lokalizacji, powiadomień lub treści chronionych (DRM) bez pytania: %2$s</item>
+        <item quantity="other">Kopia zapasowa pozwala %1$d witryny używać kamery, mikrofonu, lokalizacji, powiadomień lub treści chronionych (DRM) bez pytania: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Zmienią się te ustawienia:</string>
     <string name="search_history">Szukaj w historii</string>
@@ -934,6 +940,7 @@
     <string name="website_languages_explanation">Strony są proszone o treści w tych językach, najpierw w pierwszym. Lista inna niż u większości osób sprawia, że łatwiej odróżnić cię od innych.</string>
     <string name="website_languages_device">Języki urządzenia</string>
     <string name="website_languages_add">Dodaj język</string>
+    <string name="website_languages_search">Szukaj języków</string>
     <string name="website_languages_reset">Użyj języków urządzenia</string>
     <string name="website_language_up">Przenieś %1$s w górę</string>
     <string name="website_language_remove">Usuń %1$s</string>
@@ -1065,6 +1072,7 @@
     <string name="site_permissions_explanation">Witryna pyta, zanim ich użyje. Zaznacz jedno, aby odmawiać go bez pytania każdej witrynie, której nie odpowiedziałeś, w każdym profilu. Własny wybór witryny w Ustawieniach witryn ma pierwszeństwo.</string>
     <string name="site_permissions_all_ask">Witryny najpierw pytają</string>
     <string name="site_permissions_blocked">Odmowa bez pytania: %1$s</string>
+    <string name="site_permission_refused">Odmowa bez pytania</string>
     <string name="autoplay_allow_all">Zezwalaj na dźwięk i wideo</string>
     <string name="autoplay_block_on_cellular">Blokuj dźwięk i wideo tylko w danych komórkowych</string>
     <string name="autoplay_block_audible">Blokuj tylko dźwięk</string>

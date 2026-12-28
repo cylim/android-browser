@@ -416,6 +416,14 @@
     <string name="folder_upload_unsupported">تطلب هذه الصفحة مجلدًا كاملًا. يمكن لـ Okapi تسليمها ملفات، لا مجلدات.</string>
     <string name="folder_upload_title">هل تريد رفع كل ملف في %1$s؟</string>
     <string name="folder_upload_body">يحصل %1$s على كل ملف في هذا المجلد وفي المجلدات التي بداخله.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="zero">هذه %1$d ملفات.</item>
+        <item quantity="one">هذا ملف واحد (%1$d).</item>
+        <item quantity="two">هذان ملفان (%1$d).</item>
+        <item quantity="few">هذه %1$d ملفات.</item>
+        <item quantity="many">هذه %1$d ملفًا.</item>
+        <item quantity="other">هذه %1$d ملف.</item>
+    </plurals>
     <string name="upload">رفع</string>
     <string name="folder_too_large">يحتوي هذا المجلد على أكثر من %1$d ملف ومجلد. اختر مجلدًا أصغر.</string>
     <string name="folder_not_on_device">يمكن لـ Okapi أن يعطي الصفحة مجلدًا من مساحة تخزين هذا الجهاز فقط.</string>
@@ -681,12 +689,12 @@
     <string name="backup_include_history">تضمين السجل</string>
     <string name="backup_allows">السماح لهذه المواقع أيضًا</string>
     <plurals name="backup_allows_sites">
-        <item quantity="zero">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع دون أن يسأل: %2$s</item>
-        <item quantity="one">تسمح النسخة الاحتياطية لموقع واحد (%1$d) باستخدام الكاميرا أو الميكروفون أو الموقع دون أن يسأل: %2$s</item>
-        <item quantity="two">تسمح النسخة الاحتياطية لموقعين (%1$d) باستخدام الكاميرا أو الميكروفون أو الموقع دون أن يسألا: %2$s</item>
-        <item quantity="few">تسمح النسخة الاحتياطية لـ %1$d مواقع باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
-        <item quantity="many">تسمح النسخة الاحتياطية لـ %1$d موقعًا باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
-        <item quantity="other">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع دون أن تسأل: %2$s</item>
+        <item quantity="zero">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن يسأل: %2$s</item>
+        <item quantity="one">تسمح النسخة الاحتياطية لموقع واحد (%1$d) باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن يسأل: %2$s</item>
+        <item quantity="two">تسمح النسخة الاحتياطية لموقعين (%1$d) باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن يسألا: %2$s</item>
+        <item quantity="few">تسمح النسخة الاحتياطية لـ %1$d مواقع باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن تسأل: %2$s</item>
+        <item quantity="many">تسمح النسخة الاحتياطية لـ %1$d موقعًا باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن تسأل: %2$s</item>
+        <item quantity="other">تسمح النسخة الاحتياطية لـ %1$d موقع باستخدام الكاميرا أو الميكروفون أو الموقع أو الإشعارات أو المحتوى المحمي (DRM) دون أن تسأل: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">تتغير هذه الإعدادات:</string>
     <string name="search_history">البحث في السجل</string>
@@ -978,6 +986,7 @@
     <string name="website_languages_explanation">تُطلب من المواقع صفحات بهذه اللغات، الأولى أولًا. قائمة تختلف عن قوائم معظم الناس تجعل تمييزك عن الآخرين أسهل.</string>
     <string name="website_languages_device">لغات الجهاز</string>
     <string name="website_languages_add">إضافة لغة</string>
+    <string name="website_languages_search">البحث في اللغات</string>
     <string name="website_languages_reset">استخدام لغات الجهاز</string>
     <string name="website_language_up">نقل %1$s لأعلى</string>
     <string name="website_language_remove">إزالة %1$s</string>
@@ -1111,6 +1120,7 @@
     <string name="site_permissions_explanation">يطلب الموقع الإذن قبل استخدام هذه. حدّد واحدًا لرفضه لكل موقع لم تُجبه، دون سؤال، في كل ملف شخصي. يسبق اختيارُ الموقع نفسه في إعدادات الموقع هذا الإعداد.</string>
     <string name="site_permissions_all_ask">تسأل المواقع أولًا</string>
     <string name="site_permissions_blocked">مرفوض دون سؤال: %1$s</string>
+    <string name="site_permission_refused">مرفوض دون سؤال</string>
     <string name="autoplay_allow_all">السماح بالصوت والفيديو</string>
     <string name="autoplay_block_on_cellular">حظر الصوت والفيديو على بيانات الجوّال فقط</string>
     <string name="autoplay_block_audible">حظر الصوت فقط</string>

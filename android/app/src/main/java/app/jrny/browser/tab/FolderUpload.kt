@@ -19,8 +19,8 @@ internal object FolderUpload {
     const val MAX_FILES = 1_000
 
     sealed interface Fit {
-        /** It fits; [name] is the folder's, as its app names it. */
-        data class Fits(val name: String) : Fit
+        /** It fits; [name] is the folder's, as its app names it, and [files] how many files it and its folders hold. */
+        data class Fits(val name: String, val files: Int) : Fit
 
         data object TooMany : Fit
 
@@ -34,6 +34,7 @@ internal object FolderUpload {
     fun fit(context: Context, tree: Uri): Fit {
         val resolver = context.contentResolver
         var count = 0
+        var files = 0
         val folders = ArrayDeque<String>()
         val name: String
         try {
@@ -47,7 +48,7 @@ internal object FolderUpload {
                 resolver.query(children, arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_MIME_TYPE), null, null, null)?.use { rows ->
                     while (rows.moveToNext()) {
                         if (++count > MAX_FILES) return Fit.TooMany
-                        if (rows.getString(1) == Document.MIME_TYPE_DIR) folders += rows.getString(0)
+                        if (rows.getString(1) == Document.MIME_TYPE_DIR) folders += rows.getString(0) else files++
                     }
                 } ?: return Fit.Unreadable
             }
@@ -55,11 +56,15 @@ internal object FolderUpload {
             // A provider that refuses or fails, or an address that isn't a folder's.
             return Fit.Unreadable
         }
-        return if (tree.authority == DEVICE_STORAGE) Fit.Fits(name) else Fit.Elsewhere
+        return if (tree.authority in storages) Fit.Fits(name, files) else Fit.Elsewhere
     }
 
     /** The provider of the device's own storage, the only one whose folders GeckoView 162 resolves. */
     private const val DEVICE_STORAGE = "com.android.externalstorage.documents"
+
+    /** The providers whose folders fit: the device's own storage, and for a test another one it names. */
+    @androidx.annotation.VisibleForTesting
+    internal var storages = setOf(DEVICE_STORAGE)
 
     /** The longest folder name the question shows. */
     private const val MAX_NAME = 80

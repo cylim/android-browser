@@ -371,6 +371,9 @@
     <string name="folder_upload_unsupported">此网页要求提供整个文件夹。Okapi 只能交给它文件，不能交文件夹。</string>
     <string name="folder_upload_title">上传 %1$s 中的所有文件？</string>
     <string name="folder_upload_body">%1$s 会获得此文件夹及其中各文件夹里的所有文件。</string>
+    <plurals name="folder_upload_files">
+        <item quantity="other">共 %1$d 个文件。</item>
+    </plurals>
     <string name="upload">上传</string>
     <string name="folder_too_large">此文件夹包含超过 %1$d 个文件和文件夹。请选择较小的文件夹。</string>
     <string name="folder_not_on_device">Okapi 只能把此设备存储空间中的文件夹交给网页。</string>
@@ -601,7 +604,7 @@
     <string name="backup_include_history">包含历史记录</string>
     <string name="backup_allows">同时允许这些网站</string>
     <plurals name="backup_allows_sites">
-        <item quantity="other">备份允许 %1$d 个网站不经询问使用摄像头、麦克风或位置：%2$s</item>
+        <item quantity="other">备份允许 %1$d 个网站不经询问使用摄像头、麦克风、位置、通知或受保护的内容 (DRM)：%2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">以下设置会更改：</string>
     <string name="search_history">搜索历史记录</string>
@@ -868,6 +871,7 @@
     <string name="website_languages_explanation">会按顺序向网站请求这些语言的页面，先请求第一种。与大多数人不同的列表会让你更容易被与他人区分开。</string>
     <string name="website_languages_device">设备语言</string>
     <string name="website_languages_add">添加语言</string>
+    <string name="website_languages_search">搜索语言</string>
     <string name="website_languages_reset">使用设备语言</string>
     <string name="website_language_up">上移%1$s</string>
     <string name="website_language_remove">移除%1$s</string>
@@ -996,6 +1000,7 @@
     <string name="site_permissions_explanation">网站在使用这些权限前会询问。勾选一项即可不经询问拒绝所有你尚未回复的网站，适用于每个个人资料。网站设置中为该网站做的选择优先。</string>
     <string name="site_permissions_all_ask">网站先询问</string>
     <string name="site_permissions_blocked">不经询问即拒绝：%1$s</string>
+    <string name="site_permission_refused">不经询问即拒绝</string>
     <string name="autoplay_allow_all">允许音频和视频</string>
     <string name="autoplay_block_on_cellular">仅在使用移动数据时阻止音频和视频</string>
     <string name="autoplay_block_audible">仅阻止音频</string>

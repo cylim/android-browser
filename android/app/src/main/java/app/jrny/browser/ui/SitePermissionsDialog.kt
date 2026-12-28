@@ -27,7 +27,7 @@ import app.jrny.browser.R
 import app.jrny.browser.site.SiteSetting
 
 /** The permissions Settings can refuse to every site, in the order the site's own settings list them. */
-internal val DEFAULT_PERMISSIONS = listOf(SiteSetting.Notifications, SiteSetting.Location, SiteSetting.Camera, SiteSetting.Microphone)
+internal val DEFAULT_PERMISSIONS = listOf(SiteSetting.Notifications, SiteSetting.Location, SiteSetting.Camera, SiteSetting.Microphone, SiteSetting.ProtectedContent)
 
 @Composable
 private fun permissionLabel(setting: SiteSetting): String = stringResource(
@@ -73,7 +73,16 @@ internal fun SitePermissionsDialog(blocked: Set<SiteSetting>, onChange: (Set<Sit
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Checkbox(checked = refused, onCheckedChange = null)
-                            Text(permissionLabel(setting))
+                            // Each row says what its tick does, so a tick can't read as "allowed".
+                            Column {
+                                Text(permissionLabel(setting))
+                                Text(
+                                    stringResource(if (refused) R.string.site_permission_refused else R.string.site_permissions_all_ask),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = if (refused) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("site-permissions-${setting.key}-state"),
+                                )
+                            }
                         }
                     }
                 }

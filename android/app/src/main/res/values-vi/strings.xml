@@ -371,6 +371,9 @@
     <string name="folder_upload_unsupported">Trang này yêu cầu cả một thư mục. Okapi có thể chuyển tệp, không chuyển thư mục.</string>
     <string name="folder_upload_title">Tải lên mọi tệp trong %1$s?</string>
     <string name="folder_upload_body">%1$s nhận mọi tệp trong thư mục này và trong các thư mục bên trong.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="other">Tổng cộng %1$d tệp.</item>
+    </plurals>
     <string name="upload">Tải lên</string>
     <string name="folder_too_large">Thư mục này có hơn %1$d tệp và thư mục. Hãy chọn thư mục nhỏ hơn.</string>
     <string name="folder_not_on_device">Okapi chỉ có thể đưa cho trang một thư mục trong bộ nhớ của thiết bị này.</string>
@@ -601,7 +604,7 @@
     <string name="backup_include_history">Bao gồm lịch sử</string>
     <string name="backup_allows">Cũng cho phép các trang này</string>
     <plurals name="backup_allows_sites">
-        <item quantity="other">Bản sao lưu cho phép %1$d trang dùng camera, micrô hoặc vị trí mà không hỏi: %2$s</item>
+        <item quantity="other">Bản sao lưu cho phép %1$d trang dùng camera, micrô, vị trí, thông báo hoặc nội dung được bảo vệ (DRM) mà không hỏi: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Các cài đặt này thay đổi:</string>
     <string name="search_history">Tìm trong lịch sử</string>
@@ -868,6 +871,7 @@
     <string name="website_languages_explanation">Các trang web được yêu cầu trang bằng những ngôn ngữ này, ngôn ngữ đầu tiên trước. Một danh sách khác với của hầu hết mọi người khiến bạn dễ bị phân biệt với người khác hơn.</string>
     <string name="website_languages_device">Ngôn ngữ của thiết bị</string>
     <string name="website_languages_add">Thêm ngôn ngữ</string>
+    <string name="website_languages_search">Tìm ngôn ngữ</string>
     <string name="website_languages_reset">Dùng ngôn ngữ của thiết bị</string>
     <string name="website_language_up">Chuyển %1$s lên</string>
     <string name="website_language_remove">Xóa %1$s</string>
@@ -996,6 +1000,7 @@
     <string name="site_permissions_explanation">Trang sẽ hỏi trước khi dùng các quyền này. Đánh dấu một quyền để từ chối mà không hỏi với mọi trang bạn chưa trả lời, trong mọi hồ sơ. Lựa chọn riêng của trang trong Cài đặt trang được ưu tiên.</string>
     <string name="site_permissions_all_ask">Trang hỏi trước</string>
     <string name="site_permissions_blocked">Từ chối không hỏi: %1$s</string>
+    <string name="site_permission_refused">Từ chối không hỏi</string>
     <string name="autoplay_allow_all">Cho phép âm thanh và video</string>
     <string name="autoplay_block_on_cellular">Chỉ chặn âm thanh và video khi dùng dữ liệu di động</string>
     <string name="autoplay_block_audible">Chỉ chặn âm thanh</string>

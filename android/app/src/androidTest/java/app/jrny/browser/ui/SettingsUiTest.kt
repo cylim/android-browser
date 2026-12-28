@@ -68,6 +68,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.assertTextEquals
 import org.junit.Rule
 import org.junit.Test
@@ -297,7 +299,10 @@ class SettingsUiTest {
         compose.onNodeWithTag("website-languages-reset").assertDoesNotExist()
         compose.onNodeWithTag("website-language-add").performClick()
         val added = if ("de" in device) "fr" else "de"
-        compose.onNodeWithTag("website-language-choices").performScrollToKey(added)
+        // Typing its English name finds it at the top, among few.
+        compose.onNodeWithTag("website-language-search").performTextInput(if (added == "fr") "frEnch" else "gerMAN")
+        compose.onNodeWithTag("website-language-$added").assertIsDisplayed()
+        assertTrue(compose.onAllNodes(hasTestTagStartingWith("website-language-") and hasClickAction()).fetchSemanticsNodes().size <= 6)
         compose.onNodeWithTag("website-language-$added").performClick()
         assertEquals(device + added, settings.websiteLanguages)
         compose.onNodeWithTag("website-language-up-$added").performClick()
@@ -345,9 +350,14 @@ class SettingsUiTest {
         show(PHONE_PORTRAIT)
         openSettings()
         compose.onNodeWithTag("setting-site-permissions").performScrollTo().assert(hasText("Sites ask first", substring = true)).performClick()
+        compose.onNodeWithTag("site-permissions-location-state", useUnmergedTree = true).assert(hasText("Sites ask first"))
         compose.onNodeWithTag("site-permissions-location").assertIsOff().performClick()
         compose.onNodeWithTag("site-permissions-notifications").performClick()
         compose.onNodeWithTag("site-permissions-location").assertIsOn()
+        // Each row says what its tick does.
+        compose.onNodeWithTag("site-permissions-location-state", useUnmergedTree = true).assert(hasText("Refused without asking"))
+        // Protected content (DRM) can be refused to every site too.
+        compose.onNodeWithTag("site-permissions-drm").performScrollTo().assertIsOff()
         assertEquals(setOf(app.jrny.browser.site.SiteSetting.Location, app.jrny.browser.site.SiteSetting.Notifications), settings.blockedPermissions)
         compose.onNodeWithText("Done").performClick()
         compose.onNodeWithTag("site-permissions-dialog").assertDoesNotExist()
@@ -752,3 +762,9 @@ class SettingsUiTest {
         val TABLET_LANDSCAPE = DpSize(1280.dp, 800.dp)
     }
 }
+
+/** A node whose test tag starts with [prefix]. */
+private fun hasTestTagStartingWith(prefix: String) =
+    androidx.compose.ui.test.SemanticsMatcher("test tag starts with $prefix") { node ->
+        node.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.TestTag)?.startsWith(prefix) == true
+    }

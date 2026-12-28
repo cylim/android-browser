@@ -164,7 +164,7 @@ class FileChooserAsk internal constructor(
     private suspend fun answerFolder(tree: Uri): List<File> {
         when (val fit = withContext(Dispatchers.IO) { FolderUpload.fit(context, tree) }) {
             is FolderUpload.Fit.Fits -> askFolder(
-                PagePrompt.FolderUpload(reply, fit.name) { scope?.launch { reply.confirmOffMain { it.confirm(context, tree) } } ?: reply.dismiss() },
+                PagePrompt.FolderUpload(reply, fit.name, fit.files) { scope?.launch { reply.confirmOffMain { it.confirm(context, tree) } } ?: reply.dismiss() },
             )
             FolderUpload.Fit.TooMany -> {
                 Toast.makeText(context, context.getString(R.string.folder_too_large, FolderUpload.MAX_FILES), Toast.LENGTH_LONG).show()
@@ -303,6 +303,8 @@ sealed class PagePrompt {
     class FolderUpload internal constructor(
         override val answer: PromptAnswer<PromptDelegate.FilePrompt>,
         val folder: String,
+        /** How many files the page gets, from the folder and the folders inside it. */
+        val files: Int,
         private val upload: () -> Unit,
     ) : PagePrompt() {
         fun answer(upload: Boolean) = if (upload) upload() else answer.dismiss()

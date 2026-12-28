@@ -389,6 +389,11 @@
     <string name="folder_upload_unsupported">Questa pagina chiede un\'intera cartella. Okapi può passarle file, non cartelle.</string>
     <string name="folder_upload_title">Caricare tutti i file di %1$s?</string>
     <string name="folder_upload_body">%1$s riceve tutti i file di questa cartella e delle cartelle al suo interno.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Si tratta di %1$d file.</item>
+        <item quantity="many">Si tratta di %1$d file.</item>
+        <item quantity="other">Si tratta di %1$d file.</item>
+    </plurals>
     <string name="upload">Carica</string>
     <string name="folder_too_large">Questa cartella contiene più di %1$d file e cartelle. Scegline una più piccola.</string>
     <string name="folder_not_on_device">Okapi può dare a una pagina solo una cartella della memoria di questo dispositivo.</string>
@@ -633,9 +638,9 @@
     <string name="backup_include_history">Includi cronologia</string>
     <string name="backup_allows">Consenti anche questi siti</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">Il backup lascia che %1$d sito usi fotocamera, microfono o posizione senza chiedere: %2$s</item>
-        <item quantity="many">Il backup lascia che %1$d siti usino fotocamera, microfono o posizione senza chiedere: %2$s</item>
-        <item quantity="other">Il backup lascia che %1$d siti usino fotocamera, microfono o posizione senza chiedere: %2$s</item>
+        <item quantity="one">Il backup lascia che %1$d sito usi fotocamera, microfono, posizione, notifiche o contenuti protetti (DRM) senza chiedere: %2$s</item>
+        <item quantity="many">Il backup lascia che %1$d siti usino fotocamera, microfono, posizione, notifiche o contenuti protetti (DRM) senza chiedere: %2$s</item>
+        <item quantity="other">Il backup lascia che %1$d siti usino fotocamera, microfono, posizione, notifiche o contenuti protetti (DRM) senza chiedere: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Queste impostazioni cambiano:</string>
     <string name="search_history">Cerca nella cronologia</string>
@@ -912,6 +917,7 @@
     <string name="website_languages_explanation">Ai siti vengono chieste pagine in queste lingue, la prima per prima. Un elenco diverso da quello della maggior parte delle persone ti rende più facile da distinguere dagli altri.</string>
     <string name="website_languages_device">Lingue del dispositivo</string>
     <string name="website_languages_add">Aggiungi lingua</string>
+    <string name="website_languages_search">Cerca lingue</string>
     <string name="website_languages_reset">Usa le lingue del dispositivo</string>
     <string name="website_language_up">Sposta su %1$s</string>
     <string name="website_language_remove">Rimuovi %1$s</string>
@@ -1042,6 +1048,7 @@
     <string name="site_permissions_explanation">Un sito chiede prima di usarle. Spuntane una per negarla senza chiedere a ogni sito a cui non hai risposto, in ogni profilo. La scelta propria di un sito nelle Impostazioni del sito viene prima.</string>
     <string name="site_permissions_all_ask">I siti chiedono prima</string>
     <string name="site_permissions_blocked">Negato senza chiedere: %1$s</string>
+    <string name="site_permission_refused">Negato senza chiedere</string>
     <string name="autoplay_allow_all">Consenti audio e video</string>
     <string name="autoplay_block_on_cellular">Blocca audio e video solo con dati mobili</string>
     <string name="autoplay_block_audible">Blocca solo l\'audio</string>

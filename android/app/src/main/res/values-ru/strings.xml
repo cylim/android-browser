@@ -398,6 +398,12 @@
     <string name="folder_upload_unsupported">Эта страница просит целую папку. Okapi может передать ей файлы, но не папки.</string>
     <string name="folder_upload_title">Загрузить все файлы из %1$s?</string>
     <string name="folder_upload_body">%1$s получит все файлы из этой папки и из папок внутри неё.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="one">Это %1$d файл.</item>
+        <item quantity="few">Это %1$d файла.</item>
+        <item quantity="many">Это %1$d файлов.</item>
+        <item quantity="other">Это %1$d файла.</item>
+    </plurals>
     <string name="upload">Загрузить</string>
     <string name="folder_too_large">В этой папке больше %1$d файлов и папок. Выберите папку поменьше.</string>
     <string name="folder_not_on_device">Okapi может передать странице только папку из памяти этого устройства.</string>
@@ -649,10 +655,10 @@
     <string name="backup_include_history">Включить историю</string>
     <string name="backup_allows">Разрешить также эти сайты</string>
     <plurals name="backup_allows_sites">
-        <item quantity="one">Резервная копия разрешает %1$d сайту использовать камеру, микрофон или местоположение без запроса: %2$s</item>
-        <item quantity="few">Резервная копия разрешает %1$d сайтам использовать камеру, микрофон или местоположение без запроса: %2$s</item>
-        <item quantity="many">Резервная копия разрешает %1$d сайтам использовать камеру, микрофон или местоположение без запроса: %2$s</item>
-        <item quantity="other">Резервная копия разрешает %1$d сайта использовать камеру, микрофон или местоположение без запроса: %2$s</item>
+        <item quantity="one">Резервная копия разрешает %1$d сайту использовать камеру, микрофон, местоположение, уведомления или защищённый контент (DRM) без запроса: %2$s</item>
+        <item quantity="few">Резервная копия разрешает %1$d сайтам использовать камеру, микрофон, местоположение, уведомления или защищённый контент (DRM) без запроса: %2$s</item>
+        <item quantity="many">Резервная копия разрешает %1$d сайтам использовать камеру, микрофон, местоположение, уведомления или защищённый контент (DRM) без запроса: %2$s</item>
+        <item quantity="other">Резервная копия разрешает %1$d сайта использовать камеру, микрофон, местоположение, уведомления или защищённый контент (DRM) без запроса: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">Эти настройки изменятся:</string>
     <string name="search_history">Поиск в истории</string>
@@ -934,6 +940,7 @@
     <string name="website_languages_explanation">Сайты просят о страницах на этих языках, сначала на первом. Список, не похожий на списки большинства людей, помогает отличить вас от других.</string>
     <string name="website_languages_device">Языки устройства</string>
     <string name="website_languages_add">Добавить язык</string>
+    <string name="website_languages_search">Поиск языков</string>
     <string name="website_languages_reset">Использовать языки устройства</string>
     <string name="website_language_up">Переместить %1$s вверх</string>
     <string name="website_language_remove">Удалить %1$s</string>
@@ -1065,6 +1072,7 @@
     <string name="site_permissions_explanation">Сайт спрашивает, прежде чем использовать это. Отметьте пункт, чтобы без вопроса отказывать каждому сайту, которому вы не ответили, во всех профилях. Собственный выбор сайта в настройках сайтов важнее.</string>
     <string name="site_permissions_all_ask">Сайты сначала спрашивают</string>
     <string name="site_permissions_blocked">Запрещено без вопроса: %1$s</string>
+    <string name="site_permission_refused">Запрещено без вопроса</string>
     <string name="autoplay_allow_all">Разрешать звук и видео</string>
     <string name="autoplay_block_on_cellular">Блокировать звук и видео только в мобильной сети</string>
     <string name="autoplay_block_audible">Блокировать только звук</string>

@@ -371,6 +371,9 @@
     <string name="folder_upload_unsupported">이 페이지가 폴더 전체를 요청합니다. Okapi는 파일만 전달할 수 있고 폴더는 전달할 수 없습니다.</string>
     <string name="folder_upload_title">%1$s의 모든 파일을 업로드할까요?</string>
     <string name="folder_upload_body">%1$s에서 이 폴더와 그 안의 폴더에 있는 모든 파일을 받습니다.</string>
+    <plurals name="folder_upload_files">
+        <item quantity="other">파일은 %1$d개입니다.</item>
+    </plurals>
     <string name="upload">업로드</string>
     <string name="folder_too_large">이 폴더에는 파일과 폴더가 %1$d개보다 많습니다. 더 작은 폴더를 선택하세요.</string>
     <string name="folder_not_on_device">Okapi는 이 기기 저장공간에 있는 폴더만 페이지에 줄 수 있습니다.</string>
@@ -601,7 +604,7 @@
     <string name="backup_include_history">방문 기록 포함</string>
     <string name="backup_allows">이 사이트도 허용</string>
     <plurals name="backup_allows_sites">
-        <item quantity="other">백업에서 사이트 %1$d개가 묻지 않고 카메라, 마이크, 위치를 사용하도록 허용합니다: %2$s</item>
+        <item quantity="other">백업에서 사이트 %1$d개가 묻지 않고 카메라, 마이크, 위치, 알림, 보호된 콘텐츠(DRM)를 사용하도록 허용합니다: %2$s</item>
     </plurals>
     <string name="backup_replace_settings_title">다음 설정이 변경됩니다:</string>
     <string name="search_history">방문 기록 검색</string>
@@ -868,6 +871,7 @@
     <string name="website_languages_explanation">사이트에 이 언어로 된 페이지를 첫 번째 언어부터 요청합니다. 대부분의 사람과 다른 목록은 다른 사람과 구별되기 쉽게 만듭니다.</string>
     <string name="website_languages_device">기기 언어</string>
     <string name="website_languages_add">언어 추가</string>
+    <string name="website_languages_search">언어 검색</string>
     <string name="website_languages_reset">기기 언어 사용</string>
     <string name="website_language_up">%1$s 위로 이동</string>
     <string name="website_language_remove">%1$s 삭제</string>
@@ -996,6 +1000,7 @@
     <string name="site_permissions_explanation">사이트는 이 권한을 사용하기 전에 묻습니다. 하나를 선택하면 답하지 않은 모든 사이트에 묻지 않고 거부하며, 모든 프로필에 적용됩니다. 사이트 설정에서 사이트에 정한 선택이 우선합니다.</string>
     <string name="site_permissions_all_ask">사이트가 먼저 묻습니다</string>
     <string name="site_permissions_blocked">묻지 않고 거부: %1$s</string>
+    <string name="site_permission_refused">묻지 않고 거부</string>
     <string name="autoplay_allow_all">오디오 및 동영상 허용</string>
     <string name="autoplay_block_on_cellular">모바일 데이터에서만 오디오 및 동영상 차단</string>
     <string name="autoplay_block_audible">오디오만 차단</string>
