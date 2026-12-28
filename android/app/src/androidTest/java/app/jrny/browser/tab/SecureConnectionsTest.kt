@@ -99,6 +99,58 @@ class SecureConnectionsTest {
         }
     }
 
+    /**
+     * A site the Profile reached over https before whose name isn't found keeps its own page, and
+     * isn't told as one someone on the network may be blocking, with "Continue over http".
+     */
+    @Test
+    fun aSiteReachedOverHttpsBeforeThatIsntFoundIsToldAsThat() {
+        val secured = ProfileId("test-secure-before-missing")
+        val before = SecureBefore.inHistory
+        SecureBefore.inHistory = { id, asked -> id == secured && asked == "https://$MISSING" }
+        try {
+            val tab = newTab(secured.value)
+            onMain { tab.load("http://$MISSING/a?b=1") }
+            await("the https try failed", timeoutMs = 30_000) { tab.loadError != null && !tab.isLoading }
+            // The address the engine tried shows that Okapi sent it to https.
+            assertEquals("https://$MISSING/a?b=1", onMain { tab.url })
+            val expected = if (ErrorPages.online(context)) ErrorPages.Kind.NotFound else ErrorPages.Kind.Offline
+            assertEquals(expected, onMain { tab.loadError })
+        } finally {
+            SecureBefore.inHistory = before
+        }
+    }
+
+    /**
+     * A load the page starts by itself, to an http address of a site its Profile reached over
+     * https before, goes to https without its tracking parameters, as any such load does (SPEC,
+     * "Tracking parameters"). The server speaks only http, so the address the https try names
+     * shows what went out.
+     */
+    @Test
+    fun anUpgradedAddressThePageChoseLosesItsTrackingParameters() {
+        val pages = mapOf("/start" to "<title>start</title><script>setTimeout(() => location = '/target?mkt_tok=abc&id=7', 2500)</script>")
+        TestServer(pages, loopback = true).use { server ->
+            val start = named(server.url("/start"))
+            val origin = "https://" + start.removePrefix("http://").substringBefore('/')
+            val secured = ProfileId("test-secure-before-strip")
+            val reached = java.util.concurrent.atomic.AtomicBoolean(false)
+            val before = SecureBefore.inHistory
+            SecureBefore.inHistory = { id, asked -> reached.get() && id == secured && asked == origin }
+            try {
+                val tab = newTab(secured.value)
+                onMain { tab.load(start) }
+                await("the first page", timeoutMs = 30_000) { !tab.isLoading && tab.title == "start" }
+                reached.set(true)
+                await("the https try failed", timeoutMs = 30_000) { tab.loadError != null && !tab.isLoading }
+                assertEquals(origin + "/target?id=7", onMain { tab.url })
+                assertEquals(ErrorPages.Kind.HttpOnly, onMain { tab.loadError })
+            } finally {
+                SecureBefore.inHistory = before
+            }
+        }
+    }
+
     @Test
     fun onlySecureConnectionsRefusesHttpUntilThePersonContinuesForThatSiteInThatProfile() {
         TestServer(mapOf("/page" to "<title>plain http</title>"), loopback = true).use { server ->
@@ -140,5 +192,8 @@ class SecureConnectionsTest {
 
     private companion object {
         const val HOST = "okapi-http.test"
+
+        /** A name no one answers for. */
+        const val MISSING = "okapi-missing.test"
     }
 }

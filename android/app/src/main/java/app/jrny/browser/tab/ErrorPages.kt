@@ -49,6 +49,18 @@ object ErrorPages {
         else -> Kind.Other
     }
 
+    /**
+     * Why the https try of an http address failed, as [kind] tells it, when Okapi sent the address
+     * to https because its Profile reached the site securely before. Only a secure connection that
+     * couldn't be made while the network works is told as a site with none, which someone on the
+     * network may be blocking. A report of Safe Browsing, no connection, a name that isn't found or
+     * a certificate that isn't trusted keeps its own page (SPEC, "Secure connections").
+     */
+    fun kindAfterUpgrade(kind: Kind): Kind = when (kind) {
+        Kind.Refused, Kind.TimedOut, Kind.SecureFailed, Kind.Other -> Kind.HttpOnly
+        else -> kind
+    }
+
     /** Whether Android has a default network that reaches the internet. */
     fun online(context: Context): Boolean = runCatching {
         val connectivity = context.applicationContext.getSystemService(android.net.ConnectivityManager::class.java)

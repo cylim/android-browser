@@ -822,6 +822,12 @@ Everything below is new in 0.1.0, in the order it landed.
 - The address bar at the top slides up while you scroll down and comes back as you scroll up, as the Bottom Bar does, and a page can't keep it hidden.
 - A page's folder field opens Android's folder picker on Android 11 and later, and asks before the site gets every file in the folder. Nothing is copied. A folder from another app than the device's storage says why it can't go.
 
+### Fixes after round seven's review, 2026-12-28
+
+- A site you reached over https before, opened by an http address, keeps its own error page when you are offline, its name isn't found, Safe Browsing reports it or it redirects in a loop. Only a secure connection that couldn't be made says that someone on the network may be blocking it.
+- That https address loses its tracking parameters when a tap, a redirect or the page itself sent you there, and a page's own load to it can't raise an extension's install question.
+- With both windows on one Profile, a Tab closed in one window no longer takes away Tabs that the other window's Undo of Close all Tabs brings back.
+
 ### Known limits
 
 - No passkeys or security keys: GeckoView 162 needs a Google library for them (ADR 0017). Password managers fill passwords through Android Autofill.

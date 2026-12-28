@@ -214,6 +214,31 @@ class OneProfileTwoWindowsTest {
         assertApart(first, second)
     }
 
+    /**
+     * Close all Tabs keeps every closed Tab while its window offers "Undo", past Recently closed's
+     * 10: a Tab the other window closes meanwhile doesn't trim them away (SPEC, "Reopen closed Tab").
+     */
+    @Test
+    fun aCloseInTheOtherWindowLeavesEveryTabOfAnUndoOffer() = TestServer(mapOf("/mine" to "<title>mine</title>")).use { server ->
+        val first = window(WindowSlot.First)
+        val second = window(WindowSlot.Second, opensNew = true)
+        val list = app.jrny.browser.tab.TabList(personal.id, WindowSlot.First, shared = true)
+        runBlocking { repeat(14) { repositories.tabs.openBehind(list, server.url("/page$it"), title = "page $it") } }
+        await("14 pages in the first window") { listed(first).count { it.url != null } == 14 }
+        val closing = listed(first).filter { it.url != null }.map { it.id }.toSet()
+
+        onMain { first.closeAllTabs() }
+        await("the Undo offer for all 14") { first.justClosed.size == 14 }
+        val (mine, page) = shown(second)
+        load(page, server.url("/mine"), "mine")
+        onMain { second.closeTab(mine) }
+        await("the second window's Undo") { second.justClosed.isNotEmpty() }
+
+        onMain { first.undoClose() }
+        await("all 14 back in the first window") { listed(first).map { it.id }.toSet().containsAll(closing) }
+        assertApart(first, second)
+    }
+
     @Test
     fun aPrivateTabBelongsToTheWindowThatOpenedIt() {
         val first = window(WindowSlot.First)

@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.jrny.browser.data.RemovedBookmark
+import app.jrny.browser.data.UndoHolds
 import app.jrny.browser.download.Download
 import app.jrny.browser.download.DownloadRequest
 import app.jrny.browser.download.Failure
@@ -344,8 +345,13 @@ class BrowserState(
      * The Tabs one action just closed, while the window offers "Undo" for them: one, or every Tab
      * a Folder's "Close its Tabs" or the Inactive Tabs' "Close all" closed. Empty when none.
      */
-    var justClosed: List<ClosedTab> by mutableStateOf(emptyList())
-        private set
+    var justClosed: List<ClosedTab>
+        get() = justClosedState
+        private set(value) {
+            UndoHolds.replace(justClosedState.map { it.id }, value.map { it.id })
+            justClosedState = value
+        }
+    private var justClosedState: List<ClosedTab> by mutableStateOf(emptyList())
 
     /** Of [justClosed], the Tab that was on screen, which "Undo" shows again. */
     private var justClosedShown: TabId? = null
@@ -394,8 +400,15 @@ class BrowserState(
     }
 
     /** The Tabs a Move just took to another Profile, while the window offers "Undo" for it (SPEC, "Tabs"). */
-    var justMoved: MovedTabs? by mutableStateOf(null)
-        private set
+    var justMoved: MovedTabs?
+        get() = justMovedState
+        private set(value) {
+            UndoHolds.replace(justMovedState.closedIds(), value.closedIds())
+            justMovedState = value
+        }
+    private var justMovedState: MovedTabs? by mutableStateOf(null)
+
+    private fun MovedTabs?.closedIds(): List<Long> = this?.undoable.orEmpty().mapNotNull { it.closed?.id }
 
     fun dismissJustMoved() = endJustMoved()
 
@@ -3189,6 +3202,9 @@ class BrowserState(
     }
 
     fun destroy() {
+        // Its "Undo" offers end with it: the other window's closes may trim their Tabs again.
+        justClosed = emptyList()
+        justMoved = null
         windows.closed(this)
         Extensions.windowClosed(this)
         extensionGate.close(gatedTabs)

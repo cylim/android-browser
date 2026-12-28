@@ -2,6 +2,7 @@ package app.jrny.browser.tab
 
 import app.jrny.browser.data.ClosedTabDao
 import app.jrny.browser.data.ClosedTabEntity
+import app.jrny.browser.data.UndoHolds
 import app.jrny.browser.profile.Profile
 import app.jrny.browser.profile.ProfileId
 import kotlinx.coroutines.flow.Flow
@@ -26,7 +27,7 @@ class ClosedTabRepository(private val dao: ClosedTabDao) {
     }
 
     /** Keeps only [profile]'s latest ten again, after Tabs closed together kept more for "Undo". */
-    suspend fun trim(profile: ProfileId) = dao.trim(profile.value.toLong(), ClosedTabDao.KEEP)
+    suspend fun trim(profile: ProfileId) = dao.trim(profile.value.toLong(), ClosedTabDao.KEEP, UndoHolds.ids())
 
     private fun toClosed(row: ClosedTabEntity) = ClosedTab(row.id, ProfileId(row.profileId.toString()), TabId(row.tabId), row.url, row.title)
 }

@@ -409,12 +409,15 @@ abstract class TabDao {
     @Query("DELETE FROM closed_tabs WHERE id = :id")
     protected abstract suspend fun deleteClosed(id: Long)
 
-    /** Keeps only [profileId]'s latest [keep] closed Tabs, by the order they were added. */
+    /** Keeps only [profileId]'s latest [keep] closed Tabs, by the order they were added, and those [held]. */
     @Query(
-        "DELETE FROM closed_tabs WHERE profileId = :profileId AND id NOT IN " +
+        "DELETE FROM closed_tabs WHERE profileId = :profileId AND id NOT IN (:held) AND id NOT IN " +
             "(SELECT id FROM closed_tabs WHERE profileId = :profileId ORDER BY id DESC LIMIT :keep)",
     )
-    protected abstract suspend fun trimClosed(profileId: Long, keep: Int)
+    protected abstract suspend fun trimClosed(profileId: Long, keep: Int, held: List<Long>)
+
+    /** Keeps [profileId]'s latest [keep] closed Tabs and those an "Undo" offer holds ([UndoHolds]). */
+    private suspend fun trimClosed(profileId: Long, keep: Int) = trimClosed(profileId, keep, UndoHolds.ids())
 
     /**
      * Closes [id] and remembers it as closed, showing [url] titled [title], in one step: after a
@@ -1405,12 +1408,15 @@ abstract class ClosedTabDao {
     @Query("DELETE FROM closed_tabs WHERE profileId = :profileId AND closedAt >= :since")
     abstract suspend fun clear(profileId: Long, since: Long)
 
-    /** Keeps only [profileId]'s latest [keep], once "Undo" for Tabs closed together is no longer offered. */
+    /**
+     * Keeps only [profileId]'s latest [keep], once "Undo" for Tabs closed together is no longer
+     * offered, and those another offer still [held].
+     */
     @Query(
-        "DELETE FROM closed_tabs WHERE profileId = :profileId AND id NOT IN " +
+        "DELETE FROM closed_tabs WHERE profileId = :profileId AND id NOT IN (:held) AND id NOT IN " +
             "(SELECT id FROM closed_tabs WHERE profileId = :profileId ORDER BY id DESC LIMIT :keep)",
     )
-    abstract suspend fun trim(profileId: Long, keep: Int)
+    abstract suspend fun trim(profileId: Long, keep: Int, held: List<Long>)
 
     companion object {
         const val KEEP = 10

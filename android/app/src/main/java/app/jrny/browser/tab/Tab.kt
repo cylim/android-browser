@@ -1746,10 +1746,10 @@ class Tab(
                         from != session -> answer.complete(AllowOrDeny.DENY)
                         before -> {
                             answer.complete(AllowOrDeny.DENY)
-                            val secure = "https:" + request.uri.substringAfter(':')
-                            val byPerson = request.hasUserGesture || personLoadUri != null
-                            start(secure, shown = false, byPerson = byPerson) { loadInto(session, secure) }
-                            upgradedFrom = request.uri
+                            // Without its tracking parameters when the page chose it, as any page's.
+                            val secure = "https:" + cleanAddressOf(from, request).substringAfter(':')
+                            loadInstead(request, secure)
+                            upgradedFrom = "http:" + secure.substringAfter(':')
                         }
                         else -> decidePage(from, request).accept({ answer.complete(it) }, { answer.complete(AllowOrDeny.DENY) })
                     }
@@ -1778,27 +1778,39 @@ class Tab(
     /** The https origin whose http address the person chose to open on the error page, in this Tab. */
     private var insecureChosen: String? = null
 
+    /**
+     * [request]'s address, without its tracking parameters when the page chose it: a tapped link,
+     * a redirect or a load the page starts by itself (SPEC, "Tracking parameters").
+     */
+    private fun cleanAddressOf(from: GeckoSession, request: NavigationDelegate.LoadRequest): String =
+        if (from == session && (request.hasUserGesture || request.isRedirect || !request.isDirectNavigation) && WebAddress.isWebAddress(request.uri)) {
+            TrackingParameters.strip(request.uri)
+        } else {
+            request.uri
+        }
+
+    /**
+     * Loads [address] in place of [request], which the engine was refused, as [LoadOwner] says
+     * whose it is.
+     */
+    private fun loadInstead(request: NavigationDelegate.LoadRequest, address: String) {
+        val byPerson = LoadOwner.isPersons(request.hasUserGesture, request.isRedirect, request.isDirectNavigation, personLoadUri != null)
+        val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
+        start(address, shown = false, byPerson = byPerson) { loadInto(session, address) }
+        tappedLoad = tapped
+        if (tapped) offerAppFor(address)
+    }
+
     /** Decides the load of a web page that loads here, as [decideLoad] found it (SPEC, "Tracking parameters"). */
     private fun decidePage(from: GeckoSession, request: NavigationDelegate.LoadRequest): GeckoResult<AllowOrDeny> {
         // A tapped link, a redirect and a load the page starts by itself go without their
         // tracking parameters (SPEC, "Tracking parameters"); an address Okapi loads, such as one
         // typed, goes as asked. The engine's own stripping would fetch its list from Mozilla's
         // servers. The page chose the link, so its address waits for its page, as any link's does.
-        if (from == session && (request.hasUserGesture || request.isRedirect || !request.isDirectNavigation) && WebAddress.isWebAddress(request.uri)) {
-            val clean = TrackingParameters.strip(request.uri)
-            if (clean != request.uri) {
-                // Still the person's only when they tapped it, or it redirects their own load: a
-                // load the page's script started isn't, even while the page it leaves was theirs.
-                val byPerson = request.hasUserGesture || (request.isRedirect && personLoadUri != null)
-                val tapped = request.hasUserGesture || (request.isRedirect && tappedLoad)
-                main.post {
-                    if (from != session) return@post
-                    start(clean, shown = false, byPerson = byPerson) { loadInto(session, clean) }
-                    tappedLoad = tapped
-                    if (tapped) offerAppFor(clean)
-                }
-                return GeckoResult.deny()
-            }
+        val clean = cleanAddressOf(from, request)
+        if (clean != request.uri) {
+            main.post { if (from == session) loadInstead(request, clean) }
+            return GeckoResult.deny()
         }
         // A load Okapi started, from an address the person typed or Tab.load, comes with no
         // gesture: start() has already marked it as the person's.
@@ -1920,14 +1932,14 @@ class Tab(
             // The page didn't load. Keep the title it was saved with, or none, so the Tab shows its site.
             loadFailed = true
             // The https address Okapi sent an http one of a site reached securely before to.
-            val wasSecure = upgradedFrom?.let { "https:" + it.substringAfter(':') == uri } == true
-            failedWasSecure = wasSecure
+            val upgraded = upgradedFrom?.let { "https:" + it.substringAfter(':') == uri } == true
             loadError = when {
                 LocalNetwork.blocked(context, uri) -> ErrorPages.Kind.LocalNetwork
-                // A certificate that isn't trusted is told as that; a connection that isn't secure at all as none.
-                wasSecure && error.code != WebRequestError.ERROR_SECURITY_BAD_CERT -> ErrorPages.Kind.HttpOnly
+                upgraded -> ErrorPages.kindAfterUpgrade(ErrorPages.kindOf(error, ErrorPages.online(context)))
                 else -> ErrorPages.kindOf(error, ErrorPages.online(context))
             }
+            val wasSecure = upgraded && loadError == ErrorPages.Kind.HttpOnly
+            failedWasSecure = wasSecure
             refusedCertificate = RefusedPage.of(uri, error)
             certificateAsk = null
             dangerousSite = DangerousSite.of(uri, error)
