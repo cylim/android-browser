@@ -840,6 +840,7 @@ Everything below is new in 0.1.0, in the order it landed.
 - "Add language" in Languages for websites has a search field, which finds a language by its own name, its name in the app's language or its code.
 - Turning on "Trust certificates installed on this device" asks first and says what it lets an installed authority do.
 - Select Tabs has "Select all", so the tablet's Sidebar closes every Tab with one Undo in three taps.
+- The passkey bar takes three lines at most until tapped, so at 200% text it no longer covers the field.
 
 ### Known limits
 
